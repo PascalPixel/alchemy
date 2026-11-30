@@ -88,13 +88,38 @@ typedef enum JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_METATILE_BEHAVIOR
 } JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_METATILE_BEHAVIOR;
 
 // A gap's floor, 16 pixels below the hall's, where a thrown block starts.
-#define GAP_FLOOR_HEIGHT           toFIXED(-16)
+#define GAP_FLOOR_HEIGHT    toFIXED(-16)
 // The most ticks the room waits for a block to come down.
-#define BLOCK_LANDING_TICKS        30
-// The way in from the bridge's floor, through its west arch.
-#define ENTRANCE_FROM_BRIDGE_FLOOR 12
-// The first of the two ways into the east hall; the other is the next.
-#define ENTRANCE_EAST_HALL_FIRST   3
+#define BLOCK_LANDING_TICKS 30
+
+// The ways between the rooms: stairs down from the west hall's north doorway to the east hall's,
+// and back up; a doorway from the east hall's south end into the hall of three doorways, and on
+// from that hall's south side into the archer statue's room; stairs up from the doorway hall's east
+// doorway to the room of the pit, through the pit room's east arch; and from the pit room's west
+// arch into the west hall's south end. A way's exit, the metatile that takes it and the entrance
+// at its mouth share its number, so the way back is the entrance the exit leads to.
+typedef enum JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_WAY
+{
+    WAY_WEST_HALL_DOWN_TO_EAST_HALL = 2,
+    WAY_EAST_HALL_UP_TO_WEST_HALL,
+    WAY_EAST_HALL_TO_DOORWAY_HALL,
+    WAY_DOORWAY_HALL_TO_EAST_HALL,
+    WAY_DOORWAY_HALL_TO_ARCHER_ROOM,
+    WAY_ARCHER_ROOM_TO_DOORWAY_HALL,
+    WAY_DOORWAY_HALL_UP_TO_PIT_ROOM = 9,
+    WAY_PIT_ROOM_DOWN_TO_DOORWAY_HALL,
+    WAY_PIT_ROOM_TO_WEST_HALL,
+    WAY_WEST_HALL_TO_PIT_ROOM
+} JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_WAY;
+
+// The path blocks' glows, pictures of scLightSpritesInitB's set: the lit channel of a straight
+// north-south path piece, of a corner joining north and east, and of a straight east-west piece.
+enum
+{
+    GLOW_PATH_NORTH_SOUTH,
+    GLOW_PATH_NORTH_EAST,
+    GLOW_PATH_EAST_WEST
+};
 
 // How the bridge is laid across the pit or the west hall's path lit or darkened: at once, as the
 // rooms are set up, or before the player's eyes, the bridge with a thud and the grey blocks rising
@@ -808,8 +833,8 @@ Sint32 scInit(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     // In the east hall the leader is drawn by the metatiles under him, never hidden behind the
     // rises in front.
-    if (MainRoutineStateWork.entrance >= ENTRANCE_EAST_HALL_FIRST
-        && MainRoutineStateWork.entrance <= ENTRANCE_EAST_HALL_FIRST + 1)
+    if (MainRoutineStateWork.entrance >= WAY_EAST_HALL_UP_TO_WEST_HALL
+        && MainRoutineStateWork.entrance <= WAY_EAST_HALL_TO_DOORWAY_HALL)
         fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_IGNORES_RISES;
     fdActorGet(ACTOR_ARCHER_STATUE)->scaleX = toFIXED(3) / 4;
@@ -826,9 +851,9 @@ Sint32 scInit(void)
     }
     scLightSpritesInitB();
     scLightSpritesSetPriority(2);
-    scLightSpritesAddCounted(ACTOR_STRAIGHT_PATH_BLOCK, 2);
-    scLightSpritesAddCounted(ACTOR_CORNER_PATH_BLOCK, 1);
-    scLightSpritesAddCounted(ACTOR_THIRD_PATH_BLOCK, 0);
+    scLightSpritesAddCounted(ACTOR_STRAIGHT_PATH_BLOCK, GLOW_PATH_EAST_WEST);
+    scLightSpritesAddCounted(ACTOR_CORNER_PATH_BLOCK, GLOW_PATH_NORTH_EAST);
+    scLightSpritesAddCounted(ACTOR_THIRD_PATH_BLOCK, GLOW_PATH_NORTH_SOUTH);
     if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_EAST_GAP))
         || fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_WEST_GAP))
         || fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_NORTH_GAP)))
@@ -858,9 +883,9 @@ Sint32 scPrepareMap(void)
 
     scSetArrivalFlags(0);
     scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_LIT);
-    // Arriving from the bridge's floor, the grey blocks stand afresh on six of the west hall's path
-    // metatiles.
-    if (MainRoutineStateWork.entrance == ENTRANCE_FROM_BRIDGE_FLOOR)
+    // Arriving from the room of the pit, the grey blocks stand afresh on six of the west hall's
+    // path metatiles.
+    if (MainRoutineStateWork.entrance == WAY_WEST_HALL_TO_PIT_ROOM)
     {
         fdActorSetPos(ACTOR_FIRST_GREY_BLOCK, 168, 264);
         fdActorSetPos(ACTOR_FIRST_GREY_BLOCK + 1, 200, 264);
@@ -1034,19 +1059,29 @@ LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXIT(JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER,
                JupiterLighthouseRightTowerUpper,
                JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER),
-    SCENE_EXIT(2, JupiterLighthouseRightTowerLower, 3),
-    SCENE_EXIT(3, JupiterLighthouseRightTowerLower, 2),
-    SCENE_EXIT(4, JupiterLighthouseRightTowerLower, 5),
-    SCENE_EXIT(5, JupiterLighthouseRightTowerLower, 4),
-    SCENE_EXIT(6, JupiterLighthouseRightTowerLower, 7),
-    SCENE_EXIT(7, JupiterLighthouseRightTowerLower, 6),
+    SCENE_EXIT(WAY_WEST_HALL_DOWN_TO_EAST_HALL, JupiterLighthouseRightTowerLower,
+               WAY_EAST_HALL_UP_TO_WEST_HALL),
+    SCENE_EXIT(WAY_EAST_HALL_UP_TO_WEST_HALL, JupiterLighthouseRightTowerLower,
+               WAY_WEST_HALL_DOWN_TO_EAST_HALL),
+    SCENE_EXIT(WAY_EAST_HALL_TO_DOORWAY_HALL, JupiterLighthouseRightTowerLower,
+               WAY_DOORWAY_HALL_TO_EAST_HALL),
+    SCENE_EXIT(WAY_DOORWAY_HALL_TO_EAST_HALL, JupiterLighthouseRightTowerLower,
+               WAY_EAST_HALL_TO_DOORWAY_HALL),
+    SCENE_EXIT(WAY_DOORWAY_HALL_TO_ARCHER_ROOM, JupiterLighthouseRightTowerLower,
+               WAY_ARCHER_ROOM_TO_DOORWAY_HALL),
+    SCENE_EXIT(WAY_ARCHER_ROOM_TO_DOORWAY_HALL, JupiterLighthouseRightTowerLower,
+               WAY_DOORWAY_HALL_TO_ARCHER_ROOM),
     SCENE_EXIT(JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES,
                JupiterLighthouseTerraces,
                JUPITER_LIGHTHOUSE_TERRACES_FROM_JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER),
-    SCENE_EXIT(9, JupiterLighthouseRightTowerLower, 10),
-    SCENE_EXIT(10, JupiterLighthouseRightTowerLower, 9),
-    SCENE_EXIT(11, JupiterLighthouseRightTowerLower, 12),
-    SCENE_EXIT(12, JupiterLighthouseRightTowerLower, 11),
+    SCENE_EXIT(WAY_DOORWAY_HALL_UP_TO_PIT_ROOM, JupiterLighthouseRightTowerLower,
+               WAY_PIT_ROOM_DOWN_TO_DOORWAY_HALL),
+    SCENE_EXIT(WAY_PIT_ROOM_DOWN_TO_DOORWAY_HALL, JupiterLighthouseRightTowerLower,
+               WAY_DOORWAY_HALL_UP_TO_PIT_ROOM),
+    SCENE_EXIT(WAY_PIT_ROOM_TO_WEST_HALL, JupiterLighthouseRightTowerLower,
+               WAY_WEST_HALL_TO_PIT_ROOM),
+    SCENE_EXIT(WAY_WEST_HALL_TO_PIT_ROOM, JupiterLighthouseRightTowerLower,
+               WAY_PIT_ROOM_TO_WEST_HALL),
     SCENE_EXITS_END,
 };
 
@@ -1086,18 +1121,28 @@ LATE_DATA CUE SceneCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
      JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER, CONDITION_ALWAYS,
      JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_WEST_HALL_DOWN_TO_EAST_HALL,
+     CONDITION_ALWAYS, WAY_WEST_HALL_DOWN_TO_EAST_HALL},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_EAST_HALL_UP_TO_WEST_HALL,
+     CONDITION_ALWAYS, WAY_EAST_HALL_UP_TO_WEST_HALL},
+    {CUE_EXIT, WAY_EAST_HALL_TO_DOORWAY_HALL,
+     CONDITION_ALWAYS, WAY_EAST_HALL_TO_DOORWAY_HALL},
+    {CUE_EXIT, WAY_DOORWAY_HALL_TO_EAST_HALL,
+     CONDITION_ALWAYS, WAY_DOORWAY_HALL_TO_EAST_HALL},
+    {CUE_EXIT, WAY_DOORWAY_HALL_TO_ARCHER_ROOM,
+     CONDITION_ALWAYS, WAY_DOORWAY_HALL_TO_ARCHER_ROOM},
+    {CUE_EXIT, WAY_ARCHER_ROOM_TO_DOORWAY_HALL,
+     CONDITION_ALWAYS, WAY_ARCHER_ROOM_TO_DOORWAY_HALL},
     {CUE_EXIT, JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES,
      CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 10, CONDITION_ALWAYS, 10},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, WAY_DOORWAY_HALL_UP_TO_PIT_ROOM,
+     CONDITION_ALWAYS, WAY_DOORWAY_HALL_UP_TO_PIT_ROOM},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, WAY_PIT_ROOM_DOWN_TO_DOORWAY_HALL,
+     CONDITION_ALWAYS, WAY_PIT_ROOM_DOWN_TO_DOORWAY_HALL},
+    {CUE_EXIT, WAY_PIT_ROOM_TO_WEST_HALL,
+     CONDITION_ALWAYS, WAY_PIT_ROOM_TO_WEST_HALL},
+    {CUE_EXIT, WAY_WEST_HALL_TO_PIT_ROOM,
+     CONDITION_ALWAYS, WAY_WEST_HALL_TO_PIT_ROOM},
     {STEP_CUE_WALKING, METATILE_BEHAVIOR_GREY_BLOCK_JUMP, IF_FLAG_SET(FLAG_THIRD_BLOCK_IN_GAP),
      SCRIPT_REF(scJupiterLighthouseJumpForward)},
     {CUE_STEP, METATILE_BEHAVIOR_BRIDGE_BUTTON, FLAG_BUTTON_PILLAR_PLACED,

@@ -1912,12 +1912,12 @@ void scKandoreanTempleFindTheHiddenPassage(void)
 // crosses the north rope back to the upper hall.
 void scKandoreanTempleReceiveLash(void)
 {
-    Sint16     angle = *(Sint16 *)&fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
+    Uint16     facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
     ACTOR     *actor;
     FIELD_SPR *sprite;
 
     fdScriptStart();
-    scFieldScriptEndLastingPsynergy(0);
+    fdScriptEndLastingPsynergy(0);
     fdCameraGetActor()->motionFlags = 0;
     fdActorFaceDirectionById(ACTOR_POI, FACING_EAST, 0);
     fdScriptSetMessageId((Sint32)&MsgKandoreanTempleSecretOfLash);
@@ -1937,7 +1937,7 @@ void scKandoreanTempleReceiveLash(void)
     fdActorSetAnimationAndWait(ACTOR_POI, ANIM_NOD);
     // "Take this power with you, and do good."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_POI, 0);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, (Uint16)angle, 10);
+    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, facing, 10);
     if (KandoreanTempleLashPebble != 0)
         fdItemDisplayShowPicture(KandoreanTempleLashPebble,
                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
@@ -1955,9 +1955,9 @@ void scKandoreanTempleReceiveLash(void)
     sprite = actor->sprite;
     fdActorSetSpeed(ACTOR_POI, 0.8);
     fdActorWalkToAndWait(ACTOR_POI, 424, 376);
-    scFieldActorSetSpritePriority(ACTOR_POI, 1);
+    fdActorSetSpritePriority(ACTOR_POI, 1);
     fdActorSetSpeed(ACTOR_POI, 1.6);
-    scFieldActorJump(ACTOR_POI, 4, 0);
+    fdActorJump(ACTOR_POI, 4, 0);
     fdActorMoveToAndWait(ACTOR_POI, 444, 376);
     fdActorSetAnimation(ACTOR_POI, 7);
     actor->scaleX       = -toFIXED(1);
@@ -1967,7 +1967,7 @@ void scKandoreanTempleReceiveLash(void)
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_POI), 0);
     fdActorSetSpeed(ACTOR_POI, 0.4);
     scFieldActorSetMoveTarget(actor, 492, 8, 376);
-    scFieldActorWaitForMoveById(ACTOR_POI);
+    fdActorWaitForMoveById(ACTOR_POI);
     actor->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     actor->groundHeight = 0;
     actor->scaleX       = toFIXED(1);
@@ -1975,13 +1975,13 @@ void scKandoreanTempleReceiveLash(void)
     fdActorSetAnimation(ACTOR_POI, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_POI), SPRITE_FLAG_SHADOW);
     fdActorSetSpeed(ACTOR_POI, 1.6);
-    scFieldActorJump(ACTOR_POI, 4, 0);
+    fdActorJump(ACTOR_POI, 4, 0);
     fdActorMoveToAndWait(ACTOR_POI, 504, 376);
     fdActorSetSpeed(ACTOR_POI, 0.8);
     fdActorWalkToAndWait(ACTOR_POI, 496, 394);
     fdActorWalkToAndWait(ACTOR_POI, 432, 394);
-    scFieldActorWatchAndSetScript(ACTOR_POI, MainRoutineStateWork.leaderActorId);
-    scFieldActorSetSpritePriority(ACTOR_POI, 2);
+    fdActorWatchAndSetScript(ACTOR_POI, MainRoutineStateWork.leaderActorId);
+    fdActorSetSpritePriority(ACTOR_POI, 2);
     fdScriptSetFlag(FLAG_LASH_RECEIVED);
     fdScriptEnd();
 }

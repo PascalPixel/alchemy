@@ -297,6 +297,7 @@ Sint32 scVentIsBlowing(Sint32 index);
 void   scVentSetGust(Sint32 index, FIXED speed);
 void   scVentSetId(Sint32 slot, Sint32 id);
 #ifdef MODERN
+// scVentSetBlowing, defined below, is called with no prototype in scope.
 void scVentSetBlowing(Sint32 index, Sint32 blowing);
 #endif
 

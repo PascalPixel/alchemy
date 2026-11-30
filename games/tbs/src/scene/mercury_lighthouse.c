@@ -2942,6 +2942,8 @@ Sint32 scInit(void)
             case MERCURY_LIGHTHOUSE_EXTERIOR_FROM_WORLD_MAP:
                 fdMapGridCopyMetatileAttributes(104, 34, 5, 4, 40, 34);
                 fdMapGridCopyMetatilesTo(45, 91, 40, 91, 5, 4);
+                // Until Saturos is beaten the Fountain of Healing, round (52, 47), and the pool
+                // above it are drawn dry.
                 if (!gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY))
                 {
                     fdMapGridCopyMetatilesTo(30, 45, 50, 45, 5, 6);

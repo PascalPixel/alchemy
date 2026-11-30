@@ -247,7 +247,7 @@ Sint32 fdMapGridLoadMap(Sint32 index)
         maskY               = layerSrc->periodY & (MAPGRID_SIZE - 1);
         layer->phaseX       = 0;
         layer->phaseY       = 0;
-        layer->maskY        = maskY << 7;
+        layer->maskY        = maskY * MAPGRID_SIZE;
         x                 >>= 1;
         y                   = (y >> 1) * MAPGRID_SIZE;
         layer->originY      = y;

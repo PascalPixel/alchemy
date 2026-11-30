@@ -1,6 +1,7 @@
 // Save files, the file list and the saving screen's progress bar. Part of screens.c.
 
 #include "game/stubs.h"
+#include "field/stubs.h"
 
 // What mnSaveFindFreeFile returns when all BUP_FILE_COUNT files are in use.
 #define SAVE_NO_FREE_FILE        999
@@ -38,8 +39,6 @@
 // field sprite and behind the windows' (OAM_DEPTH_WINDOW).
 #define FILE_LIST_SPRITE_LIFT    500
 
-#include "field/stubs.h"
-
 // The progress bar: twelve tiles wide at tile column 9, row 9 of the window map, drawn from tiles
 // 128 on (mnSaveProgressOpen loads them), in seven stages.
 #define PROGRESS_BAR_X           9
@@ -52,8 +51,8 @@
 // frame.
 #define PROGRESS_MUSIC_FADE_STEP 30
 
-// The progress bar's serial callback: advances the stored progress by step and draws row
-// min(progress, 6) of WindowProgressBarRows.
+// The save's progress callback: moves the progress bar on by `step` sectors and draws its row of
+// WindowProgressBarRows, the last (PROGRESS_BAR_LAST_ROW) once the bar is full.
 void mnSaveProgressAdvance(Sint32 step)
 {
     BUP_WORKSPACE *save = RamHeapSlots->bupState;
@@ -68,7 +67,7 @@ void mnSaveProgressAdvance(Sint32 step)
     row = (Sint16)(save->sectorCount += step);
     if (row > PROGRESS_BAR_LAST_ROW)
         row = PROGRESS_BAR_LAST_ROW;
-    dest = (Uint16 *)BG_SCREEN_BLOCK(4) + PROGRESS_BAR_Y * BG_SCREEN_WIDTH + PROGRESS_BAR_X;
+    dest = (Uint16 *)WINDOW_TILEMAP_VRAM + PROGRESS_BAR_Y * BG_SCREEN_WIDTH + PROGRESS_BAR_X;
     src  = WindowProgressBarRows + row * PROGRESS_BAR_WIDTH;
     for (i = 0; i < PROGRESS_BAR_WIDTH; i++)
         *dest++ = *src++ + WINDOW_TILE(PROGRESS_BAR_FIRST_TILE);
@@ -97,7 +96,10 @@ WINDOW *mnSaveProgressOpen(Uint32 kind)
     window = mnWindowCreate(0, 0, 30, 20, 0);
     tiles  = syHeapAllocateEWRAM(256);
     syDecompressTaggedLZ(WindowProgressBarTiles, tiles);
-    syDMAXCopy(tiles, (void *)BG_SCREEN_BLOCK(2), DMA_COPY_WORDS(64), REG_DMA3);
+    syDMAXCopy(tiles,
+               BG_CHAR_BLOCK(0) + PROGRESS_BAR_FIRST_TILE * TILE_SIZE_4BPP,
+               DMA_COPY_WORDS(64),
+               REG_DMA3);
     switch (kind)
     {
         case SAVE_PROGRESS_SAVING:
@@ -382,7 +384,7 @@ Sint32 mnSaveScanFileSummaries(void)
 // Prepares the save buffer for writing: stamps the main routine's state with the time and options,
 // then fills the file summary shown on the file menus (the leader's name, level and class, the play
 // time, area, coins, Djinn of each element, the party, the send flag and how many Djinn it has
-// found) and its checksum, the sum of the 968 words from GameFlagBytes on.
+// found) and its checksum, the sum of the BUP_CHECKSUM_WORDS words from GameFlagBytes on.
 Sint32 mnSaveBuildFileSummary(void)
 {
     Uint16       members[14];
@@ -530,14 +532,15 @@ Sint32 mnSaveWriteLinkTallies(void)
     return value;
 }
 
-// Saves the game to slot (at most 2).
+// Saves the game to file `slot` (the last file for any past it) under "Saving...", then says "Your
+// game was saved." or that it failed.
 Sint32 mnSaveToFile(Uint32 slot)
 {
     Sint32 result = 0;
     Sint32 error;
 
-    if (slot > 2)
-        slot = 2;
+    if (slot > BUP_FILE_COUNT - 1)
+        slot = BUP_FILE_COUNT - 1;
     if (syBupInitState() != 0)
     {
         mnFieldMessageShow((Sint32)&MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -633,7 +636,9 @@ done:
     return result;
 }
 
-// Selects a file and loads it.
+// Lets the player choose a file in mode `mode` (FILE_MENU_MODE) and loads it, with its play time
+// and Auto-Sleep setting. Returns 0, -1 when cancelled, or a SAVE_ERROR_* after showing its
+// message.
 Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
 {
     Sint32 result = 0;
@@ -737,7 +742,7 @@ Sint32 mnSaveCopyFile(void)
 #    define ERASE_CONFIRM_X 8
 #endif
 
-// Selects a file and erases it.
+// Lets the player choose a file and, once they answer Yes, erases it.
 Sint32 mnSaveEraseSelectedFile(void)
 {
     Sint32 result = 0;
@@ -955,12 +960,12 @@ void mnFileListPlacePartySprites(void)
     Sint32           scale[2];
     FIXED            pos[4];
     Sint32           index = 0;
-    Sint32           sprite;
+    FIELD_SPR       *sprite;
 
     while (1)
     {
-        sprite = (Sint32)state->partyMemberIcons[index];
-        if (sprite != 0)
+        sprite = state->partyMemberIcons[index];
+        if (sprite != NULL)
         {
             scale[0] = state->partyMemberScale[index];
             scale[1] = state->partyMemberScale[index];
@@ -978,15 +983,15 @@ void mnFileListPlacePartySprites(void)
     }
 }
 
-// Draws a saved game's Djinn of each element, four two-digit numbers 24 pixels apart at y = 16,
-// into win; nothing when win is null.
+// Draws a saved game's Djinn of each element into `window`, four two-digit numbers 24 pixels apart
+// at y 16; nothing when `window` is null.
 void mnFileListDrawDjinnCounts(WINDOW *window, BUP_SUMMARY *summary)
 {
     Sint32 i;
 
     if (window != 0)
     {
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < ELEMENT_COUNT; i++)
             mnTextDrawNumberAtOffset(
                 summary->djinn[i], 2, window, i * FILE_LIST_SPRITE_SPACING * 8, 16);
     }
@@ -1095,7 +1100,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
              i++)
         {
             selectedFile++;
-            if (selectedFile > 2)
+            if (selectedFile > BUP_FILE_COUNT - 1)
                 selectedFile = 0;
         }
         if (i == BUP_FILE_COUNT)
@@ -1129,7 +1134,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
              i++)
         {
             selectedFile++;
-            if (selectedFile > 2)
+            if (selectedFile > BUP_FILE_COUNT - 1)
                 selectedFile = 0;
         }
         if (i == BUP_FILE_COUNT)
@@ -1146,7 +1151,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
              i++)
         {
             selectedFile++;
-            if (selectedFile > 2)
+            if (selectedFile > BUP_FILE_COUNT - 1)
                 selectedFile = 0;
         }
         if (i == BUP_FILE_COUNT)
@@ -1160,7 +1165,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
         for (i = 0; i < BUP_FILE_COUNT && save->summary[selectedFile].level == 0; i++)
         {
             selectedFile++;
-            if (selectedFile > 2)
+            if (selectedFile > BUP_FILE_COUNT - 1)
                 selectedFile = 0;
         }
         if (i == BUP_FILE_COUNT)

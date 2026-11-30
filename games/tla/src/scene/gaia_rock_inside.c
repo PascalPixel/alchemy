@@ -357,46 +357,6 @@ typedef struct SWAY_STATE
     Uint16 pending; // ticks still to run, which a push holds back
 } SWAY_STATE;
 
-extern Uint32                               GaiaRockInsideBurstScript[];
-extern Sint32                               GaiaRockInsideCaskTossedLeftScript[];
-extern Sint32                               GaiaRockInsideCaskTossedRightScript[];
-
-extern ACTOR_PLACE                          GaiaRockInsidePlacements[];
-extern ACTOR_PLACE                          GaiaRockInsideLairPlacements[];
-extern ACTOR_PLACE                          GaiaRockInsideTwinAltarsActorPlacements[];
-extern ACTOR_PLACE                          GaiaRockInsidePlatformsActorPlacements[];
-extern ACTOR_PLACE                          GaiaRockInsideCobwebActorPlacements[];
-extern Sint32                               GaiaRockInsideSquashYScript[];
-
-extern Uint32                               GaiaRockInsideLeaderStepsBackScript[];
-extern Sint32                               GaiaRockInsideAltarShakesScript[];
-extern Sint32                               GaiaRockInsideAltarDropsScript[];
-
-ACTOR GaiaRockInsideSavedSusa               BSS_DATA;
-Sint32 GaiaRockInsideSavedSusaX             BSS_DATA;
-Sint32 GaiaRockInsideSavedSusaZ             BSS_DATA;
-Sint32 GaiaRockInsideSavedSusaAnimation     BSS_DATA;
-Sint32 GaiaRockInsideSavedSusaAnimationStep BSS_DATA;
-
-extern Sint32                               GaiaRockInsideCaskThrownScript[];
-extern Sint32                               GaiaRockInsideCaskEmptiesScript[];
-
-void                                        scGaiaRockInsideSaveSusa(void);
-void                                        scGaiaRockInsideRestoreSusa(void);
-
-void               scGaiaRockInsidePlacePlatform(Sint32 id, Sint32 x, Sint32 z);
-
-void               scGaiaRockInsideReadyPlatform(Uint32 id, Sint8 animation);
-void               scGaiaRockInsideSwayPlatforms(void);
-
-void               scGaiaRockInsideBlankLayer(Sint32 layer, Sint32 keep);
-
-extern Uint16      GaiaRockInsideLairBlendScript[12];
-
-void               scGaiaRockInsideLayMaze(Sint32 level);
-void               scGaiaRockInsideDrawMazeRoom(void);
-Sint32             scGaiaRockInsideGetMazeWayOn(void);
-
 // Copies whole metatiles as the map stores them, from a script.
 static inline void scMapGridCopyRawMetatiles(
     Sint32 x, Sint32 z, Sint32 width, Sint32 height, Sint32 metatileX, Sint32 metatileZ)
@@ -404,16 +364,87 @@ static inline void scMapGridCopyRawMetatiles(
     fdMapCopyRawMetatilesRect(x, z, width, height, metatileX, metatileZ);
 }
 
+extern Uint32         GaiaRockInsideBurstScript[];
+extern Sint32         GaiaRockInsideCaskTossedLeftScript[];
+extern Sint32         GaiaRockInsideCaskTossedRightScript[];
+extern ACTOR_PLACE    GaiaRockInsidePlacements[];
+extern ACTOR_PLACE    GaiaRockInsideLairPlacements[];
+extern ACTOR_PLACE    GaiaRockInsideTwinAltarsActorPlacements[];
+extern ACTOR_PLACE    GaiaRockInsidePlatformsActorPlacements[];
+extern ACTOR_PLACE    GaiaRockInsideCobwebActorPlacements[];
+extern Sint32         GaiaRockInsideSquashYScript[];
+extern Uint32         GaiaRockInsideLeaderStepsBackScript[];
+extern Sint32         GaiaRockInsideAltarShakesScript[];
+extern Sint32         GaiaRockInsideAltarDropsScript[];
+extern Sint32         GaiaRockInsideCaskThrownScript[];
+extern Sint32         GaiaRockInsideCaskEmptiesScript[];
+extern Uint16         GaiaRockInsideLairBlendScript[12];
 extern Uint32         FieldEffectShortScript[];
 extern Uint32         FieldEffectMediumScript[];
 extern Uint32         FieldEffectLongScript[];
+extern SCENE_REGION   GaiaRockInsideCobwebExitRegions[];
+extern Uint32         GaiaRockInsidePourScript[];
+extern Sint32         GaiaRockInsideCaskSetDownScript[];
+extern Uint32         GaiaRockInsideCaskPushedScript[];
+extern ACTOR_PLACE    GaiaRockInsideEntranceActorPlacements[];
+extern Sint32         GaiaRockInsideArrowTick;
+extern Sint32         GaiaRockInsideSquashXScript[];
+extern METATILE_POINT GaiaRockInsideCobwebMetatiles[12];
+extern Uint32         OrbitSparkScript[];
+extern Uint32         LessonTabletRiseScript[];
+extern Uint32         GaiaRockInsideRisingSparkScript[];
+extern Sint32         GaiaRockInsideCirclingSparkScript[];
+extern Uint32         LessonAdeptRiseScript[];
+extern Sint32         LessonSeekingSparkScript[];
+extern Sint32         LessonTabletSettleScript[];
+extern Sint32         LessonAdeptSettleScript[];
+extern Sint16         GaiaRockInsideStumpSpots[][2];
+extern CUE            GaiaRockInsideCues[];
+extern CUE            GaiaRockInsideLairCues[];
+extern CUE            GaiaRockInsideSlainLairCues[];
+extern CUE            GaiaRockInsideEntranceCues[];
+extern CUE            GaiaRockInsideTwinAltarsCues[];
+extern CUE            GaiaRockInsidePlatformsCues[];
+extern CUE            GaiaRockInsideCobwebCues[];
+extern Sint16         GaiaRockInsidePlatformPlaces[][2];
+extern Uint32         GaiaRockInsideSerpentGlowScript[];
+extern Uint32         GaiaRockInsideSerpentSmokeScript[];
+extern Uint32         GaiaRockInsideAltarShadowScript[];
+extern Sint32         GaiaRockInsideSusaFeedsSerpentScript[];
+extern Sint8          GaiaRockInsideMazeOrigins[][2];
+extern Sint32         StoneHeadRiseScript[];
+extern Uint32         DebrisScript[];
+extern Uint32         GaiaRockInsideIdleScript[];
+extern Uint32         GaiaRockInsideStumpScript[];
+
+void                  scGaiaRockInsideSaveSusa(void);
+void                  scGaiaRockInsideRestoreSusa(void);
+void                  scGaiaRockInsidePlacePlatform(Sint32 id, Sint32 x, Sint32 z);
+void                  scGaiaRockInsideReadyPlatform(Uint32 id, Sint8 animation);
+void                  scGaiaRockInsideSwayPlatforms(void);
+void                  scGaiaRockInsideBlankLayer(Sint32 layer, Sint32 keep);
+void                  scGaiaRockInsideLayMaze(Sint32 seed);
+void                  scGaiaRockInsideDrawMazeRoom(void);
+Sint32                scGaiaRockInsideGetMazeWayOn(void);
+// The stone heads and the wall of handholds, which scInit sets up, come later, with the code the
+// cobweb room shares with Gaia Rock's cliffs.
+void                  scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z);
+void                  scGaiaRockInsideStartWallCues(void);
+
+// Susa as he was when he stopped to talk, with his place and animation, to be given back after
+// (scGaiaRockInsideSaveSusa).
+// clang-format off
+ACTOR  GaiaRockInsideSavedSusa              BSS_DATA;
+Sint32 GaiaRockInsideSavedSusaX             BSS_DATA;
+Sint32 GaiaRockInsideSavedSusaZ             BSS_DATA;
+Sint32 GaiaRockInsideSavedSusaAnimation     BSS_DATA;
+Sint32 GaiaRockInsideSavedSusaAnimationStep BSS_DATA;
+// clang-format on
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
-
-extern SCENE_REGION GaiaRockInsideCobwebExitRegions[];
 
 const SCENE_REGION *scGetExitRegions(void)
 {
@@ -553,10 +584,8 @@ Sint32 scGaiaRockInsideCaskTips(void)
     return 0;
 }
 
-extern Uint32 GaiaRockInsidePourScript[];
-
 // The cask rights itself a step.
-Sint32        scGaiaRockInsideCaskRights(void)
+Sint32 scGaiaRockInsideCaskRights(void)
 {
     FIELD_SPR *sprite  = fdActorGet(ACTOR_CASK)->sprite;
 
@@ -607,19 +636,15 @@ Sint32 scGaiaRockInsideCaskPours(void)
     return 0;
 }
 
-extern Sint32 GaiaRockInsideCaskSetDownScript[];
-
 // Susa sets a new cask down at his feet.
-Sint32        scGaiaRockInsideSetDownCask(void)
+Sint32 scGaiaRockInsideSetDownCask(void)
 {
     fdActorStartScript(((Sint32)fdActorGet(ACTOR_CASK)), (Sint32)GaiaRockInsideCaskSetDownScript);
     return 0;
 }
 
-extern Uint32 GaiaRockInsideCaskPushedScript[];
-
 // Susa pushes the cask a metatile east, straining.
-Sint32        scGaiaRockInsideSusaPushesCask(void)
+Sint32 scGaiaRockInsideSusaPushesCask(void)
 {
     fdActorStartScript(((Sint32)fdActorGet(ACTOR_CASK)), (Sint32)GaiaRockInsideCaskPushedScript);
     fdActorSetAttachedEffect(ACTOR_SUSA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -756,14 +781,9 @@ void scGaiaRockInsideCheckBlocked(ACTOR *actor)
     }
 }
 
-extern ACTOR_PLACE GaiaRockInsideEntranceActorPlacements[];
-
-extern Sint32      GaiaRockInsideArrowTick;
-extern Sint32      GaiaRockInsideSquashXScript[];
-
 // Returns the current room's actors; the maze's rooms and the lair share a scene, told apart by
 // entrance.
-const void        *scGetActorPlacements(void)
+const void *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_INSIDE_ENTRANCE)
         return GaiaRockInsideEntranceActorPlacements;
@@ -935,13 +955,11 @@ void scGaiaRockInsideCycloneClearsMadPlantBushes(void)
     scFieldCycloneCopyTouchedMetatiles(18, 17, 0, 3, 3, 31, 0);
 }
 
-extern METATILE_POINT GaiaRockInsideCobwebMetatiles[12];
-
 // Felix casts Cyclone on the great cobweb in the cobweb room's east part, at any of its edge
 // metatiles around (40, 20) to (47, 27). The web tears; the altar on it shakes, Felix steps aside
 // if he stands just south of it, and the altar drops into the pit. The game then shows it landing
 // in the twin altars' room below as the east altar, and brings the party back to the pit's edge.
-void                  scGaiaRockInsideCycloneClearsCobweb(void)
+void scGaiaRockInsideCycloneClearsCobweb(void)
 {
     ACTOR *altar;
     ACTOR *leader;
@@ -1205,8 +1223,6 @@ void scGaiaRockInsideReadSusasMind(void)
     fdScriptEnd();
 }
 
-extern Uint32 OrbitSparkScript[];
-
 #include "shared/orbit_spark_spawn.c"
 #include "shared/orbiter_spiral.c"
 
@@ -1216,17 +1232,9 @@ extern Uint32 OrbitSparkScript[];
 
 #include "shared/actor_emit_sparkles.c"
 
-extern Uint32 LessonTabletRiseScript[];
-extern Uint32 GaiaRockInsideRisingSparkScript[];
-extern Sint32 GaiaRockInsideCirclingSparkScript[];
-extern Uint32 LessonAdeptRiseScript[];
-extern Sint32 LessonSeekingSparkScript[];
-extern Sint32 LessonTabletSettleScript[];
-extern Sint32 LessonAdeptSettleScript[];
-
 // Felix touches the slate in the lair and learns Sand: the screen warms to gold, the slate and then
 // Felix rise among circling sparks, a white flash, and they settle again.
-void          scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
+void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
 {
     ACTOR        *tablet = fdActorGetById(tabletId);
     ACTOR        *adept  = fdActorGetById(adeptId);
@@ -2085,13 +2093,11 @@ enum
     STUMP_SPOTS = 11
 };
 
-extern Sint16 GaiaRockInsideStumpSpots[][2];
-
 // Felix Moves or pushes one of the two stumps on the way to the maze in the entrance room, east of
 // the altar. Nothing more shows than the stump sliding; the game remembers where both stumps now
 // stand, so that they are still there when the party comes back. Each is kept as one of the
 // STUMP_SPOTS places it can stand, the two in halves of FLAG_STUMP_SPOTS.
-Sint32        scGaiaRockInsideRecordStumpSpots(void)
+Sint32 scGaiaRockInsideRecordStumpSpots(void)
 {
     ACTOR *first       = fdActorGet(ACTOR_STUMP_A);
     Sint8  firstIndex  = 0;
@@ -2140,14 +2146,6 @@ void scGaiaRockInsideClimbOntoEastStoneHead(void)
 {
     scStoneHeadBurstOut(ACTOR_EAST_STONE_HEAD, FLAG_EAST_STONE_HEAD_RISEN);
 }
-
-extern CUE GaiaRockInsideCues[];
-extern CUE GaiaRockInsideLairCues[];
-extern CUE GaiaRockInsideSlainLairCues[];
-extern CUE GaiaRockInsideEntranceCues[];
-extern CUE GaiaRockInsideTwinAltarsCues[];
-extern CUE GaiaRockInsidePlatformsCues[];
-extern CUE GaiaRockInsideCobwebCues[];
 
 // Returns the current room's cues: the lair has one table while the Serpent lives and the party
 // comes in by its way in, another after the battle.
@@ -2267,11 +2265,9 @@ void scGaiaRockInsideSwayPlatforms(void)
     } while (--*pending != 0);
 }
 
-extern Sint16 GaiaRockInsidePlatformPlaces[][2];
-
 // Sets the platforms swaying: unless the party keeps its place, clears the sway's tick and places
 // each platform, playing the given animation, then starts the sway's event.
-void          scGaiaRockInsideStartPlatforms(Uint8 animation)
+void scGaiaRockInsideStartPlatforms(Uint8 animation)
 {
     Uint16 *tick    = &SceneStateWork.tick;
     Uint16 *pending = &SceneStateWork.pending;
@@ -2374,16 +2370,6 @@ void scGaiaRockInsideDrawSunbeams(void)
     }
 }
 
-extern Uint32 GaiaRockInsideSerpentGlowScript[];
-extern Uint32 GaiaRockInsideSerpentSmokeScript[];
-extern Uint32 GaiaRockInsideAltarShadowScript[];
-extern Sint32 GaiaRockInsideSusaFeedsSerpentScript[];
-
-// The stone heads and the wall of handholds, which scInit sets up, come later, with the code the
-// cobweb room shares with Gaia Rock's cliffs.
-void          scStoneHeadPlace(Sint32 id, Sint32 x, Sint32 y, Sint32 z);
-void          scGaiaRockInsideStartWallCues(void);
-
 // Sets up the room the party arrives in. In the lair: the beams of sunlight let in, the stone
 // Serpent and the slate once it is slain, the scene of a new beam falling into the lair (entrance
 // 20), Susa's attack on the Serpent the first time the party comes holding the Dancing Idol, and
@@ -2392,7 +2378,7 @@ void          scGaiaRockInsideStartWallCues(void);
 // twin altars' room, the faces, beams and fallen altar, and the altar landing as it falls from the
 // cobweb (entrance 6); in the cobweb room, the vine, the stone heads, the face and the fallen
 // cobweb.
-Sint32        scInit(void)
+Sint32 scInit(void)
 {
     MAIN_ROUTINE_STATE *state;
     // FAKEMATCH(temporary): room, a second pointer to MainRoutineStateWork taken again before
@@ -3536,12 +3522,10 @@ void scGaiaRockInsideTakeMazeExit(Sint32 direction)
     fdScriptPlaySound(SE_MAP_EXIT);
 }
 
-extern Sint8 GaiaRockInsideMazeOrigins[][2];
-
 // Draws the maze room the party stands in, a 15 by 10 metatile screen copied from the room's own
 // place in the map (GaiaRockInsideMazeOrigins), on both layers; the first room is drawn where it
 // stands.
-void         scGaiaRockInsideDrawMazeRoom(void)
+void scGaiaRockInsideDrawMazeRoom(void)
 {
     Sint32     step   = PathWork->current;
     Sint8     *origin = GaiaRockInsideMazeOrigins[step];
@@ -3623,9 +3607,6 @@ void scGaiaRockInsideBlankLayer(Sint32 layer, Sint32 keep)
 
 #include "shared/stone_head_place.c"
 
-extern Sint32 StoneHeadRiseScript[];
-extern Uint32 DebrisScript[];
-
 #include "shared/stone_head_burst_out.c"
 
 // Starts scGaiaRockCueWallMetatile each tick.
@@ -3633,9 +3614,6 @@ void scGaiaRockInsideStartWallCues(void)
 {
     sySetTickEvent((Sint32)scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
 }
-
-extern Uint32 GaiaRockInsideIdleScript[];
-extern Uint32 GaiaRockInsideStumpScript[];
 
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"

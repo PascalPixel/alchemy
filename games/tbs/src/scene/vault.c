@@ -15,15 +15,15 @@
 //   (FLAG_VAULT_THIEVES_ATTACKED). Once the suspects' minds have been read
 //   (FLAG_VAULT_SUSPECTS_MIND_READ), the young man fixing a roof is missing, and a woman walks
 //   about looking for him.
-// - While Ivan is helping the search (FLAG_VAULT_IVAN_JOINED_ROD_SEARCH), leaving by either gate
+// - While Ivan is helping the search (FLAG_VAULT_IVAN_JOINED_ROD_SEARCH), leaving by either path
 //   has him stay behind (scVaultIvanStaysBehind). scInit has him rejoin when the party comes back
-//   in by a gate or out of the Vault Sanctum.
+//   in by a path or out of the Vault Sanctum.
 // - Once the thieves are jailed, the townspeople thank the party. The dog, given a Bone
 //   (scVaultGiveBoneToDog, FLAG_VAULT_DOG_SHOWN_PASSAGE), runs to a spot and jumps there three
 //   times. The passage it shows opens only in the later scene.
 //
 // Sap, a Venus Djinni, hides in the tree east of the bell tower. The first ring since the party
-// came in by a gate (FLAG_VAULT_SAP_CALLED_BY_BELL) calls it out: it leaps onto the cliff top above
+// came in by a path (FLAG_VAULT_SAP_CALLED_BY_BELL) calls it out: it leaps onto the cliff top above
 // the cave mouth beyond the tree. It joins only in the later scene.
 //
 // The well in the south-west rumbles with water, and the wooden box beside the mayor's house in the
@@ -191,6 +191,7 @@ static void scVaultIvanStaysBehind(void)
     if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0
         || gmFlagGet(FLAG_VAULT_IVAN_JOINED_ROD_SEARCH) == 0)
     {
+        // The two paths' behaviors are numbered as their World Map exits are.
         syImportScriptSetExitRequest(
             state->stepCue - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_TO_WORLD_MAP_SOUTH));
         return;
@@ -252,7 +253,8 @@ const CUE *scGetCues(void)
     return VaultCues;
 }
 
-// Asks the current question and selects its ordinary or alternate reply.
+// Asks the question in the current message, then shows the reply to Yes or, after a No, the message
+// after it.
 static inline void scVaultAskYesNoAndShowAnswer(Sint32 speaker)
 {
     fdScriptOpenMessage(speaker, 0);
@@ -268,12 +270,7 @@ static void scVaultAskAboutEruption(void)
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultWasntEruptionMtAlephIncredible);
     scVaultFaceEachOtherAndWait(ACTOR_ERUPTION_WITNESS, ACTOR_PARTY_LEADER, 2);
-    fdScriptOpenMessage(ACTOR_ERUPTION_WITNESS, 0);
-    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) != 0)
-    {
-        FieldStateWork->msg++;
-    }
-    fdScriptShowMessage(ACTOR_ERUPTION_WITNESS, 0);
+    scVaultAskYesNoAndShowAnswer(ACTOR_ERUPTION_WITNESS);
     fdActorFaceDirection(ACTOR_ERUPTION_WITNESS, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptEnd();
 }
@@ -519,7 +516,7 @@ static void scVaultAskWhoCapturedThieves(void)
 }
 
 // Once the thieves are jailed, the dog south of the six gravestones barks. "Ruff! Rrruff!!" If
-// Isaac carries a Bone and the dog has not yet shown its spot, the item menu opens so that he can
+// Isaac carries a Bone and the dog has not yet shown its spot, the field menu opens so that he can
 // give it one.
 static void scVaultTalkToDogAfterCapture(void)
 {
@@ -783,12 +780,13 @@ Sint32 scInit(void)
     {
         syImportScriptSetExitRequest(VAULT_TO_VAULT_REVISIT);
     }
+    // Back from a battle on the rope bridge, the metatiles under it keep the deck's ground
+    // (shared/vault_toggle.c).
     if (gmFlagGet(FLAG_VAULT_ON_BRIDGE) != 0)
     {
         fdMapGridCopyMetatileAttributes(55, 26, 4, 2, 23, 26);
     }
-    // A crate on the well, drawn hidden, which vault_revisit.c places too (and asks what it is
-    // for).
+    // A hidden crate on the well, the same as vault_revisit.c places.
     scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE);
     actor                  = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
     actor->scriptParameter = VILLAGER_IS_BOY;
@@ -810,12 +808,12 @@ Sint32 scInit(void)
                 (void (*)(ACTOR *))scVaultUpdateWomanWantingRoofFixed;
         }
     }
-    // Back through the gates while Ivan waits in Vault: "Welcome back, you two! Let's go find the
-    // rod!" The entrances up to VAULT_NORTH_UNUSED are the gates': the default one inside the north
-    // gate, the south gate's and the unused one inside the north gate. The World Map's north exit
-    // leads to VAULT_FROM_WORLD_MAP_NORTH, which VaultEntrances lacks: the party stands at the
-    // default row's place inside the north gate but keeps that entrance and fails this test, so
-    // coming in that way no welcome plays and Ivan does not rejoin.
+    // Back in by either path while Ivan waits in Vault: "Welcome back, you two! Let's go find the
+    // rod!" The entrances up to VAULT_NORTH_UNUSED are the paths': the default one at the foot of
+    // the north path, the south path's and the unused one beside the default. The World Map's north
+    // exit leads to VAULT_FROM_WORLD_MAP_NORTH, which VaultEntrances lacks: the party stands at the
+    // default row's place but keeps that entrance and fails this test, so coming in that way no
+    // welcome plays and Ivan does not rejoin.
     if (MainRoutineStateWork.entrance <= VAULT_NORTH_UNUSED)
     {
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
@@ -891,6 +889,8 @@ Sint32 scInit(void)
     }
     else
     {
+        // Climbing back down from the inn's loft once the thieves are jailed, the young man is gone
+        // from the ladder's foot.
         if (MainRoutineStateWork.entrance == VAULT_FROM_LOG_ROOMS_A_WEST)
         {
             if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) != 0)

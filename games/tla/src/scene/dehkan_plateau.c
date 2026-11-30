@@ -909,27 +909,21 @@ void                       scDehkanPlateauStepOnCrack(void)
             Sint16 scene = MainRoutineStateWork.next;
             if (scene == SCENE_DEHKAN_PLATEAU_ENTRANCE)
             {
-                {
-                    Sint32 srcX = DehkanPlateauEntranceHolePictures[i],
-                           srcY = DehkanPlateauEntranceHolePictures[i + 1], width = 1, height = 2;
-                    fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
-                }
+                Sint32 srcX = DehkanPlateauEntranceHolePictures[i],
+                       srcY = DehkanPlateauEntranceHolePictures[i + 1], width = 1, height = 2;
+                fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
             }
             else if (scene == SCENE_DEHKAN_PLATEAU_PILLARS)
             {
-                {
-                    Sint32 srcX = DehkanPlateauPillarsHolePictures[i],
-                           srcY = DehkanPlateauPillarsHolePictures[i + 1], width = 1, height = 2;
-                    fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
-                }
+                Sint32 srcX = DehkanPlateauPillarsHolePictures[i],
+                       srcY = DehkanPlateauPillarsHolePictures[i + 1], width = 1, height = 2;
+                fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
             }
             else if (scene == SCENE_DEHKAN_PLATEAU_TIGHTROPES)
             {
-                {
-                    Sint32 srcX = DehkanPlateauTightropesHolePictures[i],
-                           srcY = DehkanPlateauTightropesHolePictures[i + 1], width = 1, height = 2;
-                    fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
-                }
+                Sint32 srcX = DehkanPlateauTightropesHolePictures[i],
+                       srcY = DehkanPlateauTightropesHolePictures[i + 1], width = 1, height = 2;
+                fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
             }
             else if (scene == SCENE_DEHKAN_PLATEAU_POUND_CUBE)
             {
@@ -1807,11 +1801,7 @@ void scDehkanPlateauInitEntrance(void)
     }
     scDehkanPlateauRestoreEntranceCracks();
     scDehkanPlateauHideEntranceBlocks();
-    {
-        Sint32 priority = EVENT_PASS_TICK;
-
-        sySetEvent(scDehkanPlateauKeepPriorityWithLeader, priority);
-    }
+    sySetEvent(scDehkanPlateauKeepPriorityWithLeader, EVENT_PASS_TICK);
 }
 
 // Sets up the pillars stretch: its crumbling pillars, stake and stone pillar, its cracks, and

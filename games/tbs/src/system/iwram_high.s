@@ -1,11 +1,5 @@
+	.include "games/tbs/src/system/ram.inc"
 	.section .sym_iwram_high,"aw",%nobits
-.macro ram name, size=0
-    .global \name
-\name:
-.if \size
-    .space \size
-.endif
-.endm
 	.space 1116
 	ram CartridgeResetMarker, 4
 	ram BuildStampWork, 508

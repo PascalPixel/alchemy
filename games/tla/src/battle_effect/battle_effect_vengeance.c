@@ -1926,13 +1926,14 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             FILL_GRADIENT(row, i, brightness, color);
         }
         // From COATLICUE_SILHOUETTE_TICK to the flare every sprite colour is one cyan, brightening:
-        // her silhouette.
+        // her silhouette. Green starts at level 14 and rises a level every two ticks, blue at 29
+        // and a level a tick.
         if ((Uint32)(tick - COATLICUE_SILHOUETTE_TICK)
             <= COATLICUE_FLARE_TICK - 1 - COATLICUE_SILHOUETTE_TICK)
         {
             Sint32  green = (tick - COATLICUE_SILHOUETTE_TICK) / 2 + 14;
             Uint16 *dest  = (Uint16 *)OBJ_PLTT;
-            Sint32  blue  = tick - 253;
+            Sint32  blue  = tick - (COATLICUE_SILHOUETTE_TICK - 29);
             Uint32  color;
 
             if (green > RGB_LEVEL_MAX)

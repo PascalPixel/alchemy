@@ -2185,7 +2185,7 @@ Sint16 ClearExtraCodeHeld     = 0;
 #undef TILE_GRID_FIRST_TILE
 #undef WORD
 // The password screen's grid of cell numbers, placed in .rodata after ClearGridTilemap
-// (graphics/clear/tilemap.list.s).
+// (graphics/clear/tilemap.list.tsv).
 const Uint8 ClearPasswordGrid[] = {
 #if LANGUAGE == LANGUAGE_JAPANESE
     // 20 cells a row; 99 is an empty cell

@@ -64,8 +64,6 @@ typedef enum ACTOR_SCRIPT_COMMAND
     SCRIPT_COMMAND_COUNT            = 49
 } ACTOR_SCRIPT_COMMAND;
 
-// Each command's brief says what the actor does when the script reaches it.
-
 // Mark label n, a jump's destination.
 #define SC_LABEL(n)          (Sint32)(0x80000000 | (n) << 16)
 // Name label n as a jump's destination; fdActorScriptFindLabel matches it with SC_LABEL(n) without
@@ -120,69 +118,77 @@ typedef enum ACTOR_SCRIPT_COMMAND
 #define SC_FLAG_ON(f)                 SCRIPT_COMMAND_FLAG_ON, (f)
 #define SC_FLAG_OFF(f)                SCRIPT_COMMAND_FLAG_OFF, (f)
 #define SC_FLAG_REV(f)                SCRIPT_COMMAND_FLAG_REV, (f)
-// Write v to work value w.
+// Set the actor's value w (an ACTOR_SCRIPT_VALUE) to v.
 #define SC_SET(w, v)                  SCRIPT_COMMAND_SET, (w), (v)
-// Add v to work value w.
+// Add v to the actor's value w.
 #define SC_ADD(w, v)                  SCRIPT_COMMAND_ADD, (w), (v)
-// Test whether work value w equals v.
+// Test whether the actor's value w equals v, for SC_IF.
 #define SC_CMP(w, v)                  SCRIPT_COMMAND_CMP, (w), (v)
 // Set the speed limit, in pixels a tick: SC_SPEED(0.8).
 #define SC_SPEED(speed)               SC_SET(SW_SPEED, toFIXED(speed))
 // Set the acceleration, in pixels a tick per tick.
 #define SC_ACCELERATION(acceleration) SC_SET(SW_ACCELERATION, toFIXED(acceleration))
+// One bounce: the actor squashes a quarter wider and an eighth shorter, then stretches back in
+// three steps, 10 ticks in all.
+#define SC_SQUASH_BOUNCE                                                                           \
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 4), SC_ADD(SW_SCALE_Y, toFIXED(1) / 8), SC_WAIT(2),           \
+        SC_ADD(SW_SCALE_X, toFIXED(1) / 8), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 16), SC_WAIT(2),      \
+        SC_ADD(SW_SCALE_X, toFIXED(1) / 16), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(2),     \
+        SC_ADD(SW_SCALE_X, toFIXED(1) / 16), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(4)
 
 // The leader's controls, one a movement mode: each runs every tick until the mode changes. Walk or
 // run on the field by the direction pad.
-#define SC_PLAYER                     SCRIPT_COMMAND_PLAYER
+#define SC_PLAYER           SCRIPT_COMMAND_PLAYER
 // Walk on the World Map by the direction pad.
-#define SC_WORLD                      SCRIPT_COMMAND_WORLD
+#define SC_WORLD            SCRIPT_COMMAND_WORLD
 // Climb a wall 8 pixels at a time by the direction pad.
-#define SC_KEYS                       SCRIPT_COMMAND_KEYS
+#define SC_KEYS             SCRIPT_COMMAND_KEYS
 // Cross a rope.
-#define SC_ROPE                       SCRIPT_COMMAND_ROPE
+#define SC_ROPE             SCRIPT_COMMAND_ROPE
 // Cross a tightrope.
-#define SC_TIGHTROPE                  SCRIPT_COMMAND_TIGHTROPE
+#define SC_TIGHTROPE        SCRIPT_COMMAND_TIGHTROPE
 // Move as sand (the Sand Psynergy).
-#define SC_SAND                       SCRIPT_COMMAND_SAND
+#define SC_SAND             SCRIPT_COMMAND_SAND
 // Sail the ship on a map.
-#define SC_SAIL                       SCRIPT_COMMAND_SAIL
+#define SC_SAIL             SCRIPT_COMMAND_SAIL
 // Sail the ship on the World Map.
-#define SC_WORLD_SAIL                 SCRIPT_COMMAND_WORLD_SAIL
+#define SC_WORLD_SAIL       SCRIPT_COMMAND_WORLD_SAIL
 // Fly the ship on the World Map.
-#define SC_WORLD_FLY                  SCRIPT_COMMAND_WORLD_FLY
+#define SC_WORLD_FLY        SCRIPT_COMMAND_WORLD_FLY
 // Move as sand on the World Map.
-#define SC_WORLD_SAND                 SCRIPT_COMMAND_WORLD_SAND
+#define SC_WORLD_SAND       SCRIPT_COMMAND_WORLD_SAND
 // Hover over what lies below (the Hover Psynergy).
-#define SC_HOVER                      SCRIPT_COMMAND_HOVER
+#define SC_HOVER            SCRIPT_COMMAND_HOVER
 // Walk at one pace, a pixel a tick whatever the keys.
-#define SC_WALK                       SCRIPT_COMMAND_WALK
-// Check the configured keys and go on.
-#define SC_KEY_COUNT                  SCRIPT_COMMAND_KEY_COUNT
+#define SC_WALK             SCRIPT_COMMAND_WALK
+// Answer the menu, examine and shortcut keys the player has set (fdCheckConfiguredKeys), then go
+// on.
+#define SC_KEY_COUNT        SCRIPT_COMMAND_KEY_COUNT
 
 // Release the actor and its sprites.
-#define SC_RELEASE                    SCRIPT_COMMAND_RELEASE
+#define SC_RELEASE          SCRIPT_COMMAND_RELEASE
 // Switch the sprites to animation v.
-#define SC_ANIMATION(v)               SCRIPT_COMMAND_ANIMATION, (v)
+#define SC_ANIMATION(v)     SCRIPT_COMMAND_ANIMATION, (v)
 // Skip operand v.
-#define SC_NOP(v)                     SCRIPT_COMMAND_NOP, (v)
+#define SC_NOP(v)           SCRIPT_COMMAND_NOP, (v)
 // Play sound n.
-#define SC_SE(n)                      SCRIPT_COMMAND_SE, (n)
+#define SC_SE(n)            SCRIPT_COMMAND_SE, (n)
 // Play sound n if the actor is in the camera's view.
-#define SC_SE_IN_VIEW(n)              SCRIPT_COMMAND_SE_IN_VIEW, (n)
+#define SC_SE_IN_VIEW(n)    SCRIPT_COMMAND_SE_IN_VIEW, (n)
 // Continue in another script.
-#define SC_GOTO(script)               SCRIPT_COMMAND_GOTO, (Sint32)(script)
+#define SC_GOTO(script)     SCRIPT_COMMAND_GOTO, (Sint32)(script)
 // Hide the sprites (ACTOR_SPRITE_NONE).
-#define SC_HIDE_SPRITES               SCRIPT_COMMAND_HIDE_SPRITES
+#define SC_HIDE_SPRITES     SCRIPT_COMMAND_HIDE_SPRITES
 // Show one sprite (ACTOR_SPRITE_ONE).
-#define SC_SHOW_SPRITE                SCRIPT_COMMAND_SHOW_SPRITE
+#define SC_SHOW_SPRITE      SCRIPT_COMMAND_SHOW_SPRITE
 // Call fn with the actor each tick until it returns zero.
-#define SC_CALL(fn)                   SCRIPT_COMMAND_CALL, (Sint32)(fn)
+#define SC_CALL(fn)         SCRIPT_COMMAND_CALL, (Sint32)(fn)
 // Follow the watched actor with the camera, keeping the view in the room's bounds.
-#define SC_CAMERA_IN_BOUNDS           SCRIPT_COMMAND_CAMERA_IN_BOUNDS
+#define SC_CAMERA_IN_BOUNDS SCRIPT_COMMAND_CAMERA_IN_BOUNDS
 // Move toward (x, z) at the same height.
-#define SC_MOVE_XZ(x, z)              SCRIPT_COMMAND_MOVE_XZ, toFIXED(x), toFIXED(z)
+#define SC_MOVE_XZ(x, z)    SCRIPT_COMMAND_MOVE_XZ, toFIXED(x), toFIXED(z)
 
-// The work values SC_SET, SC_ADD and SC_CMP name.
+// The values of an actor SC_SET, SC_ADD and SC_CMP reach, each a field of ACTOR.
 typedef enum ACTOR_SCRIPT_VALUE
 {
     SW_SCRIPT            = 0,

@@ -246,7 +246,6 @@ void                 scAnkohlRuinsRaiseFirstSand(void);
 void                 scAnkohlRuinsRaiseSecondSand(void);
 void                 scAnkohlRuinsSlideGreatFace(void);
 
-// Whether the game flag is set.
 static inline Sint32 scAnkohlRuinsFlagCheck(Sint32 flag)
 {
     return syGameFlagGet(flag);
@@ -260,6 +259,7 @@ static inline Sint32 scAnkohlRuinsFlagCheck(Sint32 flag)
 #define EFFECT_SPRITE_PRIORITY
 #include "shared/field_effect_spawn.c"
 
+// The sand rooms' rising sand: its level, and the masks that trim its edge.
 ANKOHL_RUINS_SPR_STATE AnkohlRuinsSand BSS_DATA ALIGNED(16);
 
 const SCENE_ENTRANCE                           *scGetEntrances(void)
@@ -309,8 +309,7 @@ void scAnkohlRuinsJumpDownLedge(void)
     scFieldScriptSetExitRequest(ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTHWEST);
 }
 
-// Includes the shared fdEffectAdvanceMotion in this scene. Neither it nor its caller
-// scAnkohlRuinsLandFromFall exists in the Japanese scene.
+// The Japanese edition has no landing in a ring of dust, nor the effect update it uses.
 #if PIT_FALL_DUST_LANDING
 #    include "../field/field_effect_advance_motion.c"
 #endif
@@ -1593,6 +1592,10 @@ struct ANKOHL_RUINS_SPR_STATE;
 void   scAnkohlRuinsFlowWithSand(void);
 void   scAnkohlRuinsLandFromFall(void);
 
+// Sets up the room the party comes into: what Move and Whirlwind have done stays done, the great
+// face rests where it slid, the fourth floor's sand slope stands and the half pushed through the
+// gap drops in, the sand flows, the sand rooms' sand stands at its level, and the Left Prong
+// sparkles.
 Sint32 scInit(Sint32 unused)
 {
     MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;

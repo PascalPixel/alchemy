@@ -440,8 +440,7 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     {
         BATTLE_ACTION_RUN *savedPlan = plan;
 
-        // FAKEMATCH(dead): plan cleared and restored under tests that do
-        // * nothing.
+        // FAKEMATCH(dead): plan cleared and restored under tests that do nothing.
         if (view)
             plan = NULL;
         if (view)
@@ -482,9 +481,11 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     critical  = plan->targetCritical[0];
     missed    = plan->targetMultiplier[0] == 0;
 
-    // The run up: as long as the attacker's POSE_LEAP, with its class's hop height.
+    // The run up lasts as long as the first picture of the attacker's POSE_LEAP, with the hop its
+    // battle sprite gives.
     animation = btActorGetSprite(btObjectGet(plan->unitId)->actor, 0);
-    ticks     = fdSpriteAnimationSumCommandLengthsStub(animation->entries[0]->animationId, 2, 1);
+    ticks =
+        fdSpriteAnimationSumCommandLengthsStub(animation->entries[0]->animationId, POSE_LEAP, 1);
     btMotionApproachTarget(
         state.effect.user, state.effect.targets[0], ticks, toFIXED(btSpriteGetAttackHop(unit->id)));
     fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor, ANIM_STEP_NORMAL);
@@ -623,7 +624,8 @@ UNUSED Sint32 btStagingRunPlainAttack(BATTLE_ACTION_RUN *input, Sint32 flags)
 
     missed    = flags & PLAIN_ATTACK_MISSED;
     animation = btActorGetSprite(btObjectGet(savedInput->unitId)->actor, 0);
-    ticks     = fdSpriteAnimationSumCommandLengthsStub(animation->entries[0]->animationId, 2, 1);
+    ticks =
+        fdSpriteAnimationSumCommandLengthsStub(animation->entries[0]->animationId, POSE_LEAP, 1);
     btMotionApproachTarget(state.effect.user, savedInput->targetIds[0], ticks, 0);
     fdActorSetAnimationSpeedStub(btObjectGet(state.effect.user)->actor, ANIM_STEP_NORMAL);
     btObjectGet(savedInput->targetIds[0]);
@@ -666,9 +668,9 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
     Sint32                   targetYaw;
 
     // The camera turns to the user's side, and the user raises the item. XXX (no evidence): whether
-    // > 4 is a slip for > ALLY_MAX; only Jenna, Sheba and Piers would take the enemies' view, and
-    // none of them fights here.
-    if (plan->unitId > 4)
+    // > FELIX is a slip for > ALLY_MAX; only Jenna, Sheba and Piers would take the enemies' view,
+    // and none of them fights in this game.
+    if (plan->unitId > FELIX)
         targetYaw = YAW_ENEMY_ACTION;
     else
         targetYaw = YAW_PARTY_ACTION;
@@ -782,22 +784,22 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan, Sint32 unused, BATTLE_ACTION *s
 // plain.
 UNREAD_RESULT btObjectSetColorMode(ACTOR *actor, Sint32 colorMode)
 {
-    Sint32          recordIndex = 0;
+    Sint32          spriteIndex = 0;
     Sint32          childIndex;
     Sint32          entryCount;
-    SPR            *record;
+    SPR            *sprite;
     SPR_ANIMATION  *child;
     SPR_ANIMATION **children;
     Uint8           lastPictureMask = SPRITE_PICTURE_NONE;
     Uint8           prevPicture;
 
-    for (; (record = btActorGetSprite(actor, recordIndex)) != NULL; recordIndex++)
+    for (; (sprite = btActorGetSprite(actor, spriteIndex)) != NULL; spriteIndex++)
     {
-        children         = &record->entries[1];
-        child            = record->entries[0];
+        children         = &sprite->entries[1];
+        child            = sprite->entries[0];
         prevPicture      = child->picture;
         child->picture   = prevPicture | lastPictureMask;
-        entryCount       = record->count;
+        entryCount       = sprite->count;
         child->colorMode = colorMode;
         for (childIndex = 1; childIndex < entryCount; childIndex++)
         {
@@ -814,7 +816,7 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
 {
     BATTLE_STAGING_STATE     state;
     BATTLE_BACKGROUND_STATE *view = BattleBackgroundStateWork;
-    ACTOR                   *object;
+    ACTOR                   *caster;
     Sint32                   isDjinni;
     Sint32                   targetIndex;
 
@@ -855,9 +857,9 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
         state.effect.prelude = 1;
     btHighlightSetModes(0, HIGHLIGHT_OFF);
     mnPartyStatusDrawStub(BattleStateWork->partyStatus & ~PARTY_STATUS_SHOW_PP);
-    object = btObjectGet(state.effect.user)->actor;
-    fdActorSelectAnimationStub(object, POSE_CAST);
-    fdActorSetAnimationSpeedStub(object, ANIM_STEP_NORMAL);
+    caster = btObjectGet(state.effect.user)->actor;
+    fdActorSelectAnimationStub(caster, POSE_CAST);
+    fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL);
     sySoundPlayStub(SE_CAST);
     if (mode & CAST_ENEMY)
         btElementGlowPlay(state.effect.user, plan->element, GLOW_STREAKS, 0);
@@ -906,7 +908,7 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
             btBackgroundRestorePalette();
         }
         btPlaybackWaitForReady();
-        fdActorSelectAnimationStub(object, POSE_STANDING);
+        fdActorSelectAnimationStub(caster, POSE_STANDING);
         for (targetIndex = 0; targetIndex != state.effect.targetCount; targetIndex++)
             btMotionReturnToSpot(state.effect.targets[targetIndex]);
     }
@@ -975,7 +977,7 @@ void btObjectRemoveFromLists(Sint32 unitId)
     return;
 
 removed:
-    // Free the letter that told the enemy apart from others of its class.
+    // Free the letter that told the enemy apart from others of its kind.
     btEnemyReleaseNameLetter(unitId);
     for (i = 0; i < BATTLE_ACTION_CAPACITY; i++)
     {
@@ -987,37 +989,37 @@ removed:
 // Shows a downed unit: a party member lies down; an enemy turns grey and dissolves a dot at a time.
 void btMotionShowDowned(Sint32 unitId)
 {
-    void          *records[4];
+    void          *sprites[4];
     UNIT          *unit;
-    SPR           *record;
+    SPR           *sprite;
     SPR_ANIMATION *entry;
-    Sint32         recordCount;
+    Sint32         spriteCount;
 
     unit = gmUnitGetStub(unitId);
-    for (recordCount = 0; (record = btActorGetSprite(btObjectGet(unitId)->actor, recordCount)) != 0;
-         recordCount++)
+    for (spriteCount = 0; (sprite = btActorGetSprite(btObjectGet(unitId)->actor, spriteCount)) != 0;
+         spriteCount++)
     {
         if (unit->side != BATTLE_SIDE_ENEMY)
-            fdSpriteStartAnimationStub(record, POSE_PARTY_HELD);
+            fdSpriteStartAnimationStub(sprite, POSE_PARTY_HELD);
         else
-            fdSpriteStartAnimationStub(record, POSE_ENEMY_DOWN);
+            fdSpriteStartAnimationStub(sprite, POSE_ENEMY_DOWN);
     }
 
     if (unit->side == BATTLE_SIDE_ENEMY)
     {
-        for (recordCount = 0;
-             (record = btActorGetSprite(btObjectGet(unitId)->actor, recordCount)) != 0;
-             recordCount++)
+        for (spriteCount = 0;
+             (sprite = btActorGetSprite(btObjectGet(unitId)->actor, spriteCount)) != 0;
+             spriteCount++)
         {
-            entry                = record->entries[0];
-            records[recordCount] = record;
+            entry                = sprite->entries[0];
+            sprites[spriteCount] = sprite;
             entry->colorMode     = SPRITE_COLOR_GREY;
             entry->picture       = SPRITE_PICTURE_NONE;
         }
         sySynch(4);
         btObjectRemoveFromLists(unitId);
         // The whole dissolve, over 32 ticks.
-        fdSpriteDissolveRunManyStub((Uint8 **)records, recordCount);
+        fdSpriteDissolveRunManyStub((Uint8 **)sprites, spriteCount);
         btObjectMarkForRelease(unitId);
     }
 }

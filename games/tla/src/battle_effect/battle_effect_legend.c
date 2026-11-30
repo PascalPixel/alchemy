@@ -1,4 +1,5 @@
-// Legend, and the Bramble, Frost, Flame and Thunder Cards. Part of battle_effect.c.
+// Legend, the Bramble, Frost, Flame and Thunder Cards, and the Sleep, Baffle, Death and Sword
+// Cards' entries into their own body. Part of battle_effect.c.
 
 // Legend's sparks, and the cards', are the first LEGEND_SPARK_COUNT of EXTRA_PARTICLES, 128 for
 // each of Legend's swords; they bounce once on the ground at SPARK_GROUND_Y.
@@ -33,8 +34,10 @@
 // and beside the target.
 #define LEGEND_SWORD_FALL_TICKS     12
 #define LEGEND_SWORD_START_DISTANCE 80
-// with one sword; each further one adds an interval
+// Legend's length with one sword, up to LEGEND_SWORDS_MAX of them as the variant grows; each
+// further sword adds LEGEND_SWORD_INTERVAL.
 #define LEGEND_TICKS                86
+#define LEGEND_SWORDS_MAX           3
 
 // Legend, Excalibur's unleash: a fan of flames opens over the target until the first sword falls,
 // while a rune, mirrored from one corner, rises and turns behind it. Then one sword for each step
@@ -52,7 +55,7 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
     SCREEN_POINT         start;
     SCREEN_POINT         target;
     MODEL_TEXTURE        texture;
-    PARTICLE            *step;
+    PARTICLE            *particle;
     Sint32               i;
     Sint32               j;
     Uint8               *cells = RamMapMetatileBuffer;
@@ -92,14 +95,14 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
             else
                 start.x = target.x - LEGEND_SWORD_START_DISTANCE;
             start.y = target.y - LEGEND_SWORD_START_DISTANCE;
-            for (i = 0; i != 3; i++)
+            for (i = 0; i != LEGEND_SWORDS_MAX; i++)
             {
-                step            = &state->particles[i];
-                step->x         = start.x * (toFIXED(1) / 2);
-                step->y         = toFIXED(start.y);
-                step->velocityX = (target.x - start.x) * (toFIXED(1) / 32);
-                step->velocityY = (target.y - start.y) * (toFIXED(1) / 16);
-                step->variant   = 0;
+                particle            = &state->particles[i];
+                particle->x         = start.x * (toFIXED(1) / 2);
+                particle->y         = toFIXED(start.y);
+                particle->velocityX = (target.x - start.x) * (toFIXED(1) / 32);
+                particle->velocityY = (target.y - start.y) * (toFIXED(1) / 16);
+                particle->variant   = 0;
             }
             EFFECT_FREE_PARTICLES(i, EXTRA_PARTICLES, LEGEND_SPARK_COUNT);
         }
@@ -107,7 +110,7 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
         // The swords, one each LEGEND_SWORD_INTERVAL ticks.
         for (i = 0; i != args->variant + 1; i++)
         {
-            step = &state->particles[i];
+            particle = &state->particles[i];
             if (frame == i * LEGEND_SWORD_INTERVAL + LEGEND_SWORD_SOUND_TICK)
                 sySoundPlayStub(SE_POWER_UP);
 
@@ -141,46 +144,46 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
             // The sword falls, faster each tick, until it sticks in the ground.
             if (frame >= i * LEGEND_SWORD_INTERVAL + LEGEND_SWORD_FALL_TICK)
             {
-                Sint32 x      = FIXED_INTEGER_PART(step->x) - LEGEND_SWORD_WIDTH / 2;
-                Sint32 y      = FIXED_INTEGER_PART(step->y) - 50;
+                Sint32 x      = FIXED_INTEGER_PART(particle->x) - LEGEND_SWORD_WIDTH / 2;
+                Sint32 y      = FIXED_INTEGER_PART(particle->y) - 50;
                 Sint32 height = LEGEND_SWORD_HEIGHT;
 
                 if (y > SPARK_GROUND_Y - LEGEND_SWORD_HEIGHT)
                     height = SPARK_GROUND_Y - y;
                 draw[0](
                     canvas, state->sheet + LEGEND_BLADE_PICTURES, x, y, LEGEND_SWORD_WIDTH, height);
-                if (step->variant <= LEGEND_SWORD_FALL_TICKS)
+                if (particle->variant <= LEGEND_SWORD_FALL_TICKS)
                 {
-                    step->x         += step->velocityX;
-                    step->y         += step->velocityY;
-                    step->velocityX += (target.x - start.x) * (toFIXED(1) / 128);
-                    step->velocityY += (target.y - start.y) * (toFIXED(1) / 64);
+                    particle->x         += particle->velocityX;
+                    particle->y         += particle->velocityY;
+                    particle->velocityX += (target.x - start.x) * (toFIXED(1) / 128);
+                    particle->velocityY += (target.y - start.y) * (toFIXED(1) / 64);
                 }
-                step->variant++;
+                particle->variant++;
             }
         }
 
         // The sparks bounce on the ground.
         for (i = 0; i != LEGEND_SPARK_COUNT; i++)
         {
-            step = &EXTRA_PARTICLES[i];
-            if (step->variant >= 0)
+            particle = &EXTRA_PARTICLES[i];
+            if (particle->variant >= 0)
             {
-                Sint32 size = (step->variant >> 2) + 1;
+                Sint32 size = (particle->variant >> 2) + 1;
 
                 EFFECT_DRAW_MOTE(draw[0],
                                  canvas,
                                  graphics,
-                                 FIXED_INTEGER_PART(step->x),
-                                 FIXED_INTEGER_PART(step->y),
+                                 FIXED_INTEGER_PART(particle->x),
+                                 FIXED_INTEGER_PART(particle->y),
                                  size);
-                if (step->y > toFIXED(SPARK_GROUND_Y))
+                if (particle->y > toFIXED(SPARK_GROUND_Y))
                 {
-                    step->y         = toFIXED(SPARK_GROUND_Y);
-                    step->velocityY = -step->velocityY / 2;
+                    particle->y         = toFIXED(SPARK_GROUND_Y);
+                    particle->velocityY = -particle->velocityY / 2;
                 }
-                btParticleAdvanceWithGravity2D(step, 62, toFIXED(1) / 4);
-                step->variant--;
+                btParticleAdvanceWithGravity2D(particle, 62, toFIXED(1) / 4);
+                particle->variant--;
             }
         }
 
@@ -204,17 +207,17 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
             if (frame >= 16 && frame <= 107)
             {
                 Sint32 height = frame * 2 - 96;
-                Sint32 alpha  = 0;
+                Sint32 shade  = 0;
 
                 scale         = frame * (toFIXED(1) / 8) - toFIXED(2);
                 if (height > -48)
                     height = -48;
                 // It fades from 60 ticks after the last sword sets out, four levels a tick.
                 if (frame >= args->variant * LEGEND_SWORD_INTERVAL + 60)
-                    alpha = -((frame - args->variant * LEGEND_SWORD_INTERVAL) * 4 + -240);
+                    shade = -((frame - args->variant * LEGEND_SWORD_INTERVAL) * 4 + -240);
                 if (scale > toFIXED(2))
                     scale = toFIXED(2);
-                model->shade = alpha;
+                model->shade = shade;
                 syInitMatrix();
                 syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 syTranslate(INTtoFIXED(start.x - 128), toFIXED(height), 0);
@@ -238,14 +241,14 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
                 if (frame >= i * LEGEND_SWORD_INTERVAL + LEGEND_SWORD_FALL_TICK)
                 {
                     Sint32 age   = frame - i * LEGEND_SWORD_INTERVAL - LEGEND_SWORD_FALL_TICK;
-                    Sint32 alpha = -MODEL_SHADE_INVISIBLE - age * 8;
+                    Sint32 shade = -MODEL_SHADE_INVISIBLE - age * 8;
 
-                    if (alpha > 0)
-                        alpha = 0;
-                    if (alpha > MODEL_SHADE_INVISIBLE)
+                    if (shade > 0)
+                        shade = 0;
+                    if (shade > MODEL_SHADE_INVISIBLE)
                     {
                         scale        = age * LEGEND_FIRE_RING_GROWTH + toFIXED(1) / 2;
-                        model->shade = alpha;
+                        model->shade = shade;
                         syInitMatrix();
                         syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                         syTranslate(INTtoFIXED(start.x - 128), -toFIXED(48), 0);
@@ -336,6 +339,12 @@ void btEffectRunThunderCard(BATTLE_EFFECT_PARM *args)
 #define CARD_STRIKE_TIMERS         CARD_PIECES
 #define CARD_SPARKS_PER_TARGET     64
 #define CARD_STRIKE_SPARKS         16
+// Each target is struck every CARD_STRIKE_INTERVAL ticks.
+#define CARD_STRIKE_INTERVAL       5
+// The Bramble Card's vines and the Thunder Card's bolts, one from each of the card's corners, each
+// one of the three streak pictures.
+#define CARD_STREAKS               4
+#define CARD_STREAK_PICTURES       3
 
 // The card rises and grows for CARD_RISE_TICKS ticks, then shows its picture; from CARD_SHRINK_TICK
 // it rises faster and shrinks away. It swings from side to side once every 96 ticks as it rises,
@@ -503,14 +512,14 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     aim.y = targets[member].y + (syRandom() & 63) + 32;
                 if (frame < CARD_SHRINK_TICK)
                 {
-                    PARTICLE *step  = &state->particles[frame % CARD_PIECES];
+                    PARTICLE *piece  = &state->particles[frame % CARD_PIECES];
 
-                    step->x         = card.x * (toFIXED(1) / 2);
-                    step->y         = toFIXED(card.y);
-                    step->velocityX = (aim.x - card.x) * (toFIXED(1) / 32);
-                    step->velocityY = (aim.y - card.y) * (toFIXED(1) / 32);
-                    step->z         = CARD_SHARD_TUMBLE_SPEED;
-                    step->variant   = 0;
+                    piece->x         = card.x * (toFIXED(1) / 2);
+                    piece->y         = toFIXED(card.y);
+                    piece->velocityX = (aim.x - card.x) * (toFIXED(1) / 32);
+                    piece->velocityY = (aim.y - card.y) * (toFIXED(1) / 32);
+                    piece->z         = CARD_SHARD_TUMBLE_SPEED;
+                    piece->variant   = 0;
                 }
             }
 
@@ -519,11 +528,11 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // The shards tumble through their three cells, bounce and slow.
                 for (i = 0; i != CARD_PIECES; i++)
                 {
-                    PARTICLE *step = &state->particles[i];
+                    PARTICLE *piece = &state->particles[i];
 
-                    if (step->variant >= 0 && step->variant < CARD_SHARD_TUMBLE_END)
+                    if (piece->variant >= 0 && piece->variant < CARD_SHARD_TUMBLE_END)
                     {
-                        Sint32 cell = i % 5 * 3 + step->variant / SHARD_TURN % 3;
+                        Sint32 cell = i % 5 * 3 + piece->variant / SHARD_TURN % 3;
 
                         // UB: a fifth of the shards (i % 5 == 4) take cells 12 to 14, past the end
                         // of PrismShardPictures' twelve; the heights read there are 0, so they draw
@@ -534,16 +543,16 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             draw[0](canvas,
                                     state->sheet + PrismShardPictures[cell] + ELEMENT_CARDS_PICTURES
                                         + CRYSTAL_SHARD_PICTURES,
-                                    FIXED_INTEGER_PART(step->x) - PrismShardWidths[cell] / 2,
-                                    FIXED_INTEGER_PART(step->y) - PrismShardHeights[cell] / 2,
+                                    FIXED_INTEGER_PART(piece->x) - PrismShardWidths[cell] / 2,
+                                    FIXED_INTEGER_PART(piece->y) - PrismShardHeights[cell] / 2,
                                     PrismShardWidths[cell],
                                     PrismShardHeights[cell]);
-                        btParticleAdvanceWithGravity2D(step, PARTICLE_DAMPING_NONE, 0);
-                        if (step->y > toFIXED(CARD_GROUND_Y))
-                            step->velocityY = -step->velocityY / 2;
-                        step->variant += step->z;
-                        if (step->z > 1 && (frame & 1))
-                            step->z--;
+                        btParticleAdvanceWithGravity2D(piece, PARTICLE_DAMPING_NONE, 0);
+                        if (piece->y > toFIXED(CARD_GROUND_Y))
+                            piece->velocityY = -piece->velocityY / 2;
+                        piece->variant += piece->z;
+                        if (piece->z > 1 && (frame & 1))
+                            piece->z--;
                     }
                 }
             }
@@ -552,28 +561,28 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // The smoke flies to the ground and plays its six cells.
                 for (i = 0; i != CARD_PIECES; i++)
                 {
-                    PARTICLE *step = &state->particles[i];
+                    PARTICLE *piece = &state->particles[i];
 
-                    if (step->variant >= 0)
+                    if (piece->variant >= 0)
                     {
-                        if (step->variant > 1)
+                        if (piece->variant > 1)
                             draw[0](canvas,
                                     state->sheet + ELEMENT_CARDS_PICTURES
-                                        + step->variant / 4 * PICTURE_BYTES(SMOKE_PUFF),
-                                    FIXED_INTEGER_PART(step->x) - 12,
-                                    FIXED_INTEGER_PART(step->y) - 24,
+                                        + piece->variant / 4 * PICTURE_BYTES(SMOKE_PUFF),
+                                    FIXED_INTEGER_PART(piece->x) - 12,
+                                    FIXED_INTEGER_PART(piece->y) - 24,
                                     SMOKE_PUFF_WIDTH,
                                     SMOKE_PUFF_HEIGHT);
-                        step->x += step->velocityX;
-                        step->y += step->velocityY;
-                        if (step->y > toFIXED(CARD_GROUND_Y))
+                        piece->x += piece->velocityX;
+                        piece->y += piece->velocityY;
+                        if (piece->y > toFIXED(CARD_GROUND_Y))
                         {
-                            step->y         = toFIXED(CARD_GROUND_Y);
-                            step->velocityY = 0;
+                            piece->y         = toFIXED(CARD_GROUND_Y);
+                            piece->velocityY = 0;
                         }
-                        step->variant++;
-                        if (step->variant == SMOKE_PUFF_TICKS)
-                            step->variant = -1;
+                        piece->variant++;
+                        if (piece->variant == SMOKE_PUFF_TICKS)
+                            piece->variant = -1;
                     }
                 }
             }
@@ -596,14 +605,14 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             for (i = 0; i != args->targetCount; i++)
             {
-                PARTICLE *step = &state->particles[CARD_STRIKE_TIMERS + i];
+                PARTICLE *timer = &state->particles[CARD_STRIKE_TIMERS + i];
 
-                if (--step->variant == 0)
+                if (--timer->variant == 0)
                 {
                     Sint32 burst;
                     Sint32 j;
 
-                    step->variant     = 5;
+                    timer->variant    = CARD_STRIKE_INTERVAL;
                     state->shakeFrame = 4;
                     if (mode == CARD_FROST)
                         sySoundPlayStub(SE_HEAVY_IMPACT);
@@ -690,13 +699,13 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if ((mode == CARD_THUNDER || mode == CARD_BRAMBLE)
             && (frame >= CARD_RISE_TICKS && frame <= 111))
         {
-            Sint32 alpha = 0;
+            Sint32 shade = 0;
 
             if (mode == CARD_THUNDER && frame >= CARD_SHRINK_TICK)
-                alpha = frame * -4 + 384;
+                shade = frame * -4 + 384;
             texture.logWidth  = 5;
             texture.logHeight = 7;
-            model->shade      = alpha;
+            model->shade      = shade;
             model->texture    = &texture;
             model->mesh       = BattleEffectColumnMesh;
             model->vertices   = vertices;
@@ -704,25 +713,25 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 // The vines sway, each from its own phase.
                 model->kind = MODEL_SHADED;
-                if (frame == 48)
+                if (frame == CARD_RISE_TICKS)
                 {
                     Sint32 first = syRandom();
 
-                    for (i = 0; i != 4; i++)
+                    for (i = 0; i != CARD_STREAKS; i++)
                     {
-                        PARTICLE *step  = &state->particles[i];
+                        PARTICLE *streak  = &state->particles[i];
 
-                        step->velocityY = i * (TRIG_TURN / 8);
-                        step->z =
-                            (first + i) % 3 * PICTURE_BYTES(CARD_STREAK) + PICTURE_BYTES(CARD);
+                        streak->velocityY = i * (TRIG_TURN / 8);
+                        streak->z = (first + i) % CARD_STREAK_PICTURES * PICTURE_BYTES(CARD_STREAK)
+                                  + PICTURE_BYTES(CARD);
                     }
                 }
-                for (i = 0; i != 4; i++)
+                for (i = 0; i != CARD_STREAKS; i++)
                 {
-                    PARTICLE *step = &state->particles[i];
+                    PARTICLE *streak = &state->particles[i];
 
-                    step->velocityZ =
-                        sySin(step->velocityY + frame * (TRIG_TURN / 64)) / CARD_VINE_SWAY
+                    streak->velocityZ =
+                        sySin(streak->velocityY + frame * (TRIG_TURN / 64)) / CARD_VINE_SWAY
                         + CARD_VINE_ANGLE;
                 }
             }
@@ -734,35 +743,35 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     Sint32 first = syRandom();
 
-                    for (i = 0; i != 4; i++)
+                    for (i = 0; i != CARD_STREAKS; i++)
                     {
-                        PARTICLE *step  = &state->particles[i];
+                        PARTICLE *streak  = &state->particles[i];
 
-                        step->velocityZ = (syRandom() & 8191) + 8096;
-                        step->z =
-                            (first + i) % 3 * PICTURE_BYTES(CARD_STREAK) + ELEMENT_CARDS_PICTURES;
+                        streak->velocityZ = (syRandom() & 8191) + 8096;
+                        streak->z = (first + i) % CARD_STREAK_PICTURES * PICTURE_BYTES(CARD_STREAK)
+                                  + ELEMENT_CARDS_PICTURES;
                     }
                 }
             }
-            for (i = 0; i != 4; i++)
+            for (i = 0; i != CARD_STREAKS; i++)
             {
                 state->particles[i].x = ((Sint16 *)vertices)[(i & 3) * 4];
                 state->particles[i].y = ((Sint16 *)vertices)[(i & 3) * 4 + 1];
             }
-            for (i = 0; i != 4; i++)
+            for (i = 0; i != CARD_STREAKS; i++)
             {
-                PARTICLE *step = &state->particles[i];
+                PARTICLE *streak = &state->particles[i];
 
-                texture.pixels = state->sheet + step->z;
+                texture.pixels   = state->sheet + streak->z;
                 syInitMatrix();
                 // Each vine or bolt stands 4 pixels across from its corner.
-                syTranslate(INTtoFIXED(step->x + 4 - CANVAS_SIZE / 2),
-                            INTtoFIXED(step->y - CANVAS_SIZE / 2),
+                syTranslate(INTtoFIXED(streak->x + 4 - CANVAS_SIZE / 2),
+                            INTtoFIXED(streak->y - CANVAS_SIZE / 2),
                             0);
                 syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 if (args->side == EFFECT_SIDE_PARTY)
                     syRotY(DEGtoANG(180));
-                syRotZ(step->velocityZ);
+                syRotZ(streak->velocityZ);
                 if (mode == CARD_BRAMBLE)
                 {
                     Sint32 length = frame * (toFIXED(1) / 8) - toFIXED(6);
@@ -787,11 +796,11 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // The sparks bounce on the ground.
         for (i = 0; i != LEGEND_SPARK_COUNT; i++)
         {
-            PARTICLE *step = &EXTRA_PARTICLES[i];
+            PARTICLE *spark = &EXTRA_PARTICLES[i];
 
-            if (step->variant >= 0)
+            if (spark->variant >= 0)
             {
-                Sint32 size = step->variant >> 3;
+                Sint32 size = spark->variant >> 3;
                 Sint32 j;
 
                 if (mode == CARD_BRAMBLE || mode == CARD_THUNDER)
@@ -803,19 +812,19 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     EFFECT_DRAW_MOTE(draw[0],
                                      canvas,
                                      graphics,
-                                     FIXED_INTEGER_PART(step->x),
-                                     FIXED_INTEGER_PART(step->y),
+                                     FIXED_INTEGER_PART(spark->x),
+                                     FIXED_INTEGER_PART(spark->y),
                                      size);
-                    if (step->y > toFIXED(SPARK_GROUND_Y))
+                    if (spark->y > toFIXED(SPARK_GROUND_Y))
                     {
-                        step->y         = toFIXED(SPARK_GROUND_Y);
-                        step->velocityY = -step->velocityY / 2;
+                        spark->y         = toFIXED(SPARK_GROUND_Y);
+                        spark->velocityY = -spark->velocityY / 2;
                     }
-                    btParticleAdvanceWithGravity2D(step,
+                    btParticleAdvanceWithGravity2D(spark,
                                                    ElementCardsSparkMotions[mode].damping,
                                                    ElementCardsSparkMotions[mode].gravity);
                 }
-                step->variant--;
+                spark->variant--;
             }
         }
         btCameraShake(4, 4);
@@ -866,6 +875,7 @@ void btEffectRunSwordCard(BATTLE_EFFECT_PARM *args)
 #undef LEGEND_SWORD_FALL_TICKS
 #undef LEGEND_SWORD_START_DISTANCE
 #undef LEGEND_TICKS
+#undef LEGEND_SWORDS_MAX
 #undef CARD_STREAK_WIDTH
 #undef CARD_STREAK_HEIGHT
 #undef ELEMENT_CARDS_PICTURES
@@ -873,6 +883,9 @@ void btEffectRunSwordCard(BATTLE_EFFECT_PARM *args)
 #undef CARD_STRIKE_TIMERS
 #undef CARD_SPARKS_PER_TARGET
 #undef CARD_STRIKE_SPARKS
+#undef CARD_STRIKE_INTERVAL
+#undef CARD_STREAKS
+#undef CARD_STREAK_PICTURES
 #undef CARD_RISE_TICKS
 #undef CARD_SHRINK_TICK
 #undef CARD_TILT

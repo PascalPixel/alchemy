@@ -1,8 +1,10 @@
 #ifndef ALCHEMY_CALL_H
 #define ALCHEMY_CALL_H
 
-// The call layer of the scene files that have not yet moved to script_inline.h: Call1 to Call11
-// call a function with that many arguments, Value0 to Value4 return its int result.
+// Untyped calls for the scene scripts: Call1 to Call11 call a function with that many Sint32
+// arguments and drop its result, and Value0 to Value4 return it. A script reaches a routine this
+// way where it passes plain numbers to a routine typed otherwise, or one with no typed inline in
+// script_inline.h.
 
 #include "types.h"
 

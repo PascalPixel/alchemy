@@ -18,7 +18,7 @@ typedef enum ARROW_PHASE
     ARROW_BOW_SHRINKS = 5  // ends once the bow is gone
 } ARROW_PHASE;
 
-// Event of the Arrow, the field Psynergy of the unused ability "A??" (named here for the bow it
+// Each tick of the Arrow, the field Psynergy of the unused ability "A??" (named here for the bow it
 // draws and the arrow it looses): the bow and the flaming arrow.
 void fdPsynergyUpdateArrow(void)
 {
@@ -30,7 +30,7 @@ void fdPsynergyUpdateArrow(void)
     BOW_MOTION         *motion;
     EFFECT_SPR         *sprite;
     Sint32              pos[3];
-    Sint32              objectIndex;
+    Sint32              actorIndex;
     Sint32              i;
     Sint32              dx;
     Sint32              dz;
@@ -119,16 +119,16 @@ again:
                 state->timer = -1;
                 goto again;
             }
-            for (objectIndex = 0; objectIndex < FIELD_ACTOR_COUNT; objectIndex++)
+            for (actorIndex = 0; actorIndex < FIELD_ACTOR_COUNT; actorIndex++)
             {
-                actor = field->actors[objectIndex];
+                actor = field->actors[actorIndex];
                 if (actor != NULL && actor->script != NULL && (actor->collisionFlags & ACTOR_SOLID)
                     && actor != scene->caster
                     && fdPsynergyCheckOverlap(&motion->x, 2, &actor->x.fixed, actor->radius - 2)
                            >= 0)
                 {
                     state->done   = 1;
-                    state->result = objectIndex;
+                    state->result = actorIndex;
                     BOW_NEXT_PHASE(state);
                     goto again;
                 }

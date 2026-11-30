@@ -1,13 +1,13 @@
-// Mercury Lighthouse and its entrance: the lights that carry the leader over the pool
-// (mercury_lighthouse_pillar.c).
+// Mercury Lighthouse and its entrance: the lights that carry the leader over the pools
+// (mercury_lighthouse_pillar.c), made again when the party comes back from a battle.
 
 #include "system.h"
 
-// Sets up the lights for a floor whose pool is the metatile behavior region, keeping their state
-// for the pool's scripts. On an ordinary arrival the leader has no lights. When the party returns
-// to where it was, as after a battle, the column of light over the leader and the light under them
-// in the pool are made again.
-void scMercuryLighthouseRestoreLights(Sint32 region, MERCURY_LIGHTHOUSE_LIGHTS *lights)
+// Sets up the lights for a floor whose pools' water has the metatile behavior poolBehavior, keeping
+// their state for the pools' scripts. On an ordinary arrival the leader has no lights. When the
+// party returns to where it was, as after a battle, the column of light over the leader and the
+// light under them in the water are made again.
+void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LIGHTS *lights)
 {
     ACTOR             *actor;
     ACTOR             *light;
@@ -22,7 +22,7 @@ void scMercuryLighthouseRestoreLights(Sint32 region, MERCURY_LIGHTHOUSE_LIGHTS *
     if (flag == 0)
     {
         DMA_FILL32(flag, lights, sizeof(*lights));
-        lights->poolBehavior = region;
+        lights->poolBehavior = poolBehavior;
         return;
     }
     actor    = fdActorLookup(MainRoutineStateWork.leaderActorId);
@@ -54,7 +54,7 @@ void scMercuryLighthouseRestoreLights(Sint32 region, MERCURY_LIGHTHOUSE_LIGHTS *
     {
         lights->pillar = 0;
     }
-    if (metatile->behavior == region && lights->stepEffect != 0)
+    if (metatile->behavior == poolBehavior && lights->stepEffect != 0)
     {
         light =
             scFieldActorCreate(SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);

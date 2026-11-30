@@ -87,8 +87,9 @@ typedef enum TIAMAT_ANIMATION
 } TIAMAT_ANIMATION;
 
 // Fireballs rain on the targets and burn where they land while embers rise from the ground; then a
-// blast of fire sweeps across them and the screen flares white. Against a two-part enemy Tiamat
-// comes at its own size and stands 8 pixels further right and lower, with its sparks and breath.
+// blast of fire sweeps across them and the screen flares white. Against a two-part enemy Tiamat is
+// drawn at the formations' usual scale rather than its large one, and stands 8 pixels further right
+// and lower, with its sparks and breath.
 void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         origin;
@@ -96,7 +97,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
     void                *canvas;
     BATTLE_CAMERA       *camera;
     BATTLE_EFFECT_STATE *state;
-    Sint32               frame;
+    Sint32               tick;
     Uint8               *sheet;
     Sint32               i;
 
@@ -175,10 +176,10 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btEffectCreateSprites(DRAGON_FIRE_TIAMAT_SPRITES, SPRITE_TIAMAT, 2);
         }
 
-        for (frame = 0; frame != DRAGON_FIRE_TICKS; frame++)
+        for (tick = 0; tick != DRAGON_FIRE_TICKS; tick++)
         {
             // A or B skips to the flash.
-            if ((PerWork.repeat & (KEY_A | KEY_B)) && frame > 48 && frame < DRAGON_FIRE_FLASH_TICK)
+            if ((PerWork.repeat & (KEY_A | KEY_B)) && tick > 48 && tick < DRAGON_FIRE_FLASH_TICK)
             {
                 // What the breath would have done: Tiamat opens its jaws and the targets reel.
                 if (mode == DRAGON_FIRE_TIAMAT)
@@ -196,37 +197,37 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         args->targets[i], SPRITE_COLOR_RED_TINT, POSE_DAMAGE, TINT_KEEP, 0);
                     btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_HURL);
                 }
-                frame = DRAGON_FIRE_FLASH_TICK;
+                tick = DRAGON_FIRE_FLASH_TICK;
             }
             EFFECT_VIEW_FROM_CAMERA(camera);
-            if (frame == 178)
+            if (tick == 178)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
 
-            if (frame == DRAGON_FIRE_BREATH_TICK)
+            if (tick == DRAGON_FIRE_BREATH_TICK)
                 state->transferValue = CANVAS_FADE_HALF;
-            if (frame == DRAGON_FIRE_FLASH_END_TICK)
+            if (tick == DRAGON_FIRE_FLASH_END_TICK)
             {
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(2));
                 syWordsCopyEntry((void *)BG_PLTT,
                                  syResourceGetTableEntry(RESOURCE_EMBER_STREAK_SHEET),
                                  SHEET_PALETTE_BYTES);
             }
-            else if (frame >= DRAGON_FIRE_FLASH_TICK && frame < DRAGON_FIRE_FLASH_END_TICK)
+            else if (tick >= DRAGON_FIRE_FLASH_TICK && tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 EFFECT_SET_TRANSFER(
                     state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(DRAGON_FIRE_FLASH_LEVEL));
-                if (frame > 173)
+                if (tick > 173)
                     state->transferValue = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
                 btPaletteBrightenBgEntries(2, 2, 2);
             }
 
             // Embers rise from the ground.
-            if (frame >= 33 && frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick >= 33 && tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 Sint32 spawned = 0;
                 Sint32 limit   = 1;
 
-                if (frame > 103)
+                if (tick > 103)
                     limit = 8;
                 for (i = 0; i != DRAGON_FIRE_EMBERS; i++)
                 {
@@ -246,12 +247,12 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            // Sparks fly up from Tiamat's head.
-            if (frame >= 41 && frame < DRAGON_FIRE_BREATH_TICK)
+            // Sparks fly up from Tiamat's head, or in Dragon Driver from where the breath starts.
+            if (tick >= 41 && tick < DRAGON_FIRE_BREATH_TICK)
             {
                 Sint32 spawned = 0;
 
-                if (frame & 1)
+                if (tick & 1)
                 {
                     for (i = 0; i != DRAGON_FIRE_SPARKS; i++)
                     {
@@ -290,13 +291,13 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                 }
             }
-            if (frame == 48)
+            if (tick == 48)
                 sySoundPlayStub(SE_RUMBLE);
-            if (frame == DRAGON_FIRE_BREATH_TICK)
+            if (tick == DRAGON_FIRE_BREATH_TICK)
                 sySoundPlayStub(SE_CRASH);
 
             // Breath: puffs of fire thrown across the targets.
-            if (frame > DRAGON_FIRE_BREATH_TICK && frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick > DRAGON_FIRE_BREATH_TICK && tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 Sint32 spawned = 0;
 
@@ -337,7 +338,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            if (frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 for (i = 0; i != DRAGON_FIRE_BREATH; i++)
                 {
@@ -383,7 +384,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
 
             // Embers rise, then curve away.
-            if (frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 for (i = 0; i != DRAGON_FIRE_EMBERS; i++)
                 {
@@ -401,7 +402,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 size * 2);
                         ember->x += ember->velocityX * direction;
                         ember->y += ember->velocityY;
-                        if (frame > DRAGON_FIRE_BREATH_TICK)
+                        if (tick > DRAGON_FIRE_BREATH_TICK)
                         {
                             if (i & 1)
                                 ember->velocityX += -toFIXED(1) / 2;
@@ -419,20 +420,20 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            if (frame == DRAGON_FIRE_BREATH_TICK)
+            if (tick == DRAGON_FIRE_BREATH_TICK)
                 state->shakeFrame = 48;
-            if (mode == DRAGON_FIRE_TIAMAT && frame == 48)
+            if (mode == DRAGON_FIRE_TIAMAT && tick == 48)
                 state->shakeFrame = 8;
 
             // Tiamat swoops down.
-            if (frame >= 40 && frame <= 47)
+            if (tick >= 40 && tick <= 47)
             {
                 focus.x += -toFIXED(8);
                 focus.y += toFIXED(16);
             }
             if (mode == DRAGON_FIRE_TIAMAT)
             {
-                if (frame == DRAGON_FIRE_BREATH_TICK)
+                if (tick == DRAGON_FIRE_BREATH_TICK)
                 {
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HEAD], TIAMAT_HEAD_BREATHING);
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HORNS],
@@ -441,7 +442,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_THROAT],
                                                TIAMAT_THROAT_BREATHING);
                 }
-                if (frame == DRAGON_FIRE_FLASH_END_TICK)
+                if (tick == DRAGON_FIRE_FLASH_END_TICK)
                 {
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HEAD], TIAMAT_HEAD);
                     fdSpriteStartAnimationStub(state->sprites[TIAMAT_HORNS], TIAMAT_HORNS);
@@ -454,7 +455,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 else
                     btEffectPlaceFormationSprites(SUMMON_FORMATION_TIAMAT, focus.x, focus.y);
             }
-            if (frame == 138)
+            if (tick == 138)
             {
                 EFFECT_FOR_EACH_TARGET(i, args)
                 {
@@ -464,7 +465,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
 
-            if (frame < DRAGON_FIRE_FLASH_END_TICK)
+            if (tick < DRAGON_FIRE_FLASH_END_TICK)
             {
                 for (i = 0; i != DRAGON_FIRE_FIREBALLS; i++)
                 {
@@ -496,7 +497,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                         fireball->x -= direction * 6;
                         fireball->y += 6;
-                        if (frame <= 47 && fireball->y > 55)
+                        if (tick <= 47 && fireball->y > 55)
                             sySoundPlayStub(SE_WHOOSH);
                         draw[0](canvas,
                                 sheet + BattleEffectMotePictures[size - 1],

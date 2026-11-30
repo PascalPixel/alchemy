@@ -1,14 +1,18 @@
 // Death Plunge. Part of battle_effect.c.
-#define DEATH_PLUNGE_TICKS        96
+#define DEATH_PLUNGE_TICKS         96
+// Both turn upside down in mid-leap at DEATH_PLUNGE_FLIP_TICK and right side up again at
+// DEATH_PLUNGE_RIGHTING_TICK.
+#define DEATH_PLUNGE_FLIP_TICK     11
+#define DEATH_PLUNGE_RIGHTING_TICK 64
 // The plunge strikes: the target flashes, the user flashes and the damage shows.
-#define DEATH_PLUNGE_STRIKE_TICK  54
+#define DEATH_PLUNGE_STRIKE_TICK   54
 // How far toward the target the user runs, in hundredths of the way.
-#define DEATH_PLUNGE_RUN_PERCENT  90
+#define DEATH_PLUNGE_RUN_PERCENT   90
 // The flashes thrown in a ring after the strike.
-#define DEATH_PLUNGE_RING_FLASHES 16
+#define DEATH_PLUNGE_RING_FLASHES  16
 
 // The user runs at the first target, both leap and turn upside down, and on the hit they bounce
-// apart while a ball of fire swells over them.
+// apart while a ring of flashes bursts out over them.
 //
 // Abilities: Death Plunge.
 void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
@@ -27,7 +31,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     Sint32               targetHeight;
     Sint32               point[3];
     SCREEN_POINT         screen;
-    Sint32               frame;
+    Sint32               tick;
 
     state       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
     canvas      = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
@@ -60,21 +64,21 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     user->acceleration  = toFIXED(2);
     user->speedLimit    = toFIXED(8);
     sySynch(20);
-    for (frame = 0; frame != DEATH_PLUNGE_TICKS; frame++)
+    for (tick = 0; tick != DEATH_PLUNGE_TICKS; tick++)
     {
         BATTLE_CAMERA *camera = BattleCameraWork;
 
         EFFECT_VIEW_FROM_CAMERA(camera);
 
         // Both leap at 15 pixels a tick.
-        if (frame == 0)
+        if (tick == 0)
         {
             target->velocityY = toFIXED(15);
             target->gravity   = toFIXED(57) / 100;
             user->velocityY   = toFIXED(15);
             user->gravity     = toFIXED(57) / 100;
         }
-        if (frame == 11)
+        if (tick == DEATH_PLUNGE_FLIP_TICK)
         {
             target->scaleY   = -target->scaleY;
             user->scaleY     = -user->scaleY;
@@ -83,7 +87,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
         }
 
         // The target flashes and both bounce; the user heads back towards the middle of the field.
-        if (frame == DEATH_PLUNGE_STRIKE_TICK)
+        if (tick == DEATH_PLUNGE_STRIKE_TICK)
         {
             btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 10);
             target->velocityY   = toFIXED(8);
@@ -102,37 +106,37 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
         screen.x >>= 1;
 
         // One big flash on the user.
-        if (frame == DEATH_PLUNGE_STRIKE_TICK || frame == DEATH_PLUNGE_STRIKE_TICK + 1)
+        if (tick == DEATH_PLUNGE_STRIKE_TICK || tick == DEATH_PLUNGE_STRIKE_TICK + 1)
             draw[0](canvas,
                     state->sheet,
                     screen.x - FLASH_BURST_WIDTH / 2,
                     screen.y - 16,
                     FLASH_BURST_WIDTH,
                     FLASH_BURST_HEIGHT);
-        if (frame >= 56 && frame <= 67)
+        if (tick >= 56 && tick <= 67)
         {
             Sint32 i;
 
             for (i = 0; i != DEATH_PLUNGE_RING_FLASHES; i++)
             {
                 Sint32 angle;
-                Sint32 rx;
-                Sint32 ry;
+                Sint32 flashX;
+                Sint32 flashY;
 
-                angle = i * (TRIG_TURN / DEATH_PLUNGE_RING_FLASHES);
-                rx    = screen.x + FIXEDtoINT(sySin(angle) * (frame - 46));
-                ry    = FIXEDtoINT(syCos(angle) * (frame - 46)) - frame + 100;
+                angle  = i * (TRIG_TURN / DEATH_PLUNGE_RING_FLASHES);
+                flashX = screen.x + FIXEDtoINT(sySin(angle) * (tick - 46));
+                flashY = FIXEDtoINT(syCos(angle) * (tick - 46)) - tick + 100;
                 draw[0](canvas,
-                        state->sheet + (frame - 56) / 2 * PICTURE_BYTES(FLASH_BURST),
-                        rx - FLASH_BURST_WIDTH / 2,
-                        ry,
+                        state->sheet + (tick - 56) / 2 * PICTURE_BYTES(FLASH_BURST),
+                        flashX - FLASH_BURST_WIDTH / 2,
+                        flashY,
                         FLASH_BURST_WIDTH,
                         FLASH_BURST_HEIGHT);
             }
         }
 
         // Both turn right side up again.
-        if (frame == 64)
+        if (tick == DEATH_PLUNGE_RIGHTING_TICK)
         {
             target->scaleY   = -target->scaleY;
             user->scaleY     = -user->scaleY;
@@ -140,14 +144,14 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             target->y.fixed -= targetHeight;
             fdActorSelectAnimationStub(user, POSE_STILL);
         }
-        if (frame == DEATH_PLUNGE_STRIKE_TICK)
+        if (tick == DEATH_PLUNGE_STRIKE_TICK)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-        if (frame == 0)
+        if (tick == 0)
         {
             sySoundPlayStub(SE_WHOOSH);
             state->shakeFrame = 6;
         }
-        if (frame == 53)
+        if (tick == 53)
             state->shakeFrame = 6;
         btCameraShake(16, 16);
         EFFECT_PRESENT_CANVAS(state);
@@ -156,6 +160,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
 }
 
 #undef DEATH_PLUNGE_STRIKE_TICK
+#undef DEATH_PLUNGE_FLIP_TICK
+#undef DEATH_PLUNGE_RIGHTING_TICK
 #undef DEATH_PLUNGE_TICKS
 #undef DEATH_PLUNGE_RUN_PERCENT
 #undef DEATH_PLUNGE_RING_FLASHES

@@ -9,9 +9,8 @@
 #include "field/actor_script.h"
 #include "field/map_grid.h"
 
-// -------------------------------------------------------------------------- Map terrain: the
-// height function of each metatile kind, the world map's battle environments, and the small tables
-// after them. --------------------------------------------------------------------------
+// Map terrain: the height function of each metatile kind, the world map's battle environments,
+// and the small tables after them.
 
 // Each height function reads only the arguments it needs, so the type leaves them unspecified.
 typedef Sint32          (*TERRAIN_HEIGHT_FN)();
@@ -49,15 +48,14 @@ const TERRAIN_HEIGHT_FN MapGridTerrainHeightFunctions[TERRAIN_KIND_COUNT] = {
     [TERRAIN_SPLIT_BOTTOM_STEP]                = fdTerrainGetSplitBottomStepHeight,
 };
 
-// The world map's battle environments, read at a collision value plus a set of rows
+// clang-format off
+// ENV(name) is BATTLE_ENVIRONMENT_name, to keep each row's sixteen short.
+#define ENV(name) BATTLE_ENVIRONMENT_##name
+// The world map's battle environments, sixteen by collision value in each set of rows
 // (fdWorldMapGetBattleEnvironment): the plain rows; the beach rows for a metatile with its beach
 // bit; the snowfield rows for the encounter regions from SNOWFIELD_REGION_FIRST; the desert rows
 // for the regions round Air's Rock and north of Shaman Village; the blizzard rows for the region
 // round Prox.
-// clang-format off
-// ENV(name) is BATTLE_ENVIRONMENT_name, to keep each row's sixteen short.
-#define ENV(name) BATTLE_ENVIRONMENT_##name
-// The World Map's battle environments, by collision value, sixteen to each of its sets of rows.
 const Uint8 WorldMapTerrainBehaviorTable[80] = {
     // plain
     ENV(NONE), ENV(SEA), ENV(SEA), ENV(SEA), ENV(SEA_LAST), ENV(GRASSLAND),
@@ -130,9 +128,8 @@ const Uint32 WorldMapUnitScale[2] = {
 // The sprite viewer's scale for its ring of copies: full size.
 const SPR_SCALE SpriteViewerScale = {{{toFIXED(1), toFIXED(1)}}};
 
-// -------------------------------------------------------------------------- Actor scripts: the
-// ones the field starts by itself, the command table and the work value handlers SC_SET, SC_ADD and
-// SC_CMP call. --------------------------------------------------------------------------
+// Actor scripts: the ones the field starts by itself, the command table and the work value
+// handlers SC_SET, SC_ADD and SC_CMP call.
 
 Sint32          fdActorScriptWait();
 Bool            fdActorScriptWaitForArrival();
@@ -182,6 +179,7 @@ Sint32          fdCameraFollowWatchedInBounds();
 Sint32          fdActorScriptSetMoveTargetXZ();
 
 // Each runs one control command every tick: the command, SC_WAIT(1), SC_LOOP(SC_FOREVER, SC_TOP).
+// The first checks the configured keys (fdCheckConfiguredKeysAndCount).
 const Sint32    ActorKeyCheckScript[] = {
     SC_KEY_COUNT,
     SC_WAIT(1),
@@ -272,7 +270,7 @@ const Sint32 ActorSandOnWorldMapScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The camera following the leader within the map's bounds.
+// The camera following the leader within the map's bounds (fdCameraFollowLeaderInBounds).
 const Sint32 ActorCameraScript[] = {
     SC_CAMERA,
     SC_WAIT(1),

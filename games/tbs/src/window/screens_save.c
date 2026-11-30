@@ -1,8 +1,9 @@
 // Save files and the file list. Part of screens.c.
 
-// A file's half in bytes: the first is written to the file's slot, the second to the slot
-// BUP_FILE_COUNT on. Then the file number for no free file.
+// A file's half in bytes: the first is written to the file's own part, the second to the part
+// BUP_FILE_COUNT on.
 #define BUP_PART_BYTES          4096
+// mnSaveFindFreeFile's result when all three files are in use.
 #define SAVE_NO_FREE_FILE       999
 
 // What the save functions return when they fail, after showing the message.
@@ -327,8 +328,9 @@ Sint32 mnSaveWriteFile(Sint32 file)
     return result;
 }
 
-// Writes the 64-byte save stamp (BattleArenaSaveStamp, which lies in the first half of the save
-// buffer) into the current file's first part, leaving the rest of the part as it was saved.
+// Saves the Battle Arena's results, under "Saving battle results." or "Saving Monster Battle
+// results.": writes the 64 bytes of BattleArenaSaveStamp, which lie in the first half of the save
+// buffer, into the current file's first part, and leaves the rest of the file as it was saved.
 Sint32 mnSaveWriteLinkTallies(void)
 {
     void  *part;
@@ -384,7 +386,7 @@ UNUSED Sint32 mnSaveConfirmAndProcessSelectedFile(void)
     result = 0;
 #endif
 
-    mnMessageOpenWindow(MsgOverwriteConfirm, 8, 12, 2);
+    mnMessageOpenWindow(MsgOverwriteConfirm, 8, 12, MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTyped() == 0)
     {
         sySynch(1);
@@ -496,7 +498,7 @@ Sint32 mnSaveEraseSelectedFile(void)
         }
         else
         {
-            mnMessageOpenWindow(MsgEraseConfirm, 8, 1, 2);
+            mnMessageOpenWindow(MsgEraseConfirm, 8, 1, MESSAGE_WINDOW_UNREAD);
             while (mnMessageAllTyped() == 0)
             {
                 sySynch(1);
@@ -583,9 +585,12 @@ void mnFileListStopPulse(void)
     syCloseEvent(mnFileListUpdatePulse);
 }
 
+// The window tile the file list's highlight bar is made of, drawn in HIGHLIGHT_PALETTE.
+#    define FILE_LIST_BAR_TILE 6
+
 // Fills the `width` x `height` tile rectangle at (x, y) inside `window`, clipped to the screen as
-// mnWindowSetInteriorPaletteBit clips, with the tile entry of tile 6 in HIGHLIGHT_PALETTE, the
-// palette mnFileListUpdatePulse animates.
+// mnWindowSetInteriorPaletteBit clips, with the highlight bar's tile in HIGHLIGHT_PALETTE, the
+// palette mnFileListUpdatePulse makes glow.
 void mnWindowFillTilemapRect(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height)
 {
     Uint16 *tilemap = (Uint16 *)WindowStateWork[0];
@@ -630,7 +635,7 @@ void mnWindowFillTilemapRect(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, S
             Sint32  remaining = width;
             Uint16 *cell      = (Uint16 *)(offset + (Sint32)tilemap);
             for (; remaining != 0; remaining--)
-                *cell++ = BG_TILE_PALETTE(HIGHLIGHT_PALETTE) | 6;
+                *cell++ = BG_TILE_PALETTE(HIGHLIGHT_PALETTE) | FILE_LIST_BAR_TILE;
             height--;
             offset += BG_SCREEN_WIDTH * 2;
         } while (height != 0);
@@ -1235,7 +1240,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
             break;
         }
     }
-    // Close the menu and return to the current game's palette glow.
+    // Close the list and put the current game's window colours back.
     mnFileListHideDjinnSprites();
     mnFileListHidePartySprites();
     mnWindowClose(djinnWindow, 2);

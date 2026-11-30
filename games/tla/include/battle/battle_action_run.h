@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BATTLE_ACTION_RUN_H
 #define ALCHEMY_BATTLE_ACTION_RUN_H
 
-// BATTLE_PLAN: one action laid out target by target for its staging.
+// BATTLE_PLAN: one action of a turn laid out target by target, from the moment it is chosen to the
+// damage it deals, and the effect that stages it.
 
 #include "static_assert.h"
 #include "battle/battle_unit.h"
@@ -61,7 +62,8 @@ typedef struct BATTLE_PLAN
     Sint32 element;
     // BATTLE_STAGING.
     Sint32 staging;
-    // How the effect is staged. bits: 16 on downed | 14 by id range | 11..0 effect kind
+    // The battle effect that shows the action, and how it is staged (EFFECT_ID_MASK and the
+    // EFFECT_* bits).
     Uint32 battleEffect;
 
     // BATTLE_ACTION_FAILURE.

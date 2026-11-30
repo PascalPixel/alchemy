@@ -1,7 +1,11 @@
-// Core and Cannon, a Mars Djinni charging the target, and the entries of Rime and Haze. Part of
-// battle_effect.c.
+// Core and Cannon, a Mars Djinni charging the target, and Rime and Haze, which hand over to the
+// Djinni sign. Part of battle_effect.c.
 
-#define DJINNI_CHARGE_DJINNI_PICTURE         4096 // the small Mars Djinni
+// Core's ticks and Cannon's.
+#define DJINNI_CHARGE_CORE_TICKS             102
+#define DJINNI_CHARGE_CANNON_TICKS           50
+// Where the small Mars Djinni is decoded in the effect's pictures.
+#define DJINNI_CHARGE_DJINNI_PICTURE         4096
 
 // The last two particles: the one that keeps the camera's focus at the start, and the one that
 // holds the Djinni's offset from it and its step toward the target. The debris are the particles
@@ -115,14 +119,14 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btResourceLoadAndDecompress(
                 RESOURCE_GLOW_ORB_SHEET, state->sheet + DJINNI_CHARGE_BURST_PICTURES, 1, 1);
             LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
-            ticks = 102;
+            ticks = DJINNI_CHARGE_CORE_TICKS;
         }
         else
         {
             btResourceLoadAndDecompress(RESOURCE_PETAL_SHEET, cells, 1, 0);
             btResourceLoadAndDecompress(
                 RESOURCE_FLASH_BURST_SHEET, state->sheet + DJINNI_CHARGE_BURST_PICTURES, 1, 0);
-            ticks = 50;
+            ticks = DJINNI_CHARGE_CANNON_TICKS;
         }
         REG_BG2PA = Q_8_8(0.5);
         fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL * 15);

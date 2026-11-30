@@ -266,6 +266,8 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint32 direction)
                 outline(sprite->width, sprite->height, pixels, system->edge, system->fill);
                 syHeapRelease(outline);
             }
+            // A sunk sprite's picture is pushed down sunkRows rows, into the ground, with its
+            // bottom four rows left clear; a shaded one has its bottom sunkRows rows tinted.
             if (sprite->flags & SPRITE_FLAG_SUNK)
             {
                 Sint32  height;
@@ -477,9 +479,8 @@ void fdRenderApplyProjectedPlacement(SPR *sprite, Sint32 *pos, Sint32 *scale, Si
 }
 
 // fdRenderApplyProjectedPlacement into the given draw slot: the sprite and its shadow both go to
-// depth, and mode chooses the picture as facing does there. It also moves a double-size sprite's
-// shadow by twice its half size, and its tick and locals differ, so the two stay separate
-// functions.
+// depth, and mode chooses the picture as facing does there. Unlike it, it also moves a double-size
+// sprite's shadow out by twice its half size.
 void fdRenderApplyProjectedPlacementAtDepth(
     SPR *sprite, Sint32 *pos, Sint32 *scale, Sint32 mode, Sint32 depth)
 {

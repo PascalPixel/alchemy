@@ -81,14 +81,13 @@ enum
     LEVEL_BONUS_MAX = 90
 };
 
-// Link transfers use three unit records followed by one recovery-table record. Both sizes are whole
-// 20-byte blocks, since the serial runtime sends 20 bytes a block and ends a send only when its
-// count reaches exactly 0. The bytes sent for each party member. They are a Unit (BATTLE_UNIT_SIZE,
-// 332 bytes) and the eight bytes after it, 17 blocks of 20.
+// A linked battle trades three party members' records and then the Djinn recovery table. The serial
+// runtime sends 20 bytes a block and ends a send only when its count reaches exactly 0, so each
+// record is a whole number of blocks. A party member's is its Unit (BATTLE_UNIT_SIZE, 332 bytes)
+// and the eight bytes after it, 17 blocks of 20.
 #define BATTLE_ARENA_UNIT_RECORD_BYTES     (17 * 20)
-// The bytes sent for the Djinn recovery table after the party members. They are the table
-// (DJINN_RECOVERY_TABLE, 268 bytes) and the 52 bytes after it, 16 blocks of 20, two more than the
-// table needs.
+// The recovery table's record: the table (DJINN_RECOVERY_TABLE, 268 bytes) and the 52 bytes after
+// it, 16 blocks of 20, two more than the table needs.
 #define BATTLE_ARENA_RECOVERY_RECORD_BYTES (16 * 20)
 // The party members a linked battle takes. A smaller party sends absent records.
 #define BATTLE_ARENA_UNIT_RECORD_COUNT     3
@@ -202,11 +201,9 @@ typedef enum LINK_TALLY
 // signature is in the first column (BattleArenaSlotColumns), the states in the second.
 //
 // In English and French BATTLE_ARENA_SLOT_ALONE equals the signature and changes nothing. Elsewhere
-// it is the signature's letters reversed.
-//
-// So while a console publishes it (no opponent answered, or a monster series runs) an opponent's
-// signature test fails, and the attendant does not offer that console as an opponent. Each return
-// to linking writes the signature back.
+// it is the signature's letters reversed, so while a console publishes it (no opponent answered, or
+// a monster series runs) an opponent's signature test fails, and the attendant does not offer that
+// console as an opponent. Each return to linking writes the signature back.
 const Sint32 BattleArenaSlotValues[] = {
 #if LANGUAGE == LANGUAGE_GERMAN
     PEER_TAG('C', 'S', 'G', 'G'), PEER_TAG('3', '0', '1', '2'),
@@ -261,7 +258,7 @@ static Sint32 BattleArenaWaitTicks;
 #    define BATTLE_ARENA_NO_RESULT
 #endif
 
-// The Battle Arena's entrances, which fdEngineRun reads through entry.s.
+// The Battle Arena's entrances, which fdEngineRun reads through entry/battle_arena.s.
 Uint8 *scGetEntrances(void)
 {
     return (Uint8 *)BattleArenaEntrances;
@@ -438,7 +435,7 @@ static UNREAD_RESULT scBattleArenaWatchOpponent(void)
 
 // Calls of scBattleArenaAskToParticipate towards asking again, at BATTLE_ARENA_ASK_AGAIN_CALLS. It
 // is cleared on every arrival.
-Uint32        BattleArenaCallTicks;
+Uint32        BattleArenaAskCalls;
 
 // Once both linked players have applied for a battle, the attendant behind the west counter calls
 // out "If you want to participate, please step into the circle!", and calls it again now and then
@@ -459,9 +456,9 @@ static Sint32 scBattleArenaAskToParticipate(void)
     {
         return set;
     }
-    if (++BattleArenaCallTicks == BATTLE_ARENA_ASK_AGAIN_CALLS)
+    if (++BattleArenaAskCalls == BATTLE_ARENA_ASK_AGAIN_CALLS)
     {
-        BattleArenaCallTicks = 0;
+        BattleArenaAskCalls = 0;
         gmFlagClear(FLAG_BATTLE_ARENA_ATTENDANT_ASKED);
     }
     set = fdScriptGetFlag(FLAG_BATTLE_ARENA_ATTENDANT_ASKED);
@@ -687,7 +684,8 @@ static Sint32 scBattleArenaCopyPartyOwnerIds(Uint16 *memberIds)
     return memberCount;
 }
 
-// Sends the first three party members' records, marked side 2 (BATTLE_SIDE_PARTY).
+// Sends the first three party members' records, marked BATTLE_SIDE_PARTY, then the Djinn recovery
+// table.
 //
 // Returns 0, or -1 when a send fails or runs out of time. The copies go through an EWRAM pool
 // buffer freed before returning.
@@ -726,9 +724,8 @@ static Sint32 scBattleArenaSendPartyRecords(void)
         {
             syWordsCopy(buf, gmUnitGet(memberIds[i]), size);
             ((UNIT *)buf)->side     = BATTLE_SIDE_PARTY;
-            // As a Uint8, i - FIRST_ENEMY_UNIT wraps round to FIRST_ENEMY_UNIT
-            // + i, FIRST_ENEMY_UNIT being half of 256: this party member's unit
-            // on the opponent's side.
+            // As a Uint8, i - FIRST_ENEMY_UNIT wraps round to FIRST_ENEMY_UNIT + i,
+            // FIRST_ENEMY_UNIT being half of 256: this party member's unit on the opponent's side.
             peerSlots[memberIds[i]] = i - FIRST_ENEMY_UNIT;
             started                 = sySerialStartSend(buf, size);
             tries                   = 0;
@@ -845,8 +842,7 @@ static Sint32 scBattleArenaExchangePartyRecords(void)
     Sint32 receiveFirst;
 
     result = 0;
-    // FAKEMATCH(dead): an empty once-only loop after result's zero loads it
-    // * ahead of the call.
+    // FAKEMATCH(dead): an empty once-only loop after result's zero loads it ahead of the call.
     do
     {
     } while (0);
@@ -964,7 +960,7 @@ static Sint32 scBattleArenaEnterBattle(void)
     {
         // HEAP_SLOT_ENEMY_UNITS is EnemyUnits, the battle's enemy units (ENEMY_UNITS_SIZE,
         // battle/battle_run.c). While it is allocated, the exchange below receives the opponent's
-        // party members and Djinn into units FIRST_ENEMY_UNIT to FIRST_ENEMY_UNIT + 3. The copy to
+        // party members into units FIRST_ENEMY_UNIT to FIRST_ENEMY_UNIT + 2. The copy to
         // ActorSpriteSlots (32 KB into MapGridMetatileBuffer) hands them to btRun, which copies
         // them back.
         savedState = syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, 6 * BATTLE_UNIT_SIZE);
@@ -1035,6 +1031,8 @@ static Sint32 scBattleArenaEnterBattle(void)
         // payload's first four halfwords, where the link battle's command entry looks for it in the
         // opponent's (screens_battle_party_commands.c).
         SET_BATTLE_TYPE(BATTLE_TYPE_LINK);
+        // Zone 1's slot 1 stands in for a formation: btRun replaces its enemies with the opponent's
+        // party, left in ActorSpriteSlots.
         fdRequestBattleFromEncounterTable(1, 1);
         signature    = (Uint16 *)SerialTransfer.payload;
         signature[0] = 'E';
@@ -1381,7 +1379,7 @@ static Bool scBattleArenaPartyContains(Sint32 memberId)
     return FALSE;
 }
 
-// UNUSED: an empty function the Battle Arena's code keeps.
+// Unused: does nothing.
 UNUSED static void scBattleArenaEmpty(void)
 {
 }
@@ -1521,7 +1519,6 @@ static Sint32 scBattleArenaExplainPartyOrder(Sint32 actorId)
 // player's victories.
 static Sint32 scBattleArenaReportMonsterRecord(Sint32 actorId)
 {
-
     fdScriptStart();
     fdActorFaceActor(actorId, MainRoutineStateWork.leaderActorId, 0);
     if (MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_BEST_STREAK] != 0)
@@ -1622,7 +1619,7 @@ Sint32 scInit(void)
     FIELD_STATE *state;
     void         (*callback)(void);
 
-    BattleArenaCallTicks       = 0;
+    BattleArenaAskCalls        = 0;
     BattleArenaWaitTicks       = 0;
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     sySoundLoadReverbCode(SOUND_REVERB_NORMAL);
@@ -1655,9 +1652,9 @@ Sint32 scInit(void)
     // A monster battle won: offer the next one.
     if (MainRoutineStateWork.entrance == BATTLE_ARENA_AFTER_MONSTER_WIN)
     {
-        Sint32 windows;
+        Sint32 levelBonus;
         Sint32 msgOffset;
-        Sint32 v;
+        Sint32 victories;
 
         fdScriptStart();
         fdScriptStartScreenTransition();
@@ -1669,33 +1666,33 @@ Sint32 scInit(void)
         // next monster's line going no further than MONSTER_OFFER_LAST_NEXT. FLAG_AREA_TEMP_E8's
         // byte counts the victories 0 to 2; the third raises the level and takes the line after,
         // which promises a stronger monster.
-        windows   = (Sint8)scFieldGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
-        msgOffset = windows * 2 + 2;
+        levelBonus = (Sint8)scFieldGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
+        msgOffset  = levelBonus * 2 + 2;
         if (msgOffset > MONSTER_OFFER_LAST_NEXT)
         {
             msgOffset = MONSTER_OFFER_LAST_NEXT;
         }
-        v = scFieldGameFlagGetByte(FLAG_AREA_TEMP_E8);
-        if (v == 2)
+        victories = scFieldGameFlagGetByte(FLAG_AREA_TEMP_E8);
+        if (victories == 2)
         {
             scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, 0);
-            windows++;
+            levelBonus++;
             msgOffset++;
         }
         else
         {
-            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, v + 1);
+            scFieldGameFlagSetByte(FLAG_AREA_TEMP_E8, victories + 1);
         }
         fdActorFaceActor(ACTOR_ATTENDANT, MainRoutineStateWork.leaderActorId, 0);
         fdScriptSetMessageId(MsgLobbyNotBadNextMonster + msgOffset);
         fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
         if (fdScriptAskYesNoWithActorAnimation(0, 0) == YES)
         {
-            if (windows > LEVEL_BONUS_MAX)
+            if (levelBonus > LEVEL_BONUS_MAX)
             {
-                windows = LEVEL_BONUS_MAX;
+                levelBonus = LEVEL_BONUS_MAX;
             }
-            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, windows);
+            scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, levelBonus);
         }
         else
         {
@@ -1723,10 +1720,10 @@ Sint32 scInit(void)
             scBattleArenaWriteSlotValue(BATTLE_ARENA_SLOT_SIGNATURE);
         }
         fdScriptEnd();
-        // A monster battle lost: the series ends, and a new best run is saved.
     }
     else if (MainRoutineStateWork.entrance == BATTLE_ARENA_AFTER_MONSTER_LOSS)
     {
+        // A monster battle lost: the series ends, and a new best run is saved.
         MainRoutineStateWork.linkTallies[LINK_TALLY_MONSTER_LOSSES]++;
         fdScriptStart();
         fdScriptStartScreenTransition();
@@ -1756,12 +1753,12 @@ Sint32 scInit(void)
         scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
         scBattleArenaWriteSlotValue(BATTLE_ARENA_SLOT_SIGNATURE);
         fdScriptEnd();
-        // A linked battle won: count the win and the run; a longer run is the board's new record.
-        // Saved.
     }
     else if (MainRoutineStateWork.entrance == BATTLE_ARENA_AFTER_LINK_WIN)
     {
-        Sint32 v;
+        // A linked battle won: count the win and the run, show a longer run on the board as the new
+        // record, and save.
+        Sint32 streak;
 
         fdScriptStart();
         fdScriptStartScreenTransition();
@@ -1784,10 +1781,10 @@ Sint32 scInit(void)
         else
         {
             MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_WINS]++;
-            v = MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] + 1;
-            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = v;
-            if (MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] < (Uint16)v)
-                MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] = v;
+            streak = MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] + 1;
+            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = streak;
+            if (MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] < (Uint16)streak)
+                MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK] = streak;
             scBattleArenaDrawThreeDigitValue(
                 MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK]);
             scBattleArenaSaveBattleResults();
@@ -1795,31 +1792,31 @@ Sint32 scInit(void)
             gmFlagSet(FLAG_BATTLE_ARENA_LINK_BATTLE_WON);
         }
         fdScriptEnd();
-        // A linked battle lost: count the loss and end the run. Saved.
     }
     else if (MainRoutineStateWork.entrance == BATTLE_ARENA_AFTER_LINK_LOSS)
     {
-        Sint32 v;
+        // A linked battle lost: count the loss, end the run and save.
+        Sint32 monsterBattle;
 
         fdScriptStart();
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         scBattleArenaWriteSlotValue(BATTLE_ARENA_SLOT_SIGNATURE);
         scBattleArenaWriteSlotValue(BATTLE_ARENA_SLOT_IDLE);
-        if ((v = gmFlagGet(FLAG_MONSTER_BATTLE)) == 0)
+        if ((monsterBattle = gmFlagGet(FLAG_MONSTER_BATTLE)) == 0)
         {
             MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_LOSSES]++;
-            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = v;
+            MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_STREAK] = monsterBattle;
             scBattleArenaSaveBattleResults();
         }
         gmFlagSet(FLAG_BATTLE_ARENA_LINK_BATTLE_ENDED);
         gmFlagClear(FLAG_BATTLE_ARENA_LINK_BATTLE_WON);
         fdScriptEnd();
-        // Arriving from the File Screen: start the link, clear FLAG_LINK_BATTLE_ARRANGED and reset
-        // the monster level. Idle sleep is turned off here, with a note when it was on.
     }
     else
     {
+        // Arriving from the File Screen: start the link, clear FLAG_LINK_BATTLE_ARRANGED and reset
+        // the monster level. Idle sleep is turned off here, with a note when it was on.
         sySerialInit();
         gmFlagClear(FLAG_LINK_BATTLE_ARRANGED);
         scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
@@ -1852,14 +1849,14 @@ Sint32 scInit(void)
 }
 
 // clang-format off
-// The payload word each slot of BattleArenaSlotValues goes in. 0 is the signature and 1 the state.
+// The payload word each slot of BattleArenaSlotValues goes in: 0 the signature's and 1 the state's.
 // The last two entries have no slot.
 Uint8 BattleArenaSlotColumns[] = {
     0, 1, 1, 1, 1, 0, 0, 0,
 };
 
-// Where the party appears. BATTLE_ARENA_FROM_FILE_SCREEN is from the File Screen, and the
-// BATTLE_ARENA_AFTER_ ones are after a battle (scBattleArenaEnterBattle).
+// Where the party appears: BATTLE_ARENA_FROM_FILE_SCREEN from the File Screen, and the
+// BATTLE_ARENA_AFTER_ ones after a battle (scBattleArenaEnterBattle).
 SCENE_ENTRANCE BattleArenaEntrances[] = {
     { BATTLE_ARENA_AFTER_LINK_LOSS, CONDITION_ALWAYS,
       128, 0, 164, FACING_NORTH, 0, 16, 0, 416, 310, 0 },

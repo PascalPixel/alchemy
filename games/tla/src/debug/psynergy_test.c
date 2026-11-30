@@ -80,7 +80,7 @@ typedef enum PSYNERGY_TEST_ACTOR_ID
     ACTOR_FALLEN_MAN,
     // Lies on the floor too: the inn from the south, the Sanctum otherwise.
     ACTOR_INNKEEPER,
-    // The shops' and the Sanctum's lines.
+    // The shops' and the Sanctum's lines, one set for each side.
     ACTOR_MESSAGE_BROWSER,
     // Lies on its side; Mind Read hears it.
     ACTOR_MARS_DJINNI,
@@ -118,11 +118,14 @@ void dbPsynergyTestRaiseStatue(Sint32 stage, Sint32 x, Sint32 z, Sint32 row, Sin
 void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state);
 void dbPsynergyTestStopRings(ACTOR *actor);
 
-extern Uint32                                  LightRingTiles[];
+// The light rings' tiles, and the rings Mia raises about herself and the leader.
+// clang-format off
+extern Uint32 LightRingTiles[];
 SPARKLE_STATE PsynergyTestLeaderRings BSS_DATA ALIGNED(16);
 SPARKLE_STATE PsynergyTestTargetRings BSS_DATA ALIGNED(16);
+// clang-format on
 
-const SCENE_ENTRANCE                          *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -1177,8 +1180,6 @@ CUE SceneCues[] = {
      SCRIPT_REF(dbPsynergyTestIgnoreGrind)},
     {CUE_TABLE_END},
 };
-
-// The rings' start and stop.
 
 // Starts an actor's rings, kept in `state`: loads their tiles and hooks dbPsynergyTestUpdateRings
 // to the actor.

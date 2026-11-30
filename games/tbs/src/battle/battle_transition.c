@@ -164,10 +164,10 @@ void btBackgroundShowZoomedPage(void)
 // an unused copy too.
 void btTransitionUploadTileVariant(void)
 {
-    Uint32 frame = *BattleEntryTimer - 1;
-    if (frame < TRANSITION_CURTAIN_VARIANTS * TRANSITION_VARIANT_TICKS)
+    Uint32 tick = *BattleEntryTimer - 1;
+    if (tick < TRANSITION_CURTAIN_VARIANTS * TRANSITION_VARIANT_TICKS)
         syDMAXCopy(BattleTransitionCurtainVariants
-                       + frame / TRANSITION_VARIANT_TICKS * TILE_SIZE_4BPP,
+                       + tick / TRANSITION_VARIANT_TICKS * TILE_SIZE_4BPP,
                    CURTAIN_TILE(0),
                    DMA_COPY_WORDS(8),
                    REG_DMA3);
@@ -179,21 +179,21 @@ void btTransitionAdvanceOpening(void)
 {
     void         **slots  = &HeapSlots[HEAP_SLOT_BATTLE_ENTRY_TIMER];
     Uint32        *timer  = slots[0];
-    Uint32         frame  = *timer;
+    Uint32         tick   = *timer;
     BATTLE_CAMERA *camera = HEAP_SLOT_FROM(slots, HEAP_SLOT_BATTLE_ENTRY_TIMER, HEAP_SLOT_CAMERA);
     // BG0's top band rolls down from tick 20 to tick 52.
-    Sint32         scroll = 52 - frame;
+    Sint32         scroll = 20 + TRANSITION_BG0_BAND - tick;
 
     if (scroll > TRANSITION_BG0_BAND)
         scroll = TRANSITION_BG0_BAND;
     if (scroll < 0)
         scroll = 0;
     BgScrollWork[0].y = scroll;
-    if (frame <= TRANSITION_OPEN_TICKS)
-        camera->yaw = frame * TRANSITION_TURN_SPEED + TRANSITION_START_YAW;
-    frame = ++*timer;
-    if (frame <= TRANSITION_OPEN_TICKS)
-        btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL + TRANSITION_OPEN_TICKS - frame);
+    if (tick <= TRANSITION_OPEN_TICKS)
+        camera->yaw = tick * TRANSITION_TURN_SPEED + TRANSITION_START_YAW;
+    tick = ++*timer;
+    if (tick <= TRANSITION_OPEN_TICKS)
+        btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL + TRANSITION_OPEN_TICKS - tick);
     else
         btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL);
 }
@@ -203,24 +203,24 @@ void btTransitionAdvanceOpening(void)
 void btTransitionDrawRows(void)
 {
     Uint32  column;
-    Sint32  transitionFrame;
+    Sint32  tick;
     Sint32  tileEntry;
     Uint32  tileRow;
     Uint16 *tilemap;
 
-    transitionFrame = *BattleEntryTimer;
-    if (transitionFrame >= 0 && transitionFrame < TRANSITION_OPEN_TICKS)
+    tick = *BattleEntryTimer;
+    if (tick >= 0 && tick < TRANSITION_OPEN_TICKS)
     {
         // Over its eight ticks a row steps through the seven edge tiles to the clear one.
-        tileEntry = (7 & transitionFrame) + TRANSITION_CURTAIN_ENTRY(1);
-        tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - transitionFrame / 8;
+        tileEntry = (7 & tick) + TRANSITION_CURTAIN_ENTRY(1);
+        tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - tick / 8;
         tilemap = (Uint16 *)BG_SCREEN_BLOCK(TRANSITION_CURTAIN_SCREEN) + tileRow * BG_SCREEN_WIDTH;
         for (column = 0; column != BG_SCREEN_WIDTH; column++)
             tilemap[column] = tileEntry;
 
         // The lower half: the same tile flipped vertically.
         tileEntry |= TILE_VFLIP;
-        tileRow    = transitionFrame / 8 + TRANSITION_CURTAIN_MIDDLE_ROW;
+        tileRow    = tick / 8 + TRANSITION_CURTAIN_MIDDLE_ROW;
         if (tileRow <= TRANSITION_CURTAIN_LAST_ROW)
         {
             tilemap =

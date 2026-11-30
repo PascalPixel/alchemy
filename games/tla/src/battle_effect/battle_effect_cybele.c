@@ -1,4 +1,4 @@
-// The Cybele summon, and an unused function that writes the canvas's tile map for BG2. Part of
+// The Cybele summon, and a routine nothing calls that opens and closes a tiled canvas. Part of
 // battle_effect.c.
 
 // Writes the canvas's tile map for BG2, then closes the canvas layer.
@@ -12,6 +12,7 @@ UNUSED void btEffectInitTilemapAndFlushQueue(void)
 // The first target lands on its spreading ring, sixteen ticks after it is dropped; the others
 // follow.
 #define CYBELE_LANDING_TICK      302
+#define CYBELE_DROP_TICK         (CYBELE_LANDING_TICK - 16)
 
 // Where the blast pictures start in state->sheet, after the yellow ring's.
 #define CYBELE_BLAST_PICTURES    5760
@@ -180,10 +181,10 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
         // A or B skips the vines straight to the drop.
-        if ((PerWork.repeat & (KEY_A | KEY_B)) != 0 && frame > 190 && frame <= 285)
+        if ((PerWork.repeat & (KEY_A | KEY_B)) != 0 && frame > 190 && frame < CYBELE_DROP_TICK)
         {
             syWordsClearEntry(canvas, CANVAS_BYTES);
-            frame = 286;
+            frame = CYBELE_DROP_TICK;
         }
         if (frame == 224)
             state->transferMode = CANVAS_COPY;
@@ -493,7 +494,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         // The targets drop.
         EFFECT_FOR_EACH_TARGET(i, args)
         {
-            if (frame == i * 5 + CYBELE_LANDING_TICK - 16)
+            if (frame == i * 5 + CYBELE_DROP_TICK)
             {
                 MOTION_OBJECT *target          = btObjectGetStub(args->targets[i])->object;
 
@@ -618,6 +619,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 
 #undef CYBELE_TICKS
 #undef CYBELE_LANDING_TICK
+#undef CYBELE_DROP_TICK
 #undef CYBELE_BLAST_PICTURES
 #undef CYBELE_VINES
 #undef CYBELE_SPARKS

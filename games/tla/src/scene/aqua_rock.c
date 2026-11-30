@@ -48,7 +48,7 @@ void                scAquaRockDrawBubbles(void);
 
 extern Uint32       WadingSplashScript[];
 extern Uint32       RippleScript[];
-// The bubbles' four ticks, compressed (graphics/aqua_rock/tiles.list.tsv).
+// The bubbles' four pictures, compressed (graphics/aqua_rock/tiles.s).
 extern const Uint8  AquaRockBubbleTiles[];
 extern SCENE_REGION AquaRockSlopesRegions[];
 extern SCENE_REGION AquaRockSummitRegions[];
@@ -283,8 +283,7 @@ const Uint32 *scGetExits(void)
 Sint32 scAquaRockPickRandomSpot(ACTOR *actor)
 {
     VECTOR3 spot;
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     VECTOR3 unused;
     Sint32  x;
     FIXED   coordinate;
@@ -306,15 +305,14 @@ again:
         b        = syRandom();
         syVectorAddPolarOffset(distance, actor->facing + (a >> 2) - (b >> 2), &spot);
         // The spot's distance from home in whole pixels, rounded toward zero. FAKEMATCH(temporary):
-        // x, a copy of spot.x on which the division by
-        // * toFIXED(1) is written out by hand; as spot.x / toFIXED(1).
+        // x, a copy of spot.x on which the division by toFIXED(1) is written out by hand; as
+        // spot.x / toFIXED(1).
         x = spot.x;
         if (x < 0)
             x += toFIXED(1) - 1;
         dx         = FIXEDtoINT(x) - actor->timer;
-        // FAKEMATCH(temporary): coordinate, a copy of spot.z on which the
-        // * division by toFIXED(1) is written out by hand; as spot.z /
-        // * toFIXED(1).
+        // FAKEMATCH(temporary): coordinate, a copy of spot.z on which the division by toFIXED(1)
+        // is written out by hand; as spot.z / toFIXED(1).
         coordinate = spot.z;
         if (coordinate < 0)
             coordinate += toFIXED(1) - 1;
@@ -705,7 +703,6 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 // drops into it.
 void scAquaRockMovePillar(Sint32 unused, Sint32 id)
 {
-
     if (id == ACTOR_MOAI_PILLAR)
     {
         Sint32 column;
@@ -841,7 +838,8 @@ void scAquaRockRideStreamUp(void)
 }
 
 // The attribute byte of a metatile of a layer.
-static inline Uint8 MetatileAttribute(MAP_METATILE *metatiles, Sint32 row, Sint32 column)
+static inline Uint8
+scAquaRockGetMetatileAttribute(MAP_METATILE *metatiles, Sint32 row, Sint32 column)
 {
     metatiles += row * MAPGRID_SIZE + column;
     return metatiles->attributeB;
@@ -864,14 +862,14 @@ void scAquaRockStepIntoCurrent(void)
     {
         column = FIELD_METATILE(actor->x.fixed);
         row    = FIELD_METATILE(actor->z.fixed - actor->y.fixed - toFIXED(12));
-        if (MetatileAttribute(map->layers[1].metatiles, row, column) != 0)
+        if (scAquaRockGetMetatileAttribute(map->layers[1].metatiles, row, column) != 0)
             state->raisedCue = CUE_DROP_DOWN_FALLS;
     }
     else
     {
         column = FIELD_METATILE(actor->x.fixed);
         row    = FIELD_METATILE(actor->z.fixed - actor->y.fixed);
-        if (MetatileAttribute(map->layers[1].metatiles, row, column) != 0)
+        if (scAquaRockGetMetatileAttribute(map->layers[1].metatiles, row, column) != 0)
             scLeaderFlowWithStream();
     }
 }
@@ -930,13 +928,13 @@ void scAquaRockDropDownFalls(void)
     }
 
 // Frost on the summit's first puddle: it freezes into a step.
-DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeFirstPuddle, 42, 32, 44, FLAG_PUDDLE_A_FROZEN)
+DEFINE_AQUA_ROCK_FREEZE_PUDDLE(scAquaRockFreezeFirstPuddle, 42, 32, 44, FLAG_PUDDLE_A_FROZEN)
 
 // Frost on the second puddle: it freezes into a step.
-DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeSecondPuddle, 48, 32, 46, FLAG_PUDDLE_B_FROZEN)
+DEFINE_AQUA_ROCK_FREEZE_PUDDLE(scAquaRockFreezeSecondPuddle, 48, 32, 46, FLAG_PUDDLE_B_FROZEN)
 
 // Frost on the third puddle: it freezes into a step.
-DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeThirdPuddle, 44, 44, 46, FLAG_PUDDLE_C_FROZEN)
+DEFINE_AQUA_ROCK_FREEZE_PUDDLE(scAquaRockFreezeThirdPuddle, 44, 44, 46, FLAG_PUDDLE_C_FROZEN)
 
 // Defines Move on a rock: pushed to the stream's column it drops in, its flag is set and its
 // metatile in `row` takes the attributes of the stream's rock-filled metatile.
@@ -955,10 +953,10 @@ DEFINE_AQUA_ROCK_FREEZE_PUDDLE(AquaRockFreezeThirdPuddle, 44, 44, 46, FLAG_PUDDL
     }
 
 // Move on the first rock to the stream: it drops in.
-DEFINE_AQUA_ROCK_DROP_AT_COLUMN(AquaRockDropFirstRock, FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED, 52)
+DEFINE_AQUA_ROCK_DROP_AT_COLUMN(scAquaRockDropFirstRock, FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED, 52)
 
 // Move on the second rock to the stream: it drops in.
-DEFINE_AQUA_ROCK_DROP_AT_COLUMN(AquaRockDropSecondRock, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, 58)
+DEFINE_AQUA_ROCK_DROP_AT_COLUMN(scAquaRockDropSecondRock, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, 58)
 
 // Douse on the summit's Water Stone: the screen flashes four colours and turns white, the stone's
 // bubbles start, the pool's metatiles change and the camera pans down to the pool, where rings of
@@ -1149,8 +1147,8 @@ void scAquaRockStopShakingMoai(ACTOR *actor)
     sprite->rotation = syMulFX(sySin(actor->timer), actor->userValue);
 }
 
-// The last guardian moai rocks a sixty-fourth of a turn either way: its sine, whose one is a whole
-// turn, divided by this.
+// The last guardian moai rocks up to a sixty-fourth of a turn either way: the sine of its phase,
+// which as a rotation reaches a whole turn, divided by this.
 #define MOAI_ROCK_DIVISOR 64
 // The last guardian moai's lean, about which it rocks.
 #define MOAI_LEAN         (TRIG_TURN * 3 / 128)
@@ -1792,28 +1790,38 @@ LATE_DATA SCENE_REGION AquaRockSummitRegions[] = {
 
 LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS(AquaRockEntrance),
-    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_WORLD_MAP_SOUTH, WorldMap,
+    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_WORLD_MAP_SOUTH,
+               WorldMap,
                WORLD_MAP_FROM_AQUA_ROCK_ENTRANCE_SOUTH),
-    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_SUMMIT_A, AquaRockSummit,
+    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_SUMMIT_A,
+               AquaRockSummit,
                AQUA_ROCK_SUMMIT_FROM_AQUA_ROCK_ENTRANCE_A),
-    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_SUMMIT_B, AquaRockSummit,
+    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_SUMMIT_B,
+               AquaRockSummit,
                AQUA_ROCK_SUMMIT_FROM_AQUA_ROCK_ENTRANCE_B),
-    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT, AquaRockInsideLowerExit,
+    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_INSIDE_LOWER_EXIT,
+               AquaRockInsideLowerExit,
                AQUA_ROCK_INSIDE_LOWER_EXIT_FROM_AQUA_ROCK_ENTRANCE),
-    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_SUMMIT_C, AquaRockSummit,
+    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_SUMMIT_C,
+               AquaRockSummit,
                AQUA_ROCK_SUMMIT_FROM_AQUA_ROCK_ENTRANCE_C),
-    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_APOJII_ISLANDS, ApojiiIslands,
+    SCENE_EXIT(AQUA_ROCK_ENTRANCE_TO_APOJII_ISLANDS,
+               ApojiiIslands,
                APOJII_ISLANDS_FROM_WORLD_MAP_A),
     SCENE_EXITS(AquaRockSummit),
-    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_INSIDE_ENTRANCE, AquaRockInsideEntrance,
+    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_INSIDE_ENTRANCE,
+               AquaRockInsideEntrance,
                AQUA_ROCK_INSIDE_ENTRANCE_FROM_AQUA_ROCK_SUMMIT),
-    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_A, AquaRockEntrance,
+    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_A,
+               AquaRockEntrance,
                AQUA_ROCK_ENTRANCE_FROM_AQUA_ROCK_SUMMIT_A),
-    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_B, AquaRockEntrance,
+    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_B,
+               AquaRockEntrance,
                AQUA_ROCK_ENTRANCE_FROM_AQUA_ROCK_SUMMIT_B),
     SCENE_EXIT(WAY_SUMMIT_WEST_TO_EAST, AquaRockSummit, WAY_SUMMIT_EAST_TO_WEST),
     SCENE_EXIT(WAY_SUMMIT_EAST_TO_WEST, AquaRockSummit, WAY_SUMMIT_WEST_TO_EAST),
-    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_D, AquaRockEntrance,
+    SCENE_EXIT(AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_D,
+               AquaRockEntrance,
                AQUA_ROCK_ENTRANCE_FROM_AQUA_ROCK_SUMMIT_D),
     SCENE_EXITS_END,
 };
@@ -1826,78 +1834,70 @@ LATE_DATA ACTOR_PLACE AquaRockPlacements[] = {
 // The slopes' actors, in AQUA_ROCK_SLOPES_ACTOR_ID's order.
 LATE_DATA ACTOR_PLACE AquaRockSlopesPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    120, 0, 551, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        120, 0, 551, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    248, 0, 551, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        248, 0, 551, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    648, 0, 615, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        648, 0, 615, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    712, 0, 615, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        712, 0, 615, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    536, 0, 647, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        536, 0, 647, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    216, 0, 647, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        216, 0, 647, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    56, 0, 679, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        56, 0, 679, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    168, 0, 823, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        168, 0, 823, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    312, 0, 927, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        312, 0, 927, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    392, 0, 879, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        392, 0, 879, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    424, 0, 863, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        424, 0, 863, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    456, 0, 847, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        456, 0, 847, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    488, 0, 863, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        488, 0, 863, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    520, 0, 879, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        520, 0, 879, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    712, 0, 847, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        712, 0, 847, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_MOAI, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    840, 0, 959, FACING_SOUTH, TALK_FACING_KEEP,
-                    ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
+        840, 0, 959, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    88, 0, 552, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        88, 0, 552, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    536, 0, 584, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        536, 0, 584, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    840, 0, 600, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        840, 0, 600, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FISH, CONDITION_ALWAYS, (Sint32)AquaRockFishScript,
-                    376, 0, 960, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        376, 0, 960, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FISH, CONDITION_ALWAYS, (Sint32)AquaRockFishScript,
-                    136, 0, 904, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        136, 0, 904, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_FISH, CONDITION_ALWAYS, (Sint32)AquaRockSlowFishScript,
-                    144, 0, 912, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        144, 0, 912, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 // The summit's actors, in AQUA_ROCK_SUMMIT_ACTOR_ID's order.
 LATE_DATA ACTOR_PLACE AquaRockSummitPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_WATER_DROP_LARGE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    264, 0, 584, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        264, 0, 584, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    712, 0, 520, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        712, 0, 520, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    744, 0, 520, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        744, 0, 520, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    744, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        744, 0, 712, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_EMBER_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    840, 0, 840, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        840, 0, 840, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_EMBER_STONE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    824, 0, 936, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        824, 0, 936, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    712, 0, 936, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        712, 0, 936, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
-                    0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
+        0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -1943,30 +1943,30 @@ LATE_DATA CUE AquaRockSlopesCues[] = {
     {CUE_TABLE_END},
 };
 
-// The summit's way inside, exits, streams, puddles to Frost, rocks to drop and Water Stone to
-// Douse.
+// The summit's way inside, exits, streams, puddles to Frost, rocks to drop
+// and Water Stone to Douse.
 LATE_DATA CUE AquaRockSummitCues[] = {
     {CUE_STEP, AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS,
      SCRIPT_REF(scAquaRockSinkInside)},
     {CUE_EXIT, 2, CONDITION_ALWAYS, AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_A},
     {CUE_EXIT, 3, CONDITION_ALWAYS, AQUA_ROCK_SUMMIT_TO_AQUA_ROCK_ENTRANCE_B},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, WAY_SUMMIT_WEST_TO_EAST},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, WAY_SUMMIT_EAST_TO_WEST},
     {CUE_STEP, METATILE_BEHAVIOR_DOWNHILL_STREAM, CONDITION_ALWAYS,
      SCRIPT_REF(scLeaderFlowWithStream)},
     {CUE_STEP, METATILE_BEHAVIOR_TURNING_STREAM, CONDITION_ALWAYS,
      SCRIPT_REF(scAquaRockRideStreamUp)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_A, FLAG_PUDDLE_A_FROZEN,
-     SCRIPT_REF(AquaRockFreezeFirstPuddle)},
+     SCRIPT_REF(scAquaRockFreezeFirstPuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_B, FLAG_PUDDLE_B_FROZEN,
-     SCRIPT_REF(AquaRockFreezeSecondPuddle)},
+     SCRIPT_REF(scAquaRockFreezeSecondPuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE_C, FLAG_PUDDLE_C_FROZEN,
-     SCRIPT_REF(AquaRockFreezeThirdPuddle)},
+     SCRIPT_REF(scAquaRockFreezeThirdPuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_ROCK, FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED,
-     SCRIPT_REF(AquaRockDropFirstRock)},
+     SCRIPT_REF(scAquaRockDropFirstRock)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_ROCK, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED,
-     SCRIPT_REF(AquaRockDropSecondRock)},
-    {CUE_PUSHED, 0, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, SCRIPT_REF(AquaRockDropSecondRock)},
+     SCRIPT_REF(scAquaRockDropSecondRock)},
+    {CUE_PUSHED, 0, FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED, SCRIPT_REF(scAquaRockDropSecondRock)},
     {PSYNERGY_ON_ACTOR(ABILITY_DOUSE), ACTOR_SUMMIT_WATER_STONE,
      FLAG_AQUA_ROCK_SUMMIT_WATER_STONE_DOUSED, SCRIPT_REF(scAquaRockDouseSummitWaterStone)},
     {CUE_TABLE_END},

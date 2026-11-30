@@ -36,53 +36,41 @@
 //
 // And it plays the story's moments on the map, each run by scInit for the entrance another scene
 // sends the party to. In story order:
-// - Leaving Vale (WORLD_MAP_FROM_VALE_PLAZA) sets FLAG_VALE_PARTY_LEFT the
-//   first time.
+// - Leaving Vale (WORLD_MAP_FROM_VALE_PLAZA) sets FLAG_VALE_PARTY_LEFT the first time.
 // - Flint, the first Djinni, circles his spot until the party walks up to him
-//   (scWorldMapMeetFlint). He joins and teaches how Djinn are set and put
-// on standby, and a lesson battle follows.
+//   (scWorldMapMeetFlint). He joins and teaches how Djinn are set and put on standby, and a lesson
+//   battle follows.
 // - Hammet's caravan. It plays the first time the party touches Vault
-//   (WORLD_MAP_HAMMETS_CARAVAN_LEAVES). The caravan, cut off from Kalay by
-// the destroyed bridge, turns north for Lunpa as the ground shakes and a rock
-//       falls beside it. Then the party goes on into Vault. It sets
-//       FLAG_LUNPA_GUARDS_SUSPECT_KALAY.
-// - Mercury Lighthouse lit (WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT). The
-//   lighthouse transition plays (scWorldMapPlayLighthouseTransition), then
-//   Mercury Lighthouse Aerie follows
+//   (WORLD_MAP_HAMMETS_CARAVAN_LEAVES). The caravan, cut off from Kalay by the destroyed bridge,
+//   turns north for Lunpa as the ground shakes and a rock falls beside it. Then the party goes on
+//   into Vault. It sets FLAG_LUNPA_GUARDS_SUSPECT_KALAY.
+// - Mercury Lighthouse lit (WORLD_MAP_AFTER_MERCURY_LIGHTHOUSE_LIT). The lighthouse transition
+//   plays (scWorldMapPlayLighthouseTransition), then Mercury Lighthouse Aerie follows
 //   (MERCURY_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT).
-// - Bunza's wagon. Out of West Lunpa Cave (WORLD_MAP_FROM_WEST_LUNPA_CAVE)
-//   Bunza, Hammet and the leader board it and it rolls off
-//   (FLAG_BUNZAS_WAGON_LEFT). At the Kalay Tunnel Entrance
-//   (WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH) it stops and the leader
-// steps down.
-// - The Tolbi-bound Ship's crossing of the Karagol Sea. Between the ship's
-//   scenes (WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_FIRST_ATTACK to
-//   _SAIL_TO_LAND) the map shows the ship sailing west and sends the party
-//   back aboard (FLAG_TOLBI_SHIP_ROWING). A rowing off course takes it
-// north to anchor off the island (WORLD_MAP_FROM_SHIP_ROOMS,
-//       FLAG_TOLBI_SHIP_AT_ISLAND). There
-//       METATILE_BEHAVIOR_WORLD_MAP_CROSSBONE_ISLE leads ashore and
-//       METATILE_BEHAVIOR_WORLD_MAP_TOLBI_SHIP back aboard.
-//       WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI ends the crossing at Tolbi
-//       (FLAG_TOLBI_SHIP_REACHED_TOLBI).
-// - The Black Orb. Out of Gateway Cave (WORLD_MAP_FROM_GATEWAY_CAVE) Iodem
-//   sees Babi's ship scuttled off the coast and gives Isaac the orb to use
-// on it (FLAG_WORLD_MAP_BLACK_ORB_HANDED_OVER, FLAG_SAW_SHIP_AT_IDEJIMA). He
-//       calls him back if he walks into the cave again. Used on the wreck, the
-//       orb sparkles but nothing happens: Iodem decides it is not yet time,
-//       takes it back and sends the party on to Babi Lighthouse
-//       (FLAG_BLACK_ORB_RETURNED). A defeat meanwhile returns to
-//       WORLD_MAP_AFTER_BLACK_ORB_DEFEAT, which discards the orb and leads on
-// by WORLD_MAP_TO_ROCK_ROOMS.
-// - Venus Lighthouse lit (WORLD_MAP_AFTER_VENUS_LIGHTHOUSE_LIT). The
-//   lighthouse transition plays, then the party is back at the Lighthouse
-//   Aerie (VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT). After the look back
-//   (WORLD_MAP_BEFORE_SHEBAS_FALL) the lighthouse shakes in clouds of dust
-//   before Sheba's fall (WORLD_MAP_TO_VENUS_LIGHTHOUSE_AERIE).
-// - The ending. Once the cleared game is saved (scene/file_screen.c,
-//   WORLD_MAP_FROM_FILE_SCREEN), the island Jenna and Kraden are adrift on
-//   drifts east. WORLD_MAP_JENNA_AND_KRADEN_ADRIFT then shows Alex leading
-//   them to Felix and Sheba before the Title returns.
+// - Bunza's wagon. Out of West Lunpa Cave (WORLD_MAP_FROM_WEST_LUNPA_CAVE) Bunza, Hammet and the
+//   leader board it and it rolls off (FLAG_BUNZAS_WAGON_LEFT). At the Kalay Tunnel Entrance
+//   (WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH) it stops and the leader steps down.
+// - The Tolbi-bound Ship's crossing of the Karagol Sea. Between the ship's scenes
+//   (WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_FIRST_ATTACK to _SAIL_TO_LAND) the map shows the ship
+//   sailing west and sends the party back aboard (FLAG_TOLBI_SHIP_ROWING). A rowing off course
+//   takes it north to anchor off the island (WORLD_MAP_FROM_SHIP_ROOMS, FLAG_TOLBI_SHIP_AT_ISLAND).
+//   There METATILE_BEHAVIOR_WORLD_MAP_CROSSBONE_ISLE leads ashore and
+//   METATILE_BEHAVIOR_WORLD_MAP_TOLBI_SHIP back aboard. WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI
+//   ends the crossing at Tolbi (FLAG_TOLBI_SHIP_REACHED_TOLBI).
+// - The Black Orb. Out of Gateway Cave (WORLD_MAP_FROM_GATEWAY_CAVE) Iodem sees Babi's ship
+//   scuttled off the coast and gives Isaac the orb to use on it
+//   (FLAG_WORLD_MAP_BLACK_ORB_HANDED_OVER, FLAG_SAW_SHIP_AT_IDEJIMA). He calls him back if he walks
+//   into the cave again. Used on the wreck, the orb sparkles but nothing happens: Iodem decides it
+//   is not yet time, takes it back and sends the party on to Babi Lighthouse
+//   (FLAG_BLACK_ORB_RETURNED). A defeat meanwhile returns to WORLD_MAP_AFTER_BLACK_ORB_DEFEAT,
+//   which discards the orb and leads on by WORLD_MAP_TO_ROCK_ROOMS.
+// - Venus Lighthouse lit (WORLD_MAP_AFTER_VENUS_LIGHTHOUSE_LIT). The lighthouse transition plays,
+//   then the party is back at the Lighthouse Aerie (VENUS_LIGHTHOUSE_AERIE_AFTER_BEACON_LIT). After
+//   the look back (WORLD_MAP_BEFORE_SHEBAS_FALL) the lighthouse shakes in clouds of dust before
+//   Sheba's fall (WORLD_MAP_TO_VENUS_LIGHTHOUSE_AERIE).
+// - The ending. Once the cleared game is saved (scene/file_screen.c, WORLD_MAP_FROM_FILE_SCREEN),
+//   the island Jenna and Kraden are adrift on drifts east. WORLD_MAP_JENNA_AND_KRADEN_ADRIFT then
+//   shows Alex leading them to Felix and Sheba before the Title returns.
 //
 // WORLD_MAP_FROM_DEBUG, the debug menus' entrance, turns encounters off.
 
@@ -124,7 +112,7 @@ extern Sint32         QuakeCloudScript[];
 extern Sint32         CrossingShipSailsWest[];
 extern Sint32         CrossingShipDriftsNorth[];
 extern Sint32         IslandDriftsEast[];
-extern SCENE_ENTRANCE WorldSceneEntrances[];
+extern SCENE_ENTRANCE WorldMapEntrances[];
 extern Uint32         WorldMapExits[];
 extern ACTOR_PLACE    WorldMapActorPlacements[];
 extern ACTOR_PLACE    WorldMapActorPlacementsHammetsCaravan[];
@@ -135,7 +123,7 @@ extern ACTOR_PLACE    WorldMapActorPlacementsFromKalayTunnelEntranceSouth[];
 extern ACTOR_PLACE    WorldMapActorPlacementsJennaAndKradenAdrift[];
 extern ACTOR_PLACE    WorldMapActorPlacementsFromClear[];
 extern ACTOR_PLACE    WorldMapActorPlacementsBeforeShebasFall[];
-extern CUE            WorldCues[];
+extern CUE            WorldMapCues[];
 extern Sint32         IslandWakeScript[];
 
 // The falling rock of Hammet's caravan script has landed and shattered.
@@ -155,6 +143,12 @@ extern Sint32         IslandWakeScript[];
 #define FLAG_WORLD_MAP_STORM_TICKS_LEFT      FLAG_SCENE_TEMP_F8
 // The ticks the storm holds the party in the air before it drops them outside Suhalla.
 #define STORM_TICKS_IN_AIR                   180
+// Flint's spot just outside Vale, in map pixels, which he circles until the party meets him.
+#define FLINT_SPOT_X                         5584
+#define FLINT_SPOT_Z                         1328
+// Where Iodem waits on the coast by Gateway Cave with the Black Orb handed over, in map pixels.
+#define IODEM_COAST_X                        6036
+#define IODEM_COAST_Z                        3400
 
 static Sint32 scWorldMapAlignToMap(ACTOR *actor);
 static void   scWorldMapBoardBunzasWagon(void);
@@ -264,8 +258,8 @@ typedef enum WORLD_MAP_ACTOR_ID
 
 // The World Map's own metatile behaviors, which the map's metatiles carry.
 //
-// Each exit metatile carries the number of the exit it leads to, so the exit rows of WorldCues name
-// their metatile behavior by that exit.
+// Each exit metatile carries the number of the exit it leads to, so the exit rows of WorldMapCues
+// name their metatile behavior by that exit.
 typedef enum WORLD_MAP_METATILE_BEHAVIOR
 {
     METATILE_BEHAVIOR_WORLD_MAP_TOLBI_SHIP     = 74, // the shore beside the anchored ship
@@ -497,9 +491,9 @@ static void scWorldMapCircleFlint(ACTOR *actor)
         fdActorSetColorMode(actor, SPRITE_COLOR_WHITE);
     if (actor->userValue == 0)
     {
-        actor->x.fixed = toFIXED(5584);
+        actor->x.fixed = toFIXED(FLINT_SPOT_X);
         actor->y.fixed = syMulFX(sySin(actor->timer << 3), toFIXED(4)) + toFIXED(16);
-        actor->z.fixed = toFIXED(1328);
+        actor->z.fixed = toFIXED(FLINT_SPOT_Z);
         syVectorAddPolarOffset(toFIXED(16), actor->timer, (FIXED *)&actor->x);
         actor->facing  = actor->timer + FACING_SOUTH;
         actor->timer  += TRIG_TURN / 64;
@@ -529,7 +523,7 @@ static Sint32 scWorldMapSetUpFlint(ACTOR *actor)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
-    return WorldSceneEntrances;
+    return WorldMapEntrances;
 }
 
 const SCENE_EXIT_REGION *scGetExitRegions(void)
@@ -620,15 +614,16 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             }
             break;
         case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_FIRST_ATTACK:
-        case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI: return WorldMapActorPlacementsCrossingEnds;
+        case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI:
+            return WorldMapActorPlacementsCrossingEnds;
         case WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH:
             return WorldMapActorPlacementsFromKalayTunnelEntranceSouth;
-        case WORLD_MAP_FROM_FILE_SCREEN  : return WorldMapActorPlacementsFromClear;
-        case WORLD_MAP_BEFORE_SHEBAS_FALL: return WorldMapActorPlacementsBeforeShebasFall;
+        case WORLD_MAP_FROM_FILE_SCREEN       : return WorldMapActorPlacementsFromClear;
+        case WORLD_MAP_BEFORE_SHEBAS_FALL     : return WorldMapActorPlacementsBeforeShebasFall;
         case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_SECOND_ATTACK:
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_THIRD_ATTACK :
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN       :
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND         :
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_THIRD_ATTACK:
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN:
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND:
         case WORLD_MAP_FROM_SHIP_ROOMS        : return WorldMapActorPlacementsCrossing;
         case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT: return WorldMapActorPlacementsJennaAndKradenAdrift;
         default                               : break;
@@ -728,7 +723,7 @@ static void scWorldMapEnterLalivero(void)
 
 const CUE *scGetCues(void)
 {
-    return WorldCues;
+    return WorldMapCues;
 }
 
 // Run each tick on the map, where scInit adds it: it shows only the area pictures near the view
@@ -884,7 +879,7 @@ Sint32 scInit(void)
                         && gmFlagGet(FLAG_WORLD_MAP_BLACK_ORB_HANDED_OVER) != 0)
                     {
                         IodemActor = ACTOR_IODEM;
-                        fdActorSetPos(ACTOR_IODEM, 6036, 3400);
+                        fdActorSetPos(ACTOR_IODEM, IODEM_COAST_X, IODEM_COAST_Z);
                         fdActorGet(IodemActor)->facing = FACING_SOUTH_SOUTHEAST;
                         scWorldMapBlockGatewayCaveExit(IodemActor);
                     }
@@ -919,12 +914,14 @@ Sint32 scInit(void)
                 break;
             case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN: scWorldMapSailToKraken(); break;
             case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND  : scWorldMapSailUntilLandSighted(); break;
-            case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI: scWorldMapSailIntoTolbi(); break;
+            case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI:
+                scWorldMapSailIntoTolbi();
+                break;
             case WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH:
                 scWorldMapStepDownFromBunzasWagon();
                 break;
-            case WORLD_MAP_FROM_FILE_SCREEN  : scWorldMapShowIslandDrifting(); break;
-            case WORLD_MAP_BEFORE_SHEBAS_FALL: scWorldMapShakeVenusLighthouse(); break;
+            case WORLD_MAP_FROM_FILE_SCREEN              : scWorldMapShowIslandDrifting(); break;
+            case WORLD_MAP_BEFORE_SHEBAS_FALL            : scWorldMapShakeVenusLighthouse(); break;
             case WORLD_MAP_FROM_TOLBI_SHIP_DECK_CROSSBONE_ISLE:
             case WORLD_MAP_FROM_CROSSBONE_ISLE:
             case WORLD_MAP_FROM_SUHALLA_DESERT_SANDSTORM:
@@ -935,8 +932,8 @@ Sint32 scInit(void)
                     sySetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
                 }
                 break;
-            case WORLD_MAP_FROM_SHIP_ROOMS        : scWorldMapSailTolbiShipToIsland(); break;
-            case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT: scWorldMapShowEndingScript(); break;
+            case WORLD_MAP_FROM_SHIP_ROOMS               : scWorldMapSailTolbiShipToIsland(); break;
+            case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT       : scWorldMapShowEndingScript(); break;
             default:
                 fdActorGet(ACTOR_TOLBI_SHIP)->scaleX = toFIXED(5) / 4;
                 fdActorGet(ACTOR_TOLBI_SHIP)->scaleY = toFIXED(5) / 4;
@@ -1035,8 +1032,8 @@ static void scWorldMapBoardBunzasWagon(void)
 static void scWorldMapShowHammetsCaravan(void)
 {
     ACTOR        *actor;
-    ACTOR        *spriteActor;
-    const Sint32 *action;
+    ACTOR        *leader;
+    const Sint32 *headNorth;
 
     actor = fdActorGet(ACTOR_FALLING_ROCK);
     fdScriptStart();
@@ -1068,10 +1065,10 @@ static void scWorldMapShowHammetsCaravan(void)
     fdScriptWait(20);
     fdActorRunScriptAndWait(ACTOR_CARAVAN_FIRST_WAGON + 3, CaravanFourthWagonArrives);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    spriteActor = fdActorGet(ACTOR_PARTY_LEADER);
-    if (spriteActor != NULL)
+    leader = fdActorGet(ACTOR_PARTY_LEADER);
+    if (leader != NULL)
     {
-        fdActorSetPosFX(ACTOR_GARET, spriteActor->x.fixed, spriteActor->z.fixed);
+        fdActorSetPosFX(ACTOR_GARET, leader->x.fixed, leader->z.fixed);
     }
     fdActorWalkToAndWait(ACTOR_GARET, 5892, 1600);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
@@ -1262,18 +1259,18 @@ static void scWorldMapShowHammetsCaravan(void)
     fdCameraSetSpeed(4);
     fdCameraMoveTo(5848, CAMERA_KEEP, 1608, 1);
     fdCameraWaitForMove();
-    action = CaravanWagonHeadsNorth;
-    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON, action);
+    headNorth = CaravanWagonHeadsNorth;
+    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON, headNorth);
     fdScriptWait(20);
     fdCameraSetSpeed(0.4);
     fdCameraMoveTo(5848, CAMERA_KEEP, 1544, 1);
-    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 1, action);
+    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 1, headNorth);
     fdScriptWait(20);
-    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 2, action);
+    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 2, headNorth);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 0);
-    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 3, action);
+    fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 3, headNorth);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
@@ -1560,8 +1557,8 @@ static void scWorldMapMeetFlint(void)
     count  = 0;
     djinni = fdActorGet(ACTOR_VENUS_DJINNI);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
-    x      = (leader->x.fixed - toFIXED(5584)) / 2 + toFIXED(5584);
-    z      = (leader->z.fixed - toFIXED(1328)) / 2 + toFIXED(1328);
+    x      = (leader->x.fixed - toFIXED(FLINT_SPOT_X)) / 2 + toFIXED(FLINT_SPOT_X);
+    z      = (leader->z.fixed - toFIXED(FLINT_SPOT_Z)) / 2 + toFIXED(FLINT_SPOT_Z);
     if (!fdScriptGetFlag(FLAG_DJINN_LESSON))
     {
         gmPartyRestoreHpPp(1);
@@ -1592,7 +1589,7 @@ static void scWorldMapMeetFlint(void)
         djinni->acceleration = toFIXED(1);
         djinni->velocityY    = 0;
         djinni->groundHeight = 0;
-        scFieldActorSetMoveTarget(djinni, 5584, 0, 1328);
+        scFieldActorSetMoveTarget(djinni, FLINT_SPOT_X, 0, FLINT_SPOT_Z);
         // Flint grows from half size to full as he comes down.
         for (i = 0; i < FLINT_GROW_TICKS; i++)
         {
@@ -1746,7 +1743,7 @@ static void scWorldMapMeetFlint(void)
     gmFlagClear(FLAG_DJINN_LESSON_PART_B);
     mnDjinnMenuRun();
     fdScriptSetMessageId(MsgWorldMapGoSetStandby);
-    scFieldActorSetMoveTarget(djinni, 5584, 0, 1328);
+    scFieldActorSetMoveTarget(djinni, FLINT_SPOT_X, 0, FLINT_SPOT_Z);
     fdScriptWait(30);
     // "So, we go from set to standby to recovery, then back to set."
     fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
@@ -1795,10 +1792,9 @@ static void scWorldMapMeetFlint(void)
     gmFlagClear(FLAG_DJINN_LESSON_PART_B);
 }
 
-// Iodem's actor on the world map, set as he comes out to meet the party. This and WorldMapBlendWork
-// have no starting value, so the linker places them, and it orders such variables by a hash of
-// their names: under the names WorldMapIodem and WorldMapBlend it puts them the other way round
-// from the ROM, so these two names were chosen to keep the ROM's order.
+// Iodem's actor on the World Map, set as he comes out to meet the party. Neither this nor
+// WorldMapBlendWork has a starting value, and the linker orders such variables by a hash of their
+// names: these two names keep them in the ROM's order, where WorldMapIodem would not.
 Sint32      IodemActor;
 
 // Brings Bunza's wagon to a stop and lets Isaac step down, after Hammet's return home (kalay.c's
@@ -1901,7 +1897,7 @@ static void scWorldMapRunBlackOrbScript(void)
     // "What happened?"
     fdScriptShowMessageThenWait(IodemActor | SPEAKER_PORTRAIT_LEFT | SPEAKER_PORTRAIT_RIGHT, 0, 40);
     fdActorWalkToAndWait(IodemActor, 5992, 3400);
-    fdActorWalkToAndWait(IodemActor, 6036, 3400);
+    fdActorWalkToAndWait(IodemActor, IODEM_COAST_X, IODEM_COAST_Z);
     fdActorFaceDirection(IodemActor, FACING_SOUTH_SOUTHEAST, 20);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorSetScript(ACTOR_PARTY_LEADER, BlackOrbLeaderScript);
@@ -1928,7 +1924,7 @@ static void scWorldMapRunBlackOrbScript(void)
     fdActorGet(IodemActor)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(20);
     fdActorGet(IodemActor)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    fdActorWalkToAndWait(IodemActor, 6036, 3400);
+    fdActorWalkToAndWait(IodemActor, IODEM_COAST_X, IODEM_COAST_Z);
     fdScriptWait(1);
     fdActorGet(IodemActor)->steeringFlags |= ACTOR_FACES_MOTION;
     gmItemShowFound(ITEM_BLACK_ORB, 3);
@@ -1958,13 +1954,13 @@ static void scWorldMapBlockGatewayCaveExit(Sint32 actorId)
     i = 0;
     while (1)
     {
-        if (WorldCues[i].kind == CUE_EXIT
-            && WorldCues[i].subject == STEP_CUE_AREA(ACTOR_TO_GATEWAY_CAVE))
+        if (WorldMapCues[i].kind == CUE_EXIT
+            && WorldMapCues[i].subject == STEP_CUE_AREA(ACTOR_TO_GATEWAY_CAVE))
         {
-            WorldCues[i].kind  = CUE_STEP;
-            WorldCues[i].value = (Uint32)scWorldMapIodemCallsIsaacBack;
+            WorldMapCues[i].kind  = CUE_STEP;
+            WorldMapCues[i].value = (Uint32)scWorldMapIodemCallsIsaacBack;
         }
-        if (WorldCues[i].kind == CUE_TABLE_END)
+        if (WorldMapCues[i].kind == CUE_TABLE_END)
             break;
         i++;
     }
@@ -1972,8 +1968,8 @@ static void scWorldMapBlockGatewayCaveExit(Sint32 actorId)
     {
         if (WorldMapActorPlacements[i].sprite == SPRITE_IODEM)
         {
-            WorldMapActorPlacements[i].x      = toFIXED(6036);
-            WorldMapActorPlacements[i].z      = toFIXED(3400);
+            WorldMapActorPlacements[i].x      = toFIXED(IODEM_COAST_X);
+            WorldMapActorPlacements[i].z      = toFIXED(IODEM_COAST_Z);
             WorldMapActorPlacements[i].facing = FACING_SOUTH_SOUTHEAST;
             return;
         }
@@ -1988,14 +1984,14 @@ static void scWorldMapRestoreGatewayCaveExit(void)
     i = 0;
     while (1)
     {
-        if (WorldCues[i].kind == CUE_STEP
-            && WorldCues[i].subject == STEP_CUE_AREA(ACTOR_TO_GATEWAY_CAVE))
+        if (WorldMapCues[i].kind == CUE_STEP
+            && WorldMapCues[i].subject == STEP_CUE_AREA(ACTOR_TO_GATEWAY_CAVE))
         {
-            WorldCues[i].kind  = CUE_EXIT;
-            WorldCues[i].value = WORLD_MAP_TO_GATEWAY_CAVE;
+            WorldMapCues[i].kind  = CUE_EXIT;
+            WorldMapCues[i].value = WORLD_MAP_TO_GATEWAY_CAVE;
             break;
         }
-        if (WorldCues[i].kind == CUE_TABLE_END)
+        if (WorldMapCues[i].kind == CUE_TABLE_END)
             break;
         i++;
     }
@@ -2588,25 +2584,25 @@ static void scWorldMapUpdateStormTimer(void)
 {
     ACTOR       *actor;
     FIELD_STATE *state;
-    Sint32       progress;
+    Sint32       ticksLeft;
 
     actor         = fdActorGet(MainRoutineStateWork.leaderActorId);
     state         = FieldStateWork;
     actor->facing = TickCount * FACING_STEP;
 
-    progress      = scFieldGameFlagGetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT);
-    if (progress != 0)
+    ticksLeft     = scFieldGameFlagGetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT);
+    if (ticksLeft != 0)
     {
-        if (progress == 1)
+        if (ticksLeft == 1)
         {
             state->raisedCue = RAISED_STORM_TIME_UP;
         }
         else if (gmFlagGet(FLAG_MENU_OPEN) == 0)
         {
-            progress -= 1;
+            ticksLeft -= 1;
         }
     }
-    scFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, progress);
+    scFieldGameFlagSetByte(FLAG_WORLD_MAP_STORM_TICKS_LEFT, ticksLeft);
 }
 
 // Draws the leader into the storm, lifts him and starts its timer.
@@ -2759,7 +2755,7 @@ static void scWorldMapJitterTransitionCamera(void)
     }
 }
 
-// Queues one picture of the lighthouse transition and waits ticks.
+// Queues one picture of the lighthouse transition and holds it for `ticks` ticks.
 static inline void scWorldMapShowTransitionPicture(Uint8 *buf, Sint32 offset, Sint32 ticks)
 {
     WORLD_MAP_QUEUE_TRANSITION_PICTURE(buf, offset);
@@ -2772,8 +2768,8 @@ static inline void scWorldMapShowTransitionPicture(Uint8 *buf, Sint32 offset, Si
 // camera shakes with a rumble, then the screen closes for the aerie, its beacon lit
 // (https://alchemy.pascalpixel.com/story/venus-lighthouse-lit.gif).
 //
-// The ball is seven ticks, tile maps drawn on BG0 in the lighthouse's colours (WorldMapPalettes, by
-// WORLD_MAP_LIGHTHOUSE).
+// The ball is seven pictures, tile maps drawn on BG0 in the lighthouse's colours (WorldMapPalettes,
+// by WORLD_MAP_LIGHTHOUSE).
 //
 // It clears FLAG_KEEP_PARTY_POSITION and sets FLAG_SKIP_SCENE_CHANGE_SOUND.
 static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
@@ -2844,8 +2840,8 @@ static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
 }
 
 // Unused: an actor's update function that flashes it white, two ticks on and two off, and every
-// sixteenth tick creates its attached effects.
-UNUSED static void scWorldMapUpdateFlashingLinkedEffects(ACTOR *actor)
+// sixteenth tick sets off a golden ring around it, as Flint shimmers on meeting the party.
+UNUSED static void scWorldMapFlashWhiteWithGoldenRings(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
     {
@@ -2861,9 +2857,9 @@ UNUSED static void scWorldMapUpdateFlashingLinkedEffects(ACTOR *actor)
     }
 }
 
-// Unused: an actor's update function that cycles its colour modes and every sixteenth tick creates
-// its attached effects.
-UNUSED static void scWorldMapUpdateCyclingLinkedEffects(ACTOR *actor)
+// Unused: an actor's update function that cycles it through six colour modes and every sixteenth
+// tick sets off a golden ring around it.
+UNUSED static void scWorldMapCycleColorsWithGoldenRings(ACTOR *actor)
 {
     if ((TickCount & 1) != 0)
     {
@@ -3202,7 +3198,7 @@ Sint32 WorldMapFlintScript[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE WorldSceneEntrances[] = {
+SCENE_ENTRANCE WorldMapEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 5656, 0, 1256, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {WORLD_MAP_FROM_VALE_PLAZA,
      CONDITION_ALWAYS, 5680,
@@ -4174,7 +4170,7 @@ ACTOR_PLACE WorldMapActorPlacementsBeforeShebasFall[] = {
     { SCENE_TABLE_END },
 };
 
-CUE WorldCues[] = {
+CUE WorldMapCues[] = {
     { CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_FLINT, FLAG_DJINNI(DJINNI_FLINT),
       SCRIPT_REF(scWorldMapMeetFlint) },
     { CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_STORM, FLAG_WORLD_MAP_STORM_GONE,
@@ -4294,6 +4290,8 @@ CUE WorldCues[] = {
 #include "shared/tolbi_ship_rowing.c"
 // clang-format on
 
+// A puff of the drifting island's wake (scWorldMapSpawnIslandWake): for 48 ticks it drifts west and
+// south as it spreads wider and flatter, then it is released.
 Sint32 IslandWakeScript[] = {
     SC_ADD(SW_X, -toFIXED(1) / 10),
     SC_ADD(SW_Z, toFIXED(1) / 10),

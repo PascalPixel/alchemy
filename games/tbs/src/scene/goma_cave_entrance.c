@@ -10,7 +10,7 @@
 // its top makes a bridge (FLAG_GOMA_CAVE_ENTRANCE_EAST_PILLAR_IN_PLACE).
 //
 // On the column by the cave, Move on the ivy-bound stump makes Garet say their Psynergy can't free
-// it. Once the thieves in Vault are jailed (FLAG_VAULT_THIEVES_JAILED), Ivan comes up instead,
+// it. Once the thieves in Vault are jailed (FLAG_VAULT_THIEVES_JAILED), Ivan then comes up,
 // blows the ivy off with Whirlwind and joins the party with the Shaman's Rod
 // (FLAG_GOMA_CAVE_IVAN_JOINED). Move then sends the stump leaping off the column into the pool
 // under the waterfall, where it sinks until only its top shows and can be jumped across
@@ -269,8 +269,7 @@ Sint32 scInit(void)
 
 // Isaac casts Move on the ivy-bound stump in front of the cave's mouth. Garet shakes his head:
 // "It's no use. Our Psynergy isn't strong enough to free that stump." Once the thieves in Vault are
-// jailed, Ivan comes up from the east instead, blows the ivy off with Whirlwind and joins the
-// party.
+// jailed, Ivan then comes up from the east, blows the ivy off with Whirlwind and joins the party.
 static void scGomaCaveEntranceIvanJoins(void)
 {
     ACTOR *leader;

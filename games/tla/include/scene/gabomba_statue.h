@@ -1,8 +1,9 @@
 #ifndef ALCHEMY_SCENE_GABOMBA_STATUE_H
 #define ALCHEMY_SCENE_GABOMBA_STATUE_H
 
-// Gabomba Statue's scripts, scripts and the functions of its clock, cogs, ladders and channel
-// puzzle, and fdActorSetMetatileOpen and scActorsSetDrawn, which other scenes keep a copy of.
+// The rooms inside the Gabomba Statue (gabomba_statue.c): their scripts, and the functions of the
+// cogs, the ladders, the offering's clock and the channel puzzle; with fdActorSetMetatileOpen and
+// scActorsSetDrawn, which other scenes keep copies of.
 
 #include "types.h"
 #include "resource_ids.h"
@@ -72,8 +73,8 @@ void          scGabombaStatueHideCorridorsLadderTopBlock(void);
 void          scGabombaStatueHideLowerCogsLadderTopBlocks(void);
 
 Sint32        scGabombaStatueGetPuzzleSeed(void);
-Sint32        scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 value, Sint32 id);
-void          scGabombaStatueFindBrokenMetatile(Uint32 *x_out, Uint32 *z_out);
+Sint32        scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 seed, Sint32 id);
+void          scGabombaStatueFindBrokenMetatile(Uint32 *columnOut, Uint32 *rowOut);
 
 extern Uint32 GabombaStatueLookAtChannelScript[];
 
@@ -85,19 +86,19 @@ void          scGabombaStatueInitSteel(void);
 void          scGabombaStatueInitUpperCogs(void);
 void          scGabombaStatueInitEyes(void);
 void          scGabombaStatueInitEntrance(void);
-void          scGabombaStatueStartClock(Sint32 mode);
+void          scGabombaStatueStartClock(Sint32 shown);
 void          scGabombaStatueResetClock(void);
-Sint32        scGabombaStatueLayPath(Sint32 x0,
-                                     Sint32 z0,
+Sint32        scGabombaStatueLayPath(Sint32 startX,
+                                     Sint32 startZ,
                                      Sint32 endX,
                                      Sint32 endZ,
                                      Sint32 length,
                                      Sint32 direction,
-                                     Sint32 last,
-                                     Sint32 bit);
+                                     Sint32 lastHeading,
+                                     Sint32 pathBit);
 void          scGabombaStatueWritePiece(Sint32 x, Sint32 z, Sint32 kind, Sint32 state);
 Sint32        scGabombaStatuePickPiece(Sint32 row, Sint32 column, Sint32 direction);
-void          scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 show);
+void          scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised);
 
 void          scGabombaStatueLoadBlockPictures(void);
 void          scGabombaStatueRedrawChannel(void);
@@ -105,7 +106,7 @@ Sint32        scGabombaStatueLayChannel(Sint32 value);
 
 void          scGabombaStatueCountDownShowingClock(void);
 void          scGabombaStatueCountDown(void);
-void          fdActorSetMetatileOpen(Sint32 id, Uint32 mode, Sint32 flag, Sint32 layer);
+void          fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
 
 void          scGabombaStatueFadeByDepth(void);
 

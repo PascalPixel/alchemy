@@ -13,34 +13,35 @@
 // Takes the first window sprite from the free list, or returns NULL when every sprite is in use.
 WINDOW_SPR *mnWindowSpriteAcquireFree(void)
 {
-    WIN_STATE  *state = WINDOW_STATE;
-    WINDOW_SPR *out   = state->freeSprites.head;
+    WIN_STATE  *state  = WINDOW_STATE;
+    WINDOW_SPR *sprite = state->freeSprites.head;
 
-    if (out != NULL)
+    if (sprite != NULL)
     {
         // Taking the last sprite leaves the list empty.
-        if (out->next == NULL)
+        if (sprite->next == NULL)
             state->freeSprites.tailLink = &state->freeSprites.head;
-        state->freeSprites.head = out->next;
-        out->next               = NULL;
+        state->freeSprites.head = sprite->next;
+        sprite->next            = NULL;
     }
-    return out;
+    return sprite;
 }
 
 // Returns a window sprite to the end of the free list. A sprite from outside the state block's pool
 // is ignored.
-void mnWindowSpriteReleaseFree(WINDOW_SPR *out)
+void mnWindowSpriteReleaseFree(WINDOW_SPR *sprite)
 {
     WIN_STATE *state = WINDOW_STATE;
 
     // freeSprites follows the pool directly, so its address is the pool's end.
-    if ((Uint32)out >= (Uint32)state->sprites && (Uint32)out < (Uint32)&state->freeSprites.head)
+    if ((Uint32)sprite >= (Uint32)state->sprites
+        && (Uint32)sprite < (Uint32)&state->freeSprites.head)
     {
         WINDOW_SPR **tail           = state->freeSprites.tailLink;
 
-        state->freeSprites.tailLink = &out->next;
-        *tail                       = out;
-        out->next                   = NULL;
+        state->freeSprites.tailLink = &sprite->next;
+        *tail                       = sprite;
+        sprite->next                = NULL;
     }
 }
 
@@ -49,18 +50,18 @@ void mnWindowSpriteInitFreeList(void)
 {
     Sint32      i;
     WIN_STATE  *state;
-    WINDOW_SPR *out;
+    WINDOW_SPR *sprite;
     WINDOW_SPR *next;
 
     state                   = WINDOW_STATE;
-    out                     = state->sprites;
-    state->freeSprites.head = out;
+    sprite                  = state->sprites;
+    state->freeSprites.head = sprite;
     // Links sprites 0 to 62 to the next; the last, 63, ends the list.
     for (i = 0; i < WINDOW_SPRITE_COUNT - 1; i++)
     {
-        next      = out + 1;
-        out->next = next;
-        out       = next;
+        next         = sprite + 1;
+        sprite->next = next;
+        sprite       = next;
     }
     next->next                  = NULL;
     state->freeSprites.tailLink = &next->next;
@@ -111,8 +112,7 @@ void mnWindowSystemInitBattle(Sint32 loadGlyphTiles)
     Sint32 tileIndex;
 
     // Copies pixel rows 4 to 6 of tile sourceTile to rows 0 to 2 of destinationTile and clears the
-    // rest of it. A GNU nested function, as in The Lost Age: each call sets up the static chain
-    // (r9) it never reads.
+    // rest of it. A GNU nested function, as in The Lost Age.
     Sint32 mnWindowSystemCopyTileLowerRows(Uint32 sourceTile, Uint32 destinationTile)
     {
         sourceTile      &= TILE_NUMBER_MASK;
@@ -152,10 +152,10 @@ void mnWindowSystemInitBattle(Sint32 loadGlyphTiles)
     mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM, TEXT_TILE_FIRST + 1);
     mnWindowSystemCopyTileLowerRows(WINDOW_TILE_BORDER_BOTTOM_RIGHT, TEXT_TILE_FIRST + 2);
     {
-        Uint8 mode = TEXT_TILE_RESERVED;
+        Uint8 reserved = TEXT_TILE_RESERVED;
 
         for (tileIndex = 0; tileIndex < 3; tileIndex++)
-            state->textTileState[tileIndex] = mode;
+            state->textTileState[tileIndex] = reserved;
     }
 }
 
@@ -403,8 +403,8 @@ void mnWindowClose(WINDOW *window, Sint32 instant)
     }
 }
 
-// Clears a window's contents: redraws it empty and releases the render window sprites it carries. A
-// text canvas window is left alone.
+// Clears a window's contents: redraws it empty and releases the window sprites it carries. A text
+// canvas window is left alone.
 void mnWindowSpritePrepareForRedraw(WINDOW *window)
 {
     if (!(WINDOW_FLAG_TEXT_CANVAS & window->flags))

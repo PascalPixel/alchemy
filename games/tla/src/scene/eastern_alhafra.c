@@ -737,10 +737,8 @@ const CUE *scGetCues(void)
 
 extern Uint8 EasternAlhafraWaveTableIndex[];
 
-// BG1's wave: each tick the finished table of scanline offsets is handed to an HBlank DMA, while
-// the other table is filled for the next tick.
-
-// Starts DMA 0 copying the finished table into BG1's vertical offset at each HBlank.
+// Each VBlank, starts DMA 0 copying the finished table of the water's line offsets into BG1's
+// vertical offset at each HBlank, while the other table is filled for the next tick.
 void         scEasternAlhafraStartWaveDMA(void)
 {
     Uint16          *line = EasternAlhafraWaveLines[EasternAlhafraWaveTableIndex[0] ^ 1];
@@ -827,6 +825,8 @@ Sint32 scInit(void)
             fdActorSetAnimation(ACTOR_JIYA, ANIM_LYING_DOWN);
             fdActorSetAnimation(ACTOR_SECOND_WORKER, ANIM_LYING_DOWN);
         }
+        // Once the workers have fetched the mayor the ship is gone from the pier: open water, kept
+        // on the map outside the room, is copied over it, and the posts, crates and log go too.
         if (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0)
         {
             fdMapGridCopyMetatilesLayered(40, 0, 24, 31, 11, 6);
@@ -908,6 +908,8 @@ Sint32 scInit(void)
     actor = fdActorGet(ACTOR_EAST_POLE_ROCK);
     fdActorSetSpriteFlags(actor, 0);
     scFieldActorSetSpritePriority(ACTOR_DOCK_CRATE, 2);
+    // The sailor who paid for the ship can never be pushed (fdLeaderCanPushObjectAhead refuses an
+    // actor whose sceneCount is set).
     fdActorGet(ACTOR_SAILOR_WHO_PAID_FOR_THE_SHIP)->sceneCount = 1;
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0 && fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) == 0)
     {
@@ -1754,6 +1756,7 @@ void scEasternAlhafraBriggsStealsShip(void)
     fdActorSetPos(ACTOR_BRIGGS, 224, 8);
     // "Did you call me a thief?"
     scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 10);
+    // The camera may now leave the room for the whole map, out to the ship at sea off its edge.
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minX = 0;
     ((MAP_STATE *)RamHeapSlots->mapGrid)->maxX = toFIXED(1024);
     ((MAP_STATE *)RamHeapSlots->mapGrid)->minZ = 0;
@@ -1970,6 +1973,9 @@ void scEasternAlhafraBriggsStealsShip(void)
     map                                        = RamHeapSlots->mapGrid;
     fdActorGetById(ACTOR_BRIGGS)->motionFlags  = 0;
     fdActorGetById(ACTOR_CHAUCHA)->motionFlags = 0;
+    // The ship sails off north: the two map layers it is drawn on scroll it up the screen a pixel a
+    // tick for 240 ticks, Briggs and Chaucha carried along, and the four rows under its stern are
+    // copied twice below themselves so that water fills in behind it.
     fdMapGridCopyMetatilesLayered(42, 60, 17, 4, 42, 64);
     fdMapGridCopyMetatilesLayered(42, 60, 17, 4, 42, 68);
     fdMapGridCopyMetatilesLayered(106, 60, 17, 4, 106, 64);
@@ -2397,18 +2403,19 @@ extern Sint32 PushLeaderSteps[];
 
 #include "shared/push_leader_steps.c"
 
-// Unused: a list of one actor, the first crate, ended by ACTOR_LIST_END.
+// Unused: a list of one actor, the dock crate, ended by ACTOR_LIST_END.
 Uint16 EasternAlhafraUnusedActorList[] = {
     ACTOR_DOCK_CRATE, ACTOR_LIST_END,
 };
 
-// The stake Pound sinks: actor, how its metatile opens
-
-// (fdActorSetMetatileOpen) and its flag.
+// The stake Pound sinks: its actor, its look and its flag (fdActorSetMetatileOpen).
 Uint16 EasternAlhafraPoundStakes[] = {
     ACTOR_STAKE, 1, FLAG_EASTERN_ALHAFRA_STAKE_POUNDED, ACTOR_LIST_END,
 };
 
+// Besides the party's return to the pier after the ship is stolen, four spots about the mast that
+// none of the game's exits leads to: below the huge block, on the dock by its crate, on the deck,
+// and at the top of the sail's east pole.
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 488, 0, 424, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {10, CONDITION_ALWAYS, 520, 0, 520, FACING_NORTH, 0, -1, -1, -1, -1, 0},
@@ -2715,6 +2722,7 @@ Sint32 EasternAlhafraRunOffScript[] = {
 };
 // clang-format on
 
+// The "?" bubbles scActorPopQuestionMarks pops: each frees itself once its wait is over.
 Uint32 QuestionMarkScript[] = {
     SC_RELEASE,
 };

@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_KOLIMA_H
 #define ALCHEMY_KOLIMA_H
 
-// The globals Kolima's scenes share: the falling effect and the party's state.
+// What Kolima's two scenes of the falling curse share: the curse dust, the party's Psynergy
+// fields, and the scripts of both (kolima.c and kolima_forest_entrance.c).
 
 #include "fixed_math.h"
 #include "types.h"
@@ -14,8 +15,8 @@ extern FIXED  KolimaCurseDustOffset;
 extern Sint32 KolimaCurseDustWidth; // the band's width in 1/256 pixels
 extern Uint32 KolimaCurseDustState; // the dust's phase, 0 to 3
 
-// Set when a curse sparkle bursts on a Psynergy field: the field then takes its next pose, once
-// (scKolimaFlashHitPsynergyFields).
+// Set when a speck of the curse bursts on a Psynergy field: the fields then flash, once, as they
+// finish growing (scKolimaFlashHitPsynergyFields).
 extern Sint32 KolimaPsynergyFieldHit;
 // Whether Mia was in the party as the curse struck, which decides her part in the script; read from
 // FLAG_IN_PARTY(MIA) as it begins.
@@ -23,8 +24,8 @@ extern Sint32 KolimaMiaInParty;
 // Nonzero while the curse's sparkles fall: each new one plays SE_SPARKLE_FALL.
 extern Sint32 KolimaSparkleSoundOn;
 
-// The same state in Kolima Forest's entrance (kolima_forest_entrance.c), declared after the falling
-// effect's as its bss is laid out. Set by a Psynergy field's hit, cleared once answered.
+// The same state in Kolima Forest's entrance (kolima_forest_entrance.c). Set by a Psynergy field's
+// hit, cleared once answered.
 extern Sint32 KolimaForestEntrancePsynergyFieldHit;
 // Whether Mia was in the party as the curse struck.
 extern Sint32 KolimaForestEntranceMiaInParty;

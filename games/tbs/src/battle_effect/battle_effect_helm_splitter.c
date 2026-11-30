@@ -1,8 +1,10 @@
 // Helm Splitter. Part of battle_effect.c.
 #define HELM_SPLITTER_TICKS         70
-#define HELM_SPLITTER_STRIKE_TICK   18                  // the swirl strikes the target
-#define HELM_SPLITTER_STAR_PICTURES 16000               // The pink star effect, after the swirl
-#define HELM_SPLITTER_STAR_SIZE     16                  // PinkStarSheet's six stars
+#define HELM_SPLITTER_STRIKE_TICK   18 // the swirl strikes the target
+// Where PinkStarSheet's stars begin in the sheet, in bytes, after the swirl.
+#define HELM_SPLITTER_STAR_PICTURES 16000
+// PinkStarSheet's six stars, each 16 pixels square.
+#define HELM_SPLITTER_STAR_SIZE     16
 #define HELM_SPLITTER_CLEARED_SLOTS PARTICLE_POOL_COUNT // PARTICLES slots freed first
 #define HELM_SPLITTER_SPARKS        16                  // sparks scattered by the strike
 #define HELM_SPLITTER_SPARK_SLOTS   128                 // spark slots moved and drawn
@@ -21,7 +23,7 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
 
     PARTICLE            *sparks;
     PARTICLE            *spark;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     state       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
@@ -51,6 +53,7 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
         FIXED  deltaZ      = differenceZ * 80 / 100;
         FIXED  x           = startX + deltaX;
         FIXED  z           = startZ + deltaZ;
+        // The run in 8.8 pixels, so that its squares fit.
         Sint32 shortX      = deltaX >> 8;
         Sint32 shortZ      = deltaZ >> 8;
         Sint32 distance;
@@ -70,13 +73,13 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
     }
 
     // Play the swirl and impact, then let the sparks bounce and fade.
-    for (frame = 0; frame != HELM_SPLITTER_TICKS; frame++)
+    for (tick = 0; tick != HELM_SPLITTER_TICKS; tick++)
     {
         btProjectionUnit(state->args->user, &pos);
         REG_BG2X = (80 - pos.x) << 8;
-        if (frame >= 8 && frame <= 23)
+        if (tick >= 8 && tick <= 23)
         {
-            Sint32 picture = (frame - 8) / 2;
+            Sint32 picture = (tick - 8) / 2;
 
             if (picture > 6)
                 picture = 6;
@@ -101,7 +104,7 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
             }
         }
         // The strike.
-        if (frame == HELM_SPLITTER_STRIKE_TICK)
+        if (tick == HELM_SPLITTER_STRIKE_TICK)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
@@ -133,15 +136,15 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                 }
                 else if ((spark->x >= 0 && spark->x <= toFIXED(127) - 1) && spark->y >= 0)
                 {
-                    Sint32 sx = FIXEDtoINT(spark->x);
-                    Sint32 sy = FIXEDtoINT(spark->y);
+                    Sint32 starX = FIXEDtoINT(spark->x);
+                    Sint32 starY = FIXEDtoINT(spark->y);
 
                     draw[0](canvas,
                             state->sheet + HELM_SPLITTER_STAR_PICTURES
-                                + (frame + i) / 4 % 6
+                                + (tick + i) / 4 % 6
                                       * (HELM_SPLITTER_STAR_SIZE * HELM_SPLITTER_STAR_SIZE),
-                            sx - HELM_SPLITTER_STAR_SIZE / 2,
-                            sy - HELM_SPLITTER_STAR_SIZE / 2,
+                            starX - HELM_SPLITTER_STAR_SIZE / 2,
+                            starY - HELM_SPLITTER_STAR_SIZE / 2,
                             HELM_SPLITTER_STAR_SIZE,
                             HELM_SPLITTER_STAR_SIZE);
                 }

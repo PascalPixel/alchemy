@@ -16,8 +16,8 @@ void fdBattleEffectWaitForArcGroups(void)
     }
 }
 
-// Per-tick update: flashes an actor between colour mode 7 and 0 every 2 ticks and spawns the
-// swelling arcs on it every 16.
+// Per-tick update: flashes an actor white for 2 ticks in every 4 and spawns the swelling arcs on it
+// every 16.
 void fdEffectFlickerActorAndSpawnArcs(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -85,8 +85,8 @@ void fdBattleEffectSpawnScaledArcObjects(ACTOR *target)
     state->group      ^= 1;
 }
 
-// Event: draws the two pairs of swelling arcs on their actor: each pair swells and shrinks over 32
-// ticks (scale sin(age / 64 turn)) as it rises a pixel a tick, the second arc of a pair upside
+// Each tick: draws the two pairs of swelling arcs on their actor: each pair swells and shrinks over
+// 32 ticks (scale sin(age / 64 turn)) as it rises a pixel a tick, the second arc of a pair upside
 // down, one in front of the actor and one behind.
 void fdBattleEffectUpdateArcEffect(void)
 {

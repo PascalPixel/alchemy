@@ -22,7 +22,7 @@ typedef struct WINDOW
     Sint16          x;          // tiles
     Sint16          y;          // tiles
     Uint16          opened;     // 1 once opened, 0 once freed; nothing reads it
-    Uint16          animation;  // the animation a message's window-state code sets
+    Uint16          animation;  // animation while typing, set by the TEXT_WINDOW_ANIMATION code
     Uint16          state;      // 0 while typing; nonzero once done (frees message for next text)
     Uint16          flags;      // 0 once closing or free
     Sint16          zoomStage;  // zoom stage: counts down opening, up to duration while closing
@@ -52,7 +52,7 @@ typedef struct MESSAGE
     Uint16  textIndex;     // next code in WIN_STATE.textBuf
     Uint16  countdown;     // ticks left of a pause, a page wait or a swell
     Uint16  colour;        // text colour; TEXT_COLOR_WHITE at start
-    Uint16  outline;       // an TXT_STYLE; TEXT_STYLE_PLAIN at start
+    Uint16  outline;       // a TXT_STYLE; TEXT_STYLE_PLAIN at start
     Uint16  lineSpacing;   // TEXT_DEFAULT_LINE_SPACING at start
     Uint16  scrollFrame;   // ticks left of the canvas scrolling up a line
     Uint16  startX;        // pen x each new line returns to, 8.8 fixed-point pixels

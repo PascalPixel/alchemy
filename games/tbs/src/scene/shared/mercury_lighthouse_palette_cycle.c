@@ -1,5 +1,6 @@
-// Mercury Lighthouse and its entrance: the shimmer of the pool once it is woken
-// (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED).
+// Mercury Lighthouse and its entrance: the shimmer that runs up the pools' colours once Ply has
+// been cast on the goddess (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED). Until then those colours are
+// black.
 
 // The background palette, and its colours, the shimmer runs through.
 #define SHIMMER_PALETTE       6
@@ -20,8 +21,7 @@ static void scMercuryLighthouseCyclePalette(void)
     Sint32           greenAndBlue;
     volatile Uint16 *color;
 
-    // below is a halfword in the tick (its address taken, plain by ruling); the ROM clears it on
-    // entry, a store nothing reads.
+    // DEAD: below is cleared before the tick's test, and nothing reads the store; the ROM keeps it.
     *&below = 0;
     if (TickCount % 5 != 0)
         return;
@@ -39,7 +39,7 @@ static void scMercuryLighthouseCyclePalette(void)
     BG_PLTT_COLOR(SHIMMER_PALETTE, SHIMMER_FIRST_COLOR) = PaletteCycleRed | greenAndBlue;
 }
 
-// While the pool sleeps: the shimmer's colours are black.
+// Before Ply is cast on the goddess: the shimmer's colours are black.
 static void scMercuryLighthouseClearPalette(void)
 {
     Uint32 i;

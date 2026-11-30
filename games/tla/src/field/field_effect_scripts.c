@@ -98,7 +98,9 @@ const Uint8 ScreenTransitionDitherTable[64] = {
 };
 
 // Colour channel curves of the palette tints (field_engine_palette_fade.c): each maps a 5-bit
-// channel (0 to 31) to a palette fade channel, shifted up 10 bits, so 31 is 31 << 10.
+// channel (0 to 31) to a palette fade channel, shifted up 10 bits, so 31 is 31 << 10. The plain
+// curve bends a little toward dark, the light one less, and the contrast one deepens the darks and
+// is full from 25 up.
 Uint16 FieldEffectChannelCurve[32] = {
     0, 524, 1071, 1643, 2240, 2863, 3513, 4191,
     4898, 5635, 6403, 7202, 8035, 8901, 9803, 10740,

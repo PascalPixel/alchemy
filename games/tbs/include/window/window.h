@@ -182,8 +182,8 @@ typedef struct WIN_STATE
     // 1 for halting speech: a pause before each character, broken off with an ellipsis after the
     // first word (MESSAGE_DECODE_HALTING_SPEECH).
     Uint8           haltingSpeech;
-    // 1 puts code 222 after certain characters in English and Japanese
-    // (MESSAGE_DECODE_SPACING_AFTER).
+    // 1 writes a voiced mark (TEXT_MARK_VOICED) after each kana, in English after each character
+    // from code 128 on (MESSAGE_DECODE_SPACING_AFTER); no message is decoded with it.
     Uint8           spacingAfter;
 } WIN_STATE;
 
@@ -192,7 +192,7 @@ typedef struct WIN_STATE
 typedef enum MESSAGE_DECODE_FLAG
 {
     MESSAGE_DECODE_HALTING_SPEECH = 1, // a pause before each character
-    MESSAGE_DECODE_SPACING_AFTER  = 2  // a wide gap after some characters
+    MESSAGE_DECODE_SPACING_AFTER  = 2  // a voiced mark after each kana; nothing passes it
 } MESSAGE_DECODE_FLAG;
 
 // The byte of WIN_STATE that Mind Read sets, for the scenes that read it through a byte pointer.
@@ -342,7 +342,7 @@ enum
     WINDOW_TILE_BORDER_RIGHT               = WINDOW_TILE(23),
     WINDOW_TILE_BORDER_ROUND_CORNER        = WINDOW_TILE(28),
     WINDOW_TILE_WINDOW_FILL                = WINDOW_TILE(32),
-    // Divider lines (mnWindowDrawDividerLine) and their joins. a vertical line leaving below
+    // Divider lines (mnWindowDrawDividerLine) and their joins: a vertical line leaving below
     WINDOW_TILE_DIVIDER_TEE_DOWN           = WINDOW_TILE(9),
     // a vertical line leaving above
     WINDOW_TILE_DIVIDER_TEE_UP             = WINDOW_TILE(10),
@@ -494,7 +494,7 @@ typedef enum GLYPH_DRAW_MODE
 // The window mnFieldMessageShowCentered shows its message in.
 typedef enum CENTERED_MESSAGE_MODE
 {
-    // No tick or size: it opens and closes at once.
+    // A window of no size, so no border, which opens and closes at once.
     CENTERED_MESSAGE_BARE   = 0,
     // A zooming window sized to the message, waited for as it closes.
     CENTERED_MESSAGE_WINDOW = 1
@@ -728,14 +728,14 @@ void        mnPageArrowsDraw(Sint32 offset);
 void        mnPartyShowJoinedMessage(Sint32 member);
 void        mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second);
 
-// Some of the window object's functions have no prototype here: the menu object (screens.c) calls
-// them unprototyped, with the old argument promotions, and screens_internal.h declares them for a
-// current GCC. They are mnWindowSpriteAppendToList, mnMessageStart (the joined-party messages pass
-// five of its six arguments), mnTextDrawWideStringInWindow, mnWindowPutGlyph (mnPartyStatusDraw
-// passes four of its five) and mnTextDrawPrefixedNumberAtOffset; mnWindowClearTextTilesInRect is
-// called before its definition.
+// Some of the window object's functions are declared in screens_internal.h instead, since the menu
+// object (screens.c) calls them with no prototype in view, some with fewer arguments than they
+// take: mnWindowSpriteAppendToList, mnMessageStart (the joined-party messages pass five of its
+// six), mnTextDrawWideStringInWindow, mnWindowPutGlyph (mnPartyStatusDraw passes four of its five)
+// and mnTextDrawPrefixedNumberAtOffset. mnWindowClearTextTilesInRect is called before its
+// definition.
 WINDOW_SPR *mnWindowSpriteAcquireFree(void);
-void        mnWindowSpriteReleaseFree(WINDOW_SPR *out);
+void        mnWindowSpriteReleaseFree(WINDOW_SPR *sprite);
 void        mnWindowSpriteInitFreeList(void);
 void        mnWindowSystemUploadTilemap(void);
 void        mnWindowDrawOpened(WINDOW *window);
@@ -754,8 +754,7 @@ void        mnWindowUpdateZooms(void);
 void        mnWindowDrawZoomBorder(void *windowArg, Sint32 savePos);
 Uint16     *mnMemoryFillHalfwordsDMA(Uint16 *dest, Sint32 value, Sint32 count);
 void mnWindowMapTextCanvasTiles(Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 fullWidth);
-// Declared without a prototype, so that mnWindowCreate can pass it an argument it never reads.
-void mnTextResetStyle();
+void mnTextResetStyle(void);
 void mnWindowSystemStartFieldUpdate(void);
 void mnWindowSystemStartBattleUpdate(Sint32 loadGlyphTiles);
 // The bob of a prompt or cursor: up and down by up to 2 pixels, a sine every 16 ticks.
@@ -917,7 +916,7 @@ void    mnReleaseSelectionState(void);
 void    mnSettingsMenuReservedNoOperationA(void);
 void    mnSettingsMenuReservedNoOperationB(void);
 void    mnSettingsMenuReservedNoOperationC(void);
-void    mnSettingsMenuResetEntries(struct SETTINGS_MENU_STATE *optionMenuState);
+void    mnSettingsMenuResetEntries(struct SETTINGS_MENU_STATE *state);
 void    mnWindowColorCalculateTint(struct SETTINGS_MENU_STATE *state);
 void    mnWindowColorWritePalette(struct SETTINGS_MENU_STATE *state);
 Uint16  mnWindowColorScaleTint(struct SETTINGS_MENU_STATE *state,

@@ -1,51 +1,43 @@
-// Ship rooms (SceneIdShipRooms): the rooms below the decks of the Tolbi-bound Ship, on its voyage
+// Ship rooms (SceneIdShipRooms): the rooms below the decks of the Tolbi-bound ship, on its voyage
 // across the Karagol Sea from Kalay to Tolbi. The deck and the mast are tolbi_ship_deck.c and the
 // mast's own scene; the voyage moves between all three.
 //
 // The map is four rooms, one camera box each:
 //
-// - The passengers' room, the hold where the Colosso tour group waits, down
-//   the stairs from the deck. A ladder behind a railing on its west side
-// goes down to the rowing deck, a travelling Healer stands in its south-east
-//       corner, and a barrel beside the stairs holds 23 coins.
-// - The cargo hold, down its own stairs in the middle of the ship, where a
-//   barrel holds a Lucky Medal.
-// - The rowing deck under the passengers' room: eight oarsmen in red
-//   bandanas at their seats, two by two, a drummer keeping time and a
-//   crewman.
+// - The passengers' room, the hold where the Colosso tour group waits, down the stairs from the
+//   deck. A ladder behind a railing on its west side goes down to the rowing deck, a travelling
+//   Healer stands in its south-east corner, and a barrel beside the stairs holds 23 coins.
+// - The cargo hold, down its own stairs in the middle of the ship, where a barrel holds a Lucky
+//   Medal.
+// - The rowing deck under the passengers' room: eight oarsmen in red bandanas at their seats, two
+//   by two, a drummer keeping time and a crewman.
 // - The captain's cabin, where a jar holds a Nut.
 //
 // In story order:
 //
-// - At Kalay the ship waits for its relief from Tolbi. Walking into the
-//   passengers' room once the tour group is aboard, Isaac overhears
-// Ouranos, a huge warrior bound for Colosso who "can't stand water", threaten to go ashore; he and
-// his friend Sean storm off to make the captain sail
-//       (scShipRoomsWatchWarriorsStormOff). If Isaac has not yet overheard the
-//       captain, Kaja and a crewman talk over the delay on deck, he hears it on
-//       stepping into the cabin (scShipRoomsWatchCrewWonderAtDelay). With the
-//       warriors there, the captain agrees to sail, then finds his lucky anchor
-//       charm gone and will not leave without it
-//       (scShipRoomsDiscussLaunchingWithoutAnchor). The crewman hid it on top
-// of the mast. Giving the Anchor Charm back (scShipRoomsReturnLuckyAnchor) gets
-//       Isaac's party asked to guard the oarsmen, and on the rowing deck Kaja
-//       tells them the ship sails without its relief.
-// - The voyage: the captain raises the charm and casts off, Kaja calls the
-//   oarsmen to row, and three times monsters come aboard and attack the
-//   rowing deck. Isaac fights them there, and after each battle an oarsman
-//   lies hurt, so Isaac must ask a passenger in the passengers' room to row
-//   in his place. Each answers in his or her own way, and whoever agrees
-//   follows Isaac down to the empty seat. Kaja warns that the two teams of
-//   rowers must be balanced; the choices decide whether the ship keeps its
-//   course.
-// - The Kraken: the ship rocks badly, and the crew calls Isaac up on deck to
-//   fight a huge sea monster.
-// - If the rowers were badly chosen the ship strays off course to an island,
-//   Crossbone Isle, and waits there while the tour group argues about going
-//   ashore. Back on board, Kaja has the left and right teams change sides
-// and the ship sets off for Tolbi.
-// - A defeat at sea brings the party back to the passengers' room with the
-//   voyage's flags cleared, to start the crossing over.
+// - At Kalay the ship waits for its relief from Tolbi. Walking into the passengers' room once the
+//   tour group is aboard, Isaac overhears Ouranos, a huge warrior bound for Colosso who "can't
+//   stand water", threaten to go ashore; he and his friend Sean storm off to make the captain sail
+//   (scShipRoomsWatchWarriorsStormOff). If Isaac has not yet overheard the captain, Kaja and a
+//   crewman talk over the delay on deck, he hears it on stepping into the cabin
+//   (scShipRoomsWatchCrewWonderAtDelay). With the warriors there, the captain agrees to sail, then
+//   finds his lucky anchor charm gone and will not leave without it
+//   (scShipRoomsDiscussLaunchingWithoutAnchor). The crewman hid it on top of the mast. Giving the
+//   Anchor Charm back (scShipRoomsReturnLuckyAnchor) gets Isaac's party asked to guard the oarsmen,
+//   and on the rowing deck Kaja tells them the ship sails without its relief.
+// - The voyage: the captain raises the charm and casts off, Kaja calls the oarsmen to row, and
+//   three times monsters come aboard and attack the rowing deck. Isaac fights them there, and after
+//   each battle an oarsman lies hurt, so Isaac must ask a passenger in the passengers' room to row
+//   in his place. Each answers in his or her own way, and whoever agrees follows Isaac down to the
+//   empty seat. Kaja warns that the two teams of rowers must be balanced; the choices decide
+//   whether the ship keeps its course.
+// - The Kraken: the ship rocks badly, and the crew calls Isaac up on deck to fight a huge sea
+//   monster.
+// - If the rowers were badly chosen the ship strays off course to an island, Crossbone Isle, and
+//   waits there while the tour group argues about going ashore. Back on board, Kaja has the left
+//   and right teams change sides and the ship sets off for Tolbi.
+// - A defeat at sea brings the party back to the passengers' room with the voyage's flags cleared,
+//   to start the crossing over.
 //
 // Which actors stand in each room, and which talk and search rows they have, depend on the room
 // entered and the stage of the voyage. The cutscenes are played from scInit by the entrance the
@@ -178,8 +170,8 @@ typedef enum TOLBI_SHIP_PASSENGER
 {
     // A man carrying a pack (SPRITE_MAN_CARRYING_A_PACK), the tour's guide.
     PASSENGER_HEAD_GUIDE,
-    // The tour's other guide, a man carrying a pack drawn as kalay.c's ACTOR_SECOND_GUIDE (child
-    // value 2).
+    // The tour's other guide, a man carrying a pack drawn, as kalay.c draws its ACTOR_SECOND_GUIDE,
+    // with his green and blue swapped (SPRITE_COLOR_RBG, set in scInit).
     PASSENGER_SECOND_GUIDE,
     // A chef (SPRITE_CHEF).
     PASSENGER_SWEATING,
@@ -328,8 +320,8 @@ typedef enum SHIP_ROOMS_METATILE_BEHAVIOR
     // The rowing deck's stairs up to the passengers' room, metatile (27, 8), barred while monsters
     // are aboard.
     METATILE_BEHAVIOR_SHIP_ROOMS_ROWING_DECK_STAIRS = 4,
-    // Just inside the captain's cabin door, metatiles (28, 42), (29, 42), (27,
-    // 43) and (29, 43), where the crew's talk of the delay plays.
+    // Just inside the captain's cabin door, metatiles (28, 42), (29, 42), (27, 43) and (29, 43),
+    // where the crew's talk of the delay plays.
     METATILE_BEHAVIOR_SHIP_ROOMS_QUARTERS_CREW      = 10,
     // Across the passengers' room north of the stairs, metatiles (9..11, 32), where Ouranos
     // threatens to go ashore.
@@ -417,7 +409,7 @@ static void   scShipRoomsMoveCameraAndWaitFX(FIXED x, FIXED y, FIXED z, Uint32 f
 #define scShipRoomsMoveCameraAndWait(x, y, z, flags)                                               \
     scShipRoomsMoveCameraAndWaitFX(                                                                \
         SCRIPT_CAMERA_FIXED(x), SCRIPT_CAMERA_FIXED(y), SCRIPT_CAMERA_FIXED(z), flags)
-static void   scShipRoomsRunScriptCommand(Sint32 step, Uint32 arg, Uint32 opt);
+static void   scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt);
 static Sint32 scShipRoomsFindSeatRower(Uint32 seat, Sint32 inHold);
 static void   scShipRoomsHideSelectedPassengers(void);
 static void   scShipRoomsHideSelectedPassenger(Sint32 actorId, Sint32 firstFlag);
@@ -624,17 +616,17 @@ static void scShipRoomsWatchKaja(ACTOR *captain)
 
 // An actor script call that hides the actor: never a talk or Psynergy target, without its shadow,
 // drawn underfoot in SPRITE_COLOR_HIDDEN, every tick for as long as its script runs.
-static Sint32 scShipRoomsHide(ACTOR *work)
+static Sint32 scShipRoomsHide(ACTOR *actor)
 {
-    SPR *sprite          = work->sprite;
+    SPR *sprite           = actor->sprite;
 
-    work->collisionFlags = ACTOR_NOT_TARGETED;
-    fdActorSetSpriteFlags(work, 0);
+    actor->collisionFlags = ACTOR_NOT_TARGETED;
+    fdActorSetSpriteFlags(actor, 0);
     sprite->image.priority  = 1;
     sprite->shadow.priority = 1;
-    work->priorityFlags =
-        (work->priorityFlags & ~ACTOR_PRIORITY_AUTOMATIC) | ACTOR_PRIORITY_UNDERFOOT;
-    fdActorSetSpriteColor(work, SPRITE_COLOR_HIDDEN);
+    actor->priorityFlags =
+        (actor->priorityFlags & ~ACTOR_PRIORITY_AUTOMATIC) | ACTOR_PRIORITY_UNDERFOOT;
+    fdActorSetSpriteColor(actor, SPRITE_COLOR_HIDDEN);
     return 1;
 }
 
@@ -1378,7 +1370,7 @@ static void scShipRoomsStepBesideLeader(Sint32 passengerId)
     scShipRoomsTurn(passengerId, leader->facing);
 }
 
-// Kaja rowing speaks with the window below her and her portrait on the right.
+// Kaja on the rowing deck speaks with the window below him and his portrait on the right.
 enum
 {
     KAJA_ROWING_SPEAKER = SPEAKER(ACTOR_ROWING_KAJA, SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT)
@@ -2794,7 +2786,7 @@ static void scShipRoomsSetUpCaptainsQuarters(void)
 {
     ACTOR *actor;
     ACTOR *other;
-    Sint32 done;
+    Sint32 reachedTolbi;
 
     if (!gmFlagGet(FLAG_KALAY_COLOSSO_TOUR_LEFT))
     {
@@ -2805,8 +2797,8 @@ static void scShipRoomsSetUpCaptainsQuarters(void)
     {
         scShipRoomsPlaceAnchorCharm();
     }
-    done = gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI);
-    if (done != 0)
+    reachedTolbi = gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI);
+    if (reachedTolbi != 0)
     {
         return;
     }
@@ -3568,7 +3560,7 @@ static ACTOR *scShipRoomsPlaceAnchorCharm(void)
 
 // Seats the rowers: at each of the first four seats the passenger chosen for it, the oarsman put
 // away, or else the oarsman, and the oarsmen at the other four, all rowing at animationStep (0
-// holds them still; a passenger rows at their own pace, scShipRoomsPoseActor).
+// holds them still; a passenger rows at their own pace, scShipRoomsSetPassengerRowing).
 static void scShipRoomsInstallRowingDeckActors(Uint32 animationStep)
 {
     if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
@@ -3639,7 +3631,7 @@ static void scShipRoomsInstallRowingDeckActors(Uint32 animationStep)
 // the head guide and the sweating passenger as fast, the stared-at passenger and the warrior a
 // quarter faster, the second guide and the ticket grumbler at half, and the lady, the muscle
 // admirer and the old man at a quarter.
-static void scShipRoomsPoseActor(Sint32 id)
+static void scShipRoomsSetPassengerRowing(Sint32 id)
 {
     switch (id)
     {
@@ -3714,14 +3706,14 @@ static void scShipRoomsMoveCameraAndWaitFX(FIXED x, FIXED y, FIXED z, Uint32 fla
     fdScriptWait(ticks);
 }
 
-// Reuses the voyage's actor, camera, transition and selection operations. `opt` is most often a
-// wait in ticks (the party's last turn, a nod, an emote); other steps take it as an animation
-// speed, a second actor or the last of a range of flags.
-static void scShipRoomsRunScriptCommand(Sint32 step, Uint32 arg, Uint32 opt)
+// Runs one of the steps the voyage's cutscenes share (SHIP_SCRIPT_COMMAND), on arg and opt. `opt`
+// is most often a wait in ticks (the party's last turn, a nod, an emote); other commands take it as
+// an animation speed, a second actor or the last of a range of flags.
+static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
 {
     Uint32 slot;
 
-    switch (step)
+    switch (command)
     {
         case SHIP_FACE_PARTY_EAST_AND_WEST:
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 0);
@@ -3793,7 +3785,7 @@ static void scShipRoomsRunScriptCommand(Sint32 step, Uint32 arg, Uint32 opt)
             actor         = fdActorGet(arg);
             actor->facing = FACING_SOUTH_SOUTHWEST;
         }
-            scShipRoomsPoseActor(arg);
+            scShipRoomsSetPassengerRowing(arg);
             if (opt == 0)
             {
                 fdActorSetAnimationSpeedById(arg, 0);
@@ -4057,7 +4049,7 @@ static void scShipRoomsHideSelectedPassengers(void)
 // Hides the passenger whose selection flag is set in this seat's flag group.
 static void scShipRoomsHideSelectedPassenger(Sint32 actorId, Sint32 firstFlag)
 {
-    unsigned int i = 0;
+    Uint32 i = 0;
 
     do
     {
@@ -4915,164 +4907,60 @@ Sint32 ShipRoomsHideScript[] = {
 };
 
 // The Anchor Charm's actor, once placed this visit.
-ACTOR         *ShipRoomsAnchorCharm      = 0;
+ACTOR *ShipRoomsAnchorCharm = 0;
 
+// clang-format off
 // The other scenes have no entrances.
 SCENE_ENTRANCE ShipRoomsEntrancesOther[] = {
-    {SCENE_TABLE_END},
+    { SCENE_TABLE_END },
 };
 
 // The passengers' hold, the cargo hold, the rowing deck and the captain's quarters, each entrance
 // named for its room.
 SCENE_ENTRANCE ShipRoomsEntrances[] = {
-    {SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK,
-     CONDITION_ALWAYS, 152,
-     0, 584,
-     FACING_NORTH, 0,
-     30, 380,
-     270, 620,
-     0},
-    {SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK,
-     CONDITION_ALWAYS, 160,
-     0, 552,
-     FACING_EAST, 0,
-     30, 380,
-     270, 620,
-     0},
-    {SHIP_ROOMS_CRATE_HOLD_FROM_TOLBI_SHIP_DECK,
-     CONDITION_ALWAYS, 120,
-     0, 136,
-     FACING_WEST, 0,
-     25, 80,
-     265, 350,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK,
-     CONDITION_ALWAYS, 440,
-     0, 728,
-     FACING_NORTH, 0,
-     315, 500,
-     555, 765,
-     0},
-    {SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF,
-     CONDITION_ALWAYS, 440,
-     0, 728,
-     FACING_NORTH, 0,
-     315, 500,
-     555, 765,
-     0},
-    {SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS,
-     CONDITION_ALWAYS, 152,
-     0, 584,
-     FACING_NORTH, 0,
-     30, 380,
-     270, 620,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING,
-     CONDITION_ALWAYS, 440,
-     0, 342,
-     FACING_NORTH, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS,
-     CONDITION_ALWAYS, 440,
-     0, 728,
-     FACING_NORTH, 0,
-     315, 500,
-     555, 765,
-     0},
-    {SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN,
-     CONDITION_ALWAYS, 440,
-     0, 728,
-     FACING_NORTH, 0,
-     315, 500,
-     555, 765,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_FROM_WORLD_MAP,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     305, 60,
-     565, 430,
-     0},
-    {SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND,
-     CONDITION_ALWAYS, 444,
-     0, 632,
-     FACING_NORTH, 0,
-     315, 500,
-     555, 765,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS,
-     CONDITION_ALWAYS, 408,
-     0, 136,
-     FACING_WEST, 0,
-     315, 80,
-     555, 410,
-     0},
-    {SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT,
-     CONDITION_ALWAYS, 166,
-     0, 570,
-     FACING_NORTH, 0,
-     30, 380,
-     270, 620,
-     0},
-    {SCENE_TABLE_END},
+    { SHIP_ROOMS_PASSENGER_HOLD_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
+      152, 0, 584, FACING_NORTH, 0, 30, 380, 270, 620, 0 },
+    { SHIP_ROOMS_PASSENGER_HOLD_FROM_ROWING_DECK, CONDITION_ALWAYS,
+      160, 0, 552, FACING_EAST, 0, 30, 380, 270, 620, 0 },
+    { SHIP_ROOMS_CRATE_HOLD_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
+      120, 0, 136, FACING_WEST, 0, 25, 80, 265, 350, 0 },
+    { SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK, CONDITION_ALWAYS,
+      440, 0, 728, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
+    { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_CAST_OFF, CONDITION_ALWAYS,
+      440, 0, 728, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
+    { SHIP_ROOMS_PASSENGER_HOLD_FROM_CAPTAINS_ROOM_CALL_TO_OARS, CONDITION_ALWAYS,
+      152, 0, 584, FACING_NORTH, 0, 30, 380, 270, 620, 0 },
+    { SHIP_ROOMS_ROWING_DECK_FROM_PASSENGER_HOLD_ROWING, CONDITION_ALWAYS,
+      440, 0, 342, FACING_NORTH, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_MAST_MONSTERS, CONDITION_ALWAYS,
+      440, 0, 728, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
+    { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_TURN, CONDITION_ALWAYS,
+      440, 0, 728, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
+    { SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_FIRST_ATTACK, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_ROWING_DECK_AFTER_FIRST_ATTACK_BATTLE, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SECOND_ATTACK, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_ROWING_DECK_AFTER_SECOND_ATTACK_BATTLE, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_THIRD_ATTACK, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_ROWING_DECK_AFTER_THIRD_ATTACK_BATTLE, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_FROM_WORLD_MAP, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 305, 60, 565, 430, 0 },
+    { SHIP_ROOMS_CAPTAINS_ROOM_FROM_TOLBI_SHIP_DECK_ISLAND, CONDITION_ALWAYS,
+      444, 0, 632, FACING_NORTH, 0, 315, 500, 555, 765, 0 },
+    { SHIP_ROOMS_ROWING_DECK_FROM_WORLD_MAP_ISLAND, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_ROWING_DECK_FROM_TOLBI_SHIP_DECK_SWITCH_TEAMS, CONDITION_ALWAYS,
+      408, 0, 136, FACING_WEST, 0, 315, 80, 555, 410, 0 },
+    { SHIP_ROOMS_PASSENGER_HOLD_AFTER_DEFEAT, CONDITION_ALWAYS,
+      166, 0, 570, FACING_NORTH, 0, 30, 380, 270, 620, 0 },
+    { SCENE_TABLE_END },
 };
 
 Uint32 ShipRoomsExits[] = {
@@ -5130,10 +5018,9 @@ Uint32 ShipRoomsExits[] = {
 };
 
 ACTOR_PLACE ShipRoomsActorPlacementsNone[] = {
-    {SCENE_TABLE_END},
+    { SCENE_TABLE_END },
 };
 
-// clang-format off
 ACTOR_PLACE ShipRoomsCaptainsQuartersActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_MAN_WITH_WHITE_BEARD_IN_GREEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         446, 0, 620, FACING_SOUTH_SOUTHEAST, TALK_FACING_KEEP, 0),

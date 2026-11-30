@@ -44,9 +44,9 @@
 
 // Each room's actors, numbering its placement table. A room's gray crumbling pillars crack under
 // the leader and crumble at his next step (scCrumblingPillarStep), its stakes sink when Pounded
-// (fdPoundSinkTarget), and its stone pillars are Moved. Its unseen blocks draw nothing, but while
-// they are drawn the leader among them shows in front of the cliff there
-// (scDehkanPlateauSetBlocksShown). Chests number from 64.
+// (fdPoundSinkTarget), and its stone pillars are Moved. Its unseen blocks draw nothing; the steps
+// at the foot of each cliff draw them or stop (scDehkanPlateauSetBlocksShown). Chests number from
+// 64.
 
 // The first stretch, where cracks drop the party to the caves below.
 typedef enum DEHKAN_PLATEAU_ENTRANCE_ACTOR_ID
@@ -188,12 +188,12 @@ enum
 // of a room has its exit's number instead, and the cracks follow from the step codes above.
 typedef enum DEHKAN_PLATEAU_ENTRANCE_METATILE_BEHAVIOR
 {
-    // The foot of the cliff where the unseen blocks start to be drawn, metatiles (34, 45) to (34,
-    // 50), and the metatiles beside it where they stop, (35, 45) to (35, 50).
+    // The foot of the cliff where the unseen blocks start to be drawn, metatiles (34, 13) to (34,
+    // 18), and the metatiles beside it where they stop, (35, 13) to (35, 18).
     METATILE_BEHAVIOR_ENTRANCE_BLOCKS_ON = 6,
     METATILE_BEHAVIOR_ENTRANCE_BLOCKS_OFF,
-    // The three gray pillars, which crack and crumble under Felix: metatiles (37, 46), (41, 46),
-    // (36, 49), (40, 49), (41, 50) and (45, 50).
+    // The three gray pillars, which crack and crumble under Felix: metatiles (37, 14), (41, 14),
+    // (36, 17), (40, 17), (41, 18) and (45, 18).
     METATILE_BEHAVIOR_ENTRANCE_PILLARS = 9,
     // The ground round the cracks: stepping off one lets it be stepped on again.
     METATILE_BEHAVIOR_ENTRANCE_OFF_CRACK
@@ -221,9 +221,9 @@ typedef enum DEHKAN_PLATEAU_TIGHTROPES_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_TIGHTROPES_BLOCKS_OFF,
     // East of the second stone pillar, metatile (39, 33), walking west into it.
     METATILE_BEHAVIOR_TIGHTROPES_SECOND_PILLAR,
-    // The gray pillars, metatiles (39, 17), (43, 17) and (48, 20), and the metatiles that run the
-    // same step only as Felix walks east, (44, 10), or south, (46, 8); CUE_TIGHTROPES_PILLARS_WEST
-    // is the one for walking west.
+    // The gray pillars, metatiles (39, 17), (43, 17), (48, 20) and (52, 20), and the metatiles that
+    // run the same step only as Felix walks east, (44, 10), or south, (46, 8);
+    // CUE_TIGHTROPES_PILLARS_WEST is the one for walking west.
     METATILE_BEHAVIOR_TIGHTROPES_PILLARS,
     METATILE_BEHAVIOR_TIGHTROPES_PILLARS_FROM_WEST = 26,
     METATILE_BEHAVIOR_TIGHTROPES_PILLARS_FROM_NORTH,
@@ -492,6 +492,8 @@ void scDehkanPlateauStepOnCannonPillar(void)
 }
 
 // Draws (show 1) or stops drawing the unseen blocks of the room the party is in.
+// XXX: what drawing them changes on screen, since in the first stretch Felix looks the same either
+// way; a recording of him among the blocks of the other rooms, drawn and not, would settle it.
 void scDehkanPlateauSetBlocksShown(Sint32 show)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -508,28 +510,19 @@ void scDehkanPlateauSetBlocksShown(Sint32 show)
         scActorsSetDrawn(show, ACTOR_CANNON_ROOM_FIRST_BLOCK, CANNON_ROOM_BLOCK_COUNT);
 }
 
-// Nothing visible happens when Felix steps onto the metatiles that run this, at the foot of a cliff
-// in five of the rooms: the game starts drawing the room's unseen blocks again, and notes them
-// shown. In the first room these metatiles lie beside those that stop drawing them
-// (scDehkanPlateauHideBlocks), on the ways onto the terrace south of the pillars: (34, 13) to (34,
-// 18) beside (35, 13) to (35, 18); (47, 17), (47, 18) to (49, 18), (46, 20) and (47, 20) beside
-// (46, 17) to (46, 19), (47, 19) and (48, 19); and (38, 28) and (39, 28) beside (37, 29) to (39,
-// 29). The blocks stand on the terrace, between metatiles (38, 25) and (46, 21), see-through and
-// without collision (scActorHide). Walking south from the terrace down the neck past (38, 28) and
-// (38, 29), which hides them, and back up, which shows them, Felix is drawn whole both ways.
-// Walking east across the terrace from metatile (41, 24) he steps down past the edge of the higher
-// ground there and is hidden by it from the shoulders to the feet, the blocks drawn or not: the
-// ground hides him, not the blocks.
+// Felix steps onto the foot of a cliff in one of five rooms: the room's unseen blocks are drawn
+// again, and noted shown. In the first stretch these steps lie on the ways onto the terrace south
+// of the pillars, each beside one that stops drawing them (scDehkanPlateauHideBlocks), and the
+// blocks stand on the terrace between metatiles (38, 25) and (46, 21), see-through and without
+// collision (scActorHide).
 void scDehkanPlateauShowBlocks(void)
 {
     scDehkanPlateauSetBlocksShown(1);
     syGameFlagSet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
 }
 
-// Nothing visible happens when Felix steps onto the metatiles beside those of
-// scDehkanPlateauShowBlocks (in the first stretch, (35, 45) to (35, 50)) while the blocks are
-// drawn: the game stops drawing them, so that Felix is drawn on the other side of the cliff there
-// again.
+// Felix steps onto the metatiles beside those of scDehkanPlateauShowBlocks while the blocks are
+// drawn (in the first stretch, (35, 13) to (35, 18)): the room's unseen blocks stop being drawn.
 void scDehkanPlateauHideBlocks(void)
 {
     scDehkanPlateauSetBlocksShown(0);
@@ -1721,10 +1714,10 @@ void scDehkanPlateauCannonCornered(void)
     fdScriptEnd();
 }
 
-// Felix walks east along the ledge toward Cannon in his cave (metatiles (43,
-// 12) and (43, 13)), once a visit. While the stake stands Cannon leaps away
-// over the stake and the gray pillar, cracking it; once Felix has Pounded the stake into the ground
-// Cannon is cornered and turns to face him.
+// Felix walks east along the ledge toward Cannon in his cave (metatiles (43, 12) and (43, 13)),
+// once a visit. While the stake stands Cannon leaps away over the stake and the gray pillar,
+// cracking it; once Felix has Pounded the stake into the ground Cannon is cornered and turns to
+// face him.
 void scDehkanPlateauMeetCannon(void)
 {
     if (syGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) != 0)
@@ -2099,7 +2092,8 @@ void scDehkanPlateauLandFromFall(void)
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE | 1,
+                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
+                               | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
     sySoundPlay(SE_THUMP);

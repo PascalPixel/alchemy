@@ -134,7 +134,8 @@ void fdActorUpdateAllOnField(void)
         {
             for (;;)
             {
-                // The local steps to the command's word; the next pass takes the script afresh.
+                // Each command moves the cursor on itself; a word past SCRIPT_COMMAND_MAX is
+                // stepped over.
                 script  += actor->scriptCursor;
                 command  = *script;
                 if (command <= SCRIPT_COMMAND_MAX)
@@ -284,7 +285,10 @@ void fdActorUpdateAllOnField(void)
                 }
 
                 // Follow the ground: take the ground height where the actor is going and move with
-                // its change, unless the actor is 4 or more pixels above the ground.
+                // its change, unless the actor is 4 or more pixels above the ground. Here velocityX
+                // and velocityZ hold where it is going and velocityY the ground's change. A slope
+                // takes three times that change off the speed, the change counted at most as half
+                // the acceleration, unless ACTOR_KEEPS_SPEED_ON_SLOPES.
                 if ((actor->motionFlags & ACTOR_FOLLOWS_TERRAIN) != 0)
                 {
                     velocityX = x + actor->velocityX;
@@ -534,7 +538,7 @@ UNUSED void fdActorRunUpdateAllFromHeap(void)
 void fdActorUpdateAllMotion(void)
 {
     ACTOR *actor;
-    Sint32 actorsLeft;
+    Sint32 slot;
     FIXED  y;
     Sint32 arrivedAtTarget;
     FIXED  x;
@@ -548,7 +552,7 @@ void fdActorUpdateAllMotion(void)
 
     // The first UNIT_MAX actors, as a battle makes one for each unit (btObjectMake).
     actor = ActorsWork;
-    for (actorsLeft = 0; actorsLeft < UNIT_MAX; actorsLeft++, actor++)
+    for (slot = 0; slot < UNIT_MAX; slot++, actor++)
     {
         if (actor->script == 0)
             continue;
@@ -587,6 +591,7 @@ void fdActorUpdateAllMotion(void)
                 }
                 else
                 {
+                    // dx is taken over for the new z velocity.
                     ratio            = syDivFX(distance, actor->acceleration);
                     velocityX        = actor->velocityX + syMulFX(dx, ratio);
                     actor->velocityX = velocityX;

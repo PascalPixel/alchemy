@@ -23,7 +23,7 @@ const SCALE EclipseUnusedScales[2] = {
     {0x55555556, 0x55555556},
 };
 
-// The comets' scale.
+// Procne's comets' scale.
 const SCALE             ProcneUnitScale      = UNIT_SCALE;
 
 // Unused: three words after Procne's scale, 2^32 / 36 and twice 2^32 / 90, each rounded up; nothing
@@ -36,12 +36,12 @@ const SCALE             ZaganUnitScale       = UNIT_SCALE;
 // Boreas's scale, copied each tick before his sprites are placed.
 const SCALE             BoreasUnitScale      = UNIT_SCALE;
 
-// Each of the four pillars' heights in pixels.
+// The heights of Quake's rock pillars, in pixels.
 const ROCK_WALL_HEIGHTS RockWallHeights      = {
     {-32, -32, -32, -32}
 };
 
-// The three lines' end points, a pair of points each, in pixels.
+// Thor's three lines of motes: each line's two ends, {x, z} on the ground in pixels.
 const Sint16 ThorPoints[6][2] = {
     {8,   135},
     {184, 135},
@@ -60,10 +60,11 @@ const SPR_SCALE UlyssesParticleScale      = {{UNIT_SCALE}};
 // The mage's sprite scale in Ulysses, copied each tick the mage stands.
 const SCALE     UlyssesMageScale          = UNIT_SCALE;
 
-// The scale of the formation's objects that are drawn at their size.
+// The scale of a summon formation's sprites drawn at their own size
+// (btEffectPlaceFormationSprites).
 const SCALE     SummonFormationScale      = UNIT_SCALE;
 
-// The scale of the formation's objects drawn a quarter larger.
+// The scale of a summon formation's sprites drawn a quarter larger.
 const SCALE     SummonFormationLargeScale = {
     toFIXED(5) / 4,
     toFIXED(5) / 4,
@@ -78,16 +79,16 @@ const SCALE     JudgmentUnitScale     = UNIT_SCALE;
 // Kirin's scale as he bounds in and lifts away.
 const SPR_SCALE KirinSweepScale       = {{UNIT_SCALE}};
 
-// Kirin's scale while he charges, before it is changed by tick.
+// Kirin's scale while he charges, copied each tick before the charge changes it.
 const SPR_SCALE KirinChargeScale      = {{UNIT_SCALE}};
 
-// The serpent's scale.
+// Neptune's scale, one and a half.
 const SCALE     NeptuneUnitScale      = {toFIXED(3) / 2, toFIXED(3) / 2};
 
 // Megaera's scale as she falls, one and a half.
 const SCALE     MegaeraUnitScale      = {toFIXED(3) / 2, toFIXED(3) / 2};
 
-// The hexagon's six corners, {z, y} in pixels.
+// The six corners of Void Beam's hexagon of motes, {z, y} in pixels.
 const Sint8     VoidBeamCorners[6][2] = {
     {40,  -40},
     {0,   40 },
@@ -148,11 +149,11 @@ const SCALE        TridentUnitScale          = UNIT_SCALE;
 // The summon's scale in Meteor Blow, twice its size.
 const SCALE        MeteorBlowDoubleScale     = {toFIXED(2), toFIXED(2)};
 
-// A mote's size by its number's low three bits.
+// The size of each of Moloch's motes, by the low three bits of its number.
 const Uint8        MolochMoteSizes[8]        = {2, 3, 5, 8, 7, 6, 4, 0};
 
-// A pillar's six corners, {x, y, z} in pixels: three rows of two, 16 either side of its centre, at
-// y -16, 12 and 0.
+// An Iris pillar's six corners, {x, y, z} in pixels: three rows of two, 16 either side of its
+// centre, at y -16, 12 and 0.
 const MODEL_VERTEX IrisPillarVertices[6]     = {
     {-16, -16, 0},
     {16,  -16, 0},

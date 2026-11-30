@@ -44,15 +44,16 @@ void fdSpriteWaitForTrackEnd(SPR *sprite)
 // Keeps a pixel pair's odd pixel, its high byte, clearing the even one.
 #define PIXEL_PAIR_ODD_MASK   0xff00
 
-// One step of dissolving a sprite pixel by pixel.
-void fdSpriteDissolveStep(Uint8 *object, Uint32 pos)
+// Step `step` of dissolving a sprite: clears the one pixel of each of its tiles that this step
+// takes, tile after tile one step later than the tile before.
+void fdSpriteDissolveStep(Uint8 *spritePtr, Uint32 step)
 {
     Uint16      *tile;
     Sint32       tileCount;
     Uint32       i;
     const Uint8 *order;
 
-    SPR         *sprite = (SPR *)object;
+    SPR         *sprite = (SPR *)spritePtr;
 
     tile                = (Uint16 *)(OBJ_VRAM0 + VramCacheEntries[sprite->slot].offset);
     tileCount           = (sprite->width * sprite->height) / DISSOLVE_TILE_PIXELS;
@@ -65,9 +66,9 @@ void fdSpriteDissolveStep(Uint8 *object, Uint32 pos)
             Uint32 highMask  = PIXEL_PAIR_ODD_MASK;
             Uint32 indexMask = DISSOLVE_TILE_PIXELS - 1;
 
-            for (; i < tileCount; i++, tile += TILE_SIZE_8BPP / 2, pos++)
+            for (; i < tileCount; i++, tile += TILE_SIZE_8BPP / 2, step++)
             {
-                if ((pos - DISSOLVE_FIRST_STEP) <= DISSOLVE_TILE_PIXELS - 1)
+                if ((step - DISSOLVE_FIRST_STEP) <= DISSOLVE_TILE_PIXELS - 1)
                 {
                     Uint8   pixel;
                     Uint16 *pixelPair;
@@ -75,7 +76,7 @@ void fdSpriteDissolveStep(Uint8 *object, Uint32 pos)
 
                     // Each tile reads the order 17 entries on from the tile before, so neighbouring
                     // tiles lose different pixels at the same step.
-                    pixel      = order[(pos + i * DISSOLVE_ORDER_STRIDE) & indexMask];
+                    pixel      = order[(step + i * DISSOLVE_ORDER_STRIDE) & indexMask];
                     // The halfword holding the pixel: its offset rounded down to even.
                     pixelPair  = (Uint16 *)((Uint8 *)tile + (pixel & (DISSOLVE_TILE_PIXELS - 2)));
                     isOdd      = 1;
@@ -108,7 +109,7 @@ void fdSpriteDissolveRun(Uint8 *sprite)
     } while (step <= DISSOLVE_STEPS - 1);
 }
 
-// Dissolves count sprites together, pixel by pixel, over 32 ticks.
+// Dissolves `count` sprites together, pixel by pixel, over 32 ticks.
 void fdSpriteDissolveRunMany(Uint8 **sprites, Sint32 count)
 {
     Uint8 **firstSprite;
@@ -242,7 +243,7 @@ void *fdActorFindFree(void)
 // fdActorFindFree hand the actor out again.
 void fdActorRelease(ACTOR *actor)
 {
-    Sint32 spritesRemaining;
+    Sint32 i;
     void **sprites;
 
     if (actor)
@@ -252,7 +253,7 @@ void fdActorRelease(ACTOR *actor)
             case ACTOR_SPRITE_ONE: fdSpriteDestroy(actor->sprite); break;
             case ACTOR_SPRITE_GROUP:
                 sprites = (void **)actor->sprite;
-                for (spritesRemaining = 0; spritesRemaining < 4; spritesRemaining++)
+                for (i = 0; i < 4; i++)
                 {
                     SPR *sprite = *sprites++;
                     if (sprite)
@@ -264,24 +265,23 @@ void fdActorRelease(ACTOR *actor)
     }
 }
 
-// Creates an actor at (x, y, z), in 16.16 pixels, or returns 0 when every slot is in use.
-// encodedSprite / 4096 is the kind of actor (enum ACTOR_CREATE) and its low 12 bits the sprite's
-// animation id.
+// Creates an actor at (x, y, z), in 16.16 pixels, or returns NULL when every slot is in use.
+// encodedSprite / 4096 is what it is made with (ACTOR_CREATE) and its low 12 bits the sprite id.
 ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
 {
     ACTOR          *actor;
     void           *sprite;
-    Sint32          spriteStorageKind;
+    Sint32          createKind;
     void          **spriteSlots;
     volatile Uint32 zero;
 
-    spriteStorageKind  = encodedSprite / (ACTOR_CREATE_SPRITE_MASK + 1);
-    encodedSprite     &= ACTOR_CREATE_SPRITE_MASK;
-    actor              = fdActorFindFree();
+    createKind     = encodedSprite / (ACTOR_CREATE_SPRITE_MASK + 1);
+    encodedSprite &= ACTOR_CREATE_SPRITE_MASK;
+    actor          = fdActorFindFree();
     if (actor != NULL)
     {
         actor->radius = 16;
-        switch (spriteStorageKind)
+        switch (createKind)
         {
             case ACTOR_CREATE_ONE_SPRITE:
                 sprite = fdSpriteCreate(encodedSprite);
@@ -300,7 +300,7 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 // Take a zeroed list of four sprites, and fill it with id and id + 1.
                 spriteSlots              = (void **)((Uint32 *)RamHeapSlots->actorSystem
                                         + RamHeapSlots->actorSystem->count++ + 2);
-                actor->spriteStorageKind = spriteStorageKind;
+                actor->spriteStorageKind = createKind;
                 actor->sprite            = spriteSlots;
                 zero                     = 0;
                 syDMAXCopy(&zero, spriteSlots, DMA_FILL_WORDS(4), REG_DMA3);
@@ -357,65 +357,63 @@ void fdActorStartScript(ACTOR *actor, const Sint32 *script)
     }
 }
 
-// Starts animation argument on an actor's sprite, or on each of the four sprites of a group
-// (fdSpriteStartAnimation).
-void fdActorSelectAnimation(ACTOR *actor, Sint32 argument)
+// Starts an animation on an actor's sprite, or on each of the four sprites of a group.
+void fdActorSelectAnimation(ACTOR *actor, Sint32 animation)
 {
-    SPR  **items;
-    SPR   *item;
-    Sint32 count;
+    SPR  **sprites;
+    SPR   *sprite;
+    Sint32 i;
 
     if (actor != 0)
     {
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
-            case ACTOR_SPRITE_ONE: fdSpriteStartAnimation(((SPR *)actor->sprite), argument); break;
+            case ACTOR_SPRITE_ONE: fdSpriteStartAnimation(((SPR *)actor->sprite), animation); break;
             case ACTOR_SPRITE_GROUP:
-                items = ((SPR **)actor->sprite);
-                for (count = 0; count < 4; count++)
+                sprites = ((SPR **)actor->sprite);
+                for (i = 0; i < 4; i++)
                 {
-                    item = *items++;
-                    if (item != 0)
-                        fdSpriteStartAnimation(item, argument);
+                    sprite = *sprites++;
+                    if (sprite != 0)
+                        fdSpriteStartAnimation(sprite, animation);
                 }
                 break;
         }
     }
 }
 
-// Sets the timer step, the animation speed, of an actor's sprite, or of each sprite of a group
-// (ANIM_STEP_NORMAL is normal speed).
-void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 value)
+// Sets the animation speed, the timer step, of an actor's sprite, or of each sprite of a group
+// (SPRITE_ANIMATION_NORMAL_STEP is normal speed).
+void fdActorSetAnimationSpeed(ACTOR *actor, Sint32 step)
 {
-    Sint32 count;
-    SPR   *child;
-    SPR  **children;
+    Sint32 i;
+    SPR   *sprite;
+    SPR  **sprites;
 
     if (actor != 0)
     {
         switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
         {
-            case ACTOR_SPRITE_ONE: fdSpriteSetAnimationSpeed(((SPR *)actor->sprite), value); return;
+            case ACTOR_SPRITE_ONE: fdSpriteSetAnimationSpeed(((SPR *)actor->sprite), step); return;
             case ACTOR_SPRITE_GROUP:
-                children = ((SPR **)actor->sprite);
-                for (count = 0; count < 4; count++)
+                sprites = ((SPR **)actor->sprite);
+                for (i = 0; i < 4; i++)
                 {
-                    child = *children++;
-                    if (child != 0)
-                        fdSpriteSetAnimationSpeed(child, value);
+                    sprite = *sprites++;
+                    if (sprite != 0)
+                        fdSpriteSetAnimationSpeed(sprite, step);
                 }
                 break;
         }
     }
 }
 
-// Both of the above: switches all of an actor's sprites to animation and sets their timer step to
-// step.
+// Both of the above: starts an animation on all of an actor's sprites at the speed `step`.
 void fdActorSetAnimationAndSpeed(ACTOR *actor, Sint32 animation, Sint32 step)
 {
     void **sprites;
     void  *sprite;
-    Sint32 part;
+    Sint32 i;
 
     if (actor != 0)
     {
@@ -427,7 +425,7 @@ void fdActorSetAnimationAndSpeed(ACTOR *actor, Sint32 animation, Sint32 step)
                 break;
             case ACTOR_SPRITE_GROUP:
                 sprites = (void **)actor->sprite;
-                for (part = 0; part < 4; part++)
+                for (i = 0; i < 4; i++)
                 {
                     sprite = *sprites++;
                     if (sprite != 0)
@@ -448,25 +446,24 @@ void fdActorSetSpriteRotation(ACTOR *actor, Uint32 value)
         ((SPR *)actor->sprite)->rotation = value;
 }
 
-// Gives a one-sprite actor's first sprite animation animation id animationId and restarts its
-// animations. A negative animationId does nothing.
+// Changes the animation id of a one-sprite actor's first sprite animation, and restarts its
+// animations; a negative id leaves them as they are.
 void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
-    SPR *child;
+    SPR *sprite;
 
     if (actor != NULL && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
     {
-        child = ((SPR *)actor->sprite);
+        sprite = ((SPR *)actor->sprite);
         if (animationId >= 0)
         {
-            child->entries[0]->animationId = animationId;
-            fdSpriteResetAnimations(child);
+            sprite->entries[0]->animationId = animationId;
+            fdSpriteResetAnimations(sprite);
         }
     }
 }
 
-// Adds a sprite animation of animation id animationId to a one-sprite actor's sprite. A negative
-// animationId does nothing.
+// Adds a sprite animation, by its id, to a one-sprite actor's sprite; a negative id adds none.
 void fdActorRegisterSpriteMetadata(ACTOR *actor, Sint32 animationId)
 {
     if (actor != 0 && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
@@ -632,8 +629,7 @@ void fdActorSetItemIcon(ACTOR *owner, Sint32 id)
     sprite->image.palette   = 0;
 }
 
-// The sprite id an actor is drawn with (the first halfword of its sprite's definition), or 0 for
-// none.
+// The animation id of an actor's first sprite animation, or 0 for none.
 Sint32 fdActorGetSpriteId(ACTOR *actor)
 {
     SPR *sprite = actor->sprite;

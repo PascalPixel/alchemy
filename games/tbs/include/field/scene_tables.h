@@ -180,20 +180,20 @@ typedef enum MOVEMENT_TYPE
     MOVEMENT_TYPE_STAND          = 1, // its script only ends
     MOVEMENT_TYPE_WANDER         = 2, // wanders around home (SC_WANDER_HOME), within 16 pixels
     MOVEMENT_TYPE_WANDER_NEAR    = 3, // as MOVEMENT_TYPE_WANDER, within 8 pixels
-    MOVEMENT_TYPE_WANDER_CLOSE   = 4, // within 6 pixels, at its own speed
+    MOVEMENT_TYPE_WANDER_CLOSE   = 4, // paces without stopping, a little slower, within 6 pixels
     MOVEMENT_TYPE_FOLLOW_WATCHED = 5, // moves toward the watched actor
     MOVEMENT_TYPE_FACE_LEADER    = 6, // watches the leader and turns toward it
-    MOVEMENT_TYPE_RESET_ACTION   = 7  // MovementTypeResetActionScript
+    MOVEMENT_TYPE_RESET_ACTION   = 7  // stands with no shadow, and nothing collides with it
 } MOVEMENT_TYPE;
 
 // How a placed actor turns when the leader talks to it (fdTalkToActor). With all but
 // TALK_FACING_KEEP the leader stops and each watches the other.
 typedef enum ACTOR_TALK_FACING
 {
-    TALK_FACING_PARTY            = 0,
+    TALK_FACING_PARTY            = 0, // faces the party and stays so
     // Faces the party, then turns back to its old heading.
     TALK_FACING_PARTY_AND_BACK   = 1,
-    TALK_FACING_KEEP             = 2,
+    TALK_FACING_KEEP             = 2, // keeps its heading
     // Faces the party, then keeps turning to face the leader once the talk is over
     // (ActorFaceWatchedScript).
     TALK_FACING_PARTY_THEN_WATCH = 3
@@ -226,7 +226,7 @@ typedef struct CUE
     Uint32 kind;
     // What the cue answers: an actor id, a metatile behavior, a treasure spot id or a raised value.
     Sint16 subject;
-    // CONDITION_ALWAYS, a flag | CONDITION_FLAG_SET set, else the flag clear.
+    // CONDITION_ALWAYS, IF_FLAG_SET(flag), or a flag that must be clear.
     Sint16 condition;
     // A message below CUE_RESULT_MESSAGE_END, else a script; for an exit, the exit kind its scene's
     // exit table matches, and for an examine cue, a FIND_ value.
@@ -285,7 +285,7 @@ typedef enum EXIT_STYLE
 // bits 15..12 (fdFindCue).
 #define CUE_FLAG_FACING         0x400
 #define STEP_CUE_WALKING        (CUE_STEP | STEP_CUE_FLAG_WALKING)
-// facing is an FACING; only its top four bits are compared.
+// facing is a FACING; only its top four bits are compared.
 #define STEP_CUE_FACING(facing) (CUE_STEP | CUE_FLAG_FACING | (facing))
 #define STEP_CUE_WALKING_INTO(facing)                                                              \
     (CUE_STEP | STEP_CUE_FLAG_WALKING | CUE_FLAG_FACING | (facing))
@@ -401,9 +401,8 @@ typedef enum EXAMINE
 // A mimic chest's battle, with the script's value its slot of ENCOUNTER_ZONE_MIMIC.
 #define FIND_MIMIC            0x00500000
 
-// A script as a Sound value; its address is above
-
-// CUE_RESULT_MESSAGE_END, so it is never taken for a message.
+// A script as a cue's value: its address lies above CUE_RESULT_MESSAGE_END, so it is never taken
+// for a message.
 #define SCRIPT_REF(script)    ((Uint32)(script))
 #define CUE_TABLE_END         0xffffffff
 

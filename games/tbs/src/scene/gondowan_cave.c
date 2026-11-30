@@ -116,8 +116,7 @@ typedef enum GONDOWAN_CAVE_ACTOR_ID
     // An invisible actor (SPRITE_BLANK, its shadow turned off) 16 pixels west of the boulder.
     //
     // It fills the gap between the boulder and the passage's west wall, so the boulder blocks the
-    // fork until Lift takes both away
-    // (https://alchemy.pascalpixel.com/places/gondowan-cave/map-4.png shows the gap).
+    // fork until Lift takes both away.
     ACTOR_BOULDER_GAP
 } GONDOWAN_CAVE_ACTOR_ID;
 
@@ -220,9 +219,9 @@ const CUE *scGetCues(void)
     return GondowanCaveCuesOther;
 }
 
-// Isaac heads back north through the gatehouse's gate on Gondowan Passage (metatiles (8, 7) to (10,
-// 7)) with Iodem in the party, before Iodem has reached Babi Lighthouse: Iodem steps out beside him
-// and asks whether he needs something he left behind.
+// Isaac heads back north through the gatehouse's gate on Gondowan Passage, metatiles (8, 7) to
+// (10, 7), with Iodem in the party, before Iodem has reached Babi Lighthouse: Iodem steps out
+// beside him and asks whether he needs something he left behind.
 //
 // Answered yes, Iodem walks back to the north end of the drawbridge to wait there, and a defeat
 // from then on returns the party to the Tolbi Sanctum. Answered no, he says they should go on to
@@ -391,9 +390,8 @@ static void scGondowanCaveLeaveToWorldMapEast(void)
     fdScriptEnd();
 }
 
-// Isaac walks to the edge of the narrow crevice in the east cave (metatile (42,
-// 17) on its west side, (44, 17) on its east) and keeps walking: he jumps
-// across it.
+// Isaac walks to the edge of the narrow crevice in the east cave, metatile (42, 17) on its west
+// side or (44, 17) on its east, and keeps walking: he jumps across it.
 //
 // fdTryJumpForward carries him two metatiles on where the map allows.
 static void scGondowanCaveJumpCrevice(void)
@@ -556,7 +554,8 @@ static void scGondowanCaveLiftBoulder(void)
     fdActorSetPos(ACTOR_BOULDER_GAP, 0, 0);
 }
 
-// Sets up the scene as the party enters.
+// Bars Retreat on the bridge and keeps Iodem out of sight while he travels with the party; in the
+// cave, puts the stump and the pillar back where the party left them.
 Sint32 scInit(void)
 {
     if (MainRoutineStateWork.next == SCENE_GONDOWAN_PASSAGE)

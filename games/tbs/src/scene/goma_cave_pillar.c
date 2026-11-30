@@ -75,8 +75,7 @@ typedef enum GOMA_CAVE_PILLAR_ACTOR_ID
     //
     // It is a crate drawn solid black (SPRITE_COLOR_BLACK) and translucent at sprite priority 2,
     // behind the floor, and ahead of the stump in the sprite list. So where it covers the stump the
-    // player sees the floor. Moved away in a render of the fall, the stump shows over the floor
-    // instead.
+    // player sees the floor.
     //
     // It waits in the room's corner until the stump teeters at the edge, and goes back there once
     // the stump has fallen.
@@ -261,12 +260,12 @@ static inline void scGomaCavePillarDropStumpFragment(void)
     FIXED  fixedX;
     FIXED  fixedZ;
     ACTOR *heightSrc;
-    ACTOR *xSrc;
+    ACTOR *stump;
     Sint32 randomX, style, speedBand, fallingSpeed;
 
-    xSrc          = fdActorGet(ACTOR_STUMP);
+    stump         = fdActorGet(ACTOR_STUMP);
     randomX       = syRandomNext();
-    fixedX        = xSrc->x.fixed;
+    fixedX        = stump->x.fixed;
     fixedX       += toFIXED((Uint32)randomX * 12 >> 16);
     heightSrc     = fdActorGetById(ACTOR_STUMP);
     fixedZ        = fdActorGet(ACTOR_STUMP)->z.fixed;
@@ -299,7 +298,7 @@ Sint32      GomaCavePillarWitnessTicks;
 // of the pond room below (FLAG_GOMA_CAVE_STUMP_FELL).
 //
 // Short of the edge, Move pushes it a step and the script has nothing to do. A black crate
-// (`ACTOR_MASK_FOR_STUMP`) is moved in front of the edge while it falls, so the stump seems to drop
+// (ACTOR_MASK_FOR_STUMP) is moved in front of the edge while it falls, so the stump seems to drop
 // behind the floor.
 static void scGomaCavePillarPushStumpOver(void)
 {
@@ -494,15 +493,15 @@ const CUE *scGetCues(void)
 }
 
 // Back from a won battle with Forge, the man who fought it winces, fidgets and shakes his head
-// while the Djinni joins the party, then raises `RAISED_FORGE_JOINED`.
+// while the Djinni joins the party, then raises RAISED_FORGE_JOINED.
 static void scGomaCavePillarWatchForgeJoin(void)
 {
     FIELD_STATE *state;
-    Sint32       frame;
+    Sint32       ticks;
 
     state = FieldStateWork;
-    frame = ++GomaCavePillarWitnessTicks;
-    switch (frame)
+    ticks = ++GomaCavePillarWitnessTicks;
+    switch (ticks)
     {
         case 60:
             fdActorFaceDirection(ACTOR_WITNESS, FACING_SOUTHEAST, 0);
@@ -575,10 +574,9 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_STREAM_EAST
             || MainRoutineStateWork.entrance == GOMA_CAVE_PILLAR_FROM_GOMA_CAVE_POND_EAST)
         {
-            // On layer 2, and a 65,536th of a pixel below the ground of its socket, where it stays
-            // (render probe scene GomaCavePillar --entrance 2: y -0.0000153), too little to see.
-            // XXX: what the drop changes, if anything; a probe of this arrival without this one
-            // line would settle it, and the recorder can skip only a whole function.
+            // On layer 2, and a 65,536th of a pixel below the ground of its socket, too little to
+            // see. XXX: what the drop changes, if anything; this arrival watched without the
+            // decrement would settle it.
             fdActorGet(ACTOR_EAST_PILLAR)->layer = 2;
             fdActorGet(ACTOR_EAST_PILLAR)->y.fixed--;
             fdActorGet(ACTOR_EAST_PILLAR)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;

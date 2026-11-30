@@ -9,8 +9,8 @@
 #include "static_assert.h"
 #include "system.h"
 
-// The game flag that marks a World Map place visited, from its WORLD_MAP_PLACE.flags. The first of
-// those flags, a place's WORLD_MAP_PLACE.flags being added to it.
+// The game flags that mark each World Map place visited, counted from the first by the place's own
+// number (WORLD_MAP_PLACE.flags).
 #define FLAG_PLACE_VISITED_FIRST  0x180
 #define FLAG_PLACE_VISITED(place) ((place) + FLAG_PLACE_VISITED_FIRST)
 
@@ -56,8 +56,9 @@ STATIC_ASSERT(sizeof(WORLD_MAP_PLACE) == 20);
 // The step cue the actor of WorldMapPlacedActors' first place raises when touched; each next
 // place's actor raises the next.
 #define STEP_CUE_AREA_BASE      100
-// BG1's map screen image, of 256 colours: 32 by 24 tiles from char block 1 on, which it scrolls
-// through, wrapping, its map numbering them from the fifth row, where the still image starts.
+// The map screen's picture on BG1, in 256 colours: a ring of 32 by 24 tiles from char block 1 on,
+// refilled as the screen scrolls. BG1's map numbers its tiles from the ring's fifth row on, and
+// round.
 #define MAP_SCREEN_FIRST_TILE   (BG_CHAR_SIZE / TILE_SIZE_8BPP)
 #define MAP_SCREEN_TILE_ROWS    24
 #define MAP_SCREEN_MAP_START    (4 * BG_SCREEN_WIDTH)
@@ -68,6 +69,9 @@ STATIC_ASSERT(sizeof(WORLD_MAP_PLACE) == 20);
 
 // The depth the map screen's markers and cursor are drawn at.
 #define MAP_SCREEN_MARKER_DEPTH 246
+
+// The marker the map screen shows for a place: the low nibble of its value (the high one while
+// MapScreenFirstListOnly is set, which nothing does).
 Uint32             fdWorldMapPlaceGetMarker(const WORLD_MAP_PLACE *place);
 
 // fdWorldMapUpdateAffineLines' Thumb entry and ARM code (field_arm_entries.s), copied to RAM to

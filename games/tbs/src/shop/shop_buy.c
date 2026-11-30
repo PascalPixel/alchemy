@@ -36,7 +36,7 @@ Sint32 mnShopSelectBuy(void)
     mnShopDrawMoney();
     priceWindow = mnWindowCreateStub(0, 8, SHOP_PRICE_WIDTH, 4, WINDOW_FLAG_INSTANT);
 
-next_page:
+choose_item:
     selectionIndex              = selected;
     stockWindow                 = mnWindowCreateStub(0, 12, 30, 4, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
@@ -160,7 +160,7 @@ next_page:
         if ((PerPush & KEY_A) != 0)
         {
             // Test for room by adding one and taking it out again, before the coins are checked; a
-            // full bag and a full stack get different lines
+            // full bag and a full stack get different lines.
             capacitySlot = gmInventoryAddItemStub(unitId, shop->selectedItem);
             if (capacitySlot < 0)
             {
@@ -244,7 +244,7 @@ next_page:
     }
     // "Anything else?"
     mnShopShowKeeperMessage(MsgBuyAnythingElse);
-    goto next_page;
+    goto choose_item;
 
 close:
     mnWindowCloseStub(priceWindow, 2);
@@ -492,7 +492,8 @@ void mnShopDrawEquipComparison(WINDOW *window, Sint32 unitId, Sint32 itemId)
         mnTextDrawMessageAsTilesStub(replacedItemId + MsgItemName, window, 0, 48);
 }
 
-// Shows the quantity already carried and the party member's inventory icons.
+// Shows how many of the item the party member carries ("You have", or "None in stock" when none)
+// and their inventory's icons.
 void mnShopDrawCarriedItem(WINDOW *window, Sint32 unitId, Sint32 itemId)
 {
     UNIT       *unit;
@@ -610,9 +611,9 @@ Sint32 mnShopSelectBuyCount(Sint32 unitId, Sint32 itemId)
 #define SHOP_QUANTITY_NUMBER_X     BY_LANGUAGE(72, 72, 64, 72, 64, 72)
 #define SHOP_QUANTITY_COIN_LABEL_X BY_LANGUAGE(136, 136, 128, 144, 128, 136)
 
-// Lets the player choose how many to buy or sell on the quantity bar, from 1 to `maximum` less the
-// `minimum` already carried, with the coins they come to. Returns the number, or -1 for B.
-Sint32 mnShopSelectQuantity(Sint32 minimum, Sint32 maximum, Sint32 price)
+// Lets the player choose how many to buy or sell on the quantity bar, from 1 to `limit` less the
+// `carried` already held, with the coins they come to. Returns the number, or -1 for B.
+Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
 {
     void       *tileBuf;
     WINDOW     *window;
@@ -627,7 +628,7 @@ Sint32 mnShopSelectQuantity(Sint32 minimum, Sint32 maximum, Sint32 price)
 
     tileBuf           = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     redraw            = TRUE;
-    maximum          -= minimum;
+    limit            -= carried;
     selectedQuantity  = -1;
     quantityIndex     = 0;
     window            = mnWindowCreateStub(7, 4, 23, 3, WINDOW_FLAG_INSTANT);
@@ -637,7 +638,7 @@ Sint32 mnShopSelectQuantity(Sint32 minimum, Sint32 maximum, Sint32 price)
         if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
         {
             // The bar is one 8-tile entry shown as two 32x8 sprites (OBJ_SIZE_32X8); the second
-            // starts at the entry's tile 4
+            // starts at the entry's tile 4.
             syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, 0);
             mnWindowSpriteCreateStub(resourceSlot, OUTPUT_SIZE_32X8, window, 0, 0);
             quantitySprite =
@@ -672,15 +673,15 @@ Sint32 mnShopSelectQuantity(Sint32 minimum, Sint32 maximum, Sint32 price)
                 if (redraw)
                 {
                     redraw        = FALSE;
-                    quantityIndex = (quantityIndex + maximum) % maximum;
+                    quantityIndex = (quantityIndex + limit) % limit;
                     syDMAXCopy(ShopQuantityTiles,
                                tileBuf,
                                DMA_COPY_WORDS(8 * TILE_SIZE_4BPP / 4),
                                REG_DMA3);
                     mnQuantityBarFill(INVENTORY_STACK_MAX, QUANTITY_BAR_OUT_OF_REACH, tileBuf);
-                    mnQuantityBarFill(minimum + maximum, QUANTITY_BAR_CHOOSABLE, tileBuf);
-                    mnQuantityBarFill(minimum + quantityIndex + 1, QUANTITY_BAR_CHOSEN, tileBuf);
-                    mnQuantityBarFill(minimum, QUANTITY_BAR_HELD, tileBuf);
+                    mnQuantityBarFill(carried + limit, QUANTITY_BAR_CHOOSABLE, tileBuf);
+                    mnQuantityBarFill(carried + quantityIndex + 1, QUANTITY_BAR_CHOSEN, tileBuf);
+                    mnQuantityBarFill(carried, QUANTITY_BAR_HELD, tileBuf);
                     syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
                     selectedQuantity = quantityIndex + 1;
 #if LANGUAGE != LANGUAGE_JAPANESE

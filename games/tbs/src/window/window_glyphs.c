@@ -503,8 +503,9 @@ void mnTextDrawWideStringInWindow(Sint16 *text, WINDOW *window, Sint32 x, Sint32
 // The digits mnStringFormatNumber writes, in buffer[1] to [12].
 #define NUMBER_DIGITS 12
 
-// Writes value as decimal text into buffer (NUMBER_DIGITS + 2 bytes) and returns where the text
-// starts.
+// Writes `input` as decimal text into `buf` (NUMBER_DIGITS + 2 bytes) and returns where the text
+// starts: with `width` 0, the number alone with its minus sign; otherwise its last `width`
+// characters, right-aligned in spaces, with no sign.
 Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
 {
     Sint32 offset;

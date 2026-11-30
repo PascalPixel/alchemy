@@ -68,13 +68,13 @@ void mnScanlineWindowBuildEdges(Uint16 *scanlineBounds, Uint16 *tilemap)
                         bottomRight = left + 7;
                         foundLeftEdge++;
                         break;
-                    // Outside Japanese the left edge meeting a divider counts as a side too. XXX
-                    // (no evidence): why tile 7 counts as a side; it is blank in every edition's
-                    // window tiles and no code writes it into the UI tilemap, so no screen shows
-                    // it.
+                    // XXX (no evidence): why tile 7 counts as a side; it is blank in every
+                    // edition's window tiles and no code writes it into the UI tilemap, so no
+                    // screen shows it.
                     case WINDOW_TILE(7):
                     case WINDOW_TILE_BORDER_LEFT:
 #if TRANSITION_MASK_COUNTS_SIDE_TEES
+                    // Outside Japanese a side meeting a divider counts too.
                     case WINDOW_TILE_BORDER_LEFT_TEE:
 #endif
                         left        = tileColumn * 8;

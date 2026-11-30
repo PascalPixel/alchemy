@@ -1,7 +1,8 @@
-// Rushing strikes (Bone Charge, Brute Force, Onslaught, Headbutt). Part of battle_effect.c.
+// Rushing strikes, where the user charges into its target (Bone Charge, Brute Force, Onslaught,
+// Headbutt). Part of battle_effect.c.
 
-// Packs the six yellow orb pictures to half width, keeping every second byte. Its rows are always
-// the orbs' own; rowCount is not read.
+// Squeezes the six yellow orb pictures to half width, keeping every second pixel, for the ring that
+// flares where a rushing strike hits. It always packs the orbs' own rows; rowCount is not read.
 void btEffectPackYellowOrbs(Uint8 *src, Uint8 *dest, Sint32 stride, Sint32 rowCount)
 {
     Sint32 row    = 0;
@@ -26,8 +27,8 @@ void btEffectPackYellowOrbs(Uint8 *src, Uint8 *dest, Sint32 stride, Sint32 rowCo
 // One ring picture: a yellow orb packed to half width, in the map grid buffer.
 #define RUSHING_STRIKE_RING_BYTES  PICTURE_BYTES(YELLOW_ORB_PACKED)
 
-// The rushing strike's sparks' palettes (btEffectRunRushingStrike), each named for the effect that
-// plays it.
+// The palette of a rushing strike's sparks (btEffectRunRushingStrike), each named for the ability
+// that plays it and borrowed from another effect's sheet.
 typedef enum RUSHING_STRIKE_MODE
 {
     RUSHING_STRIKE_BONE_CHARGE, // the fire pillar's
@@ -96,7 +97,7 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Sint32               i;
     Sint32               size;
     Sint32               ringFrame;
-    Sint32               paletteId;
+    Sint32               paletteSheet;
     Uint8               *rings;
 
     rings       = RamMapGridMetatileBuffer;
@@ -130,16 +131,16 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btResourceLoadAndDecompress(RESOURCE_BLUE_BURST_SHEET, state->sheet, 1, 1);
     switch (mode)
     {
-        case RUSHING_STRIKE_BONE_CHARGE: paletteId = RESOURCE_FIRE_PILLAR_SHEET_B; break;
-        case RUSHING_STRIKE_BRUTE_FORCE: paletteId = RESOURCE_ICE_BLOCK_SHEET; break;
-        case RUSHING_STRIKE_ONSLAUGHT  : paletteId = RESOURCE_PINK_BURST_SHEET; break;
-        default                        : paletteId = RESOURCE_BLAST_SHEET; break;
+        case RUSHING_STRIKE_BONE_CHARGE: paletteSheet = RESOURCE_FIRE_PILLAR_SHEET_B; break;
+        case RUSHING_STRIKE_BRUTE_FORCE: paletteSheet = RESOURCE_ICE_BLOCK_SHEET; break;
+        case RUSHING_STRIKE_ONSLAUGHT  : paletteSheet = RESOURCE_PINK_BURST_SHEET; break;
+        default                        : paletteSheet = RESOURCE_BLAST_SHEET; break;
     }
-    syWordsCopy(BG_PLTT, syResourceGetTableEntry(paletteId), SHEET_PALETTE_BYTES);
+    syWordsCopy(BG_PLTT, syResourceGetTableEntry(paletteSheet), SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
     // Send the user in, and ready the sparks at the target.
-    btEffectSetApproachMotion(state->args->user, state->args->targets[0], 10);
+    btEffectSetApproachMotion(state->args->user, state->args->targets[0], RUSHING_STRIKE_TICK);
     target = btObjectGetStub(state->args->targets[0])->actor;
     for (i = 0; i != RUSHING_STRIKE_SPARK_COUNT; i++)
     {
@@ -195,7 +196,7 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     YELLOW_ORB_PACKED_WIDTH,
                     YELLOW_ORB_PACKED_HEIGHT);
         }
-        // The sparks fly and shrink.
+        // The sparks fly and shrink, for the 56 ticks from the ring's start.
         if (ringFrame >= 0 && ringFrame <= 55)
         {
             EFFECT_VIEW_FROM_CAMERA(camera);

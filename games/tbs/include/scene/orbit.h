@@ -1,15 +1,14 @@
 #ifndef ALCHEMY_ORBIT_H
 #define ALCHEMY_ORBIT_H
 
-// A floating Nut's actor and sprite, seen through the fields its scenes set (shared/floating_nut.c
-// and kalay.c): the actor's fields where the Nut keeps the spot it sways round and how far through
-// the sway it is.
+// A floating Nut's actor and sprite (shared/floating_nut.c and kalay.c): ACTOR and SPR as the Nut
+// sees them, with the actor's fields it borrows to keep the spot it sways round and how far through
+// the sway it is, and the sprite's attribute bits it sets one by one.
 
 #include "fixed_math.h"
 #include "types.h"
 
-// A floating Nut's sprite, seen as the attribute bits, slot and count its scenes set: SPR read a
-// byte at a time.
+// A floating Nut's sprite: SPR a byte at a time, with the attribute bits scFloatNut sets.
 typedef struct ORBITING_MAP_ACTOR_SPR
 {
     // Sprite's queue link.

@@ -1,8 +1,10 @@
-// Auto battle: the actions it builds and plays, without the command menu. Part of battle.c.
+// Auto battle, the battle test menu's mode (FLAG_AUTO_BATTLE, set by btDebugBattleRunMenu): no
+// command menu opens, every unit attacks in action order, and each action is played by the simpler
+// routines here instead of battle_staging.c's. Part of battle.c.
 
 #include "battle_internal.h"
 
-// Auto battle: gives every living unit a plain attack and sorts them into action order. Returns how
+// Gives every living unit a plain attack and sorts them into action order. Returns how
 // many actions there are.
 Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 {
@@ -79,7 +81,7 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION *entries)
 // Unused: turns the camera while L or R is held.
 DEFINE_ADJUST_CAMERA(btCameraAdjustByShoulderKeys)
 
-// Auto battle: plays one action, a defeated target replaced by a living unit of its side. Returns 1
+// Plays one action, a defeated target replaced by a living unit of its side. Returns 1
 // when the party got away, -1 when the unit is down.
 Sint32 btAutoBattleRunAction(BATTLE_ACTION *action)
 {
@@ -149,7 +151,7 @@ Sint32 btObjectIsValidId(Uint32 unitId)
     return -1;
 }
 
-// Auto battle: the party tries to run, and gets away 15 times in 16. Returns 1 when it got away.
+// The party tries to run, and gets away 15 times in 16. Returns 1 when it got away.
 Bool btFleePlayRun(BATTLE_ACTION *action)
 {
     Sint16 partyMembers[UNIT_MAX];
@@ -157,7 +159,6 @@ Bool btFleePlayRun(BATTLE_ACTION *action)
     Sint32 memberSlot;
 
     (void)action;
-    // Flee unless a roll below 16 comes up 0, 15 in 16.
     if (syRandom16Below(16) != 0)
     {
         partySize = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, partyMembers);
@@ -173,8 +174,7 @@ Bool btFleePlayRun(BATTLE_ACTION *action)
     return FALSE;
 }
 
-// Auto battle: shows that a standing unit is defending. The message is `<unit> is defending`.
-// Returns -1 for an invalid unit id, 0 otherwise.
+// Shows "<unit> is defending!" for a standing unit. Returns -1 for an invalid unit id, 0 otherwise.
 Sint32 btAutoBattleShowDefend(const BATTLE_ACTION *action)
 {
     Sint32 unitId;
@@ -197,7 +197,7 @@ Sint32 btAutoBattleShowDefend(const BATTLE_ACTION *action)
     return 0;
 }
 
-// Auto battle: casts Psynergy, the caster's side fading out while its effect plays on the target
+// Casts Psynergy, the caster's side fading out while its effect plays on the target
 // side.
 Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION *action)
 {
@@ -385,7 +385,7 @@ Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION *input)
     return 0;
 }
 
-// Auto battle: an attack or an item, played on the first living unit of the target's side.
+// An attack or an item, played on the first living unit of the target's side.
 Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
 {
     BATTLE_STAGING_STATE     state;
@@ -440,7 +440,7 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION *action)
         state.effect.targetCount = 1;
     }
 
-    // Keep each target's sprite entries' parameters for the effect.
+    // Save each target's sprite colour modes, all but its last entry's, before the effect.
     for (targetIndex = 0; targetIndex != state.effect.targetCount; targetIndex++)
     {
         SPR   *sprite = btObjectGet(state.effect.targets[targetIndex])->actor->sprite;

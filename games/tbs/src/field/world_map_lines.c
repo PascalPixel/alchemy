@@ -71,8 +71,7 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             affinePc         = FIXEDtoQ_8_8(syMulFXArm(widthScale, sinYaw));
             line->pc         = affinePc;
             affine->pc       = affinePc;
-            // FAKEMATCH(dead): the projection's centre read through its taken
-            // * address.
+            // FAKEMATCH(dead): the projection's centre read through its taken address.
             centerX          = *&ProjectionWork.centerX;
             // UB: affine coefficients can be negative, and shifting a negative value left is
             // undefined; UBFIX multiplies.

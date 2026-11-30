@@ -12,7 +12,7 @@
 // AREA_NAME_WINDOW_TICKS; a per-tick event closes it.
 void mnAreaNameWindowShow(void)
 {
-    FIELD_STATE *notice;
+    FIELD_STATE *field;
     Sint32       height;
     Sint32       width;
     Sint32       y;
@@ -20,33 +20,33 @@ void mnAreaNameWindowShow(void)
     Sint32       areaMsg;
     WINDOW      *nameWindow;
 
-    notice  = FieldStateWork;
+    field   = FieldStateWork;
     x       = 8;
     y       = 8;
     areaMsg = fdAreaGetNameIndexStub(MainRoutineStateWork.next, MainRoutineStateWork.entrance)
             + MsgDebugAreaName;
     mnTextGetMessageSize(areaMsg, &x, &y, &width, &height);
-    x                      = (DISPLAY_TILE_WIDTH - width) >> 1;
-    y                      = (10 - height) >> 1;
-    nameWindow             = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
-    notice->areaNameWindow = nameWindow;
+    x                     = (DISPLAY_TILE_WIDTH - width) >> 1;
+    y                     = (10 - height) >> 1;
+    nameWindow            = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
+    field->areaNameWindow = nameWindow;
     mnTextDrawMessage(areaMsg, nameWindow, 0, 0);
-    notice->areaNameCountdown = AREA_NAME_WINDOW_TICKS;
+    field->areaNameCountdown = AREA_NAME_WINDOW_TICKS;
     sySetEvent(mnAreaNameWindowUpdate, EVENT_PASS_TICK);
 }
 
 // Counts the area name down, and closes it at 0.
 void mnAreaNameWindowUpdate(void)
 {
-    FIELD_STATE *notice;
+    FIELD_STATE *field;
     Uint16       ticksLeft;
 
-    notice                    = FieldStateWork;
+    field                    = FieldStateWork;
     // Adding (Uint16)-1 takes one off in 16 bits.
-    notice->areaNameCountdown = (ticksLeft = notice->areaNameCountdown + (Uint16)-1);
+    field->areaNameCountdown = (ticksLeft = field->areaNameCountdown + (Uint16)-1);
     if (ticksLeft == 0)
     {
-        mnWindowClose(notice->areaNameWindow, WINDOW_FLAG_INSTANT);
+        mnWindowClose(field->areaNameWindow, WINDOW_FLAG_INSTANT);
         syCloseEvent(mnAreaNameWindowUpdate);
     }
 }
@@ -149,7 +149,7 @@ void mnDebugSelectShortcuts(void)
         // the cursor's VRAM entry, carries the first.
         slot = MsgPanelHpMaxLabel;
         mnTextDrawMessageAsTiles(slot, title, 16, 0);
-        // Redraw both shortcut rows and the selected ability's detail side.
+        // Each redraw shows both picks, and the description and cost of the one under the cursor.
         while (!done)
         {
             if (redraw != 0)
@@ -172,6 +172,7 @@ void mnDebugSelectShortcuts(void)
                 mnTextDrawMessageAsTiles(list[first].member + MsgCharacterName, picks, 104, 16);
                 mnTextDrawMessageAsTiles(list[second].member + MsgCharacterName, picks, 104, 32);
                 mnWindowSpriteRedrawSavedRect(info);
+                // The second line: "You need more PP." and, from x 64, the Psynergy's cost.
                 mnTextDrawMessageAsTiles(MsgPsynergyNeedMorePp, info, 0, 16);
                 if (row != 0)
                 {
@@ -228,8 +229,7 @@ void mnDebugSelectShortcuts(void)
             done = 1;
             break;
         }
-        // Persist both member/ability pairs before releasing the picker resources. A, B and START
-        // all keep the picks.
+        // A, B and START all keep the picks.
         MainRoutineStateWork.firstShortcut =
             (list[first].member << SHORTCUT_MEMBER_SHIFT) | list[first].ability;
         MainRoutineStateWork.secondShortcut =

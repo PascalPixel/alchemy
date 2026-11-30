@@ -34,7 +34,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     DRAW_RECTANGLE       draw[2];
     MOTION_OBJECT       *target;
     Sint32               half;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     state  = RamHeapSlots->battleEffect;
@@ -148,9 +148,9 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         spark->variant   = i + BEAM_SPARK_LIFE;
     }
 
-    for (frame = 0; frame != BEAM_TICKS; frame++)
+    for (tick = 0; tick != BEAM_TICKS; tick++)
     {
-        if (frame == 5)
+        if (tick == 5)
         {
             if (btSpriteHasHeavyImpactStub(unit->enemyId))
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -158,7 +158,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
                 EFFECT_SHOW_DAMAGE(SE_IMPACT);
         }
         // The target recoils: hurled, hopping, shoved or nudged by the kind.
-        if (frame == 4)
+        if (tick == 4)
         {
             if (kind == ATTACK_EFFECT_HURL)
                 btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HURL);
@@ -178,18 +178,18 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         if (kind == ATTACK_EFFECT_WAVE)
         {
             // Six pictures, two ticks each, played backwards.
-            if (frame <= 11)
+            if (tick <= 11)
             {
                 if (args->side == EFFECT_SIDE_ENEMIES)
                     draw[0](canvas,
-                            state->sheet + (5 - frame / 2) * PICTURE_BYTES(WAVE),
+                            state->sheet + (5 - tick / 2) * PICTURE_BYTES(WAVE),
                             screenPos.x + scrollX - WAVE_WIDTH,
                             screenPos.y - WAVE_HEIGHT / 2,
                             WAVE_WIDTH,
                             WAVE_HEIGHT);
                 else
                     draw[0](canvas,
-                            state->sheet + (5 - frame / 2) * PICTURE_BYTES(WAVE),
+                            state->sheet + (5 - tick / 2) * PICTURE_BYTES(WAVE),
                             screenPos.x + scrollX,
                             screenPos.y - WAVE_HEIGHT / 2,
                             WAVE_WIDTH,
@@ -200,18 +200,18 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
                  || kind == ATTACK_EFFECT_RISING_SLASH_LOW)
         {
             // Six pictures, two ticks each.
-            if (frame <= 11)
+            if (tick <= 11)
             {
                 if (args->side == EFFECT_SIDE_ENEMIES)
                     draw[0](canvas,
-                            state->sheet + frame / 2 * PICTURE_BYTES(BLUE_ARC),
+                            state->sheet + tick / 2 * PICTURE_BYTES(BLUE_ARC),
                             screenPos.x + scrollX - BLUE_ARC_WIDTH,
                             screenPos.y - 40,
                             BLUE_ARC_WIDTH,
                             BLUE_ARC_HEIGHT);
                 else
                     draw[0](canvas,
-                            state->sheet + frame / 2 * PICTURE_BYTES(BLUE_ARC),
+                            state->sheet + tick / 2 * PICTURE_BYTES(BLUE_ARC),
                             screenPos.x + scrollX,
                             screenPos.y - 40,
                             BLUE_ARC_WIDTH,
@@ -221,9 +221,9 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         else if (kind == ATTACK_EFFECT_THRUST)
         {
             // Six pictures, three ticks each, each reaching further.
-            if (frame <= 17)
+            if (tick <= 17)
             {
-                Sint32 picture = frame / 3;
+                Sint32 picture = tick / 3;
 
                 if (args->side == EFFECT_SIDE_ENEMIES)
                     draw[0](canvas,
@@ -243,16 +243,16 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
             }
         }
         // The yellow orb flashes over the target, six pictures, two ticks each.
-        if (frame >= 4 && frame <= 15)
+        if (tick >= 4 && tick <= 15)
             draw[0](canvas,
-                    RamMapMetatileBuffer + (frame - 4) / 2 * PICTURE_BYTES(YELLOW_ORB),
+                    RamMapMetatileBuffer + (tick - 4) / 2 * PICTURE_BYTES(YELLOW_ORB),
                     anchor.x - 16,
                     anchor.y - YELLOW_ORB_HEIGHT / 2,
                     YELLOW_ORB_WIDTH,
                     YELLOW_ORB_HEIGHT);
         EFFECT_VIEW_FROM_CAMERA(camera);
         // The sparks fly, two to each particle, through the two blitters in turn.
-        if (frame >= 4 && frame <= 31)
+        if (tick >= 4 && tick <= 31)
         {
             for (i = 0; i != BEAM_SPARKS; i++)
             {
@@ -305,20 +305,20 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     MOTION_OBJECT       *target;
     Uint16              *background;
     Sint32               bytes = CANVAS_VIEW_BYTES;
-    Sint32               big;
+    Sint32               gathers;
     Sint32               half;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
-    state  = RamHeapSlots->battleEffect;
-    canvas = RamHeapSlots->battleCanvas;
-    sheet  = RamHeapSlots->battleSheet;
-    camera = RamHeapSlots->cameraState;
+    state   = RamHeapSlots->battleEffect;
+    canvas  = RamHeapSlots->battleCanvas;
+    sheet   = RamHeapSlots->battleSheet;
+    camera  = RamHeapSlots->cameraState;
     // DEAD: never true, as only kinds from EFFECT_ID_CRITICAL_OFFSET reach this runner
-    // (btEffectRunByIdRange), so big stays 1; the ROM keeps the compare and the store.
-    big    = 1;
+    // (btEffectRunByIdRange), so gathers stays 1; the ROM keeps the compare and the store.
+    gathers = 1;
     if (args->kind < EFFECT_ID_CRITICAL_OFFSET)
-        big = 0;
+        gathers = 0;
     btCameraSetViewAtPairMidpointStub(args->user, args->firstTarget, CRITICAL_HIT_ZOOM);
     sySynch(1);
     btEffectSetupCanvasTileMap();
@@ -358,7 +358,7 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
 
     // The gathering.
-    if (big == 1)
+    if (gathers == 1)
     {
         object = btObjectGetStub(args->user)->object;
         for (i = 0; i != CRITICAL_HIT_MOTES; i++)
@@ -389,7 +389,7 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
         state->fadeStep   = 0;
         sySetEvent(btEffectDarkenBackgroundStep, EVENT_PASS_TICK);
         sySoundPlayStub(SE_POWER_UP);
-        for (frame = 0; frame != BEAM_TICKS; frame++)
+        for (tick = 0; tick != BEAM_TICKS; tick++)
         {
             btCameraSetViewAtPairMidpointStub(args->user, args->firstTarget, CRITICAL_HIT_ZOOM);
             // Mote i starts at tick i / 4, 16 to 79 pixels out on its own axes, and moves in 4
@@ -398,7 +398,7 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *mote = &state->particles[i];
 
-                if (mote->x >= 0 && frame >= i / 4)
+                if (mote->x >= 0 && tick >= i / 4)
                 {
                     Sint32 size = (i & 1) + 5;
 
@@ -460,22 +460,22 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
         spark->variant = i + BEAM_SPARK_LIFE;
     }
 
-    for (frame = 0; frame != BEAM_TICKS; frame++)
+    for (tick = 0; tick != BEAM_TICKS; tick++)
     {
-        if (frame == 5)
+        if (tick == 5)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-        if (frame == 4)
+        if (tick == 4)
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_NUDGE);
         btEffectPosProjectScaledBattler(args->user, &screenPos);
         screenPos.y += 16;
         // The slash: a star, an arc, then two crescents.
-        if (frame <= 1)
+        if (tick <= 1)
             draw[0](canvas, state->sheet, 0, 0, SLASH_PICTURE_SIZE, SLASH_PICTURE_SIZE);
-        else if (frame <= 3)
+        else if (tick <= 3)
             draw[0](canvas, RamMapMetatileBuffer, -4, 0, CANVAS_SIZE, CANVAS_SIZE);
-        else if (frame <= 5)
+        else if (tick <= 5)
             draw[0](canvas, RamMapMetatileBuffer + CANVAS_BYTES, -4, 0, CANVAS_SIZE, CANVAS_SIZE);
-        else if (frame <= 7)
+        else if (tick <= 7)
             draw[0](canvas,
                     state->sheet + SLASH_PICTURE_SIZE * SLASH_PICTURE_SIZE,
                     0,
@@ -484,7 +484,7 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
                     SLASH_PICTURE_SIZE);
         EFFECT_VIEW_FROM_CAMERA(camera);
         // The sparks fly, two to each particle, through the two blitters in turn.
-        if (frame >= 4 && frame <= 31)
+        if (tick >= 4 && tick <= 31)
         {
             for (i = 0; i != BEAM_SPARKS; i++)
             {
@@ -512,9 +512,9 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     syCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
-    for (frame = 0, background = &RamHeapSlots->battleState->bg; frame != 7; frame++)
+    for (tick = 0, background = &RamHeapSlots->battleState->bg; tick != 7; tick++)
     {
-        btBackgroundSetPaletteLevelStub(*background, 6 - frame);
+        btBackgroundSetPaletteLevelStub(*background, 6 - tick);
         sySynch(1);
     }
     btEffectHideBg1AndRestoreBackdrop();

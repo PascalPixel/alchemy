@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_EDITION_VALUES_H
 #define ALCHEMY_EDITION_VALUES_H
 
-// Values that differ by feature or language, chosen once for their code.
+// The places, sizes and counts that differ between the editions, by language or by patch, each
+// chosen here once so that the code using it reads a single name.
 
 #include "edition.h"
 
@@ -64,7 +65,7 @@
 #    define CHANGE_CHARACTER_HELP_X    16 // item/Psynergy L R: Change Char (MsgChangeCharacterHelp)
 #    define SWITCH_HELP_X              64 // the Status menu's help for switching members
 #    define STATUS_LIST_PAGE_ROWS      6  // the Status menu's Psynergy names a page
-#    define STATUS_MEMBER_FIGURE_COUNT 4  // member figures the Status menu lowers
+#    define STATUS_MEMBER_FIGURE_COUNT 4  // figures lowered before the chosen member's is raised
 #elif LANGUAGE == LANGUAGE_GERMAN
 #    define SHOP_SELL_PRICE_X          14
 #    define SHOP_SELL_PRICE_WIDTH      16

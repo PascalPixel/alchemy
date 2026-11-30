@@ -1,4 +1,4 @@
-// Undead Sword. Part of battle_effect.c.
+// Undead Sword, the sword of light that rises under its target. Part of battle_effect.c.
 
 #define UNDEAD_SWORD_TICKS         54
 
@@ -25,11 +25,11 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
     void               **slot;
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
-    void                *sprites;
+    void                *motes;
     DRAW_RECTANGLE       draw[2];
     SCREEN_POINT         screenPos;
+    PARTICLE            *newPuff;
     PARTICLE            *puff;
-    PARTICLE            *particle;
     Sint32               frame;
     Sint32               i;
     Sint32               height;
@@ -46,9 +46,9 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
     state       = *slot++;
     canvas      = *slot;
     state->args = args;
-    sprites     = HEAP_SLOT_FROM(slots, HEAP_SLOT_BATTLE_EFFECT, HEAP_SLOT_BATTLE_SHEET);
+    motes       = HEAP_SLOT_FROM(slots, HEAP_SLOT_BATTLE_EFFECT, HEAP_SLOT_BATTLE_SHEET);
     EFFECT_START_NARROW_CANVAS(0);
-    btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
+    btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_LIME_COLUMN_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_BLAST_SHEET, state->sheet + UNDEAD_SWORD_PUFF_SHEET, 1, 0);
     btEffectBuildCanvasBlitters(state->args->side, draw);
@@ -59,16 +59,16 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
     REG_BG2X = (CANVAS_SIZE / 2 - screenPos.x) << 8;
 
     // The puffs burst out from the blade's foot and drift upward.
-    for (i = 0, puff = state->particles; i != UNDEAD_SWORD_PUFFS; i++)
+    for (i = 0, newPuff = state->particles; i != UNDEAD_SWORD_PUFFS; i++)
     {
-        speed           = (syRandom() & 0x1ff) + 128;
-        angle           = syRandom() & TRIG_ANGLE_MASK;
-        puff->x         = toFIXED(CANVAS_SIZE / 2);
-        puff->y         = toFIXED(UNDEAD_SWORD_FOOT_Y);
-        puff->velocityX = (sySin(angle) * speed) >> 8;
-        puff->velocityY = (syCos(angle) * speed) >> 9;
-        puff->variant   = syRandom() & 7;
-        puff++;
+        speed              = (syRandom() & 0x1ff) + 128;
+        angle              = syRandom() & TRIG_ANGLE_MASK;
+        newPuff->x         = toFIXED(CANVAS_SIZE / 2);
+        newPuff->y         = toFIXED(UNDEAD_SWORD_FOOT_Y);
+        newPuff->velocityX = (sySin(angle) * speed) >> 8;
+        newPuff->velocityY = (syCos(angle) * speed) >> 9;
+        newPuff->variant   = syRandom() & 7;
+        newPuff++;
     }
     state->shakeFrame = 8;
     for (frame = 0; frame != UNDEAD_SWORD_TICKS; frame++)
@@ -123,25 +123,25 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
 
         // The puffs billow out two a tick from tick 8.
         btEffectBuildCanvasBlitters(state->args->side, draw);
-        for (i = 0, particle = state->particles; i != UNDEAD_SWORD_PUFFS; i++)
+        for (i = 0, puff = state->particles; i != UNDEAD_SWORD_PUFFS; i++)
         {
-            if (frame >= i / 2 + 8 && particle->variant < UNDEAD_SWORD_PUFF_TICKS)
+            if (frame >= i / 2 + 8 && puff->variant < UNDEAD_SWORD_PUFF_TICKS)
             {
                 Sint32 drawX;
                 Sint32 drawY;
 
-                picture = particle->variant / 3;
-                drawX   = FIXEDtoINT(particle->x);
-                drawY   = FIXEDtoINT(particle->y);
+                picture = puff->variant / 3;
+                drawX   = FIXEDtoINT(puff->x);
+                drawY   = FIXEDtoINT(puff->y);
                 if (picture > UNDEAD_SWORD_PUFF_PICTURES - 1)
                     picture = UNDEAD_SWORD_PUFF_PICTURES - 1;
                 src  = state->sheet + UndeadSwordPuffPictures[picture] + UNDEAD_SWORD_PUFF_SHEET;
                 size = UndeadSwordPuffSizes[picture];
                 draw[0](canvas, src, drawX - size / 2, drawY - size / 2, size, size);
-                particle->variant++;
-                btParticleAdvanceWithGravity2D(particle, 62, -toFIXED(1) / 8);
+                puff->variant++;
+                btParticleAdvanceWithGravity2D(puff, 62, -toFIXED(1) / 8);
             }
-            particle++;
+            puff++;
         }
         EFFECT_RELEASE_BLITTERS();
         if (frame <= 7)

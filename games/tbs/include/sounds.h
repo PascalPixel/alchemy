@@ -4,15 +4,18 @@
 // Sound ids, one for each row of SongTable (sound/song_table.s) in order: MUS_ ids are music and
 // jingles, SE_ ids sound effects, as their sequences in sound/songs are named. A row of the empty
 // song, an empty cell in the table, which plays nothing, has no name, and the next named row's
-// number is written after it. A sound effect is named for what it sounds like; one that no code or
-// table in the game plays has UNUSED in its name, and only the sound test (sySoundTestRun), which
-// nothing calls, can start it. Music takes the title of its track where the two are matched
-// (MUS_A_LONG_JOURNEY), the titles as Miketendo64's track guide lists them, and otherwise the place
-// or moment the player knows it from (MUS_DUNGEON); a sound effect by what it sounds like or the
-// moment it marks. Three rows are controls no sound plays from. sySoundPlay tests the controls
-// SOUND_FADE_OUT_BGM and SOUND_FADE_OUT_ACTION_SE first, then the ranges: from SOUND_SE_FIRST on
-// the player its SongTable row names, from SOUND_JINGLE_FIRST jingles, below that music, where
-// SOUND_KEEP_BGM is also a control (sound_driver_symbols.h).
+// number is written after it.
+//
+// Music takes the title of its track where the two are matched (MUS_A_LONG_JOURNEY), as
+// Miketendo64's track guide lists them, and otherwise the place or moment the player knows it from
+// (MUS_DUNGEON). A sound effect is named for what it sounds like or the moment it marks. A sound
+// that no code or table in the game plays has UNUSED in its name: only the sound test
+// (sySoundTestRun), which nothing calls, can start it.
+//
+// Three rows are controls, not sounds. sySoundPlay tests SOUND_FADE_OUT_BGM and
+// SOUND_FADE_OUT_ACTION_SE first, then the ranges: from SOUND_SE_FIRST on the player its SongTable
+// row names, from SOUND_JINGLE_FIRST the jingles, and below that the music, where SOUND_KEEP_BGM is
+// the third control (sound_driver_symbols.h).
 
 typedef enum SND_ID
 {

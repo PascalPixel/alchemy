@@ -10,10 +10,22 @@
 #include "window/stubs.h"
 #include "field/lucky_wheels.h"
 #include "field/field_engine.h"
+#include "battle/blitter.h"
 #include "battle/battle_effect_state.h"
 #include "item_ids.h"
 
-void fdLuckyWheelsRun(void);
+extern char MsgSlotsBet[];        // "Bet"
+extern char MsgSlotsStopReels[];  // "{button_icon:4}:Stop slots"
+extern char MsgSlotsChooseHeld[]; // "When you've chosen which slots"
+extern char MsgSlotsPullLever[];  // "to lock, pull the lever!"
+extern char MsgSlotsHold[];       // "{button_icon:1}:Stop"
+extern char MsgSlotsRelease[];    // "{button_icon:1}:Spin"
+extern char MsgSlotsStart[];      // "{button_icon:1}:Start machine"
+extern char MsgSlotsAllHeld[];    // "If you lock all the slots,"
+extern char MsgSlotsCannotPull[]; // "you can't pull the lever!"
+extern char MsgSlotsChangeBet[];  // "Press up or down to change value"
+// "{button_icon:1}:Start machine {button_icon:2}:Quit"
+extern char MsgSlotsControls[];
 
 // The paylines' canvas: 256 x 128 pixels of 8-bit colour, shown on BG2 from its tile 212 in the
 // rows of its map from LUCKY_WHEELS_CANVAS_TOP_ROW to LUCKY_WHEELS_CANVAS_BOTTOM_ROW; the rows
@@ -38,7 +50,7 @@ void fdLuckyWheelsRun(void);
 #define LUCKY_WHEELS_MACHINE_PALETTE   10
 #define LUCKY_WHEELS_MACHINE_TILE      424
 #define LUCKY_WHEELS_CLEAR_TILE        422
-// The machine's opening, in map metatiles: columns 5 to 24 and rows 3 to 13.
+// The machine's opening, in BG1's map tiles: columns 5 to 24 and rows 3 to 13.
 #define LUCKY_WHEELS_IN_OPENING(column, row)                                                       \
     ((column) >= 5 && (column) <= 24 && (row) > 2 && (row) <= 13)
 // The icons' picture begins with its 240 colours, the sprites' first 240.
@@ -163,10 +175,10 @@ typedef enum LUCKY_WHEELS_STAGE
     LUCKY_WHEELS_CHOOSING_LOCKS = 5,  // choose wheels to lock, or pull the lever
     LUCKY_WHEELS_DONE           = 10, // the game ends
     LUCKY_WHEELS_NO_WIN         = 11, // no payline won: A to choose locks
-    LUCKY_WHEELS_OUT_OF_SPINS   = 20, // the fourth spin lost: a pause, then the end
+    LUCKY_WHEELS_OUT_OF_SPINS   = 20, // the last pull lost: a pause, then the end
 } LUCKY_WHEELS_STAGE;
 
-// The machine's lights, its four corners first and then the lights along its tick.
+// The machine's lights, its four corners first and then the lights along its frame.
 #define LUCKY_WHEELS_MACHINE_LIGHTS 14
 #define LUCKY_WHEELS_CORNER_LIGHTS  4
 
@@ -215,6 +227,8 @@ const Uint8 LuckyWheelsTitleLetterWidths[LUCKY_WHEELS_TITLE_LETTERS] = {
     28, 28, 26, 26, 28, 28, 20, 24
 #endif
 };
+
+void   fdLuckyWheelsRun(void);
 
 // Plays Lucky Wheels: blanks the screen, seeds the random numbers with the play time and runs the
 // game. Returns 0.
@@ -544,8 +558,8 @@ typedef struct LUCKY_WHEELS_STATE
     Uint8          unusedAfterSubWindow[8]; // no code names it
     Uint16         scanlineOffsets[160];
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
-    // The Japanese release has no phase: it closes and reopens its prompt window every tick. the
-    // prompt shown while choosing locks (LUCKY_WHEELS_PROMPT)
+    // The prompt shown while choosing locks (LUCKY_WHEELS_PROMPT), so it is drawn once; the
+    // Japanese release has none and closes and reopens its prompt window every tick.
     Sint32 phase;
 #endif
 } LUCKY_WHEELS_STATE;
@@ -564,21 +578,11 @@ typedef enum LUCKY_WHEELS_PROMPT
     LUCKY_WHEELS_PROMPT_SPIN,
 } LUCKY_WHEELS_PROMPT;
 
-extern char MsgSlotsBet[];        // "Bet"
-extern char MsgSlotsStopReels[];  // "{button_icon:4}:Stop slots"
-extern char MsgSlotsChooseHeld[]; // "When you've chosen which slots"
-extern char MsgSlotsPullLever[];  // "to lock, pull the lever!"
-extern char MsgSlotsHold[];       // "{button_icon:1}:Stop"
-extern char MsgSlotsRelease[];    // "{button_icon:1}:Spin"
-extern char MsgSlotsStart[];      // "{button_icon:1}:Start machine"
-extern char MsgSlotsAllHeld[];    // "If you lock all the slots,"
-extern char MsgSlotsCannotPull[]; // "you can't pull the lever!"
-
 // Lucky Wheels' VBlank event: reads the keys, runs the game's state (betting, spinning and stopping
 // the wheels, scoring the paylines, choosing wheels to lock, showing a win) and builds all 128
 // sprites: the cursor, the title letters of a win, the frame, the lock lamps, the spin counter, the
 // paylines, the wheel symbols, the lever and the bottom bar.
-void        fdLuckyWheelsUpdate(void)
+void fdLuckyWheelsUpdate(void)
 {
     REEL_EFFECT_STATE  *fx;
     Sint32              objectMode;
@@ -1408,18 +1412,11 @@ void fdLuckyWheelsSetUpBetting(void)
 #define LUCKY_WHEELS_JACKPOT_COPY           JAPANESE_OR(DMA_COPY_WORDS(1024), DMA_COPY_WORDS(1152))
 #define LUCKY_WHEELS_JACKPOT_TILES          (OBJ_VRAM0 + LUCKY_WHEELS_TITLE_TILES * TILE_SIZE_4BPP)
 
-typedef void (*DRAW_RECTANGLE)(
-    void *canvas, const Uint8 *source, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
-
-extern char MsgSlotsChangeBet[]; // "Press up or down to change value"
-// "{button_icon:1}:Start machine {button_icon:2}:Quit"
-extern char MsgSlotsControls[];
-
 // Lucky Wheels: loads its backgrounds, sprites and palettes, fills each of the five wheels with 21
-// random symbols (with eight placed symbols of rank 0 to 5), then runs until the player leaves:
-// fading in, drawing the paylines on the canvas while betting or winning, and the jackpot's sparks
-// and colour cycle while showing a win. Then fades out and frees its memory.
-void        fdLuckyWheelsRun(void)
+// random symbols (eight places on each given symbols 0 to 4 and three Moons), then runs until the
+// player leaves: fading in, drawing the paylines on the canvas while betting or winning, and the
+// jackpot's sparks and colour cycle while showing a win. Then fades out and frees its memory.
+void fdLuckyWheelsRun(void)
 {
     Sint32              picks[LUCKY_WHEELS_PLACED_SYMBOLS];
     Sint32              litLines[LUCKY_WHEELS_PAYLINES];
@@ -1613,9 +1610,13 @@ void        fdLuckyWheelsRun(void)
             }
         }
 
-        btEffectBuildBlitterStub(HEAP_SLOT_RAM_CODE, 8, 7, 3, 1);
+        // The sparks' two blitters for the 256 by 128 canvas (1 << 8 by 1 << 7), clipped at its
+        // edges: every other spark keeps the brighter colour, the rest add theirs.
+        btEffectBuildBlitterStub(
+            HEAP_SLOT_RAM_CODE, 8, 7, COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y, BLITTER_MAX);
         draw[0] = RamHeapSlots->ramCode;
-        btEffectBuildBlitterStub(HEAP_SLOT_RAM_CODE_PAIRED, 8, 7, 3, 0);
+        btEffectBuildBlitterStub(
+            HEAP_SLOT_RAM_CODE_PAIRED, 8, 7, COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y, BLITTER_ADDITIVE);
         draw[1] = RamHeapSlots->ramCodePaired;
         syWordsFillEntry(canvas, size, 0);
         syDMAXCopy(canvas,

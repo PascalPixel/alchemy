@@ -1,6 +1,12 @@
 // The Atalanta summon. Part of battle_effect.c.
 
-#define ATALANTA_FALL_TICKS                  88 // ticks of the shafts' fall
+// The gathering lasts ATALANTA_GATHER_TICKS, Atalanta crossing the screen in the first
+// ATALANTA_FLIGHT_TICKS of it and the battle background starting to darken at
+// ATALANTA_DARKEN_TICK; then the shafts fall for ATALANTA_FALL_TICKS.
+#define ATALANTA_GATHER_TICKS                220
+#define ATALANTA_FLIGHT_TICKS                210
+#define ATALANTA_DARKEN_TICK                 48
+#define ATALANTA_FALL_TICKS                  88
 
 #define ATALANTA_SHAFTS                      16 // shafts of light that gather over the field
 #define ATALANTA_TRAIL_MOTES                 24 // motes in each gathering shaft's trail
@@ -107,7 +113,7 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     Sint8                   *path;
     Sint32                   i;
     Sint32                   j;
-    Sint32                   frame;
+    Sint32                   tick;
     Uint8                   *sheet;
     Sint32                   scrollX;
     Sint32                   pathX;
@@ -178,12 +184,12 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     REG_BG2CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
     // The gathering (A or B ends it).
-    for (frame = 0; frame != 220 && !(PerRepeat & (KEY_A | KEY_B)); frame++)
+    for (tick = 0; tick != ATALANTA_GATHER_TICKS && !(PerRepeat & (KEY_A | KEY_B)); tick++)
     {
         // Atalanta flies along her path.
-        if (frame <= 209)
+        if (tick < ATALANTA_FLIGHT_TICKS)
         {
-            if (frame == 0)
+            if (tick == 0)
             {
                 pathX  = (path[0] << 8) + (Uint8)path[1];
                 pathY  = (path[2] << 8) + (Uint8)path[3];
@@ -214,7 +220,7 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
         point[1] = 0;
         point[2] = 0;
         // The battle background starts to darken.
-        if (frame == 48)
+        if (tick == ATALANTA_DARKEN_TICK)
         {
             state->fadeFrame = BACKGROUND_DARKEN_TICKS;
             state->fadeStep  = 0;
@@ -224,15 +230,15 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
         {
             Sint32 start = i * ATALANTA_SHAFT_INTERVAL + ATALANTA_SHAFT_FIRST_TICK;
 
-            if (frame >= start)
+            if (tick >= start)
             {
                 PARTICLE *shaft = &state->particles[i];
                 Sint32    x     = FIXEDtoINT(shaft->x);
                 Sint32    y     = FIXEDtoINT(shaft->y);
 
-                if (frame == start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS - 1)
+                if (tick == start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS - 1)
                     sySoundPlayStub(SE_POWER_UP);
-                if (frame >= start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS)
+                if (tick >= start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS)
                 {
                     shaft->x         += shaft->velocityX;
                     shaft->y         += shaft->velocityY;
@@ -245,9 +251,9 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
                     EFFECT_DRAW_PICTURE(
                         draw[0], canvas, state->sheet, ATALANTA_SHAFT_BOTTOM, x - 20, y + 16);
                 }
-                else if (frame >= start + ATALANTA_TRAIL_TICKS)
+                else if (tick >= start + ATALANTA_TRAIL_TICKS)
                 {
-                    switch (frame - start - ATALANTA_TRAIL_TICKS)
+                    switch (tick - start - ATALANTA_TRAIL_TICKS)
                     {
                         case 0:
                             EFFECT_DRAW_PICTURE(draw[0],
@@ -376,13 +382,13 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
         shaft->variant = -1;
     }
     // The shafts rain down on the targets.
-    for (frame = 0; frame != ATALANTA_FALL_TICKS; frame++)
+    for (tick = 0; tick != ATALANTA_FALL_TICKS; tick++)
     {
         for (i = 0; i != ATALANTA_FALLING_SHAFTS; i++)
         {
             PARTICLE *shaft = &state->particles[i];
 
-            if (frame >= i * 2 || frame > 40)
+            if (tick >= i * 2 || tick > 40)
             {
                 // A landed shaft bursts in light.
                 if (shaft->variant >= 0)
@@ -483,6 +489,9 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     EFFECT_FINISH_CANVAS();
 }
 
+#undef ATALANTA_GATHER_TICKS
+#undef ATALANTA_FLIGHT_TICKS
+#undef ATALANTA_DARKEN_TICK
 #undef ATALANTA_FALL_TICKS
 #undef ATALANTA_SHAFTS
 #undef ATALANTA_TRAIL_MOTES

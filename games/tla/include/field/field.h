@@ -241,7 +241,7 @@ typedef struct TIGHTROPE_NODE
     Sint32                 x;
     Sint32                 y;
     Sint32                 z;
-    Sint8                  kind;               // 0 free; 1 leader can step onto; 2 coiled
+    Sint8                  kind;               // ROPE_NODE_KIND
     Sint8                  slot;               // tightrope index + 1 while thrown, else 0
     Uint8                  unusedAfterSlot[2]; // no code names it
     ANIMATION_SPR_PART     sprite;
@@ -420,7 +420,9 @@ extern const Sint32 FieldEffectShortEffectScript[];
 extern const Sint32 FieldEffectMediumEffectScript[];
 extern const Sint32 FieldEffectLongEffectScript[];
 
+// The camera following the leader within the map's bounds.
 extern const Sint32 ActorCameraScript[];
+// A script that ends at once.
 extern const Sint32 ActorScriptEndScript[];
 
 Sint32              fdMapGridCheckCollisionStub(ACTOR *actor, Sint32 *pos);
@@ -595,7 +597,8 @@ typedef enum ENTRANCE_ARRIVAL
     ARRIVAL_FALLING     = 3  // falling in from above
 } ENTRANCE_ARRIVAL;
 
-// Arriving in a scene, leaving by stairs, and the leader's jumps and climbs.
+// Arriving in a scene, and the band over the leader's sprite as it leaves through a hidden layer
+// (EXIT_STYLE_HIDDEN_LAYER).
 Sint32 fdEntrancePlayArrival(void);
 void   fdExitAddHiddenLeaderLayer(void);
 
@@ -606,7 +609,7 @@ typedef enum ROPE_SLOT_STATE
     ROPE_THROWN  // thrown or laid tied from post to post
 } ROPE_SLOT_STATE;
 
-Sint32 fdRopeFindById(Sint32 id, Sint32 *value, Sint32 *index);
+Sint32 fdRopeFindById(Sint32 id, Sint32 *otherPost, Sint32 *index);
 void   fdRopeSwingBetween(Sint32 index, Sint32 fromId, Sint32 toId, FIXED height);
 Bool   fdRopeIsLeaderAtEnd(Sint32 firstId, Sint32 secondId);
 Sint32
@@ -646,9 +649,11 @@ void          fdEffectAdvanceAngleWithRamp(struct ACTOR *actor);
 void          fdEffectUpdateMarsSpark(struct FIELD_PARTICLE *effect);
 void          fdItemDisplayEmitSparkles(struct ACTOR *emitter);
 
-// A Djinni's hop as its battle starts, and its spin.
+// A Djinni's hop as its battle starts, and its spin as it joins.
 void          fdDjinnRunBattleStartHop(Sint32 djinniId);
-void          fdDjinnAdvanceSpinAngle();
+void          fdDjinnAdvanceSpinAngle(struct ACTOR *djinni);
+
+// A colour channel clamped to RGB_LEVEL_MAX, held as it is or where blue is.
 Sint32        fdPaletteFadeClampComponent(Sint32 value);
 Sint32        fdPaletteFadeClampShiftedComponent(Sint32 value);
 

@@ -17,10 +17,6 @@
 //   east part, two rooms that lead out onto the World Map, with a Psynergy
 //   Stone.
 //
-// One exit table serves the three scenes. The other getters choose by MainRoutineStateWork.next,
-// and SuhallaGateCheckpoint's actor placements also by FLAG_BABI_SPOKE_AFTER_COLOSSO. Its cue table
-// answers any scene not otherwise named.
-//
 // Before Babi's audience after Colosso the guards turn the party away for want of travel papers:
 // stepping up to the gate (metatiles (7, 26) to (9, 27)) brings them together in front of its
 // opening (scSuhallaGateGuardsBlockPassage).
@@ -38,9 +34,8 @@
 // (FLAG_SUHALLA_GATE_ENTERED_FROM_SOUTH, FLAG_SUHALLA_GATE_ENTERED_FROM_EAST), so that Retreat from
 // the house leads back out that way. Leaving for the World Map forgets it.
 //
-// In the French, Spanish and Italian editions, the editions lay the wounded soldiers out without
-// collision and patch the gate's metatiles around them, and Retreat always leads back to
-// SuhallaGateCheckpoint.
+// In the French, Spanish and Italian editions the wounded soldiers lie without collision, and the
+// metatiles under them are taken off the path instead.
 //
 // Gateway Cave's Psynergy Stone is kept in an area flag (FLAG_GATEWAY_CAVE_PSYNERGY_STONE), so it
 // is back whenever the party returns from another area.
@@ -55,28 +50,31 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE SuhallaGateEntrancesOther[];
+extern SCENE_ENTRANCE SuhallaGateCheckpointEntrances[];
 extern SCENE_ENTRANCE SuhallaGateDewEntrances[];
 extern SCENE_ENTRANCE GatewayCaveEntrances[];
 extern Uint32         SuhallaGateExits[];
-extern ACTOR_PLACE    SuhallaGateActorPlacementsOther[];
+extern ACTOR_PLACE    SuhallaGateNoActorPlacements[];
 extern ACTOR_PLACE    SuhallaGateDewActorPlacements[];
 extern ACTOR_PLACE    SuhallaGateCheckpointActorPlacements[];
 extern ACTOR_PLACE    SuhallaGateCheckpointActorPlacementsAfterColosso[];
-extern CUE            SuhallaGateCuesOther[];
+extern CUE            SuhallaGateCheckpointCues[];
 extern CUE            SuhallaGateDewCues[];
 extern CUE            GatewayCaveCues[];
 
-// Gateway Cave's Psynergy Stone has been found.
-//
-// It is an area flag, so the stone is back once the party returns from another area.
+// Gateway Cave's Psynergy Stone has been found. It is an area flag, so the stone is back once the
+// party returns from another area.
 #define FLAG_GATEWAY_CAVE_PSYNERGY_STONE FLAG_AREA_TEMP_50
 
-// The metatiles before Suhalla Gate, (7, 26) to (9, 27), where the guards block the way or Iodem
-// finds them wounded. The other metatiles' behaviors are the numbers of the exits they lead to.
+// The metatile behaviors the pass's cues answer besides its exits, whose metatiles carry the
+// numbers of the exits they lead to: the approach to Suhalla Gate, (7, 26) to (9, 27), where the
+// guards block the way or Iodem finds them wounded, the Mint's chest in the cliffs beyond, and
+// Gateway Cave's Psynergy Stone.
 typedef enum SUHALLA_GATE_METATILE_BEHAVIOR
 {
-    METATILE_BEHAVIOR_SUHALLA_GATE_APPROACH = 10
+    METATILE_BEHAVIOR_SUHALLA_GATE_APPROACH       = 10,
+    METATILE_BEHAVIOR_SUHALLA_GATE_MINT_CHEST     = 100,
+    METATILE_BEHAVIOR_GATEWAY_CAVE_PSYNERGY_STONE = 100
 } SUHALLA_GATE_METATILE_BEHAVIOR;
 
 // SPRITE_SOLDIER's animation lying on his side, held (soldier.tsv).
@@ -85,8 +83,8 @@ enum
     SOLDIER_ANIMATION_LIE_WOUNDED = 5
 };
 
-// Where Retreat leads out of the checkpoint house: in the French, Spanish and Italian editions the
-// checkpoint, before it the scene the party is in.
+// Where Retreat leads out of the checkpoint house: the checkpoint itself, which the French, Spanish
+// and Italian editions name outright and the others as the scene the party is in.
 #if SUHALLA_GATE_WOUNDED_SOLDIERS_NO_COLLISION
 #    define SUHALLA_GATE_RETREAT_MAP(currentMap) (SCENE_SUHALLA_GATE_CHECKPOINT)
 #else
@@ -144,7 +142,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     {
         return GatewayCaveEntrances;
     }
-    return SuhallaGateEntrancesOther;
+    return SuhallaGateCheckpointEntrances;
 }
 
 const SCENE_EXIT_REGION *scGetExitRegions(void)
@@ -174,7 +172,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         }
         return SuhallaGateCheckpointActorPlacements;
     }
-    return SuhallaGateActorPlacementsOther;
+    return SuhallaGateNoActorPlacements;
 }
 
 // The scripts of the cliffs beyond the gate, of Gateway Cave, or of the gate itself for any other
@@ -191,7 +189,7 @@ const CUE *scGetCues(void)
     {
         return GatewayCaveCues;
     }
-    return SuhallaGateCuesOther;
+    return SuhallaGateCheckpointCues;
 }
 
 // Sets up whichever of the pass's scenes is entered: after the attack a defeat leads back to the
@@ -265,8 +263,8 @@ Sint32 scInit(void)
         fdActorGet(ACTOR_EIGHTH_PLACED)->scaleY = toFIXED(8) / 5;
 #endif
         // Map layer 1, whose metatiles begin at the map's column 64, takes Gateway Cave's exit
-        // (SUHALLA_GATE_DEW_TO_GATEWAY_CAVE, from its spare metatile (44, 38)) at its metatile (38,
-        // 56), just north of the exit at the cave mouth on the ground, (38, 57).
+        // (SUHALLA_GATE_DEW_TO_GATEWAY_CAVE, from its spare metatile (44, 38)) at its metatile
+        // (38, 56), just north of the exit at the cave mouth on the ground, (38, 57).
         fdMapGridCopyMetatileAttributes(108, 38, 1, 1, 102, 56);
     }
     return 0;
@@ -290,9 +288,7 @@ static void scSuhallaGateEnterHouse(void)
 }
 
 // Walking off Suhalla Gate's map, south down the path to the desert or east toward Venus
-// Lighthouse, leaves for the World Map.
-//
-// The gate forgets which way the party came in.
+// Lighthouse, leaves for the World Map, and the gate forgets which way the party came in.
 static void scSuhallaGateLeaveForWorldMap(void)
 {
     Sint16 exitCue = FieldStateWork->stepCue;
@@ -306,8 +302,6 @@ static void scSuhallaGateLeaveForWorldMap(void)
 // Before Babi's audience, stepping up to Suhalla Gate (metatiles (7, 26) to (9, 27)) makes the two
 // guards, who stand either side of its opening, step together in front of it and face the party,
 // blocking the way north.
-//
-// Then the cue metatiles at (7, 26), (8, 26) and (7, 27) take the attributes of their neighbours.
 static void scSuhallaGateGuardsBlockPassage(void)
 {
     fdScriptStart();
@@ -579,8 +573,8 @@ Sint32 SuhallaGateWoundedFlipped[] = {
     SC_END,
 };
 
-SCENE_ENTRANCE SuhallaGateEntrancesOther[] = {
-    {0, CONDITION_ALWAYS, 152, 0, 504, FACING_SOUTH, 0, 32, 32, 272, 544, 0},
+SCENE_ENTRANCE SuhallaGateCheckpointEntrances[] = {
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 152, 0, 504, FACING_SOUTH, 0, 32, 32, 272, 544, 0},
     {SUHALLA_GATE_CHECKPOINT_FROM_WORLD_MAP_SOUTH,
      CONDITION_ALWAYS, 152,
      0, 520,
@@ -725,7 +719,7 @@ Uint32 SuhallaGateExits[] = {
     SCENE_EXITS_END,
 };
 
-ACTOR_PLACE SuhallaGateActorPlacementsOther[] = {
+ACTOR_PLACE SuhallaGateNoActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
@@ -775,7 +769,7 @@ ACTOR_PLACE SuhallaGateCheckpointActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE SuhallaGateCuesOther[] = {
+CUE SuhallaGateCheckpointCues[] = {
     { CUE_STEP, SUHALLA_GATE_CHECKPOINT_TO_WORLD_MAP_SOUTH,
       CONDITION_ALWAYS, SCRIPT_REF(scSuhallaGateLeaveForWorldMap) },
     { CUE_EXIT, SUHALLA_GATE_CHECKPOINT_TO_SUHALLA_GATE_DEW_WEST,
@@ -824,13 +818,13 @@ CUE SuhallaGateDewCues[] = {
      SUHALLA_GATE_DEW_TO_GATEWAY_CAVE},
     {CUE_TALK, ACTOR_DEW, CONDITION_ALWAYS, SCRIPT_REF(scSuhallaGateFightDew)},
     {EXAMINE_CUE(EXAMINE_CHEST) | CUE_FLAG_FACING | FACING_NORTH,
-     100, FLAG_SUHALLA_GATE_MINT,
+     METATILE_BEHAVIOR_SUHALLA_GATE_MINT_CHEST, FLAG_SUHALLA_GATE_MINT,
      FIND_ITEM(ITEM_MINT)},
     {EXAMINE_CUE(EXAMINE_CHEST) | CUE_FLAG_FACING | FACING_EAST,
-     100, FLAG_SUHALLA_GATE_MINT,
+     METATILE_BEHAVIOR_SUHALLA_GATE_MINT_CHEST, FLAG_SUHALLA_GATE_MINT,
      FIND_ITEM(ITEM_MINT)},
     {EXAMINE_CUE(EXAMINE_CHEST) | CUE_FLAG_FACING | FACING_WEST,
-     100, FLAG_SUHALLA_GATE_MINT,
+     METATILE_BEHAVIOR_SUHALLA_GATE_MINT_CHEST, FLAG_SUHALLA_GATE_MINT,
      FIND_ITEM(ITEM_MINT)},
     {CUE_TABLE_END},
 };
@@ -846,6 +840,8 @@ CUE GatewayCaveCues[] = {
      GATEWAY_CAVE_SOUTH_TO_NORTH, CONDITION_ALWAYS,
      GATEWAY_CAVE_SOUTH_TO_NORTH},
     {CUE_EXIT, GATEWAY_CAVE_TO_WORLD_MAP, CONDITION_ALWAYS, GATEWAY_CAVE_TO_WORLD_MAP},
-    {EXAMINE_CUE(EXAMINE_SILENT), 100, FLAG_GATEWAY_CAVE_PSYNERGY_STONE, FIND_PSYNERGY_STONE},
+    {EXAMINE_CUE(EXAMINE_SILENT),
+     METATILE_BEHAVIOR_GATEWAY_CAVE_PSYNERGY_STONE, FLAG_GATEWAY_CAVE_PSYNERGY_STONE,
+     FIND_PSYNERGY_STONE},
     {CUE_TABLE_END},
 };

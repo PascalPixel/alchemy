@@ -277,3 +277,5 @@ const Sint8 BattleEffectDragonCloudFlamePath[][2] = {
     {0, 0},
 };
 // clang-format on
+
+#undef PATH_START

@@ -2,10 +2,11 @@
 
 // The formations' sizes: Thor's 3 by 3 grid and its spacing in pixels, Nereid's twelve, and
 // Cybele's and Tiamat's eight.
-#define FORMATION_GRID_COLUMNS 3
-#define FORMATION_GRID_SPACING 32
-#define FORMATION_TWELVE       12
-#define FORMATION_EIGHT        8
+#define FORMATION_GRID_COLUMNS   3
+#define FORMATION_GRID_SPACING   32
+#define FORMATION_NEREID_SPRITES 12
+#define FORMATION_CYBELE_SPRITES 8
+#define FORMATION_TIAMAT_SPRITES 8
 
 // Places a summon's figure, the sprites in state->sprites, in its formation; x and z are its origin
 // in 16.16 pixels.
@@ -20,9 +21,9 @@ void btEffectPlaceFormationSprites(Sint32 formation, FIXED x, FIXED z)
     Sint32               i;
 
     pos.groundHeight = 0;
-    pos.height       = toFIXED(255);
     // fdRenderApplyProjectedPlacement draws each sprite 255 pixels above its y, while its draw slot
     // and shadow follow y itself.
+    pos.height       = toFIXED(255);
     switch (formation)
     {
         case SUMMON_FORMATION_THOR:
@@ -34,7 +35,7 @@ void btEffectPlaceFormationSprites(Sint32 formation, FIXED x, FIXED z)
             }
             break;
         case SUMMON_FORMATION_NEREID:
-            for (i = 0; i != FORMATION_TWELVE; i++)
+            for (i = 0; i != FORMATION_NEREID_SPRITES; i++)
             {
                 pos.x = toFIXED(SummonFormationNereidX[i]) + x - toFIXED(16);
                 pos.y = toFIXED(SummonFormationNereidZ[i]) + z - toFIXED(32);
@@ -42,7 +43,7 @@ void btEffectPlaceFormationSprites(Sint32 formation, FIXED x, FIXED z)
             }
             break;
         case SUMMON_FORMATION_CYBELE:
-            for (i = 0; i != FORMATION_EIGHT; i++)
+            for (i = 0; i != FORMATION_CYBELE_SPRITES; i++)
             {
                 pos.x = toFIXED(SummonFormationCybeleX[i]) + x + toFIXED(16);
                 pos.y = toFIXED(SummonFormationCybeleZ[i]) + z;
@@ -50,7 +51,7 @@ void btEffectPlaceFormationSprites(Sint32 formation, FIXED x, FIXED z)
             }
             break;
         case SUMMON_FORMATION_TIAMAT:
-            for (i = 0; i != FORMATION_EIGHT; i++)
+            for (i = 0; i != FORMATION_TIAMAT_SPRITES; i++)
             {
                 pos.x = toFIXED(SummonFormationTiamatX[i]) + x;
                 pos.y = toFIXED(SummonFormationTiamatZ[i]) + z;
@@ -60,7 +61,7 @@ void btEffectPlaceFormationSprites(Sint32 formation, FIXED x, FIXED z)
     }
 }
 
-// The fragment pictures in the sheet, four of 12x24, after the flash.
+// Where the fragment pictures, four of 12x24, begin in the sheet, in bytes, after the flash.
 #define IMPACT_BURST_FRAGMENT_PICTURES 23000
 
 #define IMPACT_BURST_FRAGMENT_WIDTH    12 // each fragment picture's width
@@ -96,11 +97,11 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
     DRAW_RECTANGLE       additive;
-    DRAW_RECTANGLE       maxBlend;
+    DRAW_RECTANGLE       lighten;
     Uint8               *sheet;
     FIXED                originX;
     PARTICLE            *particle;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     slots       = &HeapSlots[HEAP_SLOT_BATTLE_EFFECT];
@@ -115,7 +116,7 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     REG_BG2X    = 0;
     REG_BLDCNT  = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
-    maxBlend = slots[HEAP_SLOT_RAM_CODE - HEAP_SLOT_BATTLE_EFFECT];
+    lighten = slots[HEAP_SLOT_RAM_CODE - HEAP_SLOT_BATTLE_EFFECT];
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     additive = slots[HEAP_SLOT_RAM_CODE_PAIRED - HEAP_SLOT_BATTLE_EFFECT];
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
@@ -161,16 +162,16 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
         PARTICLES[i].variant   = (syRandom() & 15) + 20;
     }
 
-    for (frame = 0; frame != IMPACT_BURST_TICKS; frame++)
+    for (tick = 0; tick != IMPACT_BURST_TICKS; tick++)
     {
-        if (frame == 4)
+        if (tick == 4)
             sySoundPlayStub(SE_CAST);
-        if (frame == 32)
+        if (tick == 32)
             sySoundPlayStub(SE_POWER_UP);
 
-        if (frame <= 47)
+        if (tick <= 47)
         {
-            Sint32 picture = (frame - 8) / 5;
+            Sint32 picture = (tick - 8) / 5;
             Uint32 width;
             Uint32 height;
 
@@ -180,26 +181,26 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
 #if FIX_UNSEQUENCED_SIDE_EFFECT
             width  = ImpactBurstPictureWidths[picture];
             height = ImpactBurstPictureHeights[picture];
-            maxBlend(canvas,
-                     state->sheet + ImpactBurstPictures[picture],
-                     FIXEDtoINT(x) - (width >> 1),
-                     FIXEDtoINT(y) - (height >> 1),
-                     width,
-                     height);
+            lighten(canvas,
+                    state->sheet + ImpactBurstPictures[picture],
+                    FIXEDtoINT(x) - (width >> 1),
+                    FIXEDtoINT(y) - (height >> 1),
+                    width,
+                    height);
 #else
-            maxBlend(canvas,
-                     state->sheet + ImpactBurstPictures[picture],
-                     FIXEDtoINT(x) - ((width = ImpactBurstPictureWidths[picture]) >> 1),
-                     FIXEDtoINT(y) - ((height = ImpactBurstPictureHeights[picture]) >> 1),
-                     width,
-                     height);
+            lighten(canvas,
+                    state->sheet + ImpactBurstPictures[picture],
+                    FIXEDtoINT(x) - ((width = ImpactBurstPictureWidths[picture]) >> 1),
+                    FIXEDtoINT(y) - ((height = ImpactBurstPictureHeights[picture]) >> 1),
+                    width,
+                    height);
 #endif
         }
 
         for (i = 0; i != IMPACT_BURST_DRAWN_LARGE; i++)
         {
             particle = &state->particles[i];
-            if (frame > i / 2 && particle->variant > 0)
+            if (tick > i / 2 && particle->variant > 0)
             {
                 Sint32 size;
                 Sint32 drawX;
@@ -216,7 +217,7 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
 
         for (i = 0, particle = PARTICLES; i != IMPACT_BURST_DRAWN_SMALL; i++, particle++)
         {
-            if (frame > 35 && particle->variant > 0)
+            if (tick > 35 && particle->variant > 0)
             {
                 Sint32 size;
                 Sint32 drawX;
@@ -235,27 +236,27 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
         {
             PARTICLE *fragment = &state->particles[IMPACT_BURST_FIRST_FRAGMENT + i];
 
-            if (frame >= 36 && frame <= 63)
+            if (tick >= 36 && tick <= 63)
             {
                 Sint32 picture;
                 Sint32 drawX;
                 Sint32 drawY;
 
                 btParticleAdvanceWithGravity2D(fragment, PARTICLE_DAMPING_NONE, 0);
-                picture = (frame - 36) / 7;
+                picture = (tick - 36) / 7;
                 drawX   = FIXED_INTEGER_PART(fragment->x);
                 drawY   = FIXED_INTEGER_PART(fragment->y);
-                maxBlend(canvas,
-                         state->sheet + picture * PICTURE_BYTES(IMPACT_BURST_FRAGMENT)
-                             + IMPACT_BURST_FRAGMENT_PICTURES,
-                         drawX - IMPACT_BURST_FRAGMENT_WIDTH / 2,
-                         drawY - IMPACT_BURST_FRAGMENT_HEIGHT / 2,
-                         IMPACT_BURST_FRAGMENT_WIDTH,
-                         IMPACT_BURST_FRAGMENT_HEIGHT);
+                lighten(canvas,
+                        state->sheet + picture * PICTURE_BYTES(IMPACT_BURST_FRAGMENT)
+                            + IMPACT_BURST_FRAGMENT_PICTURES,
+                        drawX - IMPACT_BURST_FRAGMENT_WIDTH / 2,
+                        drawY - IMPACT_BURST_FRAGMENT_HEIGHT / 2,
+                        IMPACT_BURST_FRAGMENT_WIDTH,
+                        IMPACT_BURST_FRAGMENT_HEIGHT);
             }
         }
 
-        if (frame <= 35)
+        if (tick <= 35)
             btEffectPlaceFormationSprites(formation, originX, y);
         EFFECT_PRESENT_CANVAS(state);
     }
@@ -1015,5 +1016,6 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 #undef IMPACT_BURST_LIFE_PER_SIZE
 #undef FORMATION_GRID_COLUMNS
 #undef FORMATION_GRID_SPACING
-#undef FORMATION_TWELVE
-#undef FORMATION_EIGHT
+#undef FORMATION_NEREID_SPRITES
+#undef FORMATION_CYBELE_SPRITES
+#undef FORMATION_TIAMAT_SPRITES

@@ -155,7 +155,8 @@ extern void              *ResourceDirectoryTable[];
 // Every sprite animation's metadata, by number (graphics/sprite/sprites.s).
 extern ANIMATION_METADATA SpriteAnimationMetadata[];
 
-// The sprite-metadata table's function, its stub table's one entry (src/system/sprite_stubs.s).
+// Returns the metadata of the sprite whose id is in descriptorId's SPRITE_ID_MASK bits
+// (sprite_metadata.c); the one entry of its stub table (src/system/sprite_stubs.s).
 ANIMATION_METADATA       *syResourceGetMetadataRecord(Uint32 descriptorId);
 
 // The sprite module's one stub call: a sprite's animation metadata.

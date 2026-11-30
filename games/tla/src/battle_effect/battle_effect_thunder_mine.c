@@ -56,7 +56,7 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
     PARTICLE            *dot;
     void                *vertices;
     Sint32               i;
-    Sint32               k;
+    Sint32               row;
     Uint8               *buf;
 
     state   = RamHeapSlots->battleEffect;
@@ -91,16 +91,16 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
                           * PICTURE_BYTES(BALL_LIGHTNING_BOLT_PICTURE));
     for (i = 0; i != BALL_LIGHTNING_BOLT_PICTURE_COUNT; i++)
     {
-        for (k = 0; k != LIGHTNING_BOLT_HEIGHT; k++)
+        for (row = 0; row != LIGHTNING_BOLT_HEIGHT; row++)
         {
-            Sint32 j;
+            Sint32 column;
 
-            for (j = 0; j != LIGHTNING_BOLT_WIDTH; j++)
+            for (column = 0; column != LIGHTNING_BOLT_WIDTH; column++)
             {
                 state->sheet[BALL_LIGHTNING_BOLT_PICTURES + BALL_LIGHTNING_BOLT_PICTURE_INSET
                              + i * PICTURE_BYTES(BALL_LIGHTNING_BOLT_PICTURE)
-                             + k * BALL_LIGHTNING_BOLT_PICTURE_WIDTH + j] =
-                    buf[i * LIGHTNING_BOLT_PICTURE_BYTES + k * LIGHTNING_BOLT_WIDTH + j];
+                             + row * BALL_LIGHTNING_BOLT_PICTURE_WIDTH + column] =
+                    buf[i * LIGHTNING_BOLT_PICTURE_BYTES + row * LIGHTNING_BOLT_WIDTH + column];
             }
         }
     }
@@ -116,7 +116,8 @@ void btEffectRunBallLightning(BATTLE_EFFECT_PARM *args, Sint32 mode)
     if (mode == BALL_LIGHTNING_THUNDER_MINE)
     {
         ticks      = 24;
-        // Only Thunder Mine's sparks bounce: Ball Lightning never reads the floor.
+        // Only Thunder Mine's sparks bounce; Earth Force's ball bursts into none, and leaves the
+        // floor unset.
         sparkFloor = BALL_LIGHTNING_SPARK_FLOOR;
     }
     else
@@ -916,7 +917,8 @@ void btEffectRunVoidBeam(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_RUNE_SHEET, buf + VOID_BEAM_RUNE_PICTURES, 1, 0);
     syWordsClearEntry(buf, RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE);
 
-    // The beam's head: the rune, mirrored to 48 columns.
+    // A rune is mirrored into a whole one, 48 columns wide, in the map cell buffer, though nothing
+    // below draws it: the beam's head is CometSheetB's comet.
     for (i = 0; i != RUNE_HALF_HEIGHT; i++)
     {
         Sint32 j;

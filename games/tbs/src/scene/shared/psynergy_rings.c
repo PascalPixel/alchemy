@@ -1,5 +1,5 @@
-// Vale in the storm and Venus Lighthouse's aerie: the rings of light around someone using Psynergy
-// in a script.
+// Vale in the storm and Venus Lighthouse's aerie: the golden ring that rises around someone using
+// Psynergy in a script, with a sound each scene names (PSYNERGY_RINGS_SOUND).
 
 #include "field_effect_vertical.c"
 

@@ -3,16 +3,16 @@
 
 // Unused: moves a particle one tick in three dimensions, as btParticleAdvanceWithGravity3D does,
 // which the effects call; nothing calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *step, Sint32 damping, Sint32 gravity)
+UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
 {
-    Sint32 vx  = step->velocityX;
-    Sint32 vy  = step->velocityY;
-    Sint32 vz  = step->velocityZ;
+    Sint32 vx    = particle->velocityX;
+    Sint32 vy    = particle->velocityY;
+    Sint32 vz    = particle->velocityZ;
 
-    step->x   += vx;
-    step->y   += vy;
-    step->z   += vz;
-    SET_VELOCITY(step,
+    particle->x += vx;
+    particle->y += vy;
+    particle->z += vz;
+    SET_VELOCITY(particle,
                  vx * damping / DAMPING_SCALE,
                  (vy + gravity) * damping / DAMPING_SCALE,
                  vz * damping / DAMPING_SCALE);
@@ -20,16 +20,16 @@ UNUSED void btEffectPosAdvanceWithGravity3D(PARTICLE *step, Sint32 damping, Sint
 
 // Unused: moves a particle one tick on the screen, as btParticleAdvanceWithGravity2D does; nothing
 // calls this copy.
-UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *step, Sint32 damping, Sint32 gravity)
+UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *particle, Sint32 damping, Sint32 gravity)
 {
-    Sint32 x         = step->x;
-    Sint32 vx        = step->velocityX;
-    Sint32 vy        = step->velocityY;
+    Sint32 x             = particle->x;
+    Sint32 vx            = particle->velocityX;
+    Sint32 vy            = particle->velocityY;
 
-    step->x          = x + vx;
-    step->y         += vy;
-    step->velocityX  = vx * damping / DAMPING_SCALE;
-    step->velocityY  = (vy + gravity) * damping / DAMPING_SCALE;
+    particle->x          = x + vx;
+    particle->y         += vy;
+    particle->velocityX  = vx * damping / DAMPING_SCALE;
+    particle->velocityY  = (vy + gravity) * damping / DAMPING_SCALE;
 }
 
 // Projects a 16.16 point onto the screen through the current transform, 16 pixels higher; returns
@@ -82,14 +82,14 @@ Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen)
 {
     BATTLE_CAMERA *camera;
     MOTION_OBJECT *object;
-    SPR           *info;
+    SPR           *sprite;
     FIXED          scale;
 
     camera = RamHeapSlots->cameraState;
     object = btObjectGetStub(unit)->object;
-    info   = btActorGetSpriteStub(object, 0);
+    sprite = btActorGetSpriteStub(object, 0);
     EFFECT_VIEW_FROM_CAMERA(camera);
-    scale      = syMulFX(syConvert3Dto2D(&object->x, screen), info->scale);
+    scale      = syMulFX(syConvert3Dto2D(&object->x, screen), sprite->scale);
     screen[1] -= syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
     return 0;
 }
@@ -114,8 +114,8 @@ UNUSED void btEffectReadKeysForEnemyTarget(void)
 #define EFFECT_RANGE_CASTING_IMPACT 100
 #define CASTING_IMPACT_KINDS        101
 
-// Runs a battle effect from the second range of kinds: the casting impacts, the plain attacks'
-// beams and their critical hits' ring and sparks, and the canvas burst.
+// Runs a battle effect from the second range of kinds: the casting impacts, the plain attacks and
+// their critical hits, and the ball an enemy class throws (ATTACK_EFFECT_BURST).
 void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;

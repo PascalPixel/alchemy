@@ -1,50 +1,31 @@
-// Stucco rooms B (SceneIdStuccoRoomsB), a rooms map drawn in stucco, all of them Tolbi's.
+// Stucco rooms B (SceneIdStuccoRoomsB) is a rooms map drawn in stucco holding Tolbi's houses, its
+// weapon and armor shop, its inn and the Tolbi Sanctum, each entered by its own door in the town
+// (tolbi.c) and left by the exit of the same name. A defeat while Iodem waits at Gondowan Passage
+// returns the party to the Sanctum's north end (STUCCO_ROOMS_B_SANCTUM_NORTH).
 //
-// They are its houses, inns and shops, which the area names call Tolbi, and Tolbi Sanctum, as the
-// same scene is named at STUCCO_ROOMS_B_SANCTUM and STUCCO_ROOMS_B_SANCTUM_NORTH.
+// The shopkeepers and the Sanctum's healer serve the party across their counters. The inn is full,
+// "Inn Full / No Vacancies", and during the festival one household lines up beds and becomes a
+// makeshift inn while visitors have rented another house. Stairs lead down from the inn to its
+// basement, a passage with two wooden doors in its north wall and two doorways in its south wall,
+// each into a guest room.
 //
-// - Tolbi, the rooms behind the town's doors, which Tolbi's exits
-//   TOLBI_TO_HOUSE_NORTHWEST to TOLBI_TO_HOUSE_SOUTHWEST lead into. This
-//   scene's exits STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI to
-//   STUCCO_ROOMS_B_SANCTUM_TO_TOLBI lead back out. During the festival one
-//   household lines up beds and becomes a makeshift inn, and visitors have
-//   rented another house. The weapon, armor and item shops
-//   (STUCCO_ROOMS_B_WEAPON_SHOP, STUCCO_ROOMS_B_ARMOR_SHOP and
-//   STUCCO_ROOMS_B_ITEM_SHOP) open across their counters. The inn behind
-//   TOLBI_TO_INN is full, `Inn Full / No Vacancies`.
-//   Stairs lead down from it to its basement
-//   (STUCCO_ROOMS_B_INN_TO_INN_PASSAGE and
-// STUCCO_ROOMS_B_INN_PASSAGE_TO_INN), a passage with two wooden doors in its north wall into the
-// upper guest rooms, and two doorways in its south wall into the lower ones
-// (STUCCO_ROOMS_B_INN_PASSAGE_TO_GUEST_ROOM_SOUTHWEST and the rest).
-// - Tolbi Sanctum, behind TOLBI_TO_SANCTUM (STUCCO_ROOMS_B_SANCTUM), whose
-//   healer opens the sanctum across the counter.
-// STUCCO_ROOMS_B_SANCTUM_NORTH is where a defeat returns the party while Iodem waits at Gondowan
-// Passage.
+// The rooms' talk follows Colosso in the same three stages as the town, each with its own cue
+// table, and after Colosso a crowd of its own:
 //
-// The rooms' talk follows Colosso in the same three stages as the town. Each stage has its own cue
-// table (scGetCues) and, after Colosso, an actor placement table of its own.
+// - During the festival Babi is missing and the town is full of visitors, among them a tour group
+//   from Kalay that reserved only two rooms.
+// - On finals day (FLAG_BABI_SAVED) Babi has shown himself at the finals. The Spanish and Italian
+//   editions add a question about it.
+// - After Colosso (FLAG_COLOSSO_OVER) no ship sails the Karagol and the visitors are stranded.
 //
-// - During the festival Babi is missing and the town is full of visitors,
-//   among them a tour group from Kalay that reserved only two rooms.
-// - On finals day (FLAG_BABI_SAVED) Babi has shown himself at the finals.
-//   The Spanish and Italian editions add a question about it.
-// - After Colosso (FLAG_COLOSSO_OVER) no ship sails the Karagol, and the
-//   visitors are stranded. One of them says they made it to Tolbi with the
-//   party's help.
+// After Colosso each of two guest rooms plays a short scene the first time the party walks in. In
+// the one behind the passage's north-east door a woman finds something on the floor, starts at the
+// sight of the party and hides it behind the trash pile. It is a Lucky Medal, which the party can
+// then take from that barrel; she greets them afterwards, startled, and Mind Read hears her hope
+// its owner will not ask for it back. In the one behind the south-east doorway, stranded passengers
+// argue that the captain will not sail although they agreed to do whatever it takes.
 //
-// After Colosso two short scripts play, each once, on entering their rooms (scInit).
-//
-// In the upper right guest room of the inn's basement a woman finds something on the floor, starts
-// at the sight of the party and hides it behind the trash pile (scStuccoRoomsBWatchWomanHideMedal,
-// FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN). It is a Lucky Medal, which the party can then take from that
-// barrel (FLAG_STUCCO_ROOMS_B_MEDAL_TAKEN). After that she greets them, startled, and Mind Read
-// hears her hope its owner will not ask for it back.
-//
-// In the lower right one, stranded passengers argue that the captain will not sail although they
-// agreed to do whatever it takes (scStuccoRoomsBWatchPassengersArgue, an area flag).
-//
-// A man who rode the ship from Kalay with the party greets it as `the would-be warrior`. He and
+// A man who rode the ship from Kalay with the party greets it as "the would-be warrior". He and
 // ACTOR_STUCCO_ROOMS_B_COLOSSO_FAN leave once the party has watched the passengers confront the
 // tour guide on the Tolbi docks (FLAG_TOLBI_DOCKS_TOUR_GROUP_BLAMED).
 //
@@ -62,9 +43,9 @@ extern SCENE_ENTRANCE              StuccoRoomsBEntrances[];
 extern Uint32                      StuccoRoomsBExits[];
 extern ACTOR_PLACE                 StuccoRoomsBActorPlacements[];
 extern ACTOR_PLACE                 StuccoRoomsBActorPlacementsAfterColosso[];
-extern CUE                         StuccoRoomsBTriggersFestival[];
-extern CUE                         StuccoRoomsBTriggersFinalsDay[];
-extern CUE                         StuccoRoomsBTriggersAfterColosso[];
+extern CUE                         StuccoRoomsBCuesFestival[];
+extern CUE                         StuccoRoomsBCuesFinalsDay[];
+extern CUE                         StuccoRoomsBCuesAfterColosso[];
 extern MAP_GRID_METATILE_ANIMATION StuccoRoomsBDoors[];
 
 // The placed actors, numbering the rows of the actor placement table from ACTOR_FIRST_PLACED. Both
@@ -115,7 +96,7 @@ typedef enum STUCCO_ROOMS_B_ACTOR_ID
     // A young man with brown hair (SPRITE_YOUNG_MAN_WITH_BROWN_HAIR).
     ACTOR_STUCCO_ROOMS_B_INN_WORKER,
     // A woman with fair hair (SPRITE_WOMAN_WITH_FAIR_HAIR) who, after Colosso, hides the Lucky
-    // Medal she found in a barrel (FLAG_STUCCO_ROOMS_B_BARREL_LUCKY_MEDAL).
+    // Medal she found behind the trash pile (FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN).
     ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN,
     // The inn's cook (SPRITE_CHEF).
     ACTOR_STUCCO_ROOMS_B_CHEF,
@@ -169,15 +150,15 @@ typedef enum STUCCO_ROOMS_B_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_STUCCO_ROOMS_B_SEAFOOD_PASTA_OVEN  = 202,
 } STUCCO_ROOMS_B_METATILE_BEHAVIOR;
 
-// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
-// use the numbers for their own. The stranded passengers' argument has played.
+// Set once the stranded passengers' argument has played. It is an area flag, cleared when the
+// party enters another area, so the argument plays again on a later visit to Tolbi.
 #define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP_00
 
-// In every edition but the Japanese, the camera stops 8 pixels further in the inn's corridor (INN)
-// and its guest rooms, the southern pair lying east on the map (EAST_ROOM) and the northern pair
-// south of it (SOUTH_ROOM). Renders of tbs-ja and tbs-en show what it fixes: before it, the last 8
-// pixels of these rooms stayed off screen, cutting off the corridor's south openings, the southern
-// rooms' east walls and the northern rooms' doorways.
+// In every edition but the Japanese, the camera goes 8 pixels further in the inn's basement passage
+// (INN) and its guest rooms, the southern pair lying east of it on the map (EAST_ROOM) and the
+// northern pair south of it (SOUTH_ROOM). In the Japanese edition those last 8 pixels stay off
+// screen, cutting off the passage's south doorways, the southern rooms' east walls and the northern
+// rooms' doors.
 #define STUCCO_ROOMS_B_INN_CAMERA_MAX_Z        WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 744, 736)
 #define STUCCO_ROOMS_B_EAST_ROOM_CAMERA_MAX_X  WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 952, 944)
 #define STUCCO_ROOMS_B_SOUTH_ROOM_CAMERA_MAX_Z WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 936, 928)
@@ -247,23 +228,20 @@ static void scStuccoRoomsBAskWhetherBabiWasMissing(Sint32 speaker)
 }
 #endif
 
-// Picks the cue table for the current point in the Colosso story.
 const CUE *scGetCues(void)
 {
     if (gmFlagGet(FLAG_COLOSSO_OVER) != 0)
     {
-        return StuccoRoomsBTriggersAfterColosso;
+        return StuccoRoomsBCuesAfterColosso;
     }
     if (gmFlagGet(FLAG_BABI_SAVED) != 0)
     {
-        return StuccoRoomsBTriggersFinalsDay;
+        return StuccoRoomsBCuesFinalsDay;
     }
-    return StuccoRoomsBTriggersFestival;
+    return StuccoRoomsBCuesFestival;
 }
 
-// Unused: leaves through TRANSITION_WINDOW, a screen transition of 24 ticks.
-//
-// No script row names it.
+// Unused: leaves the scene through a 24-tick window transition. No cue runs it.
 UNUSED static void scStuccoRoomsBExitThroughWindow(void)
 {
     FIELD_STATE *state     = FieldStateWork;
@@ -307,10 +285,10 @@ static void scStuccoRoomsBEnterDoor(void)
     syImportScriptSetExitRequest(*cue);
 }
 
-// The first time the party enters the upper right guest room of the inn's basement after Colosso,
-// through the passage's east door, a woman with fair hair finds something sparkling on the floor,
-// starts at the sight of them, and hides it behind the trash pile. It is a Lucky Medal, in the
-// barrel there (metatile (35, 52)).
+// The first time the party enters the guest room behind the north-east door of the inn's basement
+// after Colosso, a woman with fair hair finds something sparkling on the floor, starts at the sight
+// of them, and hides it behind the trash pile. It is a Lucky Medal, in the barrel there (metatile
+// (35, 52)).
 static void scStuccoRoomsBWatchWomanHideMedal(void)
 {
     ACTOR *sparkle;
@@ -421,7 +399,7 @@ static void scStuccoRoomsBWatchPassengersArgue(void)
 }
 
 // After Colosso, sets the stranded passengers and the woman who hid the medal where they now stand,
-// and plays each guest room's short script the first time the party walks in.
+// and plays each guest room's short scene the first time the party walks in.
 Sint32 scInit(void)
 {
     ACTOR *actor;
@@ -444,7 +422,6 @@ Sint32 scInit(void)
             fdActorSetPos(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, 560, 680);
             fdActorFaceDirection(ACTOR_STUCCO_ROOMS_B_MEDAL_WOMAN, FACING_WEST, 0);
         }
-        // Each short script plays once, only when entering its room.
         if (MainRoutineStateWork.entrance == STUCCO_ROOMS_B_GUEST_ROOM_NORTHEAST_FROM_INN_PASSAGE)
         {
             if (fdScriptGetFlag(FLAG_STUCCO_ROOMS_B_MEDAL_HIDDEN) == 0)
@@ -698,7 +675,7 @@ static void scStuccoRoomsBTalkToHealer(Sint32 speaker)
     }
 }
 
-// An actor that squashes and stretches twice, then rests 40 ticks.
+// The waitress fuming after Colosso: she squashes and stretches twice, then rests 40 ticks.
 Sint32 StuccoRoomsBSquashStretch[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
@@ -1007,7 +984,7 @@ ACTOR_PLACE StuccoRoomsBActorPlacementsAfterColosso[] = {
     { SCENE_TABLE_END },
 };
 
-CUE StuccoRoomsBTriggersFestival[] = {
+CUE StuccoRoomsBCuesFestival[] = {
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
@@ -1150,7 +1127,7 @@ CUE StuccoRoomsBTriggersFestival[] = {
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsBTriggersFinalsDay[] = {
+CUE StuccoRoomsBCuesFinalsDay[] = {
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
@@ -1301,7 +1278,7 @@ CUE StuccoRoomsBTriggersFinalsDay[] = {
     { CUE_TABLE_END },
 };
 
-CUE StuccoRoomsBTriggersAfterColosso[] = {
+CUE StuccoRoomsBCuesAfterColosso[] = {
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_B_HOUSE_NORTHWEST_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_B_HOUSE_NORTH_TO_TOLBI, CONDITION_ALWAYS,
@@ -1467,7 +1444,9 @@ CUE StuccoRoomsBTriggersAfterColosso[] = {
 };
 // clang-format on
 
-// A door of the rooms opening, and where each door is.
+// A wooden door of the inn's basement opening, and where each is drawn: its two metatiles on map
+// layer 2, whose rows begin at the map's row 60, over the door's step metatile, in the order of the
+// exits the doors' metatiles carry.
 Uint16 StuccoRoomsBDoorOpening[] = {
     MAPGRID_ANIMATION_STEP(2, 123, 1, 2, 6),
     MAPGRID_ANIMATION_STEP(4, 123, 1, 2, 6),

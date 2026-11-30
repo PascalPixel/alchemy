@@ -109,7 +109,8 @@ const WORLD_MAP_ENCOUNTER_RULE WorldMapEncounterRules[] = {
 };
 
 // The encounter of each Djinni battle (fdEncounterGetDjinnFormation): {zone, slot}, by Djinni
-// number (element * 20 + index).
+// number (element * 20 + index). Each element has room for 20 Djinn but this game has 7; the rows
+// for the other 13 go on through the zone's eight slots, though no Djinni there is ever fought.
 const DJINNI_BATTLE EncounterDjinnBattles[] = {
     [DJINNI_FLINT]      = {ENCOUNTER_ZONE_VENUS_DJINN,   0},
     [DJINNI_GRANITE]    = {ENCOUNTER_ZONE_VENUS_DJINN,   1},

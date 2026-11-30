@@ -1,8 +1,8 @@
-// Vault's rooms, before and after the thieves are caught: whether the leader stands beside the Bone
-// on the floor, which the scenes' cue tables test through FLAG_VAULT_LEADER_BESIDE_BONE.
+// Vault's inn, before and after the thieves are caught (log_rooms_a.c and log_rooms_b.c): whether
+// the leader stands beside the Bone lying on the barrel next to the girl at the inn.
 
-// The leader stands beside the Bone on the inn's barrel, so the girl at the inn's talk row gives
-// way and the A button searches the Bone.
+// Set while the leader stands beside the Bone. The girl's talk row is off then, so the A button
+// picks the Bone up instead of talking to her.
 #define FLAG_VAULT_LEADER_BESIDE_BONE FLAG_SCENE_TEMP_50
 
 // An event: sets FLAG_VAULT_LEADER_BESIDE_BONE while the leader stands in metatiles (34, 41) to

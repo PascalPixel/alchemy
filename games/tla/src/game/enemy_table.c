@@ -1,15 +1,11 @@
-// The 380 enemies, by enemy id less ENEMY_ID_FIRST. Each name is the English release's; the name
-// field itself is blank, and gmBattleUnitSet takes the name from the messages. An enemy leaves its
-// item one time in 2^(itemChance - 1), 1 in 32 for 6, four times as likely with
-// btEnemyRecordDefeat's djinnBonus. elementPreset is a row of EnemyElementPresetTable
-// (element_table.c): the element it attacks with, its element levels, power and resistance. Part of
-// game.c.
+// The 380 enemies' definitions (gmEnemyGetDefinition), each row keyed by its enemy id and headed by
+// its name in the English release; the name field itself is blank, and gmBattleUnitSet takes the
+// name from the messages. Part of game.c.
 
-// The enemies' definitions, a row an enemy (gmEnemyGetDefinition).
 // clang-format off
 const ENEMY_DEFINITION EnemyDefinitions[] = {
     // ???
-    {
+    [ENEMY_ROW(ENEMY_NONE)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -21,7 +17,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_QUARTZ)] = {
         .name = "              ",
         .level = 12,
         .hp = 349,
@@ -41,7 +37,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 172,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_VINE)] = {
         .name = "              ",
         .level = 15,
         .hp = 421,
@@ -61,7 +57,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 230,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_BANE)] = {
         .name = "              ",
         .level = 23,
         .hp = 623,
@@ -81,7 +77,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 534,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_ECHO)] = {
         .name = "              ",
         .level = 3,
         .hp = 255,
@@ -101,7 +97,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 122,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_IRON)] = {
         .name = "              ",
         .level = 9,
         .hp = 223,
@@ -121,7 +117,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 73,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_STEEL)] = {
         .name = "              ",
         .level = 19,
         .hp = 466,
@@ -141,7 +137,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 279,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_MUD)] = {
         .name = "              ",
         .level = 20,
         .hp = 500,
@@ -161,7 +157,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 360,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_FLOWER)] = {
         .name = "              ",
         .level = 23,
         .hp = 590,
@@ -181,7 +177,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 519,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_MELD)] = {
         .name = "              ",
         .level = 27,
         .hp = 710,
@@ -201,7 +197,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 729,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_PETRA)] = {
         .name = "              ",
         .level = 31,
         .hp = 830,
@@ -221,7 +217,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 937,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_SALT)] = {
         .name = "              ",
         .level = 3,
         .hp = 255,
@@ -241,7 +237,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 122,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_GEODE)] = {
         .name = "              ",
         .level = 3,
         .hp = 255,
@@ -261,7 +257,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 122,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_UNUSED_MOLD)] = {
         .name = "              ",
         .level = 3,
         .hp = 255,
@@ -281,7 +277,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 122,
     },
     // Venus Djinni
-    {
+    [ENEMY_ROW(ENEMY_VENUS_DJINNI_CRYSTAL)] = {
         .name = "              ",
         .level = 36,
         .hp = 990,
@@ -301,7 +297,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1211,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_SLEET)] = {
         .name = "              ",
         .level = 10,
         .hp = 290,
@@ -321,7 +317,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 130,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_SPRITZ)] = {
         .name = "              ",
         .level = 13,
         .hp = 361,
@@ -341,7 +337,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 190,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_HAIL)] = {
         .name = "              ",
         .level = 18,
         .hp = 466,
@@ -361,7 +357,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 279,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_DEW)] = {
         .name = "              ",
         .level = 24,
         .hp = 654,
@@ -381,7 +377,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 606,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_FOG)] = {
         .name = "              ",
         .level = 6,
         .hp = 165,
@@ -401,7 +397,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 28,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_SOUR)] = {
         .name = "              ",
         .level = 12,
         .hp = 291,
@@ -421,7 +417,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 130,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_SPRING)] = {
         .name = "              ",
         .level = 3,
         .hp = 217,
@@ -441,7 +437,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 93,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_SHADE)] = {
         .name = "              ",
         .level = 3,
         .hp = 217,
@@ -461,7 +457,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 93,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_CHILL)] = {
         .name = "              ",
         .level = 17,
         .hp = 414,
@@ -481,7 +477,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 234,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_STEAM)] = {
         .name = "              ",
         .level = 24,
         .hp = 620,
@@ -501,7 +497,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 571,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_RIME)] = {
         .name = "              ",
         .level = 3,
         .hp = 217,
@@ -521,7 +517,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 93,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_UNUSED_GEL)] = {
         .name = "              ",
         .level = 3,
         .hp = 217,
@@ -541,7 +537,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 93,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_EDDY)] = {
         .name = "              ",
         .level = 32,
         .hp = 860,
@@ -563,7 +559,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 989,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_BALM)] = {
         .name = "              ",
         .level = 35,
         .hp = 940,
@@ -585,7 +581,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1112,
     },
     // Mercury Djinni
-    {
+    [ENEMY_ROW(ENEMY_MERCURY_DJINNI_SERAC)] = {
         .name = "              ",
         .level = 34,
         .hp = 920,
@@ -607,7 +603,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1093,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_FORGE)] = {
         .name = "              ",
         .level = 5,
         .hp = 172,
@@ -627,7 +623,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 28,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_CORONA)] = {
         .name = "              ",
         .level = 13,
         .hp = 355,
@@ -647,7 +643,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 173,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_FLASH)] = {
         .name = "              ",
         .level = 22,
         .hp = 592,
@@ -667,7 +663,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 460,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_CANNON)] = {
         .name = "              ",
         .level = 8,
         .hp = 203,
@@ -687,7 +683,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 58,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_SPARK)] = {
         .name = "              ",
         .level = 3,
         .hp = 151,
@@ -707,7 +703,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 24,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_KINDLE)] = {
         .name = "              ",
         .level = 16,
         .hp = 403,
@@ -727,7 +723,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 228,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_CHAR)] = {
         .name = "              ",
         .level = 3,
         .hp = 151,
@@ -747,7 +743,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 24,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_COAL)] = {
         .name = "              ",
         .level = 3,
         .hp = 151,
@@ -767,7 +763,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 24,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_REFLUX)] = {
         .name = "              ",
         .level = 28,
         .hp = 756,
@@ -787,7 +783,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 794,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_CORE)] = {
         .name = "              ",
         .level = 31,
         .hp = 840,
@@ -809,7 +805,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 946,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_TINDER)] = {
         .name = "              ",
         .level = 3,
         .hp = 151,
@@ -829,7 +825,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 24,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_UNUSED_SHINE)] = {
         .name = "              ",
         .level = 3,
         .hp = 151,
@@ -849,7 +845,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 24,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_FURY)] = {
         .name = "              ",
         .level = 33,
         .hp = 890,
@@ -871,7 +867,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1041,
     },
     // Mars Djinni
-    {
+    [ENEMY_ROW(ENEMY_MARS_DJINNI_FUGUE)] = {
         .name = "              ",
         .level = 35,
         .hp = 950,
@@ -893,7 +889,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1145,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_BREEZE)] = {
         .name = "              ",
         .level = 8,
         .hp = 243,
@@ -913,7 +909,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 88,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_ZEPHYR)] = {
         .name = "              ",
         .level = 11,
         .hp = 314,
@@ -933,7 +929,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 150,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_SQUALL)] = {
         .name = "              ",
         .level = 18,
         .hp = 481,
@@ -953,7 +949,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 295,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_LUFF)] = {
         .name = "              ",
         .level = 25,
         .hp = 688,
@@ -973,7 +969,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 677,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_BREATH)] = {
         .name = "              ",
         .level = 7,
         .hp = 184,
@@ -993,7 +989,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 43,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_BLITZ)] = {
         .name = "              ",
         .level = 11,
         .hp = 267,
@@ -1013,7 +1009,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 109,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_ETHER)] = {
         .name = "              ",
         .level = 3,
         .hp = 191,
@@ -1033,7 +1029,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 64,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_WAFT)] = {
         .name = "              ",
         .level = 18,
         .hp = 440,
@@ -1053,7 +1049,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 255,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_HAZE)] = {
         .name = "              ",
         .level = 3,
         .hp = 191,
@@ -1073,7 +1069,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 64,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_WHEEZE)] = {
         .name = "              ",
         .level = 28,
         .hp = 740,
@@ -1095,7 +1091,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 781,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_AROMA)] = {
         .name = "              ",
         .level = 3,
         .hp = 191,
@@ -1115,7 +1111,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 64,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_WHORL)] = {
         .name = "              ",
         .level = 32,
         .hp = 852,
@@ -1137,7 +1133,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 965,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_GASP)] = {
         .name = "              ",
         .level = 32,
         .hp = 870,
@@ -1159,7 +1155,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1000,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_UNUSED_LULL)] = {
         .name = "              ",
         .level = 3,
         .hp = 191,
@@ -1179,7 +1175,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 64,
     },
     // Jupiter Djinni
-    {
+    [ENEMY_ROW(ENEMY_JUPITER_DJINNI_GALE)] = {
         .name = "              ",
         .level = 36,
         .hp = 980,
@@ -1203,7 +1199,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
     // ?
     {0},
     // Ruffian
-    {
+    [ENEMY_ROW(ENEMY_RUFFIAN)] = {
         .name = "              ",
         .level = 3,
         .hp = 29,
@@ -1221,7 +1217,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 5,
     },
     // Ruffian 2
-    {
+    [ENEMY_ROW(ENEMY_RUFFIAN_2)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1236,7 +1232,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Ruffian 3
-    {
+    [ENEMY_ROW(ENEMY_RUFFIAN_3)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1251,7 +1247,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Punch Ant
-    {
+    [ENEMY_ROW(ENEMY_PUNCH_ANT)] = {
         .name = "              ",
         .level = 4,
         .hp = 26,
@@ -1270,7 +1266,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 5,
     },
     // Flash Ant
-    {
+    [ENEMY_ROW(ENEMY_FLASH_ANT)] = {
         .name = "              ",
         .level = 16,
         .hp = 76,
@@ -1289,7 +1285,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 61,
     },
     // Numb Ant
-    {
+    [ENEMY_ROW(ENEMY_NUMB_ANT)] = {
         .name = "              ",
         .level = 22,
         .hp = 101,
@@ -1308,7 +1304,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 111,
     },
     // Chestbeater
-    {
+    [ENEMY_ROW(ENEMY_CHESTBEATER)] = {
         .name = "              ",
         .level = 9,
         .hp = 155,
@@ -1333,7 +1329,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 40,
     },
     // Wild Gorilla
-    {
+    [ENEMY_ROW(ENEMY_WILD_GORILLA)] = {
         .name = "              ",
         .level = 16,
         .hp = 130,
@@ -1352,7 +1348,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 77,
     },
     // Crazy Gorilla
-    {
+    [ENEMY_ROW(ENEMY_CRAZY_GORILLA)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1370,7 +1366,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // King Scorpion
-    {
+    [ENEMY_ROW(ENEMY_KING_SCORPION)] = {
         .name = "              ",
         .level = 18,
         .hp = 1064,
@@ -1391,7 +1387,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 440,
     },
     // Devil Scorpion
-    {
+    [ENEMY_ROW(ENEMY_DEVIL_SCORPION)] = {
         .name = "              ",
         .level = 32,
         .hp = 181,
@@ -1411,7 +1407,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 284,
     },
     // Sand Scorpion
-    {
+    [ENEMY_ROW(ENEMY_SAND_SCORPION)] = {
         .name = "              ",
         .level = 37,
         .hp = 259,
@@ -1433,7 +1429,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 366,
     },
     // Briggs
-    {
+    [ENEMY_ROW(ENEMY_BRIGGS)] = {
         .name = "              ",
         .level = 21,
         .hp = 984,
@@ -1456,7 +1452,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 333,
     },
     // Sea Fighter
-    {
+    [ENEMY_ROW(ENEMY_SEA_FIGHTER)] = {
         .name = "              ",
         .level = 21,
         .hp = 197,
@@ -1476,7 +1472,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 89,
     },
     // Champa 2
-    {
+    [ENEMY_ROW(ENEMY_CHAMPA_2)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1491,7 +1487,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Champa 3
-    {
+    [ENEMY_ROW(ENEMY_CHAMPA_3)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1506,7 +1502,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Cuttle
-    {
+    [ENEMY_ROW(ENEMY_CUTTLE)] = {
         .name = "              ",
         .level = 10,
         .hp = 80,
@@ -1527,7 +1523,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 27,
     },
     // Calamar
-    {
+    [ENEMY_ROW(ENEMY_CALAMAR)] = {
         .name = "              ",
         .level = 21,
         .hp = 104,
@@ -1546,7 +1542,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 59,
     },
     // Man o' War
-    {
+    [ENEMY_ROW(ENEMY_MAN_O_WAR)] = {
         .name = "              ",
         .level = 24,
         .hp = 137,
@@ -1565,7 +1561,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 55,
     },
     // Aqua Jelly
-    {
+    [ENEMY_ROW(ENEMY_AQUA_JELLY)] = {
         .name = "              ",
         .level = 22,
         .hp = 225,
@@ -1587,7 +1583,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 96,
     },
     // Aqua Hydra
-    {
+    [ENEMY_ROW(ENEMY_AQUA_HYDRA)] = {
         .name = "              ",
         .level = 26,
         .hp = 2776,
@@ -1610,7 +1606,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 963,
     },
     // Hydra
-    {
+    [ENEMY_ROW(ENEMY_HYDRA)] = {
         .name = "              ",
         .level = 30,
         .hp = 276,
@@ -1629,7 +1625,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 408,
     },
     // Pyrodra
-    {
+    [ENEMY_ROW(ENEMY_PYRODRA)] = {
         .name = "              ",
         .level = 36,
         .hp = 384,
@@ -1650,7 +1646,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 568,
     },
     // Serpent
-    {
+    [ENEMY_ROW(ENEMY_SERPENT)] = {
         .name = "              ",
         .level = 33,
         .hp = 3536,
@@ -1671,7 +1667,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1995,
     },
     // Serpent
-    {
+    [ENEMY_ROW(ENEMY_SERPENT_ONE_BEAM)] = {
         .name = "              ",
         .level = 33,
         .hp = 3536,
@@ -1692,7 +1688,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1995,
     },
     // Serpent
-    {
+    [ENEMY_ROW(ENEMY_SERPENT_TWO_BEAMS)] = {
         .name = "              ",
         .level = 33,
         .hp = 3536,
@@ -1713,7 +1709,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1995,
     },
     // Serpent
-    {
+    [ENEMY_ROW(ENEMY_SERPENT_THREE_BEAMS)] = {
         .name = "              ",
         .level = 33,
         .hp = 3536,
@@ -1734,7 +1730,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1995,
     },
     // Serpent
-    {
+    [ENEMY_ROW(ENEMY_SERPENT_FOUR_BEAMS)] = {
         .name = "              ",
         .level = 33,
         .hp = 3536,
@@ -1754,7 +1750,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1995,
     },
     // Serpent 6
-    {
+    [ENEMY_ROW(ENEMY_SERPENT_6)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1770,7 +1766,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Serpent 7
-    {
+    [ENEMY_ROW(ENEMY_SERPENT_7)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1786,7 +1782,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Avimander
-    {
+    [ENEMY_ROW(ENEMY_AVIMANDER)] = {
         .name = "              ",
         .level = 35,
         .hp = 3792,
@@ -1811,7 +1807,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2176,
     },
     // Macetail
-    {
+    [ENEMY_ROW(ENEMY_MACETAIL)] = {
         .name = "              ",
         .level = 32,
         .hp = 284,
@@ -1832,7 +1828,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 426,
     },
     // Bombander
-    {
+    [ENEMY_ROW(ENEMY_BOMBANDER)] = {
         .name = "              ",
         .level = 40,
         .hp = 548,
@@ -1856,7 +1852,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 624,
     },
     // Poseidon
-    {
+    [ENEMY_ROW(ENEMY_POSEIDON)] = {
         .name = "              ",
         .level = 39,
         .hp = 4905,
@@ -1878,7 +1874,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2930,
     },
     // Poseidon
-    {
+    [ENEMY_ROW(ENEMY_POSEIDON_SECOND_ACTION)] = {
         .name = "              ",
         .level = 39,
         .hp = 4905,
@@ -1902,7 +1898,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2930,
     },
     // Poseidon 3
-    {
+    [ENEMY_ROW(ENEMY_POSEIDON_3)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -1918,7 +1914,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Moapa
-    {
+    [ENEMY_ROW(ENEMY_MOAPA)] = {
         .name = "              ",
         .level = 37,
         .hp = 3042,
@@ -1938,7 +1934,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1670,
     },
     // Moapa
-    {
+    [ENEMY_ROW(ENEMY_MOAPA_B)] = {
         .name = "              ",
         .level = 37,
         .hp = 3042,
@@ -1958,7 +1954,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1670,
     },
     // Moapa
-    {
+    [ENEMY_ROW(ENEMY_MOAPA_C)] = {
         .name = "              ",
         .level = 37,
         .hp = 3042,
@@ -1978,7 +1974,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1670,
     },
     // Knight
-    {
+    [ENEMY_ROW(ENEMY_KNIGHT)] = {
         .name = "              ",
         .level = 37,
         .hp = 1954,
@@ -2000,7 +1996,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 835,
     },
     // Knight
-    {
+    [ENEMY_ROW(ENEMY_KNIGHT_B)] = {
         .name = "              ",
         .level = 37,
         .hp = 1954,
@@ -2020,7 +2016,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 835,
     },
     // Knight 3
-    {
+    [ENEMY_ROW(ENEMY_KNIGHT_3)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -2035,7 +2031,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Agatio
-    {
+    [ENEMY_ROW(ENEMY_AGATIO)] = {
         .name = "              ",
         .level = 43,
         .hp = 4248,
@@ -2057,7 +2053,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3000,
     },
     // Agatio
-    {
+    [ENEMY_ROW(ENEMY_AGATIO_B)] = {
         .name = "              ",
         .level = 43,
         .hp = 4248,
@@ -2079,7 +2075,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3000,
     },
     // Agatio
-    {
+    [ENEMY_ROW(ENEMY_AGATIO_VS_ISAAC)] = {
         .name = "              ",
         .level = 43,
         .hp = 4320,
@@ -2100,7 +2096,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3000,
     },
     // Karst
-    {
+    [ENEMY_ROW(ENEMY_KARST)] = {
         .name = "              ",
         .level = 43,
         .hp = 3186,
@@ -2124,7 +2120,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2813,
     },
     // Karst
-    {
+    [ENEMY_ROW(ENEMY_KARST_B)] = {
         .name = "              ",
         .level = 43,
         .hp = 3186,
@@ -2148,7 +2144,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2813,
     },
     // Karst
-    {
+    [ENEMY_ROW(ENEMY_KARST_VS_ISAAC)] = {
         .name = "              ",
         .level = 43,
         .hp = 3240,
@@ -2174,7 +2170,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
     // ?
     {0},
     // Wild Wolf
-    {
+    [ENEMY_ROW(ENEMY_WILD_WOLF)] = {
         .name = "              ",
         .level = 5,
         .hp = 45,
@@ -2193,7 +2189,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 7,
     },
     // Dire Wolf
-    {
+    [ENEMY_ROW(ENEMY_DIRE_WOLF)] = {
         .name = "              ",
         .level = 22,
         .hp = 155,
@@ -2212,7 +2208,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 118,
     },
     // White Wolf
-    {
+    [ENEMY_ROW(ENEMY_WHITE_WOLF)] = {
         .name = "              ",
         .hp = 18,
         .pp = 30,
@@ -2230,7 +2226,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Angle Worm
-    {
+    [ENEMY_ROW(ENEMY_ANGLE_WORM)] = {
         .name = "              ",
         .level = 6,
         .hp = 37,
@@ -2249,7 +2245,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 12,
     },
     // Fire Worm
-    {
+    [ENEMY_ROW(ENEMY_FIRE_WORM)] = {
         .name = "              ",
         .level = 25,
         .hp = 97,
@@ -2268,7 +2264,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 158,
     },
     // Chimera Worm
-    {
+    [ENEMY_ROW(ENEMY_CHIMERA_WORM)] = {
         .name = "              ",
         .level = 38,
         .hp = 251,
@@ -2288,7 +2284,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 359,
     },
     // Mini-Goblin
-    {
+    [ENEMY_ROW(ENEMY_MINI_GOBLIN)] = {
         .name = "              ",
         .level = 8,
         .hp = 62,
@@ -2310,7 +2306,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 25,
     },
     // Alec Goblin
-    {
+    [ENEMY_ROW(ENEMY_ALEC_GOBLIN)] = {
         .name = "              ",
         .level = 22,
         .hp = 147,
@@ -2332,7 +2328,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 126,
     },
     // Baboon Goblin
-    {
+    [ENEMY_ROW(ENEMY_BABOON_GOBLIN)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -2351,7 +2347,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Momonga
-    {
+    [ENEMY_ROW(ENEMY_MOMONGA)] = {
         .name = "              ",
         .level = 10,
         .hp = 53,
@@ -2370,7 +2366,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 29,
     },
     // Squirrelfang
-    {
+    [ENEMY_ROW(ENEMY_SQUIRRELFANG)] = {
         .name = "              ",
         .level = 27,
         .hp = 130,
@@ -2389,7 +2385,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 176,
     },
     // Momangler
-    {
+    [ENEMY_ROW(ENEMY_MOMANGLER)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -2405,7 +2401,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Kobold
-    {
+    [ENEMY_ROW(ENEMY_KOBOLD)] = {
         .name = "              ",
         .level = 10,
         .hp = 77,
@@ -2424,7 +2420,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 40,
     },
     // Wargold
-    {
+    [ENEMY_ROW(ENEMY_WARGOLD)] = {
         .name = "              ",
         .level = 31,
         .hp = 202,
@@ -2443,7 +2439,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 321,
     },
     // Kobold King
-    {
+    [ENEMY_ROW(ENEMY_KOBOLD_KING)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -2459,7 +2455,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Mad Plant
-    {
+    [ENEMY_ROW(ENEMY_MAD_PLANT_GABOMBA_CATACOMBS)] = {
         .name = "              ",
         .level = 23,
         .hp = 449,
@@ -2480,7 +2476,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 321,
     },
     // Mad Plant
-    {
+    [ENEMY_ROW(ENEMY_MAD_PLANT_TAOPO_SWAMP)] = {
         .name = "              ",
         .level = 26,
         .hp = 518,
@@ -2501,7 +2497,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 507,
     },
     // Mad Plant
-    {
+    [ENEMY_ROW(ENEMY_MAD_PLANT_GAIA_ROCK)] = {
         .name = "              ",
         .level = 28,
         .hp = 566,
@@ -2522,7 +2518,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 630,
     },
     // Mad Plant
-    {
+    [ENEMY_ROW(ENEMY_MAD_PLANT_JUPITER_LIGHTHOUSE)] = {
         .name = "              ",
         .level = 35,
         .hp = 726,
@@ -2543,7 +2539,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1065,
     },
     // Mad Plant
-    {
+    [ENEMY_ROW(ENEMY_MAD_PLANT_TRIAL_ROAD)] = {
         .name = "              ",
         .level = 35,
         .hp = 730,
@@ -2564,7 +2560,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1121,
     },
     // Emu
-    {
+    [ENEMY_ROW(ENEMY_EMU)] = {
         .name = "              ",
         .level = 11,
         .hp = 98,
@@ -2583,7 +2579,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 53,
     },
     // Talon Runner
-    {
+    [ENEMY_ROW(ENEMY_TALON_RUNNER)] = {
         .name = "              ",
         .level = 31,
         .hp = 228,
@@ -2602,7 +2598,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 367,
     },
     // Winged Runner
-    {
+    [ENEMY_ROW(ENEMY_WINGED_RUNNER)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -2618,7 +2614,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Mummy
-    {
+    [ENEMY_ROW(ENEMY_MUMMY)] = {
         .name = "              ",
         .level = 14,
         .hp = 113,
@@ -2637,7 +2633,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 72,
     },
     // Foul Mummy
-    {
+    [ENEMY_ROW(ENEMY_FOUL_MUMMY)] = {
         .name = "              ",
         .level = 32,
         .hp = 238,
@@ -2656,7 +2652,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 376,
     },
     // Grave Wight
-    {
+    [ENEMY_ROW(ENEMY_GRAVE_WIGHT)] = {
         .name = "              ",
         .level = 40,
         .hp = 460,
@@ -2677,7 +2673,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 551,
     },
     // Wyvern Chick
-    {
+    [ENEMY_ROW(ENEMY_WYVERN_CHICK)] = {
         .name = "              ",
         .level = 16,
         .hp = 124,
@@ -2696,7 +2692,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 83,
     },
     // Pteranodon
-    {
+    [ENEMY_ROW(ENEMY_PTERANODON)] = {
         .name = "              ",
         .level = 31,
         .hp = 242,
@@ -2715,7 +2711,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 341,
     },
     // Winged Lizard
-    {
+    [ENEMY_ROW(ENEMY_WINGED_LIZARD)] = {
         .name = "              ",
         .level = 37,
         .hp = 337,
@@ -2736,7 +2732,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 467,
     },
     // Wolfkin Cub
-    {
+    [ENEMY_ROW(ENEMY_WOLFKIN_CUB)] = {
         .name = "              ",
         .level = 16,
         .hp = 115,
@@ -2755,7 +2751,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 82,
     },
     // Wolfkin
-    {
+    [ENEMY_ROW(ENEMY_WOLFKIN)] = {
         .name = "              ",
         .level = 31,
         .hp = 213,
@@ -2774,7 +2770,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 337,
     },
     // Skinwalker
-    {
+    [ENEMY_ROW(ENEMY_SKINWALKER)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -2790,7 +2786,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Dino
-    {
+    [ENEMY_ROW(ENEMY_DINO)] = {
         .name = "              ",
         .level = 10,
         .hp = 82,
@@ -2809,7 +2805,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 40,
     },
     // Dinox
-    {
+    [ENEMY_ROW(ENEMY_DINOX)] = {
         .name = "              ",
         .level = 27,
         .hp = 172,
@@ -2828,7 +2824,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 239,
     },
     // Dinosaurus
-    {
+    [ENEMY_ROW(ENEMY_DINOSAURUS)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -2844,7 +2840,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Assassin
-    {
+    [ENEMY_ROW(ENEMY_ASSASSIN)] = {
         .name = "              ",
         .level = 18,
         .hp = 129,
@@ -2863,7 +2859,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 97,
     },
     // Slayer
-    {
+    [ENEMY_ROW(ENEMY_SLAYER)] = {
         .name = "              ",
         .level = 31,
         .hp = 220,
@@ -2882,7 +2878,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 344,
     },
     // Dark Murder
-    {
+    [ENEMY_ROW(ENEMY_DARK_MURDER)] = {
         .name = "              ",
         .hp = 18,
         .pp = 15,
@@ -2899,7 +2895,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Doomsayer
-    {
+    [ENEMY_ROW(ENEMY_DOOMSAYER)] = {
         .name = "              ",
         .level = 19,
         .hp = 107,
@@ -2920,7 +2916,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 107,
     },
     // Lich
-    {
+    [ENEMY_ROW(ENEMY_LICH)] = {
         .name = "              ",
         .level = 33,
         .hp = 187,
@@ -2941,7 +2937,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 401,
     },
     // Bane Wight
-    {
+    [ENEMY_ROW(ENEMY_BANE_WIGHT)] = {
         .name = "              ",
         .hp = 18,
         .pp = 30,
@@ -2959,7 +2955,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Pixie
-    {
+    [ENEMY_ROW(ENEMY_PIXIE)] = {
         .name = "              ",
         .level = 18,
         .hp = 75,
@@ -2980,7 +2976,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 96,
     },
     // Faery
-    {
+    [ENEMY_ROW(ENEMY_FAERY)] = {
         .name = "              ",
         .level = 23,
         .hp = 105,
@@ -3001,7 +2997,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 172,
     },
     // Weird Nypmh
-    {
+    [ENEMY_ROW(ENEMY_WEIRD_NYPMH)] = {
         .name = "              ",
         .hp = 18,
         .pp = 30,
@@ -3019,7 +3015,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Wood Walker
-    {
+    [ENEMY_ROW(ENEMY_WOOD_WALKER)] = {
         .name = "              ",
         .level = 25,
         .hp = 230,
@@ -3040,7 +3036,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 242,
     },
     // Elder Wood
-    {
+    [ENEMY_ROW(ENEMY_ELDER_WOOD)] = {
         .name = "              ",
         .hp = 18,
         .pp = 20,
@@ -3058,7 +3054,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Estre Wood
-    {
+    [ENEMY_ROW(ENEMY_ESTRE_WOOD)] = {
         .name = "              ",
         .hp = 18,
         .pp = 30,
@@ -3076,7 +3072,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Star Magician
-    {
+    [ENEMY_ROW(ENEMY_STAR_MAGICIAN)] = {
         .name = "              ",
         .level = 46,
         .hp = 7486,
@@ -3098,7 +3094,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 7866,
     },
     // Dark Wizard
-    {
+    [ENEMY_ROW(ENEMY_DARK_WIZARD)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -3114,7 +3110,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Evil Shaman
-    {
+    [ENEMY_ROW(ENEMY_EVIL_SHAMAN)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -3130,7 +3126,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Urchin Beast
-    {
+    [ENEMY_ROW(ENEMY_URCHIN_BEAST)] = {
         .name = "              ",
         .level = 21,
         .hp = 89,
@@ -3149,7 +3145,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 93,
     },
     // Needle Egg
-    {
+    [ENEMY_ROW(ENEMY_NEEDLE_EGG)] = {
         .name = "              ",
         .level = 28,
         .hp = 119,
@@ -3170,7 +3166,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 214,
     },
     // Sea Hedgehog
-    {
+    [ENEMY_ROW(ENEMY_SEA_HEDGEHOG)] = {
         .name = "              ",
         .level = 36,
         .hp = 177,
@@ -3189,7 +3185,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 319,
     },
     // Conch Shell
-    {
+    [ENEMY_ROW(ENEMY_CONCH_SHELL)] = {
         .name = "              ",
         .level = 20,
         .hp = 102,
@@ -3208,7 +3204,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 80,
     },
     // Spiral Shell
-    {
+    [ENEMY_ROW(ENEMY_SPIRAL_SHELL)] = {
         .name = "              ",
         .level = 30,
         .hp = 155,
@@ -3227,7 +3223,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 236,
     },
     // Poison Shell
-    {
+    [ENEMY_ROW(ENEMY_POISON_SHELL)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -3243,7 +3239,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Merman
-    {
+    [ENEMY_ROW(ENEMY_MERMAN)] = {
         .name = "              ",
         .level = 21,
         .hp = 162,
@@ -3262,7 +3258,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 134,
     },
     // Gillman
-    {
+    [ENEMY_ROW(ENEMY_GILLMAN)] = {
         .name = "              ",
         .level = 30,
         .hp = 234,
@@ -3281,7 +3277,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 330,
     },
     // Gillman Lord
-    {
+    [ENEMY_ROW(ENEMY_GILLMAN_LORD)] = {
         .name = "              ",
         .level = 36,
         .hp = 284,
@@ -3303,7 +3299,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 459,
     },
     // Sea Dragon
-    {
+    [ENEMY_ROW(ENEMY_SEA_DRAGON)] = {
         .name = "              ",
         .level = 24,
         .hp = 270,
@@ -3324,7 +3320,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 257,
     },
     // Turtle Dragon
-    {
+    [ENEMY_ROW(ENEMY_TURTLE_DRAGON)] = {
         .name = "              ",
         .level = 30,
         .hp = 340,
@@ -3343,7 +3339,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 424,
     },
     // Ocean Dragon
-    {
+    [ENEMY_ROW(ENEMY_OCEAN_DRAGON)] = {
         .name = "              ",
         .level = 36,
         .hp = 473,
@@ -3364,7 +3360,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 590,
     },
     // Seabird
-    {
+    [ENEMY_ROW(ENEMY_SEABIRD)] = {
         .name = "              ",
         .level = 21,
         .hp = 133,
@@ -3383,7 +3379,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 106,
     },
     // Seafowl
-    {
+    [ENEMY_ROW(ENEMY_SEAFOWL)] = {
         .name = "              ",
         .level = 30,
         .hp = 191,
@@ -3402,7 +3398,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 261,
     },
     // Great Seagull
-    {
+    [ENEMY_ROW(ENEMY_GREAT_SEAGULL)] = {
         .name = "              ",
         .level = 36,
         .hp = 266,
@@ -3421,7 +3417,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 363,
     },
     // Roc
-    {
+    [ENEMY_ROW(ENEMY_ROC)] = {
         .name = "              ",
         .level = 24,
         .hp = 245,
@@ -3440,7 +3436,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 238,
     },
     // Raptor
-    {
+    [ENEMY_ROW(ENEMY_RAPTOR)] = {
         .name = "              ",
         .level = 35,
         .hp = 366,
@@ -3459,7 +3455,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 521,
     },
     // Fell Raptor
-    {
+    [ENEMY_ROW(ENEMY_FELL_RAPTOR)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -3477,7 +3473,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Wyvern
-    {
+    [ENEMY_ROW(ENEMY_WYVERN)] = {
         .name = "              ",
         .level = 32,
         .hp = 340,
@@ -3498,7 +3494,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 469,
     },
     // Sky Dragon
-    {
+    [ENEMY_ROW(ENEMY_SKY_DRAGON)] = {
         .name = "              ",
         .level = 40,
         .hp = 657,
@@ -3521,7 +3517,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 686,
     },
     // Winged Dragon
-    {
+    [ENEMY_ROW(ENEMY_WINGED_DRAGON)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -3539,7 +3535,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Phoenix
-    {
+    [ENEMY_ROW(ENEMY_PHOENIX)] = {
         .name = "              ",
         .level = 33,
         .hp = 281,
@@ -3563,7 +3559,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3750,
     },
     // Fire Bird
-    {
+    [ENEMY_ROW(ENEMY_FIRE_BIRD)] = {
         .name = "              ",
         .level = 35,
         .hp = 303,
@@ -3587,7 +3583,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 5838,
     },
     // Wonder Bird
-    {
+    [ENEMY_ROW(ENEMY_WONDER_BIRD)] = {
         .name = "              ",
         .level = 38,
         .hp = 424,
@@ -3611,7 +3607,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 8622,
     },
     // Blue Dragon
-    {
+    [ENEMY_ROW(ENEMY_BLUE_DRAGON)] = {
         .name = "              ",
         .level = 32,
         .hp = 408,
@@ -3632,7 +3628,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 490,
     },
     // Cruel Dragon
-    {
+    [ENEMY_ROW(ENEMY_CRUEL_DRAGON)] = {
         .name = "              ",
         .level = 38,
         .hp = 636,
@@ -3655,7 +3651,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 661,
     },
     // Dragon
-    {
+    [ENEMY_ROW(ENEMY_DRAGON)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -3673,7 +3669,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Flame Dragon
-    {
+    [ENEMY_ROW(ENEMY_FLAME_DRAGON_AGATIO)] = {
         .name = "              ",
         .level = 45,
         .hp = 5724,
@@ -3696,7 +3692,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2502,
     },
     // Flame Dragon
-    {
+    [ENEMY_ROW(ENEMY_FLAME_DRAGON_KARST)] = {
         .name = "              ",
         .level = 45,
         .hp = 5348,
@@ -3721,7 +3717,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2502,
     },
     // Fire Dragon
-    {
+    [ENEMY_ROW(ENEMY_FIRE_DRAGON)] = {
         .name = "              ",
         .level = 37,
         .hp = 648,
@@ -3744,7 +3740,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 641,
     },
     // Minotaurus
-    {
+    [ENEMY_ROW(ENEMY_MINOTAURUS)] = {
         .name = "              ",
         .level = 27,
         .hp = 268,
@@ -3763,7 +3759,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 318,
     },
     // Minos Warrior
-    {
+    [ENEMY_ROW(ENEMY_MINOS_WARRIOR)] = {
         .name = "              ",
         .level = 35,
         .hp = 353,
@@ -3782,7 +3778,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 525,
     },
     // Minos Knight
-    {
+    [ENEMY_ROW(ENEMY_MINOS_KNIGHT)] = {
         .name = "              ",
         .level = 37,
         .hp = 454,
@@ -3801,7 +3797,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 577,
     },
     // Gressil
-    {
+    [ENEMY_ROW(ENEMY_GRESSIL)] = {
         .name = "              ",
         .level = 26,
         .hp = 175,
@@ -3822,7 +3818,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 259,
     },
     // Little Death
-    {
+    [ENEMY_ROW(ENEMY_LITTLE_DEATH)] = {
         .name = "              ",
         .level = 33,
         .hp = 222,
@@ -3843,7 +3839,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 420,
     },
     // Mini-Death
-    {
+    [ENEMY_ROW(ENEMY_MINI_DEATH)] = {
         .name = "              ",
         .hp = 18,
         .pp = 40,
@@ -3861,7 +3857,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Red Demon
-    {
+    [ENEMY_ROW(ENEMY_RED_DEMON)] = {
         .name = "              ",
         .level = 19,
         .hp = 228,
@@ -3882,7 +3878,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 129,
     },
     // Lesser Demon
-    {
+    [ENEMY_ROW(ENEMY_LESSER_DEMON)] = {
         .name = "              ",
         .level = 34,
         .hp = 410,
@@ -3905,7 +3901,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 511,
     },
     // Mad Demon
-    {
+    [ENEMY_ROW(ENEMY_MAD_DEMON)] = {
         .name = "              ",
         .level = 40,
         .hp = 745,
@@ -3929,7 +3925,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 671,
     },
     // Aka Manah
-    {
+    [ENEMY_ROW(ENEMY_AKA_MANAH)] = {
         .name = "              ",
         .level = 35,
         .hp = 479,
@@ -3950,7 +3946,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 546,
     },
     // Druj
-    {
+    [ENEMY_ROW(ENEMY_DRUJ)] = {
         .name = "              ",
         .level = 38,
         .hp = 672,
@@ -3971,7 +3967,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 627,
     },
     // Aeshma
-    {
+    [ENEMY_ROW(ENEMY_AESHMA)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -3988,7 +3984,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Valukar
-    {
+    [ENEMY_ROW(ENEMY_VALUKAR)] = {
         .name = "              ",
         .level = 47,
         .hp = 12960,
@@ -4006,7 +4002,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 8702,
     },
     // Valukar
-    {
+    [ENEMY_ROW(ENEMY_VALUKAR_UNUSED_A)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -4023,7 +4019,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Valukar
-    {
+    [ENEMY_ROW(ENEMY_VALUKAR_UNUSED_B)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -4040,7 +4036,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Living Armor
-    {
+    [ENEMY_ROW(ENEMY_LIVING_ARMOR)] = {
         .name = "              ",
         .level = 27,
         .hp = 201,
@@ -4059,7 +4055,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 320,
     },
     // Puppet Warrior
-    {
+    [ENEMY_ROW(ENEMY_PUPPET_WARRIOR)] = {
         .name = "              ",
         .level = 36,
         .hp = 310,
@@ -4078,7 +4074,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 555,
     },
     // Estre Baron
-    {
+    [ENEMY_ROW(ENEMY_ESTRE_BARON)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -4094,7 +4090,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Ghost Army
-    {
+    [ENEMY_ROW(ENEMY_GHOST_ARMY)] = {
         .name = "              ",
         .level = 32,
         .hp = 250,
@@ -4117,7 +4113,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 454,
     },
     // Soul Army
-    {
+    [ENEMY_ROW(ENEMY_SOUL_ARMY)] = {
         .name = "              ",
         .level = 37,
         .hp = 356,
@@ -4140,7 +4136,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 586,
     },
     // Spirit Army
-    {
+    [ENEMY_ROW(ENEMY_SPIRIT_ARMY)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -4157,7 +4153,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Dullahan
-    {
+    [ENEMY_ROW(ENEMY_DULLAHAN)] = {
         .name = "              ",
         .level = 50,
         .hp = 16000,
@@ -4179,7 +4175,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 15600,
     },
     // Dullahan
-    {
+    [ENEMY_ROW(ENEMY_DULLAHAN_B)] = {
         .name = "              ",
         .level = 50,
         .hp = 16000,
@@ -4203,7 +4199,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 15600,
     },
     // Dullahan
-    {
+    [ENEMY_ROW(ENEMY_DULLAHAN_C)] = {
         .name = "              ",
         .level = 50,
         .hp = 16000,
@@ -4225,7 +4221,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 15600,
     },
     // Sentinel
-    {
+    [ENEMY_ROW(ENEMY_SENTINEL)] = {
         .name = "              ",
         .level = 48,
         .hp = 8736,
@@ -4249,7 +4245,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 10538,
     },
     // Sentinel
-    {
+    [ENEMY_ROW(ENEMY_SENTINEL_UNUSED_A)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -4265,7 +4261,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Sentinel
-    {
+    [ENEMY_ROW(ENEMY_SENTINEL_UNUSED_B)] = {
         .name = "              ",
         .hp = 18,
         .attack = 22,
@@ -4281,7 +4277,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Vermin
-    {
+    [ENEMY_ROW(ENEMY_VERMIN)] = {
         .name = "              ",
         .level = 1,
         .hp = 20,
@@ -4300,7 +4296,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2,
     },
     // Vermin
-    {
+    [ENEMY_ROW(ENEMY_VERMIN_WORLD_MAP)] = {
         .name = "              ",
         .level = 3,
         .hp = 36,
@@ -4319,7 +4315,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 4,
     },
     // Mad Vermin
-    {
+    [ENEMY_ROW(ENEMY_MAD_VERMIN)] = {
         .name = "              ",
         .level = 22,
         .hp = 131,
@@ -4338,7 +4334,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 55,
     },
     // Bat
-    {
+    [ENEMY_ROW(ENEMY_BAT)] = {
         .name = "              ",
         .level = 1,
         .hp = 17,
@@ -4357,7 +4353,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Bat
-    {
+    [ENEMY_ROW(ENEMY_BAT_WORLD_MAP)] = {
         .name = "              ",
         .level = 3,
         .hp = 30,
@@ -4376,7 +4372,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2,
     },
     // Rabid Bat
-    {
+    [ENEMY_ROW(ENEMY_RABID_BAT)] = {
         .name = "              ",
         .level = 17,
         .hp = 125,
@@ -4397,7 +4393,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 61,
     },
     // Giant Bat
-    {
+    [ENEMY_ROW(ENEMY_GIANT_BAT)] = {
         .name = "              ",
         .level = 5,
         .hp = 32,
@@ -4416,7 +4412,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 6,
     },
     // Wild Mushroom
-    {
+    [ENEMY_ROW(ENEMY_WILD_MUSHROOM)] = {
         .name = "              ",
         .level = 1,
         .hp = 18,
@@ -4435,7 +4431,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1,
     },
     // Wild Mushroom
-    {
+    [ENEMY_ROW(ENEMY_WILD_MUSHROOM_WORLD_MAP)] = {
         .name = "              ",
         .level = 3,
         .hp = 34,
@@ -4454,7 +4450,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3,
     },
     // Death Cap
-    {
+    [ENEMY_ROW(ENEMY_DEATH_CAP)] = {
         .name = "              ",
         .level = 22,
         .hp = 117,
@@ -4473,7 +4469,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 48,
     },
     // Slime
-    {
+    [ENEMY_ROW(ENEMY_SLIME_SOL_SANCTUM)] = {
         .name = "              ",
         .level = 2,
         .hp = 22,
@@ -4492,7 +4488,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 2,
     },
     // Slime
-    {
+    [ENEMY_ROW(ENEMY_SLIME_WORLD_MAP)] = {
         .name = "              ",
         .level = 3,
         .hp = 32,
@@ -4511,7 +4507,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 4,
     },
     // Ooze
-    {
+    [ENEMY_ROW(ENEMY_OOZE)] = {
         .name = "              ",
         .level = 15,
         .hp = 72,
@@ -4530,7 +4526,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 26,
     },
     // Slime Beast
-    {
+    [ENEMY_ROW(ENEMY_SLIME_BEAST)] = {
         .name = "              ",
         .level = 13,
         .hp = 99,
@@ -4551,7 +4547,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 51,
     },
     // Ghost
-    {
+    [ENEMY_ROW(ENEMY_GHOST)] = {
         .name = "              ",
         .level = 7,
         .hp = 56,
@@ -4575,7 +4571,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 9,
     },
     // Ghost Mage
-    {
+    [ENEMY_ROW(ENEMY_GHOST_MAGE)] = {
         .name = "              ",
         .level = 22,
         .hp = 161,
@@ -4596,7 +4592,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 80,
     },
     // Horned Ghost
-    {
+    [ENEMY_ROW(ENEMY_HORNED_GHOST)] = {
         .name = "              ",
         .level = 31,
         .hp = 236,
@@ -4617,7 +4613,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 199,
     },
     // Lich
-    {
+    [ENEMY_ROW(ENEMY_LICH_UNUSED)] = {
         .name = "              ",
         .level = 23,
         .hp = 900,
@@ -4639,7 +4635,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 263,
     },
     // Zombie
-    {
+    [ENEMY_ROW(ENEMY_ZOMBIE)] = {
         .name = "              ",
         .level = 4,
         .hp = 55,
@@ -4658,7 +4654,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 7,
     },
     // Undead
-    {
+    [ENEMY_ROW(ENEMY_UNDEAD)] = {
         .name = "              ",
         .level = 22,
         .hp = 165,
@@ -4679,7 +4675,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 74,
     },
     // Wight
-    {
+    [ENEMY_ROW(ENEMY_WIGHT)] = {
         .name = "              ",
         .level = 25,
         .hp = 192,
@@ -4700,7 +4696,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 92,
     },
     // Bandit
-    {
+    [ENEMY_ROW(ENEMY_BANDIT)] = {
         .name = "              ",
         .level = 7,
         .hp = 244,
@@ -4723,7 +4719,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 36,
     },
     // Thief
-    {
+    [ENEMY_ROW(ENEMY_THIEF)] = {
         .name = "              ",
         .level = 6,
         .hp = 110,
@@ -4744,7 +4740,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 15,
     },
     // Brigand
-    {
+    [ENEMY_ROW(ENEMY_BRIGAND)] = {
         .name = "              ",
         .level = 21,
         .hp = 421,
@@ -4766,7 +4762,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 162,
     },
     // Skeleton
-    {
+    [ENEMY_ROW(ENEMY_SKELETON)] = {
         .name = "              ",
         .level = 8,
         .hp = 60,
@@ -4785,7 +4781,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 10,
     },
     // Bone Fighter
-    {
+    [ENEMY_ROW(ENEMY_BONE_FIGHTER)] = {
         .name = "              ",
         .level = 17,
         .hp = 122,
@@ -4804,7 +4800,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 51,
     },
     // Skull Warrior
-    {
+    [ENEMY_ROW(ENEMY_SKULL_WARRIOR)] = {
         .name = "              ",
         .level = 26,
         .hp = 283,
@@ -4825,7 +4821,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 301,
     },
     // Will Head
-    {
+    [ENEMY_ROW(ENEMY_WILL_HEAD)] = {
         .name = "              ",
         .level = 9,
         .hp = 54,
@@ -4844,7 +4840,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 9,
     },
     // Death Head
-    {
+    [ENEMY_ROW(ENEMY_DEATH_HEAD)] = {
         .name = "              ",
         .level = 17,
         .hp = 128,
@@ -4865,7 +4861,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 55,
     },
     // Willowisp
-    {
+    [ENEMY_ROW(ENEMY_WILLOWISP)] = {
         .name = "              ",
         .level = 25,
         .hp = 209,
@@ -4886,7 +4882,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 227,
     },
     // Rat
-    {
+    [ENEMY_ROW(ENEMY_RAT)] = {
         .name = "              ",
         .level = 9,
         .hp = 49,
@@ -4905,7 +4901,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 14,
     },
     // Armored Rat
-    {
+    [ENEMY_ROW(ENEMY_ARMORED_RAT)] = {
         .name = "              ",
         .level = 18,
         .hp = 147,
@@ -4924,7 +4920,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 77,
     },
     // Plated Rat
-    {
+    [ENEMY_ROW(ENEMY_PLATED_RAT)] = {
         .name = "              ",
         .level = 25,
         .hp = 203,
@@ -4945,7 +4941,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 208,
     },
     // Rat Soldier
-    {
+    [ENEMY_ROW(ENEMY_RAT_SOLDIER)] = {
         .name = "              ",
         .level = 8,
         .hp = 69,
@@ -4964,7 +4960,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 17,
     },
     // Rat Fighter
-    {
+    [ENEMY_ROW(ENEMY_RAT_FIGHTER)] = {
         .name = "              ",
         .level = 13,
         .hp = 143,
@@ -4986,7 +4982,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 63,
     },
     // Rat Warrior
-    {
+    [ENEMY_ROW(ENEMY_RAT_WARRIOR)] = {
         .name = "              ",
         .level = 20,
         .hp = 208,
@@ -5008,7 +5004,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 100,
     },
     // Drone Bee
-    {
+    [ENEMY_ROW(ENEMY_DRONE_BEE)] = {
         .name = "              ",
         .level = 10,
         .hp = 63,
@@ -5027,7 +5023,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 19,
     },
     // Fighter Bee
-    {
+    [ENEMY_ROW(ENEMY_FIGHTER_BEE)] = {
         .name = "              ",
         .level = 21,
         .hp = 116,
@@ -5048,7 +5044,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 67,
     },
     // Warrior Bee
-    {
+    [ENEMY_ROW(ENEMY_WARRIOR_BEE)] = {
         .name = "              ",
         .level = 20,
         .hp = 164,
@@ -5067,7 +5063,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 65,
     },
     // Troll
-    {
+    [ENEMY_ROW(ENEMY_TROLL)] = {
         .name = "              ",
         .level = 9,
         .hp = 101,
@@ -5087,7 +5083,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 30,
     },
     // Cave Troll
-    {
+    [ENEMY_ROW(ENEMY_CAVE_TROLL)] = {
         .name = "              ",
         .level = 23,
         .hp = 212,
@@ -5107,7 +5103,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 106,
     },
     // Brutal Troll
-    {
+    [ENEMY_ROW(ENEMY_BRUTAL_TROLL)] = {
         .name = "              ",
         .level = 21,
         .hp = 291,
@@ -5127,7 +5123,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 150,
     },
     // Spider
-    {
+    [ENEMY_ROW(ENEMY_SPIDER)] = {
         .name = "              ",
         .level = 11,
         .hp = 69,
@@ -5146,7 +5142,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 25,
     },
     // Tarantula
-    {
+    [ENEMY_ROW(ENEMY_TARANTULA)] = {
         .name = "              ",
         .level = 13,
         .hp = 108,
@@ -5165,7 +5161,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 58,
     },
     // Recluse
-    {
+    [ENEMY_ROW(ENEMY_RECLUSE)] = {
         .name = "              ",
         .level = 27,
         .hp = 221,
@@ -5186,7 +5182,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 243,
     },
     // Gnome
-    {
+    [ENEMY_ROW(ENEMY_GNOME)] = {
         .name = "              ",
         .level = 11,
         .hp = 85,
@@ -5207,7 +5203,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 29,
     },
     // Gnome Mage
-    {
+    [ENEMY_ROW(ENEMY_GNOME_MAGE)] = {
         .name = "              ",
         .level = 25,
         .hp = 162,
@@ -5228,7 +5224,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 86,
     },
     // Gnome Wizard
-    {
+    [ENEMY_ROW(ENEMY_GNOME_WIZARD)] = {
         .name = "              ",
         .level = 24,
         .hp = 215,
@@ -5249,7 +5245,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 219,
     },
     // Ghoul
-    {
+    [ENEMY_ROW(ENEMY_GHOUL)] = {
         .name = "              ",
         .level = 12,
         .hp = 99,
@@ -5268,7 +5264,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 34,
     },
     // Fiendish Ghoul
-    {
+    [ENEMY_ROW(ENEMY_FIENDISH_GHOUL)] = {
         .name = "              ",
         .level = 17,
         .hp = 609,
@@ -5289,7 +5285,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 87,
     },
     // Cannibal Ghoul
-    {
+    [ENEMY_ROW(ENEMY_CANNIBAL_GHOUL)] = {
         .name = "              ",
         .level = 31,
         .hp = 249,
@@ -5308,7 +5304,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 194,
     },
     // Mauler
-    {
+    [ENEMY_ROW(ENEMY_MAULER)] = {
         .name = "              ",
         .level = 9,
         .hp = 109,
@@ -5327,7 +5323,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 37,
     },
     // Ravager
-    {
+    [ENEMY_ROW(ENEMY_RAVAGER)] = {
         .name = "              ",
         .level = 22,
         .hp = 189,
@@ -5346,7 +5342,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 90,
     },
     // Grisly
-    {
+    [ENEMY_ROW(ENEMY_GRISLY)] = {
         .name = "              ",
         .level = 23,
         .hp = 800,
@@ -5365,7 +5361,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 243,
     },
     // Harpy
-    {
+    [ENEMY_ROW(ENEMY_HARPY)] = {
         .name = "              ",
         .level = 12,
         .hp = 105,
@@ -5384,7 +5380,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 38,
     },
     // Virago
-    {
+    [ENEMY_ROW(ENEMY_VIRAGO)] = {
         .name = "              ",
         .level = 24,
         .hp = 185,
@@ -5403,7 +5399,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 87,
     },
     // Harridan
-    {
+    [ENEMY_ROW(ENEMY_HARRIDAN)] = {
         .name = "              ",
         .level = 27,
         .hp = 231,
@@ -5426,7 +5422,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 150,
     },
     // Siren
-    {
+    [ENEMY_ROW(ENEMY_SIREN)] = {
         .name = "              ",
         .level = 10,
         .hp = 116,
@@ -5447,7 +5443,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 45,
     },
     // Succubus
-    {
+    [ENEMY_ROW(ENEMY_SUCCUBUS)] = {
         .name = "              ",
         .level = 17,
         .hp = 529,
@@ -5470,7 +5466,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 101,
     },
     // Nightmare
-    {
+    [ENEMY_ROW(ENEMY_NIGHTMARE)] = {
         .name = "              ",
         .level = 31,
         .hp = 258,
@@ -5493,7 +5489,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 241,
     },
     // Mole
-    {
+    [ENEMY_ROW(ENEMY_MOLE)] = {
         .name = "              ",
         .level = 17,
         .hp = 96,
@@ -5512,7 +5508,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 39,
     },
     // Mad Mole
-    {
+    [ENEMY_ROW(ENEMY_MAD_MOLE)] = {
         .name = "              ",
         .level = 18,
         .hp = 156,
@@ -5531,7 +5527,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 71,
     },
     // Mole Mage
-    {
+    [ENEMY_ROW(ENEMY_MOLE_MAGE)] = {
         .name = "              ",
         .level = 31,
         .hp = 199,
@@ -5551,7 +5547,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 191,
     },
     // Dirge
-    {
+    [ENEMY_ROW(ENEMY_DIRGE)] = {
         .name = "              ",
         .level = 18,
         .hp = 91,
@@ -5571,7 +5567,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 47,
     },
     // Foul Dirge
-    {
+    [ENEMY_ROW(ENEMY_FOUL_DIRGE)] = {
         .name = "              ",
         .level = 18,
         .hp = 149,
@@ -5591,7 +5587,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 82,
     },
     // Vile Dirge
-    {
+    [ENEMY_ROW(ENEMY_VILE_DIRGE)] = {
         .name = "              ",
         .level = 30,
         .hp = 173,
@@ -5611,7 +5607,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 75,
     },
     // Ape
-    {
+    [ENEMY_ROW(ENEMY_APE)] = {
         .name = "              ",
         .level = 15,
         .hp = 290,
@@ -5631,7 +5627,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 96,
     },
     // Killer Ape
-    {
+    [ENEMY_ROW(ENEMY_KILLER_APE)] = {
         .name = "              ",
         .level = 18,
         .hp = 1000,
@@ -5654,7 +5650,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 460,
     },
     // Dirty Ape
-    {
+    [ENEMY_ROW(ENEMY_DIRTY_APE)] = {
         .name = "              ",
         .level = 20,
         .hp = 230,
@@ -5674,7 +5670,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 114,
     },
     // Grub
-    {
+    [ENEMY_ROW(ENEMY_GRUB)] = {
         .name = "              ",
         .level = 14,
         .hp = 102,
@@ -5693,7 +5689,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 62,
     },
     // Worm
-    {
+    [ENEMY_ROW(ENEMY_WORM)] = {
         .name = "              ",
         .level = 18,
         .hp = 132,
@@ -5714,7 +5710,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 60,
     },
     // Acid Maggot
-    {
+    [ENEMY_ROW(ENEMY_ACID_MAGGOT)] = {
         .name = "              ",
         .level = 22,
         .hp = 160,
@@ -5733,7 +5729,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 86,
     },
     // Orc
-    {
+    [ENEMY_ROW(ENEMY_ORC)] = {
         .name = "              ",
         .level = 14,
         .hp = 148,
@@ -5753,7 +5749,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 68,
     },
     // Orc Captain
-    {
+    [ENEMY_ROW(ENEMY_ORC_CAPTAIN)] = {
         .name = "              ",
         .level = 21,
         .hp = 231,
@@ -5777,7 +5773,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 125,
     },
     // Orc Lord
-    {
+    [ENEMY_ROW(ENEMY_ORC_LORD)] = {
         .name = "              ",
         .level = 25,
         .hp = 278,
@@ -5802,7 +5798,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 260,
     },
     // Salamander
-    {
+    [ENEMY_ROW(ENEMY_SALAMANDER)] = {
         .name = "              ",
         .level = 19,
         .hp = 212,
@@ -5823,7 +5819,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 84,
     },
     // Earth Lizard
-    {
+    [ENEMY_ROW(ENEMY_EARTH_LIZARD)] = {
         .name = "              ",
         .level = 28,
         .hp = 1550,
@@ -5847,7 +5843,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 545,
     },
     // Thunder Lizard
-    {
+    [ENEMY_ROW(ENEMY_THUNDER_LIZARD)] = {
         .name = "              ",
         .level = 28,
         .hp = 456,
@@ -5868,7 +5864,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 422,
     },
     // Manticore
-    {
+    [ENEMY_ROW(ENEMY_MANTICORE)] = {
         .name = "              ",
         .level = 20,
         .hp = 1700,
@@ -5890,7 +5886,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 590,
     },
     // Magicore
-    {
+    [ENEMY_ROW(ENEMY_MAGICORE)] = {
         .name = "              ",
         .level = 28,
         .hp = 321,
@@ -5911,7 +5907,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 169,
     },
     // Manticore King
-    {
+    [ENEMY_ROW(ENEMY_MANTICORE_KING)] = {
         .name = "              ",
         .level = 26,
         .hp = 348,
@@ -5932,7 +5928,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 342,
     },
     // Kobold
-    {
+    [ENEMY_ROW(ENEMY_KOBOLD_UNUSED)] = {
         .name = "              ",
         .level = 20,
         .hp = 220,
@@ -5955,7 +5951,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 107,
     },
     // Goblin
-    {
+    [ENEMY_ROW(ENEMY_GOBLIN)] = {
         .name = "              ",
         .level = 24,
         .hp = 268,
@@ -5978,7 +5974,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 221,
     },
     // Hobgoblin
-    {
+    [ENEMY_ROW(ENEMY_HOBGOBLIN)] = {
         .name = "              ",
         .level = 23,
         .hp = 650,
@@ -6001,7 +5997,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 223,
     },
     // Gargoyle
-    {
+    [ENEMY_ROW(ENEMY_GARGOYLE)] = {
         .name = "              ",
         .level = 16,
         .hp = 176,
@@ -6022,7 +6018,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 84,
     },
     // Clay Gargoyle
-    {
+    [ENEMY_ROW(ENEMY_CLAY_GARGOYLE)] = {
         .name = "              ",
         .level = 25,
         .hp = 209,
@@ -6045,7 +6041,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 100,
     },
     // Ice Gargoyle
-    {
+    [ENEMY_ROW(ENEMY_ICE_GARGOYLE)] = {
         .name = "              ",
         .level = 26,
         .hp = 304,
@@ -6066,7 +6062,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 307,
     },
     // Gryphon
-    {
+    [ENEMY_ROW(ENEMY_GRYPHON)] = {
         .name = "              ",
         .level = 23,
         .hp = 1100,
@@ -6088,7 +6084,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 303,
     },
     // Wild Gryphon
-    {
+    [ENEMY_ROW(ENEMY_WILD_GRYPHON)] = {
         .name = "              ",
         .level = 31,
         .hp = 370,
@@ -6109,7 +6105,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 322,
     },
     // Wise Gryphon
-    {
+    [ENEMY_ROW(ENEMY_WISE_GRYPHON)] = {
         .name = "              ",
         .level = 34,
         .hp = 297,
@@ -6130,7 +6126,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 487,
     },
     // Golem
-    {
+    [ENEMY_ROW(ENEMY_GOLEM)] = {
         .name = "              ",
         .level = 25,
         .hp = 266,
@@ -6149,7 +6145,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 105,
     },
     // Earth Golem
-    {
+    [ENEMY_ROW(ENEMY_EARTH_GOLEM)] = {
         .name = "              ",
         .level = 31,
         .hp = 298,
@@ -6170,7 +6166,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 218,
     },
     // Grand Golem
-    {
+    [ENEMY_ROW(ENEMY_GRAND_GOLEM)] = {
         .name = "              ",
         .level = 28,
         .hp = 476,
@@ -6191,7 +6187,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 412,
     },
     // Dread Hound
-    {
+    [ENEMY_ROW(ENEMY_DREAD_HOUND)] = {
         .name = "              ",
         .level = 25,
         .hp = 252,
@@ -6212,7 +6208,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 116,
     },
     // Cerberus
-    {
+    [ENEMY_ROW(ENEMY_CERBERUS)] = {
         .name = "              ",
         .level = 35,
         .hp = 2200,
@@ -6236,7 +6232,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1863,
     },
     // Fenrir
-    {
+    [ENEMY_ROW(ENEMY_FENRIR)] = {
         .name = "              ",
         .level = 28,
         .hp = 406,
@@ -6257,7 +6253,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 402,
     },
     // Stone Soldier
-    {
+    [ENEMY_ROW(ENEMY_STONE_SOLDIER)] = {
         .name = "              ",
         .level = 28,
         .hp = 179,
@@ -6277,7 +6273,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 98,
     },
     // Boulder Beast
-    {
+    [ENEMY_ROW(ENEMY_BOULDER_BEAST)] = {
         .name = "              ",
         .level = 27,
         .hp = 211,
@@ -6297,7 +6293,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 278,
     },
     // Raging Rock
-    {
+    [ENEMY_ROW(ENEMY_RAGING_ROCK)] = {
         .name = "              ",
         .level = 33,
         .hp = 186,
@@ -6319,7 +6315,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 401,
     },
     // Chimera
-    {
+    [ENEMY_ROW(ENEMY_CHIMERA)] = {
         .name = "              ",
         .level = 28,
         .hp = 1350,
@@ -6343,7 +6339,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 465,
     },
     // Chimera Mage
-    {
+    [ENEMY_ROW(ENEMY_CHIMERA_MAGE)] = {
         .name = "              ",
         .level = 26,
         .hp = 413,
@@ -6366,7 +6362,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 362,
     },
     // Grand Chimera
-    {
+    [ENEMY_ROW(ENEMY_GRAND_CHIMERA)] = {
         .name = "              ",
         .level = 34,
         .hp = 313,
@@ -6389,7 +6385,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 396,
     },
     // Amaze
-    {
+    [ENEMY_ROW(ENEMY_AMAZE_SOL_SANCTUM)] = {
         .name = "              ",
         .level = 2,
         .hp = 28,
@@ -6409,7 +6405,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3,
     },
     // Amaze
-    {
+    [ENEMY_ROW(ENEMY_AMAZE_KANDOREAN_TEMPLE)] = {
         .name = "              ",
         .level = 6,
         .hp = 39,
@@ -6429,7 +6425,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 5,
     },
     // Creeper
-    {
+    [ENEMY_ROW(ENEMY_CREEPER)] = {
         .name = "              ",
         .level = 12,
         .hp = 89,
@@ -6450,7 +6446,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 32,
     },
     // Spirit
-    {
+    [ENEMY_ROW(ENEMY_SPIRIT)] = {
         .name = "              ",
         .level = 18,
         .hp = 116,
@@ -6471,7 +6467,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 49,
     },
     // Lizard Man
-    {
+    [ENEMY_ROW(ENEMY_LIZARD_MAN)] = {
         .name = "              ",
         .level = 10,
         .hp = 129,
@@ -6491,7 +6487,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 42,
     },
     // Lizard Fighter
-    {
+    [ENEMY_ROW(ENEMY_LIZARD_FIGHTER)] = {
         .name = "              ",
         .level = 24,
         .hp = 212,
@@ -6513,7 +6509,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 89,
     },
     // Lizard King
-    {
+    [ENEMY_ROW(ENEMY_LIZARD_KING)] = {
         .name = "              ",
         .level = 28,
         .hp = 2000,
@@ -6538,7 +6534,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 535,
     },
     // Ant Lion
-    {
+    [ENEMY_ROW(ENEMY_ANT_LION)] = {
         .name = "              ",
         .level = 16,
         .hp = 400,
@@ -6561,7 +6557,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 168,
     },
     // Roach
-    {
+    [ENEMY_ROW(ENEMY_ROACH)] = {
         .name = "              ",
         .level = 22,
         .hp = 211,
@@ -6584,7 +6580,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 144,
     },
     // Doodle Bug
-    {
+    [ENEMY_ROW(ENEMY_DOODLE_BUG)] = {
         .name = "              ",
         .level = 35,
         .hp = 202,
@@ -6607,7 +6603,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 417,
     },
     // Toadonpa
-    {
+    [ENEMY_ROW(ENEMY_TOADONPA)] = {
         .name = "              ",
         .level = 27,
         .hp = 2800,
@@ -6630,7 +6626,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 999,
     },
     // Poison Toad
-    {
+    [ENEMY_ROW(ENEMY_POISON_TOAD)] = {
         .name = "              ",
         .level = 34,
         .hp = 2250,
@@ -6652,7 +6648,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1732,
     },
     // Devil Frog
-    {
+    [ENEMY_ROW(ENEMY_DEVIL_FROG)] = {
         .name = "              ",
         .level = 35,
         .hp = 282,
@@ -6673,7 +6669,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 417,
     },
     // Living Statue
-    {
+    [ENEMY_ROW(ENEMY_LIVING_STATUE)] = {
         .name = "              ",
         .level = 17,
         .hp = 540,
@@ -6694,7 +6690,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 377,
     },
     // Hydros Statue
-    {
+    [ENEMY_ROW(ENEMY_HYDROS_STATUE)] = {
         .name = "              ",
         .level = 19,
         .hp = 1300,
@@ -6718,7 +6714,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 496,
     },
     // Azart
-    {
+    [ENEMY_ROW(ENEMY_AZART_IRON_SHIELD)] = {
         .name = "              ",
         .level = 25,
         .hp = 450,
@@ -6737,7 +6733,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DELUSION, ABILITY_EFFECT_DAZZLE, ABILITY_EFFECT_SLEEP},
     },
     // Azart
-    {
+    [ENEMY_ROW(ENEMY_AZART_PADDED_GLOVES)] = {
         .name = "              ",
         .level = 25,
         .hp = 450,
@@ -6756,7 +6752,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DELUSION, ABILITY_EFFECT_DAZZLE, ABILITY_EFFECT_SLEEP},
     },
     // Satrage
-    {
+    [ENEMY_ROW(ENEMY_SATRAGE_CHAIN_MAIL)] = {
         .name = "              ",
         .level = 25,
         .hp = 570,
@@ -6775,7 +6771,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DELUSION, ABILITY_EFFECT_DAZZLE, ABILITY_EFFECT_SLEEP},
     },
     // Satrage
-    {
+    [ENEMY_ROW(ENEMY_SATRAGE_COTTON_SHIRT)] = {
         .name = "              ",
         .level = 25,
         .hp = 570,
@@ -6794,7 +6790,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DELUSION, ABILITY_EFFECT_DAZZLE, ABILITY_EFFECT_SLEEP},
     },
     // Navampa
-    {
+    [ENEMY_ROW(ENEMY_NAVAMPA_CLAYMORE)] = {
         .name = "              ",
         .level = 25,
         .hp = 820,
@@ -6813,7 +6809,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DELUSION, ABILITY_EFFECT_DAZZLE, ABILITY_EFFECT_SLEEP},
     },
     // Navampa
-    {
+    [ENEMY_ROW(ENEMY_NAVAMPA_HUNTERS_SWORD)] = {
         .name = "              ",
         .level = 25,
         .hp = 820,
@@ -6832,7 +6828,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DELUSION, ABILITY_EFFECT_DAZZLE, ABILITY_EFFECT_SLEEP},
     },
     // Tret
-    {
+    [ENEMY_ROW(ENEMY_TRET)] = {
         .name = "              ",
         .level = 14,
         .hp = 710,
@@ -6853,7 +6849,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 226,
     },
     // Kraken
-    {
+    [ENEMY_ROW(ENEMY_KRAKEN)] = {
         .name = "              ",
         .level = 25,
         .hp = 2400,
@@ -6878,7 +6874,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 711,
     },
     // Tornado Lizard
-    {
+    [ENEMY_ROW(ENEMY_TORNADO_LIZARD)] = {
         .name = "              ",
         .level = 25,
         .hp = 530,
@@ -6900,7 +6896,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 620,
     },
     // Storm Lizard
-    {
+    [ENEMY_ROW(ENEMY_STORM_LIZARD)] = {
         .name = "              ",
         .level = 28,
         .hp = 2900,
@@ -6922,7 +6918,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1300,
     },
     // Tempest Lizard
-    {
+    [ENEMY_ROW(ENEMY_TEMPEST_LIZARD)] = {
         .name = "              ",
         .level = 28,
         .hp = 3000,
@@ -6944,7 +6940,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1360,
     },
     // Mystery Man
-    {
+    [ENEMY_ROW(ENEMY_MYSTERY_MAN)] = {
         .name = "              ",
         .level = 10,
         .hp = 3000,
@@ -6961,7 +6957,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY, ABILITY_EFFECT_DEFENSE_DOWN},
     },
     // Saturos
-    {
+    [ENEMY_ROW(ENEMY_SATUROS_MERCURY_LIGHTHOUSE)] = {
         .name = "              ",
         .level = 18,
         .hp = 1200,
@@ -6983,7 +6979,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 331,
     },
     // Saturos
-    {
+    [ENEMY_ROW(ENEMY_SATUROS_VENUS_LIGHTHOUSE)] = {
         .name = "              ",
         .level = 38,
         .hp = 3000,
@@ -7003,7 +6999,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3000,
     },
     // Mystery Woman
-    {
+    [ENEMY_ROW(ENEMY_MYSTERY_WOMAN)] = {
         .name = "              ",
         .level = 10,
         .hp = 2600,
@@ -7020,7 +7016,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DEFENSE_DOWN_SHARPLY, ABILITY_EFFECT_DEFENSE_DOWN},
     },
     // Menardi
-    {
+    [ENEMY_ROW(ENEMY_MENARDI)] = {
         .name = "              ",
         .level = 38,
         .hp = 2600,
@@ -7042,7 +7038,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 3000,
     },
     // Fusion Dragon
-    {
+    [ENEMY_ROW(ENEMY_FUSION_DRAGON)] = {
         .name = "              ",
         .level = 39,
         .hp = 5000,
@@ -7061,7 +7057,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_DEADLY_GAS, ABILITY_SEVERE_BLOW},
     },
     // Deadbeard
-    {
+    [ENEMY_ROW(ENEMY_DEADBEARD)] = {
         .name = "              ",
         .level = 43,
         .hp = 6000,
@@ -7082,7 +7078,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 8000,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_KANDOREAN_TEMPLE)] = {
         .name = "              ",
         .level = 9,
         .hp = 207,
@@ -7103,7 +7099,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 64,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_AIRS_ROCK)] = {
         .name = "              ",
         .level = 17,
         .hp = 431,
@@ -7124,7 +7120,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 272,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_GABOMBA_STATUE)] = {
         .name = "              ",
         .level = 22,
         .hp = 536,
@@ -7145,7 +7141,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 400,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_AQUA_ROCK)] = {
         .name = "              ",
         .level = 27,
         .hp = 676,
@@ -7166,7 +7162,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 760,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_GAIA_ROCK)] = {
         .name = "              ",
         .level = 28,
         .hp = 707,
@@ -7187,7 +7183,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 840,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_TREASURE_ISLE)] = {
         .name = "              ",
         .level = 34,
         .hp = 879,
@@ -7208,7 +7204,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1336,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_JUPITER_LIGHTHOUSE)] = {
         .name = "              ",
         .level = 35,
         .hp = 907,
@@ -7229,7 +7225,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1420,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_MAGMA_ROCK)] = {
         .name = "              ",
         .level = 36,
         .hp = 936,
@@ -7250,7 +7246,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1500,
     },
     // Mimic
-    {
+    [ENEMY_ROW(ENEMY_MIMIC_MARS_LIGHTHOUSE)] = {
         .name = "              ",
         .level = 38,
         .hp = 1008,
@@ -7271,7 +7267,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 1668,
     },
     // Zombie
-    {
+    [ENEMY_ROW(ENEMY_ZOMBIE_DJINN_LESSON)] = {
         .name = "              ",
         .level = 4,
         .hp = 55,
@@ -7286,7 +7282,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .weakEffects = {ABILITY_EFFECT_DELUSION},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_A)] = {
         .name = "              ",
         .level = 48,
         .hp = 5000,
@@ -7303,7 +7299,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_HAUNT, ABILITY_CURSE, ABILITY_DEFEND, ABILITY_THORN},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_B)] = {
         .name = "              ",
         .level = 48,
         .hp = 5000,
@@ -7319,7 +7315,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_PSY_BOOST, ABILITY_CURE, ABILITY_PSY_BOOST, ABILITY_PRESSURE},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_C)] = {
         .name = "              ",
         .level = 48,
         .hp = 5000,
@@ -7336,7 +7332,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_FIERY_BLAST, ABILITY_FIERY_BLAST},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_D)] = {
         .name = "              ",
         .level = 48,
         .hp = 5000,
@@ -7353,7 +7349,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_EARTHQUAKE, ABILITY_EARTHQUAKE},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_E)] = {
         .name = "              ",
         .level = 48,
         .hp = 4200,
@@ -7370,7 +7366,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_GUARD_AURA, ABILITY_EARTH_FORCE, ABILITY_SPIRE, ABILITY_CURSE},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_F)] = {
         .name = "              ",
         .level = 48,
         .hp = 4200,
@@ -7387,7 +7383,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_BRIAR, ABILITY_BRIAR},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_G)] = {
         .name = "              ",
         .level = 48,
         .hp = 4200,
@@ -7404,7 +7400,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_DESERT_GASP, ABILITY_DESERT_GASP},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_H)] = {
         .name = "              ",
         .level = 48,
         .hp = 4000,
@@ -7423,7 +7419,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_EARTH_FORCE, ABILITY_NETTLE},
     },
     // Doom Dragon
-    {
+    [ENEMY_ROW(ENEMY_DOOM_DRAGON_I)] = {
         .name = "              ",
         .level = 48,
         .hp = 4000,
@@ -7440,7 +7436,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
                       ABILITY_STONE_SPIRE, ABILITY_NETTLE},
     },
     // Refresh Ball
-    {
+    [ENEMY_ROW(ENEMY_REFRESH_BALL)] = {
         .name = "              ",
         .level = 46,
         .hp = 360,
@@ -7461,7 +7457,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 448,
     },
     // Thunder Ball
-    {
+    [ENEMY_ROW(ENEMY_THUNDER_BALL)] = {
         .name = "              ",
         .level = 46,
         .hp = 280,
@@ -7482,7 +7478,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 296,
     },
     // Anger Ball
-    {
+    [ENEMY_ROW(ENEMY_ANGER_BALL)] = {
         .name = "              ",
         .level = 46,
         .hp = 460,
@@ -7500,7 +7496,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 387,
     },
     // Guardian Ball
-    {
+    [ENEMY_ROW(ENEMY_GUARDIAN_BALL)] = {
         .name = "              ",
         .level = 46,
         .hp = 520,
@@ -7520,7 +7516,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 439,
     },
     // Azart
-    {
+    [ENEMY_ROW(ENEMY_AZART_SHAMAN_VILLAGE_CAVE)] = {
         .name = "              ",
         .level = 38,
         .hp = 365,
@@ -7541,7 +7537,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 355,
     },
     // Satrage
-    {
+    [ENEMY_ROW(ENEMY_SATRAGE_SHAMAN_VILLAGE_CAVE)] = {
         .name = "              ",
         .level = 38,
         .hp = 485,
@@ -7562,7 +7558,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 378,
     },
     // Navampa
-    {
+    [ENEMY_ROW(ENEMY_NAVAMPA_SHAMAN_VILLAGE_CAVE)] = {
         .name = "              ",
         .level = 38,
         .hp = 735,
@@ -7583,7 +7579,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 398,
     },
     // Bandit
-    {
+    [ENEMY_ROW(ENEMY_BANDIT_WORLD_MAP)] = {
         .name = "              ",
         .level = 23,
         .hp = 346,
@@ -7604,7 +7600,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 136,
     },
     // Thief
-    {
+    [ENEMY_ROW(ENEMY_THIEF_WORLD_MAP)] = {
         .name = "              ",
         .level = 23,
         .hp = 212,
@@ -7625,7 +7621,7 @@ const ENEMY_DEFINITION EnemyDefinitions[] = {
         .experience = 115,
     },
     // (no name message)
-    {
+    [ENEMY_ROW(ENEMY_NOTHING)] = {
         .name = {255},
     },
 };

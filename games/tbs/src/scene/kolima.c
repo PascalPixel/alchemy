@@ -1,66 +1,34 @@
 // Kolima's overlay, which holds three scenes. The village's houses and shops are another overlay
 // (log_rooms_c.c), and so is each scene of Kolima Forest.
 //
-// - Kolima (SceneIdKolima), the village of lumberjacks, to which Lord McCoy
-//   has barricaded the road from Bilibin since the trouble began.
+// Kolima (SceneIdKolima) is the village of lumberjacks, to which Lord McCoy has barricaded the road
+// from Bilibin since the trouble began. The party's first entry from the World Map
+// (KOLIMA_FROM_WORLD_MAP) plays scKolimaWitnessForestCurse, unless the party has already seen the
+// curse fall in Kolima Forest (FLAG_KOLIMA_CURSE_WITNESSED). Every villager has been turned into a
+// tree. Sparkles fall from the sky and press the party down until domes of their own Psynergy
+// shield them, and two unseen voices, Tret and Laurel, the spirits of the holy trees, send the
+// party to look for Tret deep within Kolima Forest.
 //
-//   The party's first entry from the World Map (KOLIMA_FROM_WORLD_MAP)
-// plays scKolimaWitnessForestCurse, unless the party has already seen it in Kolima Forest
-// (FLAG_KOLIMA_CURSE_WITNESSED). Every villager has been turned into a tree. Sparkles fall from the
-// sky and press the party down until domes of their own Psynergy shield them. Two unseen voices
-// speak, Tret and Laurel,
-//       the spirits of the holy trees, who send the party to look for Tret deep
-//       within Kolima Forest.
+// Until the curse is lifted (FLAG_KOLIMA_CURSE_LIFTED), the nine villagers (ACTOR_FIRST_VILLAGER
+// to ACTOR_LAST_VILLAGER) stand still as trees, sparkles twinkle on the ground, and the villagers
+// answer only Mind Read, with the thoughts of people stuck as trees. Afterwards they are people
+// again and talk of the curse, the holy tree and McCoy's money, and the healer (ACTOR_HEALER)
+// offers the Sanctum's services across his counter. Granite, a Venus Djinni, waits in the village
+// and joins when spoken to. Five doorways lead into the houses and shops (SceneIdLogRoomsC), the
+// west and east edges out to the World Map, and one more door into Kolima Tunnel.
 //
-//       Until the curse is lifted in Kolima Forest (FLAG_KOLIMA_CURSE_LIFTED),
-//       scGetActorPlacements gives the nine villagers (ACTOR_FIRST_VILLAGER
-//       to ACTOR_LAST_VILLAGER) tree sprites that stand still. Sparkles twinkle
-// on the ground (ACTOR_FIRST_SPARKLE and the three after it, and five more that
-//       scInit places). The villagers answer only Mind Read, with the
-//       thoughts of people stuck as trees.
+// Kolima Tunnel (SceneIdKolimaTunnel) is an empty passage from one of the houses to the village.
+// It shares the village's cue table: its two regions lead out by exits 1 and 2, which the
+// village's table answers as KOLIMA_TO_WORLD_MAP and KOLIMA_TO_WORLD_MAP_EAST and the tunnel's own
+// exit list reads as KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA.
 //
-//       Afterwards they are people again and talk of the curse, the holy tree
-// and McCoy's money. The healer among them (ACTOR_HEALER) offers the Sanctum's
-//       services across his counter.
-//
-//       Granite, a Venus Djinni (ACTOR_GRANITE), waits in the village and joins
-//       when spoken to.
-//
-//       Five doorways (KOLIMA_TO_INN to KOLIMA_TO_HOUSE_NORTH) lead into the
-//       houses and shops (SceneIdLogRoomsC). KOLIMA_TO_WORLD_MAP and
-//       KOLIMA_TO_WORLD_MAP_EAST lead to the World Map and
-// KOLIMA_TO_KOLIMA_TUNNEL into Kolima Tunnel.
-//
-// - Kolima Tunnel (SceneIdKolimaTunnel), a passage with no one in it from one
-//   of the houses (LOG_ROOMS_C_FROM_KOLIMA_TUNNEL) to the village
-//   (KOLIMA_FROM_KOLIMA_TUNNEL).
-//
-//   It shares the village's cue table, whose exits KOLIMA_TO_WORLD_MAP and
-//   KOLIMA_TO_WORLD_MAP_EAST are, by the same numbers, its two ways out
-//   (KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA).
-//
-//   That table's two jars, an Apple and an Herb (examine cues 100 and
-//   101), are in the village. Only Kolima's layout (kolima's
-//   spots.tsv) places them, at metatiles (23, 8) and (13, 23).
-//
-// - Kolima Bridge (SceneIdKolimaBridge), "the grand bridge across the
-//   river" and "the pride of Kolima" to the village's armor seller, with
-// the World Map at both ends. It is a drawbridge, standing raised between its
-//       posts.
-//
-//       A villager stands beside it, a tree while the curse lasts
-//       (ACTOR_BRIDGE_VILLAGER_AS_TREE) and a man afterwards
-//       (ACTOR_BRIDGE_VILLAGER).
-//
-//       The first time the party then steps up to the bridge (step cue 10),
-//       scKolimaLowerBridge plays. He asks whether they are going to cross,
-// hops aside and lets the drawbridge down across the river in front of the leader
-// (FLAG_KOLIMA_BRIDGE_LOWERED; its recording,
-//       places/kolima-bridge/scripts/scKolimaLowerBridge.gif).
-//
-//       From then on he says that for a while he thought no one would ever
-// cross it again. scKolimaRestoreBridgeState draws it down on every later visit, and the bridge on
-// the World Map is drawn down with the same flag.
+// Kolima Bridge (SceneIdKolimaBridge) is "the grand bridge across the river" and "the pride of
+// Kolima" to the village's armor seller, with the World Map at both ends. It is a drawbridge,
+// standing raised between its posts. A villager stands beside it, a tree while the curse lasts
+// and a man afterwards. The first time the party then steps up to it, scKolimaLowerBridge plays:
+// he asks whether they are going to cross, hops aside and lets the drawbridge down across the
+// river (FLAG_KOLIMA_BRIDGE_LOWERED). From then on it is drawn down on every visit, and on the
+// World Map too.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -102,6 +70,29 @@ enum
 {
     BRIDGE_DUST_PUFFS = 10
 };
+
+// SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
+#define DUST_PUFF_ANIMATION_QUICK      1
+
+// SPRITE_PSYNERGY_FIELD's animations: the whole dome, held, and a flash of its five pictures, a
+// tick each, before the whole dome again.
+#define PSYNERGY_FIELD_ANIMATION_WHOLE 1
+#define PSYNERGY_FIELD_ANIMATION_FLASH 2
+
+// The metatiles of Kolima and Kolima Bridge that the cues answer, besides the doorways, which
+// answer by the exit they lead to.
+typedef enum KOLIMA_METATILE_BEHAVIOR
+{
+    // Unused: no metatile of the three scenes' maps has it; it would lead out by exit 1, as the
+    // village's west edge does.
+    METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT     = 99,
+    // The jars at metatiles (23, 8) and (13, 23) of the village.
+    METATILE_BEHAVIOR_KOLIMA_APPLE_JAR       = 100,
+    METATILE_BEHAVIOR_KOLIMA_HERB_JAR        = 101,
+    // Kolima Bridge: the road just short of the river, metatiles (9, 18) to (11, 18) and on,
+    // where the party steps up to the raised drawbridge.
+    METATILE_BEHAVIOR_KOLIMA_BRIDGE_ROAD_END = 10
+} KOLIMA_METATILE_BEHAVIOR;
 
 static void scKolimaWitnessForestCurse(void);
 static void scKolimaShowMessageAndWait(Sint32 actorId, Sint32 waitTicks);
@@ -163,12 +154,12 @@ typedef enum KOLIMA_BRIDGE_ACTOR_ID
 } KOLIMA_BRIDGE_ACTOR_ID;
 
 // The end of a Psynergy field's growing: if a speck of the curse has burst on the fields meanwhile,
-// this one takes its next pose.
+// this one flashes.
 static Sint32 scKolimaFlashHitPsynergyFields(ACTOR *actor)
 {
     if (KolimaPsynergyFieldHit != 0)
     {
-        fdActorSelectAnimation(actor, 2);
+        fdActorSelectAnimation(actor, PSYNERGY_FIELD_ANIMATION_FLASH);
         KolimaPsynergyFieldHit = 0;
     }
     return 1;
@@ -463,7 +454,7 @@ static void scKolimaLowerBridge(void)
             {
                 debris->velocityX = -((toFIXED(debrisIndex & 3) + toFIXED(1)) >> 1);
             }
-            fdActorSelectAnimation(debris, 1);
+            fdActorSelectAnimation(debris, DUST_PUFF_ANIMATION_QUICK);
             fdActorStartScript(debris, KolimaDebrisScript);
         }
     }
@@ -591,7 +582,7 @@ static void scKolimaFlickerPsynergyFields(void)
 static void scKolimaWitnessForestCurse(void)
 {
     ACTOR        *actor;
-    Sint32       *partyLayout;
+    Sint32       *withMia;
     const Sint32 *squashActions;
     const Sint32 *restoreScaleActions;
     Sint32       *miaInParty;
@@ -600,8 +591,8 @@ static void scKolimaWitnessForestCurse(void)
 
     // Enter the deserted village and let Ivan inspect one of its trees.
     fdScriptStart();
-    partyLayout  = &KolimaMiaInParty;
-    *partyLayout = gmFlagGet(FLAG_IN_PARTY(MIA));
+    withMia  = &KolimaMiaInParty;
+    *withMia = gmFlagGet(FLAG_IN_PARTY(MIA));
     fdActorSetSpriteFlags(fdActorGet(ACTOR_LEADER_PSYNERGY_FIELD), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_IVAN_PSYNERGY_FIELD), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_MIA_PSYNERGY_FIELD), 0);
@@ -628,7 +619,7 @@ static void scKolimaWitnessForestCurse(void)
     }
     fdActorSetScript(ACTOR_GARET, KolimaGaretWalksIn);
     fdActorSetScript(ACTOR_IVAN, KolimaIvanWalksIn);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorSetSpeed(ACTOR_MIA, 0.6);
         actor = fdActorGet(ACTOR_PARTY_LEADER);
@@ -642,22 +633,22 @@ static void scKolimaWitnessForestCurse(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHEAST, 20);
-    partyLayout = &KolimaMiaInParty;
-    if (*partyLayout != 0)
+    withMia = &KolimaMiaInParty;
+    if (*withMia != 0)
     {
         fdActorFaceDirection(ACTOR_MIA, FACING_SOUTHEAST, 0);
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 60);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorFaceDirection(ACTOR_MIA, FACING_NORTHEAST, 0);
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
     fdActorFaceActor(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorFaceActor(ACTOR_MIA, ACTOR_PARTY_LEADER, 0);
     }
@@ -677,13 +668,13 @@ static void scKolimaWitnessForestCurse(void)
     fdScriptWait(20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     fdActorFaceActor(ACTOR_GARET, ACTOR_IVAN, 0);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorFaceActor(ACTOR_MIA, ACTOR_IVAN, 0);
     }
     fdScriptWait(30);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     }
@@ -709,12 +700,12 @@ static void scKolimaWitnessForestCurse(void)
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
     // "This tree...was a person."
     scKolimaShowMessageAndWait(ACTOR_IVAN, 20);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorFaceActor(ACTOR_MIA, ACTOR_PARTY_LEADER, 0);
     }
     fdActorFaceEachOther(ACTOR_IVAN, ACTOR_GARET, 60);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     }
@@ -729,7 +720,7 @@ static void scKolimaWitnessForestCurse(void)
     fdScriptWait(1);
     fdActorGet(ACTOR_IVAN)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorSetScript(ACTOR_IVAN, KolimaIvanWalksIn);
-    if (*partyLayout != 0)
+    if (*withMia != 0)
     {
         fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdScriptWait(60);
@@ -1639,14 +1630,14 @@ static void scKolimaSpawnCurseSparkle(void)
         return;
     }
     sprite                  = sparkle->sprite;
-    sprite->flags           = framePhase;
+    sprite->flags           = 0;
     sparkle->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
     sprite->image.priority  = 1;
     sparkle->scaleX         = toFIXED(1) / 10;
     sparkle->speedLimit     = toFIXED(8);
     sparkle->acceleration   = toFIXED(8);
-    sparkle->motionFlags    = framePhase;
-    fdActorSelectAnimation(sparkle, 2);
+    sparkle->motionFlags    = 0;
+    fdActorSelectAnimation(sparkle, GOLDEN_RINGS_ANIMATION_FRONT_ARC);
     scFieldActorSetMoveTargetFX(sparkle, toFIXED(98), 0, toFIXED(269));
     fdActorStartScript(sparkle, KolimaGoldenRingsScript);
 }
@@ -1692,7 +1683,8 @@ Sint32 KolimaPsynergyFieldHit BSS_DATA;
 Sint32 KolimaMiaInParty       BSS_DATA;
 Sint32 KolimaSparkleSoundOn   BSS_DATA;
 
-// Sets up Kolima Bridge.
+// Sets up Kolima Bridge: the villager as a man once the curse is lifted and as a tree before, with
+// the metatiles where the man stood made walkable, and the drawbridge down once he has lowered it.
 static void                   scKolimaRestoreBridgeState(void)
 {
     if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
@@ -1718,29 +1710,29 @@ static void                   scKolimaRestoreBridgeState(void)
 // Where Garet, Ivan and Mia walk on into the silent village and the way each turns
 // (scKolimaWitnessForestCurse).
 Sint32 KolimaGaretWalksIn[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(97, 0, 221),
     SC_SYNC,
     SC_SET(SW_FACING, FACING_NORTHEAST),
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
 Sint32 KolimaIvanWalksIn[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(101, 0, 268),
     SC_SYNC,
     SC_SET(SW_FACING, FACING_EAST),
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
 Sint32 KolimaMiaWalksIn[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(78, 0, 247),
     SC_SYNC,
     SC_SET(SW_FACING, FACING_NORTH),
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
@@ -1760,7 +1752,7 @@ Sint32 KolimaPsynergyFieldGrowActions[] = {
 };
 
 Sint32 KolimaPsynergyFieldShrinkActions[] = {
-    SC_ANIMATION(1),
+    SC_ANIMATION(PSYNERGY_FIELD_ANIMATION_WHOLE),
     SC_ADD(SW_Z, -toFIXED(1) / 10),
     SC_ADD(SW_SCALE_X, -toFIXED(3) / 200),
     SC_ADD(SW_SCALE_Y, -toFIXED(3) / 200),
@@ -1800,6 +1792,7 @@ Uint16 KolimaDoorMetatiles[] = {
     MAPGRID_ANIMATION_STEPS_END,
 };
 
+// clang-format off
 // Kolima's entrances. No exit leads to entrances 2, 10 and 12. Entrance 10 puts the party where
 // KOLIMA_FROM_WORLD_MAP does.
 SCENE_ENTRANCE KolimaEntrances[] = {
@@ -1809,15 +1802,8 @@ SCENE_ENTRANCE KolimaEntrances[] = {
     {KOLIMA_FROM_INN, CONDITION_ALWAYS, 119, 0, 182, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_ITEM_SHOP, CONDITION_ALWAYS, 151, 0, 310, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_HOUSE_SOUTH, CONDITION_ALWAYS, 264, 0, 373, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {KOLIMA_FROM_WEAPON_AND_ARMOR_SHOP,
-     CONDITION_ALWAYS, 329,
-     0, 230,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KOLIMA_FROM_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
+     329, 0, 230, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_HOUSE_NORTH, CONDITION_ALWAYS, 263, 0, 326, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_FROM_KOLIMA_TUNNEL, CONDITION_ALWAYS, 360, 0, 346, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {10, CONDITION_ALWAYS, 44, 0, 267, FACING_EAST, 0, -1, -1, -1, -1, 0},
@@ -1826,38 +1812,20 @@ SCENE_ENTRANCE KolimaEntrances[] = {
 };
 
 SCENE_ENTRANCE KolimaBridgeEntrances[] = {
-    {KOLIMA_BRIDGE_FROM_WORLD_MAP_SOUTH,
-     CONDITION_ALWAYS, 170,
-     0, 386,
-     FACING_NORTH, 0,
-     0, 0,
-     288, 416,
-     0},
-    {KOLIMA_BRIDGE_FROM_WORLD_MAP_NORTH,
-     CONDITION_ALWAYS, 168,
-     0, 50,
-     FACING_SOUTH, 0,
-     48, 0,
-     288, 416,
-     0},
+    {KOLIMA_BRIDGE_FROM_WORLD_MAP_SOUTH, CONDITION_ALWAYS,
+     170, 0, 386, FACING_NORTH, 0, 0, 0, 288, 416, 0},
+    {KOLIMA_BRIDGE_FROM_WORLD_MAP_NORTH, CONDITION_ALWAYS,
+     168, 0, 50, FACING_SOUTH, 0, 48, 0, 288, 416, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE KolimaTunnelEntrances[] = {
-    {KOLIMA_TUNNEL_FROM_LOG_ROOMS_C,
-     CONDITION_ALWAYS, 216,
-     0, 320,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
+    {KOLIMA_TUNNEL_FROM_LOG_ROOMS_C, CONDITION_ALWAYS,
+     216, 0, 320, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {KOLIMA_TUNNEL_FROM_KOLIMA, CONDITION_ALWAYS, 312, 0, 312, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
-// clang-format off
 SCENE_EXIT_REGION KolimaTunnelRegions[] = {
     {207, 31, 311, 225, 49, 329, -1, 1},
     {303, 31, 303, 321, 49, 321, -1, 2},
@@ -1891,8 +1859,7 @@ ACTOR_PLACE KolimaTunnelActorPlacements[] = {
 
 // Kolima's people: Garet, Ivan and Mia for the curse, the nine villagers, Tret's and Laurel's
 // voices and the four domes until the curse has been seen (FLAG_KOLIMA_CURSE_WITNESSED), four
-// sparkles while it lasts, and Granite until it joins (its Djinni flag,
-// FLAG_DJINNI(DJINNI_GRANITE)).
+// sparkles while it lasts, and Granite until it joins (FLAG_DJINNI(DJINNI_GRANITE)).
 ACTOR_PLACE KolimaActorPlacements[] = {
     ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
@@ -1970,21 +1937,24 @@ ACTOR_PLACE KolimaBridgeActorPlacements[] = {
 };
 
 // The cues Kolima and Kolima Tunnel share: the exits and doorways, the villagers' words once the
-// curse is lifted and their thoughts before and after, the healer, Granite and two jars.
-//
-// Exits 1 and 2, which metatile 99 takes too, keep their numbers, since each scene's exit table
-// gives them its own doors. Those are KOLIMA_TO_WORLD_MAP and KOLIMA_TO_WORLD_MAP_EAST in Kolima,
-// KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA in Kolima Tunnel.
+// curse is lifted and their thoughts before and after, the healer, Granite and two jars. Exits 1
+// and 2 are Kolima Tunnel's two ways out as well (KOLIMA_TUNNEL_TO_LOG_ROOMS_C and
+// KOLIMA_TUNNEL_TO_KOLIMA).
 CUE KolimaCues[] = {
-    { CUE_EXIT, 99, CONDITION_ALWAYS, 1 },
-    { CUE_EXIT, 1, CONDITION_ALWAYS, 1 },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, 2 },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), 5, CONDITION_ALWAYS, SCRIPT_REF(scKolimaEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), 6, CONDITION_ALWAYS, SCRIPT_REF(scKolimaEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), 7, CONDITION_ALWAYS, SCRIPT_REF(scKolimaEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), 8, CONDITION_ALWAYS, SCRIPT_REF(scKolimaEnterDoor) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), 9, CONDITION_ALWAYS, SCRIPT_REF(scKolimaEnterDoor) },
-    { CUE_EXIT, 10, CONDITION_ALWAYS, KOLIMA_TO_KOLIMA_TUNNEL },
+    { CUE_EXIT, METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP },
+    { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP_EAST },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KOLIMA_TO_INN, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KOLIMA_TO_ITEM_SHOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KOLIMA_TO_HOUSE_SOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH), KOLIMA_TO_WEAPON_AND_ARMOR_SHOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaEnterDoor) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH), KOLIMA_TO_HOUSE_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scKolimaEnterDoor) },
+    { CUE_EXIT, KOLIMA_TO_KOLIMA_TUNNEL, CONDITION_ALWAYS, KOLIMA_TO_KOLIMA_TUNNEL },
     { CUE_TALK, ACTOR_YOUNG_MAN_VILLAGE_OF_LUMBERJACKS, IF_FLAG_SET(FLAG_KOLIMA_CURSE_LIFTED),
       MSGNO(MsgKolimaThisIsKolimaVillageOfLumberjacks) },
     { CUE_TALK, ACTOR_VILLAGER_RELYING_ON_FORESTS, IF_FLAG_SET(FLAG_KOLIMA_CURSE_LIFTED),
@@ -2040,8 +2010,10 @@ CUE KolimaCues[] = {
       MSGNO(MsgKolimaIfICantMoveThenMom) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_HEALER, CONDITION_ALWAYS,
       MSGNO(MsgKolimaMaybeIfIMeditateHarderIll) },
-    { EXAMINE_CUE(EXAMINE_JAR), 100, FLAG_KOLIMA_APPLE, FIND_ITEM(ITEM_APPLE) },
-    { EXAMINE_CUE(EXAMINE_JAR), 101, FLAG_KOLIMA_HERB, FIND_ITEM(ITEM_HERB) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_KOLIMA_APPLE_JAR, FLAG_KOLIMA_APPLE,
+      FIND_ITEM(ITEM_APPLE) },
+    { EXAMINE_CUE(EXAMINE_JAR), METATILE_BEHAVIOR_KOLIMA_HERB_JAR, FLAG_KOLIMA_HERB,
+      FIND_ITEM(ITEM_HERB) },
     { CUE_TABLE_END },
 };
 
@@ -2049,7 +2021,8 @@ CUE KolimaCues[] = {
 CUE KolimaBridgeCues[] = {
     { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_BRIDGE_TO_WORLD_MAP_SOUTH },
     { CUE_EXIT, 2, CONDITION_ALWAYS, KOLIMA_BRIDGE_TO_WORLD_MAP_NORTH },
-    { CUE_STEP, 10, FLAG_KOLIMA_BRIDGE_LOWERED, SCRIPT_REF(scKolimaLowerBridge) },
+    { CUE_STEP, METATILE_BEHAVIOR_KOLIMA_BRIDGE_ROAD_END, FLAG_KOLIMA_BRIDGE_LOWERED,
+      SCRIPT_REF(scKolimaLowerBridge) },
     { CUE_TALK, ACTOR_BRIDGE_VILLAGER, CONDITION_ALWAYS, MSGNO(MsgKolimaForAWhileIThoughtNo) },
     { PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_BRIDGE_VILLAGER, CONDITION_ALWAYS,
       MSGNO(MsgKolimaYouWouldntUnderstandButItsTruly) },

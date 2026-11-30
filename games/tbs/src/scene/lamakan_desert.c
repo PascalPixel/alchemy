@@ -136,11 +136,11 @@ typedef enum LAMAKAN_DESERT_METATILE_BEHAVIOR
 {
     // An oasis's water, in the patches Reveal shows.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_OASIS        = 20,
-    // sand, where each moving tick adds heat
+    // Sand, where each tick Isaac moves adds heat.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_SAND         = 21,
-    // by an Ant Lion's pit, under Reveal too
+    // The sand beside an Ant Lion's pit, also shown by Reveal.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_PIT          = 22,
-    // sand that carries the leader south
+    // A river of sand, which carries Isaac south.
     METATILE_BEHAVIOR_LAMAKAN_DESERT_SLOPE        = 30,
     // The way out of the corridor behind the Manticore onto the World Map, at its west end,
     // metatile (8, 19).
@@ -152,9 +152,9 @@ typedef enum LAMAKAN_DESERT_METATILE_BEHAVIOR
 
 enum
 {
-    // FLAG_SCENE_TEMP_00: a bath, a pit or the Manticore is under way.
+    // A bath, a pit or the Manticore is under way.
     FLAG_DESERT_SCRIPT_RUNNING = FLAG_SCENE_TEMP_00,
-    // FLAG_SCENE_TEMP_01: Reveal shows the pits.
+    // Reveal shows the desert's secrets.
     FLAG_SECRETS_REVEALED      = FLAG_SCENE_TEMP_01,
     // The heat gauge has passed a quarter, where the first complaints come.
     FLAG_HEAT_QUARTER          = FLAG_AREA_TEMP_00,
@@ -180,6 +180,14 @@ enum
     ACTOR_LAST_PIT  = ACTOR_FIRST_PIT + 3,
     // Smog, a Jupiter Djinni.
     ACTOR_SMOG      = ACTOR_LAST_PIT + 1
+};
+
+// The monsters the pits and the Manticore set on the party, by their slots of
+// ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN.
+enum
+{
+    ENCOUNTER_SLOT_ANT_LION  = 4,
+    ENCOUNTER_SLOT_MANTICORE = 5
 };
 
 // The desert's two Psynergy Stones, area temp flags. Each is back once the party has left Lamakan
@@ -408,7 +416,7 @@ const CUE *scGetCues(void)
 // Reveal wears off, and the desert's secrets sink under the sand again.
 static UNREAD_RESULT scRevealHideSecrets(void)
 {
-    Sint32 markerId;
+    Sint32 spot;
 
     gmFlagClear(FLAG_SECRETS_REVEALED);
     if (MainRoutineStateWork.next == SCENE_LAMAKAN_DESERT_EAST)
@@ -451,14 +459,18 @@ static UNREAD_RESULT scRevealHideSecrets(void)
         fdMapGridCopyMetatilesLayered(69, 99, 4, 2, 8, 16);
         fdMapGridCopyMetatilesLayered(69, 99, 4, 2, 6, 20);
         fdMapGridCopyMetatilesLayered(69, 99, 4, 2, 10, 23);
+        // Their ground is sand's again.
         fdMapGridCopyMetatileAttributes(69, 99, 4, 2, 8, 14);
         fdMapGridCopyMetatileAttributes(69, 99, 4, 2, 6, 18);
         fdMapGridCopyMetatileAttributes(69, 99, 4, 1, 6, 20);
         fdMapGridCopyMetatileAttributeRect(69, 99, 4, 2, 10, 21);
+        // The sandfalls, drawn on the upper layer (the map's rows from 32), and the slopes' heads
+        // at row 5.
         fdMapGridCopyMetatiles(0, 121, 5, 7, 8, 32);
         fdMapGridCopyMetatiles(0, 121, 5, 7, 43, 32);
         fdMapGridCopyMetatiles(6, 120, 3, 1, 9, 5);
         fdMapGridCopyMetatiles(9, 120, 3, 1, 44, 5);
+        // The ground before the west passage.
         fdMapGridCopyMetatileAttributes(9, 0, 3, 3, 9, 6);
     }
     fdActorSetPos(ACTOR_MANTICORE, 0, 0);
@@ -467,9 +479,9 @@ static UNREAD_RESULT scRevealHideSecrets(void)
     fdActorSetPos(ACTOR_FIRST_PIT + 2, 0, 0);
     fdActorSetPos(ACTOR_LAST_PIT, 0, 0);
     fdActorSetPos(ACTOR_SMOG, 0, 0);
-    for (markerId = TREASURE_SPOT_VULCAN_AXE; markerId <= TREASURE_SPOT_MINT; markerId++)
+    for (spot = TREASURE_SPOT_VULCAN_AXE; spot <= TREASURE_SPOT_MINT; spot++)
     {
-        fdTreasureSpotSetActorPos(markerId, 0, 0);
+        fdTreasureSpotSetActorPos(spot, 0, 0);
     }
     if (MainRoutineStateWork.next != SCENE_LAMAKAN_DESERT_CAVE)
     {
@@ -524,20 +536,20 @@ static UNREAD_RESULT scRevealShowSecrets(void)
     }
     else if (MainRoutineStateWork.next == SCENE_LAMAKAN_DESERT_MANTICORE)
     {
-        // The three secrets come back from their spare patches. The sandfalls part and the slopes
-        // lead into the passages; in the west one the Manticore stands
-        // (METATILE_BEHAVIOR_LAMAKAN_DESERT_MANTICORE), and a wall closes it until the Manticore is
-        // beaten.
+        // The three secrets come back from their spare patches.
         fdMapGridCopyMetatiles(64, 124, 4, 4, 8, 14);
         fdMapGridCopyMetatiles(68, 124, 4, 4, 6, 18);
         fdMapGridCopyMetatileAttributes(68, 124, 4, 1, 6, 20);
         fdMapGridCopyMetatiles(72, 124, 4, 4, 10, 21);
+        // The parted sandfalls, and the slopes' heads opening into the passages.
         fdMapGridCopyMetatiles(10, 121, 5, 7, 8, 32);
         fdMapGridCopyMetatiles(5, 121, 5, 7, 43, 32);
         fdMapGridCopyMetatiles(0, 120, 3, 1, 9, 5);
         fdMapGridCopyMetatiles(3, 120, 3, 1, 44, 5);
         fdActorSetPos(ACTOR_MANTICORE, 168, 92);
         fdActorSetPos(ACTOR_FIRST_PIT, 128, 316);
+        // The ground before the west passage raises the Manticore, and until it is beaten a wall
+        // closes the passage's head.
         fdMapGridCopyMetatileAttributes(6, 0, 3, 3, 9, 6);
         if (gmFlagGet(FLAG_LAMAKAN_MANTICORE_BEATEN) == 0)
         {
@@ -564,7 +576,8 @@ static void scLamakanDesertFightManticore(void)
     fdScriptSetAfterBattleDestination(SCENE_LAMAKAN_DESERT_MANTICORE,
                                       LAMAKAN_DESERT_MANTICORE_AFTER_FIGHT_MANTICORE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 5);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_MANTICORE);
 }
 
 // As Lamakan Desert's heat gauge passes a quarter, a half and three quarters, Garet, Ivan or Mia,
@@ -644,8 +657,8 @@ static void scHeatGaugeRaiseQuarterCues(void)
     }
 }
 
-// The distance in whole pixels from a position (x, height, z) to an oasis (x, z), walking both a
-// coordinate at a time.
+// The distance in whole pixels across the ground from a position (x, height, z) to an oasis's
+// middle (x, z).
 static Sint32 scLamakanDesertPixelsToOasis(const Sint32 *pos, const Sint32 *oasis)
 {
     Sint32 dx            = FIXEDtoINT(*oasis++ - *pos++);
@@ -813,6 +826,7 @@ static void scHeatGaugeCountStep(void)
     FIXED          dx;
     FIXED          z;
     Sint32         phase;
+
     actor = fdActorGet(MainRoutineStateWork.leaderActorId);
     state = FieldStateWork;
     if (actor->targetX == ACTOR_NO_TARGET)
@@ -947,7 +961,8 @@ static void scLamakanDesertFallIntoPit(void)
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_PARTY_LEADER)->update         = NULL;
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN, 4);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN,
+                                      ENCOUNTER_SLOT_ANT_LION);
 }
 
 // On a river of sand in Lamakan Desert's third scene, the sand carries Isaac south, about a
@@ -1356,9 +1371,9 @@ void scHeatGaugeStart(void)
 }
 
 // While held (1), the gauge stays on screen.
-static void scHeatGaugeSetHeld(Uint16 value)
+static void scHeatGaugeSetHeld(Uint16 held)
 {
-    HeatGaugeHeld = value;
+    HeatGaugeHeld = held;
 }
 
 // Lamakan Desert keeps its duration scripts with its read-only data.
@@ -1575,10 +1590,11 @@ CUE LamakanDesertCues[] = {
 };
 // clang-format on
 
-// The gauge: how full it is (0 to HEAT_GAUGE_LEVELS), how much of it is on the screen (0 to 2, 8
-// pixels a step), and the level it drains from once the heat strikes.
+// How full the heat gauge is, 0 to HEAT_GAUGE_LEVELS.
 Sint16 HeatGaugeLevel = 0;
 
+// How much of the gauge is on the screen, 0 to 2, 8 pixels a step.
 Sint16 HeatGaugeShown = 0;
 
+// Once the heat strikes, the level the gauge drains from, 8 a tick.
 Sint16 HeatGaugeFlash = 0;

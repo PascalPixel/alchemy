@@ -88,22 +88,23 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         // glow.
         if (frame <= 55)
         {
-            Sint32 n;
+            Sint32 picture;
             Sint32 flags;
 
-            n     = frame / 2 % 4; // a pillar picture every 2 ticks
-            flags = EFFECT_CLIP_BOUNDS;
+            picture = frame / 2 % 4; // a pillar picture every 2 ticks
+            flags   = EFFECT_CLIP_BOUNDS;
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
             draw[1] = RamHeapSlots->ramCodePaired;
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
                     47,
                     ground.y - ELEMENT_PILLAR_HALF_HEIGHT,
                     ELEMENT_PILLAR_HALF_WIDTH,
                     ELEMENT_PILLAR_HALF_HEIGHT);
-            n = frame / 4 % 3; // a glow picture every 4 ticks
+            picture = frame / 4 % 3; // a glow picture every 4 ticks
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_GLOW) + ELEMENT_PILLAR_GLOW,
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_GLOW)
+                        + ELEMENT_PILLAR_GLOW,
                     40,
                     ground.y - 36,
                     ELEMENT_PILLAR_GLOW_WIDTH,
@@ -112,16 +113,17 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
             flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X;
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
             draw[1] = RamHeapSlots->ramCodePaired;
-            n       = frame / 2 % 4;
+            picture = frame / 2 % 4;
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_HALF),
                     64,
                     ground.y - ELEMENT_PILLAR_HALF_HEIGHT,
                     ELEMENT_PILLAR_HALF_WIDTH,
                     ELEMENT_PILLAR_HALF_HEIGHT);
-            n = frame / 4 % 3;
+            picture = frame / 4 % 3;
             draw[1](canvas,
-                    state->sheet + n * PICTURE_BYTES(ELEMENT_PILLAR_GLOW) + ELEMENT_PILLAR_GLOW,
+                    state->sheet + picture * PICTURE_BYTES(ELEMENT_PILLAR_GLOW)
+                        + ELEMENT_PILLAR_GLOW,
                     64,
                     ground.y - 36,
                     ELEMENT_PILLAR_GLOW_WIDTH,
@@ -134,24 +136,24 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         // Each mote circles, rising 5 pixels and widening 4 pixels a tick.
         for (i = 0; i != ELEMENT_PILLAR_MOTES; i++)
         {
-            PARTICLE *fleck = &PARTICLES[i];
+            PARTICLE *mote = &PARTICLES[i];
 
-            if (fleck->variant >= 0)
+            if (mote->variant >= 0)
             {
                 Sint32 size;
 
-                point[0]  = fleck->z * sySin(fleck->x) >> 4;
-                point[2]  = -(fleck->z * syCos(fleck->x) >> 4);
-                point[1]  = fleck->y;
-                fleck->x += TRIG_TURN / ELEMENT_PILLAR_TURN_TICKS;
-                fleck->y += toFIXED(5);
-                fleck->z += 64;
+                point[0]  = mote->z * sySin(mote->x) >> 4;
+                point[2]  = -(mote->z * syCos(mote->x) >> 4);
+                point[1]  = mote->y;
+                mote->x  += TRIG_TURN / ELEMENT_PILLAR_TURN_TICKS;
+                mote->y  += toFIXED(5);
+                mote->z  += 64;
                 btEffectPosProjectPoint(point, &screenPos);
                 screenPos.x /= 2;
                 size         = (i & 1) + args->variant;
                 EFFECT_DRAW_FLARE(draw[0], canvas, sheet, screenPos.x, screenPos.y, size);
             }
-            fleck->variant++;
+            mote->variant++;
         }
         EFFECT_END_TICK(state);
     }
@@ -217,8 +219,9 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
 
-    // Keep the battle background's image aside, show the battle background with its colours black,
-    // and flash the first target.
+    // The battle background's image is copied to the map cell buffer, and the copy at once filled
+    // with level 1; the battle background shows with its colours black, and the first target
+    // flashes.
     syWordsCopy(RamMapMetatileBuffer, (void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES);
     syWordsFill(RamMapMetatileBuffer, BATTLE_BACKGROUND_BYTES, CANVAS_FILL_WORD(1));
     state->savedBg1X = BgScrollWork[1].x;
@@ -263,11 +266,11 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
 
 #define SHATTERING_OPENING_TICKS       128
 
-#define SHATTERING_OPENING_FLASHES     32 // flashes thrown as the screen breaks
+#define SHATTERING_OPENING_FLASHES     32 // flashes floating up once the screen has broken
 #define SHATTERING_OPENING_FLASH_TICKS 40 // flash float ticks: 6 pictures at 4 ticks, last held
 #define SHATTERING_OPENING_PIECES      33 // pieces the screen breaks into
-#define SHATTERING_OPENING_DISC_X      96 // the centre of the opening disc
-#define SHATTERING_OPENING_DISC_Y      60 // the centre of the opening disc
+#define SHATTERING_OPENING_DISC_X      96 // the centre of the grey disc growing over the screen
+#define SHATTERING_OPENING_DISC_Y      60 // the centre of the grey disc growing over the screen
 
 // As the battle with the Doom Dragon opens over the Serpent's stars, the screen turns white and
 // breaks into pieces that fly apart and fall, while a grey disc grows over it and the battle
@@ -342,7 +345,7 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BLDCNT   = 0;
     btResourceLoadAndDecompress(RESOURCE_SHATTERING_OPENING_SHEET, state->sheet, 1, 1);
-    // each transfer clears the canvas
+    // Each transfer clears the canvas.
     state->transferMode  = CANVAS_COPY_AND_CLEAR;
     state->transferValue = 0;
     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);

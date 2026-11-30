@@ -130,25 +130,33 @@ typedef enum CASTING_IMPACT
 #define ASURA_SHEET_SWUNG_HEIGHT       104
 #define ASURA_SHEET_CRESCENT_WIDTH     128
 #define ASURA_SHEET_CRESCENT_HEIGHT    91
-#define ASURA_SHEET_SWUNG              PICTURE_BYTES(ASURA_SHEET_LOW)
 // How tall the swordsman with his sword low is drawn. BUG: as tall as the swung picture, 8 rows
 // more than the low one, so the draw reads on into the swung picture's top rows: the tip of the
 // raised sword, a few pixels at the right edge, under the low swordsman's feet.
 #define ASURA_LOW_DRAW_HEIGHT                                                                      \
     WHEN(FIX_ASURA_SWORD_LOW_DRAW_HEIGHT, ASURA_SHEET_LOW_HEIGHT, ASURA_SHEET_SWUNG_HEIGHT)
-#define ASURA_SHEET_CRESCENT                                                                       \
-    (ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG))
+
+// Where each of Asura's pictures begins in its sheet, in bytes.
+typedef enum ASURA_SHEET_PICTURE
+{
+    ASURA_SHEET_LOW      = 0,
+    ASURA_SHEET_SWUNG    = ASURA_SHEET_LOW + PICTURE_BYTES(ASURA_SHEET_LOW),
+    ASURA_SHEET_CRESCENT = ASURA_SHEET_SWUNG + PICTURE_BYTES(ASURA_SHEET_SWUNG)
+} ASURA_SHEET_PICTURE;
 
 // RedCrescentSheetB, Asura's crescent fading in four pictures the width of the canvas.
-#define ASURA_CRESCENT_FADE_A_HEIGHT            91
-#define ASURA_CRESCENT_FADE_B_HEIGHT            59
-#define ASURA_CRESCENT_FADE_C_HEIGHT            29
-#define ASURA_CRESCENT_FADE_D_HEIGHT            26
-#define ASURA_CRESCENT_FADE_B                   (CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT)
-#define ASURA_CRESCENT_FADE_C                                                                      \
-    (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
-#define ASURA_CRESCENT_FADE_D                                                                      \
-    (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
+#define ASURA_CRESCENT_FADE_A_HEIGHT 91
+#define ASURA_CRESCENT_FADE_B_HEIGHT 59
+#define ASURA_CRESCENT_FADE_C_HEIGHT 29
+#define ASURA_CRESCENT_FADE_D_HEIGHT 26
+
+typedef enum ASURA_CRESCENT_FADE_PICTURE
+{
+    ASURA_CRESCENT_FADE_A = 0,
+    ASURA_CRESCENT_FADE_B = ASURA_CRESCENT_FADE_A + CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT,
+    ASURA_CRESCENT_FADE_C = ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT,
+    ASURA_CRESCENT_FADE_D = ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT
+} ASURA_CRESCENT_FADE_PICTURE;
 
 // Terra Strike's rock spire at its tallest.
 #define ROCK_SPIRE_WIDTH                        32
@@ -185,7 +193,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     DRAW_RECTANGLE      *slotDraw;
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
-    Sint32               frame;
+    Sint32               tick;
     BATTLE_CAMERA       *camera;
     Uint8               *sprites;
     FIXED                scrollPos;
@@ -381,7 +389,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         sySoundPlayStub(SE_POWER_UP);
 
         // Phase 1, the gathering (CASTING_IMPACT_GATHER_TICKS).
-        for (frame = 0; frame != CASTING_IMPACT_GATHER_TICKS; frame++)
+        for (tick = 0; tick != CASTING_IMPACT_GATHER_TICKS; tick++)
         {
             gathering = 0;
             for (i = 0; i != CASTING_IMPACT_SPARKS; i++)
@@ -389,7 +397,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 PARTICLE *spark = &state->particles[i];
                 if (spark->x >= 0)
                 {
-                    if (frame >= i / 4)
+                    if (tick >= i / 4)
                     {
                         {
                             Sint32 size = 5;
@@ -629,8 +637,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
         }
 
-        // Unused: the last test, for impact mode 100, which this game never dispatches; The Lost
-        // Age's twin lists mode 100 in the same test.
+        // Unused: the last test, for impact mode 100, as in the Djinni's switch above.
         if ((mode >= CASTING_IMPACT_FLINT && mode <= CASTING_IMPACT_SQUALL)
             || mode == CASTING_IMPACT_BARRAGE || mode == CASTING_IMPACT_CYCLONE_SLASH
             || mode == CASTING_IMPACT_STUN_VOLTAGE || mode == CASTING_IMPACT_FORCIBLE_ARM
@@ -664,7 +671,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             duration = 80;
         }
         // Phase 3, the impact, for duration ticks.
-        for (frame = 0; frame != duration; frame++)
+        for (tick = 0; tick != duration; tick++)
         {
             if (mode != CASTING_IMPACT_MORTAL_DANGER)
             {
@@ -674,7 +681,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     scanline = state->bg2xLines;
                     i        = 0;
                     base     = toFIXED(4);
-                    phase    = frame * (TRIG_TURN / 16);
+                    phase    = tick * (TRIG_TURN / 16);
                     for (; i != DISPLAY_HEIGHT; i++)
                     {
                         Sint32 offset  = CANVAS_WAVE_BG2X(base - sySin(phase) * 4);
@@ -684,7 +691,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
             // Follow the caster for the first three ticks.
-            if (frame <= 2)
+            if (tick <= 2)
             {
                 btProjectionScaledUnit(state->args->user, &casterPos);
                 casterPos.x  = casterPos.x / 2;
@@ -694,12 +701,12 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 && mode != CASTING_IMPACT_ASURA && mode != CASTING_IMPACT_FORCIBLE_ARM
                 && mode != CASTING_IMPACT_TRUNCHEON_FIST)
             {
-                if (frame <= 11)
+                if (tick <= 11)
                 {
                     if (state->args->side == EFFECT_SIDE_ENEMIES)
                     {
                         blitters[0](canvas,
-                                    state->sheet + frame / 2 * PICTURE_BYTES(FIRE_STREAK),
+                                    state->sheet + tick / 2 * PICTURE_BYTES(FIRE_STREAK),
                                     casterPos.x - 32,
                                     casterPos.y - 40,
                                     FIRE_STREAK_WIDTH,
@@ -708,7 +715,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     else
                     {
                         blitters[0](canvas,
-                                    state->sheet + frame / 2 * PICTURE_BYTES(FIRE_STREAK),
+                                    state->sheet + tick / 2 * PICTURE_BYTES(FIRE_STREAK),
                                     casterPos.x,
                                     casterPos.y - 40,
                                     FIRE_STREAK_WIDTH,
@@ -771,10 +778,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (mode != CASTING_IMPACT_MORTAL_DANGER && mode != CASTING_IMPACT_TERRA_STRIKE
                 && mode != CASTING_IMPACT_ASURA)
             {
-                if (frame >= 4 && frame <= 15)
+                if (tick >= 4 && tick <= 15)
                 {
                     blitters[1](canvas,
-                                state->sheet + (frame - 4) / 2 * PICTURE_BYTES(YELLOW_ORB_PACKED)
+                                state->sheet + (tick - 4) / 2 * PICTURE_BYTES(YELLOW_ORB_PACKED)
                                     + CASTING_IMPACT_ORB_PICTURES,
                                 targetPos.x / 2 - 8,
                                 casterPos.y - 24,
@@ -782,7 +789,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 YELLOW_ORB_PACKED_HEIGHT);
                 }
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                if (frame > 3)
+                if (tick > 3)
                 {
                     for (i = 0; i != CASTING_IMPACT_SPARKS * 2; i++)
                     {
@@ -812,17 +819,17 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 || mode == CASTING_IMPACT_LIFE_LEECH || mode == CASTING_IMPACT_PSY_LEECH)
             {
                 // Motes burst from the target and fly back into the caster, who glows white.
-                if (frame == 50)
+                if (tick == 50)
                 {
                     btEffectTintBattler(
                         state->args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
                 }
-                if (frame == 79)
+                if (tick == 79)
                 {
                     btEffectTintBattler(
                         state->args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
                 }
-                if (frame == 12)
+                if (tick == 12)
                 {
                     for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                     {
@@ -836,7 +843,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         particle->variant = 0;
                     }
                 }
-                if (frame > 11)
+                if (tick > 11)
                 {
                     PARTICLE *mote;
                     ACTOR    *caster;
@@ -854,7 +861,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             EFFECT_DRAW_MOTE(
                                 blitters[0], canvas, sprites, projected.x, projected.y, size);
                             btParticleAdvanceWithGravity3D(mote, 62, 0);
-                            if (frame > i + 22)
+                            if (tick > i + 22)
                             {
                                 Sint32 dx        = (caster->x.fixed - mote->x) >> 8;
                                 Sint32 dy        = (caster->y.fixed + height - mote->y) >> 8;
@@ -875,13 +882,13 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else if (mode == CASTING_IMPACT_SQUALL || mode == CASTING_IMPACT_STUN_VOLTAGE)
             {
-                // Two bolts strike the target.
-                if (frame >= 6 && frame <= 19)
+                // Two bolts strike the target, the top 104 of their 120 rows drawn.
+                if (tick >= 6 && tick <= 19)
                 {
                     for (i = 0; i != 2; i++)
                     {
                         blitters[0](canvas,
-                                    (((frame + i * 3) / 2) & 3) * LIGHTNING_BOLT_PICTURE_BYTES
+                                    (((tick + i * 3) / 2) & 3) * LIGHTNING_BOLT_PICTURE_BYTES
                                         + (pictures + GLINT_SET_BYTES),
                                     targetPos.x / 2 - 8,
                                     0,
@@ -889,7 +896,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     104);
                     }
                 }
-                if (frame >= 8 && frame <= 23)
+                if (tick >= 8 && tick <= 23)
                 {
                     for (i = 0; i != 3; i++)
                     {
@@ -926,7 +933,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 fall;
                 Sint32 scroll;
                 EFFECT_RELEASE_BLITTERS();
-                if (frame >= 0 && frame <= 23)
+                if (tick >= 0 && tick <= 23)
                 {
                     DRAW_RECTANGLE *draw;
                     Sint32          width;
@@ -936,8 +943,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     Sint32          originX;
 
                     originX = targetPos.x / 2;
-                    fall    = frame * 32 - 232;
-                    scroll  = frame * 16 - 48;
+                    fall    = tick * 32 - 232;
+                    scroll  = tick * 16 - 48;
                     if (fall > 0)
                         fall = 0;
                     while (scroll > BLUE_FLAME_COLUMN_HEIGHT)
@@ -966,11 +973,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         BLUE_FLAME_SPLASH_WIDTH,
                         BLUE_FLAME_SPLASH_HEIGHT);
                     syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-                    if (frame == 8)
+                    if (tick == 8)
                     {
-                        state->shakeFrame = frame;
+                        state->shakeFrame = tick;
                     }
-                    if (frame > 1)
+                    if (tick > 1)
                     {
                         Sint32    emitted = 0;
                         PARTICLE *spark;
@@ -999,7 +1006,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 height;
                 EFFECT_RELEASE_BLITTERS();
                 // The rune's two halves, the second mirrored.
-                if (frame >= 4 && frame <= 23)
+                if (tick >= 4 && tick <= 23)
                 {
                     pairX  = targetPos.x / 2;
                     height = RUNE_HALF_HEIGHT;
@@ -1022,14 +1029,14 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 // A tornado stands over the target.
                 Sint32 image;
-                if (frame > 15)
+                if (tick > 15)
                 {
-                    REG_BLDALPHA = EFFECT_BLEND_CANVAS(32 - frame);
+                    REG_BLDALPHA = EFFECT_BLEND_CANVAS(32 - tick);
                 }
-                if (frame > 5)
+                if (tick > 5)
                 {
                     stripX        = targetPos.x / 2 - TORNADO_STRIP_WIDTH / 2;
-                    image         = frame / 2 % 3;
+                    image         = tick / 2 % 3;
                     pictureOffset = image * (2 * PICTURE_BYTES(TORNADO_STRIP));
                     blitters[0](canvas,
                                 pictures + GLINT_SET_BYTES + pictureOffset,
@@ -1061,7 +1068,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     burst = &CASTING_IMPACT_PARTICLES[i];
                     // Flash bursts rise.
-                    if (frame >= i / 2 + 4)
+                    if (tick >= i / 2 + 4)
                     {
                         Sint32 age = burst->variant;
                         if (age < CASTING_IMPACT_BURST_LIFE)
@@ -1091,12 +1098,12 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 sway;
                 // Condemn's reaper and crescent. DEAD: a sine whose result is dropped; the ROM
                 // keeps the call.
-                sySin(frame * (TRIG_TURN / 128));
-                sway   = FIXEDtoINT(syCos(frame * (TRIG_TURN / 128)) << 2);
+                sySin(tick * (TRIG_TURN / 128));
+                sway   = FIXEDtoINT(syCos(tick * (TRIG_TURN / 128)) << 2);
                 // targetPos.y is in whole pixels, so the shift leaves 0 for any target on the
                 // screen: the sprites stand at a fixed height.
                 imageY = FIXEDtoINT(targetPos.y) + sway + 16;
-                if (frame <= 3)
+                if (tick <= 3)
                 {
                     blitters[0](canvas,
                                 state->sheet,
@@ -1107,7 +1114,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 else
                 {
-                    if (frame <= 7)
+                    if (tick <= 7)
                     {
                         blitters[0](canvas,
                                     state->sheet,
@@ -1122,11 +1129,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         REAPER_SHEET_SWUNG,
                                         CASTING_IMPACT_PICTURE_X(state->args->side, 1),
                                         imageY + ReaperPictureY[1]);
-                    if (frame == 4 || frame == 5)
+                    if (tick == 4 || tick == 5)
                     {
                         syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                     }
-                    if (frame == 6 || frame == 7)
+                    if (tick == 6 || tick == 7)
                     {
                         EFFECT_DRAW_PICTURE(blitters[0],
                                             canvas,
@@ -1135,7 +1142,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                             CASTING_IMPACT_PICTURE_X(state->args->side, 2),
                                             imageY + ReaperPictureY[2]);
                     }
-                    if (frame == 8 || frame == 9)
+                    if (tick == 8 || tick == 9)
                     {
                         EFFECT_DRAW_PICTURE(blitters[0],
                                             canvas,
@@ -1144,7 +1151,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                             CASTING_IMPACT_PICTURE_X(state->args->side, 3),
                                             imageY + ReaperPictureY[3]);
                     }
-                    if (frame == 10 || frame == 11)
+                    if (tick == 10 || tick == 11)
                     {
                         EFFECT_DRAW_PICTURE(blitters[0],
                                             canvas,
@@ -1153,7 +1160,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                             CASTING_IMPACT_PICTURE_X(state->args->side, 4),
                                             imageY + ReaperPictureY[4]);
                     }
-                    if (frame == 12 || frame == 13)
+                    if (tick == 12 || tick == 13)
                     {
                         EFFECT_DRAW_PICTURE(blitters[0],
                                             canvas,
@@ -1162,7 +1169,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                             CASTING_IMPACT_PICTURE_X(state->args->side, 5),
                                             imageY + ReaperPictureY[5]);
                     }
-                    if (frame == 14 || frame == 15)
+                    if (tick == 14 || tick == 15)
                     {
                         EFFECT_DRAW_PICTURE(blitters[0],
                                             canvas,
@@ -1177,24 +1184,24 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 // The swordsman slides in and swings, and his red crescent fades.
                 scrollPos += scrollSpeed;
-                if (frame > 6)
+                if (tick > 6)
                 {
                     scrollSpeed = scrollSpeed * 48 / DAMPING_SCALE;
                 }
                 REG_BG2X = FIXEDtoINT(scrollPos) << 8;
                 {
                     Sint32 fade;
-                    fade = frame - 16;
+                    fade = tick - 16;
                     if (fade >= 0 && fade <= 15)
                     {
                         REG_BLDALPHA = EFFECT_BLEND_CANVAS(BLEND_WEIGHT_MAX - fade);
                     }
                 }
-                if (frame == 4 || frame == 5)
+                if (tick == 4 || tick == 5)
                 {
                     syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 }
-                if (frame <= 3)
+                if (tick <= 3)
                 {
                     if (state->args->side == EFFECT_SIDE_PARTY)
                     {
@@ -1217,7 +1224,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 else
                 {
-                    if (frame <= 7)
+                    if (tick <= 7)
                     {
                         if (state->args->side == EFFECT_SIDE_PARTY)
                         {
@@ -1256,7 +1263,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     ASURA_SHEET_SWUNG_WIDTH,
                                     ASURA_SHEET_SWUNG_HEIGHT);
                     }
-                    if (frame == 6 || frame == 7)
+                    if (tick == 6 || tick == 7)
                     {
                         blitters[0](canvas,
                                     state->imageStorage + ASURA_SHEET_CRESCENT,
@@ -1265,12 +1272,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     ASURA_SHEET_CRESCENT_WIDTH,
                                     ASURA_SHEET_CRESCENT_HEIGHT);
                     }
-                    if (frame == 8 || frame == 9)
+                    if (tick == 8 || tick == 9)
                     {
-                        blitters[0](
-                            canvas, pictures, 0, 16, CANVAS_SIZE, ASURA_CRESCENT_FADE_A_HEIGHT);
+                        blitters[0](canvas,
+                                    pictures + ASURA_CRESCENT_FADE_A,
+                                    0,
+                                    16,
+                                    CANVAS_SIZE,
+                                    ASURA_CRESCENT_FADE_A_HEIGHT);
                     }
-                    if (frame == 10 || frame == 11)
+                    if (tick == 10 || tick == 11)
                     {
                         blitters[0](canvas,
                                     pictures + ASURA_CRESCENT_FADE_B,
@@ -1279,7 +1290,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     CANVAS_SIZE,
                                     ASURA_CRESCENT_FADE_B_HEIGHT);
                     }
-                    if (frame == 12 || frame == 13)
+                    if (tick == 12 || tick == 13)
                     {
                         blitters[0](canvas,
                                     pictures + ASURA_CRESCENT_FADE_C,
@@ -1288,7 +1299,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     CANVAS_SIZE,
                                     ASURA_CRESCENT_FADE_C_HEIGHT);
                     }
-                    if (frame == 14 || frame == 15)
+                    if (tick == 14 || tick == 15)
                     {
                         blitters[0](canvas,
                                     pictures + ASURA_CRESCENT_FADE_D,
@@ -1304,9 +1315,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // Ember streaks.
                 for (i = 0; i != BROIL_STREAKS; i++)
                 {
-                    if (frame >= i + 6 && frame < i + 18)
+                    if (tick >= i + 6 && tick < i + 18)
                     {
-                        Sint32 image = (frame - i - 6) / 2;
+                        Sint32 image = (tick - i - 6) / 2;
                         Sint32 imageX =
                             targetPos.x / 2 - BattleEffectPuffArcPictureWidths[image] / 2;
                         Sint32 mirrored;
@@ -1333,7 +1344,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             else if (mode == CASTING_IMPACT_FROST_BITE)
             {
                 // Ice chips close in on the target.
-                if (frame == 0)
+                if (tick == 0)
                 {
                     for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                     {
@@ -1356,7 +1367,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                     {
                         chip = &CASTING_IMPACT_PARTICLES[i];
-                        if (chip->x >= 0 && frame >= i / 2)
+                        if (chip->x >= 0 && tick >= i / 2)
                         {
                             Sint32 image = i & 3;
                             syInitMatrix();
@@ -1387,15 +1398,15 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 Sint32 height;
                 // A rock spire rises under the target and sinks.
-                if (frame >= 5 && frame <= 49)
+                if (tick >= 5 && tick <= 49)
                 {
-                    if (frame > 25)
+                    if (tick > 25)
                     {
-                        height = 196 - (frame << 2);
+                        height = 196 - (tick << 2);
                     }
                     else
                     {
-                        height = (frame << 4) - 64;
+                        height = (tick << 4) - 64;
                     }
                     if (height > ROCK_SPIRE_HEIGHT)
                     {
@@ -1409,17 +1420,17 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // A flame falls diagonally onto the target over six ticks.
                 Sint32 imageX;
                 Sint32 imageY;
-                if (frame <= 5)
+                if (tick <= 5)
                 {
                     if (state->args->side == EFFECT_SIDE_ENEMIES)
                     {
-                        imageX = targetPos.x / 2 + (6 - frame) * 6;
-                        imageY = targetPos.y - (6 - frame) * 12 + 24;
+                        imageX = targetPos.x / 2 + (6 - tick) * 6;
+                        imageY = targetPos.y - (6 - tick) * 12 + 24;
                     }
                     else
                     {
-                        imageX = targetPos.x / 2 - (6 - frame) * 6;
-                        imageY = targetPos.y - (6 - frame) * 12 + 24;
+                        imageX = targetPos.x / 2 - (6 - tick) * 6;
+                        imageY = targetPos.y - (6 - tick) * 12 + 24;
                     }
                     blitters[1](canvas,
                                 pictures,
@@ -1432,9 +1443,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             else if (mode == CASTING_IMPACT_BAD_OMEN)
             {
                 // Skulls rise from the target and fade.
-                if (frame > 47)
+                if (tick > 47)
                 {
-                    REG_BLDALPHA = EFFECT_BLEND_CANVAS(64 - frame);
+                    REG_BLDALPHA = EFFECT_BLEND_CANVAS(64 - tick);
                 }
                 {
                     PARTICLE *skull;
@@ -1466,7 +1477,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 for (i = 0; i != CASTING_IMPACT_RISING_PICTURES; i++)
                 {
                     puff = &CASTING_IMPACT_PARTICLES[i];
-                    if (frame >= i + 4)
+                    if (tick >= i + 4)
                     {
                         Sint32 age = puff->variant;
                         if (age < CASTING_IMPACT_RISING_LIFE)
@@ -1492,7 +1503,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // From Bane to Sap the Djinni flies to the target in six ticks.
             if (mode <= CASTING_IMPACT_SAP)
             {
-                if (frame <= 5)
+                if (tick <= 5)
                 {
                     btProjectionPoint(&djinniPos, &projected);
                     projected.x /= 2;
@@ -1510,18 +1521,17 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             // The sounds. The damage shows with no hit sound of its own: the crash a tick later is
             // the effect's.
-            if (frame == 3)
+            if (tick == 3)
             {
                 EFFECT_SHOW_DAMAGE(-1);
             }
-            if (frame == 4)
+            if (tick == 4)
             {
                 sySoundPlayStub(SE_HEAVY_IMPACT);
             }
-            if (frame == 6)
+            if (tick == 6)
             {
-                // Unused: the last test, for impact mode 100, which this game never dispatches; The
-                // Lost Age's twin lists mode 100 in the same test.
+                // Unused: the last test, for impact mode 100, as in the duration's.
                 if (mode == CASTING_IMPACT_FLINT || mode == CASTING_IMPACT_SCORCH
                     || mode == CASTING_IMPACT_SAP || mode == CASTING_IMPACT_LIFE_NOURISH
                     || mode == CASTING_IMPACT_LIFE_LEECH || mode == CASTING_IMPACT_PSY_LEECH
@@ -1544,11 +1554,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     state->shakeFrame = 8;
                 }
             }
-            if (frame == 6)
+            if (tick == 6)
             {
                 btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
             }
-            if (frame == 14)
+            if (tick == 14)
             {
                 btEffectTintBattler(state->args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
             }

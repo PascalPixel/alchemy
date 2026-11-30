@@ -4,49 +4,41 @@
 // The scene sees the prologue end and the journey begin. scGetActorPlacements and scGetCues pick
 // its people and scripts by the time of the story. In story order:
 //
-// - The stormy night of the prologue (FLAG_VALE_STORM), when the villagers
-//   have gathered in the plaza here. Isaac and Garet come from the river
-//   (Vale, SceneIdValePrologue, by VALE_PROLOGUE_TO_VALE_PLAZA), where
-//   Felix has fallen in. Walking east toward the villagers gathered by the
-//   Psynergy Stone's pond (metatiles (10, 47..53)) plays
-//   scValePlazaSentToAidElders. Garet's grandfather, the mayor, sends
-//   two strongmen to aid the elders holding the Boulder. Then he sends
-// Isaac and Garet back to show Jenna and a strongman whose Psynergy the Psynergy Stone has restored
-// the way to the river
-//       (FLAG_VALE_STORM_SENT_TO_AID_ELDERS). Others have spent their Psynergy,
-//       and one lifts a small rock to show he has a little left
-//       (scValePlazaBoyLiftsSmallRock).
-// - Later the same night, the Boulder has swept Kyle, Jenna's parents and
-//   Felix away and Garet has gone after Isaac (FLAG_VALE_STORM_GARET_LEFT).
-//   Arriving here then plays scValePlazaMeetSurvivingTravelers. Isaac
-//   overhears two strangers saying only the two of them survived Sol
-//   Sanctum's fury. Garet catches up, and the strangers fight the boys to
-//   make them forget (scValePlazaFightTravelers). Win or lose, the battle
-//   returns to VALE_PLAZA_AFTER_TRAVELERS_BATTLE, where the strangers leave
-//   the boys lying in the storm. The storm ends (FLAG_VALE_STORM is
-//   cleared), and VALE_PLAZA_TO_TITLE leads to the title shown after the
-//   prologue, which opens on Vale three years later (scene/title.c). The
-//   game names the two only three years later, as Saturos and Menardi
-//   (vale_kradens_cottage.c). Their sprites here are the same.
-// - Three years later, the day the story begins. The villagers talk of
-//   meditating on Mt. Aleph, of the travelers who stopped by, and of the
-//   storm, in which Isaac lost his father and Jenna her whole family. One
-//   shows off his Psynergy, shaking the ground
+// - The stormy night of the prologue (FLAG_VALE_STORM), when the villagers have gathered in the
+//   plaza here. Isaac and Garet come from the river (Vale, SceneIdValePrologue, by
+//   VALE_PROLOGUE_TO_VALE_PLAZA), where Felix has fallen in. Walking east toward the villagers
+//   gathered by the Psynergy Stone's pond (metatiles (10, 47..53)) plays
+//   scValePlazaSentToAidElders. Garet's grandfather, the mayor, sends two strongmen to aid the
+//   elders holding the Boulder. Then he sends Isaac and Garet back to show Jenna and a strongman
+//   whose Psynergy the Psynergy Stone has restored the way to the river
+//   (FLAG_VALE_STORM_SENT_TO_AID_ELDERS). Others have spent their Psynergy, and one lifts a small
+//   rock to show he has a little left (scValePlazaBoyLiftsSmallRock).
+// - Later the same night, the Boulder has swept Kyle, Jenna's parents and Felix away and Garet has
+//   gone after Isaac (FLAG_VALE_STORM_GARET_LEFT). Arriving here then plays
+//   scValePlazaMeetSurvivingTravelers. Isaac overhears two strangers saying only the two of them
+//   survived Sol Sanctum's fury. Garet catches up, and the strangers fight the boys to make them
+//   forget (scValePlazaFightTravelers). Win or lose, the battle returns to
+//   VALE_PLAZA_AFTER_TRAVELERS_BATTLE, where the strangers leave the boys lying in the storm. The
+//   storm ends (FLAG_VALE_STORM is cleared), and VALE_PLAZA_TO_TITLE leads to the title shown
+//   after the prologue, which opens on Vale three years later (scene/title.c). The game names the
+//   two only three years later, as Saturos and Menardi (vale_kradens_cottage.c). Their sprites
+//   here are the same.
+// - Three years later, the day the story begins. The villagers talk of meditating on Mt. Aleph, of
+//   the travelers who stopped by, and of the storm, in which Isaac lost his father and Jenna her
+//   whole family. One shows off his Psynergy, shaking the ground
 //   (scValePlazaDemonstratePsynergy).
-// - The farewell (VALE_PLAZA_FROM_SANCTUM), once Isaac and Garet have
-//   accepted the Wise One's quest in the Vale Sanctum (sanctum.c).
-//   scValePlazaDepartForQuest restores the party's HP and PP and plays the
-//   village seeing them off at the town gate. Garet's sister gives a Herb.
-//   His brother gives the Catch Beads that Aunty Dora sent, for Dora
-// herself does not come. VALE_PLAZA_TO_WORLD_MAP leads out to the World Map.
-// - After the party has left (FLAG_VALE_PARTY_LEFT), the villagers point the
-//   way to Vault and talk of the eruption, whose sparkles they take for
-//   crushed Psynergy Stones. A large Psynergy Stone has fallen on the hut,
-//   whose roof scInit redraws. Only now does the town gate lead
-//   out (scValePlazaLeaveThroughTownGate).
-// - Back from Kalay (FLAG_KALAY_REACHED), the villagers welcome Isaac home.
-//   The hut's owner finds the stone gone, leaving a hole in his roof
-//   (scValePlazaPsynergyStoneIsGone), and a door in the north-east opens.
+// - The farewell (VALE_PLAZA_FROM_SANCTUM), once Isaac and Garet have accepted the Wise One's
+//   quest in the Vale Sanctum (sanctum.c). scValePlazaDepartForQuest restores the party's HP and
+//   PP and plays the village seeing them off at the town gate. Garet's sister gives a Herb. His
+//   brother gives the Catch Beads that Aunty Dora sent, for Dora herself does not come.
+//   VALE_PLAZA_TO_WORLD_MAP leads out to the World Map.
+// - After the party has left (FLAG_VALE_PARTY_LEFT), the villagers point the way to Vault and talk
+//   of the eruption, whose sparkles they take for crushed Psynergy Stones. A large Psynergy Stone
+//   has fallen on the hut, whose roof scInit redraws. Only now does the town gate lead out
+//   (scValePlazaLeaveThroughTownGate).
+// - Back from Kalay (FLAG_KALAY_REACHED), the villagers welcome Isaac home. The hut's owner finds
+//   the stone gone, leaving a hole in his roof (scValePlazaPsynergyStoneIsGone), and a door in the
+//   north-east opens.
 //
 // Searching the Psynergy Stone, a purple crystal on a rock in the pond in the middle of the plaza
 // (metatile (13, 44)), restores the party's PP at every time but the farewell.
@@ -57,18 +49,15 @@
 //
 // The ways out of the scene:
 //
-// - Six doors lead into three houses and the shop (SceneIdCottageRoomsA),
-//   and into the forge and the inn (SceneIdCottageRoomsB). A seventh, a
-//   doorway in the north-east, opens only once the party is back from
-// Kalay.
-// - The path off the west edge, at metatiles (0, 20..21), leads to the rest
-// of  the village (SceneIdVale) or, on the stormy night, back to the
-// storm's  scene (SceneIdValePrologue).
-// - The town gate at the south edge, metatiles (12..14, 54), leads out to
-// the  World Map once the party has set out.
-// - Behind the ivy that hides it, the cave's mouth at metatile (11, 28)
-// leads into  a small cave with a chest at its far end, which holds a Power
-// Bread.
+// - Six doors lead into three houses and the shop (SceneIdCottageRoomsA), and into the forge and
+//   the inn (SceneIdCottageRoomsB). A seventh, a doorway in the north-east, opens only once the
+//   party is back from Kalay.
+// - The path off the west edge, at metatiles (0, 20..21), leads to the rest of the village
+//   (SceneIdVale) or, on the stormy night, back to the storm's scene (SceneIdValePrologue).
+// - The town gate at the south edge, metatiles (12..14, 54), leads out to the World Map once the
+//   party has set out.
+// - Behind the ivy that hides it, the cave's mouth at metatile (11, 28) leads into a small cave
+//   with a chest at its far end, which holds a Power Bread.
 //
 // The cave is drawn on Goma Cave's map (SceneIdGomaCaveStream,
 // GOMA_CAVE_STREAM_CHEST_CAVE_FROM_VALE_PLAZA), walled off from the rest of it, and no other way
@@ -111,7 +100,7 @@ Sint32                scInit(void);
 extern Sint32         ValePlazaChargedUpStrongmanActions[];
 extern Sint32         ValePlazaSecondTravelerLeapActions[];
 extern Sint32         ValePlazaFirstTravelerLeapActions[];
-extern Sint32         ValePlazaLeaderActions[];
+extern Sint32         ValePlazaLeaderLeapActions[];
 extern Sint32         ValePlazaStormGaretLeapActions[];
 extern Sint32         ValePlazaFirstTravelerLeapAwayActions[];
 extern Sint32         ValePlazaSecondTravelerLeapAwayActions[];
@@ -698,7 +687,7 @@ static void scValePlazaBoyLiftsSmallRock(void)
 }
 
 // On the stormy night, a little girl in the crowd tells Isaac which way Jenna went.
-static void scValePlazaTalkAboutHelping(void)
+static void scValePlazaTellWhereJennaWent(void)
 {
     fdScriptStart();
     fdActorFaceEachOther(ACTOR_STORM_GIRL_WHO_SAW_JENNA, ACTOR_PARTY_LEADER, 10);
@@ -765,7 +754,7 @@ static void scValePlazaPsynergyStoneIsGone(void)
 
 #include "shared/vale.c"
 
-// Opens a door's map grid metatiles and sends the leader through its threshold.
+// A door of the plaza swings open with its sound, and Isaac walks through it to (x, z), in pixels.
 static inline void
 scValePlazaOpenDoorAndWalkThrough(Sint32 metatileX, Sint32 metatileZ, Sint32 x, Sint32 z)
 {
@@ -780,7 +769,7 @@ scValePlazaOpenDoorAndWalkThrough(Sint32 metatileX, Sint32 metatileZ, Sint32 x, 
 
 // Isaac opens the door of the house at the top of the plaza (metatile (15, 18)) and walks in
 // (SceneIdCottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_PLAZA_NORTH).
-static void scValePlazaOpenNorthwestDoor(void)
+static void scValePlazaOpenNorthHouseDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(44, 7, 248, 279);
     scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH);
@@ -820,7 +809,7 @@ static void scValePlazaOpenMiddleEastDoor(void)
 
 // Isaac opens the door of the shop, under its sign of a potion and a sword (metatile (12, 35)), and
 // walks in (SceneIdCottageRoomsA, COTTAGE_ROOMS_A_FROM_VALE_PLAZA_SOUTH).
-static void scValePlazaOpenSouthwestDoor(void)
+static void scValePlazaOpenShopDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(41, 32, 200, 546);
     scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH);
@@ -828,7 +817,7 @@ static void scValePlazaOpenSouthwestDoor(void)
 
 // Isaac opens the door of the forge at the plaza's west edge (metatile (6, 39)) and walks in
 // (SceneIdCottageRoomsB, COTTAGE_ROOMS_B_FROM_VALE_PLAZA_NORTHWEST).
-static void scValePlazaOpenWestEdgeDoor(void)
+static void scValePlazaOpenForgeDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(35, 36, 102, 611);
     scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST);
@@ -836,7 +825,7 @@ static void scValePlazaOpenWestEdgeDoor(void)
 
 // Isaac opens the door of the inn (metatile (22, 42)) and walks in (SceneIdCottageRoomsB,
 // COTTAGE_ROOMS_B_FROM_VALE_PLAZA_WEST).
-static void scValePlazaOpenSoutheastDoor(void)
+static void scValePlazaOpenInnDoor(void)
 {
     scValePlazaOpenDoorAndWalkThrough(51, 39, 358, 670);
     scValeRequestBackdropExit(VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH);
@@ -1340,7 +1329,7 @@ static void scValePlazaFightTravelers(void)
     fdScriptWait(6);
     fdActorSetScript(ACTOR_FIRST_TRAVELER, ValePlazaFirstTravelerLeapActions);
     fdScriptWait(20);
-    fdActorSetScript(ACTOR_PARTY_LEADER, ValePlazaLeaderActions);
+    fdActorSetScript(ACTOR_PARTY_LEADER, ValePlazaLeaderLeapActions);
     fdScriptWait(6);
     fdActorRunScriptAndWait(ACTOR_STORM_GARET, ValePlazaStormGaretLeapActions);
     // The confrontation continues in battle; both outcomes return here.
@@ -1828,7 +1817,8 @@ static void scValePlazaFlashPsynergyPalette(ACTOR *actor)
     }
 }
 
-// A villager using Psynergy.
+// A villager using Psynergy: his colours cycle a step every second tick, with a pair of sparks
+// every 16 ticks.
 static void scValePlazaCyclePsynergyPaletteAndSpawnEffects(ACTOR *actor)
 {
     if ((TickCount & 1) != 0)
@@ -2040,7 +2030,7 @@ Sint32 ValePlazaFirstTravelerLeapActions[] = {
     SC_END,
 };
 
-Sint32 ValePlazaLeaderActions[] = {
+Sint32 ValePlazaLeaderLeapActions[] = {
     SC_SPEED(2),
     SC_ACCELERATION(2),
     SC_SE(SE_JUMP),
@@ -2548,7 +2538,7 @@ CUE ValePlazaCues[] = {
     { CUE_TALK, ACTOR_HUT_OWNER, CONDITION_ALWAYS, MSGNO(MsgValeFoodStoredForWinter) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenNorthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleWestDoor) },
@@ -2557,13 +2547,13 @@ CUE ValePlazaCues[] = {
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSouthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenWestEdgeDoor) },
+      SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSoutheastDoor) },
+      SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_TOWN_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaLeaveThroughTownGate) },
@@ -2600,11 +2590,11 @@ CUE ValePlazaStormCues[] = {
       SCRIPT_REF(scValePlazaBoyLiftsSmallRock) },
     { CUE_TALK,
       ACTOR_STORM_GIRL_WHO_SAW_JENNA, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaTalkAboutHelping) },
+      SCRIPT_REF(scValePlazaTellWhereJennaWent) },
     { CUE_TALK, ACTOR_STORM_GARETS_GRANDFATHER, CONDITION_ALWAYS, MSGNO(MsgValeRaceAgainstTime) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenNorthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleWestDoor) },
@@ -2613,13 +2603,13 @@ CUE ValePlazaStormCues[] = {
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSouthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenWestEdgeDoor) },
+      SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSoutheastDoor) },
+      SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_WEST_PATH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaLeaveThroughWestPassage) },
@@ -2689,7 +2679,7 @@ CUE ValePlazaCuesAfterLeaving[] = {
       MSGNO(MsgValeStonesReplenishPsynergy) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenNorthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenMiddleWestDoor) },
@@ -2698,13 +2688,13 @@ CUE ValePlazaCuesAfterLeaving[] = {
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSouthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenWestEdgeDoor) },
+      SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSoutheastDoor) },
+      SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_TOWN_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaLeaveThroughTownGate) },
@@ -2791,7 +2781,7 @@ CUE ValePlazaCuesAfterKalay[] = {
       MSGNO(MsgValeEruptionTooMuchForPeople) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_NORTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenNorthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenNorthHouseDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaOpenNortheastDoor) },
@@ -2803,13 +2793,13 @@ CUE ValePlazaCuesAfterKalay[] = {
       SCRIPT_REF(scValePlazaOpenMiddleEastDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_A_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSouthwestDoor) },
+      SCRIPT_REF(scValePlazaOpenShopDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_NORTHWEST, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenWestEdgeDoor) },
+      SCRIPT_REF(scValePlazaOpenForgeDoor) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTH, CONDITION_ALWAYS,
-      SCRIPT_REF(scValePlazaOpenSoutheastDoor) },
+      SCRIPT_REF(scValePlazaOpenInnDoor) },
     { CUE_STEP,
       METATILE_BEHAVIOR_VALE_PLAZA_TOWN_GATE, CONDITION_ALWAYS,
       SCRIPT_REF(scValePlazaLeaveThroughTownGate) },

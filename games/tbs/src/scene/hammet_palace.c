@@ -3,32 +3,27 @@
 // The scene before its door, also Hammet Palace in the game's area names, is kalay.c's
 // HammetPalaceGrounds.
 //
-// Two scripts in the room where Lady Layana stands tick the party's part in Hammet's rescue from
+// Two scripts in the room where Lady Layana stands mark the party's part in Hammet's rescue from
 // Lunpa. Between them three flags pick where she stands and what she says:
 //
-// - Ivan's report (HAMMET_PALACE_LAYANAS_ROOM_FROM_HAMMET_PALACE_GROUNDS),
-//   when the guards at the door bring the party in (kalay.c). It ends by
-//   setting FLAG_IVAN_REPORTED_TO_LAYANA.
+// - Ivan's report (HAMMET_PALACE_LAYANAS_ROOM_FROM_HAMMET_PALACE_GROUNDS), when the guards at the
+//   door bring the party in (kalay.c). It ends by setting FLAG_IVAN_REPORTED_TO_LAYANA.
 //
-// - Between the two, until the party has heard in Lunpa that Hammet is held
-//   there (area temp flag FLAG_KALAY_HEARD_HAMMET_HELD_IN_LUNPA, set by
-//   kalay.c's scripts), Layana talks of Dodonpa's spies.
+// - Between the two, until the party has heard in Lunpa that Hammet is held there (area temp flag
+//   FLAG_KALAY_HEARD_HAMMET_HELD_IN_LUNPA, set by kalay.c's scripts), Layana talks of Dodonpa's
+//   spies.
 //
-//   Afterwards she stands elsewhere in her room, and the first time they
-//   speak she scolds "Isaac, you sneaked into Lunpa? That's far too
-//   dangerous!" (FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS). From then on
-//   she talks of Dodonpa's greed.
+//   Afterwards she stands elsewhere in her room, and the first time they speak she scolds "Isaac,
+//   you sneaked into Lunpa? That's far too dangerous!"
+//   (FLAG_KALAY_LAYANA_SAID_LUNPA_TOO_DANGEROUS). From then on she talks of Dodonpa's greed.
 //
-// - Hammet's homecoming (HAMMET_PALACE_LAYANAS_ROOM_FROM_ENTRANCE_ROOM, the
-//   first time once Hammet is free, FLAG_DODONPA_LOCKED_UP;
-//   FLAG_HAMMET_BACK_HOME_SEEN), in which Hammet sends the party on to
-//   Hesperia.
+// - Hammet's homecoming (HAMMET_PALACE_LAYANAS_ROOM_FROM_ENTRANCE_ROOM, the first time once Hammet
+//   is free, FLAG_DODONPA_LOCKED_UP; FLAG_HAMMET_BACK_HOME_SEEN), in which Hammet sends the party
+//   on to Hesperia.
 //
-//   Afterwards Hammet stands beside Layana. The door to the underground
-//   passage, opened for the party in thanks, is drawn open on entering by
-//   HAMMET_PALACE_PASSAGE_DOOR_FROM_EAST_WING or
-//   HAMMET_PALACE_FROM_KALAY_TUNNEL_TREASURE_ROOM with
-// FLAG_KALAY_TUNNEL_OPEN set.
+//   Afterwards Hammet stands beside Layana. The door to the underground passage, opened for the
+//   party in thanks, is drawn open on entering by HAMMET_PALACE_PASSAGE_DOOR_FROM_EAST_WING or
+//   HAMMET_PALACE_FROM_KALAY_TUNNEL_TREASURE_ROOM with FLAG_KALAY_TUNNEL_OPEN set.
 //
 // The people of the palace (ACTOR_WORRIED_ABOUT_THE_TOWNSFOLK to ACTOR_ASKING_ABOUT_THE_SILK_TRADE)
 // have one line before Hammet is free and another after.
@@ -176,7 +171,7 @@ const CUE *scGetCues(void)
     return HammetPalaceCuesOther;
 }
 
-// Talking to one of the people of Hammet Palace before Hammet is free: he hopes for his release.
+// Talking to one of the people of Hammet Palace before Hammet is free: she hopes for his release.
 static void scHammetPalaceAskWhetherHammetWillBeReleased(void)
 {
     fdScriptStart();
@@ -507,7 +502,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_SECOND_SOLDIER, FACING_NORTH_NORTHWEST, 20);
     fdActorSetAnimationAndWait(ACTOR_SECOND_SOLDIER, ANIM_NOD);
-    // Yes, Lady Layana! Please let us handle this!
+    // "Yes, Lady Layana! Please let us handle this!"
     fdScriptShowMessageThenWait(ACTOR_SECOND_SOLDIER, 0, 10);
     fdActorFaceDirection(ACTOR_SECOND_SOLDIER, FACING_WEST_NORTHWEST, 40);
     fdActorSetAnimation(ACTOR_FIRST_SOLDIER, ANIM_NOD);
@@ -715,13 +710,13 @@ static void scHammetPalaceIvanReportsToLayana(void)
     // "Just a moment... Am I from that village?"
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
-    // Yes. The Adept gave him the Shaman's Rod and you... along with some doubloons.
+    // "Yes. The Adept gave him the Shaman's Rod and you... along with some doubloons."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "Doubloons... Were they golden doubloons?"
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 10);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
-    // Yes... Let's see... You are...called...
+    // "Yes... Let's see... You are...called..."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     // "I am Mia, Lady Layana."
@@ -734,7 +729,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 10);
     fdActorFaceDirection(ACTOR_LAYANA, FACING_SOUTH_SOUTHWEST, 10);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
-    // Yes, Garet. Hammet has the Adepts to thank for his success.
+    // "Yes, Garet. Hammet has the Adepts to thank for his success."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_FIRST_SOLDIER, 2);
     fdActorSetAnimationAndWait(ACTOR_FIRST_SOLDIER, ANIM_SHAKE_HEAD);
@@ -1064,7 +1059,7 @@ static void scHammetPalaceHammetsHomecoming(void)
     // "I made a mistake. We will leave immediately on Felix's trail!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_IVAN, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_LAYANA, ANIM_NOD);
-    // Yes. That would be best. Leave immediately.
+    // "Yes. That would be best. Leave immediately."
     fdScriptShowMessageThenWait(ACTOR_LAYANA, 0, 20);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 20);
     // "Isaac, we should be going."

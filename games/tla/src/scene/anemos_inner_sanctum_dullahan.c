@@ -1,6 +1,6 @@
-// The Anemos Inner Sanctum's hall under Contigo, which the party reaches by Teleport from the
-// circle in the middle of the town, and in the same map the Sanctum's last room
-// (SceneIdAnemosInnerSanctumDullahan).
+// The small stone rooms with dragon statues behind the doors at the head of the Anemos Sanctum's
+// steps by Contigo's geoglyph, and in the same map the Inner Sanctum's last room, reached from its
+// Dragon Skin and Orihalcon chests' rooms (SceneIdAnemosInnerSanctumDullahan).
 //
 // In the last room six grey stone blocks, each with a glowing symbol on top, stand around a dark
 // square. Felix pushes them or moves them with Move until all six stand on the square; their
@@ -90,11 +90,12 @@ extern Sint32 AnemosInnerSanctumDullahanDragonStatueScript[];
 
 struct ACTOR;
 
+// The glows drawn over the symbol blocks (scLightSpritesDraw): the VRAM cache entry of their tiles,
+// how many actors carry one and which, their sprites, the large mode, the priority (-1 for each
+// actor's own) and the picture row.
 Sint16 LightSpriteTile                        BSS_DATA;
 Sint16 LightSpriteCount                       BSS_DATA;
-// The actors that carry a glow, LightSpriteCount of them.
 ACTOR                                        *LightSpriteActors[16] BSS_DATA;
-// The glows' sprite attributes, built each tick by scLightSpritesDraw.
 LIGHT_OAM                                     LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge                      BSS_DATA;
 Sint16 LightSpritePriority                    BSS_DATA;

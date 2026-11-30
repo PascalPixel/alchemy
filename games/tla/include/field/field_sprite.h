@@ -42,7 +42,7 @@ typedef struct FIELD_SPR
     Uint8                 slot;
     Uint8                 retainCacheEntry : 1;
     Uint8                 useOwnScale      : 1;
-    // Rows SPRITE_FLAG_SUNK sinks or SPRITE_FLAG_SHADED * shades.
+    // Rows SPRITE_FLAG_SUNK pushes the picture down, or SPRITE_FLAG_SHADED tints at its foot.
     Uint8                 sunkRows         : 6;
     // 1/65536 turns.
     Uint16                rotation;
@@ -66,11 +66,11 @@ typedef struct FIELD_SPR
     // The shadow's link and attributes 0 and 1; no code names them.
     Uint8                 unusedShadow[8];
     // The shadow's OAM attribute 2.
-    Uint16                secondTile    : 10;
+    Uint16                shadowTile    : 10;
     Uint16                partPriority  : 2;
-    Uint16                secondPalette : 4;
+    Uint16                shadowPalette : 4;
     // No code names it.
-    Uint8                 unusedAfterSecondPalette[2];
+    Uint8                 unusedAfterShadowPalette[2];
     // Released by fdSpriteAnimationClearStub.
     struct SPR_ANIMATION *record;
 } FIELD_SPR;

@@ -12,34 +12,31 @@
 // FLAG_PLANT_GROWN and the rock's column in FLAG_SECOND_ROCK_COLUMN), so that what the friends
 // changed stays changed for the race. Then it sets up the visit that entrance stands for.
 //
-// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM, the tour, from the Colosseum's east
-//   passage. The guide (scColosseumAzartMatchExplainFinalsRules) tells the
-//   party that warriors enter without their own equipment and race through
-// the stages to the arena. There the first to arrive takes the better of two prizes and keeps it
-// for the next match. He pans over the stages if asked. Each stage's attendant names it, the first
-// time with a demonstration. Isaac appears on the stage to show how it is crossed, or, at the
-// Pipeworks, a pointer shows how the pipes work. The attendant then offers a place to cheer there.
-// The friend Isaac picks walks to the stage and leaves the party (scColossoOfferCheeringSpot). When
-// all three are placed, the guide sends Isaac on to the Colosseum's waiting room
-// (COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_WEST).
-// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST, after the warriors have marched
-//   out. The lettering reads `Lend a Hand`, and Garet, Ivan and Mia in turn
-//   are the party alone, starting where they chose to cheer. Each may use
-//   Psynergy on the stages for Isaac. Douse on the Pipeworks' west pipe
-// fills it, Growth grows the plant before the Broken Bridge, and Move shifts the Rock Challenge's
-// rocks. A friend's turn ends when they use Psynergy (scColossoTakePlaceForMatch) or tell a stage's
-// attendant they are done (scColossoAskDoneCheering), and where they stand is kept as their place.
-// After Mia, COLOSSEUM_AZART_MATCH_LEND_A_HAND_TO_RACE starts the race.
-// - COLOSSEUM_AZART_MATCH_RACE_FROM_LEND_A_HAND, the race. After the lettering
-//   `The 1st Match` and a count of three, Isaac runs alone against Azart,
-// who follows a recorded path (scColossoStartOpponent). A gauge at the top of the screen shows how
-// near each is to the finish (scColossoStartRaceGauge). Azart runs east of the finish, which is
-// 1,304 pixels across, where the prizes stand. His path is the mirror of one through Isaac's own
-// stages, so he is seen only as he comes into the arena. At the arena
-// (scColosseumAzartMatchReachArena) the first to arrive takes the Iron Shield and the second the
-// Padded Gloves, which Isaac is given and equipped with. Then the two fight. The battle is
-// ENCOUNTER_ZONE_COLOSSO's first or second group, the Azart who has the shield or the one who has
-// not.
+// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM, the tour, from the Colosseum's east passage. The guide
+//   (scColosseumAzartMatchExplainFinalsRules) tells the party that warriors enter without their
+//   own equipment and race through the stages to the arena. There the first to arrive takes the
+//   better of two prizes and keeps it for the next match. He pans over the stages if asked. Each
+//   stage's attendant names it, the first time with a demonstration. Isaac appears on the stage to
+//   show how it is crossed, or, at the Pipeworks, a pointer shows how the pipes work. The
+//   attendant then offers a place to cheer there. The friend Isaac picks walks to the stage and
+//   leaves the party (scColossoOfferCheeringSpot). When all three are placed, the guide sends
+//   Isaac on to the Colosseum's waiting room (COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_WEST).
+// - COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST, after the warriors have marched out. The lettering
+//   reads `Lend a Hand`, and Garet, Ivan and Mia in turn are the party alone, starting where they
+//   chose to cheer. Each may use Psynergy on the stages for Isaac. Douse on the Pipeworks' west
+//   pipe fills it, Growth grows the plant before the Broken Bridge, and Move shifts the Rock
+//   Challenge's rocks. A friend's turn ends when they use Psynergy (scColossoTakePlaceForMatch) or
+//   tell a stage's attendant they are done (scColossoAskDoneCheering), and where they stand is
+//   kept as their place. After Mia, COLOSSEUM_AZART_MATCH_LEND_A_HAND_TO_RACE starts the race.
+// - COLOSSEUM_AZART_MATCH_RACE_FROM_LEND_A_HAND, the race. After the lettering `The 1st Match` and
+//   a count of three, Isaac runs alone against Azart, who follows a recorded path
+//   (scColossoStartOpponent). A gauge at the top of the screen shows how near each is to the
+//   finish (scColossoStartRaceGauge). Azart runs east of the finish, which is 1,304 pixels across,
+//   where the prizes stand. His path is the mirror of one through Isaac's own stages, so he is seen
+//   only as he comes into the arena. At the arena (scColosseumAzartMatchReachArena) the first to
+//   arrive takes the Iron Shield and the second the Padded Gloves, which Isaac is given and
+//   equipped with. Then the two fight. The battle is ENCOUNTER_ZONE_COLOSSO's first or second
+//   group, the Azart who has the shield or the one who has not.
 //
 // A win returns to COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON, which shows the result and sends Isaac
 // back to the Colosseum (COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_EAST, to
@@ -111,7 +108,7 @@ Sint16 ColossoLetteringTimer BSS_DATA         ALIGNED(4);
 Sint16 *ColossoLetteringScript                BSS_DATA;
 POINTER_COORDINATE ColossoPointerStartX       BSS_DATA;
 Sint16 ColossoLetteringFadeDuration BSS_DATA  ALIGNED(4);
-Uint8                                      ColosseumAzartMatchUnusedAfterBlendDuration[6] BSS_DATA;
+Uint8                                      ColosseumAzartMatchUnusedAfterFadeDuration[6] BSS_DATA;
 // The blinking pointer's sprite part: the queue link and attributes 0 to 2.
 Sint32                                     ColossoPointerOam[3] BSS_DATA;
 POINTER_COORDINATE ColossoPointerStartY    BSS_DATA;
@@ -136,12 +133,11 @@ extern char                                HexDigits[20];
 // UB: each of these calls a void function through an Sint32 function type, the call the bytes show;
 // UBFIX calls it as declared.
 #if FIX_FUNCTION_SIGNATURES
-#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION    fdActorFaceDirectionById
-#    define COLOSSEUM_AZART_MATCH_PLACE_STAGED_PAIR scColosseumAzartMatchMoveActorPairByOffset
+#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION  fdActorFaceDirectionById
+#    define COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG scColosseumAzartMatchMoveRidingLog
 #else
-#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION ((Sint32 (*)())fdActorFaceDirectionById)
-#    define COLOSSEUM_AZART_MATCH_PLACE_STAGED_PAIR                                                \
-        ((Sint32 (*)())scColosseumAzartMatchMoveActorPairByOffset)
+#    define COLOSSEUM_AZART_MATCH_FACE_DIRECTION  ((Sint32 (*)())fdActorFaceDirectionById)
+#    define COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG ((Sint32 (*)())scColosseumAzartMatchMoveRidingLog)
 #endif
 
 static void   scColosseumAzartMatchExplainFinalsRules(Sint32 guide);
@@ -151,8 +147,6 @@ static void   scColossoNoOperation(void);
 static void   scColossoWaitForOpponentToFinish(void);
 static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem);
 static void   scColossoPushActorAhead(void);
-
-typedef void  (*MAP_TASK)(void);
 
 // The first finals match's actors, by the guide's and attendants' explanations.
 //
@@ -276,9 +270,15 @@ typedef enum COLOSSEUM_AZART_MATCH_PICTURE_METATILE
     WATER_PICTURE_ROW           = 29
 } COLOSSEUM_AZART_MATCH_PICTURE_METATILE;
 
-// The Broken Bridge's cycle, in ticks, counted down: the bridge lies down, walkable, for the last
-// 60 of each.
+// The Broken Bridge's cycle, in ticks counted down from BRIDGE_CYCLE_TICKS: the bridge starts to
+// swing down at BRIDGE_SWINGS_DOWN_TICK, lies down, walkable, from BRIDGE_DOWN_TICK, starts to
+// swing up at BRIDGE_SWINGS_UP_TICK and stands up again at 0. The attendant's demonstration sets
+// Isaac walking across at BRIDGE_DEMONSTRATION_TICK.
 #define BRIDGE_CYCLE_TICKS        120
+#define BRIDGE_SWINGS_DOWN_TICK   66
+#define BRIDGE_DOWN_TICK          60
+#define BRIDGE_DEMONSTRATION_TICK 22
+#define BRIDGE_SWINGS_UP_TICK     6
 
 // The Lumber Water Crossing Area's logs float on fixed lines. The north-south log lies across
 // columns 64 to 66 and floats three metatiles between row 8 and LOG_SOUTH_ROW, where it bars the
@@ -333,19 +333,20 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ColosseumAzartMatchActorPlacements;
 }
 
-// Advances the bridge animation and the metatile behaviors that make it walkable.
+// Each tick the Broken Bridge, the third stage, goes on through its cycle, its operator working
+// it: it swings down and lies across the gap, then swings up again and leaves the gap open.
 static void scColosseumAzartMatchUpdateBrokenBridge(void)
 {
     switch (ColosseumAzartMatchBridgeTimer)
     {
-        case 66:
+        case BRIDGE_SWINGS_DOWN_TICK:
             fdMapGridCopyMetatilesLayered(
                 BRIDGE_PICTURE_COLUMN, BRIDGE_SWINGING_PICTURE_ROW, 2, 2, 50, 38);
             fdMapGridCopyMetatilesLayered(
                 BRIDGE_PICTURE_COLUMN, BRIDGE_SWINGING_PICTURE_ROW, 2, 2, 54, 38);
             fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR, BRIDGE_OPERATOR_ANIMATION_SWINGING);
             break;
-        case 60:
+        case BRIDGE_DOWN_TICK:
             // The bridge lies down, and its metatiles can be walked on.
             fdMapGridCopyMetatilesLayered(
                 BRIDGE_PICTURE_COLUMN, BRIDGE_DOWN_PICTURE_ROW, 2, 2, 50, 38);
@@ -354,7 +355,7 @@ static void scColosseumAzartMatchUpdateBrokenBridge(void)
             fdMapGridCopyMetatileAttributes(50, BRIDGE_DOWN_ROW, 6, 1, 50, 12);
             fdActorSetAnimation(ACTOR_BRIDGE_OPERATOR, BRIDGE_OPERATOR_ANIMATION_BRIDGE_DOWN);
             break;
-        case 6:
+        case BRIDGE_SWINGS_UP_TICK:
             fdMapGridCopyMetatilesLayered(
                 BRIDGE_PICTURE_COLUMN, BRIDGE_SWINGING_PICTURE_ROW, 2, 2, 50, 38);
             fdMapGridCopyMetatilesLayered(
@@ -375,10 +376,10 @@ static void scColosseumAzartMatchUpdateBrokenBridge(void)
     ColosseumAzartMatchBridgeTimer--;
 }
 
-// Stops the bridge event and restores its closed tick.
+// Stops the Broken Bridge and stands it up, for the attendant's demonstration.
 static void scColosseumAzartMatchResetBrokenBridge(void)
 {
-    MAP_TASK task;
+    EVENT_FUNC task;
 
     ColosseumAzartMatchBridgeTimer = 0;
     task                           = scColosseumAzartMatchUpdateBrokenBridge;
@@ -386,20 +387,23 @@ static void scColosseumAzartMatchResetBrokenBridge(void)
     task();
 }
 
-// Starts the broken bridge opening and closing, over and over.
+// Sets the Broken Bridge swinging again, from the start of its swing down.
 static void scColosseumAzartMatchStartBrokenBridge(void)
 {
-    ColosseumAzartMatchBridgeTimer = 66;
+    ColosseumAzartMatchBridgeTimer = BRIDGE_SWINGS_DOWN_TICK;
     sySetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
 }
 
-// Waits for the crossing window, bounded by one bridge cycle.
+// Waits, for at most one cycle of the Broken Bridge, until it lies down far enough into its time
+// for the demonstration to walk Isaac across.
 static void scColosseumAzartMatchWaitForBridgeOpening(void)
 {
     Sint32 i;
 
     sySynch(10);
-    for (i = 0; i < BRIDGE_CYCLE_TICKS && ColosseumAzartMatchBridgeTimer != 22; i++)
+    for (i = 0;
+         i < BRIDGE_CYCLE_TICKS && ColosseumAzartMatchBridgeTimer != BRIDGE_DEMONSTRATION_TICK;
+         i++)
         sySynch(1);
 }
 
@@ -489,47 +493,49 @@ static void scColosseumAzartMatchDousePipe(void)
     fdScriptEnd();
 }
 
-// Isaac rides one of the Lumber Water Crossing Area's logs dx or dz pixels, from one metatile's
-// center to another, as it rolls under him.
-static void scColosseumAzartMatchMoveActorPairByOffset(Sint32 actorId, Sint32 dx, Sint32 dz)
+// Rolls one of the Lumber Water Crossing Area's logs across the water by the offset, in pixels,
+// with Isaac on top walking backwards as it turns under him, and stops both in the middle of their
+// metatiles.
+static void scColosseumAzartMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, Sint32 offsetZ)
 {
-    ACTOR *leader;
-    ACTOR *actor;
+    ACTOR *rider;
+    ACTOR *log;
     FIXED  x;
     FIXED  z;
 
-    leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-    actor  = fdActorGet(actorId);
+    rider = fdActorGet(MainRoutineStateWork.leaderActorId);
+    log   = fdActorGet(logId);
     fdScriptStart();
-    x                    = ((leader->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
-    z                    = ((leader->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
+    x                   = ((rider->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
+    z                   = ((rider->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
 
-    leader->speedLimit   = toFIXED(1);
-    leader->acceleration = toFIXED(1) / 2;
-    scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z);
-    fdActorSelectAnimation(leader, ANIM_LEADER_WALK_BACKWARDS);
-    x                   = ((actor->x.fixed + toFIXED(dx)) & FIELD_METATILE_MASK) + toFIXED(8);
-    z                   = ((actor->z.fixed + toFIXED(dz)) & FIELD_METATILE_MASK) + toFIXED(8);
+    rider->speedLimit   = toFIXED(1);
+    rider->acceleration = toFIXED(1) / 2;
+    scFieldActorSetMoveTargetFX(rider, x, rider->y.fixed, z);
+    fdActorSelectAnimation(rider, ANIM_LEADER_WALK_BACKWARDS);
+    x                 = ((log->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
+    z                 = ((log->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
 
-    actor->speedLimit   = toFIXED(1);
-    actor->acceleration = toFIXED(1) / 2;
-    scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
-    if (dx < 0 || dz < 0)
+    log->speedLimit   = toFIXED(1);
+    log->acceleration = toFIXED(1) / 2;
+    scFieldActorSetMoveTargetFX(log, x, log->y.fixed, z);
+    if (offsetX < 0 || offsetZ < 0)
     {
-        fdActorSelectAnimation(actor, FLOATING_LOG_ANIMATION_ROLL_WEST_OR_NORTH);
+        fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_ROLL_WEST_OR_NORTH);
     }
     else
     {
-        fdActorSelectAnimation(actor, FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH);
+        fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH);
     }
     sySoundPlay(SE_LOG_PUSH);
-    fdActorWaitForMove(leader);
-    fdActorSelectAnimation(actor, FLOATING_LOG_ANIMATION_SETTLE);
+    fdActorWaitForMove(rider);
+    fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_SETTLE);
     sySoundPlay(SE_STOP_ACTION_SE);
     fdScriptEnd();
 }
 
-// The north-south log carries the leader to the other bank.
+// Walking north or south on the Lumber Water Crossing Area's north-south log rolls it three
+// metatiles across the pool with Isaac on top, to the other end of its line.
 static void scColosseumAzartMatchRollLogNorthSouth(void)
 {
     ACTOR *actor;
@@ -546,13 +552,15 @@ static void scColosseumAzartMatchRollLogNorthSouth(void)
     // Its row goes back to water, three metatiles of the pool beside the log's north line, and its
     // new row is the log's.
     fdMapGridCopyMetatileAttributes(67, 8, 3, 1, 64, row);
-    scColosseumAzartMatchMoveActorPairByOffset(ACTOR_LOG_NORTH_SOUTH, 0, offset);
+    scColosseumAzartMatchMoveRidingLog(ACTOR_LOG_NORTH_SOUTH, 0, offset);
     actor = fdActorGet(ACTOR_LOG_NORTH_SOUTH);
     row   = FIELD_METATILE(actor->z.fixed);
     fdMapGridCopyMetatileAttributes(LOG_NORTH_SOUTH_COLUMN, LOG_NORTH_SOUTH_ROW, 3, 1, 64, row);
 }
 
-// The east-west log carries the leader the way the pad is held.
+// Walking east or west on the east-west log rolls it across the pool with Isaac on top, the way
+// the pad is held: to the far bank, or only as far as the north-south log where that one bars the
+// way at LOG_SOUTH_ROW.
 static void scColosseumAzartMatchRollLogEastWest(void)
 {
     Sint32 column;
@@ -599,12 +607,12 @@ static void scColosseumAzartMatchRollLogEastWest(void)
     }
     // Its column goes back to water, three metatiles of the pool, and its new column is the log's.
     fdMapGridCopyMetatileAttributes(72, 9, 1, 3, column, 9);
-    scColosseumAzartMatchMoveActorPairByOffset(ACTOR_LOG_EAST_WEST, offset, 0);
+    scColosseumAzartMatchMoveRidingLog(ACTOR_LOG_EAST_WEST, offset, 0);
     column = FIELD_METATILE(fdActorGet(ACTOR_LOG_EAST_WEST)->x.fixed);
     fdMapGridCopyMetatileAttributes(LOG_EAST_WEST_COLUMN, LOG_EAST_WEST_ROW, 1, 3, column, 9);
 }
 
-// Runs the five ticks that show water entering the Pipeworks channel.
+// Water pours down into the Pipeworks' channel, in five pictures three ticks apart.
 static inline void scColosseumAzartMatchAnimatePipeworksWater(void)
 {
     fdMapGridCopyMetatiles(WATER_PICTURE_COLUMN, WATER_PICTURE_ROW, 1, 3, 34, 38);
@@ -627,7 +635,6 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     Sint32 leaderId;
     ACTOR *leader;
     ACTOR *actor;
-    Sint32 none;
 
     leaderId = MainRoutineStateWork.leaderActorId;
     leader   = fdActorGet(leaderId);
@@ -660,8 +667,7 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     // column 36, takes its place.
     fdMapGridCopyMetatileAttributes(37, 7, 1, 4, 34, 7);
     fdMapGridCopyMetatileAttributes(36, 7, 1, 4, 37, 7);
-    none = fdScriptGetFlag(FLAG_PIPES_MOVED);
-    if (none != 0)
+    if (fdScriptGetFlag(FLAG_PIPES_MOVED) != 0)
     {
         fdScriptStart();
         fdCameraSetSpeed(2);
@@ -678,14 +684,14 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     fdCameraMoveTo(600, CAMERA_KEEP, 200, 1);
     fdCameraWaitForMove();
     actor               = fdActorGet(ACTOR_PIPE_WEST);
-    actor->motionFlags  = none;
+    actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
     scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(8), actor->z.fixed);
     fdActorSelectAnimation(actor, PAN_ANIMATION_FULL);
     scColosseumAzartMatchAnimatePipeworksWater();
     actor               = fdActorGet(ACTOR_PIPE_EAST);
-    actor->motionFlags  = none;
+    actor->motionFlags  = 0;
     actor->acceleration = toFIXED(2) / 5;
     actor->speedLimit   = toFIXED(4) / 5;
     scFieldActorSetMoveTargetFX(actor, actor->x.fixed, toFIXED(32), actor->z.fixed);
@@ -706,7 +712,9 @@ static void scColosseumAzartMatchReachArena(void)
 {
     Sint32 opponentFirst;
     Sint32 i;
-    Sint32 opponentFirstSlot = 0;
+    // ENCOUNTER_ZONE_COLOSSO's group for this match's opponent with the better prize; the next is
+    // the same opponent without it.
+    Sint32 firstGroup = 0;
     scColossoNoOperation();
     fdScriptStart();
     opponentFirst = scColossoTakePrize(ITEM_IRON_SHIELD, ITEM_PADDED_GLOVES);
@@ -733,8 +741,7 @@ static void scColosseumAzartMatchReachArena(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_STRIDE);
     fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
     fdScriptWait(10);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_COLOSSO,
-                                      opponentFirstSlot - opponentFirst + 1);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_COLOSSO, firstGroup - opponentFirst + 1);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_COLOSSEUM_AZART_MATCH,
                                       COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON);
@@ -821,18 +828,18 @@ static void scColosseumAzartMatchSetLayerOnVineMetatile(Sint32 actorId)
 Sint32 scInit(void)
 {
     ACTOR *actor;
-    FIXED  hit;
-    Sint32 x;
-    Sint32 color;
+    FIXED  height;
+    Sint32 column;
+    Sint32 metatile;
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_FADE, 0);
     gmFlagSet(FLAG_RETREAT_BLOCKED);
-    actor = fdActorGet(ACTOR_ROCK_A);
-    hit   = fdMapGridGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
-    if (actor->y.fixed == 0 && hit == 0)
+    actor  = fdActorGet(ACTOR_ROCK_A);
+    height = fdMapGridGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
+    if (actor->y.fixed == 0 && height == 0)
     {
         actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-        actor->motionFlags   = hit;
+        actor->motionFlags   = 0;
         fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN,
                                         HOP_SQUARE_ROW,
                                         1,
@@ -840,16 +847,17 @@ Sint32 scInit(void)
                                         FIELD_METATILE(actor->x.fixed),
                                         FIELD_METATILE(actor->z.fixed));
     }
-    x = scFieldGameFlagGetByte(FLAG_SECOND_ROCK_COLUMN);
-    if (x == 0)
+    // The second rock stands in column 25 until Move has shifted it.
+    column = scFieldGameFlagGetByte(FLAG_SECOND_ROCK_COLUMN);
+    if (column == 0)
     {
-        x = 25;
+        column = 25;
     }
     actor                = fdActorGet(ACTOR_ROCK_B);
-    actor->x.fixed       = FIELD_METATILE_CENTER(x);
+    actor->x.fixed       = FIELD_METATILE_CENTER(column);
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, x, 12);
+    fdMapGridCopyMetatileAttributes(HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, column, 12);
     sySetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
     actor        = fdActorGet(ACTOR_GROWTH_PLANT);
     actor->layer = 1;
@@ -862,15 +870,16 @@ Sint32 scInit(void)
         fdMapGridCopyMetatileAttributes(VINE_COLUMN, VINE_ROW, 1, 1, 47, 12);
     }
     actor                = fdActorGet(ACTOR_LOG_NORTH_SOUTH);
-    color                = FIELD_METATILE(actor->z.fixed);
+    metatile             = FIELD_METATILE(actor->z.fixed);
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    fdMapGridCopyMetatileAttributes(LOG_NORTH_SOUTH_COLUMN, LOG_NORTH_SOUTH_ROW, 3, 1, 64, color);
+    fdMapGridCopyMetatileAttributes(
+        LOG_NORTH_SOUTH_COLUMN, LOG_NORTH_SOUTH_ROW, 3, 1, 64, metatile);
     actor                = fdActorGet(ACTOR_LOG_EAST_WEST);
-    color                = FIELD_METATILE(actor->x.fixed);
+    metatile             = FIELD_METATILE(actor->x.fixed);
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    fdMapGridCopyMetatileAttributes(LOG_EAST_WEST_COLUMN, LOG_EAST_WEST_ROW, 1, 3, color, 9);
+    fdMapGridCopyMetatileAttributes(LOG_EAST_WEST_COLUMN, LOG_EAST_WEST_ROW, 1, 3, metatile, 9);
     // With the Pipeworks' loose pipe pushed under the spout, water pours down into the channel.
     if (gmFlagGet(FLAG_PIPEWORKS_PIPE_PUSHED))
     {
@@ -1121,18 +1130,18 @@ static void scColosseumAzartMatchExplainFinalsRules(Sint32 guide)
 }
 
 // The Rock Challenge's attendant explains stage 1 of Colosseum Final 1.
-static void scColosseumAzartMatchTalkToRockAttendant(Sint32 actorId)
+static void scColosseumAzartMatchTalkToRockAttendant(Sint32 attendant)
 {
     Sint32 path;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
-        scColossoAskDoneCheering(actorId);
+        scColossoAskDoneCheering(attendant);
     }
     else
     {
         fdScriptStart();
-        path = scColossoGreetAtStage(actorId, STAGE_ROCK_CHALLENGE);
+        path = scColossoGreetAtStage(attendant, STAGE_ROCK_CHALLENGE);
         if (path == COLOSSO_GUIDE_DESCRIBE)
         {
             fdScriptSetMessageId(MsgColossoCallRockChallenge);
@@ -1140,14 +1149,14 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 actorId)
             fdCameraMoveTo(328, CAMERA_KEEP, 168, 1);
             fdCameraWaitForMove();
             // "They call this the Rock Challenge."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 280, 200);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 360, 200);
             fdScriptWait(30);
             fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
             // "Warriors must create steps they can use to get through here."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 312, 200);
             fdScriptWait(30);
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 10);
@@ -1172,24 +1181,24 @@ static void scColosseumAzartMatchTalkToRockAttendant(Sint32 actorId)
             scActorResetMotionFields(ACTOR_PARTY_LEADER);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
             // "Warriors must use only the objects in this stage, along with..."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
             fdActorSetPos(ACTOR_ROCK_A, 312, 168);
-            scColossoRepeatStageNumber(actorId, STAGE_ROCK_CHALLENGE);
+            scColossoRepeatStageNumber(attendant, STAGE_ROCK_CHALLENGE);
         }
         else if (path == COLOSSO_GUIDE_OFFER_CHEERING)
         {
             fdScriptSetMessageId(MsgColossoObjectiveStageClear);
             // "The objective in this stage is to clear a path as quickly as..."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(path, actorId, STAGE_ROCK_CHALLENGE);
+        scColossoOfferCheeringSpot(path, attendant, STAGE_ROCK_CHALLENGE);
         fdScriptEnd();
     }
 }
 
-// Moves a Pipeworks actor with the speed used throughout its demonstration.
+// Sets one of the Pipeworks' pans moving to a height, at the pace the scales always move.
 static inline void scColosseumAzartMatchSetPipeHeight(ACTOR *actor, FIXED height)
 {
     actor->motionFlags  = 0;
@@ -1202,7 +1211,7 @@ static inline void scColosseumAzartMatchSetPipeHeight(ACTOR *actor, FIXED height
 static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
 {
     Sint32 path;
-    ACTOR *second;
+    ACTOR *eastPan;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
@@ -1233,14 +1242,14 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             scColossoHidePointer();
             sySynch(2);
             scColosseumAzartMatchSetPipeHeight(fdActorGet(ACTOR_PIPE_WEST), toFIXED(8));
-            second = fdActorGet(ACTOR_PIPE_EAST);
-            scColosseumAzartMatchSetPipeHeight(second, toFIXED(32));
-            fdActorWaitForMove(second);
+            eastPan = fdActorGet(ACTOR_PIPE_EAST);
+            scColosseumAzartMatchSetPipeHeight(eastPan, toFIXED(32));
+            fdActorWaitForMove(eastPan);
             fdScriptWait(45);
             scColosseumAzartMatchSetPipeHeight(fdActorGet(ACTOR_PIPE_WEST), toFIXED(24));
-            second = fdActorGet(ACTOR_PIPE_EAST);
-            scColosseumAzartMatchSetPipeHeight(second, 0);
-            fdActorWaitForMove(second);
+            eastPan = fdActorGet(ACTOR_PIPE_EAST);
+            scColosseumAzartMatchSetPipeHeight(eastPan, 0);
+            fdActorWaitForMove(eastPan);
             fdScriptWait(15);
             // "When one side lowers, the other side rises."
             fdScriptShowMessage(attendant, 0);
@@ -1269,18 +1278,18 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
 }
 
 // The Broken Bridge's attendant explains stage 3 of Colosseum Final 1.
-static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 actorId)
+static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 attendant)
 {
     Sint32 path;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
-        scColossoAskDoneCheering(actorId);
+        scColossoAskDoneCheering(attendant);
     }
     else
     {
         fdScriptStart();
-        path = scColossoGreetAtStage(actorId, STAGE_BROKEN_BRIDGE);
+        path = scColossoGreetAtStage(attendant, STAGE_BROKEN_BRIDGE);
         if (path == COLOSSO_GUIDE_DESCRIBE)
         {
             fdScriptSetMessageId(MsgColossoTheyCallBrokenBridge);
@@ -1289,11 +1298,11 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 actorId)
             fdCameraMoveTo(840, CAMERA_KEEP, 216, 1);
             fdCameraWaitForMove();
             // "They call this the Broken Bridge."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColosseumAzartMatchStartBrokenBridge();
             fdScriptWait(60);
             // "Carefully time your bridge crossings to reach the next stage."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 736, 200);
             COLOSSEUM_AZART_MATCH_FACE_DIRECTION(ACTOR_PARTY_LEADER, 0, 0);
             scColosseumAzartMatchWaitForBridgeOpening();
@@ -1302,34 +1311,34 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 actorId)
             fdScriptWait(30);
             fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
             // "If your timing is off, you'll fall down, which will cost you time."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
             scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-            scColossoRepeatStageNumber(actorId, STAGE_BROKEN_BRIDGE);
+            scColossoRepeatStageNumber(attendant, STAGE_BROKEN_BRIDGE);
         }
         else if (path == COLOSSO_GUIDE_OFFER_CHEERING)
         {
             fdScriptSetMessageId(MsgColossoOperatorBridgeWillAlsoCheer);
             // "The operator of the bridge will also cheer for you in this..."
-            fdScriptShowMessage(actorId, 0);
+            fdScriptShowMessage(attendant, 0);
         }
-        scColossoOfferCheeringSpot(path, actorId, STAGE_BROKEN_BRIDGE);
+        scColossoOfferCheeringSpot(path, attendant, STAGE_BROKEN_BRIDGE);
         fdScriptEnd();
     }
 }
 
 // The Lumber Water Crossing Area's attendant explains stage 4 of Colosseum Final 1.
-static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 actorId)
+static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 attendant)
 {
     Sint32 path;
 
     if (MainRoutineStateWork.entrance == COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST)
     {
-        scColossoAskDoneCheering(actorId);
+        scColossoAskDoneCheering(attendant);
         return;
     }
     fdScriptStart();
-    path = scColossoGreetAtStage(actorId, STAGE_LUMBER_WATER_CROSSING);
+    path = scColossoGreetAtStage(attendant, STAGE_LUMBER_WATER_CROSSING);
     if (path == COLOSSO_GUIDE_DESCRIBE)
     {
         fdScriptSetMessageId(MsgColossoPlaceNormallyCalledLumberWater);
@@ -1337,16 +1346,16 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 actorId)
         fdCameraMoveTo(1088, CAMERA_KEEP, 168, 1);
         fdCameraWaitForMove();
         // "This place is normally called the Lumber Water Crossing Area."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoShowPointer(120, 72, 0);
         // "The obstacle at this stage is that large water tank."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
         fdScriptWait(15);
         scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 984, 200);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 10);
         // "If you can get all the way across in one go, you don't have to..."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 30);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 60);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
@@ -1354,7 +1363,7 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 actorId)
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1000, 176);
         scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 1016, 168);
         fdScriptWait(15);
-        COLOSSEUM_AZART_MATCH_PLACE_STAGED_PAIR(ACTOR_LOG_EAST_WEST, LOG_EAST_WEST_FLOAT, 0);
+        COLOSSEUM_AZART_MATCH_MOVE_RIDING_LOG(ACTOR_LOG_EAST_WEST, LOG_EAST_WEST_FLOAT, 0);
         fdCameraMoveTo(1088, CAMERA_KEEP, 168, 1);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
         fdScriptWait(10);
@@ -1364,19 +1373,19 @@ static void scColosseumAzartMatchTalkToLumberAttendant(Sint32 actorId)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 30);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
         // "But if you want to reach the treasure box, it'll take a little..."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
         scColossoRestoreWarrior(ACTOR_PARTY_LEADER);
         fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
         fdActorSetPos(ACTOR_LOG_EAST_WEST, 1016, 168);
-        scColossoRepeatStageNumber(actorId, STAGE_LUMBER_WATER_CROSSING);
+        scColossoRepeatStageNumber(attendant, STAGE_LUMBER_WATER_CROSSING);
     }
     else if (path == COLOSSO_GUIDE_OFFER_CHEERING)
     {
         fdScriptSetMessageId(MsgColossoLogsKeyClearingStage);
         // "The logs are the key to clearing this stage."
-        fdScriptShowMessage(actorId, 0);
+        fdScriptShowMessage(attendant, 0);
     }
-    scColossoOfferCheeringSpot(path, actorId, STAGE_LUMBER_WATER_CROSSING);
+    scColossoOfferCheeringSpot(path, attendant, STAGE_LUMBER_WATER_CROSSING);
     fdScriptEnd();
 }
 

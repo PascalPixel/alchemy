@@ -52,7 +52,7 @@ extern Sint16         BilibinDoorMetatiles[][2];
 extern Uint8          BilibinCratesPushMetatiles[];
 extern Sint32         BilibinRippleScript[];
 
-static void           scBilibinRestoreVillageActors(void);
+static void           scBilibinSetUpVillage(void);
 // Move on the golden statue in front of Bilibin's weapon and armor shop slides it a metatile. Moved
 // off metatile (16, 13), it uncovers the hole into the Treasury; moved back on, it covers it again.
 //
@@ -62,7 +62,7 @@ static void           scBilibinRestoreVillageActors(void);
 // If the statue lands on the hole while Isaac is standing on it, he starts with a "!" and hops
 // clear, to the north or the east.
 static void           scBilibinUpdateVillageStatueMetatiles(void);
-static void           scBilibinRestoreRiverActors(void);
+static void           scBilibinSetUpBarricade(void);
 // Move on the stack of two crates at the left end of the Bilibin Barricade drags it out of the wall
 // of crates, opening a gap through the barricade to the road to Kolima.
 //
@@ -138,8 +138,8 @@ typedef enum BILIBIN_BARRICADE_ACTOR_ID
     // Jill herself, once the curse is lifted, drawn as the woman with long fair hair the villages
     // use (SPRITE_WOMAN_WITH_FAIR_HAIR), though the text calls the three children.
     ACTOR_JILL,
-    // Unused: a blank actor (SPRITE_WORLD_MAP_FOREST_COVER) placed at the map's origin. No code or
-    // cue addresses it, so it never shows or answers anything.
+    // Unused: an actor drawn with the world map's forest cover (SPRITE_WORLD_MAP_FOREST_COVER),
+    // placed at the map's origin. No code or cue addresses it.
     ACTOR_INVISIBLE_AT_ORIGIN,
     // The invisible actor (SPRITE_BLANK) that stands where the middle tree lies pushed down and
     // answers for it.
@@ -625,14 +625,10 @@ static void scBilibinJillGivesHardNut(void)
     fdActorGet(ACTOR_JILL)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_JILL, 262, 156);
     fdScriptWait(1);
-    {
-        ACTOR *jill          = fdActorGet(ACTOR_JILL);
-        Uint8  steeringFlags = jill->steeringFlags | ACTOR_FACES_MOTION;
-
-        jill->steeringFlags  = steeringFlags;
-    }
+    fdActorGet(ACTOR_JILL)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_GANG_MEMBER_EAST, 2);
+    // "I will never forget what you've done for me. Thank you so much!"
     fdScriptShowMessageThenWait(ACTOR_GANG_MEMBER_EAST, 0, 10);
     fdActorSetAnimation(ACTOR_GANG_MEMBER_EAST, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GANG_MEMBER_WEST, ANIM_NOD);
@@ -656,11 +652,11 @@ Sint32 scInit(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     if (MainRoutineStateWork.next == SCENE_BILIBIN)
     {
-        scBilibinRestoreVillageActors();
+        scBilibinSetUpVillage();
     }
     else if (MainRoutineStateWork.next == SCENE_BILIBIN_BARRICADE)
     {
-        scBilibinRestoreRiverActors();
+        scBilibinSetUpBarricade();
         sySetTickEvent(scBilibinUpdateRiverRipples, EVENT_PASS_TICK);
     }
     else if (MainRoutineStateWork.next == SCENE_BILIBIN_TREASURY)
@@ -670,8 +666,10 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Sets up Bilibin.
-static void scBilibinRestoreVillageActors(void)
+// Before the curse is lifted the man at the entrance is a tree, and after it he stands there a
+// man. The ivy over the cave mouth grows back each visit, and the village statue's metatiles are
+// set for where it stands.
+static void scBilibinSetUpVillage(void)
 {
     Sint16 entrance;
 
@@ -774,19 +772,17 @@ static void scBilibinUpdateVillageStatueMetatiles(void)
     }
 }
 
-// Sets up the Bilibin Barricade.
-static void scBilibinRestoreRiverActors(void)
+// Before the curse is lifted the Gang of Three stand as trees by the river, and after it as
+// children. The crates' metatiles are set for where they stand.
+static void scBilibinSetUpBarricade(void)
 {
     ACTOR *jillTree;
-    Sint32 populationState;
     ACTOR *fallenTree;
-    Sint32 crossingState;
 
     fallenTree = fdActorGet(ACTOR_MIDDLE_TREE);
     jillTree   = fdActorGet(ACTOR_JILL_TREE);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BARRICADE_CRATES), 0);
-    populationState = gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED);
-    if (populationState != 0)
+    if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) != 0)
     {
         // The curse is lifted: the trees are gone.
         fdActorSetPos(ACTOR_BOTTOM_TREE, 0, 0);
@@ -818,12 +814,11 @@ static void scBilibinRestoreRiverActors(void)
         fdActorSetSpriteFlags(fdActorGet(ACTOR_BOTTOM_TREE), 0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_MIDDLE_TREE), 0);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_JILL_TREE), 0);
-        fallenTree->motionFlags = populationState;
+        fallenTree->motionFlags = 0;
         // Once FLAG_SATUROS_BEATEN_AT_MERCURY is set ("They crossed the river after pushing us
         // down"), the middle tree lies on its side and Jill is in the water, or on the bank where
         // she was pulled ashore.
-        crossingState           = gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY);
-        if (crossingState != 0)
+        if (gmFlagGet(FLAG_SATUROS_BEATEN_AT_MERCURY) != 0)
         {
             fdActorGet(ACTOR_BOTTOM_TREE)->collisionFlags          |= ACTOR_NEAR_PSYNERGY;
             fdActorGet(ACTOR_FALLEN_TREE_STAND_IN)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
@@ -847,7 +842,7 @@ static void scBilibinRestoreRiverActors(void)
         else
         {
             fallenTree->y.fixed   = toFIXED(32);
-            jillTree->motionFlags = crossingState;
+            jillTree->motionFlags = 0;
             jillTree->y.fixed     = toFIXED(48);
         }
     }
@@ -1003,6 +998,14 @@ static void scBilibinSpawnRipple(ACTOR *actor)
     sprite->image.priority   = 3;
 }
 
+// The Treasury statue's two resting places on the walkway's column.
+enum
+{
+    TREASURY_WALKWAY_COLUMN = 14,
+    TREASURY_ALCOVE_ROW     = 6,
+    TREASURY_FOOT_ROW       = 9
+};
+
 static void scBilibinUpdateTreasuryStatueMetatiles(void)
 {
     ACTOR *statue;
@@ -1011,19 +1014,35 @@ static void scBilibinUpdateTreasuryStatueMetatiles(void)
     if (statue == NULL)
         return;
 
-    if (FIELD_METATILE(statue->z.fixed) == 6)
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_WALL_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 6);
+    if (FIELD_METATILE(statue->z.fixed) == TREASURY_ALCOVE_ROW)
+        fdMapGridCopyMetatileAttributes(TREASURY_WALL_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_ALCOVE_ROW);
     else
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_ALCOVE_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 6);
+        fdMapGridCopyMetatileAttributes(TREASURY_ALCOVE_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_ALCOVE_ROW);
 
-    if (FIELD_METATILE(statue->z.fixed) == 9)
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_WALL_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 9);
+    if (FIELD_METATILE(statue->z.fixed) == TREASURY_FOOT_ROW)
+        fdMapGridCopyMetatileAttributes(TREASURY_WALL_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_FOOT_ROW);
     else
-        fdMapGridCopyMetatileAttributes(
-            TREASURY_FOOT_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, 14, 9);
+        fdMapGridCopyMetatileAttributes(TREASURY_FOOT_METATILE_COLUMN,
+                                        SPARE_METATILE_ROW,
+                                        1,
+                                        1,
+                                        TREASURY_WALKWAY_COLUMN,
+                                        TREASURY_FOOT_ROW);
 }
 
 Sint32 BilibinFaceLeaderScript[] = {
@@ -1495,14 +1514,13 @@ Uint16 *BilibinDoorSteps[] = {
 
 // Where each door's opening is drawn on the map grid, in the order of BilibinDoorSteps. The doors
 // are drawn on map layer 1, whose metatiles begin at the map's column 32: the inn's (54, 20) is
-// that layer's (22, 20), the door just above the ground metatile (23, 22) Isaac walks into (render
-// probe Bilibin --entrance 3 --mark-metatiles 22,20,23,21,1).
+// that layer's (22, 20), the door just above the ground metatile (23, 22) Isaac walks into.
 Sint16 BilibinDoorMetatiles[][2] = {
     {54, 20}, {43, 18}, {37, 19}, {41, 11}, {35, 11}, {49, 9}, {55, 6},
 };
 
-// The ten metatiles round the crates' place at the Bilibin Barricade that push them, as column and
-// row.
+// The ten metatiles round the crates' place at the Bilibin Barricade that push them, as column
+// and row.
 Uint8 BilibinCratesPushMetatiles[] = {
     8,  18, 9,  18, 10, 18, 8,  19, 9,  19,
     10, 19, 11, 19, 9,  20, 10, 20, 11, 20,

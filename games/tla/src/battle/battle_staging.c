@@ -4,10 +4,9 @@
 
 // The plan of the extra action Daedalus queues for the turn's end (COMMAND_DAEDALUS):
 // ABILITY_DAEDALUS_STRIKE from a random unit of the queuing side against every unit of the other,
-// staged as the summon SUMMON_EFFECT_DAEDALUS_STRIKE. source is the queued BATTLE_ACTION_RECORD,
-// read as halfwords: [0] its unit, [3] its command. Declared Sint32, though it returns no value;
-// its one caller reads none.
-Sint32 btStagingPlanDaedalus(Uint16 *src, BATTLE_PLAN *plan)
+// staged as the summon SUMMON_EFFECT_DAEDALUS_STRIKE. src is the queued BATTLE_ACTION_RECORD, read
+// as halfwords: [0] its unit, [3] its command.
+UNREAD_RESULT btStagingPlanDaedalus(Uint16 *src, BATTLE_PLAN *plan)
 {
     Uint16 ids[10];
     Sint32 count;
@@ -176,6 +175,8 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
             case 0                   : /* an ability with no staging plays nothing */ break;
             case STAGING_MESSAGES    : btStagingRunMessages(&battle->plan, 0); break;
             case STAGING_ATTACK      : btStagingRunAttack(&battle->plan, 0); break;
+            // A beast's attack passes mode 2, a bit btStagingRunAttack never tests: the beast comes
+            // from the plan's staging (btMotionCallBeast).
             case STAGING_BEAST_ATTACK: btStagingRunAttack(&battle->plan, 2); break;
             case STAGING_SUMMON:
                 btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR);
@@ -559,8 +560,8 @@ Sint32 btStagingRunFullScreen(BATTLE_PLAN *plan, Sint32 mode)
 
         if (units[i] == BATTLE_UNIT_REMOVED)
             continue;
-        // Gaia's caster stays out of the fade back in, and so, as kind SUMMON_EFFECT_KIRIN, does
-        // Kirin's summoner: it is back at once where Tiamat's fades in with the rest.
+        // Gaia's caster is shown at once rather than fading back in with its side. The test reads
+        // only the kind, so Kirin's summoner, SUMMON_EFFECT_KIRIN being the same number, is too.
         if (!(mode & STAGING_NO_CAST) && units[i] == actor && state.kind == BATTLE_EFFECT_GAIA)
             continue;
         unit = units[i];
@@ -631,7 +632,7 @@ SAVED_BATTLE_OBJECT *btMotionCallBeast(BATTLE_PLAN *plan, BATTLE_PRESENTATION_ST
     Uint16               ids[UNIT_MAX];
     MOTION_OBJECT       *object;
     MOTION_OBJECT       *actor;
-    Sint32               classId;
+    Sint32               enemyId;
     Sint32               count;
     Sint32               i;
 
@@ -648,43 +649,43 @@ SAVED_BATTLE_OBJECT *btMotionCallBeast(BATTLE_PLAN *plan, BATTLE_PRESENTATION_ST
     saved->reactivate = 0;
     switch (plan->abilityId)
     {
-        case ABILITY_WILD_WOLF    : classId = ENEMY_WILD_WOLF; break;
-        case ABILITY_EMU          : classId = ENEMY_EMU; break;
-        case ABILITY_ROC          : classId = ENEMY_ROC; break;
-        case ABILITY_SALAMANDER   : classId = ENEMY_SALAMANDER; break;
-        case ABILITY_ORC          : classId = ENEMY_ORC; break;
-        case ABILITY_HARPY        : classId = ENEMY_HARPY; break;
-        case ABILITY_GRAND_GOLEM  : classId = ENEMY_GRAND_GOLEM; break;
-        case ABILITY_CERBERUS     : classId = ENEMY_DREAD_HOUND; break;
-        case ABILITY_WYVERN       : classId = ENEMY_WYVERN; break;
-        case ABILITY_PIXIE        : classId = ENEMY_PIXIE; break;
-        case ABILITY_DINOX        : classId = ENEMY_DINOX; break;
-        case ABILITY_GRYPHON      : classId = ENEMY_GRYPHON; break;
-        case ABILITY_LIVING_ARMOR : classId = ENEMY_LIVING_ARMOR; break;
-        case ABILITY_CHIMERA      : classId = ENEMY_CHIMERA; break;
-        case ABILITY_BLUE_DRAGON  : classId = ENEMY_BLUE_DRAGON; break;
-        case ABILITY_FAERY        : classId = ENEMY_FAERY; break;
-        case ABILITY_ELDER_WOOD   : classId = ENEMY_ELDER_WOOD; break;
-        case ABILITY_LICH         : classId = ENEMY_DOOMSAYER; break;
-        case ABILITY_TROLL        : classId = ENEMY_TROLL; break;
-        case ABILITY_MINOTAUR     : classId = ENEMY_MINOTAURUS; break;
-        case ABILITY_GHOST_SOLDIER: classId = ENEMY_GHOST_ARMY; break;
-        case ABILITY_MACETAIL     : classId = ENEMY_MACETAIL; break;
-        case ABILITY_FIRE_DRAGON  : classId = ENEMY_FIRE_DRAGON; break;
-        case ABILITY_WEIRD_NYMPH  : classId = ENEMY_WEIRD_NYPMH; break;
-        case ABILITY_SUCCUBUS     : classId = ENEMY_SIREN; break;
-        case ABILITY_ESTRE_WOOD   : classId = ENEMY_ESTRE_WOOD; break;
-        case ABILITY_MANTICORE    : classId = ENEMY_MANTICORE; break;
-        case ABILITY_PHOENIX      : classId = ENEMY_PHOENIX; break;
-        case ABILITY_CALL_ZOMBIE  : classId = ENEMY_ZOMBIE; break;
-        case ABILITY_CALL_DEMON   : classId = ENEMY_RED_DEMON; break;
-        case ABILITY_CALL_DULLAHAN: classId = ENEMY_DULLAHAN; break;
+        case ABILITY_WILD_WOLF    : enemyId = ENEMY_WILD_WOLF; break;
+        case ABILITY_EMU          : enemyId = ENEMY_EMU; break;
+        case ABILITY_ROC          : enemyId = ENEMY_ROC; break;
+        case ABILITY_SALAMANDER   : enemyId = ENEMY_SALAMANDER; break;
+        case ABILITY_ORC          : enemyId = ENEMY_ORC; break;
+        case ABILITY_HARPY        : enemyId = ENEMY_HARPY; break;
+        case ABILITY_GRAND_GOLEM  : enemyId = ENEMY_GRAND_GOLEM; break;
+        case ABILITY_CERBERUS     : enemyId = ENEMY_DREAD_HOUND; break;
+        case ABILITY_WYVERN       : enemyId = ENEMY_WYVERN; break;
+        case ABILITY_PIXIE        : enemyId = ENEMY_PIXIE; break;
+        case ABILITY_DINOX        : enemyId = ENEMY_DINOX; break;
+        case ABILITY_GRYPHON      : enemyId = ENEMY_GRYPHON; break;
+        case ABILITY_LIVING_ARMOR : enemyId = ENEMY_LIVING_ARMOR; break;
+        case ABILITY_CHIMERA      : enemyId = ENEMY_CHIMERA; break;
+        case ABILITY_BLUE_DRAGON  : enemyId = ENEMY_BLUE_DRAGON; break;
+        case ABILITY_FAERY        : enemyId = ENEMY_FAERY; break;
+        case ABILITY_ELDER_WOOD   : enemyId = ENEMY_ELDER_WOOD; break;
+        case ABILITY_LICH         : enemyId = ENEMY_DOOMSAYER; break;
+        case ABILITY_TROLL        : enemyId = ENEMY_TROLL; break;
+        case ABILITY_MINOTAUR     : enemyId = ENEMY_MINOTAURUS; break;
+        case ABILITY_GHOST_SOLDIER: enemyId = ENEMY_GHOST_ARMY; break;
+        case ABILITY_MACETAIL     : enemyId = ENEMY_MACETAIL; break;
+        case ABILITY_FIRE_DRAGON  : enemyId = ENEMY_FIRE_DRAGON; break;
+        case ABILITY_WEIRD_NYMPH  : enemyId = ENEMY_WEIRD_NYPMH; break;
+        case ABILITY_SUCCUBUS     : enemyId = ENEMY_SIREN; break;
+        case ABILITY_ESTRE_WOOD   : enemyId = ENEMY_ESTRE_WOOD; break;
+        case ABILITY_MANTICORE    : enemyId = ENEMY_MANTICORE; break;
+        case ABILITY_PHOENIX      : enemyId = ENEMY_PHOENIX; break;
+        case ABILITY_CALL_ZOMBIE  : enemyId = ENEMY_ZOMBIE; break;
+        case ABILITY_CALL_DEMON   : enemyId = ENEMY_RED_DEMON; break;
+        case ABILITY_CALL_DULLAHAN: enemyId = ENEMY_DULLAHAN; break;
         default:
             // No beast of its own: the first enemy row after ENEMY_NONE.
-            classId = ENEMY_VENUS_DJINNI_UNUSED_QUARTZ;
+            enemyId = ENEMY_VENUS_DJINNI_UNUSED_QUARTZ;
             break;
     }
-    saved->classId = classId;
+    saved->classId = enemyId;
     if (!single)
     {
         saved->unitId = (plan->unitId ^ UNIT_ID_ENEMY_BIT) & UNIT_ID_ENEMY_BIT;
@@ -953,7 +954,7 @@ Sint32 btStagingRunAttack(BATTLE_PLAN *plan, Sint32 mode)
     object    = btObjectGet(plan->unitId)->object;
     animation = btActorGetSprite(object, 0);
     ticks     = fdSpriteAnimationSumCommandLengthsStub(animation->entries[0]->animationId, 2, 1);
-    // A class whose attack is the burst leaps where it stands.
+    // An enemy whose attack is the burst leaps where it stands.
     if (state.kind == ATTACK_EFFECT_BURST)
         fdActorSelectAnimationStub(object, POSE_LEAP);
     else
@@ -979,6 +980,8 @@ Sint32 btStagingRunAttack(BATTLE_PLAN *plan, Sint32 mode)
     else
         state.side = EFFECT_SIDE_ENEMIES;
 
+    // Both windows cover the battle view, lines 16 to 135, between the top window and the party
+    // status.
     REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
     REG_WIN0V = WIN_RANGE(16, 136);
     REG_WIN1H = WIN_RANGE(0, DISPLAY_WIDTH);
@@ -1198,8 +1201,8 @@ Sint32 btStagingRunItem(BATTLE_PLAN *plan, Sint32 unused, BATTLE_ACTION_RECORD *
     return 0;
 }
 
-// Sets the first child's value of each of the object's records and clears the others, hiding every
-// child's tick.
+// Draws a unit's body in colour mode value on each of its sprites (SPRITE_COLOR_WHITE for a hit's
+// flash, its own palette to end it), and its other layers in their plain colours.
 void btObjectSetColorMode(MOTION_OBJECT *object, Sint32 value)
 {
     Sint32          index = 0;
@@ -1224,7 +1227,7 @@ void btObjectSetColorMode(MOTION_OBJECT *object, Sint32 value)
         for (childIndex = 1; childIndex < count; childIndex++)
         {
             child             = *children++;
-            child->colorMode  = 0;
+            child->colorMode  = SPRITE_COLOR_NORMAL;
             child->picture   |= SPRITE_PICTURE_NONE;
         }
     }
@@ -1234,7 +1237,7 @@ void btObjectSetColorMode(MOTION_OBJECT *object, Sint32 value)
 // caster's side, the caster raises its hand and glows in its element (no glow for a Djinni); then
 // the cast fails ("blocked" or too little PP) or its battle effect plays with its playback, and the
 // targets return to their spots. The party status window is drawn without its PP row meanwhile.
-// `mode` is an BATTLE_CAST_KIND: STAGING_CAST plays CAST_PSYNERGY, STAGING_DJINNI CAST_DJINNI and
+// `mode` is a BATTLE_CAST_KIND: STAGING_CAST plays CAST_PSYNERGY, STAGING_DJINNI CAST_DJINNI and
 // STAGING_ENEMY_CAST CAST_ENEMY.
 Sint32 btStagingRunPsynergyCast(BATTLE_PLAN *plan, Sint32 mode)
 {

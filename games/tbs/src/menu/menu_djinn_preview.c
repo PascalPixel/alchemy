@@ -98,6 +98,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         Sint32  gainedCount;
         Sint32  size;
 
+        // Room for 48 of mnPsynergyListDifference's entries, as mnDjinnMenuDrawStatPreview has.
         differenceState = syHeapAllocateEWRAM(96);
         size            = sizeof(*originalUnit);
         originalUnit    = syHeapAllocateEWRAM(size);
@@ -250,8 +251,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                                      menu->helpWindow,
                                      48,
                                      16);
-        mnWindowSetTilemapEntryStub(
-            menu->helpWindow, DJINN_ELEMENT(menu->pairEntries[1]) + DJINN_ELEMENT_TILE, 5, 2, mode);
+        mnWindowSetTilemapEntryStub(menu->helpWindow,
+                                    DJINN_ELEMENT(menu->pairEntries[1]) + DJINN_ELEMENT_TILE,
+                                    5,
+                                    2,
+                                    TILEMAP_ENTRY_PLAIN);
         mnTextSetColorStub(TEXT_COLOR_NORMAL);
     }
     else if (mode == DJINN_COMPARE_STANDBY || mode == DJINN_COMPARE_SET)
@@ -665,14 +669,16 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     return result;
 }
 
-// Shows the chosen party member's current stats and paged Psynergy list.
+// L on the Djinn list: the chosen party member's stats and Psynergy as they are now, the Psynergy
+// paged with Left and Right, until A, B, L or R goes back (DJINN_RESULT_BACK) or Start closes the
+// menu (DJINN_RESULT_START).
 Sint32 mnDjinnMenuShowMemberStatus(void)
 {
     Sint32            selectedPages[2];
     Sint32            pageCounts[2];
     Sint32            gained;
     Sint32            lost;
-    Sint32            phase;
+    Sint32            choice;
     Bool              redraw;
     Sint32            frame;
     WINDOW          **leftWindowSlot;
@@ -689,10 +695,10 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     Sint32            tile;
     Sint32            pageIndex;
     Sint32            side;
-    Sint32            blink;
+    Sint32            hopStep;
 
     menu                 = MenuState;
-    phase                = 0;
+    choice               = 0;
     redraw               = TRUE;
     result               = 0;
     frame                = 0;
@@ -725,7 +731,9 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     mnWindowSpriteRedrawSavedRectStub(menu->helpWindow);
     mnWindowSpriteRedrawSavedRectStub(menu->statusWindow);
     mnTextDrawMessageAsTilesStub(MsgCurrentStatus, menu->statusWindow, 0, 0);
+    // "A B L R:Return"
     mnTextDrawMessageAsTilesStub(MsgCurrentStatus + 2, menu->statusWindow, 0, 16);
+    // Only the right-hand window is paged.
     side = 0;
     while (1)
     {
@@ -775,16 +783,16 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
                 window, PAGE_ARROW_RIGHT, window->width - 2, -1, TILEMAP_ENTRY_PLAIN);
             mnWindowMarkTilemapRow(state, window->y);
         }
-        // blink is worked out as the preview's hop step is, and not used; the Djinni figure stays
-        // below the screen.
+        // hopStep and choice are worked out as the preview's hop step and answer are, and not used:
+        // no Djinni hops here, its figure staying below the screen, and nothing is asked.
         frame++;
-        blink = frame % 60 - DJINN_PREVIEW_HOP_DELAY;
-        CLAMP(blink, 0, DJINN_PREVIEW_HOP_TICKS - 1);
+        hopStep = frame % 60 - DJINN_PREVIEW_HOP_DELAY;
+        CLAMP(hopStep, 0, DJINN_PREVIEW_HOP_TICKS - 1);
         mnDjinnFiguresSetSlotPos(0, 32, MENU_FIGURE_HIDDEN_Y, 0);
         if (redraw)
         {
             redraw = FALSE;
-            phase  = mnWrapIndex(phase, 2);
+            choice = mnWrapIndex(choice, 2);
         }
         if ((frame & 3) == 0)
         {
@@ -842,8 +850,9 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     return result;
 }
 
-// Marks recipients that would leave unequal Djinn totals after a direct give. Returns how many
-// recipients would need a trade instead.
+// Marks in requiresTrade, by list column, each party member the one in srcMemberColumn cannot give
+// a Djinni to without two party members' Djinn counts ending more than one apart: with them it can
+// only trade. Returns how many there are.
 Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade, Sint32 srcMemberColumn)
 {
     Sint32            tradeCount;
@@ -875,7 +884,8 @@ Sint32 mnDjinnMarkTradeOnlyRecipients(Sint8 *requiresTrade, Sint32 srcMemberColu
     return tradeCount;
 }
 
-// Tests whether a hypothetical give leaves every pair of party members within one Djinn.
+// Returns 1 when a Djinni given from the party member in srcMemberColumn to the one in
+// targetMemberColumn would leave every two party members within one Djinni of each other, else 0.
 Sint32 mnDjinnCheckGiveBalance(Sint32 srcMemberColumn, Sint32 targetMemberColumn)
 {
     DJINN_MENU_STATE *menu;
@@ -912,8 +922,7 @@ Sint32 mnDjinnCheckGiveBalance(Sint32 srcMemberColumn, Sint32 targetMemberColumn
     return balanced;
 }
 
-// Counts each party member's Djinn across its set and available bitmasks: writes every party
-// member's total, set or not, into ownedCounts by list column.
+// Writes each party member's Djinn count, set or not, into ownedCounts by list column.
 void mnDjinnCountOwned(Uint8 *ownedCounts)
 {
     DJINN_MENU_STATE *menu;
@@ -928,7 +937,7 @@ void mnDjinnCountOwned(Uint8 *ownedCounts)
     {
         unit       = gmUnitGetStub(menu->members[memberIndex]);
         ownedCount = 0;
-        for (element = 0; element <= 3; element++)
+        for (element = 0; element < DJINN_ELEMENTS; element++)
         {
             for (djinnIndex = 0; djinnIndex < DJINN_PER_ELEMENT; djinnIndex++)
             {

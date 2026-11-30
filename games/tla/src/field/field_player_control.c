@@ -59,7 +59,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
     POS          pos;
     POS          testPos;
     POS          contact;
-    Sint16       angleOffsets[22];
+    Sint16       headingsToTry[22];
     Sint32       collision;
     Sint32       pushed;
     Sint32       movementAnimation;
@@ -140,15 +140,15 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
         heading = angle;
         goto push_objects;
     }
-    angleOffsets[headingCount++] = angle + FIELD_PROBE_ANGLE;
-    angleOffsets[headingCount++] = angle - FIELD_PROBE_ANGLE;
-    angleOffsets[headingCount++] = angle + DEGtoANG(45);
-    angleOffsets[headingCount++] = angle - DEGtoANG(45);
-    angleOffsets[headingCount++] = angle + FIELD_PROBE_ANGLE * 3;
-    angleOffsets[headingCount++] = angle - FIELD_PROBE_ANGLE * 3;
+    headingsToTry[headingCount++] = angle + FIELD_PROBE_ANGLE;
+    headingsToTry[headingCount++] = angle - FIELD_PROBE_ANGLE;
+    headingsToTry[headingCount++] = angle + DEGtoANG(45);
+    headingsToTry[headingCount++] = angle - DEGtoANG(45);
+    headingsToTry[headingCount++] = angle + FIELD_PROBE_ANGLE * 3;
+    headingsToTry[headingCount++] = angle - FIELD_PROBE_ANGLE * 3;
     for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
     {
-        heading = angleOffsets[angleIndex];
+        heading = headingsToTry[angleIndex];
         if (PROBE_CLEAR(fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &pos)
             && SIDE_PROBES_CLEAR(
                 fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &testPos))
@@ -369,12 +369,12 @@ Sint32 fdCheckConfiguredKeys(void)
     return result;
 }
 
-// Returns 0 when two spheres overlap: at firstPos and secondPos (16.16 pixels) with radii radiusA
-// and radiusB (pixels); -1 otherwise.
-Sint32 fdCheckSpheresOverlap(FIXED *firstPos, Sint32 radiusA, FIXED *secondPos, Sint32 radiusB)
+// Returns 0 when two spheres overlap: at posA and posB (16.16 pixels) with radii radiusA and
+// radiusB (pixels); -1 otherwise.
+Sint32 fdCheckSpheresOverlap(FIXED *posA, Sint32 radiusA, FIXED *posB, Sint32 radiusB)
 {
-    const POS    *firstPoint       = (const POS *)firstPos;
-    const POS    *secondPoint      = (const POS *)secondPos;
+    const POS    *firstPoint       = (const POS *)posA;
+    const POS    *secondPoint      = (const POS *)posB;
     const Sint32 *firstCoordinate  = &firstPoint->x;
     const Sint32 *secondCoordinate = &secondPoint->x;
     Sint32        dx               = FIXEDtoINT(*firstCoordinate++ - *secondCoordinate++);
@@ -431,7 +431,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
     POS          pos;
     POS          testPos;
     POS          contact;
-    Sint16       angleOffsets[22];
+    Sint16       headingsToTry[22];
     Sint32       collision;
     Sint32       pushed;
     PLAYER_SPR  *sprite;
@@ -537,17 +537,17 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         heading = angle;
         goto push_objects;
     }
-    direction                    = angle;
-    headingCount                 = 0;
-    angleOffsets[headingCount++] = direction + FIELD_PROBE_ANGLE;
-    angleOffsets[headingCount++] = direction - FIELD_PROBE_ANGLE;
-    angleOffsets[headingCount++] = direction + DEGtoANG(45);
-    angleOffsets[headingCount++] = direction - DEGtoANG(45);
-    angleOffsets[headingCount++] = direction + FIELD_PROBE_ANGLE * 3;
-    angleOffsets[headingCount++] = direction - FIELD_PROBE_ANGLE * 3;
+    direction                     = angle;
+    headingCount                  = 0;
+    headingsToTry[headingCount++] = direction + FIELD_PROBE_ANGLE;
+    headingsToTry[headingCount++] = direction - FIELD_PROBE_ANGLE;
+    headingsToTry[headingCount++] = direction + DEGtoANG(45);
+    headingsToTry[headingCount++] = direction - DEGtoANG(45);
+    headingsToTry[headingCount++] = direction + FIELD_PROBE_ANGLE * 3;
+    headingsToTry[headingCount++] = direction - FIELD_PROBE_ANGLE * 3;
     for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
     {
-        heading = angleOffsets[angleIndex];
+        heading = headingsToTry[angleIndex];
         if (PROBE_CLEAR(fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &pos)
             && SIDE_PROBES_CLEAR(
                 fdMapGridCheckCollision, actor, toFIXED(8), (Uint16)heading, &testPos))

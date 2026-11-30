@@ -1,4 +1,5 @@
-// Effect tables: actor scripts, curves and lookup tables of the field engine module.
+// The field engine's tables: the actor scripts its effects run, the colour curves of the palette
+// tints, and the lookup tables of its transitions, speakers, weather and Psynergy.
 
 #include "field/actor_script.h"
 #include "field/field.h"
@@ -7,8 +8,9 @@
 #include "field/speaker.h"
 #include "field/sprite.h"
 
-// Their readers declare them in field.h, field_engine.h, screen_transition.h, script_commands.h,
-// field_effect.h, field_effect_scripts.h and field_engine_internal.h.
+// Their readers declare them in battle.h, field.h, graphics.h, line_scroll.h,
+// field_effect_scripts.h and field_engine_internal.h, and field_engine_palette_fade.c declares the
+// colour curves.
 
 // The message of each searchable metatile behavior from 242 to 247, as an offset from
 // MsgTileChecked and MsgTileResult.
@@ -289,9 +291,9 @@ const SPEAKER_DEFINITION SpeakerDefinitions[131] = {
     {SPRITE_ISAAC, SPEAKER_VOICE(SE_VOICE_YOUNG_MAN_A), 0},
 };
 
-// Squashes as many times as the variant (1 to 3): variant v starts at word (3 - v) * 32 and runs to
-// the end. field.h declares it const Uint8[], and script_commands.c adds (3 - v) << 7 bytes and
-// reads it through an Sint32 *.
+// An actor squashes and springs back as many times as fdActorStartRepeatedMotion asks, 1 to 3: the
+// motion is written three times, 32 words each, and a run of count motions starts (3 - count) * 32
+// words in and runs to the end.
 const Sint32 ActorVariantScripts[97] = {
     // variant 3
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
@@ -406,8 +408,8 @@ const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
 // (fdEffectPulseActorScale, script_commands_jupiter.c); nothing reads the third word.
 const Uint32 FieldEffectPulseScales[3] = {toFIXED(1), toFIXED(97) / 100, 16};
 
-// [0] only releases the actor, +1 waits for it to arrive and releases it; +3 is
-// FieldEffectSourceHoldScript, which follows.
+// The script most field Psynergy particles run: from its start it releases the actor at once; from
+// its second word (+ 1) it waits for the actor to arrive, then releases it.
 const Sint32 FieldEffectSharedParticleScript[] = {
     SC_RELEASE,
     SC_SYNC,
@@ -445,20 +447,17 @@ const Uint16 InputDpadAngles[16] = {
 // (script_commands_move.c): 3 toward its side, 2 away from it, 1 either way across.
 const Uint8 FieldEffectQuadrantModes[4] = {3, 1, 2, 1};
 
-// Waits 60 ticks and releases the actor. Word +4 is
-
-// ForceFistScript.
+// Growth's falling leaves: each waits 60 ticks and releases itself.
 const Sint32 GrowthLeafScript[] = {
     SC_WAIT(60),
     SC_RELEASE,
 };
 
-// The same four bytes as FieldEffectQuadrantModes; nothing reads them.
-const Uint8 UnusedBattleEffectBytes[4] = {3, 1, 2, 1};
+// Unused: the same four bytes as FieldEffectQuadrantModes; nothing reads them.
+const Uint8 UnusedQuadrantModesCopy[4] = {3, 1, 2, 1};
 
-// Waits to arrive, sets off fdEffectSpawnHeavyImpact
-
-// (script_commands_lift.c) and releases the actor.
+// Waits to arrive, sets off fdEffectSpawnHeavyImpact (script_commands_lift.c) and releases the
+// actor.
 const Sint32 ForceFistScript[] = {
     SC_SYNC,
     SC_CALL(fdEffectSpawnHeavyImpact),
@@ -481,10 +480,9 @@ const Sint32 FieldEffectLongEffectScript[] = {
     SC_RELEASE,
 };
 
-// The colour modes a Halted actor flickers through at random
-
-// (fdPsynergyUpdateHaltedActor, script_commands_halt.c): its own colours twice as often as each of
-// the five channel swaps and grey.
+// The colour modes a Halted actor flickers through at random (fdPsynergyUpdateHaltedActor,
+// script_commands_halt.c): its own colours twice as often as each of the five channel swaps and
+// grey.
 const Sint8 HaltFlickerColorModes[8] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_NORMAL, SPRITE_COLOR_GRB, SPRITE_COLOR_RBG,
     SPRITE_COLOR_BGR, SPRITE_COLOR_GBR, SPRITE_COLOR_BRG, SPRITE_COLOR_GREY,

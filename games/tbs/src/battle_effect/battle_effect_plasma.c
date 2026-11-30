@@ -66,7 +66,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
             BATTLE_CAMERA *camera = BattleCameraWork;
             Sint32         speed;
 
-            // A 256th of a turn a tick, slowing from tick 56.
+            // The strongest strength swings the camera round, a 256th of a turn a tick, slowing
+            // from tick 56.
             if (frame <= 55)
                 speed = TRIG_TURN / 256;
             else
@@ -208,7 +209,8 @@ void btEffectRunDynamite(BATTLE_EFFECT_PARM *args)
 #define SPARK_GROUPS_BURST_REACH 28
 
 // One to three bursts go off: each flashes, rings itself with smaller flashes that fade, and throws
-// out sparks that bounce on the ground, knocking the targets back.
+// out sparks that bounce on the ground, knocking the targets back. Nova and Dynamite set them in
+// the field; Thrash sets them under the user, with the sparks rising.
 void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     SCREEN_POINT         screenPos;
@@ -314,7 +316,7 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         BATTLE_CAMERA *camera = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
 
-        // The strongest variant turns the camera.
+        // The strongest strength turns the camera.
         if (state->args->variant == EFFECT_VARIANT_STRONGEST && frame <= 51)
         {
             if (state->args->side == EFFECT_SIDE_ENEMIES)
@@ -322,7 +324,7 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
             else
                 camera->yaw -= TRIG_TURN / 256;
         }
-        // Severe Blow's flash.
+        // Severe Blow's flash over the whole canvas.
         if (state->args->variant == SPARK_GROUPS_SEVERE_BLOW && frame == 4)
             syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         if (mode == SPARK_GROUPS_DYNAMITE || mode == SPARK_GROUPS_RISING)

@@ -4,24 +4,20 @@
 // Lucky Dice and Lucky Wheels are two rooms of one map (SceneIdStuccoRoomsC, whose area name is
 // Tolbi), each with its own camera box.
 //
-// - Lucky Dice is played in the small tent with a die on its front. Two
-//   fair-haired young men stand behind the counter at the back. The one on
-//   the left asks ten coins for each level of the party's average level
-// and, once paid, sends Isaac to the green table to throw. When the game ends
-//       he says how many coins were won or lost, with a fanfare that grows with
-//       the win. Boards on the wall give the rules, and three players, an old
-//       man with a cane, a burly grey-haired man and a woman in green, talk of
-//       their luck. A soldier talks of the game until Babi is saved
-//       (FLAG_BABI_SAVED, the finals day), then of the scalpers at the Colosso
-//       finals, and is gone once Colosso is over (FLAG_COLOSSO_OVER).
-// - Lucky Wheels, the slot machine, is played in the room up the stairs
-//   beside the inn. The young woman in green behind its curved counter
-//   takes Game Tickets, and warns when the bag has six free slots or fewer.
-//   When the game ends she hands over an item for each line won, one of the
-//   three of its kind (shirts, boots, rings, or stars and hearts for items;
-//   a moon wins any kind), never the one she gave last time; or, when
-//   nothing was won, offers another game. Green boards by the counter give
-//   the rules and the prizes.
+// - Lucky Dice is played in the small tent with a die on its front. Two fair-haired young men
+//   stand behind the counter at the back. The one on the left asks ten coins for each level of the
+//   party's average level and, once paid, sends Isaac to the green table to throw. When the game
+//   ends he says how many coins were won or lost, with a fanfare that grows with the win. Boards on
+//   the wall give the rules, and three players, an old man with a cane, a burly grey-haired man and
+//   a woman in green, talk of their luck. A soldier talks of the game until Babi is saved
+//   (FLAG_BABI_SAVED, the finals day), then of the scalpers at the Colosso finals, and is gone once
+//   Colosso is over (FLAG_COLOSSO_OVER).
+// - Lucky Wheels, the slot machine, is played in the room up the stairs beside the inn. The young
+//   woman in green behind its curved counter takes Game Tickets, and warns when the bag has six
+//   free slots or fewer. When the game ends she hands over an item for each line won, one of the
+//   three of its kind (shirts, boots, rings, or stars and hearts for items; a moon wins any kind),
+//   never the one she gave last time; or, when nothing was won, offers another game. Green boards
+//   by the counter give the rules and the prizes.
 //
 // Tolbi Spring (SceneIdTolbiSpring) is the fountain in the middle of Tolbi's square, reached
 // through the gate in its railing. Isaac stands on the white step between its two signs and
@@ -53,17 +49,17 @@ extern const SCENE_ENTRANCE TolbiSpringEntrances[];
 extern const Uint32         TolbiSpringExits[];
 extern const ACTOR_PLACE    TolbiSpringActorPlacements[];
 extern const ACTOR_PLACE    StuccoRoomsCActorPlacements[];
-extern const CUE            StuccoRoomsCTriggers[];
+extern const CUE            StuccoRoomsCCues[];
 extern const CUE            TolbiSpringCues[];
 extern const Uint16         TolbiSpringAlphaSteps[];
 extern const Uint32         TolbiSpringPrizeItems[];
 extern const Uint16         TolbiSpringCoinPrizes[];
 extern const Uint32         StuccoRoomsCLuckyWheelsPrizeItems[];
-extern const Uint8          TolbiSpringCrabFrames[];
-extern const Uint8          TolbiSpringCircleFrames[];
-extern const Uint8          TolbiSpringActorPixelX[];
-extern const Uint8          TolbiSpringActorPixelZ[];
-extern const Uint16         TolbiSpringActorHeadings[];
+extern const Uint8          TolbiSpringCrabColors[];
+extern const Uint8          TolbiSpringTurtleColors[];
+extern const Uint8          TolbiSpringObstacleStartX[];
+extern const Uint8          TolbiSpringObstacleStartZ[];
+extern const Uint16         TolbiSpringObstacleStartHeadings[];
 
 // The spring's water has sunk and faded away this visit.
 #define FLAG_TOLBI_SPRING_DRAINED FLAG_SCENE_TEMP_00
@@ -81,7 +77,7 @@ extern const Uint16         TolbiSpringActorHeadings[];
 #endif
 
 static void   scTolbiSpringDrainSpring(void);
-static void   scStuccoRoomsCOfferLuckyWheels(Sint32 spoken);
+static void   scStuccoRoomsCOfferLuckyWheels(Sint32 afterLosing);
 static Sint32 scTolbiSpringRunSpringGame(void);
 static Sint32 scStuccoRoomsCSelectLuckyWheelsPrize(Sint32 category);
 static void   scTolbiSpringInitTossSimulation(void);
@@ -211,7 +207,8 @@ enum
 // them.
 enum
 {
-    LUCKY_WHEELS_KINDS = LUCKY_WHEELS_PRIZE_ANYTHING
+    LUCKY_WHEELS_KINDS          = LUCKY_WHEELS_PRIZE_ANYTHING,
+    LUCKY_WHEELS_ITEMS_PER_KIND = 3
 };
 
 // The slot machine's report in the holdings' wonPrizes: the kinds won, ended by
@@ -282,23 +279,25 @@ enum
 // the prize rings still pull it.
 typedef struct SPRING_TOSS_MOTION
 {
-    Uint8   unused[2]; // nothing reads or writes it
-    Sint16  launchFrame;
-    VECTOR3 trail[4];  // 16.16 fixed-point pixels
+    Uint8   unused[2];   // nothing reads or writes it
+    Sint16  launchTicks; // ticks since Isaac tossed it, -1 before
+    VECTOR3 trail[4];    // 16.16 fixed-point pixels
     VECTOR3 shadow;
-    VECTOR3 velocity;  // 16.16 fixed-point pixels per tick
-    Sint32  attractionFrame;
+    VECTOR3 velocity;    // 16.16 fixed-point pixels per tick
+    Sint32  pullTicks;
 } SPRING_TOSS_MOTION;
 
-// One of the four obstacles moving in the spring during a toss.
+// One of the four obstacles moving in the spring during a toss. Each time the token runs into one
+// it goes a step faster and changes colour, back to its first speed after the third: speedMode is
+// 0 to 2, and it moves speedMode + 1 times as fast as at 0.
 typedef struct SPRING_OBSTACLE
 {
-    VECTOR3 pos; // 16.16 fixed-point pixels
+    VECTOR3 pos;              // 16.16 fixed-point pixels
     Sint16  heading;
-    Sint16  pauseOrPhase;
+    Sint16  pauseOrPhase;     // a crab's ticks of rest, a turtle's ticks round its ellipse
     Sint16  speedMode;
-    Sint16  reactionFrame;
-    Sint16  hitCooldownFrame;
+    Sint16  reactionTicks;    // ticks left raising its claws or hiding in its shell
+    Sint16  hitCooldownTicks; // ticks before it can knock the token again
 } SPRING_OBSTACLE;
 
 static inline void scIOSetBlendControl(Sint32 value)
@@ -326,9 +325,7 @@ const Uint32 *scGetExits(void)
     return TolbiSpringExits;
 }
 
-// Selects the actors of Tolbi Spring or of the Lucky Dice and Lucky
-
-// Wheels rooms.
+// Selects the actors of Tolbi Spring or of the Lucky Dice and Lucky Wheels rooms.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_TOLBI_SPRING)
@@ -448,7 +445,7 @@ const CUE *scGetCues(void)
     {
         return TolbiSpringCues;
     }
-    return StuccoRoomsCTriggers;
+    return StuccoRoomsCCues;
 }
 
 // The setup of both scenes, and what the attendants say when a game ends.
@@ -696,15 +693,15 @@ static void scTolbiSpringDrainSpring(void)
 // The Lucky Wheels attendant asks whether Isaac will use his Game Tickets, warns him when the bag
 // is full or nearly so, and sends him to the slot machine.
 //
-// spoken is 1 when the game has just ended with nothing won: she says `Too bad...` and offers
+// afterLosing is 1 when the game has just ended with nothing won: she says `Too bad...` and offers
 // another game, or says to come back with tickets.
-static void scStuccoRoomsCOfferLuckyWheels(Sint32 spoken)
+static void scStuccoRoomsCOfferLuckyWheels(Sint32 afterLosing)
 {
     Sint32 tickets = gmPartyInventoryCountItem(ITEM_GAME_TICKET);
     Sint32 room;
 
     fdActorSnapshot();
-    if (spoken == 0)
+    if (afterLosing == 0)
     {
         Sint32 message = MsgTolbiStepRightTry;
 
@@ -1113,11 +1110,11 @@ static Sint32 scStuccoRoomsCSelectLuckyWheelsPrize(Sint32 category)
 
     prevVariant = MainRoutineStateWork.holdings.wonPrizes[LUCKY_WHEELS_LAST_GIVEN + category];
 
-    variant     = (prevVariant + (Sint32)syRandomBelow(2) + 4) % 3;
+    variant     = (prevVariant + (Sint32)syRandomBelow(2) + 4) % LUCKY_WHEELS_ITEMS_PER_KIND;
 
     MainRoutineStateWork.holdings.wonPrizes[LUCKY_WHEELS_LAST_GIVEN + category] = variant;
 
-    return StuccoRoomsCLuckyWheelsPrizeItems[category * 3 + variant];
+    return StuccoRoomsCLuckyWheelsPrizeItems[category * LUCKY_WHEELS_ITEMS_PER_KIND + variant];
 }
 
 // Places the actor at the three coordinates and sets its facing, animation speed and colours.
@@ -1184,9 +1181,7 @@ static SPRING_TOSS_MOTION Toss ALIGNED(16);
 // What is tossed: a coin, or SPRING_TOSS_MEDAL for a Lucky Medal.
 static Sint32                  TossKind;
 
-// Three words nothing refers to.
-//
-// Removing them would move the obstacle state.
+// Unused: three words nothing reads or writes.
 static Sint32                  TossUnused[3] UNUSED;
 
 // The two crabs and two turtles moving in the spring.
@@ -1209,7 +1204,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
     FIXED               edgeInset;
     Sint32              motionStep;
     Sint32              speedMode;
-    Sint32              cycleFrame;
+    Sint32              phase;
     FIXED               minX;
     FIXED               maxX;
     FIXED               minZ;
@@ -1228,7 +1223,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
     }
 
     // Delay motion until the leader's launch animation has played.
-    if (toss->launchFrame > 31)
+    if (toss->launchTicks > 31)
     {
         toss->trail[0].x += toss->velocity.x;
         height            = toss->trail[0].y + toss->velocity.y;
@@ -1251,7 +1246,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 }
             }
 
-            if (toss->attractionFrame > 0)
+            if (toss->pullTicks > 0)
             {
                 Sint32 deltaX;
                 Sint32 deltaZ;
@@ -1267,7 +1262,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                     toss->velocity.x * SPRING_TOKEN_PULLED_DAMPING / SPRING_TOKEN_DAMPING_SCALE;
                 toss->velocity.z =
                     toss->velocity.z * SPRING_TOKEN_PULLED_DAMPING / SPRING_TOKEN_DAMPING_SCALE;
-                toss->attractionFrame = toss->attractionFrame - 1;
+                toss->pullTicks = toss->pullTicks - 1;
             }
             else
             {
@@ -1440,13 +1435,13 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
     {
         obstacle = &Obstacles[index];
 
-        if (obstacle->reactionFrame > 0)
+        if (obstacle->reactionTicks > 0)
         {
-            obstacle->reactionFrame = obstacle->reactionFrame - 1;
+            obstacle->reactionTicks = obstacle->reactionTicks - 1;
         }
-        if (obstacle->hitCooldownFrame > 0)
+        if (obstacle->hitCooldownTicks > 0)
         {
-            obstacle->hitCooldownFrame = obstacle->hitCooldownFrame - 1;
+            obstacle->hitCooldownTicks = obstacle->hitCooldownTicks - 1;
         }
 
         if (index <= 1)
@@ -1461,7 +1456,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             {
                 motionStep = motionStep * 3;
             }
-            if (obstacle->reactionFrame > 0)
+            if (obstacle->reactionTicks > 0)
             {
                 if (index == 0)
                 {
@@ -1531,7 +1526,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             {
                 motionStep = motionStep * 3;
             }
-            if (obstacle->reactionFrame > 0)
+            if (obstacle->reactionTicks > 0)
             {
                 fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 2),
                                        ANIM_TURTLE_HIDE);
@@ -1542,14 +1537,14 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                                        ANIM_TURTLE_SWIM);
                 obstacle->pos.x        = sySin(obstacle->heading) * 48 + toFIXED(112);
                 obstacle->pos.z        = syCos(obstacle->heading) * 40 + toFIXED(72);
-                cycleFrame             = (Uint16)obstacle->heading + motionStep;
-                obstacle->heading      = cycleFrame;
+                phase                  = (Uint16)obstacle->heading + motionStep;
+                obstacle->heading      = phase;
                 obstacle->pauseOrPhase = obstacle->pauseOrPhase + 1;
             }
         }
         else
         {
-            cycleFrame = obstacle->pauseOrPhase & 511;
+            phase      = obstacle->pauseOrPhase & 511;
             speedMode  = obstacle->speedMode;
             motionStep = TRIG_TURN / 1024;
             if (speedMode == 1)
@@ -1560,12 +1555,12 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             {
                 motionStep = motionStep * 3;
             }
-            if (obstacle->reactionFrame > 0)
+            if (obstacle->reactionTicks > 0)
             {
                 fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 3),
                                        ANIM_TURTLE_HIDE);
             }
-            else if (cycleFrame <= 383)
+            else if (phase <= 383)
             {
                 obstacle->pos.x   = sySin(obstacle->heading) * 52 + toFIXED(112);
                 obstacle->pos.z   = syCos(obstacle->heading) * 24 + toFIXED(72);
@@ -1582,7 +1577,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
         }
 
         // A nearby obstacle redirects the token and shortens its attraction time.
-        if (obstacle->hitCooldownFrame == 0 && toss->trail[0].y == 0)
+        if (obstacle->hitCooldownTicks == 0 && toss->trail[0].y == 0)
         {
             Sint32 deltaX;
             Sint32 deltaZ;
@@ -1591,7 +1586,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             deltaX          = FIXEDtoINT(obstacle->pos.x - toss->trail[0].x);
             deltaZ          = FIXEDtoINT(obstacle->pos.z - toss->trail[0].z);
             distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
-            if (distanceSquared <= 119 && toss->attractionFrame > 30)
+            if (distanceSquared <= 119 && toss->pullTicks > 30)
             {
                 FIXED  speed;
                 Sint32 nextMode;
@@ -1603,16 +1598,16 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                     {
                         if (toss->velocity.x < speed)
                         {
-                            toss->velocity.x      = speed;
-                            toss->attractionFrame = toss->attractionFrame - 100;
+                            toss->velocity.x = speed;
+                            toss->pullTicks  = toss->pullTicks - 100;
                         }
                     }
                     else
                     {
                         if (toss->velocity.x > -speed)
                         {
-                            toss->velocity.x      = -speed;
-                            toss->attractionFrame = toss->attractionFrame - 100;
+                            toss->velocity.x = -speed;
+                            toss->pullTicks  = toss->pullTicks - 100;
                         }
                     }
                 }
@@ -1621,16 +1616,16 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                     Sint32 distance;
 
                     // BUG: coincident positions leave a zero divisor below.
-                    distance              = sySquartIWRAM(distanceSquared);
-                    toss->velocity.x      = -deltaX * speed / distance;
-                    toss->velocity.z      = -deltaZ * speed / distance;
-                    toss->attractionFrame = toss->attractionFrame - 100;
+                    distance         = sySquartIWRAM(distanceSquared);
+                    toss->velocity.x = -deltaX * speed / distance;
+                    toss->velocity.z = -deltaZ * speed / distance;
+                    toss->pullTicks  = toss->pullTicks - 100;
                 }
                 sySoundPlay(SE_TOLBI_SPRING_OBSTACLE_HIT);
                 nextMode                   = (obstacle->speedMode + 1) % 3;
-                obstacle->reactionFrame    = 36;
+                obstacle->reactionTicks    = 36;
                 obstacle->speedMode        = nextMode;
-                obstacle->hitCooldownFrame = 30;
+                obstacle->hitCooldownTicks = 30;
             }
         }
 
@@ -1640,7 +1635,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE,
                                                 syVector3Coordinates(&obstacle->pos),
                                                 0,
-                                                TolbiSpringCrabFrames[obstacle->speedMode],
+                                                TolbiSpringCrabColors[obstacle->speedMode],
                                                 obstacle->speedMode * ANIM_STEP_NORMAL
                                                     + ANIM_STEP_NORMAL);
                 break;
@@ -1648,7 +1643,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 1,
                                                 syVector3Coordinates(&obstacle->pos),
                                                 0,
-                                                TolbiSpringCrabFrames[obstacle->speedMode],
+                                                TolbiSpringCrabColors[obstacle->speedMode],
                                                 obstacle->speedMode * ANIM_STEP_NORMAL
                                                     + ANIM_STEP_NORMAL);
                 break;
@@ -1656,7 +1651,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 2,
                                                 syVector3Coordinates(&obstacle->pos),
                                                 DEGtoANG(180) - obstacle->heading,
-                                                TolbiSpringCircleFrames[obstacle->speedMode],
+                                                TolbiSpringTurtleColors[obstacle->speedMode],
                                                 obstacle->speedMode * ANIM_STEP_NORMAL
                                                     + ANIM_STEP_NORMAL);
                 break;
@@ -1664,7 +1659,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 3,
                                                 syVector3Coordinates(&obstacle->pos),
                                                 TRIG_TURN - 1 - obstacle->heading,
-                                                TolbiSpringCircleFrames[obstacle->speedMode],
+                                                TolbiSpringTurtleColors[obstacle->speedMode],
                                                 obstacle->speedMode * ANIM_STEP_NORMAL
                                                     + ANIM_STEP_NORMAL);
                 break;
@@ -1735,9 +1730,9 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
         fdActorSelectAnimation(fdActorGet(TOLBI_SPRING_COIN_TRAIL(3)), ANIM_TOKEN_GLINT);
     }
 
-    if (toss->launchFrame != -1)
+    if (toss->launchTicks != -1)
     {
-        toss->launchFrame = toss->launchFrame + 1;
+        toss->launchTicks = toss->launchTicks + 1;
     }
 }
 
@@ -1752,10 +1747,10 @@ static void scTolbiSpringInitTossSimulation(void)
     SPRING_OBSTACLE    *obstacle;
     const Uint8        *pixelZ;
 
-    pixelX   = TolbiSpringActorPixelX;
+    pixelX   = TolbiSpringObstacleStartX;
     obstacle = Obstacles;
-    headings = TolbiSpringActorHeadings;
-    pixelZ   = TolbiSpringActorPixelZ;
+    headings = TolbiSpringObstacleStartHeadings;
+    pixelZ   = TolbiSpringObstacleStartZ;
 
     do
     {
@@ -1765,8 +1760,8 @@ static void scTolbiSpringInitTossSimulation(void)
         obstacle->heading          = *headings;
         obstacle->pauseOrPhase     = 0;
         obstacle->speedMode        = 0;
-        obstacle->reactionFrame    = 0;
-        obstacle->hitCooldownFrame = 0;
+        obstacle->reactionTicks    = 0;
+        obstacle->hitCooldownTicks = 0;
 
         obstacleIndex++;
         pixelX++;
@@ -1775,13 +1770,13 @@ static void scTolbiSpringInitTossSimulation(void)
         obstacle++;
     } while (obstacleIndex != 4);
 
-    toss->trail[0].x      = -toFIXED(30);
-    toss->trail[0].y      = 0;
-    toss->trail[0].z      = toFIXED(100);
-    toss->velocity.x      = 0;
-    toss->velocity.y      = 0;
-    toss->velocity.z      = 0;
-    toss->attractionFrame = 0;
+    toss->trail[0].x = -toFIXED(30);
+    toss->trail[0].y = 0;
+    toss->trail[0].z = toFIXED(100);
+    toss->velocity.x = 0;
+    toss->velocity.y = 0;
+    toss->velocity.z = 0;
+    toss->pullTicks  = 0;
 
     fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 2), ANIM_TURTLE_SWIM);
     fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 3), ANIM_TURTLE_SWIM);
@@ -1800,7 +1795,7 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
     toss->trail[3].y  = 0;
     TossKind          = tossKind;
     TossEnded         = 0;
-    toss->launchFrame = -1;
+    toss->launchTicks = -1;
     for (TossTick = 0;; TossTick++)
     {
         if (TossTick == 50)
@@ -1810,14 +1805,14 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
         if (TossTick == 16)
         {
             fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_LEADER_TOSS);
-            toss->launchFrame     = 0;
-            toss->velocity.x      = toFIXED(13) / 10;
-            toss->velocity.y      = toFIXED(4);
-            toss->velocity.z      = -toFIXED(2);
-            toss->trail[0].x      = toFIXED(120);
-            toss->trail[0].y      = toFIXED(16);
-            toss->trail[0].z      = toFIXED(152);
-            toss->attractionFrame = 300;
+            toss->launchTicks = 0;
+            toss->velocity.x  = toFIXED(13) / 10;
+            toss->velocity.y  = toFIXED(4);
+            toss->velocity.z  = -toFIXED(2);
+            toss->trail[0].x  = toFIXED(120);
+            toss->trail[0].y  = toFIXED(16);
+            toss->trail[0].z  = toFIXED(152);
+            toss->pullTicks   = 300;
             if (TossKind == SPRING_TOSS_MEDAL)
             {
                 fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_MEDAL_SHADOW),
@@ -1965,7 +1960,7 @@ const ACTOR_PLACE StuccoRoomsCActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-const CUE StuccoRoomsCTriggers[] = {
+const CUE StuccoRoomsCCues[] = {
     { CUE_EXIT, STUCCO_ROOMS_C_LUCKY_DICE_TO_TOLBI, CONDITION_ALWAYS,
       STUCCO_ROOMS_C_LUCKY_DICE_TO_TOLBI },
     { CUE_EXIT, STUCCO_ROOMS_C_LUCKY_WHEELS_TO_TOLBI, CONDITION_ALWAYS,
@@ -2015,8 +2010,9 @@ const CUE StuccoRoomsCTriggers[] = {
 
 const CUE TolbiSpringCues[] = {
     { CUE_EXIT, TOLBI_SPRING_TO_TOLBI, CONDITION_ALWAYS, TOLBI_SPRING_TO_TOLBI },
-    // XXX: TolbiSpringExits has no exit 2 and no entrance 2 is named; whether a metatile of the
-    // spring's map carries behavior 2 would settle what it was.
+    // XXX: TolbiSpringExits has no exit 2 and no entrance 2 is named, and no metatile of the
+    // spring's ground carries behavior 2; whether one on its other layers is meant to would settle
+    // what it was.
     { CUE_EXIT, 2, CONDITION_ALWAYS, 2 },
     { CUE_TALK, ACTOR_TOLBI_SPRING_MEDAL_SIGN, CONDITION_ALWAYS, MSGNO(MsgTolbiTossLuckyMedal) },
     { CUE_TALK, ACTOR_TOLBI_SPRING_COIN_SIGN, CONDITION_ALWAYS, MSGNO(MsgTolbiFaceAwayTolbi) },
@@ -2059,28 +2055,29 @@ const Uint16 TolbiSpringCoinPrizes[] = {
 
 // What Lucky Wheels wins, three items to each of its LUCKY_WHEELS_KINDS kinds.
 const Uint32 StuccoRoomsCLuckyWheelsPrizeItems[] = {
-    ITEM_MYTHRIL_SHIRT, ITEM_SILK_SHIRT, ITEM_RUNNING_SHIRT, ITEM_HYPER_BOOTS, ITEM_QUICK_BOOTS,
-    ITEM_FUR_BOOTS,
-    ITEM_ADEPT_RING, ITEM_WAR_RING, ITEM_SLEEP_RING, ITEM_POTION, ITEM_VIAL, ITEM_NUT,
+    ITEM_MYTHRIL_SHIRT, ITEM_SILK_SHIRT, ITEM_RUNNING_SHIRT,
+    ITEM_HYPER_BOOTS, ITEM_QUICK_BOOTS, ITEM_FUR_BOOTS,
+    ITEM_ADEPT_RING, ITEM_WAR_RING, ITEM_SLEEP_RING,
+    ITEM_POTION, ITEM_VIAL, ITEM_NUT,
     ITEM_WATER_OF_LIFE, ITEM_PSY_CRYSTAL, ITEM_ELIXIR,
 };
 
-// The crabs' animation for each speed, and the turtles'.
-const Uint8 TolbiSpringCrabFrames[] = {
-    0, 1, 9,
+// The crabs' colours at each speed, and the turtles'.
+const Uint8 TolbiSpringCrabColors[] = {
+    SPRITE_COLOR_NORMAL, SPRITE_COLOR_GRB, SPRITE_COLOR_BLUE_TINT,
 };
-const Uint8 TolbiSpringCircleFrames[] = {
-    0, 3, 4,
+const Uint8 TolbiSpringTurtleColors[] = {
+    SPRITE_COLOR_NORMAL, SPRITE_COLOR_BGR, SPRITE_COLOR_GBR,
 };
 
 // Where each obstacle starts, in pixels, and its heading.
-const Uint8 TolbiSpringActorPixelX[] = {
+const Uint8 TolbiSpringObstacleStartX[] = {
     80, 160, 80, 72,
 };
-const Uint8 TolbiSpringActorPixelZ[] = {
+const Uint8 TolbiSpringObstacleStartZ[] = {
     32, 104, 68, 72,
 };
-const Uint16 TolbiSpringActorHeadings[] = {
+const Uint16 TolbiSpringObstacleStartHeadings[] = {
     CRAB_HEADING_EAST, CRAB_HEADING_WEST, FACING_EAST, FACING_WEST,
 };
 // clang-format on

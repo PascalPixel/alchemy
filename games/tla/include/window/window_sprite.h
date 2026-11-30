@@ -33,7 +33,12 @@ typedef struct ICON_SPR
 
 struct WINDOW;
 
-Sint32 mnWindowSpriteCreateAbilityIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 resource);
+// Shows ability `abilityId`'s icon as a 16x16 sprite at (x, y) pixels of `window`.
+Sint32 mnWindowSpriteCreateAbilityIcon(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId);
+
+// OAM_DATA.matrix's bits for a sprite that is not affine: mirrored left to right, top to bottom.
+#define OAM_MIRROR_X 8
+#define OAM_MIRROR_Y 16
 
 // Attributes zero through two as the hardware lays them out in OAM, plus the halfword after them.
 typedef struct OAM_DATA
@@ -66,7 +71,7 @@ typedef struct QUEUED_SPR
 typedef struct WINDOW_SPR
 {
     struct WINDOW_SPR *next;          // the next sprite in its list
-    Sint8              kind;          // an WINDOW_SPR_KIND
+    Sint8              kind;          // a WINDOW_SPR_KIND
     Sint8              motion;        // its WINDOW_SPRITE_MOTION_ motion; 0 while free
     Uint16             x;             // screen pixels
     Uint16             y;             // screen pixels

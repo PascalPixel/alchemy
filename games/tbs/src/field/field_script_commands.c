@@ -460,13 +460,11 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
         }
         else
         {
-            // The distance in the XZ plane: dy is computed as in fdActorSetMoveTarget but not used
-            // for the distance.
+            // The distance in the XZ plane.
             dx       = (x - cameraActor->x.fixed) / toFIXED(1);
-            // LEFTOVER(template): this whole-pixel dy, overwritten below and
-            // * not used for the distance, as fdActorSetMoveTarget
-            // * (field_actor_motion.c) computes the same three whole-pixel deltas
-            // * and uses y's in its distance; as the line removed.
+            // LEFTOVER(template): this whole-pixel dy, overwritten below and not used for the
+            // distance, as fdActorSetMoveTarget (field_actor_motion.c) computes the same three
+            // whole-pixel deltas and uses y's in its distance; as the line removed.
             dy       = (y - cameraActor->y.fixed) / toFIXED(1);
             dz       = (z - cameraActor->z.fixed) / toFIXED(1);
             distance = toFIXED(sySquartIWRAM(dx * dx + dz * dz));
@@ -805,12 +803,12 @@ typedef enum SCRIPT_OPERAND_OPERATION
         }                                                                                          \
     }
 
-// The state value handlers, one for each entry of ACTOR_SCRIPT_VALUE (see
-// ActorScriptOperandHandlerTable in actor_script_operands.c); each names the actor field it
-// sets, adds to or compares.
+// The state value handlers, one for each SW_ value of ACTOR_SCRIPT_VALUE (see
+// ActorScriptOperandHandlerTable in actor_script_operands.c): each sets, adds to or compares the
+// actor field it is named for. The two addresses, the script and the sprite, add value * 4.
 SCRIPT_DEFINE_OPERAND_ADDRESS(fdActorScriptSetOrCompareScriptAddress, scriptAddr)
 
-// State value SW_CURSOR: sets, adds to or compares the script cursor.
+// SW_CURSOR: its add and compare take the cursor as a signed halfword.
 void fdActorScriptSetOrCompareCursor(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)
 {
     if (operation == SCRIPT_OPERAND_SET)
@@ -827,17 +825,13 @@ void fdActorScriptSetOrCompareCursor(SCRIPT_OPERANDS *operands, Sint32 operation
     }
 }
 
-// State value SW_FACING, and the values 2 and 4 either side of it, which
-// actor_script_operands.c points here too: sets, adds to or compares the actor's facing.
+// SW_FACING, which actor_script_operands.c also gives the values 2 and 4 either side of it.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareFacing, facing, Uint16)
-// State value SW_X: sets, adds to or compares the actor's x.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareX, x)
-// State value SW_Y: sets, adds to or compares the actor's y.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareY, y)
-// State value SW_Z: sets, adds to or compares the actor's z.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareZ, z)
 
-// State value SW_RADIUS: sets, adds to or compares the actor's radius.
+// SW_RADIUS: its compare takes value as a signed halfword.
 void fdActorScriptSetOrCompareRadius(SCRIPT_OPERANDS *state, Sint32 operation, Sint32 value)
 {
     if (operation == SCRIPT_OPERAND_SET)
@@ -853,74 +847,37 @@ void fdActorScriptSetOrCompareRadius(SCRIPT_OPERANDS *state, Sint32 operation, S
     state->conditionResult = state->radius == (Sint16)value;
 }
 
-// State value SW_SCALE_X: sets, adds to or compares the actor's horizontal scale.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareScaleX, scaleX)
-// State value SW_SCALE_Y, and the value 11 after it, which actor_script_operands.c points here
-// too: sets, adds to or compares the actor's vertical scale.
+// SW_SCALE_Y, which actor_script_operands.c also gives the value 11 after it.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareScaleY, scaleY)
-// State value SW_VELOCITY_X: sets, adds to or compares the actor's x velocity.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareVelocityX, velocityX)
-// State value SW_VELOCITY_Y: sets, adds to or compares the actor's y velocity.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareVelocityY, velocityY)
-// State value SW_VELOCITY_Z: sets, adds to or compares the actor's z velocity.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareVelocityZ, velocityZ)
-// State value SW_SPEED: sets, adds to or compares the actor's top speed.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareSpeedLimit, speedLimit)
-// State value SW_ACCELERATION: sets, adds to or compares the actor's acceleration.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareAcceleration, acceleration)
-// State value SW_TARGET_X: sets, adds to or compares the x the actor heads for.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareTargetX, targetX)
-// State value SW_TARGET_Y: sets, adds to or compares the y the actor heads for.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareTargetY, targetY)
-// State value SW_TARGET_Z: sets, adds to or compares the z the actor heads for.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareTargetZ, targetZ)
-// State value SW_BOUNCE: sets, adds to or compares the actor's bounce.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareBounce, bounce)
-// State value SW_GRAVITY: sets, adds to or compares the actor's gravity.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareGravity, gravity)
-// State value SW_GROUND: sets, adds to or compares the ground height under the actor.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareTerrainHeight, groundHeight)
-// State value SW_SCENE_WORD: sets, adds to or compares the actor's sceneWord, scene code's own
-// word.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareSceneWord, sceneWord)
-// State value SW_SPRITE: sets, adds to or compares the actor's sprite.
 SCRIPT_DEFINE_OPERAND_ADDRESS(fdActorScriptSetOrCompareSprite, sprite)
-// State value SW_SPRITE_KIND: sets, adds to or compares whether the actor draws no sprite, one or a
-// group.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSpriteStorageKind, spriteStorageKind, Uint8)
-// State value SW_MOTION: sets, adds to or compares the actor's motion flags.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareMotionFlags, motionFlags, Uint8)
-// State value SW_ARRIVAL: sets, adds to or compares the axis the actor's arrival is judged on.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareArrivalAxis, arrivalAxis, Uint8)
-// State value SW_RESULT: sets, adds to or compares the last comparison's result.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareComparisonResult, conditionResult, Uint8)
-// State value SW_SNAP: sets, adds to or compares whether the actor snaps to its target.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSnapToTarget, snapToTarget, Uint8)
-// State value SW_COLLISION: sets, adds to or compares the actor's collision flags.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareCollisionFlags, collisionFlags, Uint8)
-// State value SW_STEERING: sets, adds to or compares the actor's steering flags.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSteeringFlags, steeringFlags, Uint8)
-// State value SW_PAUSED: sets, adds to or compares whether the actor is paused.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrComparePaused, paused, Uint8)
-// State value SW_REPEAT: sets, adds to or compares the script's repeat count.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareRepeatCount, repeatCount, Uint8)
-
-// State value SW_WAIT: sets, adds to or compares the wait counter.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareWait, wait, Sint16)
-
-// State value SW_TIMER: sets, adds to or compares the actor's timer.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, timer, Sint16)
-// State value SW_USER_VALUE: sets, adds to or compares the actor's user value.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, userValue, Sint16)
-// State value SW_WATCHED_ACTOR: sets, adds to or compares the actor this one watches.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareWatchedActor, watchedActor)
-// State value SW_HOOK: sets, adds to or compares the actor's update function.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareUpdateAddress, update)
-// State value SW_SCENE_COUNTER: sets, adds to or compares the actor's sceneCount, scene code's own
-// counter.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCounter, sceneCount, Uint8)
-// State value SW_SCENE_BYTE: sets, adds to or compares the actor's sceneByte, scene code's own
-// byte.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneByte, sceneByte, Uint8)
 
 // Reads the two words after the command (a state value number and a value) and passes operation to

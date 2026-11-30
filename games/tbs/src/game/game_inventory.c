@@ -31,7 +31,6 @@ Sint32 gmItemIsCompatibleWithUnit(Sint32 unitId, Sint32 itemId)
 Sint32 gmItemGetEquipmentGroup(Sint32 itemId)
 {
     const ITEM_DEFINITION *item  = gmItemGetDirect(itemId);
-
     Sint32                 group = EQUIPMENT_GROUP_NONE;
 
     if (item->type == ITEM_TYPE_WEAPON)
@@ -272,7 +271,7 @@ Sint32 gmInventoryFindEquipped(Sint32 unitId, Sint32 type)
     return slot;
 }
 
-// Returns the definition of the unit's equipped item of `type`, or NULL. Nothing calls it by name.
+// Returns the definition of the unit's equipped item of `type`, or NULL.
 const ITEM_DEFINITION *gmInventoryGetEquippedDefinition(UNIT *unit, Sint32 type)
 {
     Sint32                 slot;
@@ -421,8 +420,8 @@ Sint32 gmInventoryRepair(Sint32 unitId, Sint32 slot)
     return 0;
 }
 
-// Returns how the ability an item uses picks its targets. Only stubs.s's bare stub reaches it;
-// nothing calls it by name.
+// Returns how the ability an item uses picks its targets. Only its unnamed slot in the stub table
+// (stubs.s) reaches it, and nothing calls it.
 Uint8 gmItemGetTargetMode(Sint32 itemId)
 {
     return gmAbilityGetDirect(gmItemGetDirect(itemId)->abilityId)->targetMode;
@@ -439,9 +438,7 @@ Sint32 gmRareItemStockAdjust(Sint32 index, Sint32 delta)
     if (index >= RARE_ITEM_STOCK_COUNT)
         return 0;
     value  = stock[index];
-
     value += delta;
-
     if (value < 0)
     {
         value = 0;

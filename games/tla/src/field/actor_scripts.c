@@ -5,8 +5,9 @@
 #include "field/actor_script.h"
 #include "field/sprite.h"
 
-// Each SC_CALL function takes the actor and returns nonzero to go on with the script this tick.
-// They take different views of the actor, so the declarations leave the parameters unspecified.
+// The SC_CALL functions these scripts run: each takes the actor and returns nonzero to go on with
+// the script this tick. They take different views of the actor, so the parameters are left
+// unspecified.
 Sint32       fdActorStepAngle();
 Sint32       fdActorClearSpriteAndCollisionFlags();
 Sint32       fdActorClearSpriteFlags();
@@ -27,10 +28,10 @@ const Sint32 PairTable[2] = {
     -1, -1,
 };
 
-// The pixels of an 8 by 8 tile (a pixel's row times 8 plus its column), one diagonal at a time from
-// the top left corner, each diagonal ended by -1; -4 follows the longest diagonal and -9 the last.
-// fdHeadingClose clears a diagonal of every tile each two ticks (fdHeadingWipeTilePixel) and tests
-// only for a negative entry and for -9; the last entry pads the table.
+// Unused, as fdHeadingClose is: the order the heading's closing wipe clears an 8 by 8 tile in, its
+// pixels (row times 8 plus column) a diagonal at a time from the top left corner, a diagonal every
+// two ticks. A negative entry ends each diagonal and -9 the last; -4 after the longest is read as
+// any other end, and the 0 after -9 is never reached.
 const Sint16 HeadingWipeSteps[80] = {
     0, -1,
     1, 8, -1,
@@ -147,7 +148,7 @@ const Sint32 MovementTypeWanderScript[] = {
     SC_END,
 };
 
-// MOVEMENT_TYPE_STAND: does nothing, as The Broken Seal's ActorIdleScript.
+// MOVEMENT_TYPE_STAND: the actor stands where it was placed.
 const Sint32 MovementTypeStandScript[] = {
     SC_END,
 };
@@ -208,35 +209,13 @@ const Sint32 MovementTypeWanderCloseScript[] = {
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 
-// MOVEMENT_TYPE_SQUASH: squashes and stretches, two bounces at a time, for ever.
+// MOVEMENT_TYPE_SQUASH: the actor bounces on the spot, squashing and stretching, for ever.
 const Sint32 MovementTypeSquashScript[] = {
     SC_LABEL(1),
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
-    SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
-    SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),
-    SC_WAIT(2),
-    SC_ADD(SW_SCALE_X, toFIXED(1) / 8),
-    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 16),
-    SC_WAIT(2),
-    SC_ADD(SW_SCALE_X, toFIXED(1) / 16),
-    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32),
-    SC_WAIT(2),
-    SC_ADD(SW_SCALE_X, toFIXED(1) / 16),
-    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32),
-    SC_WAIT(4),
-    SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),
-    SC_ADD(SW_SCALE_Y, toFIXED(1) / 8),
-    SC_WAIT(2),
-    SC_ADD(SW_SCALE_X, toFIXED(1) / 8),
-    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 16),
-    SC_WAIT(2),
-    SC_ADD(SW_SCALE_X, toFIXED(1) / 16),
-    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32),
-    SC_WAIT(2),
-    SC_ADD(SW_SCALE_X, toFIXED(1) / 16),
-    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32),
-    SC_WAIT(4),
+    SC_SQUASH_BOUNCE,
+    SC_SQUASH_BOUNCE,
     SC_LOOP(SC_FOREVER, SC_TO(1)),
 };
 

@@ -6,43 +6,35 @@
 // room is the way across to its west door. All three take the area name Crossbone Isle Cave. In the
 // order the party meets them:
 //
-// - The room of keys (SceneIdCrossboneIsleKeys), off the third floor: a
-//   pit full of square stone posts, with a walkway along its north wall.
-//   Four blue doors in a row along the walkway lead to four small rooms
-// with a chest each: 333 coins, the Fairy Ring, a Cookie and a Smoke Bomb, west
-//       to east. A red door on a ledge west of the pit is the way on to the
-//       floor's west door.
+// - The room of keys (SceneIdCrossboneIsleKeys), off the third floor: a pit full of square stone
+//   posts, with a walkway along its north wall. Four blue doors in a row along the walkway lead to
+//   four small rooms with a chest each: 333 coins, the Fairy Ring, a Cookie and a Smoke Bomb, west
+//   to east. A red door on a ledge west of the pit is the way on to the floor's west door.
 //
-//       Four Blue Keys lie on top of posts out of reach, and Catch pulls each
-//       one in. Walking up to a blue door with a Blue Key opens it and uses the
-//       key up. From the walkway in front of the fourth door Isaac can hop down
-//       onto the posts, and Reveal there shows a hidden post with the Red Key
-//       on it, which Catch takes too. The Red Key opens the red door the same
-//       way. The keys taken and the doors opened stay so on later visits.
+//   Four Blue Keys lie on top of posts out of reach, and Catch pulls each one in. Walking up to a
+//   blue door with a Blue Key opens it and uses the key up. From the walkway in front of the fourth
+//   door Isaac can hop down onto the posts, and Reveal there shows a hidden post with the Red Key
+//   on it, which Catch takes too. The Red Key opens the red door the same way. The keys taken and
+//   the doors opened stay so on later visits.
 //
-// - The statue room (SceneIdCrossboneIsleStatues), off the fourth floor: a
-//   dark hall where five statues of a robed woman stand in circles of light
-//   round braziers.
+// - The statue room (SceneIdCrossboneIsleStatues), off the fourth floor: a dark hall where five
+//   statues of a robed woman stand in circles of light round braziers.
 //
-//   The statue in the north-east, the one on the narrow walk in the west
-//   and the one in the middle each guard the few tiles in front of them.
-//   Stepping onto those tiles makes the statue glide onto Isaac with a thud
-//   and shove him back south, then glide home, unless Cloak hides him. The
-//   two statues in the alcoves on the south walkway near the east door
-// slide sideways to stay in front of Isaac as he walks past, so that he cannot
-//       get by them. Halt stops a statue where it is, and while Reveal lasts
-// the darkness lifts from the whole hall.
+//   The statue in the north-east, the one on the narrow walk in the west and the one in the middle
+//   each guard the few tiles in front of them. Stepping onto those tiles makes the statue glide
+//   onto Isaac with a thud and shove him back south, then glide home, unless Cloak hides him. The
+//   two statues in the alcoves on the south walkway near the east door slide sideways to stay in
+//   front of Isaac as he walks past, so that he cannot get by them. Halt stops a statue where it
+//   is, and while Reveal lasts the darkness lifts from the whole hall.
 //
-// - Bane's room (SceneIdCrossboneIsleBane), off the sixth floor, where
-//   Bane, a Venus Djinni, waits at the west end of the ledge along the back
-//   wall. Five stone pillars to push or shift with Move, the ladders and a
-//   puddle that Frost freezes into a pillar of ice make the way across the
+// - Bane's room (SceneIdCrossboneIsleBane), off the sixth floor, where Bane, a Venus Djinni, waits
+//   at the west end of the ledge along the back wall. Five stone pillars to push or shift with
+//   Move, the ladders and a puddle that Frost freezes into a pillar of ice make the way across the
 //   room. A chest on one pillar holds the Demon Axe.
 //
-//   The first two times Isaac comes near, Bane runs off along the room. The
-//   third time it flees to a ledge in the south-east with three spikes on
-//   it, and there it keeps running round the spikes away from him until
-//   Halt holds it still. Talked to while it is held, Bane joins the party.
+//   The first two times Isaac comes near, Bane runs off along the room. The third time it flees to
+//   a ledge in the south-east with three spikes on it, and there it keeps running round the spikes
+//   away from him until Halt holds it still. Talked to while it is held, Bane joins the party.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -85,7 +77,7 @@ extern Sint32         CrossboneIsleKeysIconTimer;
 
 static void scCrossboneIsleKeysPushFirstPillar(void);
 static void scCrossboneIsleKeysFollowSecondPillar(void);
-static void scCrossboneIsleKeysPosSecondPillarMarker(void);
+static void scCrossboneIsleKeysPlaceDemonAxeChestCue(void);
 static void scCrossboneIsleKeysInitKeys(void);
 static void scCrossboneIsleKeysInitStatues(void);
 static void scCrossboneIsleKeysInitBane(void);
@@ -294,8 +286,7 @@ enum
 // it is set, the chest's metatile at the top of the spiked channel, (45, 43), answers the Demon
 // Axe's examine cue.
 #define FLAG_CROSSBONE_ISLE_BANE_JUMPED_EAST_FROM_LADDER FLAG_SCENE_TEMP_07
-// The Move scripts of Bane's room's pillars also test FLAG_SCENE_TEMP_01 and 03 to 05, which
-// nothing sets. The statue room: a statue is after Isaac.
+// The statue room: a statue is after Isaac.
 #define FLAG_CROSSBONE_ISLE_STATUE_AFTER_LEADER          FLAG_SCENE_TEMP_20
 
 // Raises a script for the cue table to run on the next tick.
@@ -684,6 +675,24 @@ static void scCrossboneIsleKeysUseBlueKey(Sint32 doorIndex)
     gmPartyInventoryRemove(ITEM_BLUE_KEY);
 }
 
+// Pushing south for a moment on the walkway in front of the third or fourth blue door hops Isaac
+// down onto the stone post two metatiles south.
+static inline void scCrossboneIsleKeysHopOntoPostBelow(void)
+{
+    Sint16 *blockedSteps;
+    Sint32  resetSteps = 0;
+
+    if (fdActorGet(ACTOR_PARTY_LEADER)->facing == FACING_SOUTH)
+    {
+        blockedSteps = &FieldStateWork->blockedSteps;
+        if (*blockedSteps > FIELD_PUSH_TICKS)
+        {
+            fdTryJumpForward();
+            *blockedSteps = resetSteps;
+        }
+    }
+}
+
 // Walking up to the westmost blue door on the walkway along the pit's north wall, at metatile (13,
 // 43), opens it with a Blue Key, showing the chest with 333 coins behind it.
 static void scCrossboneIsleKeysOpenFirstBlueDoor(void)
@@ -705,19 +714,8 @@ static void scCrossboneIsleKeysOpenSecondBlueDoor(void)
 // metatiles south, at metatile (21, 45).
 static void scCrossboneIsleKeysOpenThirdBlueDoor(void)
 {
-    Sint16 *blockedSteps;
-    Sint32  resetSteps = 0;
-
     scCrossboneIsleKeysUseBlueKey(2);
-    if (fdActorGet(ACTOR_PARTY_LEADER)->facing == FACING_SOUTH)
-    {
-        blockedSteps = &FieldStateWork->blockedSteps;
-        if (*blockedSteps > FIELD_PUSH_TICKS)
-        {
-            fdTryJumpForward();
-            *blockedSteps = resetSteps;
-        }
-    }
+    scCrossboneIsleKeysHopOntoPostBelow();
 }
 
 // Walking up to the eastmost blue door on the walkway, at metatile (25, 43), opens it with a Blue
@@ -727,19 +725,8 @@ static void scCrossboneIsleKeysOpenThirdBlueDoor(void)
 // metatiles south, at metatile (25, 45), the way to where the Red Key is hidden.
 static void scCrossboneIsleKeysOpenFourthBlueDoor(void)
 {
-    Sint16 *blockedSteps;
-    Sint32  resetSteps = 0;
-
     scCrossboneIsleKeysUseBlueKey(3);
-    if (fdActorGet(ACTOR_PARTY_LEADER)->facing == FACING_SOUTH)
-    {
-        blockedSteps = &FieldStateWork->blockedSteps;
-        if (*blockedSteps > FIELD_PUSH_TICKS)
-        {
-            fdTryJumpForward();
-            *blockedSteps = resetSteps;
-        }
-    }
+    scCrossboneIsleKeysHopOntoPostBelow();
 }
 
 // Reveal in the room of keys shows a hidden stone post, with the Red Key on top, three metatiles
@@ -836,8 +823,8 @@ static void scCrossboneIsleKeysCheckFirstStatueCue(void)
 // The statue in the north-east of the statue room glides down onto Isaac when he steps onto the
 // tiles in front of it, with a thud, shoves him back south and glides home again.
 //
-// scCrossboneIsleKeysCheckFirstStatueCue raises it. Isaac is pushed 24 pixels south, and the statue
-// follows him FIRST_STATUE_FOLLOW_PIXELS pixels before it turns back.
+// scCrossboneIsleKeysCheckFirstStatueCue raises it. Isaac is pushed FIRST_STATUE_SHOVE_PIXELS
+// south, and the statue follows him FIRST_STATUE_FOLLOW_PIXELS before it turns back.
 static void scCrossboneIsleKeysFirstStatuePushesLeaderBack(void)
 {
     ACTOR *leader;
@@ -1218,7 +1205,7 @@ static void scCrossboneIsleKeysJumpEastOrPushFirstPillar(void)
 
 // Lays the low ledge in the north-west as it is with the first pillar gone, before the pillar's own
 // metatile is laid where it stands.
-static void scCrossboneIsleKeysRestoreFirstPillarTerrain(void)
+static void scCrossboneIsleKeysClearFirstPillarFromLedge(void)
 {
     fdMapGridCopyMetatileAttributes(EMPTY_GAP_COLUMN, EMPTY_GAP_ROW, 1, 1, 40, 42);
     fdMapGridCopyMetatileAttributes(EMPTY_GAP_COLUMN, EMPTY_GAP_ROW, 1, 1, 41, 42);
@@ -1230,7 +1217,7 @@ static void scCrossboneIsleKeysRestoreFirstPillarTerrain(void)
 
 // The first pillar stands in the gap's east metatile, at the foot of the west ladder, metatile (42,
 // 42): its top raises the ladder's foot to the low ledge's height.
-static void scCrossboneIsleKeysRestoreEastUnderfootMetatile(void)
+static void scCrossboneIsleKeysStandFirstPillarAtLadderFoot(void)
 {
     fdMapGridCopyMetatileAttributes(
         RAISED_LADDER_FOOT_COLUMN, RAISED_LADDER_FOOT_ROW, 1, 1, 42, 42);
@@ -1239,7 +1226,7 @@ static void scCrossboneIsleKeysRestoreEastUnderfootMetatile(void)
 
 // The first pillar stands in the middle of the gap, metatile (41, 42): its top is a square Isaac
 // can hop across.
-static void scCrossboneIsleKeysRestoreMiddleUnderfootMetatile(void)
+static void scCrossboneIsleKeysStandFirstPillarInGap(void)
 {
     // The hop square beside the gap, (44, 42).
     fdMapGridCopyMetatileAttributes(44, 42, 1, 1, 41, 42);
@@ -1248,7 +1235,7 @@ static void scCrossboneIsleKeysRestoreMiddleUnderfootMetatile(void)
 
 // The first pillar stands in the gap's west metatile, metatile (40, 42), its top level with the low
 // ledge, which it lengthens by a metatile.
-static void scCrossboneIsleKeysRestoreWestUnderfootMetatile(void)
+static void scCrossboneIsleKeysStandFirstPillarByLedge(void)
 {
     // The ledge's metatile east of the pillar's home, (39, 42).
     fdMapGridCopyMetatileAttributes(39, 42, 1, 1, 40, 42);
@@ -1273,19 +1260,19 @@ static void scCrossboneIsleKeysMoveFirstPillar(void)
     {
         fdActorGet(ACTOR_FIRST_PILLAR)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
     }
-    scCrossboneIsleKeysRestoreFirstPillarTerrain();
+    scCrossboneIsleKeysClearFirstPillarFromLedge();
     fdActorGet(ACTOR_FIRST_PILLAR)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     if (column == 40)
     {
-        scCrossboneIsleKeysRestoreWestUnderfootMetatile();
+        scCrossboneIsleKeysStandFirstPillarByLedge();
     }
     else if (column == 42)
     {
-        scCrossboneIsleKeysRestoreEastUnderfootMetatile();
+        scCrossboneIsleKeysStandFirstPillarAtLadderFoot();
     }
     else if (column == 41)
     {
-        scCrossboneIsleKeysRestoreMiddleUnderfootMetatile();
+        scCrossboneIsleKeysStandFirstPillarInGap();
     }
     else if (column == 39)
     {
@@ -1329,7 +1316,7 @@ static void scCrossboneIsleKeysPushFirstPillar(void)
         }
     }
 
-    scCrossboneIsleKeysRestoreFirstPillarTerrain();
+    scCrossboneIsleKeysClearFirstPillarFromLedge();
     scPushedActorAdvancePair();
     scCrossboneIsleKeysMoveFirstPillar();
 }
@@ -1348,7 +1335,7 @@ static void scCrossboneIsleKeysReleaseSecondPillarChest(void)
     {
         fdMapGridCopyMetatileAttributes(46, 43, 1, 1, 45, 43);
     }
-    scCrossboneIsleKeysPosSecondPillarMarker();
+    scCrossboneIsleKeysPlaceDemonAxeChestCue();
     gmFlagSet(FLAG_CROSSBONE_ISLE_BANE_CHEST_AT_LADDER);
 }
 
@@ -1378,7 +1365,7 @@ static void scCrossboneIsleKeysPushSecondPillar(void)
 
 // Lays the floor along the south of the south-west platform as it is with no pillar at either end,
 // metatiles (38, 55) and (42, 55).
-static void scCrossboneIsleKeysRestoreThirdPillarTerrain(void)
+static void scCrossboneIsleKeysClearThirdPillarFromFloor(void)
 {
     fdMapGridCopyMetatileAttributes(38, 56, 1, 1, 38, 55);
     fdMapGridCopyMetatileAttributes(42, 56, 1, 1, 42, 55);
@@ -1386,7 +1373,7 @@ static void scCrossboneIsleKeysRestoreThirdPillarTerrain(void)
 
 // The third pillar has come down at the west end of the floor below its platform, metatile (38,
 // 55): its top becomes a square Isaac can hop across.
-static void scCrossboneIsleKeysRestoreThirdPillarWestMetatile(void)
+static void scCrossboneIsleKeysStandThirdPillarWest(void)
 {
     fdMapGridCopyMetatileAttributes(40, 54, 1, 1, 38, 55);
     fdActorGet(ACTOR_THIRD_PILLAR)->motionFlags = 0;
@@ -1394,7 +1381,7 @@ static void scCrossboneIsleKeysRestoreThirdPillarWestMetatile(void)
 
 // The third pillar has come down at the east end of the floor below its platform, metatile (42,
 // 55): its top becomes a square Isaac can hop across.
-static void scCrossboneIsleKeysRestoreThirdPillarEastMetatile(void)
+static void scCrossboneIsleKeysStandThirdPillarEast(void)
 {
     fdMapGridCopyMetatileAttributes(40, 54, 1, 1, 42, 55);
     fdActorGet(ACTOR_THIRD_PILLAR)->motionFlags = 0;
@@ -1414,23 +1401,23 @@ static void scCrossboneIsleKeysMoveThirdPillar(void)
 
     if (!fdScriptGetFlag(FLAG_CROSSBONE_ISLE_THIRD_PILLAR_LOWERED) && heightMetatiles <= 2)
     {
-        scCrossboneIsleKeysRestoreThirdPillarWestMetatile();
+        scCrossboneIsleKeysStandThirdPillarWest();
         gmFlagSet(FLAG_CROSSBONE_ISLE_THIRD_PILLAR_LOWERED);
     }
     if (row == 55)
     {
         if (column == 42)
         {
-            scCrossboneIsleKeysRestoreThirdPillarEastMetatile();
+            scCrossboneIsleKeysStandThirdPillarEast();
         }
         if (column == 38)
         {
-            scCrossboneIsleKeysRestoreThirdPillarWestMetatile();
+            scCrossboneIsleKeysStandThirdPillarWest();
         }
     }
     else
     {
-        scCrossboneIsleKeysRestoreThirdPillarTerrain();
+        scCrossboneIsleKeysClearThirdPillarFromFloor();
     }
 }
 
@@ -1438,7 +1425,7 @@ static void scCrossboneIsleKeysMoveThirdPillar(void)
 // floor below it, pushes it a metatile.
 static void scCrossboneIsleKeysPushThirdPillar(void)
 {
-    scCrossboneIsleKeysRestoreThirdPillarTerrain();
+    scCrossboneIsleKeysClearThirdPillarFromFloor();
     scPushedActorAdvancePair();
     scCrossboneIsleKeysMoveThirdPillar();
 }
@@ -1462,7 +1449,7 @@ static void scCrossboneIsleKeysTouchThirdPillar(void)
 
 // Lays the row the fourth and fifth pillars are pushed along, metatiles (49..52, 55), as plain
 // floor.
-static void scCrossboneIsleKeysRestoreFourthAndFifthPillarTerrain(void)
+static void scCrossboneIsleKeysClearFourthAndFifthPillarRow(void)
 {
     fdMapGridCopyMetatileAttributes(48, 55, 1, 1, 49, 55);
     fdMapGridCopyMetatileAttributes(48, 55, 1, 1, 50, 55);
@@ -1472,12 +1459,12 @@ static void scCrossboneIsleKeysRestoreFourthAndFifthPillarTerrain(void)
 
 // Makes the tops of the fourth and fifth pillars squares Isaac can hop across, wherever along their
 // row they stand.
-static void scCrossboneIsleKeysRepaintFourthAndFifthPillarMetatiles(void)
+static void scCrossboneIsleKeysStandFourthAndFifthPillars(void)
 {
     ACTOR *pillar;
     Sint32 column;
 
-    scCrossboneIsleKeysRestoreFourthAndFifthPillarTerrain();
+    scCrossboneIsleKeysClearFourthAndFifthPillarRow();
 
     pillar = fdActorGet(ACTOR_FOURTH_PILLAR);
     column = pillar->x.fixed / toFIXED(16);
@@ -1491,7 +1478,7 @@ static void scCrossboneIsleKeysRepaintFourthAndFifthPillarMetatiles(void)
 // south row; its top stays a stepping stone.
 static void scCrossboneIsleKeysMoveFourthPillar(void)
 {
-    scCrossboneIsleKeysRepaintFourthAndFifthPillarMetatiles();
+    scCrossboneIsleKeysStandFourthAndFifthPillars();
 }
 
 // Walking into either of the two pillars by the east doorway of Bane's room pushes it along the
@@ -1500,7 +1487,7 @@ static void scCrossboneIsleKeysMoveFourthPillar(void)
 // The push moves whichever pillar Isaac walks into (scPushedActorAdvancePair).
 static void scCrossboneIsleKeysPushFourthOrFifthPillar(void)
 {
-    scCrossboneIsleKeysRestoreFourthAndFifthPillarTerrain();
+    scCrossboneIsleKeysClearFourthAndFifthPillarRow();
     scPushedActorAdvancePair();
     scCrossboneIsleKeysMoveFourthPillar();
 }
@@ -1509,14 +1496,14 @@ static void scCrossboneIsleKeysPushFourthOrFifthPillar(void)
 // south row; its top stays a stepping stone.
 static void scCrossboneIsleKeysMoveFifthPillar(void)
 {
-    scCrossboneIsleKeysRepaintFourthAndFifthPillarMetatiles();
+    scCrossboneIsleKeysStandFourthAndFifthPillars();
 }
 
 // Unused: the same push as scCrossboneIsleKeysPushFourthOrFifthPillar's, written for the fifth
 // pillar; nothing refers to it.
 UNUSED static void scCrossboneIsleKeysPushFifthPillar(void)
 {
-    scCrossboneIsleKeysRestoreFourthAndFifthPillarTerrain();
+    scCrossboneIsleKeysClearFourthAndFifthPillarRow();
     scPushedActorAdvancePair();
     scCrossboneIsleKeysMoveFifthPillar();
 }
@@ -1533,7 +1520,7 @@ static void scCrossboneIsleKeysFollowSecondPillar(void)
 }
 
 // Puts the Demon Axe chest's examine cue where the second pillar stands.
-static void scCrossboneIsleKeysPosSecondPillarMarker(void)
+static void scCrossboneIsleKeysPlaceDemonAxeChestCue(void)
 {
     ACTOR *frame = fdActorGet(ACTOR_SECOND_PILLAR);
 
@@ -1732,7 +1719,7 @@ static void scCrossboneIsleKeysInitBane(void)
 #endif
     fdActorGet(ACTOR_FOURTH_PILLAR)->motionFlags = 0;
     fdActorGet(ACTOR_FIFTH_PILLAR)->motionFlags  = 0;
-    scCrossboneIsleKeysRepaintFourthAndFifthPillarMetatiles();
+    scCrossboneIsleKeysStandFourthAndFifthPillars();
     if (gmFlagGet(FLAG_CROSSBONE_ISLE_BANE_PUDDLE_FROZEN) != 0)
     {
         scCrossboneIsleKeysFreezePuddle();
@@ -2020,129 +2007,93 @@ CUE CrossboneIsleStatuesCues[] = {
       FIND_ITEM(ITEM_PSY_CRYSTAL) },
     { CUE_TABLE_END },
 };
-// clang-format on
 
 CUE CrossboneIsleBaneCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_BANE_TO_CROSSBONE_ISLE_SIXTH_FLOOR_EAST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_BANE_TO_CROSSBONE_ISLE_SIXTH_FLOOR_WEST},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_THIRD_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysPushThirdPillar)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_FIRST_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysPushFirstPillar)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_SECOND_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysPushSecondPillar)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_FOURTH_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysPushFourthOrFifthPillar)},
+    { CUE_EXIT, 1, CONDITION_ALWAYS, CROSSBONE_ISLE_BANE_TO_CROSSBONE_ISLE_SIXTH_FLOOR_EAST },
+    { CUE_EXIT, 2, CONDITION_ALWAYS, CROSSBONE_ISLE_BANE_TO_CROSSBONE_ISLE_SIXTH_FLOOR_WEST },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BANE_THIRD_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysPushThirdPillar) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BANE_FIRST_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysPushFirstPillar) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BANE_SECOND_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysPushSecondPillar) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BANE_FOURTH_PILLAR, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysPushFourthOrFifthPillar) },
 #if BANE_WEST_OF_FIRST_PILLAR_OWN_CELL_BEHAVIOR
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_WEST_OF_FIRST_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysPushFirstPillar)},
+    { CUE_STEP | STEP_CUE_FLAG_WALKING,
+      METATILE_BEHAVIOR_BANE_WEST_OF_FIRST_PILLAR,
+      CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysPushFirstPillar) },
 #endif
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_THIRD_PILLAR_EDGE, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysTouchThirdPillar)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_LADDER, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysUseLadder)},
-    {CUE_STEP | STEP_CUE_FLAG_WALKING,
-     METATILE_BEHAVIOR_BANE_EAST_OF_FIRST_PILLAR, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysJumpEastOrPushFirstPillar)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_FIRST_ESCAPE, FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneFirstEscape)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_SECOND_ESCAPE, FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneSecondEscape)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_LAST_ESCAPE, FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneLastEscape)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST, FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 1,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 2,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 3,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 4,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 5,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 6,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 7,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 8,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 9,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 10,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_BANE_CORNER_FIRST + 11,
-     FLAG_DJINNI(DJINNI_BANE),
-     SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway)},
-    {CUE_TALK_HALTED, ACTOR_BANE, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleKeysBaneJoins)},
-    {PSYNERGY_ON_ACTOR(ABILITY_HALT),
-     ACTOR_BANE, CONDITION_ALWAYS,
-     SCRIPT_REF(scCrossboneIsleKeysHaltBane)},
-    {PSYNERGY_ON_ACTOR(ABILITY_FROST),
-     ACTOR_PUDDLE, FLAG_CROSSBONE_ISLE_BANE_PUDDLE_FROZEN,
-     SCRIPT_REF(scCrossboneIsleKeysFreezePuddle)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_FIRST_PILLAR, FLAG_SCENE_TEMP_01,
-     SCRIPT_REF(scCrossboneIsleKeysMoveFirstPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_SECOND_PILLAR, FLAG_CROSSBONE_ISLE_BANE_CHEST_AT_LADDER,
-     SCRIPT_REF(scCrossboneIsleKeysMoveSecondPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_THIRD_PILLAR, FLAG_SCENE_TEMP_03,
-     SCRIPT_REF(scCrossboneIsleKeysMoveThirdPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_FOURTH_PILLAR, FLAG_SCENE_TEMP_04,
-     SCRIPT_REF(scCrossboneIsleKeysMoveFourthPillar)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE),
-     ACTOR_FIFTH_PILLAR, FLAG_SCENE_TEMP_05,
-     SCRIPT_REF(scCrossboneIsleKeysMoveFifthPillar)},
-    {EXAMINE_CUE(EXAMINE_CHEST),
-     TREASURE_SPOT_BANE_666_COINS, FLAG_CROSSBONE_ISLE_BANE_666_COINS,
-     FIND_COINS(666)},
-    {EXAMINE_CUE(EXAMINE_CHEST),
-     TREASURE_SPOT_BANE_WATER_OF_LIFE, FLAG_CROSSBONE_ISLE_BANE_WATER_OF_LIFE,
-     FIND_ITEM(ITEM_WATER_OF_LIFE)},
-    {EXAMINE_CUE(EXAMINE_CHEST),
-     TREASURE_SPOT_BANE_ELIXIR, FLAG_CROSSBONE_ISLE_BANE_ELIXIR,
-     FIND_ITEM(ITEM_ELIXIR)},
-    {EXAMINE_CUE(EXAMINE_CHEST),
-     TREASURE_SPOT_DEMON_AXE, FLAG_CROSSBONE_ISLE_DEMON_AXE,
-     FIND_ITEM(ITEM_DEMON_AXE)},
-    {CUE_TABLE_END},
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BANE_THIRD_PILLAR_EDGE, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysTouchThirdPillar) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING, METATILE_BEHAVIOR_BANE_LADDER, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysUseLadder) },
+    { CUE_STEP | STEP_CUE_FLAG_WALKING,
+      METATILE_BEHAVIOR_BANE_EAST_OF_FIRST_PILLAR,
+      CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysJumpEastOrPushFirstPillar) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_FIRST_ESCAPE, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneFirstEscape) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_SECOND_ESCAPE, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneSecondEscape) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_LAST_ESCAPE, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneLastEscape) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 1, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 2, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 3, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 4, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 5, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 6, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 7, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 8, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 9, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 10, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_STEP, METATILE_BEHAVIOR_BANE_CORNER_FIRST + 11, FLAG_DJINNI(DJINNI_BANE),
+      SCRIPT_REF(scCrossboneIsleKeysBaneKeepsAway) },
+    { CUE_TALK_HALTED, ACTOR_BANE, CONDITION_ALWAYS, SCRIPT_REF(scCrossboneIsleKeysBaneJoins) },
+    { PSYNERGY_ON_ACTOR(ABILITY_HALT), ACTOR_BANE, CONDITION_ALWAYS,
+      SCRIPT_REF(scCrossboneIsleKeysHaltBane) },
+    { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE, FLAG_CROSSBONE_ISLE_BANE_PUDDLE_FROZEN,
+      SCRIPT_REF(scCrossboneIsleKeysFreezePuddle) },
+    // The Move rows of the first, third, fourth and fifth pillars test scene flags nothing sets.
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_PILLAR, FLAG_SCENE_TEMP_01,
+      SCRIPT_REF(scCrossboneIsleKeysMoveFirstPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE),
+      ACTOR_SECOND_PILLAR,
+      FLAG_CROSSBONE_ISLE_BANE_CHEST_AT_LADDER,
+      SCRIPT_REF(scCrossboneIsleKeysMoveSecondPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_THIRD_PILLAR, FLAG_SCENE_TEMP_03,
+      SCRIPT_REF(scCrossboneIsleKeysMoveThirdPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FOURTH_PILLAR, FLAG_SCENE_TEMP_04,
+      SCRIPT_REF(scCrossboneIsleKeysMoveFourthPillar) },
+    { PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIFTH_PILLAR, FLAG_SCENE_TEMP_05,
+      SCRIPT_REF(scCrossboneIsleKeysMoveFifthPillar) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_BANE_666_COINS, FLAG_CROSSBONE_ISLE_BANE_666_COINS,
+      FIND_COINS(666) },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      TREASURE_SPOT_BANE_WATER_OF_LIFE,
+      FLAG_CROSSBONE_ISLE_BANE_WATER_OF_LIFE,
+      FIND_ITEM(ITEM_WATER_OF_LIFE) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_BANE_ELIXIR, FLAG_CROSSBONE_ISLE_BANE_ELIXIR,
+      FIND_ITEM(ITEM_ELIXIR) },
+    { EXAMINE_CUE(EXAMINE_CHEST), TREASURE_SPOT_DEMON_AXE, FLAG_CROSSBONE_ISLE_DEMON_AXE,
+      FIND_ITEM(ITEM_DEMON_AXE) },
+    { CUE_TABLE_END },
 };
+// clang-format on
 
 // The column the third and fourth statues stand in as they slide to stay in front of Isaac; the
 // third entry is the fifth statue's, which nothing slides.

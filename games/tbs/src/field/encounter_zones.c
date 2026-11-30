@@ -87,9 +87,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 5,
-        // Ghost, Vermin, Wild Mushroom, Zombie, Bat, Slime, Skeleton and Will
-
-        // Head.
+        // Ghost, Vermin, Wild Mushroom, Zombie, Bat, Slime, Skeleton and Will Head.
         .formations = {31, 32, 33, 34, 35, 36, 37},
         .weights = {2, 2, 2, 2, 8, 5, 2},
     },
@@ -97,16 +95,14 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 5,
-        // Ghost, Vermin, Wild Mushroom, Zombie, Bat, Slime, Skeleton and Will
-
-        // Head.
+        // Ghost, Vermin, Wild Mushroom, Zombie, Bat, Slime, Skeleton and Will Head.
         .formations = {31, 32, 33, 34, 35, 36, 37},
         .weights = {2, 2, 5, 2, 8, 8, 14},
     },
     // ENCOUNTER_ZONE_SCRIPTED_VALE_VAULT
     {
-        // By slot, 0: Vermin; 1: Bat; 2: Wild Mushroom; 3: Vermin and Bat;
-        // 4: Mystery Woman and Mystery Man; 5: Bandit and Thief; 6: Zombie.
+        // By slot, 0: Vermin; 1: Bat; 2: Wild Mushroom; 3: Vermin and Bat; 4: Mystery Woman and
+        // Mystery Man; 5: Bandit and Thief; 6: Zombie.
         .formations = {1, 2, 3, 4, 5, 29, 28},
         .weights = {10, 10, 10, 10, 10, 10, 1},
     },
@@ -324,9 +320,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 38,
         .level = 11,
-        // Ooze, Mauler, Lizard Man, Mole, Spirit, Dirge, Skeleton and Bone
-
-        // Fighter.
+        // Ooze, Mauler, Lizard Man, Mole, Spirit, Dirge, Skeleton and Bone Fighter.
         .formations = {120, 121, 122, 123, 124, 125, 126, 127},
         .weights = {4, 4, 4, 8, 6, 4, 2, 1},
     },
@@ -334,9 +328,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 38,
         .level = 11,
-        // Ooze, Mauler, Lizard Man, Mole, Spirit, Dirge, Skeleton and Bone
-
-        // Fighter.
+        // Ooze, Mauler, Lizard Man, Mole, Spirit, Dirge, Skeleton and Bone Fighter.
         .formations = {120, 121, 122, 123, 124, 125, 126, 127},
         .weights = {1, 2, 2, 3, 6, 6, 3, 2},
     },
@@ -344,9 +336,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 38,
         .level = 11,
-        // Ooze, Mauler, Lizard Man, Mole, Spirit, Dirge, Skeleton and Bone
-
-        // Fighter.
+        // Ooze, Mauler, Lizard Man, Mole, Spirit, Dirge, Skeleton and Bone Fighter.
         .formations = {120, 121, 122, 123, 124, 125, 126, 127},
         .weights = {1, 1, 2, 3, 4, 4, 6, 8},
     },
@@ -395,9 +385,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 45,
         .level = 12,
-        // Dirge, Bone Fighter, Slime Beast, Ape, Tarantula, Calamar and Rat
-
-        // Fighter.
+        // Dirge, Bone Fighter, Slime Beast, Ape, Tarantula, Calamar and Rat Fighter.
         .formations = {148, 149, 150, 151, 152, 153, 154, 155},
         .weights = {6, 6, 4, 2, 1, 1, 1, 1},
     },
@@ -405,9 +393,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 45,
         .level = 13,
-        // Dirge, Bone Fighter, Slime Beast, Ape, Tarantula, Calamar and Rat
-
-        // Fighter.
+        // Dirge, Bone Fighter, Slime Beast, Ape, Tarantula, Calamar and Rat Fighter.
         .formations = {148, 149, 150, 151, 152, 153, 154, 155},
         .weights = {1, 1, 2, 4, 3, 4, 2, 2},
     },
@@ -416,9 +402,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 42,
         .level = 13,
-        // Dirge, Bone Fighter, Slime Beast, Ape, Tarantula, Calamar and Rat
-
-        // Fighter.
+        // Dirge, Bone Fighter, Slime Beast, Ape, Tarantula, Calamar and Rat Fighter.
         .formations = {148, 149, 150, 151, 152, 153, 154, 155},
         .weights = {1, 1, 2, 3, 4, 4, 8, 8},
     },
@@ -448,8 +432,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     },
     // ENCOUNTER_ZONE_SCRIPTED_MOGALL_ALTIN_LAMAKAN
     {
-        // By slot, 0: Ape; 1: Killer Ape; 2: Living Statue; 3: Hydros Statue; 4: Ant Lion;
-        // 5: Manticore.
+        // By slot, 0: Ape; 1: Killer Ape; 2: Living Statue; 3: Hydros Statue; 4: Ant Lion; 5:
+        // Manticore.
         .formations = {138, 139, 157, 158, 169, 170},
         .weights = {10, 10, 10, 10, 10, 10},
     },
@@ -505,9 +489,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 16,
-        // Fighter Bee, Death Cap, Ravager, Ghost Mage, Undead, Gargoyle and
-
-        // Cave Troll.
+        // Fighter Bee, Death Cap, Ravager, Ghost Mage, Undead, Gargoyle and Cave Troll.
         .formations = {201, 202, 203, 204, 205, 206, 207, 208},
         .weights = {8, 8, 8, 4, 4, 4, 2, 2},
     },
@@ -515,25 +497,23 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 40,
         .level = 16,
-        // Fighter Bee, Death Cap, Ravager, Ghost Mage, Undead, Gargoyle and
-
-        // Cave Troll.
+        // Fighter Bee, Death Cap, Ravager, Ghost Mage, Undead, Gargoyle and Cave Troll.
         .formations = {201, 202, 203, 204, 205, 206, 207, 208},
         .weights = {2, 2, 2, 4, 4, 4, 8, 8},
     },
     // ENCOUNTER_ZONE_TOLBI_SHIP
     {
         .level = 17,
-        // By slot, 0: Man o' War; 1: Lizard Fighter and Rabid Bat; 2: Virago and Man o' War;
-        // 3: Kraken.
+        // By slot, 0: Man o' War; 1: Lizard Fighter and Rabid Bat; 2: Virago and Man o' War; 3:
+        // Kraken.
         .formations = {210, 211, 212, 213},
         .weights = {10, 10, 10, 10},
     },
     // ENCOUNTER_ZONE_CROSSBONE_ISLE_FIRST_GUARDS
     {
         .level = 17,
-        // By slot, 0: Hobgoblin and Virago; 1: Grisly and Succubus; 2: Lich and Fiendish Ghoul;
-        // 3: Gryphon.
+        // By slot, 0: Hobgoblin and Virago; 1: Grisly and Succubus; 2: Lich and Fiendish Ghoul; 3:
+        // Gryphon.
         .formations = {291, 292, 293, 294},
         .weights = {10, 10, 10, 10},
     },
@@ -707,8 +687,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     // ENCOUNTER_ZONE_CROSSBONE_ISLE_LAST_GUARDS
     {
         .level = 17,
-        // By slot, 0: Lizard King, Harridan and Stone Soldier; 1: Chimera; 2: Earth Lizard;
-        // 3: Poison Toad and Thunder Lizard; 4: Cerebus; 5: Deadbeard.
+        // By slot, 0: Lizard King, Harridan and Stone Soldier; 1: Chimera; 2: Earth Lizard; 3:
+        // Poison Toad and Thunder Lizard; 4: Cerebus; 5: Deadbeard.
         .formations = {296, 297, 298, 300, 301, 302},
         .weights = {10, 10, 10, 10, 10, 10},
     },
@@ -716,9 +696,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 23,
-        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole
-
-        // Mage and Nightmare.
+        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole Mage and Nightmare.
         .formations = {310, 311, 312, 313, 314, 315, 316, 317},
         .weights = {6, 6, 6, 3, 3, 2, 2, 2},
     },
@@ -726,9 +704,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 24,
-        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole
-
-        // Mage and Nightmare.
+        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole Mage and Nightmare.
         .formations = {310, 311, 312, 313, 314, 315, 316, 317},
         .weights = {2, 3, 3, 6, 6, 3, 3, 3},
     },
@@ -736,9 +712,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 24,
-        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole
-
-        // Mage and Nightmare.
+        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole Mage and Nightmare.
         .formations = {310, 311, 312, 313, 314, 315, 316, 317},
         .weights = {1, 1, 2, 2, 2, 3, 3, 3},
     },
@@ -746,9 +720,7 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 24,
-        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole
-
-        // Mage and Nightmare.
+        // Cannibal Ghoul, Horned Ghost, Gnome Wizard, Earth Golem, Goblin, Mole Mage and Nightmare.
         .formations = {310, 311, 312, 313, 314, 315, 316, 317},
         .weights = {2, 2, 3, 3, 3, 6, 6, 6},
     },
@@ -774,9 +746,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 35,
         .level = 25,
-        // Gnome Wizard, Plated Rat, Skull Warrior, Willowisp, Orc Lord, Wild
-
-        // Gryphon, Ice Gargoyle, Nightmare, Manticore King and Chimera Mage.
+        // Gnome Wizard, Plated Rat, Skull Warrior, Willowisp, Orc Lord, Wild Gryphon, Ice Gargoyle,
+        // Nightmare, Manticore King and Chimera Mage.
         .formations = {328, 329, 330, 331, 332, 333, 334, 335},
         .weights = {6, 6, 6, 4, 4, 4, 2, 2},
     },
@@ -785,9 +756,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 35,
         .level = 25,
-        // Gnome Wizard, Plated Rat, Skull Warrior, Willowisp, Orc Lord, Wild
-
-        // Gryphon, Ice Gargoyle, Nightmare, Manticore King and Chimera Mage.
+        // Gnome Wizard, Plated Rat, Skull Warrior, Willowisp, Orc Lord, Wild Gryphon, Ice Gargoyle,
+        // Nightmare, Manticore King and Chimera Mage.
         .formations = {328, 329, 330, 331, 332, 333, 334, 335},
         .weights = {3, 3, 4, 6, 6, 4, 3, 3},
     },
@@ -795,9 +765,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 35,
         .level = 26,
-        // Gnome Wizard, Plated Rat, Skull Warrior, Willowisp, Orc Lord, Wild
-
-        // Gryphon, Ice Gargoyle, Nightmare, Manticore King and Chimera Mage.
+        // Gnome Wizard, Plated Rat, Skull Warrior, Willowisp, Orc Lord, Wild Gryphon, Ice Gargoyle,
+        // Nightmare, Manticore King and Chimera Mage.
         .formations = {328, 329, 330, 331, 332, 333, 334, 335},
         .weights = {3, 3, 3, 4, 4, 4, 6, 6},
     },
@@ -805,9 +774,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 34,
         .level = 27,
-        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera
-
-        // Mage, Fenrir, Recluse, Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
+        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera Mage, Fenrir, Recluse,
+        // Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
         .formations = {337, 338, 339, 340, 341, 342, 343, 344},
         .weights = {4, 4, 3, 3, 3, 3, 2, 2},
     },
@@ -816,9 +784,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 32,
         .level = 28,
-        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera
-
-        // Mage, Fenrir, Recluse, Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
+        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera Mage, Fenrir, Recluse,
+        // Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
         .formations = {337, 338, 339, 340, 341, 342, 343, 344},
         .weights = {3, 3, 4, 4, 3, 3, 2, 2},
     },
@@ -826,9 +793,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 29,
-        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera
-
-        // Mage, Fenrir, Recluse, Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
+        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera Mage, Fenrir, Recluse,
+        // Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
         .formations = {337, 338, 339, 340, 341, 342, 343, 344},
         .weights = {2, 2, 3, 3, 4, 4, 3, 3},
     },
@@ -836,9 +802,8 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     {
         .rate = 30,
         .level = 30,
-        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera
-
-        // Mage, Fenrir, Recluse, Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
+        // Wild Gryphon, Grand Golem, Manticore King, Skull Warrior, Chimera Mage, Fenrir, Recluse,
+        // Willowisp, Boulder Beast, Thunder Lizard and Ice Gargoyle.
         .formations = {337, 338, 339, 340, 341, 342, 343, 344},
         .weights = {2, 2, 2, 3, 3, 3, 4, 4},
     },
@@ -851,35 +816,31 @@ const ENCOUNTER_ZONE EncounterZones[] = {
     },
     // ENCOUNTER_ZONE_MIMIC
     {
-        // By slot, 0: Mimic; 1: Mimic; 2: Mimic; 3: Mimic; 4: Mimic; 5: Mimic; 6: Mimic; 7: Mimic.
+        // A Mimic in every slot.
         .formations = {350, 351, 352, 353, 354, 355, 356, 357},
         .weights = {10, 10, 10, 10, 10, 10, 10, 10},
     },
     // ENCOUNTER_ZONE_VENUS_DJINN
     {
-        // By slot, 0: Venus Djinni; 1: Venus Djinni; 2: Venus Djinni; 3: Venus Djinni;
-        // 4: Venus Djinni; 5: Venus Djinni; 6: Venus Djinni.
+        // A Venus Djinni in every slot.
         .formations = {360, 360, 360, 361, 361, 361, 362},
         .weights = {10, 10, 10, 10, 10, 10, 10},
     },
     // ENCOUNTER_ZONE_MERCURY_DJINN
     {
-        // By slot, 0: Mercury Djinni; 1: Mercury Djinni; 2: Mercury Djinni; 3: Mercury Djinni;
-        // 4: Mercury Djinni; 5: Mercury Djinni; 6: Mercury Djinni.
+        // A Mercury Djinni in every slot.
         .formations = {365, 365, 365, 366, 367, 367, 368},
         .weights = {10, 10, 10, 10, 10, 10, 10},
     },
     // ENCOUNTER_ZONE_MARS_DJINN
     {
-        // By slot, 0: Mars Djinni; 1: Mars Djinni; 2: Mars Djinni; 3: Mars Djinni; 4: Mars Djinni;
-        // 5: Mars Djinni; 6: Mars Djinni.
+        // A Mars Djinni in every slot.
         .formations = {371, 371, 372, 372, 372, 373, 373},
         .weights = {10, 10, 10, 10, 10, 10, 10},
     },
     // ENCOUNTER_ZONE_JUPITER_DJINN
     {
-        // By slot, 0: Jupiter Djinni; 1: Jupiter Djinni; 2: Jupiter Djinni; 3: Jupiter Djinni;
-        // 4: Jupiter Djinni; 5: Jupiter Djinni; 6: Jupiter Djinni.
+        // A Jupiter Djinni in every slot.
         .formations = {376, 376, 377, 377, 377, 378, 379},
         .weights = {10, 10, 10, 10, 10, 10, 10},
     },

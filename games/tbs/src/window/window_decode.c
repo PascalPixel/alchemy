@@ -17,8 +17,8 @@
 #define OPERAND_VALUE(stored)    ((stored) + (Uint32)(Uint16)-1)
 
 // Copies the unit name at `unitName` into `out`, each byte widened to a character code, through the
-// decoder's cursors nameBytes and nameOutput and its counter `i`. It is several statements, written
-// only as a case's own.
+// decoder's cursors nameBytes and nameOutput and its counter `i`. It is several statements, so it
+// is used only as a whole statement of a case.
 #define UNIT_NAME_WIDEN(out, unitName, i)                                                          \
     nameBytes  = (unitName);                                                                       \
     nameOutput = (out);                                                                            \
@@ -138,9 +138,9 @@ enum
     LAST_LETTER_SENTENCE_END = 2,
 };
 
-// mnMessageAppendArticleName copies a name into the decoded text at writePosition, as articleForm
-// asks, and returns the position after it. In a Japanese battle message the name is set off by a
-// space on each side, typed at the default line spacing with the spacing 8 after it.
+// mnMessageAppendArticleName copies a name into the decoded text at writePos, as articleForm asks,
+// and returns the position after it. In a Japanese battle message the name is set off by a space on
+// each side, typed at the default line spacing and followed by a line spacing of 8.
 
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH     \
     || LANGUAGE == LANGUAGE_ITALIAN
@@ -299,7 +299,7 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
             else
                 kind = ARTICLE_CLASS_A;
         }
-        p = table.text[kind & 7];
+        p = table.text[kind & ARTICLE_KIND_MASK];
         for (letterIndex = 0; letterIndex < ARTICLE_MAX_LETTERS; letterIndex++)
         {
             if ((letter = *p++) == 0)
@@ -341,12 +341,13 @@ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
 }
 #endif
 
-// What the decode flags of mnMessageSetDecodeFlags put between characters.
-#define ENTRY_NARROW_GAP TEXT_PAUSE_SHORT
-// With spacingAfter (English and Japanese): TEXT_MARK_VOICED after a kana or the first kanji
+// What the decode flags of mnMessageSetDecodeFlags put between characters. Halting speech pauses
+// before each one.
+#define HALTING_SPEECH_PAUSE TEXT_PAUSE_SHORT
+// With spacingAfter (English and Japanese), a voiced mark after a kana or the first kanji
 // (KANA_FIRST_CODE to KANJI_FIRST_CODE), other than the kana marks and the Japanese full stop,
 // comma and middle dot, unless the code after it is a kana mark.
-#define ENTRY_WIDE_GAP   TEXT_MARK_VOICED
+#define VOICED_SPEECH_MARK   TEXT_MARK_VOICED
 
 #if LANGUAGE == LANGUAGE_ENGLISH || LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH    \
     || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
@@ -504,7 +505,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                 if (state->haltingSpeech != 0)
 #    endif
                 {
-                    TEXT_APPEND(entry, writePos, ENTRY_NARROW_GAP);
+                    TEXT_APPEND(entry, writePos, HALTING_SPEECH_PAUSE);
                 }
 
 #    if LANGUAGE == LANGUAGE_ENGLISH
@@ -515,7 +516,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                     && prevCode != TEXT_JAPANESE_MIDDLE_DOT && prevCode != TEXT_JAPANESE_FULL_STOP
                     && prevCode != TEXT_JAPANESE_COMMA)
                 {
-                    TEXT_APPEND(entry, writePos, ENTRY_WIDE_GAP);
+                    TEXT_APPEND(entry, writePos, VOICED_SPEECH_MARK);
                 }
 
 #    endif
@@ -706,7 +707,8 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                             break;
 #    if LANGUAGE == LANGUAGE_GERMAN
                         case MESSAGE_LOCALIZED_WORD:
-                            // A counted noun, singular or plural, by its kind.
+                            // A counted noun, singular or plural, by its kind (the operand, held in
+                            // articleForm).
                             articleForm = decode(&reader) - 1;
                             for (nameBytes =
                                      LocalizedWordCountedNouns[(articleForm & 7) * 2 + plural];
@@ -890,10 +892,9 @@ extern __inline__ Uint32 mnMessageAppendArticleName(Sint32  inBattleMsg,
 
 // The Japanese mnMessageDecode: the European decoder's loop without its articles, plurals,
 // possessives, dashes, button icons and opening quotes. What only this one does: halting speech
-// breaks off with ・・・。 rather than
-// "...", a battle message doubles each space and ticks each name with spaces and line spacing codes
-// (mnMessageAppendArticleName above), and in battle the Mystery Man and Mystery Woman take their
-// names from MsgMysteryPersonName.
+// breaks off with ・・・。 rather than "...", a battle message doubles each space and sets off each
+// name with spaces and line spacing codes (mnMessageAppendArticleName above), and in battle the
+// Mystery Man and Mystery Woman take their names from MsgMysteryPersonName.
 Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
 {
     WIN_STATE     *state        = WINDOW_STATE;
@@ -982,7 +983,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                 if (state->haltingSpeech != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
                     && code != TEXT_MARK_SEMIVOICED)
                 {
-                    TEXT_APPEND(entry, writePos, ENTRY_NARROW_GAP);
+                    TEXT_APPEND(entry, writePos, HALTING_SPEECH_PAUSE);
                 }
                 if (state->spacingAfter != 0 && lineStart == 0 && code != TEXT_MARK_VOICED
                     && code != TEXT_MARK_SEMIVOICED && prevCode <= KANJI_FIRST_CODE
@@ -991,13 +992,12 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
                     && prevCode != TEXT_JAPANESE_MIDDLE_DOT && prevCode != TEXT_JAPANESE_FULL_STOP
                     && prevCode != TEXT_JAPANESE_COMMA)
                 {
-                    TEXT_APPEND(entry, writePos, ENTRY_WIDE_GAP);
+                    TEXT_APPEND(entry, writePos, VOICED_SPEECH_MARK);
                 }
                 // A character.
                 if (code >= TEXT_SPACE)
                 {
-                    // A battle message doubles each space. The ellipsis here is
-                    // ・・・。.
+                    // A battle message doubles each space. Halting speech breaks off with ・・・。.
                     if (inBattleMsg != 0 && code == ' ')
                     {
                         TEXT_APPEND(entry, writePos, code);
@@ -1141,3 +1141,5 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
 #undef BUTTON_ICON_FIRST_CODE
 #undef OPERAND_VALUE
 #undef UNIT_NAME_WIDEN
+#undef HALTING_SPEECH_PAUSE
+#undef VOICED_SPEECH_MARK

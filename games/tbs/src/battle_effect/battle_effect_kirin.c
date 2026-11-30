@@ -18,7 +18,8 @@
 #define KIRIN_HOOP_MOTES         64
 // The fire trail: the first of state->particles.
 #define KIRIN_TRAIL_MOTES        48
-// How far the column of fire blobs slides in, in pixels.
+// The fire blobs in the column that slides in, and how far it slides, in pixels.
+#define KIRIN_COLUMN_BLOBS       6
 #define KIRIN_BLOB_SLIDE_MAX     40
 // The motes a target bursts into, at PARTICLES[target * KIRIN_BURST_MOTES].
 #define KIRIN_BURST_MOTES        32
@@ -26,9 +27,9 @@
 #define KIRIN_BURSTS_FREED       10
 #define KIRIN_BURSTS_DRAWN       6
 
-// Over a scrolling forest Kirin bounds in through a hoop of light, trailing fire; then, unseen
-// behind the battle background, it charges across the targets, each bursting into motes as it
-// passes, and a wall of fire sweeps over them and leaves them black.
+// Over a scrolling forest Kirin bounds in through a hoop of light, trailing fire; then, behind the
+// battle background, it charges across the targets, each bursting into motes as it passes, and a
+// wall of fire sweeps over them and leaves them black.
 //
 // Abilities: Kirin.
 void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
@@ -50,7 +51,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     BATTLE_BACKGROUND_STATE *view;
     Sint32                   forestSpeed;
     Sint32                   bounce;
-    Sint32                   frame;
+    Sint32                   tick;
     Sint32                   i;
 
     canvas      = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
@@ -102,35 +103,35 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     REG_BG2CNT = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
 
     // The sweep: Kirin bounds in over the forest (A or B ends it).
-    for (frame = 0; frame != KIRIN_SWEEP_TICKS; frame++)
+    for (tick = 0; tick != KIRIN_SWEEP_TICKS; tick++)
     {
         bounce = 0;
-        if (frame == 0)
+        if (tick == 0)
         {
             sySoundPlayStub(SE_WHOOSH);
         }
-        if (frame == 26)
+        if (tick == 26)
         {
             sySoundPlayStub(SE_RUMBLE);
         }
-        if (frame == 40)
+        if (tick == 40)
         {
             sySoundPlayStub(SE_CAST);
         }
-        if (frame == 72)
+        if (tick == 72)
         {
             sySoundPlayStub(SE_CAST);
         }
-        if (frame == 104)
+        if (tick == 104)
         {
             sySoundPlayStub(SE_CAST);
         }
-        if ((PerRepeat & (KEY_A | KEY_B)) != 0 && frame > 16)
+        if ((PerRepeat & (KEY_A | KEY_B)) != 0 && tick > 16)
         {
             break;
         }
 
-        if (frame >= 24 && frame <= 55)
+        if (tick >= 24 && tick <= 55)
         {
             forestSpeed++;
         }
@@ -140,45 +141,45 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
         }
         // The forest scrolls the whole bound: this test and the one below are always true, as the
         // bound ends at KIRIN_SWEEP_TICKS (120).
-        if (frame <= 135)
+        if (tick <= 135)
         {
             BgScrollWork[1].x -= forestSpeed;
             scrolled          += forestSpeed;
         }
 
         // Kirin bounds in, the screen shaking at each landing, then lifts away to the left.
-        if (frame <= 149)
+        if (tick <= 149)
         {
             SPR_SCALE pair = sweepScale;
             Sint32    lift;
 
             lift = 0;
-            if (frame > 103)
+            if (tick > 103)
             {
-                lift = (frame - 104) * 16;
+                lift = (tick - 104) * 16;
             }
-            if (frame >= 8 && frame <= 31)
+            if (tick >= 8 && tick <= 31)
             {
                 kirinX = kirinX + forestSpeed - 8;
             }
-            if (frame > 7)
+            if (tick > 7)
             {
                 Sint32 height;
                 Sint32 angle;
 
                 height = KIRIN_LEAP_AWAY_HEIGHT;
-                if (frame <= 104)
+                if (tick <= 104)
                 {
                     height = KIRIN_BOUND_HEIGHT;
                 }
                 // A bound every 32 ticks: half a sine wave, repeated.
-                angle = (frame * (TRIG_TURN / 64) - DEGtoANG(45)) & TRIG_ANGLE_MASK;
+                angle = (tick * (TRIG_TURN / 64) - DEGtoANG(45)) & TRIG_ANGLE_MASK;
                 if (angle > DEGtoANG(180))
                 {
                     angle -= DEGtoANG(180);
                 }
                 bounce = FIXEDtoINT(sySin(angle) * height);
-                if ((frame & 31) == 8)
+                if ((tick & 31) == 8)
                 {
                     state->shakeFrame = 4;
                 }
@@ -194,10 +195,10 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
         }
 
         // A hoop of motes opens in front of Kirin.
-        if (frame <= 26)
+        if (tick <= 26)
         {
             Sint32 size  = scrolled + 4;
-            Sint32 count = frame * 8;
+            Sint32 count = tick * 8;
 
             if (size > MOTE_SIZE_MAX)
             {
@@ -220,18 +221,18 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        if (frame == 24)
+        if (tick == 24)
         {
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         }
-        if (frame == 28)
+        if (tick == 28)
         {
             REG_BG2CNT =
                 BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         }
 
         // Fire trails Kirin.
-        if (frame > 17)
+        if (tick > 17)
         {
             for (i = 0; i != KIRIN_TRAIL_MOTES; i++)
             {
@@ -265,15 +266,15 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
         }
 
         // A column of fire blobs slides left.
-        if (frame > 31)
+        if (tick > 31)
         {
-            Sint32 slide = (frame - 32) / 2;
+            Sint32 slide = (tick - 32) / 2;
 
             if (slide > KIRIN_BLOB_SLIDE_MAX)
             {
                 slide = KIRIN_BLOB_SLIDE_MAX;
             }
-            for (i = 0; i != 6; i++)
+            for (i = 0; i != KIRIN_COLUMN_BLOBS; i++)
                 blit(canvas,
                      state->sheet + (syRandom() & 3) * KIRIN_BLOB_BYTES,
                      120 - slide,
@@ -329,9 +330,9 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
             BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         REG_BLDALPHA = EFFECT_BLEND_ADD;
 
-        for (frame = 0; frame != KIRIN_CHARGE_TICKS; frame++)
+        for (tick = 0; tick != KIRIN_CHARGE_TICKS; tick++)
         {
-            if (frame <= 23)
+            if (tick <= 23)
             {
                 SPR_SCALE chargeScaleCopy = chargeScale;
                 Sint32    angle;
@@ -339,9 +340,9 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
 
                 chargeX -= 16;
                 // A bound every 16 ticks, the first higher.
-                if (frame <= 8)
+                if (tick <= 8)
                 {
-                    angle = frame * (TRIG_TURN / 32) + DEGtoANG(90);
+                    angle = tick * (TRIG_TURN / 32) + DEGtoANG(90);
                     if (angle > DEGtoANG(180))
                     {
                         angle -= DEGtoANG(180);
@@ -350,7 +351,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                 }
                 else
                 {
-                    angle = frame * (TRIG_TURN / 32) + DEGtoANG(90);
+                    angle = tick * (TRIG_TURN / 32) + DEGtoANG(90);
                     if (angle > DEGtoANG(180))
                     {
                         angle -= DEGtoANG(180);
@@ -368,16 +369,16 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                 }
             }
 
-            if (frame == 8)
+            if (tick == 8)
             {
                 state->shakeFrame = 8;
                 sySoundPlayStub(SE_CRASH);
             }
-            if (frame == 11)
+            if (tick == 11)
             {
                 sySoundPlayStub(SE_CRASH);
             }
-            if (frame == 46)
+            if (tick == 46)
             {
                 sySoundPlayStub(SE_KIRIN);
             }
@@ -420,7 +421,6 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
 
                 if (burst->variant > 0)
                 {
-                    // The mote's size.
                     Sint32 size = 3;
 
                     EFFECT_DRAW_MOTE(
@@ -431,14 +431,14 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                 }
             }
 
-            if (frame == 48)
+            if (tick == 48)
             {
                 sySoundPlayStub(SE_WHOOSH);
             }
             // The wall of fire slides off to the left and its smear dies away.
-            if (frame > 40)
+            if (tick > 40)
             {
-                Sint32 slide = (frame - 40) * 12;
+                Sint32 slide = (tick - 40) * 12;
 
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY, CANVAS_FADE_THREE_QUARTERS);
                 for (i = 0; i != ARRAY_COUNT(wallJitter); i++)
@@ -449,12 +449,12 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                          FIRE_BLOB_WIDTH,
                          FIRE_BLOB_HEIGHT);
             }
-            if (frame > 64)
+            if (tick > 64)
             {
                 state->transferMode = CANVAS_COPY_AND_FADE;
             }
             // Every target, burnt by the wall of fire, turns black.
-            if (frame == 58)
+            if (tick == 58)
             {
                 EFFECT_FOR_EACH_TARGET(i, state->args)
                 {
@@ -484,6 +484,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
 #undef KIRIN_CHARGE_LEAP_HEIGHT
 #undef KIRIN_HOOP_MOTES
 #undef KIRIN_TRAIL_MOTES
+#undef KIRIN_COLUMN_BLOBS
 #undef KIRIN_BLOB_SLIDE_MAX
 #undef KIRIN_BURST_MOTES
 #undef KIRIN_BURSTS_FREED

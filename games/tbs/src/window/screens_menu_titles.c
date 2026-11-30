@@ -1,4 +1,7 @@
-// Pictures and command icons loaded for the menus, and BG1's priority. Part of screens.c.
+// The pictures the menus show: the headings and command icons, with their bob and pulse, the range
+// icons of the battle lists, the page arrows, icons and portraits loaded into the VRAM cache, the
+// link battle timer's window, and the battle command row's icons on BG1 with its priority. Part of
+// screens.c.
 
 // A row of a command icon's 8x8 tiles, four across, as a sprite holds them.
 #define COMMAND_ICON_TILE_ROW_BYTES (4 * TILE_SIZE_8BPP)
@@ -47,14 +50,14 @@ WINDOW_SPR *mnTitleCreate(Sint32 picture, WINDOW *window, Sint32 x, Sint32 y)
 // every four ticks.
 void mnTitleBob(WINDOW_SPR *sprite)
 {
-    Sint32 value;
+    Sint32 y;
 
     // The VBlank interrupt counts FrameCount, so each sprite reads it afresh.
-    value = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
-    sprite->sprite.oam.y = value;
+    y = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
+    sprite->sprite.oam.y = y;
     sprite               = sprite->next;
-    value = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
-    sprite->sprite.oam.y = value;
+    y = (Uint8)sprite->y + MenuTitleBobOffsets[(*(volatile Uint32 *)&FrameCount >> 2) & 7];
+    sprite->sprite.oam.y = y;
 }
 
 // Decompresses command icon `icon` (a 32x32 picture of 256 colours, 1 KB) into VRAM slot `slot`,
@@ -99,14 +102,14 @@ WINDOW_SPR *mnCommandIconCreate(Sint32 icon, Sint32 remap, WINDOW *window, Sint3
 void mnWindowSpritePulse(WINDOW_SPR *sprite)
 {
     Sint32           scale = WindowSpritePulseScales[(FrameCount >> 1) & 7] / 256;
-    AFFINE_TRANSFORM effect;
+    AFFINE_TRANSFORM transform;
 
     if (sprite != 0)
     {
-        effect.scaleX                 = scale;
-        effect.scaleY                 = scale;
-        effect.angle                  = 0;
-        sprite->sprite.oam.matrix     = syOAMMatrixAllocateFromTransform(&effect);
+        transform.scaleX              = scale;
+        transform.scaleY              = scale;
+        transform.angle               = 0;
+        sprite->sprite.oam.matrix     = syOAMMatrixAllocateFromTransform(&transform);
         // Affine mode 3 doubles the sprite's box, so it moves up and left by 16 pixels (-16 in the
         // 16-bit x and 8-bit y) to keep its centre.
         sprite->sprite.oam.affineMode = 3;
@@ -123,10 +126,12 @@ void mnWindowSpritePulse(WINDOW_SPR *sprite)
 // The first of the range icons' BG tiles, which mnRangeIconDraw draws as tilemap entries.
 #define RANGE_ICON_FIRST_TILE    788
 
-// Builds the twelve range icons of the battle lists, which mnRangeIconDraw draws, as the 24 BG
-// tiles from RANGE_ICON_FIRST_TILE: icon n is a centre tile and an end tile, filled with
-// WINDOW_BACKGROUND_COLOR, then marked row by row by XOR with MenuBarPatternRows (its colour 5
-// turns the fill to colour 1).
+// Builds the twelve range icons the battle lists draw beside an ability (mnRangeIconDraw), each a
+// row of bars, as the 24 BG tiles from RANGE_ICON_FIRST_TILE: icon n is a centre tile and an end
+// tile, filled with WINDOW_BACKGROUND_COLOR, then marked row by row by XOR with MenuBarPatternRows
+// (its colour 5 turns the fill to colour 1). Pattern p of either set has 2p + 1 bars; the first set
+// steps them down from the tallest at the centre, the second draws them all one height, a row
+// shorter than that centre bar.
 UNREAD_RESULT mnRangeIconBuildTiles(void)
 {
     Uint32 *vram = (Uint32 *)(BG_CHAR_BLOCK(0) + RANGE_ICON_FIRST_TILE * TILE_SIZE_4BPP);
@@ -278,6 +283,7 @@ void mnGraphicsExpandVRAMTilesByColorTable(Uint16 *dest)
                 (Uint16 *)(BG_CHAR_BLOCK(0) + '0' * TILE_SIZE_4BPP + digit * TILE_SIZE_4BPP);
             Sint32 column;
 
+            // A tile is 16 halfwords of four pixels each.
             for (column = 0; column <= 15; column++)
             {
                 Uint32 packed   = *src++;
@@ -426,11 +432,11 @@ Sint32 mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon)
     ICON_TRANSFER *buf         = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     Uint16        *offsetTable = syResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
     Uint8        **encoded     = &buf->encoded;
-    void          *target      = (void *)((Uint32)offsetTable + offsetTable[icon]);
+    void          *packedIcon  = (void *)((Uint32)offsetTable + offsetTable[icon]);
     Sint32         result;
 
-    *encoded = target;
-    syDecompressByteLZ(target, buf);
+    *encoded = packedIcon;
+    syDecompressByteLZ(packedIcon, buf);
     result = syVRAMCacheReload(slotIndex, (Sint32)buf);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
@@ -443,12 +449,13 @@ Sint32 mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon)
 // A command icon as BG1 tiles: 32 by 32 pixels, 16 tiles of 256 colours.
 #define COMMAND_ICON_BG_TILES (COMMAND_ICON_BYTES / TILE_SIZE_8BPP)
 
-// Loads command icon `glyph` as 8bpp BG tiles into character block 1 from 64-byte tile `tile` on
-// (COMMAND_ICON_BG_TILES, 32x32), for the command row's BG1.
-void mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette, Sint32 glyph, Sint32 tile)
+// Loads command icon `icon` for the battle command row on BG1: COMMAND_ICON_BG_TILES 8bpp tiles in
+// character block 1 from tile `tile`, its colours given out from the BG colours the row's icons
+// share (`palette`, COMMAND_ICON_COLORS).
+void mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette, Sint32 icon, Sint32 tile)
 {
     ICON_TRANSFER *decoded;
-    Uint8         *font;
+    Uint8         *icons;
     Uint8         *remapped;
     Uint8         *src;
     Uint8         *dest;
@@ -456,8 +463,8 @@ void mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette, Sint32 glyph, Sint32
     Uint32         index;
 
     decoded          = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*decoded));
-    font             = syResourceGetTableEntry((Uint32)RESOURCE_COMMAND_ICONS);
-    decoded->encoded = font + ((Uint16 *)font)[glyph];
+    icons            = syResourceGetTableEntry((Uint32)RESOURCE_COMMAND_ICONS);
+    decoded->encoded = icons + ((Uint16 *)icons)[icon];
     syDecompressByteLZ(decoded->encoded, decoded);
     remapped = syHeapAllocate(COMMAND_ICON_BYTES);
     src      = decoded->input;

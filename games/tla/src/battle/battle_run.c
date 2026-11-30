@@ -8,6 +8,10 @@
 // curtain's a tick later, or the Doom Dragon's shattering opening's, so no tick shows it.
 #define BATTLE_ZOOM_BEFORE_OPENING 190
 
+// The camera's yaw as a battle starts, and as each turn's commands are chosen: about 56 degrees, a
+// little past YAW_PARTY_ACTION.
+#define YAW_TURN_START             (TRIG_TURN * 5 / 32)
+
 // With the front line down and someone living, sends the reserve members in to take the fallen
 // ones' places, as many as there are of both.
 void btPartySwapInReserves(void)
@@ -59,7 +63,7 @@ void btCameraCreate(void)
 
     SET_VECTOR(focus, 0, toFIXED(64), 0);
     SET_VECTOR(camera->eye, 0, toFIXED(180), toFIXED(64));
-    camera->yaw      = TRIG_TURN * 5 / 32;
+    camera->yaw      = YAW_TURN_START;
     camera->pitch    = TRIG_TURN * 5 / 16;
     camera->distance = toFIXED(256);
 }
@@ -97,9 +101,9 @@ void btChangeEnemyForm(Sint32 id)
     btObjectPut();
 }
 
-// Plays the Doom Dragon's form change effect for its formation value (FORMATION_DOOM_DRAGON_A to
-// _C) on the first enemy.
-void btPlayFormChange(Sint32 value)
+// Plays the Doom Dragon's form change effect on the first enemy, after the form of formationId
+// (FORMATION_DOOM_DRAGON_A to C) has fallen.
+void btPlayFormChange(Sint32 formationId)
 {
     BATTLE_PRESENTATION_STATE request;
 
@@ -111,7 +115,7 @@ void btPlayFormChange(Sint32 value)
     request.side        = 0;
     request.kind        = 0;
     request.variant     = 0;
-    btEffectRunFormChangeStub((BATTLE_PRESENTATION_STATE *)&request, value);
+    btEffectRunFormChangeStub((BATTLE_PRESENTATION_STATE *)&request, formationId);
 }
 
 // Returns the first of the Djinn tutorial's messages: the second set's (MsgDjinnGiveTutorialB)
@@ -283,7 +287,9 @@ Sint32 btRun(Sint32 enemyGroup)
             battle->partyStatus = PARTY_STATUS_SUMMONS;
         else
             battle->partyStatus = PARTY_STATUS_NO_SUMMONS;
-        background->targetYaw = TRIG_TURN * 5 / 32;
+        // The camera eases back to its starting yaw over 60 ticks, and the party status window is
+        // drawn with or without its Djinn column.
+        background->targetYaw = YAW_TURN_START;
         background->ticks     = 60;
         mnPartyStatusDrawStub(battle->partyStatus);
 
@@ -446,6 +452,7 @@ won:
     goto finished;
 
 aborted:
+    // The link broke, or no actions could be gathered.
     btClearSerialTransferPayload();
     sySuspendEvent(0);
     REG_DISPCNT = DISPCNT_MODE_1;
@@ -458,6 +465,7 @@ party_lost:
     if ((enemyGroup != FORMATION_KARST_AND_AGATIO_A && enemyGroup != FORMATION_KARST_AND_AGATIO_B)
         && enemyGroup != FORMATION_KARST_AND_AGATIO_VS_ISAAC)
     {
+        // "X goes down in defeat..." for a lone party member, else "X's party has been defeated!".
         if (enemyGroup != FORMATION_KARST_AND_AGATIO_C)
         {
             sySoundPlayStub(MUS_DEFEATED);

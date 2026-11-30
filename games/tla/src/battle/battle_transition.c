@@ -1,5 +1,6 @@
-// The battle's screen transitions: the mosaic fade to black, and the rows of tiles that close in,
-// with the HBlank scroll they run on. Part of battle.c.
+// How the screen goes into a battle: the mosaic fade to black, then the curtain that opens from the
+// middle of the screen as the camera swings round to the party, or the Doom Dragon's shattering
+// opening; and the zoomed background's maps and HBlank scroll they show. Part of battle.c.
 
 // The curtain's first tile in BG character block 1.
 #define TRANSITION_CURTAIN_FIRST_TILE 128
@@ -12,7 +13,8 @@
 #define TRANSITION_CURTAIN_LAST_ROW   20
 #define TRANSITION_OPEN_TICKS         80
 // The curtain's tile n in BG character block 1.
-#define CURTAIN_TILE(n)               (BG_CHAR_BLOCK(1) + (TRANSITION_CURTAIN_FIRST_TILE + (n)) * TILE_SIZE_4BPP)
+#define CURTAIN_TILE(n)                                                                            \
+    (BG_CHAR_BLOCK(1) + (TRANSITION_CURTAIN_FIRST_TILE + (n)) * TILE_SIZE_4BPP)
 // The closed curtain's colour, which fills its first tile.
 #define TRANSITION_CURTAIN_COLOR      3
 // Eight variants of the curtain's first tile, a new one every four ticks
@@ -182,21 +184,21 @@ void btTransitionAdvanceOpening(void)
     Sint32         scroll;
     BATTLE_CAMERA *camera;
     Uint32        *timer;
-    Uint32         frame;
+    Uint32         tick;
     Uint32         next;
 
     timer  = (Uint32 *)RamHeapSlots->battleEntryTimer;
-    frame  = *timer;
+    tick   = *timer;
     camera = (BATTLE_CAMERA *)RamHeapSlots->cameraState;
     // BG0's top band rolls down from tick 20 to tick 52.
-    scroll = 52 - frame;
+    scroll = 52 - tick;
     if (scroll > TRANSITION_BG0_BAND)
         scroll = TRANSITION_BG0_BAND;
     if (scroll < 0)
         scroll = 0;
     BgScrollWork[0].y = scroll;
-    if (frame <= TRANSITION_OPEN_TICKS)
-        camera->yaw = frame * TRANSITION_TURN_SPEED + TRANSITION_START_YAW;
+    if (tick <= TRANSITION_OPEN_TICKS)
+        camera->yaw = tick * TRANSITION_TURN_SPEED + TRANSITION_START_YAW;
     next = (*timer = *timer + 1);
     if (next <= TRANSITION_OPEN_TICKS)
     {
@@ -211,23 +213,23 @@ void btTransitionAdvanceOpening(void)
 void btTransitionDrawRows(void)
 {
     Uint32  column;
-    Sint32  transitionFrame;
+    Sint32  tick;
     Sint32  tileEntry;
     Uint32  tileRow;
     Uint16 *tilemap;
 
-    transitionFrame = *(Sint32 *)RamHeapSlots->battleEntryTimer;
-    if (transitionFrame >= 0 && transitionFrame < TRANSITION_OPEN_TICKS)
+    tick = *(Sint32 *)RamHeapSlots->battleEntryTimer;
+    if (tick >= 0 && tick < TRANSITION_OPEN_TICKS)
     {
-        tileEntry = (7 & transitionFrame) + TRANSITION_CURTAIN_ENTRY(1);
-        tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - transitionFrame / 8;
+        tileEntry = (7 & tick) + TRANSITION_CURTAIN_ENTRY(1);
+        tileRow   = TRANSITION_CURTAIN_MIDDLE_ROW - tick / 8;
         tilemap = (Uint16 *)BG_SCREEN_BLOCK(TRANSITION_CURTAIN_SCREEN) + tileRow * BG_SCREEN_WIDTH;
         for (column = 0; column != BG_SCREEN_WIDTH; column++)
             tilemap[column] = tileEntry;
 
         // The lower half: the same tile flipped vertically.
         tileEntry |= TILE_VFLIP;
-        tileRow    = transitionFrame / 8 + TRANSITION_CURTAIN_MIDDLE_ROW;
+        tileRow    = tick / 8 + TRANSITION_CURTAIN_MIDDLE_ROW;
         if (tileRow <= TRANSITION_CURTAIN_LAST_ROW)
         {
             tilemap =

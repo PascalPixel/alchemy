@@ -11,7 +11,7 @@ typedef enum LASH_PHASE
     LASH_HAND_GONE   = 4  // its sparkles die away
 } LASH_PHASE;
 
-// Event of the Lash on a rope: the hand trembles, takes the rope's end and rises away, scattering
+// Each tick of Lash on a rope: the hand trembles, takes the rope's end and rises away, scattering
 // sparkles all the while.
 void fdPsynergyUpdateLash(void)
 {
@@ -66,14 +66,14 @@ void fdPsynergyUpdateLash(void)
     {
         case LASH_HAND_SHAKES:
         {
-            Sint32 a = syRandom();
-            Sint32 b = syRandom();
-            Sint32 c, d;
+            Sint32 left  = syRandom();
+            Sint32 right = syRandom();
+            Sint32 up, down;
 
-            pos.x = scene->x + a * 3 - b * 3;
-            c     = syRandom();
-            d     = syRandom();
-            pos.y = scene->y + c * 3 - d * 3;
+            pos.x = scene->x + left * 3 - right * 3;
+            up    = syRandom();
+            down  = syRandom();
+            pos.y = scene->y + up * 3 - down * 3;
             pos.z = scene->z;
             fdActorSetPosAndResetMotionStub(actor, pos.x, pos.y, pos.z);
             if (state->timer == 20)
@@ -127,23 +127,22 @@ void fdPsynergyUpdateLash(void)
     state->timer++;
 }
 
-// Lash cast on a target: finds the rope's two ends (fdRopeFindById); with none, Lash runs as if
-// cast on nothing (enabled), else the field state keeps the rope and its ends. Then runs
-// fdPsynergyLash.
-void fdPsynergyLashOnTarget(Sint32 value)
+// Lash cast on a rope: finds the rope's two ends (fdRopeFindById); with none, Lash runs as if cast
+// on nothing, else the field state keeps the rope and its ends. Then runs fdPsynergyLash.
+void fdPsynergyLashOnTarget(Sint32 rope)
 {
     FIELD_STATE        *field = RamHeapSlots->fieldState;
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
     Sint32              second;
     Sint32              first;
 
-    if (fdRopeFindById(value, &first, &second))
+    if (fdRopeFindById(rope, &first, &second))
     {
         state->aimAhead = 1;
     }
     else
     {
-        field->targetY = value;
+        field->targetY = rope;
         field->targetZ = first;
         field->targetX = second;
     }

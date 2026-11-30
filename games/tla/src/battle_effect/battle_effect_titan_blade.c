@@ -33,7 +33,7 @@ void btEffectRunAcheronsGrief(BATTLE_EFFECT_PARM *args)
     ((PARTICLE *)(RamMapMetatileBuffer + TITAN_BLADE_DUST * sizeof(PARTICLE)))
 
 #define TITAN_BLADE_TICKS          102
-// The sword picture in the sprite sheet.
+// The sword's picture, this many bytes into the sprite sheet.
 #define TITAN_BLADE_SWORD_PICTURE  20000
 // Flashes scattered.
 #define TITAN_BLADE_FLASHES        32
@@ -129,13 +129,13 @@ void btEffectRunFallingSword(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // 32 flashes on rings, two pixels apart.
     for (i = 0; i != TITAN_BLADE_FLASHES; i++)
     {
-        PARTICLE *flash = &state->particles[i];
-        Sint32    scale = i * 2;
-        Sint32    angle = syRandom() & TRIG_ANGLE_MASK;
+        PARTICLE *flash  = &state->particles[i];
+        Sint32    radius = i * 2;
+        Sint32    angle  = syRandom() & TRIG_ANGLE_MASK;
 
-        flash->x        = sySin(angle) * scale;
-        flash->y        = -(syCos(angle) * scale);
-        flash->variant  = i / 2 + FLASH_LIFE;
+        flash->x         = sySin(angle) * radius;
+        flash->y         = -(syCos(angle) * radius);
+        flash->variant   = i / 2 + FLASH_LIFE;
     }
 
     for (i = 0; i != TITAN_BLADE_DUST; i++)

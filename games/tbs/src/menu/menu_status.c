@@ -183,7 +183,7 @@ Sint32 mnStatusScreenRun(void)
         menu->memberY[index] = MENU_MEMBER_Y;
     if (gmPartySumDjinnCountsStub(-1) != 0)
         mnDjinnFiguresInitTopRow(menu->selectorWindow, 0);
-    for (index = 0; index < 4; index++)
+    for (index = 0; index < ELEMENT_COUNT; index++)
     {
         menu->rowX[index] = STATUS_FIGURE_X(index);
         menu->rowY[index] = STATUS_FIGURE_ROW_Y;
@@ -340,7 +340,7 @@ Sint32 mnStatusScreenShowDjinnList(void)
     {
         Sint32 i;
 
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < ELEMENT_COUNT; i++)
         {
             menu->slotX[i]   = DJINN_LIST_FIGURE_X(i);
             menu->slotY[i]   = DJINN_LIST_FIGURE_Y;
@@ -385,7 +385,7 @@ Sint32 mnStatusScreenShowDjinnList(void)
     {
         Sint32 i;
 
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < ELEMENT_COUNT; i++)
         {
             menu->slotX[i] = STATUS_FIGURE_X(i);
             menu->slotY[i] = STATUS_FIGURE_ROW_Y;
@@ -399,8 +399,6 @@ Sint32 mnStatusScreenShowDjinnList(void)
     return 0;
 #endif
 }
-
-struct ITEM_MENU_STATE;
 
 // Lowers the party figures, then raises the currently selected party member.
 static __inline__ void mnStatusScreenSetSelectedMemberRow(STAT_SCREEN_STATE *menu,
@@ -433,7 +431,7 @@ Sint32 mnStatusScreenRunPartyRow(void)
     result      = 0;
     page        = menu->page;
     gmUnitGetStub(menu->memberIds[memberIndex]);
-    for (rowIndex = 0; rowIndex < 4; rowIndex++)
+    for (rowIndex = 0; rowIndex < ELEMENT_COUNT; rowIndex++)
     {
         menu->rowX[rowIndex] = STATUS_FIGURE_X(rowIndex);
         menu->rowY[rowIndex] = STATUS_FIGURE_ROW_Y;
@@ -689,7 +687,7 @@ Bool mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction)
 }
 
 // Sets up the Status menu's first screen: the cursor window with the party's figures, no other
-// windows yet, and an 8 by 2 cursor grid.
+// windows yet, and an 8 by 2 cursor grid. x, y, mode and columns are not used.
 void mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
 {
     STAT_SCREEN_STATE *menu;
@@ -709,8 +707,8 @@ void mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
 // Shows `member`'s status in the status window (0, 5, 30 by 15), opening it first with the party
 // member's portrait (kept as the state's statusCursor), the 32 entry icons (the chooser's Psynergy
 // icons) on the chooser page, and the eight status icon sprites; then draws the stats and statuses.
-// tick is not used.
-void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 frame)
+// page is not used.
+void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page)
 {
     Sint32             created;
     WINDOW            *window;
@@ -741,7 +739,10 @@ void mnStatusScreenShowMemberStatus(Sint32 member, Sint32 frame)
     mnStatusScreenDrawStatusPage(window, member, STATUS_PAGE_SUMMARY);
 }
 
-// The party member's status page.
+// The Status menu's status page for the chosen party member: on the left their statuses, on the
+// right their stats, a help line for the one under the cursor in the window above; Left and Right
+// change sides, Up and Down rows, L and R party member. Returns 1 for A (on to the Psynergy page),
+// -1 for B.
 Sint32 mnStatusScreenRunStatusPage(void)
 {
     STAT_SCREEN_STATE *menu;
@@ -769,7 +770,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
     // The help window covers the top of the screen.
     mnWindowUpdateOrCreate(&menu->helpWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
     syCloseEvent(mnPlacePartyFigures);
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < ELEMENT_COUNT; i++)
         menu->rowY[i] = STATUS_FIGURE_FULL_PAGE_ROW_Y;
     done = FALSE;
     mnCursorSlide(-10, 88);
@@ -900,7 +901,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
     mnWindowSpriteRedrawSavedRectStub(menu->helpWindow);
     mnWindowClearInteriorTilesStub(menu->statusWindow, 64, 56, 224, 96);
     sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < ELEMENT_COUNT; i++)
         menu->rowY[i] = STATUS_FIGURE_ROW_Y;
     mnStatusScreenHideStatusIcons();
     return result;
@@ -925,7 +926,7 @@ void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entr
         x     = 0;
         width = 5;
         count = 0;
-        for (index = 0; index <= 4; index++)
+        for (index = 0; index < CHARACTER_AILMENT_COUNT; index++)
         {
             if (entries[index] != 0)
             {
@@ -965,7 +966,7 @@ void mnStatusScreenDrawSelectionLabels(WINDOW *target, Sint32 selected, const Ui
     Sint32 labelCount = 0;
     Sint32 labelIndex;
 
-    for (labelIndex = 0; labelIndex <= 4; labelIndex++)
+    for (labelIndex = 0; labelIndex < CHARACTER_AILMENT_COUNT; labelIndex++)
     {
         if (entries[labelIndex] != 0)
         {
@@ -1131,7 +1132,7 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
         mnTextDrawMessageAsTilesStub(MsgPowerLabel, window, 64, (djinnRow + 3) * 8);
         mnTextDrawMessageAsTilesStub(MsgPowerLabel + 1, window, 64, (djinnRow + 4) * 8);
     }
-    for (i = 0; i <= 3; i++)
+    for (i = 0; i < ELEMENT_COUNT; i++)
     {
         if (hasDjinn)
             mnTextDrawNumberInWindowStub(
@@ -1227,9 +1228,9 @@ void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 memberId, Sint32 flags)
     mnTextDrawNumberInWindowStub(unit->luck, STATUS_STAT_DIGITS, window, STATUS_STAT_X, 24);
 }
 
-// Fills ailments[0..4] (UNIT_STAT) with party member memberId's statuses: down (only when requested
-// is 1), poison or venom, curse and haunt.
-Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId)
+// Fills ailments (indexed by UNIT_STAT) with party member memberId's statuses: down (only when
+// includeDown is 1), poison or venom, curse and haunt. Returns how many they have.
+Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 includeDown, Sint32 memberId)
 {
     UNIT  *unit;
     Sint32 ailmentIndex;
@@ -1241,9 +1242,9 @@ Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memb
         ailments[ailmentIndex] = 0;
 
     count = 0;
-    if (unit->hp == 0 && requested == 1)
+    if (unit->hp == 0 && includeDown == 1)
     {
-        ailments[CHARACTER_DOWN] = requested;
+        ailments[CHARACTER_DOWN] = includeDown;
         count                    = 1;
     }
 
@@ -1274,7 +1275,7 @@ Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memb
 // STATUS_EQUIP_PAGE_SIZE items to a page.
 Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 index)
 {
-    Sint32           unitBits;
+    Sint32           unit;
     ITEM_MENU_STATE *menu = MenuState;
     Sint32           itemCount;
     Sint32           row;
@@ -1282,7 +1283,7 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 index)
     Sint32           pageCount;
     Sint32           selected;
 
-    unitBits  = (Sint32)gmUnitGetStub(menu->sideMember[index]);
+    unit      = (Sint32)gmUnitGetStub(menu->sideMember[index]);
     itemCount = menu->itemCount;
     selected  = menu->selectedIndexByMember[menu->sideMember[index]];
     if ((selected + 1) > itemCount)
@@ -1300,7 +1301,7 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 index)
     {
         pageCount++;
     }
-    result->memberState   = unitBits;
+    result->memberState   = unit;
     result->page          = page;
     result->pageCount     = pageCount;
     result->row           = row;
@@ -1610,7 +1611,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     mnWindowUpdateOrCreate(&menu->infoWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
     // slotY is STAT_SCREEN_STATE's rowY: the four Djinn figures go above the screen while this page
     // is up, until the party member row or the status page puts them back.
-    for (iconIndex = 0; iconIndex < 4; iconIndex++)
+    for (iconIndex = 0; iconIndex < ELEMENT_COUNT; iconIndex++)
         menu->slotY[iconIndex] = STATUS_FIGURE_ABOVE_SCREEN_Y;
     {
         Sint32       depth = OAM_DEPTH_WINDOW + 5;
@@ -2365,7 +2366,7 @@ void mnStatusScreenShowStatusIcons(const Uint8 *flags)
 
     menu = MenuState;
     mnStatusScreenHideStatusIcons();
-    for (index = 0, slot = menu->statusIcons, shown = 0; index <= 4; index++)
+    for (index = 0, slot = menu->statusIcons, shown = 0; index < CHARACTER_AILMENT_COUNT; index++)
     {
         entry = *slot++;
         if (entry != 0 && flags[index] != 0)
@@ -2386,7 +2387,7 @@ void mnStatusScreenHideStatusIcons(void)
     ITEM_MENU_STATE *menu = MenuState;
     Sint32           index;
 
-    for (index = 0; index < 5; index++)
+    for (index = 0; index < CHARACTER_AILMENT_COUNT; index++)
     {
         WINDOW_SPR *object = menu->statusIcons[index];
 
@@ -2407,7 +2408,7 @@ Sint32 mnStatusScreenLoadStatusIcons(const Uint8 *enabled)
     ITEM_MENU_STATE *menu = MenuState;
     Sint32           index;
 
-    for (index = 0; index <= 4; index++)
+    for (index = 0; index < CHARACTER_AILMENT_COUNT; index++)
     {
         if (enabled[index] != 0)
         {

@@ -675,8 +675,8 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                     // attribute 2.
                     {
                         Sint32 b                    = object->attribute.bytes[1];
-                        Uint8  x                    = b & -13;
-                        x                          |= 4;
+                        Uint8  x                    = b & ~0x0c;
+                        x                          |= 0x04;
                         object->attribute.bytes[1]  = x;
                     }
                     syWordsCopy((void *)OBJ_TILES(object), src, OBJ_32X32_4BPP_BYTES);

@@ -1083,7 +1083,7 @@ static void scAltinScareOffBeast(void)
 
 // The cook from Xian paces between his pots, nodding over each.
 Sint32 CottageRoomsDCookScript[] = {
-    SC_ADD(SW_COLLISION, 128),
+    SC_ADD(SW_COLLISION, ACTOR_BLOCKED_BY_SOLID),
     SC_SPEED(2.4),
     SC_ACCELERATION(1.2),
     SC_LABEL(1),

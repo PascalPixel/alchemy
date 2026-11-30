@@ -1,7 +1,7 @@
 // Imil Falls Cave, the little cave behind Imil's frozen falls, and Fuchin Falls Cave, the grotto
 // behind the waterfall at Fuchin Temple where Master Nyunpa sends the party for its test.
 //
-// Imil Falls Cave (`SceneIdImilFallsCave`) is reached by sliding across Imil's frozen river to the
+// Imil Falls Cave (SceneIdImilFallsCave) is reached by sliding across Imil's frozen river to the
 // cave mouth at the foot of the falls. Inside, Isaac walks up a strip of ice to Fever, a Mars
 // Djinni, which joins the party without a fight. Retreat does not work in the cave, and the doorway
 // at the bottom of the ice leads back out to Imil.
@@ -16,37 +16,32 @@
 //
 // In the order the player meets them:
 //
-// - The first room (`SceneIdFuchinFallsCaveEntrance`), behind the falls. On
-//   the south shore a tablet reads "The dragon's flame illuminates the path
-// of truth in darkness." The crosswise log on the right floats north to the
-//       ledge with a chest, which is a Mimic. The one on the left floats north
-// to the ledge below the room's north half, a pool of stumps that Isaac hops
-//       across to the doorway in its north-east corner. An upright log at the
-//       pool's west bank ferries Isaac to the east bank and back.
-// - The room of the Dragon's Eye (`SceneIdFuchinFallsCaveDragonsEye`), with
-//   an upright log, two crosswise logs in a long channel and a small pool
-// in its south-west corner. Stairs down from its west ledge lead to a round
-//       chamber where the Dragon's Eye lies on a little table.
-// - The dragon statue's room (`SceneIdFuchinFallsCaveDragonStatue`), up the
-//   stairs at that room's north-west. Its northern half is dark and blue,
-// its floor a field of spikes with an eyeless stone dragon in the north-east
-//       corner, and a tablet in its southern half reads "Rays of light give
-// birth to shadows, revealing the way." Using the Dragon's Eye on the statue makes the dragon
-// breathe fire, lights the room and shows the shadow of a hidden path across the spikes. The path
-// leads to two doorways in the north wall.
-// - The room of the Arctic Blade (`SceneIdFuchinFallsCaveArcticBlade`), down
-//   the stairs at the west of the dragon statue's room. In its north half a
-//   crosswise log and an upright log cross a pool to the chest of the
-// Arctic Blade. In its south half an upright log carries Isaac east across a pool to the way back
-// to the first room's west bank.
-// - Zephyr's room (`SceneIdFuchinFallsCaveZephyr`), through the doorway at
-//   the first room's east bank. Zephyr, a Jupiter Djinni, waits on a ledge
-// on its east side and fights when spoken to. Its doorway in the north leads to
-//       the south end of the Dragon's Eye room.
-// - The room of Ki (`SceneIdFuchinFallsCaveOrbOfForce`), through the
-//   doorways the hidden path leads to. A tablet reads "The secret of Ki
-// shall be revealed to the disciples of truth.", and the chest beside it holds the Orb of Force
-// (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND), which ends the test.
+// - The first room (SceneIdFuchinFallsCaveEntrance), behind the falls. On the south shore a tablet
+//   reads "The dragon's flame illuminates the path of truth in darkness." The crosswise log on the
+//   right floats north to the ledge with a chest, which is a Mimic. The one on the left floats
+//   north to the ledge below the room's north half, a pool of stumps that Isaac hops across to the
+//   doorway in its north-east corner. An upright log at the pool's west bank ferries Isaac to the
+//   east bank and back.
+// - The room of the Dragon's Eye (SceneIdFuchinFallsCaveDragonsEye), with an upright log, two
+//   crosswise logs in a long channel and a small pool in its south-west corner. Stairs down from
+//   its west ledge lead to a round chamber where the Dragon's Eye lies on a little table.
+// - The dragon statue's room (SceneIdFuchinFallsCaveDragonStatue), up the stairs at that room's
+//   north-west. Its northern half is dark and blue, its floor a field of spikes with an eyeless
+//   stone dragon in the north-east corner, and a tablet in its southern half reads "Rays of light
+//   give birth to shadows, revealing the way." Using the Dragon's Eye on the statue makes the
+//   dragon breathe fire, lights the room and shows the shadow of a hidden path across the spikes,
+//   to two doorways in the north wall.
+// - The room of the Arctic Blade (SceneIdFuchinFallsCaveArcticBlade), down the stairs at the west
+//   of the dragon statue's room. In its north half a crosswise log and an upright log cross a pool
+//   to the chest of the Arctic Blade. In its south half an upright log carries Isaac east across a
+//   pool to the way back to the first room's west bank.
+// - Zephyr's room (SceneIdFuchinFallsCaveZephyr), through the doorway at the first room's east
+//   bank. Zephyr, a Jupiter Djinni, waits on a ledge on its east side and fights when spoken to.
+//   Its doorway in the north leads to the south end of the Dragon's Eye room.
+// - The room of Ki (SceneIdFuchinFallsCaveOrbOfForce), through the doorways the hidden path leads
+//   to. A tablet reads "The secret of Ki shall be revealed to the disciples of truth.", and the
+//   chest beside it holds the Orb of Force (FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND), which ends the
+//   test.
 //
 // Each log's place is an area temp flag named beside the includes, and each room's rebuild function
 // puts its logs where their flags say. It also rewrites the metatiles of every log's run, copied
@@ -244,7 +239,11 @@ enum
     // The dragon statue's room: the tablet in the south half, metatile (15, 29).
     METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGON_ROOM_TABLET                     = 19,
     // The dragon statue's room: the steps below the statue, metatiles (20, 14) to (22, 14).
-    METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGON_STATUE                          = 20
+    METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGON_STATUE                          = 20,
+
+    // The chest in each room that has one: the first room's Mimic, the Arctic Blade and the Orb of
+    // Force.
+    METATILE_BEHAVIOR_FUCHIN_FALLS_CHEST                                  = 100
 };
 
 static void scFuchinFallsCaveRebuildEntranceLogs(void);
@@ -1028,7 +1027,7 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromMiddle(void)
 // The log never stops there: only FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP puts it
 // there, and no move sets that flag. With the flag set by hand, walking north on the log carries
 // Isaac south past the channel's foot, and the rebuild puts the log back at the foot.
-static void scFuchinFallsCaveDragonsEyeRoomUnusedMoveFourthLogSouthFromLowerStop(void)
+static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorthFromLowerStop(void)
 {
     sySoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, 80);
@@ -1040,8 +1039,8 @@ static void scFuchinFallsCaveDragonsEyeRoomUnusedMoveFourthLogSouthFromLowerStop
 
 // Unused: walking south on the lower crosswise log at row 28 of the Dragon's Eye room's long
 // channel (metatile (15, 28)) would float it back to the foot of the channel. The log never stops
-// there, as scFuchinFallsCaveDragonsEyeRoomUnusedMoveFourthLogSouthFromLowerStop says.
-static void scFuchinFallsCaveDragonsEyeRoomUnusedMoveFourthLogSouthFromLastStop(void)
+// there, as scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorthFromLowerStop says.
+static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromLowerStop(void)
 {
     sySoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, 48);
@@ -1239,14 +1238,14 @@ static void scImilMoveAcrossIce(void)
 }
 
 // Puts a log at a map metatile, drawn under the leader's feet.
-static void scFuchinFallsCavePlaceLogAtMetatile(Sint32 id, Sint32 column, Sint32 row)
+static void scFuchinFallsCavePlaceLogAtMetatile(Sint32 actorId, Sint32 column, Sint32 row)
 {
-    ACTOR *actor = fdActorGet(id);
+    ACTOR *actor = fdActorGet(actorId);
 
     if (actor != NULL)
     {
-        fdActorSetSpritePriority(id, 3);
-        actor->layer          = 2;
+        fdActorSetSpritePriority(actorId, 3);
+        actor->layer          = MAPGRID_LAYER_OVERHEAD;
         actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         actor->x.fixed        = toFIXED(column * 16) + toFIXED(8);
         actor->z.fixed        = toFIXED(row * 16) + toFIXED(8);
@@ -1589,7 +1588,6 @@ static void scImilFuchinFallsPrepareRoom(void)
     }
     else if (MainRoutineStateWork.next == SCENE_FUCHIN_FALLS_CAVE_DRAGON_STATUE)
     {
-        // Default: NULL unless the arrival from the south half's middle takes the ground mask.
         state                      = NULL;
         actor                      = fdActorGet(ACTOR_INVISIBLE_DRAGON_ROOM_CRATE);
         ImilFuchinFallsTrackLeader = 0;
@@ -1884,7 +1882,7 @@ static void scFuchinFallsCaveBreatheDragonFire(void)
                                toFIXED(222),
                                velocityX,
                                velocityY,
-                               framePhase,
+                               0,
                                EFFECT_SCRIPT_MEDIUM | EFFECT_USE_PALETTE | EFFECT_USE_START_SCALE
                                    | EFFECT_SCALE_TO_TARGET,
                                (const EFFECT_OPTIONS *)&options);
@@ -2327,37 +2325,52 @@ CUE ImilFuchinFallsNoCues[] = {
 
 CUE ImilFuchinFallsImilFallsCaveCues[] = {
     { CUE_STEP, IMIL_FALLS_CAVE_TO_IMIL, CONDITION_ALWAYS, SCRIPT_REF(scImilLeaveFallsCave) },
-    { CUE_STEP, METATILE_BEHAVIOR_IMIL_FALLS_CAVE_ICE, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_IMIL_FALLS_CAVE_ICE, CONDITION_ALWAYS,
       SCRIPT_REF(scImilMoveAcrossIce) },
     { CUE_TALK, ACTOR_FEVER, CONDITION_ALWAYS, SCRIPT_REF(scImilFeverJoins) },
     { CUE_TABLE_END },
 };
 
 CUE ImilFuchinFallsEntranceCues[] = {
-    { STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_WEST,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveEntranceMoveFirstLogEast) },
-    { STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveEntranceMoveFirstLogWest) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_WEST, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_EAST),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_WEST, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveEntranceMoveFirstLogEast) },
+    { STEP_CUE_WALKING_INTO(FACING_WEST),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveEntranceMoveFirstLogWest) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveEntranceMoveSecondLogSouth) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_SOUTH,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveEntranceMoveSecondLogNorth) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveEntranceMoveSecondLogSouth) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_SOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveEntranceMoveSecondLogNorth) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleSecondLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleSecondLog) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveEntranceMoveThirdLogSouth) },
-    { STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_SOUTH,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveEntranceMoveThirdLogNorth) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH, CONDITION_ALWAYS,
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveEntranceMoveThirdLogSouth) },
+    { STEP_CUE_WALKING_INTO(FACING_NORTH),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_SOUTH, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveEntranceMoveThirdLogNorth) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
+    // The first room's doorways answer to behaviours 21 to 28, as its tablet and logs take 1 and 11
+    // to 16.
     { CUE_EXIT, 21, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ENTRANCE_TO_FUCHIN_TEMPLE_GROUNDS },
     { CUE_EXIT, 22, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ENTRANCE_TO_FUCHIN_FALLS_CAVE_ZEPHYR },
     { CUE_EXIT, 23, CONDITION_ALWAYS,
@@ -2369,9 +2382,12 @@ CUE ImilFuchinFallsEntranceCues[] = {
       FUCHIN_FALLS_CAVE_ENTRANCE_TO_FUCHIN_FALLS_CAVE_DRAGON_STATUE_WEST },
     { CUE_EXIT, 28, CONDITION_ALWAYS,
       FUCHIN_FALLS_CAVE_ENTRANCE_TO_FUCHIN_FALLS_CAVE_DRAGON_STATUE_EAST },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_TABLET, CONDITION_ALWAYS,
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_TABLET, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveReadDragonFlameInscription) },
-    { EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_FUCHIN_FALLS_MIMIC_BEATEN, FIND_MIMIC | 1 },
+    { EXAMINE_CUE(EXAMINE_CHEST),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_CHEST, FLAG_FUCHIN_FALLS_MIMIC_BEATEN,
+      FIND_MIMIC | 1 },
     { CUE_TABLE_END },
 };
 
@@ -2392,27 +2408,33 @@ CUE ImilFuchinFallsZephyrRoomCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_WEST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveZephyrRoomMoveFirstLogToWestEnd) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_START, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_START, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_WEST_END, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_WEST_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
     { STEP_CUE_WALKING_INTO(FACING_WEST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scImilFuchinFallsHopOnCue) },
     { STEP_CUE_WALKING_INTO(FACING_WEST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH,
-      FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END, SCRIPT_REF(scImilFuchinFallsHopOnCue) },
+      FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END,
+      SCRIPT_REF(scImilFuchinFallsHopOnCue) },
     { STEP_CUE_WALKING_INTO(FACING_SOUTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveZephyrRoomMoveSecondLogSouth) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveZephyrRoomMoveSecondLogNorth) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleSecondLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleSecondLog) },
     { STEP_CUE_WALKING_INTO(FACING_SOUTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_NORTH, CONDITION_ALWAYS,
@@ -2420,9 +2442,11 @@ CUE ImilFuchinFallsZephyrRoomCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveZephyrRoomMoveThirdLogNorth) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_NORTH, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_NORTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_SOUTH, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_SOUTH, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
     { CUE_EXIT, 1, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ZEPHYR_TO_FUCHIN_FALLS_CAVE_DRAGONS_EYE },
     { CUE_EXIT, 2, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ZEPHYR_TO_FUCHIN_FALLS_CAVE_ENTRANCE },
@@ -2450,21 +2474,26 @@ CUE ImilFuchinFallsDragonsEyeRoomCues[] = {
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END,
       IF_FLAG_SET(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END),
       SCRIPT_REF(scFuchinFallsCaveHopNorth) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_EAST_END,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_MIDDLE, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_EAST_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_MIDDLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleFirstLog) },
     { STEP_CUE_WALKING_INTO(FACING_WEST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveSecondLogWest) },
     { STEP_CUE_WALKING_INTO(FACING_EAST),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveSecondLogEast) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_WEST, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_WEST, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleSecondLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_EAST, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_EAST, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleSecondLog) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_SOUTH_END, CONDITION_ALWAYS,
@@ -2492,16 +2521,21 @@ CUE ImilFuchinFallsDragonsEyeRoomCues[] = {
     { STEP_CUE_WALKING_INTO(FACING_SOUTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromLowerStop) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_SOUTH_END,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE, CONDITION_ALWAYS,
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_SOUTH_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleThirdLog) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_SOUTH_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorth) },
@@ -2523,22 +2557,28 @@ CUE ImilFuchinFallsDragonsEyeRoomCues[] = {
       SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromMiddle) },
     { STEP_CUE_WALKING_INTO(FACING_NORTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP, CONDITION_ALWAYS,
-      SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomUnusedMoveFourthLogSouthFromLowerStop) },
+      SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorthFromLowerStop) },
     { STEP_CUE_WALKING_INTO(FACING_SOUTH),
       METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP, CONDITION_ALWAYS,
-      SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomUnusedMoveFourthLogSouthFromLastStop) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_SOUTH_END,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_NORTH_END,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_UPPER_STOP,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_MIDDLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromLowerStop) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_SOUTH_END, CONDITION_ALWAYS,
       SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
-    { CUE_STEP, METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP,
-      CONDITION_ALWAYS, SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
-    { STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_STUMP,
-      CONDITION_ALWAYS, SCRIPT_REF(scImilFuchinFallsHopOnCue) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_NORTH_END, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_UPPER_STOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_MIDDLE, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
+    { CUE_STEP,
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP, CONDITION_ALWAYS,
+      SCRIPT_REF(scFuchinFallsCaveSettleFourthLog) },
+    { STEP_CUE_WALKING_INTO(FACING_SOUTH),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_STUMP, CONDITION_ALWAYS,
+      SCRIPT_REF(scImilFuchinFallsHopOnCue) },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS,
       FUCHIN_FALLS_CAVE_DRAGONS_EYE_CHAMBER_TO_LOGS },
     { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS,
@@ -2547,11 +2587,11 @@ CUE ImilFuchinFallsDragonsEyeRoomCues[] = {
       FUCHIN_FALLS_CAVE_DRAGONS_EYE_LOGS_TO_CHAMBER },
     { CUE_EXIT, 4, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_DRAGONS_EYE_TO_FUCHIN_FALLS_CAVE_ENTRANCE },
     { CUE_EXIT, 5, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_DRAGONS_EYE_TO_FUCHIN_FALLS_CAVE_ZEPHYR },
-    { EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_TABLE,
-      FLAG_FUCHIN_FALLS_DRAGONS_EYE_FOUND, SCRIPT_REF(scFuchinFallsCaveFindDragonsEye) },
+    { EXAMINE_CUE(EXAMINE_SILENT),
+      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_TABLE, FLAG_FUCHIN_FALLS_DRAGONS_EYE_FOUND,
+      SCRIPT_REF(scFuchinFallsCaveFindDragonsEye) },
     { CUE_TABLE_END },
 };
-// clang-format on
 
 CUE ImilFuchinFallsArcticBladeRoomCues[] = {
     {STEP_CUE_WALKING_INTO(FACING_SOUTH),
@@ -2591,62 +2631,53 @@ CUE ImilFuchinFallsArcticBladeRoomCues[] = {
     {CUE_STEP,
      METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scFuchinFallsCaveSettleThirdLog)},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
-     1, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_ARCTIC_BLADE_TO_FUCHIN_FALLS_CAVE_DRAGON_STATUE},
     {CUE_EXIT, 2, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ARCTIC_BLADE_NORTH_HALF_TO_SOUTH_HALF},
     {CUE_EXIT, 3, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ARCTIC_BLADE_SOUTH_HALF_TO_NORTH_HALF},
     {CUE_EXIT, 4, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ARCTIC_BLADE_TO_FUCHIN_FALLS_CAVE_ENTRANCE},
-    {EXAMINE_CUE(EXAMINE_CHEST), 100, FLAG_FUCHIN_FALLS_ARCTIC_BLADE, FIND_ITEM(ITEM_ARCTIC_BLADE)},
+    {EXAMINE_CUE(EXAMINE_CHEST),
+     METATILE_BEHAVIOR_FUCHIN_FALLS_CHEST, FLAG_FUCHIN_FALLS_ARCTIC_BLADE,
+     FIND_ITEM(ITEM_ARCTIC_BLADE)},
     {CUE_TABLE_END},
 };
 
 CUE ImilFuchinFallsKiRoomCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ORB_OF_FORCE_NORTH_HALF_TO_SOUTH_HALF},
     {CUE_EXIT, 2, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_ORB_OF_FORCE_SOUTH_HALF_TO_NORTH_HALF},
-    {CUE_EXIT,
-     3, CONDITION_ALWAYS,
+    {CUE_EXIT, 3, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_ORB_OF_FORCE_TO_FUCHIN_FALLS_CAVE_DRAGON_STATUE_WEST},
-    {CUE_EXIT,
-     4, CONDITION_ALWAYS,
+    {CUE_EXIT, 4, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_ORB_OF_FORCE_TO_FUCHIN_FALLS_CAVE_DRAGON_STATUE_EAST},
     {EXAMINE_CUE(EXAMINE_SILENT),
      METATILE_BEHAVIOR_FUCHIN_FALLS_KI_ROOM_TABLET, CONDITION_ALWAYS,
      SCRIPT_REF(scFuchinFallsCaveReadKiInscription)},
     {EXAMINE_CUE(EXAMINE_CHEST),
-     100, FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND,
+     METATILE_BEHAVIOR_FUCHIN_FALLS_CHEST, FLAG_FUCHIN_FALLS_ORB_OF_FORCE_FOUND,
      FIND_ITEM(ITEM_ORB_OF_FORCE)},
     {CUE_TABLE_END},
 };
 
 CUE ImilFuchinFallsDragonRoomCues[] = {
-    {CUE_EXIT,
-     1, CONDITION_ALWAYS,
+    {CUE_EXIT, 1, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_WEST},
-    {CUE_EXIT,
-     2, CONDITION_ALWAYS,
+    {CUE_EXIT, 2, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ORB_OF_FORCE_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     3, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ARCTIC_BLADE},
     {CUE_EXIT, 4, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_TO_SOUTH_HALF_WEST},
-    {CUE_EXIT,
-     5, CONDITION_ALWAYS,
+    {CUE_EXIT, 5, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_TO_SOUTH_HALF_MIDDLE},
     {CUE_EXIT, 6, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_TO_SOUTH_HALF_EAST},
     {CUE_EXIT, 7, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_TO_NORTH_HALF_WEST},
-    {CUE_EXIT,
-     8, CONDITION_ALWAYS,
+    {CUE_EXIT, 8, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_TO_NORTH_HALF_MIDDLE},
     {CUE_EXIT, 9, CONDITION_ALWAYS, FUCHIN_FALLS_CAVE_DRAGON_STATUE_SOUTH_HALF_TO_NORTH_HALF_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     10, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 10, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_DRAGONS_EYE},
-    {CUE_EXIT,
-     11, CONDITION_ALWAYS,
+    {CUE_EXIT, 11, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ENTRANCE_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
-     12, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 12, CONDITION_ALWAYS,
      FUCHIN_FALLS_CAVE_DRAGON_STATUE_TO_FUCHIN_FALLS_CAVE_ENTRANCE_WEST},
     {CUE_STEP,
      METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGON_ROOM_NORTH_OF_MIDDLE_PASSAGE, CONDITION_ALWAYS,
@@ -2668,6 +2699,7 @@ CUE ImilFuchinFallsDragonRoomCues[] = {
      SCRIPT_REF(scFuchinFallsCaveEndRevealLighting)},
     {CUE_TABLE_END},
 };
+// clang-format on
 
 Sint32 ImilFuchinFallsShortDustScript[] = {
     SC_WAIT(1),

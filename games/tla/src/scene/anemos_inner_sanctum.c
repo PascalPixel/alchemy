@@ -64,6 +64,8 @@ typedef struct SPARK
     Sint16        spin;
 } SPARK;
 
+// The Teleport circle's shimmer, cycled by shared/teleport_shimmer.c: the palette slots and colours
+// it cycles and where the cycle stands.
 Uint16 PaletteCycleBright         BSS_DATA;
 Uint16 *PaletteCycleSlots         BSS_DATA;
 Uint16 PaletteCycleTimer          BSS_DATA;
@@ -82,6 +84,7 @@ void                              fdTeleportPlaySparks(void);
 
 void                              scLeaderCenterInMetatile(void);
 
+// The cracked floors' metatiles, found by shared/cracked_tile_find.c.
 METATILE_TARGET CrackedTiles      BSS_DATA;
 
 void                              scAnemosInnerSanctumLightSymbol(void);
@@ -376,7 +379,7 @@ extern Sint32 AnemosInnerSanctumDurationScripts[];
 //
 // This overlay's own copy of shared/field_effect_spawn.c, which it does not include: this one
 // takes actor 0's sprite priority rather than the leader's, picks from the overlay's own duration
-// scripts, and sets a requested priority on the sprite while creating the actor through the import.
+// scripts, and sets a requested priority on the sprite itself as well as on the actor.
 void          scFieldEffectSpawn(Sint32                x,
                                  Sint32                y,
                                  Sint32                z,
@@ -2075,8 +2078,8 @@ extern Uint32               FieldEffectShortScript[];
 extern Uint32               FieldEffectMediumScript[];
 
 // clang-format off
-// The same three lifetimes as FieldEffectShortScript, MediumScript and
-// LongScript (shared/field_effect_duration_scripts.c), under other names.
+// The same three lifetimes as FieldEffectShortScript, MediumScript and LongScript
+// (shared/field_effect_duration_scripts.c), under other names.
 Uint32 AnemosInnerSanctumShortScript[] = {
     SC_WAIT(1),
     SC_LOOP(22, SC_TOP),

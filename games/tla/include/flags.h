@@ -1,7 +1,12 @@
 #ifndef ALCHEMY_FLAGS_H
 #define ALCHEMY_FLAGS_H
 
-// Game flags, named where their meaning is shown.
+// The game flags: 4096 bits saved with the game (GameFlagBytes) that the story, the scenes and the
+// game's own systems set and test. They fall in ranges: the party, the summons and the Djinn from
+// 0, the system flags from 0x100, a scene's own flags from 0x200 and an area's from 0x300, the
+// shops' stock from 0x400, each enemy defeated from 0x600, and the story, The Broken Seal's
+// transferred data and the treasure from 0x800 on. A scene names in its own file what its scene and
+// area flags hold.
 
 // Set while the party member whose actor id is `actor` (ACTOR_FELIX to ACTOR_PIERS, 0 to 3 for
 // Isaac's party) is in the party.
@@ -98,8 +103,8 @@
 // Set while a field Psynergy's tint holds the palettes, from fdStartColorTransition until
 // fdStartPaletteTransition.
 #define FLAG_PSYNERGY_TINTED                               0x108
-// Set, the highest of these picks the tint a field Psynergy fades toward,
-// FieldPsynergyCastColors[n], in place of the tick counter's pick (fdPsynergyFadeToCastColor).
+// While set, a field Psynergy fades toward FieldPsynergyCastColors[n] (PSYNERGY_TINT) in place of
+// its own tint; of several set, the highest n wins (fdPsynergyFadeToCastColor).
 #define FLAG_PSYNERGY_TINT(n)                              (0x148 + (n))
 // Set while the field engine handles its requests, and cleared while the party walks (fdEngineRun).
 #define FLAG_FIELD_HANDLING_REQUESTS                       0x104
@@ -239,10 +244,11 @@
 #define FLAG_AREA_TEMP_FIRST                               0x300
 // The last of the area's 256 flags.
 #define FLAG_AREA_TEMP_LAST                                0x3ff
-// Byte flags, read and written eight at a time. The party members the linked opponent sent (the
-// link lobby).
+// Two of the area flags' bytes, read and written eight flags at a time. The number of party
+// members the linked opponent sent, stored by the link lobby.
 #define FLAG_LINK_PARTY_COUNT                              0x3f0
-// Monster Battles won in a row, added to the monsters' level; -1 after the series ends.
+// The Battle Arena's monster series: the level bonus battle_formation.c adds to each next
+// monster's level, which the lobby raises as the series is won and sets to -1 between series.
 #define FLAG_MONSTER_BATTLE_WINS                           0x3f8
 
 // Set as Madra's gate guards let the party through (scMadraInspectPartyAtGate, "You there! Hold

@@ -28,24 +28,24 @@ void fdEffectUpdateRetreatCaster(ACTOR *actor)
         actor->spriteStorageKind = ACTOR_SPRITE_NONE;
 }
 
-// Field effect sprite callback: a particle flies 120 pixels from the main actor's screen position
-// (8 pixels lower) in a direction within 1/8 turn of up the screen, at up to 5 pixels a tick, and
-// starts again from the main actor on arrival until it takes its last flight.
+// Field effect sprite callback: a spark flies 120 pixels from the caster's place on screen (8
+// pixels lower) in a direction within 1/8 turn of up the screen, at up to 5 pixels a tick, and
+// starts again from the caster on arrival until it takes its last flight.
 void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
 {
     VECTOR3 pos;
-    ACTOR  *main;
+    ACTOR  *caster;
     Sint32  state;
     Uint32  spread;
 
-    main  = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
-    state = effect->state;
+    caster = ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->caster;
+    state  = effect->state;
 
     if (state == RETREAT_PARTICLE_AIM)
     {
-        pos.x = main->x.fixed;
-        pos.y = main->y.fixed;
-        pos.z = main->z.fixed;
+        pos.x = caster->x.fixed;
+        pos.y = caster->y.fixed;
+        pos.z = caster->z.fixed;
         fdCameraWorldToScreen(&pos);
 
         effect->x = effect->originX = pos.x;

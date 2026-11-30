@@ -192,7 +192,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
             break;
         case STATUS_PANEL_EQUIP:
         case STATUS_PANEL_EQUIP + 1:
-        { // draws the same panel
+        {
             UNIT *backup;
 
             if (!gmItemCanUnitEquipDirectStub(member, item))
@@ -248,7 +248,8 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
         }
         case STATUS_PANEL_STATS:
         {
-            // The labels are consecutive messages: Attack, Defense, Status, Luck and Agility.
+            // The labels are consecutive messages: "Attack", "Defense", "Status", "Luck" and
+            // "Agility".
             Sint32 labels = MsgPanelAttackLabel;
 
             mnTextDrawMessageAsTilesStub(labels, window, 0, 40);     // "Attack"
@@ -362,8 +363,8 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
 #endif
 }
 
-// The stat arrows: the up and down arrow sprites the menu loads into its two sprite picture cache
-// slots (mnLoadStatArrows).
+// Which of the two arrows a menu loaded into its resourceSlots (mnLoadStatArrows, or
+// mnLoadDjinnArrows in the Djinn menu) stands beside a stat that would change.
 typedef enum STAT_ARROW
 {
     STAT_ARROW_UP,
@@ -473,18 +474,18 @@ void mnIconShow(WINDOW_SPR *object)
     }
 }
 
-// Loads the graphics of character unit into menu entry slot 0. The calling menu argument is not
-// used.
-void mnReloadMemberPortrait(const void *unused, Sint32 unit)
+// Changes the portrait on screen (portrait slot 0) to party member member's, keeping its sprite.
+// The calling menu argument is not used.
+void mnReloadMemberPortrait(const void *unused, Sint32 member)
 {
-    mnPortraitReloadStub(0, unit, 0);
+    mnPortraitReloadStub(0, member, 0);
 }
 
 // Opens the menu's top-left window (13 by 5 tiles) and puts the hand cursor in it, hidden for now,
 // as sideIcon[0].
-WINDOW *mnCursorCreate(void *src)
+WINDOW *mnCursorCreate(void *state)
 {
-    PSYNERGY_MENU_STATE *menu = src;
+    PSYNERGY_MENU_STATE *menu = state;
     WINDOW              *window;
     Sint32               depth;
     WINDOW_SPR          *cursor;
@@ -504,14 +505,15 @@ WINDOW *mnCursorCreate(void *src)
     return window;
 }
 
-// Creates a standing figure for each active party member, side by side under the window source:
-// origin (originX, originY) in tiles from the window's corner, each figure 16 + spacing pixels
-// after the last, at full scale.
-void mnCreatePartyFigures(void *src, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused)
+// Creates a standing figure for each active party member, side by side in window parent: from
+// (originX, originY) in tiles from the window's corner, each figure 16 + spacing pixels after the
+// last, at full scale.
+void mnCreatePartyFigures(
+    void *parent, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused)
 {
     Uint16               memberIds[14];
     PSYNERGY_MENU_STATE *menu        = MenuState;
-    WINDOW              *window      = src;
+    WINDOW              *window      = parent;
     Sint32               memberCount = (Uint16)gmPartyListMembersStub(memberIds);
     Sint32               i;
 
@@ -574,6 +576,11 @@ void mnReleasePartyFigures(void)
     syCloseEvent(mnPlacePartyFigures);
 }
 
+// The ground every menu figure stands on, far below the screen: the field's placement draws a
+// sprite further in front the lower its ground, so the figures stand in front of the windows, each
+// raised from there to its row.
+#define PARTY_FIGURE_GROUND_Y 482
+
 // Event: each tick, places every party member sprite created by mnCreatePartyFigures at its menu
 // position and scale, through the field's projected placement.
 void mnPlacePartyFigures(void)
@@ -588,8 +595,7 @@ void mnPlacePartyFigures(void)
     for (i = 0; i < count; i++)
     {
         SPR  *figure = menu->tabSprites[i];
-        // 482 less the row's screen y, in 16.16.
-        FIXED placeY = toFIXED(482) - toFIXED(menu->rowPositions[i]);
+        FIXED placeY = toFIXED(PARTY_FIGURE_GROUND_Y) - toFIXED(menu->rowPositions[i]);
 
         if (figure != 0)
         {
@@ -598,7 +604,7 @@ void mnPlacePartyFigures(void)
             scale.y                = menu->memberScale[i];
             pos.x                  = toFIXED(menu->tabX[i]);
             pos.height             = placeY;
-            // always 482
+            // PARTY_FIGURE_GROUND_Y, whatever the row.
             pos.y                  = toFIXED(menu->rowPositions[i]) + placeY;
             pos.groundHeight       = 0;
             fdRenderApplyProjectedPlacementStub(figure, &pos, &scale, FACING_SOUTH);
@@ -625,7 +631,6 @@ void mnCursorPos(Sint32 xOffset, Sint32 yOffset)
 // ticks, in 1/16 pixel steps.
 void mnCursorSlide(Sint32 x, Sint32 y)
 {
-
     PSYNERGY_MENU_STATE *menu = MenuState;
     WINDOW_SPR          *cursor;
     Sint32               steps;
@@ -643,6 +648,9 @@ void mnCursorSlide(Sint32 x, Sint32 y)
         return;
     }
     cursor = menu->sideIcon[0];
+    // Work 64 pixels right of and below the true positions; the slide takes it off again at each
+    // step (56, with the window border). oam.x and oam.y are unsigned, so the border tests below
+    // always pass.
     {
         Sint32 biasedX = cursor->sprite.oam.x + 64;
         Sint32 biasedY = cursor->sprite.oam.y + 64;
@@ -653,7 +661,7 @@ void mnCursorSlide(Sint32 x, Sint32 y)
     x += 64;
     y += 64;
     // Take the 8-pixel window border off the start, which is in screen pixels, so that it compares
-    // with the target inside the window.
+    // with the target inside the window: mnCursorCreate opens the window at the screen's corner.
     if (cursor->x - 8 > 0)
         cursor->x -= 8;
     fineY = cursor->y;
@@ -670,7 +678,6 @@ void mnCursorSlide(Sint32 x, Sint32 y)
     fineY  = startY;
     do
     {
-        // 64 - 8 = 56: the bias less the window border.
         fineX                += stepX;
         cursor->sprite.oam.x = cursor->x  = (fineX >> 4) + ((menu->auxiliaryWindow)->x << 3) - 56;
         fineY                            += stepY;
@@ -936,7 +943,7 @@ void mnCopyListOrder(Sint32 mode, Uint8 *order)
 
 // The page indicator: the window font's digit tiles for pages 1, 2, ..., between the two page
 // arrows.
-#define PAGE_LABEL_FIRST 49
+#define PAGE_LABEL_FIRST '1'
 
 // Moves a paged list's cursor and page with the d-pad's repeating keys: Up and Down move the row
 // and Left and Right turn the page, or, when horizontal is set, the other way round. Returns 1 when
@@ -1241,7 +1248,8 @@ void mnWindowReleaseTilemapUpload(void)
     WINDOW_STATE->holdTilemapUpload = 0;
 }
 
-// Plays a sound and returns 1.
+// Plays the sound of an item's or Psynergy's use (mnItemPlayUseSound). Returns 1, which nothing
+// reads.
 Sint32 mnSoundPlayReturnOne(Sint32 sound)
 {
     sySoundPlayStub(sound);
@@ -1304,4 +1312,5 @@ void mnWindowPaletteSetLowHpTextColor(void)
 #undef NUMBER_PIXELS_PER_DIGIT
 #undef CURSOR_BOB_STEP
 #undef PAGE_LABEL_FIRST
+#undef PARTY_FIGURE_GROUND_Y
 #undef LIST_ORDER_MAX_LENGTH

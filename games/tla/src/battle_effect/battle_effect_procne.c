@@ -78,7 +78,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     BATTLE_CAMERA       *camera;
     BATTLE_EFFECT_STATE *state;
     BLITTER_PAIR         draw;
-    Sint32               frame;
+    Sint32               tick;
     Uint8               *graphics;
     MOTION_OBJECT       *target;
     BATTLE_OBJECT       *battleObject;
@@ -148,45 +148,45 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             point->variant   = syRandom() & 63;
         }
 
-        for (frame = 0; frame != PROCNE_TICKS; frame++)
+        for (tick = 0; tick != PROCNE_TICKS; tick++)
         {
             if ((PerWork.repeat & (KEY_A | KEY_B)) != 0)
             {
-                if (frame < PROCNE_ARRIVAL_TICK)
-                    frame = PROCNE_ARRIVAL_TICK;
-                else if (frame < PROCNE_DROP_TICK)
-                    frame = PROCNE_DROP_TICK;
+                if (tick < PROCNE_ARRIVAL_TICK)
+                    tick = PROCNE_ARRIVAL_TICK;
+                else if (tick < PROCNE_DROP_TICK)
+                    tick = PROCNE_DROP_TICK;
             }
 
             EFFECT_VIEW_FROM_CAMERA(camera);
 
-            if (frame == 16)
+            if (tick == 16)
                 sySoundPlayStub(SE_RUMBLE);
-            if (frame == 256)
+            if (tick == 256)
                 sySoundPlayStub(SE_SPIN);
-            if (frame == 334)
+            if (tick == 334)
                 sySoundPlayStub(SE_POWER_UP);
-            if (frame == 347)
+            if (tick == 347)
                 sySoundPlayStub(SE_POWER_UP);
-            if (frame == 359)
+            if (tick == 359)
                 sySoundPlayStub(SE_POWER_UP);
-            if (frame == 372)
+            if (tick == 372)
                 sySoundPlayStub(SE_POWER_UP);
 
             // The targets, one every 16 ticks, spiral in toward the centre and rise, spinning
             // faster; each strike flashes them.
             EFFECT_FOR_EACH_TARGET(index, args)
             {
-                if (frame > index * 16)
+                if (tick > index * 16)
                 {
                     battleObject = btObjectGetStub(args->targets[index]);
                     target       = battleObject->object;
                     target->x    = (radius[index] * sySin(heading[index])) >> 1;
                     target->z    = (radius[index] * syCos(heading[index])) >> 1;
 
-                    if (frame < PROCNE_ARRIVAL_TICK)
+                    if (tick < PROCNE_ARRIVAL_TICK)
                     {
-                        if (frame > index * 16 + 16)
+                        if (tick > index * 16 + 16)
                             spin[index] += PROCNE_SPIN_GAIN;
                         if (radius[index] <= 31)
                             target->y += toFIXED(6);
@@ -197,7 +197,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     }
 
                     // DEAD: always true, as the effect ends at tick 399; the ROM keeps the test.
-                    if (frame <= 490)
+                    if (tick <= 490)
                     {
                         heading[index] += spin[index];
                         if (heading[index] > TRIG_TURN)
@@ -205,12 +205,12 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                         target->angle += spin[index] / 4;
                     }
 
-                    if (frame == PROCNE_DROP_TICK)
+                    if (tick == PROCNE_DROP_TICK)
                         target->verticalMotionStrength = BATTLE_UNIT_GRAVITY;
 
                     for (slot = 0; slot != PROCNE_STRIKES; slot++)
                     {
-                        if (frame == ProcneTicks[slot])
+                        if (tick == ProcneTicks[slot])
                         {
                             target->velocityY = 0;
                             btEffectTintBattler(
@@ -225,43 +225,43 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
 
             // The whirlwind's foot grows from tick 16, its top from 48; once Procne arrives it
             // stands two pictures high.
-            if (frame >= 16 && frame < PROCNE_ARRIVAL_TICK)
+            if (tick >= 16 && tick < PROCNE_ARRIVAL_TICK)
             {
-                size = frame * 2 - 32;
+                size = tick * 2 - 32;
                 if (size > PROCNE_WHIRLWIND_FOOT_HEIGHT)
                     size = PROCNE_WHIRLWIND_FOOT_HEIGHT;
                 draw[0](
                     canvas,
-                    &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE
+                    &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE
                                   + (PROCNE_WHIRLWIND_FOOT_HEIGHT - size) * PROCNE_WHIRLWIND_WIDTH],
                     32,
                     112 - size,
                     PROCNE_WHIRLWIND_WIDTH,
                     size);
             }
-            if (frame >= 48 && frame < PROCNE_ARRIVAL_TICK)
+            if (tick >= 48 && tick < PROCNE_ARRIVAL_TICK)
             {
-                size = frame * 2 - 96;
+                size = tick * 2 - 96;
                 if (size > PROCNE_WHIRLWIND_HEIGHT)
                     size = PROCNE_WHIRLWIND_HEIGHT;
                 draw[0](canvas,
-                        &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE
+                        &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE
                                       + (PROCNE_WHIRLWIND_HEIGHT - size) * PROCNE_WHIRLWIND_WIDTH],
                         32,
                         64 - size,
                         PROCNE_WHIRLWIND_WIDTH,
                         size);
             }
-            if (frame >= PROCNE_ARRIVAL_TICK && frame < PROCNE_TICKS)
+            if (tick >= PROCNE_ARRIVAL_TICK && tick < PROCNE_TICKS)
             {
                 draw[0](canvas,
-                        &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE],
+                        &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE],
                         8,
                         0,
                         PROCNE_WHIRLWIND_WIDTH,
                         PROCNE_WHIRLWIND_HEIGHT);
                 draw[0](canvas,
-                        &state->sheet[MODULO_THREE(frame / 4) * PROCNE_WHIRLWIND_PICTURE],
+                        &state->sheet[MODULO_THREE(tick / 4) * PROCNE_WHIRLWIND_PICTURE],
                         8,
                         64,
                         PROCNE_WHIRLWIND_WIDTH,
@@ -269,7 +269,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             }
 
             // The dust spirals in and up.
-            if (frame < PROCNE_ARRIVAL_TICK)
+            if (tick < PROCNE_ARRIVAL_TICK)
             {
                 point = state->particles;
                 for (index = 0; index != PROCNE_DUST_MOTES; index++)
@@ -315,7 +315,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                 }
             }
 
-            if (frame == PROCNE_ARRIVAL_TICK)
+            if (tick == PROCNE_ARRIVAL_TICK)
             {
                 Sint32 speed;
                 Sint32 angle;
@@ -359,22 +359,22 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             }
 
             // Procne sways, pushed by each comet.
-            if (frame >= PROCNE_ARRIVAL_TICK)
+            if (tick >= PROCNE_ARRIVAL_TICK)
             {
                 scale = ProcneUnitScale;
                 size  = PROCNE_BOB;
-                if (frame - PROCNE_ARRIVAL_TICK <= 64)
+                if (tick - PROCNE_ARRIVAL_TICK <= 64)
                     size = PROCNE_BOB * 2;
-                wave.x  -= (sySin((frame - PROCNE_ARRIVAL_TICK) << 7) * PROCNE_SWAY) >> 6;
-                wave.y  += (sySin((frame - PROCNE_ARRIVAL_TICK) << 9) * size) >> 6;
-                wave.x  += drift.x;
-                wave.y  += drift.y;
-                drift.x /= 2;
-                drift.y /= 2;
+                wave.x             -= (sySin((tick - PROCNE_ARRIVAL_TICK) << 7) * PROCNE_SWAY) >> 6;
+                wave.y             += (sySin((tick - PROCNE_ARRIVAL_TICK) << 9) * size) >> 6;
+                wave.x             += drift.x;
+                wave.y             += drift.y;
+                drift.x            /= 2;
+                drift.y            /= 2;
 
-                scale.x  = toFIXED(1);
-                scale.y  = toFIXED(1);
-                place.groundHeight = 0;
+                scale.x             = toFIXED(1);
+                scale.y             = toFIXED(1);
+                place.groundHeight  = 0;
                 // Sprite i stands lower and higher by the same amount, which cancel on the screen
                 // but give it a later draw slot.
                 for (index = 0; index != PROCNE_SPRITES; index++)
@@ -386,7 +386,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                         (SPR *)state->sprites[index], &place.x, &scale.x, 0);
                 }
 
-                if (frame > 255)
+                if (tick > 255)
                 {
                     Sint32 launch;
 
@@ -400,7 +400,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     // Until the first comet, the sparks gather on Procne, each a part of its
                     // distance a tick; those that have arrived make one spark that grows with their
                     // number.
-                    if (frame < PROCNE_COMET_TICK)
+                    if (tick < PROCNE_COMET_TICK)
                     {
                         for (index = 0; index != PROCNE_GATHERING_SPARKS; index++)
                         {
@@ -450,7 +450,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     // Each strike throws out sparks.
                     for (slot = 0; slot != PROCNE_STRIKES; slot++)
                     {
-                        if (frame == ProcneTicks[slot])
+                        if (tick == ProcneTicks[slot])
                         {
                             Sint32 speed;
                             Sint32 angle;
@@ -477,7 +477,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                         }
 
                         // Inside the strikes' loop, so the sparks move and fade four steps a tick.
-                        if (frame >= ProcneTicks[0])
+                        if (tick >= ProcneTicks[0])
                         {
                             spark = PARTICLES;
                             for (index = 0; index != PROCNE_STRIKES * PROCNE_STRIKE_SPARK_ROWS;
@@ -512,7 +512,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     {
                         comet  = &state->particles[index + PROCNE_COMET_PARTICLES];
                         launch = index * PROCNE_COMET_INTERVAL + PROCNE_COMET_TICK;
-                        if (frame == launch)
+                        if (tick == launch)
                         {
                             comet->x         = (FIXEDtoINT(wave.x) >> 1) + 32;
                             comet->y         = FIXEDtoINT(wave.y) - 4;
@@ -530,12 +530,12 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             state->shakeFrame = 8;
                         }
 
-                        if (frame >= launch)
+                        if (tick >= launch)
                         {
                             Sint32 picture;
 
                             // The comet grows over its first ticks as it flies.
-                            picture = (frame - launch) / 2;
+                            picture = (tick - launch) / 2;
                             if (picture > 2)
                                 picture = 2;
                             draw[1](canvas,
@@ -547,7 +547,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             comet->x -= 8;
                             comet->y += 2;
 
-                            if (frame < launch + 8)
+                            if (tick < launch + 8)
                             {
                                 // A ring of light grows where the comet left Procne.
                                 syRotZ(-DEGtoANG(11.25));
@@ -556,15 +556,15 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                                 spark = &state->particles[PROCNE_RING];
                                 for (slot = 0; slot != PROCNE_RING_MOTES; slot++)
                                 {
-                                    PARTICLE *step;
+                                    PARTICLE *mote;
 
-                                    step     = &spark[slot];
+                                    mote     = &spark[slot];
                                     world[0] = 0;
-                                    world[1] = step->variant
+                                    world[1] = mote->variant
                                              * syCos(slot * (TRIG_TURN / PROCNE_RING_MOTES));
-                                    world[2] = step->variant
+                                    world[2] = mote->variant
                                              * sySin(slot * (TRIG_TURN / PROCNE_RING_MOTES));
-                                    step->variant += 2;
+                                    mote->variant += 2;
                                     btEffectPosProjectPoint(world, &screen);
                                     screen.x = (FIXEDtoINT(screen.x) >> 1)
                                              + state->particles[index + PROCNE_COMET_PARTICLES]

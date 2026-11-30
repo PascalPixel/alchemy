@@ -1,6 +1,6 @@
 // Tables of the field commands, in the order of The Broken Seal's field_engine_tables.c: the rope's
-// headings, the line scroll's sine, the ground particles' ticks and offsets, the sparkles and
-// Jupiter's pulse.
+// headings, the line scroll's sine, the rain's frames and offsets, the sparkles and the leader's
+// pulse as a Mars Djinni joins.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -21,7 +21,6 @@ const Uint16 RopeKeyHeadings[16] = {
 };
 
 // A sine wave of 256 steps and amplitude 4096 that the line scrolls ride
-
 // (script_commands_line_scroll.c), as The Broken Seal's.
 const Sint16 LineScrollWaveSine[256] = {
     0, 100, 200, 301, 401, 501, 601, 700,
@@ -58,9 +57,9 @@ const Sint16 LineScrollWaveSine[256] = {
     -799, -700, -601, -501, -401, -301, -200, -100,
 };
 
-// {dx, dy, tile, shape, size} for each of 16 frames of a ground particle
-
-// (script_commands_weather.c): dx and dy in screen pixels from its spot, tile from its first tile.
+// The Broken Seal's raindrop (fdGroundParticlesUpdate), {dx, dy, tile, shape, size} by the ticks
+// it has left: a 32 by 16 streak falling from up to the right onto its spot, then its splash's four
+// 16 by 16 pictures. dx and dy are screen pixels from the spot, tile counts from its first tile.
 const Sint16 WeatherRainSplashFrames[80] = {
     -8, -12, 20, 0, 1,
     -8, -12, 20, 0, 1,
@@ -80,7 +79,7 @@ const Sint16 WeatherRainSplashFrames[80] = {
     64, -160, 0, 2, 2,
 };
 
-// {x, y} screen offsets of a falling raindrop in pixels by the ticks it has left
+// {x, y} screen offsets in pixels of a falling rain streak by the ticks it has left
 // (fdWeatherUpdateRain); The Broken Seal has no such table.
 const Sint16 GroundParticlesOffsets[22] = {
     -32, -16,
@@ -134,6 +133,6 @@ const SPARKLE_PICTURE FieldEffectSparklePictures[32] = {
 };
 
 // The two scales fdEffectPulseActorScale switches between every 4 ticks, full size and 0.97 of it:
-// the leader pulsing as a Mars Djinni joins; The Broken Seal's table, its third word gone.
+// the leader pulsing as a Mars Djinni joins. The Broken Seal's table, its third word gone.
 const Uint32 FieldEffectPulseScales[2] = {toFIXED(1), toFIXED(97) / 100};
 // clang-format on

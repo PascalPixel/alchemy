@@ -26,8 +26,8 @@ const Uint8 TerrainRoundedSquareMask[256] = {
     0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
 };
 
-// The sample fdTerrainGetSampleTableHeight reads at each position: 0, 1 or 2, split along two
-// diagonals.
+// Which of a TERRAIN_SAMPLE_TABLE metatile's three samples each pixel takes, by
+// (row << 4) + column: 0, 1 or 2, split along two diagonals (fdTerrainGetSampleTableHeight).
 const Uint8 TerrainSampleIndexTable[256] = {
     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,

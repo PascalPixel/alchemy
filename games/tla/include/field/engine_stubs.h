@@ -50,6 +50,6 @@ Sint32        fdActorGetMetatileIndexStub(struct ACTOR *actor);
 Sint32        fdFlagBlockPlaceAllMarkingEdgesStub(struct ACTOR *actor);
 
 // Checks whether the actor is blocked.
-Sint32        fdActorCheckBlockedStub(Sint32 arg);
+Sint32        fdActorCheckBlockedStub(struct ACTOR *actor);
 
 #endif

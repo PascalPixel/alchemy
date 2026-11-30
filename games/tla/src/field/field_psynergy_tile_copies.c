@@ -11,7 +11,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
     POINT_STATE        *field  = RamHeapSlots->fieldState;
     CYCLONE_STATE      *state  = RamHeapSlots->battleEffect;
     Sint16             *points = field->points;
-    ACTOR              *owner  = effect->caster;
+    ACTOR              *caster = effect->caster;
     FIXED               pos[3];
     FIXED               x, z;
     Sint32              kind;
@@ -25,14 +25,14 @@ void fdPsynergyGatherNearbyMetatiles(void)
     field->cycloneLiftZ       = -1;
     for (i = 0; i < FIELD_PSYNERGY_NEARBY_METATILES; i++)
     {
-        x = owner->x.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
-        z = owner->z.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
-        kind   = fdMapGridGetCycloneMetatileKind(x, z, owner->layer);
-        // position[1] is never set: only x and z reach fdMeasurePsynergyHeight.
+        x = caster->x.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2]);
+        z = caster->z.fixed + FIELD_METATILE_ORIGIN(FieldPsynergyNearbyMetatileOffsets[i * 2 + 1]);
+        kind   = fdMapGridGetCycloneMetatileKind(x, z, caster->layer);
+        // pos[1] is left unset: fdMeasurePsynergyHeight reads only x and z.
         pos[0] = x;
         pos[2] = z;
         if (kind == CYCLONE_METATILE_BURST
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
         {
             points[count * 2]     = x / toFIXED(16);
             points[count * 2 + 1] = z / toFIXED(16);
@@ -40,7 +40,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
             state->kind = kind;
         }
         if (kind == CYCLONE_METATILE_CARRY
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
         {
             field->cycloneCarryX = FIXEDtoINT(x);
             field->cycloneCarryZ = FIXEDtoINT(z);
@@ -53,7 +53,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
             count++;
         }
         if (kind == CYCLONE_METATILE_LIFT
-            && fdMeasurePsynergyHeight(effect->fieldPsynergy, owner, pos) != -1)
+            && fdMeasurePsynergyHeight(effect->fieldPsynergy, caster, pos) != -1)
         {
             field->cycloneLiftX = FIXEDtoINT(x);
             field->cycloneLiftZ = FIXEDtoINT(z);
@@ -70,8 +70,7 @@ void fdPsynergyGatherNearbyMetatiles(void)
     points[count * 2 + 1] = -1;
 }
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// Read here as a word, though the definition returns a Uint8.
 Sint32 fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 // Runs the place's Psynergy script once for each kind of metatile Cyclone touched
@@ -143,18 +142,18 @@ void          fdTileCopiesCopyTouchedMetatiles(Sint32 srcX,
                                                Sint16 windowZ,
                                                Sint32 layerIndex)
 {
-    FIELD_STATE *field       = RamHeapSlots->fieldState;
-    ACTOR       *owner       = fdActorGetById(fdPartyGetLeaderActor());
-    Sint16      *metatile    = field->psynergyMetatiles;
-    Sint32       ownerHeight = FIELD_METATILE(owner->groundHeight);
-    MAP_STATE   *map         = RamHeapSlots->mapGrid;
-    MAP_LAYER   *layer       = &map->layers[layerIndex];
+    FIELD_STATE *field        = RamHeapSlots->fieldState;
+    ACTOR       *leader       = fdActorGetById(fdPartyGetLeaderActor());
+    Sint16      *metatile     = field->psynergyMetatiles;
+    Sint32       leaderHeight = FIELD_METATILE(leader->groundHeight);
+    MAP_STATE   *map          = RamHeapSlots->mapGrid;
+    MAP_LAYER   *layer        = &map->layers[layerIndex];
     Sint32       i;
 
     for (i = 0; metatile[i * 2] != -1; i++)
     {
         Sint32 x  = metatile[i * 2] - windowX;
-        Sint32 z  = metatile[i * 2 + 1] - windowZ - ownerHeight;
+        Sint32 z  = metatile[i * 2 + 1] - windowZ - leaderHeight;
 
         x        += FIELD_METATILE(layer->offsetX);
         z        += FIELD_METATILE(layer->offsetY);

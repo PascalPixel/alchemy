@@ -13,36 +13,31 @@
 // the room of Luna a corridor leads to the arched stairs up to the statue room (metatile (40, 19)).
 //
 // Kraden's scripts here follow the story flags in order:
-// - scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum, on the first step onto
-//   the symbol of the sun on the floor (FLAG_SOL_SANCTUM_FOUND). From then
-//   until the way up opens, Retreat is blocked and
-//   scSolSanctumLunaSolRoomsKradenStopsPartyLeaving turns the party back
-// from the way out.
-// - scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms, the first time the party
-//   crosses into the Luna room (FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_SEEN).
-// Kraden finds the picture of Luna and stays by it from then on.
-// - Each statue pushed onto a seal in the statue room lights a quarter of the
-//   pictures (FLAG_SOL_SANCTUM_NORTHWEST_SEAL_OPEN to
-// _SOUTHEAST_SEAL_OPEN), and the first one cuts here to Kraden. Before the trap is disarmed, lights
-// fall through the Luna room (scSolSanctumLunaSolRoomsSpringTrap,
-// FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN) and every quarter goes dark again. Afterwards the quarter
-// only flashes and Kraden runs off to the statue room
-//       (scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed,
-//       FLAG_SOL_SANCTUM_KRADEN_SAID_FOUND_SOMETHING). Both take the party back
-// to the statue room by the exit named for the script.
-// - With all four quarters lit, Kraden sees that the picture of Luna has
-//   become Sol (scSolSanctumLunaSolRoomsKradenSeesLunaPictureChange,
-//   FLAG_SOL_SANCTUM_LUNA_PICTURE_CHANGED) and that the floor's symbol has
-//   become Luna (scSolSanctumLunaSolRoomsDiscussFloorSymbolChangingToLuna,
-//   FLAG_SOL_SANCTUM_FLOOR_SYMBOL_SEEN). Searching the symbol then opens
-// the floor, and Isaac and Kraden rise through it to the Elemental Star Room
-//       (scSolSanctumLunaSolRoomsRiseToElementalStarRoom,
-//       FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN).
-// - After the eruption, the Wise One sends Isaac and Garet here from the
-//   collapsing Elemental Star Room (SceneIdSolSanctumEruption,
-//   sol_sanctum_eruption.c), and they set off for the way out
-//   (scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue,
-//   FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN). From then on the rooms rumble.
+// - scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum, on the first step onto the symbol of the sun
+//   on the floor (FLAG_SOL_SANCTUM_FOUND). From then until the way up opens, Retreat is blocked
+//   and scSolSanctumLunaSolRoomsKradenStopsPartyLeaving turns the party back from the way out.
+// - scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms, the first time the party crosses into the
+//   Luna room (FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_SEEN). Kraden finds the picture of Luna and stays by
+//   it from then on.
+// - Each statue pushed onto a seal in the statue room lights a quarter of the pictures
+//   (FLAG_SOL_SANCTUM_NORTHWEST_SEAL_OPEN to _SOUTHEAST_SEAL_OPEN), and the first one cuts here to
+//   Kraden. Before the trap is disarmed, lights fall through the Luna room
+//   (scSolSanctumLunaSolRoomsSpringTrap, FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN) and every quarter
+//   goes dark again. Afterwards the quarter only flashes and Kraden runs off to the statue room
+//   (scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed,
+//   FLAG_SOL_SANCTUM_KRADEN_SAID_FOUND_SOMETHING). Both take the party back to the statue room by
+//   the exit named for the script.
+// - With all four quarters lit, Kraden sees that the picture of Luna has become Sol
+//   (scSolSanctumLunaSolRoomsKradenSeesLunaPictureChange, FLAG_SOL_SANCTUM_LUNA_PICTURE_CHANGED)
+//   and that the floor's symbol has become Luna
+//   (scSolSanctumLunaSolRoomsDiscussFloorSymbolChangingToLuna, FLAG_SOL_SANCTUM_FLOOR_SYMBOL_SEEN).
+//   Searching the symbol then opens the floor, and Isaac and Kraden rise through it to the
+//   Elemental Star Room (scSolSanctumLunaSolRoomsRiseToElementalStarRoom,
+//   FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN).
+// - After the eruption, the Wise One sends Isaac and Garet here from the collapsing Elemental Star
+//   Room (SceneIdSolSanctumEruption, sol_sanctum_eruption.c), and they set off for the way out
+//   (scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue, FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN). From
+//   then on the rooms rumble.
 //
 // The rooms' colours follow the party. Stepping into the room of Luna fades everything to blue,
 // stepping back into the room of Sol or out into the corridors fades it back, and the passage
@@ -71,17 +66,17 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
-Uint16 SolSanctumLunaSolRoomsLight2Timer          BSS_DATA;
-Uint16 SolSanctumLunaSolRoomsLight3Timer BSS_DATA ALIGNED(4);
-Uint16 SolSanctumLunaSolRoomsLight1Timer BSS_DATA ALIGNED(4);
+Uint16 SolSanctumLunaSolRoomsSecondLightTimer         BSS_DATA;
+Uint16 SolSanctumLunaSolRoomsThirdLightTimer BSS_DATA ALIGNED(4);
+Uint16 SolSanctumLunaSolRoomsFirstLightTimer BSS_DATA ALIGNED(4);
 // Set to 2 as a falling light lands: the rooms shake for a tick, then settle.
-Sint32 SolSanctumLunaSolRoomsLandingShake         BSS_DATA;
-Uint16 SolSanctumLunaSolRoomsLight4Timer          BSS_DATA;
+Sint32 SolSanctumLunaSolRoomsLandingShake             BSS_DATA;
+Uint16 SolSanctumLunaSolRoomsFourthLightTimer         BSS_DATA;
 
-extern SCENE_ENTRANCE                             SolSanctumLunaSolRoomsEntrances[];
-extern Uint32                                     SolSanctumLunaSolRoomsExits[];
-extern ACTOR_PLACE                                SolSanctumLunaSolRoomsActorPlacements[];
-extern CUE                                        SolSanctumLunaSolRoomsCues[];
+extern SCENE_ENTRANCE                                 SolSanctumLunaSolRoomsEntrances[];
+extern Uint32                                         SolSanctumLunaSolRoomsExits[];
+extern ACTOR_PLACE                                    SolSanctumLunaSolRoomsActorPlacements[];
+extern CUE                                            SolSanctumLunaSolRoomsCues[];
 
 // The placed actors, numbered in the order of SolSanctumLunaSolRoomsActorPlacements; Jenna and
 // Garet, its last rows, keep their characters' ids.
@@ -106,9 +101,9 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_ACTOR_ID
 // played.
 #define FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN        FLAG_AREA_TEMP_09
 
-// The blue tint the rooms fade to (PALETTE_TINT's TINT form).
+// The blue the room of Luna is bathed in.
 #define SOL_SANCTUM_BLUE_TINT                       (PALETTE_TINT_CUSTOM | RGB(12, 14, 20))
-// The dim red tint the rooms fade to.
+// The warm brown the passage between the rooms is dimmed to.
 #define SOL_SANCTUM_WARM_TINT                       (PALETTE_TINT_CUSTOM | RGB(17, 13, 11))
 
 // A falling light in the Luna room is a column of five metatiles kept in a staging column on row
@@ -154,9 +149,9 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_TINT             = 13,
     // Fades to SOL_SANCTUM_BLUE_TINT, or to plain colours once all four quarters are lit.
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_TINT_INVERSE     = 14,
-    // fades to plain colours
+    // Fades to plain colours.
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_PLAIN            = 15,
-    // turns the backdrop black
+    // Turns the backdrop black (scSolSanctumLunaSolRoomsClearBackdropColor).
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BLACK_BACKDROP   = 19,
     // The symbol on the floor, searched to open the way up.
     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_FLOOR_SYMBOL     = 20,
@@ -423,7 +418,7 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdScriptWait(20);
         sySoundPlay(MUS_FOREST_THEME);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
-        // Kraden hurries out of the leader to the symbol on the floor.
+        // Kraden steps out of the party and hurries to the symbol on the floor.
         leader = fdActorGet(ACTOR_PARTY_LEADER);
         if (leader != NULL)
         {
@@ -751,7 +746,7 @@ static void scSolSanctumLunaSolRoomsKradenStopsPartyLeaving(void)
 // lands.
 static void scSolSanctumLunaSolRoomsUpdateFirstFallingLight(void)
 {
-    STEP_FALLING_LIGHT(SolSanctumLunaSolRoomsLight1Timer, 46, 30, 33, 80, 90);
+    STEP_FALLING_LIGHT(SolSanctumLunaSolRoomsFirstLightTimer, 46, 30, 33, 80, 90);
     if (SolSanctumLunaSolRoomsLandingShake != 0)
     {
         if (SolSanctumLunaSolRoomsLandingShake == 2)
@@ -776,7 +771,7 @@ static void scSolSanctumLunaSolRoomsUpdateFirstFallingLight(void)
 
 // The Luna room's second falling light.
 SOL_SANCTUM_FALLING_LIGHT(SolSanctumLunaSolRoomsUpdateSecondFallingLight,
-                          SolSanctumLunaSolRoomsLight2Timer,
+                          SolSanctumLunaSolRoomsSecondLightTimer,
                           47,
                           42,
                           33,
@@ -784,7 +779,7 @@ SOL_SANCTUM_FALLING_LIGHT(SolSanctumLunaSolRoomsUpdateSecondFallingLight,
                           100)
 // The Luna room's third falling light.
 SOL_SANCTUM_FALLING_LIGHT(SolSanctumLunaSolRoomsUpdateThirdFallingLight,
-                          SolSanctumLunaSolRoomsLight3Timer,
+                          SolSanctumLunaSolRoomsThirdLightTimer,
                           48,
                           31,
                           36,
@@ -792,7 +787,7 @@ SOL_SANCTUM_FALLING_LIGHT(SolSanctumLunaSolRoomsUpdateThirdFallingLight,
                           105)
 // The Luna room's fourth falling light.
 SOL_SANCTUM_FALLING_LIGHT(SolSanctumLunaSolRoomsUpdateFourthFallingLight,
-                          SolSanctumLunaSolRoomsLight4Timer,
+                          SolSanctumLunaSolRoomsFourthLightTimer,
                           46,
                           41,
                           36,
@@ -803,6 +798,7 @@ SOL_SANCTUM_FALLING_LIGHT(SolSanctumLunaSolRoomsUpdateFourthFallingLight,
 static void scSolSanctumLunaSolRoomsOpenOnKradenInLunaRoom(void)
 {
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
+    // The blue light over the picture of Luna goes out, and the picture glows as the sun's does.
     fdMapGridCopyMetatilesTo(30, 43, 32, 40, 8, 3);
     fdMapGridCopyMetatilesTo(30, 43, 33, 39, 8, 1);
     fdMapGridCopyMetatilesTo(30, 43, 36, 38, 3, 3);
@@ -836,11 +832,11 @@ static void scSolSanctumLunaSolRoomsOpenOnKradenInLunaRoom(void)
 // found something, and runs off to the statue room.
 static void scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed(void)
 {
-    Sint32 twelveFrameFlashes;
-    Sint32 eightFrameFlashes;
-    Sint32 sixFrameFlashes;
-    Sint32 fourFrameFlashes;
-    Sint32 twoFrameFlashes;
+    Sint32 twelveTickFlashes;
+    Sint32 eightTickFlashes;
+    Sint32 sixTickFlashes;
+    Sint32 fourTickFlashes;
+    Sint32 twoTickFlashes;
 
     fdScriptStart();
     scSolSanctumLunaSolRoomsOpenOnKradenInLunaRoom();
@@ -853,24 +849,24 @@ static void scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed(void)
     fdCameraWaitForMove();
     fdScriptWait(30);
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 20);
-    // Shorten each flash interval as the flashing accelerates.
-    for (twelveFrameFlashes = 0; twelveFrameFlashes != 4; twelveFrameFlashes++)
+    // The flashes come faster and faster, from 12 ticks on and off down to 2.
+    for (twelveTickFlashes = 0; twelveTickFlashes != 4; twelveTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashCurrentStatueLights(12);
     }
-    for (eightFrameFlashes = 0; eightFrameFlashes != 6; eightFrameFlashes++)
+    for (eightTickFlashes = 0; eightTickFlashes != 6; eightTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashCurrentStatueLights(8);
     }
-    for (sixFrameFlashes = 0; sixFrameFlashes != 8; sixFrameFlashes++)
+    for (sixTickFlashes = 0; sixTickFlashes != 8; sixTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashCurrentStatueLights(6);
     }
-    for (fourFrameFlashes = 0; fourFrameFlashes != 10; fourFrameFlashes++)
+    for (fourTickFlashes = 0; fourTickFlashes != 10; fourTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashCurrentStatueLights(4);
     }
-    for (twoFrameFlashes = 0; twoFrameFlashes != 12; twoFrameFlashes++)
+    for (twoTickFlashes = 0; twoTickFlashes != 12; twoTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashCurrentStatueLights(2);
     }
@@ -897,10 +893,10 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     Sint32 flash;
     fdScriptStart();
     scSolSanctumLunaSolRoomsOpenOnKradenInLunaRoom();
-    SolSanctumLunaSolRoomsLight1Timer = 0;
-    SolSanctumLunaSolRoomsLight2Timer = 0;
-    SolSanctumLunaSolRoomsLight3Timer = 0;
-    SolSanctumLunaSolRoomsLight4Timer = 0;
+    SolSanctumLunaSolRoomsFirstLightTimer  = 0;
+    SolSanctumLunaSolRoomsSecondLightTimer = 0;
+    SolSanctumLunaSolRoomsThirdLightTimer  = 0;
+    SolSanctumLunaSolRoomsFourthLightTimer = 0;
     // Kraden turns, startled: "What's happening?" The lights flash four times.
     fdScriptSetMessageId(MsgSolSanctumWhatsHappening);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 20);
@@ -917,11 +913,11 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     // Kraden: "Isaac must have found something!"
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 6);
     // Each light starts falling after 20 to 79 ticks.
-    SolSanctumLunaSolRoomsLight1Timer  = (syRandomBelow(60)) + 20;
-    SolSanctumLunaSolRoomsLight2Timer  = (syRandomBelow(60)) + 20;
-    SolSanctumLunaSolRoomsLight3Timer  = (syRandomBelow(60)) + 20;
-    SolSanctumLunaSolRoomsLight4Timer  = (syRandomBelow(60)) + 20;
-    SolSanctumLunaSolRoomsLandingShake = 0;
+    SolSanctumLunaSolRoomsFirstLightTimer  = (syRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsSecondLightTimer = (syRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsThirdLightTimer  = (syRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsFourthLightTimer = (syRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsLandingShake     = 0;
     sySetTickEvent(scSolSanctumLunaSolRoomsUpdateFirstFallingLight, EVENT_PASS_TICK);
     sySetTickEvent(SolSanctumLunaSolRoomsUpdateSecondFallingLight, EVENT_PASS_TICK);
     sySetTickEvent(SolSanctumLunaSolRoomsUpdateThirdFallingLight, EVENT_PASS_TICK);
@@ -942,6 +938,7 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     {
         scSolSanctumLunaSolRoomsFlashCurrentStatueLights(2);
     }
+    // Every quarter goes dark again.
     fdMapGridCopyMetatilesTo(45, STATUE_LIGHTS_DARK_ROW, 34, 10, 4, 2);
     fdActorJump(ACTOR_KRADEN, 6, 40);
     // Kraden: "Stop!!! You're about to make a big mistake!" He runs south.
@@ -964,11 +961,11 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
 static void scSolSanctumLunaSolRoomsUnusedAnimateSavedStatueLights(void)
 {
     Sint32 speaker;
-    Sint32 twelveFrameFlashes;
-    Sint32 eightFrameFlashes;
-    Sint32 sixFrameFlashes;
-    Sint32 fourFrameFlashes;
-    Sint32 twoFrameFlashes;
+    Sint32 twelveTickFlashes;
+    Sint32 eightTickFlashes;
+    Sint32 sixTickFlashes;
+    Sint32 fourTickFlashes;
+    Sint32 twoTickFlashes;
 
     fdScriptStart();
     // Toggle the shown lights only where the quarters are lit now.
@@ -1022,23 +1019,23 @@ static void scSolSanctumLunaSolRoomsUnusedAnimateSavedStatueLights(void)
     fdCameraMoveTo(574, CAMERA_KEEP, 174, 1);
     fdCameraWaitForMove();
     fdScriptWait(30);
-    for (twelveFrameFlashes = 0; twelveFrameFlashes != 4; twelveFrameFlashes++)
+    for (twelveTickFlashes = 0; twelveTickFlashes != 4; twelveTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashSavedStatueLights(12);
     }
-    for (eightFrameFlashes = 0; eightFrameFlashes != 6; eightFrameFlashes++)
+    for (eightTickFlashes = 0; eightTickFlashes != 6; eightTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashSavedStatueLights(8);
     }
-    for (sixFrameFlashes = 0; sixFrameFlashes != 8; sixFrameFlashes++)
+    for (sixTickFlashes = 0; sixTickFlashes != 8; sixTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashSavedStatueLights(6);
     }
-    for (fourFrameFlashes = 0; fourFrameFlashes != 10; fourFrameFlashes++)
+    for (fourTickFlashes = 0; fourTickFlashes != 10; fourTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashSavedStatueLights(4);
     }
-    for (twoFrameFlashes = 0; twoFrameFlashes != 12; twoFrameFlashes++)
+    for (twoTickFlashes = 0; twoTickFlashes != 12; twoTickFlashes++)
     {
         scSolSanctumLunaSolRoomsFlashSavedStatueLights(2);
     }
@@ -1180,7 +1177,9 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
             sySoundPlay(SE_SHIMMER);
         }
         fdScriptWait(40);
-        // Reveal the passage only once; later visits reuse its open state.
+        // The first time, the beam of light between the north wall and the symbol changes in six
+        // steps ten ticks apart, drawn on the middle layer (from the map's row 32), and the way up
+        // starts to shimmer.
         if (fdScriptGetFlag(FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN) == 0)
         {
             fdMapGridCopyMetatilesTo(36, 62, 17, 36, 2, 3);
@@ -1386,9 +1385,9 @@ Sint32 scInit(void)
     sySynch(4);
     if (playedEntranceEvent == 0)
     {
-        // With all four seals open, the sun symbol glowing on the floor is redrawn as a crescent
-        // moon under a falling beam of light, and the room's glow is gone; the same is copied for
-        // the other room's symbol.
+        // With all four seals open the rooms swap: the room of Sol's floor shows the crescent moon
+        // under a thin beam of light, its glow gone, and the room of Luna's the sun, glowing, its
+        // blue light gone.
         if (scSolSanctumLunaSolRoomsAreAllStatueLightsLit() != 0)
         {
             fdMapGridCopyMetatilesTo(30, 44, 30, 38, 12, 5);
@@ -1451,6 +1450,8 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatilesTo(47, 31, 18, 11, 2, 1);
                 anyLightLit = TRUE;
             }
+            // Once the trap has sprung or a quarter is lit, the blue light over the picture of Luna
+            // is gone and the picture glows pink.
             if (gmFlagGet(FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN) != 0 || anyLightLit != 0)
             {
                 fdMapGridCopyMetatilesTo(30, 43, 32, 40, 8, 3);
@@ -1618,66 +1619,28 @@ static void scSolSanctumLunaSolRoomsTalkToKraden(void)
     fdScriptEnd();
 }
 
+// clang-format off
 SCENE_ENTRANCE SolSanctumLunaSolRoomsEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 288, 0, 157, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_RELIEFS,
-     CONDITION_ALWAYS, 55,
-     0, 477,
-     FACING_NORTH, 0,
-     0, 0,
-     752, 496,
-     0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE,
-     CONDITION_ALWAYS, 647,
-     0, 327,
-     FACING_SOUTH, 0,
-     0, 0,
-     752, 496,
-     0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED,
-     CONDITION_ALWAYS, 287,
-     0, 218,
-     FACING_SOUTH, 0,
-     0, 0,
-     752, 496,
-     0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_TRAP_DISARMED,
-     CONDITION_ALWAYS, 576,
-     0, 8,
-     FACING_SOUTH, 0,
-     0, 0,
-     752, 496,
-     0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_TRAP_TRIGGERED,
-     CONDITION_ALWAYS, 576,
-     0, 8,
-     FACING_SOUTH, 0,
-     0, 0,
-     752, 496,
-     0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_LIGHTS_SHOWN,
-     CONDITION_ALWAYS, 576,
-     0, 8,
-     FACING_SOUTH, 0,
-     0, 0,
-     752, 496,
-     0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_UNUSED,
-     CONDITION_ALWAYS, 576,
-     0, 8,
-     FACING_SOUTH, 0,
-     0, 0,
-     752, 496,
-     0},
-    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_ERUPTION,
-     CONDITION_ALWAYS, 297,
-     0, 119,
-     FACING_NORTHWEST, 0,
-     0, 0,
-     752, 496,
-     0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_RELIEFS, CONDITION_ALWAYS,
+     55, 0, 477, FACING_NORTH, 0, 0, 0, 752, 496, 0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE, CONDITION_ALWAYS,
+     647, 0, 327, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_UNUSED, CONDITION_ALWAYS,
+     287, 0, 218, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_TRAP_DISARMED, CONDITION_ALWAYS,
+     576, 0, 8, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_TRAP_TRIGGERED, CONDITION_ALWAYS,
+     576, 0, 8, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_LIGHTS_SHOWN, CONDITION_ALWAYS,
+     576, 0, 8, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_STATUE_UNUSED, CONDITION_ALWAYS,
+     576, 0, 8, FACING_SOUTH, 0, 0, 0, 752, 496, 0},
+    {SOL_SANCTUM_LUNA_SOL_ROOMS_FROM_SOL_SANCTUM_ERUPTION, CONDITION_ALWAYS,
+     297, 0, 119, FACING_NORTHWEST, 0, 0, 0, 752, 496, 0},
     {SCENE_TABLE_END},
 };
+// clang-format on
 
 Uint32 SolSanctumLunaSolRoomsExits[] = {
     SCENE_EXITS(SolSanctumLunaSolRooms),

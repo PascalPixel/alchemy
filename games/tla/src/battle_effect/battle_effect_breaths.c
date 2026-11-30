@@ -43,9 +43,9 @@ typedef enum CRESCENT_SLASH_MODE
 // The breaths (Beam, Rolling Flame, Ghost Soldier, Pike Assault and Blast Breath): motes gather at
 // the user's mouth, then burst out of it as sparks while a flash grows there. The Beam glows and
 // fires a beam of fading rings; Rolling Flame rolls a ball of dust to the target; Blast Breath
-// glows, blasts and jets. With variant 2, four rings of flame swell one after another in front of
-// the user. Each breath hits every target at its tick (Blast Breath strikes them in turn, four
-// ticks apart).
+// glows, blasts and jets. The strongest variant also swells four rings of flame one after another
+// in front of the user. Each breath hits every target at its tick (Blast Breath strikes them in
+// turn, four ticks apart).
 void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state;
@@ -56,7 +56,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
     SCREEN_POINT         target;
     DRAW_RECTANGLE       draw[2];
     MODEL_TEXTURE        texture;
-    PARTICLE            *step;
+    PARTICLE            *particle;
     Sint32               i;
     Sint32               j;
 
@@ -152,19 +152,19 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             for (i = 0; i != BREATH_MOTE_COUNT; i++)
             {
-                step          = &BREATH_MOTES[i];
-                step->variant = -i;
-                step->x       = syRandom();
-                step->y       = (syRandom() & 31) + 32;
+                particle          = &BREATH_MOTES[i];
+                particle->variant = -i;
+                particle->x       = syRandom();
+                particle->y       = (syRandom() & 31) + 32;
             }
-            step            = &state->particles[0];
-            step->x         = toFIXED(user.x / 2);
-            step->y         = INTtoFIXED(user.y - 32);
-            step->velocityX = 0;
-            step->velocityY = 0;
-            step->z         = (target.x / 2 - user.x / 2) * (toFIXED(1) / 64);
-            step->velocityZ = (target.y - user.y) * (toFIXED(1) / 64);
-            step->variant   = 0;
+            particle            = &state->particles[0];
+            particle->x         = toFIXED(user.x / 2);
+            particle->y         = INTtoFIXED(user.y - 32);
+            particle->velocityX = 0;
+            particle->velocityY = 0;
+            particle->z         = (target.x / 2 - user.x / 2) * (toFIXED(1) / 64);
+            particle->velocityZ = (target.y - user.y) * (toFIXED(1) / 64);
+            particle->variant   = 0;
         }
         {
             Sint32 mouthX;
@@ -224,21 +224,21 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     for (i = 0; i != BREATH_MOTE_COUNT; i++)
                     {
-                        step            = &BREATH_MOTES[i];
-                        step->x         = toFIXED(mouthX);
-                        step->y         = toFIXED(mouthY);
-                        step->velocityY = ((syRandom() & 63) - 32) << 14;
+                        particle            = &BREATH_MOTES[i];
+                        particle->x         = toFIXED(mouthX);
+                        particle->y         = toFIXED(mouthY);
+                        particle->velocityY = ((syRandom() & 63) - 32) << 14;
                         if (args->side == EFFECT_SIDE_ENEMIES)
-                            step->velocityX = -(syRandom() & 63) << 13;
+                            particle->velocityX = -(syRandom() & 63) << 13;
                         else
-                            step->velocityX = (syRandom() & 63) << 13;
-                        step->variant = (syRandom() & 15) + 16;
+                            particle->velocityX = (syRandom() & 63) << 13;
+                        particle->variant = (syRandom() & 15) + 16;
                     }
                 }
                 for (i = 0; i != BREATH_MOTE_COUNT; i++)
                 {
-                    step = &BREATH_MOTES[i];
-                    if (step->variant >= 0)
+                    particle = &BREATH_MOTES[i];
+                    if (particle->variant >= 0)
                     {
                         Sint32 size = (i & 3) + 1;
 
@@ -248,12 +248,12 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             size = (i & 3) + 3;
                         draw[i & 1](canvas,
                                     graphics + BattleEffectMotePictures[size - 1],
-                                    FIXED_INTEGER_PART(step->x) - size / 2,
-                                    FIXED_INTEGER_PART(step->y) - size,
+                                    FIXED_INTEGER_PART(particle->x) - size / 2,
+                                    FIXED_INTEGER_PART(particle->y) - size,
                                     size,
                                     size * 2);
-                        btParticleAdvanceWithGravity2D(step, 60, 0);
-                        step->variant--;
+                        btParticleAdvanceWithGravity2D(particle, 60, 0);
+                        particle->variant--;
                     }
                 }
             }
@@ -262,16 +262,16 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // Before it: the motes spiral into the mouth.
                 for (i = 0; i != BREATH_MOTE_COUNT; i++)
                 {
-                    step = &BREATH_MOTES[i];
-                    if (++step->variant >= 0)
+                    particle = &BREATH_MOTES[i];
+                    if (++particle->variant >= 0)
                     {
-                        Sint32 x    = mouthX + (FIXEDtoINT(sySin(step->x) * step->y));
-                        Sint32 y    = mouthY + (FIXEDtoINT(syCos(step->x) * step->y));
+                        Sint32 x    = mouthX + (FIXEDtoINT(sySin(particle->x) * particle->y));
+                        Sint32 y    = mouthY + (FIXEDtoINT(syCos(particle->x) * particle->y));
                         Sint32 size = (i & 3) + 3;
 
-                        if (step->y > 1)
+                        if (particle->y > 1)
                         {
-                            step->y -= 2;
+                            particle->y -= 2;
                             draw[i & 1](canvas,
                                         graphics + BattleEffectMotePictures[size - 1],
                                         x - size / 2,
@@ -324,17 +324,17 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
             else if (mode == BREATH_ROLLING_FLAME && frame >= BreathBurstTicks[mode])
             {
                 // The ball of dust rolls to the target.
-                step = &state->particles[0];
+                particle = &state->particles[0];
                 draw[0](canvas,
                         state->sheet,
-                        FIXED_INTEGER_PART(step->x) - DUST_BALL_WIDTH / 2,
-                        FIXED_INTEGER_PART(step->y) - DUST_BALL_HEIGHT / 2,
+                        FIXED_INTEGER_PART(particle->x) - DUST_BALL_WIDTH / 2,
+                        FIXED_INTEGER_PART(particle->y) - DUST_BALL_HEIGHT / 2,
                         DUST_BALL_WIDTH,
                         DUST_BALL_HEIGHT);
-                btParticleAdvanceWithGravity2D(step, 56, 0);
-                step->velocityX += step->z;
-                step->velocityY += step->velocityZ;
-                step->variant++;
+                btParticleAdvanceWithGravity2D(particle, 56, 0);
+                particle->velocityX += particle->z;
+                particle->velocityY += particle->velocityZ;
+                particle->variant++;
             }
 
             if (frame >= BreathBurstTicks[mode])
@@ -402,7 +402,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                 }
 
-                // Variant 2: four rings of flame swell one after another, turning.
+                // The strongest variant: four rings of flame swell one after another, turning.
                 if (args->variant == EFFECT_VARIANT_STRONGEST)
                 {
                     texture.pixels = FLAME_RING_TEXTURE;
@@ -591,9 +591,9 @@ typedef enum CRESCENT_SLASH_STEP
 
 // The crescent slash of Human Hunt and Echo Cut. The caster closes in on the target; from tick 8 a
 // crescent is cut in five steps of three ticks: the star crescent, the canvas flashing white, the
-// grey crescent's thin arc, then the full crescent, and the star crescent's last picture. Echo Cut
-// cuts it upside down and lower, and throws the target into the air at tick 12. Human Hunt takes
-// the Mars Djinn's colours, red, and blends its slash more faintly.
+// grey crescent's thin arc, then the full crescent, and the star crescent's last picture; at tick
+// 12 the blow throws the target into the air. Echo Cut cuts it upside down and lower, with a
+// clatter. Human Hunt takes the Mars Djinn's colours, red, and blends its slash more faintly.
 void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
@@ -650,7 +650,7 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (frame == 8)
             sySoundPlayStub(SE_POWER_UP);
 
-        // Tick 12: the hit. Echo Cut throws the target up.
+        // Tick 12: the hit throws the target up.
         if (frame == 12)
         {
             if (mode == CRESCENT_SLASH_ECHO_CUT)

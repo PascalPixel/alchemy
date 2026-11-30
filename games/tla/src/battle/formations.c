@@ -1,5 +1,5 @@
 // The 660 enemy formations, by formation id, each run of them headed by the battle or place it is
-// for, and the enemies whose level follows the party's.
+// for, and the enemies a Battle Arena monster battle never picks.
 
 #include "enemy_ids.h"
 #include "battle/formations.h"
@@ -261,9 +261,8 @@ FORMATION Formations[] = {
         .maxCounts = {3},
     },
     [54] = {0},
-    // The King Scorpion in the Yampi Desert, and Briggs and a Sea Fighter on
-
-    // Briggs's ship at Alhafra.
+    // The King Scorpion in the Yampi Desert, and Briggs and a Sea Fighter on Briggs's ship at
+    // Alhafra.
     [55] = {
         .memberIds = {ENEMY_ROW(ENEMY_KING_SCORPION)},
         .minCounts = {1},
@@ -326,8 +325,8 @@ FORMATION Formations[] = {
         .maxCounts = {1},
     },
     [68] = {0},
-    // Moapa and his two Knights at the Trial Road's peak, one row for each stage door the party
-    // reached first.
+    // Moapa and his two Knights at the Trial Road's summit, one row for each count of the race's
+    // four doors the party reached before Moapa, from none to all four.
     [69] = {
         .layout = FORMATION_LAYOUT_CENTERED,
         .memberIds = {ENEMY_ROW(ENEMY_MOAPA), ENEMY_ROW(ENEMY_KNIGHT), ENEMY_ROW(ENEMY_KNIGHT)},
@@ -348,14 +347,16 @@ FORMATION Formations[] = {
     },
     [72] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_B), ENEMY_ROW(ENEMY_KNIGHT_B),
+        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_B),
+                      ENEMY_ROW(ENEMY_KNIGHT_B),
                       ENEMY_ROW(ENEMY_KNIGHT_B)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
     [73] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_C), ENEMY_ROW(ENEMY_KNIGHT_B),
+        .memberIds = {ENEMY_ROW(ENEMY_MOAPA_C),
+                      ENEMY_ROW(ENEMY_KNIGHT_B),
                       ENEMY_ROW(ENEMY_KNIGHT_B)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
@@ -884,8 +885,10 @@ FORMATION Formations[] = {
     },
     [176] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN), ENEMY_ROW(ENEMY_REFRESH_BALL),
-                      ENEMY_ROW(ENEMY_GUARDIAN_BALL), ENEMY_ROW(ENEMY_THUNDER_BALL),
+        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN),
+                      ENEMY_ROW(ENEMY_REFRESH_BALL),
+                      ENEMY_ROW(ENEMY_GUARDIAN_BALL),
+                      ENEMY_ROW(ENEMY_THUNDER_BALL),
                       ENEMY_ROW(ENEMY_ANGER_BALL)},
         .minCounts = {1, 1, 1, 1, 1},
         .maxCounts = {1, 1, 1, 1, 1},
@@ -1245,7 +1248,8 @@ FORMATION Formations[] = {
         .maxCounts = {1, 2},
     },
     [248] = {
-        .memberIds = {ENEMY_ROW(ENEMY_WILD_WOLF), ENEMY_ROW(ENEMY_PUNCH_ANT),
+        .memberIds = {ENEMY_ROW(ENEMY_WILD_WOLF),
+                      ENEMY_ROW(ENEMY_PUNCH_ANT),
                       ENEMY_ROW(ENEMY_GIANT_BAT)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
@@ -2025,7 +2029,8 @@ FORMATION Formations[] = {
         .maxCounts = {1, 1},
     },
     [436] = {
-        .memberIds = {ENEMY_ROW(ENEMY_WOOD_WALKER), ENEMY_ROW(ENEMY_MAD_VERMIN),
+        .memberIds = {ENEMY_ROW(ENEMY_WOOD_WALKER),
+                      ENEMY_ROW(ENEMY_MAD_VERMIN),
                       ENEMY_ROW(ENEMY_FIRE_WORM)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
@@ -2280,7 +2285,8 @@ FORMATION Formations[] = {
         .maxCounts = {1, 2},
     },
     [495] = {
-        .memberIds = {ENEMY_ROW(ENEMY_PHOENIX), ENEMY_ROW(ENEMY_LITTLE_DEATH),
+        .memberIds = {ENEMY_ROW(ENEMY_PHOENIX),
+                      ENEMY_ROW(ENEMY_LITTLE_DEATH),
                       ENEMY_ROW(ENEMY_LICH)},
         .minCounts = {1},
         .maxCounts = {1, 1, 1},
@@ -2867,8 +2873,10 @@ FORMATION Formations[] = {
     // Dullahan, the shadow at the end of the Anemos Inner Sanctum.
     [631] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN), ENEMY_ROW(ENEMY_REFRESH_BALL),
-                      ENEMY_ROW(ENEMY_GUARDIAN_BALL), ENEMY_ROW(ENEMY_THUNDER_BALL),
+        .memberIds = {ENEMY_ROW(ENEMY_STAR_MAGICIAN),
+                      ENEMY_ROW(ENEMY_REFRESH_BALL),
+                      ENEMY_ROW(ENEMY_GUARDIAN_BALL),
+                      ENEMY_ROW(ENEMY_THUNDER_BALL),
                       ENEMY_ROW(ENEMY_ANGER_BALL)},
         .minCounts = {1, 1, 1, 1, 1},
         .maxCounts = {1, 1, 1, 1, 1},
@@ -2904,7 +2912,8 @@ FORMATION Formations[] = {
     },
     [636] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_BANDIT_WORLD_MAP), ENEMY_ROW(ENEMY_THIEF_WORLD_MAP),
+        .memberIds = {ENEMY_ROW(ENEMY_BANDIT_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_THIEF_WORLD_MAP),
                       ENEMY_ROW(ENEMY_THIEF_WORLD_MAP)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
@@ -3001,8 +3010,8 @@ FORMATION Formations[] = {
     },
 };
 
-// The 87 enemies whose defeated flags a monster battle clears before it picks a formation
-// (btFormationSelectLevelMatchedCandidate).
+// The 87 enemies whose defeated flags a monster battle clears before it picks a formation, so that
+// it never picks theirs (btFormationSelectLevelMatchedCandidate).
 Uint16 BattleFormationExcludedEnemies[] = {
     ENEMY_VENUS_DJINNI_UNUSED_QUARTZ,
     ENEMY_VENUS_DJINNI_UNUSED_VINE,

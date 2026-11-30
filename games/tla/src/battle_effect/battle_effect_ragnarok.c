@@ -28,10 +28,12 @@
 #define BLADE_SWING_TICKS       10  // the blade comes down
 #define BLADE_HOLD_TICK         20  // then holds, then creeps on
 #define BLADE_LAST_TICK         39  // the last tick the blade shows
-#define FIRST_STRIKE_TICK       16  // each column strikes 8 ticks after the last
+#define FIRST_STRIKE_TICK       16  // the first column strikes; each after it 8 ticks later
 #define RESULT_TICK             40  // the damage shows
 
-// A huge flaming blade swings down over the targets and light bursts over them twice.
+// A huge flaming blade swings down over the targets, holds and creeps on, while two columns of
+// light burst over them eight ticks apart, each in a ring of flashes and a spray of sparks that
+// bounce on the ground; the targets flash as each column strikes and are struck six ticks later.
 //
 // Abilities: Ragnarok.
 void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)

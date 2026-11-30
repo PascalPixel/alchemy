@@ -196,7 +196,7 @@ extern Uint8  NereidColumns[][2];
 // A falling drop's gravity in 16.16 pixels a tick each tick, by drop index & 3.
 extern Sint32 NereidGravity[];
 
-// Each Froth variant: its motes and ticks.
+// Each Froth variant: its bubbles and ticks.
 enum
 {
     FROTH_BUBBLE_COUNT, // bubbles, at most 30 (battle_effect_vortices.c)
@@ -408,9 +408,8 @@ extern Uint8  BoltCounts[][4];
 extern Uint8  BoltGlintFlips[];
 extern Uint8  BoltGlintModes[];
 
-// The volley's three comet sheets: Slash, Wind Slash and Sonic
-
-// Slash fire the one their variant picks.
+// The volley's three comet sheets: Slash, Wind Slash and Sonic Slash fire the one their variant
+// picks.
 typedef enum PROJECTILE_VOLLEY_COMET
 {
     PROJECTILE_VOLLEY_COMET_A, // SlashCometSheet, Slash's
@@ -573,7 +572,8 @@ extern Uint8  RagnarokFlashPictures[];
 // Titan Blade's fading flash pictures and its dust's gravity.
 extern Uint8  TitanBladeFlashPictures[];
 extern Sint32 TitanBladeDustGravity[];
-// Judgment: its burst's seven quarter pictures, and the six shards thrown from it.
+// Judgment: its burst's seven quarter pictures (height and offset), and the six shards thrown from
+// it.
 extern Uint8  JudgmentBurstHeights[];
 extern Uint16 JudgmentShieldSprites[];
 extern Uint16 JudgmentShardPictures[];

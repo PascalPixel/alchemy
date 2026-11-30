@@ -32,6 +32,7 @@ Sint32 mnDjinnMenuPlacePartyFigures(Sint32 yOffset)
     DJINN_MENU_STATE *menu;
     Sint32            memberX;
     Sint32            memberIndex;
+
     menu     = RamHeapSlots->menuState;
     yOffset += 61;
     memberX  = 32;
@@ -86,7 +87,7 @@ Sint32 mnDjinnMenuRun(void)
     {
         if (!syGameFlagGet(FLAG_DJINN_LESSON_PART_A))
         {
-            // DJINN_TUTORIAL_GIVE
+            // DJINN_TUTORIAL_GIVE, the 1 that `enabled` holds.
             if (!syGameFlagGet(FLAG_DJINN_LESSON_PART_B))
                 backdrop->tutorialStep = enabled;
             else
@@ -147,7 +148,7 @@ Sint32 gmDjinnTransferStub(Sint32 owner, Sint32 element, Sint32 index, Sint32 re
 
 void   mnDjinnMenuBuildLists(DJINN_MENU_BACKDROP *backdrop);
 
-// Find the moved Djinni in the list and select its new position.
+// Finds the moved Djinni in the list and puts the cursor on it.
 #define DJINN_RESELECT_PAIR_ENTRY(menu, i)                                                         \
     do                                                                                             \
     {                                                                                              \
@@ -537,7 +538,7 @@ void mnOpenBackdropScreen(void)
         icon         = mnWindowSpriteCreateStub(entry, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         icon->motion = ICON_HIDDEN;
         menu->pageArrows[0]      = icon;
-        icon->sprite.oam.matrix |= 8;
+        icon->sprite.oam.matrix |= OAM_MIRROR_X;
         icon         = mnWindowSpriteCreateStub(entry, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         icon->motion = ICON_HIDDEN;
         menu->pageArrows[1] = icon;
@@ -630,9 +631,9 @@ void   mnDjinnMenuBuildLists(DJINN_MENU_BACKDROP *backdrop)
 
     for (i = 0; i < menu->partyCount; i++)
     {
-        Sint32 owner        = (Uint16)menu->memberIds[i];
+        Sint32 member       = (Uint16)menu->memberIds[i];
 
-        backdrop->counts[i] = mnDjinnListUnitEntries(backdrop->ids[i], owner, -1);
+        backdrop->counts[i] = mnDjinnListUnitEntries(backdrop->ids[i], member, -1);
     }
 }
 
@@ -644,12 +645,12 @@ Sint32 gmDjinnIsSetStub(Sint32 owner, Sint32 element, Sint32 index);
 // it.
 Sint32 mnDjinnMenuGetEntryState(Uint32 entry)
 {
-    Sint32 owner   = DJINN_MEMBER(entry);
+    Sint32 member  = DJINN_MEMBER(entry);
     Sint32 element = DJINN_ENTRY_ELEMENT_OF(entry);
     Sint32 index   = DJINN_NUMBER(entry);
     Sint32 state;
 
-    if (gmDjinnCanSetStub(owner, element, index) || gmDjinnIsSetStub(owner, element, index))
+    if (gmDjinnCanSetStub(member, element, index) || gmDjinnIsSetStub(member, element, index))
     {
         if (entry & DJINN_ENTRY_IS_SET)
             state = DJINNI_STATE_SET;
@@ -663,7 +664,7 @@ Sint32 mnDjinnMenuGetEntryState(Uint32 entry)
     return state;
 }
 
-// Draws a packed djinni entry in a window: its name 8 pixels right of (x, y) and its element's icon
+// Draws a Djinni's list entry in a window: its name 8 pixels right of (x, y) and its element's icon
 // tile at the tile under (x, y), then resets the text colour. The names run 20 to an element.
 void mnDjinnMenuDrawEntry(Sint32 window, Sint32 x, Sint32 y, Sint32 entry)
 {
@@ -675,16 +676,16 @@ void mnDjinnMenuDrawEntry(Sint32 window, Sint32 x, Sint32 y, Sint32 entry)
     mnTextSetColorStub(TEXT_COLOR_NORMAL);
 }
 
-// Draws four party members' Djinn into the list window, one column of 56 pixels each from party
-// member page: each member's Djinn grouped by element, standby in red, set in white and the rest in
-// yellow. Over the list it labels the unleash effects when the party has few enough Djinn to show
-// them.
+// Draws four party members' Djinn into the list window, a column of DJINN_COLUMN_WIDTH pixels each
+// from party member `page` on: each member's Djinn grouped by element, standby in red, set in white
+// and the rest in yellow. Over the list it labels the unleash effects when the party has few enough
+// Djinn to show them.
 void mnDjinnMenuDrawPage(DJINN_MENU_BACKDROP *backdrop, Sint32 page)
 {
     DJINN_MENU_STATE *menu   = RamHeapSlots->menuState;
     WIN_STATE        *state  = RamHeapSlots->windowState;
     Sint32            window = menu->listWindow;
-    Sint32            owners;
+    Sint32            memberCount;
     Sint32            column;
     Sint32            element;
     Sint32            i;
@@ -694,9 +695,9 @@ void mnDjinnMenuDrawPage(DJINN_MENU_BACKDROP *backdrop, Sint32 page)
 
     state->holdTilemapUpload = 1;
     mnWindowSpriteRedrawSavedRectStub(window);
-    owners = gmPartyCountMembersStub();
-    djinn  = gmPartySumDjinnCountsStub(-1);
-    if (owners != 0 && (djinn - 1) / owners <= 6)
+    memberCount = gmPartyCountMembersStub();
+    djinn       = gmPartySumDjinnCountsStub(-1);
+    if (memberCount != 0 && (djinn - 1) / memberCount <= 6)
     {
         mnTextDrawMessageAsTilesStub((Sint32)MsgDjinnUnleashEffectLabel, window, 0, 80);
         mnWindowDrawDividerLineStub(window, 0, 10, 28, 10);
@@ -732,8 +733,7 @@ void mnDjinnMenuDrawPage(DJINN_MENU_BACKDROP *backdrop, Sint32 page)
 #endif
         }
     }
-    // The Japanese release reads the window tiles again for the first store and does not wait; in
-    // every edition but the Japanese the page waits three ticks.
+    // In every edition but the Japanese the page then waits three ticks.
 #if DJINN_PAGE_WAIT_AFTER_DRAW
     state->dirty             = 1;
     state->holdTilemapUpload = 0;
@@ -774,8 +774,6 @@ void mnUiPanelHighlightGridCell(WINDOW *panel, Sint32 index, Sint32 row, Sint32 
     mnWindowSetInteriorPaletteBitRect(
         panel, index % 4 * DJINN_COLUMN_TILES + 1, row + 2, GRID_CELL_WIDTH, 1, palette);
 }
-
-#undef GRID_CELL_WIDTH
 
 // Gives every cell of a tile rectangle that uses WINDOW_PALETTE the palette given instead, clipped
 // to the screen, and marks its rows for upload.
@@ -864,7 +862,7 @@ Sint32 mnDjinnMenuShowHelp(void)
     Sint32            prev;
     Sint32            selection;
     WINDOW           *list;
-    MESSAGE          *channel;
+    MESSAGE          *topicText;
     Sint32            msg;
     Sint32            helpIndex;
     Sint32            listMsg;
@@ -899,7 +897,7 @@ Sint32 mnDjinnMenuShowHelp(void)
     {
         mnWindowSpritePrepareForRedrawStub(statusWindow);
         mnTextDrawMessageStub(selection + (Sint32)MsgDjinnInfoTopic, statusWindow, 0, 0);
-        channel = mnMessageOpenDecodedStub(helpWindow, selection + (Sint32)MsgDjinnInfoText);
+        topicText = mnMessageOpenDecodedStub(helpWindow, selection + (Sint32)MsgDjinnInfoText);
         mnWindowSetInteriorPaletteBitRect(list, 0, prev, 6, 1, WINDOW_PALETTE);
         mnWindowSetInteriorPaletteBitRect(list, 0, selection, 6, 1, HIGHLIGHT_PALETTE);
         prev = selection;
@@ -953,13 +951,13 @@ Sint32 mnDjinnMenuShowHelp(void)
         ((WIN_STATE *)RamHeapSlots->windowState)->pageArrowShown = 0;
         mnWindowSpritePrepareForRedrawStub(helpWindow);
         {
-            WINDOW *window    = channel->window;
+            WINDOW *window    = topicText->window;
 
             window->zoomStage = 0;
             window->duration  = 0;
             window->state     = 0;
         }
-        channel->window = 0;
+        topicText->window = 0;
     } while (result == 0);
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 1;
     mnWindowSpriteClearListStub(statusWindow);
@@ -979,9 +977,6 @@ Sint32 mnDjinnMenuShowHelp(void)
     sySetEvent(mnUpdatePartyFigures, EVENT_PASS_TICK);
     return result;
 }
-
-// A grid cell's highlight is a tile narrower in Japanese.
-#define GRID_CELL_WIDTH JAPANESE_OR(5, 6)
 
 // Spanish, French and Italian name the Djinni before its owner in one message on the trade's help
 // line, so the Djinni's icon leads the line.
@@ -1032,7 +1027,7 @@ enum DJINN_REDRAW
 // so to them all, L shows the party member's status and Select the help. Choosing what to do with
 // it, the cursor picks its own column to set it or put it on standby, another member's header to
 // give it, or one of their Djinn to trade. While the tutorial runs, it presses the keys itself.
-// Returns an DJINN_MENU_RESULT.
+// Returns a DJINN_MENU_RESULT.
 Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
 {
     Sint8                columnFlags[8];
@@ -1053,7 +1048,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
     Uint32               djinn        = 0;
     Bool                 groupMode    = FALSE;
     Sint32               setAll       = 0;
-    Sint32               owner        = 0;
+    Sint32               member       = 0;
     Sint32               element      = 0;
     Sint32               number       = 0;
     Sint32               state        = 0;
@@ -1184,7 +1179,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 mnUiPanelHighlightGridCell(listWindow, memberColumn, djinnRow, 1);
             if (selectedRow != -1)
                 djinn = backdrop->ids[memberColumn][selectedRow];
-            owner   = DJINN_MEMBER(djinn);
+            member  = DJINN_MEMBER(djinn);
             element = DJINN_ENTRY_ELEMENT_OF(djinn);
             number  = DJINN_NUMBER(djinn);
             state   = mnDjinnMenuGetEntryState(djinn);
@@ -1364,8 +1359,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                         btDjinnRecoveryCountDownStub();
                         btDjinnRecoveryCountDownStub();
                         btDjinnRecoveryCountDownStub();
-                        gmDjinnPutOnStandbyStub(FELIX, ELEMENT_VENUS, DJINNI_ECHO);
-                        gmDjinnRecoveryAddStandbyStub(FELIX, ELEMENT_VENUS, DJINNI_ECHO);
+                        gmDjinnPutOnStandbyStub(FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_ECHO));
+                        gmDjinnRecoveryAddStandbyStub(
+                            FELIX, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_ECHO));
                         gmUnitCalculateStub(FELIX);
                         repeat  = KEY_B;
                         pressed = KEY_B;
@@ -1521,20 +1517,20 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             {
                 case DJINNI_STATE_STANDBY:
                     sySoundPlayStub(SE_DJINNI_SET);
-                    gmDjinnSetStub(owner, element, number);
-                    gmDjinnRecoveryRemoveStub(owner, element, number);
+                    gmDjinnSetStub(member, element, number);
+                    gmDjinnRecoveryRemoveStub(member, element, number);
                     break;
                 case DJINNI_STATE_SET:
                     sySoundPlayStub(SE_NOTE_HIGH);
-                    gmDjinnPutOnStandbyStub(owner, element, number);
-                    gmDjinnRecoveryAddStandbyStub(owner, element, number);
+                    gmDjinnPutOnStandbyStub(member, element, number);
+                    gmDjinnRecoveryAddStandbyStub(member, element, number);
                     break;
                 default:
                     sySoundPlayStub(SE_MENU_ERROR);
                     redraw = DJINN_REDRAW_CURSOR;
                     continue;
             }
-            gmUnitCalculateStub(owner);
+            gmUnitCalculateStub(member);
             mnDjinnMenuDrawPage(backdrop, memberColumn / 4 * 4);
             redraw = DJINN_REDRAW_CURSOR;
         }
@@ -1613,7 +1609,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     for (j = 0; j < backdrop->counts[i]; j++)
                     {
                         Uint32 entry        = backdrop->ids[i][j];
-                        Sint32 entryOwner   = DJINN_MEMBER(entry);
+                        Sint32 entryMember  = DJINN_MEMBER(entry);
                         Sint32 entryElement = DJINN_ENTRY_ELEMENT_OF(entry);
                         Sint32 entryNumber  = DJINN_NUMBER(entry);
 
@@ -1622,19 +1618,19 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                             case DJINNI_STATE_STANDBY:
                                 if (setAll)
                                 {
-                                    gmDjinnSetStub(entryOwner, entryElement, entryNumber);
+                                    gmDjinnSetStub(entryMember, entryElement, entryNumber);
                                     gmDjinnRecoveryRemoveStub(
-                                        entryOwner, entryElement, entryNumber);
-                                    gmUnitCalculateStub(entryOwner);
+                                        entryMember, entryElement, entryNumber);
+                                    gmUnitCalculateStub(entryMember);
                                 }
                                 break;
                             case DJINNI_STATE_SET:
                                 if (!setAll)
                                 {
-                                    gmDjinnPutOnStandbyStub(entryOwner, entryElement, entryNumber);
+                                    gmDjinnPutOnStandbyStub(entryMember, entryElement, entryNumber);
                                     gmDjinnRecoveryAddStandbyStub(
-                                        entryOwner, entryElement, entryNumber);
-                                    gmUnitCalculateStub(entryOwner);
+                                        entryMember, entryElement, entryNumber);
+                                    gmUnitCalculateStub(entryMember);
                                 }
                                 break;
                         }
@@ -1814,39 +1810,39 @@ Sint32 mnDjinnListUnitEntries(Uint16 *entriesOut, Sint32 memberId, Sint32 elemen
 Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
                                   Sint32 x,
                                   Sint32 y,
-                                  Sint32 ownerId,
+                                  Sint32 memberId,
                                   Sint32 removePairSlot,
                                   Sint32 addPairSlot,
                                   Sint32 previewMode,
                                   Sint32 page,
                                   Sint32 side);
 
-// Draws both sides of a Djinn preview for page pageIndex: the second member in the second window
-// and the first in the first. Mode 0 draws the pair members, both as a trade (DJINN_PREVIEW_TRADE);
-// any other mode the shown members, the second gaining the Djinni and the first losing it.
-// Returns 1.
+// Draws both sides of a Djinn preview for page `pageIndex`: the second member in the second window
+// and the first in the first. DJINN_COMPARE_TRADE draws the pair's members, both as a trade
+// (DJINN_PREVIEW_TRADE); any other mode the shown members, the second gaining the Djinni and the
+// first losing it. Returns 1.
 Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
 {
     Sint32            savedMode;
-    Uint8             first;
-    Uint8             owner;
+    Uint8             partner;
+    Uint8             recipient;
     DJINN_MENU_STATE *menu;
 
     menu = RamHeapSlots->menuState;
     if (mode == DJINN_COMPARE_TRADE)
     {
         savedMode = mode;
-        first     = menu->pairMember[1];
+        partner   = menu->pairMember[1];
         mnDjinnMenuDrawStatPreview(
-            (Sint32)menu->secondWindow, 0, 0, first, 1, mode, DJINN_PREVIEW_TRADE, pageIndex, 1);
+            (Sint32)menu->secondWindow, 0, 0, partner, 1, mode, DJINN_PREVIEW_TRADE, pageIndex, 1);
         mnDjinnMenuDrawStatPreview(
             menu->window, 0, 0, menu->pairMember[0], mode, 1, DJINN_PREVIEW_TRADE, pageIndex, mode);
     }
     else
     {
-        owner = menu->shownMember[1];
+        recipient = menu->shownMember[1];
         mnDjinnMenuDrawStatPreview(
-            (Sint32)menu->secondWindow, 0, 0, owner, 1, 0, DJINN_PREVIEW_ADD, pageIndex, 1);
+            (Sint32)menu->secondWindow, 0, 0, recipient, 1, 0, DJINN_PREVIEW_ADD, pageIndex, 1);
         mnDjinnMenuDrawStatPreview(
             menu->window, 0, 0, menu->shownMember[0], 0, 0, DJINN_PREVIEW_UNSET, pageIndex, 0);
     }
@@ -1898,25 +1894,25 @@ Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
 // `/` between the current and the maximum HP and PP in the Djinn preview.
 extern const char DjinnMenuTextSlash[];
 
-void              mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 resourceId);
+void              mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId);
 Sint32            mnIconCreateDjinnArrow(WINDOW *window, Sint32 x, Sint32 y, Sint32 variant);
 
-// Previews a djinni change on a member's status: the unit is saved, the change applied and the unit
+// Previews a Djinn change on a member's status: the unit is saved, the change applied and the unit
 // recalculated; page 0 draws the stats with an arrow beside each one that changes, later pages the
 // Psynergy gained and lost; then the saved unit is copied back.
 Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
                                              Sint32 x,
                                              Sint32 y,
-                                             Sint32 ownerId,
+                                             Sint32 memberId,
                                              Sint32 removePairSlot,
                                              Sint32 addPairSlot,
                                              Sint32 previewMode,
                                              Sint32 page,
                                              Sint32 side)
 {
-    // One constant for its whole life: the djinn tile loop starts from it.
+    // The element whose set Djinn are counted first, always Venus.
     Sint32            firstElement = 0;
-    // One constant for its whole life: the closing copy's size.
+    // The unit's size, for the copy that puts it back at the end.
     Sint32            size;
     UNIT             *unit;
     UNIT             *originalUnit;
@@ -1931,7 +1927,7 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
     Uint16            actions[48];
     DJINN_MENU_STATE *menu;
 
-    unit         = gmUnitGet(ownerId);
+    unit         = gmUnitGet(memberId);
     menu         = RamHeapSlots->menuState;
     giveElement  = menu->pairElement[removePairSlot];
     giveIndex    = menu->pairIndex[removePairSlot];
@@ -1992,32 +1988,32 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
     switch (previewMode)
     {
         case DJINN_PREVIEW_ADD_AND_SET:
-            gmDjinnGiveStub(ownerId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
-            gmDjinnSetStub(ownerId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
+            gmDjinnGiveStub(memberId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
+            gmDjinnSetStub(memberId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
             break;
         case DJINN_PREVIEW_UNSET:
             giveIndex &= DJINN_ENTRY_INDEX;
-            gmDjinnPutOnStandbyStub(ownerId, giveElement, giveIndex);
+            gmDjinnPutOnStandbyStub(memberId, giveElement, giveIndex);
             break;
         case DJINN_PREVIEW_TRADE:
             if (giveSet)
             {
                 giveIndex &= DJINN_ENTRY_INDEX;
-                gmDjinnPutOnStandbyStub(ownerId, giveElement, giveIndex);
+                gmDjinnPutOnStandbyStub(memberId, giveElement, giveIndex);
             }
-            gmDjinnGiveStub(ownerId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
+            gmDjinnGiveStub(memberId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
             if (takeSet)
-                gmDjinnSetStub(ownerId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
+                gmDjinnSetStub(memberId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
             break;
         case DJINN_PREVIEW_ADD:
-            gmDjinnGiveStub(ownerId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
+            gmDjinnGiveStub(memberId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
             if (takeSet)
-                gmDjinnSetStub(ownerId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
+                gmDjinnSetStub(memberId, takeElement, takeIndex & DJINN_ENTRY_INDEX);
             break;
     }
 
-    gmUnitCalculateStub(ownerId);
-    unit = gmUnitGet(ownerId);
+    gmUnitCalculateStub(memberId);
+    unit = gmUnitGet(memberId);
 
     if (page == 0)
     {
@@ -2235,10 +2231,11 @@ Sint32            mnDjinnMenuDrawStatPreview(Sint32 window,
 
     size = sizeof(UNIT);
     if (page == 0)
-        mnPortraitCreateStub(ownerId, 0, side, window, 0, 0);
+        mnPortraitCreateStub(memberId, 0, side, window, 0, 0);
     syWordsCopyEntry(unit, originalUnit, size);
     syHeapRelease(originalUnit);
     return 1;
 }
 
 #undef NO_CHANGE_MESSAGE
+#undef GRID_CELL_WIDTH

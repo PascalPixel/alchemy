@@ -416,9 +416,9 @@ void scGaiaRockInsideJumpDownCobwebPit(void)
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
     scActorCreateSilhouette(toFIXED(712), 0, toFIXED(468), SPRITE_CRATE);
     scActorCreateSilhouette(toFIXED(712), 0, toFIXED(490), SPRITE_CRATE);
-    // 0x800 is no colour the dust's byte keeps, and not the bit that skips the wait for the
-    // landing, which Taopo Swamp's and Ankohl Ruins' drops like this one pass: the jump goes as
-    // with 0.
+    // The jump goes as with 0: the dust puffs' colour mode is a byte, which keeps none of 0x800 and
+    // so stays SPRITE_COLOR_NORMAL, and 0x800 is not LEDGE_JUMP_NO_LANDING_WAIT, so Felix's landing
+    // is waited for. (Taopo Swamp's and Ankohl Ruins' drops like this one pass that bit.)
     scGaiaRockInsideJumpDownLedge(MainRoutineStateWork.leaderActorId, ANIM_LEADER_SPRING, 0x800);
     fdScriptPlaySound(SE_FALL);
     fdScriptSetFlag(FLAG_ARRIVE_FALLING);
@@ -863,6 +863,7 @@ void scGaiaRockInsideCycloneClearsTwinAltarsBushes(void)
     }
 }
 
+// Whether a game flag is set (syGameFlagGet).
 static __inline__ Sint32 scGameFlagTest(Sint32 flag)
 {
     return syGameFlagGet(flag);
@@ -2395,23 +2396,22 @@ void          scGaiaRockInsideStartWallCues(void);
 // cobweb.
 Sint32        scInit(void)
 {
-    MAIN_ROUTINE_STATE *room;
     MAIN_ROUTINE_STATE *state;
-    Sint16             *entrance;
-    Sint16             *early;
+    // FAKEMATCH(temporary): room, a second pointer to MainRoutineStateWork taken again before
+    // the lair's arrivals; as state.
+    MAIN_ROUTINE_STATE *room;
 
     state = &MainRoutineStateWork;
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     if (state->next == SCENE_GAIA_ROCK_INSIDE_MAZE)
     {
-        early = &state->entrance;
         if (state->entrance >= ENTRANCE_LAIR)
         {
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_SERPENT), 0);
             scGaiaRockInsideDrawSunbeams();
         }
-        if (*early == GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_A)
+        if (state->entrance == GAIA_ROCK_INSIDE_MAZE_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_A)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
@@ -2478,9 +2478,8 @@ Sint32        scInit(void)
             if (fdScriptGetFlag(FLAG_SAND_TABLET_RAISED) && !fdScriptGetFlag(FLAG_LEARNED_SAND))
                 fdActorSetPos(ACTOR_SAND_TABLET, 464, 328);
         }
-        room     = &MainRoutineStateWork;
-        entrance = &room->entrance;
-        if (*entrance == ENTRANCE_LAIR)
+        room = &MainRoutineStateWork;
+        if (room->entrance == ENTRANCE_LAIR)
         {
             Sint32 found;
 
@@ -2694,7 +2693,7 @@ Sint32        scInit(void)
                 }
             }
         }
-        else if (*entrance == ENTRANCE_SERPENT_BEATEN)
+        else if (room->entrance == ENTRANCE_SERPENT_BEATEN)
         {
             Sint32          flag;
             ACTOR          *susa;
@@ -2888,7 +2887,7 @@ Sint32        scInit(void)
                 fdScriptEnd();
             }
         }
-        else if (*entrance == ENTRANCE_BEATEN_BY_SERPENT)
+        else if (room->entrance == ENTRANCE_BEATEN_BY_SERPENT)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
@@ -2909,11 +2908,11 @@ Sint32        scInit(void)
             fdScriptWaitTransitionTicks();
             fdScriptSetDestination((Sint16)room->restartScene, (Sint16)room->restartEntrance);
 #if DEFEAT_SCENE_RESTART_MOVES_SHIP
-            fdWorldMapSetReturnLeavingScene(room->next, *entrance);
+            fdWorldMapSetReturnLeavingScene(room->next, room->entrance);
 #endif
             fdScriptEnd();
         }
-        else if (*entrance == ENTRANCE_BEATEN_HOLDING_IDOL)
+        else if (room->entrance == ENTRANCE_BEATEN_HOLDING_IDOL)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
@@ -2933,7 +2932,7 @@ Sint32        scInit(void)
             fdScriptWaitTransitionTicks();
             fdScriptSetDestination((Sint16)room->restartScene, (Sint16)room->restartEntrance);
 #if DEFEAT_SCENE_RESTART_MOVES_SHIP
-            fdWorldMapSetReturnLeavingScene(room->next, *entrance);
+            fdWorldMapSetReturnLeavingScene(room->next, room->entrance);
 #endif
             fdScriptEnd();
         }
@@ -3114,13 +3113,24 @@ Sint32        scInit(void)
 }
 
 // The parts of the entrance and cobweb rooms' overhead layer, each marked by its metatiles'
-// collision code: arriving keeps only the part around the entrance.
+// collision code, from 100: arriving keeps only the part around the entrance. The entrance room's
+// are the hall in from the cave mouth with the altar at its north end, the west and east passages
+// north of the two faces' doorways, and the room of stumps east of the altar.
 enum
 {
-    OVERHEAD_PART_A = 100,
-    OVERHEAD_PART_B,
-    OVERHEAD_PART_C,
-    OVERHEAD_PART_D
+    OVERHEAD_PART_HALL = 100,
+    OVERHEAD_PART_WEST_PASSAGE,
+    OVERHEAD_PART_EAST_PASSAGE,
+    OVERHEAD_PART_STUMPS
+};
+
+// The cobweb room's: the wall of handholds along the south, the altar ringed by weeds, and the
+// great cobweb over its pit.
+enum
+{
+    OVERHEAD_PART_WALL = 100,
+    OVERHEAD_PART_ALTAR,
+    OVERHEAD_PART_COBWEB
 };
 
 // Blanks the overhead layer of the entrance or cobweb room but for the part keep, the one around
@@ -3214,19 +3224,19 @@ Sint32 scPrepareMap(void)
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_STUMPS:
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_WEST_PASSAGE:
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_EAST_PASSAGE:
-                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_A);
+                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_HALL);
                 break;
             case GAIA_ROCK_INSIDE_ENTRANCE_EAST_PASSAGE_FROM_ALTAR:
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_PLATFORMS_EAST:
-                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_C);
+                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_EAST_PASSAGE);
                 break;
             case GAIA_ROCK_INSIDE_ENTRANCE_STUMPS_FROM_ALTAR:
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_MAZE:
-                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_D);
+                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_STUMPS);
                 break;
             case GAIA_ROCK_INSIDE_ENTRANCE_WEST_PASSAGE_FROM_ALTAR:
             case GAIA_ROCK_INSIDE_ENTRANCE_FROM_GAIA_ROCK_INSIDE_PLATFORMS_WEST:
-                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_B);
+                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_WEST_PASSAGE);
                 break;
         }
     }
@@ -3237,15 +3247,15 @@ Sint32 scPrepareMap(void)
             case GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_WEST:
             case GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_ALTAR_EAST:
             case GAIA_ROCK_INSIDE_COBWEB_WALL_FROM_COBWEB:
-                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_A);
+                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_WALL);
                 break;
             case GAIA_ROCK_INSIDE_COBWEB_ALTAR_WEST_FROM_WALL:
             case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_MAZE_A:
             case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_NORTHWEST:
-                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_B);
+                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_ALTAR);
                 break;
             case GAIA_ROCK_INSIDE_COBWEB_FROM_GAIA_ROCK_INSIDE_TWIN_ALTARS_SOUTHEAST_A_A:
-                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_C);
+                scGaiaRockInsideKeepOverheadPart(OVERHEAD_PART_COBWEB);
                 break;
         }
     }

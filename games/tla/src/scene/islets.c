@@ -15,6 +15,20 @@
 // Cave, and back whenever they ask (scIsletsGiveTurtle).
 
 #include "item_ids.h"
+#include "field/field_engine.h"
+#include "game/game.h"
+#include "macros.h"
+#include "field/script_inline.h"
+#include "field/field_engine_script.h"
+#include "field/call.h"
+#include "edition.h"
+#include "graphics/palette_cycles.h"
+#include "scene/scene.h"
+#include "scene/pushed_actor.h"
+#include "field/actor_script.h"
+#include "scene/mars_lighthouse_entrance.h"
+#include "scene/ground_effects.h"
+#include "shop/shop.h"
 
 // The trades along the islets, each set once done: the log pushed into the water, the dog's,
 // Pengus's Pretty Stone, the cow's, the bird's, and the Li'l Turtle given to Lonesome George.
@@ -41,20 +55,6 @@
 #define FLAG_DOG_JUST_TRADED                      FLAG_SCENE_TEMP_16
 #define FLAG_AT_SECRET_SPOT                       FLAG_SCENE_TEMP_17
 #define FLAG_REVEAL_SHOWN                         FLAG_SCENE_TEMP_18
-#include "field/field_engine.h"
-#include "game/game.h"
-#include "macros.h"
-#include "field/script_inline.h"
-#include "field/field_engine_script.h"
-#include "field/call.h"
-#include "edition.h"
-#include "graphics/palette_cycles.h"
-#include "scene/scene.h"
-#include "scene/pushed_actor.h"
-#include "field/actor_script.h"
-#include "scene/mars_lighthouse_entrance.h"
-#include "scene/ground_effects.h"
-#include "shop/shop.h"
 
 // The metatiles Felix steps on or walks into that start this file's scripts, by islet. On West
 // Indra Islet, the east side of the sailor's boat, where he jumps across to the pier.

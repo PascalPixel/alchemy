@@ -93,8 +93,8 @@ extern ACTOR_PLACE  AquaRockSummitPlacements[];
 #define PILLAR_HOLE_COLUMN                       32
 #define ROCK_STREAM_COLUMN                       53
 
-// The cue StepIntoCurrent raises for a leader the current carries over the edge of the falls
-// (scAquaRockDropDownFalls).
+// The cue scAquaRockStepIntoCurrent raises for a leader the current carries over the edge of the
+// falls (scAquaRockDropDownFalls).
 #define CUE_DROP_DOWN_FALLS                      44
 
 // The slopes' map animations of the streams their Water Stone turns, two each: running downhill,

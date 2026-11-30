@@ -214,8 +214,8 @@ Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 extern Sint32 WorldMapSparkScript[];
 extern Uint32 WorldMapParticleScript[];
 
-// Spawns a pair of rising sparks at the actor, as The Broken Seal's MercuryLighthouseSpawnSparkPair
-// does at a spawn point.
+// Spawns a pair of rising sparks at the actor, as The Broken Seal's
+// scMercuryLighthouseSpawnSparkPair does at a spawn point.
 void          scWorldMapSpawnSparkPair(ACTOR *actor)
 {
     ACTOR     *spark;

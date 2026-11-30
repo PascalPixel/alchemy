@@ -1364,6 +1364,7 @@ void scYallamForceLogDown(void)
     scFieldScriptWait(2);
     fdScriptPlaySound(SE_LOG_FALL);
     // The log stands upright and still where it fell.
+    // FAKEMATCH(temporary): the loop counter i carries the zero these stores write.
     i                = 0;
     sprite->rotation = i;
     actor->x.fixed   = toFIXED(168);

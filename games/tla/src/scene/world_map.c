@@ -26,6 +26,10 @@
 #include "window/window.h"
 #include "text/msg_ids.h"
 
+// Set by the two debug arrivals, WORLD_MAP_DEBUG_FLIGHT and WORLD_MAP_DEBUG_SAILING; no code of
+// this game reads it.
+#define FLAG_DEBUG_ARRIVAL 0x11d
+
 void scWorldMapLoadTidalWave(Sint32 unused);
 
 #include "scene/ship_flight.h"
@@ -56,16 +60,18 @@ typedef enum WORLD_MAP_ACTOR_ID
     ACTOR_WHEEZE,
     ACTOR_PETRA,
     ACTOR_CORE,
-    // The men from Loho who bring the cannon to the ship; the first speaks.
-    ACTOR_LOHO_WORKER_A,
-    ACTOR_LOHO_WORKER_B,
-    ACTOR_LOHO_WORKER_C,
+    // The men from Loho who bring the cannon to the ship: the one who speaks for them, and two
+    // more, one north of the other.
+    ACTOR_LOHO_SPOKESMAN,
+    ACTOR_NORTH_LOHO_WORKER,
+    ACTOR_SOUTH_LOHO_WORKER,
     // Where the Golden Boots lie once they are shown (scWorldMapShowGoldenBoots).
     ACTOR_GOLDEN_BOOTS,
-    // The bandit and the two thieves from Vault, after a linked game.
+    // The bandit and the two thieves from Vault, after a linked game; the thieves stand west and
+    // east of him.
     ACTOR_BANDIT,
-    ACTOR_THIEF_A,
-    ACTOR_THIEF_B,
+    ACTOR_WEST_THIEF,
+    ACTOR_EAST_THIEF,
     ACTOR_KRADEN
 } WORLD_MAP_ACTOR_ID;
 
@@ -826,7 +832,8 @@ void scWorldMapPickUpGoldenBoots(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    if (Value3((Sint32 (*)())fdScriptPickUpItem, ACTOR_GOLDEN_BOOTS, ITEM_GOLDEN_BOOTS, -1) == 0)
+    // FAKEMATCH(wrapper): the pick-up called through Value3.
+    if (Value3(fdScriptPickUpItem, ACTOR_GOLDEN_BOOTS, ITEM_GOLDEN_BOOTS, -1) == 0)
         fdScriptClearFlag(FLAG_GOLDEN_BOOTS_ON_MAP);
     fdScriptEnd();
 }
@@ -968,14 +975,12 @@ Sint32        scInit(void)
             fdScriptSetFlag(FLAG_SHIP_CAN_SAIL);
             fdScriptSetFlag(FLAG_SHIP_FLIES);
             fdScriptSetFlag(FLAG_DEBUG_STEPS_OFF);
-            // Flag 0x11d changes nothing: no code of this game reads it, and only these two debug
-            // arrivals set it.
-            fdScriptSetFlag(0x11d);
+            fdScriptSetFlag(FLAG_DEBUG_ARRIVAL);
             fdScriptSetDestination(SCENE_WORLD_MAP, WORLD_MAP_FROM_NORTHERN_REACHES_NORTH);
             break;
         case WORLD_MAP_DEBUG_SAILING:
             syGameFlagSet(FLAG_DEBUG_STEPS_OFF);
-            syGameFlagSet(0x11d);
+            syGameFlagSet(FLAG_DEBUG_ARRIVAL);
             break;
     }
     return 0;
@@ -1053,18 +1058,18 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         south = FACING_SOUTH;
         fdScriptWait(10);
         fdActorSetPosAndFacing(ACTOR_BANDIT, toFIXED(10168), toFIXED(9600), south);
-        fdActorSetPosAndFacing(ACTOR_THIEF_A, toFIXED(10168), toFIXED(9600), south);
-        fdActorSetPosAndFacing(ACTOR_THIEF_B, toFIXED(10168), toFIXED(9600), south);
+        fdActorSetPosAndFacing(ACTOR_WEST_THIEF, toFIXED(10168), toFIXED(9600), south);
+        fdActorSetPosAndFacing(ACTOR_EAST_THIEF, toFIXED(10168), toFIXED(9600), south);
         fdActorWalkBy(ACTOR_BANDIT, 0, 16);
-        fdActorWalkBy(ACTOR_THIEF_A, -16, 16);
-        fdActorWalkByAndWait(ACTOR_THIEF_B, 16, 16);
+        fdActorWalkBy(ACTOR_WEST_THIEF, -16, 16);
+        fdActorWalkByAndWait(ACTOR_EAST_THIEF, 16, 16);
         fdActorFaceDirection(ACTOR_BANDIT, FACING_SOUTH_SOUTHEAST, 0);
-        fdActorFaceDirection(ACTOR_THIEF_A, FACING_SOUTH_SOUTHEAST, 0);
-        fdActorFaceDirection(ACTOR_THIEF_B, FACING_SOUTH_SOUTHEAST, 0);
+        fdActorFaceDirection(ACTOR_WEST_THIEF, FACING_SOUTH_SOUTHEAST, 0);
+        fdActorFaceDirection(ACTOR_EAST_THIEF, FACING_SOUTH_SOUTHEAST, 0);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         fdActorWaitForMoveById(ACTOR_BANDIT);
-        fdActorWaitForMoveById(ACTOR_THIEF_A);
-        fdActorWaitForMoveById(ACTOR_THIEF_B);
+        fdActorWaitForMoveById(ACTOR_WEST_THIEF);
+        fdActorWaitForMoveById(ACTOR_EAST_THIEF);
         fdWorldMapFreeze();
         // "Who are you?"
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
@@ -1075,18 +1080,18 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdActorTurnToFaceEachOther(ACTOR_FELIX, ACTOR_KRADEN, 0);
         fdScriptWait(30);
         fdScriptWait(10);
-        fdActorRunRepeatedMotion(ACTOR_THIEF_A, 2);
+        fdActorRunRepeatedMotion(ACTOR_WEST_THIEF, 2);
         fdActorFaceDirection(ACTOR_FELIX, north, 0);
         fdActorFaceDirection(ACTOR_KRADEN, north, 0);
         fdScriptWait(5);
         // "Don't play dumb... We all heard you."
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_A, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WEST_THIEF, 0, 5);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "Yes, we know Isaac. What about him?"
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
-        fdActorShowEmote(ACTOR_THIEF_B, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
+        fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         // "Well, why don't you tell us where we can find him?"
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_B, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "Why should we tell you anything?"
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
@@ -1097,12 +1102,12 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         // "Ah, yes... Well... I'm afraid we don't know where you can find Isaac..."
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         // "Oh, is that so? Well, I guess we'll just have to give you the reward..."
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_A, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WEST_THIEF, 0, 5);
         fdActorTurnToFaceEachOther(ACTOR_FELIX, ACTOR_KRADEN, 0);
         fdScriptWait(30);
         // "You've got a grudge against Isaac, and you're going to take it out..."
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
-        fdActorShowEmote(ACTOR_THIEF_B, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
+        fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
         {
             Sint32 facing = FACING_NORTH;
 
@@ -1110,7 +1115,7 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
             fdActorFaceDirection(ACTOR_KRADEN, facing, 0);
         }
         // "Oh yeah, you could call it a grudge... A serious grudge."
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_B, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorWalkBy(ACTOR_FELIX, 8, -8);
         fdActorWalkBy(ACTOR_KRADEN, -8, 8);
         fdActorWaitForMoveById(ACTOR_FELIX);
@@ -1142,8 +1147,8 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdScriptClearFlag(FLAG_BANDIT_ON_WORLD_MAP);
         facingSouth = FACING_SOUTH;
         fdActorSetPosAndFacing(ACTOR_BANDIT, toFIXED(10168), toFIXED(9616), facingSouth);
-        fdActorSetPosAndFacing(ACTOR_THIEF_A, toFIXED(10152), toFIXED(9616), facingSouth);
-        fdActorSetPosAndFacing(ACTOR_THIEF_B, toFIXED(10184), toFIXED(9616), facingSouth);
+        fdActorSetPosAndFacing(ACTOR_WEST_THIEF, toFIXED(10152), toFIXED(9616), facingSouth);
+        fdActorSetPosAndFacing(ACTOR_EAST_THIEF, toFIXED(10184), toFIXED(9616), facingSouth);
         fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(10152), toFIXED(9664), FACING_NORTHEAST);
         fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(10168), toFIXED(9648), FACING_NORTHWEST);
         scScriptCameraFollowActor(ACTOR_FELIX, 0);
@@ -1159,17 +1164,17 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
         // "It looks like Isaac runs with a pretty feeble crowd..."
         scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
-        fdActorFaceDirectionAndWait(ACTOR_THIEF_A, facingSouth);
+        fdActorFaceDirectionAndWait(ACTOR_WEST_THIEF, facingSouth);
         fdScriptWait(10);
         // "Well, we have been working out. Maybe Isaac won't be so tough this..."
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_A, 0, 5);
-        fdActorFaceDirectionAndWait(ACTOR_THIEF_B, facingSouth);
+        scFieldScriptShowMessageThenWait(ACTOR_WEST_THIEF, 0, 5);
+        fdActorFaceDirectionAndWait(ACTOR_EAST_THIEF, facingSouth);
         fdScriptWait(10);
-        fdActorRunRepeatedMotion(ACTOR_THIEF_B, 2);
+        fdActorRunRepeatedMotion(ACTOR_EAST_THIEF, 2);
         fdScriptWait(5);
         // "So you think we just got a lot stronger?"
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_B, 0, 5);
-        fdActorSetAnimationAndWait(ACTOR_THIEF_A, ANIM_NOD);
+        scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
+        fdActorSetAnimationAndWait(ACTOR_WEST_THIEF, ANIM_NOD);
         fdScriptWait(10);
         fdActorFaceDirectionAndWait(ACTOR_BANDIT, facingSouth);
         fdScriptWait(10);
@@ -1181,13 +1186,13 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdScriptWait(10);
         // "The band of thieves he busted in Vault are coming to repay the favor!"
         scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
-        fdActorSetAnimationAndWait(ACTOR_THIEF_A, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_WEST_THIEF, ANIM_NOD);
         fdScriptWait(10);
         // "And we're not messing around!"
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_A, 0, 5);
-        fdActorShowEmote(ACTOR_THIEF_B, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
+        scFieldScriptShowMessageThenWait(ACTOR_WEST_THIEF, 0, 5);
+        fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_SMILE, 30);
         // "Be sure you tell him! And send him this way!"
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_B, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorSetAnimationAndWait(ACTOR_BANDIT, ANIM_NOD);
         fdScriptWait(10);
         fdScriptWait(40);
@@ -1201,8 +1206,8 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         southB = FACING_SOUTH;
         fdActorSetPosAndFacing(ACTOR_BANDIT, toFIXED(10168), toFIXED(9632), southB);
         northB = FACING_NORTH;
-        fdActorSetPosAndFacing(ACTOR_THIEF_A, toFIXED(10152), toFIXED(9632), southB);
-        fdActorSetPosAndFacing(ACTOR_THIEF_B, toFIXED(10184), toFIXED(9632), southB);
+        fdActorSetPosAndFacing(ACTOR_WEST_THIEF, toFIXED(10152), toFIXED(9632), southB);
+        fdActorSetPosAndFacing(ACTOR_EAST_THIEF, toFIXED(10184), toFIXED(9632), southB);
         fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(10160), toFIXED(9680), northB);
         fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(10176), toFIXED(9680), northB);
         scScriptCameraFollowActor(ACTOR_FELIX, 0);
@@ -1216,51 +1221,51 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // "We lost again..."
         scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
-        fdActorShowEmote(ACTOR_THIEF_A, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+        fdActorShowEmote(ACTOR_WEST_THIEF, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // "So, boss... You, uh... You think maybe it was a mistake going after..."
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_A, 0, 5);
-        fdActorShowEmote(ACTOR_THIEF_B, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
+        scFieldScriptShowMessageThenWait(ACTOR_WEST_THIEF, 0, 5);
+        fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
         // "This means we're going to jail again, doesn't it?"
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_B, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorRunRepeatedMotion(ACTOR_BANDIT, 2);
         fdScriptWait(5);
         // "Aw... Why do we have to go back to jail. I hate it there..."
         scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
-        fdActorFaceDirectionAndWait(ACTOR_THIEF_A, FACING_EAST);
+        fdActorFaceDirectionAndWait(ACTOR_WEST_THIEF, FACING_EAST);
         fdScriptWait(10);
-        fdActorShowEmote(ACTOR_THIEF_A, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+        fdActorShowEmote(ACTOR_WEST_THIEF, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "It's not like we really hurt anyone... After all, we lost!"
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_A, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_WEST_THIEF, 0, 5);
         fdActorFaceDirectionAndWait(ACTOR_BANDIT, FACING_WEST);
         fdActorSetAnimationAndWait(ACTOR_BANDIT, ANIM_NOD);
         fdScriptWait(10);
         // "Yeah... And it's not like we stole anything...this time..."
         scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
-        fdActorFaceDirectionAndWait(ACTOR_THIEF_B, FACING_WEST);
+        fdActorFaceDirectionAndWait(ACTOR_EAST_THIEF, FACING_WEST);
         fdScriptWait(10);
-        fdActorShowEmote(ACTOR_THIEF_B, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
+        fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         // "We're not gonna have to go to jail, are we?"
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_B, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
         fdActorFaceDirection(ACTOR_BANDIT, southB, 0);
-        fdActorFaceDirection(ACTOR_THIEF_A, southB, 0);
-        fdActorFaceDirection(ACTOR_THIEF_B, southB, 0);
+        fdActorFaceDirection(ACTOR_WEST_THIEF, southB, 0);
+        fdActorFaceDirection(ACTOR_EAST_THIEF, southB, 0);
         // "You're thieves!"
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         fdActorSetAnimation(ACTOR_BANDIT, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_THIEF_A, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_THIEF_B, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_WEST_THIEF, ANIM_NOD);
+        fdActorSetAnimationAndWait(ACTOR_EAST_THIEF, ANIM_NOD);
         fdScriptWait(10);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "If we asked around, we could probably find a dozen reasons to have..."
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        fdActorShowEmote(ACTOR_THIEF_A, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-        fdActorShowEmote(ACTOR_THIEF_B, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
+        fdActorShowEmote(ACTOR_WEST_THIEF, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
+        fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         fdScriptWait(40);
-        fdActorTurnToFaceEachOther(ACTOR_BANDIT, ACTOR_THIEF_A, 0);
-        fdActorFaceDirection(ACTOR_THIEF_B, FACING_WEST, 0);
-        fdActorShowEmote(ACTOR_THIEF_B, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
+        fdActorTurnToFaceEachOther(ACTOR_BANDIT, ACTOR_WEST_THIEF, 0);
+        fdActorFaceDirection(ACTOR_EAST_THIEF, FACING_WEST, 0);
+        fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
         fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
         fdActorFaceDirectionAndWait(ACTOR_BANDIT, southB);
         fdScriptWait(20);
@@ -1289,47 +1294,47 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "You can't honestly believe we would let you join us!"
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
-        fdActorRunRepeatedMotion(ACTOR_THIEF_A, 2);
-        fdActorFaceDirection(ACTOR_THIEF_A, FACING_SOUTH_SOUTHEAST, 0);
-        fdActorFaceDirection(ACTOR_THIEF_B, FACING_SOUTH_SOUTHWEST, 0);
+        fdActorRunRepeatedMotion(ACTOR_WEST_THIEF, 2);
+        fdActorFaceDirection(ACTOR_WEST_THIEF, FACING_SOUTH_SOUTHEAST, 0);
+        fdActorFaceDirection(ACTOR_EAST_THIEF, FACING_SOUTH_SOUTHWEST, 0);
         fdScriptWait(5);
         // "Hey, come on! We haven't done anything wrong, really! Not yet..."
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_A, 0, 5);
-        fdActorSetAnimationAndWait(ACTOR_THIEF_B, ANIM_SHAKE_HEAD);
+        scFieldScriptShowMessageThenWait(ACTOR_WEST_THIEF, 0, 5);
+        fdActorSetAnimationAndWait(ACTOR_EAST_THIEF, ANIM_SHAKE_HEAD);
         // "Yeah! We didn't have enough time to do anything bad before we ran..."
-        scFieldScriptShowMessageThenWait(ACTOR_THIEF_B, 0, 5);
+        scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorRunRepeatedMotion(ACTOR_BANDIT, 2);
         scWorldMapShowGoldenBoots();
         fdScriptWait(5);
         fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
         // "Yeah, so give us a break!"
         scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
-        fdActorTurnToFaceEachOther(ACTOR_BANDIT, ACTOR_THIEF_A, 0);
+        fdActorTurnToFaceEachOther(ACTOR_BANDIT, ACTOR_WEST_THIEF, 0);
         fdScriptWait(40);
-        fdActorSetAnimation(ACTOR_THIEF_A, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_WEST_THIEF, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_BANDIT, ANIM_NOD);
         fdScriptWait(10);
-        fdActorTurnToFaceEachOther(ACTOR_BANDIT, ACTOR_THIEF_B, 0);
+        fdActorTurnToFaceEachOther(ACTOR_BANDIT, ACTOR_EAST_THIEF, 0);
         fdScriptWait(40);
-        fdActorSetAnimation(ACTOR_THIEF_B, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_EAST_THIEF, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_BANDIT, ANIM_NOD);
         fdScriptWait(10);
         fdActorRunRepeatedMotion(ACTOR_BANDIT, 2);
-        fdActorFaceDirection(ACTOR_THIEF_A, FACING_SOUTH, 0);
-        fdActorFaceDirection(ACTOR_THIEF_B, FACING_SOUTH, 0);
+        fdActorFaceDirection(ACTOR_WEST_THIEF, FACING_SOUTH, 0);
+        fdActorFaceDirection(ACTOR_EAST_THIEF, FACING_SOUTH, 0);
         fdActorFaceDirectionAndWait(ACTOR_BANDIT, FACING_SOUTH);
         fdScriptWait(5);
         // "So, uh... Bye! See you later!"
         scFieldScriptShowMessageThenWait(ACTOR_BANDIT, 0, 5);
         fdActorWalkBy(ACTOR_BANDIT, -32, 0);
-        fdActorWalkBy(ACTOR_THIEF_A, -32, 0);
-        fdActorWalkByAndWait(ACTOR_THIEF_B, -32, 0);
+        fdActorWalkBy(ACTOR_WEST_THIEF, -32, 0);
+        fdActorWalkByAndWait(ACTOR_EAST_THIEF, -32, 0);
         fdActorWalkBy(ACTOR_BANDIT, -64, -64);
-        fdActorWalkBy(ACTOR_THIEF_A, -64, -64);
-        fdActorWalkByAndWait(ACTOR_THIEF_B, -64, -64);
+        fdActorWalkBy(ACTOR_WEST_THIEF, -64, -64);
+        fdActorWalkByAndWait(ACTOR_EAST_THIEF, -64, -64);
         fdActorSetPos(ACTOR_BANDIT, 0, 0);
-        fdActorSetPos(ACTOR_THIEF_A, 0, 0);
-        fdActorSetPos(ACTOR_THIEF_B, 0, 0);
+        fdActorSetPos(ACTOR_WEST_THIEF, 0, 0);
+        fdActorSetPos(ACTOR_EAST_THIEF, 0, 0);
         fdScriptWait(10);
         fdActorFaceDirectionAndWait(ACTOR_BANDIT, FACING_SOUTH);
         fdScriptWait(10);
@@ -1359,58 +1364,58 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
     }
 }
 
-extern Uint32 WorldMapLohoWorkerLeaveScriptA[];
-extern Uint32 WorldMapLohoWorkerLeaveScriptB[];
-extern Uint32 WorldMapLohoWorkerLeaveScriptC[];
+extern Uint32 WorldMapLohoSpokesmanLeaveScript[];
+extern Uint32 WorldMapNorthLohoWorkerLeaveScript[];
+extern Uint32 WorldMapSouthLohoWorkerLeaveScript[];
 
 // Loho's men carry the cannon aboard the ship and go home.
 void          scWorldMapDeliverLohoCannon(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    fdActorGet(ACTOR_LOHO_WORKER_A)->motionFlags = ACTOR_FALLS;
-    fdActorGet(ACTOR_LOHO_WORKER_B)->motionFlags = ACTOR_FALLS;
-    fdActorGet(ACTOR_LOHO_WORKER_C)->motionFlags = ACTOR_FALLS;
-    fdActorSetPosAndFacing(ACTOR_LOHO_WORKER_A, toFIXED(8913), toFIXED(5853), FACING_NORTHEAST);
-    fdActorSetPosAndFacing(ACTOR_LOHO_WORKER_B, toFIXED(8929), toFIXED(5869), FACING_NORTHEAST);
-    fdActorSetPosAndFacing(ACTOR_LOHO_WORKER_C, toFIXED(8929), toFIXED(5885), FACING_NORTHEAST);
+    fdActorGet(ACTOR_LOHO_SPOKESMAN)->motionFlags    = ACTOR_FALLS;
+    fdActorGet(ACTOR_NORTH_LOHO_WORKER)->motionFlags = ACTOR_FALLS;
+    fdActorGet(ACTOR_SOUTH_LOHO_WORKER)->motionFlags = ACTOR_FALLS;
+    fdActorSetPosAndFacing(ACTOR_LOHO_SPOKESMAN, toFIXED(8913), toFIXED(5853), FACING_NORTHEAST);
+    fdActorSetPosAndFacing(ACTOR_NORTH_LOHO_WORKER, toFIXED(8929), toFIXED(5869), FACING_NORTHEAST);
+    fdActorSetPosAndFacing(ACTOR_SOUTH_LOHO_WORKER, toFIXED(8929), toFIXED(5885), FACING_NORTHEAST);
     fdScriptStartScreenTransition();
-    fdActorSetSpeed(ACTOR_LOHO_WORKER_A, 0.2);
-    fdActorSetSpeed(ACTOR_LOHO_WORKER_B, 0.2);
-    fdActorSetSpeed(ACTOR_LOHO_WORKER_C, 0.2);
-    fdActorWalkBy(ACTOR_LOHO_WORKER_A, 10, 0);
-    fdActorWalkBy(ACTOR_LOHO_WORKER_B, 10, 0);
-    fdActorWalkBy(ACTOR_LOHO_WORKER_C, 10, 0);
+    fdActorSetSpeed(ACTOR_LOHO_SPOKESMAN, 0.2);
+    fdActorSetSpeed(ACTOR_NORTH_LOHO_WORKER, 0.2);
+    fdActorSetSpeed(ACTOR_SOUTH_LOHO_WORKER, 0.2);
+    fdActorWalkBy(ACTOR_LOHO_SPOKESMAN, 10, 0);
+    fdActorWalkBy(ACTOR_NORTH_LOHO_WORKER, 10, 0);
+    fdActorWalkBy(ACTOR_SOUTH_LOHO_WORKER, 10, 0);
     fdScriptWaitTransitionTicks();
     scFieldWorldMapStartZoom(toFIXED(12) / 10, 6);
     fdScriptWaitForZoomTransition();
     fdWorldMapFreeze();
-    scFieldActorWaitForMoveById(ACTOR_LOHO_WORKER_A);
+    scFieldActorWaitForMoveById(ACTOR_LOHO_SPOKESMAN);
     scFieldScriptWait(40);
-    fdActorSetAnimation(ACTOR_LOHO_WORKER_A, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_LOHO_SPOKESMAN, ANIM_NOD);
     scFieldScriptSetMessageId((Sint32)MsgYouDonT);
-    fdActorFaceDirection(ACTOR_LOHO_WORKER_B, FACING_NORTH_NORTHEAST, 0);
-    fdActorFaceDirection(ACTOR_LOHO_WORKER_C, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(ACTOR_NORTH_LOHO_WORKER, FACING_NORTH_NORTHEAST, 0);
+    fdActorFaceDirection(ACTOR_SOUTH_LOHO_WORKER, FACING_NORTH_NORTHEAST, 0);
     // "You don't have anything to worry about. We got the cannon onto your..."
-    fdScriptShowMessage(ACTOR_LOHO_WORKER_A, 0);
+    fdScriptShowMessage(ACTOR_LOHO_SPOKESMAN, 0);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     scFieldScriptWait(30);
     // "Now, we're going to start excavating the ground north of the wall..."
-    fdScriptShowMessage(ACTOR_LOHO_WORKER_A, 0);
-    fdActorSetAnimation(ACTOR_LOHO_WORKER_A, ANIM_NOD);
+    fdScriptShowMessage(ACTOR_LOHO_SPOKESMAN, 0);
+    fdActorSetAnimation(ACTOR_LOHO_SPOKESMAN, ANIM_NOD);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
     scFieldScriptWait(60);
-    scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_LOHO_WORKER_C);
-    fdActorSetSpeed(ACTOR_LOHO_WORKER_A, 0.4);
-    fdActorSetSpeed(ACTOR_LOHO_WORKER_B, 0.4);
-    fdActorSetSpeed(ACTOR_LOHO_WORKER_C, 0.4);
-    fdActorSetScript(ACTOR_LOHO_WORKER_A, WorldMapLohoWorkerLeaveScriptA);
+    scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_SOUTH_LOHO_WORKER);
+    fdActorSetSpeed(ACTOR_LOHO_SPOKESMAN, 0.4);
+    fdActorSetSpeed(ACTOR_NORTH_LOHO_WORKER, 0.4);
+    fdActorSetSpeed(ACTOR_SOUTH_LOHO_WORKER, 0.4);
+    fdActorSetScript(ACTOR_LOHO_SPOKESMAN, WorldMapLohoSpokesmanLeaveScript);
     scFieldScriptWait(40);
-    fdActorSetScript(ACTOR_LOHO_WORKER_B, WorldMapLohoWorkerLeaveScriptB);
-    fdActorSetScript(ACTOR_LOHO_WORKER_C, WorldMapLohoWorkerLeaveScriptC);
-    scFieldActorWaitForScriptEndById(ACTOR_LOHO_WORKER_A);
-    scFieldActorWaitForScriptEndById(ACTOR_LOHO_WORKER_B);
-    scFieldActorWaitForScriptEndById(ACTOR_LOHO_WORKER_C);
+    fdActorSetScript(ACTOR_NORTH_LOHO_WORKER, WorldMapNorthLohoWorkerLeaveScript);
+    fdActorSetScript(ACTOR_SOUTH_LOHO_WORKER, WorldMapSouthLohoWorkerLeaveScript);
+    scFieldActorWaitForScriptEndById(ACTOR_LOHO_SPOKESMAN);
+    scFieldActorWaitForScriptEndById(ACTOR_NORTH_LOHO_WORKER);
+    scFieldActorWaitForScriptEndById(ACTOR_SOUTH_LOHO_WORKER);
     fdWorldMapReloadPendingAreaGraphics();
     scFieldScriptWait(30);
     scFieldWorldMapStartZoom(toFIXED(1), 6);
@@ -2704,7 +2709,7 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
 #include "shared/world_map_gauge.c"
 
 // clang-format off
-Uint32 WorldMapLohoWorkerLeaveScriptA[] = {
+Uint32 WorldMapLohoSpokesmanLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(8961, 5837),
     SC_SYNC,
@@ -2712,7 +2717,7 @@ Uint32 WorldMapLohoWorkerLeaveScriptA[] = {
     SC_END,
 };
 
-Uint32 WorldMapLohoWorkerLeaveScriptB[] = {
+Uint32 WorldMapNorthLohoWorkerLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(8945, 5853),
     SC_SYNC,
@@ -2722,8 +2727,8 @@ Uint32 WorldMapLohoWorkerLeaveScriptB[] = {
     SC_END,
 };
 
-// The same script as WorldMapLohoWorkerLeaveScriptB, under another name.
-Uint32 WorldMapLohoWorkerLeaveScriptC[] = {
+// The same script as WorldMapNorthLohoWorkerLeaveScript, under another name.
+Uint32 WorldMapSouthLohoWorkerLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(8945, 5853),
     SC_SYNC,

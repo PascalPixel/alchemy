@@ -107,6 +107,14 @@ enum
     ANIM_DRUM_TURNING
 };
 
+// Akafubu's witch doctor sheet's animations as the gift comes to him: light flickers over his
+// feathers, then over his gown, a picture every three ticks.
+enum
+{
+    ANIM_WITCH_DOCTOR_FEATHERS_GLEAM = 5,
+    ANIM_WITCH_DOCTOR_GOWN_GLEAMS
+};
+
 // The final chamber, where the Great Gabomba names the witch doctor: Kraden, Akafubu ("I have
 // followed Oeia's instructions and entered the final chamber!"), the chest, and Akafubu again in
 // the witch doctor's dress.
@@ -304,7 +312,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdActorPlaceOnActor(ACTOR_WITCH_DOCTOR, ACTOR_CHAMBER_AKAFUBU);
     fdActorSetPos(ACTOR_CHAMBER_AKAFUBU, 0, 0);
     sySoundPlay(SE_CHIME);
-    fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, 5);
+    fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, ANIM_WITCH_DOCTOR_FEATHERS_GLEAM);
     fdScriptWait(60);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_WITCH_DOCTOR, FACING_NORTH_NORTHWEST, 0);
@@ -312,7 +320,7 @@ void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdScriptWait(40);
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     sySoundPlay(SE_CHIME);
-    fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, 6);
+    fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, ANIM_WITCH_DOCTOR_GOWN_GLEAMS);
     fdScriptWait(60);
     fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, ANIM_STAND);
     fdScriptWait(20);

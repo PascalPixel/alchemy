@@ -100,7 +100,10 @@ typedef struct DJINN_MENU_STATE
     Sint32                member;
     // SHOP_STATE's; not named here.
     Sint32                moneyWindow;
+    // The top-left window, 13 by 5 tiles (mnCursorCreate): the party member's name, level and
+    // class, and "Current status" while a preview shows no change.
     Sint32                statusWindow;
+    // The hand cursor in statusWindow.
     struct WINDOW_SPR    *cursor;
     // The second of ITEM_MENU_STATE's sideIcons; not named here.
     struct WINDOW_SPR    *secondSideIcon;
@@ -112,11 +115,18 @@ typedef struct DJINN_MENU_STATE
     Uint8                 unusedAfterSides[4];
     // ITEM_MENU_STATE's and SHOP_STATE's; not named here.
     Sint32                itemWindow;
+    // The preview's left half, 15 by 15 tiles from tile row 5: the party member's portrait, class
+    // and stats. In the Status menu's Djinn list (mnStatusScreenShowDjinnList), the status window
+    // the list is drawn over.
     Sint32                window;
+    // Never given a window (mnItemMenuInit clears it); the preview only redraws it.
     Sint32                unopenedWindow;
     // ITEM_MENU_STATE's; not named here.
     Sint32                infoWindow;
+    // The Djinn list, 30 by 15 tiles under the top windows: the party's figures, their Djinn and
+    // the chosen Djinni's effect when unleashed.
     Sint32                listWindow;
+    // The preview's right half, beside window: the Psynergy and its PP, with page numbers over it.
     DJINN_PREVIEW_WINDOW *secondWindow;
     // ITEM_MENU_STATE's last windows and its icons; not named here.
     Uint8                 itemWindows[16];
@@ -140,6 +150,8 @@ typedef struct DJINN_MENU_STATE
     Uint16                selection[2];
     // Each side's chosen list entry.
     Uint16                pairEntries[2];
+    // The Status menu's portrait (STAT_SCREEN_STATE.statusCursor), hidden while its Djinn list
+    // shows.
     struct WINDOW_SPR    *secondCursor;
     // No view of the menu state names it.
     Uint8                 unusedBeforeArrows[4];

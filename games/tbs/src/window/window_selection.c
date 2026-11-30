@@ -1003,7 +1003,8 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
         {
             node = state->head;
             i    = SELECTION_LAST_PLACE * SELECTION_ICON_SPACING;
-            // kind, which later takes the head's kind, carries the 0 first.
+            // FAKEMATCH(temporary): the right arrow cleared through kind, holding 0; as
+            // state->records[SELECTION_ARROW_RIGHT].kind = FALSE.
             kind = 0;
             state->records[SELECTION_ARROW_RIGHT].kind = kind;
             while (node->next != NULL)
@@ -1016,6 +1017,8 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
             node = state->head;
             while (node->x != node->targetX)
                 sySynch(1);
+            // DEAD: i counted up one at a time to the first of the last five entries, which comes
+            // to setting it there; the ROM keeps the loop.
             i = 0;
             while (i != state->count - SELECTION_ROW_SHOWN)
                 i++;
@@ -1282,9 +1285,7 @@ Sint32 mnSelectionIconLoadIntoSlot(Sint32 kind, Sint32 entry, Sint32 slot, Sint3
             mnItemIconLoadLayersIntoSlot(
                 entry, ICON_COUNT_ABOVE_ONE | ICON_BROKEN | ICON_CURSED, slot);
             break;
-        case ICON_KIND_ABILITY:
-            mnAbilityBuildIconTiles(entry, baseIcon, &slot, &output, 1);
-            break;
+        case ICON_KIND_ABILITY    : mnAbilityBuildIconTiles(entry, baseIcon, &slot, &output, 1); break;
         case ICON_KIND_PATTERN    : mnIconBuildMiscellaneousIconTiles(entry, 0, slot); break;
         case ICON_KIND_TABLE_ENTRY: mnTitleLoadFirstTile(entry, 0, slot); break;
     }
@@ -1449,8 +1450,9 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *state)
     return chosenIndex;
 }
 
-// Six empty functions; nothing calls the first, the fourth or the fifth. The others are reached
-// only through bare entries of the window stub table.
+// Six empty functions, written ahead of the arrow's own routines. The second, third and sixth have
+// entries in the window stub table (window/stubs.s) and no caller by name; nothing reaches the
+// other three.
 UNUSED void mnArrowNoOperationCallback(void)
 {
 }

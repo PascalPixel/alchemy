@@ -327,8 +327,9 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(20);
     fdActorSetPos(ACTOR_KRADEN, 576, 232);
     fdScriptWait(1);
-    // Kraden, from the south: "You found it, Isaac!" Jenna: "Kraden!"
+    // Kraden calls from the south.
     fdScriptSetMessageId(MsgSolSanctumKradenYouFoundIt);
+    // "You found it, Isaac!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetPos(ACTOR_KRADEN, 576, 280);
     fdCameraSetSpeed(0.8);
@@ -338,6 +339,7 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(20);
     fdActorJump(ACTOR_JENNA, 2, 0);
     fdScriptWait(30);
+    // "Kraden!"
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(6);
@@ -355,16 +357,16 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(10);
-    // Kraden hops up to the party: "Excellent work, Isaac!"
+    // Kraden hops up to the party.
     fdActorJump(ACTOR_KRADEN, 6, 0);
     fdActorSetSpeedAndAcceleration(ACTOR_KRADEN, 3, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 184);
     fdScriptWait(40);
+    // "Excellent work, Isaac!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(40);
-    // The screen closes and opens on Kraden by the hole: "Where did that hole come from?" Then back
-    // to the party.
+    // The screen closes and opens on Kraden by the hole, then goes back to the party.
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptFinishScreenTransition();
@@ -377,6 +379,7 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(40);
     fdActorSetPos(ACTOR_KRADEN, 424, 200);
     sySynch(1);
+    // "Where did that hole come from?"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -391,21 +394,23 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdCameraMoveTo(574, CAMERA_KEEP, 157, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    // Garet: two beams shot out of the statues Isaac moved, and the hole appeared. Jenna: Isaac
-    // dropped the statue into it.
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
+    // "When Isaac moved those statues, two beams of light shot out from them, and then this hole
+    // appeared in the floor."
     scSolSanctumStatueSayThenWait(ACTOR_GARET, 20);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
+    // "And Isaac dropped the statue into it after that."
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(40);
-    // Kraden: "Good work, everyone!" and "So the statue puzzle was the trap..."
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "Hmm... Good work, everyone!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 80);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
+    // "So the statue puzzle was the trap..."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -413,14 +418,15 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
-    // Kraden: the other statue was there to disarm the trap, and now they should be all right.
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "and that other statue was here to... disarm the trap."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
     fdScriptWait(40);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_JENNA, 0);
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+    // "And now that you've disarmed it, we should be all right."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
@@ -431,8 +437,9 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
-    // Kraden: he will observe from the Luna room. He leaves south.
+    // "I'll observe from the Luna room, where it's safe. You handle the rest!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
+    // He leaves south.
     fdCameraSetSpeed(1.6);
     fdCameraMoveTo(576, CAMERA_KEEP, 215, 1);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
@@ -471,8 +478,9 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(20);
     fdActorSetPos(ACTOR_KRADEN, 576, 296);
     fdScriptWait(1);
-    // Kraden, from the south: "Wait, Isaac!" Jenna: "What's wrong, Kraden?"
+    // Kraden calls from the south.
     fdScriptSetMessageId(MsgSolSanctumWait);
+    // "Wait, Isaac!"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(574, CAMERA_KEEP, 180, 1);
@@ -481,6 +489,7 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(20);
     fdActorJump(ACTOR_JENNA, 2, 0);
     fdScriptWait(30);
+    // "What's wrong, Kraden?"
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(6);
@@ -501,25 +510,27 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdActorSetSpeedAndAcceleration(ACTOR_KRADEN, 3, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 184);
     fdScriptWait(40);
-    // Kraden: "This is a most interesting mechanism you've found, Isaac."
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+    // "This is a most interesting mechanism you've found, Isaac."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdScriptWait(40);
-    // Kraden: "But this is clearly... some kind of trap." All three start.
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 3);
+    // "But this is clearly... some kind of trap."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
+    // All three start.
     fdActorJump(ACTOR_PARTY_LEADER, 2, 0);
     fdActorJump(ACTOR_GARET, 2, 0);
     fdActorJump(ACTOR_JENNA, 2, 0);
     fdScriptWait(30);
-    // Garet: "This is...a trap?" Kraden: "Go look in the Luna room".
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
+    // "This is...a trap?"
     scSolSanctumStatueSayThenWait(ACTOR_GARET, 6);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 1);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "Go look in the Luna room, and you'll understand."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_JENNA, 0);
     fdScriptWait(40);
@@ -554,33 +565,35 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdActorSetSpeedAndAcceleration(ACTOR_KRADEN, 3, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 184);
     fdScriptWait(80);
-    // Kraden: they are looking in the right place, but moving one statue springs the trap. Jenna:
-    // why would anyone put a trap here?
+    // "You've done well. Finding this means you're looking in the right place."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "But if you just move one statue, you'll be caught in the sanctum's trap."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
+    // "But why would anyone put a trap here, anyway?"
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
-    // Kraden: they have hidden something very important, perhaps the key to Alchemy itself.
+    // "I don't know who did it... but they've hidden something very important."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdScriptWait(60);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
+    // "Perhaps...they've hidden the key to Alchemy itself."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceEachOther(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(40);
     fdActorFaceEachOther(ACTOR_JENNA, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(40);
-    // Kraden: "Should I tell you more?" Either answer, he thinks they would not understand yet.
+    // "Should I tell you more?"
     fdScriptOpenMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
@@ -593,16 +606,19 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     {
         fdScriptSetMessageId(MsgSolSanctumHmphWellTold);
     }
+    // Yes: "Hmm... Honestly, I doubt you could understand it if I explained now." No: "Hmph. Well,
+    // even if I told you now, you probably wouldn't understand."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
-    // Kraden: "We must try to find a solution to this mystery." Garet: "Sheesh... Another mystery?"
-    // Kraden will keep checking the Luna room.
     fdScriptSetMessageId(MsgSolSanctumTryFindSolution);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
+    // "We must try to find a solution to this mystery."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
+    // "Sheesh... Another mystery?"
     scSolSanctumStatueSayThenWait(ACTOR_GARET, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+    // "I'll keep checking the Luna room. You continue exploring the sanctum."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 0);
     fdScriptWait(20);
@@ -616,10 +632,11 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(40);
-    // Kraden, leaving: his intuition says the light is the key to the secret.
+    // "My intuition tells me..."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 0);
     fdScriptWait(30);
+    // "that light must be the key to this secret. ...We should test it."
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
     fdCameraMoveTo(576, CAMERA_KEEP, 215, 1);
@@ -631,7 +648,7 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_EAST, 0);
     fdScriptWait(10);
-    // Jenna: "let's see if we can't figure this out ourselves."
+    // "Isaac, let's see if we can't figure this out ourselves."
     scSolSanctumStatueSayThenWait(ACTOR_JENNA, 6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
@@ -1214,8 +1231,11 @@ static void scSolSanctumStatueCenterStatueMoved(void)
                 fdScriptWait(40);
                 // "Something clicked!"
                 mnFieldMessageShow(MsgSolSanctumSomethingClicked, 1);
-                // The filled hole is open floor again, and the statue's old place takes the
-                // attributes of the floor below the hole.
+                // The filled hole is open floor again. The statue's old place, (17, 7) and (18, 7),
+                // stops being a wall: it takes the attributes of (17, 9), floor marked for the cue
+                // that pushes the statue back north, which no longer runs now that it has dropped.
+                // Isaac can walk onto the ledge where it stood, between the crossed beams; a return
+                // after this gives the ledge plain floor instead (scInit).
                 fdMapGridCopyMetatileAttributes(0, 1, 2, 1, 17, 8);
                 fdMapGridCopyMetatileAttributes(17, 9, 2, 1, 17, 7);
             }
@@ -1756,8 +1776,7 @@ CUE SolSanctumStatueCues[] = {
      ACTOR_RIGHT_BEAM_STATUE, FLAG_SOL_SANCTUM_RIGHT_BEAM_SHINING,
      SCRIPT_REF(scSolSanctumStatueRightBeamStatueMoved)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
-     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_LEFT_TRACK_OUTSIDE_TOP,
-     FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING,
+     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_LEFT_TRACK_OUTSIDE_TOP, FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING,
      SCRIPT_REF(scSolSanctumStatuePushLeftBeamStatueEast)},
     {STEP_CUE_WALKING_INTO(FACING_EAST),
      METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_LEFT_TRACK_TOP, FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING,
@@ -1772,8 +1791,7 @@ CUE SolSanctumStatueCues[] = {
      METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_LEFT_TRACK_BOTTOM, FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING,
      SCRIPT_REF(scSolSanctumStatuePushLeftBeamStatueNorth)},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
-     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_RIGHT_TRACK_OUTSIDE_TOP,
-     FLAG_SOL_SANCTUM_RIGHT_BEAM_SHINING,
+     METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_RIGHT_TRACK_OUTSIDE_TOP, FLAG_SOL_SANCTUM_RIGHT_BEAM_SHINING,
      SCRIPT_REF(scSolSanctumStatuePushRightBeamStatueWest)},
     {STEP_CUE_WALKING_INTO(FACING_WEST),
      METATILE_BEHAVIOR_SOL_SANCTUM_STATUE_RIGHT_TRACK_TOP, FLAG_SOL_SANCTUM_RIGHT_BEAM_SHINING,

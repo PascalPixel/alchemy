@@ -5,8 +5,9 @@
 //
 // Each SceneId is an absolute symbol whose value is the scene's row in the table; C names the
 // number by its macro, SCENE_DAILA_FLOODED for SceneIdDailaFlooded, and the exit tables name a
-// scene by its place (SCENE_EXIT). The scenes are grouped under the area each belongs to, by the
-// area name the game shows; a scene's own file says what its rooms are.
+// scene by its place (SCENE_EXIT). Each run of scenes is headed by the area name the game shows for
+// it, and an area the table comes back to later is headed again; a scene's own file says what its
+// rooms are.
 
 #include "types.h"
 

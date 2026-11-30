@@ -66,8 +66,7 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// The ROM's caller here is compiled against this form, which takes an argument and returns nothing
-// where the definition takes none and returns an Sint32.
+// The title calls the Camelot logo with an argument it does not take, and ignores what it returns.
 void   mnTitleShowCamelotLogo(Sint32 unused);
 
 // The overlay's initialize entry, which plays what the entrance asks for.
@@ -118,7 +117,7 @@ Sint32 scInit(void)
             {
                 fdScriptPlaySound(MUS_MAIN_THEME_TITLE);
                 mnTitleIntroRun(1);
-                if (mnTitleShowTitleScreen(1) == 0)
+                if (mnTitleShowTitleScreen(TRUE) == 0)
                 {
                     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
                     syScreenFadeToBlack(30);
@@ -150,7 +149,7 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance == TITLE_FROM_IDEJIMA)
         {
             fdScriptPlaySound(MUS_TITLE_AFTER_PROLOGUE);
-            mnTitleShowTitleScreen(0);
+            mnTitleShowTitleScreen(FALSE);
             scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                                     MainRoutineStateWork.windowBrightness);
             gmPartySetLeaderFelix();
@@ -275,8 +274,9 @@ static void scTitleRevealScreen(Sint32 unused)
     FieldStateWork->transitionFrame = 60;
 }
 
-// The title logo: its palette, its tiles decoded and copied to VRAM, a 30 by 20 tilemap of
-// consecutive tiles with two blank metatiles closing each row, and the four scroll pairs cleared.
+// Puts the Golden Sun logo on BG2: its palette, its 600 tiles decoded and copied to VRAM, a 30 by
+// 20 tilemap of them in order with two blank tiles closing each 32-tile row, and every layer's
+// scroll cleared.
 static void scTitleLoadBackground(void)
 {
     Uint8     *encodedGraphics;
@@ -297,7 +297,10 @@ static void scTitleLoadBackground(void)
     syDMAXCopy(encodedGraphics, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2), REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ(encodedGraphics, RamMapMetatileBuffer);
-    syDMAXCopy((void *)RamMapMetatileBuffer, LOGO_TILES, DMA_COPY_WORDS(9600), REG_DMA3);
+    syDMAXCopy((void *)RamMapMetatileBuffer,
+               LOGO_TILES,
+               DMA_COPY_WORDS(30 * 20 * TILE_SIZE_8BPP / 4),
+               REG_DMA3);
     tilemap   = LOGO_MAP;
     tileIndex = LOGO_FIRST_TILE;
     for (screenY = 0; screenY <= 19; screenY++)

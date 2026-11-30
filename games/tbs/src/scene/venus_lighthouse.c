@@ -409,7 +409,9 @@ typedef enum VENUS_TRACK
 // scVenusLighthouseRestoreMarkedColors can draw the actor in that mode again after a battle.
 #define VENUS_COLOR_MARK(mode) (VENUS_COLOR_MARK_TAG << 4 | (mode))
 
-// The tag VENUS_COLOR_MARK puts above the colour mode.
+// The tag VENUS_COLOR_MARK puts above the colour mode. The value is only a mark: the one thing that
+// reads it is scVenusLighthouseRestoreMarkedColors's comparison, here and in The Lost Age's Venus
+// Lighthouse, which keeps the same tag.
 enum
 {
     VENUS_COLOR_MARK_TAG = 0x212
@@ -2892,6 +2894,10 @@ Sint32 scInit(void)
                 actor                 = fdActorGet(ACTOR_GATE_PILLAR);
                 actor->motionFlags    = 0;
                 actor->collisionFlags = 0;
+                // With the gate opened, the room is drawn as the light left it: the pink gate gone
+                // from the west archway (the last step of VenusSecondFloorGateMetatiles) and its
+                // metatile walkable, the pillar sunk flush in its socket, and the light glimmering
+                // where its run ended, at the end of the track before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_GATE_OPEN))
                 {
                     sySynch(1);
@@ -3001,6 +3007,10 @@ Sint32 scInit(void)
                 fdActorGet(ACTOR_FIRST_SWITCH_PILLAR)->motionFlags     = 0;
                 fdActorGet(ACTOR_FIRST_SWITCH_PILLAR + 1)->motionFlags = 0;
                 fdActorGet(ACTOR_FIRST_SWITCH_PILLAR + 2)->motionFlags = 0;
+                // With the gate opened, as on the second floor: the north-west archway open (the
+                // last step of VenusThirdFloorGateMetatiles), the three pillars sunk in the sockets
+                // they stood in, which leave the south-east or the north-west one empty, and the
+                // light glimmering before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN))
                 {
                     sySynch(1);
@@ -3183,6 +3193,9 @@ Sint32 scInit(void)
                 fdActorGet(ACTOR_FIRST_SOCKET_PILLAR + 1)->motionFlags = 0;
                 fdActorGet(ACTOR_FIRST_SOCKET_PILLAR + 2)->motionFlags = 0;
                 fdActorGet(ACTOR_FIRST_SOCKET_PILLAR + 3)->motionFlags = 0;
+                // With the gate opened, as on the floors below: the gate north of the sockets open
+                // (the last step of VenusFourthFloorGateMetatiles), the four pillars sunk in the
+                // sockets that complete the track, and the light glimmering before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN))
                 {
                     sySynch(1);
@@ -3270,9 +3283,14 @@ static void scVenusLighthouseDriftEast(void)
     scVenusLighthouseStepActorWithDust(&args);
 }
 
-// Carries the leader along on flowing sand, a little at a time, kicking up puffs of sand, and stops
-// him at a wall or drops him down a ledge. direction is the way the drifting floor carries the
-// party: -1, 0 or 1 on x and on z; y is not read.
+// Carries the leader along on flowing sand, 1.5 pixels a call (3 << 15), kicking up puffs of sand,
+// and stops him at a wall or drops him down a ledge. direction is the way the drifting floor
+// carries the party: -1, 0 or 1 on x and on z; y is not read.
+//
+// Before each step it tries four points: 1.5 pixels ahead (a ledge there drops him), 8 pixels ahead
+// (1 << 19; a wall there stops him), and the two front corners, 5.7 pixels ahead and 5.7 to either
+// side. A wall at one corner only nudges him 1.5 pixels sideways, away from it, so that he slides
+// round the end of a wall into the gap instead of catching on it.
 static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
 {
     Sint32         actorId;
@@ -3310,7 +3328,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
             EFFECT_USE_SPIN,
             &options);
     }
-    // Where the sand runs over a ledge he drops down it; a wall beside him nudges him along it.
+    // Where the sand runs over a ledge he drops down it.
     if (collision < 0)
     {
         fdActorSetAttachedEffect(actorId, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -3334,6 +3352,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
     {
         return;
     }
+    // The front corner on one side.
     nextPos.x =
         actor->x.fixed + direction->x * (toFIXED(57) / 10) - direction->z * (toFIXED(57) / 10);
     nextPos.y = actor->y.fixed;
@@ -3346,6 +3365,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
         actor->z.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
         return;
     }
+    // The front corner on the other side.
     nextPos.x = (direction->x + direction->z) * (toFIXED(57) / 10) + actor->x.fixed;
     nextPos.y = actor->y.fixed;
     nextPos.z = (direction->x + direction->z) * (toFIXED(57) / 10) + actor->z.fixed;
@@ -3356,6 +3376,7 @@ static void scVenusLighthouseStepActorWithDust(VECTOR3 *direction)
         actor->z.fixed -= VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
         return;
     }
+    // Clear ahead: he and the view move on together.
     viewCenter->x.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
     actor->x.fixed      += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->x * 3, 15);
     viewCenter->z.fixed += VENUS_LIGHTHOUSE_FIXED_OFFSET(direction->z * 3, 15);

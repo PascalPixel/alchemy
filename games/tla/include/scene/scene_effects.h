@@ -121,8 +121,7 @@ extern const Uint8 FieldGeyserTiles[];
 #define GEYSER_FIRST_TERRAIN   (256 - GEYSER_ENTRIES)
 
 // The geysers' state (each scene's GEYSER_WORK), kept in the inventory snapshot's spare space.
-#define GEYSER_STATE                                                                               \
-    ((struct GEYSER_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
+#define GEYSER_STATE           ((struct GEYSER_WORK *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
 
 // The lightning bolt's picture (RESOURCE_LIGHTNING_TILES and RESOURCE_LIGHTNING_MAP), shown on BG0
 // for the strike: its tiles at the start of character block 0, and its map, LIGHTNING_MAP_ROWS rows

@@ -57,6 +57,17 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
+// Entrances no exit leads to, named for where they stand the party.
+enum
+{
+    // In the Colosseum's stone passage, before its locked door.
+    COLOSSEUM_STONE_PASSAGE_AT_LOCKED_DOOR  = 3,
+    // In the Colosseum's pillared passage south of the waiting room, facing north.
+    COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM = 8,
+    // At the Colosseum Entrance's gates, facing south.
+    COLOSSEUM_ENTRANCE_AT_GATES             = 2
+};
+
 extern Sint32         ColosseumEntranceGatherIntoIsaacScript[];
 extern Sint32         ColosseumEntranceGatherIntoGaretScript[];
 extern Sint32         ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[];
@@ -312,18 +323,16 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         switch (MainRoutineStateWork.entrance)
         {
             case COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST:
-            case COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS:
-                table = ColosseumStandsActorPlacements;
-                break;
+            case COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS     : table = ColosseumStandsActorPlacements; break;
             case COLOSSEUM_FAILED_TRIAL_FROM_STANDS:
             case COLOSSEUM_CLEARED_TRIAL_FROM_STANDS:
                 table = ColosseumTrialGroundsActorPlacements;
                 break;
-            // XXX (no evidence): what entrances 3 and 8 were made for; no exit or code enters by
-            // them, only the debug scene selector can. 3 stands the party before the stone
-            // passage's locked door, 8 in the passage south of the waiting room, and 8 takes the
-            // soldiers' table, as the arrivals of the finals day do.
-            case 8:
+            // XXX (no evidence): what COLOSSEUM_STONE_PASSAGE_AT_LOCKED_DOOR and
+            // COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM were made for; no exit or code enters by
+            // them, only the debug scene selector can. The second takes the soldiers' table, as the
+            // arrivals of the finals day do.
+            case COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM:
             case COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_EAST:
             case COLOSSEUM_FROM_COLOSSEUM_SATRAGE_MATCH_NORTH:
             case COLOSSEUM_FROM_COLOSSEUM_ENTRANCE:
@@ -1212,6 +1221,8 @@ static void scColosseumEntranceShowClearedTrial(void)
     Uint32 i;
     ACTOR *pillar;
 
+    // The opening, up to the flash at the pillar, is scColosseumEntranceShowFailedTrial's with the
+    // other warrior; written as one inline routine for both, it compiles to other code.
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     sySoundPlay(SE_COLOSSO_LETTERING);
@@ -1446,6 +1457,28 @@ static void scColosseumEntranceUpdateEntranceMetatiles(void)
     }
 }
 
+// In the waiting room, once his companions have gathered into him, Isaac turns east to the
+// escorting soldier and the two nod. The soldier steps round to x 808 and walks south to z 312,
+// and Isaac follows him while the camera pans slowly after them.
+static inline void scColosseumEntranceFollowEscortOut(void)
+{
+    fdScriptWait(20);
+    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
+    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
+    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
+    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
+    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
+    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
+    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
+    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
+    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
+    fdScriptWait(20);
+    fdCameraSetSpeed(0.4);
+    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
+    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
+    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+}
+
 // Places the three companions behind Isaac for the soldiers' briefing.
 static inline void scColosseumEntrancePlaceCompanionsBehindIsaac(void)
 {
@@ -1660,21 +1693,7 @@ static void scColosseumEntranceExplainPartySupport(void)
     fdActorSetScript(ACTOR_GARET, ColosseumEntranceGatherIntoIsaacInWaitingRoomScript);
     fdActorSetScript(ACTOR_IVAN, ColosseumEntranceGatherIntoIsaacInWaitingRoomScript);
     fdActorRunScriptAndWait(ACTOR_MIA, ColosseumEntranceGatherIntoIsaacInWaitingRoomScript);
-    fdScriptWait(20);
-    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
-    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
-    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
-    fdScriptWait(20);
-    fdCameraSetSpeed(0.4);
-    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+    scColosseumEntranceFollowEscortOut();
     fdScriptWait(60);
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 40;
@@ -1820,21 +1839,7 @@ static void scColosseumEntrancePraiseFirstMatchWon(void)
     fdActorSetScript(ACTOR_GARET, actions);
     fdActorSetScript(ACTOR_IVAN, actions);
     fdActorRunScriptAndWait(ACTOR_MIA, actions);
-    fdScriptWait(20);
-    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
-    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
-    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
-    fdScriptWait(20);
-    fdCameraSetSpeed(0.4);
-    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+    scColosseumEntranceFollowEscortOut();
     fdScriptWait(60);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1921,21 +1926,7 @@ static void scColosseumEntrancePraiseBothMatchesWon(void)
     fdActorSetScript(ACTOR_GARET, actions);
     fdActorSetScript(ACTOR_IVAN, actions);
     fdActorRunScriptAndWait(ACTOR_MIA, actions);
-    fdScriptWait(20);
-    scColosseumEntranceFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST);
-    fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_ESCORTING_SOLDIER, ANIM_NOD);
-    fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1);
-    fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
-    fdActorSetAnimation(ACTOR_ESCORTING_SOLDIER, ANIM_WALK);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 830, 152);
-    fdActorMoveToAndWait(ACTOR_ESCORTING_SOLDIER, 808, 164);
-    fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 808, 312);
-    fdScriptWait(20);
-    fdCameraSetSpeed(0.4);
-    fdCameraMoveTo(808, CAMERA_KEEP, 312, 1);
-    fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 808, 164);
-    fdActorWalkTo(ACTOR_PARTY_LEADER, 808, 312);
+    scColosseumEntranceFollowEscortOut();
     fdScriptWait(60);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2105,7 +2096,13 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
      0, 0,
      240, 384,
      0},
-    {3, CONDITION_ALWAYS, 120, 0, 176, FACING_SOUTH, 0, 0, 0, 240, 384, 0},
+    {COLOSSEUM_STONE_PASSAGE_AT_LOCKED_DOOR,
+     CONDITION_ALWAYS, 120,
+     0, 176,
+     FACING_SOUTH, 0,
+     0, 0,
+     240, 384,
+     0},
     {COLOSSEUM_FROM_COLOSSEUM_TUNNEL,
      CONDITION_ALWAYS, 56,
      0, 296,
@@ -2134,7 +2131,13 @@ SCENE_ENTRANCE ColosseumEntrances[] = {
      0, 736,
      368, 1024,
      0},
-    {8, CONDITION_ALWAYS, 808, 0, 296, FACING_NORTH, 0, 656, 0, 960, 320, 0},
+    {COLOSSEUM_PASSAGE_SOUTH_OF_WAITING_ROOM,
+     CONDITION_ALWAYS, 808,
+     0, 296,
+     FACING_NORTH, 0,
+     656, 0,
+     960, 320,
+     0},
     {COLOSSEUM_FROM_COLOSSEUM_AZART_MATCH_WEST,
      CONDITION_ALWAYS, 784,
      0, 108,
@@ -2216,7 +2219,7 @@ SCENE_ENTRANCE ColosseumEntranceEntrances[] = {
      0, 0,
      512, 320,
      0},
-    {2, CONDITION_ALWAYS, 272, 0, 88, FACING_SOUTH, 0, 0, 0, 512, 320, 0},
+    {COLOSSEUM_ENTRANCE_AT_GATES, CONDITION_ALWAYS, 272, 0, 88, FACING_SOUTH, 0, 0, 0, 512, 320, 0},
     {SCENE_TABLE_END},
 };
 

@@ -432,6 +432,9 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
         fdScriptShowMessage(guide, 0);
         return;
     }
+    // The chooser offers the party in its order, so the party is made again without Isaac for it,
+    // leaving only his friends to choose from, and then made again whole in its first order. The
+    // answer is always Yes (0) here, so the test before the first rebuilding always passes.
     if (answer < memberCount)
     {
         for (i = 0; i < memberCount; i++)
@@ -441,7 +444,7 @@ void scColossoOfferCheeringSpot(Sint32 mode, Sint32 guide, Sint32 stage)
     }
     for (i = 0; i < memberCount; i++)
     {
-        if ((Sint8)members[i] != 0)
+        if ((Sint8)members[i] != ISAAC)
         {
             gmPartyAddMember((Sint8)members[i]);
         }

@@ -10,8 +10,7 @@
 #define ODYSSEY_COLOSSAL_SWORD        PICTURE_BYTES(ODYSSEY_SWORD)
 #define ODYSSEY_COLOSSAL_SWORD_WIDTH  158
 #define ODYSSEY_COLOSSAL_SWORD_HEIGHT 56
-#define ODYSSEY_DUST_BLOB                                                                          \
-    (ODYSSEY_COLOSSAL_SWORD + PICTURE_BYTES(ODYSSEY_COLOSSAL_SWORD))
+#define ODYSSEY_DUST_BLOB             (ODYSSEY_COLOSSAL_SWORD + PICTURE_BYTES(ODYSSEY_COLOSSAL_SWORD))
 
 // Where FlameGradientTexture is decoded in the map cell buffer, after FireRingTexture's 128 by 128
 // texels.

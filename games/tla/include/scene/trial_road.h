@@ -27,8 +27,7 @@ typedef struct TRIAL_ROAD_STATE
 // TrialRoadStateWork's place in InventorySnapshot, past what gmInventorySnapshotSave keeps of
 // Felix's party: the sentinel, the four inventories, the shortcuts and the party order.
 #define INVENTORY_SNAPSHOT_TRIAL_ROAD 136
-#define TrialRoadStateWork                                                                         \
-    ((TRIAL_ROAD_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_TRIAL_ROAD))
+#define TrialRoadStateWork            ((TRIAL_ROAD_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_TRIAL_ROAD))
 
 Sint32 fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 

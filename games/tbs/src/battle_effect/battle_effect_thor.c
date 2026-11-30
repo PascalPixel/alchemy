@@ -16,8 +16,7 @@
 #define THOR_DAMAGE_TICK                140
 
 // The sparks, from the first word after the glint pictures that draw the crackles of lightning.
-#define THOR_PARTICLES                                                                             \
-    ((PARTICLE *)(RamMapGridMetatileBuffer + ((GLINT_SET_BYTES + 3) & ~3)))
+#define THOR_PARTICLES                  ((PARTICLE *)(RamMapGridMetatileBuffer + ((GLINT_SET_BYTES + 3) & ~3)))
 #define THOR_SPARK_COUNT                910
 // The sparks the pillar of lightning throws up from its foot, each bolt throws out, and the glow at
 // Thor's hammer sheds each tick; a spark's mote shrinks a size for each THOR_SPARK_SHRINK_TICKS of

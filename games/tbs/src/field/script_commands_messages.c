@@ -5,7 +5,7 @@
 // fdMessageSetVoiceFromActor's actor id for no voice: it clears the voice.
 #define MESSAGE_VOICE_NONE    0x80000000
 
-// mnPortraitOpenWindow's window is 5 tiles square.
+// mnPortraitOpenWindow's window is 5 tiles square, and a tile wider under Mind Read.
 #define PORTRAIT_WINDOW_TILES 5
 
 // Opens the script's current message in a speech window next to the speaking actor, with the
@@ -119,9 +119,9 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
                 top = y + 4;
         }
 
-        // Place the portrait beside the speaker, on the side with more room, portraitReach tiles
-        // kept clear from its column to the screen's edge. XXX: why Mind Read keeps a tile more; a
-        // Mind Read photo of a speaker at the screen's right edge would show what that tile holds.
+        // Place the portrait beside the speaker, on the side with more room, its window kept on
+        // screen: portraitReach is the window's width less one, and under Mind Read
+        // mnPortraitOpenWindow makes the window a tile wider, 6 by 5.
         if (windowState->mindRead != 0)
             portraitReach = PORTRAIT_WINDOW_TILES;
         column = x;

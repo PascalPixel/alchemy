@@ -34,7 +34,7 @@ static __inline__ Uint32 mnXorWord(Uint32 word, Uint32 mask)
 #define RANGE_PATTERN_COUNT     6
 #define RANGE_ICON_ALL          (RANGE_PATTERN_SET_COUNT * RANGE_PATTERN_COUNT - 1)
 
-Sint32 mnCommandIconReloadSlot(Sint32 slot, Sint32 index);
+Sint32 mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon);
 void   mnBattleMenuUpdateEachTick(void);
 Sint32 mnBattleCommandRowRun(Sint32 mode, Sint32 fleeAllowed);
 Sint32 mnBattleTargetRunSelection(Sint32 selection, Sint32 mode, Uint32 spread, Uint32 kind);
@@ -110,19 +110,19 @@ typedef enum FILE_MENU_MODE
     FILE_LIST_CONTINUE, // continuing: files not yet cleared
     FILE_LIST_COPY,     // copying: any file with data
     FILE_LIST_ERASE,    // erasing: any file with data
-    FILE_LIST_BATTLE,   // The title's Battle: files that have found a Djinni
+    FILE_LIST_BATTLE,   // the title's Battle: files that have found a Djinni
     FILE_LIST_CLEARED,  // the title's Send: cleared files only
-    FILE_LIST_UPDATE    // The title's Update: files saved before FLAG_REUNION was set
+    FILE_LIST_UPDATE    // the title's Update: files saved before FLAG_REUNION was set
 } FILE_MENU_MODE;
 
-// The places of the transfer method menu.
+// The transfer method menu's choices, in their order.
 typedef enum TRANSFER_METHOD
 {
     TRANSFER_METHOD_PASSWORD = 0,
     TRANSFER_METHOD_CABLE    = 1
 } TRANSFER_METHOD;
 
-// The places of the password level menu: how much of the game a password carries.
+// The password level menu's choices, in their order: how much of the game a password carries.
 typedef enum PASSWORD_LEVEL
 {
     PASSWORD_LEVEL_GOLD   = 0, // levels, Djinn, stats, items and coins

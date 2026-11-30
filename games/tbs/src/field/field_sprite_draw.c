@@ -113,9 +113,7 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                     sprite->lastNo = operand;
                     break;
                 case ANIMCMD_JUMP    : layer->scriptOffset = operand; break;
-                case ANIMCMD_WAIT:
-                    layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP;
-                    break;
+                case ANIMCMD_WAIT    : layer->timer += operand * SPRITE_ANIMATION_NORMAL_STEP; break;
                 case ANIMCMD_HOLD    : layer->scriptOffset -= 2; goto show_picture;
                 case ANIMCMD_SET_KIND: layer->kind = operand; break;
                 case ANIMCMD_BLANK:

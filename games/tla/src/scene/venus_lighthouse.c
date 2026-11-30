@@ -105,8 +105,8 @@ typedef enum VENUS_LIGHTHOUSE_ACTOR_ID
     ACTOR_SCHOLAR_NOT_THE_ENTRANCE,
     ACTOR_DOOR_SCHOLAR,
     // The two spiral pillars below the stairs of VENUS_LIGHTHOUSE_PILLARS_FROM_FLOOR_SWITCH.
-    ACTOR_SPIRAL_PILLAR_A,
-    ACTOR_SPIRAL_PILLAR_B,
+    ACTOR_EAST_SPIRAL_PILLAR,
+    ACTOR_WEST_SPIRAL_PILLAR,
     // The small model of the lighthouse (VenusMiniatureLighthouseScript).
     ACTOR_MINIATURE_LIGHTHOUSE,
     // The first of the nine lady statues drawn grey (VenusGreyStatueScript), in the two rooms by
@@ -118,10 +118,20 @@ typedef enum VENUS_LIGHTHOUSE_ACTOR_ID
 // mode (SPR_COL_MODE) in the low four.
 #define VENUS_COLOR_MARK(mode) (VENUS_COLOR_MARK_TAG << 4 | (mode))
 
+// The tag that marks the timer.
 enum
 {
     VENUS_COLOR_MARK_TAG = 0x212
-}; // the tag that marks the timer
+};
+
+// Alex's own animations (alex.tsv), past a person's ANIM_SHAKE_HEAD.
+enum
+{
+    // Three slow nods, each held a third of a second.
+    ANIM_ALEX_NOD_SLOWLY = 6,
+    // His head bowed for a second.
+    ANIM_ALEX_BOW        = 7
+};
 
 // The scene's name for the byte Actor keeps for scene code. A statue with SW_VENUS_IMMOVABLE set
 // cannot be pushed.
@@ -129,10 +139,6 @@ enum
 {
     SW_VENUS_IMMOVABLE = SW_SCENE_COUNTER
 };
-
-#define fdActorSetSpriteFlags ((void (*)(ACTOR *, Sint32))fdActorSetSpriteFlags)
-
-#define fdActorSetSpriteColor ((void (*)(ACTOR *, Sint32))fdActorSetSpriteColor)
 
 // Sets up a passage effect's motion, collision and colour mode.
 void scVenusLighthouseConfigurePassageEffect(ACTOR *actor, Sint32 colorMode)
@@ -179,8 +185,6 @@ scVenusLighthouseCreateOccludingPassageEffect(Sint32 x, Sint32 y, Sint32 z, Sint
 
 #include "../field/field_effect_move.c"
 
-#undef fdActorSetSpriteFlags
-
 extern const Sint32 *FieldEffectDurationScripts[];
 
 // Puts a short-lived effect sprite, dust unless `options` names another, at a point, moving off at
@@ -195,7 +199,7 @@ void                 scFieldEffectSpawn(Sint32                x,
                                         Uint32                flags,
                                         const EFFECT_OPTIONS *options)
 {
-    FIELD_EFFECT *party = (FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
+    FIELD_EFFECT *leader = (FIELD_EFFECT *)fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
     FIELD_SPR    *sprite;
     const Sint32 *script;
@@ -217,7 +221,7 @@ void                 scFieldEffectSpawn(Sint32                x,
     effect->velocity.x  = velocityX;
     effect->velocity.y  = velocityY;
     effect->velocity.z  = velocityZ;
-    scSetActorSpritePriority(effect, party->sprite->priority);
+    scSetActorSpritePriority(effect, leader->sprite->priority);
     effect->scaleRateX = 0;
     effect->scaleRateY = 0;
     effect->spin       = 0;
@@ -286,7 +290,7 @@ UNUSED void   scPushedActorAdvancePair(void)
     Sint32 directionIndex;
     Uint32 step;
     FIXED  moveRate;
-    Sint32 transitionBusy;
+    Sint32 busy;
 
     leader         = fdActorGetById(MainRoutineStateWork.leaderActorId);
     directionIndex = FACING_INDEX(leader->facing);
@@ -315,7 +319,7 @@ UNUSED void   scPushedActorAdvancePair(void)
     if (blockingActor != 0 && (blockingActor->collisionFlags & ACTOR_SOLID) != 0)
         return;
 
-    pillar->layer = 2;
+    pillar->layer = MAPGRID_LAYER_OVERHEAD;
     step          = PushLeaderSteps[directionIndex];
     targetPos.x   = pillar->x.fixed + (step & FIELD_PIXEL_MASK);
     targetPos.y   = pillar->y.fixed;
@@ -324,8 +328,8 @@ UNUSED void   scPushedActorAdvancePair(void)
     if (fdMapGridCheckCollision(pillar, &targetPos) > 0)
         return;
 
-    transitionBusy = pillar->sceneCount;
-    if (transitionBusy != 0)
+    busy = pillar->sceneCount;
+    if (busy != 0)
         return;
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
@@ -342,12 +346,12 @@ UNUSED void   scPushedActorAdvancePair(void)
     fdScriptNoOperation();
     pillar->x.fixed   = targetPos.x;
     pillar->z.fixed   = targetPos.z;
-    pillar->velocityX = transitionBusy;
-    pillar->velocityZ = transitionBusy;
+    pillar->velocityX = busy;
+    pillar->velocityZ = busy;
     leader->targetX   = ACTOR_NO_TARGET;
     leader->targetZ   = ACTOR_NO_TARGET;
-    leader->velocityX = transitionBusy;
-    leader->velocityZ = transitionBusy;
+    leader->velocityX = busy;
+    leader->velocityZ = busy;
     leader->x.fixed   = toFIXED(leader->x.part[0].integer);
     leader->z.fixed   = toFIXED(leader->z.part[0].integer);
     fdActorSelectAnimation(leader, ANIM_STAND);
@@ -359,8 +363,6 @@ UNUSED void   scPushedActorAdvancePair(void)
 UNUSED void scVenusLighthouseNoOperation(void)
 {
 }
-
-#define scFieldActorSetSpriteColor ((void (*)(void *, Sint32))fdActorSetSpriteColor)
 
 // Flashes the leader white every fourth tick, with the sound of a breaking item every eighth.
 Sint32 scVenusLighthouseFlashStruckLeader(void *actor)
@@ -381,6 +383,7 @@ Sint32 scVenusLighthouseEmitRisingParticles(ACTOR *actor)
     EFFECT_OPTIONS options;
     Sint32         framePhase;
     FIXED          particleX, particleY, riseSpeed;
+
     framePhase = TickCount & 7;
     if (framePhase == 0)
     {
@@ -402,8 +405,6 @@ Sint32 scVenusLighthouseEmitRisingParticles(ACTOR *actor)
     }
     return 0;
 }
-
-#define fdActorSetSpriteFlags ((void (*)(void *, Sint32))fdActorSetSpriteFlags)
 
 extern ACTOR_PLACE    VenusLighthouseOpeningActorPlacements[];
 
@@ -443,23 +444,13 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-#undef scFieldActorSetSpriteColor
-
-// The Venus Lighthouse's floor scripts and data: Felix moving the statue and leaving Jenna and
-// Kraden, their talk of leaving, the floor switch, the statue that repels the leader, the reliefs
-// and the paths Reveal shows.
-
 void          scVenusLighthouseFelixLeaves(void);
-
-void          scVenusLighthouseRepelLeader(void);
-
-void          scVenusLighthouseStepOnFloorSwitch(void);
+void          scVenusLighthouseDoubtLeaving(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 extern Sint32 VenusGreyStatueScript[];
 extern Sint32 VenusMiniatureLighthouseScript[];
-
 extern Sint32 VenusLeaderDazedScript[];
 
 // Until the statue holds the floor switch down, stepping onto the barrier throws the leader back,
@@ -630,8 +621,6 @@ void scVenusLighthouseRevealPaths(void)
     fdMapGridCopyMetatilesTo(117, 55, 110, 55, wide, wide);
 }
 
-#define fdActorSetSpriteColor ((void (*)(ACTOR *, Sint32))fdActorSetSpriteColor)
-
 const CUE *scGetCues(void)
 {
     return SceneCues;
@@ -694,8 +683,6 @@ Sint32 scInit(void)
     return 0;
 }
 #endif
-
-void scVenusLighthouseDoubtLeaving(void);
 
 // The Japanese edition has no form of this function here.
 #if NEW_GAME_SETS_RESTART_POINT
@@ -984,7 +971,7 @@ void scVenusLighthouseDoubtLeaving(void)
     // "If that's what you heard, then I must have misspoken. Accept my..."
     fdScriptShowMessage(ACTOR_ALEX, 0);
     scFieldScriptWait(10);
-    fdActorSetAnimationAndWait(ACTOR_ALEX, 7);
+    fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_ALEX_BOW);
     scFieldScriptWait(30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST_NORTHWEST, 0);
     scFieldScriptWait(20);
@@ -1162,7 +1149,7 @@ void scVenusLighthouseDoubtLeaving(void)
     // "So... Felix went back to the top of the lighthouse?"
     fdScriptShowMessage(ACTOR_ALEX, 0);
     scFieldScriptWait(10);
-    fdActorSetAnimationAndWait(ACTOR_ALEX, 6);
+    fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_ALEX_NOD_SLOWLY);
     scFieldScriptWait(30);
     scFieldActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
     scFieldScriptWait(10);
@@ -1327,8 +1314,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// The leader's actor script as the statue throws him back (scVenusLighthouseRepelLeader). He swells
-// and shrinks ten times, flashing (scVenusLighthouseFlashStruckLeader).
+// The leader's actor script as the barrier throws him back (scVenusLighthouseRepelLeader). He
+// swells and shrinks ten times, flashing (scVenusLighthouseFlashStruckLeader).
 Sint32 VenusLeaderDazedScript[] = {
     SC_ANIMATION(12),
     SC_SET(SW_HOOK, (Sint32)scVenusLighthouseFlashStruckLeader),
@@ -1789,5 +1776,3 @@ CUE SceneCues[] = {
      SCRIPT_REF(scVenusLighthouseHidePaths)},
     {CUE_TABLE_END},
 };
-#undef scFieldActorSetSpriteColor
-#undef fdActorSetSpriteFlags

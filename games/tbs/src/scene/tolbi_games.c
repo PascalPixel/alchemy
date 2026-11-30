@@ -239,6 +239,30 @@ enum
     SPRING_RING_OUTSIDE = 4
 };
 
+// How far out from TOLBI_SPRING_CENTER_X and _Z, in pixels, a token resting short of each ring's
+// outer edge counts as in that ring. The rings painted on the basin's floor have their edges about
+// 16, 24, 32 and 40 pixels out.
+enum
+{
+    SPRING_CENTER_RING_RADIUS = 15,
+    SPRING_SECOND_RING_RADIUS = 25,
+    SPRING_THIRD_RING_RADIUS  = 33,
+    SPRING_OUTER_RING_RADIUS  = 41
+};
+
+// The basin's floor, where a token rolls and bounces, in the spring game's pixels (x as on screen):
+// an octagon whose straight sides lie at these x and z, each corner cut off by a slope
+// SPRING_BASIN_CORNER_WIDTH across and SPRING_BASIN_CORNER_DEPTH deep, as the drained basin shows.
+enum
+{
+    SPRING_BASIN_WEST         = 48,
+    SPRING_BASIN_EAST         = 192,
+    SPRING_BASIN_NORTH        = 24,
+    SPRING_BASIN_SOUTH        = 120,
+    SPRING_BASIN_CORNER_WIDTH = 42,
+    SPRING_BASIN_CORNER_DEPTH = 18
+};
+
 // Which way a crab scuttles, in its obstacle's heading; a turtle's heading is an angle round its
 // ellipse.
 enum
@@ -1301,21 +1325,24 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                         Sint32 deltaZ = FIXEDtoINT(TOLBI_SPRING_CENTER_Z - toss->trail[0].z);
                         Sint32 distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
 
-                        // Classify squared pixel distance into the five prize rings.
+                        // The ring the token rests in, by its distance from the centre.
                         TossEnded              = 1;
-                        if (distanceSquared <= 224)
+                        if (distanceSquared < SPRING_CENTER_RING_RADIUS * SPRING_CENTER_RING_RADIUS)
                         {
                             TossResult = 0;
                         }
-                        else if (distanceSquared <= 624)
+                        else if (distanceSquared
+                                 < SPRING_SECOND_RING_RADIUS * SPRING_SECOND_RING_RADIUS)
                         {
                             TossResult = 1;
                         }
-                        else if (distanceSquared <= 1088)
+                        else if (distanceSquared
+                                 < SPRING_THIRD_RING_RADIUS * SPRING_THIRD_RING_RADIUS)
                         {
                             TossResult = 2;
                         }
-                        else if (distanceSquared <= 1680)
+                        else if (distanceSquared
+                                 < SPRING_OUTER_RING_RADIUS * SPRING_OUTER_RING_RADIUS)
                         {
                             TossResult = 3;
                         }
@@ -1327,65 +1354,75 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 }
             }
 
-            // Narrow the bounds near the spring's sloping corners.
-            minX = toFIXED(48);
-            maxX = toFIXED(192);
-            minZ = toFIXED(24);
-            maxZ = toFIXED(120);
-            if (toss->trail[0].z < toFIXED(42))
+            // The basin's straight sides, narrowed along its sloping corners.
+            minX = toFIXED(SPRING_BASIN_WEST);
+            maxX = toFIXED(SPRING_BASIN_EAST);
+            minZ = toFIXED(SPRING_BASIN_NORTH);
+            maxZ = toFIXED(SPRING_BASIN_SOUTH);
+            if (toss->trail[0].z < toFIXED((SPRING_BASIN_NORTH + SPRING_BASIN_CORNER_DEPTH)))
             {
-                edgeInset = (toFIXED(42) - toss->trail[0].z) * 42 / 18;
-                minX      = toFIXED(48) + edgeInset;
-                if (minX > toFIXED(90))
+                edgeInset =
+                    (toFIXED((SPRING_BASIN_NORTH + SPRING_BASIN_CORNER_DEPTH)) - toss->trail[0].z)
+                    * SPRING_BASIN_CORNER_WIDTH / SPRING_BASIN_CORNER_DEPTH;
+                minX = toFIXED(SPRING_BASIN_WEST) + edgeInset;
+                if (minX > toFIXED((SPRING_BASIN_WEST + SPRING_BASIN_CORNER_WIDTH)))
                 {
-                    minX = toFIXED(90);
+                    minX = toFIXED((SPRING_BASIN_WEST + SPRING_BASIN_CORNER_WIDTH));
                 }
-                maxX = toFIXED(192) - edgeInset;
-                if (maxX < toFIXED(150))
+                maxX = toFIXED(SPRING_BASIN_EAST) - edgeInset;
+                if (maxX < toFIXED((SPRING_BASIN_EAST - SPRING_BASIN_CORNER_WIDTH)))
                 {
-                    maxX = toFIXED(150);
+                    maxX = toFIXED((SPRING_BASIN_EAST - SPRING_BASIN_CORNER_WIDTH));
                 }
             }
-            if (toss->trail[0].z > toFIXED(102))
+            if (toss->trail[0].z > toFIXED((SPRING_BASIN_SOUTH - SPRING_BASIN_CORNER_DEPTH)))
             {
-                edgeInset = (toss->trail[0].z * 42 - toFIXED(102) * 42) / 18;
-                minX      = toFIXED(48) + edgeInset;
-                if (minX > toFIXED(90))
+                edgeInset = (toss->trail[0].z * SPRING_BASIN_CORNER_WIDTH
+                             - toFIXED((SPRING_BASIN_SOUTH - SPRING_BASIN_CORNER_DEPTH))
+                                   * SPRING_BASIN_CORNER_WIDTH)
+                          / SPRING_BASIN_CORNER_DEPTH;
+                minX = toFIXED(SPRING_BASIN_WEST) + edgeInset;
+                if (minX > toFIXED((SPRING_BASIN_WEST + SPRING_BASIN_CORNER_WIDTH)))
                 {
-                    minX = toFIXED(90);
+                    minX = toFIXED((SPRING_BASIN_WEST + SPRING_BASIN_CORNER_WIDTH));
                 }
-                maxX = toFIXED(192) - edgeInset;
-                if (maxX < toFIXED(150))
+                maxX = toFIXED(SPRING_BASIN_EAST) - edgeInset;
+                if (maxX < toFIXED((SPRING_BASIN_EAST - SPRING_BASIN_CORNER_WIDTH)))
                 {
-                    maxX = toFIXED(150);
+                    maxX = toFIXED((SPRING_BASIN_EAST - SPRING_BASIN_CORNER_WIDTH));
                 }
             }
-            if (toss->trail[0].x < toFIXED(90))
+            if (toss->trail[0].x < toFIXED((SPRING_BASIN_WEST + SPRING_BASIN_CORNER_WIDTH)))
             {
-                edgeInset = (toFIXED(90) - toss->trail[0].x) * 18 / 42;
-                minZ      = toFIXED(24) + edgeInset;
-                if (minZ > toFIXED(42))
+                edgeInset =
+                    (toFIXED((SPRING_BASIN_WEST + SPRING_BASIN_CORNER_WIDTH)) - toss->trail[0].x)
+                    * SPRING_BASIN_CORNER_DEPTH / SPRING_BASIN_CORNER_WIDTH;
+                minZ = toFIXED(SPRING_BASIN_NORTH) + edgeInset;
+                if (minZ > toFIXED((SPRING_BASIN_NORTH + SPRING_BASIN_CORNER_DEPTH)))
                 {
-                    minZ = toFIXED(42);
+                    minZ = toFIXED((SPRING_BASIN_NORTH + SPRING_BASIN_CORNER_DEPTH));
                 }
-                maxZ = toFIXED(120) - edgeInset;
-                if (maxZ < toFIXED(102))
+                maxZ = toFIXED(SPRING_BASIN_SOUTH) - edgeInset;
+                if (maxZ < toFIXED((SPRING_BASIN_SOUTH - SPRING_BASIN_CORNER_DEPTH)))
                 {
-                    maxZ = toFIXED(102);
+                    maxZ = toFIXED((SPRING_BASIN_SOUTH - SPRING_BASIN_CORNER_DEPTH));
                 }
             }
-            if (toss->trail[0].x > toFIXED(150))
+            if (toss->trail[0].x > toFIXED((SPRING_BASIN_EAST - SPRING_BASIN_CORNER_WIDTH)))
             {
-                edgeInset = (toss->trail[0].x * 18 - toFIXED(150) * 18) / 42;
-                minZ      = toFIXED(24) + edgeInset;
-                if (minZ > toFIXED(42))
+                edgeInset = (toss->trail[0].x * SPRING_BASIN_CORNER_DEPTH
+                             - toFIXED((SPRING_BASIN_EAST - SPRING_BASIN_CORNER_WIDTH))
+                                   * SPRING_BASIN_CORNER_DEPTH)
+                          / SPRING_BASIN_CORNER_WIDTH;
+                minZ = toFIXED(SPRING_BASIN_NORTH) + edgeInset;
+                if (minZ > toFIXED((SPRING_BASIN_NORTH + SPRING_BASIN_CORNER_DEPTH)))
                 {
-                    minZ = toFIXED(42);
+                    minZ = toFIXED((SPRING_BASIN_NORTH + SPRING_BASIN_CORNER_DEPTH));
                 }
-                maxZ = toFIXED(120) - edgeInset;
-                if (maxZ < toFIXED(102))
+                maxZ = toFIXED(SPRING_BASIN_SOUTH) - edgeInset;
+                if (maxZ < toFIXED((SPRING_BASIN_SOUTH - SPRING_BASIN_CORNER_DEPTH)))
                 {
-                    maxZ = toFIXED(102);
+                    maxZ = toFIXED((SPRING_BASIN_SOUTH - SPRING_BASIN_CORNER_DEPTH));
                 }
             }
 
@@ -2010,9 +2047,8 @@ const CUE StuccoRoomsCCues[] = {
 
 const CUE TolbiSpringCues[] = {
     { CUE_EXIT, TOLBI_SPRING_TO_TOLBI, CONDITION_ALWAYS, TOLBI_SPRING_TO_TOLBI },
-    // XXX: TolbiSpringExits has no exit 2 and no entrance 2 is named, and no metatile of the
-    // spring's ground carries behavior 2; whether one on its other layers is meant to would settle
-    // what it was.
+    // Unused: an exit cue for metatile behavior 2, which no metatile of the spring's map carries on
+    // any of its layers, to an exit 2 that TolbiSpringExits does not have.
     { CUE_EXIT, 2, CONDITION_ALWAYS, 2 },
     { CUE_TALK, ACTOR_TOLBI_SPRING_MEDAL_SIGN, CONDITION_ALWAYS, MSGNO(MsgTolbiTossLuckyMedal) },
     { CUE_TALK, ACTOR_TOLBI_SPRING_COIN_SIGN, CONDITION_ALWAYS, MSGNO(MsgTolbiFaceAwayTolbi) },

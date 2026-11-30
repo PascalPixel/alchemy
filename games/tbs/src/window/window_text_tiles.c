@@ -467,9 +467,7 @@ void mnWindowDrawDividerLine(WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Ui
                     case WINDOW_TILE_DIVIDER_TEE_LEFT:
                     case WINDOW_TILE_DIVIDER_CROSS:
                     case WINDOW_TILE_BORDER_BOTTOM_TEE : break;
-                    case WINDOW_TILE_BORDER_BOTTOM:
-                        tile = WINDOW_TILE_BORDER_BOTTOM_TEE;
-                        break;
+                    case WINDOW_TILE_BORDER_BOTTOM     : tile = WINDOW_TILE_BORDER_BOTTOM_TEE; break;
                     case WINDOW_TILE_DIVIDER_TEE_DOWN  : tile = WINDOW_TILE_DIVIDER_CROSS; break;
                     case WINDOW_TILE_DIVIDER_HORIZONTAL: tile = WINDOW_TILE_DIVIDER_TEE_UP; break;
                     default                            : tile = WINDOW_TILE_DIVIDER_VERTICAL; break;
@@ -520,9 +518,7 @@ void mnWindowDrawDividerLine(WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Ui
                     case WINDOW_TILE_BORDER_LEFT      : tile = WINDOW_TILE_BORDER_LEFT_TEE; break;
                     case WINDOW_TILE_DIVIDER_TEE_LEFT : tile = WINDOW_TILE_DIVIDER_CROSS; break;
                     case WINDOW_TILE_DIVIDER_VERTICAL : tile = WINDOW_TILE_DIVIDER_TEE_RIGHT; break;
-                    default:
-                        tile = WINDOW_TILE_DIVIDER_HORIZONTAL;
-                        break;
+                    default                           : tile = WINDOW_TILE_DIVIDER_HORIZONTAL; break;
                 }
             }
             else if (pos == x2)
@@ -537,9 +533,7 @@ void mnWindowDrawDividerLine(WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Ui
                     case WINDOW_TILE_BORDER_RIGHT     : tile = WINDOW_TILE_BORDER_RIGHT_TEE; break;
                     case WINDOW_TILE_DIVIDER_TEE_RIGHT: tile = WINDOW_TILE_DIVIDER_CROSS; break;
                     case WINDOW_TILE_DIVIDER_VERTICAL : tile = WINDOW_TILE_DIVIDER_TEE_LEFT; break;
-                    default:
-                        tile = WINDOW_TILE_DIVIDER_HORIZONTAL;
-                        break;
+                    default                           : tile = WINDOW_TILE_DIVIDER_HORIZONTAL; break;
                 }
             }
             else
@@ -552,9 +546,7 @@ void mnWindowDrawDividerLine(WINDOW *window, Uint32 x1, Uint32 y1, Uint32 x2, Ui
                     case WINDOW_TILE_DIVIDER_TEE_RIGHT:
                     case WINDOW_TILE_DIVIDER_TEE_LEFT :
                     case WINDOW_TILE_DIVIDER_VERTICAL : tile = WINDOW_TILE_DIVIDER_CROSS; break;
-                    default:
-                        tile = WINDOW_TILE_DIVIDER_HORIZONTAL;
-                        break;
+                    default                           : tile = WINDOW_TILE_DIVIDER_HORIZONTAL; break;
                 }
             }
             *cursor = tile;

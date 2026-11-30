@@ -5,7 +5,7 @@
 // and the one Lunpa had. Stairs either side of the throne climb to a room with a painting, whose
 // passage south leads to a bedroom also entered from the top of the city.
 
-// This unit declares its own form of fdScriptEnd, below.
+// The palace declares fdScriptEnd itself, in the form its king's audience calls it (below).
 #define OWN_fdScriptEnd
 
 #include "field/field_engine.h"
@@ -18,9 +18,8 @@
 #include "macros.h"
 #include "text/msg_ids.h"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes nothing and returns nothing.
-// scLemuriaPalaceMeetKingHydros returns what it leaves behind.
+// UB: declared with no parameter list and an Sint32 result, as scLemuriaPalaceMeetKingHydros
+// calls it; the definition returns nothing, so the audience returns whatever it leaves behind.
 Sint32 fdScriptEnd();
 
 // The palace, by the rows of ActorPlacements; the rows for Jenna, Sheba and Piers go to their party
@@ -67,10 +66,20 @@ typedef enum LEMURIA_PALACE_WAY
     WAY_BEDROOM_DOOR              = 16, // north to the painting room
 } LEMURIA_PALACE_WAY;
 
-// The metatiles before the throne where the guard stops Felix (scLemuriaPalaceMeetKingHydros).
+// The metatiles before the throne where the guard stops Felix (scLemuriaPalaceMeetKingHydros), and
+// the bookcases, by the book each holds, and the wardrobe of bathrobes.
 enum
 {
-    METATILE_BEHAVIOR_BEFORE_THRONE = 20
+    METATILE_BEHAVIOR_BEFORE_THRONE             = 20,
+    METATILE_BEHAVIOR_GREAT_ADVENTURES_OF_LUNPA = 200,
+    METATILE_BEHAVIOR_LETTER_FROM_BABI,
+    METATILE_BEHAVIOR_HISTORY_OF_LEMURIA,
+    METATILE_BEHAVIOR_ELEMENTAL_LIGHTHOUSES,
+    METATILE_BEHAVIOR_GREAT_LEMURIAN_PEOPLE,
+    METATILE_BEHAVIOR_ALCHEMY_PART_I,
+    METATILE_BEHAVIOR_ALCHEMY_PART_II,
+    METATILE_BEHAVIOR_DIARY_OF_HYDROS,
+    METATILE_BEHAVIOR_BATHROBES
 };
 
 // The glow palette: every sixth tick its rotating colours move along by one, and every four ticks
@@ -185,7 +194,8 @@ void          scLemuriaPalaceCycleGlowColors(void)
     BG_PLTT_COLOR(GLOW_PALETTE, GLOW_COLOR) = color;
 }
 
-// The room's setup: it schedules the palette cycle scLemuriaPalaceCycleGlowColors.
+// Sets up the palace: the glow's colours cycling, and once the party has met King Hydros, Piers
+// gone to join it and Conservato gone from the throne room.
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
@@ -242,7 +252,7 @@ void scLemuriaPalaceCastMapSparks(Sint32 actorId)
 extern Uint16 LemuriaPalaceMapBlendSteps[];
 
 // An event: draws the two maps floating above the throne room as they are shown, blending them by
-// LemuriaPalaceMapMode. Each time the alternation turns to a map, a chime sounds.
+// LemuriaPalaceMapMode. Each time the alternation turns to a map, a sound marks it.
 void          scLemuriaPalaceDrawMaps(void)
 {
     VECTOR3 pos;
@@ -387,7 +397,9 @@ void scLemuriaPalaceFadeMapsOut(void)
 // warriors Piers spoke of.
 Sint32 scLemuriaPalaceMeetKingHydros(void)
 {
-    Sint32 answer, frame, growFrame;
+    Sint32 answer;
+    Sint32 tick;
+    Sint32 growTick;
     ACTOR *target;
 
     fdScriptStart();
@@ -419,7 +431,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptSetFlag(FLAG_MET_KING_HYDROS);
     fdScriptSetFlag(FLAG_SHEBA_TO_ASK_PIERS_AGE);
     gmPartyAddMember(PIERS);
-    // Flattened out of sight until Lunpa brings it out.
+    // What Lunpa found in the ruins is flattened out of sight until he brings it out.
     fdActorGetById(FIELD_TREASURE_ACTOR)->scaleY = 0;
     fdActorFaceDirection(ACTOR_LUNPA, FACING_EAST, 0);
     fdActorSetSpeed(ACTOR_HYDROS, 0.7);
@@ -436,7 +448,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdActorSetAnimationAndWait(ACTOR_HYDROS, 3);
     fdScriptWait(10);
     // Yes: past the guard's "Then you have no business here!"
-    FieldStateWork->msg = (FieldStateWork->msg) + 1;
+    FieldStateWork->msg = FieldStateWork->msg + 1;
     // "It would seem the warriors of which you spoke have arrived."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_HYDROS, 0, 5);
     fdActorFaceDirection(ACTOR_PIERS, FACING_SOUTH, 0);
@@ -723,7 +735,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     scLemuriaPalaceCastMapSparks(ACTOR_HYDROS);
     fdScriptPlaySound(SE_HIGH_JUMP);
     // Waits, two seconds at most, for the alternation to come round to a map.
-    for (frame = 0; frame < 120; frame++)
+    for (tick = 0; tick < 120; tick++)
     {
         sySynch(1);
         if ((LemuriaPalaceMapTime >> 2) % (MAP_BLEND_STEPS / 2) == 0)
@@ -857,12 +869,12 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
         fdScriptWait(15);
         // Yes: "You know that it could bring about the destruction of the..."
         fdScriptShowMessageThenWait(ACTOR_CONSERVATO, 0, 5);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
     }
     else
     {
         fdScriptWait(35);
-        FieldStateWork->msg = (FieldStateWork->msg) + 1;
+        FieldStateWork->msg = FieldStateWork->msg + 1;
         // No: "When the four beacons are fired, Alchemy will be released, and our..."
         fdScriptShowMessageThenWait(ACTOR_CONSERVATO, 0, 5);
     }
@@ -1032,7 +1044,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     fdScriptWait(10);
     fdActorJump(ACTOR_LUNPA, 4, 20);
     // What Lunpa brings out grows to its height over 16 ticks.
-    for (growFrame = 0; growFrame < 16; growFrame++)
+    for (growTick = 0; growTick < 16; growTick++)
     {
         fdActorGetById(FIELD_TREASURE_ACTOR)->scaleY += toFIXED(1) / 16;
         sySynch(1);
@@ -1387,23 +1399,23 @@ CUE SceneCues[] = {
      MSGNO(MsgLemuriaPalaceHisMajestyHasCome)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_PALACE_GUARD, CONDITION_ALWAYS,
      MSGNO(MsgLemuriaPalaceActionsOfKingHydros)},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 200, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_GREAT_ADVENTURES_OF_LUNPA, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsTheresBookCalledGreatAdventures))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 201, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_LETTER_FROM_BABI, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsIFoundLetterFromBabi))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 202, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_HISTORY_OF_LEMURIA, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledHistory))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 203, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ELEMENTAL_LIGHTHOUSES, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledElementalLighthouses))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 204, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_GREAT_LEMURIAN_PEOPLE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledGreatLemurian))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 205, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ALCHEMY_PART_I, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemy))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 206, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_ALCHEMY_PART_II, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledAlchemyAndAncient))},
-    {EXAMINE_CUE(EXAMINE_BOOKCASE), 207, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_BOOKCASE), METATILE_BEHAVIOR_DIARY_OF_HYDROS, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsHeresBookCalledDiary))},
-    {EXAMINE_CUE(EXAMINE_WARDROBE), 208, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_WARDROBE), METATILE_BEHAVIOR_BATHROBES, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgLemuriaRoomsWhatInWhatsWithAll))},
     {CUE_TABLE_END},
 };
@@ -1416,29 +1428,17 @@ Sint16 LemuriaPalaceGlowColors[] = {
 };
 // clang-format on
 
-// The shimmer fade levels stepped through by scLemuriaPalaceDrawMaps, placed in .rodata after
-// LemuriaPalaceSecondMapTiles.
+// clang-format off
+// How far the shown map dims as it shimmers, a step every eight ticks (scLemuriaPalaceDrawMaps).
+// Only the first MAP_FADE_STEPS are read; the closing 0 never is.
 const Uint8 LemuriaPalaceMapFadeLevels[] = {
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    2,
-    2,
-    3,
-    3,
-    3,
-    3,
-    3,
-    3,
-    2,
-    1,
+    0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 2, 1,
     0,
 };
+// clang-format on
 
-// The blend weights the hall's two maps flicker between as one fades into the other.
+// The blend of one turn of the two maps' alternation in the throne room, a step every four ticks:
+// the first map fades up and down, then the second.
 LATE_DATA ALIGNED(4) Uint16 LemuriaPalaceMapBlendSteps[] = {
     BLEND_ALPHA(2, 14), BLEND_ALPHA(4, 12), BLEND_ALPHA(6, 10), BLEND_ALPHA(8, 8),
     BLEND_ALPHA(10, 6), BLEND_ALPHA(12, 4), BLEND_ALPHA(16, 0), BLEND_ALPHA(16, 0),

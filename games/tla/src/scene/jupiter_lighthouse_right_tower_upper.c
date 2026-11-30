@@ -8,7 +8,7 @@
 // west passage leads to the Phaeton's Blade's chest, its east one on towards the top; the stairs
 // down between the statues are walled off while he Hovers (scJupiterLighthouseStartHovering).
 
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_engine.h"
@@ -80,7 +80,7 @@ void                         scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint3
 // actors' sprites (shared/light_sprites_*.c) and the cracked tiles (shared/cracked_tile_*.c).
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -354,8 +354,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 
 extern Sint32 WhirlwindEndScript[];
 
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
+// Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 #include "shared/whirlwind_update.c"
 

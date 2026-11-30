@@ -70,8 +70,9 @@ const Uint8 SettingsMenuBrightnessPresets[6] = {
     0, 11, 13, 7, 14, 14,
 };
 
-// The command icon of each entry in the Pause menu (Save your quest, Sleep, Change settings, and
-// the debug entries after them).
+// The command icon of each entry in the Pause menu: Save your quest, Sleep and Change settings,
+// then the debug mode's Rough menu, Debug menu and Restart quest, all three with the Drop icon. The
+// last two rows are never shown.
 const Sint8 PauseMenuIcons[8] = {
     COMMAND_ICON_SAVE_QUEST, COMMAND_ICON_SLEEP, COMMAND_ICON_CHANGE_SETTINGS,
     COMMAND_ICON_DROP,       COMMAND_ICON_DROP,  COMMAND_ICON_DROP,
@@ -89,7 +90,7 @@ const SND_TEST_VALUES DebugSoundTestStartValues = {
 const Uint8 SoundTestMusicString[] ALIGNED(4)       = "Music";
 const Uint8 SoundTestJingleString[] ALIGNED(4)      = "Jingle";
 const Uint8 SoundTestSeString[] ALIGNED(4)          = "SE";
-const Uint8 SoundTestEffectString[] ALIGNED(4)      = "FX";
+const Uint8 SoundTestPresetString[] ALIGNED(4)      = "FX";
 
 // The debug warp menu's row names (DebugWarpPresets), last first.
 const Uint8 DebugWarpKaoruSpecial1Name[] ALIGNED(4) = "8:Kaoru Special1";

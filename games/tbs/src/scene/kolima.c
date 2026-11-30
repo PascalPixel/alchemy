@@ -585,6 +585,8 @@ static void scKolimaWitnessForestCurse(void)
     Sint32       *withMia;
     const Sint32 *squashActions;
     const Sint32 *restoreScaleActions;
+    // FAKEMATCH(temporary): withMia and miaInParty, two pointers to the one KolimaMiaInParty,
+    // each taken afresh before the reads it serves; as KolimaMiaInParty read directly.
     Sint32       *miaInParty;
     const Sint32 *growFieldActions;
     const Sint32 *shrinkFieldActions;
@@ -1679,13 +1681,10 @@ static Sint32 scKolimaBurstOnPsynergyField(ACTOR *actor)
 }
 
 #include "shared/kolima_curse_dust.c"
-Sint32 KolimaPsynergyFieldHit BSS_DATA;
-Sint32 KolimaMiaInParty       BSS_DATA;
-Sint32 KolimaSparkleSoundOn   BSS_DATA;
 
 // Sets up Kolima Bridge: the villager as a man once the curse is lifted and as a tree before, with
 // the metatiles where the man stood made walkable, and the drawbridge down once he has lowered it.
-static void                   scKolimaRestoreBridgeState(void)
+static void scKolimaRestoreBridgeState(void)
 {
     if (gmFlagGet(FLAG_KOLIMA_CURSE_LIFTED) == 0)
     {
@@ -1735,6 +1734,10 @@ Sint32 KolimaMiaWalksIn[] = {
     SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
+
+Sint32 KolimaPsynergyFieldHit BSS_DATA;
+Sint32 KolimaMiaInParty       BSS_DATA;
+Sint32 KolimaSparkleSoundOn   BSS_DATA;
 
 #include "shared/kolima_squash.c"
 

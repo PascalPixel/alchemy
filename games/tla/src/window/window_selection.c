@@ -4,6 +4,21 @@
 #include "field/field_state.h"
 #include "field/map_grid.h"
 
+// Called before their definitions.
+Sint32 mnSelectionMenuFindFreeIcon(Sint32 kind);
+void   mnSelectionMenuLoadLargeIcon(void);
+void   mnSelectionMenuDraw(void);
+void   mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side);
+void   mnSelectionMenuSetupArrow(SELECTION_MENU_STATE *state, Sint32 index);
+void   mnSelectionMenuStepRight(SELECTION_MENU_STATE *state);
+void   mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state);
+void   mnSelectionMenuRedrawIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex);
+void   mnSelectionMenuHighlightIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex);
+void   mnSelectionMenuScroll(SELECTION_MENU_STATE *screen, Sint32 forward);
+void   mnSelectionMenuSetupIcon(Uint32 kind, Sint32 base, SELECTION_NODE *node, Sint32 reuse);
+Uint32 mnConfirmSelection(SELECTION_MENU_STATE *screen);
+void   mnPartyStatusOpenAndWait(void);
+
 // The selection row's icons stand 16 pixels apart.
 #define SELECTION_ICON_SPACING 16
 
@@ -31,34 +46,33 @@ typedef enum SELECTION_ARROW
 // does.
 #define SELECTION_YES_NO_AT_BOTTOM 999
 
-// One frame of an end arrow's animation: an 8x16 sprite of 256 colours.
-#define ARROW_FRAME_BYTES          (2 * TILE_SIZE_8BPP)
-// One frame of the pointing hand's animation: a 16x16 sprite of 256 colours.
-#define HAND_FRAME_BYTES           (4 * TILE_SIZE_8BPP)
+// The pictures of the selection row's right and left arrows (sprite_cursors.list.tsv).
+extern Uint8 MenuCursorActorTiles[], MenuCursorLeftActorTiles[];
 
-// Called before their definitions.
-Sint32 mnSelectionMenuFindFreeIcon(Sint32 kind);
-void   mnSelectionMenuLoadLargeIcon(void);
-void   mnSelectionMenuDraw(void);
-void   mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side);
-void   mnSelectionMenuSetupArrow(SELECTION_MENU_STATE *state, Sint32 index);
-void   mnSelectionMenuStepRight(SELECTION_MENU_STATE *state);
-void   mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state);
-void   mnSelectionMenuRedrawIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex);
-void   mnSelectionMenuHighlightIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex);
-void   mnSelectionMenuScroll(SELECTION_MENU_STATE *screen, Sint32 forward);
-void   mnSelectionMenuSetupIcon(Uint32 kind, Sint32 base, SELECTION_NODE *node, Sint32 reuse);
-Uint32 mnConfirmSelection(SELECTION_MENU_STATE *screen);
-void   mnPartyStatusOpenAndWait(void);
+// One frame of an end arrow's animation: an 8x16 sprite of 256 colours.
+#define ARROW_FRAME_BYTES      (2 * TILE_SIZE_8BPP)
+// One frame of the pointing hand's animation: a 16x16 sprite of 256 colours.
+#define HAND_FRAME_BYTES       (4 * TILE_SIZE_8BPP)
+
+// SELECTION_SPR.size, which with its shape gives a sprite's dimensions: the end arrows are 8x16
+// (OBJ_SHAPE_VERTICAL), the icons and the hand 16x16 and the large icon 32x32.
+#define SELECTION_SIZE_8X16    0
+#define SELECTION_SIZE_16X16   1
+#define SELECTION_SIZE_32X32   2
+
+// An end arrow's record keeps in its kind whether the arrow shows.
+#define SELECTION_ARROW_HIDDEN ICON_KIND_NONE
+#define SELECTION_ARROW_SHOWN  1
 
 // Allocates and resets the selection screen: the row of icons the player picks from, with arrows at
 // each end and a pointing hand over the chosen target, whose picture takes a VRAM cache entry.
-void   mnSelectionMenuCreate(void)
+void mnSelectionMenuCreate(void)
 {
     SELECTION_MENU_STATE *screen;
     SELECTION_SPR        *visual;
     const Uint8          *table;
     Sint32                i;
+    // FAKEMATCH(temporary): the 0 the list's fields are cleared with, held in a halfword local.
     Uint16                clear = 0;
 
     screen       = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU, sizeof(SELECTION_MENU_STATE));
@@ -82,15 +96,15 @@ void   mnSelectionMenuCreate(void)
     // The row has two icons more than the chosen ones.
     screen->records[i + SELECTION_RECORD_ROW].kind     = ICON_KIND_NONE;
     screen->records[i + SELECTION_RECORD_ROW + 1].kind = ICON_KIND_NONE;
-    screen->records[SELECTION_ARROW_LEFT].kind         = FALSE;
-    screen->records[SELECTION_ARROW_RIGHT].kind        = FALSE;
+    screen->records[SELECTION_ARROW_LEFT].kind         = SELECTION_ARROW_HIDDEN;
+    screen->records[SELECTION_ARROW_RIGHT].kind        = SELECTION_ARROW_HIDDEN;
     screen->records[SELECTION_ARROW_LEFT].y            = 0;
     screen->records[SELECTION_ARROW_RIGHT].y           = 0;
     table                                              = MenuAnimatedCursorTiles;
     screen->records[SELECTION_RECORD_HAND].slot        = syVRAMCacheFindFreeEntry();
     screen->records[SELECTION_RECORD_HAND].tile =
         syVRAMCacheLoad(screen->records[SELECTION_RECORD_HAND].slot, HAND_FRAME_BYTES, table);
-    screen->records[SELECTION_RECORD_HAND].kind       = 0;
+    screen->records[SELECTION_RECORD_HAND].kind       = ICON_KIND_NONE;
     screen->records[SELECTION_RECORD_HAND].scale      = 0;
     screen->records[SELECTION_RECORD_LARGE_ICON].kind = ICON_KIND_NONE;
     visual           = &screen->records[SELECTION_RECORD_HAND].sprite;
@@ -99,7 +113,7 @@ void   mnSelectionMenuCreate(void)
     visual->colors   = OBJ_COLORS_256;
     visual->affine   = OAM_AFFINE_OFF;
     visual->matrix   = 0;
-    visual->size     = 1;
+    visual->size     = SELECTION_SIZE_16X16;
     visual->shape    = OBJ_SHAPE_SQUARE;
     visual->priority = 0;
 }
@@ -348,7 +362,7 @@ void mnSelectionMenuDraw(void)
         largeSprite->matrix   = 0;
         largeSprite->mosaic   = 0;
         largeSprite->colors   = OBJ_COLORS_256;
-        largeSprite->size     = 2;
+        largeSprite->size     = SELECTION_SIZE_32X32;
         largeSprite->shape    = OBJ_SHAPE_SQUARE;
         largeSprite->priority = 0;
         largeSprite->tile     = largeIcon->tile;
@@ -472,20 +486,17 @@ void mnSelectionMenuDraw(void)
     state->status += 1;
 }
 
-// The pictures of the selection row's right and left arrows (sprite_cursors.list.tsv).
-extern Uint8 MenuCursorActorTiles[], MenuCursorLeftActorTiles[];
-
 // Draws the selection screen's left or right arrow (SELECTION_ARROW), nudged outwards while it
 // flashes after a scroll: the record's base holds the ticks left of the nudge (8 after each scroll)
 // and is the nudge in pixels.
-void         mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
+void mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
 {
     Uint32         animationStep = (FrameCount >> 2) & 7;
     SELECTION_SPR *arrow;
     const Uint8   *arrowTiles;
     const Uint8   *tmp;
 
-    if (state->records[side].kind == ICON_KIND_NONE)
+    if (state->records[side].kind == SELECTION_ARROW_HIDDEN)
         return;
     arrow    = &state->records[side].sprite;
     arrow->x = state->records[side].x;
@@ -673,7 +684,7 @@ void mnSelectionMenuSetupArrow(SELECTION_MENU_STATE *state, Sint32 side)
     const Uint8   *arrowTiles = 0;
     Uint32         count;
 
-    state->records[side].kind = 0;
+    state->records[side].kind = SELECTION_ARROW_HIDDEN;
     if (side != SELECTION_ARROW_LEFT)
     {
         const Uint8 *right = MenuCursorActorTiles;
@@ -683,7 +694,7 @@ void mnSelectionMenuSetupArrow(SELECTION_MENU_STATE *state, Sint32 side)
             count -= state->top;
         if (count > SELECTION_ROW_PLACES)
         {
-            state->records[side].kind = 1;
+            state->records[side].kind = SELECTION_ARROW_SHOWN;
             count                     = SELECTION_ROW_PLACES;
         }
         arrowTiles = right;
@@ -696,7 +707,7 @@ void mnSelectionMenuSetupArrow(SELECTION_MENU_STATE *state, Sint32 side)
         arrowTiles                             = MenuCursorLeftActorTiles;
         state->records[SELECTION_ARROW_LEFT].x = state->baseX - 9;
         if (state->top != 0)
-            state->records[SELECTION_ARROW_LEFT].kind = 1;
+            state->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_SHOWN;
     }
     if (state->records[side].y == 0)
     {
@@ -710,7 +721,7 @@ void mnSelectionMenuSetupArrow(SELECTION_MENU_STATE *state, Sint32 side)
         arrow->colors             = OBJ_COLORS_256;
         arrow->affine             = OAM_AFFINE_OFF;
         arrow->matrix             = 0;
-        arrow->size               = 0;
+        arrow->size               = SELECTION_SIZE_8X16;
         arrow->shape              = OBJ_SHAPE_VERTICAL;
         arrow->priority           = 0;
     }
@@ -729,17 +740,21 @@ SELECTION_NODE *mnSelectionMenuGetCursorNode(SELECTION_MENU_STATE *screen)
     return node;
 }
 
-// A selection mode that allows neither moving nor choosing, only cancelling with B.
-#define SELECTION_FIXED      999
+// The selection modes: one that cannot be cancelled, one that B cancels, and one that allows
+// neither moving nor choosing, only cancelling.
+#define SELECTION_NO_CANCEL   0
+#define SELECTION_CANCELLABLE 1
+#define SELECTION_FIXED       999
 
 // The row's last place, the fifth: the cursor stepping onto it with more entries to come scrolls
 // the row instead.
-#define SELECTION_LAST_PLACE 4
-#define ARROW_SCROLL_TICKS   8
+#define SELECTION_LAST_PLACE  4
+#define ARROW_SCROLL_TICKS    8
 
 // Runs the selection row until the player chooses (the chosen entry's index) or, when mode allows
-// it, cancels with B (-1). SELECTION_FIXED allows no moving or choosing; any mode but 0 allows
-// cancelling. Reached only through a bare entry of the window stub table.
+// it, cancels with B (-1). SELECTION_FIXED allows no moving or choosing; any mode but
+// SELECTION_NO_CANCEL allows cancelling. Reached only through a bare entry of the window stub
+// table.
 Sint32 mnSelectionMenuRun(Sint32 mode)
 {
     SELECTION_MENU_STATE *screen = RamHeapSlots->selectionMenu;
@@ -767,7 +782,7 @@ Sint32 mnSelectionMenuRun(Sint32 mode)
                 return mnConfirmSelection(screen);
             }
         }
-        if (mode != 0 && (PerWork.push & KEY_B))
+        if (mode != SELECTION_NO_CANCEL && (PerWork.push & KEY_B))
         {
             return -1;
         }
@@ -819,7 +834,7 @@ Uint32 mnSelectionMenuRunWithSounds(Uint32 mode)
             }
         }
 
-        if (mode != 0 && (PerWork.push & KEY_B))
+        if (mode != SELECTION_NO_CANCEL && (PerWork.push & KEY_B))
         {
             sySoundPlayStub(SE_MENU_CANCEL);
             return -1;
@@ -849,9 +864,9 @@ UNUSED void mnMoveSelectionForward(SELECTION_MENU_STATE *screen)
         mnSelectionMenuScroll(screen, TRUE);
         if (screen->top + screen->cursorIndex + 2 == screen->count)
         {
-            screen->records[SELECTION_ARROW_RIGHT].kind = FALSE;
+            screen->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_HIDDEN;
         }
-        screen->records[SELECTION_ARROW_LEFT].kind = TRUE;
+        screen->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_SHOWN;
     }
     screen->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(screen, screen->cursorIndex);
@@ -878,9 +893,9 @@ void mnMoveSelectionBackward(SELECTION_MENU_STATE *screen)
         mnSelectionMenuScroll(screen, FALSE);
         if (screen->top == 0)
         {
-            screen->records[SELECTION_ARROW_LEFT].kind = FALSE;
+            screen->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_HIDDEN;
         }
-        screen->records[SELECTION_ARROW_RIGHT].kind = 1;
+        screen->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_SHOWN;
     }
     else
     {
@@ -912,7 +927,7 @@ void mnSelectionMenuStepRight(SELECTION_MENU_STATE *state)
         if (end == state->count)
         {
             node                                      = state->head;
-            state->records[SELECTION_ARROW_LEFT].kind = FALSE;
+            state->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_HIDDEN;
             while (node->next != NULL)
             {
                 node->targetX = state->baseX;
@@ -949,7 +964,7 @@ void mnSelectionMenuStepRight(SELECTION_MENU_STATE *state)
                 node           = node->next;
                 y             += SELECTION_ICON_SPACING;
             }
-            state->records[SELECTION_ARROW_RIGHT].kind = TRUE;
+            state->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_SHOWN;
         }
         else if (state->cursorIndex == SELECTION_LAST_PLACE && end + 1 < state->count)
         {
@@ -958,8 +973,8 @@ void mnSelectionMenuStepRight(SELECTION_MENU_STATE *state)
             state->top++;
             mnSelectionMenuScroll(state, TRUE);
             if (state->top + state->cursorIndex + 2 == state->count)
-                state->records[SELECTION_ARROW_RIGHT].kind = FALSE;
-            state->records[SELECTION_ARROW_LEFT].kind = TRUE;
+                state->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_HIDDEN;
+            state->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_SHOWN;
         }
     }
     else if (state->cursorIndex == state->count)
@@ -994,8 +1009,8 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
                 state->top--;
                 mnSelectionMenuScroll(state, FALSE);
                 if (state->top == 0)
-                    state->records[SELECTION_ARROW_LEFT].kind = FALSE;
-                state->records[SELECTION_ARROW_RIGHT].kind = TRUE;
+                    state->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_HIDDEN;
+                state->records[SELECTION_ARROW_RIGHT].kind = SELECTION_ARROW_SHOWN;
             }
             else
             {
@@ -1018,6 +1033,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
             node = state->head;
             while (node->x != node->targetX)
                 sySynch(1);
+            // FAKEMATCH(temporary): the first entry of the last page, counted up to in a loop.
             i = 0;
             while (i != state->count - SELECTION_ROW_PLACES)
                 i++;
@@ -1039,7 +1055,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
                 node           = node->next;
                 i             += SELECTION_ICON_SPACING;
             }
-            state->records[SELECTION_ARROW_LEFT].kind = TRUE;
+            state->records[SELECTION_ARROW_LEFT].kind = SELECTION_ARROW_SHOWN;
         }
     }
     else if (state->cursorIndex != 0)
@@ -1063,7 +1079,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
 void mnSelectionMenuRedrawIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
 {
     SELECTION_NODE *node = state->head;
-    Uint32          output;
+    Uint32          tile;
     Uint32          value;
 
     while (rowIndex != 0)
@@ -1076,7 +1092,7 @@ void mnSelectionMenuRedrawIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
         Uint32 first = node->msg - (Uint32)&MsgCommandName;
 
         value        = node->slot;
-        mnIconBuildCommandIconTiles(first, 0, &value, &output, 1);
+        mnIconBuildCommandIconTiles(first, 0, &value, &tile, 1);
     }
 }
 
@@ -1085,7 +1101,7 @@ void mnSelectionMenuRedrawIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
 void mnSelectionMenuHighlightIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
 {
     SELECTION_NODE *node = state->head;
-    Uint32          res;
+    Uint32          tile;
     Uint32          value;
 
     while (rowIndex != 0)
@@ -1098,7 +1114,7 @@ void mnSelectionMenuHighlightIcon(SELECTION_MENU_STATE *state, Uint32 rowIndex)
         Uint32 id = node->msg - (Uint32)&MsgCommandName;
 
         value     = node->slot;
-        mnIconBuildCommandIconTiles(id, 0, &value, &res, 1);
+        mnIconBuildCommandIconTiles(id, 0, &value, &tile, 1);
         mnSelectionMenuLoadLargeIcon();
     }
 }
@@ -1330,7 +1346,7 @@ void mnSelectionMenuSetupIcon(Uint32 kind, Sint32 base, SELECTION_NODE *node, Si
     sprite->colors   = OBJ_COLORS_16;
     sprite->mosaic   = 0;
 
-    sprite->size     = 1;
+    sprite->size     = SELECTION_SIZE_16X16;
     sprite->shape    = OBJ_SHAPE_SQUARE;
     sprite->palette  = 0;
     sprite->tile     = tile;
@@ -1352,9 +1368,9 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *screen)
     mnSelectionMenuRedrawIcon(screen, screen->cursorIndex);
     screen->status = SELECTION_STATUS_SCROLLING;
     sySynch(1);
-    screen->records[SELECTION_ARROW_LEFT].kind   = 0;
-    screen->records[SELECTION_ARROW_RIGHT].kind  = 0;
-    screen->records[SELECTION_RECORD_HAND].kind  = 0;
+    screen->records[SELECTION_ARROW_LEFT].kind   = SELECTION_ARROW_HIDDEN;
+    screen->records[SELECTION_ARROW_RIGHT].kind  = SELECTION_ARROW_HIDDEN;
+    screen->records[SELECTION_RECORD_HAND].kind  = ICON_KIND_NONE;
     screen->records[SELECTION_RECORD_HAND].scale = 0;
     mnSelectionMenuFreeLargeIcon();
     node = screen->head;
@@ -1416,7 +1432,7 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *screen)
     sprite->mode    = OBJ_MODE_NORMAL;
     sprite->colors  = OBJ_COLORS_16;
     sprite->mosaic  = 0;
-    sprite->size    = 1;
+    sprite->size    = SELECTION_SIZE_16X16;
     sprite->shape   = OBJ_SHAPE_SQUARE;
     sprite->palette = 0;
     sprite->tile    = other->tile;
@@ -1663,11 +1679,13 @@ Uint32 mnRunSelectionForValue(Uint32 initIndex)
     mnSetupSelectionBothSides();
     mnSelectionMenuOpenNameWindow(0, 5);
     mnSelectionMenuStartDrawing();
-    result = mnSelectionMenuRunWithSounds(1);
+    result = mnSelectionMenuRunWithSounds(SELECTION_CANCELLABLE);
     mnSelectionMenuClose();
     return result;
 }
 
+#undef SELECTION_NO_CANCEL
+#undef SELECTION_CANCELLABLE
 #undef SELECTION_FIXED
 #undef SELECTION_LAST_PLACE
 #undef ARROW_SCROLL_TICKS

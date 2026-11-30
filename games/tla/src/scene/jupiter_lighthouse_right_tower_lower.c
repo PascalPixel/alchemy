@@ -7,27 +7,27 @@
 // the west hall a third block, pushed into the gap at metatile (8, 12), lights the path under six
 // grey blocks, which rise so that Felix can jump across from block to block, and the west stake
 // Pounded throws it out again. Down in the room of the pit, the stone pillar pushed or Moved one
-// metatile west onto the purple button lowers the bridge across the pit for good, a shortcut.
+// metatile west onto the purple button lays the bridge across the pit for good, a shortcut.
 
-// This unit declares its own form of fdMapGridGetMetatileBehavior, below.
+// This file declares fdMapGridGetMetatileBehavior its own way, below.
 #define OWN_fdMapGridGetMetatileBehavior
 
 #include "field/field_effect.h"
 #include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "game/game.h"
-
-extern Sint16 JupiterLighthouseWestPathMetatiles[][2];
-
-void          scJupiterLighthouseLightWestPath(Sint32 mode);
-void          scJupiterLighthouseThrowOutBlock(Sint32 id, Sint32 x, Sint32 z, Sint32 dx, Sint32 dz);
-void          scLeaderCenterInMetatile(void);
 #include "field/call.h"
 #include "scene/scene.h"
 #include "field/metatile_target.h"
 #include "macros.h"
 #include "field/actor_script.h"
 #include "scene/lighthouse_palettes.h"
+
+extern Sint16 JupiterLighthouseWestPathMetatiles[][2];
+
+void          scJupiterLighthouseLightWestPath(Sint32 how);
+void          scJupiterLighthouseThrowOutBlock(Sint32 id, Sint32 x, Sint32 z, Sint32 dx, Sint32 dz);
+void          scLeaderCenterInMetatile(void);
 
 // Where the first two path blocks lie, each block in each of the east hall's three gaps: the
 // block's flag after FLAG_PATH_BLOCK_PLACED(0), and what scJupiterLighthouseFindBlockGap returns.
@@ -96,6 +96,24 @@ typedef enum JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_METATILE_BEHAVIOR
 // The first of the two ways into the east hall; the other is the next.
 #define ENTRANCE_EAST_HALL_FIRST   3
 
+// How the bridge is laid across the pit or the west hall's path lit or darkened: at once, as the
+// rooms are set up, or before the player's eyes, the bridge with a thud and the grey blocks rising
+// or sinking.
+enum
+{
+    SHOW_AT_ONCE,
+    SHOW_GRADUALLY
+};
+
+// What Felix walks towards from beside a gap: an empty gap, a block he can push, or a gap a block
+// already fills.
+enum
+{
+    AHEAD_EMPTY_GAP,
+    AHEAD_BLOCK,
+    AHEAD_FILLED_GAP
+};
+
 // The right tower's lower rooms' actors, numbering their placement table.
 typedef enum JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_ACTOR_ID
 {
@@ -121,7 +139,7 @@ extern Sint32                PaletteCyclePausesInScripts;
 // here all the same.
 Sint32 WhirlwindRiding       BSS_DATA;
 Uint16                       PaletteCycleColors[16] BSS_DATA;
-// Palette 13's first two colours; it is copied whole, with the unlit colours after them.
+// Palette 13's first two colors; it is copied whole, with the unlit colors after them.
 Uint16                       PaletteCycleUnlitPalette[2] BSS_DATA;
 Uint16                       PaletteCycleUnlitColors[14] BSS_DATA;
 Sint16 LightSpriteTile       BSS_DATA;
@@ -131,8 +149,8 @@ LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
-void                         scJupiterLighthouseRaiseBridge(Sint32 mode);
-void                         scJupiterLighthouseLowerBridge(void);
+void                         scJupiterLighthouseLayBridge(Sint32 how);
+void                         scJupiterLighthouseStandBridgeUp(void);
 void                         scJupiterLighthouseCheckPillarOnButton(void);
 
 // Felix talks to Whorl on its ledge in the east hall, facing north: the Jupiter Djinni fights the
@@ -162,11 +180,11 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return ActorPlacements;
 }
 
-// The bridge's two panels, standing on end at the pit's sides, swing down to lie across it; with
-// `mode` 1 they do so with a thud and a picture halfway down, otherwise they simply lie there.
-void scJupiterLighthouseRaiseBridge(Sint32 mode)
+// The bridge's two panels, standing on end at the pit's sides, swing down to lie across it: with a
+// thud and a picture halfway down, or at once.
+void scJupiterLighthouseLayBridge(Sint32 how)
 {
-    if (mode == 1)
+    if (how == SHOW_GRADUALLY)
     {
         fdScriptPlaySound(SE_IMPACT);
         fdMapGridCopyMetatilesLayered(76, 42, 4, 3, 76, 35);
@@ -177,7 +195,7 @@ void scJupiterLighthouseRaiseBridge(Sint32 mode)
 }
 
 // The bridge's two panels swing back up on end with a heavy thud.
-void scJupiterLighthouseLowerBridge(void)
+void scJupiterLighthouseStandBridgeUp(void)
 {
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridCopyMetatilesLayered(76, 42, 4, 3, 76, 35);
@@ -196,7 +214,7 @@ void scJupiterLighthouseCheckPillarOnButton(void)
         && FIELD_METATILE(actor->z.fixed) == BUTTON_METATILE_Z)
     {
         fdScriptSetFlag(FLAG_BUTTON_PILLAR_PLACED);
-        scJupiterLighthouseRaiseBridge(1);
+        scJupiterLighthouseLayBridge(SHOW_GRADUALLY);
     }
 }
 
@@ -207,7 +225,7 @@ void scJupiterLighthouseStepOnButton(void)
     if (!fdScriptGetFlag(FLAG_BRIDGE_BUTTON_HELD))
     {
         fdScriptSetFlag(FLAG_BRIDGE_BUTTON_HELD);
-        scJupiterLighthouseRaiseBridge(1);
+        scJupiterLighthouseLayBridge(SHOW_GRADUALLY);
     }
 }
 
@@ -219,7 +237,7 @@ void scJupiterLighthouseStepOffButton(void)
     if (fdScriptGetFlag(FLAG_BRIDGE_BUTTON_HELD) == 1)
     {
         fdScriptClearFlag(FLAG_BRIDGE_BUTTON_HELD);
-        scJupiterLighthouseLowerBridge();
+        scJupiterLighthouseStandBridgeUp();
     }
     scJupiterLighthouseCheckPillarOnButton();
 }
@@ -395,8 +413,8 @@ Bool scJupiterLighthouseIsOnWestPath(ACTOR *actor)
 }
 
 // Lights or darkens the west hall's path as the third block lies in its gap or not, raising the
-// grey blocks that stand on it or letting them down (gradually in mode 1).
-void scJupiterLighthouseLightWestPath(Sint32 mode)
+// grey blocks that stand on it or letting them down.
+void scJupiterLighthouseLightWestPath(Sint32 how)
 {
     ACTOR *actor;
     Sint32 i, frame;
@@ -407,7 +425,7 @@ void scJupiterLighthouseLightWestPath(Sint32 mode)
         fdMapGridCopyMetatilesLayered(80, 53, 8, 5, 72, 16);
         fdMapGridCopyMetatilesLayered(78, 47, 1, 1, 8, 74);
         fdMapGridSetMetatileHeight(toFIXED(128), toFIXED(192), MAPGRID_LAYER_GROUND, 4);
-        if (mode == 1)
+        if (how == SHOW_GRADUALLY)
         {
             for (frame = 0; frame <= 15; frame++)
             {
@@ -440,7 +458,7 @@ void scJupiterLighthouseLightWestPath(Sint32 mode)
         fdMapGridSetMetatileHeight(toFIXED(128), toFIXED(192), MAPGRID_LAYER_GROUND, 6);
         scFieldActorStop(MainRoutineStateWork.leaderActorId);
         fdActorSetPos(ACTOR_THIRD_PATH_BLOCK, 0, 0);
-        if (mode == 1)
+        if (how == SHOW_GRADUALLY)
         {
             for (frame = 0; frame <= 15; frame++)
             {
@@ -514,7 +532,7 @@ void   scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         fdScriptPlaySound(SE_THUMP);
         actor->motionFlags = 0;
     }
-    if ((Uint32)(id - ACTOR_STRAIGHT_PATH_BLOCK) <= 1)
+    if (id == ACTOR_STRAIGHT_PATH_BLOCK || id == ACTOR_CORNER_PATH_BLOCK)
     {
         place = scJupiterLighthouseFindBlockGap();
         if (place == -1)
@@ -566,7 +584,7 @@ void   scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_THIRD_PATH_BLOCK), 0);
         fdScriptWait(30);
         fdScriptPlaySound(SE_MAP_TRANSITION);
-        scJupiterLighthouseLightWestPath(1);
+        scJupiterLighthouseLightWestPath(SHOW_GRADUALLY);
         if (!fdScriptGetFlag(FLAG_WEST_STAKE_SUNK))
             return;
         actor = fdActorGetById(ACTOR_WEST_STAKE);
@@ -702,7 +720,7 @@ void scJupiterLighthouseRaiseThirdBlockFromGap(void)
         scJupiterLighthouseThrowOutBlock(
             ACTOR_THIRD_PATH_BLOCK, THIRD_GAP_METATILE_X, THIRD_GAP_METATILE_Z, 16, 0);
     fdScriptClearFlag(FLAG_THIRD_BLOCK_IN_GAP);
-    scJupiterLighthouseLightWestPath(1);
+    scJupiterLighthouseLightWestPath(SHOW_GRADUALLY);
     sySynch(2);
     actor = fdActorGet(ACTOR_THIRD_PATH_BLOCK);
     for (i = 0; i < BLOCK_LANDING_TICKS; i++)
@@ -723,7 +741,7 @@ void scJupiterLighthouseJumpOrPushBlock(void)
     ACTOR *straight = fdActorGet(ACTOR_STRAIGHT_PATH_BLOCK);
     ACTOR *corner   = fdActorGet(ACTOR_CORNER_PATH_BLOCK);
     FIXED  pos[3];
-    Sint32 found = 0;
+    Sint32 found = AHEAD_EMPTY_GAP;
     Sint32 x;
     Sint32 z;
     Sint32 facing;
@@ -737,31 +755,31 @@ void scJupiterLighthouseJumpOrPushBlock(void)
     z = FIELD_METATILE(pos[2]);
     if (straight->y.fixed == 0 && x == FIELD_METATILE(straight->x.fixed)
         && z == FIELD_METATILE(straight->z.fixed))
-        found = 1;
+        found = AHEAD_BLOCK;
     if (corner->y.fixed == 0 && x == FIELD_METATILE(corner->x.fixed)
         && z == FIELD_METATILE(corner->z.fixed))
-        found = 1;
-    if (found == 0)
+        found = AHEAD_BLOCK;
+    if (found == AHEAD_EMPTY_GAP)
     {
         if (x == EAST_GAP_METATILE_X && z == EAST_GAP_METATILE_Z
             && (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_EAST_GAP))
                 || fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_EAST_GAP))))
-            found = 2;
+            found = AHEAD_FILLED_GAP;
         if (x == WEST_GAP_METATILE_X && z == WEST_GAP_METATILE_Z
             && (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_WEST_GAP))
                 || fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_WEST_GAP))))
-            found = 2;
+            found = AHEAD_FILLED_GAP;
         if (x == NORTH_GAP_METATILE_X && z == NORTH_GAP_METATILE_Z
             && (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_NORTH_GAP))
                 || fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_NORTH_GAP))))
-            found = 2;
-        if (found == 0)
+            found = AHEAD_FILLED_GAP;
+        if (found == AHEAD_EMPTY_GAP)
         {
             fdTryJumpForward();
             return;
         }
     }
-    if (found == 1)
+    if (found == AHEAD_BLOCK)
         fdLeaderPushObjectAhead();
 }
 
@@ -800,11 +818,11 @@ Sint32 scInit(void)
     if (fdScriptGetFlag(FLAG_BUTTON_PILLAR_PLACED))
     {
         fdActorSetPos(ACTOR_BUTTON_PILLAR, 136, 600);
-        scJupiterLighthouseRaiseBridge(0);
+        scJupiterLighthouseLayBridge(SHOW_AT_ONCE);
     }
     if (fdScriptGetFlag(FLAG_BRIDGE_BUTTON_HELD))
     {
-        scJupiterLighthouseRaiseBridge(0);
+        scJupiterLighthouseLayBridge(SHOW_AT_ONCE);
     }
     scLightSpritesInitB();
     scLightSpritesSetPriority(2);
@@ -881,7 +899,7 @@ Sint32 scPrepareMap(void)
         fdMapGridSetMetatileAttributeBitsAt(
             actor->x.fixed, actor->z.fixed, MAPGRID_LAYER_GROUND, MAP_METATILE_JUMP);
     }
-    scJupiterLighthouseLightWestPath(0);
+    scJupiterLighthouseLightWestPath(SHOW_AT_ONCE);
     return 0;
 }
 
@@ -904,8 +922,8 @@ static inline void scPaletteCycleSetTick(Sint32 value)
 #include "shared/position_flat_distance.c"
 
 extern Sint32 WhirlwindEndScript[];
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// These rooms read the metatile behavior back as a whole Sint32; the field defines it returning a
+// Uint8.
 Sint32        fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 #include "shared/whirlwind_update.c"
@@ -1065,14 +1083,17 @@ LATE_DATA ACTOR_PLACE ActorPlacements[] = {
 };
 
 LATE_DATA CUE SceneCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, 1},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER, CONDITION_ALWAYS,
+     JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_RIGHT_TOWER_UPPER},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 3, CONDITION_ALWAYS, 3},
     {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
     {CUE_EXIT, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
+    {CUE_EXIT, JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES,
+     CONDITION_ALWAYS, JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_TO_JUPITER_LIGHTHOUSE_TERRACES},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 9, CONDITION_ALWAYS, 9},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 10, CONDITION_ALWAYS, 10},
     {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
@@ -1101,7 +1122,7 @@ LATE_DATA CUE SceneCues[] = {
      CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseLiftPathBlock)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_CORNER_PATH_BLOCK, CONDITION_ALWAYS,
      SCRIPT_REF(scJupiterLighthousePlacePathBlock)},
-    // A push cue answers every pushed actor; its 35 is never compared.
+    // A push cue answers a push on any actor; its subject is not read.
     {CUE_PUSH, 35, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthouseLiftPathBlock)},
     {CUE_PUSHED, 35, CONDITION_ALWAYS, SCRIPT_REF(scJupiterLighthousePlacePathBlock)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_THIRD_PATH_BLOCK,

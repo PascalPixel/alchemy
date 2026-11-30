@@ -6,8 +6,7 @@
 // The card's picture, CARD_WIDTH by CARD_HEIGHT, in the map cell buffer after the crescent's;
 // SheepCardSheet's four sheep follow it. CARD_SHEEP reaches the same buffer by its fixed address.
 #define CARD                     (MapGridMetatileBuffer + RED_CRESCENT_BYTES)
-#define CARD_SHEEP                                                                                 \
-    (RamMapMetatileBuffer + RED_CRESCENT_BYTES + CARD_WIDTH * CARD_HEIGHT)
+#define CARD_SHEEP               (RamMapMetatileBuffer + RED_CRESCENT_BYTES + CARD_WIDTH * CARD_HEIGHT)
 // After the Death and Sword cards' pictures: the particle of the dissolve, 0 to 15, at which each
 // pixel clears, for eight rows repeated down the card.
 #define CARD_DISSOLVE_STEPS      (CARD + CARD_WIDTH * CARD_HEIGHT)

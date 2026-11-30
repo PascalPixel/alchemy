@@ -178,11 +178,8 @@ typedef enum CASTING_IMPACT
 #define ASURA_CRESCENT_FADE_C_HEIGHT        29
 #define ASURA_CRESCENT_FADE_D_HEIGHT        26
 #define ASURA_CRESCENT_FADE_B               (CANVAS_SIZE * ASURA_CRESCENT_FADE_A_HEIGHT)
-#define ASURA_CRESCENT_FADE_C                                                                      \
-    (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
-#define ASURA_CRESCENT_FADE_D                                                                      \
-    (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
-
+#define ASURA_CRESCENT_FADE_C               (ASURA_CRESCENT_FADE_B + CANVAS_SIZE * ASURA_CRESCENT_FADE_B_HEIGHT)
+#define ASURA_CRESCENT_FADE_D               (ASURA_CRESCENT_FADE_C + CANVAS_SIZE * ASURA_CRESCENT_FADE_C_HEIGHT)
 
 // Sarcophagus's sprite sheet: the coffin, then seven pictures of the ghost rising out of it, one
 // after another.
@@ -191,28 +188,22 @@ typedef enum CASTING_IMPACT
 #define SARCOPHAGUS_GHOST_A                 PICTURE_BYTES(SARCOPHAGUS_COFFIN)
 #define SARCOPHAGUS_GHOST_A_WIDTH           59
 #define SARCOPHAGUS_GHOST_A_HEIGHT          24
-#define SARCOPHAGUS_GHOST_B                                                                        \
-    (SARCOPHAGUS_GHOST_A + PICTURE_BYTES(SARCOPHAGUS_GHOST_A))
+#define SARCOPHAGUS_GHOST_B                 (SARCOPHAGUS_GHOST_A + PICTURE_BYTES(SARCOPHAGUS_GHOST_A))
 #define SARCOPHAGUS_GHOST_B_WIDTH           70
 #define SARCOPHAGUS_GHOST_B_HEIGHT          27
-#define SARCOPHAGUS_GHOST_C                                                                        \
-    (SARCOPHAGUS_GHOST_B + PICTURE_BYTES(SARCOPHAGUS_GHOST_B))
+#define SARCOPHAGUS_GHOST_C                 (SARCOPHAGUS_GHOST_B + PICTURE_BYTES(SARCOPHAGUS_GHOST_B))
 #define SARCOPHAGUS_GHOST_C_WIDTH           84
 #define SARCOPHAGUS_GHOST_C_HEIGHT          55
-#define SARCOPHAGUS_GHOST_D                                                                        \
-    (SARCOPHAGUS_GHOST_C + PICTURE_BYTES(SARCOPHAGUS_GHOST_C))
+#define SARCOPHAGUS_GHOST_D                 (SARCOPHAGUS_GHOST_C + PICTURE_BYTES(SARCOPHAGUS_GHOST_C))
 #define SARCOPHAGUS_GHOST_D_WIDTH           75
 #define SARCOPHAGUS_GHOST_D_HEIGHT          57
-#define SARCOPHAGUS_GHOST_E                                                                        \
-    (SARCOPHAGUS_GHOST_D + PICTURE_BYTES(SARCOPHAGUS_GHOST_D))
+#define SARCOPHAGUS_GHOST_E                 (SARCOPHAGUS_GHOST_D + PICTURE_BYTES(SARCOPHAGUS_GHOST_D))
 #define SARCOPHAGUS_GHOST_E_WIDTH           67
 #define SARCOPHAGUS_GHOST_E_HEIGHT          86
-#define SARCOPHAGUS_GHOST_F                                                                        \
-    (SARCOPHAGUS_GHOST_E + PICTURE_BYTES(SARCOPHAGUS_GHOST_E))
+#define SARCOPHAGUS_GHOST_F                 (SARCOPHAGUS_GHOST_E + PICTURE_BYTES(SARCOPHAGUS_GHOST_E))
 #define SARCOPHAGUS_GHOST_F_WIDTH           50
 #define SARCOPHAGUS_GHOST_F_HEIGHT          65
-#define SARCOPHAGUS_GHOST_G                                                                        \
-    (SARCOPHAGUS_GHOST_F + PICTURE_BYTES(SARCOPHAGUS_GHOST_F))
+#define SARCOPHAGUS_GHOST_G                 (SARCOPHAGUS_GHOST_F + PICTURE_BYTES(SARCOPHAGUS_GHOST_F))
 #define SARCOPHAGUS_GHOST_G_WIDTH           48
 #define SARCOPHAGUS_GHOST_G_HEIGHT          29
 

@@ -3428,8 +3428,12 @@ static void scVenusLighthouseAerieAdvanceActorRise(ACTOR *actor)
 }
 
 // Each tick on the broken aerie, the orb of light glows over the beacon, pulsing between its own
-// size and 13/10 of it, and is taken off the stage whenever the view's y is past 129 pixels. Every
-// 16 ticks a sparkle sets out to circle it on a flat ellipse of its own.
+// size and 13/10 of it. Every 16 ticks a sparkle sets out to circle it on a flat ellipse of its
+// own.
+//
+// The orb shows only while the view's top is at most 129 pixels down the map, on the aerie. Below
+// that the view is down the tower's side, on Felix holding on to Sheba as she slips (render guide
+// moment, MOMENT_PLACE=187,4), and the orb waits at (0, 0) until the view comes back up.
 static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
 {
     ACTOR                 *center;
@@ -3479,6 +3483,8 @@ static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
     fdActorStartScript(effect, BeaconSparkScript);
     fdActorSetSpriteColor(effect, SPRITE_COLOR_BRG);
     effect->motionFlags    = phase;
+    // It starts at a random sixteenth of a turn: the timer is the same halfword as the effect's
+    // spin, which its update reads as the angle, so only the mask's low 0xf000 is kept.
     angle                  = syRandomNext() & 0xffff000;
     effect->timer          = angle;
     effect->userValue      = phase;

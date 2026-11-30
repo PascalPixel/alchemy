@@ -307,8 +307,8 @@ void scSeaOfTimeRideCurrent(void)
     FIELD_STATE   *state = (FIELD_STATE *)RamHeapSlots->fieldState;
     ACTOR         *actor = fdActorGetById(ACTOR_SHIP);
     FIXED          center[3];
-    FIXED          ends[4];
-    EFFECT_OPTIONS spark;
+    FIXED          sides[4];
+    EFFECT_OPTIONS spray;
     Sint32         turn[1];
     Sint32        *pos;
     FIXED          dx;
@@ -316,15 +316,15 @@ void scSeaOfTimeRideCurrent(void)
     Sint32         x;
     Sint32         z;
     Sint32         phase;
-    Sint32         frame;
-    Sint32        *counter;
-    FIXED          c;
-    FIXED          s;
-    Sint32         flip;
+    Sint32         tick;
+    Sint32        *tickCount;
+    FIXED          cosine;
+    FIXED          turnSine;
+    Sint32         alternate;
     Sint32         speed;
-    FIXED          px;
-    FIXED          py;
-    FIXED          pz;
+    FIXED          sprayX;
+    FIXED          sprayY;
+    FIXED          sprayZ;
 
     switch (state->stepCue)
     {
@@ -380,96 +380,96 @@ void scSeaOfTimeRideCurrent(void)
             >> 8
         == METATILE_BEHAVIOR_SWIRL_COUNTERCLOCKWISE)
     {
-        turn[0] = scSeaOfTimeCos(-TRIG_TURN / 128);
-        s       = sySin(-TRIG_TURN / 128);
+        turn[0]  = scSeaOfTimeCos(-TRIG_TURN / 128);
+        turnSine = sySin(-TRIG_TURN / 128);
     }
     else
     {
-        turn[0] = scSeaOfTimeCos(TRIG_TURN / 128);
-        s       = sySin(TRIG_TURN / 128);
+        turn[0]  = scSeaOfTimeCos(TRIG_TURN / 128);
+        turnSine = sySin(TRIG_TURN / 128);
     }
     dx              = actor->x.fixed - center[0];
     dz              = actor->z.fixed - center[2];
     x               = syMulFX(dx, turn[0]);
-    x              -= syMulFX(dz, s);
-    z               = syMulFX(dx, s);
+    x              -= syMulFX(dz, turnSine);
+    z               = syMulFX(dx, turnSine);
     z              += syMulFX(dz, turn[0]);
     x              += center[0];
     z              += center[2];
     actor->x.fixed  = x;
     actor->z.fixed  = z;
 
-    counter         = &TickCount;
-    frame           = *counter;
+    tickCount       = &TickCount;
+    tick            = *tickCount;
     phase           = 3;
-    phase          &= frame;
+    phase          &= tick;
     if (phase == 0)
     {
-        if ((frame & 10) == 0)
+        if ((tick & 10) == 0)
             fdScriptPlaySound(SE_CURRENT);
-        spark.priority    = 2;
-        spark.palette     = SPRITE_COLOR_WHITE;
-        spark.startScaleX = toFIXED(4) / 5;
-        spark.startScaleY = toFIXED(4) / 5;
-        c                 = syCos(actor->facing);
+        spray.priority    = 2;
+        spray.palette     = SPRITE_COLOR_WHITE;
+        spray.startScaleX = toFIXED(4) / 5;
+        spray.startScaleY = toFIXED(4) / 5;
+        cosine            = syCos(actor->facing);
         {
             FIXED sine = sySin(actor->facing);
-            ends[0]    = c * CURRENT_SPRAY_REACH;
-            ends[1]    = sine * CURRENT_SPRAY_REACH;
-            ends[2]    = -(c * CURRENT_SPRAY_REACH);
-            ends[3]    = -(sine * CURRENT_SPRAY_REACH);
+            sides[0]   = cosine * CURRENT_SPRAY_REACH;
+            sides[1]   = sine * CURRENT_SPRAY_REACH;
+            sides[2]   = -(cosine * CURRENT_SPRAY_REACH);
+            sides[3]   = -(sine * CURRENT_SPRAY_REACH);
         }
-        ends[0] += actor->x.fixed;
-        ends[1] += actor->z.fixed;
-        speed    = toFIXED(1) / 2;
-        ends[2] += actor->x.fixed;
-        ends[3] += actor->z.fixed;
-        if (ends[1] != actor->z.fixed)
+        sides[0] += actor->x.fixed;
+        sides[1] += actor->z.fixed;
+        speed     = toFIXED(1) / 2;
+        sides[2] += actor->x.fixed;
+        sides[3] += actor->z.fixed;
+        if (sides[1] != actor->z.fixed)
         {
-            ends[1] -= toFIXED(12);
-            ends[3] -= toFIXED(12);
+            sides[1] -= toFIXED(12);
+            sides[3] -= toFIXED(12);
         }
-        flip = *counter & 4;
-        px   = ends[0];
-        py   = actor->y.fixed;
-        pz   = ends[1];
-        if (flip)
+        alternate = *tickCount & 4;
+        sprayX    = sides[0];
+        sprayY    = actor->y.fixed;
+        sprayZ    = sides[1];
+        if (alternate)
         {
-            scFieldEffectSpawn(px + toFIXED(3),
-                               py,
-                               pz,
+            scFieldEffectSpawn(sprayX + toFIXED(3),
+                               sprayY,
+                               sprayZ,
                                speed,
                                0,
                                0,
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                               &spark);
-            scFieldEffectSpawn(ends[2] - toFIXED(3),
+                               &spray);
+            scFieldEffectSpawn(sides[2] - toFIXED(3),
                                actor->y.fixed,
-                               ends[3],
+                               sides[3],
                                -speed,
                                0,
                                0,
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                               &spark);
+                               &spray);
         }
         else
         {
-            scFieldEffectSpawn(px - toFIXED(3),
-                               py,
-                               pz,
+            scFieldEffectSpawn(sprayX - toFIXED(3),
+                               sprayY,
+                               sprayZ,
                                -speed,
                                0,
                                0,
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                               &spark);
-            scFieldEffectSpawn(ends[2] + toFIXED(3),
+                               &spray);
+            scFieldEffectSpawn(sides[2] + toFIXED(3),
                                actor->y.fixed,
-                               ends[3],
+                               sides[3],
                                speed,
                                0,
                                0,
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                               &spark);
+                               &spray);
         }
     }
 }
@@ -480,16 +480,16 @@ void scSeaOfTimeRideCurrent(void)
 // nothing.
 void scSeaOfTimeFollowChannel(void)
 {
-    FIXED          pos[4];
-    EFFECT_OPTIONS spark;
+    FIXED          sides[4];
+    EFFECT_OPTIONS spray;
     FIELD_STATE   *state;
     ACTOR         *actor;
     Sint16         angle;
     Sint32         x, z, dx, dz;
     FIXED          targetX, targetZ;
     FIXED          cosine, sine;
-    FIXED          x0, y0, z0;
-    Sint32         flip;
+    FIXED          sprayX, sprayY, sprayZ;
+    Sint32         alternate;
 
     state = RamHeapSlots->fieldState;
     actor = fdActorGetById(ACTOR_SHIP);
@@ -531,72 +531,72 @@ void scSeaOfTimeFollowChannel(void)
                 {
                     sySoundPlay(SE_CURRENT);
                 }
-                // The current's spray (scSeaOfTimeRideCurrent), larger, from further out and thrown
-                // 4 pixels wide; each function writes its own.
-                spark.priority     = 2;
-                spark.palette      = SPRITE_COLOR_WHITE;
-                spark.startScaleX  = toFIXED(7) / 5;
-                spark.startScaleY  = toFIXED(6) / 5;
+                // Spray as over a swirl's ring (scSeaOfTimeRideCurrent), but larger, from further
+                // out and thrown 4 pixels wide.
+                spray.priority     = 2;
+                spray.palette      = SPRITE_COLOR_WHITE;
+                spray.startScaleX  = toFIXED(7) / 5;
+                spray.startScaleY  = toFIXED(6) / 5;
                 cosine             = syCos(actor->facing);
                 sine               = sySin(actor->facing);
-                pos[0]             = cosine * CHANNEL_SPRAY_REACH;
-                pos[1]             = sine * CHANNEL_SPRAY_REACH;
-                pos[2]             = -(cosine * CHANNEL_SPRAY_REACH);
-                pos[3]             = -(sine * CHANNEL_SPRAY_REACH);
-                pos[0]            += actor->x.fixed;
-                pos[1]            += actor->z.fixed;
-                pos[2]            += actor->x.fixed;
-                pos[3]            += actor->z.fixed;
-                if (pos[1] != actor->z.fixed)
+                sides[0]           = cosine * CHANNEL_SPRAY_REACH;
+                sides[1]           = sine * CHANNEL_SPRAY_REACH;
+                sides[2]           = -(cosine * CHANNEL_SPRAY_REACH);
+                sides[3]           = -(sine * CHANNEL_SPRAY_REACH);
+                sides[0]          += actor->x.fixed;
+                sides[1]          += actor->z.fixed;
+                sides[2]          += actor->x.fixed;
+                sides[3]          += actor->z.fixed;
+                if (sides[1] != actor->z.fixed)
                 {
-                    pos[1] -= toFIXED(12);
-                    pos[3] -= toFIXED(12);
+                    sides[1] -= toFIXED(12);
+                    sides[3] -= toFIXED(12);
                 }
-                flip = TickCount & 4;
-                y0   = actor->y.fixed;
-                x0   = pos[0];
-                z0   = pos[1];
-                if (flip)
+                alternate = TickCount & 4;
+                sprayY    = actor->y.fixed;
+                sprayX    = sides[0];
+                sprayZ    = sides[1];
+                if (alternate)
                 {
-                    scFieldEffectSpawn(x0 + toFIXED(4),
-                                       y0,
-                                       z0,
+                    scFieldEffectSpawn(sprayX + toFIXED(4),
+                                       sprayY,
+                                       sprayZ,
                                        toFIXED(1) / 2,
                                        0,
                                        0,
                                        EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                            | EFFECT_USE_PALETTE,
-                                       &spark);
-                    scFieldEffectSpawn(pos[2] - toFIXED(4),
+                                       &spray);
+                    scFieldEffectSpawn(sides[2] - toFIXED(4),
                                        actor->y.fixed,
-                                       pos[3],
+                                       sides[3],
                                        -toFIXED(1) / 2,
                                        0,
                                        0,
                                        EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                            | EFFECT_USE_PALETTE,
-                                       &spark);
+                                       &spray);
                 }
                 else
                 {
-                    scFieldEffectSpawn(x0 - toFIXED(4),
-                                       y0,
-                                       z0,
+                    scFieldEffectSpawn(sprayX - toFIXED(4),
+                                       sprayY,
+                                       sprayZ,
                                        -toFIXED(1) / 2,
                                        0,
                                        0,
                                        EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                            | EFFECT_USE_PALETTE,
-                                       &spark);
-                    scFieldEffectSpawn(pos[2] + toFIXED(4),
+                                       &spray);
+                    scFieldEffectSpawn(sides[2] + toFIXED(4),
                                        actor->y.fixed,
-                                       pos[3],
+                                       sides[3],
                                        toFIXED(1) / 2,
                                        0,
                                        0,
                                        EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                            | EFFECT_USE_PALETTE,
-                                       &spark);
+                                       &spray);
                 }
             }
             sySynch(1);
@@ -637,7 +637,7 @@ void scSeaOfTimeCountLaps(void)
     Sint32       last;
     Sint32       nowRaw;
     Uint32       phase;
-    Uint32      *frame;
+    Uint32      *tick;
     Uint32      *stamp;
 
     index =
@@ -645,10 +645,10 @@ void scSeaOfTimeCountLaps(void)
              MAPGRID_LAYER_GROUND, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed))
          >> 8)
         - 1;
-    frame = &TickCount;
+    tick  = &TickCount;
     stamp = &SeaOfTimeLastLapTick;
 
-    if (*frame - *stamp > LAP_STEP_TICKS)
+    if (*tick - *stamp > LAP_STEP_TICKS)
     {
         SeaOfTimeLapCount = 0;
         SeaOfTimeLapTurn  = 0;
@@ -658,38 +658,38 @@ void scSeaOfTimeCountLaps(void)
     nowRaw = (Uint16)state->stepCue;
     if (last != now)
     {
-        Sint16 *delta = &SeaOfTimeLapTurn;
+        Sint16 *turn = &SeaOfTimeLapTurn;
         Sint32  raw;
         Sint32  difference;
         Uint16 *count;
         Sint32  step;
 
-        if (*delta == 0)
+        if (*turn == 0)
         {
-            *delta = last - nowRaw;
+            *turn = last - nowRaw;
         }
-        if (*delta == LAP_METATILES - 1)
+        if (*turn == LAP_METATILES - 1)
         {
-            *delta = -1;
+            *turn = -1;
         }
-        raw = (Uint16)*delta;
+        raw = (Uint16)*turn;
         if ((Sint16)raw == -(LAP_METATILES - 1))
         {
-            *delta = 1;
+            *turn = 1;
         }
         difference = last - now;
-        raw        = (Uint16)*delta;
+        raw        = (Uint16)*turn;
         step       = (Sint16)raw;
         count      = &SeaOfTimeLapCount;
         if (difference == step || now - last == step * (LAP_METATILES - 1))
         {
             (*count)++;
-            *stamp = *frame;
+            *stamp = *tick;
         }
         else
         {
             *count = 0;
-            *delta = 0;
+            *turn  = 0;
         }
     }
     SeaOfTimeLastLapMetatile = state->stepCue;
@@ -811,7 +811,7 @@ void scSeaOfTimeStartWaves(void)
     volatile Uint16 *palette;
     Sint32           changed;
     Sint32           i;
-    Sint32           frame;
+    Sint32           tick;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -822,11 +822,11 @@ void scSeaOfTimeStartWaves(void)
         sySynch(10);
         changed = 0;
         STEP_SEA_TOWARD_WAVES(palette, i, changed);
-        frame               = TickCount;
-        SeaOfTimeWaveState += frame & 1;
+        tick                = TickCount;
+        SeaOfTimeWaveState += tick & 1;
     } while (changed);
     SeaOfTimeWaveState     = WAVE_COLOR_STEP_TICKS;
-    SeaOfTimeWaveStartTick = frame;
+    SeaOfTimeWaveStartTick = tick;
     sySetEvent(scSeaOfTimeTimeWaves, EVENT_PASS_TICK);
     fdScriptEnd();
 }
@@ -878,7 +878,7 @@ void scFieldEffectSpawn(Sint32                x,
 void scSeaOfTimePushBackInRoughWater(void)
 {
     FIXED          sides[4];
-    EFFECT_OPTIONS options;
+    EFFECT_OPTIONS spray;
     ACTOR         *actor;
     FIXED          cosine, sine;
     FIXED          x, y, z;
@@ -893,22 +893,22 @@ void scSeaOfTimePushBackInRoughWater(void)
     {
         if ((TickCount & 3) == 0)
         {
-            // The channels' spray (scSeaOfTimeFollowChannel), written out again here.
-            options.priority     = 2;
-            options.palette      = SPRITE_COLOR_WHITE;
-            options.startScaleX  = toFIXED(7) / 5;
-            options.startScaleY  = toFIXED(6) / 5;
-            cosine               = syCos(actor->facing);
-            sine                 = sySin(actor->facing);
-            sides[0]             = cosine * CHANNEL_SPRAY_REACH;
-            sides[1]             = sine * CHANNEL_SPRAY_REACH;
-            sides[2]             = -(cosine * CHANNEL_SPRAY_REACH);
-            sides[3]             = -(sine * CHANNEL_SPRAY_REACH);
-            sides[0]            += actor->x.fixed;
-            sides[1]            += actor->z.fixed;
-            sides[2]            += actor->x.fixed;
-            sides[3]            += actor->z.fixed;
-            velocity             = toFIXED(1) / 2;
+            // The same spray as on a channel (scSeaOfTimeFollowChannel).
+            spray.priority     = 2;
+            spray.palette      = SPRITE_COLOR_WHITE;
+            spray.startScaleX  = toFIXED(7) / 5;
+            spray.startScaleY  = toFIXED(6) / 5;
+            cosine             = syCos(actor->facing);
+            sine               = sySin(actor->facing);
+            sides[0]           = cosine * CHANNEL_SPRAY_REACH;
+            sides[1]           = sine * CHANNEL_SPRAY_REACH;
+            sides[2]           = -(cosine * CHANNEL_SPRAY_REACH);
+            sides[3]           = -(sine * CHANNEL_SPRAY_REACH);
+            sides[0]          += actor->x.fixed;
+            sides[1]          += actor->z.fixed;
+            sides[2]          += actor->x.fixed;
+            sides[3]          += actor->z.fixed;
+            velocity           = toFIXED(1) / 2;
             if (sides[1] != actor->z.fixed)
             {
                 sides[1] -= toFIXED(12);
@@ -929,7 +929,7 @@ void scSeaOfTimePushBackInRoughWater(void)
                                    0,
                                    EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY
                                        | EFFECT_USE_START_SCALE,
-                                   &options);
+                                   &spray);
                 scFieldEffectSpawn(sides[2] - toFIXED(4),
                                    actor->y.fixed,
                                    sides[3],
@@ -938,7 +938,7 @@ void scSeaOfTimePushBackInRoughWater(void)
                                    0,
                                    EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY
                                        | EFFECT_USE_START_SCALE,
-                                   &options);
+                                   &spray);
             }
             else
             {
@@ -950,7 +950,7 @@ void scSeaOfTimePushBackInRoughWater(void)
                                    0,
                                    EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY
                                        | EFFECT_USE_START_SCALE,
-                                   &options);
+                                   &spray);
                 scFieldEffectSpawn(sides[2] + toFIXED(4),
                                    actor->y.fixed,
                                    sides[3],
@@ -959,7 +959,7 @@ void scSeaOfTimePushBackInRoughWater(void)
                                    0,
                                    EFFECT_USE_PALETTE | EFFECT_USE_PRIORITY
                                        | EFFECT_USE_START_SCALE,
-                                   &options);
+                                   &spray);
             }
         }
         sySynch(1);
@@ -993,17 +993,17 @@ void scSeaOfTimeSweptBack(void)
 // across his width.
 void scSeaOfTimeUpdateWater(ACTOR *actor)
 {
-    EFFECT_OPTIONS spark;
+    EFFECT_OPTIONS splash;
     Sint32         even = TickCount & 1;
 
     if (even == 0)
     {
-        FIXED dx          = toFIXED(syRandom() & 31) - toFIXED(14);
+        FIXED dx           = toFIXED(syRandom() & 31) - toFIXED(14);
 
-        spark.startScaleX = toFIXED(7) / 10;
-        spark.startScaleY = toFIXED(7) / 10;
-        spark.palette     = SPRITE_COLOR_WHITE;
-        spark.priority    = 1;
+        splash.startScaleX = toFIXED(7) / 10;
+        splash.startScaleY = toFIXED(7) / 10;
+        splash.palette     = SPRITE_COLOR_WHITE;
+        splash.priority    = 1;
         scFieldEffectSpawn(actor->x.fixed + dx,
                            0,
                            actor->z.fixed + toFIXED(16),
@@ -1011,7 +1011,7 @@ void scSeaOfTimeUpdateWater(ACTOR *actor)
                            even,
                            even,
                            EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                           &spark);
+                           &splash);
     }
 }
 
@@ -1026,8 +1026,8 @@ void scSeaOfTimeUpdateWater(ACTOR *actor)
 void scSeaOfTimeFacePoseidon(void)
 {
     volatile Uint16  fill;
-    EFFECT_OPTIONS   burst;
-    EFFECT_OPTIONS   rain;
+    EFFECT_OPTIONS   puff;
+    EFFECT_OPTIONS   bigPuff;
     ACTOR           *actor;
     Sint32           changed;
     volatile Uint16 *palette;
@@ -1081,11 +1081,11 @@ void scSeaOfTimeFacePoseidon(void)
         else if (i % 2)
             continue;
         {
-            Sint32 x      = syRandom();
-            Sint32 mask   = PUFF_SPREAD - 1;
-            Sint32 z      = syRandom();
+            Sint32 x     = syRandom();
+            Sint32 mask  = PUFF_SPREAD - 1;
+            Sint32 z     = syRandom();
 
-            burst.palette = SPRITE_COLOR_WHITE;
+            puff.palette = SPRITE_COLOR_WHITE;
             scFieldEffectSpawn(toFIXED(x & mask) + toFIXED(336),
                                0,
                                toFIXED(z & mask) + toFIXED(176),
@@ -1093,7 +1093,7 @@ void scSeaOfTimeFacePoseidon(void)
                                0,
                                0,
                                EFFECT_USE_PALETTE,
-                               &burst);
+                               &puff);
             sySynch(1);
         }
     }
@@ -1101,16 +1101,16 @@ void scSeaOfTimeFacePoseidon(void)
     for (i = 0; i != BIG_PUFFS; i++)
     {
         {
-            Sint32 x         = syRandom();
-            Sint32 mask      = PUFF_SPREAD - 1;
-            Sint32 z         = syRandom();
-            FIXED  offsetZ   = toFIXED(z & mask);
-            FIXED  offsetX   = toFIXED(x & mask);
+            Sint32 x            = syRandom();
+            Sint32 mask         = PUFF_SPREAD - 1;
+            Sint32 z            = syRandom();
+            FIXED  offsetZ      = toFIXED(z & mask);
+            FIXED  offsetX      = toFIXED(x & mask);
 
-            rain.startScaleX = toFIXED(3) / 2;
-            rain.startScaleY = toFIXED(3) / 2;
-            rain.palette     = SPRITE_COLOR_WHITE;
-            rain.priority    = 1;
+            bigPuff.startScaleX = toFIXED(3) / 2;
+            bigPuff.startScaleY = toFIXED(3) / 2;
+            bigPuff.palette     = SPRITE_COLOR_WHITE;
+            bigPuff.priority    = 1;
             scFieldEffectSpawn(offsetX + toFIXED(336),
                                0,
                                offsetZ + toFIXED(176),
@@ -1118,7 +1118,7 @@ void scSeaOfTimeFacePoseidon(void)
                                toFIXED(1),
                                0,
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                               &rain);
+                               &bigPuff);
             sySynch(1);
         }
     }
@@ -1136,13 +1136,13 @@ void scSeaOfTimeFacePoseidon(void)
 // A rock Grind has broken is gone from the sea, and the ship can sail over its 2 by 2 metatiles.
 void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
 {
-    Sint32 cx = FIELD_METATILE(x);
-    Sint32 cz = FIELD_METATILE(z);
+    Sint32 column = FIELD_METATILE(x);
+    Sint32 row    = FIELD_METATILE(z);
 
-    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, cx - 1, cz - 1, 0);
-    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, cx, cz - 1, 0);
-    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, cx - 1, cz, 0);
-    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, cx, cz, 0);
+    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, column - 1, row - 1, 0);
+    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, column, row - 1, 0);
+    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, column - 1, row, 0);
+    scMapMetatileSetAttributes(MAPGRID_LAYER_MIDDLE, column, row, 0);
     fdActorSetPos(actor, 0, 0);
 }
 
@@ -1163,24 +1163,24 @@ void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
 // Felix casts Grind on one of the rocks that rose in the last stretch's north part after Poseidon's
 // battle, the one on metatiles (10, 11) to (11, 12), and it is gone for good. The other rocks, on
 // (18, 8), (23, 13) and (29, 9), have scripts of their own, made the same way.
-DEFINE_GRIND_ROCK(SeaOfTimeGrindFirstRock, ACTOR_ROCK_A, FLAG_ROCK_A_CLEARED)
+DEFINE_GRIND_ROCK(scSeaOfTimeGrindRockA, ACTOR_ROCK_A, FLAG_ROCK_A_CLEARED)
 
-// As SeaOfTimeGrindFirstRock, for the rock on metatiles (18, 8) to (19, 9).
-DEFINE_GRIND_ROCK(SeaOfTimeGrindSecondRock, ACTOR_ROCK_B, FLAG_ROCK_B_CLEARED)
+// As scSeaOfTimeGrindRockA, for the rock on metatiles (18, 8) to (19, 9).
+DEFINE_GRIND_ROCK(scSeaOfTimeGrindRockB, ACTOR_ROCK_B, FLAG_ROCK_B_CLEARED)
 
 // Unused: Grind on a third rock, ACTOR_ROCK_C, which no arrival raises or places, so its cue is
 // never met.
-DEFINE_GRIND_ROCK(SeaOfTimeGrindThirdRock, ACTOR_ROCK_C, FLAG_ROCK_C_CLEARED)
+DEFINE_GRIND_ROCK(scSeaOfTimeGrindRockC, ACTOR_ROCK_C, FLAG_ROCK_C_CLEARED)
 
-// As SeaOfTimeGrindFirstRock, for the rock on metatiles (23, 13) to (24, 14).
-DEFINE_GRIND_ROCK(SeaOfTimeGrindFourthRock, ACTOR_ROCK_D, FLAG_ROCK_D_CLEARED)
+// As scSeaOfTimeGrindRockA, for the rock on metatiles (23, 13) to (24, 14).
+DEFINE_GRIND_ROCK(scSeaOfTimeGrindRockD, ACTOR_ROCK_D, FLAG_ROCK_D_CLEARED)
 
-// As SeaOfTimeGrindFirstRock, for the rock on metatiles (29, 9) to (30, 10).
-DEFINE_GRIND_ROCK(SeaOfTimeGrindFifthRock, ACTOR_ROCK_E, FLAG_ROCK_E_CLEARED)
+// As scSeaOfTimeGrindRockA, for the rock on metatiles (29, 9) to (30, 10).
+DEFINE_GRIND_ROCK(scSeaOfTimeGrindRockE, ACTOR_ROCK_E, FLAG_ROCK_E_CLEARED)
 
 // Felix casts Grind on the rock in the last stretch's south part, on metatiles (44, 42) to (45,
 // 43), and it is gone for good.
-DEFINE_GRIND_ROCK(SeaOfTimeGrindSouthRock, ACTOR_ROCK_A, FLAG_ROCK_SOUTH_CLEARED)
+DEFINE_GRIND_ROCK(scSeaOfTimeGrindSouthRock, ACTOR_ROCK_A, FLAG_ROCK_SOUTH_CLEARED)
 
 // Defines a step cue that leaves the scene by exit, the screen closing.
 #define DEFINE_LEAVE_BY_EXIT(name, exit)                                                           \
@@ -1196,11 +1196,11 @@ DEFINE_GRIND_ROCK(SeaOfTimeGrindSouthRock, ACTOR_ROCK_A, FLAG_ROCK_SOUTH_CLEARED
 
 // The Lemurian ship sails off the west edge of the last stretch's south part, metatiles (1, 45) to
 // (3, 50), and the screen fades to the world map.
-DEFINE_LEAVE_BY_EXIT(SeaOfTimeLeaveForWorldMap, SEA_OF_TIME_POSEIDON_TO_WORLD_MAP_NORTHEAST)
+DEFINE_LEAVE_BY_EXIT(scSeaOfTimeLeaveForWorldMap, SEA_OF_TIME_POSEIDON_TO_WORLD_MAP_NORTHEAST)
 
 // The Lemurian ship sails off the east edge of the last stretch's south part, metatiles (55, 44)
 // and (55, 45), and the screen fades to its north part.
-DEFINE_LEAVE_BY_EXIT(SeaOfTimeReturnNorth, EXIT_BACK_NORTH)
+DEFINE_LEAVE_BY_EXIT(scSeaOfTimeReturnNorth, EXIT_BACK_NORTH)
 
 const CUE *scGetCues(void)
 {
@@ -1222,15 +1222,15 @@ void scSeaOfTimeAnimateSea(void)
     Uint16       *line  = SeaOfTimeRippleLines;
     MAP_LAYER    *layer = fdMapGridGetLayer(2);
     PALETTE_FADE *fade  = RamHeapSlots->paletteFade;
-    FIELD_STATE  *event = RamHeapSlots->fieldState;
+    FIELD_STATE  *field = RamHeapSlots->fieldState;
     Sint32        i;
     Sint16        color;
 
-    if (event->psynergy != 0)
+    if (field->psynergy != 0)
         return;
     if (fade->duration != 0)
         return;
-    if (event->transitionActive == 0)
+    if (field->transitionActive == 0)
         return;
 
     if (TickCount - SeaOfTimeWaveStartTick > SeaOfTimeWaveState)
@@ -1338,25 +1338,31 @@ void scSeaOfTimePlaceRock(Sint32 x, Sint32 z, Sint32 actor)
 // splashes and the rock grows up out of the splash.
 void scSeaOfTimeRaiseRock(Sint32 x, Sint32 z, Sint32 actor)
 {
-    EFFECT_OPTIONS spark;
-    FIXED          px;
-    FIXED          pz;
+    EFFECT_OPTIONS splash;
+    FIXED          rockX;
+    FIXED          rockZ;
     Sint32         i;
 
     fdCameraSetSpeed(6);
-    px = FIELD_HALF_METATILE_ORIGIN(x) + toFIXED(8);
-    pz = FIELD_HALF_METATILE_ORIGIN(z) + toFIXED(8);
-    fdCameraMoveToFX(px, CAMERA_KEEP, pz, 1);
+    rockX = FIELD_HALF_METATILE_ORIGIN(x) + toFIXED(8);
+    rockZ = FIELD_HALF_METATILE_ORIGIN(z) + toFIXED(8);
+    fdCameraMoveToFX(rockX, CAMERA_KEEP, rockZ, 1);
     fdCameraWaitForArrival();
     fdScriptPlaySound(SE_CLATTER);
     fdMapGridSetShake(0, 16, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    spark.startScaleX = toFIXED(6) / 5;
-    spark.startScaleY = toFIXED(3) / 2;
-    spark.priority    = 1;
-    spark.type        = SPRITE_SPLASH;
-    scFieldEffectSpawn(
-        px, 0, pz, 0, 0, 0, EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY, &spark);
+    splash.startScaleX = toFIXED(6) / 5;
+    splash.startScaleY = toFIXED(3) / 2;
+    splash.priority    = 1;
+    splash.type        = SPRITE_SPLASH;
+    scFieldEffectSpawn(rockX,
+                       0,
+                       rockZ,
+                       0,
+                       0,
+                       0,
+                       EFFECT_USE_TYPE | EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY,
+                       &splash);
     fdActorGetById(actor)->scaleY = toFIXED(1) / ROCK_RISE_TICKS;
     scSeaOfTimePlaceRock(x, z, actor);
     for (i = 0; i != ROCK_RISE_TICKS; i++)
@@ -1377,8 +1383,8 @@ void scSeaOfTimeOpen(void)
     Uint32           i;
     Sint32           changed;
     volatile Uint16 *palette;
-    EFFECT_OPTIONS   params;
-    EFFECT_OPTIONS   burst;
+    EFFECT_OPTIONS   puff;
+    EFFECT_OPTIONS   bigPuff;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1420,17 +1426,17 @@ void scSeaOfTimeOpen(void)
         else if (i % 2)
             continue;
         {
-            Sint32 mask          = PUFF_SPREAD - 1;
-            Sint32 x             = syRandom();
-            Sint32 y             = syRandom();
+            Sint32 mask        = PUFF_SPREAD - 1;
+            Sint32 x           = syRandom();
+            Sint32 y           = syRandom();
 
-            params.startScaleX   = toFIXED(4) / 5;
-            params.startScaleY   = toFIXED(4) / 5;
-            params.priority      = 1;
-            params.palette       = SPRITE_COLOR_WHITE;
-            x                   &= mask;
-            x                  <<= 16;
-            x                   += toFIXED(336);
+            puff.startScaleX   = toFIXED(4) / 5;
+            puff.startScaleY   = toFIXED(4) / 5;
+            puff.priority      = 1;
+            puff.palette       = SPRITE_COLOR_WHITE;
+            x                 &= mask;
+            x                <<= 16;
+            x                 += toFIXED(336);
             scFieldEffectSpawn(x,
                                0,
                                toFIXED(y & mask) + toFIXED(176),
@@ -1438,23 +1444,23 @@ void scSeaOfTimeOpen(void)
                                0,
                                0,
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                               &params);
+                               &puff);
             sySynch(1);
         }
     }
     for (i = 0; i != BIG_PUFFS; i++)
     {
-        Sint32 mask         = PUFF_SPREAD - 1;
-        Sint32 x            = syRandom();
-        Sint32 y            = syRandom();
+        Sint32 mask           = PUFF_SPREAD - 1;
+        Sint32 x              = syRandom();
+        Sint32 y              = syRandom();
 
-        burst.startScaleX   = toFIXED(3) / 2;
-        burst.startScaleY   = toFIXED(3) / 2;
-        burst.palette       = SPRITE_COLOR_WHITE;
-        burst.priority      = 1;
-        x                  &= mask;
-        x                 <<= 16;
-        x                  += toFIXED(336);
+        bigPuff.startScaleX   = toFIXED(3) / 2;
+        bigPuff.startScaleY   = toFIXED(3) / 2;
+        bigPuff.palette       = SPRITE_COLOR_WHITE;
+        bigPuff.priority      = 1;
+        x                    &= mask;
+        x                   <<= 16;
+        x                    += toFIXED(336);
         scFieldEffectSpawn(x,
                            0,
                            toFIXED(y & mask) + toFIXED(176),
@@ -1462,7 +1468,7 @@ void scSeaOfTimeOpen(void)
                            toFIXED(1),
                            0,
                            EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY | EFFECT_USE_PALETTE,
-                           &burst);
+                           &bigPuff);
         sySynch(1);
     }
     fdActorRelease(actor);
@@ -1844,25 +1850,25 @@ CUE SeaOfTimeNorthPartCues[] = {
      SCRIPT_REF(scSeaOfTimeCircleSwirl)},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND),
      ACTOR_ROCK_A, CONDITION_ALWAYS,
-     SCRIPT_REF(SeaOfTimeGrindFirstRock)},
+     SCRIPT_REF(scSeaOfTimeGrindRockA)},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND),
      ACTOR_ROCK_B, CONDITION_ALWAYS,
-     SCRIPT_REF(SeaOfTimeGrindSecondRock)},
+     SCRIPT_REF(scSeaOfTimeGrindRockB)},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND),
      ACTOR_ROCK_C, CONDITION_ALWAYS,
-     SCRIPT_REF(SeaOfTimeGrindThirdRock)},
+     SCRIPT_REF(scSeaOfTimeGrindRockC)},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND),
      ACTOR_ROCK_D, CONDITION_ALWAYS,
-     SCRIPT_REF(SeaOfTimeGrindFourthRock)},
+     SCRIPT_REF(scSeaOfTimeGrindRockD)},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND),
      ACTOR_ROCK_E, CONDITION_ALWAYS,
-     SCRIPT_REF(SeaOfTimeGrindFifthRock)},
+     SCRIPT_REF(scSeaOfTimeGrindRockE)},
     {CUE_TABLE_END},
 };
 
 CUE SeaOfTimeSouthPartCues[] = {
-    {CUE_STEP, CUE_TO_WORLD_MAP, CONDITION_ALWAYS, SCRIPT_REF(SeaOfTimeLeaveForWorldMap)},
-    {CUE_STEP, CUE_BACK_NORTH, CONDITION_ALWAYS, SCRIPT_REF(SeaOfTimeReturnNorth)},
+    {CUE_STEP, CUE_TO_WORLD_MAP, CONDITION_ALWAYS, SCRIPT_REF(scSeaOfTimeLeaveForWorldMap)},
+    {CUE_STEP, CUE_BACK_NORTH, CONDITION_ALWAYS, SCRIPT_REF(scSeaOfTimeReturnNorth)},
     {CUE_STEP,
      METATILE_BEHAVIOR_CHANNEL_EAST, CONDITION_ALWAYS,
      SCRIPT_REF(scSeaOfTimeFollowChannel)},
@@ -1877,7 +1883,7 @@ CUE SeaOfTimeSouthPartCues[] = {
      SCRIPT_REF(scSeaOfTimeFollowChannel)},
     {PSYNERGY_ON_ACTOR(ABILITY_GRIND),
      ACTOR_ROCK_A, CONDITION_ALWAYS,
-     SCRIPT_REF(SeaOfTimeGrindSouthRock)},
+     SCRIPT_REF(scSeaOfTimeGrindSouthRock)},
     {CUE_TABLE_END},
 };
 

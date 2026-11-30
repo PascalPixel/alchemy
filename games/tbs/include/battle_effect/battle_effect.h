@@ -75,8 +75,8 @@ typedef struct
 #    define FIXED_INTEGER_PART(v) (((Sint16 *)&(v))[1])
 #endif
 
-// Two-dimensional {x, y} pair for position or velocity, a local of the summon effects (Nereid,
-// Procne, Tiamat and Ramses).
+// An {x, y} position or velocity in 16.16 pixels, kept by the summons Nereid, Procne, Tiamat and
+// Ramses and by Dragon Cloud's trail.
 typedef struct POINT2_D
 {
     FIXED x; // 16.16 pixels in every effect that uses it

@@ -208,7 +208,7 @@ void           mnCursorNoOperation(void);
 void           mnPsynergyMenuPlaceEntryIconsDefault(void);
 void           mnPsynergyMenuPlaceEntryIcons(Sint32 originX, Sint32 originY, Sint32 columns);
 void           mnPsynergyMenuPlaceEntryIcon(
-    struct WINDOW_SPR **slot, Sint32 index, Sint32 originX, Sint32 originY, Sint32 columns);
+              struct WINDOW_SPR **slot, Sint32 index, Sint32 originX, Sint32 originY, Sint32 columns);
 void mnItemMenuPlaceIcon(
     struct WINDOW_SPR **slot, Sint32 slotIndex, Sint32 originX, Sint32 originY, Sint32 columns);
 void   mnItemMenuPlaceIcons(Sint32 layout);

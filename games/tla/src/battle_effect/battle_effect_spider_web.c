@@ -252,8 +252,7 @@ extern const SCALE UlyssesMageScale;
 #define ULYSSES_RUNE_CIRCLE_HOLD_TICKS 40
 #define ULYSSES_RUNE_CIRCLE_TILT_TICKS 24
 #define ULYSSES_RUNE_CIRCLE_TILT_X(t)  (ULYSSES_RUNE_CIRCLE_TILT_TICKS * 682 - (t) * 682)
-#define ULYSSES_RUNE_CIRCLE_TILT_Z(t)                                                              \
-    ((t) * 169 + TRIG_TURN - ULYSSES_RUNE_CIRCLE_TILT_TICKS * 169)
+#define ULYSSES_RUNE_CIRCLE_TILT_Z(t)  ((t) * 169 + TRIG_TURN - ULYSSES_RUNE_CIRCLE_TILT_TICKS * 169)
 
 // A flame of the opening burst and of the flare: six pictures, three or four ticks each.
 #define ULYSSES_BURST_FLAME_TICKS      18

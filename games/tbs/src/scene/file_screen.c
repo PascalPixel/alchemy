@@ -37,6 +37,12 @@ extern Uint16      FileScreenPasswordStackItems[];
 // reserve 320; nothing in this game writes or reads past 260, so the bytes show only the space.
 #define FILE_SCREEN_PASSWORD_BUFFER_SIZE WHEN(LARGER_PASSWORD_BUFFER, 320, 260)
 
+// What a cable transfer sends of the chosen Clear Data file, loaded into BupBuffer: the first 4096
+// bytes of its save image, rounded up to whole 20-byte link blocks (205 of them). The Lost Age
+// (scClearReceiveByLink) reads from it the flags, the main routine's state and the eight units,
+// which end at byte 3936.
+#define FILE_SCREEN_LINK_SEND_BYTES      4100
+
 // A cable transfer's window ("Save", "Preparing data" and "B: Quit"), in tiles.
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH     \
     || LANGUAGE == LANGUAGE_ITALIAN
@@ -765,9 +771,7 @@ menu_top:;
             // "Sending data"
             mnTextDrawMessage(MsgClearSendingData, linkWindow, 0, 4);
             sySynch(10);
-            // XXX: what the 4100 bytes sent from BupBuffer hold, a sector's 4096 and four more; the
-            // receiving code in The Lost Age would settle it.
-            sySerialStartSend(BupBuffer, 4100);
+            sySerialStartSend(BupBuffer, FILE_SCREEN_LINK_SEND_BYTES);
             sySynch(10);
             limit = 0;
             {

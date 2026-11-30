@@ -92,9 +92,8 @@ extern char ResourceIdBabiLighthouseBackdrop;
 #define RESOURCE_BABI_LIGHTHOUSE_BACKDROP ((Sint32)&ResourceIdBabiLighthouseBackdrop)
 // Lamakan Desert's three scenes.
 extern char ResourceIdLamakanDesertBackdrop;
-
-// Mogall Forest's three scenes.
 #define RESOURCE_LAMAKAN_DESERT_BACKDROP ((Sint32)&ResourceIdLamakanDesertBackdrop)
+// Mogall Forest's three scenes.
 extern char ResourceIdMogallForestBackdrop;
 #define RESOURCE_MOGALL_FOREST_BACKDROP ((Sint32)&ResourceIdMogallForestBackdrop)
 // SceneIdMercuryLighthouseAerie.
@@ -106,9 +105,8 @@ extern char ResourceIdTolbiShipRoomsBackdrop;
 #define RESOURCE_TOLBI_SHIP_ROOMS_BACKDROP ((Sint32)&ResourceIdTolbiShipRoomsBackdrop)
 // Fuchin Falls Cave, and SceneIdCrossboneIsleFloatingLogs on Crossbone Isle.
 extern char ResourceIdFuchinFallsCaveBackdrop;
-
-// Kolima Forest's five scenes.
 #define RESOURCE_FUCHIN_FALLS_CAVE_BACKDROP ((Sint32)&ResourceIdFuchinFallsCaveBackdrop)
+// Kolima Forest's five scenes.
 extern char ResourceIdKolimaForestBackdrop;
 #define RESOURCE_KOLIMA_FOREST_BACKDROP ((Sint32)&ResourceIdKolimaForestBackdrop)
 // SceneIdTreeRooms.
@@ -362,32 +360,32 @@ extern char ResourceIdDefaultMetatileTilesAttributes;
 
 // The world map's two graphics sets (WorldMapGraphicsResources), each a palette and five tilesets:
 // fdWorldMapLoadGraphics decodes the first four into char blocks 2 and 3 and the fifth into
-// MapGridAnimationTiles for the tileset animation. The second set is for
-// WORLD_MAP_ENCOUNTER_REGION_SNOWFIELD.
+// MapGridAnimationTiles for the tileset animation. The second set, F to J, draws the same land
+// under snow, for WORLD_MAP_ENCOUNTER_REGION_SNOWFIELD.
 
 extern char ResourceIdWorldMapPaletteA; // The first set's colours.
 #define RESOURCE_WORLD_MAP_PALETTE_A ((Sint32)&ResourceIdWorldMapPaletteA)
-extern char ResourceIdWorldMapTilesA;   // First set, first tileset.
+extern char ResourceIdWorldMapTilesA;   // Coasts, sandbanks and sea.
 #define RESOURCE_WORLD_MAP_TILES_A ((Sint32)&ResourceIdWorldMapTilesA)
-extern char ResourceIdWorldMapTilesB;   // First set, second tileset.
+extern char ResourceIdWorldMapTilesB;   // Grass, forest and rivers.
 #define RESOURCE_WORLD_MAP_TILES_B ((Sint32)&ResourceIdWorldMapTilesB)
-extern char ResourceIdWorldMapTilesC;   // First set, third tileset.
+extern char ResourceIdWorldMapTilesC;   // Mountains.
 #define RESOURCE_WORLD_MAP_TILES_C ((Sint32)&ResourceIdWorldMapTilesC)
-extern char ResourceIdWorldMapTilesD;   // First set, fourth tileset.
+extern char ResourceIdWorldMapTilesD;   // Paths, bridges, a waterfall.
 #define RESOURCE_WORLD_MAP_TILES_D ((Sint32)&ResourceIdWorldMapTilesD)
-extern char ResourceIdWorldMapTilesE;   // First set, animation pictures.
+extern char ResourceIdWorldMapTilesE;   // The shore's and sea's frames.
 #define RESOURCE_WORLD_MAP_TILES_E ((Sint32)&ResourceIdWorldMapTilesE)
 extern char ResourceIdWorldMapPaletteB; // The snowfield set's colours.
 #define RESOURCE_WORLD_MAP_PALETTE_B ((Sint32)&ResourceIdWorldMapPaletteB)
-extern char ResourceIdWorldMapTilesF;   // Snowfield set, first tileset.
+extern char ResourceIdWorldMapTilesF;   // The coasts under snow.
 #define RESOURCE_WORLD_MAP_TILES_F ((Sint32)&ResourceIdWorldMapTilesF)
-extern char ResourceIdWorldMapTilesG;   // Snowfield set, second tileset.
+extern char ResourceIdWorldMapTilesG;   // The grass and forest under snow.
 #define RESOURCE_WORLD_MAP_TILES_G ((Sint32)&ResourceIdWorldMapTilesG)
-extern char ResourceIdWorldMapTilesH;   // Snowfield set, third tileset.
+extern char ResourceIdWorldMapTilesH;   // The mountains under snow.
 #define RESOURCE_WORLD_MAP_TILES_H ((Sint32)&ResourceIdWorldMapTilesH)
-extern char ResourceIdWorldMapTilesI;   // Snowfield set, fourth tileset.
+extern char ResourceIdWorldMapTilesI;   // The paths and bridges under snow.
 #define RESOURCE_WORLD_MAP_TILES_I ((Sint32)&ResourceIdWorldMapTilesI)
-extern char ResourceIdWorldMapTilesJ;   // Snowfield set, animation pictures.
+extern char ResourceIdWorldMapTilesJ;   // The snowy shore's and sea's frames.
 #define RESOURCE_WORLD_MAP_TILES_J ((Sint32)&ResourceIdWorldMapTilesJ)
 // The Satrage match's opponent path (scColosseumSatrageMatchStartOpponentPath).
 extern char ResourceIdSatrageOpponentPath;
@@ -519,12 +517,9 @@ extern char ResourceIdVolcanoRedPalette;
 #define RESOURCE_VOLCANO_RED_PALETTE ((Sint32)&ResourceIdVolcanoRedPalette)
 // Colours for Plasma and Volcano.
 extern char ResourceIdVolcanoOrangePalette;
-
-// Planet Diver and the Djinn attacks.
 #define RESOURCE_VOLCANO_ORANGE_PALETTE ((Sint32)&ResourceIdVolcanoOrangePalette)
+// Planet Diver and the Djinn attacks.
 extern char ResourceIdFlameballSheet;
-
-// Spire.
 #define RESOURCE_FLAMEBALL_SHEET ((Sint32)&ResourceIdFlameballSheet)
 extern char ResourceIdBoulderSheet;  // Spire.
 #define RESOURCE_BOULDER_SHEET ((Sint32)&ResourceIdBoulderSheet)
@@ -539,9 +534,8 @@ extern char ResourceIdDaggerSheet; // The stat changes.
 #define RESOURCE_DAGGER_SHEET ((Sint32)&ResourceIdDaggerSheet)
 // The shards a stat reduction's dagger or shield breaks into (STAT_REDUCTION_SHARD_PICTURES).
 extern char ResourceIdStatReductionShardSheet;
-
-// Heartrender, among the status motes.
 #define RESOURCE_STAT_REDUCTION_SHARD_SHEET ((Sint32)&ResourceIdStatReductionShardSheet)
+// Heartrender, among the status motes.
 extern char ResourceIdHeartSheet;
 #define RESOURCE_HEART_SHEET ((Sint32)&ResourceIdHeartSheet)
 // Revive and its family (battle_effect_djinn_beams.c).
@@ -572,20 +566,15 @@ extern char ResourceIdLightningPillarSheet; // Plasma and the Thor summon.
 #define RESOURCE_LIGHTNING_PILLAR_SHEET ((Sint32)&ResourceIdLightningPillarSheet)
 // The shattering opening (btEffectRunShatteringOpening).
 extern char ResourceIdShatteringOpeningSheet;
-
-// Colours for Death Plunge.
 #define RESOURCE_SHATTERING_OPENING_SHEET ((Sint32)&ResourceIdShatteringOpeningSheet)
 extern char ResourceIdDeathPlungeVioletPalette; // Colours for Death Plunge.
 #define RESOURCE_DEATH_PLUNGE_VIOLET_PALETTE ((Sint32)&ResourceIdDeathPlungeVioletPalette)
 extern char ResourceIdDeathPlungeRedPalette;    // Colours for Death Plunge.
 #define RESOURCE_DEATH_PLUNGE_RED_PALETTE ((Sint32)&ResourceIdDeathPlungeRedPalette)
-extern char ResourceIdDeathPlungeYellowPalette;
-
-// Ragnarok.
+extern char ResourceIdDeathPlungeYellowPalette; // Colours for Death Plunge.
 #define RESOURCE_DEATH_PLUNGE_YELLOW_PALETTE ((Sint32)&ResourceIdDeathPlungeYellowPalette)
+// Ragnarok.
 extern char ResourceIdFlameBladeSheet;
-
-// Death Plunge.
 #define RESOURCE_FLAME_BLADE_SHEET ((Sint32)&ResourceIdFlameBladeSheet)
 extern char ResourceIdIceTileSheet; // Death Plunge.
 #define RESOURCE_ICE_TILE_SHEET ((Sint32)&ResourceIdIceTileSheet)

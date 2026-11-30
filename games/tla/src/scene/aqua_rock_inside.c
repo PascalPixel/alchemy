@@ -129,7 +129,7 @@ extern Uint32                      OrbitSparkScript[];
 extern Uint32                      AquaRockInsideSplashScript[];
 extern Uint32                      WadingSplashScript[];
 extern Uint32                      RippleScript[];
-// The water pillars' tiles, compressed (graphics/aqua_rock_inside/tiles.s).
+// The water pillars' tiles, compressed (graphics/aqua_rock_inside/tiles.list.tsv).
 extern const Uint8                 AquaRockInsidePillarTiles[];
 // The splashes' tiles, compressed.
 extern const Uint8                 AquaRockInsideSplashTiles[];

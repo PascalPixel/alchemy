@@ -113,24 +113,24 @@ void scMtAlephSummitStepColorsToward(Uint16 *colors, Uint16 *target, Sint32 coun
         return;
     do
     {
-        Sint32 to_r = RGB_RED(*target);
-        Sint32 to_g = RGB_GREEN(*target);
-        Sint32 to_b = RGB_BLUE(*target);
-        Sint32 r    = RGB_RED(*colors);
-        Sint32 g    = RGB_GREEN(*colors);
-        Sint32 b    = RGB_BLUE(*colors);
+        Sint32 targetRed   = RGB_RED(*target);
+        Sint32 targetGreen = RGB_GREEN(*target);
+        Sint32 targetBlue  = RGB_BLUE(*target);
+        Sint32 r           = RGB_RED(*colors);
+        Sint32 g           = RGB_GREEN(*colors);
+        Sint32 b           = RGB_BLUE(*colors);
 
-        if (r < to_r)
+        if (r < targetRed)
             r++;
-        else if (r > to_r)
+        else if (r > targetRed)
             r--;
-        if (g < to_g)
+        if (g < targetGreen)
             g++;
-        else if (g > to_g)
+        else if (g > targetGreen)
             g--;
-        if (b < to_b)
+        if (b < targetBlue)
             b++;
-        else if (b > to_b)
+        else if (b > targetBlue)
             b--;
         *colors = RGB(r, g, b);
         i++;
@@ -169,8 +169,8 @@ void scMtAlephSummitShiftColors(Uint16 *colors, Sint32 count, Sint32 delta)
     }
 }
 
-// An event: background palette 4's colours 1 to 15 pulse up to two levels brighter and darker than
-// palette 6's, once every 64 ticks.
+// Each tick after Alex takes the power: background palette 4's colours 1 to 15 pulse up to two
+// levels brighter and darker than palette 6's, once every 64 ticks.
 void scMtAlephSummitPulseColors(void)
 {
     Uint16 *src   = (Uint16 *)&BG_PLTT_COLOR(6, 1);
@@ -297,10 +297,6 @@ void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
     } while (i <= count);
 }
 
-void scMtAlephSummitStepColorsToward(Uint16 *colors, Uint16 *target, Sint32 count);
-void scMtAlephSummitShiftColors(Uint16 *colors, Sint32 count, Sint32 delta);
-void scMtAlephSummitPulseColors(void);
-
 // Alex's climb as the Golden Sun forms: he creeps up the mountain's side a pixel every 30 ticks for
 // CREEP_STEPS steps, the camera drifting after him from the third; the sky turns gold in
 // SKY_GOLD_STEPS steps of four ticks; then he climbs two pixels every eight ticks for CLIMB_STEPS
@@ -344,10 +340,10 @@ Sint32 scInit(void)
 {
     PALETTE_FADE    *fade;
     void            *buf;
-    Sint32           mode;
+    Sint32           entrance;
     Sint32           i, j;
     FIXED            scale;
-    Sint32           r, g, b, value;
+    Sint32           r, g, b, blend;
     Sint32           c;
     Uint16          *color, *out;
     ACTOR           *actor;
@@ -359,12 +355,12 @@ Sint32 scInit(void)
     syWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     fdActorSetPos(ACTOR_FELIX, 0, 0);
-    mode = MainRoutineStateWork.entrance;
-    if (mode == ENTRANCE_SKIP_TO_CREDITS)
+    entrance = MainRoutineStateWork.entrance;
+    if (entrance == ENTRANCE_SKIP_TO_CREDITS)
     {
         fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_FROM_MT_ALEPH_SUMMIT);
     }
-    else if (mode == ENTRANCE_GOLDEN_SUN_FORMS)
+    else if (entrance == ENTRANCE_GOLDEN_SUN_FORMS)
     {
         fdCameraMoveTo(256, CAMERA_KEEP, 128, 0);
         fdCameraSetSpeed(1);
@@ -451,7 +447,7 @@ Sint32 scInit(void)
         }
         fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_TO_BEACONS);
     }
-    else if (mode == ENTRANCE_ALEX_TAKES_THE_POWER)
+    else if (entrance == ENTRANCE_ALEX_TAKES_THE_POWER)
     {
         heap = RamHeapSlots;
         fade = heap->paletteFade;
@@ -510,15 +506,15 @@ Sint32 scInit(void)
             }
             if (j >= POWER_ALEX_GOLDEN && j <= POWER_BLEND_PAUSE)
             {
-                value = (j - POWER_ALEX_GOLDEN) / 2 + 2;
+                blend = (j - POWER_ALEX_GOLDEN) / 2 + 2;
                 IO_WRITE_QUEUE_PUSH(
-                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(value, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
+                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(blend, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
             }
             if (j >= POWER_BLEND_RESUME && j <= POWER_BLEND_FULL)
             {
-                value = (j - POWER_BLEND_RESUME) / 2 + 8;
+                blend = (j - POWER_BLEND_RESUME) / 2 + 8;
                 IO_WRITE_QUEUE_PUSH(
-                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(value, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
+                    (Uint32)&REG_BLDALPHA, BLEND_ALPHA(blend, BLEND_WEIGHT_MAX), IO_WRITE_HALFWORD);
             }
             if (j >= POWER_SUMMIT_GOLDEN && j <= POWER_TREMOR)
                 scMtAlephSummitStepColorsToward(
@@ -651,7 +647,7 @@ Sint32 scInit(void)
             {
                 fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_BLINK);
                 scFieldScriptWait(3);
-                fdActorSetSpriteColorById(ACTOR_WISE_ONE, 0);
+                fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_NORMAL);
                 scFieldScriptWait(3);
             }
         }

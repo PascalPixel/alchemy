@@ -47,6 +47,7 @@
 #define FLAG_WEST_WALL_BURST               0xa44
 #define FLAG_EAST_WALL_BURST               0xa45
 #define FLAG_CENTER_WALL_BURST             0xa46
+// The Mars tower's button, and the Mercury tower's two puddles, each held while in that tower.
 #define FLAG_BUTTON_PRESSED                FLAG_SCENE_TEMP_20
 #define FLAG_UPPER_PUDDLE_FROZEN           FLAG_SCENE_TEMP_20
 #define FLAG_CENTER_PUDDLE_FROZEN          FLAG_SCENE_TEMP_21
@@ -113,6 +114,32 @@ enum
     JUPITER_TOWER_NARROW_ROOM_SECOND_CIRCLE    = 12,
     JUPITER_TOWER_BIG_ROOM_WEST_CIRCLE         = 13,
     JUPITER_TOWER_CARVED_DRAGON_CIRCLE         = 14
+};
+
+// The step cues the towers' floors carry, each read in its own tower.
+enum
+{
+    // The Jupiter tower's hole under the great carved dragon.
+    STEP_CUE_HOLE          = 20,
+    // The Venus tower's ledge, where gaps are hopped or grey stones pushed; the gap Felix hops
+    // walking west from (38, 11); and the upper ledge before the robed statue.
+    STEP_CUE_LEDGE         = 30,
+    STEP_CUE_WEST_GAP      = 31,
+    STEP_CUE_STATUE_LEDGE  = 33,
+    // The Mars tower's floor round its two pipes, and its button in the lava room.
+    STEP_CUE_MARS_PIPES    = 30,
+    STEP_CUE_BUTTON        = 33,
+    // The Mercury tower's black ice, and its floor round its three pipes.
+    STEP_CUE_BLACK_ICE     = 30,
+    STEP_CUE_MERCURY_PIPES = 33
+};
+
+// The Mars tower's cracked walls, by the number their metatiles carry for Burst.
+enum
+{
+    METATILE_WEST_WALL = 20,
+    METATILE_EAST_WALL,
+    METATILE_CENTER_WALL
 };
 
 // The Venus tower's doorways the party comes through from the small rooms between its halls: the
@@ -329,7 +356,7 @@ scScriptCheckSpheresOverlap(Sint32 *a, Sint32 radiusA, Sint32 *b, Sint32 radiusB
 
 void fdLeaderStopIfPending(void);
 void fdActorSteerByPad(ACTOR *actor);
-// Sets byte 2 of a rectangle of one layer's map metatiles.
+// Sets the collision code of a rectangle of one layer's map metatiles.
 void scMapGridFillCollisionRectangle(
     Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value);
 ACTOR                *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sint32 *kind);
@@ -337,8 +364,8 @@ ACTOR                *scPushTargetFindAhead(Sint32 *direction, Sint32 *slot, Sin
 void                  scActorStopAtPushTarget(ACTOR *actor);
 
 void                  scMarsLighthouseTowersMeltIcebergs(void);
-// The ROM's callers here are compiled against this form, which returns an Sint32 where the
-// definition returns a Uint8.
+// Declared here as returning an Sint32, as this overlay reads it; the field's definition returns a
+// Uint8.
 Sint32                fdMapGridGetMetatileBehavior(Sint32 x, Sint32 z, Sint32 layer);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -390,9 +417,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // field state's `blazeLongSpray` clear.
 void scMarsLighthouseTowersStartBlazeOnTorch(void)
 {
-    FIELD_STATE *event    = RamHeapSlots->fieldState;
+    FIELD_STATE *state    = RamHeapSlots->fieldState;
 
-    event->blazeLongSpray = 1;
+    state->blazeLongSpray = 1;
 }
 
 // Walking east or west at one of the gaps along the ledge in the Venus tower's first hall
@@ -641,9 +668,9 @@ void scMarsLighthouseTowersPushPipe(void)
 // Defines what Burst does to a cracked wall: it breaks open, drawn from the spare metatiles at x
 // wallX on the ground layer and upperX on the upper layer, row 50, and its flag is set.
 #define DEFINE_BURST_WALL(name, wallX, upperX, flag)                                               \
-    void name(Sint32 state, Sint32 unused)                                                         \
+    void name(Sint32 phase, Sint32 unused)                                                         \
     {                                                                                              \
-        if (state == 1)                                                                            \
+        if (phase == 1)                                                                            \
         {                                                                                          \
             fdMapGridCopyMetatiles(29, 56, 3, 4, wallX, 50);                                       \
             fdMapGridCopyMetatilesLayered(93, 56, 3, 4, upperX, 50);                               \
@@ -693,7 +720,7 @@ void scMarsLighthouseTowersBlazeTorch(void)
 }
 
 extern Uint32 DebrisScript[];
-extern Uint32 MarsLighthouseTowersRubbleScriptB[];
+extern Uint32 MarsLighthouseTowersLateRubbleScript[];
 
 // The pieces of wall scMarsLighthouseTowersScatterRubble throws.
 #define RUBBLE_PIECES 12
@@ -701,7 +728,7 @@ extern Uint32 MarsLighthouseTowersRubbleScriptB[];
 // Twelve green pieces of wall burst from an actor, fly up and bounce away down over the lava, then
 // flicker out: as the Mars tower's fireball cracks the centre wall
 // (scMarsLighthouseTowersCrackCenterWall). Each piece flickers out after DebrisScript's wait or, at
-// random, two ticks later (MarsLighthouseTowersRubbleScriptB).
+// random, two ticks later (MarsLighthouseTowersLateRubbleScript).
 void scMarsLighthouseTowersScatterRubble(Sint32 id)
 {
     ACTOR *origin = fdActorGet(id);
@@ -709,12 +736,12 @@ void scMarsLighthouseTowersScatterRubble(Sint32 id)
 
     for (i = 0; i < RUBBLE_PIECES; i++)
     {
-        Sint32 a     = syRandom();
-        FIXED  x     = origin->x.fixed + (a << 4) - (syRandom() << 4);
-        Sint32 b     = syRandom();
-        Sint32 c     = syRandom();
+        Sint32 east  = syRandom();
+        FIXED  x     = origin->x.fixed + (east << 4) - (syRandom() << 4);
+        Sint32 up    = syRandom();
+        Sint32 south = syRandom();
         ACTOR *actor = scFieldActorCreate(
-            SPRITE_ROUND_BOULDER, x, (b << 3) + origin->y.fixed, (c << 4) + origin->z.fixed);
+            SPRITE_ROUND_BOULDER, x, (up << 3) + origin->y.fixed, (south << 4) + origin->z.fixed);
 
         if (actor != NULL)
         {
@@ -725,7 +752,7 @@ void scMarsLighthouseTowersScatterRubble(Sint32 id)
             if (syRandom() <= 32767)
                 fdActorStartScript(actor, DebrisScript);
             else
-                fdActorStartScript(actor, MarsLighthouseTowersRubbleScriptB);
+                fdActorStartScript(actor, MarsLighthouseTowersLateRubbleScript);
             fdActorSetSpriteFlags(actor, 0);
             actor->velocityY = (angle << 2) + toFIXED(2);
             actor->velocityZ = syMulFX(speed, syCos(angle));
@@ -739,7 +766,7 @@ void scMarsLighthouseTowersScatterRubble(Sint32 id)
                 actor->velocityX    = vx;
                 actor->bounce       = toFIXED(1) / 2;
             }
-            fdActorSetSpriteColorMode(actor, 1);
+            fdActorSetSpriteColorMode(actor, SPRITE_COLOR_GRB);
         }
     }
 }
@@ -765,14 +792,15 @@ void scMarsLighthouseTowersWatchFireballCrackWall(void)
 }
 
 // The fireball cracks the Mars tower's centre wall, ready for Burst, with pieces of wall flying,
-// unless Burst has broken it already.
-void scMarsLighthouseTowersCrackCenterWall(Sint32 burst)
+// unless Burst has broken it already. On entering the tower, already cracked, it is drawn cracked
+// without them.
+void scMarsLighthouseTowersCrackCenterWall(Sint32 byFireball)
 {
     if (!fdScriptGetFlag(FLAG_CENTER_WALL_BURST))
     {
         fdMapGridCopyMetatiles(29, 60, 3, 4, 14, 50);
         fdMapGridCopyMetatilesLayered(93, 60, 3, 4, 78, 50);
-        if (burst && !fdScriptGetFlag(FLAG_CENTER_WALL_CRACKED))
+        if (byFireball && !fdScriptGetFlag(FLAG_CENTER_WALL_CRACKED))
             scMarsLighthouseTowersScatterRubble(ACTOR_CENTER_WALL);
         fdScriptSetFlag(FLAG_CENTER_WALL_CRACKED);
     }
@@ -1040,7 +1068,7 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
             ACTOR *actor  = fdActorGet(ACTOR_CENTER_PUDDLE);
 
             actor->update = NULL;
-            fdActorSetSpriteColorMode(actor, 0);
+            fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
             fdActorSetAnimation(ACTOR_CENTER_PUDDLE, 6);
             fdScriptClearFlag(FLAG_CENTER_PUDDLE_FROZEN);
             scMarsLighthouseTowersMeltPuddle(ACTOR_CENTER_PUDDLE);
@@ -1051,7 +1079,7 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
             ACTOR *actor  = fdActorGet(ACTOR_UPPER_PUDDLE);
 
             actor->update = NULL;
-            fdActorSetSpriteColorMode(actor, 0);
+            fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
             fdActorSetAnimation(ACTOR_UPPER_PUDDLE, 6);
             fdScriptClearFlag(FLAG_UPPER_PUDDLE_FROZEN);
             scMarsLighthouseTowersMeltPuddle(ACTOR_UPPER_PUDDLE);
@@ -1069,12 +1097,12 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
         angle = *(Sint16 *)((Uint8 *)table + (((*keys >> 4) & 0xf) << 1));
         if (angle != -1)
         {
-            MAP_STATE *map    = RamHeapSlots->mapGrid;
-            ACTOR     *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
-            Sint32     pos[3];
-            Sint32     x;
-            Sint32     z;
-            Uint8     *metatiles;
+            MAP_STATE    *map    = RamHeapSlots->mapGrid;
+            ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+            Sint32        pos[3];
+            Sint32        x;
+            Sint32        z;
+            MAP_METATILE *metatiles;
 
             SET_VECTOR(pos,
                        (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8),
@@ -1083,11 +1111,11 @@ void scMarsLighthouseTowersPushPipeOrJump(void)
             scFieldVectorAddPolarOffset(16, angle, pos);
             x         = FIELD_METATILE(pos[0]);
             z         = FIELD_METATILE(pos[2]);
-            metatiles = RamMapMetatileBuffer;
+            metatiles = (MAP_METATILE *)RamMapMetatileBuffer;
             if (map != NULL)
-                metatiles = (Uint8 *)map->layers[2].metatiles;
-            metatiles += (x + (z << 7)) << 2;
-            if (metatiles[2] != METATILE_BEHAVIOR_WALL)
+                metatiles = map->layers[2].metatiles;
+            metatiles += x + z * MAPGRID_SIZE;
+            if (metatiles->collisionCode != METATILE_BEHAVIOR_WALL)
                 fdTryJumpForward();
         }
     }
@@ -1103,30 +1131,30 @@ void       scLeaderSlideOnIceFromEdge(void);
 // Frost turns a puddle into a pillar of ice that blocks the fire's way.
 void       scMarsLighthouseTowersFreezePuddle(Sint32 id)
 {
-    ACTOR     *actor               = fdActorGet(id);
-    MAP_STATE *map                 = RamHeapSlots->mapGrid;
-    Sint32     row                 = FIELD_METATILE(actor->z.fixed) << 7;
-    FIXED      x                   = actor->x.fixed;
-    Uint8     *metatile            = (Uint8 *)map->layers[2].metatiles;
-    Sint32     offset              = FIELD_METATILE(x) + row;
+    ACTOR        *actor            = fdActorGet(id);
+    MAP_STATE    *map              = RamHeapSlots->mapGrid;
+    Sint32        row              = FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
+    FIXED         x                = actor->x.fixed;
+    MAP_METATILE *metatile         = map->layers[2].metatiles;
+    Sint32        offset           = FIELD_METATILE(x) + row;
 
-    metatile                      += offset << 2;
-    metatile[2]                    = METATILE_BEHAVIOR_WALL;
+    metatile                      += offset;
+    metatile->collisionCode        = METATILE_BEHAVIOR_WALL;
     fdActorGet(id)->priorityFlags  = 0;
 }
 
 // A thawed puddle is water again.
 void scMarsLighthouseTowersMeltPuddle(Sint32 id)
 {
-    ACTOR     *actor     = fdActorGet(id);
-    MAP_STATE *map       = RamHeapSlots->mapGrid;
-    Sint32     row       = FIELD_METATILE(actor->z.fixed) << 7;
-    FIXED      x         = actor->x.fixed;
-    Uint8     *metatile  = (Uint8 *)map->layers[2].metatiles;
-    Sint32     offset    = FIELD_METATILE(x) + row;
+    ACTOR        *actor      = fdActorGet(id);
+    MAP_STATE    *map        = RamHeapSlots->mapGrid;
+    Sint32        row        = FIELD_METATILE(actor->z.fixed) * MAPGRID_SIZE;
+    FIXED         x          = actor->x.fixed;
+    MAP_METATILE *metatile   = map->layers[2].metatiles;
+    Sint32        offset     = FIELD_METATILE(x) + row;
 
-    metatile            += offset << 2;
-    metatile[2]          = 0;
+    metatile                += offset;
+    metatile->collisionCode  = 0;
     fdActorFlagsSet(&fdActorGet(id)->priorityFlags, ACTOR_PRIORITY_UNDERFOOT);
 }
 
@@ -1141,7 +1169,7 @@ void scMarsLighthouseTowersMeltPuddle(Sint32 id)
         {                                                                                          \
             ACTOR *actor  = fdActorGet(id);                                                        \
             actor->update = NULL;                                                                  \
-            fdActorSetSpriteColorMode(actor, 0);                                                   \
+            fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);                                 \
             fdActorSetAnimation(id, 6);                                                            \
             fdScriptClearFlag(flag);                                                               \
             scMarsLighthouseTowersMeltPuddle(id);                                                  \
@@ -1150,11 +1178,11 @@ void scMarsLighthouseTowersMeltPuddle(Sint32 id)
 
 // Felix casts Frost on the upper right puddle of the Mercury tower's pipe room: it rises into a
 // pillar of ice, unless fire is spouting onto it, which melts it at once.
-DEFINE_FROST_PUDDLE(MarsLighthouseTowersFrostUpperPuddle, FLAG_UPPER_PUDDLE_FROZEN, 2)
+DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostUpperPuddle, FLAG_UPPER_PUDDLE_FROZEN, 2)
 
 // Felix casts Frost on the centre puddle of the Mercury tower's pipe room: it rises into a pillar
 // of ice, unless fire is spouting onto it, which melts it at once.
-DEFINE_FROST_PUDDLE(MarsLighthouseTowersFrostCenterPuddle, FLAG_CENTER_PUDDLE_FROZEN, 0)
+DEFINE_FROST_PUDDLE(scMarsLighthouseTowersFrostCenterPuddle, FLAG_CENTER_PUDDLE_FROZEN, 0)
 
 // The fireball from the Mercury tower's lower urn torch melts the icebergs in its way, opening the
 // path over the black ice.
@@ -1220,17 +1248,17 @@ Sint32        scInit(void)
     Sint32              scene    = state->next;
     Sint32              entrance = state->entrance;
     HEAP_SLOTS         *heap     = RamHeapSlots;
-    Sint32              value;
+    Sint32              transition;
 
     ((FIELD_STATE *)heap->fieldState)->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
-    value = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+    transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     fdScriptSetFlag(FLAG_IN_MARS_LIGHTHOUSE);
     scFlameThrowersCreate();
     if (scene == SCENE_MARS_LIGHTHOUSE_MARS_TOWER)
     {
         fdEffectStartBlankOverlay(0);
-        ((FIELD_STATE *)heap->fieldState)->transition = value;
+        ((FIELD_STATE *)heap->fieldState)->transition = transition;
         if (entrance == MARS_LIGHTHOUSE_MARS_TOWER_FROM_MARS_LIGHTHOUSE_MARS_LEDGE
             || entrance == MARS_TOWER_FIRST_ROOMS_DOORWAY)
         {
@@ -1267,7 +1295,7 @@ Sint32        scInit(void)
     else if (scene == SCENE_MARS_LIGHTHOUSE_MERCURY_TOWER)
     {
         fdEffectStartBlankOverlay(0);
-        ((FIELD_STATE *)heap->fieldState)->transition = value;
+        ((FIELD_STATE *)heap->fieldState)->transition = transition;
         scFlameThrowersStart(MarsLighthouseTowersMercuryFlameThrowers,
                              MarsLighthouseTowersMercuryFlameStops,
                              scMarsLighthouseTowersShootFireballAtIcebergs,
@@ -1326,7 +1354,7 @@ Sint32        scInit(void)
     else if (scene == SCENE_MARS_LIGHTHOUSE_JUPITER_TOWER)
     {
         fdEffectStartBlankOverlay(0);
-        ((FIELD_STATE *)heap->fieldState)->transition = value;
+        ((FIELD_STATE *)heap->fieldState)->transition = transition;
         scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_LIT);
         scLightSpritesInitB();
         scLightSpritesSetPriority(2);
@@ -1383,7 +1411,7 @@ Sint32        scInit(void)
     else if (scene == SCENE_MARS_LIGHTHOUSE_VENUS_TOWER)
     {
         fdEffectStartBlankOverlay(0);
-        ((FIELD_STATE *)heap->fieldState)->transition = value;
+        ((FIELD_STATE *)heap->fieldState)->transition = transition;
         fdTightropeInit();
         fdTightropePlace(0, ACTOR_TIGHTROPE_NEAR_POST, ACTOR_TIGHTROPE_FAR_POST);
         fdActorGetById(ACTOR_TIGHTROPE_NEAR_POST)->sceneCount = 1;
@@ -1441,12 +1469,12 @@ extern Sint32 MarsLighthouseTowersFireballDrop[];
 
 Sint32        scPrepareMap(void)
 {
-    MAIN_ROUTINE_STATE *party;
+    MAIN_ROUTINE_STATE *state;
     Sint32              flag = FLAG_MARS_LIGHTHOUSE_THAWED;
 
-    party                    = &MainRoutineStateWork;
+    state                    = &MainRoutineStateWork;
     if (fdScriptGetFlag(flag))
-        fdMapCopyPalette(party->mapId + MARS_LIGHTHOUSE_THAWED_MAPS, (Sint32)BG_PLTT);
+        fdMapCopyPalette(state->mapId + MARS_LIGHTHOUSE_THAWED_MAPS, (Sint32)BG_PLTT);
     return 0;
 }
 
@@ -1542,9 +1570,9 @@ void scActorSetupScriptedFor(ACTOR *actor, Sint32 unused);
 
 #include "shared/flame_throwers_release_flame.c"
 
-UNUSED void scFlameThrowersSetMode(Sint16 value)
+UNUSED void scFlameThrowersSetMode(Sint16 runsDuringPsynergy)
 {
-    FLAME_THROWERS_STATE->runsDuringPsynergy = value;
+    FLAME_THROWERS_STATE->runsDuringPsynergy = runsDuringPsynergy;
 }
 
 #include "shared/beam_start.c"
@@ -1580,24 +1608,24 @@ void scMarsLighthouseTowersKnockBackIfHit(void)
 // on the fireball and is carried along with it until it stops.
 Sint32 scFireballCarryLeader(void)
 {
-    FIELD_STATE     *event = RamHeapSlots->fieldState;
+    FIELD_STATE     *state = RamHeapSlots->fieldState;
     FLAME_HIT_STATE *ride;
     ACTOR           *leader;
-    // LEFTOVER(frame): an unused local that only sizes the tick; as no local,
-    // * the tick is smaller.
+    // LEFTOVER(frame): an unused local that only sizes the stack frame; with no local, the frame is
+    // smaller.
     UNUSED Sint32    unused[3];
 
-    if (event->transitionActive == 0)
+    if (state->transitionActive == 0)
     {
-        fdScreenTransitionStart(event->transition, event->transitionFrame);
-        event->transitionActive = 1;
+        fdScreenTransitionStart(state->transition, state->transitionFrame);
+        state->transitionActive = 1;
     }
     fdScriptClearFlag(FLAG_MENU_OPEN);
-    event->psynergy  = 0;
-    event->fieldMenu = 0;
-    event->pauseMenu = 0;
-    event->aButton   = 0;
-    event->encounter = 0;
+    state->psynergy  = 0;
+    state->fieldMenu = 0;
+    state->pauseMenu = 0;
+    state->aButton   = 0;
+    state->encounter = 0;
     // UB: gmPartyTakeFallDamage takes no arguments and returns nothing; it is called with two
     // through an int-returning type.
 #if FIX_FUNCTION_SIGNATURES
@@ -1635,7 +1663,7 @@ Sint32 scFireballCarryLeader(void)
     }
     scFieldScriptWait(30);
     leader->update = NULL;
-    fdActorSetSpriteColorMode(leader, 0);
+    fdActorSetSpriteColorMode(leader, SPRITE_COLOR_NORMAL);
     ride->active = 0;
 #if FIX_FUNCTION_SIGNATURES
     return 0;
@@ -1743,22 +1771,22 @@ extern Sint8  PushRectangles[][4];
 
 // Sets the metatile behavior of a rectangle of one layer's metatiles.
 void scMapGridFillCollisionRectangle(
-    Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value)
+    Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 collisionCode)
 {
-    MAP_STATE *map       = RamHeapSlots->mapGrid;
-    Uint8     *metatiles = (Uint8 *)map->layers[layer].metatiles;
-    Uint32     row;
-    Uint32     column;
+    MAP_STATE    *map       = RamHeapSlots->mapGrid;
+    MAP_METATILE *metatiles = map->layers[layer].metatiles;
+    Uint32        row;
+    Uint32        column;
 
-    metatiles += (x + (z << 7)) << 2;
+    metatiles += x + z * MAPGRID_SIZE;
     for (row = 0; row < height; row++)
     {
-        Uint8 *metatile = metatiles + (row << 9);
+        MAP_METATILE *metatile = metatiles + row * MAPGRID_SIZE;
 
         for (column = 0; column < width; column++)
         {
-            metatile[2]  = value;
-            metatile    += 4;
+            metatile->collisionCode = collisionCode;
+            metatile++;
         }
     }
 }
@@ -1946,7 +1974,7 @@ Sint16 MarsLighthouseTowersStatueFlameThrowers[] = {
 #include "shared/debris_script.c"
 
 // As DebrisScript, two ticks later.
-Uint32 MarsLighthouseTowersRubbleScriptB[] = {
+Uint32 MarsLighthouseTowersLateRubbleScript[] = {
     SC_WAIT(42),
     SC_LABEL(1),
     SC_SET(SW_SPRITE_KIND, ACTOR_SPRITE_NONE),
@@ -2355,12 +2383,14 @@ LATE_DATA CUE MarsLighthouseTowersCues[] = {
 
 // Each tower's cues.
 LATE_DATA CUE MarsLighthouseTowersVenusTowerCues[] = {
-    {STEP_CUE_WALKING, 30, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersJumpGapOrPushStone)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), 31, CONDITION_ALWAYS,
+    {STEP_CUE_WALKING, STEP_CUE_LEDGE, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseTowersJumpGapOrPushStone)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), STEP_CUE_WEST_GAP, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersJumpGap)},
-    {STEP_CUE_WALKING, 31, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersPushStoneAlongLedge)},
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, 5},
+    {STEP_CUE_WALKING, STEP_CUE_WEST_GAP, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseTowersPushStoneAlongLedge)},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_VENUS_LEDGE},
+    {CUE_EXIT, 5, CONDITION_ALWAYS, MARS_LIGHTHOUSE_VENUS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, 6},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 8, CONDITION_ALWAYS, 8},
@@ -2387,7 +2417,7 @@ LATE_DATA CUE MarsLighthouseTowersVenusTowerCues[] = {
      MARS_LIGHTHOUSE_TOWERS_FILL_GAPS_WITH_STONES},
     {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_THIRD_STONE, CONDITION_ALWAYS,
      MARS_LIGHTHOUSE_TOWERS_FILL_GAPS_WITH_STONES},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), 33, FLAG_VENUS_STATUE_PUSHED_OFF_LEDGE,
+    {STEP_CUE_WALKING_INTO(FACING_EAST), STEP_CUE_STATUE_LEDGE, FLAG_VENUS_STATUE_PUSHED_OFF_LEDGE,
      SCRIPT_REF(scMarsLighthouseTowersPushVenusStatueOffLedge)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PUSHED_STATUE, FLAG_VENUS_STATUE_PUSHED_OFF_LEDGE,
      SCRIPT_REF(scMarsLighthouseTowersMoveVenusStatueOffLedge)},
@@ -2418,21 +2448,23 @@ LATE_DATA CUE MarsLighthouseTowersVenusTowerCues[] = {
 };
 
 LATE_DATA CUE MarsLighthouseTowersMarsTowerCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, 4},
-    {CUE_STEP, 33, FLAG_BUTTON_PRESSED, SCRIPT_REF(scMarsLighthouseTowersPressButton)},
-    {STEP_CUE_WALKING, 30, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersPushPipe)},
-    {CUE_STEP, 30, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersKnockBackIfHit)},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_MARS_LEDGE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, MARS_TOWER_FIRST_ROOMS_DOORWAY},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, MARS_TOWER_PIPE_ROOM_DOORWAY},
+    {CUE_EXIT, 4, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MARS_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
+    {CUE_STEP, STEP_CUE_BUTTON, FLAG_BUTTON_PRESSED, SCRIPT_REF(scMarsLighthouseTowersPressButton)},
+    {STEP_CUE_WALKING, STEP_CUE_MARS_PIPES, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseTowersPushPipe)},
+    {CUE_STEP, STEP_CUE_MARS_PIPES, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseTowersKnockBackIfHit)},
     {CUE_STEP, STEP_CUE_FLAME_HIT, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderKnockBack)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PIPE_STATUE, CONDITION_ALWAYS, 0},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS), 20, FLAG_WEST_WALL_BURST,
-     SCRIPT_REF(scMarsLighthouseTowersBurstWestWall)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS), 21, FLAG_EAST_WALL_BURST,
-     SCRIPT_REF(scMarsLighthouseTowersBurstEastWall)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS), 22, FLAG_CENTER_WALL_BURST,
-     SCRIPT_REF(scMarsLighthouseTowersBurstCenterWall)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS), METATILE_WEST_WALL,
+     FLAG_WEST_WALL_BURST, SCRIPT_REF(scMarsLighthouseTowersBurstWestWall)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS), METATILE_EAST_WALL,
+     FLAG_EAST_WALL_BURST, SCRIPT_REF(scMarsLighthouseTowersBurstEastWall)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_BURST, PSYNERGY_PHASE_ACTS), METATILE_CENTER_WALL,
+     FLAG_CENTER_WALL_BURST, SCRIPT_REF(scMarsLighthouseTowersBurstCenterWall)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_MARS_TORCH,
      CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersStartBlazeOnTorch)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_HITS), ACTOR_WALL_TORCH,
@@ -2443,35 +2475,48 @@ LATE_DATA CUE MarsLighthouseTowersMarsTowerCues[] = {
 };
 
 LATE_DATA CUE MarsLighthouseTowersJupiterTowerCues[] = {
-    {CUE_STEP, 20, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersFallIntoHole)},
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
-    {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 2, CONDITION_ALWAYS,
+    {CUE_STEP, STEP_CUE_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersFallIntoHole)},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_JUPITER_LEDGE},
+    {CUE_EXIT, 15, CONDITION_ALWAYS, MARS_LIGHTHOUSE_JUPITER_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
+    {CUE_EXIT, 16, CONDITION_ALWAYS, JUPITER_TOWER_THROUGH_HOLE},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_FIRST_HALL_WEST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnFirstHallWestCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 3, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_CORRIDOR_FOOT_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnCorridorFootCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 4, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_FIRST_HALL_EAST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnFirstHallEastCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 5, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_NARROW_ROOM_FIRST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnNarrowRoomFirstCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 6, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_CORRIDOR_HEAD_EAST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnCorridorHeadEastCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 7, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_CORRIDOR_HEAD_WEST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnCorridorHeadWestCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 8, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_BIG_ROOM_RAISED_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnBigRoomRaisedCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 9, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_TWO_CIRCLE_ROOM_FIRST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnTwoCircleRoomFirstCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 10, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_TWO_CIRCLE_ROOM_SECOND_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnTwoCircleRoomSecondCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 11, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_BIG_ROOM_EAST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnBigRoomEastCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 12, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_NARROW_ROOM_SECOND_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnNarrowRoomSecondCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 13, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_BIG_ROOM_WEST_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnBigRoomWestCircle)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS), 14, CONDITION_ALWAYS,
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
+     CYCLONE_FROM_CARVED_DRAGON_CIRCLE, CONDITION_ALWAYS,
      SCRIPT_REF(scMarsLighthouseTowersCycloneOnCarvedDragonCircle)},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_DROPPING_BLOCK, FLAG_BLOCK_DROPPED,
      SCRIPT_REF(scMarsLighthouseTowersDropBlock)},
@@ -2483,22 +2528,27 @@ LATE_DATA CUE MarsLighthouseTowersJupiterTowerCues[] = {
      SCRIPT_REF(scMarsLighthouseTowersHideSteppingStones)},
     {CUE_STEP, STEP_CUE_FLAME_HIT, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderKnockBack)},
     {CUE_STEP, STEP_CUE_FIREBALL_HIT, CONDITION_ALWAYS, SCRIPT_REF(scFireballCarryLeader)},
-    {CUE_STEP, 14, CONDITION_ALWAYS, SCRIPT_REF(scFireballCarryLeaderIfHit)},
+    // The fireball dropped from the torch above lands on the circle under the great carved dragon.
+    {CUE_STEP, CYCLONE_FROM_CARVED_DRAGON_CIRCLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scFireballCarryLeaderIfHit)},
     {CUE_TABLE_END},
 };
 
 LATE_DATA CUE MarsLighthouseTowersMercuryTowerCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT, 1, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_MERCURY_LEDGE},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, MERCURY_TOWER_PIPE_HALL_DOORWAY},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS,
+     MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 4, CONDITION_ALWAYS, 4},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 5, CONDITION_ALWAYS, 5},
     {CUE_EXIT, 6, CONDITION_ALWAYS, 6},
     {CUE_EXIT | EXIT_STYLE_HIDDEN_LAYER, 7, CONDITION_ALWAYS, 7},
-    {CUE_EXIT, 8, CONDITION_ALWAYS, 8},
-    {CUE_STEP, 30, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderSlideOnIce)},
-    {STEP_CUE_WALKING, 33, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersPushPipeOrJump)},
-    {CUE_STEP, 33, CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersKnockBackIfHit)},
+    {CUE_EXIT, 8, CONDITION_ALWAYS, MARS_LIGHTHOUSE_MERCURY_TOWER_TO_MARS_LIGHTHOUSE_BEACON_LEDGE},
+    {CUE_STEP, STEP_CUE_BLACK_ICE, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderSlideOnIce)},
+    {STEP_CUE_WALKING, STEP_CUE_MERCURY_PIPES, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseTowersPushPipeOrJump)},
+    {CUE_STEP, STEP_CUE_MERCURY_PIPES, CONDITION_ALWAYS,
+     SCRIPT_REF(scMarsLighthouseTowersKnockBackIfHit)},
     {CUE_STEP, STEP_CUE_FLAME_HIT, CONDITION_ALWAYS, SCRIPT_REF(fdLeaderKnockBack)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_MERCURY_TORCH,
      CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersStartBlazeOnTorch)},
@@ -2507,9 +2557,9 @@ LATE_DATA CUE MarsLighthouseTowersMercuryTowerCues[] = {
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_BLAZE, PSYNERGY_PHASE_AFTER_END), ACTOR_MERCURY_FLAME_THROWER,
      CONDITION_ALWAYS, SCRIPT_REF(scMarsLighthouseTowersWatchFlameThrower)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_UPPER_PUDDLE, FLAG_UPPER_PUDDLE_FROZEN,
-     SCRIPT_REF(MarsLighthouseTowersFrostUpperPuddle)},
+     SCRIPT_REF(scMarsLighthouseTowersFrostUpperPuddle)},
     {PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_CENTER_PUDDLE, FLAG_CENTER_PUDDLE_FROZEN,
-     SCRIPT_REF(MarsLighthouseTowersFrostCenterPuddle)},
+     SCRIPT_REF(scMarsLighthouseTowersFrostCenterPuddle)},
     {CUE_TABLE_END},
 };
 

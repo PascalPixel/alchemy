@@ -1,6 +1,13 @@
 // Messages copied out as strings, the message arguments, closing windows, a message's flash, the
 // story crawl's text, the symbol decoder and the portrait windows. Part of window.c.
 
+// The message decoder's ARM code, run from a RAM copy, and its size.
+extern const Uint8       TextDecodeSymbolCode[];
+extern Uint8             TextDecodeSymbolCodeSize[];
+// Each decoding context's Huffman tree and its symbols, two pointers a row: a message's previous
+// symbol picks the row.
+extern const void *const TextMessageContexts[][2];
+
 // A capacity no message reaches: the largest Sint32.
 #define MESSAGE_CAPACITY_UNLIMITED ((Uint32)-1 >> 1)
 
@@ -41,12 +48,9 @@ Sint32 mnMessageCopyExpanded(Sint32 msg, Uint16 *dest, Uint32 capacity)
 #    define DECODE_EUROPEAN
 #endif
 
-extern const Uint8 TextDecodeSymbolCode[];
-extern Uint8       TextDecodeSymbolCodeSize[];
-
 // Decodes message into text as a zero-terminated string of 16-bit codes, with at most capacity
 // entries, keeping style codes with their operands.
-void               mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
+void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
 {
     TEXT_READER reader;
     void       *original;
@@ -305,16 +309,16 @@ Uint32 mnMessageArgumentLookup(Uint32 kind, Uint32 clear)
 // L or R is held.
 Bool mnTextCheckPauseSkipped(MESSAGE *msg)
 {
-    WIN_STATE *state      = WINDOW_STATE;
-    Bool       cancelKeys = FALSE;
+    WIN_STATE *state   = WINDOW_STATE;
+    Bool       skipped = FALSE;
 
     if (state->waitingForSound != 0 && sySoundGetBGMRestoreDelayStub() == 0)
-        cancelKeys = TRUE;
+        skipped = TRUE;
     if (PerWork.data & (KEY_A | KEY_B | KEYS_SHOULDERS))
-        cancelKeys = TRUE;
+        skipped = TRUE;
     if (PerWork.data & KEY_B)
-        cancelKeys = TRUE;
-    if (cancelKeys)
+        skipped = TRUE;
+    if (skipped)
     {
         msg->countdown = 0;
         return TRUE;
@@ -327,27 +331,27 @@ Bool mnTextCheckPauseSkipped(MESSAGE *msg)
 // countdown runs down (MessageSpeedHeldPageDelays); while it is up the countdown stays at 2.
 Bool mnTextCheckTextDismissed(MESSAGE *msg)
 {
-    WIN_STATE *state      = WINDOW_STATE;
-    Bool       cancelKeys = FALSE;
+    WIN_STATE *state     = WINDOW_STATE;
+    Bool       dismissed = FALSE;
     Uint32     pressedKeys;
 
     if (state->waitingForSound != 0 && sySoundGetBGMRestoreDelayStub() == 0)
-        cancelKeys = TRUE;
+        dismissed = TRUE;
     pressedKeys = PerWork.push;
     if (state->mindRead != 0)
         pressedKeys = PerWork.pendingPush;
     if (pressedKeys & (KEY_A | KEY_B | KEYS_SHOULDERS))
-        cancelKeys = TRUE;
+        dismissed = TRUE;
     if (PerWork.data & KEY_B)
     {
         if (msg->countdown == 1)
-            cancelKeys = TRUE;
+            dismissed = TRUE;
     }
     else
     {
         msg->countdown = 2;
     }
-    if (cancelKeys)
+    if (dismissed)
     {
         msg->countdown = 0;
         return TRUE;
@@ -379,8 +383,9 @@ void mnMessageCloseFinishedWindows(void)
     sySynch(10);
 }
 
-// Shows a message centred across the screen and in its top 15 rows (yOffset tiles lower) and waits
-// until it is typed out, then closes it, in the window mode (CENTERED_MESSAGE_) gives.
+// Shows message `msg` centred across the screen and in its top 15 rows (`yOffset` tiles lower),
+// waits until it is typed out, then closes it: in a window, or with CENTERED_MESSAGE_BARE as bare
+// text in a window of no size.
 void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
 {
     WIN_STATE *state;
@@ -406,8 +411,8 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
         else
         {
             window         = mnWindowCreate(x, y, 0, 0, WINDOW_FLAG_INSTANT);
-            window->width  = mode;
-            window->height = mode;
+            window->width  = 0;
+            window->height = 0;
         }
         if (mnMessageStart(window, entryIndex, 0, 0, 0, 0) == 0)
             mnWindowClose(window, 1);
@@ -556,7 +561,7 @@ Sint32 mnTextDrawMessageToCanvas(Sint32 msg, Uint8 *canvas)
     Uint16    *text;
     Uint32     code;
 
-    state->textBufEnd = x;
+    state->textBufEnd = 0;
     entry             = mnMessageDecode(msg, 0);
     mnTextMeasureDecoded(entry, (Uint32 *)&width, (Uint32 *)&height, 0);
     text = &state->textBuf[entry];
@@ -644,15 +649,11 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
     syHeapRelease(routine);
 }
 
-// Each decoding context's Huffman tree and its symbols, two pointers a row: a message's previous
-// symbol picks the row.
-extern const void *const TextMessageContexts[][2];
-
 // Unused: the symbol decoder in C, as the copy run from RAM (TextDecodeSymbolCode) decodes.
 // Messages are Huffman coded with one tree per previous symbol: the previous code picks the tree,
 // the message's bits walk it to a leaf, and the leaf's 12-bit symbol is returned and becomes the
 // next context. reader->bytes keeps the byte the bits are read from between calls.
-UNUSED Sint32            mnTextDecodeSymbolInC(TEXT_READER *reader)
+UNUSED Sint32 mnTextDecodeSymbolInC(TEXT_READER *reader)
 {
     Uint32       code;
     Uint32       contextBank;
@@ -673,8 +674,7 @@ UNUSED Sint32            mnTextDecodeSymbolInC(TEXT_READER *reader)
     textBits     = reader->bits;
     treeBits     = 1;
     // The previous code's high bits pick the bank, its low byte the tree. The tree runs forwards
-    // from base; its leaves' symbols run backwards from base
-    // - 1.
+    // from base; its leaves' symbols run backwards from base - 1.
     contextBank  = code >> 8;
     code        &= SYMBOL_TREE_MASK;
     base         = TextMessageContexts[contextBank][0];
@@ -728,8 +728,8 @@ UNUSED Sint32            mnTextDecodeSymbolInC(TEXT_READER *reader)
             }
         } while (depth >= 0);
     }
-    // The leaf's symbol is the rank-th 12-bit entry, three nibbles each, packed backwards from base
-    // - 1: an even rank starts on a byte, an odd one in the middle of one.
+    // The leaf's symbol is the rank-th 12-bit entry, three nibbles each, packed backwards from
+    // base - 1: an even rank starts on a byte, an odd one in the middle of one.
     index = rank * 3;
     if (((index * 4) & 7) == 0)
     {

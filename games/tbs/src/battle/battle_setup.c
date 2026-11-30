@@ -321,8 +321,9 @@ DJINN_RECOVERY_TABLE *btSummonUpdateAvailability(void)
         }
     }
 
-    // Each summon the party holds enough Djinn of every element for, the element counter reused for
-    // the summon id; the inner loop stops at the first element whose requirement is not met.
+    // Each summon the party holds enough Djinn of every element for; the inner loop stops at the
+    // first element whose requirement is not met.
+    // FAKEMATCH(temporary): the summon id held in element; as a summonId of its own.
     for (element = 0; element < SUMMON_MASK_BITS; element++)
     {
         const SUMMON_DEFINITION *summon = gmSummonDefinitionGetNearStub(element);

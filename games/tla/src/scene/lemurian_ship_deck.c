@@ -1,4 +1,4 @@
-// The Lemurian ship, in two scenes: the East Indra Shore, where the ship lies moored below the
+// The Lemurian Ship, in two scenes: the East Indra Shore, where the ship lies moored below the
 // cliffs (SceneIdLemurianShipMainDeck), and its deck at the tiller once it sails
 // (SceneIdLemurianShipTiller).
 //
@@ -26,8 +26,10 @@
 #include "field/actor_script.h"
 #include "text/msg_ids.h"
 
-Sint32 LemurianShipDeckBobPhase   BSS_DATA; // angle, TRIG_TURN / 128 a tick
-Sint32 LemurianShipDeckWaveScroll BSS_DATA; // 16.16 pixels, to 32
+// How far the deck's bob has come round, an angle that turns TRIG_TURN / 128 a tick.
+Sint32 LemurianShipDeckBobPhase   BSS_DATA;
+// How far the waves have scrolled, in 16.16 pixels, back to 0 at 32.
+Sint32 LemurianShipDeckWaveScroll BSS_DATA;
 
 const SCENE_ENTRANCE             *scGetEntrances(void)
 {
@@ -44,17 +46,17 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// The deck's actors, by the rows of both of its actor placement tables; Jenna's, Sheba's and Piers'
-// rows go to their party slots.
+// The deck's actors, by the rows of both of its actor placement tables; Jenna's, Sheba's and
+// Piers's rows go to their party slots.
 enum
 {
-    // SPRITE_PUDDLE, on the path west of the ship
+    // The puddle on the path west of the ship.
     ACTOR_PUDDLE = ACTOR_FIRST_PLACED,
     ACTOR_KRADEN
 };
 
-// The shore's metatiles, as map.txt has them; the cabin door's step metatiles are the exit to the
-// cabins and leave by it.
+// The shore's metatile behaviors that run its scripts; the cabin door's step metatiles take the
+// number of the exit to the cabins and leave by it.
 typedef enum LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR
 {
     // The head of the sandy path down to the shore, metatiles (14, 4) to (19, 4).
@@ -71,8 +73,9 @@ typedef enum LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_BESIDE_EAST_OF_DOOR
 } LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR;
 
-#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP_00 // Frost froze the path's puddle
-// Piers opened it this visit
+// Frost froze the path's puddle.
+#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP_00
+// Piers opened the cabin door on this visit.
 #define FLAG_CABIN_DOOR_OPEN                  FLAG_SCENE_TEMP_01
 // Felix's first and second steps east of the cabin door, while Kraden waits.
 #define FLAG_FIRST_STEP_EAST_OF_DOOR          FLAG_SCENE_TEMP_10
@@ -104,7 +107,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // opened it: he steps into the doorway and the screen closes on the cabins below. Before then
 // nothing happens.
 //
-// If the door is not yet open on this visit (`FLAG_CABIN_DOOR_OPEN`), it swings open first. Every
+// If the door is not yet open on this visit (FLAG_CABIN_DOOR_OPEN), it swings open first. Every
 // placed actor stops where it is.
 void scLemurianShipDeckEnterCabin(void)
 {
@@ -181,10 +184,10 @@ void scLemurianShipDeckTryHeldDoor(void)
     }
 
 // An event: turns the surf's colours round by one.
-DEFINE_ROTATE_PALETTE_COLORS(LemurianShipDeckRotateSurfColors, SURF_LAST_COLOR, SURF_FIRST_COLOR)
+DEFINE_ROTATE_PALETTE_COLORS(scLemurianShipDeckRotateSurfColors, SURF_LAST_COLOR, SURF_FIRST_COLOR)
 
 // An event: turns the blues of the band along the hull round by one.
-DEFINE_ROTATE_PALETTE_COLORS(LemurianShipDeckRotateHullBandColors,
+DEFINE_ROTATE_PALETTE_COLORS(scLemurianShipDeckRotateHullBandColors,
                              HULL_BAND_LAST_COLOR,
                              HULL_BAND_FIRST_COLOR)
 
@@ -209,7 +212,7 @@ void scLemurianShipDeckShowArrival(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
-    scFieldSetTickEvent(LemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
     fdScriptWaitTransitionTicks();
     scFieldScriptWait(60);
     fdTilesetAnimationResume(HULL_BAND_FIRST_ANIMATION);
@@ -246,16 +249,11 @@ void scLemurianShipDeckBobDeck(void)
 }
 
 extern Sint32      LemurianShipDeckJennaLooksAround[];
-
 extern Sint32      LemurianShipDeckShebaLooksAround[];
-
 extern Sint32      LemurianShipDeckKradenLooksAround[];
-
 extern Sint16      LemurianShipDeckPuddles[];
-
 extern Uint32      LemurianShipDeckSparkleFades[];
 extern Sint32      LemurianShipDeckReturnToShipScript[];
-
 extern Sint32      LemurianShipDeckReachPiersShipScript[];
 extern Uint32      LemurianShipDeckSplashFades[];
 
@@ -559,8 +557,8 @@ void scLemurianShipDeckHoldOnToTiller(void)
 void scLemurianShipDeckSetUpTillerDeck(void)
 {
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    scFieldSetTickEvent(LemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
-    scFieldSetTickEvent(LemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scLemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_WORLD_MAP_C)
         scLemurianShipDeckTakeTheTiller();
     if (MainRoutineStateWork.entrance == LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS)
@@ -583,11 +581,11 @@ Sint32 scInit(void)
             ACTOR_PRIORITY_IGNORES_RISES;
         fdActorSetAnimation(ACTOR_PUDDLE, PUDDLE_ANIMATION_PUDDLE);
         fdFlagBlockPlaceAll(LemurianShipDeckPuddles);
-        scFieldSetTickEvent(LemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
+        scFieldSetTickEvent(scLemurianShipDeckRotateSurfColors, EVENT_PASS_TICK);
         if (MainRoutineStateWork.entrance == MAIN_DECK_ARRIVAL_ENTRANCE)
             scLemurianShipDeckShowArrival();
         else
-            scFieldSetTickEvent(LemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
+            scFieldSetTickEvent(scLemurianShipDeckRotateHullBandColors, EVENT_PASS_TICK);
     }
     return 0;
 }
@@ -611,7 +609,7 @@ Sint32 scPrepareMap(void)
 // answers whether it could have drifted here; either way they agree they cannot sail it without the
 // orb Saturos had.
 //
-// Coming later, after the ceremony, only marks the ship seen (`FLAG_MENARDIS_SHIP_SEEN`).
+// Coming later, after the ceremony, only marks the ship seen (FLAG_MENARDIS_SHIP_SEEN).
 void scLemurianShipDeckSightMenardisShip(void)
 {
     Sint32 answer;
@@ -747,6 +745,10 @@ void scLemurianShipDeckFreezePuddle(void)
 // A step counts only after Felix has stepped beside those metatiles
 // (scLemurianShipDeckStepBesideEastOfDoor). The scene's temporary flags count the steps, and
 // FLAG_KRADEN_WENT_TO_FIND_A_SHIP ends it for good.
+//
+// XXX: which of the deck's metatiles are these, given as (72, 25) and (72, 26) when the cabin door
+// is at (22, 25) and Kraden walks out to (26, 26); a render of the shore with them marked would
+// settle it.
 void scLemurianShipDeckKradenGoesToFindShip(void)
 {
     ACTOR *actor;

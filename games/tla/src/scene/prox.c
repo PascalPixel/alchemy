@@ -220,8 +220,7 @@ void scProxMoldJoins(void)
 }
 
 // Felix talks to the Mercury Djinni in the upper house, the one Puelle's warrior comes out of, and
-// it joins the party. The walkthrough lists it as a Djinni from the first game that the player
-// never caught there.
+// it joins the party.
 void scProxMercuryDjinniJoins(void)
 {
     fdDjinnJoinParty(
@@ -340,12 +339,24 @@ void               scProxSmokeFromChimneys(void);
 #define CHASE_LEADER_RANGE   32
 #define CHASE_STOP_RANGE     11
 
-// Runs a child at its target while it is near and ahead, and says whether it is chasing.
+// The child each child at chase runs after, kept in its timer.
+#define CHASE_QUARRY(actor)  ((actor)->timer)
+
+enum
+{
+    CHASES_TRAINING_CHILD,
+    CHASES_PLAYING_CHILD,
+    CHASES_CHILD_WHO_MISSES_RUNNING
+};
+
+// A child at chase stands still once its target is within `range` and ahead of it (or always, with
+// `force`), until the leader has pushed against it long enough; otherwise it runs on. Returns 1
+// while it stands, and while it is being talked to.
 Sint32 scProxChaseTarget(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
 {
     Sint32  result = 0;
     Sint32 *targetPos;
-    Sint32 *objectPos;
+    Sint32 *actorPos;
 
     // A child being talked to holds still.
     if (actor->sceneByte != 0)
@@ -354,10 +365,10 @@ Sint32 scProxChaseTarget(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force
         return 1;
     }
     targetPos = &target->x.fixed;
-    objectPos = &actor->x.fixed;
-    if (scPosDistance(targetPos, objectPos) < range || force != 0)
+    actorPos  = &actor->x.fixed;
+    if (scPosDistance(targetPos, actorPos) < range || force != 0)
     {
-        Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed, *targetPos - *objectPos);
+        Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed, *targetPos - *actorPos);
         Uint32 left   = (angle - FACING_STEP) & HEADING_SECTOR_MASK;
         Uint32 right  = (angle + FACING_STEP) & HEADING_SECTOR_MASK;
         Uint32 ahead  = angle & HEADING_SECTOR_MASK;
@@ -392,30 +403,31 @@ Sint32 scProxPlayChase(ACTOR *actor)
 {
     WIN_STATE   *window = (WIN_STATE *)RamHeapSlots->windowState;
     FIELD_STATE *state  = RamHeapSlots->fieldState;
-    Bool         flag   = FALSE;
+    Bool         force  = FALSE;
     ACTOR       *target;
 
 #if CHILDREN_WALK_ON_WHEN_TOUCHING_LEADER
     target = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (scPosDistance(&target->x.fixed, &actor->x.fixed) <= CHASE_STOP_RANGE)
     {
-        actor->paused = flag;
+        actor->paused = force;
         fdActorSelectAnimation(actor, ANIM_WALK);
         return 0;
     }
 #endif
-    if (actor->timer == 0)
+    if (CHASE_QUARRY(actor) == CHASES_TRAINING_CHILD)
         target = fdActorGet(ACTOR_TRAINING_CHILD);
-    else if (actor->timer == 1)
+    else if (CHASE_QUARRY(actor) == CHASES_PLAYING_CHILD)
         target = fdActorGet(ACTOR_PLAYING_CHILD);
     else
         target = fdActorGet(ACTOR_CHILD_WHO_MISSES_RUNNING);
     if (scProxChaseTarget(actor, target, CHASE_CHILD_RANGE, 0) == 0)
     {
         target = fdActorGet(MainRoutineStateWork.leaderActorId);
-        if ((state->talk != 0 || window->mindRead != 0) && (actor->timer & 2))
-            flag = TRUE;
-        scProxChaseTarget(actor, target, CHASE_LEADER_RANGE, flag);
+        // While the leader talks or reads minds, the child chasing the girl holds still before him.
+        if ((state->talk != 0 || window->mindRead != 0) && (CHASE_QUARRY(actor) & 2))
+            force = TRUE;
+        scProxChaseTarget(actor, target, CHASE_LEADER_RANGE, force);
     }
     return 0;
 }
@@ -539,7 +551,6 @@ enum
 // him, or after the ending how the earthquake shook the inn when the beacon was lit.
 void scProxTalkToInnkeeper(void)
 {
-
     if (scLeaderIsFacingNorth())
     {
         mnInnCheckIn(PROX_INN, ACTOR_INNKEEPER);
@@ -567,7 +578,6 @@ void scProxTalkToInnkeeper(void)
 // grandmother always knew he would return.
 void scProxTalkToShopkeeper(void)
 {
-
     if (scLeaderIsFacingNorth())
     {
         mnShopRun(SHOP_PROX, ACTOR_SHOPKEEPER);
@@ -595,7 +605,6 @@ void scProxTalkToShopkeeper(void)
 // the ending fears for Weyard.
 void scProxTalkToHealer(void)
 {
-
     if (scLeaderIsFacingNorth())
     {
         mnSanctumRun(ACTOR_HEALER);
@@ -632,13 +641,14 @@ void scProxTalkToPlayingChild(void)
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_PLAYING_CHILD, MainRoutineStateWork.leaderActorId, 0);
+        // "Weeee! What fun! Now that it's stopped snowing, we can go outside and..."
         scFieldScriptSetMessageId((Sint32)MsgProxWeeeeWhatFunNow);
     }
     else
     {
+        // "Now that the lighthouse is lit, we don't have to play in that stupid..."
         scFieldScriptSetMessageId((Sint32)MsgProxNowThatLighthouseIsLit);
     }
-    // "Now that the lighthouse is lit, we don't have to play in that stupid..."
     fdScriptShowMessage(ACTOR_PLAYING_CHILD, 0);
     if (state->psynergy == 0)
         actor->facing = angle;
@@ -661,13 +671,14 @@ void scProxTalkToChildWhoMissesRunning(void)
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_CHILD_WHO_MISSES_RUNNING, MainRoutineStateWork.leaderActorId, 0);
+        // "I miss running around outside. It's been so cold, I can't even work..."
         scFieldScriptSetMessageId((Sint32)MsgProxIMissRunningAroundOutside);
     }
     else
     {
+        // "That blizzard was unreal, but it's gone now, and the weather's..."
         scFieldScriptSetMessageId((Sint32)MsgProxThatBlizzardWasUnreal);
     }
-    // "That blizzard was unreal, but it's gone now, and the weather's..."
     fdScriptShowMessage(ACTOR_CHILD_WHO_MISSES_RUNNING, 0);
     if (state->psynergy == 0)
         actor->facing = angle;
@@ -690,13 +701,14 @@ void scProxTalkToTrainingChild(void)
     if (state->psynergy == 0)
     {
         fdActorFaceActor(ACTOR_TRAINING_CHILD, MainRoutineStateWork.leaderActorId, 0);
+        // "If I'm going to be a great warrior, like Felix, I'm gonna have to..."
         scFieldScriptSetMessageId((Sint32)MsgProxIfImGoing);
     }
     else
     {
+        // "You get more exercise running in the snow, because it's a lot harder..."
         scFieldScriptSetMessageId((Sint32)MsgProxYouGetMoreExerciseRunning);
     }
-    // "You get more exercise running in the snow, because it's a lot harder..."
     fdScriptShowMessage(ACTOR_TRAINING_CHILD, 0);
     if (state->psynergy == 0)
         actor->facing = angle;
@@ -851,7 +863,7 @@ void scProxDecideToGoToLighthouse(void)
     fdActorShowEmote(ACTOR_PUELLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_WEST);
     fdActorSetAnimation(ACTOR_ELDER, 4);
-    // "If Agatio and Karst cannot do the event, how can you, a single man..."
+    // "If Agatio and Karst cannot do the task, how can you, a single man..."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorSetAttachedEffect(ACTOR_PUELLE, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorFaceDirection(ACTOR_VILLAGER_GUARDING_THE_ROAD, FACING_WEST, 0);
@@ -889,8 +901,8 @@ extern Sint32 ProxIsaacStepsUpToPuelle[];
 void          scProxMeetPuelle(void)
 {
     Uint32 i;
-    Sint32 result;
-    Sint32 owner;
+    Sint32 answer;
+    Sint32 leader;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1059,18 +1071,18 @@ void          scProxMeetPuelle(void)
     // "You think we can do it?" Yes: "I agree, Felix..."; No: "Felix, what are you thinking?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
-    result = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
-    owner  = MainRoutineStateWork.leaderActorId;
-    if (result == 0)
+    answer = scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
+    leader = MainRoutineStateWork.leaderActorId;
+    if (answer == 0)
     {
-        fdActorWaitForAnimationChange(owner);
+        fdActorWaitForAnimationChange(leader);
         // "I agree, Felix..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
         FieldStateWork->msg++;
     }
     else
     {
-        scFieldActorWaitForMoveById(owner);
+        scFieldActorWaitForMoveById(leader);
         FieldStateWork->msg++;
         // "Felix, what are you thinking?"
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
@@ -1089,7 +1101,7 @@ void          scProxMeetPuelle(void)
     // "They've proven themselves strong enough! I say we trust in Felix to..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     fdActorSetAnimation(ACTOR_ELDER, 3);
-    // "This is an unexpected turn of scripts, but yes, I think you can light..."
+    // "This is an unexpected turn of events, but yes, I think you can light..."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHWEST, 0);
@@ -1432,15 +1444,13 @@ void scProxComeDownStairs(Sint32 westOrSouth)
     scProxEndScript();
 }
 
-Sint32 scProxEndScript();
-
 // After the ending, the party arrives from the Mars Lighthouse in the big north-west house, where
 // Felix, Isaac and Kraden stand before Puelle and the elder. The elder thanks them for lighting the
 // beacon; talk turns to the Golden Sun forming over Mt. Aleph, and to how the beacon's Psynergy
 // saved Felix's parents. Then Jenna calls for Isaac to hurry up, Isaac asks Felix whether to tell
 // her they are leaving now, a child runs out of the house, and Isaac and Kraden take their leave
 // and rejoin Felix.
-void   scProxGiveThanksForBeacon(void)
+void scProxGiveThanksForBeacon(void)
 {
     Sint32 answer;
     ACTOR *leader;
@@ -1819,24 +1829,24 @@ Sint32 scPrepareMap(void)
 // (scProxPlayChase).
 void scProxStartPlayingChase(Sint32 actorId, Sint32 x, Sint32 z, Sint32 quarry)
 {
-    ACTOR *child     = fdActorGet(actorId);
+    ACTOR *child        = fdActorGet(actorId);
 
-    child->timer     = quarry;
-    child->sceneByte = 0;
-    child->update    = (OBJECT_UPDATE)scProxPlayChase;
+    CHASE_QUARRY(child) = quarry;
+    child->sceneByte    = 0;
+    child->update       = (OBJECT_UPDATE)scProxPlayChase;
     fdActorSetPos(actorId, x, z);
 }
 
 void scProxInitTown(void)
 {
-
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
     {
         if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
         {
-            scProxStartPlayingChase(ACTOR_PLAYING_CHILD, 536, 360, 0);
-            scProxStartPlayingChase(ACTOR_CHILD_WHO_MISSES_RUNNING, 536, 424, 1);
-            scProxStartPlayingChase(ACTOR_TRAINING_CHILD, 580, 420, 2);
+            scProxStartPlayingChase(ACTOR_PLAYING_CHILD, 536, 360, CHASES_TRAINING_CHILD);
+            scProxStartPlayingChase(ACTOR_CHILD_WHO_MISSES_RUNNING, 536, 424, CHASES_PLAYING_CHILD);
+            scProxStartPlayingChase(
+                ACTOR_TRAINING_CHILD, 580, 420, CHASES_CHILD_WHO_MISSES_RUNNING);
             sySynch(1);
             fdActorSetScript(ACTOR_PLAYING_CHILD, ProxFirstChildRuns);
             fdActorSetScript(ACTOR_CHILD_WHO_MISSES_RUNNING, ProxSecondChildRuns);
@@ -1909,7 +1919,6 @@ void scProxMatchHousesPriority(void)
 
 void scProxInitHouses(void)
 {
-
     fdEffectStartBlankOverlay(0);
     sySetTickEvent(scProxMatchHousesPriority, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == PROX_HOUSES_FROM_MARS_LIGHTHOUSE_AERIE)
@@ -1924,16 +1933,15 @@ void scProxInitHouses(void)
 // Each tick, draws two of the basements' people in front of or behind things as Felix is.
 void scProxMatchCaveHomesPriority(void)
 {
-    Sint32 variant =
+    Sint32 priority =
         ((FIELD_SPR *)fdActorGet(MainRoutineStateWork.leaderActorId)->sprite)->priority;
 
-    scFieldActorSetSpritePriority(ACTOR_VILLAGER_ON_PROXS_PURPOSE, variant);
-    scFieldActorSetSpritePriority(ACTOR_SHOPKEEPER, variant);
+    scFieldActorSetSpritePriority(ACTOR_VILLAGER_ON_PROXS_PURPOSE, priority);
+    scFieldActorSetSpritePriority(ACTOR_SHOPKEEPER, priority);
 }
 
 void scProxInitCaveHomes(void)
 {
-
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         if (MainRoutineStateWork.entrance == PROX_CAVE_HOMES_FROM_PROX_HOUSES_NORTH)
@@ -2501,11 +2509,6 @@ UNUSED void scProxStartFallingRocks(void)
 }
 
 #include "shared/rock_end_falling.c"
-
-void          scProxMoldJoins(void);
-void          scProxAskAboutIgloos(void);
-void          scProxTalkToInnkeeper(void);
-void          scProxTalkToChildWhoMissesRunning(void);
 
 extern Uint32 FieldEffectLongScript[];
 

@@ -1,24 +1,28 @@
-// The name entry screen. Part of screens.c.
+// The name entry screen, where the player names a party member on a keyboard of letters, with
+// keys to remove a letter and to finish. Part of screens.c.
 
 // The text control code that sets the colour of the text after it, from the byte that follows
 // ({text_color:N} in the message catalogs).
 #define TEXT_COLOR_COMMAND 8
 
+// A dakuten or handakuten, which joins the kana before it and is no letter of its own.
+#define IS_KANA_MARK(c)    ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
+
 // The Japanese name entry screen enters kana, whose voicing marks (dakuten and handakuten) are
 // characters of their own that join the kana before them. The other editions have no marks: in the
 // first function's place they keep one that accepts every letter, and they drop the second.
 #if LANGUAGE == LANGUAGE_JAPANESE
+extern const Uint8 NameEntryVoicedMarkRanges[];
+extern const Uint8 NameEntrySemivoicedMarkRanges[];
+
 // The keyboard's keys for the kana voicing marks (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED), as
 // its tilemap's low bytes hold them.
 #    define NAME_VOICED_KEY     254
 #    define NAME_SEMIVOICED_KEY 255
 
-extern const Uint8 NameEntryVoicedMarkRanges[];
-extern const Uint8 NameEntrySemivoicedMarkRanges[];
-
 // Returns whether `letter` may follow `prev` in a name: any character but a voicing mark may, and a
 // voicing mark only after a kana in its table of ranges (pairs of first and last kana, ended by 0).
-Bool               mnNameEntryAcceptsMark(Sint32 letter, Sint32 prev)
+Bool mnNameEntryAcceptsMark(Sint32 letter, Sint32 prev)
 {
     const Uint8 *range;
 
@@ -44,7 +48,7 @@ Sint32 mnNameEntryCountLetters(const Uint8 *name)
     count = 0;
     for (; *name != 0; name++)
     {
-        if ((Uint8)(*name - TEXT_MARK_VOICED) > TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
+        if (!IS_KANA_MARK(*name))
             count++;
     }
     return count;
@@ -214,10 +218,6 @@ void mnNameEntryDrawName(Sint32 window, Uint8 *name)
 #endif
 #define NAME_FINISH_WIDTH BY_LANGUAGE(3, 3, 4, 3, 3, 4)
 
-// A dakuten or handakuten, which joins the kana before it and is no letter of its own.
-#define IS_KANA_MARK(c)                                                                            \
-    ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
-
 #if LANGUAGE == LANGUAGE_JAPANESE
 // The Japanese keyboard's second page of letters, which Select turns to.
 extern const Uint8 NameEntryAlternateKeyboardTilemap[];
@@ -267,8 +267,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
     mnWindowDrawDividerLine(
         keyboardWindow, NAME_COMMAND_COLUMN, 0, NAME_COMMAND_COLUMN, NAME_DIVIDER_BOTTOM);
-    render->dirty = textDirty;
-    text[0]       = result;
+    render->dirty = 1;
+    text[0]       = 0;
     {
         Sint32 i;
 
@@ -317,6 +317,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         x                           = 72 + mnNameEntryCountLetters(editedName) * 10;
         mnCursorSetPosImmediateStub(&nameCaret.cursor, x, 22);
     }
+    // The key under the cursor is lit in the window's colours on light grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
@@ -378,6 +379,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             }
             else
             {
+                // Up the commands: from Finish to Remove, from Remove to the page key.
                 keyRow  = (keyRow != NAME_REMOVE_ROW - 1);
                 keyRow *= NAME_REMOVE_ROW;
             }
@@ -527,6 +529,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             Uint32 tx = keyboardWindow->x + keyColumn + 1;
             Uint8 *slot;
 
+            // A key's letter is the low byte of its tilemap entry.
             letter = ((Uint8 *)render->tilemap + ((keyboardWindow->y + keyRow + 1) << 6))[tx + tx];
             if (letter == NAME_VOICED_KEY)
                 letter = TEXT_MARK_VOICED;
@@ -601,8 +604,8 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #    endif
     mnWindowDrawDividerLine(
         keyboardWindow, NAME_COMMAND_COLUMN, 0, NAME_COMMAND_COLUMN, NAME_DIVIDER_BOTTOM);
-    render->dirty = textDirty;
-    text[0]       = result;
+    render->dirty = 1;
+    text[0]       = 0;
     {
         Sint32 i;
 
@@ -648,6 +651,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         output->sprite.oam.priority = 0;
         mnCursorSetPosImmediateStub(&nameCaret.cursor, mnTextMeasureString(editedName) + 70, 22);
     }
+    // The key under the cursor is lit in the window's colours on light grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
@@ -700,6 +704,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             }
             else
             {
+                // The two command keys take turns, up or down.
                 keyRow = (keyRow != NAME_REMOVE_ROW - 1);
                 keyRow = NAME_FINISH_ROW - keyRow;
             }
@@ -803,6 +808,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             continue;
         }
         {
+            // A key's letter is the low byte of its tilemap entry.
             Uint32 tx = keyboardWindow->x + keyColumn + 1;
             Uint32 letter =
                 ((Uint8 *)render->tilemap + ((keyboardWindow->y + keyRow + 1) << 6))[tx << 1];

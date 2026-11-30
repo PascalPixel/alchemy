@@ -262,9 +262,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptWait(48);
     fdActorJump(ACTOR_PARTY_LEADER, 6, 0);
     fdActorJump(ACTOR_GARET, 6, 20);
-    // Off screen, Menardi: "What happened?" Saturos: "Not again!" Jenna: the water's gone. Alex:
-    // without the Elemental Stars the chamber is collapsing. Kraden: is this the "terrible
-    // retribution"?
+    // Saturos's group speaks off screen.
     scSolSanctumEruptionSetPaleTint(1, 20, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 40);
     fdScriptSetMessageId(MsgSolSanctumJennaWhatHappened);
@@ -273,9 +271,13 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     // "No! Not again!"
     fdScriptShowMessage(ACTOR_SATUROS, 0);
     scSolSanctumEruptionSetPaleTint(1, 20, 0);
+    // "The water's gone!"
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 0);
+    // "Without the energy of the Elemental Stars, the chamber is collapsing!"
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 20);
+    // "Is this the 'terrible retribution' the villagers spoke of? No, this must be more of
+    // Alchemy's power!"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 0);
     fdScriptWait(40);
@@ -299,15 +301,17 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(150);
-    // Menardi: "It's over... But what was it?" Jenna: "What is that?!?" Saturos: "No!" The camera
-    // pans to the Wise One.
+    // "Whew! It's over... But what was it?"
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 20);
+    // "What is that?!?"
     fdScriptShowMessage(ACTOR_JENNA, 0);
+    // "No!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 10);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_GARET, 20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 10);
     scSolSanctumEruptionPlaceHostageGroup();
+    // The camera pans to the Wise One.
     fdCameraSetSpeed(6.4);
     fdCameraMoveTo(328, CAMERA_KEEP, 299, 1);
     fdCameraWaitForMove();
@@ -318,9 +322,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(20);
     fdScriptWait(200);
-    // Garet: "That rock... It's floating... Do you know what it is?" Yes: "Yeah, I know it's a
-    // rock, stupid!" No: someone is lifting it with Psynergy. Kraden: "Could that be... the Wise
-    // One?!?"
+    // "That rock... It's floating... Do you know what it is, Isaac?"
     fdScriptOpenMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -330,6 +332,8 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     {
         fdScriptSetMessageId(MsgSolSanctumSomeoneIsLiftingIt);
     }
+    // Yes: "Yeah, I know it's a rock, stupid!" No: "Me neither. It looks like someone is using
+    // Psynergy to lift it..."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 80);
     fdScriptSetMessageId(MsgSolSanctumKradenCouldThatBeThe);
     // "Could that be... the Wise One?!?"
@@ -344,24 +348,26 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     scSolSanctumEruptionSetPaleTint(0, 20, 60);
-    // Alex: "Such power... Incredible!" Garet: "!!!" Jenna: "Wow..."
+    // "Such power... Incredible!"
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 30);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_NORTHWEST, 40);
     scSolSanctumEruptionSetPaleTint(1, 20, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 20);
+    // "!!!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 30);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_EAST_SOUTHEAST, 40);
     scSolSanctumEruptionSetPaleTint(1, 20, 20);
     scSolSanctumEruptionSetPaleTint(0, 20, 20);
+    // "Wow..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 30);
     // Embers start to rain from the Wise One.
     scSolSanctumEruptionResetEmberEmission();
     sySetTickEvent(scSolSanctumEruptionStepEmbers, EVENT_PASS_TICK);
     sySetTickEvent(scSolSanctumEruptionUpdateEmberFrequency, EVENT_PASS_TICK);
     fdScriptWait(240);
-    // Saturos: "It must be the guardian of the Elemental Stars!" The camera moves to his group, all
-    // facing west.
+    // "It must be the guardian of the Elemental Stars!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 30);
+    // The camera moves to his group, all facing west.
     scSolSanctumEruptionPlaceHostageGroup();
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_WEST, 0);
@@ -376,35 +382,40 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
     fdScriptWait(20);
-    // Felix: they should escape while they can. Menardi: not without the Mars Star. Alex sides with
-    // Felix, and Saturos agrees to leave it.
+    // "This doesn't look good... Maybe we should just escape while we can."
     fdScriptShowMessage(ACTOR_FELIX, 0);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
+    // "But we need the Mars Star. We can't leave it behind!"
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 10);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "I agree with Felix. We're no match for the guardian."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 20);
     fdActorFaceEachOther(ACTOR_SATUROS, ACTOR_MENARDI, 40);
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_SHAKE_HEAD);
+    // "The Mars Star will have to wait for another day."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 10);
-    // Jenna: "What about Isaac and Garet? You can't just leave them here!"
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 40);
+    // "What about Isaac and Garet? You can't just leave them here!"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_JENNA, 0, 10);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHEAST, 40);
     fdActorFaceEachOther(ACTOR_SATUROS, ACTOR_MENARDI, 40);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 10);
-    // Saturos: "Forget about them." Menardi: they might survive. Saturos: "So what do you suggest
-    // we do?" Alex: take Jenna, and they will bring the Star to get her back.
+    // "Forget about them. They won't make it out alive."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 10);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_WEST, 10);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
+    // "But, Saturos, there's still a chance they might survive."
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 10);
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_NOD);
+    // "Anything is possible... So what do you suggest we do?"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 40);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 60);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_NOD);
+    // "We take this 'Jenna' with us... If they survive, they will want her back. And if they want
+    // her back, they will bring us the Star."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
@@ -412,26 +423,28 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorFaceDirection(ACTOR_MENARDI, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_SOUTH_SOUTHWEST, 20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHEAST, 20);
-    // Alex: "Regardless, Kraden must come with us."
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "Regardless, Kraden must come with us. He is connected to all of this."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
-    // Felix steps forward: Alex is breaking their promise. Alex: conditions have changed. Felix
-    // will not let them hurt Jenna; Kraden offers himself in her place.
+    // Felix steps forward.
     fdActorSetSpeed(ACTOR_FELIX, 1);
     fdActorWalkToAndWait(ACTOR_FELIX, 471, 314);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 3);
+    // "Alex... Are you breaking our promise?"
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 10);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 10);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "Conditions have changed since we made that promise."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 10);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 3);
+    // "Jenna's not any part of this. I won't let you hurt her!"
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 10);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
+    // "Do what you will with me. Just let Jenna go!"
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 20);
-    // Saturos: "you cannot help Jenna now." Menardi: if they leave her, she will die; is that what
-    // Felix wants?
+    // "Your bravery speaks well of you, old man, but you cannot help Jenna now."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 30);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_EAST, 20);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
@@ -441,6 +454,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHEAST, 30);
     fdActorSetAnimationAndWait(ACTOR_MENARDI, ANIM_SHAKE_HEAD);
     fdScriptWait(10);
+    // "If we leave Jenna, she will surely die. Is that what you want, Felix?"
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 10);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHWEST, 20);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 2);
@@ -460,20 +474,21 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_ALEX, FACING_NORTH_NORTHWEST, 0);
     fdScriptWait(30);
-    // Alex: "Perhaps we ought to continue this elsewhere, Felix." Jenna: "Felix..." Alex:
-    // "Please...can we go now?"
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
+    // "Perhaps we ought to continue this elsewhere, Felix."
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_ALEX, 0, 30);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 20);
     fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
+    // "Felix..."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 40);
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     fdActorShowEmote(ACTOR_SATUROS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_MENARDI, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
+    // "Please...can we go now?"
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 60);
     fdActorSetAnimationAndWait(ACTOR_FELIX, ANIM_NOD);
     fdScriptWait(40);
@@ -494,10 +509,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 10);
-    // Menardi: "Let's make haste!" She shoves Jenna, who stumbles away.
     fdActorShowEmote(ACTOR_MENARDI, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
+    // "Let's make haste!"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MENARDI, 0);
+    // She shoves Jenna, who stumbles away.
     fdActorSetSpeed(ACTOR_MENARDI, 1.6);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
     fdActorWalkToAndWait(ACTOR_MENARDI, 475, 338);
@@ -508,9 +524,9 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorJump(ACTOR_JENNA, 4, 0);
     fdActorWalkToAndWait(ACTOR_JENNA, 459, 316);
     fdActorSetSpeed(ACTOR_JENNA, 0.5);
-    // Felix: "Hey, don't push my sister!" Menardi: "You owe us your life!" Saturos: "Menardi!"
     fdActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 3);
+    // "Hey, don't push my sister!"
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 30);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 1);
     fdScriptWait(20);
@@ -518,9 +534,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorSetSpeed(ACTOR_MENARDI, 1);
     fdActorWalkToAndWait(ACTOR_MENARDI, 475, 332);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_NORTH_NORTHWEST, 20);
+    // "Who do you think you're talking to? You owe us your life!"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MENARDI, 0);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 0);
     fdActorStartRepeatedMotion(ACTOR_SATUROS, 2);
+    // "Menardi!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 20);
     fdActorShowEmote(ACTOR_MENARDI, EMOTE_IN_FRONT | EMOTE_WINCE, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
@@ -536,13 +554,13 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdActorSetAnimation(ACTOR_JENNA, ANIM_STAND);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 20);
-    // Felix leads Jenna aside. Saturos: "Master Kraden, you will be joining us, of course!" All
-    // gather under the departure point.
     fdActorRunRepeatedMotion(ACTOR_SATUROS, 2);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHEAST, 20);
+    // "Master Kraden, you will be joining us, of course!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_SATUROS, 0, 40);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdScriptWait(20);
+    // All gather by the platform.
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHWEST, 30);
     fdActorSetSpeed(ACTOR_KRADEN, 0.5);
     fdActorWalkToAndWait(ACTOR_KRADEN, 491, 296);
@@ -566,8 +584,8 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdCameraWaitForMove();
     fdScriptWait(40);
     gmFlagSet(FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING);
-    // One by one they rise out of the chamber: Saturos, Kraden, Menardi, then Jenna ("Isaac, Garet!
-    // Don't die!") and Felix, and last Alex, who regrets leaving the Mars Star.
+    // One by one they rise out of the chamber: Saturos, Kraden, Menardi, Jenna, Felix and last
+    // Alex.
     fdActorSetSpeed(ACTOR_SATUROS, 0.5);
     fdActorSetSpeed(ACTOR_MENARDI, 0.5);
     fdActorSetSpeed(ACTOR_ALEX, 0.5);
@@ -579,6 +597,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_MENARDI);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST_NORTHWEST, 40);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 2);
+    // "Isaac, Garet! Don't die!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 0, 40);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH_NORTHWEST, 30);
@@ -586,9 +605,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_JENNA);
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_FELIX);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST_SOUTHWEST, 40);
+    // "The Mars Star..."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 30);
     fdActorSetAnimationAndWait(ACTOR_ALEX, ANIM_SHAKE_HEAD);
     fdScriptWait(20);
+    // "It's a pity that we have to leave it, but perhaps we'll be seeing it soon..."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 30);
     scSolSanctumEruptionRaiseAndShrinkActor(ACTOR_ALEX);
     scSolSanctumEruptionPlayWiseOneRescue();
@@ -982,8 +1003,6 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(60);
 
-    // Garet: "Well, this turned out badly, wouldn't you say?" Yes: "It's a miracle we survived."
-    // No: "How can you be so calm?"
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptSetMessageId(MsgSolSanctumWellTurnedBadly);
     // "Well, this turned out badly, wouldn't you say?"
@@ -998,6 +1017,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdActorRunRepeatedMotion(ACTOR_GARET, 1);
         fdScriptSetMessageId(MsgSolSanctumWellTurnedBadly + 2);
     }
+    // Yes: "It's a miracle we survived." No: "How can you be so calm at a time like this?"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 60);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(40);
@@ -1016,8 +1036,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
-    // Garet: "You don't think they'll hurt Jenna and Kraden, do you?" Either way, he trusts Felix
-    // to look after them.
+    // "You don't think they'll hurt Jenna and Kraden, do you?"
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1043,6 +1062,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdActorSetAnimation(ACTOR_GARET, ANIM_SHAKE_HEAD);
         fdScriptSetMessageId(MsgSolSanctumTheyllBeSafe);
     }
+    // Yes: "Thanks a lot... But seriously, Jenna and Kraden should be fine. Felix is with them..."
+    // No: "Yeah, they'll be safe. Felix is there..."
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 40);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
@@ -1076,7 +1097,6 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdCameraMoveTo(273, CAMERA_KEEP, 145, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    // Garet: "This really is terrible..." and they have a long way to go.
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdScriptSetMessageId(MsgSolSanctumThisIsTerrible);
     // "This really is terrible..."
@@ -1129,7 +1149,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(40);
-    // Garet: "We're in big trouble..." Yes: "Let's get out of here..." No: "Quit acting so tough!"
+    // "We're in big trouble..."
     fdScriptOpenMessage(ACTOR_GARET, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1145,10 +1165,10 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         fdScriptSetMessageId(MsgSolSanctumQuitActingTough);
     }
     fdScriptWait(20);
+    // Yes: "Let's get out of here..." No: "Quit acting so tough! Let's get out of here!"
     fdScriptShowMessage(ACTOR_GARET, 0);
 
-    // The Wise One drifts in from the west, unseen by Isaac; Garet walks off and calls him: "I'm
-    // over here. Come on, we've gotta go."
+    // The Wise One drifts in from the west as Garet walks off and calls Isaac.
     fdActorSetPos(ACTOR_WISE_ONE, 110, 152);
     sySynch(1);
     fdActorSetSpeed(ACTOR_WISE_ONE, 1.2);
@@ -1200,13 +1220,13 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     sparkles->stopped = 1;
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(120);
-    // The Wise One: "Why are you standing there?" and "This place has become dangerous..." A jolt;
-    // Garet: "You're the dangerous one!"
+    // "Why are you standing there?"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(100);
+    // "This place has become dangerous..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
     scSolSanctumEruptionSetPaleTint(1, 10, 0);
@@ -1231,6 +1251,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(40);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     fdScriptWait(40);
+    // "You're the dangerous one!"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_WISE_ONE, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1288,8 +1309,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdMapGridWaitForShakeToSettle();
     scSolSanctumEruptionStopWiseOnePalette();
     fdScriptWait(60);
-    // The Wise One: "The volcano will soon erupt... I cannot hold it long." and, after drifting
-    // closer, "You must leave this place."
+    // "The volcano will soon erupt... I cannot hold it long."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -1303,6 +1323,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(10);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_EAST_SOUTHEAST, 0);
     fdScriptWait(40);
+    // "You must leave this place."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH_SOUTHWEST, 0);
@@ -1314,13 +1335,14 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
     fdCameraMoveTo(224, CAMERA_KEEP, 158, 1);
     fdCameraWaitForMove();
-    // Lights rise at the chamber's first corner. The Wise One: the Elemental Djinn have returned;
-    // "Take out the Elemental Star..." Refusing, "Isaac cannot resist."
+    // Lights rise at the chamber's first corner.
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_NORTHWEST);
     fdActorRunRepeatedMotion(ACTOR_WISE_ONE, 2);
     fdScriptWait(20);
+    // "The Elemental Djinn... They have returned..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
+    // "Take out the Elemental Star..."
     fdScriptOpenMessage(ACTOR_WISE_ONE, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -1328,6 +1350,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     }
     else
     {
+        // "Isaac cannot resist."
         mnFieldMessageShow(MsgSolSanctumCannotResist, 1);
         fdScriptWait(40);
     }
@@ -1369,7 +1392,6 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     }
     fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_NORMAL);
     scSolSanctumEruptionSetPaleTint(0, 20, 0);
-    // The Wise One: "Return it to its bag." and the Elemental Stars are moving away from here.
     fdScriptSetMessageId(MsgSolSanctumReturnStarToBag);
     // "Return it to its bag."
     fdScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 20);
@@ -1385,36 +1407,42 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
 
-    // The camera visits the other three corners as lights rise there. The Wise One: the magma flows
-    // freely, there will be no chamber for the Stars to return to, and the world is exposed to
-    // Alchemy. Garet: "Alchemy? A threat?"
+    // The camera visits the other three corners as lights rise there.
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH, 0);
     fdCameraSetSpeed(4);
     scSolSanctumEruptionFadeCameraTo(232, 464);
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_SOUTHWEST);
+    // "Without the power of the Elemental Stars to contain it, the magma flows freely once again,
+    // and this chamber is collapsing."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     scSolSanctumEruptionFadeCameraTo(711, 144);
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_NORTHEAST);
+    // "There will be no chamber for the Elemental Stars to return to..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     scSolSanctumEruptionFadeCameraTo(711, 464);
     scSolSanctumEruptionRaiseElementalLights(CHAMBER_SOUTHEAST);
+    // "The world will be exposed to the threat of Alchemy."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_EAST_SOUTHEAST, 0);
     fdActorSetPos(ACTOR_GARET, 582, 345);
     fdScriptWait(20);
+    // "Alchemy? A threat?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorSetPos(ACTOR_GARET, 231, 180);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
     sySynch(20);
-    // Back with the party, the Wise One: misused, Alchemy is dangerous; its power is released if
-    // the Stars light the four lighthouses.
+    // Back with the party.
     scSolSanctumEruptionFadeCameraTo(219, 171);
+    // "It can be a dangerous power if it is misused..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(10);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
+    // "If the Elemental Stars ignite the flames of the four lighthouses, that power will be
+    // released."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
+    // "As long as the four lighthouses remain unlit..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(40);
 
@@ -1521,17 +1549,19 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdScriptWait(60);
-    // The Wise One: "It's erupting... Flee, now!" Garet: "But how..." The Wise One: "I will help
-    // you..." It glows and the chamber fades to white.
+    // "The volcano... It's erupting... Flee, now!"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
+    // "But how..."
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdScriptWait(20);
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
+    // "Ah. I see. I will help you..."
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(20);
+    // The Wise One glows and the chamber fades to white.
     for (frame = 0; frame < 40; frame++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
@@ -1553,8 +1583,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     gmFlagSet(FLAG_SOL_SANCTUM_ERUPTED);
     gmFlagSet(FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED);
     syImportScriptSetExitRequest(SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS);
-    // XXX (no evidence): what flag 0x100 records; nothing else sets it and nothing in the game
-    // reads it.
+    // Flag 0x100 is the first system flag (FLAG_SYSTEM_FIRST), and no other routine sets or tests
+    // it, so setting it here changes nothing in the game.
     gmFlagSet(0x100);
 }
 
@@ -1673,6 +1703,8 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
     fdPaletteFadeStartInterpolation(60);
     sySoundPlay(SE_RISING_CHIMES);
     lightIndex = 0;
+    // FAKEMATCH(temporary): clear, the 0 held in a local for the timer, motion and sprite flags; as
+    // 0 at each store.
     clear      = lightIndex;
     for (origin = &EruptionRisingLightOrigins[0]; lightIndex < RISING_LIGHT_COUNT;
          lightIndex++, origin += 2)
@@ -1706,7 +1738,7 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
         sprite                        = actor->sprite;
         sprite->flags                 = clear;
         sprite->image.priority        = 1;
-        fdActorSelectAnimation(actor, 6);
+        fdActorSelectAnimation(actor, PARTICLE_ANIMATION_GROW_AND_FLICKER);
         sySynch(6);
     }
     if (corner == CHAMBER_NORTHWEST)

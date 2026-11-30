@@ -22,16 +22,15 @@
 //   into the gap at her feet and she joins the party with Fizz, a Mercury Djinni
 //   (FLAG_MIA_JOINED_PARTY). In the pipe room three pipe sections pushed across their grated pools
 //   join the channels (FLAG_PIPE_1_JOINED to FLAG_PIPE_3_JOINED), and the water runs on into the
-//   rooms below (FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN): before and after are
-//   places/mercury-lighthouse-lower/map-4.png and
-//   places/mercury-lighthouse-lower_mercury-lighthouse-channels-open/map-4.png. In a small room a
-//   hole behind a blue crystal drops to the goddess's pool. Once Ply has woken that pool
+//   rooms below (FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN). In a small room a hole behind a blue
+//   crystal drops to the goddess's pool. Once Ply has woken that pool
 //   (FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED), the cross-marked squares here give Isaac golden rings
 //   of light, each of which holds him up on the water for one hop
 //   (shared/mercury_lighthouse_pillar.c). That is the way across the great pool room, whose chest
 //   holds a Sleep Bomb.
 // - SceneIdMercuryLighthouseMiddle. In the big pipe room one pipe section, joined, sets water
-//   spouting from four pipe ends (FLAG_SPOUTS_RUNNING); a chest there holds a Psy Crystal. In the
+//   spouting from four pipe ends (FLAG_SPOUTS_RUNNING): a tall spout rising in the room's west, and
+//   three shooting across the floor that bar the way. A chest there holds a Psy Crystal. In the
 //   gate room a blue statue moved onto the floor switch holds the sealed arch on the dais open for
 //   good (FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN), where Isaac standing on the switch holds it only
 //   while he stays; past it is the crystal room. In the room with the Nut chest a pipe joined
@@ -1443,8 +1442,10 @@ static void scMercuryLighthousePushJetRoomPipes(void)
                         fdActorWaitForScriptEndById(ACTOR_SLIDING_STATUE);
                         // Two still, translucent black crates are set in front of the hole, at z
                         // 786 and 818, before the statue slides into it.
-                        // XXX: what they hide on screen; a recording of the statue's fall would
-                        // settle it.
+                        // XXX: whether they cut the statue off at the hole's edge as it falls, as
+                        // the crate of scMercuryLighthouseJumpDownPastCrystal cuts Isaac off; a
+                        // recording of the eastward jet pushing the statue from metatile (49, 46)
+                        // would settle it.
                         scActorPrepareFX(x, 0, toFIXED(786), SPRITE_CRATE);
                         scActorPrepareFX(x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);
@@ -1877,6 +1878,11 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         fdActorWalkTo(ACTOR_MIA, 840, 600);
         fdActorWaitForMoveById(ACTOR_MIA);
         fdMapGridCopyMetatileAttributes(116, 36, 3, 4, 52, 36);
+        // A translucent black crate over the doorway, in front of Mia as she walks in.
+        // XXX: whether it cuts her off at the doorway, as the crate of
+        // scMercuryLighthouseJumpDownPastCrystal cuts Isaac off at the hole; a recording of this
+        // event would settle it (render event's Move from (52, 39), steered west, has not pushed
+        // the statue).
         fdActorPrepare(840, 56, 608, SPRITE_CRATE);
         fdActorSetSpeed(ACTOR_MIA, 0.8);
         fdActorWalkToAndWait(ACTOR_MIA, 840, 560);
@@ -2301,6 +2307,8 @@ static void scMercuryLighthouseJumpDownPastCrystal(void)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 10);
         fdCameraMoveTo(464, CAMERA_KEEP, 656, 1);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
+        // A crate drawn translucent black in front of him shows nothing of itself: it cuts him off
+        // at the hole's south edge as he drops, so the floor seems to close over him.
         scActorPrepareFX(fdActorGet(ACTOR_PARTY_LEADER)->x.fixed, 0, toFIXED(702), SPRITE_CRATE);
         fdMapGridCopyMetatilesTo(92, 46, 92, 40, 3, 2);
         fdActorGet(ACTOR_PARTY_LEADER)->gravity = toFIXED(1) / 2;

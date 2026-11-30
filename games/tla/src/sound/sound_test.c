@@ -25,30 +25,30 @@ void sySoundTestRun(void)
 {
     SND_TEST_SNDS sounds;
     Sint32        reverbCode;
-    Sint32        row;
-    Sint32        timer;
+    Sint32        selector;
+    Sint32        clipCountdown;
 
     sounds     = SoundTestSounds;
-    row        = 0;
+    selector   = 0;
     reverbCode = SOUND_REVERB_LONG;
     // Clears the build stamp's first word, as The Broken Seal's test does. Nothing in either game
     // reads the stamp once syCopyBuildStamp has written it at power-on, so nothing on screen
     // changes.
     IO_WRITE32(0, &BuildStampWork[0]);
     SoundVBlankStateWork.soundTestActive = 1;
-    timer                                = 20;
+    clipCountdown                        = 20;
 
     for (;;)
     {
         // A countdown, restarted whenever the mixer has clipped a sample since the last tick;
         // nothing reads it.
-        if (timer != 0)
-            timer--;
+        if (clipCountdown != 0)
+            clipCountdown--;
 
         if (SoundMixerClipped != 0)
         {
             SoundMixerClipped = 0;
-            timer             = 2;
+            clipCountdown     = 2;
         }
 
         if (PerWork.repeat & KEY_SELECT)
@@ -57,25 +57,25 @@ void sySoundTestRun(void)
             sySoundLoadReverbCode(reverbCode);
         }
         if (PerWork.repeat & KEY_R)
-            sounds.sound[row] += 10;
+            sounds.sound[selector] += 10;
         if (PerWork.repeat & KEY_L)
-            sounds.sound[row] -= 10;
+            sounds.sound[selector] -= 10;
         if (PerWork.repeat & KEY_RIGHT)
-            sounds.sound[row] += 1;
+            sounds.sound[selector] += 1;
         if (PerWork.repeat & KEY_LEFT)
-            sounds.sound[row] -= 1;
+            sounds.sound[selector] -= 1;
         if (PerWork.repeat & KEY_UP)
         {
-            if (row > 0)
-                row--;
+            if (selector > 0)
+                selector--;
         }
         if (PerWork.repeat & KEY_DOWN)
         {
-            if (row <= 1)
-                row++;
+            if (selector <= 1)
+                selector++;
         }
         if (PerWork.repeat & KEY_A)
-            sySoundPlay(sounds.sound[row]);
+            sySoundPlay(sounds.sound[selector]);
         if (PerWork.repeat & KEY_B)
             sySoundPlay(MUS_SILENCE);
         if (PerWork.repeat & KEY_START)
@@ -153,7 +153,7 @@ void sySoundFlagClear(Sint32 sound)
 // The fixed output rate sySoundInit sets for the whole game.
 enum
 {
-    // samples a second: SOUND_MODE_FREQ_GAME's rate
+    // Samples a second: SOUND_MODE_FREQ_GAME's rate.
     SOUND_FIXED_RATE               = 31536,
     // SOUND_FIXED_RATE over the 59.7275 frames a second, rounded.
     SOUND_FIXED_SAMPLES_PER_VBLANK = 528

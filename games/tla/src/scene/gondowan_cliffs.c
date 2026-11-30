@@ -69,14 +69,15 @@ enum
     DOG_ANIMATION_LYING = 4
 };
 
-// The metatile behaviour of the patch of yellow sand beside the dog, metatile (119, 45), where
+// The metatile behavior of the patch of yellow sand beside the dog, metatile (119, 45), where
 // Scoop digs up the geyser.
 enum
 {
     METATILE_BEHAVIOR_GEYSER_SAND = 10
 };
 
-// The river channel's entrance a script sends the party in by, aboard the ship.
+// The river channel's entrance that sets the party aboard the ship and sends it on in by the way
+// from the world map's north. No exit or script in the game names it.
 enum
 {
     ENTRANCE_PASS_BY_SHIP = 99
@@ -131,10 +132,6 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 #include "shared/actor_create_silhouette.c"
 #include "shared/scene_create_actor.c"
 #include "../field/field_effect_move.c"
-
-// The Gondowan Cliffs' scripts and set-up, and the geysers Scoop digs up out of the yellow sand:
-// each rises and falls on its timer, carrying the leader up its column of water (scGeyserUpdate,
-// btGeyserDraw).
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
 #define EFFECT_SET_SCRIPT fdActorStartScript
@@ -233,8 +230,7 @@ void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
 void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
 {
     ACTOR         *actor = fdActorGetById(id);
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     Sint32         unused[3];
     EFFECT_OPTIONS options;
     FIELD_SPR     *sprite;
@@ -327,8 +323,8 @@ void scGondowanCliffsFreezeSecondPuddle(void)
     fdScriptSetFlag(FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN);
 }
 
-// Whirlwind on the weeds hanging over a cave mouth west of the dog blows it away for good, opening
-// the way into the cave where the Kibombo warriors hide.
+// Whirlwind on the weeds hanging over a cave mouth west of the dog blows them away for good,
+// opening the way into the cave where the Kibombo warriors hide.
 //
 // The leaves are Whirlwind's own; the script only sets the flag that keeps the weeds gone and opens
 // the cave's exit.
@@ -342,11 +338,11 @@ void scGondowanCliffsBlowAwayWeeds(void)
 //
 // The Scoop row runs the script every tick of the dig; at `SCOOP_DUG_TICK` it redraws the dug
 // ground from a spare metatile of the map and moves the geyser's unseen point onto it.
-void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 frame)
+void scGondowanCliffsScoopUpGeyser(Sint32 stage, Sint32 tick)
 {
     ACTOR *actor;
 
-    if (frame == SCOOP_DUG_TICK)
+    if (tick == SCOOP_DUG_TICK)
     {
         actor = fdActorGet(ACTOR_GEYSER);
         fdMapGridCopyMetatilesLayered(124, 1, 1, 1, 119, 43);
@@ -511,7 +507,7 @@ void scGondowanCliffsTurnBackToHelpPiers(void)
     scFieldScriptSetExitRequest(GONDOWAN_CLIFFS_TO_WORLD_MAP_A);
 }
 
-GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high);
+GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight);
 
 // Sets up the scene being entered. The river channel has its own set-up; the cliffs turn the party
 // back while Piers still needs their help, and otherwise tie the rope and string the tightrope, put
@@ -593,38 +589,41 @@ Sint32        scPrepareMap(void)
     return 0;
 }
 
+// The geysers Scoop digs up out of the yellow sand: each rises and falls on its timer, carrying the
+// leader up its column of water.
 #include "shared/geyser_update.c"
 #include "shared/geyser_draw.c"
 #include "shared/geyser_start.c"
 
-// Makes actor id the geyser of entry slot, rising from low to high pixels every six seconds, with
-// an unseen platform at its top for the leader.
-GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 low, Sint32 high)
+// Makes actor id the geyser of entry slot, rising from minHeight to maxHeight pixels every six
+// seconds, starting timer ticks into its round, with an unseen platform at its top for the leader.
+GEYSER *scGeyserAdd(Sint32 slot, Sint32 id, Sint32 timer, Sint32 minHeight, Sint32 maxHeight)
 {
     GEYSER_WORK *state = GEYSER_STATE;
     GEYSER      *entry = &state->entries[slot];
     ACTOR       *actor = fdActorGet(id);
     ACTOR       *rider;
 
+    // DEAD: the actor looked up again and dropped; the ROM keeps the call.
     fdActorGet(id);
     fdActorSetSpriteFlags(actor, 0);
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
-        if (high < low)
+        if (maxHeight < minHeight)
         {
-            Sint32 swap = low;
+            Sint32 swap = minHeight;
 
-            low         = high;
-            high        = swap;
+            minHeight   = maxHeight;
+            maxHeight   = swap;
         }
         entry->id              = id;
         entry->height          = 0;
         entry->timer           = timer;
         entry->period          = GEYSER_PERIOD_TICKS;
-        entry->max             = high;
+        entry->max             = maxHeight;
         entry->riseAt          = GEYSER_RISE_TICK;
         entry->fallAt          = GEYSER_FALL_TICK;
-        entry->min             = low;
+        entry->min             = minHeight;
         entry->unreadSetToOne  = 1;
         actor->motionFlags     = 0;
         actor->collisionFlags  = ACTOR_NOT_TARGETED;

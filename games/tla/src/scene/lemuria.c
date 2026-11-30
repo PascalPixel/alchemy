@@ -8,7 +8,7 @@
 // Cyclone scatters (one clump hides a Hard Nut), and Scoop digs up a Lucky Medal, a Rusty Sword, a
 // Bone and Star Dust about the town. The water ripples and its colours cycle.
 
-// This unit declares its own form of fdActorTakeLeaderLayer, below.
+// Lemuria declares fdActorTakeLeaderLayer itself, in the form the update below calls it.
 #define OWN_fdActorTakeLeaderLayer
 
 #include "macros.h"
@@ -21,7 +21,7 @@
 #include "text/msg_ids.h"
 #include "field/field_engine.h"
 
-// Lemuria, by the rows of ActorPlacements; Piers' row goes to his party slot.
+// Lemuria, by the rows of ActorPlacements; Piers's row goes to his party slot.
 typedef enum LEMURIA_ACTOR_ID
 {
     // The posts of the rope Lash ties up the east side of Lunpa's tower: the low one on the grass,
@@ -105,24 +105,22 @@ typedef enum LEMURIA_METATILE_BEHAVIOR
 // Set once Lunpa has told the party from his balcony that his door is broken and to climb through
 // the window above it ("The door's broken, I'm afraid.").
 #define FLAG_LEMURIA_TOLD_DOOR_IS_BROKEN 0x968
-// Set once the Lemurian has let a rope down from the window ("There! Is that better? Now climb up
+// Set once Lunpa has let a rope down from the window ("There! Is that better? Now climb up
 // here.").
 #define FLAG_LEMURIA_ROPE_LET_DOWN       0x96f
+// Set once Lash has tied the rope between the low post and the high one; fdRopePlace keeps it tied.
+#define FLAG_LEMURIA_ROPE_TIED           0x962
+// Set once the party has taken the Hard Nut hidden in the pasture's weeds (Lemuria's scene item
+// 106).
+#define FLAG_LEMURIA_HARD_NUT            0xfbb
 
 void          scLemuriaTakeLeaderLayer(void);
-extern Sint32 LemuriaFirstWalkerPaces[];
-extern Sint32 LemuriaSecondWalkerPaces[];
+extern Sint32 LemuriaSpoiledChildWalk[];
+extern Sint32 LemuriaLonelyChildWalk[];
 extern Uint16 LemuriaDoorOpening[];
 extern Uint16 LemuriaWideDoorOpening[];
 
 #include "shared/position_distance.c"
-
-// Set once the party has taken the Hard Nut hidden in the pasture's weeds (Lemuria's scene item
-// 106).
-#define FLAG_LEMURIA_HARD_NUT     0xfbb
-
-// Set once Lash has tied the rope between the low post and the high one; fdRopePlace keeps it tied.
-#define FLAG_LEMURIA_ROPE_TIED    0x962
 
 // For this visit: each Scoop spot dug, by the treasure it holds. Only four spots have a cue; the
 // Water of Life, Nut, Bramble Seed and Vial are never dug.
@@ -769,7 +767,8 @@ void scLemuriaFillRippleLines(void)
     LemuriaRippleBuffer ^= 1;
 }
 
-// Starts the water's ripple: its line scrolls each VBlank and their DMA each tick.
+// Starts the water's ripple: its line scrolls are worked out each tick and put on the DMA each
+// VBlank.
 void scLemuriaStartRipple(void)
 {
     Sint32 priority;
@@ -796,12 +795,12 @@ Sint32 scInit(void)
     fdActorGet(ACTOR_DOG)->update = scLemuriaTakeLeaderLayer;
     fdActorSetAnimation(ACTOR_COW, 3);
     fdActorSetPos(ACTOR_SPOILED_CHILD, 40, 952);
-    fdActorSetScript(ACTOR_SPOILED_CHILD, LemuriaFirstWalkerPaces);
+    fdActorSetScript(ACTOR_SPOILED_CHILD, LemuriaSpoiledChildWalk);
     actor               = fdActorGet(ACTOR_SPOILED_CHILD);
     actor->watchedActor = (union FIELD_OBJECT *)fdActorGet(ACTOR_LONELY_CHILD);
     actor->update       = scLemuriaNoticeLeader;
     fdActorSetPos(ACTOR_LONELY_CHILD, 88, 904);
-    fdActorSetScript(ACTOR_LONELY_CHILD, LemuriaSecondWalkerPaces);
+    fdActorSetScript(ACTOR_LONELY_CHILD, LemuriaLonelyChildWalk);
     actor               = fdActorGet(ACTOR_LONELY_CHILD);
     actor->watchedActor = (union FIELD_OBJECT *)fdActorGet(ACTOR_SPOILED_CHILD);
     actor->update       = scLemuriaNoticeLeader;
@@ -892,9 +891,9 @@ Sint32 scPrepareMap(void)
 void scLemuriaAdmirePalace(Sint32 id)
 {
     ACTOR *leader;
-    Sint32 a;
-    Sint32 b;
-    Sint32 c;
+    Sint32 firstGlance;
+    Sint32 secondGlance;
+    Sint32 towardFelix;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -905,30 +904,30 @@ void scLemuriaAdmirePalace(Sint32 id)
         fdActorWalkToAndWait(ACTOR_FELIX, 376, 968);
         fdActorFaceDirection(ACTOR_FELIX, FACING_EAST, 0);
         scFieldActorLaunchFromLeader(ACTOR_KRADEN_STAND_IN, 16, -16, FACING_EAST);
-        a = FACING_EAST;
-        b = FACING_WEST + FACING_NUDGE;
-        c = FACING_SOUTH_SOUTHWEST;
+        firstGlance  = FACING_EAST;
+        secondGlance = FACING_WEST + FACING_NUDGE;
+        towardFelix  = FACING_SOUTH_SOUTHWEST;
     }
     else
     {
         fdActorWalkToAndWait(ACTOR_FELIX, 552, 968);
         fdActorFaceDirection(ACTOR_FELIX, FACING_WEST, 0);
         scFieldActorLaunchFromLeader(ACTOR_KRADEN_STAND_IN, -16, -16, FACING_WEST);
-        a = FACING_WEST;
-        b = FACING_EAST - FACING_NUDGE;
-        c = FACING_SOUTH_SOUTHEAST;
+        firstGlance  = FACING_WEST;
+        secondGlance = FACING_EAST - FACING_NUDGE;
+        towardFelix  = FACING_SOUTH_SOUTHEAST;
     }
     scFieldActorWaitForMoveById(ACTOR_KRADEN_STAND_IN);
     scFieldActorWatchAndSetScript(ACTOR_FELIX, ACTOR_KRADEN_STAND_IN);
     fdActorSetSpeed(ACTOR_KRADEN_STAND_IN, 1);
     scScriptCameraFollowActor(ACTOR_KRADEN_STAND_IN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN_STAND_IN, 464, 952);
-    fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, a);
+    fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, firstGlance);
     scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Oh!"
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
-    fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, b);
+    fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, secondGlance);
     scFieldScriptWait(10);
     fdActorShowEmote(ACTOR_KRADEN_STAND_IN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     // "Goodness!"
@@ -939,7 +938,7 @@ void scLemuriaAdmirePalace(Sint32 id)
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 15);
     scFieldActorJump(ACTOR_KRADEN_STAND_IN, 6, 23);
     scFieldScriptWait(10);
-    fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, c);
+    fdActorFaceDirectionAndWait(ACTOR_KRADEN_STAND_IN, towardFelix);
     scFieldScriptWait(10);
     // "Felix! Look over here! This palace is magnificient!"
     scFieldScriptShowMessageThenWait(ACTOR_KRADEN_STAND_IN, 0, 5);
@@ -1320,8 +1319,8 @@ void scLemuriaMarvelAtCity(void)
     fdScriptEnd();
 }
 
-// The ROM's caller here is compiled against this form, which takes nothing and returns nothing
-// where the definition takes the actor and returns an Sint32.
+// UB: declared to take nothing and return nothing, as scLemuriaTakeLeaderLayer calls it; the
+// definition takes the actor, which reaches it as the update's own argument, and returns an Sint32.
 void fdActorTakeLeaderLayer(void);
 
 // An actor's per-tick hook: it is drawn on the party leader's layer.
@@ -1333,39 +1332,40 @@ void scLemuriaTakeLeaderLayer(void)
 extern Uint16               LemuriaWindowOpening[];
 
 // clang-format off
-// The spoiled child's walk.
-Sint32 LemuriaFirstWalkerPaces[] = {                                                               
-      SC_ANIMATION(2),                                                               
-      SC_SPEED(1),                                               
-      SC_ACCELERATION(1),                                               
-      SC_LABEL(1),                                                             
-      SC_MOVE(40, 0, 952),                                      
-      SC_SYNC,                                                                 
-      SC_MOVE(40, 0, 904),                                      
-      SC_SYNC,                                                                 
-      SC_MOVE(88, 0, 904),                                      
-      SC_SYNC,                                                                 
-      SC_MOVE(88, 0, 952),                                      
-      SC_SYNC,                                                                 
-      SC_LOOP(SC_FOREVER, SC_TO(1)),                                           
-  };
+// The two children walk round the same square of the town's west, (40, 904) to (88, 952), from
+// opposite corners: the spoiled child's walk.
+Sint32 LemuriaSpoiledChildWalk[] = {
+    SC_ANIMATION(2),
+    SC_SPEED(1),
+    SC_ACCELERATION(1),
+    SC_LABEL(1),
+    SC_MOVE(40, 0, 952),
+    SC_SYNC,
+    SC_MOVE(40, 0, 904),
+    SC_SYNC,
+    SC_MOVE(88, 0, 904),
+    SC_SYNC,
+    SC_MOVE(88, 0, 952),
+    SC_SYNC,
+    SC_LOOP(SC_FOREVER, SC_TO(1)),
+};
 
 // The lonely child's walk.
-Sint32 LemuriaSecondWalkerPaces[] = {                                                               
-      SC_ANIMATION(2),                                                               
-      SC_SPEED(1),                                               
-      SC_ACCELERATION(1),                                               
-      SC_LABEL(1),                                                             
-      SC_MOVE(88, 0, 904),                                      
-      SC_SYNC,                                                                 
-      SC_MOVE(88, 0, 952),                                      
-      SC_SYNC,                                                                 
-      SC_MOVE(40, 0, 952),                                      
-      SC_SYNC,                                                                 
-      SC_MOVE(40, 0, 904),                                      
-      SC_SYNC,                                                                 
-      SC_LOOP(SC_FOREVER, SC_TO(1)),                                           
-  };
+Sint32 LemuriaLonelyChildWalk[] = {
+    SC_ANIMATION(2),
+    SC_SPEED(1),
+    SC_ACCELERATION(1),
+    SC_LABEL(1),
+    SC_MOVE(88, 0, 904),
+    SC_SYNC,
+    SC_MOVE(88, 0, 952),
+    SC_SYNC,
+    SC_MOVE(40, 0, 952),
+    SC_SYNC,
+    SC_MOVE(40, 0, 904),
+    SC_SYNC,
+    SC_LOOP(SC_FOREVER, SC_TO(1)),
+};
 
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 460, 0, 550, FACING_SOUTH, 0, -1, -1, -1, -1, 0},

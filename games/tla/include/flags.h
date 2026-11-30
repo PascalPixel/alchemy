@@ -244,6 +244,10 @@
 #define FLAG_AREA_TEMP_FIRST                               0x300
 // The last of the area's 256 flags.
 #define FLAG_AREA_TEMP_LAST                                0x3ff
+// Set by the battle when a linked battle broke off (btRun), so the link lobby reports the link lost
+// instead of a win. It is the lowest bit of the byte the lobby counts a monster series' victories
+// in (FLAG_LINK_LOBBY_MONSTER_VICTORIES).
+#define FLAG_LINK_BATTLE_BROKE                             0x3e8
 // Two of the area flags' bytes, read and written eight flags at a time. The number of party
 // members the linked opponent sent, stored by the link lobby.
 #define FLAG_LINK_PARTY_COUNT                              0x3f0

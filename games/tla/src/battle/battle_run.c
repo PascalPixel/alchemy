@@ -217,8 +217,8 @@ Sint32 btRun(Sint32 enemyGroup)
         enemyUnitDest    = RamHeapSlots->enemyUnits;
         for (copyIndex = 0; copyIndex < ENEMY_UNITS_SIZE; copyIndex++)
             *enemyUnitDest++ = ActorSpriteSlots[copyIndex];
-        // The enemies are the opponent's party; their count is the flag byte at FLAG_AREA_TEMP_F0.
-        enemyCount = syGameFlagGetByte(FLAG_AREA_TEMP_F0);
+        // The enemies are the opponent's party, as many as the link lobby stored.
+        enemyCount = syGameFlagGetByte(FLAG_LINK_PARTY_COUNT);
         btPartyAssignOpponentSlots();
         battle->layout = FORMATION_LAYOUT_SHUFFLED;
     }
@@ -462,8 +462,8 @@ aborted:
     sySuspendEvent(0);
     REG_DISPCNT = DISPCNT_MODE_1;
     result      = battle->spoils.defeated;
-    // The Battle Arena reads it as FLAG_LINK_LOBBY_LINK_BROKE and reports the link lost.
-    syGameFlagSet(FLAG_AREA_TEMP_E8);
+    // The Battle Arena then reports the link lost.
+    syGameFlagSet(FLAG_LINK_BATTLE_BROKE);
     goto finished;
 
 party_lost:

@@ -203,10 +203,8 @@ typedef enum LOBBY_RAISED_CUE
 // The last linked battle was won.
 #define FLAG_LINK_LOBBY_LINK_BATTLE_WON      FLAG_AREA_TEMP_05
 // The byte of eight flags counting a monster series' victories, 0 to 2, towards a stronger monster.
+// Its lowest bit is FLAG_LINK_BATTLE_BROKE.
 #define FLAG_LINK_LOBBY_MONSTER_VICTORIES    FLAG_AREA_TEMP_E8
-// Set by the battle when a linked battle broke off, so the lobby reports the link lost instead of a
-// win; the same bit as the lowest of FLAG_LINK_LOBBY_MONSTER_VICTORIES.
-#define FLAG_LINK_LOBBY_LINK_BROKE           FLAG_AREA_TEMP_E8
 
 // The highest level bonus a monster series reaches (FLAG_MONSTER_BATTLE_WINS, raised by every third
 // win in a row), which battle_formation.c adds to the next monster's level over the party's
@@ -1663,11 +1661,11 @@ Sint32 scInit(void)
         fdScriptWaitTransitionTicks();
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_SIGNATURE);
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
-        if (fdScriptGetFlag(FLAG_LINK_LOBBY_LINK_BROKE))
+        if (fdScriptGetFlag(FLAG_LINK_BATTLE_BROKE))
         {
             FIELD_STATE *state = RamHeapSlots->fieldState;
 
-            fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BROKE);
+            fdScriptClearFlag(FLAG_LINK_BATTLE_BROKE);
             state->raisedCue = LOBBY_CUE_DISCONNECTED;
             fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BATTLE_ENDED);
             sySynch(20);

@@ -118,7 +118,7 @@ typedef enum TUNDARIA_TOWER_WAY
 #define FLAG_LEFT_WATER_PARCHED      0x942
 // Parch dried the pool right of the middle way.
 #define FLAG_RIGHT_WATER_PARCHED     0x943
-// Burst broke the crystal round the prong
+// Burst broke the crystal round the Center Prong.
 #define FLAG_CRYSTAL_BROKEN          0x944
 // The second ledge pillar dropped beside the first: the steps are made.
 #define FLAG_SECOND_LEDGE_PILLAR_SET 0x946
@@ -332,15 +332,15 @@ void scTundariaTowerParchRightWater(void)
 void scTundariaTowerOpenDoor(void)
 {
     FIELD_STATE        *fieldState = RamHeapSlots->fieldState;
-    Sint16             *choice;
+    Sint16             *door;
     Sint32              x = 37;
     MAIN_ROUTINE_STATE *state;
     Sint32              metatile;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
-    choice = &fieldState->stepCue;
-    if (*choice == METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_DOOR)
+    door = &fieldState->stepCue;
+    if (*door == METATILE_BEHAVIOR_TUNDARIA_TOWER_LEFT_DOOR)
         x = 25;
     fdScriptPlaySound(SE_DOOR_OPEN);
     fdMapGridCopyMetatilesTo(30, 38, x, 49, 1, 2);
@@ -363,7 +363,7 @@ void scTundariaTowerOpenDoor(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorWaitForMoveById(state->leaderActorId);
-    syImportScriptSetExitRequest(*choice);
+    syImportScriptSetExitRequest(*door);
     fdScriptEnd();
 }
 
@@ -695,22 +695,23 @@ void scTundariaTowerSlidePillar(Sint32 unused, Sint32 actorArg)
 // steps up it.
 void scTundariaTowerSetDownPillar(void)
 {
-    FIELD_STATE *event = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     ACTOR       *actor;
 
-    actor = event->movedBlock;
+    actor = state->movedBlock;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (fdMapGetTerrainHeight(2, actor->x.fixed, actor->z.fixed) != actor->y.fixed)
+    if (fdMapGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, actor->x.fixed, actor->z.fixed)
+        != actor->y.fixed)
     {
-        actor->layer       = 2;
+        actor->layer       = MAPGRID_LAYER_OVERHEAD;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         fdActorWaitUntilLanded(actor);
         sySoundPlay(SE_THUMP);
         fdActorWaitUntilLanded(actor);
         actor->motionFlags = 0;
-        actor->layer       = 0;
+        actor->layer       = MAPGRID_LAYER_GROUND;
     }
     fdActorPlaceMovedBlock();
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLARS)
@@ -729,20 +730,21 @@ void scTundariaTowerEndRevealHiddenWay(void)
 {
     fdBlendScriptResume();
     syGameFlagClear(FLAG_HIDDEN_WAY_REVEALED);
-    // The icy wall's part of the map is entered by 6, from the Burst Brooch's room, or 7.
-    if (MainRoutineStateWork.entrance >= 6 && MainRoutineStateWork.entrance <= 7)
+    if (MainRoutineStateWork.entrance
+            >= TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH
+        && MainRoutineStateWork.entrance <= PILLARS_MIRROR_ROOM_FOOT)
     {
         fdMapGridCopyMetatileTilesIndicesRect(39, 100, 53, 100, 3, 3);
         fdMapGridCopyMetatileAttributes(43, 41, 3, 3, 53, 37);
         if (FIELD_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed) == 38)
         {
-            Sint16 angle = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
-            Sint32 owner = MainRoutineStateWork.leaderActorId;
+            Sint16 facing   = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
+            Sint32 leaderId = MainRoutineStateWork.leaderActorId;
 
-            if (angle < 0)
-                fdActorSetPos(owner, 872, 600);
+            if (facing < 0)
+                fdActorSetPos(leaderId, 872, 600);
             else
-                fdActorSetPos(owner, 872, 632);
+                fdActorSetPos(leaderId, 872, 632);
         }
     }
 }
@@ -753,16 +755,24 @@ void scTundariaTowerRevealHiddenWay(void)
 {
     fdBlendScriptSuspend();
     syGameFlagSet(FLAG_HIDDEN_WAY_REVEALED);
-    if (MainRoutineStateWork.entrance >= 6 && MainRoutineStateWork.entrance <= 7)
+    if (MainRoutineStateWork.entrance
+            >= TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH
+        && MainRoutineStateWork.entrance <= PILLARS_MIRROR_ROOM_FOOT)
     {
         fdMapGridCopyMetatileTilesIndicesRect(43, 100, 53, 100, 3, 3);
         fdMapGridCopyMetatileAttributes(43, 37, 3, 3, 53, 37);
         if (FIELD_METATILE(fdActorGetById(MainRoutineStateWork.leaderActorId)->z.fixed) > 38)
             scMapMetatileSetAttributes(
-                0, 54, 37, METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END, 0));
+                MAPGRID_LAYER_GROUND,
+                54,
+                37,
+                METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END, 0));
         else
             scMapMetatileSetAttributes(
-                0, 54, 39, METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END, 0));
+                MAPGRID_LAYER_GROUND,
+                54,
+                39,
+                METATILE_ATTRIBUTES(METATILE_BEHAVIOR_TUNDARIA_TOWER_SLIDE_END, 0));
     }
 }
 
@@ -893,42 +903,20 @@ void scTundariaTowerReflectLeader(ACTOR *actor)
 
 #include "../field/field_effect_advance_motion.c"
 
-struct ACTOR;
-struct PARTICLE;
-struct PARTICLE_SPR;
-union FIELD_OBJECT;
-
 void fdLeaderStopIfPending(void);
-
 void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer);
+void scDustScatter(Sint32 spread);
+void fdLeaderSetMetatileShapeAt(Sint32 level, Sint32 layer);
+void scDustBurst(void);
 
-void scTundariaTowerScatterDust(Sint32 spread);
-void fdLeaderSetMetatileShapeAt(Sint32 a, Sint32 b);
-
-void scTundariaTowerSpawnDustRing(void);
-
+// Felix's reflection in the ice floor (scTundariaTowerReflectLeader).
 ACTOR *TundariaTowerReflection    BSS_DATA;
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 
-void                              scTundariaTowerParchLeftWater(void);
-void                              scTundariaTowerParchRightWater(void);
-
 extern Sint16                     SlideOnIceSteerAngles[];
 extern Sint16                     SlideOnIceAnglesByKey[];
-
 extern Uint32                     DustScatterScript[];
-
 extern Uint32                     DustBurstScript[];
-
-void                              scTundariaTowerExamineCrystal(void);
-void                              scTundariaTowerSlideOnIce(void);
-void                              scTundariaTowerRefluxAppears(void);
-void                              scTundariaTowerPoundIceColumn(Sint32 phase, Sint32 step);
-void                              scTundariaTowerSetDownPillar(void);
-void                              scTundariaTowerEndRevealHiddenWay(void);
-void                              scTundariaTowerRevealHiddenWay(void);
-void                              scTundariaTowerStopSliding(void);
-void                              scTundariaTowerResolveBeforePsynergy(void);
 
 void                              scFieldEffectSpawn(Sint32                x,
                                                      Sint32                y,
@@ -1125,6 +1113,8 @@ Sint32        scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_SOUTH:
+                // XXX: what is this crate, drawn black and blended, at (472, 200) below the Burst
+                // Brooch's room; a photo of the room entered from there would show it.
                 actor = scFieldActorCreate(SPRITE_CRATE, toFIXED(472), 0, toFIXED(200));
                 if (actor != NULL)
                 {
@@ -1156,25 +1146,26 @@ Sint32        scInit(void)
                     fdMapGridCopyMetatileAttributes(7, 36, 1, 1, 7, 35);
                 }
                 {
-                    ACTOR *effect;
+                    ACTOR *reflection;
 
-                    TundariaTowerReflection = effect = scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
-                    effect->sceneWord                = toFIXED(576);
-                    effect->update                   = scTundariaTowerReflectLeader;
-                    effect->motionFlags              = 0;
-                    fdSetActorSpritePriority(effect, 3);
+                    TundariaTowerReflection = reflection =
+                        scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
+                    reflection->sceneWord   = toFIXED(576);
+                    reflection->update      = scTundariaTowerReflectLeader;
+                    reflection->motionFlags = 0;
+                    fdSetActorSpritePriority(reflection, 3);
                 }
                 break;
             case TUNDARIA_TOWER_PILLARS_FROM_TUNDARIA_TOWER_BURST_BROOCH_NORTH:
             case PILLARS_MIRROR_ROOM_FOOT:
             {
-                ACTOR *effect;
+                ACTOR *reflection;
 
-                TundariaTowerReflection = effect = scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
-                effect->sceneWord                = toFIXED(624);
-                effect->update                   = scTundariaTowerReflectLeader;
-                effect->motionFlags              = 0;
-                fdSetActorSpritePriority(effect, 3);
+                TundariaTowerReflection = reflection = scFieldActorCreate(SPRITE_FELIX, 0, 0, 0);
+                reflection->sceneWord                = toFIXED(624);
+                reflection->update                   = scTundariaTowerReflectLeader;
+                reflection->motionFlags              = 0;
+                fdSetActorSpritePriority(reflection, 3);
             }
             break;
             case PILLARS_FROM_SLIDE:
@@ -1209,9 +1200,7 @@ Sint32 scPrepareMap(void)
 #include "shared/leader_stop_if_pending.c"
 #include "shared/leader_slide_on_ice.c"
 
-extern Sint16 SlideOnIceAnglesByKey[];
-void          fdActorSteerByPad(ACTOR *actor);
-void          fdLeaderStopIfPending(void);
+void fdActorSteerByPad(ACTOR *actor);
 
 #include "shared/slide_on_ice_from_edge.c"
 
@@ -1223,382 +1212,13 @@ void scLeaderSetSlideStopped(Sint32 value)
 
 #include "shared/leader_slide_on_ice_ahead.c"
 
-// Unused: places each listed stake at its metatile, as Yampi Desert's do.
-UNUSED void scTundariaTowerPlaceStakes(Uint16 *table)
-{
-    Uint16 *row;
-    Sint32  id;
-    ACTOR  *actor;
-    Sint16  x, z;
-
-    if (table[0] == ACTOR_LIST_END)
-        return;
-    for (row = table; row[0] != ACTOR_LIST_END; row += 3)
-    {
-        id                     = row[0];
-        actor                  = fdActorGetById(id);
-        x                      = row[1];
-        z                      = row[2];
-
-        actor->collisionFlags &= ~ACTOR_SOLID;
-        fdActorSetSpriteFlags(actor, 0);
-        fdActorSetMetatileOpen(id, (Uint16)x, (Uint16)z, actor->layer);
-    }
-}
-
-#include "shared/pound_sink_target.c"
-#include "shared/actor_set_metatile_open.c"
-
-// Unused: Magma Rock's crumbling pillars on entering: each listed pillar from its two flags
-// (fallen: moved away; else its metatile raised and its shape redrawn), then the leader lifted onto
-// the ground under him.
-UNUSED void scTundariaTowerRestoreCrumblingPillars(const Uint16 *table)
-{
-    MAP_STATE    *map = RamHeapSlots->mapGrid;
-    ACTOR        *actor;
-    Sint32        id;
-    Sint32        flag;
-    Sint32        nextFlag;
-    MAP_METATILE *metatiles;
-    Uint8        *shapes;
-    MAP_METATILE *metatile;
-    Sint32        index;
-    ACTOR        *leader;
-    Sint32        ground;
-
-    if (*table != ACTOR_LIST_END)
-    {
-        for (; *table != ACTOR_LIST_END; table += 2)
-        {
-            id        = table[0];
-            actor     = fdActorGetById(id);
-            flag      = table[1];
-            nextFlag  = flag + 1;
-            metatiles = map->layers[actor->layer].metatiles;
-            shapes    = RamMapShapeGrid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
-            if (syGameFlagGet(nextFlag))
-            {
-                fdActorSetPos(id, 0, 0);
-            }
-            else
-            {
-                Sint32 shape;
-                Uint8 *slot;
-                Sint32 height;
-
-                index    = fdActorGetMetatileIndex(actor);
-                metatile = &metatiles[index];
-                slot     = shapes + index;
-                shape    = fdMapGridGetTerrainKind(actor->layer, actor->x.fixed, actor->z.fixed);
-                height   = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-                fdActorDisableById(id);
-                metatile->attributeB = MAP_METATILE_JUMP;
-                *slot = fdMapShapeFindOrAdd(actor->layer, shape, FIELD_HALF_METATILE(height) + 4);
-                if (syGameFlagGet(flag))
-                    fdActorSelectAnimation(actor, 0);
-            }
-        }
-    }
-    leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    ground = fdMapGetTerrainHeight(leader->layer, leader->x.fixed, leader->z.fixed);
-    if (leader->y.fixed < ground)
-    {
-        leader->groundHeight = ground;
-        leader->y.fixed      = ground;
-    }
-}
-
-// Unused: Magma Rock's crumbling floor: a listed pillar stepped on flashes the first time and
-// crumbles under the leader the second.
-UNUSED void scTundariaTowerCheckCrumblingStep(const Uint16 *table)
-{
-    ACTOR *leader;
-    ACTOR *trap;
-    FIXED  pos[3];
-    Sint32 id;
-    Sint32 flag;
-    Sint32 second;
-
-    if (fdTryJumpForward() != 0)
-        return;
-    leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    pos[0] = leader->x.fixed;
-    pos[1] = leader->y.fixed;
-    pos[2] = leader->z.fixed;
-    trap   = fdActorFindAtMetatile(pos, 0);
-    if (trap == 0)
-        return;
-    while (*table != ACTOR_LIST_END)
-    {
-        id = table[0];
-        if (fdActorGetById(id) != trap)
-        {
-            table += 2;
-            continue;
-        }
-        flag = table[1];
-        fdScriptStart();
-        if (!syGameFlagGet(flag))
-        {
-            sySoundPlay(SE_CHEST_CLOSE);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-            sySynch(2);
-            fdActorSelectAnimation(trap, 0);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
-            sySynch(2);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-            sySynch(4);
-            fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
-            scTundariaTowerScatterDust(0);
-            syGameFlagSet(flag);
-        }
-        else
-        {
-            second = flag + 1;
-            if (!syGameFlagGet(second))
-            {
-                leader->motionFlags = 0;
-                sySoundPlay(SE_PUSH);
-                fdMapGridSetShake(1, 4, 1);
-                scTundariaTowerScatterDust(0);
-                sySynch(8);
-                fdActorSelectAnimation(trap, 2);
-                fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                scTundariaTowerScatterDust(1);
-                sySynch(16);
-                fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                sySynch(4);
-                fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
-                leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySynch(5);
-                fdActorSetPosAndResetMotion(trap, 0, 0, 0);
-                sySynch(2);
-                sySoundPlay(SE_THUMP);
-                scTundariaTowerSpawnDustRing();
-                sySynch(20);
-                syGameFlagSet(second);
-            }
-        }
-        fdScriptEnd();
-        return;
-    }
-}
-
-// Unused: Magma Rock's crumbling pillar: the listed pillar shakes, crumbles and falls away.
-UNUSED void scTundariaTowerCrumblePillar(Uint16 *row, Sint32 id)
-{
-    ACTOR *actor = fdActorGetById(id);
-    Sint32 flag;
-    Sint32 nextFlag;
-
-    if (*row == ACTOR_LIST_END)
-        return;
-    do
-    {
-        if (*row != id)
-        {
-            row += 2;
-            continue;
-        }
-        flag = row[1];
-        fdScriptStart();
-        nextFlag = flag + 1;
-        if (!syGameFlagGet(nextFlag))
-        {
-            sySoundPlay(SE_PUSH);
-            fdMapGridSetShake(1, 4, 1);
-            scTundariaTowerScatterDust(0);
-            sySynch(8);
-            fdActorSelectAnimation(actor, 2);
-            fdActorSetMetatileShape(-4, actor->layer, id);
-            scTundariaTowerScatterDust(1);
-            sySynch(16);
-            fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-            sySynch(8);
-            fdActorSetPosAndResetMotion(actor, 0, 0, 0);
-            sySynch(2);
-            sySoundPlay(SE_THUMP);
-            scTundariaTowerSpawnDustRing();
-            sySynch(20);
-            syGameFlagSet(flag);
-            syGameFlagSet(nextFlag);
-        }
-        fdScriptEnd();
-        return;
-    } while (*row != ACTOR_LIST_END);
-}
-
-// Keeps the pillar's sprite cached and stops it.
-void scTundariaTowerFreezePillar(Sint32 id)
-{
-    fdActorGetById(id)->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
-    fdActorDisableById(id);
-}
-
-// Unused: Magma Rock's trap floor on entering: the first three placed actors gather at the leader
-// and are put away, then each listed (actor, flag) pair is set from its two flags, as
-// scTundariaTowerRestoreCrumblingPillars does, a flashed trap taking the second actor's pictures.
-UNUSED void scTundariaTowerRestorePillars(Uint16 *list)
-{
-    MAP_STATE    *map = RamHeapSlots->mapGrid;
-    ACTOR        *actor;
-    Sint32        id;
-    Sint32        flag;
-    Sint32        nextFlag;
-    MAP_METATILE *metatiles;
-    Uint8        *shapes;
-    MAP_METATILE *metatile;
-    Sint32        index;
-    Uint8        *grid = MapShapeGrid;
-
-    fdActorPlaceOnActor(ACTOR_FIRST_PLACED, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_FIRST_PLACED + 1, MainRoutineStateWork.leaderActorId);
-    fdActorPlaceOnActor(ACTOR_FIRST_PLACED + 2, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
-    scTundariaTowerFreezePillar(ACTOR_FIRST_PLACED);
-    scTundariaTowerFreezePillar(ACTOR_FIRST_PLACED + 1);
-    scTundariaTowerFreezePillar(ACTOR_FIRST_PLACED + 2);
-    fdActorSetAnimationById(ACTOR_FIRST_PLACED + 1, 0);
-    sySynch(1);
-    fdActorSetPos(ACTOR_FIRST_PLACED, 0, 0);
-    fdActorSetPos(ACTOR_FIRST_PLACED + 1, 0, 0);
-    fdActorSetPos(ACTOR_FIRST_PLACED + 2, 0, 0);
-    sySynch(1);
-    if (*list != ACTOR_LIST_END)
-    {
-        for (; *list != ACTOR_LIST_END; list += 2)
-        {
-            id                       = list[0];
-            actor                    = fdActorGetById(id);
-            flag                     = list[1];
-            nextFlag                 = flag + 1;
-            metatiles                = map->layers[actor->layer].metatiles;
-            shapes                   = grid + (metatiles - (MAP_METATILE *)RamMapMetatileBuffer);
-            actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM | ACTOR_COMPOSE_OFF_SCREEN;
-            if (syGameFlagGet(nextFlag))
-            {
-                fdActorSetPos(id, 0, 0);
-            }
-            else
-            {
-                Sint32 shape;
-                Uint8 *slot;
-                Sint32 height;
-
-                index    = fdActorGetMetatileIndex(actor);
-                metatile = &metatiles[index];
-                slot     = shapes + index;
-                shape    = fdMapGridGetTerrainKind(actor->layer, actor->x.fixed, actor->z.fixed);
-                height   = fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-                fdActorDisableById(id);
-                metatile->attributeB = MAP_METATILE_JUMP;
-                *slot = fdMapShapeFindOrAdd(actor->layer, shape, FIELD_HALF_METATILE(height) + 4);
-                if (syGameFlagGet(flag))
-                    fdActorCopyGraphics(id, ACTOR_FIRST_PLACED + 1);
-            }
-        }
-    }
-    sySynch(10);
-}
-
-#include "shared/actor_take_place_of.c"
-
-// Unused: Magma Rock's trap floor: a listed pillar stepped on flashes the first time and gives way
-// under the leader the second.
-UNUSED void scTundariaTowerStepOnTrap(const Uint16 *table)
-{
-    ACTOR *leader;
-    ACTOR *partner;
-    ACTOR *trap;
-    FIXED  pos[3];
-    Sint32 id;
-    Sint32 flag;
-    Sint32 second;
-    Uint8 *motion;
-
-    if (fdTryJumpForward() != 0)
-        return;
-    leader  = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    partner = fdActorGetById(ACTOR_FIRST_PLACED);
-    pos[0]  = leader->x.fixed;
-    pos[1]  = leader->y.fixed;
-    pos[2]  = leader->z.fixed;
-    trap    = fdActorFindAtMetatile(pos, 0);
-    if (trap != 0)
-    {
-        while (*table != ACTOR_LIST_END)
-        {
-            id = table[0];
-            if (fdActorGetById(id) != trap)
-            {
-                table += 2;
-                continue;
-            }
-            flag = table[1];
-            fdScriptStart();
-            if (!syGameFlagGet(flag))
-            {
-                fdActorSelectAnimation(partner, 1);
-                scActorTakePlaceOf(partner, trap);
-                sySynch(1);
-                sySoundPlay(SE_CHEST_CLOSE);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_WHITE);
-                sySynch(2);
-                fdActorSelectAnimation(partner, 0);
-                fdActorCopyGraphics(id, ACTOR_FIRST_PLACED + 1);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_NORMAL);
-                sySynch(2);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_WHITE);
-                sySynch(4);
-                fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED), SPRITE_COLOR_NORMAL);
-                scTundariaTowerScatterDust(0);
-                scActorTakePlaceOf(trap, partner);
-                sySynch(1);
-                syGameFlagSet(flag);
-            }
-            else
-            {
-                second = flag + 1;
-                if (!syGameFlagGet(second))
-                {
-                    fdActorSelectAnimation(partner, 0);
-                    scActorTakePlaceOf(partner, trap);
-                    motion = &leader->motionFlags;
-                    sySynch(1);
-                    *motion = 0;
-                    sySoundPlay(SE_PUSH);
-                    fdMapGridSetShake(1, 4, 1);
-                    scTundariaTowerScatterDust(0);
-                    sySynch(8);
-                    fdActorSelectAnimation(partner, 2);
-                    fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                    scTundariaTowerScatterDust(1);
-                    sySynch(16);
-                    fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                    sySynch(4);
-                    fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                    sySynch(8);
-                    *motion = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                    sySynch(5);
-                    fdActorSetPosAndResetMotion(partner, 0, 0, 0);
-                    sySynch(2);
-                    sySoundPlay(SE_THUMP);
-                    scTundariaTowerSpawnDustRing();
-                    sySynch(20);
-                    syGameFlagSet(second);
-                }
-            }
-            fdScriptEnd();
-            return;
-        }
-    }
-}
+// The crumbling pillars of other dungeons, which nothing in the tower uses.
+#include "shared/crumbling_pillar.c"
 
 #include "shared/field_effect_advance_motion_priority.c"
 
 // Scatters eight clouds of dust round the leader's feet, outwards when spread is set.
-void scTundariaTowerScatterDust(Sint32 spread)
+void scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
@@ -1637,8 +1257,8 @@ void scTundariaTowerScatterDust(Sint32 spread)
                 effect->velocity.x = spread;
                 effect->velocity.z = spread;
             }
-            effect->velocity.y = -(syRandomBelow(16384) + (toFIXED(3) / 8));
-            effect->spin       = syRandomBelow(512) - (TRIG_TURN / 256);
+            effect->velocity.y = -(syRandomBelow(toFIXED(1) / 4) + (toFIXED(3) / 8));
+            effect->spin       = syRandomBelow(TRIG_TURN / 128) - (TRIG_TURN / 256);
             effect->scaleRateX = -(toFIXED(1) / 32);
             effect->scaleRateY = -(toFIXED(3) / 128);
             effect->update     = fdEffectAdvanceMotionAtLeaderPriority;
@@ -1647,7 +1267,7 @@ void scTundariaTowerScatterDust(Sint32 spread)
 }
 
 // Throws a ring of dust clouds out from the leader as something lands.
-void scTundariaTowerSpawnDustRing(void)
+void scDustBurst(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     Sint32 state;
@@ -1678,7 +1298,7 @@ void scTundariaTowerSpawnDustRing(void)
                 effect->velocity.x       += effect->velocity.x >> 1;
                 effect->velocity.x       += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
                 effect->velocity.z       += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-                effect->spin              = syRandomBelow(4096) - (TRIG_TURN / 32);
+                effect->spin              = syRandomBelow(TRIG_TURN / 16) - (TRIG_TURN / 32);
                 effect->scaleRateX        = 0;
                 effect->scaleRateY        = 0;
                 effect->update            = fdEffectAdvanceMotionAtLeaderPriority;
@@ -1737,12 +1357,6 @@ void scTundariaTowerEndFallingRocks(void)
     syVRAMCacheFreeEntry(state->resource);
     syHeapSlotRelease(HEAP_SLOT_MENU);
 }
-
-void scTundariaTowerFightReflux(void);
-void scTundariaTowerOpenDoor(void);
-void scTundariaTowerFreeCenterProng(void);
-void scTundariaTowerJumpDownSlide(void);
-void scTundariaTowerStartPillarMove(void);
 
 // clang-format off
 #include "shared/field_effect_duration_scripts.c"
@@ -1894,24 +1508,24 @@ ACTOR_PLACE TundariaTowerRefluxActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[] = {                                             
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},                
-      {SCENE_TABLE_END},                                                       
-  };
+ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[] = {
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},
+    {SCENE_TABLE_END},
+};
 
-ACTOR_PLACE TundariaTowerPillarsActorPlacements[] = {                                             
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 5, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 6, 0, 0, FACING_SOUTH, 2, 2},                
-      {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 7, 0, 0, FACING_SOUTH, 2, 2},                
-      {SCENE_TABLE_END},                                                       
-  };
+ACTOR_PLACE TundariaTowerPillarsActorPlacements[] = {
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 5, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 6, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 7, 0, 0, FACING_SOUTH, 2, 2},
+    {SCENE_TABLE_END},
+};
 
 ACTOR_PLACE TundariaTowerBurstBroochActorPlacements[] = {
     {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
@@ -1925,7 +1539,7 @@ CUE TundariaTowerEntranceCues[] = {
 };
 // clang-format on
 
-CUE  TundariaTowerCenterProngCues[] = {
+CUE TundariaTowerCenterProngCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, TUNDARIA_TOWER_CENTER_PRONG_TO_TUNDARIA_TOWER_ENTRANCE},
     {CUE_EXIT, CENTER_PRONG_HALL_NORTH_DOORWAY, CONDITION_ALWAYS, CENTER_PRONG_HALL_NORTH_DOORWAY},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),

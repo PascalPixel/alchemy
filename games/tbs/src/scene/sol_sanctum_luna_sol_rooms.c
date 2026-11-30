@@ -13,8 +13,8 @@
 // the room of Luna a corridor leads to the arched stairs up to the statue room (metatile (40, 19)).
 //
 // Kraden's scripts here follow the story flags in order:
-// - scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum, on the first step onto the symbol of the sun
-//   on the floor (FLAG_SOL_SANCTUM_FOUND). From then until the way up opens, Retreat is blocked
+// - scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum, the first time the party walks into the room
+//   of Sol (FLAG_SOL_SANCTUM_FOUND). From then until the way up opens, Retreat is blocked
 //   and scSolSanctumLunaSolRoomsKradenStopsPartyLeaving turns the party back from the way out.
 // - scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms, the first time the party crosses into the
 //   Luna room (FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_SEEN). Kraden finds the picture of Luna and stays by
@@ -31,9 +31,9 @@
 //   (scSolSanctumLunaSolRoomsKradenSeesLunaPictureChange, FLAG_SOL_SANCTUM_LUNA_PICTURE_CHANGED)
 //   and that the floor's symbol has become Luna
 //   (scSolSanctumLunaSolRoomsDiscussFloorSymbolChangingToLuna, FLAG_SOL_SANCTUM_FLOOR_SYMBOL_SEEN).
-//   Searching the symbol then opens the floor, and Isaac and Kraden rise through it to the
-//   Elemental Star Room (scSolSanctumLunaSolRoomsRiseToElementalStarRoom,
-//   FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN).
+//   Searching the north wall where the symbol's beam of light meets it then opens a portal there,
+//   and Isaac and Kraden rise through it to the Elemental Star Room
+//   (scSolSanctumLunaSolRoomsRiseToElementalStarRoom, FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN).
 // - After the eruption, the Wise One sends Isaac and Garet here from the collapsing Elemental Star
 //   Room (SceneIdSolSanctumEruption, sol_sanctum_eruption.c), and they set off for the way out
 //   (scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue, FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN). From
@@ -126,11 +126,29 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_ACTOR_ID
 // The first of the two layout rows holding the same picture unlit, the picture of Luna.
 #define STATUE_LIGHTS_DARK_ROW 30
 
-// The first of the map's two tileset animations that stay paused until the floor opens the way up
-// to the Elemental Star Room.
-#define WAY_UP_ANIMATION_A     9
+// The beam of light from the symbol in the room of Sol up to its north wall, and the portal that
+// opens on the wall, are drawn on the middle layer, which starts at the map's row 32, in metatile
+// columns 17 and 18.
+#define MIDDLE_LAYER_ROW(row)  (32 + (row))
+#define BEAM_COLUMN            17
+// Draws one of the portal's four pictures, from a small oval (0) to the open portal (3), kept side
+// by side from the map's (36, 62), on the wall at the middle layer's rows 4 to 6.
+#define DRAW_PORTAL(picture)                                                                       \
+    fdMapGridCopyMetatilesTo(36 + 2 * (picture), 62, BEAM_COLUMN, MIDDLE_LAYER_ROW(4), 2, 3)
+// Draws the beam's top `rows` rows, from its sparkling tip down, from the beam's picture at the
+// map's (44, 59), with the tip on the middle layer's `row`.
+#define DRAW_BEAM(row, rows)                                                                       \
+    fdMapGridCopyMetatilesTo(44, 59, BEAM_COLUMN, MIDDLE_LAYER_ROW(row), 2, rows)
+// Clears `rows` rows of the beam from the middle layer's `row` with the layer's blank metatile, its
+// (0, 0).
+#define CLEAR_BEAM(row, rows)                                                                      \
+    fdMapGridCopyMetatilesTo(0, MIDDLE_LAYER_ROW(0), BEAM_COLUMN, MIDDLE_LAYER_ROW(row), 2, rows)
+
+// The first of the map's two tileset animations, the portal's shimmer, which stay paused until the
+// portal opens.
+#define PORTAL_ANIMATION_A 9
 // The second of them.
-#define WAY_UP_ANIMATION_B     10
+#define PORTAL_ANIMATION_B 10
 
 // The metatile behaviors of the floor metatiles the scripts answer.
 //
@@ -138,24 +156,24 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_ACTOR_ID
 typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_METATILE_BEHAVIOR
 {
     // The room of Luna's south doorway, where Kraden calls Isaac over once the picture has changed.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_LUNA_DOORWAY     = 8,
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_LUNA_DOORWAY   = 8,
     // The way back out to SceneIdSolSanctumReliefs.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_WAY_OUT          = 9,
-    // The symbol of the sun on the floor, first stepped on.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_HEART_OF_SANCTUM = 11,
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_WAY_OUT        = 9,
+    // The room of Sol's south doorway, where Kraden first finds the heart of the sanctum.
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_SOL_DOORWAY    = 11,
     // Fades to SOL_SANCTUM_WARM_TINT.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_WARM_TINT        = 12,
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_WARM_TINT      = 12,
     // Fades to plain colours, or to SOL_SANCTUM_BLUE_TINT once all four quarters are lit.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_TINT             = 13,
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_TINT           = 13,
     // Fades to SOL_SANCTUM_BLUE_TINT, or to plain colours once all four quarters are lit.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_TINT_INVERSE     = 14,
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_TINT_INVERSE   = 14,
     // Fades to plain colours.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_PLAIN            = 15,
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_PLAIN          = 15,
     // Turns the backdrop black (scSolSanctumLunaSolRoomsClearBackdropColor).
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BLACK_BACKDROP   = 19,
-    // The symbol on the floor, searched to open the way up.
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_FLOOR_SYMBOL     = 20,
-    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_CHEST            = 100
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BLACK_BACKDROP = 19,
+    // The north wall where the symbol's beam of light meets it, searched to open the portal.
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BEAM_WALL      = 20,
+    METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_CHEST          = 100
 } SOL_SANCTUM_LUNA_SOL_ROOMS_METATILE_BEHAVIOR;
 
 static void           scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms(void);
@@ -429,7 +447,7 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdScriptWait(40);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorJump(ACTOR_KRADEN, 4, 60);
-        // Kraden: "This is it! We've found it!"
+        // "This is it! We've found it!"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 20);
         // Garet and Jenna step out behind the leader.
         leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -455,9 +473,10 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdActorWalkToAndWait(ACTOR_KRADEN, 288, 176);
         fdScriptWait(40);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
-        // Kraden: the mark of the sun, the heart of Sol Sanctum; so those two told the truth.
+        // "Clearly, this is the mark of the sun...the heart of Sol Sanctum."
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 60);
+        // "It's just as I'd imagined... which means those two were telling the truth!"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 20);
         fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 40);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
@@ -467,15 +486,16 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdScriptWait(20);
         fdActorRunRepeatedMotion(ACTOR_JENNA, 2);
         fdActorFaceDirection(ACTOR_JENNA, FACING_WEST_NORTHWEST, 10);
-        // Jenna: then they must have been... Garet: "They were thieves!"
+        // "But if what they said was true, then that means they must have been..."
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_JENNA, 10);
         fdActorRunRepeatedMotion(ACTOR_GARET, 2);
         fdActorFaceDirection(ACTOR_GARET, FACING_EAST_NORTHEAST, 10);
+        // "They were thieves! They came to rob the sanctum!"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_GARET, 6);
         fdActorSetAttachedEffect(ACTOR_JENNA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(40);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 10);
-        // Jenna: "Let's hurry back to the village and tell everybody!"
+        // "Let's hurry back to the village and tell everybody!"
         scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 10);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
         fdScriptWait(10);
@@ -487,22 +507,26 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 40);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 20);
-        // Garet: "Kraden? What's the matter?" Kraden: "We're so close..." The three wonder at
-        // turning back from the heart of the sanctum.
+        // "Kraden? What's the matter?"
         fdScriptShowMessage(ACTOR_GARET, 0);
         fdScriptWait(60);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
         fdScriptWait(40);
+        // "We're so close..."
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 20);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
+        // "Close? Close to what?"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_JENNA, 60);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+        // "We've come all the way to the heart of Sol Sanctum. To turn our backs on it and
+        // leave..."
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 10);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
         fdActorRunRepeatedMotion(ACTOR_GARET, 2);
         fdScriptWait(20);
+        // "There's something wrong with that?"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_GARET, 10);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
         fdScriptWait(20);
@@ -510,6 +534,7 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 80);
+        // "Sol Sanctum holds the origins of Alchemy. It would be a waste to..."
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_EAST_NORTHEAST, 0);
@@ -517,7 +542,7 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 10);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 3);
         fdScriptWait(6);
-        // Kraden: "Shall we go a little farther?" Yes: "Thank you!" No: then go back without him.
+        // "What do you think? Shall we go a little farther?"
         fdScriptOpenMessage(ACTOR_KRADEN, 0);
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
         {
@@ -532,23 +557,26 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
         fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
         fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHWEST, 0);
+        // Yes: "Thank you!" No: "Then you can all go back to the village without me."
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
-        // Either way Jenna gives in and Garet sides with Kraden, who is delighted: "Good! It's
-        // decided. Let's move ahead!"
         fdScriptSetMessageId(MsgSolSanctumPutWayDont);
         fdScriptWait(30);
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
+        // "If you put it that way, we don't have much choice."
         scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA, 6);
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
+        // "I'm with Kraden. I want to look inside..."
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_GARET, 20);
         fdActorJump(ACTOR_KRADEN, 6, 20);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_HEART, 20);
+        // "Really? We'll just go a little bit further!"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 30);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
         fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
         fdScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+        // "Good! It's decided. Let's move ahead!"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
         fdActorSetSpeed(ACTOR_GARET, 1);
         fdActorSetSpeed(ACTOR_JENNA, 1);
@@ -570,7 +598,7 @@ static void scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms(void)
     ACTOR *leader;
     Sint32 request;
 
-    // Kraden steps out beside Isaac: "What is this room?"
+    // Kraden steps out beside Isaac.
     fdScriptSetMessageId(MsgSolSanctumWhRoom);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 488, 176);
@@ -585,21 +613,24 @@ static void scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms(void)
     fdActorWalkToAndWait(ACTOR_KRADEN, 472, 168);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 60);
     fdActorJump(ACTOR_KRADEN, 4, 40);
+    // "Wh-What is this room?"
     scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
     fdCameraSetSpeed(2.4);
     fdCameraMoveTo(575, CAMERA_KEEP, 181, 1);
     fdCameraWaitForMove();
     fdScriptWait(120);
+    // "There's a moon in the center... A picture of Luna."
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 80);
     fdCameraMoveTo(492, CAMERA_KEEP, 168, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 20);
+    // "This must symbolize night..."
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 6);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 60);
     fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 10);
-    // Kraden: "These rooms must be connected somehow, don't you think?"
+    // "These rooms must be connected somehow, don't you think?"
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -610,9 +641,9 @@ static void scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms(void)
         fdScriptSetMessageId(MsgSolSanctumRoomLunaOne);
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHWEST, 10);
+    // Yes: "Luna and Sol... These rooms must hide some secret. What could it be?" No: "But a room
+    // for Luna and one for Sol? It can't be mere coincidence."
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 10);
-    // Kraden: would Isaac look farther up the passage? Yes: "Let me know what you find." No: "Then
-    // just wait there."
     request = MsgSolSanctumMeanLookFarther;
     fdScriptSetMessageId(request);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 40);
@@ -620,7 +651,7 @@ static void scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms(void)
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHEAST, 10);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
-    // "What does it all mean? Isaac, would you look farther up the..."
+    // "What does it all mean? Isaac, would you look farther up the passage?"
     fdScriptOpenMessage(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
@@ -631,6 +662,7 @@ static void scSolSanctumLunaSolRoomsIntroduceSolAndLunaRooms(void)
     {
         fdScriptSetMessageId(request + 2);
     }
+    // Yes: "Let me know what you find." No: "Then just wait there."
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 4);
     fdCameraFollowActor(ACTOR_KRADEN, 1);
     fdActorWalkToAndWait(ACTOR_KRADEN, 486, 131);
@@ -840,7 +872,7 @@ static void scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed(void)
 
     fdScriptStart();
     scSolSanctumLunaSolRoomsOpenOnKradenInLunaRoom();
-    // Kraden turns, startled: "What's happening?"
+    // Kraden turns, startled.
     fdScriptSetMessageId(MsgSolSanctumWhatsHappeningAtTheTrap);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -848,6 +880,7 @@ static void scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed(void)
     fdCameraMoveTo(574, CAMERA_KEEP, 174, 1);
     fdCameraWaitForMove();
     fdScriptWait(30);
+    // "Wha-What's... What's happening?"
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 20);
     // The flashes come faster and faster, from 12 ticks on and off down to 2.
     for (twelveTickFlashes = 0; twelveTickFlashes != 4; twelveTickFlashes++)
@@ -872,8 +905,9 @@ static void scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed(void)
     }
     scSolSanctumLunaSolRoomsDrawCurrentStatueLights();
     fdScriptWait(6);
-    // Kraden: "Isaac must have found something!" He runs off south.
+    // "Isaac must have found something!"
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 6);
+    // He runs off south.
     fdActorSetSpeed(ACTOR_KRADEN, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 280);
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
@@ -897,7 +931,7 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     SolSanctumLunaSolRoomsSecondLightTimer = 0;
     SolSanctumLunaSolRoomsThirdLightTimer  = 0;
     SolSanctumLunaSolRoomsFourthLightTimer = 0;
-    // Kraden turns, startled: "What's happening?" The lights flash four times.
+    // Kraden turns, startled.
     fdScriptSetMessageId(MsgSolSanctumWhatsHappening);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 20);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -905,12 +939,14 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     fdCameraMoveTo(574, CAMERA_KEEP, 174, 1);
     fdCameraWaitForMove();
     fdScriptWait(30);
+    // "Wha-What's... What's happening?"
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 20);
+    // The lights flash four times.
     for (flash = 0; flash != 4; flash++)
     {
         scSolSanctumLunaSolRoomsFlashCurrentStatueLights(12);
     }
-    // Kraden: "Isaac must have found something!"
+    // "Isaac must have found something!"
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 6);
     // Each light starts falling after 20 to 79 ticks.
     SolSanctumLunaSolRoomsFirstLightTimer  = (syRandomBelow(60)) + 20;
@@ -941,8 +977,9 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     // Every quarter goes dark again.
     fdMapGridCopyMetatilesTo(45, STATUE_LIGHTS_DARK_ROW, 34, 10, 4, 2);
     fdActorJump(ACTOR_KRADEN, 6, 40);
-    // Kraden: "Stop!!! You're about to make a big mistake!" He runs south.
+    // "Isaac! Stop!!! You're about to make a big mistake!"
     scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 6);
+    // He runs off south.
     fdActorSetSpeed(ACTOR_KRADEN, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 280);
     syCloseEvent(scSolSanctumLunaSolRoomsUpdateFirstFallingLight);
@@ -1042,14 +1079,15 @@ static void scSolSanctumLunaSolRoomsUnusedAnimateSavedStatueLights(void)
     sySoundPlay(SE_GLITTER);
     scSolSanctumLunaSolRoomsDrawSavedStatueLights();
     fdScriptWait(6);
-    // Kraden, once: "You found it, Isaac." and "Keep doing that until the light bathes all the
-    // remaining quarters."
+    // Kraden speaks only the first time.
     if (gmFlagGet(FLAG_SOL_SANCTUM_KRADEN_SAID_YOU_FOUND_IT) == 0)
     {
         speaker = SPEAKER_WINDOW_BELOW | ACTOR_KRADEN;
         fdScriptSetMessageId(MsgSolSanctumYouFoundIt);
+        // "You found it, Isaac."
         scSolSanctumLunaSolRoomsShowMessageAndWait(speaker, 6);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+        // "Keep doing that until the light bathes all the remaining quarters."
         scSolSanctumLunaSolRoomsShowMessageAndWait(speaker, 6);
     }
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
@@ -1073,7 +1111,7 @@ static void scSolSanctumLunaSolRoomsKradenSeesLunaPictureChange(void)
             fdActorSetPos(ACTOR_KRADEN, 577, 147);
             fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH, 1);
             fdCameraMoveTo(574, CAMERA_KEEP, 184, 1);
-            // Isaac walks up to Kraden, who hops: "The picture of Luna changed to Sol!"
+            // Isaac walks up to Kraden, who hops.
             fdScriptSetMessageId(MsgSolSanctumThePictureOfLunaChanged);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 576, 232);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STILL);
@@ -1083,30 +1121,33 @@ static void scSolSanctumLunaSolRoomsKradenSeesLunaPictureChange(void)
             fdActorWalkToAndWait(ACTOR_KRADEN, 576, 152);
             fdScriptWait(6);
             fdActorJump(ACTOR_KRADEN, 6, 30);
+            // "Look, Isaac! The picture of Luna changed to Sol!"
             scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
             fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
             fdScriptWait(2);
             fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_SHAKE_HEAD);
-            // Kraden: "But other than that, nothing looks different..."
+            // "But other than that, nothing looks different..."
             scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
             fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                                      ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
             fdScriptWait(40);
             fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
             fdScriptWait(30);
-            // Kraden: a trap here, and this is all that happens?
+            // "That's strange... They went to the trouble of putting a trap here... And this is all
+            // that happens?"
             scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
             fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
             fdActorWalkToAndWait(ACTOR_KRADEN, 576, 184);
             fdScriptWait(6);
             fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
             fdScriptWait(40);
-            // Kraden: "Somewhere, something else must have changed." He walks back into the leader.
+            // "Somewhere, something else must have changed. We must find it."
             scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 6);
             fdActorWalkToAndWait(ACTOR_KRADEN, 576, 208);
             fdScriptWait(40);
             fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
             fdScriptWait(6);
+            // He walks back into the leader.
             fdActorSetSpeed(ACTOR_KRADEN, 0.5);
             scWalkIntoLeader(ACTOR_KRADEN);
             gmFlagSet(FLAG_SOL_SANCTUM_LUNA_PICTURE_CHANGED);
@@ -1129,10 +1170,12 @@ static void scSolSanctumLunaSolRoomsDiscussFloorSymbolChangingToLuna(void)
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_STAND);
     fdScriptSetMessageId(MsgSolSanctumLookSymbolFloor);
     fdActorJump(ACTOR_KRADEN, 4, 30);
+    // "Look! The symbol on the floor! It changed from Sol to Luna!"
     scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdScriptWait(6);
     fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
+    // "Surely...there must be something in this room."
     scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
     fdActorWalkToAndWait(ACTOR_KRADEN, 376, 184);
     // Off the map, until he next comes out of the party.
@@ -1177,34 +1220,35 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
             sySoundPlay(SE_SHIMMER);
         }
         fdScriptWait(40);
-        // The first time, the beam of light between the north wall and the symbol changes in six
-        // steps ten ticks apart, drawn on the middle layer (from the map's row 32), and the way up
-        // starts to shimmer.
+        // The first time, a portal opens on the north wall where the beam of light from the symbol
+        // meets it, in four pictures ten ticks apart, while the beam draws back down into the
+        // symbol, its tip a row lower each step. Then the portal starts to shimmer.
         if (fdScriptGetFlag(FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN) == 0)
         {
-            fdMapGridCopyMetatilesTo(36, 62, 17, 36, 2, 3);
-            fdMapGridCopyMetatilesTo(44, 59, 17, 38, 2, 1);
+            DRAW_PORTAL(0);
+            DRAW_BEAM(6, 1);
             fdScriptWait(10);
-            fdMapGridCopyMetatilesTo(38, 62, 17, 36, 2, 3);
-            fdMapGridCopyMetatilesTo(44, 59, 17, 39, 2, 1);
+            DRAW_PORTAL(1);
+            DRAW_BEAM(7, 1);
             fdScriptWait(10);
-            fdMapGridCopyMetatilesTo(40, 62, 17, 36, 2, 3);
-            fdMapGridCopyMetatilesTo(0, 32, 17, 39, 2, 1);
-            fdMapGridCopyMetatilesTo(44, 59, 17, 40, 2, 1);
+            DRAW_PORTAL(2);
+            CLEAR_BEAM(7, 1);
+            DRAW_BEAM(8, 1);
             fdScriptWait(10);
             fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
             fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-            fdMapGridCopyMetatilesTo(42, 62, 17, 36, 2, 3);
-            fdMapGridCopyMetatilesTo(0, 32, 17, 40, 2, 1);
-            fdMapGridCopyMetatilesTo(44, 59, 17, 41, 2, 1);
+            DRAW_PORTAL(3);
+            CLEAR_BEAM(8, 1);
+            DRAW_BEAM(9, 1);
             fdScriptWait(10);
-            fdMapGridCopyMetatilesTo(0, 32, 17, 41, 2, 1);
-            fdMapGridCopyMetatilesTo(44, 59, 17, 42, 2, 1);
+            CLEAR_BEAM(9, 1);
+            DRAW_BEAM(10, 1);
             fdScriptWait(10);
-            fdMapGridCopyMetatilesTo(0, 32, 17, 42, 2, 3);
+            // The beam is gone into the symbol.
+            CLEAR_BEAM(10, 3);
             fdScriptWait(80);
-            fdTilesetAnimationResume(WAY_UP_ANIMATION_A);
-            fdTilesetAnimationResume(WAY_UP_ANIMATION_B);
+            fdTilesetAnimationResume(PORTAL_ANIMATION_A);
+            fdTilesetAnimationResume(PORTAL_ANIMATION_B);
             gmFlagSet(FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN);
         }
         fdActorFaceEachOther(ACTOR_KRADEN, ACTOR_PARTY_LEADER, 30);
@@ -1212,11 +1256,12 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
         fdActorSetAnimation(ACTOR_KRADEN, ANIM_STAND);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STILL);
-        // Kraden: "Ah ha! This has to be it." and "Let's go, Isaac!"
         fdScriptSetMessageId(MsgSolSanctumHa);
+        // "Ah ha! This has to be it."
         scSolSanctumLunaSolRoomsShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 6);
         fdActorSetAnimationAndWait(ACTOR_KRADEN, ANIM_NOD);
         fdActorSetAnimation(ACTOR_KRADEN, ANIM_STAND);
+        // "Let's go, Isaac!"
         fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 0);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
         fdScriptWait(60);
@@ -1251,7 +1296,7 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         }
         fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
         fdActorJump(ACTOR_KRADEN, 4, 20);
-        // Kraden: "Wait for me, Isaac... I'm on my way!"
+        // "Wait for me, Isaac... I'm on my way!"
         scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_KRADEN, 6);
         fdActorWalkToAndWait(ACTOR_KRADEN, 288, 120);
         fdActorRunRepeatedMotion(ACTOR_KRADEN, 2);
@@ -1401,22 +1446,23 @@ Sint32 scInit(void)
             {
                 if (gmFlagGet(FLAG_SOL_SANCTUM_ERUPTED) == 0)
                 {
-                    // The metatiles scSolSanctumLunaSolRoomsRiseToElementalStarRoom copies as it
-                    // sets the flag, redrawn on arrival.
+                    // The open portal, with the beam gone, once
+                    // scSolSanctumLunaSolRoomsRiseToElementalStarRoom has opened it; before that,
+                    // the whole beam from the north wall down to the symbol.
                     if (gmFlagGet(FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN) != 0)
                     {
-                        fdMapGridCopyMetatilesTo(0, 32, 17, 39, 2, 1);
-                        fdMapGridCopyMetatilesTo(42, 62, 17, 36, 2, 3);
-                        fdMapGridCopyMetatilesTo(0, 32, 17, 40, 2, 1);
-                        fdMapGridCopyMetatilesTo(0, 32, 17, 41, 2, 1);
-                        fdMapGridCopyMetatilesTo(0, 32, 17, 42, 2, 3);
+                        CLEAR_BEAM(7, 1);
+                        DRAW_PORTAL(3);
+                        CLEAR_BEAM(8, 1);
+                        CLEAR_BEAM(9, 1);
+                        CLEAR_BEAM(10, 3);
                     }
                     else
                     {
-                        fdMapGridCopyMetatilesTo(44, 59, 17, 37, 2, 6);
+                        DRAW_BEAM(5, 6);
                     }
-                    fdTilesetAnimationResume(WAY_UP_ANIMATION_A);
-                    fdTilesetAnimationResume(WAY_UP_ANIMATION_B);
+                    fdTilesetAnimationResume(PORTAL_ANIMATION_A);
+                    fdTilesetAnimationResume(PORTAL_ANIMATION_B);
                 }
             }
             fdActorSetPos(ACTOR_KRADEN, 0, 0);
@@ -1554,13 +1600,13 @@ static void scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
-    // Garet: "Did that floating eye thing save us?" A stronger tremor throws them both aside.
     fdScriptSetMessageId(MsgSolSanctumFloatingEyeThing);
     // "Did that floating eye thing save us?"
     fdScriptOpenMessage(ACTOR_GARET, 0);
     fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdScriptWait(40);
+    // A stronger tremor throws them both aside.
     sySoundPlay(SE_TREMOR);
     fdMapGridSetShake(4, 4, 1);
     fdScriptWait(40);
@@ -1580,7 +1626,7 @@ static void scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue(void)
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
-    // Garet: "Yeah, right! Let's get out of here..."
+    // "Yeah, right! Let's get out of here..."
     scSolSanctumLunaSolRoomsShowMessageAndWait(ACTOR_GARET, 10);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
@@ -1614,6 +1660,7 @@ static void scSolSanctumLunaSolRoomsTalkToKraden(void)
     {
         fdScriptSetMessageId(MsgSolSanctumKradenJustWaitOverThere);
     }
+    // "Let me know what you find.", once Isaac has agreed to look, or "Just wait over there."
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 10);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 10);
     fdScriptEnd();
@@ -1715,7 +1762,7 @@ CUE SolSanctumLunaSolRoomsCues[] = {
      METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BLACK_BACKDROP, CONDITION_ALWAYS,
      SCRIPT_REF(scSolSanctumLunaSolRoomsClearBackdropColor)},
     {EXAMINE_CUE(EXAMINE_SILENT),
-     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_FLOOR_SYMBOL, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_BEAM_WALL, CONDITION_ALWAYS,
      SCRIPT_REF(scSolSanctumLunaSolRoomsRiseToElementalStarRoom)},
     {CUE_STEP,
      METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_LUNA_DOORWAY, CONDITION_ALWAYS,
@@ -1727,7 +1774,7 @@ CUE SolSanctumLunaSolRoomsCues[] = {
      SOL_SANCTUM_LUNA_SOL_ROOMS_TO_SOL_SANCTUM_STATUE, CONDITION_ALWAYS,
      SOL_SANCTUM_LUNA_SOL_ROOMS_TO_SOL_SANCTUM_STATUE},
     {CUE_STEP,
-     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_HEART_OF_SANCTUM, CONDITION_ALWAYS,
+     METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_SOL_DOORWAY, CONDITION_ALWAYS,
      SCRIPT_REF(scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum)},
     {CUE_STEP,
      METATILE_BEHAVIOR_SOL_SANCTUM_LUNA_SOL_ROOMS_WAY_OUT, CONDITION_ALWAYS,

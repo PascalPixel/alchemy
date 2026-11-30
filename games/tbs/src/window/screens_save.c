@@ -375,9 +375,9 @@ Sint32 mnSaveWriteLinkTallies(void)
     return result;
 }
 
-// Asks whether to save over the current file and, on Yes, writes the save stamp into it
-// (mnSaveWriteLinkTallies) and says so.
-UNUSED Sint32 mnSaveConfirmAndProcessSelectedFile(void)
+// Asks whether to save over the current file and, on Yes, writes the Battle Arena's results into it
+// (mnSaveWriteLinkTallies) and says "Your game was saved."
+UNUSED Sint32 mnSaveConfirmAndWriteLinkTallies(void)
 {
     Sint32 result;
 
@@ -532,7 +532,7 @@ Sint32 mnSaveEraseSelectedFile(void)
 
 // An event that makes colours 8-11 of HIGHLIGHT_PALETTE glow: each follows a sine wave of the tick
 // counter, eight ticks behind the one before.
-void mnFileListUpdatePulse(void)
+void mnFileListUpdateGlow(void)
 {
     Sint32          *frameCount;
     volatile Uint16 *palette;
@@ -573,16 +573,16 @@ void mnFileListUpdatePulse(void)
 
 #if FILE_LIST_GLOW_BAR_CURSOR
 
-// Starts the palette glow (mnFileListUpdatePulse) as an event.
-void mnFileListStartPulse(void)
+// Starts the palette glow (mnFileListUpdateGlow) as an event.
+void mnFileListStartGlow(void)
 {
-    sySetEvent(mnFileListUpdatePulse, EVENT_PASS_TICK);
+    sySetEvent(mnFileListUpdateGlow, EVENT_PASS_TICK);
 }
 
-// Stops the file list's glow (mnFileListUpdatePulse).
-void mnFileListStopPulse(void)
+// Stops the file list's glow (mnFileListUpdateGlow).
+void mnFileListStopGlow(void)
 {
-    syCloseEvent(mnFileListUpdatePulse);
+    syCloseEvent(mnFileListUpdateGlow);
 }
 
 // The window tile the file list's highlight bar is made of, drawn in HIGHLIGHT_PALETTE.
@@ -590,7 +590,7 @@ void mnFileListStopPulse(void)
 
 // Fills the `width` x `height` tile rectangle at (x, y) inside `window`, clipped to the screen as
 // mnWindowSetInteriorPaletteBit clips, with the highlight bar's tile in HIGHLIGHT_PALETTE, the
-// palette mnFileListUpdatePulse makes glow.
+// palette mnFileListUpdateGlow makes glow.
 void mnWindowFillTilemapRect(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height)
 {
     Uint16 *tilemap = (Uint16 *)WindowStateWork[0];
@@ -991,7 +991,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
 
     // The file list, and the mode's sprite above it.
     DMA_FILL32(0, spriteState, sizeof(*spriteState));
-    mnFileListStartPulse();
+    mnFileListStartGlow();
     fileList = mnWindowCreate(1, 2, 28, 7, WINDOW_FLAG_INSTANT);
     summary  = save->summary;
     y        = 0;
@@ -1248,7 +1248,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     mnWindowClose(summaryWindow, 2);
     mnWindowClose(fileList, 2);
 #if FILE_LIST_GLOW_BAR_CURSOR
-    mnFileListStopPulse();
+    mnFileListStopGlow();
 #endif
     syHeapSlotRelease(HEAP_SLOT_MENU);
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
@@ -1330,7 +1330,7 @@ done:
     return result;
 }
 
-// Lets the player choose a file in file list `mode` (see FILE_MENU_MODE) and loads it into the save
+// Lets the player choose a file in file list `mode` (see FILE_LIST_MODE) and loads it into the save
 // buffer as the current file, restoring its play time and options.
 Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
 {

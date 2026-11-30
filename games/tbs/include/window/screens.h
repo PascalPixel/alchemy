@@ -30,10 +30,10 @@ struct BUP_FILE_SUMMARY;
 void  *mnStringFormatPlayTime(Sint32 ticks, Uint8 *out);
 Uint32 mnSaveFindFreeFile(void);
 Uint32 mnSaveBuildFileSummary(void);
-Sint32 mnSaveConfirmAndProcessSelectedFile(void);
-void   mnFileListUpdatePulse(void);
-void   mnFileListStartPulse(void);
-void   mnFileListStopPulse(void);
+Sint32 mnSaveConfirmAndWriteLinkTallies(void);
+void   mnFileListUpdateGlow(void);
+void   mnFileListStartGlow(void);
+void   mnFileListStopGlow(void);
 void   mnWindowFillTilemapRect(
       struct WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
 void mnFileListShowPartySprites(struct WINDOW           *window,
@@ -47,7 +47,7 @@ void mnFileListHideDjinnSprites(void);
 void mnFileListPlaceDjinnSprites(void);
 
 // What the file list is choosing a file for, which decides the files the cursor may stop on.
-typedef enum FILE_MENU_MODE
+typedef enum FILE_LIST_MODE
 {
     FILE_LIST_SAVE,     // saving: any file, empty ones too
     FILE_LIST_CONTINUE, // continuing: files not yet cleared
@@ -55,7 +55,7 @@ typedef enum FILE_MENU_MODE
     FILE_LIST_ERASE,    // erasing: any file with data
     FILE_LIST_BATTLE,   // the title's Battle: files with a Djinni (BUP_FILE_SUMMARY.djinnCount)
     FILE_LIST_CLEARED   // the title's Send: cleared files only
-} FILE_MENU_MODE;
+} FILE_LIST_MODE;
 
 void   mnFileListDrawDjinnCounts(struct WINDOW *window, struct BUP_FILE_SUMMARY *summary);
 void   mnFileListDrawSummary(struct WINDOW *window, struct BUP_FILE_SUMMARY *summary);
@@ -143,7 +143,7 @@ typedef enum FIELD_MENU_COMMAND
 } FIELD_MENU_COMMAND;
 
 // The title menu's choices, as mnFileListSelectAction returns them (FileListActionByPosition).
-typedef enum FILE_ACTION
+typedef enum SAVE_ACTION
 {
     SAVE_ACTION_NEW_GAME = 0,
     SAVE_ACTION_CONTINUE = 1,
@@ -151,14 +151,14 @@ typedef enum FILE_ACTION
     SAVE_ACTION_ERASE    = 3,
     SAVE_ACTION_BATTLE   = 4,
     SAVE_ACTION_SEND     = 5
-} FILE_ACTION;
+} SAVE_ACTION;
 
 // What mnIconMenuChooseSendOption offers.
-typedef enum RESOURCE_LAYOUT_MODE
+typedef enum SEND_OPTION_MENU
 {
     SEND_OPTION_TRANSFER_METHOD = 0, // Password or Cable
     SEND_OPTION_PASSWORD_LEVEL  = 1  // Gold, Silver or Bronze
-} RESOURCE_LAYOUT_MODE;
+} SEND_OPTION_MENU;
 
 // The places of the transfer method menu (SEND_OPTION_TRANSFER_METHOD).
 typedef enum TRANSFER_METHOD

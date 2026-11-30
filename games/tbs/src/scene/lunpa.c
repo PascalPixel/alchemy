@@ -56,22 +56,22 @@
 #include "text/msg_ids.h"
 
 extern SCENE_ENTRANCE LunpaEntrances[];
-extern SCENE_ENTRANCE GateEntrances[];
+extern SCENE_ENTRANCE LunpaFortressGatesEntrances[];
 extern Uint32         LunpaExits[];
-extern Uint32         GateExits[];
+extern Uint32         LunpaFortressGatesExits[];
 extern ACTOR_PLACE    LunpaActorPlacements[];
-extern ACTOR_PLACE    GateActorPlacements[];
+extern ACTOR_PLACE    LunpaFortressGatesActorPlacements[];
 extern CUE            LunpaSealedCues[];
 extern CUE            LunpaReopenedCues[];
-extern CUE            GateCues[];
+extern CUE            LunpaFortressGatesCues[];
 
 // Lunpa's and the gates' entrances and exits are in scene_exits.h.
 
 // Unused: the exit of a third road out of the gates
 // (METATILE_BEHAVIOR_LUNPA_FORTRESS_GATES_THIRD_ROAD), which no metatile of the gates' map has.
-// GateExits has no row for it either: gmTakeExit, reaching the end of the gates' exits, would fall
-// back to the script of their first exit at ENTRANCE_DEFAULT, LunpaFortressGroundFloor's default
-// entrance.
+// LunpaFortressGatesExits has no row for it either: gmTakeExit, reaching the end of the gates'
+// exits, would fall back to the script of their first exit at ENTRANCE_DEFAULT,
+// LunpaFortressGroundFloor's default entrance.
 enum
 {
     GATE_EXIT_THIRD = 3
@@ -168,9 +168,9 @@ typedef enum LUNPA_ACTOR_ID
     ACTOR_FLOATING_NUT
 } LUNPA_ACTOR_ID;
 
-// The Lunpa Fortress Gates' placed actors, numbered in the order of GateActorPlacements from
-// ACTOR_FIRST_PLACED. Garet's row, the third, takes his own actor, GARET, as every row of a party
-// member's sprite does.
+// The Lunpa Fortress Gates' placed actors, numbered in the order of
+// LunpaFortressGatesActorPlacements from ACTOR_FIRST_PLACED. Garet's row, the third, takes his own
+// actor, GARET, as every row of a party member's sprite does.
 typedef enum GATE_ACTOR_ID
 {
     ACTOR_LEFT_GUARD = ACTOR_FIRST_PLACED,
@@ -184,9 +184,9 @@ enum
     SPARKLE_SCALE_Y = toFIXED(3) / 2
 };
 
-// Where Retreat at the gates sends the party (MAIN_ROUTINE_STATE.retreatEntrance). XXX: which
-// scene's entrance 10 this is; the retreatScene in force on arrival, or a Retreat cast at the
-// gates, would settle it.
+// Where Retreat at the gates sends the party (MAIN_ROUTINE_STATE.retreatEntrance). The gates are an
+// area of their own, so Retreat leads back into them, and they have no entrance 10: the party
+// lands at their first entrance, at the foot of the slope where the road from town comes in.
 enum
 {
     GATE_RETREAT_ENTRANCE = 10
@@ -276,7 +276,7 @@ const SCENE_ENTRANCE *scGetEntrances(void)
     }
     if (sceneId == SCENE_LUNPA_FORTRESS_GATES)
     {
-        return GateEntrances;
+        return LunpaFortressGatesEntrances;
     }
     return LunpaEntrances;
 }
@@ -296,7 +296,7 @@ const Uint32 *scGetExits(void)
     }
     if (sceneId == SCENE_LUNPA_FORTRESS_GATES)
     {
-        return GateExits;
+        return LunpaFortressGatesExits;
     }
     return LunpaExits;
 }
@@ -312,7 +312,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     }
     if (sceneId == SCENE_LUNPA_FORTRESS_GATES)
     {
-        return GateActorPlacements;
+        return LunpaFortressGatesActorPlacements;
     }
     return LunpaActorPlacements;
 }
@@ -480,7 +480,7 @@ const CUE *scGetCues(void)
     {
         // DEAD: the flag read and dropped; the ROM keeps the call.
         gmFlagGet(FLAG_DODONPA_LOCKED_UP);
-        return GateCues;
+        return LunpaFortressGatesCues;
     }
     if (sceneId == SCENE_LUNPA && gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0)
     {
@@ -1277,7 +1277,7 @@ SCENE_ENTRANCE LunpaEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-SCENE_ENTRANCE GateEntrances[] = {
+SCENE_ENTRANCE LunpaFortressGatesEntrances[] = {
     GATE_ENTRANCE(ENTRANCE_DEFAULT, 152, 328, FACING_NORTH),
     GATE_ENTRANCE(LUNPA_FORTRESS_GATES_FROM_LUNPA_FORTRESS_GROUND_FLOOR, 160, 104, FACING_SOUTH),
     GATE_ENTRANCE(LUNPA_FORTRESS_GATES_FROM_LUNPA, 152, 328, FACING_NORTH),
@@ -1306,7 +1306,7 @@ Uint32 LunpaExits[] = {
     SCENE_EXITS_END,
 };
 
-Uint32 GateExits[] = {
+Uint32 LunpaFortressGatesExits[] = {
     SCENE_EXITS(LunpaFortressGates),
     SCENE_EXIT(LUNPA_FORTRESS_GATES_TO_LUNPA_FORTRESS_GROUND_FLOOR,
                LunpaFortressGroundFloor,
@@ -1346,7 +1346,7 @@ ACTOR_PLACE LunpaActorPlacements[] = {
     { SCENE_TABLE_END, CONDITION_ALWAYS },
 };
 
-ACTOR_PLACE GateActorPlacements[] = {
+ACTOR_PLACE LunpaFortressGatesActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
       144, 0, 200, FACING_SOUTH_SOUTHEAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER_IN_SPIKED_HELMET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
@@ -1458,7 +1458,7 @@ CUE LunpaReopenedCues[] = {
 };
 
 // clang-format off
-CUE GateCues[] = {
+CUE LunpaFortressGatesCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_LUNPA_FORTRESS_GATES_LUNPA_ROAD, CONDITION_ALWAYS,
       LUNPA_FORTRESS_GATES_TO_LUNPA },
     // Unused: no metatile of the gates' map has the third road's behavior.

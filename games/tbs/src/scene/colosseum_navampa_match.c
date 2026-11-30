@@ -17,9 +17,8 @@
 //   second win. The attendants describe their stages and take the friends to cheer, and the guide
 //   sends Isaac back to the passage (COLOSSEUM_NAVAMPA_MATCH_TO_COLOSSEUM).
 // - COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH, `Lend a Hand`. Garet, Ivan and Mia in turn may
-// use
-//   Psynergy on the stages. Frost freezes the puddle on the Scales of Justice's eastern ledge so
-//   the scales stay tipped. Halt stops the Wall Wedge's operator and with him its pistons. Force
+//   use Psynergy on the stages. Frost freezes the puddle on the Scales of Justice's eastern ledge
+//   so the scales stay tipped. Halt stops the Wall Wedge's operator and with him its pistons. Force
 //   knocks the log off the Moving Sidewalk so the belt no longer carries anyone back. Growth grows
 //   a plant into a shortcut. Move shifts the weight onto the scales and the stones and the rock on
 //   the way. After Mia, COLOSSEUM_NAVAMPA_MATCH_LEND_A_HAND_TO_RACE starts the race.
@@ -76,7 +75,8 @@ typedef enum COLOSSEUM_NAVAMPA_MATCH_STAGE
     STAGE_WALL_WEDGE        = 3,
     STAGE_FREE_CLIMB        = 4,
     STAGE_MOVING_SIDEWALK   = 5,
-    STAGE_LOG_ROLLING       = 6
+    STAGE_LOG_ROLLING       = 6,
+    STAGE_COUNT             = 6
 } COLOSSEUM_NAVAMPA_MATCH_STAGE;
 
 // FIELD_STATE.raisedCue with nothing raised.
@@ -151,11 +151,11 @@ extern ACTOR_PLACE    ColosseumNavampaMatchActorPlacements[];
 extern Sint32         ColosseumNavampaMatchWallWedgeStep;
 extern Uint32         ColosseumNavampaMatchWallWedgeTimer;
 extern CUE            ColosseumNavampaMatchCues[];
-extern Sint32         ColosseumNavampaMatchOpponentAfterBattle[];
-extern Sint32         ColosseumNavampaMatchLeaderActionA[];
-extern Sint32         ColosseumNavampaMatchLeaderActionB[];
-extern Sint32         ColosseumNavampaMatchLeaderActionC[];
-extern Sint32         ColosseumNavampaMatchLeaderScaleScript[];
+extern Sint32         ColosseumNavampaMatchOpponentPantingScript[];
+extern Sint32         ColosseumNavampaMatchLeaderPantingScript[];
+extern Sint32         ColosseumNavampaMatchLeaderBreathingScript[];
+extern Sint32         ColosseumNavampaMatchLeaderSlowBreathingScript[];
+extern Sint32         ColosseumNavampaMatchLeaderStillScript[];
 extern Sint32         ColosseumNavampaMatchSleepZScript[];
 extern char           HexDigits[20];
 
@@ -374,7 +374,7 @@ static void scColosseumNavampaMatchUpdateWallWedge(void)
         {
             animation = ColosseumNavampaMatchWallWedgeCycle[ColosseumNavampaMatchWallWedgeStep]
                                                            [i - ACTOR_FIRST_PISTON];
-            // The leader stands in the piston's column, which starts 48 pixels west of i *
+            // The leader stands within ten pixels of the piston's x, which is 40 pixels west of i *
             // PISTON_SPACING.
             if ((actor->x.fixed - toFIXED(i * PISTON_SPACING) > -toFIXED(50)
                  && actor->x.fixed - toFIXED(i * PISTON_SPACING) <= -toFIXED(30) - 1))
@@ -1157,6 +1157,7 @@ Sint32 scInit(void)
             actor->motionFlags   = 0;
             actor->y.fixed       = toFIXED(32);
             fdActorSelectAnimation(actor, PISTON_ANIMATION_HALF_OUT + PISTON_ANIMATION_TIP);
+            // The piston's column, 33 + 2n, is walled as when it is out.
             fdMapGridCopyMetatileAttributes(74, 12, 1, 1, i * 2 - 3, 11);
         }
         fdActorSetAnimation(ACTOR_WALL_OPERATOR, WALL_OPERATOR_ANIMATION_PISTONS_HALF_OUT);
@@ -1235,7 +1236,7 @@ Sint32 scInit(void)
         case COLOSSEUM_NAVAMPA_MATCH_RACE_FROM_LEND_A_HAND:
             scColossoStartRaceGauge(ACTOR_PARTY_LEADER,
                                     ACTOR_OPPONENT,
-                                    6,
+                                    STAGE_COUNT,
                                     toFIXED(COLOSSO_ARENA_X),
                                     toFIXED(COLOSSO_ARENA_Z),
                                     ACTOR_PRIZE_A,
@@ -1368,7 +1369,7 @@ static void scColosseumNavampaMatchSpawnSleepZ(void)
 // After the last match, Garet, Ivan and Mia run to Isaac in the arena, but he falls asleep.
 static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
 {
-    const Sint32 *leaderScaleScript;
+    const Sint32 *leaderStillScript;
     EVENT_FUNC    sleepZTask;
 
     fdActorReleaseById(ACTOR_PRIZE_A);
@@ -1385,10 +1386,10 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     {
         fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_DEFEATED);
     }
-    fdActorSetScript(ACTOR_OPPONENT, ColosseumNavampaMatchOpponentAfterBattle);
+    fdActorSetScript(ACTOR_OPPONENT, ColosseumNavampaMatchOpponentPantingScript);
     fdActorSetPos(ACTOR_PARTY_LEADER, 1504, 192);
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_EAST;
-    fdActorSetScript(ACTOR_PARTY_LEADER, ColosseumNavampaMatchLeaderActionA);
+    fdActorSetScript(ACTOR_PARTY_LEADER, ColosseumNavampaMatchLeaderPantingScript);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_CROUCH);
     fdActorSetSpeed(ACTOR_GARET, 1);
     fdActorSetSpeed(ACTOR_IVAN, 1);
@@ -1407,8 +1408,8 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdScriptWaitTransitionTicks();
     fdScriptSetMessageId(MsgColossoIsaac);
     fdScriptWait(60);
-    leaderScaleScript = ColosseumNavampaMatchLeaderScaleScript;
-    fdActorSetScript(ACTOR_PARTY_LEADER, leaderScaleScript);
+    leaderStillScript = ColosseumNavampaMatchLeaderStillScript;
+    fdActorSetScript(ACTOR_PARTY_LEADER, leaderStillScript);
     fdActorGet(ACTOR_PARTY_LEADER)->scaleX = toFIXED(1);
     fdActorGet(ACTOR_PARTY_LEADER)->scaleY = toFIXED(1);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_LEADER_FALL);
@@ -1416,8 +1417,8 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdScriptWait(10);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdScriptWait(20);
-    fdActorSetScript(ACTOR_PARTY_LEADER, ColosseumNavampaMatchLeaderActionB);
-    // Let each companion react before the leader settles back to sleep. "Isaac!!!"
+    fdActorSetScript(ACTOR_PARTY_LEADER, ColosseumNavampaMatchLeaderBreathingScript);
+    // "Isaac!!!"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdScriptWait(20);
     fdActorWalkToAndWait(ACTOR_GARET, 1504, 176);
@@ -1457,7 +1458,7 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdScriptWait(20);
     // "Isaac..."
     fdScriptShowMessage(ACTOR_MIA, 0);
-    fdActorSetScript(ACTOR_PARTY_LEADER, ColosseumNavampaMatchLeaderActionC);
+    fdActorSetScript(ACTOR_PARTY_LEADER, ColosseumNavampaMatchLeaderSlowBreathingScript);
     fdActorRunRepeatedMotion(ACTOR_GARET, 2);
     fdActorWatchAndSetScript(ACTOR_GARET, ACTOR_PARTY_LEADER);
     fdScriptWait(20);
@@ -1473,7 +1474,7 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdScriptWait(20);
     // "Isaac..."
     fdScriptShowMessage(ACTOR_MIA, 0);
-    fdActorSetScript(ACTOR_PARTY_LEADER, leaderScaleScript);
+    fdActorSetScript(ACTOR_PARTY_LEADER, leaderStillScript);
     fdScriptWait(60);
     sleepZTask                     = scColosseumNavampaMatchSpawnSleepZ;
     // A Z rises from Isaac on the event's first tick (tick 10 of the cycle).
@@ -1753,7 +1754,7 @@ static void scColosseumNavampaMatchTalkToWallWedgeAttendant(Sint32 attendant)
             // "The pistons move back and forth. Avoid them to reach the next stage."
             fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 504, 200);
-            COLOSSEUM_NAVAMPA_MATCH_FACE_DIRECTION(ACTOR_PARTY_LEADER, 0, 0);
+            COLOSSEUM_NAVAMPA_MATCH_FACE_DIRECTION(ACTOR_PARTY_LEADER, FACING_EAST, 0);
             scColosseumNavampaMatchWaitForWallWedgeOpening();
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.5);
             scColossoWalkActorTo(ACTOR_PARTY_LEADER, 680, 200);
@@ -2335,58 +2336,57 @@ CUE ColosseumNavampaMatchCues[] = {
     { CUE_TABLE_END },
 };
 
-// Navampa after the last battle
-
-// (scColosseumNavampaMatchPlayPostBattleReunion).
-//
-// His sprite grows taller and narrower and back, over and over.
-Sint32 ColosseumNavampaMatchOpponentAfterBattle[] = {
-    SC_ADD(SW_SCALE_Y, 512),
-    SC_ADD(SW_SCALE_X, -256),
+// Navampa panting after the last battle (scColosseumNavampaMatchPlayPostBattleReunion): his sprite
+// swells a little taller and narrower and back, a breath every 26 ticks.
+Sint32 ColosseumNavampaMatchOpponentPantingScript[] = {
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(2),
-    SC_ADD(SW_SCALE_Y, 512),
-    SC_ADD(SW_SCALE_X, -256),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(2),
-    SC_ADD(SW_SCALE_Y, 512),
-    SC_ADD(SW_SCALE_X, -256),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(4),
-    SC_ADD(SW_SCALE_Y, -512),
-    SC_ADD(SW_SCALE_X, 256),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 256),
     SC_WAIT(4),
-    SC_ADD(SW_SCALE_Y, -512),
-    SC_ADD(SW_SCALE_X, 256),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 256),
     SC_WAIT(4),
-    SC_ADD(SW_SCALE_Y, -512),
-    SC_ADD(SW_SCALE_X, 256),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 256),
     SC_WAIT(10),
     SC_LOOP(SC_FOREVER, SC_TOP),
     SC_END,
 };
 
-Sint32 ColosseumNavampaMatchLeaderActionA[] = {
-    SC_ADD(SW_SCALE_Y, 512),
-    SC_ADD(SW_SCALE_X, -256),
+// Isaac panting, crouched after the battle, as Navampa does, a breath every 30 ticks.
+Sint32 ColosseumNavampaMatchLeaderPantingScript[] = {
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(2),
-    SC_ADD(SW_SCALE_Y, 512),
-    SC_ADD(SW_SCALE_X, -256),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(2),
-    SC_ADD(SW_SCALE_Y, 512),
-    SC_ADD(SW_SCALE_X, -256),
+    SC_ADD(SW_SCALE_Y, toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, -toFIXED(1) / 256),
     SC_WAIT(6),
-    SC_ADD(SW_SCALE_Y, -512),
-    SC_ADD(SW_SCALE_X, 256),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 256),
     SC_WAIT(4),
-    SC_ADD(SW_SCALE_Y, -512),
-    SC_ADD(SW_SCALE_X, 256),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 256),
     SC_WAIT(4),
-    SC_ADD(SW_SCALE_Y, -512),
-    SC_ADD(SW_SCALE_X, 256),
+    SC_ADD(SW_SCALE_Y, -toFIXED(1) / 128),
+    SC_ADD(SW_SCALE_X, toFIXED(1) / 256),
     SC_WAIT(12),
     SC_LOOP(SC_FOREVER, SC_TOP),
     SC_END,
 };
 
-Sint32 ColosseumNavampaMatchLeaderActionB[] = {
+// Isaac lying where he fell, breathing: he swells a little taller and back once a second.
+Sint32 ColosseumNavampaMatchLeaderBreathingScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_LABEL(1),
@@ -2406,7 +2406,8 @@ Sint32 ColosseumNavampaMatchLeaderActionB[] = {
     SC_END,
 };
 
-Sint32 ColosseumNavampaMatchLeaderActionC[] = {
+// Isaac breathing slower as his friends call his name, once every second and a half.
+Sint32 ColosseumNavampaMatchLeaderSlowBreathingScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_LABEL(1),
@@ -2426,7 +2427,8 @@ Sint32 ColosseumNavampaMatchLeaderActionC[] = {
     SC_END,
 };
 
-Sint32 ColosseumNavampaMatchLeaderScaleScript[] = {
+// Stops Isaac's panting or breathing, at his own size.
+Sint32 ColosseumNavampaMatchLeaderStillScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_END,

@@ -227,3 +227,14 @@ FRAGMENT BattleEffectAdditiveForward(void)
     pixel       = (Uint32)pixel > 63 ? 63 : pixel;
     canvas[-1]  = pixel;
 }
+
+FRAGMENT BattleEffectAdditiveReverse(void)
+{
+    pixel = *picture--;
+    below = *canvas++;
+    ASM_REWRITE(canvas);
+    pixel      += below;
+    // CANVAS_LEVEL_BRIGHTEST.
+    pixel       = (Uint32)pixel > 63 ? 63 : pixel;
+    canvas[-1]  = pixel;
+}

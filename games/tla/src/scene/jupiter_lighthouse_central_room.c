@@ -53,7 +53,7 @@ typedef enum JUPITER_LIGHTHOUSE_CENTRAL_ROOM_ACTOR_ID
 #define CENTRAL_ROOM_GAP_METATILE_X 20
 #define CENTRAL_ROOM_GAP_METATILE_Z 39
 
-// The energy block's glow, a picture of scLightSpritesInitB's set: the lit channel of a straight
+// The energy block's glow, a picture of FieldPathGlowTiles: the lit channel of a straight
 // north-south path piece.
 enum
 {
@@ -92,7 +92,7 @@ typedef enum JUPITER_LIGHTHOUSE_CENTRAL_ROOM_METATILE_BEHAVIOR
 
 void                                            scActorRaiseFromMetatile(Sint32 id);
 
-void                                            scLightSpritesInitB(void);
+void                                            scLightSpritesInitPathGlows(void);
 
 void                                            scLightSpritesAdd(Sint32 id, Sint32 value);
 
@@ -619,7 +619,7 @@ Sint32 scInit(void)
     }
     else
     {
-        scLightSpritesInitB();
+        scLightSpritesInitPathGlows();
         scLightSpritesAdd(ACTOR_ENERGY_BLOCK, GLOW_PATH_NORTH_SOUTH);
     }
     // Arriving in the north room, the leader may walk onto the hovering blocks.
@@ -691,9 +691,9 @@ void scFieldEffectSpawn(Sint32                x,
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Unused: sets the priority the lit actors' sprites are drawn at.

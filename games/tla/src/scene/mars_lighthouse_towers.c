@@ -312,7 +312,7 @@ void          scCrackedTileDropIn(void);
 
 Bool          scPushTargetFillRectangle(Sint32 id);
 
-void          scLightSpritesInitB(void);
+void          scLightSpritesInitPathGlows(void);
 
 void          scLightSpritesAdd(Sint32 id, Sint32 value);
 
@@ -1386,7 +1386,7 @@ Sint32        scInit(void)
         fdEffectStartBlankOverlay(0);
         ((FIELD_STATE *)heap->fieldState)->transition = transition;
         scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_LIT);
-        scLightSpritesInitB();
+        scLightSpritesInitPathGlows();
         scLightSpritesSetPriority(2);
         scLightSpritesAdd(ACTOR_DROPPING_BLOCK, 6);
         if (fdScriptGetFlag(FLAG_BLOCK_DROPPED))
@@ -1833,9 +1833,9 @@ static inline Sint32 scPushTargetCheckCollision(ACTOR *actor, Sint32 *pos)
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the glow sprites are drawn at.

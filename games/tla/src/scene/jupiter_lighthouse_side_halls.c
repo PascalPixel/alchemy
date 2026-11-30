@@ -380,9 +380,9 @@ void scActorStopAtPushTarget(ACTOR *actor);
 #include "shared/push_target_push.c"
 #include "shared/actor_stop_at_push_target.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

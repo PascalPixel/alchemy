@@ -112,8 +112,8 @@ typedef enum JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_WAY
     WAY_WEST_HALL_TO_PIT_ROOM
 } JUPITER_LIGHTHOUSE_RIGHT_TOWER_LOWER_WAY;
 
-// The path blocks' glows, pictures of scLightSpritesInitB's set: the lit channel of a straight
-// north-south path piece, of a corner joining north and east, and of a straight east-west piece.
+// The path blocks' glows, pictures of FieldPathGlowTiles: the lit channel of a straight north-south
+// path piece, of a corner joining north and east, and of a straight east-west piece.
 enum
 {
     GLOW_PATH_NORTH_SOUTH,
@@ -821,7 +821,7 @@ const CUE *scGetCues(void)
 }
 
 void   scActorsSetMetatilesOpen(const Uint16 *list);
-void   scLightSpritesInitB(void);
+void   scLightSpritesInitPathGlows(void);
 void   scLightSpritesAddCounted(Sint32 id, Sint32 frame);
 
 // Sets up the rooms as the party enters: the archer statue at three quarters of its size, the
@@ -849,7 +849,7 @@ Sint32 scInit(void)
     {
         scJupiterLighthouseLayBridge(SHOW_AT_ONCE);
     }
-    scLightSpritesInitB();
+    scLightSpritesInitPathGlows();
     scLightSpritesSetPriority(2);
     scLightSpritesAddCounted(ACTOR_STRAIGHT_PATH_BLOCK, GLOW_PATH_EAST_WEST);
     scLightSpritesAddCounted(ACTOR_CORNER_PATH_BLOCK, GLOW_PATH_NORTH_EAST);
@@ -984,9 +984,9 @@ void          scFieldEffectSpawn(Sint32                x,
 #include "shared/pound_sink_target.c"
 #include "shared/actor_set_metatile_open.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add_counted.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

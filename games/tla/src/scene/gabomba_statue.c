@@ -2746,7 +2746,7 @@ void scGabombaStatueLoadBlockPictures(void)
     void        *buf   = scMemAllocate(PIECE_KINDS * BLOCK_PICTURE_BYTES);
     Sint32       handle;
 
-    syDecompressTaggedLZ(FieldCachedTilesA, buf);
+    syDecompressTaggedLZ(FieldChannelPieceTiles, buf);
     handle = syVRAMCacheFindFreeEntry();
     syVRAMCacheLoad(handle, PIECE_KINDS * BLOCK_PICTURE_BYTES, buf);
     state->blockTileEntry = handle;

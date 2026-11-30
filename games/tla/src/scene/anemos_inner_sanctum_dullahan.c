@@ -494,7 +494,7 @@ void scLightSpritesDraw(void)
     }
 }
 
-#include "shared/light_sprites_init_a.c"
+#include "shared/light_sprites_init_channel_pieces.c"
 
 // Sets up the glow sprites from the field engine's cached tiles D, with no picture row chosen yet.
 void scAnemosInnerSanctumDullahanStartLightSprites(void)

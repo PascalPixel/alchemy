@@ -1858,7 +1858,7 @@ Sint32 scInit(void)
     return 0;
 }
 
-void   scLightSpritesInitC();
+void   scLightSpritesInitEnergyBlockGlow();
 void   scLightSpritesAdd();
 
 // Loads the lighthouse's palettes and the energy block's light; once the block is in its gap, sets
@@ -1869,7 +1869,7 @@ Sint32 scPrepareMap(void)
 
     scSetArrivalFlags(0);
     scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_LIT);
-    scLightSpritesInitC();
+    scLightSpritesInitEnergyBlockGlow();
     scLightSpritesAdd(ACTOR_ENERGY_BLOCK, 0);
     actor = fdActorGet(ACTOR_ENERGY_BLOCK);
     if (fdScriptGetFlag(FLAG_ENERGY_BLOCK_IN_GAP))
@@ -1920,9 +1920,9 @@ void scFieldEffectSpawn(Sint32                x,
 #include "shared/actor_emit_smoke.c"
 #include "shared/jupiter_lighthouse_place_raised_actors.c"
 #include "shared/light_sprites_draw.c"
-#include "shared/light_sprites_init_a.c"
-#include "shared/light_sprites_init_b.c"
-#include "shared/light_sprites_init_c.c"
+#include "shared/light_sprites_init_channel_pieces.c"
+#include "shared/light_sprites_init_path_glows.c"
+#include "shared/light_sprites_init_energy_block_glow.c"
 #include "shared/light_sprites_add.c"
 
 // Sets the priority the lit actors' sprites are drawn at.

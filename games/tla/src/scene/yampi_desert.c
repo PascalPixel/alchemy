@@ -819,6 +819,7 @@ void scYampiDesertStirScorpion(void)
     fdActorSetPos(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE, 0, 0);
     scFieldScriptWait(40);
     scYampiDesertBurstSand(toFIXED(352), 0, toFIXED(248));
+    // The short hop Kolima's bridge plays in The Broken Seal, as the scorpion leaps out.
     sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION)->velocityY = toFIXED(6);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION),
@@ -1824,30 +1825,39 @@ void scYampiDesertScorpionRoamsPsynergyStoneRoom(ACTOR *actor)
     }
 }
 
-// Readies the Psynergy Stone room's King Scorpion and the sand ripple that follows it under the
-// sand, and sets the scorpion on its round unless the party is back from a battle.
-void scYampiDesertSetUpPsynergyStoneScorpion(void)
+// Buries a room's King Scorpion: it and its sand ripple are hidden, stopped and passable, drawn at
+// priority 3 and following the ground, the ripple under the party's feet and kept in
+// YampiDesertSandRipple, and the scorpion's speed is set to 1.6.
+static inline void scYampiDesertBuryScorpion(ACTOR *scorpion, Sint32 scorpionId, Sint32 rippleId)
 {
-    ACTOR  *scorpion = fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION);
     ACTOR  *actor;
     ACTOR **followed;
 
-    scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
     followed              = &YampiDesertSandRipple;
-    actor                 = fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE);
+    actor                 = fdActorGetById(rippleId);
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
     *followed             = (ACTOR *)actor;
     actor->scaleX         = toFIXED(13) / 10;
     actor->scaleY         = toFIXED(13) / 10;
-    fdActorDisableById(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE);
+    fdActorDisableById(rippleId);
     (*followed)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    fdActorSetSpritePriority(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE, 3);
-    fdActorSetSpeed(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 1.6);
+    fdActorSetSpritePriority(rippleId, 3);
+    fdActorSetSpeed(scorpionId, 1.6);
     fdActorSetSpriteColor((ACTOR *)scorpion, SPRITE_COLOR_HIDDEN);
-    fdActorSetSpritePriority(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 3);
-    fdActorDisableById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION);
-    fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION)->motionFlags =
-        ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    fdActorSetSpritePriority(scorpionId, 3);
+    fdActorDisableById(scorpionId);
+    fdActorGetById(scorpionId)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+}
+
+// Readies the Psynergy Stone room's King Scorpion and the sand ripple that follows it under the
+// sand, and sets the scorpion on its round unless the party is back from a battle.
+void scYampiDesertSetUpPsynergyStoneScorpion(void)
+{
+    ACTOR *scorpion = fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION);
+
+    scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
+    scYampiDesertBuryScorpion(
+        scorpion, ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE);
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scorpion->sceneCount = 0;
@@ -1922,26 +1932,11 @@ void scYampiDesertScorpionRoamsKingScorpionRoom(ACTOR *actor)
 // places the scorpion at the start of its round.
 void scYampiDesertSetUpKingScorpionRoomScorpion(void)
 {
-    ACTOR  *scorpion = fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
-    ACTOR  *actor;
-    ACTOR **followed;
+    ACTOR *scorpion = fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
 
     scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
-    followed              = &YampiDesertSandRipple;
-    actor                 = fdActorGetById(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE);
-    actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-    *followed             = (ACTOR *)actor;
-    actor->scaleX         = toFIXED(13) / 10;
-    actor->scaleY         = toFIXED(13) / 10;
-    fdActorDisableById(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE);
-    (*followed)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    fdActorSetSpritePriority(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE, 3);
-    fdActorSetSpeed(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 1.6);
-    fdActorSetSpriteColor((ACTOR *)scorpion, SPRITE_COLOR_HIDDEN);
-    fdActorSetSpritePriority(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 3);
-    fdActorDisableById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
-    fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION)->motionFlags =
-        ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+    scYampiDesertBuryScorpion(
+        scorpion, ACTOR_KING_SCORPION_ROOM_KING_SCORPION, ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE);
     if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scYampiDesertSetPosAndFacing(
@@ -2030,6 +2025,8 @@ void scYampiDesertSetUpTrappedScorpion(void)
     ACTOR  *actor;
     ACTOR **followed;
 
+    // scYampiDesertBuryScorpion's steps, written out in an order of their own that the helper does
+    // not build.
     followed              = &YampiDesertSandRipple;
     actor                 = fdActorGetById(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE);
     actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -2473,6 +2470,7 @@ void scYampiDesertSetUpSandSlides(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_HIDDEN_TREASURE);
 
+    // The flowing sand's sound: SE_KIRIN's hiss, looping, which rain starts with too.
     fdQueueMusic(SE_KIRIN);
     fdRopeInit();
     scYampiDesertPlaceRope(0, FLAG_YAMPI_DESERT_ROPE_TIED, ACTOR_ROPE_POST, ACTOR_ROPE_OTHER_POST);
@@ -2599,6 +2597,7 @@ void scYampiDesertSetUpCavern(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
+    // The flowing sand's looping hiss, as in the sand slides.
     fdQueueMusic(SE_KIRIN);
     scYampiDesertPlaceStakes(YampiDesertCavernStakes);
     scYampiDesertSetUpCavernBlocks();

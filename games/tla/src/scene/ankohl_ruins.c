@@ -366,15 +366,15 @@ const Uint32 *scGetExits(void)
 }
 
 // Jumps actor `id` down a ledge (fdActorJumpDownLedge).
-static __inline__ void scAnkohlRuinsJumpActorDownLedge(Sint32 id, Sint32 pose, Sint32 param)
+static __inline__ void scAnkohlRuinsJumpActorDownLedge(Sint32 id, Sint32 pose, Sint32 flags)
 {
-    fdActorJumpDownLedge(id, pose, param);
+    fdActorJumpDownLedge(id, pose, flags);
 }
 
 // Felix walks south into the pit in the middle of a small room on the fifth floor and jumps down
 // it; the screen fades and he drops onto the fourth floor beside the left half of the stone face,
 // landing in a ring of dust (scAnkohlRuinsLandFromFall).
-void scAnkohlRuinsJumpDownLedge(void)
+void scAnkohlRuinsJumpDownPit(void)
 {
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     scAnkohlRuinsJumpActorDownLedge(
@@ -680,23 +680,23 @@ void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
 void scAnkohlRuinsPourSand(
     Sint32 rows, Sint32 ticks, Sint32 x, Sint32 y, Sint32 startZ, Sint32 count)
 {
-    EFFECT_OPTIONS params;
+    EFFECT_OPTIONS options;
     Sint32         row;
-    Sint32         left;
+    Sint32         grain;
     Sint32         dx;
     Sint32         dy;
     Sint32         z;
 
-    params.palette     = SPRITE_COLOR_GRB;
-    params.startScaleX = toFIXED(3) / 4;
-    params.startScaleY = toFIXED(3) / 4;
-    row                = 0;
+    options.palette     = SPRITE_COLOR_GRB;
+    options.startScaleX = toFIXED(3) / 4;
+    options.startScaleY = toFIXED(3) / 4;
+    row                 = 0;
     if (row < rows)
     {
         z = startZ;
         do
         {
-            for (left = 0; left < count; left++)
+            for (grain = 0; grain < count; grain++)
             {
                 {
                     Sint32 r  = syRandom();
@@ -704,14 +704,15 @@ void scAnkohlRuinsPourSand(
                     dx       &= r;
                 }
                 dy = syRandom() & 31;
-                scFieldEffectSpawn(toFIXED(x + left * MAPGRID_METATILE_PIXELS) + INTtoFIXED(dx - 8),
+                scFieldEffectSpawn(toFIXED(x + grain * MAPGRID_METATILE_PIXELS)
+                                       + INTtoFIXED(dx - 8),
                                    toFIXED(y + dy),
                                    toFIXED(z),
                                    0,
                                    0,
                                    toFIXED(1) / 256,
                                    EFFECT_USE_START_SCALE | EFFECT_SCRIPT_MEDIUM,
-                                   &params);
+                                   &options);
             }
             scFieldScriptWait(ticks);
             z += 2;
@@ -788,9 +789,9 @@ void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
 // the hall below it.
 void scAnkohlRuinsPlaceSecondFloorFaceHalf(Sint32 unused, Sint32 id)
 {
-    ACTOR *pillar = fdActorGetById(id);
-    Sint32 column = FIELD_METATILE(pillar->x.fixed);
-    Sint32 row    = FIELD_METATILE(pillar->z.fixed);
+    ACTOR *half   = fdActorGetById(id);
+    Sint32 column = FIELD_METATILE(half->x.fixed);
+    Sint32 row    = FIELD_METATILE(half->z.fixed);
 
     if (id != ACTOR_SECOND_FLOOR_FACE_HALF || column != 12 || row != 5)
         return;
@@ -864,10 +865,10 @@ void scAnkohlRuinsPlaceGreatFaceHalf(Sint32 unused, Sint32 id)
 // Sand.
 void scAnkohlRuinsFlowWithSand(void)
 {
-    ACTOR        *leader    = fdActorGet(MainRoutineStateWork.leaderActorId);
-    FIELD_STATE  *state     = (FIELD_STATE *)RamHeapSlots->fieldState;
-    MAP_STATE    *map       = (MAP_STATE *)RamHeapSlots->mapGrid;
-    ACTOR        *companion = state->camera;
+    ACTOR        *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
+    FIELD_STATE  *state  = (FIELD_STATE *)RamHeapSlots->fieldState;
+    MAP_STATE    *map    = (MAP_STATE *)RamHeapSlots->mapGrid;
+    ACTOR        *camera = state->camera;
     MAP_METATILE *ground;
     MAP_METATILE *upper;
     Sint32        index;
@@ -899,8 +900,8 @@ void scAnkohlRuinsFlowWithSand(void)
     pos[2] = leader->z.fixed + toFIXED(8);
     if (fdMapGridCheckCollision(leader, pos) < 0)
         state->stepCue = CUE_CARRIED_OFF_LEDGE;
-    leader->z.fixed    += toFIXED(1) / 2;
-    companion->z.fixed += toFIXED(1) / 2;
+    leader->z.fixed += toFIXED(1) / 2;
+    camera->z.fixed += toFIXED(1) / 2;
 }
 
 // Felix, carried by the flowing sand to the edge of a drop on the fifth floor, slides over it,
@@ -1377,22 +1378,24 @@ void scAnkohlRuinsPressFirstSandSwitch(void)
     }
 }
 
-// Defines a sand room's door button: the first time it is stepped on, under flag n1, it clicks and
-// the door at metatile (n2, n3) slides open with a boom, its metatile taking (n4, n5)'s attributes.
-#define DEFINE_ANKOHL_RUINS_OPEN_ONCE(name, n1, n2, n3, n4, n5)                                    \
+// Defines a sand room's door button: the first time it is stepped on, under `flag`, it clicks and
+// the door at column `column` slides open with a boom, its three metatiles drawn open from row
+// `pictureRow` down, and the door's metatile on `row` takes the attributes of (`openColumn`, `row`)
+// so the party can walk through.
+#define DEFINE_SAND_DOOR_BUTTON(name, flag, column, pictureRow, openColumn, row)                   \
     void name(void)                                                                                \
     {                                                                                              \
-        if (scAnkohlRuinsFlagCheck(n1) == 0)                                                       \
+        if (scAnkohlRuinsFlagCheck(flag) == 0)                                                     \
         {                                                                                          \
-            fdScriptSetFlag(n1);                                                                   \
+            fdScriptSetFlag(flag);                                                                 \
             fdScriptPlaySound(SE_BUTTON_PRESS);                                                    \
             fdScriptStart();                                                                       \
             scFieldScriptEndLastingPsynergy(0);                                                    \
-            fdMapGridCopyMetatiles(26, 70, 1, 3, n2, n3);                                          \
+            fdMapGridCopyMetatiles(26, 70, 1, 3, column, pictureRow);                              \
             scFieldScriptWait(20);                                                                 \
             fdScriptPlaySound(SE_BOOM);                                                            \
-            fdMapGridCopyMetatiles(26, 67, 1, 3, n2, n3);                                          \
-            fdMapGridCopyMetatileAttributes(n4, n5, 1, 1, n2, n5);                                 \
+            fdMapGridCopyMetatiles(26, 67, 1, 3, column, pictureRow);                              \
+            fdMapGridCopyMetatileAttributes(openColumn, row, 1, 1, column, row);                   \
             fdScriptEnd();                                                                         \
         }                                                                                          \
     }
@@ -1402,8 +1405,7 @@ void scAnkohlRuinsPressFirstSandSwitch(void)
 // great stone face: once the sand has risen two steps, to 16 pixels, scAnkohlRuinsRaiseFirstSand
 // gives that metatile the button's behaviour from metatile (18, 8), which the map keeps east of the
 // rooms where no camera shows it, and the next rise takes it away again.
-DEFINE_ANKOHL_RUINS_OPEN_ONCE(
-    scAnkohlRuinsOpenFirstSandDoor, FLAG_FIRST_SAND_DOOR_OPENED, 14, 65, 15, 5)
+DEFINE_SAND_DOOR_BUTTON(scAnkohlRuinsOpenFirstSandDoor, FLAG_FIRST_SAND_DOOR_OPENED, 14, 65, 15, 5)
 
 // Felix steps onto the grey switch on the east ledge of the second sand room (metatile (12, 25)):
 // the great stone face in the north wall pours sand, which rises as in the first sand room but
@@ -1437,17 +1439,16 @@ void scAnkohlRuinsPressSecondSandSwitch(void)
 // east of the door: once the sand has risen two steps, to 16 pixels, scAnkohlRuinsRaiseSecondSand
 // gives that metatile the button's behaviour from metatile (18, 7), which the map keeps east of the
 // rooms where no camera shows it, and the next rise takes it away again.
-DEFINE_ANKOHL_RUINS_OPEN_ONCE(
-    scAnkohlRuinsOpenSecondSandDoor, FLAG_SECOND_SAND_DOOR_OPENED, 2, 83, 1, 23)
+DEFINE_SAND_DOOR_BUTTON(scAnkohlRuinsOpenSecondSandDoor, FLAG_SECOND_SAND_DOOR_OPENED, 2, 83, 1, 23)
 
 // The great stone face slides south down its corridor, shoving Felix ahead of it if he stands in
 // its way and carrying him along if he stands right behind it, unless he is under the Sand; it
 // stops at the corridor's foot. It moves four fifths of a pixel a tick. While it passes the sand
-// patch midway, rows 31 to 36, Sand cannot end (FLAG_SAND_CANNOT_END). Past row 41 it stops, the
-// shaking dies away with a sound, and the six metatiles at the corridor's foot where it comes to
-// rest, (13, 41) to (15, 42), where the corridor opens onto the hall below, become wall: Felix
-// cannot walk through the face there, and the metatiles that set the slide off are gone with them.
-// FLAG_GREAT_FACE_AT_REST keeps them so for this visit.
+// patch midway, from row 31 until it reaches row 37, Sand cannot end (FLAG_SAND_CANNOT_END). Past
+// row 41 it stops, the shaking dies away with a sound, and the six metatiles at the corridor's foot
+// where it comes to rest, (13, 41) to (15, 42), where the corridor opens onto the hall below,
+// become wall: Felix cannot walk through the face there, and the metatiles that set the slide off
+// are gone with them. FLAG_GREAT_FACE_AT_REST keeps them so for this visit.
 void scAnkohlRuinsSlideGreatFace(void)
 {
     ACTOR       *camera = FieldStateWork->camera;
@@ -1738,14 +1739,14 @@ Sint32 scInit(Sint32 unused)
             fdActorSetPos(ACTOR_SECOND_FLOOR_WEEDS_C, 0, 0);
         if (syGameFlagGet(FLAG_SECOND_FLOOR_FACE_HALF_PLACED))
         {
-            Sint32 width;
+            Sint32 column;
 
             actor              = fdActorGetById(ACTOR_SECOND_FLOOR_FACE_HALF);
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             fdActorSetPos(ACTOR_SECOND_FLOOR_FACE_HALF, 200, 88);
-            width = 10;
-            fdMapGridCopyMetatiles(35, 6, 7, 16, width, 7);
-            fdMapGridCopyMetatiles(35, 70, 7, 16, width, 71);
+            column = 10;
+            fdMapGridCopyMetatiles(35, 6, 7, 16, column, 7);
+            fdMapGridCopyMetatiles(35, 70, 7, 16, column, 71);
             if (state->entrance == ANKOHL_RUINS_SECOND_FLOOR_FROM_ANKOHL_RUINS_THIRD_FLOOR_EAST
                 || state->entrance == WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_WEST
                 || state->entrance == WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_EAST)
@@ -1766,11 +1767,11 @@ Sint32 scInit(Sint32 unused)
         }
         if (syGameFlagGet(FLAG_GREAT_FACE_AT_REST))
         {
-            Sint32 width = 13;
+            Sint32 column = 13;
 
-            fdMapGridCopyMetatileAttributes(13, 30, 3, 2, width, 24);
+            fdMapGridCopyMetatileAttributes(13, 30, 3, 2, column, 24);
             fdMapGridCopyMetatileAttributes(14, 87, 1, 1, 14, 88);
-            fdMapGridCopyMetatileAttributes(41, 48, 3, 2, width, 41);
+            fdMapGridCopyMetatileAttributes(41, 48, 3, 2, column, 41);
         }
     }
     else if (scene == SCENE_ANKOHL_RUINS_FOURTH_FLOOR)
@@ -1817,14 +1818,14 @@ Sint32 scInit(Sint32 unused)
         }
         if (syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED) && syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
         {
-            Sint32 width;
+            Sint32 column;
 
             if (MainRoutineStateWork.entrance >= FOURTH_FLOOR_HALL_FIRST_ENTRANCE
                 && MainRoutineStateWork.entrance <= FOURTH_FLOOR_HALL_SOUND_LAST_ENTRANCE)
                 fdScriptPlaySound(SE_ANKOHL_RUINS_PIECE);
-            width = 12;
-            fdMapGridCopyMetatiles(16, 27, 3, 13, width, 47);
-            fdMapGridCopyMetatiles(16, 91, 3, 13, width, 111);
+            column = 12;
+            fdMapGridCopyMetatiles(16, 27, 3, 13, column, 47);
+            fdMapGridCopyMetatiles(16, 91, 3, 13, column, 111);
         }
 #if PIT_FALL_DUST_LANDING
         if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
@@ -1980,7 +1981,7 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-void scAnkohlRuinsJumpDownLedge(void);
+void scAnkohlRuinsJumpDownPit(void);
 void scAnkohlRuinsSinkIntoSand(void);
 void scAnkohlRuinsRaiseFirstSand(void);
 void scAnkohlRuinsRaiseSecondSand(void);
@@ -2417,15 +2418,18 @@ Sint32 AnkohlRuinsSandRoom = 0;
 
 // The forest at the ruins' doorway: its two exits.
 CUE AnkohlRuinsCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANKOHL_RUINS_ENTRANCE_TO_WORLD_MAP},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, ANKOHL_RUINS_ENTRANCE_TO_ANKOHL_RUINS_FIRST_FLOOR},
+    {CUE_EXIT, ANKOHL_RUINS_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS,
+     ANKOHL_RUINS_ENTRANCE_TO_WORLD_MAP},
+    {CUE_EXIT, ANKOHL_RUINS_ENTRANCE_TO_ANKOHL_RUINS_FIRST_FLOOR, CONDITION_ALWAYS,
+     ANKOHL_RUINS_ENTRANCE_TO_ANKOHL_RUINS_FIRST_FLOOR},
     {CUE_TABLE_END},
 };
 
 // The first floor's exits and stairs, Sand, Move on the stone faces and the pillar, and Whirlwind
 // on the weeds.
 CUE AnkohlRuinsFirstFloorCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_ENTRANCE},
+    {CUE_EXIT, ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_ENTRANCE, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_ENTRANCE},
     {CUE_EXIT, WAY_FIRST_FLOOR_ENTRY_HALL_TO_STONE_FACES, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_ENTRY_HALL_TO_STONE_FACES},
     {CUE_EXIT, WAY_FIRST_FLOOR_ENTRY_HALL_TO_SOUTHEAST_CHESTS, CONDITION_ALWAYS,
@@ -2436,7 +2440,9 @@ CUE AnkohlRuinsFirstFloorCues[] = {
      WAY_FIRST_FLOOR_SOUTHEAST_CHESTS_TO_ENTRY_HALL},
     {CUE_EXIT, WAY_FIRST_FLOOR_NORTHEAST_CHESTS_TO_ENTRY_HALL, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_NORTHEAST_CHESTS_TO_ENTRY_HALL},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_SOUTHWEST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_SOUTHWEST},
     {CUE_EXIT, WAY_FIRST_FLOOR_EAST_TO_STONE_FACES, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_EAST_TO_STONE_FACES},
@@ -2454,12 +2460,14 @@ CUE AnkohlRuinsFirstFloorCues[] = {
      WAY_FIRST_FLOOR_STONE_FACES_TO_BEHIND_SECOND_FACE},
     {CUE_EXIT, WAY_FIRST_FLOOR_STONE_FACES_TO_BEHIND_THIRD_FACE, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_STONE_FACES_TO_BEHIND_THIRD_FACE},
-    {CUE_EXIT, 16, CONDITION_ALWAYS, ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS},
+    {CUE_EXIT, ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS},
     {CUE_EXIT, WAY_FIRST_FLOOR_STONE_FACES_TO_BEHIND_FIFTH_FACE, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_STONE_FACES_TO_BEHIND_FIFTH_FACE},
     {CUE_EXIT, WAY_FIRST_FLOOR_STONE_FACES_TO_BEHIND_SIXTH_FACE, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_STONE_FACES_TO_BEHIND_SIXTH_FACE},
-    {CUE_EXIT, 19, CONDITION_ALWAYS, ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR},
+    {CUE_EXIT, ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR},
     {CUE_EXIT, WAY_FIRST_FLOOR_BEHIND_FIRST_FACE_TO_STONE_FACES, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_BEHIND_FIRST_FACE_TO_STONE_FACES},
     {CUE_EXIT, WAY_FIRST_FLOOR_BEHIND_SECOND_FACE_TO_STONE_FACES, CONDITION_ALWAYS,
@@ -2483,9 +2491,13 @@ CUE AnkohlRuinsFirstFloorCues[] = {
      WAY_FIRST_FLOOR_NORTH_HALL_TO_BEHIND_FIRST_FACE},
     {CUE_EXIT, WAY_FIRST_FLOOR_NORTH_HALL_TO_BEHIND_SIXTH_FACE, CONDITION_ALWAYS,
      WAY_FIRST_FLOOR_NORTH_HALL_TO_BEHIND_SIXTH_FACE},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 32, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_EAST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 33, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIRST_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_NUT_CHEST_PILLAR, FLAG_NUT_CHEST_PILLAR_MOVED,
      SCRIPT_REF(scAnkohlRuinsFinishMovingPillar)},
@@ -2542,19 +2554,30 @@ CUE AnkohlRuinsFirstFloorCues[] = {
 
 // The second floor's exits and stairs, Sand, Move on the face half and Whirlwind on the weeds.
 CUE AnkohlRuinsSecondFloorCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR_SOUTHWEST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR_SOUTHWEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR_WEST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR_WEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR_EAST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR_EAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 6, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_EAST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_EAST},
-    {CUE_EXIT, 7, CONDITION_ALWAYS,
+    {CUE_EXIT, ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_SOUTHWEST, CONDITION_ALWAYS,
      ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_SOUTHWEST},
-    {CUE_EXIT, 10, CONDITION_ALWAYS, ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_WEST},
+    {CUE_EXIT, ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_WEST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_WEST},
     {CUE_EXIT, WAY_SECOND_FLOOR_WEEDS_TO_CHEST, CONDITION_ALWAYS, WAY_SECOND_FLOOR_WEEDS_TO_CHEST},
     {CUE_EXIT, WAY_SECOND_FLOOR_CHEST_TO_WEEDS, CONDITION_ALWAYS, WAY_SECOND_FLOOR_CHEST_TO_WEEDS},
     // Exit 13 has no row in SceneExits, and the floor has no entrance 13.
@@ -2567,8 +2590,11 @@ CUE AnkohlRuinsSecondFloorCues[] = {
      WAY_SECOND_FLOOR_SOUTH_HALL_TO_FACE_HALL_WEST},
     {CUE_EXIT, WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_WEST, CONDITION_ALWAYS,
      WAY_SECOND_FLOOR_FACE_HALL_TO_SOUTH_HALL_WEST},
-    {CUE_EXIT, 18, CONDITION_ALWAYS, ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_WEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 19, CONDITION_ALWAYS,
+    {CUE_EXIT, ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_WEST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_WEST},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_EAST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SECOND_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_EAST},
     {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_FLOOR_FACE_HALF,
      FLAG_SECOND_FLOOR_FACE_HALF_PLACED, SCRIPT_REF(scAnkohlRuinsPlaceSecondFloorFaceHalf)},
@@ -2590,26 +2616,36 @@ CUE AnkohlRuinsSecondFloorCues[] = {
 // The third floor's exits and stairs, Sand, Move on the pillar and the great face's right half, and
 // the steps that set the face sliding.
 CUE AnkohlRuinsThirdFloorCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST},
-    {CUE_EXIT, 4, CONDITION_ALWAYS,
+    {CUE_EXIT, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST},
+    {CUE_EXIT, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_SOUTHWEST, CONDITION_ALWAYS,
      ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_SOUTHWEST},
     {CUE_EXIT, WAY_THIRD_FLOOR_NORTH_HALL_TO_SOUTH_LOOP_WEST, CONDITION_ALWAYS,
      WAY_THIRD_FLOOR_NORTH_HALL_TO_SOUTH_LOOP_WEST},
     {CUE_EXIT, WAY_THIRD_FLOOR_NORTH_HALL_TO_SOUTH_LOOP_EAST, CONDITION_ALWAYS,
      WAY_THIRD_FLOOR_NORTH_HALL_TO_SOUTH_LOOP_EAST},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS},
+    {CUE_EXIT, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS, CONDITION_ALWAYS,
+     ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS},
     {CUE_EXIT, WAY_THIRD_FLOOR_SOUTH_LOOP_TO_NORTH_HALL_WEST, CONDITION_ALWAYS,
      WAY_THIRD_FLOOR_SOUTH_LOOP_TO_NORTH_HALL_WEST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_EAST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_EAST},
     {CUE_EXIT, WAY_THIRD_FLOOR_SOUTH_LOOP_TO_NORTH_HALL_EAST, CONDITION_ALWAYS,
      WAY_THIRD_FLOOR_SOUTH_LOOP_TO_NORTH_HALL_EAST},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_WEST},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_EAST},
+    {CUE_EXIT, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_WEST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_WEST},
+    {CUE_EXIT, ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_EAST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_THIRD_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_EAST},
     {CUE_STEP, METATILE_BEHAVIOR_GREAT_FACE_CORRIDOR_FOOT, CONDITION_ALWAYS,
      SCRIPT_REF(scAnkohlRuinsStartGreatFaceSliding)},
     {CUE_STEP, METATILE_BEHAVIOR_BEFORE_GREAT_FACE, CONDITION_ALWAYS,
@@ -2632,32 +2668,51 @@ CUE AnkohlRuinsThirdFloorCues[] = {
 // The fourth floor's exits and stairs, Sand, Move on the face halves and the pillars, and Whirlwind
 // on the weeds.
 CUE AnkohlRuinsFourthFloorCues[] = {
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 1, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_NORTH,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_NORTH},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_NORTH_A,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_NORTH_A},
     {CUE_EXIT, WAY_FOURTH_FLOOR_NORTH_HALL_TO_FACE_HALVES, CONDITION_ALWAYS,
      WAY_FOURTH_FLOOR_NORTH_HALL_TO_FACE_HALVES},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 4, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_NORTH_B,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_NORTH_B},
-    {CUE_EXIT, 5, CONDITION_ALWAYS, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_WEST},
-    {CUE_EXIT, 6, CONDITION_ALWAYS, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_EAST},
-    {CUE_EXIT, 7, CONDITION_ALWAYS, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS_NORTH},
+    {CUE_EXIT, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_WEST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_WEST},
+    {CUE_EXIT, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_EAST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_EAST},
+    {CUE_EXIT, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS_NORTH, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS_NORTH},
     {CUE_EXIT, WAY_FOURTH_FLOOR_NORTH_HALL_TO_SOUTHEAST, CONDITION_ALWAYS,
      WAY_FOURTH_FLOOR_NORTH_HALL_TO_SOUTHEAST},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_SOUTH,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_THIRD_FLOOR_SOUTH},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 10, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_EAST,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_EAST},
     {CUE_EXIT, WAY_FOURTH_FLOOR_SOUTHEAST_TO_NORTH_HALL, CONDITION_ALWAYS,
      WAY_FOURTH_FLOOR_SOUTHEAST_TO_NORTH_HALL},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS_SOUTH},
-    {CUE_EXIT, 13, CONDITION_ALWAYS, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST},
+    {CUE_EXIT, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS_SOUTH, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS_SOUTH},
+    {CUE_EXIT, ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_SECOND_FLOOR_WEST},
     {CUE_EXIT, WAY_FOURTH_FLOOR_FACE_HALVES_TO_NORTH_HALL, CONDITION_ALWAYS,
      WAY_FOURTH_FLOOR_FACE_HALVES_TO_NORTH_HALL},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 15, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_A,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_A},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 16, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_B,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FOURTH_FLOOR_TO_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_B},
     {PSYNERGY_ON_ACTOR(ABILITY_WHIRLWIND), ACTOR_FOURTH_FLOOR_WEEDS_A, CONDITION_ALWAYS,
      SCRIPT_REF(scAnkohlRuinsScatterWeeds)},
@@ -2708,27 +2763,38 @@ CUE AnkohlRuinsFifthFloorCues[] = {
      WAY_FIFTH_FLOOR_SAND_FACE_TO_SOUTHWEST},
     {CUE_EXIT, WAY_FIFTH_FLOOR_SOUTHWEST_TO_SAND_FACE, CONDITION_ALWAYS,
      WAY_FIFTH_FLOOR_SOUTHWEST_TO_SAND_FACE},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 3, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH_B,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH_B},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH_A,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH_A},
     {CUE_EXIT, WAY_FIFTH_FLOOR_BLOCKS_TO_PILLAR, CONDITION_ALWAYS,
      WAY_FIFTH_FLOOR_BLOCKS_TO_PILLAR},
     {CUE_EXIT, WAY_FIFTH_FLOOR_PILLAR_TO_BLOCKS, CONDITION_ALWAYS,
      WAY_FIFTH_FLOOR_PILLAR_TO_BLOCKS},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 7, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH_B,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH_B},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 8, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH_A,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH_A},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 9, CONDITION_ALWAYS,
+    {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN,
+     ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_SAND_ROOMS},
     {CUE_EXIT, WAY_FIFTH_FLOOR_NORTHWEST_TO_PIT, CONDITION_ALWAYS,
      WAY_FIFTH_FLOOR_NORTHWEST_TO_PIT},
     {CUE_EXIT, WAY_FIFTH_FLOOR_PIT_TO_NORTHWEST, CONDITION_ALWAYS,
      WAY_FIFTH_FLOOR_PIT_TO_NORTHWEST},
     {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_PIT_TO_FOURTH_FLOOR, CONDITION_ALWAYS,
-     SCRIPT_REF(scAnkohlRuinsJumpDownLedge)},
-    {CUE_EXIT, 26, CONDITION_ALWAYS, ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR},
+     SCRIPT_REF(scAnkohlRuinsJumpDownPit)},
+    {CUE_EXIT, ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR, CONDITION_ALWAYS,
+     ANKOHL_RUINS_FIFTH_FLOOR_TO_ANKOHL_RUINS_FIRST_FLOOR},
     {CUE_STEP, CUE_CARRIED_OFF_LEDGE, CONDITION_ALWAYS, SCRIPT_REF(scAnkohlRuinsCarriedOffLedge)},
     {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIFTH_FLOOR_PILLAR,
      FLAG_FIFTH_FLOOR_PILLAR_MOVED, SCRIPT_REF(scAnkohlRuinsStartMovingPillar)},
@@ -2752,13 +2818,21 @@ CUE AnkohlRuinsFifthFloorCues[] = {
 // The sand rooms' exits and stairs, Sand, Reveal, the switches, the door buttons and the rising
 // sand.
 CUE AnkohlRuinsSandRoomsCues[] = {
-    {CUE_EXIT, 1, CONDITION_ALWAYS, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_THIRD_FLOOR},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS,
+    {CUE_EXIT, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_THIRD_FLOOR, CONDITION_ALWAYS,
+     ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_THIRD_FLOOR},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FIFTH_FLOOR,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FIFTH_FLOOR},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH},
-    {CUE_EXIT, 4, CONDITION_ALWAYS, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH},
-    {CUE_EXIT, 23, CONDITION_ALWAYS, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FIRST_FLOOR},
-    {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 28, CONDITION_ALWAYS,
+    {CUE_EXIT, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH, CONDITION_ALWAYS,
+     ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FOURTH_FLOOR_SOUTH},
+    {CUE_EXIT, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH, CONDITION_ALWAYS,
+     ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FOURTH_FLOOR_NORTH},
+    {CUE_EXIT, ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FIRST_FLOOR, CONDITION_ALWAYS,
+     ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_FIRST_FLOOR},
+    {CUE_EXIT | EXIT_STYLE_STAIRS_UP,
+     ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_SECOND_FLOOR,
+     CONDITION_ALWAYS,
      ANKOHL_RUINS_SAND_ROOMS_TO_ANKOHL_RUINS_SECOND_FLOOR},
     {CUE_STEP, METATILE_BEHAVIOR_FIRST_SAND_SWITCH, FLAG_FIRST_SAND_SWITCH_PRESSED,
      SCRIPT_REF(scAnkohlRuinsPressFirstSandSwitch)},
@@ -2788,4 +2862,4 @@ CUE AnkohlRuinsLeftProngCues[] = {
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 #undef EFFECT_SPRITE_PRIORITY
-#undef DEFINE_ANKOHL_RUINS_OPEN_ONCE
+#undef DEFINE_SAND_DOOR_BUTTON

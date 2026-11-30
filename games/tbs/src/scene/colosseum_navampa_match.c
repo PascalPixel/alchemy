@@ -815,6 +815,7 @@ static void scColosseumNavampaMatchRollLongLog(void)
     scFieldActorSetMoveTargetFX(log, x, 0, z);
     fdScriptWait(6);
     fdActorSetAnimation(actorId, ANIM_WALK);
+    // The camera follows the log.
     state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     fdActorStartCamera(state->camera, (Sint32)log);
     fdActorSetSpeedFX(actorId, toFIXED(1) / 2, acceleration);
@@ -952,15 +953,14 @@ UNUSED static void scColosseumNavampaMatchUnusedNoOperation(void)
 {
 }
 
+// Unused: nothing calls it. At the third finals site, arriving at
+// COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH, it would ask a yes or no question and, on yes, make
+// the character it names the one the player moves alone, as the friends' turns do.
+//
 // XXX (no evidence): which lines this question was written for; in the Japanese catalog, as in the
 // English one, the lines three apart per character from MsgColossoDidntThinkBattles are a
 // spectator's thought and the stage announcements, and no catalog older than the released ones
-// survives. Unused: talking to a character at the third finals site would have handed the player
-// control of that character.
-//
-// Nothing calls it. Arriving at COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH it would ask a yes or
-// no question and, on yes, make the character it names the one the player moves alone, as the
-// friends' turns do.
+// survives.
 UNUSED static void scColosseumNavampaMatchUnusedAskToControlCharacter(Sint32 characterId)
 {
     FIELD_STATE *state;
@@ -2073,7 +2073,8 @@ const Sint8 ColosseumNavampaMatchWallWedgeCycle[][6] = {
 // clang-format off
 // The way the long log rolls for each eighth of its rider's facing.
 const Uint16 ColosseumNavampaMatchFacingAngles[] = {
-    0, 0, FACING_SOUTH, FACING_WEST, FACING_WEST, FACING_WEST, FACING_NORTH, 0,
+    FACING_EAST, FACING_EAST, FACING_SOUTH, FACING_WEST,
+    FACING_WEST, FACING_WEST, FACING_NORTH, FACING_EAST,
 };
 
 const Sint32 ColosseumNavampaMatchSidewalkLogScript[] = {

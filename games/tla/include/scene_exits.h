@@ -5123,6 +5123,8 @@ enum
 {
     JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_A = 1,
     JUPITER_LIGHTHOUSE_AERIE_BEACON_FROM_JUPITER_LIGHTHOUSE_CRACKED_FLOOR_B = 2,
+    // From the World Map's view of the lit beacon: Karst and Agatio turn on Felix and Piers.
+    JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT                              = 9,
 };
 
 // SceneIdJupiterLighthouseAerieBeacon's exits.

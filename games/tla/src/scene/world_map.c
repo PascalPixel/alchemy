@@ -967,8 +967,8 @@ Sint32        scInit(void)
             fdScriptShowMessage(ACTOR_PIERS, 0);
             fdScriptFinishScreenTransition();
             fdScriptWaitTransitionTicks();
-            // Back to the aerie, the beacon lit (that scene's ENTRANCE_BEACON_LIT).
-            fdScriptSetDestination(SCENE_JUPITER_LIGHTHOUSE_AERIE_BEACON, 9);
+            fdScriptSetDestination(SCENE_JUPITER_LIGHTHOUSE_AERIE_BEACON,
+                                   JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT);
             break;
         case WORLD_MAP_DEBUG_FLIGHT:
             MainRoutineStateWork.ownerOverride = 1;

@@ -490,9 +490,10 @@ void scDehkanPlateauStepOnCannonPillar(void)
         scDehkanPlateauLeaveLowerPath();
 }
 
-// Draws (show 1) or stops drawing the unseen blocks of the room the party is in.
-// XXX: what drawing them changes on screen, since in the first stretch Felix looks the same either
-// way; a recording of him among the blocks of the other rooms, drawn and not, would settle it.
+// Draws (show 1) or stops drawing the unseen blocks of the room the party is in. Nothing on screen
+// changes either way: the blocks wear SPRITE_UNSEEN_BLOCK in SPRITE_COLOR_HIDDEN, colour 0 in every
+// pixel, and photos of the first stretch from entrances 0 and 7, with its blocks drawn and with
+// them hidden, are the same pixel for pixel.
 void scDehkanPlateauSetBlocksShown(Sint32 show)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -808,10 +809,13 @@ Sint32 DehkanPlateauCrackX BSS_DATA;
 // he drops into the cave below, by the exit of the crack's number.
 void                       scDehkanPlateauStepOnCrack(void)
 {
-    FIELD_STATE *state     = RamHeapSlots->fieldState;
-    ACTOR       *leader    = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32       metatileX = (FIELD_METATILE(leader->x.fixed) << 1) + 1;
-    Sint32       metatileZ = (FIELD_METATILE(leader->z.fixed) << 1) + 1;
+    FIELD_STATE *state   = RamHeapSlots->fieldState;
+    ACTOR       *leader  = fdActorGetById(MainRoutineStateWork.leaderActorId);
+    // One local serves three turns: the middle of the leader's metatile across, in 8-pixel steps;
+    // then the place of the crack's hole picture in its table; then the ticks of the fall.
+    Sint32       i       = (FIELD_METATILE(leader->x.fixed) << 1) + 1;
+    // The middle of the leader's metatile down, in 8-pixel steps.
+    Sint32       middleZ = (FIELD_METATILE(leader->z.fixed) << 1) + 1;
     Sint32       n, flag;
     Uint16      *record, *next;
 
@@ -851,9 +855,8 @@ void                       scDehkanPlateauStepOnCrack(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 4);
-    fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, metatileX << 3, metatileZ << 3);
-    fdActorSetPosAndResetMotion(
-        leader, toFIXED(metatileX * 8), leader->y.fixed, toFIXED(metatileZ * 8));
+    fdActorMoveToAndWaitById(MainRoutineStateWork.leaderActorId, i << 3, middleZ << 3);
+    fdActorSetPosAndResetMotion(leader, toFIXED(i * 8), leader->y.fixed, toFIXED(middleZ * 8));
     fdScriptWait(4);
     fdCameraGetActor()->y.fixed -= toFIXED(8);
     next                         = record + 1;
@@ -897,36 +900,33 @@ void                       scDehkanPlateauStepOnCrack(void)
                                                       1);
         }
         // The rest of the crack's record: its hole picture and where it is drawn.
-        index     = *record++;
-        metatileX = index * 2;
-        toX       = record[0];
-        toZ       = record[1];
+        index = *record++;
+        i     = index * 2;
+        toX   = record[0];
+        toZ   = record[1];
         {
             Sint16 scene = MainRoutineStateWork.next;
             if (scene == SCENE_DEHKAN_PLATEAU_ENTRANCE)
             {
                 {
-                    Sint32 srcX = DehkanPlateauEntranceHolePictures[metatileX],
-                           srcY = DehkanPlateauEntranceHolePictures[metatileX + 1], width = 1,
-                           height = 2;
+                    Sint32 srcX = DehkanPlateauEntranceHolePictures[i],
+                           srcY = DehkanPlateauEntranceHolePictures[i + 1], width = 1, height = 2;
                     fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
                 }
             }
             else if (scene == SCENE_DEHKAN_PLATEAU_PILLARS)
             {
                 {
-                    Sint32 srcX = DehkanPlateauPillarsHolePictures[metatileX],
-                           srcY = DehkanPlateauPillarsHolePictures[metatileX + 1], width = 1,
-                           height = 2;
+                    Sint32 srcX = DehkanPlateauPillarsHolePictures[i],
+                           srcY = DehkanPlateauPillarsHolePictures[i + 1], width = 1, height = 2;
                     fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
                 }
             }
             else if (scene == SCENE_DEHKAN_PLATEAU_TIGHTROPES)
             {
                 {
-                    Sint32 srcX = DehkanPlateauTightropesHolePictures[metatileX],
-                           srcY = DehkanPlateauTightropesHolePictures[metatileX + 1], width = 1,
-                           height = 2;
+                    Sint32 srcX = DehkanPlateauTightropesHolePictures[i],
+                           srcY = DehkanPlateauTightropesHolePictures[i + 1], width = 1, height = 2;
                     fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
                 }
             }
@@ -944,9 +944,8 @@ void                       scDehkanPlateauStepOnCrack(void)
                 }
                 else
                 {
-                    Sint32 srcX = DehkanPlateauPoundCubeHolePictures[metatileX],
-                           srcY = DehkanPlateauPoundCubeHolePictures[metatileX + 1], width = 1,
-                           height = 2;
+                    Sint32 srcX = DehkanPlateauPoundCubeHolePictures[i],
+                           srcY = DehkanPlateauPoundCubeHolePictures[i + 1], width = 1, height = 2;
                     fdMapGridCopyMetatileTilesIndicesRect(srcX, srcY, toX, toZ, width, height);
                 }
             }
@@ -975,10 +974,9 @@ void                       scDehkanPlateauStepOnCrack(void)
         }
         fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_LEADER_ARMS_RAISED);
         fdScriptWait(16);
-        // metatileX, done with the leader's metatile, counts the fall's ticks.
-        for (metatileX = 0; (Uint32)metatileX < FALL_TICKS; metatileX++)
+        for (i = 0; (Uint32)i < FALL_TICKS; i++)
         {
-            if (metatileX == 5)
+            if (i == 5)
                 sySoundPlay(SE_DUST_PUFF);
             leader->scaleX  += -(toFIXED(1) / 64);
             leader->scaleY  += -(toFIXED(3) / 256);

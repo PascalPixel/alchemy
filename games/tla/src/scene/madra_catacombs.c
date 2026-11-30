@@ -868,19 +868,19 @@ Sint32 MadraCatacombsGreatFlameFlaresUp[] = {
     SC_END,
 };
 
-// The plain stone pillar Move pushes, ended by -1.
+// The plain stone pillar Move pushes.
 Sint16 MadraCatacombsPushedPillar[] = {
-    ACTOR_PUSHED_PILLAR, -1,
+    ACTOR_PUSHED_PILLAR, ACTOR_LIST_END,
 };
 
 // The puddle Frost freezes into a pillar, with its flag.
 Sint16 MadraCatacombsPuddles[] = {
-    ACTOR_VILLAGE_PUDDLE, FLAG_VILLAGE_PUDDLE_FROZEN, -1,
+    ACTOR_VILLAGE_PUDDLE, FLAG_VILLAGE_PUDDLE_FROZEN, ACTOR_LIST_END,
 };
 
-// The vine-covered pillar Move pushes, ended by -1.
+// The vine-covered pillar Move pushes.
 Sint16 MadraCatacombsVinePillar[] = {
-    ACTOR_VINE_PILLAR, -1, 0,
+    ACTOR_VINE_PILLAR, ACTOR_LIST_END, 0,
 };
 
 #include "shared/scene_entrances_default.c"

@@ -154,7 +154,7 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-const Sint16 *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
         return ChampaActorPlacementsOnceBriggsSailed;
@@ -660,10 +660,10 @@ void scChampaCycleWaterfallPalettes(void)
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    sySetTickEvent((Sint32)scChampaCycleWaterfallPalettes, EVENT_PASS_VBLANK);
+    sySetTickEvent(scChampaCycleWaterfallPalettes, EVENT_PASS_VBLANK);
     fdTilesetAnimationPause(SANCTUM_DOOR_ANIMATION);
-    fdActorSetSpriteFlags((Sint32)fdActorGet(ACTOR_WEST_FLAG), 0);
-    fdActorSetSpriteFlags((Sint32)fdActorGet(ACTOR_EAST_FLAG), 0);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_FLAG), 0);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_EAST_FLAG), 0);
     scFieldActorSetSpritePriority(ACTOR_WOMAN_WAITING_FOR_FOOD, 3);
     fdActorGet(ACTOR_ROCK)->scaleX = toFIXED(1) / 2;
     fdActorGet(ACTOR_ROCK)->scaleY = toFIXED(1) / 2;

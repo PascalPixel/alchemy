@@ -32,14 +32,14 @@ typedef enum PARCH_RESULT
 {
     PARCH_NOTHING = 0, // no water: the disc swells and shrinks
     PARCH_WATER   = 1, // water with no Parch script: steam rises from it
-    PARCH_DRIES   = 2  // A puddle, or water with a Parch script: it dries up in a white flash
+    PARCH_DRIES   = 2  // a puddle, or water with a Parch script: it dries up in a white flash
 } PARCH_RESULT;
 
 // The stages of Parch's disc, which differ by what it finds (PARCH_RESULT). Every result starts
 // with PARCH_SWELLS.
 typedef enum PARCH_PHASE
 {
-    // the disc grows, to three quarters (a quarter on nothing)
+    // The disc grows, to three quarters (a quarter on nothing).
     PARCH_SWELLS        = 0,
     // On nothing: the disc holds for 30 ticks, then shrinks away.
     PARCH_HOLDS         = 1,
@@ -93,11 +93,11 @@ void fdPsynergyParch(void)
     Sint32              tile;
     Sint32              next;
     Sint32              spawn;
-    Sint32              fade;
+    Sint32              flashTicks; // since the white flash began, or -1 before it
     Sint32              result;
-    Sint32              found;
+    Sint32              puddleId;   // the puddle Parch dries, or -1
     Sint32              kind;
-    void               *pending;
+    void               *script;     // the water's Parch script, or NULL
     Sint32              scaleY;
     Sint32              scaleX;
     Sint32              y;
@@ -105,15 +105,15 @@ void fdPsynergyParch(void)
     Sint32              red;
     Sint32              green;
     Sint32              blue;
-    Sint32              add;
+    Sint32              brighten;
     Sint32              discTile;
     Sint32              i;
     Uint8              *dest;
 
-    caster  = scene->caster;
-    found   = -1;
-    fade    = -1;
-    pending = NULL;
+    caster     = scene->caster;
+    puddleId   = -1;
+    flashTicks = -1;
+    script     = NULL;
     fdPsynergyFadeToCastColor();
     pos[0] = caster->x.fixed;
     pos[1] = caster->y.fixed;
@@ -133,24 +133,24 @@ void fdPsynergyParch(void)
             && fdPsynergyCheckOverlap(pos, 4, &actor->x.fixed, actor->radius - 2) >= 0)
         {
             result                            = PARCH_DRIES;
-            found                             = i;
+            puddleId                          = i;
             fdActorGetById(i)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
             goto loaded;
         }
     }
     if (fdMeasurePsynergyHeight(scene->fieldPsynergy, caster, pos) == -1)
     {
-        result  = PARCH_NOTHING;
-        // DEAD: pending is already NULL; the ROM keeps the second store.
-        pending = NULL;
+        result = PARCH_NOTHING;
+        // DEAD: script is already NULL; the ROM keeps the second store.
+        script = NULL;
     }
     else if (fdMapGridIsWaterMetatile(pos[0], pos[2], caster->layer) != 0)
     {
-        pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
-                                    scene->fieldPsynergy,
-                                    fdMapGridGetMetatileBehavior(pos[0], pos[2], caster->layer));
-        result  = PARCH_DRIES;
-        if (pending == NULL)
+        script = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
+                                   scene->fieldPsynergy,
+                                   fdMapGridGetMetatileBehavior(pos[0], pos[2], caster->layer));
+        result = PARCH_DRIES;
+        if (script == NULL)
             result = PARCH_WATER;
     }
     else
@@ -164,7 +164,7 @@ loaded:
          + windowState->glyphTiles * TILE_SIZE_4BPP;
     syDecompressTaggedLZ(src, state);
 }
-    syDMAXCopy(state, dest, DMA_COPY_WORDS(1024), REG_DMA3);
+    syDMAXCopy(state, dest, DMA_COPY_WORDS(sizeof(state->tiles) / 4), REG_DMA3);
     screen[0] = pos[0];
     screen[1] = pos[1];
     screen[2] = pos[2];
@@ -243,27 +243,27 @@ loaded:
 
         for (i = 0; i < PARCH_GLOW_COLORS; i++)
         {
-            if (fade == -1)
-                add = 0;
+            if (flashTicks == -1)
+                brighten = 0;
             else
-                add = fade / 4;
+                brighten = flashTicks / 4;
             blue  = sySin((elapsed / 2 + i) * (TRIG_TURN / 32)); // green's sine
             green = FIXEDtoINT(blue * GLOW_GREEN_SWING) + GLOW_GREEN;
             blue  = sySin((elapsed / 4 + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
             blue  = FIXEDtoINT(blue * GLOW_BLUE_SWING) + GLOW_BLUE;
-            red   = add + GLOW_RED;
+            red   = brighten + GLOW_RED;
             if (red > RGB_LEVEL_MAX)
                 red = RGB_LEVEL_MAX;
-            green += add;
+            green += brighten;
             if (green > RGB_LEVEL_MAX)
                 green = RGB_LEVEL_MAX;
-            blue += add;
+            blue += brighten;
             if (blue > RGB_LEVEL_MAX)
                 blue = RGB_LEVEL_MAX;
             IO_WRITE16(RGB(red, green, blue), &OBJ_PLTT[OBJ_PLTT_SIZE / 2 - 1 - i]);
         }
-        if (fade != -1 && fade <= 126)
-            fade++;
+        if (flashTicks != -1 && flashTicks <= 126)
+            flashTicks++;
 
         x        = state->discX;
         y        = state->discY;
@@ -371,7 +371,7 @@ loaded:
                 case PARCH_STEAMS:
                     if (timer == 40)
                     {
-                        fade = 0;
+                        flashTicks = 0;
                         fdPaletteFadeSetTarget(RGB_WHITE, 0);
                         fdPaletteFadeStartInterpolation(100);
                     }
@@ -394,14 +394,16 @@ loaded:
         elapsed++;
     } while (phase != FIELD_PSYNERGY_FINISHED);
 
-    if (found != -1)
+    // The dried puddle's metatile loses its behaviour, and the puddle is put away at the map's
+    // corner.
+    if (puddleId != -1)
     {
-        ACTOR *marked = fdActorGetById(found);
-        fdMapGridSetMetatileBehavior(marked->x.fixed, marked->z.fixed, marked->layer, 0);
-        fdActorSetHorizontalPosWithTerrain(found, 0, 0);
+        ACTOR *puddle = fdActorGetById(puddleId);
+        fdMapGridSetMetatileBehavior(puddle->x.fixed, puddle->z.fixed, puddle->layer, 0);
+        fdActorSetHorizontalPosWithTerrain(puddleId, 0, 0);
     }
-    if (pending != NULL)
-        fdRunPsynergyScript(pending, scene->casterId, scene->targetId);
+    if (script != NULL)
+        fdRunPsynergyScript(script, scene->casterId, scene->targetId);
     syVRAMCacheFreeEntry(entry);
     if (result == PARCH_DRIES)
         fdBattleEffectFadeToSavedPalettes(100);

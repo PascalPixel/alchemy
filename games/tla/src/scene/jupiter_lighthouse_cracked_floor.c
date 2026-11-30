@@ -95,6 +95,8 @@ ACTOR                       *LightSpriteActors[16] BSS_DATA;
 LIGHT_OAM                    LightSpriteOams[16] BSS_DATA;
 Sint16 LightSpritesLarge     BSS_DATA;
 Sint16 LightSpritePriority   BSS_DATA;
+// The metatiles scCrackedTileStep watches, and the metatile it copies over the one the leader steps
+// on.
 METATILE_TARGET CrackedTiles BSS_DATA;
 void                         scJupiterLighthouseStepOffButton(void);
 void                         scJupiterLighthouseFinishMovingBlock(void);
@@ -122,19 +124,24 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 extern Sint32 PaletteCyclePausesInScripts;
 void          scJupiterLighthouseCloseDoor(void);
 
+// The step handlers below pass on the metatile behavior their cue hands them; scCrackedTileStep
+// finds the leader's metatile itself and never reads it.
+
 // A cracked tile of the room under a grounded leader: as it gives way the party falls to the hall
 // below.
-void          scJupiterLighthouseStepOnCrackedTile(Sint32 value)
+void          scJupiterLighthouseStepOnCrackedTile(Sint32 metatileBehavior)
 {
-    if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0 && scCrackedTileStep(value))
+    if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
+        && scCrackedTileStep(metatileBehavior))
         scFieldScriptSetExitRequest(THROUGH_CRACKED_TILE);
 }
 
 // The single cracked tile of the hall below under a grounded leader: as it gives way the party
 // falls into the left tower's lower rooms.
-void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 value)
+void scJupiterLighthouseStepOnSingleCrackedTile(Sint32 metatileBehavior)
 {
-    if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0 && scCrackedTileStep(value))
+    if (fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed == 0
+        && scCrackedTileStep(metatileBehavior))
         scFieldScriptSetExitRequest(
             JUPITER_LIGHTHOUSE_CRACKED_FLOOR_TO_JUPITER_LIGHTHOUSE_LEFT_TOWER_LOWER_NORTH);
 }
@@ -206,7 +213,7 @@ const CUE *scGetCues(void)
 
 extern Sint32      PaletteCycleTick;
 
-// Sets the palette cycle's tick (PaletteCycleTick).
+// Restarts the palette cycle at the given tick.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;
@@ -227,7 +234,10 @@ Sint32 scInit(void)
     }
     if (fdScriptGetFlag(FLAG_DOOR_BUTTON_HELD))
         scJupiterLighthouseOpenDoor(DOOR_OPEN_AT_ONCE);
-    // Arriving in the room of cracked tiles by either of its stairs.
+    // Arriving in the room of cracked tiles by either of its stairs: its tiles' cracked and broken
+    // pictures are kept below metatile (20, 31). Anywhere else, the single tile's are below
+    // (21, 31), and a fall from the room above lands 21 metatiles east and 3 north of the tile
+    // fallen through.
     if (MainRoutineStateWork.entrance >= WAY_CRACKED_TILES_DOWN_TO_STATUE_HALL
         && MainRoutineStateWork.entrance <= WAY_CRACKED_TILES_UP_TO_AERIE_WEST_ROOM)
     {

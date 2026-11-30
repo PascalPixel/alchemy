@@ -37,7 +37,7 @@ BattleKolimaForestBackdrop	kolima_forest.gbapal
 	kolima_forest.bitmap.d7						
 BattleTretTreeRoomsBackdrop	tret_tree_interiors.gbapal						
 	tret_tree_interiors.bitmap.d7			58e7			
-BattleRoomsBackdrop	interior.gbapal						
+BattleStoreroomBackdrop	interior.gbapal						
 	interior.bitmap.d7						
 BattleAltinPeakBackdrop	altin_peak.gbapal						
 	altin_peak.bitmap.d7			1324			

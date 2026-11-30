@@ -382,7 +382,7 @@ void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, U
     {
         case TILEMAP_ENTRY_WINDOW   : palette = BG_TILE_PALETTE(WINDOW_PALETTE); break;
         case TILEMAP_ENTRY_HIGHLIGHT: palette = BG_TILE_PALETTE(HIGHLIGHT_PALETTE); break;
-        case TILEMAP_ENTRY_ICON     : palette = BG_TILE_PALETTE(1); break;
+        case TILEMAP_ENTRY_ICON     : palette = BG_TILE_PALETTE(STATUS_COLORS_PALETTE); break;
         default                     : palette = 0; break;
     }
 

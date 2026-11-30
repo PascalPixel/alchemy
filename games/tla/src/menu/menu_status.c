@@ -47,9 +47,9 @@ enum
 #define DJINN_LIST_PAGE_ROWS          9
 // The rows a page of the Psynergy and item lists shows: Japanese fits six, the other editions five.
 #define STATUS_LIST_PAGE_ROWS         JAPANESE_OR(6, 5)
-// The window map entry of the first element icon, in palette 1 as TILEMAP_ENTRY_ICON gives it; the
-// four elements follow it in order.
-#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(1) | 1)
+// The window map entry of the first element icon, in STATUS_COLORS_PALETTE as TILEMAP_ENTRY_ICON
+// gives it; the four elements follow it in order.
+#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(STATUS_COLORS_PALETTE) | 1)
 
 // The status page's four element columns, 4 tiles apart from tile 15, where each element's icon
 // stands; its figures end left of it.
@@ -168,9 +168,12 @@ Sint32 mnStatusScreenRun(void)
                (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
+    syDMAXCopy((void *)OBJ_PLTT,
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
+               DMA_COPY_HALFWORDS(16),
+               REG_DMA3);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
     mnTextUseExtraTilesStub(1);
@@ -440,9 +443,12 @@ Sint32 mnStatusScreenRunPartyRow(void)
                (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT, (void *)&BG_PLTT_COLOR(1, 0), DMA_COPY_HALFWORDS(16), REG_DMA3);
+    syDMAXCopy((void *)OBJ_PLTT,
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, 0),
+               DMA_COPY_HALFWORDS(16),
+               REG_DMA3);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
-               (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
+               (void *)&BG_PLTT_COLOR(STATUS_COLORS_PALETTE, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
     while (!syGameFlagGet(FLAG_MENU_START_PRESSED))

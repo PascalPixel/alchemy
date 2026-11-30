@@ -6,7 +6,7 @@
 
 #include "field_internal.h"
 
-// The interpreter's limits, distances and turns.
+// The script commands' limits, distances and turns.
 enum
 {
     // Script words a jump searches.
@@ -37,62 +37,62 @@ enum
 #define SCRIPT_LABEL_KEY_MASK 0xbfffffff
 
 // SC_WAIT(n): waits n ticks; this tick counts as the first.
-Sint32 fdActorScriptWait(ACTOR *interpreter)
+Sint32 fdActorScriptWait(ACTOR *actor)
 {
-    Sint16 commandCursor       = interpreter->scriptCursor;
+    Sint16 commandCursor  = actor->scriptCursor;
 
-    interpreter->wait          = interpreter->script[commandCursor + 1] - 1;
-    interpreter->scriptCursor += 2;
+    actor->wait           = actor->script[commandCursor + 1] - 1;
+    actor->scriptCursor  += 2;
     return 0;
 }
 
 // SC_SYNC: waits until the actor arrives at its target, or until a solid actor has blocked it for
 // 60 ticks (refused is the blocked count, which fdActorUpdateAllOnField raises).
-Bool fdActorScriptWaitForArrival(ACTOR *interpreter)
+Bool fdActorScriptWaitForArrival(ACTOR *actor)
 {
-    if (interpreter->refused > SCRIPT_BLOCKED_MOVE_TICKS - 1)
+    if (actor->refused > SCRIPT_BLOCKED_MOVE_TICKS - 1)
     {
-        interpreter->refused = 0;
-        interpreter->scriptCursor++;
+        actor->refused = 0;
+        actor->scriptCursor++;
         return TRUE;
     }
-    if (fdActorIsTargetUnset(interpreter) != 0)
+    if (fdActorIsTargetUnset(actor) != 0)
     {
-        interpreter->scriptCursor++;
+        actor->scriptCursor++;
         return TRUE;
     }
     return FALSE;
 }
 
 // SC_CALL(fn): calls fn with the actor.
-Bool fdActorScriptInvokeCallback(ACTOR *interpreter)
+Bool fdActorScriptInvokeCallback(ACTOR *actor)
 {
-    Sint16         initCursor = interpreter->scriptCursor;
-    SCRIPT_COMMAND callback   = (SCRIPT_COMMAND)interpreter->script[initCursor + 1];
+    Sint16         initCursor = actor->scriptCursor;
+    SCRIPT_COMMAND callback   = (SCRIPT_COMMAND)actor->script[initCursor + 1];
 
-    if (callback(interpreter) != 0)
+    if (callback(actor) != 0)
         return FALSE;
-    if (interpreter->scriptCursor == initCursor)
-        interpreter->scriptCursor = interpreter->scriptCursor + 2;
+    if (actor->scriptCursor == initCursor)
+        actor->scriptCursor = actor->scriptCursor + 2;
     return TRUE;
 }
 
 // Returns the cursor just past the script's label key (SC_LABEL or SC_TO, matched without the bit
 // that tells them apart), searching its first 1024 words, or 0 (the start) when key is 0 or not
 // found, so a missing label restarts the script. Clears the wait.
-Sint32 fdActorScriptFindLabel(ACTOR *interpreter, Uint32 labelKey)
+Sint32 fdActorScriptFindLabel(ACTOR *actor, Uint32 labelKey)
 {
     Uint32 *scriptWords;
     Sint32  wordIndex;
 
-    interpreter->wait = 0;
+    actor->wait = 0;
     if (labelKey == 0)
     {
         return 0;
     }
 
     labelKey    &= SCRIPT_LABEL_KEY_MASK;
-    scriptWords  = (Uint32 *)interpreter->script;
+    scriptWords  = (Uint32 *)actor->script;
     for (wordIndex = 0; wordIndex < SCRIPT_LABEL_SEARCH_WORDS; wordIndex++)
     {
         if (*scriptWords++ == labelKey)
@@ -105,109 +105,107 @@ Sint32 fdActorScriptFindLabel(ACTOR *interpreter, Uint32 labelKey)
 
 // SC_LOOP(n, to): jumps to label to until it has done so n - 1 times, then moves on; with n =
 // SC_FOREVER it always jumps.
-Sint32 fdActorScriptRepeatOrJump(ACTOR *interpreter)
+Sint32 fdActorScriptRepeatOrJump(ACTOR *actor)
 {
     const Sint32 *arguments;
     Sint32        repeatLimit;
     Sint32        jumpKey;
     Sint32        nextCount;
 
-    arguments   = &interpreter->script[interpreter->scriptCursor + 1];
+    arguments   = &actor->script[actor->scriptCursor + 1];
     repeatLimit = *arguments++;
     jumpKey     = *arguments;
     if (repeatLimit == SC_FOREVER)
     {
-        interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, jumpKey);
+        actor->scriptCursor = fdActorScriptFindLabel(actor, jumpKey);
     }
     else
     {
-        nextCount                = interpreter->repeatCount + 1;
-        interpreter->repeatCount = nextCount;
+        nextCount          = actor->repeatCount + 1;
+        actor->repeatCount = nextCount;
         if ((Uint8)nextCount < (Sint16)repeatLimit)
         {
-            interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, jumpKey);
+            actor->scriptCursor = fdActorScriptFindLabel(actor, jumpKey);
         }
         else
         {
-            interpreter->repeatCount   = 0;
-            interpreter->scriptCursor += 3;
+            actor->repeatCount   = 0;
+            actor->scriptCursor += 3;
         }
     }
     return 1;
 }
 
 // SC_JUMP(to): jumps to label to.
-Sint32 fdActorScriptJumpToLabel(ACTOR *interpreter)
+Sint32 fdActorScriptJumpToLabel(ACTOR *actor)
 {
-    interpreter->scriptCursor =
-        fdActorScriptFindLabel(interpreter, interpreter->script[interpreter->scriptCursor + 1]);
+    actor->scriptCursor = fdActorScriptFindLabel(actor, actor->script[actor->scriptCursor + 1]);
     return 1;
 }
 
 // SC_IF(to): jumps to label to when the last test was true.
-Sint32 fdActorScriptJumpIfTrue(ACTOR *interpreter)
+Sint32 fdActorScriptJumpIfTrue(ACTOR *actor)
 {
-    Sint32        commandCursor = interpreter->scriptCursor;
-    const Sint32 *script        = interpreter->script;
+    Sint32        commandCursor = actor->scriptCursor;
+    const Sint32 *script        = actor->script;
     Uint32        labelKey      = script[commandCursor + 1];
 
-    if (interpreter->conditionResult != 0)
+    if (actor->conditionResult != 0)
     {
-        interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, labelKey);
+        actor->scriptCursor = fdActorScriptFindLabel(actor, labelKey);
     }
     else
     {
-        interpreter->scriptCursor += 2;
+        actor->scriptCursor += 2;
     }
     return 1;
 }
 
 // SC_IFNOT(to): jumps to label to when the last test was false.
-Sint32 fdActorScriptJumpIfFalse(ACTOR *interpreter)
+Sint32 fdActorScriptJumpIfFalse(ACTOR *actor)
 {
-    Sint32        commandCursor = interpreter->scriptCursor;
-    const Sint32 *script        = interpreter->script;
+    Sint32        commandCursor = actor->scriptCursor;
+    const Sint32 *script        = actor->script;
     Uint32        labelKey      = script[commandCursor + 1];
 
-    if (interpreter->conditionResult == 0)
+    if (actor->conditionResult == 0)
     {
-        interpreter->scriptCursor = fdActorScriptFindLabel(interpreter, labelKey);
+        actor->scriptCursor = fdActorScriptFindLabel(actor, labelKey);
     }
     else
     {
-        interpreter->scriptCursor += 2;
+        actor->scriptCursor += 2;
     }
     return 1;
 }
 
 // SC_END: hands the actor back to the idle script, ActorScriptEndScript, whose lone SC_END runs
 // again each tick. Returns 0.
-Sint32 fdActorScriptEnd(ACTOR *interpreter)
+Sint32 fdActorScriptEnd(ACTOR *actor)
 {
-    interpreter->script       = ActorScriptEndScript;
-    interpreter->scriptCursor = 0;
+    actor->script       = ActorScriptEndScript;
+    actor->scriptCursor = 0;
     return 0;
 }
 
 // SC_FLAG_CHECK(f): tests game flag f.
-Sint32 fdActorScriptTestFlag(ACTOR *interpreter)
+Sint32 fdActorScriptTestFlag(ACTOR *actor)
 {
-    interpreter->conditionResult =
-        gmFlagGetStub(interpreter->script[interpreter->scriptCursor + 1]);
-    interpreter->scriptCursor += 2;
+    actor->conditionResult  = gmFlagGetStub(actor->script[actor->scriptCursor + 1]);
+    actor->scriptCursor    += 2;
     return 1;
 }
 
 // Defines a flag command: stores the flag's current value in conditionResult, then changes the flag
 // with change.
 #define SCRIPT_DEFINE_FLAG_COMMAND(name, change)                                                   \
-    Sint32 name(ACTOR *interpreter)                                                                \
+    Sint32 name(ACTOR *actor)                                                                      \
     {                                                                                              \
         Sint32 flagId;                                                                             \
-        flagId                       = interpreter->script[interpreter->scriptCursor + 1];         \
-        interpreter->conditionResult = gmFlagGetStub(flagId);                                      \
+        flagId                 = actor->script[actor->scriptCursor + 1];                           \
+        actor->conditionResult = gmFlagGetStub(flagId);                                            \
         change(flagId);                                                                            \
-        interpreter->scriptCursor += 2;                                                            \
+        actor->scriptCursor += 2;                                                                  \
         return 1;                                                                                  \
     }
 
@@ -217,14 +215,14 @@ SCRIPT_DEFINE_FLAG_COMMAND(fdActorScriptSetFlagAndTest, gmFlagSetStub)
 SCRIPT_DEFINE_FLAG_COMMAND(fdActorScriptClearFlagAndTest, gmFlagClearStub)
 
 // SC_FLAG_REV(f): tests game flag f, then flips it.
-Sint32 fdActorScriptToggleFlagAndTest(ACTOR *interpreter)
+Sint32 fdActorScriptToggleFlagAndTest(ACTOR *actor)
 {
     Sint32 flagId;
     Sint32 prevFlagsValue;
 
-    flagId                       = interpreter->script[interpreter->scriptCursor + 1];
-    prevFlagsValue               = gmFlagGetStub(flagId);
-    interpreter->conditionResult = prevFlagsValue;
+    flagId                 = actor->script[actor->scriptCursor + 1];
+    prevFlagsValue         = gmFlagGetStub(flagId);
+    actor->conditionResult = prevFlagsValue;
     if ((Uint8)prevFlagsValue == 1)
     {
         gmFlagClearStub(flagId);
@@ -233,44 +231,44 @@ Sint32 fdActorScriptToggleFlagAndTest(ACTOR *interpreter)
     {
         gmFlagSetStub(flagId);
     }
-    interpreter->scriptCursor += 2;
+    actor->scriptCursor += 2;
     return 1;
 }
 
 // SC_ANIMATION(v): switches the actor's sprites to animation v.
-Sint32 fdActorScriptSetAnimation(ACTOR *interpreter)
+Sint32 fdActorScriptSetAnimation(ACTOR *actor)
 {
-    fdActorSelectAnimation(interpreter, interpreter->script[interpreter->scriptCursor + 1]);
-    interpreter->scriptCursor += 2;
+    fdActorSelectAnimation(actor, actor->script[actor->scriptCursor + 1]);
+    actor->scriptCursor += 2;
     return 1;
 }
 
 // SC_RELEASE: releases the actor through fdActorRelease, which releases its sprites and zeroes its
 // slot.
-Sint32 fdActorScriptRelease(ACTOR *interpreter)
+Sint32 fdActorScriptRelease(ACTOR *actor)
 {
-    fdActorRelease(interpreter);
+    fdActorRelease(actor);
     return 0;
 }
 
 // SC_NOP(v): does nothing with its operand.
-Sint32 fdActorScriptNoOperation(ACTOR *interpreter)
+Sint32 fdActorScriptNoOperation(ACTOR *actor)
 {
-    interpreter->scriptCursor += 2;
+    actor->scriptCursor += 2;
     return 1;
 }
 
 // SC_SE(n): sends sound command n.
-Sint32 fdActorScriptPlaySound(ACTOR *interpreter)
+Sint32 fdActorScriptPlaySound(ACTOR *actor)
 {
-    sySoundPlayStub(interpreter->script[interpreter->scriptCursor + 1]);
-    interpreter->scriptCursor += 2;
+    sySoundPlayStub(actor->script[actor->scriptCursor + 1]);
+    actor->scriptCursor += 2;
     return 1;
 }
 
-// Returns -1 when an actor at position values would overlap a solid actor (ACTOR_SOLID), each
-// radius less 2 pixels; otherwise 0.
-Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *values)
+// Returns -1 when the actor, moved to pos (x, y, z), would overlap a solid actor (ACTOR_SOLID),
+// each radius less 2 pixels; otherwise 0.
+Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *pos)
 {
     Sint32 actorIndex;
     ACTOR *candidate = ActorsWork;
@@ -281,7 +279,7 @@ Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *values)
             && candidate != actor)
         {
             if (fdCheckSpheresOverlap(
-                    &candidate->x.fixed, candidate->radius - 2, values, actor->radius - 2)
+                    &candidate->x.fixed, candidate->radius - 2, pos, actor->radius - 2)
                 >= 0)
                 return -1;
         }
@@ -289,9 +287,9 @@ Sint32 fdActorScriptCheckOverlap(ACTOR *actor, Sint32 *values)
     return 0;
 }
 
-// Returns the first solid actor that an actor at position values would overlap, as
+// Returns the first solid actor that the actor, moved to pos, would overlap, as
 // fdActorScriptCheckOverlap tests, or NULL.
-ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *values)
+ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *pos)
 {
     Sint32 actorIndex;
     ACTOR *candidate = ActorsWork;
@@ -302,7 +300,7 @@ ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *values)
             && candidate != actor)
         {
             if (fdCheckSpheresOverlap(
-                    &candidate->x.fixed, candidate->radius - 2, values, actor->radius - 2)
+                    &candidate->x.fixed, candidate->radius - 2, pos, actor->radius - 2)
                 >= 0)
                 return candidate;
         }
@@ -310,9 +308,10 @@ ACTOR *fdActorScriptFindOverlappingActor(ACTOR *actor, Sint32 *values)
     return NULL;
 }
 
-// Reads three coordinate words and applies the selected positioning operation.
+// SC_POSITION's and SC_MOVE's shared body: calls applyPos with the command's (x, y, z) and steps
+// past them.
 static __inline__ Sint32
-fdActorScriptApplyPosCommand(ACTOR *interpreter,
+fdActorScriptApplyPosCommand(ACTOR *actor,
                              void   (*applyPos)(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z))
 {
     Sint32        x;
@@ -320,28 +319,28 @@ fdActorScriptApplyPosCommand(ACTOR *interpreter,
     Sint32        z;
     const Sint32 *coordinates;
 
-    coordinates = interpreter->script + interpreter->scriptCursor;
+    coordinates = actor->script + actor->scriptCursor;
     coordinates++;
     x = *coordinates;
     coordinates++;
     y = *coordinates;
     coordinates++;
     z = *coordinates;
-    applyPos(interpreter, x, y, z);
-    interpreter->scriptCursor += 4;
+    applyPos(actor, x, y, z);
+    actor->scriptCursor += 4;
     return 1;
 }
 
 // SC_POSITION(x, y, z): places the actor at (x, y, z) and stops it.
-Sint32 fdActorScriptSetPosAndResetMotion(ACTOR *interpreter)
+Sint32 fdActorScriptSetPosAndResetMotion(ACTOR *actor)
 {
-    return fdActorScriptApplyPosCommand(interpreter, fdActorSetPosAndResetMotion);
+    return fdActorScriptApplyPosCommand(actor, fdActorSetPosAndResetMotion);
 }
 
 // SC_MOVE(x, y, z): sends the actor towards (x, y, z).
-Sint32 fdActorScriptMove(ACTOR *interpreter)
+Sint32 fdActorScriptMove(ACTOR *actor)
 {
-    return fdActorScriptApplyPosCommand(interpreter, fdActorSetMoveTarget);
+    return fdActorScriptApplyPosCommand(actor, fdActorSetMoveTarget);
 }
 
 // SC_MOVE_BY(x, y, z): sends the actor towards its position plus (x, y, z).
@@ -404,7 +403,7 @@ Sint32 fdActorScriptMoveLocal(ACTOR *actor)
 Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
 {
     ACTOR                 *leader;
-    MAP_GRID_SCROLL_STATE *bounds;
+    MAP_GRID_SCROLL_STATE *grid;
     Sint32                 minX;
     FIXED                  minZ;
     Sint32                 maxX;
@@ -418,9 +417,8 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
     FIXED                  distance;
     FIXED                  moveStep;
 
-    // Use fdMapGridUpdateLayerScroll's viewport origin and the leader's elevation when clamping its
-    // ground position to the viewport bounds.
-    bounds = MapGridState[0];
+    // The map's camera bounds, which fdMapGridUpdateLayerScroll also keeps the view in.
+    grid   = MapGridState[0];
     leader = (ACTOR *)cameraActor->watchedActor;
     // UB: the bounds read the leader's height before the null check below.
 #if FIX_NULL_DEREFERENCE
@@ -433,10 +431,10 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
 #endif
     // A layered map draws a point at screen row z - y, so the z bounds move with the leader's
     // height and the clamp keeps that row inside the map.
-    minX = bounds->minX + FIELD_VIEW_FOCUS_X;
-    minZ = bounds->minY + leader->y.fixed + FIELD_VIEW_FOCUS_Y;
-    maxX = bounds->maxX - FIELD_VIEW_FOCUS_X;
-    maxZ = bounds->maxY + leader->y.fixed - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
+    minX = grid->minX + FIELD_VIEW_FOCUS_X;
+    minZ = grid->minY + leader->y.fixed + FIELD_VIEW_FOCUS_Y;
+    maxX = grid->maxX - FIELD_VIEW_FOCUS_X;
+    maxZ = grid->maxY + leader->y.fixed - (FIELD_VIEW_HEIGHT - FIELD_VIEW_FOCUS_Y);
     cameraActor->motionFlags = 0;
     if (leader != NULL && leader->script != NULL)
     {
@@ -825,30 +823,30 @@ void fdActorScriptSetOrCompareCursor(SCRIPT_OPERANDS *operands, Sint32 operation
     }
 }
 
-// SW_FACING, which actor_script_operands.c also gives the values 2 and 4 either side of it.
+// SW_FACING; ActorScriptOperandHandlerTable also files the unnamed values 2 and 4 under it.
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareFacing, facing, Uint16)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareX, x)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareY, y)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareZ, z)
 
 // SW_RADIUS: its compare takes value as a signed halfword.
-void fdActorScriptSetOrCompareRadius(SCRIPT_OPERANDS *state, Sint32 operation, Sint32 value)
+void fdActorScriptSetOrCompareRadius(SCRIPT_OPERANDS *operands, Sint32 operation, Sint32 value)
 {
     if (operation == SCRIPT_OPERAND_SET)
     {
-        state->radius = value;
+        operands->radius = value;
         return;
     }
     if (operation == SCRIPT_OPERAND_ADD)
     {
-        state->radius += value;
+        operands->radius += value;
         return;
     }
-    state->conditionResult = state->radius == (Sint16)value;
+    operands->conditionResult = operands->radius == (Sint16)value;
 }
 
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareScaleX, scaleX)
-// SW_SCALE_Y, which actor_script_operands.c also gives the value 11 after it.
+// SW_SCALE_Y; the table also files the unnamed value 11 under it.
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareScaleY, scaleY)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareVelocityX, velocityX)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareVelocityY, velocityY)
@@ -896,25 +894,25 @@ static __inline__ Sint32 fdActorScriptApplyOperandCommand(SCRIPT_OPERANDS *opera
 }
 
 // SC_SET(w, v): sets state value w to v.
-Sint32 fdActorScriptApplyOperandSet(ACTOR *interpreter)
+Sint32 fdActorScriptApplyOperandSet(ACTOR *actor)
 {
-    SCRIPT_OPERANDS *operands = (SCRIPT_OPERANDS *)interpreter;
+    SCRIPT_OPERANDS *operands = (SCRIPT_OPERANDS *)actor;
 
     return fdActorScriptApplyOperandCommand(operands, SCRIPT_OPERAND_SET);
 }
 
 // SC_ADD(w, v): adds v to state value w.
-Sint32 fdActorScriptApplyOperandAdd(ACTOR *interpreter)
+Sint32 fdActorScriptApplyOperandAdd(ACTOR *actor)
 {
-    SCRIPT_OPERANDS *operands = (SCRIPT_OPERANDS *)interpreter;
+    SCRIPT_OPERANDS *operands = (SCRIPT_OPERANDS *)actor;
 
     return fdActorScriptApplyOperandCommand(operands, SCRIPT_OPERAND_ADD);
 }
 
 // SC_CMP(w, v): tests whether state value w equals v.
-Sint32 fdActorScriptApplyOperandCompare(ACTOR *interpreter)
+Sint32 fdActorScriptApplyOperandCompare(ACTOR *actor)
 {
-    SCRIPT_OPERANDS *operands = (SCRIPT_OPERANDS *)interpreter;
+    SCRIPT_OPERANDS *operands = (SCRIPT_OPERANDS *)actor;
 
     return fdActorScriptApplyOperandCommand(operands, SCRIPT_OPERAND_COMPARE);
 }

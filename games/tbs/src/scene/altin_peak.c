@@ -133,7 +133,7 @@ extern FIXED                         AltinPeakCartSpeeds[];
 #define FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH               FLAG_AREA_TEMP(0x26)
 #define FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH             FLAG_AREA_TEMP(0x27)
 
-// The metatile behaviours the rooms' cue tables answer, besides their exits and chests. Each is a
+// The metatile behaviors the rooms' cue tables answer, besides their exits and chests. Each is a
 // metatile of the map named here.
 typedef enum ALTIN_PEAK_CUE_METATILE
 {
@@ -221,7 +221,7 @@ static void scAltinPeakDrainAfterSecondBeast(void);
 static void scAltinPeakDrainAfterThirdBeast(void);
 static void scAltinPeakCelebrateHydrosVictory(void);
 static void scAltinPeakUpdateFrostPillarPriority(void);
-static void scAltinPeakMarkActorTerrainMetatile(Sint32 actorId);
+static void scAltinPeakWallOffPuddle(Sint32 actorId);
 static void scAltinPeakRollCart(Sint32 id, Sint32 heading);
 static void scAltinPeakStartPaletteAnimation(void);
 
@@ -360,8 +360,8 @@ static void scAltinPeakTalkToDjinni(void)
 
 #include "shared/actor_facing.c"
 
-// Update function of the falling boulder's shadow: it stays under the boulder, on the ground 12
-// pixels down, while the boulder bounces.
+// The falling boulder's shadow keeps under it, on the ground 12 pixels down, while the boulder
+// bounces.
 static UNREAD_RESULT scAltinPeakShadowFollowBoulder(ACTOR *follower)
 {
     ACTOR *actor      = fdActorGet(ACTOR_FALLING_BOULDER);
@@ -374,8 +374,8 @@ static UNREAD_RESULT scAltinPeakShadowFollowBoulder(ACTOR *follower)
 #endif
 }
 
-// Actor script function for a piece of flying rock debris. It moves by its velocity, grows by its z
-// velocity and falls under its gravity.
+// Each tick of a piece of the crash's debris: it flies by its velocity and drops under its gravity,
+// swelling by its z velocity as though it flew toward the screen.
 static Sint32 scAltinPeakFlyDebris(ACTOR *actor)
 {
     FIXED  rise;
@@ -1326,11 +1326,7 @@ static void scAltinPeakReadFallingRockSign(void)
         fdActorGet(ACTOR_GARET)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkToAndWait(ACTOR_GARET, 792, 120);
         fdScriptWait(1);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_GARET);
-
-            actor->steeringFlags = ACTOR_FACES_MOTION | actor->steeringFlags;
-        }
+        fdActorGet(ACTOR_GARET)->steeringFlags |= ACTOR_FACES_MOTION;
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdScriptWait(80);
         sySoundPlay(SE_RUMBLE);
@@ -1707,7 +1703,7 @@ static void scAltinPeakFirstBeastHopsAway(void)
 }
 
 // Sets up the room being entered, with what the party has done there put back and its water as low
-// as the drains have left it. Returns 0.
+// as the drains have left it.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
@@ -1824,7 +1820,7 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
         fdActorSetPos(ACTOR_FIRST_WATER_BEAST, 0, 0);
         fdMapGridCopyMetatileAttributes(0, 0, 1, 2, 3, 14);
         grid->flags &= ~DISPCNT_BG1_ON;
-        scAltinPeakMarkActorTerrainMetatile(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE);
+        scAltinPeakWallOffPuddle(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE);
         if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
         {
             fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
@@ -1833,7 +1829,7 @@ static void scAltinPeakRestoreFirstWaterBeastRoom(void)
             actor->y.fixed        = 0;
             actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
         }
-        scAltinPeakMarkActorTerrainMetatile(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
+        scAltinPeakWallOffPuddle(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE);
         if (gmFlagGet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN) != 0)
         {
             fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST_ROOM_SECOND_PUDDLE,
@@ -1907,6 +1903,14 @@ static void scAltinPeakRestoreSouthEntranceRoom(void)
     }
 }
 
+// Draws an actor under the party, as a frozen puddle's ice pillar is once Isaac can stand on it.
+static inline void scAltinPeakDrawUnderParty(Sint32 actorId)
+{
+    ACTOR *actor         = fdActorGet(actorId);
+
+    actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
+}
+
 // Sets up the third water beast's room: back from its battle, the drain; before it, the beast
 // spitting water; the frozen puddle; and the switch.
 static void scAltinPeakRestoreThirdWaterBeastRoom(void)
@@ -1933,15 +1937,12 @@ static void scAltinPeakRestoreThirdWaterBeastRoom(void)
             scAltinPeakStartSpitting(748, 8, 280, FACING_WEST);
         }
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(23, 13, 1, 1, 25, 13);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_THIRD_WATER_BEAST_ROOM_PUDDLE);
     }
     if (gmFlagGet(FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH) != 0)
     {
@@ -1968,7 +1969,7 @@ static void scAltinPeakRestorePoolRoom(void)
             fdActorSetPos(ACTOR_CART, 358, 104);
         }
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_POOL_ROOM_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_POOL_ROOM_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
     {
         pillar = fdActorGet(ACTOR_POOL_ROOM_PUDDLE);
@@ -2002,35 +2003,26 @@ static void scAltinPeakRestoreSpritzRoom(void)
     actor = fdActorGet(ACTOR_SPRITZ_ROOM_PUDDLE);
     fdActorSetSpriteFlags(actor, 0);
     scAltinPeakSettleSpritzRoomPillar();
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_SPRITZ_ROOM_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 26, 26);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_PUDDLE);
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_SECOND_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 17, 10);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_SECOND_PUDDLE);
     }
-    scAltinPeakMarkActorTerrainMetatile(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
+    scAltinPeakWallOffPuddle(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     if (gmFlagGet(FLAG_ALTIN_PEAK_THIRD_PUDDLE_FROZEN) != 0)
     {
         fdActorSetAnimation(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE, PUDDLE_ANIMATION_PILLAR);
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 26, 15);
-        {
-            ACTOR *actor         = fdActorGet(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
-            actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT | actor->priorityFlags;
-        }
+        scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     }
     sySetTickEvent(scAltinPeakUpdateFrostPillarPriority, EVENT_PASS_TICK);
     // The metatiles scAltinPeakFlipSpritzRoomSwitch copies as it sets the flag, redrawn on arrival.
@@ -2197,8 +2189,7 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
         fdActorRelease(spit);
 }
 
-// Event while a beast spits: every fourth tick a drop of spit starts from its spout, living 20
-// ticks.
+// While a beast spits, a drop of spit starts from its spout every fourth tick and lives 20 ticks.
 static void scAltinPeakSpawnSpit(void)
 {
     ACTOR *spit;
@@ -2231,8 +2222,8 @@ static void scAltinPeakStartSpittingFX(FIXED x, FIXED y, FIXED z, Sint32 facing)
     sySetTickEvent(scAltinPeakSpawnSpit, EVENT_PASS_TICK);
 }
 
-// Event while the boulder crashes into the doorway: every third tick a piece of rock of random size
-// flies up from the crash and falls, and every ninth a crash or a clatter sounds.
+// While the boulder crashes into the doorway, a piece of rock of random size flies up from the
+// crash every third tick and falls, and a crash or a clatter sounds every ninth.
 static void scAltinPeakSpawnDebris(void)
 {
     ACTOR *debris;
@@ -2363,7 +2354,7 @@ static void scAltinPeakDrainAfterThirdBeast(void)
     fdScriptEnd();
 }
 
-// Event while the statue wakes. A rumble (SE_STONE_RUMBLE) plays every second.
+// While the Hydros Statue wakes, the floor rumbles (SE_STONE_RUMBLE) once a second.
 static void scAltinPeakPlayHydrosRumble(void)
 {
     AltinPeakRumbleTicks++;
@@ -2402,7 +2393,7 @@ static void scAltinPeakStartHydrosBattle(void)
                                       ENCOUNTER_SLOT_HYDROS_STATUE);
 }
 
-// Event while the statue sinks. It flickers white and grey, every other tick.
+// As the Hydros Statue sinks it flickers, white and grey by turns, two ticks each.
 static void scAltinPeakFlickerStatue(void)
 {
     if (((TickCount >> 1) & 1) != 0)
@@ -2564,7 +2555,7 @@ UNUSED static void scAltinPeakRequestPsynergy(void)
     FieldStateWork->psynergy = FIELD_PSYNERGY(FELIX, ABILITY_FROST);
 }
 
-// Event in Spritz's room: while Isaac stands higher than 48 pixels, the ice pillar of the
+// In Spritz's room, while Isaac stands higher than 48 pixels, the ice pillar of the
 // north-west puddle is drawn under the party and the one north of the rails further back.
 static void scAltinPeakUpdateFrostPillarPriority(void)
 {
@@ -2581,7 +2572,7 @@ static void scAltinPeakUpdateFrostPillarPriority(void)
 
 // Lets the party pass through a puddle's actor and makes its map metatile a wall instead, until
 // Frost gives the metatile a hop square.
-static void scAltinPeakMarkActorTerrainMetatile(Sint32 actorId)
+static void scAltinPeakWallOffPuddle(Sint32 actorId)
 {
     ACTOR *actor;
 
@@ -2769,7 +2760,7 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
     }
 }
 
-// The metatile behaviours that mark the mine cart's route, on the overhead layer (map rows 64 and
+// The metatile behaviors that mark the mine cart's route, on the overhead layer (map rows 64 and
 // up): its turns, a countdown before a turn, and its stop.
 typedef enum ALTIN_PEAK_METATILE_BEHAVIOR
 {
@@ -2859,7 +2850,7 @@ arrived:
     fdScriptEnd();
 }
 
-// Event that cycles the water's colours through AltinPeakPaletteScript.
+// Each tick of the water's colour cycle, through AltinPeakPaletteScript.
 static void scAltinPeakStepPaletteAnimation(void)
 {
     // The palette cycle borrows RGB555 colours from the palette fade's source palette; each step
@@ -3059,12 +3050,12 @@ Sint32 AltinPeakRejoinScript[] = {
 };
 
 SCENE_ENTRANCE AltinPeakEntrancesOther[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {SCENE_TABLE_END},
 };
 
 SCENE_ENTRANCE AltinPeakFirstWaterBeastEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_FIRST_WATER_BEAST_FROM_ALTIN, CONDITION_ALWAYS,
      456, 0, 520, FACING_NORTH, 0, 0, 56, 506, 530, 0},
     {ENTRANCE_ROOM_START, CONDITION_ALWAYS, 456, 0, 488, FACING_NORTH, 0, 0, 56, 506, 530, 0},
@@ -3073,7 +3064,7 @@ SCENE_ENTRANCE AltinPeakFirstWaterBeastEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakRailTunnelEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
      248, 0, 464, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_RAIL_TUNNEL_FROM_ALTIN_PEAK_SECOND_WATER_BEAST, CONDITION_ALWAYS,
@@ -3082,7 +3073,7 @@ SCENE_ENTRANCE AltinPeakRailTunnelEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakSecondWaterBeastEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_SECOND_WATER_BEAST_FROM_ALTIN_PEAK_RAIL_TUNNEL, CONDITION_ALWAYS,
      488, 0, 560, FACING_NORTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_SECOND_WATER_BEAST_LAKE_FROM_CHEST_ROOM, CONDITION_ALWAYS,
@@ -3095,7 +3086,7 @@ SCENE_ENTRANCE AltinPeakSecondWaterBeastEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakSouthEntranceEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_SOUTH_ENTRANCE_FROM_ALTIN, CONDITION_ALWAYS,
      248, 0, 498, FACING_NORTH, 0, 24, 0, 648, 560, 0},
     {ALTIN_PEAK_SOUTH_ENTRANCE_TUNNEL_FROM_FLOODED_CHAMBER, CONDITION_ALWAYS,
@@ -3114,7 +3105,7 @@ SCENE_ENTRANCE AltinPeakSouthEntranceEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakThirdWaterBeastEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_THIRD_WATER_BEAST_FROM_ALTIN_PEAK_POOL, CONDITION_ALWAYS,
      585, 0, 501, FACING_NORTH, 0, 0, 0, 798, 530, 0},
     {ENTRANCE_ROOM_START, CONDITION_ALWAYS, 585, 0, 501, FACING_NORTH, 0, 0, 0, 798, 530, 0},
@@ -3123,7 +3114,7 @@ SCENE_ENTRANCE AltinPeakThirdWaterBeastEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakPoolEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_POOL_FROM_ALTIN_PEAK_SOUTH_ENTRANCE, CONDITION_ALWAYS,
      568, 0, 348, FACING_NORTH, 0, 0, 0, 798, 530, 0},
     {ALTIN_PEAK_POOL_NORTH_FROM_SOUTHWEST, CONDITION_ALWAYS,
@@ -3140,7 +3131,7 @@ SCENE_ENTRANCE AltinPeakPoolEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakSpritzEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
      72, 0, 502, FACING_NORTH, 0, 0, 0, 820, 568, 0},
     {ALTIN_PEAK_SPRITZ_FROM_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS,
@@ -3151,7 +3142,7 @@ SCENE_ENTRANCE AltinPeakSpritzEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakJunctionEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
      392, 0, 116, FACING_SOUTH, 0, 0, 0, 830, 564, 0},
     {ALTIN_PEAK_JUNCTION_FROM_ALTIN_PEAK_FALLING_ROCKS_NORTH, CONDITION_ALWAYS,
@@ -3166,7 +3157,7 @@ SCENE_ENTRANCE AltinPeakJunctionEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakFallingRocksEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_FALLING_ROCKS_FROM_ALTIN_PEAK_SPRITZ, CONDITION_ALWAYS,
      361, 0, 309, FACING_NORTH, 0, 0, 0, 524, 816, 0},
     {ALTIN_PEAK_FALLING_ROCKS_WEST_FROM_EAST, CONDITION_ALWAYS,
@@ -3183,7 +3174,7 @@ SCENE_ENTRANCE AltinPeakFallingRocksEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakHydrosStatueEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_HYDROS_STATUE_FROM_ALTIN_PEAK_FALLING_ROCKS, CONDITION_ALWAYS,
      88, 4, 424, FACING_SOUTH, 0, 0, 0, 448, 524, 0},
     {ENTRANCE_ROOM_START, CONDITION_ALWAYS, 88, 4, 424, FACING_SOUTH, 0, 0, 0, 448, 524, 0},
@@ -3192,7 +3183,7 @@ SCENE_ENTRANCE AltinPeakHydrosStatueEntrances[] = {
 };
 
 SCENE_ENTRANCE AltinPeakWestExitEntrances[] = {
-    {0, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 160, 0, 160, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {ALTIN_PEAK_WEST_EXIT_FROM_ALTIN_PEAK_JUNCTION, CONDITION_ALWAYS,
      408, 0, 517, FACING_NORTH, 0, 0, 0, 540, 590, 0},
     {ALTIN_PEAK_WEST_EXIT_TUNNEL_FROM_CHEST_ROOM, CONDITION_ALWAYS,
@@ -3579,6 +3570,7 @@ CUE AltinPeakPoolCues[] = {
     {CUE_TALK, ACTOR_CART, CONDITION_ALWAYS, SCRIPT_REF(scAltinPeakRideCart)},
     {EXAMINE_CUE(EXAMINE_SILENT), METATILE_BEHAVIOR_ALTIN_PEAK_SWITCH, CONDITION_ALWAYS,
      SCRIPT_REF(scAltinPeakFlipPoolRoomSwitch)},
+    // The Mimic, ENCOUNTER_ZONE_MIMIC's slot 2.
     {EXAMINE_CUE(EXAMINE_CHEST), METATILE_BEHAVIOR_ALTIN_PEAK_CHEST,
      FLAG_ALTIN_PEAK_POOL_MIMIC_BEATEN, FIND_MIMIC | 2},
     {CUE_TABLE_END},

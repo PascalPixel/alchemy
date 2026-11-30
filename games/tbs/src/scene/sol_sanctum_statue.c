@@ -82,9 +82,8 @@ extern Sint32         SolSanctumStatueScrollOffset;
 // The hole open in the floor before the sun-disc statue: metatiles (17, 8) and (18, 8).
 #define DRAW_CENTER_HOLE()                       fdMapGridCopyMetatilesTo(0, 28, 17, 8, 2, 1)
 
-// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
-// use the numbers for their own. Set once Kraden has found the hole and explained the disarmed
-// trap.
+// Set once Kraden has found the hole and explained the disarmed trap. This and the next are area
+// flags, cleared when the party enters another area.
 #define FLAG_SOL_SANCTUM_TRAP_DISARMED_EXPLAINED FLAG_AREA_TEMP(0x0a)
 // Set once Kraden has explained the statue puzzle's trap.
 #define FLAG_SOL_SANCTUM_STATUE_PUZZLE_EXPLAINED FLAG_AREA_TEMP(0x0b)
@@ -663,6 +662,17 @@ static void scSolSanctumStatueExplainStatuePuzzle(void)
     fdScriptEnd();
 }
 
+// Which way scSolSanctumStatueUnusedPutOutSeals pans the camera toward the east hall's picture.
+enum
+{
+    PAN_SOUTH = 1,
+    PAN_NORTH = 2
+};
+
+// With all four seals open, the leader steps up to the east hall's picture from the side he is on,
+// and the camera pans 30 pixels toward it. The picture flashes between the moon and the sun, faster
+// and faster, and stays the sun; the statues' beams over it go out, and the camera pans back.
+//
 // Unused: called only from the branch of scSolSanctumStatueOpenSeal that cannot run, since
 // scSolSanctumStatueSelectStoryExit returns only 1 or -1.
 static void scSolSanctumStatueUnusedPutOutSeals(void)
@@ -672,7 +682,7 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
     Sint32                *savedOrigin;
     FIXED                  cameraPos[3];
     Sint32                 approachSide;
-    Sint32                 frame;
+    Sint32                 i;
 
     grid   = MapGridState[0];
     leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -685,13 +695,13 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
         savedOrigin = grid->origin;
         SET_VECTOR(cameraPos, leader->x.fixed, leader->y.fixed, leader->z.fixed);
         grid->origin = cameraPos;
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] += toFIXED(1);
             fdScriptWait(1);
         }
         fdScriptWait(40);
-        approachSide = 1;
+        approachSide = PAN_SOUTH;
     }
     else
     {
@@ -701,29 +711,29 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
         SET_VECTOR(cameraPos, leader->x.fixed, leader->y.fixed, leader->z.fixed);
         savedOrigin  = grid->origin;
         grid->origin = cameraPos;
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] -= toFIXED(1);
             fdScriptWait(1);
         }
         fdScriptWait(40);
-        approachSide = 2;
+        approachSide = PAN_NORTH;
     }
-    for (frame = 0; frame != 6; frame++)
+    for (i = 0; i != 6; i++)
     {
         fdMapGridCopyMetatilesTo(2, 28, 34, 10, 4, 2);
         fdScriptWait(8);
         fdMapGridCopyMetatilesTo(2, 30, 34, 10, 4, 2);
         fdScriptWait(8);
     }
-    for (frame = 0; frame != 10; frame++)
+    for (i = 0; i != 10; i++)
     {
         fdMapGridCopyMetatilesTo(2, 28, 34, 10, 4, 2);
         fdScriptWait(4);
         fdMapGridCopyMetatilesTo(2, 30, 34, 10, 4, 2);
         fdScriptWait(4);
     }
-    for (frame = 0; frame != 12; frame++)
+    for (i = 0; i != 12; i++)
     {
         fdMapGridCopyMetatilesTo(2, 28, 34, 10, 4, 2);
         fdScriptWait(2);
@@ -734,17 +744,17 @@ static void scSolSanctumStatueUnusedPutOutSeals(void)
     fdMapGridCopyMetatilesTo(8, 55, 32, 40, 8, 4);
     fdScriptWait(60);
     // Reverse the pan before restoring the caller's camera target.
-    if (approachSide == 1)
+    if (approachSide == PAN_SOUTH)
     {
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] -= toFIXED(1);
             fdScriptWait(1);
         }
     }
-    else if (approachSide == 2)
+    else if (approachSide == PAN_NORTH)
     {
-        for (frame = 0; frame != 30; frame++)
+        for (i = 0; i != 30; i++)
         {
             cameraPos[2] += toFIXED(1);
             fdScriptWait(1);
@@ -1303,8 +1313,8 @@ static void scSolSanctumStatuePushSoutheastStatue(void)
     scSolSanctumStatueOpenSoutheastSeal();
 }
 
-// Walking into the left beam statue from the west slides it east in front of the center, where it
-// shines its beam.
+// Walking into the left beam statue from the west slides it east beside the sun-disc statue, where
+// it shines its beam.
 static void scSolSanctumStatuePushLeftBeamStatueEast(void)
 {
     scSolSanctumStatuePushStatue(ACTOR_LEFT_BEAM_STATUE, 14, 7, 13, 7);
@@ -1337,7 +1347,8 @@ static void scSolSanctumStatuePushLeftBeamStatueNorth(void)
     }
 }
 
-// Walking into the right beam statue from the east does as the left one.
+// Walking into the right beam statue from the east slides it west beside the sun-disc statue, where
+// it shines its beam.
 static void scSolSanctumStatuePushRightBeamStatueWest(void)
 {
     scSolSanctumStatuePushStatue(ACTOR_RIGHT_BEAM_STATUE, 21, 7, 22, 7);

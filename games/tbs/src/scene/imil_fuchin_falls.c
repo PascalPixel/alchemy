@@ -127,8 +127,8 @@ typedef enum IMIL_FUCHIN_FALLS_ACTOR_ID
 // them in where the log lies.
 enum
 {
-    // Imil Falls Cave: the strip of ice from the doorway north to Fever, metatiles (16, 14) to (16,
-    // 18).
+    // Imil Falls Cave: the strip of ice from the doorway north to Fever, metatiles (16, 14) to
+    // (16, 18).
     METATILE_BEHAVIOR_IMIL_FALLS_CAVE_ICE                                 = 10,
 
     // First room: the tablet on the south shore, metatile (15, 35).
@@ -145,12 +145,11 @@ enum
     // First room: the right crosswise log below the ledge with the chest, metatiles (17, 29) to
     // (19, 29).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH               = 15,
-    // First room: the right crosswise log at the south shore, metatiles (17,
-    // 33) to (19, 33).
+    // First room: the right crosswise log at the south shore, metatiles (17, 33) to (19, 33).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_SOUTH               = 16,
 
-    // Zephyr's room: the upright log where it starts, at the west end of the pool, metatiles (13,
-    // 19) to (13, 21).
+    // Zephyr's room: the upright log where it starts, at the west end of the pool, metatiles
+    // (13, 19) to (13, 21).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_START            = 11,
     // Zephyr's room: the upright log at the east end, below Zephyr's ledge, metatiles (21, 19) to
     // (21, 21).
@@ -166,12 +165,12 @@ enum
     // Zephyr's room: the crosswise log at the south end of the long channel, metatiles (18, 25) to
     // (20, 25).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_SOUTH            = 16,
-    // Zephyr's room: the upright log pushed against the west wall, below the stump, metatiles (12,
-    // 19) to (12, 21).
+    // Zephyr's room: the upright log pushed against the west wall, below the stump, metatiles
+    // (12, 19) to (12, 21).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_WEST_END         = 17,
 
-    // The Dragon's Eye room: the upright log at the pool's east edge, metatiles (20, 24) to (20,
-    // 26).
+    // The Dragon's Eye room: the upright log at the pool's east edge, metatiles (20, 24) to
+    // (20, 26).
     METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_EAST_END    = 10,
     // The Dragon's Eye room: the upright log in the middle of the pool, below the stump, metatiles
     // (17, 24) to (17, 26).
@@ -218,11 +217,10 @@ enum
     METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_FIRST_LOG_SOUTH      = 12,
     // The upright log at the pool's east shore, metatiles (22, 15) to (22, 17).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_SECOND_LOG_EAST      = 13,
-    // The same log at the west shore, below the way up to the chest, metatiles (14, 15) to (14,
-    // 17).
+    // The same log at the west shore, below the way up to the chest, metatiles (14, 15) to
+    // (14, 17).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_SECOND_LOG_WEST      = 14,
-    // The south half's upright log at the west end of its pool, metatiles (7,
-    // 45) to (7, 47).
+    // The south half's upright log at the west end of its pool, metatiles (7, 45) to (7, 47).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_WEST       = 15,
     // The same log at the pool's east end, metatiles (17, 45) to (17, 47).
     METATILE_BEHAVIOR_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_EAST       = 16,
@@ -233,8 +231,7 @@ enum
     // The dragon statue's room: the row where the middle passage from the south opens into the dark
     // half, metatiles (14, 17) to (16, 17).
     METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGON_ROOM_NORTH_OF_MIDDLE_PASSAGE    = 15,
-    // The dragon statue's room: the top of the middle passage, metatiles (14,
-    // 18) to (16, 18).
+    // The dragon statue's room: the top of the middle passage, metatiles (14, 18) to (16, 18).
     METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGON_ROOM_MIDDLE_PASSAGE             = 16,
     // The dragon statue's room: the tablet in the south half, metatile (15, 29).
     METATILE_BEHAVIOR_FUCHIN_FALLS_DRAGON_ROOM_TABLET                     = 19,
@@ -441,9 +438,9 @@ static void scFuchinFallsCaveEntranceMoveFirstLogEast(void)
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
-// In the first room, Isaac walks west on the upright log at the pool's east bank (metatile (22,
-// 31)), and it carries him back across the pool to the west bank, by the doorway from the Arctic
-// Blade's room.
+// In the first room, Isaac walks west on the upright log at the pool's east bank (metatile
+// (22, 31)), and it carries him back across the pool to the west bank, by the doorway from the
+// Arctic Blade's room.
 static void scFuchinFallsCaveEntranceMoveFirstLogWest(void)
 {
     sySoundPlay(SE_WATER_MOVE);
@@ -492,8 +489,8 @@ static void scFuchinFallsCaveEntranceMoveThirdLogSouth(void)
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
-// In the first room, Isaac steps onto the right crosswise log at the south shore (metatile (18,
-// 33)) and walks on north, and it floats him to the ledge with the chest, which holds a Mimic.
+// In the first room, Isaac steps onto the right crosswise log at the south shore (metatile
+// (18, 33)) and walks on north, and it floats him to the ledge with the chest, which holds a Mimic.
 static void scFuchinFallsCaveEntranceMoveThirdLogNorth(void)
 {
     sySoundPlay(SE_WATER_MOVE);
@@ -584,8 +581,8 @@ static void scFuchinFallsCaveZephyrRoomMoveSecondLogSouth(void)
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
-// In Zephyr's room, Isaac walks north on the crosswise log at the pool's south shore (metatile (15,
-// 21)), and it floats him back to the foot of the sandy path down from the spiked floor.
+// In Zephyr's room, Isaac walks north on the crosswise log at the pool's south shore (metatile
+// (15, 21)), and it floats him back to the foot of the sandy path down from the spiked floor.
 static void scFuchinFallsCaveZephyrRoomMoveSecondLogNorth(void)
 {
     sySoundPlay(SE_WATER_MOVE);
@@ -625,8 +622,8 @@ static void scFuchinFallsCaveZephyrRoomMoveThirdLogNorth(void)
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
-// In the Dragon's Eye room, Isaac steps onto the upright log at the pool's east edge (metatile (20,
-// 25)) and walks on west, and it carries him across the pool to the head of the long channel.
+// In the Dragon's Eye room, Isaac steps onto the upright log at the pool's east edge (metatile
+// (20, 25)) and walks on west, and it carries him across the pool to the head of the long channel.
 //
 // When a crosswise log lies in the channel across its way (the lower one a metatile from the
 // channel's head, or the upper one halfway down), it stops in the middle of the pool, below the
@@ -724,15 +721,17 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveSecondLogEast(void)
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
-// XXX (no evidence): whether the log was meant to stop below the upright log
-// (FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP, which no move sets); the move here ends
-// between the two stops. In the Dragon's Eye room, Isaac steps onto the upper of the two crosswise
-// logs at the foot of the long channel (metatile (15, 30)) and walks on north, and it floats him up
-// the channel to its head, below the north shore.
+// In the Dragon's Eye room, Isaac steps onto the upper of the two crosswise logs at the foot of the
+// long channel (metatile (15, 30)) and walks on north, and it floats him up the channel to its
+// head, below the north shore.
 //
 // While the upright log lies at the head of the channel, the crosswise log stops against it, then
 // is put back at its stop a metatile from the head, beyond the upright log, and Isaac is left
 // standing on the water where it stopped.
+//
+// XXX (no evidence): whether the log was meant to stop below the upright log
+// (FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP, which no move sets); the move here ends
+// between the two stops, and no line of the game says where a log should rest.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogNorthFromSouthEnd(void)
 {
     sySoundPlay(SE_WATER_MOVE);
@@ -1019,14 +1018,16 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromMiddle(void)
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
-// XXX (no evidence): whether walking north was meant to float the log north, as the upper log's
-// matching stop does; the log never stops here, so the game never shows which. Unused: walking
-// north on the lower crosswise log at row 28 of the Dragon's Eye room's long channel (metatile (15,
-// 28)) would float it south instead, five metatiles, past the foot of the channel.
+// Unused: walking north on the lower crosswise log at row 28 of the Dragon's Eye room's long
+// channel (metatile (15, 28)) would float it south instead, five metatiles, past the foot of the
+// channel.
 //
 // The log never stops there: only FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP puts it
 // there, and no move sets that flag. With the flag set by hand, walking north on the log carries
 // Isaac south past the channel's foot, and the rebuild puts the log back at the foot.
+//
+// XXX (no evidence): whether walking north was meant to float the log north, as the upper log's
+// matching stop does; the log never stops here, so the game never shows which.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorthFromLowerStop(void)
 {
     sySoundPlay(SE_WATER_MOVE);
@@ -1577,10 +1578,10 @@ static void scImilFuchinFallsPrepareRoom(void)
             && MainRoutineStateWork.entrance
                    <= FUCHIN_FALLS_CAVE_DRAGONS_EYE_FROM_FUCHIN_FALLS_CAVE_ZEPHYR)
         {
-            // Two hidden crates on the west ledge by the stairs down, at metatiles (9, 28) and (11,
-            // 28). Isaac walks over both metatiles and nothing shows. XXX (no evidence): what they
-            // are for; nothing in the scene reads them again, and no recording can take them away
-            // to compare (a probe hides an actor only in its photo, where these show nothing
+            // Two hidden crates on the west ledge by the stairs down, at metatiles (9, 28) and
+            // (11, 28). Isaac walks over both metatiles and nothing shows. XXX (no evidence): what
+            // they are for; nothing in the scene reads them again, and no recording can take them
+            // away to compare (a probe hides an actor only in its photo, where these show nothing
             // already).
             scFuchinFallsCaveCreateHiddenActor(toFIXED(156), 0, toFIXED(452), SPRITE_CRATE);
             scFuchinFallsCaveCreateHiddenActor(toFIXED(188), 0, toFIXED(452), SPRITE_CRATE);
@@ -1863,12 +1864,12 @@ void scImilFuchinFallsSpawnDust(FIXED                 x,
 static void scFuchinFallsCaveBreatheDragonFire(void)
 {
     CAVE_DUST_OPTIONS options;
-    Sint32            framePhase;
+    Sint32            tickPhase;
     FIXED             velocityX;
     FIXED             velocityY;
 
-    framePhase = TickCount & 3;
-    if (framePhase != 0)
+    tickPhase = TickCount & 3;
+    if (tickPhase != 0)
         return;
     options.palette      = SPRITE_COLOR_RED_TINT;
     options.startScaleX  = toFIXED(1) / 2;
@@ -1890,10 +1891,10 @@ static void scFuchinFallsCaveBreatheDragonFire(void)
                                (const EFFECT_OPTIONS *)&options);
 }
 
-// Isaac uses the Dragon's Eye at the steps below the dragon statue (metatiles (20, 14) to (22,
-// 14)): the music stops, the dark room flashes, and the dragon breathes fire west across the room,
-// which glows red and then comes back in its own colours, with the shadow of a hidden path across
-// the spikes.
+// Isaac uses the Dragon's Eye at the steps below the dragon statue (metatiles (20, 14) to
+// (22, 14)): the music stops, the dark room flashes, and the dragon breathes fire west across the
+// room, which glows red and then comes back in its own colours, with the shadow of a hidden path
+// across the spikes.
 //
 // The eye is used up, and the room stays lit from then on (FLAG_FUCHIN_FALLS_DRAGONS_EYE_SET).
 static void scFuchinFallsCaveLightDragonWithEye(void)
@@ -2005,6 +2006,8 @@ static void scFuchinFallsCaveEndRevealLighting(void)
     if (MainRoutineStateWork.entrance
         <= FUCHIN_FALLS_CAVE_DRAGON_STATUE_NORTH_HALF_FROM_SOUTH_HALF_EAST)
     {
+        // Reveal's own ending leaves the screen to the scene, which ends the transition at once
+        // and fades the room in itself.
         effectState               = *(HeapSlots + HEAP_SLOT_FIELD_EFFECT);
         state                     = *(HeapSlots + HEAP_SLOT_SCREEN_TRANSITION);
         effectState->sceneVariant = 1;

@@ -21,7 +21,7 @@
 // talk. Walking into the door opens it into the palace (hammet_palace.c).
 //
 // The Kalay Tunnel Entrance (SceneIdKalayTunnelEntrance), out of town and reached from the World
-// Map, where a soldier bars `the cave up ahead` by Hammet and Layana's command and a Nut floats
+// Map, where a soldier bars "the cave up ahead" by Hammet and Layana's command and a Nut floats
 // until Catch takes it. Arriving with Hammet in Bunza's covered wagon after Lunpa plays his
 // homecoming: the guard opens the way, Hammet goes in, and the party rides off. Once the tunnel is
 // open (FLAG_KALAY_TUNNEL_OPEN) the guard stands aside, turned east.
@@ -37,9 +37,9 @@
 // the party stays in the tunnel (FLAG_TUNNEL_FIRST_PASSAGE_OPEN and FLAG_TUNNEL_SECOND_PASSAGE_OPEN
 // are area temp flags); while a pool is full, sparkles stream from its statue as it nears the
 // waterfall. Five chests hold Spirit Gloves, a Sleep Bomb, a Lucky Medal, 200 coins and a Potion.
-// Once the tunnel is open a man waits here, thinking `The things beyond these doors belong to you
-// all.` In the narrow corridors, raised ground in front of Isaac hides his legs, and in the halls
-// it lets go of him (the ground mask, field/field_engine_ground_mask.c). Stairs lead up into
+// Once the tunnel is open a man waits here, thinking "The things beyond these doors belong to you
+// all." In the narrow corridors a faint green glow on the floor drifts after Isaac, and in the
+// halls it stays behind (the ground mask, field/field_engine_ground_mask.c). Stairs lead up into
 // Hammet's palace, and a way up into the town under the statue.
 //
 // Every scene sets FLAG_KALAY_REACHED on entry.
@@ -89,8 +89,9 @@ typedef enum KALAY_TUNNEL_METATILE_BEHAVIOR
     // on (25, 45)) pushes a statue standing ahead.
     METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_WEST    = 14,
     METATILE_BEHAVIOR_KALAY_TUNNEL_STATUE_PUSH_CORNER  = 15,
-    // Metatiles (14, 51), (14, 52), (43, 51) and (43, 52), and the metatiles east of them:
-    // scKalayFixLeaderPriority and scKalayFreeLeaderPriority.
+    // The ends of the two narrow ledges where Isaac hops a water channel: metatiles (14, 51),
+    // (14, 52), (43, 51) and (43, 52), where he stays drawn as he is while he hops, and the
+    // metatiles east of them, where he is drawn by where he stands again.
     METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN          = 18,
     METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE      = 19,
     // The treasure rooms' chests.
@@ -151,8 +152,8 @@ extern Sint32         KalayTunnelParticleScript[];
 // SPRITE_LARGE_WAGON standing still, its wheels at rest.
 #define LARGE_WAGON_ANIMATION_STILL 0
 
-// Kalay's actors (Kalay), numbering the rows of KalayTownActorPlacements from ACTOR_FIRST_PLACED,
-// then the tour group, which scKalayWatchTourGroupDeparture places after them
+// Kalay's actors (SceneIdKalay), numbering the rows of KalayTownActorPlacements from
+// ACTOR_FIRST_PLACED, then the tour group, which scKalayWatchTourGroupDeparture places after them
 // (KalayTourGroupActorPlacements).
 typedef enum KALAY_TOWN_ACTOR_ID
 {
@@ -190,8 +191,8 @@ typedef enum KALAY_TOWN_ACTOR_ID
     ACTOR_WEAPON_MERCHANT,
     ACTOR_ARMOR_MERCHANT,
     ACTOR_ITEM_MERCHANT,
-    // The statue (with the Kalay Tunnel's sprite) that Move pushes aside from the way down into the
-    // Kalay Tunnel.
+    // The stone statue on the rooftop in the north-east corner, which Move pushes aside from the
+    // way down into the Kalay Tunnel.
     ACTOR_TOWN_STATUE,
     // Circles in the air until Catch pulls it in.
     ACTOR_TOWN_NUT,
@@ -209,8 +210,8 @@ typedef enum KALAY_TOWN_ACTOR_ID
     ACTOR_OURANOS
 } KALAY_TOWN_ACTOR_ID;
 
-// Hammet Palace's front (HammetPalaceGrounds), numbering KalayHammetPalaceActorPlacements, whose
-// first row places the party's Ivan.
+// Hammet Palace's front (SceneIdHammetPalaceGrounds), numbering KalayHammetPalaceActorPlacements,
+// whose first row places the party's Ivan.
 typedef enum KALAY_PALACE_ACTOR_ID
 {
     // The soldiers of Kalay before the palace door. "This is Lord Hammet's palace. The lord is
@@ -219,8 +220,8 @@ typedef enum KALAY_PALACE_ACTOR_ID
     ACTOR_SECOND_PALACE_GUARD
 } KALAY_PALACE_ACTOR_ID;
 
-// The Kalay Tunnel Entrance (KalayTunnelEntrance), numbering KalayTunnelEntranceActorPlacements
-// after its rows for Garet, Ivan and Mia.
+// The Kalay Tunnel Entrance (SceneIdKalayTunnelEntrance), numbering
+// KalayTunnelEntranceActorPlacements after its rows for Garet, Ivan and Mia.
 typedef enum KALAY_TUNNEL_ENTRANCE_ACTOR_ID
 {
     // A soldier of Kalay who keeps the passage closed by Hammet and Layana's command.
@@ -233,18 +234,19 @@ typedef enum KALAY_TUNNEL_ENTRANCE_ACTOR_ID
     ACTOR_TUNNEL_ENTRANCE_NUT
 } KALAY_TUNNEL_ENTRANCE_ACTOR_ID;
 
-// The Kalay Tunnel's treasure room (KalayTunnelTreasureRoom), numbering KalayTunnelActorPlacements.
+// The Kalay Tunnel's treasure rooms (SceneIdKalayTunnelTreasureRoom), numbering
+// KalayTunnelActorPlacements.
 typedef enum KALAY_TUNNEL_ACTOR_ID
 {
     // The statues that open the two passages.
     ACTOR_FIRST_STATUE = ACTOR_FIRST_PLACED,
     ACTOR_SECOND_STATUE,
-    // XXX (no evidence): whether he is Bunza; he has the sprite of the man Kalay's arrival calls
-    // Bunza ("Well then, Bunza, ..."), but none of his three lines names him, and no line spoken
-    // while he stands here does. A man drawn with SPRITE_BUNZA who waits here once
-    // FLAG_KALAY_TUNNEL_OPEN is set.
+    // A man drawn with SPRITE_BUNZA who waits here once FLAG_KALAY_TUNNEL_OPEN is set. XXX (no
+    // evidence): whether he is Bunza; he has the sprite of the man Kalay's arrival calls Bunza
+    // ("Well then, Bunza, ..."), but none of his three lines names him, and no line spoken while
+    // he stands here does.
     ACTOR_WAITING_MAN,
-    // The sprite of the puddle that Frost freezes into an ice pillar in bilibin_cave.c.
+    // The puddle left in the drained bed of the west hall's pool, which Frost freezes and sinks.
     ACTOR_PUDDLE,
     // A Mars Djinni.
     ACTOR_SCORCH
@@ -302,7 +304,8 @@ static void scKalayScorchJoins(void)
 }
 
 // An actor script call, each tick: in Kalay, while the tour waits, a tourist now and then nods,
-// shakes his head or turns up to half a turn, and then waits a random 0 to 79 ticks.
+// shakes his head or turns up to half a turn, and then waits a random 0 to 79 ticks, counted down
+// in footprintSide.
 static Sint32 scKalayUpdateWaitingTourist(ACTOR *actor)
 {
     Uint32 action;
@@ -458,14 +461,14 @@ static void scKalayTalkAboutLeavingHome(void)
     fdScriptEnd();
 }
 
-// The soldier at the Kalay Tunnel Entrance asks `Do you want to go to the cave up ahead?`, and
+// The soldier at the Kalay Tunnel Entrance asks "Do you want to go to the cave up ahead?", and
 // turns the party away whatever it answers. Spoken to from the north, behind him, he only stands in
 // the way.
 static void scKalayAskAboutGoingToCave(void)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
 
-    // From the north he only stands in the way.
+    // Unless the leader faces south, speaking from the guard's north.
     if (leader->facing < FACING_EAST_SOUTHEAST || leader->facing > FACING_WEST_SOUTHWEST)
     {
         fdScriptStart();
@@ -1128,9 +1131,9 @@ static void scKalayWatchTourGroupDeparture(void)
     fdScriptEnd();
 }
 
-// Walking out of the Kalay Tunnel's narrow corridors into a hall with a statue, Isaac is let go by
-// the ground mask: raised ground in front of him no longer hides his legs.
-static void scKalayStopTrackingLeader(void)
+// Walking out of the Kalay Tunnel's narrow corridors into a hall with a statue, Isaac leaves the
+// faint green glow of the ground mask behind on the floor.
+static void scKalayGroundMaskLetsGoOfLeader(void)
 {
     if (fdScriptGetFlag(FLAG_TUNNEL_MASK_FOLLOWS_LEADER) != 0)
     {
@@ -1140,8 +1143,8 @@ static void scKalayStopTrackingLeader(void)
 }
 
 // Stepping from a hall of the Kalay Tunnel back into its narrow corridors, Isaac is followed by the
-// ground mask again: raised ground in front of him hides his legs.
-static void scKalayStartTrackingLeader(void)
+// faint green glow of the ground mask again.
+static void scKalayGroundMaskFollowsLeader(void)
 {
     GROUND_MASK_STATE *state;
 
@@ -1229,7 +1232,8 @@ static inline void scKalayCatchUpWithLunpa(void)
     }
 }
 
-// Sets up Kalay.
+// Sets up Kalay: the rooftop statue already moved aside when the party comes up from the tunnel,
+// the second guide's colours, and the Nut circling until it is caught.
 static void scKalayPrepareTown(void)
 {
     ORBITING_MAP_ACTOR     *nut;
@@ -1272,7 +1276,8 @@ static void scKalayPrepareTown(void)
     }
 }
 
-// Sets up Hammet Palace's front (HammetPalaceGrounds).
+// Sets up Hammet Palace's front: the first time the party walks up from town, before Ivan has
+// reported to Layana, the guards meet him.
 static void scKalayPrepareHammetPalace(void)
 {
     scKalayCatchUpWithLunpa();
@@ -1285,7 +1290,8 @@ static void scKalayPrepareHammetPalace(void)
     }
 }
 
-// Sets up the Kalay Tunnel Entrance (KalayTunnelEntrance).
+// Sets up the Kalay Tunnel Entrance: its Nut until caught, the guard turned aside once the tunnel
+// is open, and Hammet's homecoming when the party arrives in Bunza's wagon.
 static void scKalayPrepareTunnelEntrance(void)
 {
     if (gmFlagGet(FLAG_KALAY_TUNNEL_ENTRANCE_NUT_CAUGHT) == 0)
@@ -1302,7 +1308,8 @@ static void scKalayPrepareTunnelEntrance(void)
     }
 }
 
-// Sets up the Kalay Tunnel's passage (KalayTunnelPassage).
+// Sets up the Kalay Tunnel's passage: the barred gate stands open once the tunnel is, and running
+// water sounds everywhere but in the north-east room.
 static void scKalayPrepareTunnelPassage(void)
 {
     FieldStateWork->transition =
@@ -1322,7 +1329,8 @@ static void scKalayPrepareTunnelPassage(void)
     }
 }
 
-// Sets up the Kalay Tunnel's treasure room (KalayTunnelTreasureRoom).
+// Sets up the Kalay Tunnel's treasure rooms: the ground mask, the statues, the waiting man and the
+// open gate once the tunnel is open, and each pool drained if it already was on this visit.
 static void scKalayPrepareTunnelTreasureRoom(void)
 {
     Sint32             following;
@@ -1336,7 +1344,7 @@ static void scKalayPrepareTunnelTreasureRoom(void)
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
     {
         state     = GroundMaskStateWork;
-        // The flag's own 0 is the ground mask's want of an actor.
+        // Unset, the flag's 0 serves as no one to follow.
         following = gmFlagGet(FLAG_TUNNEL_MASK_FOLLOWS_LEADER);
         if (following != 0)
             following = (Sint32)fdActorGet(ACTOR_PARTY_LEADER);
@@ -1356,7 +1364,7 @@ static void scKalayPrepareTunnelTreasureRoom(void)
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
     {
         state     = GroundMaskStateWork;
-        // The flag's own 0 is the ground mask's want of an actor.
+        // Unset, the flag's 0 serves as no one to follow.
         following = gmFlagGet(FLAG_TUNNEL_MASK_FOLLOWS_LEADER);
         if (following != 0)
             following = (Sint32)fdActorGet(ACTOR_PARTY_LEADER);
@@ -1496,7 +1504,8 @@ static void scKalayStartTouristsWaiting(void)
     scKalayStartTouristWaiting(ACTOR_OURANOS);
 }
 
-// A tourist starts waiting (scKalayUpdateWaitingTourist) after a random pause.
+// A tourist starts waiting (scKalayUpdateWaitingTourist), the first time after a random 0 to 79
+// ticks.
 static void scKalayStartTouristWaiting(Sint32 actorId)
 {
     ACTOR *actor;
@@ -1820,7 +1829,8 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 416, 312);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 388, 300);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 40);
-    // Seed the party idle phases for the arrival conversation.
+    // Each of the party looks about on its own while they talk, the first time after a random 0 to
+    // 79 ticks.
     fdActorGet(ACTOR_PARTY_LEADER)->footprintSide = syRandomBelow(80);
     fdActorSetScript(ACTOR_PARTY_LEADER, KalayPartyLookAboutScript);
     fdActorJump(ACTOR_BUNZA, 2, 20);
@@ -2198,7 +2208,7 @@ static void scKalayUpdateTunnelPassages(void)
         fdMapGridCopyMetatilesTo(71, 12, 71, 43, 10, 13);
         fdMapGridCopyMetatileAttributes(6, 13, 12, 12, 6, 44);
         fdScriptWait(40);
-        scKalayStartTrackingLeader();
+        scKalayGroundMaskFollowsLeader();
         fdMapGridCopyMetatileAttributes(0, 1, 1, 1, 7, 44);
         fdScriptEnd();
     }
@@ -2240,7 +2250,7 @@ static void scKalayUpdateTunnelPassages(void)
         fdMapGridCopyMetatilesTo(102, 14, 102, 44, 8, 12);
         fdMapGridCopyMetatileAttributes(37, 13, 10, 12, 37, 43);
         fdScriptWait(40);
-        scKalayStartTrackingLeader();
+        scKalayGroundMaskFollowsLeader();
         fdScriptEnd();
     }
 }
@@ -2326,6 +2336,7 @@ static void scKalayUpdateTunnelStatues(void)
     {
         if (!fdScriptGetFlag(FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED))
         {
+            // The running water fades out, and the draining sounds.
             fdQueueMusic(-1);
             sySoundPlay(SE_WATER_DRAIN);
             gmFlagSet(FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED);
@@ -3028,9 +3039,9 @@ CUE KalayTunnelCues[] = {
     { PSYNERGY_ON_ACTOR(ABILITY_FROST), ACTOR_PUDDLE,
       FLAG_TUNNEL_PUDDLE_FROZEN, SCRIPT_REF(scKalayFreezePuddle) },
     { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL,
-      CONDITION_ALWAYS, SCRIPT_REF(scKalayStopTrackingLeader) },
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayGroundMaskLetsGoOfLeader) },
     { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_HALL_EDGE,
-      CONDITION_ALWAYS, SCRIPT_REF(scKalayStartTrackingLeader) },
+      CONDITION_ALWAYS, SCRIPT_REF(scKalayGroundMaskFollowsLeader) },
     { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_KEEP_DRAWN,
       CONDITION_ALWAYS, SCRIPT_REF(scKalayFixLeaderPriority) },
     { CUE_STEP, METATILE_BEHAVIOR_KALAY_TUNNEL_DRAWN_BY_PLACE,
@@ -3050,7 +3061,8 @@ CUE KalayTunnelCues[] = {
 };
 // clang-format on
 
-// A door of the town opening, and where each door is.
+// A door of the town opening, and where each of the eight doors is, in the order of their exits
+// from KALAY_TO_HOUSE_NORTHWEST.
 Uint16 KalayDoorMetatileSteps[] = {
     MAP_EDIT_STEP_ROW(35, 33, 1, 2, 5),
     MAP_EDIT_STEP_ROW(37, 33, 1, 2, 5),

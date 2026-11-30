@@ -4362,6 +4362,9 @@ LATE_DATA Uint32 GabombaStatueLookAtChannelScript[] = {
     SC_END,
 };
 
+// The party looking about as the charges run, each turning between north and north-east (or
+// north-west) by scGabombaStatueLookAround: the timer and user words are where the actor keeps
+// lookFacing and lookOtherFacing.
 LATE_DATA Sint32 GabombaStatueLookNorthAndEastScript[] = {
     SC_SET(SW_TIMER, FACING_NORTH),
     SC_SET(SW_USER_VALUE, FACING_NORTHEAST),

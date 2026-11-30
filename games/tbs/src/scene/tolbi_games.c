@@ -146,9 +146,8 @@ typedef enum TOLBI_SPRING_ACTOR_ID
     ACTOR_TOLBI_SPRING_MEDAL_SIGN = ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 4,
     // The sign west of the white step, on tossing a coin.
     ACTOR_TOLBI_SPRING_COIN_SIGN,
-    // The tufts of grass at the foot of each sign.
-    //
-    // They are the signs' sprite in its second tick, mirrored and drawn underfoot (scInit).
+    // The tufts of grass at the foot of each sign: the signpost sheet's second picture
+    // (ANIM_SIGN_GRASS), mirrored and drawn underfoot (scInit).
     ACTOR_TOLBI_SPRING_EAST_SIGN_GRASS,
     ACTOR_TOLBI_SPRING_WEST_SIGN_GRASS,
     // A visitor carrying a pack (SPRITE_MAN_CARRYING_A_PACK) west of the signs, who explains the
@@ -162,9 +161,9 @@ typedef enum TOLBI_SPRING_ACTOR_ID
     ACTOR_TOLBI_SPRING_VISITOR_ONE_MEDAL
 } TOLBI_SPRING_ACTOR_ID;
 
-// Animations of the spring's sprites, as their animation tables and ticks under graphics/sprite
-// draw them. The coin's and the Lucky Medal's sprite sheets (spring_coin.png,
-// spring_lucky_medal.png) are drawn alike.
+// Animations of the spring's sprites, numbered as in their tables under graphics/sprite
+// (spring_coin.tsv, crab.tsv, turtle.tsv, signpost.tsv). The Lucky Medal's sheet
+// (spring_lucky_medal.png) is drawn and numbered like the coin's.
 typedef enum TOLBI_SPRING_ANIMATION
 {
     ANIM_TOKEN_TUMBLE     = 0, // turning over once as it is tossed
@@ -1134,6 +1133,7 @@ static Sint32 scStuccoRoomsCSelectLuckyWheelsPrize(Sint32 category)
 
     prevVariant = MainRoutineStateWork.holdings.wonPrizes[LUCKY_WHEELS_LAST_GIVEN + category];
 
+    // One or two items on from the last, round the three of the kind.
     variant     = (prevVariant + (Sint32)syRandomBelow(2) + 4) % LUCKY_WHEELS_ITEMS_PER_KIND;
 
     MainRoutineStateWork.holdings.wonPrizes[LUCKY_WHEELS_LAST_GIVEN + category] = variant;
@@ -1188,7 +1188,8 @@ static void scTolbiSpringSetActorAppearance(Sint32        actorId,
     }
 }
 
-// Sets whether the specified actor draws its sprite.
+// Shows (ACTOR_SPRITE_ONE) or hides (ACTOR_SPRITE_NONE) an actor's sprite: the glints trailing a
+// token are shown as it is tossed and hidden once it comes to rest.
 static void scTolbiSpringSetSpriteStorageKind(Sint32 actorId, Sint32 storageKind)
 {
     ACTOR *actor = fdActorGet(actorId);
@@ -1308,17 +1309,23 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                     {
                         fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_MEDAL),
                                                ANIM_TOKEN_REST);
-                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(1), 0);
-                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(2), 0);
-                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(3), 0);
+                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(1),
+                                                          ACTOR_SPRITE_NONE);
+                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(2),
+                                                          ACTOR_SPRITE_NONE);
+                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(3),
+                                                          ACTOR_SPRITE_NONE);
                     }
                     else
                     {
                         fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_COIN),
                                                ANIM_TOKEN_REST);
-                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(1), 0);
-                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(2), 0);
-                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(3), 0);
+                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(1),
+                                                          ACTOR_SPRITE_NONE);
+                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(2),
+                                                          ACTOR_SPRITE_NONE);
+                        scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(3),
+                                                          ACTOR_SPRITE_NONE);
                     }
                     {
                         Sint32 deltaX = FIXEDtoINT(TOLBI_SPRING_CENTER_X - toss->trail[0].x);
@@ -1613,7 +1620,10 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             obstacle->pauseOrPhase = obstacle->pauseOrPhase + 1;
         }
 
-        // A nearby obstacle redirects the token and shortens its attraction time.
+        // An obstacle within about 11 pixels of the token on the basin's floor, while the rings
+        // have more than 30 ticks of pull left, knocks it away at 3 pixels a tick and takes 100
+        // ticks off the pull. The obstacle then raises its claws or hides for 36 ticks, can't knock
+        // the token again for 30, and takes its next speed and colour.
         if (obstacle->hitCooldownTicks == 0 && toss->trail[0].y == 0)
         {
             Sint32 deltaX;
@@ -1855,18 +1865,18 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
                 fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_MEDAL_SHADOW),
                                        ANIM_TOKEN_SHADOW);
                 fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_MEDAL), ANIM_TOKEN_TUMBLE);
-                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(1), 1);
-                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(2), 1);
-                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(3), 1);
+                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(1), ACTOR_SPRITE_ONE);
+                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(2), ACTOR_SPRITE_ONE);
+                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_MEDAL_TRAIL(3), ACTOR_SPRITE_ONE);
             }
             else
             {
                 fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_COIN_SHADOW),
                                        ANIM_TOKEN_SHADOW);
                 fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_COIN), ANIM_TOKEN_TUMBLE);
-                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(1), 1);
-                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(2), 1);
-                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(3), 1);
+                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(1), ACTOR_SPRITE_ONE);
+                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(2), ACTOR_SPRITE_ONE);
+                scTolbiSpringSetSpriteStorageKind(TOLBI_SPRING_COIN_TRAIL(3), ACTOR_SPRITE_ONE);
             }
         }
         sySynch(1);
@@ -1881,6 +1891,7 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
 const SCENE_ENTRANCE TolbiSpringEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {TOLBI_SPRING_FROM_TOLBI, CONDITION_ALWAYS, 120, 0, 168, FACING_NORTH, 0, -1, -1, -1, -1, 0},
+    // Unused: on the white step like ENTRANCE_DEFAULT; no exit leads to it.
     {2, CONDITION_ALWAYS, 120, 0, 152, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {STUCCO_ROOMS_C_LUCKY_DICE_FROM_TOLBI,
      CONDITION_ALWAYS, 128,

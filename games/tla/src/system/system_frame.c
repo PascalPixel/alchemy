@@ -109,7 +109,7 @@ enum
         sySoundSuspendDirectSoundStub();                                                           \
         (entry) = CartStart;                                                                       \
         IO_WRITE16(0, &REG_IME);                                                                   \
-        ASM_CART_JUMP(entry);                                                                      \
+        syCartJump(entry);                                                                         \
     }
 
 // Ticks the debug CPU-load display holds a peak.
@@ -246,7 +246,7 @@ void sySynch(Sint32 ticks)
                 SleepActive = 1;
                 IO_WRITE16(KEYCNT_SLEEP_WAKE, &REG_KEYCNT);
                 BiosSoundBiasOff();
-                ASM_BIOS_STOP();
+                BiosStop();
                 BiosSoundBiasOn();
                 IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
                 IO_WRITE16(0, &SleepActive);

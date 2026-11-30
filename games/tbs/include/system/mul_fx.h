@@ -18,9 +18,14 @@ static __inline__ FIXED syMulFXArm(FIXED left, FIXED right)
     Sint32 high;
     Sint32 result;
 
-    ASM_SMULL(high, low, left, right);
+    /* FAKEMATCH(asm): smull with RdLo and RdHi in any two registers, even over its inputs, where
+     * mulsidi3 pairs them (RdHi = RdLo + 1) apart from the inputs and smulsi3_highpart discards
+     * RdLo; its orr takes a fresh output reload register beside two dying inputs and nothing is
+     * scheduled across it, as only asm statements do. */
+    __asm__ volatile("smull %1, %0, %3, %2" : "=r"(high), "=r"(low) : "r"(left), "r"(right));
     high = INTtoFIXED(high);
-    ASM_ORR_SHIFTED(result, high, low);
+    /* FAKEMATCH(asm): syMulFXArm's next instruction. */
+    __asm__ volatile("orr %0, %1, %2, lsr #16" : "=r"(result) : "r"(high), "r"(low));
     return result;
 }
 

@@ -403,6 +403,13 @@ void                BiosCpuSet(const void *src, void *dest, Uint32 control);
                    CPU_SET_32BIT | CPU_SET_SRC_FIXED | ((size) / 4));                              \
     }
 
+// The BIOS's Stop (SWI 03h): stops the CPU and the screen until an enabled interrupt wakes them.
+static __inline__ void BiosStop(void)
+{
+    /* FAKEMATCH(asm): Stop, which no C compiles to. */
+    __asm__ volatile("swi 3");
+}
+
 // Starts a transfer on DMA channel `channel`: its source, destination and control written in one
 // store.
 static __inline__ void
@@ -412,7 +419,12 @@ syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel
     ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
     ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
     ASM_REGISTER(Uint32 count, "r2")         = control;
-    ASM_DMA_STORE(srcReg, count, dma, destReg);
+    /* FAKEMATCH(asm): stmia of three registers with no paired ldmia, which no agscc pattern
+     * emits. */
+    __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
+                     : "+r"(srcReg), "+r"(count)
+                     : "r"(dma), "r"(destReg)
+                     : "memory", "cc");
 }
 
 // Copies `count` words, a constant from 2 to 4, from `source` to `destination` with one block load
@@ -715,7 +727,15 @@ void                   syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out);
 // rest 0.
 static __inline__ void syUnitMatrix(MATRIX matrix)
 {
-    ASM_MATRIX_UNIT(matrix);
+    /* FAKEMATCH(asm): three stmia no C store or copy compiles to. */
+    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
+                     "mov r4, #0\n\tlsl r1, r1, #9\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}"
+                     :
+                     : "r"(matrix)
+                     : "r0", "r1", "r2", "r3", "r4", "memory");
 }
 
 #include "system/mul_fx.h"

@@ -46,4 +46,13 @@ static __inline__ void syUnitMatrixCurrentInline(void)
                      : "r0", "r1", "r2", "r4", "memory");
 }
 
+// Jumps to `entry` and does not return: the cartridge restart.
+static __inline__ void syCartJump(Uint32 entry)
+{
+    /* FAKEMATCH(asm): the cartridge restart transfers control without returning; the target is
+     * in r4 because the jump lists r0 to r2 as changed while r3 holds REG_IME, which no C call
+     * gives. */
+    __asm__ volatile("bx %0" : : "r"(entry) : "r0", "r1", "r2", "r3", "ip", "lr");
+}
+
 #endif

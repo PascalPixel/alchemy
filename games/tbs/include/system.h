@@ -139,6 +139,21 @@ Sint32 sySetEventFlags(EVENT_FUNC callback, Uint32 mask);
 // sleep.
 void   BiosSoundBiasOff(void);
 void   BiosSoundBiasOn(void);
+
+// The BIOS's Halt (SWI 02h): halts the CPU until an interrupt.
+static __inline__ void BiosHalt(void)
+{
+    /* FAKEMATCH(asm): Halt, which no C compiles to. */
+    __asm__ volatile("swi 2");
+}
+
+// The BIOS's Stop (SWI 03h): stops the CPU and the screen until an enabled interrupt wakes them.
+static __inline__ void BiosStop(void)
+{
+    /* FAKEMATCH(asm): Stop, which no C compiles to. */
+    __asm__ volatile("swi 3");
+}
+
 // 1 while the CPU is stopped for sleep, until L and R wake it.
 extern Uint16             SleepActive;
 
@@ -375,7 +390,12 @@ syDMAXCopy(const volatile void *src, volatile void *dest, Uint32 control, volati
     ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
     ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
     ASM_REGISTER(Uint32 count, "r2")         = control;
-    ASM_DMA_STORE(srcReg, count, dma, destReg);
+    /* FAKEMATCH(asm): stmia of three registers with no paired ldmia, which no agscc pattern
+     * emits. */
+    __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
+                     : "+r"(srcReg), "+r"(count)
+                     : "r"(dma), "r"(destReg)
+                     : "memory", "cc");
 }
 
 // Waits until `channel`'s transfer is done: SGL's slDMAWait.
@@ -599,7 +619,14 @@ static __inline__ Sint32 syCallReturnIp(Sint32 left, Sint32 right, void *routine
 {
     ASM_REGISTER(Sint32 result, "r0") = left;
     ASM_REGISTER(Sint32 factor, "r1") = right;
-    ASM_CALL_RETURN_IP(result, factor, routine);
+    /* FAKEMATCH(asm): a call that returns through ip, which no procedure-call standard
+     * produces. */
+    __asm__ volatile(".align 2\n\t"
+                     "mov ip, pc\n\t"
+                     "bx %2\n\t"
+                     : "+r"(result)
+                     : "r"(factor), "r"(routine)
+                     : "r1", "r2", "ip", "cc");
     return result;
 }
 
@@ -612,7 +639,15 @@ static __inline__ Sint32 syCallReturnIp(Sint32 left, Sint32 right, void *routine
 // toFIXED(1) (1.0) on the rotation's diagonal, the rest 0.
 static __inline__ void syUnitMatrix(MATRIX matrix)
 {
-    ASM_MATRIX_UNIT(matrix);
+    /* FAKEMATCH(asm): three stmia no C store or copy compiles to. */
+    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
+                     "mov r4, #0\n\tlsl r1, r1, #9\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}"
+                     :
+                     : "r"(matrix)
+                     : "r0", "r1", "r2", "r3", "r4", "memory");
 }
 
 // Resets the current matrix to the unit matrix: syUnitMatrix's stores, with CurrentMatrix's

@@ -205,7 +205,7 @@ METATILE_TARGET CrackedTiles           BSS_DATA;
 
 void          scCrackedTileCrack(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry);
 
-extern Sint32 JupiterLighthouseBeaconRisesScript[];
+extern Sint32 JupiterLighthouseBeaconOrbBreathesScript[];
 extern Sint32 JupiterLighthouseBeaconSparkScript[];
 
 // Whom scJupiterLighthouseLowerElevator carries down, and where the camera goes: Alex, Agatio and
@@ -227,8 +227,8 @@ typedef enum ELEVATOR_ASCENT
     ASCENT_RISING
 } ELEVATOR_ASCENT;
 
-void        scJupiterLighthouseLowerElevator(Sint32 mode);
-void        scJupiterLighthouseRaiseElevator(Sint32 mode);
+void        scJupiterLighthouseLowerElevator(Sint32 descent);
+void        scJupiterLighthouseRaiseElevator(Sint32 ascent);
 void        scJupiterLighthousePlaceRaisedActors(void);
 
 // Declared without its parameters, and read back as a whole Sint32, as these rooms call it; the
@@ -270,7 +270,7 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
             center->scaleX  = toFIXED(1);
             center->scaleY  = toFIXED(1);
             scActorStopWhereItStands(center);
-            fdActorSetScript(ACTOR_BEACON_ORB, JupiterLighthouseBeaconRisesScript);
+            fdActorSetScript(ACTOR_BEACON_ORB, JupiterLighthouseBeaconOrbBreathesScript);
             break;
         case 25:
             JupiterLighthouseBeaconRiseTick--;
@@ -339,11 +339,13 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
             effect->timer       = angle;
             effect->userValue   = 0;
             {
-                Uint32 counter     = syRandom() >> 13;
+                Uint32 depth       = syRandom() >> 13;
 
-                effect->sceneCount = counter;
+                effect->sceneCount = depth;
             }
             effect->update     = scJupiterLighthouseCircleBeaconWide;
+            // The random speed is thrown away at once: every spark's radius takes the orb's speed
+            // instead.
             effect->speedLimit = sySin((Uint32)(syRandom() * 65535) >> 20) * 24;
             effect->speedLimit = FIXEDtoINT(center->speedLimit);
             sprite->flags      = 0;
@@ -483,7 +485,7 @@ extern Sint32 JupiterLighthouseBeamOpenScript[];
 // it (scJupiterLighthouseBeaconIsLit).
 void          scJupiterLighthouseCastTheJupiterStar(void)
 {
-    Sint32         answer, state;
+    Sint32         answer, floats;
     ACTOR         *felix, *star, *shadow, *bottom, *top;
     FIELD_SPR     *sprite;
     ICON_TRANSFER *glyph;
@@ -574,13 +576,13 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
                 fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
                 scFieldActorWaitForMove(star);
-                state  = ACTOR_FLOATS;
-                *flags = state;
+                floats = ACTOR_FLOATS;
+                *flags = floats;
                 scFieldScriptWait(90);
                 *flags = 0;
                 scFieldActorSetMoveTarget(star, 512, 128, 264);
                 scFieldActorSetMoveTargetFX(shadow, toFIXED(512), -1, toFIXED(264));
-                *flags = state;
+                *flags = floats;
                 scFieldScriptWait(60);
                 *flags            = 0;
                 shadow->x.fixed   = 0;
@@ -594,7 +596,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 shadow->velocityZ = 0;
                 shadow->timer     = 0;
                 scFieldActorWaitForMove(star);
-                *flags = state;
+                *flags = floats;
                 scFieldScriptWait(90);
                 *flags = 0;
                 scFieldActorSetMoveTarget(star, 512, 92, 264);
@@ -1140,19 +1142,20 @@ void          scJupiterLighthouseKarstAndAgatioRetreat(void)
 
     FIELD_STATE *state;
 
+    // Restores every party member's HP, and with clearStatus 1 also cures poison and haunting.
     void         scJupiterLighthouseHealParty(Sint32 clearStatus)
     {
         Sint32 count;
-        Sint32 n;
+        Sint32 i;
         UNIT  *member;
         Sint16 maxHp;
 
         count = gmPartyCountMembers();
-        for (n = 0; n < count; n++)
+        for (i = 0; i < count; i++)
         {
             MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
-            member                    = gmUnitGet(party->party[n]);
+            member                    = gmUnitGet(party->party[i]);
             maxHp = member->hp = member->hpMax;
             member->hpGauge    = gmUnitClampGauge((maxHp << UNIT_GAUGE_SHIFT) / maxHp);
             if (member->hpGauge == 0 && member->hp != 0)
@@ -2110,8 +2113,8 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Unused: writes to out the ids of the actors standing on the elevator, in columns 4 to 8 and the
-// three rows from 72 less the row of its scroll z, as The Broken Seal's
+// Unused: writes to out the slots of the actors standing on the elevator, which lies in columns 4
+// to 8 and three rows down from row 72 less scrollZ's row, as The Broken Seal's
 // scMercuryLighthouseAerieFindActorsOnLift finds its lift's.
 UNUSED void scJupiterLighthouseFindElevatorRiders(Sint32 *out, Sint32 scrollZ)
 {
@@ -2152,7 +2155,7 @@ extern Sint32 JupiterLighthouseFloatingPlatforms[];
 
 // The elevator, drawn on the map's overhead layer, sinks with the riders of its descent, speeding
 // up a tenth of a pixel every fourth tick.
-void scJupiterLighthouseLowerElevator(Sint32 mode)
+void scJupiterLighthouseLowerElevator(Sint32 descent)
 {
     FIXED      speed;
     Uint32     count;
@@ -2165,7 +2168,7 @@ void scJupiterLighthouseLowerElevator(Sint32 mode)
     speed    = toFIXED(1) / 10;
     count    = 0;
     JupiterLighthouseElevatorLevel = elevator->offsetY;
-    switch (mode)
+    switch (descent)
     {
         case DESCENT_ALEX_AGATIO_KARST:
         case DESCENT_ALEX_AGATIO_KARST_FOLLOWING_ISAAC:
@@ -2208,21 +2211,21 @@ void scJupiterLighthouseLowerElevator(Sint32 mode)
         if (speed > toFIXED(3) / 2 - 1)
             speed = toFIXED(3) / 2;
         sySynch(1);
-        if (mode == DESCENT_ALEX_AGATIO_KARST)
+        if (descent == DESCENT_ALEX_AGATIO_KARST)
         {
             if (i == ELEVATOR_CAMERA_TICK)
                 fdCameraMoveTo(512, 104, 304, 1);
             if (i == ELEVATOR_RIDE_TICKS)
                 break;
         }
-        else if (mode == DESCENT_ISAAC)
+        else if (descent == DESCENT_ISAAC)
         {
             if (i == ELEVATOR_CAMERA_TICK)
                 fdCameraMoveTo(512, 104, 352, 1);
             if (i == ELEVATOR_RIDE_TICKS)
                 break;
         }
-        else if (mode == DESCENT_ALEX_AGATIO_KARST_FOLLOWING_ISAAC)
+        else if (descent == DESCENT_ALEX_AGATIO_KARST_FOLLOWING_ISAAC)
         {
             if (i == ELEVATOR_CAMERA_TICK)
                 scScriptCameraFollowActor(ACTOR_ISAAC, 1);
@@ -2254,7 +2257,7 @@ extern Sint32 JupiterLighthouseRisingElevatorRiders[];
 
 // The elevator rises back to where it was before it sank, slowing as it nears it, or with
 // ASCENT_AT_ONCE is only put back.
-void scJupiterLighthouseRaiseElevator(Sint32 mode)
+void scJupiterLighthouseRaiseElevator(Sint32 ascent)
 {
     MAP_LAYER *elevator = &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_OVERHEAD];
     Sint32     speed    = toFIXED(3) / 2;
@@ -2267,7 +2270,7 @@ void scJupiterLighthouseRaiseElevator(Sint32 mode)
         fdActorGet(ids[i])->motionFlags = 0;
         count++;
     }
-    if (mode != ASCENT_AT_ONCE)
+    if (ascent != ASCENT_AT_ONCE)
     {
         fdScriptPlaySound(SE_LIFT);
         i                  = 0;
@@ -2290,7 +2293,7 @@ void scJupiterLighthouseRaiseElevator(Sint32 mode)
                 speed = speed * (ELEVATOR_DRAG - 1) / ELEVATOR_DRAG;
             if (speed < toFIXED(1) / 20)
                 speed = toFIXED(1) / 20;
-            if (mode == ASCENT_RISING && i == ELEVATOR_CAMERA_TICK)
+            if (ascent == ASCENT_RISING && i == ELEVATOR_CAMERA_TICK)
                 fdCameraMoveTo(288, 104, 368, 1);
             sySynch(1);
             i++;
@@ -2387,7 +2390,8 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets the palette cycle's tick (PaletteCycleTick).
+// Sets how many ticks the palette cycle has run, which picks the place its colours stand at
+// (fdPaletteCycleStep); 0 starts it from the first.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;
@@ -2465,7 +2469,7 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 
-// Who the elevator carries down, by scJupiterLighthouseLowerElevator's mode: Alex, Agatio and
+// Who the elevator carries down, by scJupiterLighthouseLowerElevator's descent: Alex, Agatio and
 // Karst; Isaac; Felix; no one.
 Sint32 JupiterLighthouseFirstElevatorRiders[] = {
     ACTOR_ALEX, ACTOR_AGATIO, ACTOR_KARST, ELEVATOR_RIDERS_END};
@@ -2636,7 +2640,7 @@ LATE_DATA Sint32 JupiterLighthouseBeamOpenScript[] = {
 };
 
 // The lit beacon's orb breathes: narrower for four ticks, wider for four, again and again.
-LATE_DATA Sint32 JupiterLighthouseBeaconRisesScript[] = {
+LATE_DATA Sint32 JupiterLighthouseBeaconOrbBreathesScript[] = {
     SC_LABEL(1),
     SC_ADD(SW_SCALE_X, -toFIXED(3) / 128),
     SC_WAIT(1),
@@ -2759,7 +2763,7 @@ LATE_DATA ACTOR_PLACE ActorPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_PIPE_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_BLUE_ORB, IF_FLAG_SET(FLAG_JUPITER_BEACON_LIT),
-        JupiterLighthouseBeaconRisesScript,
+        JupiterLighthouseBeaconOrbBreathesScript,
         512, 8, 264, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_EAST, TALK_FACING_KEEP, 0),

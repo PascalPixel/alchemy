@@ -204,7 +204,7 @@ typedef struct PSYNERGY_MENU_STATE
     // Each side's party member, in memberTable.
     Sint8          tabIndex[2];
     // Party members each side chooses from.
-    Sint8          tabCounts[2];
+    Sint8          sideMemberCount[2];
     struct WINDOW *psynergyWindow;
     struct WINDOW *statusWindow;
     struct WINDOW *shortcutWindow;
@@ -227,11 +227,11 @@ typedef struct PSYNERGY_MENU_STATE
     Uint8          columnCount;
     Uint8          rowCount;
     // The party members' figures.
-    struct SPR    *tabSprites[8];
+    struct SPR    *memberSprites[8];
     // Screen pixels.
-    Sint16         tabX[8];
+    Sint16         memberX[8];
     // Screen pixels.
-    Sint16         rowPositions[8];
+    Sint16         memberY[8];
     // 16.16 fixed point, toFIXED(1) full size.
     FIXED          memberScale[8];
     // Each side's Psynergy row chosen.
@@ -290,7 +290,7 @@ STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, psynergyCount) == 536);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberIds) == 538);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, selectedIndexByMember) == 608);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, skipSlide) == 546);
-STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, tabSprites) == 276);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberSprites) == 276);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberScale) == 340);
 
 // The state of the party member chooser and the Status menu, in the HEAP_SLOT_MENU heap slot, which

@@ -451,7 +451,7 @@ typedef struct PSYNERGY_MENU_STATE
     // Each side's party member, in memberTable.
     Sint8       tabIndex[2];
     // Party members each side chooses from.
-    Sint8       tabCounts[2];
+    Sint8       sideMemberCount[2];
     // No view of the menu state names it.
     Uint8       unusedAfterSides[4];
     WINDOW     *psynergyWindow;
@@ -471,10 +471,10 @@ typedef struct PSYNERGY_MENU_STATE
     // ITEM_MENU_STATE's cursor grid; not named here.
     Uint8       cursorGrid[4];
     // The party members' figures.
-    void       *tabSprites[8];
+    void       *memberSprites[8];
     // Screen pixels.
-    Sint16      tabX[8];
-    Sint16      rowPositions[8];
+    Sint16      memberX[8];
+    Sint16      memberY[8];
     // 16.16 fixed point, toFIXED(1) full size.
     FIXED       memberScale[8];
     // ITEM_MENU_STATE's; not named here.
@@ -520,7 +520,7 @@ STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, auxiliaryWindow) == 16);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, psynergyWindow) == 36);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, entryGridCursor) == 72);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, msgWindow) == 240);
-STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, tabSprites) == 248);
+STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberSprites) == 248);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, memberScale) == 312);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, sideAction) == 364);
 STATIC_ASSERT(offsetof(PSYNERGY_MENU_STATE, pageArrows) == 376);

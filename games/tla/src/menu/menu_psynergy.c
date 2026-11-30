@@ -366,12 +366,12 @@ Sint32 mnPsynergyMenuSelectPartySlot(Sint32 partySlot)
     Uint16              *actions;
     Sint32               result;
 
-    result                     = 0;
-    icon                       = menu->sideIcon[partySlot];
-    icon->motion               = ICON_SHOWN;
-    icon->animationStep        = result;
-    menu->cursorIcon->motion   = ICON_HIDDEN;
-    menu->tabCounts[partySlot] = menu->memberCount;
+    result                           = 0;
+    icon                             = menu->sideIcon[partySlot];
+    icon->motion                     = ICON_SHOWN;
+    icon->animationStep              = result;
+    menu->cursorIcon->motion         = ICON_HIDDEN;
+    menu->sideMemberCount[partySlot] = menu->memberCount;
 
     if (memberIndex == -1)
     {
@@ -416,7 +416,7 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused)
 
     menu       = RamHeapSlots->menuState;
     selection  = menu->tabIndex[0];
-    count      = menu->tabCounts[0];
+    count      = menu->sideMemberCount[0];
     redraw     = 2;
     result     = 0;
     shown      = FALSE;
@@ -630,7 +630,7 @@ Sint32 mnPsynergyMenuSelectTarget(Sint32 browseOnly)
     menu->selectedMember = menu->memberTable[selection];
     menu->memberIds[1]   = menu->memberTable[selection];
     selection            = menu->tabIndex[0];
-    count                = menu->tabCounts[0];
+    count                = menu->sideMemberCount[0];
     mnCreatePartyFigures(selection / 4 * 4);
     mnMarkChosenMember(menu->auxiliaryWindow, selection, count);
     menu->pageArrows[0]->motion = ICON_HIDDEN;
@@ -1201,7 +1201,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                     icon->depth         = OAM_DEPTH_FRONT - 5;
                 }
                 for (i = 0; i < menu->memberCount; i++)
-                    fdSpriteStartAnimationStub(menu->tabSprites[i], ANIM_STAND);
+                    fdSpriteStartAnimationStub(menu->memberSprites[i], ANIM_STAND);
             }
 
             sySynch(1);

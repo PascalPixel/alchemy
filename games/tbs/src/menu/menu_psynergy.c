@@ -354,12 +354,12 @@ Sint32 mnPsynergyMenuSelectPartySlot(Sint32 partySlot)
     Uint16              *actions;
     Sint32               result;
 
-    result                     = 0;
-    icon                       = menu->sideIcon[partySlot];
-    icon->motion               = ICON_SHOWN;
-    icon->animationStep        = result;
-    menu->cursorIcon->motion   = ICON_HIDDEN;
-    menu->tabCounts[partySlot] = menu->memberCount;
+    result                           = 0;
+    icon                             = menu->sideIcon[partySlot];
+    icon->motion                     = ICON_SHOWN;
+    icon->animationStep              = result;
+    menu->cursorIcon->motion         = ICON_HIDDEN;
+    menu->sideMemberCount[partySlot] = menu->memberCount;
 
     if (memberIndex == -1)
     {
@@ -399,7 +399,7 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *memberIds, Uint16 *unused)
 
     menu        = MenuState;
     selection   = menu->tabIndex[0];
-    memberCount = menu->tabCounts[0];
+    memberCount = menu->sideMemberCount[0];
     redraw      = TRUE;
     result      = 0;
     shown       = FALSE;
@@ -426,9 +426,9 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *memberIds, Uint16 *unused)
             mnPsynergyMenuDrawShortcuts(menu->shortcutWindow, memberIds[selection]);
             mnReloadMemberPortrait(menu, memberIds[selection]);
             for (i = 0; i < 4; i++)
-                menu->rowPositions[i] = MENU_MEMBER_Y;
+                menu->memberY[i] = MENU_MEMBER_Y;
             // Raise the chosen party member.
-            menu->rowPositions[selection] = MENU_MEMBER_RAISED_Y;
+            menu->memberY[selection] = MENU_MEMBER_RAISED_Y;
             if (!gmFlagGetStub(FLAG_MENU_INFO_KEPT) && !shown)
             {
                 mnWindowSpriteClearListStub((void *)menu->infoWindow);
@@ -1242,7 +1242,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                 }
                 for (i = 0; i < menu->memberCount; i++)
                 {
-                    fdSpriteStartAnimationStub(menu->tabSprites[i], ANIM_STAND);
+                    fdSpriteStartAnimationStub(menu->memberSprites[i], ANIM_STAND);
                 }
             }
 
@@ -1372,9 +1372,9 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                 menu->tabIndex[sideIndex] = member;
                 for (i = 0; i < 4; i++)
                 {
-                    menu->rowPositions[i] = MENU_MEMBER_Y;
+                    menu->memberY[i] = MENU_MEMBER_Y;
                 }
-                menu->rowPositions[member] = MENU_MEMBER_RAISED_Y;
+                menu->memberY[member] = MENU_MEMBER_RAISED_Y;
                 mnStatusPanelDraw(
                     menu->statusWindow, menu->memberTable[member], 0, STATUS_PANEL_EXPERIENCE);
                 mnReloadMemberPortrait(menu, menu->memberTable[member]);

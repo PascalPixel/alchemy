@@ -1585,10 +1585,10 @@ Sint32 mnStatusScreenDrawPsynergyPage(WINDOW *window, Sint32 unused, const PAGED
 // each with its PP cost and range icon; the cursor's Psynergy is described in the info window with
 // where it can be used. The page lists and draws the Psynergy with the Psynergy menu's own routines
 // and keeps each party member's row in selectedIndexByMember, which lies past STAT_SCREEN_STATE's
-// end, so it and its helpers read the state as PSYNERGY_MENU_STATE. There tabIndex, tabCounts,
-// memberTable, memberCount and memberIds are STAT_SCREEN_STATE's memberIndex, memberCount,
-// memberIds, partyCount and selectedIds, and infoWindow and msgWindow its helpWindow and
-// selectorWindow.
+// end, so it and its helpers read the state as PSYNERGY_MENU_STATE. There tabIndex,
+// sideMemberCount, memberTable, memberCount and memberIds are STAT_SCREEN_STATE's memberIndex,
+// memberCount, memberIds, partyCount and selectedIds, and infoWindow and msgWindow its helpWindow
+// and selectorWindow.
 Sint32 mnStatusScreenRunPsynergyPage(void)
 {
 

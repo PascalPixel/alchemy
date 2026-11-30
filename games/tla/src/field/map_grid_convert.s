@@ -1,9 +1,9 @@
+@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
 @ Why fdRenderConvertMapCode is assembly:
-@ push saves r5-r8 without lr.
+@ Line 25, strh ip, [r1], #4: GCC 2.95.2 post-indexes strh only by #2.
 @ Why fdRenderCopyStridedCode is assembly:
-@ push saves r5-r9/sl/fp without lr; fp holds copied data.
-@ Each Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
+@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9, sl, fp}
+@ (line 60) has no lr and keeps data in fp.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

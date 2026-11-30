@@ -1,9 +1,13 @@
-@ Why assembly: Thumb-to-ARM mode switches inside live mixer routines; fp (r11)
-@ holds packed volumes/samples rather than a frame pointer; PC-relative stores
-@ patch instruction templates into the mix/block loops and swap the VBlank
-@ render loop's dither branch; bcc/adc consume shift carries; push {r4, r9, ip},
-@ push {r4, r9}, and push {r2, r3, r9, ip} save without lr; and addne pc, lr, #8
-@ returns past its caller's next two instructions.
+@ PC-relative stores patch instruction templates into the mix and block loops and swap the VBlank
+@ render loop's dither branch, and addne pc, lr, #8 returns past its caller's next two instructions.
+@ Why IwramSoundMixEntry is assembly:
+@ Line 65, tst r0, r6: alchemy-gcc has no Thumb tst; old_agbcc's tstsi prints cmp. Its ARM blocks
+@ have their own tells: umlal r1, r0, r4, r8 (line 201), for which GCC 2.95.2 has no pattern; addne
+@ pc, lr, #8 (line 338), as GCC 2.95.2 adds into pc only for -fpic; ldm r0!, {r6, r7, r9, sl}
+@ (line 385), as it writes back only ranges; and in Thumb, adr r5, .L_render_count (line 436).
+@ Why IwramSoundRenderVBlank is assembly:
+@ Line 520, ldrsb fp, [r5, r3]!: GCC 2.95.2 never writes back an ldrsb by a register. Its Thumb
+@ entry is arm_entry's bx pc (stub.inc).
 	.include "games/tla/src/system/stub.inc"
 
 	.macro mix_lane acc:req, first=0

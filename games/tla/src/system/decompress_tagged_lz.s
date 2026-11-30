@@ -1,12 +1,16 @@
-@ Why assembly: syDecompressTaggedLZArm branches on carry immediately after
-@ shifting its live bit reservoir (lsrs r2, r2, #1 / bcs) and uses unshifted
-@ movs r2, r2 for copy-and-test. syDecompressMoveToFrontLZCommands loads its
-@ initial nibble list with a pc-relative ldm into {sl, fp} (using fp as
-@ ordinary decoder state) and dispatches through computed add pc into
-@ fixed-size 32-byte code slots while saving {r5, r9} without lr.
-@ ResourceExecuteTransfer saves callee-saved r5 without lr, and
-@ syResourcePatchThumbBranch saves {r5, r6} without lr while patching BL
-@ instructions. All four routines enter via Thumb-to-ARM veneers (arm_entry).
+@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ syResourcePatchThumbBranch patches Thumb BL instructions in place.
+@ Why syDecompressTaggedLZArmCode is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: its bcs and bcc read shift carries,
+@ and blmi calls its own .Ltype0_refill.
+@ Why syDecompressMoveToFrontLZCommandsCode is assembly:
+@ Line 226, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
+@ it enters are part of it.
+@ Why ResourceExecuteTransferCode is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: stmfd sp!, {r5} (line 449) has no
+@ lr.
+@ Why syResourcePatchThumbBranch is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6} (line 483) has no lr.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/tla/src/system/move_to_front.inc"
 

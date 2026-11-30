@@ -1,4 +1,4 @@
-@ Why assembly: svc 42 is a BIOS software interrupt.
+@ Why assembly: line 7, svc 42: neither alchemy-gcc nor old_agbcc prints svc.
 .syntax unified
 	.thumb
 	.global BiosSoundGetJumpList

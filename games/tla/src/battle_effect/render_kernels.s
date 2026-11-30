@@ -1,13 +1,17 @@
 @ The IWRAM rasterizer and vertex-transform kernels for battle-effect models
 @ (btRenderDrawModelList and btRenderTransformVertices, battle_effect_render.c).
 @
-@ Why assembly:
-@ Each kernel enters through a Thumb-to-ARM veneer (bx pc + 0x0200 halfword)
-@ and is DMA-copied into IWRAM before running. The textured/shaded kernels patch
-@ shift immediates (and the shade immediate) directly in their own code and DMA
-@ the unrolled pixel loop body into the code slot after it. r11 (fp) is used as
-@ an ordinary data/argument register, and bare movs copies set flags without a
-@ compare.
+@ Each kernel is DMA-copied into IWRAM before it runs. The textured and shaded kernels patch
+@ shift immediates (and the shade immediate) in their own code and DMA the unrolled pixel loop
+@ body into the code slot after it.
+@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ Why the render_solid_kernel kernels are assembly:
+@ Line 107, umulls r5, ip, sl, r9: GCC 2.95.2 prints umull and smull, never with s.
+@ Why the render_textured_kernel kernels are assembly:
+@ Line 226, ldm r0!, {r3, r9, sl}: GCC 2.95.2 writes back only over a register range.
+@ Why btRenderTransformKernel is assembly:
+@ Line 586, ldmdb r4!, {r5, r6, r7, r8, r9, sl}: GCC 2.95.2 writes back ldmdb only for 2
+@ registers.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

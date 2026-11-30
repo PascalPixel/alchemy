@@ -5,6 +5,7 @@
 @ freely because every game C file is compiled with -fcall-used-r4, so no
 @ caller expects r4 to survive a call, and bx switches to ARM for the IWRAM
 @ functions.
+@ Why assembly: line 14, bx r4: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 	.syntax unified
 .macro unnamed_stub target
     .thumb

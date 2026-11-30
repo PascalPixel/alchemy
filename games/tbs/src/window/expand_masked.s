@@ -1,5 +1,5 @@
-@ Why mnTileExpandMasked is assembly:
-@ push saves r5-r9/sl without lr.
+@ Why assembly: line 8, push {r5, r6, r7, r8, r9, sl}: GCC 2.95.2 always pushes lr with saved
+@ registers.
 .syntax unified
 .text
 	.arm

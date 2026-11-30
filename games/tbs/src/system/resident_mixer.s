@@ -1,14 +1,17 @@
 @ Resident IWRAM sound mixer and word-copy helper (`syIWRAMWordsCopy`).
 @
-@ Why assembly:
-@ - Thumb-to-ARM and ARM-to-Thumb mode switches within the live mixer.
-@ - fp holds packed stereo volume/sample operands and code templates are
-@   patched in place through PC-relative stores.
-@ - Normalize-channel code stores the clip mask into `SoundMixerClipped`
-@   via a PC-relative store, and `addne pc, lr, #8` skips into the shared
-@   caller continuation.
-@ - `syIWRAMWordsCopy` enters an unrolled block copy via computed `add pc`
-@   and saves r5-r9 without lr.
+@ The mixer patches its code templates in place through pc-relative stores, and its normalize
+@ code stores the clip mask into SoundMixerClipped the same way.
+@ Why IwramSoundMixEntry is assembly:
+@ Line 96, tst r0, r6: alchemy-gcc's tst is ARM-only; old_agbcc has none. Its other blocks have
+@ their own tells: umlal r1, r0, r4, r8 (line 224) and bvc .L_audio_normalize_high (line 454),
+@ which GCC 2.95.2 never prints; addne pc, lr, #8 (line 347); ldm r3!, {sl} (line 374); adr
+@ r0, .L_audio_render_vblank in Thumb code (line 447); and fp as data (line 502).
+@ Why IwramSoundReverbCode is assembly:
+@ Line 520, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
+@ and register pairs.
+@ Why syIWRAMWordsCopy is assembly:
+@ Line 590, add pc, pc, ip, lsr #2: GCC 2.95.2 jumps via pc only in casesi's ldrls.
 .syntax unified
 .text
 

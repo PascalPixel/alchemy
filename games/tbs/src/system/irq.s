@@ -1,4 +1,9 @@
-@ Why assembly: mrs SPSR; IRQ dispatcher restores SPSR and CPU modes.
+@ The IRQ dispatcher, which restores SPSR and the CPU modes.
+@ Why syIWRAMIRQMain is assembly:
+@ Line 25, mrs r0, SPSR: GCC 2.95.2 has no msr or mrs pattern; its .L_irq_return also has
+@ mrs r3, CPSR (line 55).
+@ Why IwramIrqModeWord is assembly:
+@ Line 60, msr CPSR_fc, r3: GCC 2.95.2 has no msr or mrs pattern.
 .syntax unified
 .text
 	.arm

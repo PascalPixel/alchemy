@@ -1,11 +1,10 @@
-@ Why syMathUnsignedMultiplyHigh to syMathUnsignedMultiplyHighAdd are assembly:
-@ each Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the nop after bx pc is never run.
-@ Secondary: umulls sets flags nothing reads; GCC 2.95.2's ARM patterns
-@ emit umull without the s bit.
+@ Why syMathUnsignedMultiplyHigh and syMathUnsignedMultiplyHighAdd are assembly:
+@ Each Thumb entry's bx pc (lines 15 and 24): alchemy-gcc and old_agbcc never print bx pc in Thumb
+@ code. Each ARM part's umulls (lines 18 and 27): GCC 2.95.2 prints umull, never umulls.
 @ Why syCos is assembly:
-@ syCos falls through directly into sySin's entry, a linkage no
-@ procedure-call standard produces.
+@ Not shown to be assembly; C still to be written. May prove it: it falls into sySin.
+@ Why sySin is assembly:
+@ Line 45, add r0, pc, #8: alchemy-gcc and old_agbcc never add from pc.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

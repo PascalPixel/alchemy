@@ -1,5 +1,5 @@
-@ Why BiosSoundDriverMode to BiosSwi23 are assembly:
-@ svc 27 and svc 35 are BIOS software interrupts.
+@ Why BiosSoundDriverMode and BiosSwi23 are assembly:
+@ Each calls the BIOS with svc (lines 8 and 13): neither alchemy-gcc nor old_agbcc prints svc.
 .syntax unified
 	.thumb
 	.global BiosSoundDriverMode

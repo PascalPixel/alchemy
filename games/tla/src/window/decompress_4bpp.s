@@ -1,7 +1,5 @@
-@ Why assembly: push saves r5/r6 without lr, and rrx / conditional rrxs consume
-@ the shift carry in the bit reader (rrxseq ip, ip after each lsrs ip, ip, #1).
-@ Its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
+@ Why assembly: line 24, rrx ip, ip: GCC 2.95.2's shift_op never prints rrx. Its Thumb entry is
+@ arm_entry's bx pc (stub.inc).
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 	.include "games/tla/src/system/move_to_front.inc"

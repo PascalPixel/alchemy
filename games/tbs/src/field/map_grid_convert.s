@@ -1,7 +1,8 @@
 @ Why fdTileConvertMapGrid is assembly:
-@ push saves r5-r8 without lr.
+@ Line 10, push {r5, r6, r7, r8}: GCC 2.95.2 always pushes lr with saved registers.
 @ Why fdTileCopyStrided is assembly:
-@ push saves r5-r9/sl/fp without lr; fp holds copied data.
+@ Line 71, stmia r3!, {r4, r5, r6, r7, r8, r9, sl, fp}: GCC 2.95.2 writes back only lists that
+@ start at r0, and register pairs.
 .syntax unified
 	.arm
 	.global fdTileConvertMapGrid

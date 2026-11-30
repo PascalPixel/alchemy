@@ -1,10 +1,9 @@
-@ Why assembly: MusicPlayer2000's shared call_r3 helper supplies the bx r3 hook
-@ entry. The mixer's VBlank setup transfers into a shared live-stack IWRAM
-@ mixer rather than returning through an ordinary call's stack frame.
 @ MixerEnter is Camelot's copy of SoundMain's entry
 @ (games/common/sdk/sound/umul_high.s) for the VBlank handler: it neither
 @ raises the ident nor sets up the mixer's line limit, and it jumps to the
 @ game's own IWRAM mixer, IwramSoundMixEntry, instead of SoundMainRAM.
+@ Why assembly: line 29, push {r0, r1, r2, r3, r4}: alchemy-gcc and old_agbcc push r0-r3 only
+@ alone.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 .text

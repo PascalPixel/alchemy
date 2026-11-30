@@ -1,41 +1,39 @@
-@ Why assembly: a copy the ROM keeps of a function it also links, stopping
-@ short of its end: its 232 bytes are those of the MPlayMain in
-@ games/common/sdk/sound/clear_buffer.s, which this game keeps unreferenced,
-@ from .L17 up to its final bx r3, and its bl and branches keep that
-@ function's offsets. It keeps r11 as an ordinary register (mov r4, r11) and
-@ restores its callee saves by popping them into the low registers, as
-@ MPlayMain does.
-@ The tail of an older copy of MusicPlayer2000's MPlayMain, kept in the
-@ cartridge beside the leftover ply_note: it starts in the middle of the body and
-@ stops short of its return, and its two backward branches land outside it. Only
-@ the leftover ply_note refers to it.
-@ Why assembly: a copy the ROM keeps of a function it also links: its bytes
-@ are those of the ply_note in clear_buffer.s, which this game keeps
-@ unreferenced, but for its last pool word, left 0, and its six bl keep that
-@ function's offsets, so from here they land elsewhere, the first on
-@ Func081c08a4 inside ply_note.
-@ Why assembly: push saves r4/r5 without lr; its bytes are ply_endtie's
-@ (games/common/sdk/sound/clear_buffer.s).
-@ Why assembly: a copy the ROM keeps of a function it also links: its 28 bytes
-@ are clear_modM's (games/common/sdk/sound/clear_buffer.s).
-@ Why assembly: MusicTrackReadCommandByteLeftover takes track in r1 and
-@ returns the decoded byte in r3 while updating r2/r3, rather than a standard
-@ r0 return. Its bytes are ld_r3_tp_adr_i_unchecked's
-@ (games/common/sdk/sound/clear_buffer.s).
-@ Why MusicTrackSetLfoSpeedFromCommandLeftover to
-@ MusicTrackSetModulationFromCommandLeftover are assembly:
-@ Both nested-call entries return through ip saved from lr rather than a
-@ procedure-standard return: mov ip, lr before the bl, bx ip after it. Their
-@ bytes are ply_lfos's and ply_mod's (games/common/sdk/sound/clear_buffer.s).
-@ A copy of MidiKeyToFreq (games/common/sdk/sound/sound.c) that the cartridge
-@ keeps 0x1a70 bytes before it, with the leftover functions under driver/,
-@ which alone call it.
-@ Its bytes are its twin's but for the two pool words, 0 where the twin's hold
-@ the pitch code and frequency step tables' addresses. Its calls keep the
-@ twin's offsets, so they land 0x1a70 bytes before the twin's umul3232H32, in
-@ the zero fill before the sound module.
-@ Why assembly: a copy of a function the ROM also links, its calls keeping
-@ that function's offsets and its pool words never filled in.
+@ The tail of an older copy of MusicPlayer2000's MPlayMain, kept beside the leftover ply_note,
+@ which alone refers to it: its 232 bytes are those of the MPlayMain in
+@ games/common/sdk/sound/clear_buffer.s, which this game keeps unreferenced, from .L17 up to its
+@ final bx r3. It starts in the middle of the body and stops short of its return; its bl and
+@ branches keep that function's offsets, and its two backward branches land outside it. It keeps
+@ r11 as an ordinary register (mov r4, r11) and restores its callee saves by popping them into the
+@ low registers, as MPlayMain does. LeftoverSoundDriverStaleCallTarget and Func081c0168 are labels
+@ inside it.
+@ Why the MPlayMain tail is assembly:
+@ Line 75, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 102,
+@ tst r0, r3, in LeftoverSoundDriverStaleCallTarget, is another.
+@ MusicTrackHandleNoteLeftover's bytes are those of the ply_note in clear_buffer.s, which this
+@ game keeps unreferenced, but for its last pool word, left 0, and its six bl keep that function's
+@ offsets, so from here they land elsewhere, the first on Func081c08a4 inside ply_note.
+@ Why MusicTrackHandleNoteLeftover is assembly:
+@ Line 216, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ The next five functions' bytes are those of ply_endtie, clear_modM, ld_r3_tp_adr_i_unchecked,
+@ ply_lfos and ply_mod (games/common/sdk/sound/clear_buffer.s).
+@ MusicTrackReadCommandByteLeftover takes the track in r1 and returns the decoded byte in r3,
+@ updating r2 and r3.
+@ Why MusicTrackReleaseKeyLeftover is assembly:
+@ Line 473, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why MusicTrackClearModulationStateLeftover and MusicTrackReadCommandByteLeftover are
+@ assembly:
+@ Not shown to be assembly; C still to be written.
+@ Why MusicTrackSetLfoSpeedFromCommandLeftover and MusicTrackSetModulationFromCommandLeftover
+@ are assembly:
+@ Each returns with bx ip (lines 529 and 540): alchemy-gcc and old_agbcc bx only to lr or
+@ r0-r3.
+@ MidiKeyToFreqWorkCopy is a copy of MidiKeyToFreq (games/common/sdk/sound/sound.c) that the
+@ cartridge keeps 0x1a70 bytes before it, with the leftover functions under driver/, which alone
+@ call it. Its bytes are its twin's but for the two pool words, 0 where the twin's hold the pitch
+@ code and frequency step tables' addresses. Its calls keep the twin's offsets, so they land
+@ 0x1a70 bytes before the twin's umul3232H32, in the zero fill before the sound module.
+@ Why MidiKeyToFreqWorkCopy is assembly:
+@ Not shown to be assembly; C still to be written.
 	.syntax unified
 	.include "games/common/sdk/sound/sound_info.inc"
 

@@ -1,6 +1,8 @@
-@ Why syCos and sySin are assembly:
-@ .L_sin_on_axis and sySin branch on lsrs carry; syCos falls through directly
-@ into sySin's entry.
+@ Why sySin is assembly:
+@ Line 40, adr r3, TrigSineTable (add r3, pc, #12): alchemy-gcc's adr is ARM-only; old_agbcc has
+@ none. .L_sin_on_axis is part of it.
+@ Why syCos is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into sySin.
 .syntax unified
 .text
 	.thumb

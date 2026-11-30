@@ -3,30 +3,16 @@
 @ `syColorBuffer*Arm`, `syDecompressHalfwordLZ`).
 @
 @ Why syDecompressByteLZArm is assembly:
-@ bcs/bcc consume lsls lr's carry. The decoder dispatch also enters
-@ eight-byte code slots through add pc, pc, ip, lsl #3, unlike the compiler's
-@ four-byte switch entries. Its return pops the r1 saved at entry into r0.
+@ Line 112, add pc, pc, ip, lsl #3: GCC 2.95.2 jumps via pc only in casesi's ldrls.
 @ Why syOAMBuildBufferKernel is assembly:
-@ unshifted movs r6, r6/r5/r4/r3 copy and test; ldmdb r2! also loads a
-@ four-register list outside the block-copy patterns.
-@ Why syColorBufferScaleThreeQuartersArm and syColorBufferHalveArm are assembly:
-@ both push callee-saved r5/r6 without lr, and write modified words back with
-@ stmia r0!, {r3-r6}, beyond their initial block copy.
-@ Why syColorBufferDarkenArm is assembly:
-@ stmia r0!, {r4-r7} writes arithmetic-modified words, not a block copy.
-@ Why syColorBufferBrightenArm is assembly:
-@ push {r5-r9} saves callee-saved registers without lr, and
-@ stmia r0!, {r4-r7} writes arithmetic-modified words back.
-@ Why syColorBufferScaleNonzeroThreeQuartersArm and syColorBufferHalveNonzeroArm are assembly:
-@ both push callee-saved r5/r6 without lr.
-@ Why syColorBufferDarkenPartialArm is assembly:
-@ ldm r0!, {r4-r7} and stmia r2!, {r4-r7} write back through a four-register
-@ list starting at r4. GCC 2.95.2's block-copy expander fixes that list at
-@ r0-r3; its general ldm/stm peepholes never write back.
-@ Why syColorBufferBrightenPartialArm is assembly:
-@ push {r5-r9} saves callee-saved registers without lr.
+@ Line 157, ldmdb r2!, {r3, r4, r5, r6}: GCC 2.95.2 writes back only lists that start at r0,
+@ and register pairs.
+@ Why syColorBufferScaleThreeQuartersArm to syColorBufferBrightenPartialArm are assembly:
+@ Each writes back a four-register list that starts above r0 (lines 228, 252, 281, 305,
+@ 324, 351, 389 and 437): GCC 2.95.2 writes back only lists that start at r0, and register pairs.
 @ Why syDecompressHalfwordLZ is assembly:
-@ bcc and adc consume lsls r3's carry; the intervening ldrh keeps flags.
+@ Not shown to be assembly; C still to be written. May prove it: its bcc and adc use the carry of
+@ lsls.
 .syntax unified
 .text
 	.arm

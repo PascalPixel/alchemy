@@ -1,42 +1,38 @@
-@ Why every ARM kernel here is assembly:
-@ each Thumb entry (arm_entry, stub.inc) is a bx pc that switches to the ARM
-@ code that follows, a mode switch inside a function; the halfword after bx pc
-@ is never run. Each routine's own tells follow.
-@ Why ResourceDecodeByteLz is assembly:
-@ bcs/bcc consume lsls lr's carry. The decoder dispatch also enters eight-byte
-@ code slots through add pc, pc, ip, lsl #3, unlike the compiler's four-byte
-@ switch entries. Its return pops the r1 saved at entry into r0.
-@ Why syOAMBuildBufferKernel is assembly:
-@ bcs consumes the carry of lsls r3, r3, #1; movs r3, r3 copies and tests
-@ without a shift; adr r1, .Loam_ptrs / ldm r1, {r2, sl, fp, ip} reads its four
-@ addresses with one pc-relative block load; and fp (r11) holds OamUsageWork's
-@ address, not a frame pointer.
+@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ ResourceDecodeByteLz's return pops the r1 saved at entry into r0. The first four colour buffer
+@ loaders call their stack copy through lr with a lone BL suffix (bl_via sp); the nonzero and
+@ partial ones call _call_via_sp.
+@ Why ResourceDecodeByteLzCode is assembly:
+@ Line 122, add pc, pc, ip, lsl #3: GCC 2.95.2 adds into pc only for -fpic.
+@ Why syOAMBuildBufferKernelCode is assembly:
+@ Line 233, strh r2, [r0], #32: GCC 2.95.2 post-increments a strh only by 2.
 @ Why syOAMBuildBuffer is assembly:
-@ it reads its three DMA words, the channel's address, the kernel and the
-@ control, with one pc-relative block load (adr r1, .Loam_dma_params;
-@ ldmia r1, {r1, r2, r4}), and calls its stack copy through lr with a lone BL
-@ suffix (bl_via sp).
+@ Line 263, adr r1, .Loam_dma_params (add r1, pc, #16): alchemy-gcc and old_agbcc never add
+@ from pc.
 @ Why ColorBufferScaleThreeQuartersKernelCode and ColorBufferHalveKernelCode are assembly:
-@ push {r5-sl} saves callee-saved registers without lr.
+@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9, sl}
+@ (lines 278 and 300) has no lr.
 @ Why ColorBufferDarkenKernelCode is assembly:
-@ fp (r11) holds the eighth colour word of each ldm and stmia, not a frame
-@ pointer.
-@ Why ColorBufferBrightenKernelCode and ColorBufferBrightenPartialKernelCode are assembly:
-@ push {r5-r9} saves callee-saved registers without lr.
-@ Why ColorBufferScaleNonzeroThreeQuartersKernelCode and
-@ ColorBufferHalveNonzeroKernelCode are assembly:
-@ push {r5, r6} saves callee-saved registers without lr.
-@ Why ColorBufferDarkenPartialKernelCode is assembly:
-@ ldm r0!, {r4-r7} and stmia r2!, {r4-r7} write back through a four-register
-@ list starting at r4. GCC 2.95.2's block-copy expander fixes that list at
-@ r0-r3; its general ldm/stm peepholes never write back.
+@ Line 326, ldm r0, {r4, r5, r6, r7, r8, r9, sl, fp}: GCC 2.95.2 never allocates fp (r11) to
+@ data.
+@ Why ColorBufferBrightenKernelCode is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9}
+@ (line 344) has no lr.
 @ Why the colour buffer loaders (dma_stack_call) are assembly:
-@ each reads its three DMA words, the channel's address, the kernel and the
-@ control, with one pc-relative block load (adr r4; ldmia r4, {r4, r5, r7}).
-@ The first four call their stack copy through lr with a lone BL suffix
-@ (bl_via sp); the nonzero and partial ones call _call_via_sp.
+@ Each runs line 47, adr r4, .Ldma_\name: alchemy-gcc and old_agbcc never add from pc.
+@ Why ColorBufferScaleNonzeroThreeQuartersKernelCode and ColorBufferHalveNonzeroKernelCode are
+@ assembly:
+@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6} (lines 375 and 402)
+@ has no lr.
+@ Why ColorBufferDarkenPartialKernelCode is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it pops its saved lr into ip and
+@ returns by bx ip (line 488).
+@ Why ColorBufferBrightenPartialKernelCode is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: push {r5, r6, r7, r8, r9}
+@ (line 493) has no lr.
 @ Why syDecompressHalfwordLZ is assembly:
-@ bcc and adc consume lsls r3's carry; the intervening ldrh keeps flags.
+@ Not shown to be assembly; C still to be written. May prove it: bcc (line 571) and adc (line 573)
+@ use the carry of lsls r3.
 	.include "games/tla/src/system/stub.inc"
 
 	.equ REG_DMA3, 0x040000d4

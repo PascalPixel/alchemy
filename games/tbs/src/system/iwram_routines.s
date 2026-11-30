@@ -1,50 +1,45 @@
 @ Resident IWRAM math, fill, matrix, division, and sprite-decompression
 @ routines (`syIWRAMMulFXReturnIp` through `syIWRAMDecompress`).
 @
-@ Why syIWRAMMulFX is assembly:
-@ smull r2, r0, r1, r0 puts the low half in r2 and the high half in r0.
-@ mulsidi3 writes a DI register pair, RdHi = RdLo + 1, earlyclobbered and so
-@ apart from both inputs; here RdHi is r0, not r3, and is also an input. So
-@ this multiply did not come from mulsidi3. smulsi3_highpart can emit this
-@ same smull, but its low half is a dead scratch, and orr r0, r0, r2, lsr #16
-@ reads it. This proves a hand-written multiply, not by itself a hand-written
-@ file: the function has no other tell, since its four instructions are a
-@ frameless leaf that reuses the argument registers, as compiled code also may.
+@ CurrentMatrix is data placed inside this code, which syIWRAMTransformVector and
+@ syIWRAMMultiMatrix read through a pc-relative adr. The divide core returns the quotient in r0
+@ and the remainder in r1.
 @ Why syIWRAMMulFXReturnIp is assembly:
-@ the same multiply, then add ip, ip, #1 and bx ip return through ip, a
-@ register no procedure-call standard returns through.
+@ Not shown to be assembly; C still to be written. May prove it: it returns through
+@ add ip, ip, #1; bx ip.
+@ Why syIWRAMMulFX is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: the orr reads the low half that
+@ smull r2, r0 leaves in r2.
 @ Why syIWRAMDivFX is assembly:
-@ smull r3, r0, r4, r0 leaves both halves live in nonconsecutive r3/r0, and
-@ orr r0, r0, r3, lsr #14 reads both. The DI multiply patterns need RdHi =
-@ RdLo + 1; smulsi3_highpart leaves its low half dead.
-@ Why syIWRAMWordsClear and syIWRAMWordsFill are assembly:
-@ push saves r5-r9 without lr, and the computed add pc, pc, ip, lsr #3 enters
-@ the unrolled store body partway; syIWRAMWordsClear falls through into
-@ syIWRAMWordsFill.
+@ Not shown to be assembly; C still to be written. May prove it: it keeps r4 live across a bl,
+@ though -fcall-used-r4 makes r4 call-clobbered.
+@ Why syIWRAMWordsClear is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into syIWRAMWordsFill.
+@ Why syIWRAMWordsFill is assembly:
+@ Line 106, add pc, pc, ip, lsr #3: GCC 2.95.2 jumps via pc only in casesi's ldrls.
 @ Why syIWRAMSquart is assembly:
-@ movs r1, r0 copies and tests without a shift. The compilers' copy-and-test
-@ (*movsi_compare0) is subs r1, r0, #0; a register-to-register movs comes only
-@ with a shift.
-@ Secondary: the sign exit that follows is bxmi lr. *movsi_compare0 sets plain
-@ CC, where a signed < 0 test is lt; mi is the CC_NOOV spelling, which a
-@ copy-and-test never has.
+@ Not shown to be assembly; C still to be written. May prove it: movs r1, r0 then bxmi lr.
 @ Why syIWRAMExpandBitRuns is assembly:
-@ bcc and bcs consume the carry set by lsls r3 in the bit-run loop.
-@ Why syIWRAMTransformVector and syIWRAMMultiMatrix are assembly:
-@ fp is a product high half rather than a frame pointer; stmia writes
-@ arithmetic-transformed vectors, not compiler block-copy data.
-@ Secondary: both read CurrentMatrix, data placed inside this code, through a
-@ pc-relative adr.
-@ Why syIWRAMSignedDivide to syIWRAMUnsignedDivide are assembly:
-@ the signed wrappers copy and test with unshifted movs (movs r2, r1), and
-@ syIWRAMSignedDivide and syIWRAMUnsignedRemainder return through ip
-@ (mov ip, lr ... bx ip). The core returns the quotient in r0 and the
-@ remainder in r1; the remainder wrappers read that second result
-@ (mov r0, r1), a custom internal linkage. lsrs r0, ip, #32 / bcc branches on
-@ the carry of the shift, the sign bit of eor ip, r0, r1.
+@ Not shown to be assembly; C still to be written. May prove it: its bcc and bcs use the carry of
+@ lsls.
+@ Why syIWRAMTransformVector is assembly:
+@ Line 178, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal or umlal pattern.
+@ Why syIWRAMMultiMatrix is assembly:
+@ Line 212, smlal r8, r9, r5, r3: GCC 2.95.2 has no smlal or umlal pattern.
+@ Why syIWRAMSignedDivide is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it calls into .L_divide_core,
+@ branches by bcc on the carry of lsrs and returns by bx ip.
+@ Why syIWRAMSignedRemainder is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it calls into .L_divide_core and
+@ reads its r1 result.
+@ Why syIWRAMUnsignedRemainder is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it reads the divide's r1 result
+@ and returns by bx ip.
+@ Why syIWRAMUnsignedDivide is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: its callers enter .L_divide_core
+@ partway through it.
 @ Why syIWRAMDecompress is assembly:
-@ push saves r5/r6/r7 without lr, and bcc consumes the carry of
-@ lsrs r3, r3, #1.
+@ Line 319, push {r5, r6, r7}: GCC 2.95.2 always pushes lr with saved registers.
 	.include "games/tbs/include/edition.inc"
 .syntax unified
 .text

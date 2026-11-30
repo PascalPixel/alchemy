@@ -5,16 +5,10 @@
 @ indexed by the dispatcher's computed ldr pc.
 @
 @ Why btModelDecodeCode is assembly:
-@ its Thumb entry's bx pc switches to the ARM code that follows, a mode switch
-@ inside a function; the halfword after bx pc is never run.
-@ Its dispatcher (.Ldispatch_bit_command in bit_decoder, background_decode.inc) is a
-@ two-instruction fragment with no entry code and no return of its own:
-@ and ip, r3, #0x7 / ldr pc, [pc, ip, lsl #2] jumps unconditionally, with no
-@ bounds test, where the compiler's casesi always emits cmp, ldrls pc and a
-@ default branch; the table it indexes starts right after the nop. It enters
-@ seven internal handlers that share live r0/r2/r3 bitstream state, update
-@ unsaved r5, and use r11/fp as the bitmask 0x7 rather than a frame pointer; the
-@ opening loop rewrites the jump table in place for the RAM copy's address.
+@ Its Thumb entry is arm_entry's bx pc (stub.inc). Line 17's bit_decoder jumps with
+@ ldr pc, [pc, ip, lsl #2] (background_decode.inc:112): GCC 2.95.2 prints this only as ldrls
+@ (casesi). Its seven command handlers, .Lrepeat_pixel to .Lset_pixel, are part of it, entered
+@ only through that table.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 	.include "games/tla/src/battle/background_decode.inc"

@@ -1,7 +1,7 @@
 @ Why TextDecodeSymbol is assembly:
-@ rrx and conditional rrxs consume the bit reader's shift carry.
+@ Line 27, rrx ip, ip: GCC 2.95.2 never prints rrx.
 @ Why mnMessageFindArm is assembly:
-@ rrx r3, r3 rotates through carry before the final bit shift.
+@ Line 125, rrx r3, r3: GCC 2.95.2 never prints rrx.
 .syntax unified
 .text
 	.arm

@@ -1,6 +1,6 @@
-@ Why assembly: the cartridge header: the BIOS starts the game at its first word, a branch
-@ to syEntry inside a block of header data, a linkage no procedure-call
-@ standard produces.
+@ The cartridge header: the BIOS starts the game at its first word, a branch to syEntry.
+@ Why assembly: not shown to be assembly; C still to be written. May prove it: b syEntry (line 8)
+@ heads 188 bytes of cartridge header data.
 	.section .rodata
 	.arm
 	.global RomStart

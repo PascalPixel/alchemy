@@ -5,6 +5,7 @@
 @ freely because every game C file is compiled with -fcall-used-r4, so no
 @ caller expects r4 to survive a call, and bx switches to ARM for the IWRAM
 @ functions.
+@ Why assembly: line 14, bx r4: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
 	.syntax unified
 .macro unnamed_stub target
     .thumb
@@ -38,6 +39,7 @@
 
 @ Thumb-to-ARM entry veneer (4 bytes: bx pc + 0x0200 padding halfword) used
 @ before RAM-loaded ARM functions called via Thumb indirect BL in TLA.
+@ Why assembly: line 53, bx pc: no Thumb pattern of alchemy-gcc or old_agbcc names pc.
 .macro arm_entry code_name, func_name=
     .thumb
     .balign 4
@@ -60,6 +62,8 @@
 @ branches in runs the whole word as andeq r4, r0, #120, 14, which writes r4
 @ only when Z is set. Without code_name it emits only the word, for a spot
 @ that keeps it though only ARM code reaches it.
+@ Why assembly: line 74, andeq r4, r0, #120, 14: as encodes a compiled 0x1e00000 as #30, 12, and the
+@ same word is Thumb bx pc.
 .macro arm_entry_fallthrough code_name=
     .arm
     .balign 4

@@ -1,22 +1,17 @@
 @ Why syHeapSlotRelease is assembly:
-@ it branches on lsrs flags without cmp/cmn (lsrs r3, r1, #22 / beq);
-@ alchemy-gcc's Thumb cbranchsi4 and negated_cbranchsi4 always emit a compare.
+@ Not shown to be assembly; C still to be written. May prove it: its beq (line 26) uses lsrs r3, r1,
+@ #22's flags with no cmp.
 @ Why syHeapRelease is assembly:
-@ nothing yet shows it is: its instructions are ordinary Thumb with no tell of
-@ their own, and it has no pool of its own here. It stays beside
-@ syHeapSlotRelease until it is matched as C or shown not to be.
-@ Why the ARM tail is assembly:
-@ it is The Broken Seal's heap_release.s tail, which every edition here keeps
-@ (The Broken Seal only DE and ES). Unused: nothing in the game reaches it. Its
-@ halt loop runs swi 0x30000, the BIOS Stop. Its cartridge-removal check, The
-@ Broken Seal's syStopOnGamePakRemoved, has an exit with no return or
-@ interworking branch: when (IE & IF & 0x2000) is zero, its final bne falls
-@ straight into Thumb syInit, the next object's first function, while the CPU
-@ is still in ARM mode. Neither a procedure return nor a tail call can have
-@ this linkage: agbcc's gcc_arm/config/arm/arm.c output_func_epilogue emits
-@ bx lr for this frameless interworking exit, and output_return_instruction
-@ does likewise for an early return. The proof is the missing exit, not
-@ ands/bne, which the ARM backend can emit; preserve the fallthrough as shipped.
+@ Not shown to be assembly; C still to be written.
+@ The ARM tail is The Broken Seal's heap_release.s tail, which every edition here keeps (The Broken
+@ Seal only DE and ES). Unused: nothing in the game reaches it. Its halt loop runs swi 0x30000, the
+@ BIOS Stop, and its cartridge-removal check is The Broken Seal's syStopOnGamePakRemoved.
+@ Why the halt loop is assembly:
+@ Line 50, swi 0x30000: GCC 2.95.2 has no swi pattern.
+@ Why the cartridge-removal check is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: when (IE & IF & 0x2000) is zero,
+@ its last bne (line 62) falls into the next object, Thumb syInit, while the CPU is still in ARM
+@ mode.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

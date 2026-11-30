@@ -1,7 +1,7 @@
-@ Why assembly: three independent ARM functions share one trailing literal pool;
-@ its references cross their boundaries, which GCC's per-function pool
-@ flushing cannot emit. Complete handwritten extent: 36 bytes
-@ (24 instruction bytes and 12 literal bytes).
+@ Three ARM tail jumps that share one literal pool, placed after the last.
+@ Why fdTrigAtanStubArm to fdFixedDivStubArm are assembly:
+@ Not shown to be assembly; C still to be written. May prove it: each is a tail jump by bx r4,
+@ and all three load from the one pool.
 .syntax unified
 	.arm
 	.global fdTrigAtanStubArm

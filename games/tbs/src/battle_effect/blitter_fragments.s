@@ -14,10 +14,11 @@
 @ becomes 63. BlitterTemplate (blitter_template.s) is the template the builder
 @ walks.
 @
-@ Why assembly:
-@ btEffectBuildBlitter copies these fragments into generated ARM functions.
-@ r1 is the source, r9 the destination and r5/r8/sl scratch, changed without
-@ callee saves, and no fragment has a return.
+@ Why BattleEffectCopyReverse to BattleEffectAdditiveReverse are assembly:
+@ Not shown to be assembly; C still to be written. May prove it: each falls into the next, the
+@ last into BattleEffectMask.
+@ Why BattleEffectMask is assembly:
+@ Not shown to be assembly; C still to be written.
 .syntax unified
 .text
 	.arm

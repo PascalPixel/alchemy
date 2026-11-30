@@ -1,13 +1,13 @@
 @ Power-on entry point (`syEntry`) and ROM reverb code templates copied into
 @ IWRAM (`IwramSoundReverbCodes`).
 @
-@ Why assembly:
-@ - `syEntry` uses `msr CPSR_fc` to select IRQ and System modes before setting
-@   their stack pointers.
-@ - `IwramSoundReverbCodes` uses fp (r11) as a packed sample operand in
-@   arithmetic and rotates, not a frame pointer. The final 152-byte reverb code
-@   begins with four zeroing moves and a branch over a 132-byte unused suffix;
-@   the DMA loader copies all 152 bytes into `IwramSoundReverbCode`.
+@ The final 152-byte reverb code begins with four zeroing moves and a branch over a 132-byte
+@ unused suffix; the DMA loader copies all 152 bytes into IwramSoundReverbCode.
+@ Why syEntry is assembly:
+@ Line 64, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Why IwramSoundReverbCodes is assembly:
+@ Line 89's reverb_mono_lane runs asrs r1, fp, #20 (line 17): GCC 2.95.2 never allocates fp, a
+@ fixed register.
 .syntax unified
 .text
 	.arm

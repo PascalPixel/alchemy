@@ -1,56 +1,61 @@
 @ MPlayMain and ply_note here are weak names. The Broken Seal's driver runs
 @ them from here. The Lost Age links its own pair from its mplay_main.s,
 @ which take the names, and keeps these bytes in the cartridge unreferenced.
+@ The functions are MusicPlayer2000's, checked against pret's public m4a_1.s, and the names are
+@ pret's; pret leaves ld_r3_tp_adr_i's second entry, ld_r3_tp_adr_i_r2 (ply_port enters it with
+@ the address already in r2), unnamed. ChnVolSetAsm reads the channel in r4 and the track in r5
+@ without an argument move or save. ld_r3_tp_adr_i_unchecked takes the track in r1 and returns
+@ the decoded byte in r3, updating r2 and r3.
 @ Why SoundMainBTM is assembly:
-@ Four stmia r0! of zero registers have no paired load/copy; r4 is saved
-@ through ip.
-@ Why RealClearChain to ply_fine are assembly:
-@ Assembly of the SDK's MusicPlayer2000 library (public pret m4a_1.s:
-@ RealClearChain, with ply_fine after it). Credited as the SDK's library
-@ code, not on a handwritten-instruction claim: both functions are ordinary
-@ Thumb, and neither carries an instruction-level tell.
-@ Why MPlayJumpTableCopy to ply_port are assembly:
-@ Assembly of the SDK's MusicPlayer2000 library (public pret m4a_1.s:
-@ ply_pend and the ply_ commands around it). ply_pend is ordinary Thumb,
-@ credited as the SDK's library code, not on a handwritten-instruction claim.
-@ Its neighbours in this file do carry instruction-level tells:
-@ MPlayJumpTableCopy and the setter entries keep the return address with
-@ mov ip, lr across a bl and return with bx ip, never saving lr;
-@ ldrb_r3_r2 falls through into chk_adr_r2, which returns the decoded byte in
-@ r3 and preserves r0 with push {r0} / pop {r0}. The names are pret's; pret
-@ leaves ld_r3_tp_adr_i's second entry, ld_r3_tp_adr_i_r2 (ply_port enters it
-@ with the address already in r2), unnamed.
-@ Why m4aSoundVSync to call_r3 are assembly:
-@ DMA timer branches on carry from lsls; the dispatcher of MPlayMain in the
-@ SDK's sound library and the call-via-r3 entry share the complete
-@ MusicPlayer2000 assembly file.
+@ Line 70, stmia r0!, {r1, r2, r3, r4}: alchemy-gcc and old_agbcc move at most 3 registers.
+@ Why RealClearChain is assembly:
+@ Not shown to be assembly; C still to be written.
+@ Why ply_fine is assembly:
+@ Line 111, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why MPlayJumpTableCopy is assembly:
+@ Line 142, bx ip: alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Why ldrb_r3_r2 is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into chk_adr_r2.
+@ Why chk_adr_r2 is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
+@ MPlayJumpTableCopy.
+@ Why ld_r3_tp_adr_i is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into
+@ ld_r3_tp_adr_i_r2.
+@ Why ld_r3_tp_adr_i_r2 is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it jumps to chk_adr_r2.
+@ Why ply_goto is assembly:
+@ Not shown to be assembly; C still to be written.
+@ Why ply_patt is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it jumps to ply_goto and
+@ ply_fine.
+@ Why ply_pend is assembly:
+@ Not shown to be assembly; C still to be written.
+@ Why ply_rept is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it enters ply_goto midway.
+@ Why ply_prio to ply_port are assembly:
+@ Each returns with bx ip (lines 271, 285, 297, 322, 335, 349, 362, 374, 383,
+@ 400, 413 and 426): alchemy-gcc and old_agbcc bx only to lr or r0-r3.
+@ Why m4aSoundVSync is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it shares a pool word with
+@ MPlayMain.
+@ Why MPlayMain is assembly:
+@ Line 526, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why call_r3 is assembly:
+@ Not shown to be assembly; C still to be written.
 @ Why TrackStop is assembly:
-@ MusicPlayer2000 TrackStop, checked against pret's public
-@ m4a_1.s. This ordinary Thumb function is assembly of the SDK's sound
-@ library, not claimed handwritten game code.
+@ Line 821, tst r0, r1: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ChnVolSetAsm is assembly:
-@ Caller supplies the channel in r4 and track in r5; the function reads them
-@ without an argument move or save. Equivalent MusicPlayer2000
-@ ChnVolSetAsm is public in pret m4a_1.s.
+@ Not shown to be assembly; C still to be written.
 @ Why ply_note is assembly:
-@ MusicPlayer2000 ply_note, checked against pret's public m4a_1.s.
-@ The stack frame and r8-r11 save/restore match the SDK's sound library; this
-@ is the SDK's code rather than a handwritten game-code assertion.
+@ Line 930, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst.
 @ Why ply_endtie is assembly:
-@ push saves r4/r5 without lr; ply_endtie of the SDK's MusicPlayer2000
-@ library.
-@ Why clear_modM is assembly:
-@ Assembly of the SDK's MusicPlayer2000 library (public pret m4a_1.s:
-@ clear_modM). Credited as the SDK's library code, not on a
-@ handwritten-instruction claim: the function is ordinary Thumb, and it is
-@ the only one in this file.
-@ Why ld_r3_tp_adr_i_unchecked is assembly:
-@ MusicPlayer2000's ld_r3_tp_adr_i_unchecked takes track in r1 and returns
-@ the decoded byte in r3 while updating r2/r3, rather than a standard r0
-@ return.
-@ Why ply_lfos to ply_mod are assembly:
-@ Both nested-call entries return through ip saved from lr rather than a
-@ procedure-standard return.
+@ Line 1187, tst r2, r4: neither alchemy-gcc nor old_agbcc prints Thumb tst.
+@ Why clear_modM and ld_r3_tp_adr_i_unchecked are assembly:
+@ Not shown to be assembly; C still to be written.
+@ Why ply_lfos and ply_mod are assembly:
+@ Each returns with bx ip (lines 1245 and 1258): alchemy-gcc and old_agbcc bx only to lr or
+@ r0-r3.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb

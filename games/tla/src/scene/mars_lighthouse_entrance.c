@@ -325,9 +325,9 @@ Uint32                            MarsLighthouseEntranceHoleMaskSprite[3] BSS_DA
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 METATILE_TARGET CrackedTiles      BSS_DATA;
 
-Sint32                            scMapMetatileGetAttributes();
-Sint32                            fdMapGetTerrainHeight();
-void                              scSetActorSpritePriority();
+Sint32                            scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
+Sint32                            fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
+void                              scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
 // Sets the metatiles under an ice cone: standing, it blocks the way, the ground there is raised and
 // it is drawn in front; flattened (its flag, kept in its timer, set), the metatiles are clear and
@@ -1655,7 +1655,7 @@ void scMarsLighthouseEntranceKnockBackIfHit(void)
 // A rolling fireball hits Felix in Balm's corridor of ice cones or the dragon face's rooms: the
 // party takes damage, and he sits blinking on the fireball and is carried along with it until it
 // stops (FLAME_HIT_STATE.car), kept to a metatile's centre over rounded ground.
-int scMarsLighthouseEntranceRideFireball(void)
+Sint32 scMarsLighthouseEntranceRideFireball(void)
 {
     FIELD_STATE     *fieldState = RamHeapSlots->fieldState;
     FLAME_HIT_STATE *ride;
@@ -1713,6 +1713,8 @@ int scMarsLighthouseEntranceRideFireball(void)
     leader->update = NULL;
     fdActorSetSpriteColorMode(leader, 0);
     ride->active = 0;
+    // UB: no value is returned; the cue that runs it and scMarsLighthouseEntranceRideFireballIfHit
+    // read none.
 #if FIX_FUNCTION_SIGNATURES
     return 0;
 #endif
@@ -1782,7 +1784,6 @@ extern Sint16 SlideOnIceSteerAngles[];
 #include "shared/actor_steer_by_pad.c"
 #include "shared/leader_stop_if_pending.c"
 
-Sint32        fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
 extern Sint16 SlideOnIceAnglesByKey[];
 
 #include "shared/leader_slide_on_ice.c"

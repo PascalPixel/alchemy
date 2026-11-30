@@ -341,6 +341,8 @@ extern Uint32                     ContigoDoubtingBoyScript[];
 extern Uint32                     ContigoGirlOnTheShipScript[];
 extern Sint32                     ContigoPuzzledWorkerScript[];
 
+// The Teleport circle's shimmer (shared/teleport_shimmer.c): the colours it writes and the palette
+// cycle that runs them round the circle.
 Uint16 PaletteCycleBright         BSS_DATA;
 Uint16 *PaletteCycleSlots         BSS_DATA;
 Uint16 PaletteCycleTimer          BSS_DATA;
@@ -405,17 +407,17 @@ enum
 // close by, and walks on otherwise or once the leader is right by it.
 Sint32 scContigoPauseWhenFaced(ACTOR *self)
 {
-    FIELD_STATE        *event = RamHeapSlots->fieldState;
-    Uint8              *state;
-    Uint32              mode;
+    FIELD_STATE        *field = RamHeapSlots->fieldState;
+    Uint8              *paused;
+    Uint32              ability;
     FIELD_EFFECT_STATE *effect;
     ACTOR              *other;
 
     fdActorSetSpritePriorityDirect(
         self, fdActorGetSpritePriority(fdActorGetById(MainRoutineStateWork.leaderActorId)));
-    mode  = ABILITY_ID(event->psynergy);
-    state = &self->paused;
-    if (mode == ABILITY_MIND_READ)
+    ability = ABILITY_ID(field->psynergy);
+    paused  = &self->paused;
+    if (ability == ABILITY_MIND_READ)
     {
         effect = RamHeapSlots->fieldEffectState;
         if ((Sint8)effect->msgShown != 0)
@@ -437,11 +439,11 @@ Sint32 scContigoPauseWhenFaced(ACTOR *self)
         != 0)
         goto stand;
 walk:
-    *state = 0;
+    *paused = 0;
     fdActorSelectAnimation(self, ANIM_WALK);
     return 0;
 stand:
-    *state = 1;
+    *paused = 1;
     fdActorSelectAnimation(self, ANIM_STAND);
     return 0;
 }
@@ -527,7 +529,7 @@ void scContigoExamineWall(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Felix examined the wall. There are characters carved into it...."
-    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheWallThere, 1);
+    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheWallThere, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -538,7 +540,7 @@ void scContigoReadSign(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Felix examined the sign. The characters from the wall are translated..."
-    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheSignThe, 1);
+    mnFieldMessageShow((Sint32)MsgContigoFelixExaminedTheSignThe, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -549,7 +551,7 @@ void scContigoReadLuckyWheelsSign(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Turn the slot and get a prize! The lottery slots are over here."
-    mnFieldMessageShow((Sint32)MsgContigoTurnTheSlotAndGet, 1);
+    mnFieldMessageShow((Sint32)MsgContigoTurnTheSlotAndGet, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -561,7 +563,7 @@ void scContigoReadSuperLuckyDiceSign(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "Drop some cash and double up! The hi-lo dice are over here!"
-    mnFieldMessageShow((Sint32)MsgContigoDropSomeCashAndDouble, 1);
+    mnFieldMessageShow((Sint32)MsgContigoDropSomeCashAndDouble, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -573,7 +575,7 @@ void scContigoReadLuckyDiceSign(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     // "You never know what the dice will do next! Come and give our dice a..."
-    mnFieldMessageShow((Sint32)MsgContigoYouNeverKnowWhatThe, 1);
+    mnFieldMessageShow((Sint32)MsgContigoYouNeverKnowWhatThe, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -660,10 +662,10 @@ void scContigoBabyThinks(void)
     fdScriptEndLastingPsynergy(0);
     if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
         // "The baby's forehead is furrowed, like it's thinking."
-        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowedLike, 1);
+        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowedLike, FIELD_MESSAGE_ZOOM);
     else
         // "The baby's forehead is furrowed, like it's thinking."
-        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowed, 1);
+        mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowed, FIELD_MESSAGE_ZOOM);
     fdActorSetAnimationById(ACTOR_BABY, 3);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_CUSTOM | RGB(4, 4, 16), PALETTES_BG);
@@ -889,23 +891,23 @@ void scContigoReadSuperLuckyDiceRules(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgContigoSuperLuckyDiceTheRules;
     // "Super Lucky Dice The Rules of the Game."
-    mnFieldMessageShow(msg, 1);
+    mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM);
     // "Throw all four dice onto the table in a single toss."
-    mnFieldMessageShow(msg + 1, 1);
+    mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     // "If two of the dice match, it's a push, and you win your money back."
-    mnFieldMessageShow(msg + 2, 1);
+    mnFieldMessageShow(msg + 2, FIELD_MESSAGE_ZOOM);
     // "If three of the dice match, you win back twice the bet you placed."
-    mnFieldMessageShow(msg + 3, 1);
+    mnFieldMessageShow(msg + 3, FIELD_MESSAGE_ZOOM);
     // "If you get two pairs of matching dice, you win three times the bet you..."
-    mnFieldMessageShow(msg + 4, 1);
+    mnFieldMessageShow(msg + 4, FIELD_MESSAGE_ZOOM);
     // "If all four dice match, it's a perfect toss! You win eight times your..."
-    mnFieldMessageShow(msg + 5, 1);
+    mnFieldMessageShow(msg + 5, FIELD_MESSAGE_ZOOM);
     // "If you get one pair, two pair, three of a kind, or a perfect four, you..."
-    mnFieldMessageShow(msg + 6, 1);
+    mnFieldMessageShow(msg + 6, FIELD_MESSAGE_ZOOM);
     // "You have to guess whether the next roll of the dice will be more or..."
-    mnFieldMessageShow(msg + 7, 1);
+    mnFieldMessageShow(msg + 7, FIELD_MESSAGE_ZOOM);
     // "If you win the hi-lo game, you double your winnings! You can do this..."
-    mnFieldMessageShow(msg + 8, 1);
+    mnFieldMessageShow(msg + 8, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -919,13 +921,13 @@ void scContigoReadLuckyDiceRules(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgContigoLuckyDice;
     // "Lucky Dice"
-    mnFieldMessageShow(msg, 1);
+    mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM);
     // "Throw the dice on the table and try to get the same numbers."
-    mnFieldMessageShow(msg + 1, 1);
+    mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     // "Prizes are based on the numbers rolled and where each die lands."
-    mnFieldMessageShow(msg + 2, 1);
+    mnFieldMessageShow(msg + 2, FIELD_MESSAGE_ZOOM);
     // "The more numbers that match, the more you win."
-    mnFieldMessageShow(msg + 3, 1);
+    mnFieldMessageShow(msg + 3, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -938,17 +940,17 @@ void scContigoReadLuckyDicePairs(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgContigoLuckyDiceB;
     // "Lucky Dice"
-    mnFieldMessageShow(msg, 1);
+    mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM);
     // "If two numbers match on either the dice or the table..."
-    mnFieldMessageShow(msg + 1, 1);
+    mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     // "it's called a pair, and you don't win or lose anything."
-    mnFieldMessageShow(msg + 2, 1);
+    mnFieldMessageShow(msg + 2, FIELD_MESSAGE_ZOOM);
     // "Two pair doubles your money. Triple matches triple your money."
-    mnFieldMessageShow(msg + 3, 1);
+    mnFieldMessageShow(msg + 3, FIELD_MESSAGE_ZOOM);
     // "Four of a kind is perfect, and you win five times your bet."
-    mnFieldMessageShow(msg + 4, 1);
+    mnFieldMessageShow(msg + 4, FIELD_MESSAGE_ZOOM);
     // "Plus, if your dice come up perfect on the Perfect Bonus spot on the..."
-    mnFieldMessageShow(msg + 5, 1);
+    mnFieldMessageShow(msg + 5, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -972,17 +974,17 @@ void scContigoReadLuckyWheelsRules(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgContigoLuckyWheelsRules;
     // "Lucky Wheels Rules"
-    mnFieldMessageShow(msg, 1);
+    mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM);
     // "Pull the lever and try to line up matching icons to win big."
-    mnFieldMessageShow(msg + 1, 1);
+    mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     // "You have only 5 chances to pull the lever."
-    mnFieldMessageShow(msg + 2, 1);
+    mnFieldMessageShow(msg + 2, FIELD_MESSAGE_ZOOM);
     // "Press the star to keep a wheel from spinning and match other wheels."
-    mnFieldMessageShow(msg + 3, 1);
+    mnFieldMessageShow(msg + 3, FIELD_MESSAGE_ZOOM);
     // "You get 1 line for 1 game ticket, 3 lines for 2 tickets,"
-    mnFieldMessageShow(msg + 4, 1);
+    mnFieldMessageShow(msg + 4, FIELD_MESSAGE_ZOOM);
     // "5 lines for 3 tickets, and 7 lines for 4 tickets. Use all your tickets..."
-    mnFieldMessageShow(msg + 5, 1);
+    mnFieldMessageShow(msg + 5, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
 }
 
@@ -996,17 +998,17 @@ void scContigoReadLuckyWheelsPrizes(void)
     fdScriptEndLastingPsynergy(0);
     msg = (Sint32)MsgContigoLuckyWheelsPrizes;
     // "Lucky Wheels Prizes"
-    mnFieldMessageShow(msg, 1);
+    mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM);
     // "Prizes are determined by which icons you match."
-    mnFieldMessageShow(msg + 1, 1);
+    mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     // "Shirts win undershirts, Rings win rings, Boots win boots,"
-    mnFieldMessageShow(msg + 2, 1);
+    mnFieldMessageShow(msg + 2, FIELD_MESSAGE_ZOOM);
     // "Stars and Hearts win you items..."
-    mnFieldMessageShow(msg + 3, 1);
+    mnFieldMessageShow(msg + 3, FIELD_MESSAGE_ZOOM);
     // The Spanish sign ends after four messages.
 #if LANGUAGE != LANGUAGE_SPANISH
     // "And Moons are wild°they can win you anything."
-    mnFieldMessageShow(msg + 4, 1);
+    mnFieldMessageShow(msg + 4, FIELD_MESSAGE_ZOOM);
 #endif
     fdScriptEnd();
 }
@@ -1028,14 +1030,14 @@ void scContigoAskAboutGeoglyph(void)
 // will not believe it flew. He turns to Felix to talk, but not for Mind Read, and turns back after.
 void scContigoTalkToDoubtingBoy(void)
 {
-    FIELD_STATE *state = RamHeapSlots->fieldState;
+    FIELD_STATE *field = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGetById(ACTOR_BOY_DOUBTING_THE_LEGENDS);
     Sint16       angle = actor->facing;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     actor->sceneByte = CHILD_TALKED_TO;
-    if (state->psynergy == 0)
+    if (field->psynergy == 0)
     {
         fdActorFaceActorById(ACTOR_BOY_DOUBTING_THE_LEGENDS, MainRoutineStateWork.leaderActorId, 0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
@@ -1061,7 +1063,7 @@ void scContigoTalkToDoubtingBoy(void)
             fdScriptSetMessageId((Sint32)MsgContigoTheAnemosGeoglyphsAreThe);
     }
     fdScriptShowMessageAndWait(ACTOR_BOY_DOUBTING_THE_LEGENDS, 0);
-    if (state->psynergy == 0)
+    if (field->psynergy == 0)
         actor->facing = angle;
     actor->sceneByte = CHILD_WALKING;
     fdScriptEnd();
@@ -1072,14 +1074,14 @@ void scContigoTalkToDoubtingBoy(void)
 // thoughts on the same. She turns to Felix to talk, but not for Mind Read, and turns back after.
 void scContigoTalkAboutTheShip(void)
 {
-    FIELD_STATE *event = RamHeapSlots->fieldState;
+    FIELD_STATE *field = RamHeapSlots->fieldState;
     ACTOR       *actor = fdActorGetById(ACTOR_GIRL_ON_THE_SHIP);
     Sint16       angle = actor->facing;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     actor->sceneByte = CHILD_TALKED_TO;
-    if (event->psynergy == 0)
+    if (field->psynergy == 0)
     {
         fdActorFaceActorById(ACTOR_GIRL_ON_THE_SHIP, MainRoutineStateWork.leaderActorId, 0);
         if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
@@ -1099,7 +1101,7 @@ void scContigoTalkAboutTheShip(void)
             fdScriptSetMessageId((Sint32)MsgContigoWeBuiltTheWingsOf);
     }
     fdScriptShowMessageAndWait(ACTOR_GIRL_ON_THE_SHIP, 0);
-    if (event->psynergy == 0)
+    if (field->psynergy == 0)
         actor->facing = angle;
     actor->sceneByte = CHILD_WALKING;
     fdScriptEnd();
@@ -1279,14 +1281,14 @@ void scContigoScoopForSalt(void)
 {
     if (!syGameFlagGet(FLAG_DJINNI(DJINNI_SALT)))
     {
-        FIELD_STATE *state = RamHeapSlots->fieldState;
+        FIELD_STATE *field = RamHeapSlots->fieldState;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(1);
         fdActorSetPos(ACTOR_SALT, 664, 952);
         sySynch(1);
         fdActorFaceActorById(ACTOR_SALT, MainRoutineStateWork.leaderActorId, 0);
-        state->raisedCue = RAISED_SALT_FOUND;
+        field->raisedCue = RAISED_SALT_FOUND;
         fdScriptEnd();
     }
 }
@@ -1724,11 +1726,11 @@ void scContigoStopSparkle(ACTOR *actor);
 // all to Mars Lighthouse as one party.
 void scContigoTheReunion(void)
 {
-    ACTOR *actor;
+    ACTOR *hamma;
     Sint32 answer;
     Sint32 angle;
 
-    actor = fdActorGetById(ACTOR_HAMMA);
+    hamma = fdActorGetById(ACTOR_HAMMA);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SOUND_FADE_OUT_BGM);
@@ -2110,18 +2112,18 @@ void scContigoTheReunion(void)
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
     // "Mars Lighthouse? Agatio has the Mars Star. He's on his way to light it..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 10);
-    scContigoStartSparkle(actor, &ContigoSparkleState);
+    scContigoStartSparkle(hamma, &ContigoSparkleState);
     fdScriptWait(80);
-    scContigoStopSparkle(actor);
+    scContigoStopSparkle(hamma);
     fdActorSetAnimationAndWait(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
     // "I doubt they will be able to light the Mars beacon..."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
     fdActorSetAttachedEffect(ACTOR_PIERS, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Why's that?"
     fdScriptShowMessageThenWait(ACTOR_PIERS, 0, 10);
-    scContigoStartSparkle(actor, &ContigoSparkleState);
+    scContigoStartSparkle(hamma, &ContigoSparkleState);
     fdScriptWait(80);
-    scContigoStopSparkle(actor);
+    scContigoStopSparkle(hamma);
     fdActorFaceDirectionAndWait(ACTOR_HAMMA, FACING_NORTH_NORTHEAST);
     fdActorSetAnimationById(ACTOR_HAMMA, ANIM_SHAKE_HEAD);
     // "There is a powerful force that does not want to see Mars rekindled."
@@ -2554,9 +2556,9 @@ void scContigoKeepPriorityWithLeader(void)
 {
     if (fdActorGetById(ACTOR_CORN) != 0)
     {
-        ACTOR *owner = fdActorGetById(MainRoutineStateWork.leaderActorId);
+        ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-        fdActorSetSpritePriority(ACTOR_CORN, ((FIELD_SPR *)owner->sprite)->priority);
+        fdActorSetSpritePriority(ACTOR_CORN, ((FIELD_SPR *)leader->sprite)->priority);
     }
 }
 
@@ -2809,9 +2811,8 @@ void scContigoInitLuckyDice(void)
                     fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
                     fdItemDisplayShowItem(item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
                     fdPartyInventoryGiveItem(item, 0);
-                    // Turns actor 0, Isaac, north after each prize. Only the leader's own
-                    // character is on stage (a probe of Contigo shows Felix as actor 4 and no
-                    // actor 0), so the call finds no actor and nobody turns.
+                    // Turns Isaac north after each prize; but the only member of the party on
+                    // stage in the dice hall is the leader, Felix, so nobody turns.
                     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
                 }
             }
@@ -2951,9 +2952,7 @@ void scContigoStopSparkle(ACTOR *actor)
 
 #include "shared/field_effect_duration_scripts.c"
 
-// The Lucky Wheels' prizes, three to each icon that wins them
-
-// (scContigoSelectLuckyWheelsPrize).
+// The Lucky Wheels' prizes, three to each icon that wins them (scContigoSelectLuckyWheelsPrize).
 Uint32 ContigoWheelsPrizes[] = {
     ITEM_MYTHRIL_SHIRT, ITEM_SILK_SHIRT,  ITEM_RUNNING_SHIRT,
     ITEM_HYPER_BOOTS,   ITEM_QUICK_BOOTS, ITEM_FUR_BOOTS,
@@ -2962,6 +2961,7 @@ Uint32 ContigoWheelsPrizes[] = {
     ITEM_WATER_OF_LIFE, ITEM_PSY_CRYSTAL, ITEM_ELIXIR,
 };
 
+// Felix walking slowly north into an opened Sanctum door, half a pixel a tick.
 Sint32 ContigoEnterSanctumDoorScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_ADD(SW_Z, -(toFIXED(1) / 2)),
@@ -2979,6 +2979,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     (Sint32)FieldEffectLongScript,
 };
 
+// The two children's walk round the middle of the village: the same six-point loop, the girl
+// setting out from the far side of it from the boy.
 Uint32 ContigoDoubtingBoyScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
@@ -3017,6 +3019,8 @@ Uint32 ContigoGirlOnTheShipScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
+// At the reunion, Jenna, Piers, Sheba and Kraden come in behind Felix and walk to their places,
+// turning to face Isaac's party in the west.
 Uint32 ContigoJennaReunionScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(164, 0, 360),

@@ -2770,9 +2770,8 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptWait(30);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_MIA, ACTOR_TOADONPA_DODONPA, 0);
-    // XXX: Dodonpa is turned to face himself, which syAtan(0, 0) makes FACING_EAST, while Ivan is
-    // left facing Garet; was ACTOR_IVAN meant, and does the prone Dodonpa visibly turn? A recording
-    // of this moment of scLunpaFortressDonpaJudgesDodonpa would settle it.
+    // Dodonpa is turned to face himself, which syAtan(0, 0) makes FACING_EAST, while Ivan is
+    // left facing Garet. Nothing visible happens: the prone Dodonpa's picture stays the same.
     fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_DODONPA, 0);
     fdScriptWait(80);

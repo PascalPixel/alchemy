@@ -90,20 +90,6 @@
                      : "r"(matrix)                                                                 \
                      : "r0", "r1", "r2", "r3", "r4", "memory")
 
-// ASM_MATRIX_UNIT as the system library itself writes it for the current matrix: the same stores,
-// with r3 left off the list of what it destroys.
-#define ASM_MATRIX_UNIT_CURRENT(matrix)                                                            \
-    /* FAKEMATCH(asm): syUnitMatrix's three stmia,                                                 \
-     * applied to the current matrix. */                                                           \
-    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"                  \
-                     "mov r4, #0\n\tlsl r1, r1, #9\n\t"                                            \
-                     "stmia r0!, {r1, r2, r3, r4}\n\t"                                             \
-                     "stmia r0!, {r1, r2, r3, r4}\n\t"                                             \
-                     "stmia r0!, {r1, r2, r3, r4}"                                                 \
-                     :                                                                             \
-                     : "r"(matrix)                                                                 \
-                     : "r0", "r1", "r2", "r4", "memory")
-
 // The stack and the restart
 //
 // What the tick wait and the soft reset do to the processor itself.

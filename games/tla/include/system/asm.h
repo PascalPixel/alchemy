@@ -87,55 +87,6 @@
                      : "r"(matrix)                                                                 \
                      : "r0", "r1", "r2", "r3", "r4", "memory")
 
-// ASM_MATRIX_UNIT as the system library itself writes it for the current matrix: the same stores,
-// with r3 left off the list of what it destroys.
-#define ASM_MATRIX_UNIT_CURRENT(matrix)                                                            \
-    /* FAKEMATCH(asm): syUnitMatrix's three stmia,                                                 \
-     * applied to the current matrix. */                                                           \
-    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"              \
-                     "mov r3, #0\n\tmov r4, #0\n\t"                                                \
-                     "stmia r0!, {r1, r2, r3, r4}\n\t"                                             \
-                     "stmia r0!, {r1, r2, r3, r4}\n\t"                                             \
-                     "stmia r0!, {r1, r2, r3, r4}"                                                 \
-                     :                                                                             \
-                     : "r"(matrix)                                                                 \
-                     : "r0", "r1", "r2", "r4", "memory")
-
-// Block copies
-//
-// A few words copied with one load and one store, where the compiler's own block move stops at
-// three.
-
-// Copies two words with one block load and store.
-#define ASM_COPY_WORDS_2(source, destination)                                                      \
-    /* FAKEMATCH(asm): ldmia and stmia of two registers                                            \
-     * from r0 to r1 with scratch from r2 up, in the shape of syDMAXCopy:                          \
-     * agscc's block moves leave r0 and r1 to the allocator. */                                    \
-    __asm__ volatile("ldmia %0!, {r2, r3}\n\tstmia %1!, {r2, r3}"                                  \
-                     : "+r"(source), "+r"(destination)                                             \
-                     :                                                                             \
-                     : "r2", "r3", "memory")
-
-// Copies three words with one block load and store.
-#define ASM_COPY_WORDS_3(source, destination)                                                      \
-    /* FAKEMATCH(asm): ldmia and stmia of three registers                                          \
-     * from r0 to r1 with scratch from r2 up, in the shape of syDMAXCopy:                          \
-     * agscc's block moves leave r0 and r1 to the allocator. */                                    \
-    __asm__ volatile("ldmia %0!, {r2, r3, r4}\n\tstmia %1!, {r2, r3, r4}"                          \
-                     : "+r"(source), "+r"(destination)                                             \
-                     :                                                                             \
-                     : "r2", "r3", "r4", "memory")
-
-// Copies four words with one block load and store.
-#define ASM_COPY_WORDS_4(source, destination)                                                      \
-    /* FAKEMATCH(asm): ldmia and stmia of four registers:                                          \
-     * agscc's block moves stop at three, so a 16-byte struct copy compiles to                     \
-     * 12 and 4. */                                                                                \
-    __asm__ volatile("ldmia %0!, {r2, r3, r4, r5}\n\tstmia %1!, {r2, r3, r4, r5}"                  \
-                     : "+r"(source), "+r"(destination)                                             \
-                     :                                                                             \
-                     : "r2", "r3", "r4", "r5", "memory")
-
 // The stack and the restart
 //
 // The soft reset's jump to the cartridge's start.

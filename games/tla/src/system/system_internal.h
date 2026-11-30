@@ -28,10 +28,22 @@ static inline Sint32 sySerialAddErrorFlag(Sint32 status)
     return status;
 }
 
-// Resets the current matrix to the unit matrix.
+// Resets the current matrix to the unit matrix: syMatrixStoreUnit's stores, with CurrentMatrix's
+// address in r3, which the stores then set to 0. syMatrixStoreUnit itself cannot be used here:
+// with r3 on its list of what it destroys the address goes to r5, which then needs saving.
 static __inline__ void syUnitMatrixCurrentInline(void)
 {
-    ASM_MATRIX_UNIT_CURRENT(CurrentMatrix);
+    ASM_REGISTER(FIXED *current, "r3") = CurrentMatrix;
+
+    /* FAKEMATCH(asm): three stmia no C store or copy compiles to. */
+    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tlsl r1, r1, #9\n\tmov r2, #0\n\t"
+                     "mov r3, #0\n\tmov r4, #0\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}"
+                     : "+r"(current)
+                     :
+                     : "r0", "r1", "r2", "r4", "memory");
 }
 
 #endif

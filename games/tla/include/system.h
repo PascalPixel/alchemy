@@ -415,6 +415,37 @@ syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel
     ASM_DMA_STORE(srcReg, count, dma, destReg);
 }
 
+// Copies `count` words, a constant from 2 to 4, from `source` to `destination` with one block load
+// and store: the pointers in r0 and r1, as syDMAXCopy takes them, and the words in r2 up.
+static __inline__ void
+syCopyWords(volatile void *destination, const volatile void *source, Sint32 count)
+{
+    ASM_REGISTER(const volatile void *from, "r0") = source;
+    ASM_REGISTER(volatile void *to, "r1")         = destination;
+
+    if (count == 2)
+        /* FAKEMATCH(asm): ldmia and stmia of two registers from r0 to r1 with scratch from r2
+         * up: agscc's block moves leave r0 and r1 to the allocator. */
+        __asm__ volatile("ldmia %0!, {r2, r3}\n\tstmia %1!, {r2, r3}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "memory");
+    else if (count == 3)
+        /* FAKEMATCH(asm): ldmia and stmia of three registers from r0 to r1 with scratch from r2
+         * up: agscc's block moves leave r0 and r1 to the allocator. */
+        __asm__ volatile("ldmia %0!, {r2, r3, r4}\n\tstmia %1!, {r2, r3, r4}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "r4", "memory");
+    else
+        /* FAKEMATCH(asm): ldmia and stmia of four registers: agscc's block moves stop at three,
+         * so a 16-byte struct copy compiles to 12 and 4. */
+        __asm__ volatile("ldmia %0!, {r2, r3, r4, r5}\n\tstmia %1!, {r2, r3, r4, r5}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "r4", "r5", "memory");
+}
+
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU load display and the
 // VBlank flags, which sySynch() (system/system_frame.c) and the VBlank handler share. Stops the
 // sound DMA and its timer.

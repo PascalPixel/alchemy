@@ -362,14 +362,6 @@ void syInputUpdateKeyRepeatAndDirection(void)
     IO_WRITE16(held, &PerWork.prevData);
 }
 
-// Copies 16 bytes from `src` to `dest` with one four-register load and store.
-static __inline__ void Copy16Bytes(const void *src, volatile void *dest)
-{
-    ASM_REGISTER(const void *srcReg, "r0")     = src;
-    ASM_REGISTER(volatile void *destReg, "r1") = dest;
-    ASM_COPY_WORDS_4(srcReg, destReg);
-}
-
 // The VBlank interrupt handler, installed by syInit.
 void syVBlankHandler(void)
 {
@@ -394,7 +386,7 @@ void syVBlankHandler(void)
         if (OamUsageWork.used != 0)
             syDMAXCopy(
                 RamHeapSlots->frameScratch, OAM, DMA_COPY_WORDS(0) + OamUsageWork.used, REG_DMA3);
-        Copy16Bytes(BgScrollWork, REG_BG0HOFS);
+        syCopyWords(REG_BG0HOFS, BgScrollWork, 4);
         syIOWriteQueueFlushPending();
     }
     // The hook runs once: it is cleared before it is called.

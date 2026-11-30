@@ -345,7 +345,7 @@ Sint32 scGabombaStatueFlashCog(ACTOR *actor)
     return 1;
 }
 
-// A room's ropes, by the index the rope functions take; the room of the flashing cog has two.
+// A room's ropes, by the index the rope functions take; the lower cogs room has two.
 enum
 {
     FIRST_ROPE,
@@ -628,7 +628,7 @@ enum
 // Whether a and b are at most limit apart.
 #define DIFF_WITHIN(a, b, limit) ((a) - (b) >= 0 ? (a) - (b) <= (limit) : (b) - (a) <= (limit))
 
-// Lash on the rope by the cogs in the north-west of the room of the flashing cog, between the posts
+// Lash on the rope by the cogs in the north-west of the lower cogs room, between the posts
 // at metatiles (18, 5) and (20, 5), ties it to a tooth of the blue cog. As it pulls taut the tooth
 // rocks to a halt, and every cog in the room stops, so Felix can cross them to the ladder on the
 // east side.
@@ -1131,7 +1131,7 @@ void scGabombaStatueReleaseCharges(void)
     scGabombaStatueSendCharge(
         ACTOR_CHARGE_C, SPRITE_COLOR_RED_TINT, ACTOR_RED_ORB_STATUE, DEGtoANG(90));
     scGabombaStatueSendCharge(
-        ACTOR_CHARGE_D, SPRITE_COLOR_RED_TINT, ACTOR_RED_ORB_STATUE, TRIG_TURN * 3 / 4);
+        ACTOR_CHARGE_D, SPRITE_COLOR_RED_TINT, ACTOR_RED_ORB_STATUE, DEGtoANG(270));
 }
 
 // The offering's clock has run out: Akafubu offers the jewel below ("O Great Gabomba! Please accept
@@ -1308,15 +1308,13 @@ DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD(
         scGabombaStatueClimbDownLadder(holeX, holeZ);                                              \
     }
 
-// Felix climbs down the ladder in the north of the room of the rope, the stakes and the flashing
-// cog, at metatile (29, 12), back to the room of corridors below, when he walks into it from any
-// side.
+// Felix climbs down the ladder in the north of the lower cogs room, at metatile (29, 12), back to
+// the corridors room below, when he walks into it from any side.
 DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD_FOUR(
     scGabombaStatueClimbDownLowerCogsLadder, 29, 11, 13, 12, 28, 30, 472, 196)
 
 // Felix climbs down the ladder in the north-east of Steel's room, at metatile (33, 7), to the
-// north-east of the room of the rope and the flashing cog below, when he walks into it from the
-// west or the south.
+// north-east of the lower cogs room below, when he walks into it from the west or the south.
 void scGabombaStatueClimbDownSteelNortheastLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1336,7 +1334,7 @@ void scGabombaStatueClimbDownSteelNortheastLadder(void)
 }
 
 // Felix climbs down the ladder in the west of Steel's room, at metatile (6, 13), to the west of the
-// room of the rope and the flashing cog below, when he walks into it from any side.
+// lower cogs room below, when he walks into it from any side.
 void scGabombaStatueClimbDownSteelWestLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1361,8 +1359,7 @@ void scGabombaStatueClimbDownSteelWestLadder(void)
 }
 
 // Felix climbs down the ladder in the east of Steel's room, at metatile (42, 13), to the east of
-// the room of the rope and the flashing cog below, when he walks into it from the north, the west
-// or the south.
+// the lower cogs room below, when he walks into it from the north, the west or the south.
 void scGabombaStatueClimbDownSteelEastLadder(void)
 {
     ACTOR *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -1417,8 +1414,8 @@ void scGabombaStatueClimbDownMouseEastLadder(void)
     scGabombaStatueClimbDownLadder(680, 146);
 }
 
-// Felix climbs down the ladder in the middle of the room below the small idol's chamber, at
-// metatile (27, 18), back to the mouse's room, when he walks into it from any side.
+// Felix climbs down the ladder in the middle of the upper cogs room, below the small idol's
+// chamber, at metatile (27, 18), back to the mouse's room, when he walks into it from any side.
 DEFINE_GABOMBA_STATUE_STEP_WHEN_HELD_FOUR(
     scGabombaStatueClimbDownUpperCogsLadder, 27, 17, 19, 18, 26, 28, 440, 288)
 
@@ -1493,20 +1490,20 @@ void scGabombaStatuePinionsThrowLeaderSouth(void)
     fdScriptEnd();
 }
 
-// Walking into the gap between the pinions in the north of the room of the flashing cog, metatile
-// (23, 9), Felix is pulled through them to the south.
+// Walking into the gap between the pinions in the north of the lower cogs room, metatile (23, 9),
+// Felix is pulled through them to the south.
 DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueLowerCogsPinionsCarryLeaderSouth, 376, 200)
 
-// Once the cogs turn the other way, the pinions in the south of the room of the flashing cog,
-// metatile (24, 22), pull Felix through them to the north.
+// Once the cogs turn the other way, the pinions in the south of the lower cogs room, metatile
+// (24, 22), pull Felix through them to the north.
 DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueLowerCogsPinionsCarryLeaderNorth, 376, 136)
 
-// Walking into the gap between the pinions in the room below the small idol's chamber, metatile
-// (27, 12), Felix is pulled through them to the south.
+// Walking into the gap between the pinions in the upper cogs room, metatile (27, 12), Felix is
+// pulled through them to the south.
 DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueUpperCogsPinionsCarryLeaderSouth, 440, 248)
 
-// Once the cogs turn the other way, the pinions east of the first in the room below the small
-// idol's chamber, metatile (35, 13), pull Felix through them to the north.
+// Once the cogs turn the other way, the pinions east of the first in the upper cogs room, metatile
+// (35, 13), pull Felix through them to the north.
 DEFINE_GABOMBA_STATUE_WALK_LEADER_TO(scGabombaStatueUpperCogsPinionsCarryLeaderNorth, 440, 184)
 
 // Draws the room's ladder-top blocks, or hides them.
@@ -1539,9 +1536,9 @@ void scGabombaStatueHideLadderTopBlocks(void)
 // Pound on one of the two stakes either side of the flashing cog in the south of its room,
 // metatiles (20, 30) and (24, 30), drives it into the floor. Once both are down, the cogs turn the
 // other way.
-void scGabombaStatuePoundStake(Sint32 landed, Sint32 frame)
+void scGabombaStatuePoundStake(Sint32 landed, Sint32 tick)
 {
-    fdPoundSinkTarget(GabombaStatueStakes, landed, frame);
+    fdPoundSinkTarget(GabombaStatueStakes, landed, tick);
     if (fdScriptGetFlag(FLAG_GABOMBA_FIRST_STAKE_POUNDED)
         && fdScriptGetFlag(FLAG_GABOMBA_SECOND_STAKE_POUNDED))
         FieldStateWork->raisedCue = RAISED_COGS_TURN_BACK;
@@ -1751,7 +1748,7 @@ void scGabombaStatueDrawCogMetatiles(void)
     Uint32    *shapesA = (Uint32 *)map->layers[0].metatiles;
     Uint32    *shapesB = (Uint32 *)map->layers[1].metatiles;
     ACTOR     *actor;
-    Sint16    *ticks;
+    Sint16    *animationId;
     Uint32    *word;
     Uint32     i;
     Sint32     x, z, metatile, found;
@@ -1767,13 +1764,13 @@ void scGabombaStatueDrawCogMetatiles(void)
             continue;
         if (actor->spriteStorageKind != ACTOR_SPRITE_ONE)
             continue;
-        ticks = (Sint16 *)((SPR *)actor->sprite)->entries[0];
-        if (ticks == 0)
+        animationId = (Sint16 *)((SPR *)actor->sprite)->entries[0];
+        if (animationId == 0)
             continue;
         found = 0;
         x     = FIELD_METATILE(actor->x.fixed);
         z     = FIELD_METATILE(actor->z.fixed);
-        switch (*ticks)
+        switch (*animationId)
         {
             case SPRITE_GREEN_COG:
                 metatile          = x + (z << 7);
@@ -2051,7 +2048,8 @@ void scGabombaStatueLandFromFall(void)
                            velocity[0],
                            velocity[1],
                            velocity[2],
-                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE | 1,
+                           EFFECT_USE_UPDATE | EFFECT_USE_START_SCALE | EFFECT_USE_PALETTE
+                               | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
     fdScriptPlaySound(SE_THUMP);
@@ -2516,6 +2514,10 @@ Sint32 scInit(void)
     }
     else if (scene == SCENE_GABOMBA_STATUE_LOWER_COGS)
     {
+        // Where the party can walk around the first rope's posts, metatiles (15, 4) to (22, 6), is
+        // taken from the map's copy at row 68.
+        // XXX: what the copy changes there; the map's metatile behaviors at rows 4 to 6 beside
+        // those at rows 68 to 70 would settle it.
         fdMapGridCopyMetatileAttributes(15, 68, 8, 3, 15, 4);
         scGabombaStatueInitLowerCogs();
     }
@@ -2632,8 +2634,6 @@ Sint32 scGabombaStatueGetPuzzleSeed(void)
         sum += leader->name[i];
     return sum & (ARRAY_COUNT(GabombaStatueChannelSeeds) - 1);
 }
-
-void scGabombaStatueCheckOfferingClock();
 
 // Sets up the eyes room: its orb statues, its charges and the channel.
 void scGabombaStatueInitEyes(void)
@@ -2845,8 +2845,7 @@ Sint32 scGabombaStatueLayChannel(Sint32 seed)
 {
     SCENE_STATE     *state = &SceneStateWork;
     // n first gathers the results of the paths laid, nonzero when one of them fails, then counts
-    // the four crossings loosened: the routine keeps both in one local, and two separate ones lay
-    // it out otherwise.
+    // the four crossings loosened.
     Sint32           row, column, n, blueShared, redShared, crossed, tries, blocksLeft, westward;
     Sint32           piece, paths;
     PUZZLE_METATILE *metatile;
@@ -3164,12 +3163,12 @@ Sint32       scGabombaStatueLayPath(Sint32 startX,
         tries = 0;
         while (1)
         {
-            Uint32 value;
+            Uint32 roll;
             if (++tries <= PATH_TRIES_PER_STEP)
             {
-                value   = syRandom();
+                roll    = syRandom();
                 heading = direction;
-                if (value >= PATH_KEEP_HEADING_CHANCE)
+                if (roll >= PATH_KEEP_HEADING_CHANCE)
                     heading = syRandomBelow(4);
                 tried = GabombaStatuePathTried[step];
                 if ((tried >> heading) & one)
@@ -3247,27 +3246,26 @@ extern Uint8 GabombaStatueTurnedPieces[];
 // the piece already there.
 Sint32       scGabombaStatuePickPiece(Sint32 enter, Sint32 leave, Sint32 existing)
 {
-    Sint32 value = GabombaStatuePieceTable[enter * 4 + leave];
+    Sint32 piece = GabombaStatuePieceTable[enter * 4 + leave];
 
-    if (existing == PIECE_EAST_WEST && value == PIECE_NORTH_SOUTH)
-        value = PIECE_CROSSING;
-    if (existing == PIECE_NORTH_SOUTH && value == PIECE_EAST_WEST)
-        value = PIECE_CROSSING;
-    if (existing == PIECE_EAST_SOUTH && value == PIECE_WEST_NORTH)
-        value = PIECE_EAST_SOUTH_AND_WEST_NORTH;
-    if (existing == PIECE_WEST_NORTH && value == PIECE_EAST_SOUTH)
-        value = PIECE_EAST_SOUTH_AND_WEST_NORTH;
-    if (existing == PIECE_NORTH_EAST && value == PIECE_SOUTH_WEST)
-        value = PIECE_SOUTH_WEST_AND_NORTH_EAST;
-    if (existing == PIECE_SOUTH_WEST && value == PIECE_NORTH_EAST)
-        value = PIECE_SOUTH_WEST_AND_NORTH_EAST;
-    return value;
+    if (existing == PIECE_EAST_WEST && piece == PIECE_NORTH_SOUTH)
+        piece = PIECE_CROSSING;
+    if (existing == PIECE_NORTH_SOUTH && piece == PIECE_EAST_WEST)
+        piece = PIECE_CROSSING;
+    if (existing == PIECE_EAST_SOUTH && piece == PIECE_WEST_NORTH)
+        piece = PIECE_EAST_SOUTH_AND_WEST_NORTH;
+    if (existing == PIECE_WEST_NORTH && piece == PIECE_EAST_SOUTH)
+        piece = PIECE_EAST_SOUTH_AND_WEST_NORTH;
+    if (existing == PIECE_NORTH_EAST && piece == PIECE_SOUTH_WEST)
+        piece = PIECE_SOUTH_WEST_AND_NORTH_EAST;
+    if (existing == PIECE_SOUTH_WEST && piece == PIECE_NORTH_EAST)
+        piece = PIECE_SOUTH_WEST_AND_NORTH_EAST;
+    return piece;
 }
 
 // Puts piece kind, with the paths state, at channel metatile (x, z).
 void scGabombaStatueWritePiece(Sint32 x, Sint32 z, Sint32 kind, Sint32 state)
 {
-
     SceneStateWork.metatiles[z][x].kind  = kind;
     SceneStateWork.metatiles[z][x].state = state;
 }
@@ -3331,18 +3329,17 @@ void scGabombaStatueSetBlocksRaised(Sint32 id, Sint32 raised)
 // Turns the block at channel metatile (x, z) a quarter turn, and returns its new piece.
 Sint32 scGabombaStatueTurnBlockPiece(Sint32 x, Sint32 z, Sint32 direction)
 {
-
     SceneStateWork.metatiles[z][x].kind =
         GabombaStatueTurnedPieces[SceneStateWork.metatiles[z][x].kind * 2 + direction];
     return SceneStateWork.metatiles[z][x].kind;
 }
 
 // A step of the Pound on the eyes room's stake: it sinks, and as it ends the blocks rise.
-void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 frame)
+void scGabombaStatueRaiseBlocks(Sint32 landed, Sint32 tick)
 {
     ACTOR *actor = fdActorGet(ACTOR_EYES_STAKE);
 
-    if (frame < POUND_LAND_TICK)
+    if (tick < POUND_LAND_TICK)
         actor->scaleY += -toFIXED(31) / 256;
     if (landed == POUND_STAGE_LANDED)
     {
@@ -3584,7 +3581,7 @@ void scGabombaStatueDrawRaisedBlocks(void)
             *p   = (tile + (kind << 3)) | OBJ_PRIORITY(2);
             if (state->blocksAngle != 0)
             {
-                oam->affineMode = 1;
+                oam->affineMode = OAM_AFFINE_ON;
                 oam->matrix     = affine;
             }
             syOAMAddSpriteAtDepthClamped(oam, depth);
@@ -3709,7 +3706,7 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
                 heading = HEADING_WEST;
                 x       = x + cosine - toFIXED(8);
                 z       = z - sine + toFIXED(8);
-                angle   = TRIG_TURN * 3 / 4 - arc;
+                angle   = DEGtoANG(270) - arc;
                 break;
             case CHARGE_STEP(HEADING_EAST, PIECE_WEST_NORTH):
             case CHARGE_STEP(HEADING_EAST, PIECE_EAST_SOUTH_AND_WEST_NORTH):
@@ -3757,7 +3754,7 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
                 heading = HEADING_EAST;
                 x       = x - cosine + toFIXED(8);
                 z       = z - sine + toFIXED(8);
-                angle   = arc + TRIG_TURN * 3 / 4;
+                angle   = arc + DEGtoANG(270);
                 break;
             case CHARGE_STEP(HEADING_EAST, PIECE_SOCKET) : heading = row = column = 0; break;
             case CHARGE_STEP(HEADING_SOUTH, PIECE_SOCKET): heading = row = column = 0; break;
@@ -4060,8 +4057,7 @@ void scGabombaStatueDrawClock(void)
     CLOCK_WORK      *clock = CLOCK_STATE;
     Uint8           *digit = clock->timeShown;
     // First the sprite sheet of digits and the place each picture is copied to; then, below, the
-    // time a second ago and the time now, digit by digit. Separate locals lay the routine out
-    // otherwise.
+    // time a second ago and the time now, digit by digit.
     Uint8           *old   = clock->tiles;
     Uint8           *now   = clock->digits;
     Uint32           tile  = VramCacheEntries[clock->tileEntry].offset >> 5;
@@ -4104,7 +4100,7 @@ void scGabombaStatueDrawClock(void)
         *p++            = 0;
         *p++            = OBJ_X(i * 16) | OBJ_SIZE_8X16;
         *p              = tile | OBJ_PRIORITY(1);
-        oam->affineMode = 3;
+        oam->affineMode = OAM_AFFINE_DOUBLE_SIZE;
         if (*old++ != *now++ || i == 2)
             oam->matrix = scaled;
         else

@@ -42,6 +42,9 @@ void mnCursorStep(void)
     mnCursorAdvance(&((SHOP_STATE *)RamHeapSlots->menuState)->cursor);
 }
 
+// The bytes of a shop icon: a 16x16 sprite, four tiles of 4 bits a pixel.
+#define SHOP_ICON_BYTES (4 * TILE_SIZE_4BPP)
+
 // Allocates and clears the shop's state in the menu's heap slot, lists the party, loads the six
 // cursor icons into the VRAM cache, starts the cursor's event and readies the item icon grid. Every
 // counter opens with it: mnShopRun, the inn, the sanctum, the forge and the item picker. The block,
@@ -58,28 +61,29 @@ void mnShopInitState(void)
     shop->cursorFrame      = SHOP_CURSOR_ENTER_TICKS;
     shop->partyMemberCount = gmPartyListMembersStub(shop->partyMemberIds);
     mnPaletteLoadIconsIntoHighlightStub();
-    // Each icon is 128 bytes: four tiles of 4 bits a pixel, a 16x16 sprite
     resourceSlot     = syVRAMCacheFindFreeEntry();
     shop->cursorIcon = resourceSlot;
-    mnVRAMBlockLoadResource(resourceSlot, 128, RESOURCE_UI_ICON_TILES);
+    mnVRAMBlockLoadResource(resourceSlot, SHOP_ICON_BYTES, RESOURCE_UI_ICON_TILES);
     resourceSlot       = syVRAMCacheFindFreeEntry();
     shop->prevPageIcon = resourceSlot;
-    mnVRAMBlockLoadResource(resourceSlot, 128, RESOURCE_SHOP_UP_ARROW_TILES);
+    mnVRAMBlockLoadResource(resourceSlot, SHOP_ICON_BYTES, RESOURCE_SHOP_UP_ARROW_TILES);
     resourceSlot       = syVRAMCacheFindFreeEntry();
     shop->nextPageIcon = resourceSlot;
-    mnVRAMBlockLoadResource(resourceSlot, 128, RESOURCE_SHOP_DOWN_ARROW_TILES);
+    mnVRAMBlockLoadResource(resourceSlot, SHOP_ICON_BYTES, RESOURCE_SHOP_DOWN_ARROW_TILES);
     resourceSlot  = syVRAMCacheFindFreeEntry();
     shop->gemIcon = resourceSlot;
-    mnVRAMBlockLoadResource(resourceSlot, 128, RESOURCE_SHOP_GEM_TILES);
+    mnVRAMBlockLoadResource(resourceSlot, SHOP_ICON_BYTES, RESOURCE_SHOP_GEM_TILES);
     resourceSlot       = syVRAMCacheFindFreeEntry();
     shop->statDownIcon = resourceSlot;
-    mnVRAMBlockLoadResource(resourceSlot, 128, RESOURCE_MENU_SMALL_DOWN_ARROW_TILES);
+    mnVRAMBlockLoadResource(resourceSlot, SHOP_ICON_BYTES, RESOURCE_MENU_SMALL_DOWN_ARROW_TILES);
     resourceSlot     = syVRAMCacheFindFreeEntry();
     shop->statUpIcon = resourceSlot;
-    mnVRAMBlockLoadResource(resourceSlot, 128, RESOURCE_MENU_ARROW_TILES);
+    mnVRAMBlockLoadResource(resourceSlot, SHOP_ICON_BYTES, RESOURCE_MENU_ARROW_TILES);
     sySetEvent(mnCursorStep, EVENT_PASS_TICK);
     mnItemIconGridInit();
 }
+
+#undef SHOP_ICON_BYTES
 
 // Releases the item icon grid, stops the cursor event, frees the six cursor icons and the shop's
 // state. Every counter closes with it.
@@ -128,7 +132,7 @@ Sint32 mnShopRun(Sint32 stockRow, Sint32 keeperId)
     anchor->depth  = OAM_DEPTH_FRONT;
     anchor->motion = WINDOW_SPRITE_MOTION_STILL;
     anchor->kind   = WINDOW_SPRITE_PLAIN;
-    // The hand waits off the left edge until a screen places it
+    // The hand waits off the left edge until a screen places it.
     mnCursorSetPosImmediate(&shop->cursor, -32, 112);
     shop->cursor.anchor = anchor;
     mnShopShowKeeperMessage((Sint32)MsgWeaponShopWelcome);

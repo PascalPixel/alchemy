@@ -9,11 +9,11 @@
 // Typed as a script that returns a value, though it returns none.
 Sint32 KNOCK_BACK(void)
 {
-    MAIN_ROUTINE_STATE *main = &MainRoutineStateWork;
+    MAIN_ROUTINE_STATE *routine = &MainRoutineStateWork;
     FLAME_HIT_STATE    *state;
     VECTOR3             pos;
 
-    if (main->movementMode == LEADER_MOVEMENT_WALK)
+    if (routine->movementMode == LEADER_MOVEMENT_WALK)
     {
         ACTOR *actor;
 
@@ -24,7 +24,7 @@ Sint32 KNOCK_BACK(void)
         // change it makes.
         ((Sint32 (*)())KNOCK_BACK_TAKE_DAMAGE)(-FALL_DAMAGE, 0);
 #endif
-        actor = fdActorGet(main->leaderActorId);
+        actor = fdActorGet(routine->leaderActorId);
         state = FLAME_THROWERS_STATE;
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
@@ -129,7 +129,7 @@ Sint32 KNOCK_BACK(void)
     // UB: state is set only when renderMode is 0; otherwise the store goes through whatever its
     // register holds.
 #if FIX_UNINITIALIZED_READ
-    if (main->movementMode == LEADER_MOVEMENT_WALK)
+    if (routine->movementMode == LEADER_MOVEMENT_WALK)
 #endif
         state->active = 0;
 }

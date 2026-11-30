@@ -24,8 +24,8 @@ void gmPartyTakeFallDamage(void)
     fdActorSetAttachedEffect(leader, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     for (i = 0; i < count; i++)
     {
-        MAIN_ROUTINE_STATE *main = &MainRoutineStateWork;
-        UNIT               *unit = gmUnitGet(main->party[i]);
+        MAIN_ROUTINE_STATE *routine = &MainRoutineStateWork;
+        UNIT               *unit    = gmUnitGet(routine->party[i]);
 
         if (unit->hp > 0)
         {
@@ -33,7 +33,7 @@ void gmPartyTakeFallDamage(void)
         }
         else if (hp[i] != 0)
         {
-            state->fallenOwners[(Sint16)state->fallenCount++] = main->party[i];
+            state->fallenOwners[(Sint16)state->fallenCount++] = routine->party[i];
             state->raisedCue                                  = FIELD_RAISED_CUE_PARTY_FELL;
             unit->poison                                      = 0;
         }

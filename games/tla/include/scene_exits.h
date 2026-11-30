@@ -113,7 +113,8 @@ enum
     // From Idejima at the prologue's end: Venus Lighthouse is lit and falls, and the earthquake
     // breaks Idejima away with Jenna, Kraden and Alex on it.
     WORLD_MAP_VENUS_COLLAPSE                      = 64,
-    // Idejima drifts north, and a tidal wave rises behind it and carries it away.
+    // Once land comes in sight from Idejima (IDEJIMA_TO_WORLD_MAP_NORTHEAST): Idejima drifts north
+    // of the continent, and a tidal wave rises behind it and carries it away.
     WORLD_MAP_DRIFT_NORTH                         = 65,
     // The view of Air's Rock from Alhafra's manor, where the man gazing at it sends the party.
     WORLD_MAP_ALHAFRA_MANOR_VIEW                  = 67,
@@ -211,6 +212,8 @@ enum
     WORLD_MAP_TO_NORTHERN_REACHES_NORTH         = 61,
     WORLD_MAP_TO_PROX_SOUTH_GATE                = 62,
     WORLD_MAP_TO_PROX_NORTH                     = 63,
+    // As the tidal wave carries Idejima away (scWorldMapDriftNorthOfContinent): to
+    // IDEJIMA_FROM_WORLD_MAP_SOUTH, where Felix wakes on the island run aground.
     WORLD_MAP_TO_IDEJIMA_NORTHEAST              = 65,
     // Once the ship reaches its berth (scWorldMapSailToShipDeck): to
     // LEMURIAN_SHIP_TILLER_TALK.
@@ -316,7 +319,10 @@ enum
 // SceneIdIdejima's entrances.
 enum
 {
+    // Where Felix wakes on the grass once the tidal wave has run the island aground near Daila; no
+    // door of the World Map leads here, only WORLD_MAP_TO_IDEJIMA_NORTHEAST at the wave's end.
     IDEJIMA_FROM_WORLD_MAP_SOUTH     = 2,
+    // Back onto the island from the World Map, at its west edge.
     IDEJIMA_FROM_WORLD_MAP_SOUTHWEST = 4,
     // From the Gateway Cave, in the prologue (GATEWAY_CAVE_TO_IDEJIMA).
     IDEJIMA_FROM_GATEWAY_CAVE        = 11,
@@ -333,7 +339,11 @@ enum
     // Once Jenna, Kraden and Alex wonder why the beacon is not yet lit: to
     // WORLD_MAP_VENUS_COLLAPSE.
     IDEJIMA_TO_WORLD_MAP_VENUS_COLLAPSE = 11,
+    // Once Alex has found Felix and Sheba washed up (scIdejimaFindFelixAndSheba): to
+    // TITLE_FROM_IDEJIMA.
     IDEJIMA_TO_TITLE                    = 12,
+    // Once Kraden sees the land is "a new continent!" (scIdejimaRideTheTidalWave): to
+    // WORLD_MAP_DRIFT_NORTH.
     IDEJIMA_TO_WORLD_MAP_NORTHEAST      = 13,
 };
 
@@ -2293,7 +2303,9 @@ enum
     KIBOMBO_CEREMONY_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_WEST_B = 10,
 };
 
-// SceneIdKibomboStatueGroundsCeremony's entrances.
+// SceneIdKibomboStatueGroundsCeremony's entrances. From 10 on they are the steps of the offering to
+// the Great Gabomba, which cuts between the grounds, the statue's eyes room and its face: each
+// plays its step on arrival (scKibomboInitStatueGroundsCeremony), and none is a door.
 enum
 {
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_KIBOMBO_CEREMONY_EAST             = 1,
@@ -2301,12 +2313,19 @@ enum
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_ENTRANCE           = 3,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_SOUTH = 4,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_KIBOMBO_CEREMONY_WEST_B           = 5,
+    // After the first look at the face: Akafubu presents the Black Crystal to the Great Gabomba.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_A       = 10,
+    // After the charges stick in the broken channel: the statue stays silent.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_B       = 11,
+    // After Kraden sees how the statue works: Akafubu feels the witch doctor's power.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_SOUTH         = 12,
+    // The mended channel's offering when no charge reaches the statue: still nothing.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_CHAMBER_IDOL_NORTH = 13,
+    // When the blue charge arrives first: the Great Gabomba has seen the jewel.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_D       = 14,
+    // When the red charge arrives first: its eyes flash and embers rise from its fire.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_E       = 15,
+    // When both charges arrive together, after the face's eyes open: its tongue takes the gift.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_FACE_EAST_A        = 16,
 };
 
@@ -2318,9 +2337,14 @@ enum
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_ENTRANCE           = 3,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_CHAMBER_IDOL_SOUTH = 4,
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_KIBOMBO_CEREMONY_WEST_B           = 5,
+    // The offering's steps back into the statue, none of them a door. Once the Black Crystal is
+    // presented: the party watches the charges stick.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_A       = 10,
+    // Once the statue stays silent: Kraden sees how it works.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_B       = 11,
+    // Back to the eyes room, by its door from the idol's chamber, after any other step.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_SOUTH         = 12,
+    // Once the gift is taken: into the idol's chamber, where Piers asks where the orb went.
     KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_CHAMBER_IDOL_NORTH = 13,
 };
 
@@ -2438,6 +2462,8 @@ enum
 enum
 {
     GABOMBA_STATUE_EYES_FROM_GABOMBA_STATUE_CHAMBER_IDOL_EAST          = 1,
+    // The offering's steps, played on arrival (scGabombaStatueWatchTheChargesStick, then
+    // scGabombaStatueSeeHowItWorks); neither is a door.
     GABOMBA_STATUE_EYES_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_A   = 2,
     GABOMBA_STATUE_EYES_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_A = 3,
 };
@@ -2446,14 +2472,22 @@ enum
 enum
 {
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_EAST          = 1,
+    // From 10 on, the offering's steps out of the eyes room, none of them a door. This one's row
+    // leads where 17's does, to the face as it answers; no script here requests it by name.
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_A              = 10,
+    // Once Akafubu calls "Focus your energies!": the first look at the Great Gabomba's face.
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_B                = 11,
+    // Once the charges stick in the broken channel.
     GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_B_B = 12,
+    // Once the party agrees to mend the channel.
     GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_SOUTH     = 13,
+    // The mended channel's offering (scGabombaStatueHearTheOffering), by how the two charges
+    // reach the statue: neither, the blue first, the red first, or both together.
     GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_C   = 14,
     GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_D   = 15,
     GABOMBA_STATUE_EYES_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH_E   = 16,
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_A_B              = 17,
+    // Once the party has told Akafubu how it mended the channel.
     GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST          = 18,
 };
 
@@ -2500,7 +2534,9 @@ enum
     GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_TO_KIBOMBO_HOUSES                = 3,
 };
 
-// SceneIdGabombaStatueFace's entrances.
+// SceneIdGabombaStatueFace's entrances: the close views of the Great Gabomba's face during the
+// offering, A as it answers (scKibomboStatueFlashes) and B the first look (scKibomboGazeAtStatue).
+// Each leaves by its exit of the same letter, back to the grounds' next step.
 enum
 {
     GABOMBA_STATUE_FACE_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_A = 10,
@@ -5278,6 +5314,7 @@ enum
     PROX_HOUSES_FROM_PROX_SOUTHWEST        = 8,
     PROX_HOUSES_FROM_PROX_CAVE_HOMES_SOUTH = 9,
     PROX_HOUSES_FROM_PROX_EAST_A           = 10,
+    // Once the Mars beacon is lit: Puelle and the elder thank Felix, Isaac and Kraden for it.
     PROX_HOUSES_FROM_MARS_LIGHTHOUSE_AERIE = 20,
 };
 
@@ -5694,7 +5731,9 @@ enum
 enum
 {
     MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_HALL      = 1,
+    // At the beacon, from the fallen Doom Dragon: Jenna's parents and Kyle lie dying.
     MARS_LIGHTHOUSE_AERIE_FROM_MARS_LIGHTHOUSE_AERIE     = 3,
+    // Back from Imil once the beacon is lit: the Golden Sun begins to rise.
     MARS_LIGHTHOUSE_AERIE_FROM_MERCURY_LIGHTHOUSE_EAST_B = 5,
 };
 
@@ -5702,7 +5741,9 @@ enum
 enum
 {
     MARS_LIGHTHOUSE_AERIE_TO_MARS_LIGHTHOUSE_HALL      = 1,
+    // Once the Mars Star lights the beacon: to Imil, where two children hear the party's voices.
     MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A = 3,
+    // Once the Golden Sun begins to rise: to Prox, where the elder thanks the party.
     MARS_LIGHTHOUSE_AERIE_TO_PROX_HOUSES               = 4,
 };
 
@@ -5909,7 +5950,8 @@ enum
     ANEMOS_INNER_SANCTUM_DULLAHAN_TO_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR = 5,
 };
 
-// SceneIdMercuryLighthouse's entrances.
+// SceneIdMercuryLighthouse's entrances: only the ending's view of Imil as the Mars beacon is lit
+// (scMercuryLighthouseHearVoices), whose one exit leads back to Mars Lighthouse's aerie.
 enum
 {
     MERCURY_LIGHTHOUSE_FROM_MARS_LIGHTHOUSE_AERIE_EAST_A = 2,

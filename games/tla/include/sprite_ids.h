@@ -359,6 +359,8 @@ typedef enum SPR_ID
     SPRITE_ORANGE_PILLAR,
     SPRITE_FLAME_PILLAR,
     SPRITE_LADY_STATUE,
+    // A black 16-pixel square, drawn hidden: something that must stand on the map without showing,
+    // as the Gabomba Statue's hole covers.
     SPRITE_UNSEEN_BLOCK,
     // Obaba's small red salamander.
     SPRITE_SALAMANDER,
@@ -546,6 +548,7 @@ typedef enum SPR_ID
     SPRITE_WORLD_MAP_ATTEKA_INLET,
     SPRITE_CHEST,
     SPRITE_EMOTE,
+    // Shows nothing: an actor that stands for part of the map, as the counter of Loho's inn.
     SPRITE_UNSEEN_MARKER,
     SPRITE_BATTLE_ISAAC,
     SPRITE_WEAPON_ISAAC_SWORD,

@@ -259,7 +259,8 @@ Sint32 mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint
         }
     }
 
-    // Pack each row of eight pixels back into a word of a 4bpp tile.
+    // Pack each row of eight pixels back into a word of a 4bpp tile: glyphCode and bits take the
+    // left and right four pixels' bytes and fold them into nibbles.
     tileCount = (Uint32)(x + 7) >> 3;
     src       = (Uint32 *)canvas;
     dest      = canvas;

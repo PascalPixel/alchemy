@@ -1283,8 +1283,8 @@ void fdLuckyWheelsUpdate(void)
 
 // The title letters fdLuckyWheelsFinishTick bounces in every edition: the Japanese title's eight.
 // The other editions also bounce every letter as fdLuckyWheelsUpdate draws it, so there the first
-// eight move twice a tick and the Spanish title's ninth once. XXX: how the Spanish title's ninth
-// letter bounces beside the others; a recording of a Spanish win would settle it.
+// eight move twice a tick and the Spanish title's ninth once: its last letter falls in and bounces
+// at half the others' pace, each fall taking twice as many ticks, and drops again last.
 #define LUCKY_WHEELS_BOUNCED_LETTERS 8
 
 // The end of Lucky Wheels' tick: while a win shows it bounces the title letters, then restarts the

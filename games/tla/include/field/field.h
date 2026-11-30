@@ -312,7 +312,7 @@ void   fdEncounterSelectBattleMusic(Sint32 row, Sint32 column);
 
 // The Lucky Dice and Super Lucky Dice games, and the Lucky Wheels' sparks.
 extern const Uint8  SuperLuckyDiceFaceTiles[];
-extern const Uint16 LuckyWheelsSparkMetatileOffsets[];
+extern const Uint16 LuckyWheelsSparkPictureOffsets[];
 void                fdSuperLuckyDiceRun(void);
 void                fdCameraResetViewDefaults(void);
 Sint32 fdLuckyDiceScaleRGB555Buffer(Uint16 *src, Uint16 *dest, FIXED scale, Sint32 count);

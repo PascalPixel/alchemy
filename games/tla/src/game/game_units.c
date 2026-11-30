@@ -6,9 +6,6 @@
 #include "window/stubs.h"
 #include "window/window.h"
 
-// The size of GameFlagBytes: 4096 flags, eight to a byte.
-#define GAME_FLAG_BYTE_COUNT 512
-
 // Starts a new game: clears the main routine's state and restarts at the opening.
 void gmRestartQuest(void)
 {
@@ -562,7 +559,7 @@ void gmMainRoutineStateInitDefaults(void)
     DMA_FILL32_CELL(zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, SCENE_STATE_WORDS * 4);
     gmWaitDMA(DMA3);
-    DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_BYTE_COUNT);
+    DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
     // A new game holds no saved actors.
     SceneLocalState[SCENE_STATE_SNAPSHOT_SLOTS] = ACTOR_SNAPSHOT_EMPTY;
     DMA_FILL32_CELL(zero, 0, CharacterUnits, (PIERS + 1) * sizeof(UNIT));

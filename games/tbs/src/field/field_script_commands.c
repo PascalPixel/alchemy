@@ -866,7 +866,7 @@ SCRIPT_DEFINE_OPERAND_ADDRESS(fdActorScriptSetOrCompareSprite, sprite)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSpriteStorageKind, spriteStorageKind, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareMotionFlags, motionFlags, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareArrivalAxis, arrivalAxis, Uint8)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareComparisonResult, conditionResult, Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareConditionResult, conditionResult, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSnapToTarget, snapToTarget, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareCollisionFlags, collisionFlags, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSteeringFlags, steeringFlags, Uint8)
@@ -877,7 +877,7 @@ SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, scriptParameter, Si
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, footprintSide, Sint16)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareWatchedActor, watchedActor)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareUpdateAddress, update)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCounter, sceneCount, Uint8)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCount, sceneCount, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneByte, sceneByte, Uint8)
 
 // Reads the two words after the command (a state value number and a value) and passes operation to

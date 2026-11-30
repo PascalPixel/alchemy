@@ -271,21 +271,20 @@ void *scGetActorPlacements(void)
 }
 
 // Felix casts Burst on the huge block pinning the mast's tip, at the east end of the mast by the
-// dock (metatile (30, 25)), and it is blasted apart. Each small blast (mode 2) throws two chips of
-// rock from it and the great one (mode 3) thirty; as the blasts die down (mode 1) the mast is
-// clear.
+// dock (metatile (30, 25)), and it is blasted apart. Each small blast throws two chips of rock from
+// it and the great one thirty; as the blasts die down the mast is clear.
 void scEasternAlhafraBurstMastBlock(Sint32 mode, Sint32 frame)
 {
     if (frame == 0)
         scEasternAlhafraStartFallingRocks();
-    if (mode == 1)
+    if (mode == BURST_STAGE_DYING_DOWN)
     {
         fdScriptSetFlag(FLAG_ALHAFRA_MAST_CLEARED);
         scEasternAlhafraPlaceClearedDebris();
     }
-    if (mode == 2)
+    if (mode == BURST_STAGE_SMALL_BLAST)
         scRockSpawn(toFIXED(498), toFIXED(16), toFIXED(412), 2);
-    if (mode == 3)
+    if (mode == BURST_STAGE_GREAT_BLAST)
         scRockSpawn(toFIXED(498), toFIXED(16), toFIXED(412), 30);
     if (frame == PSYNERGY_SCRIPT_LAST_TICK)
         scRockEndFalling();
@@ -834,10 +833,9 @@ Sint32 scInit(void)
         // Once the workers have fetched the mayor the ship is gone from the pier: open water, kept
         // on the map outside the room, is copied over it, and the posts, crates and log go too.
         // The first copy covers the ship and its sail; the second the same square amidships in
-        // layer 1, whose cells begin at the map's cell 64 across (its cells 20 to 29 onto 11 to
-        // 20), from 176 to 336 pixels across and 240 to 400 down. The last takes the height of the
-        // pier's cell (10, 24) for the cell east of it, where the ship lay alongside: 40 pixels
-        // drops to the pier's 32 (render probe --cells, the flag set and not).
+        // layer 1, whose metatiles the map numbers from 64 across, from 176 to 336 pixels across
+        // and 240 to 400 down. The last gives the metatile east of the pier's (10, 24),
+        // where the ship lay alongside, the pier's height: 32 pixels where it was 40.
         if (fdScriptGetFlag(FLAG_WORKERS_TOLD_MAYOR) != 0)
         {
             fdMapGridCopyMetatilesLayered(40, 0, 24, 31, 11, 6);
@@ -998,7 +996,6 @@ void scEasternAlhafraPlaceClearedDebris(void)
 // they can do nothing until Zack finishes the canoe.
 void scEasternAlhafraOverhearWorkers(void)
 {
-
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldScriptSetMessageId((Sint32)MsgItSIt);
@@ -1119,7 +1116,6 @@ void scEasternAlhafraOverhearWorkers(void)
     scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     fdScriptEnd();
-    return;
 }
 
 // After Briggs is caught, when Felix crosses the deck from the cabin door (metatiles (14, 26) to
@@ -1127,7 +1123,6 @@ void scEasternAlhafraOverhearWorkers(void)
 // and the party agrees to get to work. It happens once, and not after the mast is clear.
 void scEasternAlhafraAskToHelpWithMast(void)
 {
-
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) == 0)
         return;
     if (fdScriptGetFlag(FLAG_ALHAFRA_MAST_CLEARED) != 0)
@@ -1186,7 +1181,6 @@ void scEasternAlhafraAskToHelpWithMast(void)
 // without Piers, Kraden muses on asking the Madrans for their ship, and the party moves on.
 void scEasternAlhafraAskIfFinished(void)
 {
-
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldScriptSetMessageId((Sint32)MsgAreYouFinished);
@@ -1283,13 +1277,12 @@ void scEasternAlhafraAskIfFinished(void)
     scActorRejoinLeader(ACTOR_SHEBA);
     scActorRejoinLeader(ACTOR_KRADEN);
     fdScriptEnd();
-    return;
 }
 
 extern Uint32 QuestionMarkScript[];
 
-// Pops a "?" bubble up at (x, y, z), tilted by `rotation`, for `ticks`, on sprite priority 1:
-// shared/question_mark_pop.c's bubble as the dock draws it.
+// Pops a "?" bubble up at (x, y, z), tilted by rotation, for the given ticks, as
+// shared/question_mark_pop.c does but on sprite priority 1.
 void          scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
 {
     ACTOR *mark;

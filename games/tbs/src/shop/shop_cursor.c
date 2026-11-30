@@ -150,7 +150,7 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
     if (durationTicks == 0)
         return;
     sprite    = cursor->anchor;
-    ticksDone = ++cursor->frame;
+    ticksDone = ++cursor->elapsed;
     cursorX   = cursor->x + (cursor->targetX - (Sint16)cursor->x) * ticksDone / durationTicks;
     sprite->x = cursorX;
     sprite->sprite.oam.x = cursorX;
@@ -159,8 +159,8 @@ void mnCursorAdvance(MENU_CURSOR *cursor)
     sprite->sprite.oam.y = cursorY;
     if (ticksDone == durationTicks)
     {
-        cursor->ticks = 0;
-        cursor->frame = 0;
+        cursor->ticks   = 0;
+        cursor->elapsed = 0;
     }
 }
 
@@ -230,7 +230,7 @@ void mnCursorSet(MENU_CURSOR *cursor, Sint32 targetX, Sint32 targetY, Sint32 tic
     cursor->targetX    = targetX;
     cursor->targetY    = targetY;
     cursor->ticks      = ticks;
-    cursor->frame      = 0;
+    cursor->elapsed    = 0;
 }
 
 // Places the cursor and its sprite at (x, y) at once, with a one-tick glide that has already
@@ -239,7 +239,7 @@ void mnCursorSetPosImmediate(MENU_CURSOR *cursor, Sint32 x, Sint32 y)
 {
     cursor->targetX              = x;
     cursor->ticks                = 1;
-    cursor->frame                = 0;
+    cursor->elapsed              = 0;
     cursor->x                    = x;
     cursor->anchor->sprite.oam.x = cursor->anchor->x = x;
     cursor->targetY                                  = y;

@@ -208,8 +208,8 @@ enum
     // the flat ground of the stream bed, 32 pixels below, as the metatile south of it has.
     // Metatiles (24, 3) and (24, 4), in the cliff at the top of the map, keep the raised and
     // drained ones.
-    // XXX: what the raised ground lets Isaac do there; a walk off the floating log beside it with
-    // the water raised would settle it.
+    // Raised, it gives Isaac nothing to do there: walking south from the ground north of it he
+    // stops at the cliff's edge, where with the water drained he steps down onto the foothold.
     CLIFF_NOTCH_COLUMN       = 24,
     CLIFF_NOTCH_ROW          = 8,
     RAISED_CLIFF_NOTCH_ROW   = 3,

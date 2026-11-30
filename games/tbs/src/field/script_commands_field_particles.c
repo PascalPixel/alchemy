@@ -35,7 +35,7 @@ void fdEffectDrawScaledActor(FIELD_PARTICLE *particle)
 
     sprite = particle->sprite;
     offset = 0;
-    if (particle->flags & FIELD_PARTICLE_LIFTED_BY_Z)
+    if (particle->flags & FIELD_PARTICLE_SORTED_IN_FRONT)
         offset = toFIXED(508) - particle->z;
     scale.x          = syMulFX(particle->scaleX, sprite->scale);
     scale.y          = syMulFX(particle->scaleY, sprite->scale);
@@ -182,7 +182,7 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, FIXED z)
     effect->render          = 1;
     effect->active          = 1;
     effect->randomValue     = syRandom();
-    effect->flags           = FIELD_PARTICLE_LIFTED_BY_Z;
+    effect->flags           = FIELD_PARTICLE_SORTED_IN_FRONT;
     fdParticleSetAnimation(effect, 1);
 }
 

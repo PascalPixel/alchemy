@@ -54,7 +54,7 @@ typedef enum FIELD_PARTICLE_FLAG
     // Placed 508 pixels down the screen for the depth sort and raised back to its own z, so that it
     // shows where it is but sorts in front of what stands on the field; set when it is filled
     // (fdParticleInit).
-    FIELD_PARTICLE_LIFTED_BY_Z = 0x04
+    FIELD_PARTICLE_SORTED_IN_FRONT = 0x04
 } FIELD_PARTICLE_FLAG;
 
 STATIC_ASSERT(sizeof(FIELD_PARTICLE) == 72);

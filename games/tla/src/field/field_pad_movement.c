@@ -686,7 +686,7 @@ record_step:
 // it.
 Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
 {
-    POS             position;
+    POS             pos;
     POS             testPosition;
     Sint16          headingsToTry[28];
     Sint32          collision;
@@ -735,11 +735,11 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     }
     else
     {
-        SET_POSITION(&position, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &position);
+        SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode == 0 || (PerWork.data & KEY_L) == 0)
         {
-            if (fdWorldMapIsFlyable(actor, &position) == 0
+            if (fdWorldMapIsFlyable(actor, &pos) == 0
                 && SIDE_PROBES_CLEAR(
                     fdWorldMapIsFlyable, actor, WORLD_MAP_PROBE_RADIUS, direction, &testPosition))
                 goto check_actors;
@@ -752,8 +752,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
             for (angleIndex = 0; angleIndex < count; angleIndex++)
             {
                 direction = headingsToTry[angleIndex];
-                if (PROBE_CLEAR(
-                        fdWorldMapIsFlyable, actor, WORLD_MAP_PROBE_RADIUS, direction, &position)
+                if (PROBE_CLEAR(fdWorldMapIsFlyable, actor, WORLD_MAP_PROBE_RADIUS, direction, &pos)
                     && SIDE_PROBES_CLEAR(fdWorldMapIsFlyable,
                                          actor,
                                          WORLD_MAP_PROBE_RADIUS,
@@ -771,8 +770,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
             for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, other++)
             {
                 if (other->script != NULL && (other->collisionFlags & ACTOR_SOLID) && other != actor
-                    && fdCheckSpheresOverlap(
-                           &other->x.fixed, other->radius, &position.x, actor->radius)
+                    && fdCheckSpheresOverlap(&other->x.fixed, other->radius, &pos.x, actor->radius)
                            >= 0)
                     collision |= PLAYER_STEP_BLOCKED_BY_ACTOR;
             }
@@ -816,7 +814,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     }
     else
     {
-        fdActorSetMoveTarget(actor, position.x, position.y, position.z);
+        fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
         speed            = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
                            + syMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;

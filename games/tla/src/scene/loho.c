@@ -836,9 +836,10 @@ void scLohoClimbDownLadder(void)
 {
     Sint32 cue = FieldStateWork->stepCue;
 
-    // XXX: the ladder's exits are 6, 8 and 9, never 2, and the town unloads as Felix leaves; what
-    // is the first miner moved for? A recording of the climb with him in view would show whether it
-    // is ever seen.
+    // Nothing visible happens: the ladder's exits are 6, 8 and 9, never 2, so the first miner is
+    // always set at (224, 224), west of the hatch and off the screen through the climb, and the
+    // town unloads as Felix leaves. Osenia Cavern's climb into its holes (scCavernsWalkIntoPassage)
+    // makes the same test and places, 2 being its west hole.
     if (cue == 2)
         fdActorSetPos(ACTOR_MINER_WELCOMING_TO_LOHO, 144, 224);
     else

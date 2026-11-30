@@ -285,8 +285,9 @@ void scMikasallaClimbDownLadder(void)
     fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
     fdScriptWait(10);
     fdActorGetById(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    // XXX: what do the two metatiles copied to (72, 14) show, in both the village and the tunnels?
-    // A recording of each climb down, with the grid before and after, would settle it.
+    // Nothing visible happens: (72, 14) and (73, 14) already hold the metatiles copied from (96,
+    // 14) and (97, 14), metatile 0 in the village's map and 2 in the tunnels', so the copy, the one
+    // Osenia Cavern's climb into its holes makes (scCavernsWalkIntoPassage), changes nothing.
     fdMapGridCopyMetatilesTo(96, 14, 72, 14, 2, 1);
     fdActorSetDestinationOffset(ACTOR_FELIX, 0, 4);
     fdActorWaitForMoveById(ACTOR_FELIX);

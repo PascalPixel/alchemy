@@ -2514,10 +2514,12 @@ Sint32 scInit(void)
     }
     else if (scene == SCENE_GABOMBA_STATUE_LOWER_COGS)
     {
-        // Where the party can walk around the first rope's posts, metatiles (15, 4) to (22, 6), is
-        // taken from the map's copy at row 68.
-        // XXX: what the copy changes there; the map's metatile behaviors at rows 4 to 6 beside
-        // those at rows 68 to 70 would settle it.
+        // The ledge at the top of the room, metatiles (15, 4) to (22, 6), takes its flags, heights
+        // and actor priorities from the map's copy at row 68 (the behaviors are 0 in both). The
+        // turning cog's 3 by 3, (20, 4) to (22, 6), becomes a block 16 pixels up with rounded
+        // corners, so Felix walking east along the ledge stops against it instead of crossing
+        // it; the second encounter zone is cleared from (17, 4) to (22, 5); and an actor there is
+        // drawn at priority 2, or 1 on the cog's top two rows.
         fdMapGridCopyMetatileAttributes(15, 68, 8, 3, 15, 4);
         scGabombaStatueInitLowerCogs();
     }

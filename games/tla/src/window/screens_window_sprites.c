@@ -1,4 +1,5 @@
-// Window sprites, portraits and the window spans. Part of screens.c.
+// The sprites a window carries (icons, cursors and the speakers' portraits), and the window spans
+// the screen transition reads. Part of screens.c.
 
 // The bits of a sprite's OAM x (nine) and y (eight), which wrap round the screen.
 #define OAM_X_MASK 0x1ff
@@ -96,9 +97,9 @@ UNUSED WINDOW_SPR *mnWindowSpriteCreateCommandIcon(Sint32 icon, WINDOW *window, 
 
 // Shows the 32x32 portrait of `character` at (x, y) in `window`, in portrait slot `side` (0 or 1,
 // or any other value for the first free one; the second is tried first), in PORTRAIT_PALETTE +
-// side.
+// side. `unused` is passed on to mnIconLoadWithPalette, which ignores it.
 WINDOW_SPR *
-mnPortraitCreate(Sint32 character, Sint32 pos, Sint32 side, WINDOW *window, Sint32 x, Sint32 y)
+mnPortraitCreate(Sint32 character, Sint32 unused, Sint32 side, WINDOW *window, Sint32 x, Sint32 y)
 {
     WIN_STATE  *state    = (WIN_STATE *)RamHeapSlots->windowState;
     WINDOW_SPR *portrait = 0;
@@ -127,7 +128,7 @@ mnPortraitCreate(Sint32 character, Sint32 pos, Sint32 side, WINDOW *window, Sint
     }
 
     palette = PORTRAIT_PALETTE + side;
-    mnIconLoadWithPalette(icon, pos, &slot, &tile, palette, 0);
+    mnIconLoadWithPalette(icon, unused, &slot, &tile, palette, 0);
     portrait = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_32X32, (WINDOW *)window, x, y);
     if (portrait != 0)
     {
@@ -141,13 +142,13 @@ mnPortraitCreate(Sint32 character, Sint32 pos, Sint32 side, WINDOW *window, Sint
     return portrait;
 }
 
-// Reloads the portrait picture for the key into a portrait slot with that slot's palette
+// Reloads the portrait of `speaker` into portrait slot `slot` with that slot's palette
 // (PORTRAIT_PALETTE + slot), reusing the slot's VRAM cache entry. A slot of 2 or more means
 // whichever slot already shows the picture, the second first; when neither does, nothing is loaded.
-void mnPortraitReload(Uint32 slot, Sint32 key, Sint32 unused)
+void mnPortraitReload(Uint32 slot, Sint32 speaker, Sint32 unused)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
-    Sint32     id    = mnPortraitGetForSpeaker(key);
+    Sint32     id    = mnPortraitGetForSpeaker(speaker);
     Sint32     tile;
     Sint32     entry;
 
@@ -167,12 +168,12 @@ void mnPortraitReload(Uint32 slot, Sint32 key, Sint32 unused)
 }
 
 // Sets a window sprite's motion and starts it from its first step; does nothing for NULL.
-void mnWindowSpriteSetMotion(WINDOW_SPR *out, Sint32 mode)
+void mnWindowSpriteSetMotion(WINDOW_SPR *sprite, Sint32 motion)
 {
-    if (out != NULL)
+    if (sprite != NULL)
     {
-        out->motion        = mode;
-        out->animationStep = 0;
+        sprite->motion        = motion;
+        sprite->animationStep = 0;
     }
 }
 
@@ -187,8 +188,8 @@ void mnWindowSpriteSetPriority(void *sprite, Sint32 priority)
 // A line's window span with no window: left and right both at 224.
 #define WINDOW_SPAN_EMPTY WIN_RANGE(224, 224)
 
-// The ARM function mnScanlineWindowFillSpans copies to RAM and runs; it returns the end of the
-// spans it wrote.
+// The ARM routine that mnScanlineWindowFillSpans copies to RAM and runs,
+// mnScanlineWindowBuildSpans; it returns the end of the spans it wrote.
 typedef Uint16 *(*WINDOW_SPAN_ROUTINE)(Uint16 *spans, Uint16 *tilemap);
 
 // Fills `spans`, a page of the screen transition's window edges past its WININ and WINOUT, with the

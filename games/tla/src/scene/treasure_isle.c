@@ -636,6 +636,7 @@ Sint32 scInit(void)
     fdTightropeInit();
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_ENTRANCE)
     {
+        // The pillars are always found pushed aside: their flags are set before they are read.
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(0));
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(1));
         fdScriptSetFlag(FLAG_TREASURE_ISLE_ENTRANCE_PILLAR_MOVED(2));

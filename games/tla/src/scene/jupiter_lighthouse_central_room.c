@@ -352,8 +352,9 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
     fdScriptEnd();
 }
 
-// Felix casts Cyclone on the west pad below the ledge, metatile (9, 36). Nothing is seen yet; the
-// whirlwind that lifts him follows (scJupiterLighthouseCycloneLiftsLeader).
+// Felix casts Cyclone on the west pad below the ledge, metatile (9, 36). Nothing is seen yet:
+// Cyclone is told to leave him on the pad (sceneVariant 1) rather than sweep him up itself, and the
+// room's own whirlwind lifts him to the ledge (scJupiterLighthouseCycloneLiftsLeader).
 void scJupiterLighthouseCycloneUpOnWestPad(void)
 {
     FIELD_STATE        *event  = RamHeapSlots->fieldState;
@@ -363,8 +364,8 @@ void scJupiterLighthouseCycloneUpOnWestPad(void)
     effect->sceneVariant       = 1;
 }
 
-// Felix casts Cyclone on the east pad below the ledge, metatile (16, 35). Nothing is seen yet; the
-// whirlwind that lifts him follows.
+// Felix casts Cyclone on the east pad below the ledge, metatile (16, 35); as on the west pad, the
+// room's own whirlwind lifts him.
 void scJupiterLighthouseCycloneUpOnEastPad(void)
 {
     FIELD_STATE        *event  = RamHeapSlots->fieldState;
@@ -461,8 +462,10 @@ void scJupiterLighthouseDropEnergyBlock(Sint32 unused, Sint32 id)
         fdActorSetSpriteFlags(fdActorGet(id), 0);
         scFieldActorSetSpritePriority(id, 3);
         fdActorSetPos(id, 0, 0);
-        // The filled gap from just past the room's east edge, then the lit path down from it on the
-        // middle layer (from column 64), to the Hover pad.
+        // The filled gap, its picture kept at metatile (28, 39) just past the room's east edge;
+        // then the path lit a stretch at a time from the gap down to the Hover pad, on the middle
+        // layer, whose metatiles the map keeps from column 64 on (column 84 is the gap's column
+        // 20).
         fdMapGridCopyMetatileAttributes(
             28, 39, 1, 1, CENTRAL_ROOM_GAP_METATILE_X, CENTRAL_ROOM_GAP_METATILE_Z);
         fdMapGridCopyMetatilesLayered(
@@ -662,7 +665,7 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets the palette cycle's tick (PaletteCycleTick).
+// Restarts the palette cycle at the given tick.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;

@@ -36,8 +36,8 @@ struct WINDOW;
 // The ticks of a scene's default fade in, from the backdrop colour.
 #define MAP_TRANSITION_TICKS  16
 
-// The values of FIELD_STATE.raisedCue that the field mode handles itself, rather than passing them
-// to the scene (fdRunRaisedCue).
+// The values of FIELD_STATE.raisedCue that the field engine handles itself, rather than passing
+// them to the scene (fdRunRaisedCue).
 typedef enum FIELD_RAISED_CUE
 {
     // Party members fell to poison or hazardous ground this step.
@@ -103,8 +103,8 @@ typedef enum SHIP_TERRAIN_KIND
     SHIP_TERRAIN_GROUND   = 3
 } SHIP_TERRAIN_KIND;
 
-// A field scene's state: fdModeRun allocates it in HEAP_SLOT_FIELD, zeroes it and frees it on the
-// way out, and the field mode, the script commands and the scene overlays all reach it through
+// A field scene's state: fdEngineRun allocates it in HEAP_SLOT_FIELD, zeroes it and frees it on the
+// way out, and the field engine, the script commands and the scene overlays all reach it through
 // RamHeapSlots->fieldState.
 typedef struct FIELD_STATE
 {
@@ -115,7 +115,7 @@ typedef struct FIELD_STATE
     // The actors by actor id: 0 to 7 the party's characters, 8 on the placed actors,
     // FIELD_TREASURE_ACTOR on the treasure spots.
     struct ACTOR        *actors[FIELD_ACTOR_COUNT];
-    // The twelve requests: each nonzero value asks the field mode for one thing; fdClearRequests
+    // The twelve requests: each nonzero value asks the field engine for one thing; fdClearRequests
     // clears them and fdCountRequests sums them.
 
     // A step cue (1 to 230) for fdRunStepCueOrExit.
@@ -314,7 +314,7 @@ STATIC_ASSERT(offsetof(FIELD_STATE, hoverReady) == 3385);
 STATIC_ASSERT(offsetof(FIELD_STATE, glow) == 3396);
 STATIC_ASSERT(offsetof(FIELD_STATE, psynergyDrawFlags) == 3404);
 
-// The running field scene's state, in HEAP_SLOT_FIELD; fdModeRun takes it and frees it.
+// The running field scene's state, in HEAP_SLOT_FIELD; fdEngineRun takes it and frees it.
 #define FieldStateWork ((FIELD_STATE *)RamHeapSlots->fieldState)
 
 #endif

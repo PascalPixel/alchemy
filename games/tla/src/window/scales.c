@@ -9,7 +9,8 @@
 
 // clang-format off
 
-// A sprite's pulse, as a scale where 256 is its normal size: it swells to 1.5 times and back over 32 steps (window_sprites.c).
+// A sprite's pulse, as a scale where 256 is its normal size: it swells to 1.5 times and back over
+// 32 steps (window_sprites.c).
 const Uint16 WindowSpriteBounceScales[32] = {
     256, 256, 260, 266, 274, 284, 294, 306,
     320, 332, 344, 354, 364, 372, 378, 382,
@@ -27,7 +28,8 @@ const Sint8 MenuCursorBobOffsets[16] = {
     0, 1, 2, 3, 2, 1, 0, 0, 0, -1, -2, -3, -2, -1, 0, 0,
 };
 
-// The window colour wheel: one colour channel's level (0 to 31) by hue step, fading out, resting and fading in; The Broken Seal's 25 further steps are gone.
+// The window colour wheel: one colour channel's level (0 to 31) by hue step, fading out, resting
+// and fading in; The Broken Seal's 25 further steps are gone.
 const Uint8 WindowColorWaveTable[96] = {
     31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16,
     15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
@@ -37,7 +39,8 @@ const Uint8 WindowColorWaveTable[96] = {
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
 };
 
-// The settings menu's command icons for each setting's choices: message speed Slow, Normal and Fast.
+// The settings menu's command icons for each setting's choices: message speed Slow, Normal and
+// Fast.
 const Sint8 SettingsMenuSpeedIcons[3] = {
     COMMAND_ICON_SPEED_SLOW,
     COMMAND_ICON_SPEED_NORMAL,
@@ -56,7 +59,8 @@ const Sint8 SettingsMenuSleepIcons[2] = {
     COMMAND_ICON_AUTO_SLEEP_ON,
 };
 
-// The window colour presets SELECT cycles through on the settings menu: the colour (hue, 0 to 23) of each.
+// The window colour presets SELECT cycles through on the settings menu: the colour (hue, 0 to 23)
+// of each.
 const Uint8 SettingsMenuHuePresets[6] = {
     4, 16, 8, 21, 1, 13,
 };
@@ -66,7 +70,8 @@ const Uint8 SettingsMenuBrightnessPresets[6] = {
     0, 11, 13, 7, 14, 14,
 };
 
-// The command icon of each entry in the Pause menu (Save your quest, Sleep, Change settings, and the debug entries after them).
+// The command icon of each entry in the Pause menu (Save your quest, Sleep, Change settings, and
+// the debug entries after them).
 const Sint8 PauseMenuIcons[8] = {
     COMMAND_ICON_SAVE_QUEST, COMMAND_ICON_SLEEP, COMMAND_ICON_CHANGE_SETTINGS,
     COMMAND_ICON_DROP,       COMMAND_ICON_DROP,  COMMAND_ICON_DROP,
@@ -102,7 +107,8 @@ const Uint8 DebugShortcutNoAbilityName[] ALIGNED(4) = "----";
 
 // clang-format off
 
-// {character, portrait} pairs of the playable characters, ending in -1, which the speaker's portrait lookup searches first.
+// {character, portrait} pairs of the playable characters, ending in -1, which the speaker's
+// portrait lookup searches first.
 const Sint16 PortraitCharacterMap[18] ALIGNED(4) = {
     ISAAC, PORTRAIT_ISAAC,
     GARET, PORTRAIT_GARET,
@@ -178,7 +184,8 @@ const Sint16 PortraitSpriteMap[] = {
     SPRITE_DORA, SPRITE_PORTRAIT_DORA,
     SPRITE_WOMAN_IN_GREEN_HEADSCARF, SPRITE_PORTRAIT_WOMAN_IN_GREEN_HEADSCARF,
     SPRITE_MAN_IN_TEAL_SHIRT, SPRITE_PORTRAIT_MAN_IN_TEAL_SHIRT,
-    // The two young men speak with an old man's and an old woman's portraits, and the boy with orange hair with a row that holds none.
+    // The two young men speak with an old man's and an old woman's portraits, and the boy with
+    // orange hair with a row that holds none.
     SPRITE_YOUNG_MAN_WITH_BLUE_HAIR, SPRITE_PORTRAIT_OLD_MAN_WITH_GREY_BEARD,
     SPRITE_YOUNG_MAN_WITH_RED_HAIR, SPRITE_PORTRAIT_OLD_WOMAN_WITH_GREY_HAIR,
     SPRITE_WOMAN_WITH_ORANGE_PONYTAIL, SPRITE_PORTRAIT_WOMAN_WITH_ORANGE_PONYTAIL,

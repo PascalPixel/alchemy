@@ -279,7 +279,7 @@ void gmPartyInitCharacters(void)
     }
 
     // CharacterNewGameIds lists the characters given starting equipment, ended by -1
-    // (rare_item_counters.c).
+    // (starting_equipment.c).
     if (*startingUnitId != -1)
     {
         for (; *startingUnitId != -1; startingUnitId++)

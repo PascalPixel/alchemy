@@ -1,7 +1,7 @@
 # Dialogue, Menus & Shops
 
 Every bordered UI box in Golden Sun: The Lost Age runs on one shared interface
-engine.
+system.
 
 Villager dialogue, battle messages, the paginated eight-member field menu, the
 Pause menu, shops, General Stores, sanctums, inns, and Sunshine's Forge all
@@ -9,13 +9,13 @@ build on the same window primitives across `window/`, `menu/`, and `shop/`.
 Because every box shares one renderer and palette, changing Window Color in
 Settings recolors the entire interface at once.
 
-The whole UI rests on two patterns from [Engine & Runtime](engine.md). One
+The whole UI rests on two patterns from [The system library](engine.md). One
 per-tick event (`mnWindowSystemUpdate`, or `mnWindowSystemUpdateBattle` in
 combat) animates and types into every open window behind the scenes, and every
 menu or shop counter is a blocking C function running its own `sySynch(1)` input
 loop and returning directly to its caller.
 
-## Shared 12-window engine and context-Huffman text
+## Shared 12-window system and context-Huffman text
 
 ![Slowed-down view of a guest's dialogue box in Daila's inn growing from its center, typing two pages, and shrinking back to its center](https://alchemy.pascalpixel.com/tla/guides/window/window-zoom.gif)
 
@@ -59,23 +59,23 @@ Displaying a message takes two steps:
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart LR
-  field(["🏡 Field mode"]) -- "A facing NPC" --> talk(["Scene talk script"])
+  field(["🏡 Field engine"]) -- "A facing NPC" --> talk(["Scene talk script"])
   talk -- "Across counter" --> counter(["Shop / Sanctum / Inn / Forge"])
   field -- "A facing nothing, or Select" --> menu(["Field menu (Psynergy / Djinn / Item / Status)"])
   field -- "Start" --> pause(["Pause menu (Save / Sleep / Settings)"])
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
-  class field mode
+  class field engine
   class talk,counter,menu,pause request
 ```
 
-Opening the field menu does not switch gameplay modes. `fdModeRun` hides actors,
-suspends overlay events, and calls the menu directly as a C function. Nested
-blocking prompts descend on `A`, return on `B`, and unwind cleanly to the icon
-row when `Start` sets the shared unwind flag. **Party-only actions** run right
-inside the menu, while **world-affecting Psynergies** (Frost, Lash, Scoop, and
-so on) record a request in `FIELD_STATE` and close every window so `fdModeRun`
-casts on the field.
+Opening the field menu does not switch gameplay engines. `fdEngineRun` hides
+actors, suspends overlay events, and calls the menu directly as a C function.
+Nested blocking prompts descend on `A`, return on `B`, and unwind cleanly to the
+icon row when `Start` sets the shared unwind flag. **Party-only actions** run
+right inside the menu, while **world-affecting Psynergies** (Frost, Lash, Scoop,
+and so on) record a request in `FIELD_STATE` and close every window so
+`fdEngineRun` casts on the field.
 
 To support an **eight-member party**, selectors paginate 4 characters per page.
 Status lets `L` and `R` reorder the active front four, Item adds `L + A` sorting
@@ -107,7 +107,7 @@ and hold-`R` gear previews, and Djinn adds a 7-topic `Select` reference screen.
 ## Code references
 
 - **[Windows & text (`games/tla/src/window/`)](../../games/tla/src/window/README.md):**
-  File map, 12-window engine, `mnWindowSystemUpdateBattle`, context-Huffman
+  File map, 12-window system, `mnWindowSystemUpdateBattle`, context-Huffman
   decoding, Pause and save UI, and shared battle and debug screens.
 - **[Field menus, intro & credits (`games/tla/src/menu/`)](../../games/tla/src/menu/README.md):**
   File map, eight-member pagination and shortcuts, live-copy Djinn preview, the

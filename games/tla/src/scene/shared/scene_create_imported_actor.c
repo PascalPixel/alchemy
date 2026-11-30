@@ -5,7 +5,7 @@ ACTOR *scCreateImportedActor(Sint32 x, Sint32 y, Sint32 z, Sint32 type)
 
     if (actor != NULL)
     {
-        fdSetActorSpritePriority(actor, 1);
+        scSetActorSpritePriority(actor, 1);
         actor->motionFlags    = 0;
         actor->collisionFlags = ACTOR_NOT_TARGETED;
         fdActorSetSpriteFlags(actor, 0);

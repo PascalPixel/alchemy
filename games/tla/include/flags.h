@@ -106,12 +106,12 @@
 // While set, a field Psynergy fades toward FieldPsynergyCastColors[n] (PSYNERGY_TINT) in place of
 // its own tint; of several set, the highest n wins (fdPsynergyFadeToCastColor).
 #define FLAG_PSYNERGY_TINT(n)                              (0x148 + (n))
-// Set while the field mode handles its requests, and cleared while the party walks (fdModeRun).
+// Set while the field engine handles its requests, and cleared while the party walks (fdEngineRun).
 #define FLAG_FIELD_HANDLING_REQUESTS                       0x104
 // The next field scene starts where the party was, as after a battle: the scene's flags are not
 // reset, the actors come back from their snapshot, and the music saved in
 // MainRoutineStateWork.returnMusic resumes if there is one (a random battle clears it, so the
-// scene's own music plays). fdModeRun clears it once the scene starts.
+// scene's own music plays). fdEngineRun clears it once the scene starts.
 #define FLAG_KEEP_PARTY_POSITION                           0x109
 // Sunshine the blacksmith forges for the party: Yallam sets it while the party carries a rusty
 // weapon or a forging material, and keeps it while he works or his wife holds what he made.

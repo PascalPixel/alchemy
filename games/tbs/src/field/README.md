@@ -3,7 +3,7 @@
 The field engine runs every non-battle scene in Golden Sun: The Broken Seal,
 from walking through towns and dungeons to crossing the World Map.
 
-At the center of this folder is `fdModeRun`, which coordinates up to 64 active
+At the center of this folder is `fdEngineRun`, which coordinates up to 64 active
 actors, smooth wall-sliding physics, height-based terrain, field Psynergy,
 random encounters, and even Tolbi's Lucky Dice and Lucky Wheels minigames.
 Whenever you explore Vale, push a pillar in a dungeon, or talk to a villager,
@@ -29,7 +29,7 @@ model, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
 Running actors (`+10`) before camera scroll (`+5`) and sprite placement (`+0`)
 keeps Isaac locked tightly to the camera instead of lagging a tick behind.
 
-Between ticks, `fdModeRun` services requests recorded in `FieldStateWork` in
+Between ticks, `fdEngineRun` services requests recorded in `FieldStateWork` in
 strict priority order:
 
 1. Exit
@@ -67,24 +67,24 @@ strict priority order:
 - **Random battles and overworld steps:** `encounter_rules.s` selects one zone
   for each of the 7 terrain types on scene load. Every 10 metatiles outside
   towns restores PP and ticks poison.
-- **Tolbi minigames:** Standalone modes `MODE_DICE`
-  ([`lucky_dice.c`](lucky_dice.c)) and `MODE_SLOTS`
+- **Tolbi minigames:** Standalone engines `ENGINE_LUCKY_DICE`
+  ([`lucky_dice.c`](lucky_dice.c)) and `ENGINE_LUCKY_WHEELS`
   ([`lucky_wheels.c`](lucky_wheels.c)).
 
 ## File map
 
-| File(s)                                                                                                               | Role                                                                                                           |
-| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `field.c`, `field_internal.h`                                                                                         | Parent translation unit `#include`ing the `field_*.c` parts below in ROM order                                 |
-| `field_actors.c`, `field_actor_motion.c`, `field_actor_camera.c`, `field_player_control.c`                            | 64-actor table, eased movement, camera tracking, and `SC_PLAYER` collision and wall-sliding                    |
-| `field_map_grid.c`, `field_terrain.c`, `field_tile_animation.c`, `field_world_map.c`                                  | Map loading, height shapes, animated tiles, and World Map chunk streaming and view                             |
-| `field_decompress.c`, `field_sprite_animation.c`, `field_sprite_draw.c`, `field_view.c`                               | Field graphics decompression, sprite animation, OAM placement, and sprite viewer                               |
-| `field_mode.c`, `field_mode_internal.h`, `field_mode_run.c`, `field_mode_walking.c`                                   | `fdModeRun` setup, walking loop, and request dispatcher                                                        |
-| `field_mode_cues.c`, `field_mode_actors.c`, `field_mode_targets.c`, `field_mode_encounter.c`                          | Cue table scanning, actor spawning, talk and examine targeting, and random encounters                          |
-| `field_mode_psynergy.c`, `field_mode_items.c`, `field_mode_item_display.c`, `field_mode_treasure_spots.c`             | Field Psynergy and item triggers, found-item displays, Reveal sparkles, and chest spots                        |
-| `field_mode_speakers.c`, `field_mode_palette_fade.c`, `field_mode_screen_transition.c`, `field_mode_palette_editor.c` | Dialogue portraits, fades, screen transitions, ground mask, and debug palette editor                           |
-| `script_commands.c`, `script_commands_*.c`                                                                            | Blocking and non-blocking C script commands and all TBS field Psynergy implementations                         |
-| `actor_scripts.c`, `field_script_commands.c`, `facing.c`                                                              | `SC_*` bytecode interpreter, stock movement scripts, and 5-direction facing tables                             |
-| `actor_update_arm.c`, `world_map_lines.c`, `map_grid_convert.s`, `picture_decode.s`                                   | Hot ARM and IWRAM routines for actor ticks, World Map scanlines, and map and sprite decoding                   |
-| `scenes.s`, `map_grid_data.c`, `encounter_*.{s,c}`, `music_rules.s`, `*_rules.{s,c}`, `map_screen_markers.c`          | `ScenesWork` (201 scenes), `MapsWork`, and rule tables for areas, encounters, music, restarts, and map markers |
-| `lucky_dice.c`, `lucky_wheels.c`, `stubs.s`, `mode_stubs.s`, `lucky_*_stubs.s`                                        | Tolbi minigames and module stub tables                                                                         |
+| File(s)                                                                                                                       | Role                                                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `field.c`, `field_internal.h`                                                                                                 | Parent translation unit `#include`ing the `field_*.c` parts below in ROM order                                 |
+| `field_actors.c`, `field_actor_motion.c`, `field_actor_camera.c`, `field_player_control.c`                                    | 64-actor table, eased movement, camera tracking, and `SC_PLAYER` collision and wall-sliding                    |
+| `field_map_grid.c`, `field_terrain.c`, `field_tile_animation.c`, `field_world_map.c`                                          | Map loading, height shapes, animated tiles, and World Map chunk streaming and view                             |
+| `field_decompress.c`, `field_sprite_animation.c`, `field_sprite_draw.c`, `field_view.c`                                       | Field graphics decompression, sprite animation, OAM placement, and sprite viewer                               |
+| `field_engine.c`, `field_engine_internal.h`, `field_engine_run.c`, `field_engine_walking.c`                                   | `fdEngineRun` setup, walking loop, and request dispatcher                                                      |
+| `field_engine_cues.c`, `field_engine_actors.c`, `field_engine_targets.c`, `field_engine_encounter.c`                          | Cue table scanning, actor spawning, talk and examine targeting, and random encounters                          |
+| `field_engine_psynergy.c`, `field_engine_items.c`, `field_engine_item_display.c`, `field_engine_treasure_spots.c`             | Field Psynergy and item triggers, found-item displays, Reveal sparkles, and chest spots                        |
+| `field_engine_speakers.c`, `field_engine_palette_fade.c`, `field_engine_screen_transition.c`, `field_engine_palette_editor.c` | Dialogue portraits, fades, screen transitions, ground mask, and debug palette editor                           |
+| `script_commands.c`, `script_commands_*.c`                                                                                    | Blocking and non-blocking C script commands and all TBS field Psynergy implementations                         |
+| `actor_scripts.c`, `field_script_commands.c`, `facing.c`                                                                      | `SC_*` bytecode interpreter, stock movement scripts, and 5-direction facing tables                             |
+| `actor_update_arm.c`, `world_map_lines.c`, `map_grid_convert.s`, `picture_decode.s`                                           | Hot ARM and IWRAM routines for actor ticks, World Map scanlines, and map and sprite decoding                   |
+| `scenes.s`, `map_grid_data.c`, `encounter_*.{s,c}`, `music_rules.s`, `*_rules.{s,c}`, `map_screen_markers.c`                  | `ScenesWork` (201 scenes), `MapsWork`, and rule tables for areas, encounters, music, restarts, and map markers |
+| `lucky_dice.c`, `lucky_wheels.c`, `stubs.s`, `engine_stubs.s`, `lucky_*_stubs.s`                                              | Tolbi minigames and module stub tables                                                                         |

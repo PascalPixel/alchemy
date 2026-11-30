@@ -10,7 +10,7 @@
 #include "field/field_effect.h"
 #include "field/actor.h"
 #include "scene_ids.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/scene_tables.h"
 
 Sint32             scMapMetatileSetAttributes(Uint32 layer, Sint32 x, Sint32 z, Sint32 value);

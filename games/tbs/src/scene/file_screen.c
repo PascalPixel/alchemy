@@ -137,10 +137,10 @@ extern Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS];
 #define PASSWORD_AGILITY_SHIFT 12
 #define PASSWORD_LUCK_SHIFT    4
 
-// The password's symbols in the font: in the Japanese edition kana in their order (charmap_ja.tsv's
-// codes), あ to そ, た to ん and を, then with the voiced mark が to ぞ, だ, で, ど and ば to ぼ;
-// in the others capitals without I and O, the digits 2 to 9, small letters without l and o, then !
-// ? # & $ % + and =.
+// The password's symbols in the font: in the Japanese edition kana in their
+// order (charmap_ja.tsv's codes), あ to そ, た to ん and を, then with the
+// voiced mark が to ぞ, だ, で, ど and ば to ぼ; in the others capitals
+// without I and O, the digits 2 to 9, small letters without l and o, then ! ? # & $ % + and =.
 #if LANGUAGE == LANGUAGE_JAPANESE
 #    define SYMBOL_TA 15
 #    define SYMBOL_WO 45

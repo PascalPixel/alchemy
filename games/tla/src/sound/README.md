@@ -1,6 +1,6 @@
-# Audio Engine & Assets (`games/tla/src/sound/`)
+# Sound and music (`games/tla/src/sound/`)
 
-The high-level music and sound effects engine that scores Golden Sun: The Lost
+The high-level music and sound effects code that scores Golden Sun: The Lost
 Age lives here.
 
 Every town theme, battle track, jingle, and spell sound runs through
@@ -9,12 +9,12 @@ debug sound test, and the heard-track bitfield for the Battle Arena. To hold the
 sequel's larger soundtrack, The Lost Age extends BGM into the `700+` range and
 layers five TLA-specific files into [`sdk/`](sdk).
 
-Use the engine notes to trace sound ID ranges, four-player SFX fallback, area
+Use these notes to trace sound ID ranges, four-player SFX fallback, area
 and battle music rules, the IWRAM mixer, and MIDI and WAV naming, then check the
 file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
 [Graphics & Sound](../../../../docs/tla/assets.md#sound-architecture-700-tracks-and-musicplayer2000-m4a).
 
-## Engine notes and `sdk/` overrides
+## How it works, and `sdk/` overrides
 
 - **ID dispatch and 4-player SFX fallback (`sound.c`,
   `../../include/sounds.h`):** IDs `0–79` loop as BGM, `80–99` play as jingles,
@@ -24,7 +24,7 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
   assigned to `MUSIC_PLAYER_SE_LAST` search back through **3 prior SFX players
   (4 total)** for an idle slot before cutting off their own channel.
 - **Area and battle rules (`../field/music_rules.s`,
-  `../field/field_mode_encounter.c`):** `fdChooseMusic` scans priority-ordered
+  `../field/field_engine_encounter.c`):** `fdChooseMusic` scans priority-ordered
   area, entrance, and flag rules (Daila has 2 rules, and the World Map has 6).
   Normal battle themes pick sea music while sailing before the ship gains wings,
   or choose a theme by front-row party lead (Felix, Isaac, or Jenna). Bosses
@@ -50,11 +50,11 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
 
 ## File map
 
-| Path                                                                                                                                                                           | Role                                                                                                                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`sound.c`](sound.c), [`sound_test.c`](sound_test.c), [`stubs.s`](stubs.s)                                                                                                     | `sySoundPlay`, `sySoundFlagSet`, `sySoundUpdateBGMRamps`, debug sound test, and stubs                                                                        |
-| [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h)                                 | All `MUS_*` and `SE_*` enums, player indices, `700+` range, and reverb definitions                                                                           |
-| [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c), [`../field/field_mode_encounter.c`](../field/field_mode_encounter.c) | Area music rules (`fdChooseMusic`), boss battle tracks (`EncounterBattleMusic`), and ship- and front-row-aware battle music (`fdEncounterSelectBattleMusic`) |
-| [`../system/resident_mixer.s`](../system/resident_mixer.s), `../system/channel_update_entry.s`                                                                                 | Camelot's 528-sample-per-frame IWRAM mixer (`-fcall-used-r4`, `31,536 Hz`)                                                                                   |
-| [`../../../common/sdk/sound/`](../../../common/sdk/sound) and [`sdk/`](sdk)                                                                                                    | Reconstructed `m4a` routines plus TLA overrides and leftover ROM fragments                                                                                   |
-| [`../../sound/`](../../sound)                                                                                                                                                  | Editable MIDI songs (`songs/*.mid`), 8-bit PCM WAV samples (`direct_sound_samples/*.pcm8.wav`), voice groups, and `song_table.s`                             |
+| Path                                                                                                                                                                               | Role                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`sound.c`](sound.c), [`sound_test.c`](sound_test.c), [`stubs.s`](stubs.s)                                                                                                         | `sySoundPlay`, `sySoundFlagSet`, `sySoundUpdateBGMRamps`, debug sound test, and stubs                                                                        |
+| [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h)                                     | All `MUS_*` and `SE_*` enums, player indices, `700+` range, and reverb definitions                                                                           |
+| [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c), [`../field/field_engine_encounter.c`](../field/field_engine_encounter.c) | Area music rules (`fdChooseMusic`), boss battle tracks (`EncounterBattleMusic`), and ship- and front-row-aware battle music (`fdEncounterSelectBattleMusic`) |
+| [`../system/resident_mixer.s`](../system/resident_mixer.s), `../system/channel_update_entry.s`                                                                                     | Camelot's 528-sample-per-frame IWRAM mixer (`-fcall-used-r4`, `31,536 Hz`)                                                                                   |
+| [`../../../common/sdk/sound/`](../../../common/sdk/sound) and [`sdk/`](sdk)                                                                                                        | Reconstructed `m4a` routines plus TLA overrides and leftover ROM fragments                                                                                   |
+| [`../../sound/`](../../sound)                                                                                                                                                      | Editable MIDI songs (`songs/*.mid`), 8-bit PCM WAV samples (`direct_sound_samples/*.pcm8.wav`), voice groups, and `song_table.s`                             |

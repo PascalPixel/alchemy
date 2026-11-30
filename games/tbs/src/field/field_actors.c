@@ -439,22 +439,22 @@ void fdActorStartKeyCheck(ACTOR *actor)
     fdActorStartScript(actor, ActorKeyCheckScript);
 }
 
-// Starts an actor on the script that moves it by the keys (SC_KEYS). The field mode gives it to the
-// leader while he climbs (LEADER_MOVEMENT_CLIMB).
+// Starts an actor on the script that moves it by the keys (SC_KEYS). The field engine gives it to
+// the leader while he climbs (LEADER_MOVEMENT_CLIMB).
 void fdActorStartMoveByKeys(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorKeysScript);
 }
 
-// Starts an actor on the player control script (SC_PLAYER). The field mode's usual choice for the
+// Starts an actor on the player control script (SC_PLAYER). The field engine's usual choice for the
 // leader on a layered map.
 void fdActorStartPlayerControl(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorPlayerScript);
 }
 
-// Starts an actor on the World Map control script (SC_WORLD). The field mode gives it to the leader
-// on the World Map.
+// Starts an actor on the World Map control script (SC_WORLD). The field engine gives it to the
+// leader on the World Map.
 void fdActorStartWorldMapControl(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorWorldMapScript);

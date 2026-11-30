@@ -266,7 +266,7 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
     item          = gmItemGetDirectStub(unit->inventory[slot]);
     result        = 1;
     unitSalePrice = mnShopSalePrice(unit->inventory[slot]);
-    // gmInventoryGetQuantityStub is game.s's name for gmInventoryGetQuantity
+    // gmInventoryGetQuantityStub is game/stubs.s's name for gmInventoryGetQuantity
     stackQuantity = gmInventoryGetQuantityStub(unitId, slot);
     if ((item->flags & ITEM_STACKABLE) && stackQuantity > 1)
     {

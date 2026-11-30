@@ -5,7 +5,9 @@
 #include "types.h"
 
 // clang-format off
-// Each light, on x, y and z: the most its drift speeds up a tick (thousandths of a pixel), how fast it swings, and which way it drifts (1, -1, or 0 for not at all); then its largest scale and how fast it pulses.
+// Each light, on x, y and z: the most its drift speeds up a tick (thousandths of a pixel), how fast
+// it swings, and which way it drifts (1, -1, or 0 for not at all); then its largest scale and how
+// fast it pulses.
 Uint8 SolSanctumLightDrift[][3] = {
     { 4, 4, 4 },
     { 4, 0, 3 },

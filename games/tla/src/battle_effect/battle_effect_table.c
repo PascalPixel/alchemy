@@ -18,7 +18,7 @@
 // A face of no corners ends a textured mesh.
 #define MESH_END                                             0, 0, 0, 0, 0, 0
 
-// A row of LobbedShellsStyles, the four bytes battle_effect_djinn_beams.c reads through its
+// A row of LobbedShellsStyles, the four bytes battle_effect_lobbed_shells.c reads through its
 // LOBBED_SHELLS_ macros: whether the shells burst into shards rather than smoke; the blitter they
 // are drawn with, 0 keeping the brighter level and 1 adding; the shells lobbed at each target; and
 // the ticks the effect runs past the targets' share.
@@ -1180,12 +1180,12 @@ const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Sleet
+    // a casting impact's comets
     [PROJECTILE_VOLLEY_IMPACT_COMETS] = {[PROJECTILE_VOLLEY_SHOTS]   = 6,
                                          [PROJECTILE_VOLLEY_STEPS]   = 2,
                                          [PROJECTILE_VOLLEY_STAGGER] = 3,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                         [PROJECTILE_VOLLEY_SPARKS] =
-                                              4                          }, // a casting impact's comets
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 4 },
     [PROJECTILE_VOLLEY_BLIZZARD]      = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
                                          [PROJECTILE_VOLLEY_STEPS]   = 10,
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
@@ -2571,14 +2571,16 @@ const Uint16 CatastropheCanvasFlashTicks[] = {
     246, 249, 254, 258, 260, 264, 266, 269, 272, 275, 278, 280, 282, 284, 287, 290, 292};
 
 // Each step's x, in pixels, a row of twelve for each strike.
-const Uint8  CatastropheStrikeX[]       = {71, 71, 71, 70, 70, 70, 70, 70, 70, 69, 69, 0,
-                                           67, 67, 67, 70, 67, 68, 70, 69, 70, 69, 67, 0,
-                                           69, 69, 69, 68, 67, 68, 70, 69, 69, 69, 0,  0};
+const Uint8  CatastropheStrikeX[]       = {
+    71, 71, 71, 70, 70, 70, 70, 70, 70, 69, 69, 0,
+    67, 67, 67, 70, 67, 68, 70, 69, 70, 69, 67, 0,
+    69, 69, 69, 68, 67, 68, 70, 69, 69, 69, 0,  0};
 
 // Each step's y, in pixels, a row of twelve for each strike.
-const Uint8  CatastropheStrikeY[]       = {92,  92,  92,  120, 120, 120, 154, 154, 154, 220, 200, 0,
-                                           100, 100, 100, 120, 120, 154, 154, 154, 154, 220, 240, 0,
-                                           120, 100, 100, 140, 120, 154, 154, 154, 184, 220, 0,   0};
+const Uint8  CatastropheStrikeY[]       = {
+    92,  92,  92,  120, 120, 120, 154, 154, 154, 220, 200, 0,
+    100, 100, 100, 120, 120, 154, 154, 154, 154, 220, 240, 0,
+    120, 100, 100, 140, 120, 154, 154, 154, 184, 220, 0,   0};
 
 // The strike ticks, a row of steps for each of the three strikes; 65535 ends a row, a tick that
 // never comes.

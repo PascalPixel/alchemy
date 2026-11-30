@@ -1,5 +1,4 @@
-// The Kirin summon, and the two line functions that set BG2's horizontal scale. Part of
-// battle_effect.c.
+// The Kirin summon. Part of battle_effect.c.
 
 extern const SPR_SCALE KirinSweepScale;
 extern const SPR_SCALE KirinChargeScale;

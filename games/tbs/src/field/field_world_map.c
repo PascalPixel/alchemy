@@ -588,8 +588,8 @@ void fdWorldMapUpdateView(void)
     }
     // Rebuild the projection and look at the followed position from the current pitch and yaw, the
     // eye one pixel beyond the zoomed distance. followedPos is read here without the NULL test
-    // above, which never fails on the world map: fdModeRun's fdActorResetForLeader points it at the
-    // camera actor before any tick passes, and nothing clears it.
+    // above, which never fails on the world map: fdEngineRun's fdActorResetForLeader points it at
+    // the camera actor before any tick passes, and nothing clears it.
     ProjectionWork.centerX = DISPLAY_WIDTH / 2;
     ProjectionWork.centerY = 96;
     sySetScreenDist(distance, height / 2, height * 2);

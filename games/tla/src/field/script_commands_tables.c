@@ -1,4 +1,4 @@
-// Tables of the field commands, in the order of The Broken Seal's field_mode_tables.c: the rope's
+// Tables of the field commands, in the order of The Broken Seal's field_engine_tables.c: the rope's
 // headings, the line scroll's sine, the rain's frames and offsets, the sparkles and the leader's
 // pulse as a Mars Djinni joins.
 

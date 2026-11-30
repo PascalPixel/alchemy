@@ -3,7 +3,7 @@
 
 #include "field/scene_tables.h"
 #include "sounds.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 // Battle music: which battles have music of their own (fdEncounterSelectBattleMusic).
 const Uint16 EncounterBattleMusic[35] = {

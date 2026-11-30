@@ -98,10 +98,10 @@ typedef enum DISPLAY_CONTROL
 #define REG_BG3Y                         (*(volatile Sint32 *)0x0400003c) // BG3: origin y
 
 // The two windows' edges, each a WIN_RANGE value in pixels.
-#define REG_WIN0H                        (*(volatile Uint16 *)0x04000040) // window 0, left and right
-#define REG_WIN1H                        (*(volatile Uint16 *)0x04000042) // window 1, left and right
-#define REG_WIN0V                        (*(volatile Uint16 *)0x04000044) // window 0, top and bottom
-#define REG_WIN1V                        (*(volatile Uint16 *)0x04000046) // window 1, top and bottom
+#define REG_WIN0H                       (*(volatile Uint16 *)0x04000040) // window 0, left and right
+#define REG_WIN1H                       (*(volatile Uint16 *)0x04000042) // window 1, left and right
+#define REG_WIN0V                       (*(volatile Uint16 *)0x04000044) // window 0, top and bottom
+#define REG_WIN1V                       (*(volatile Uint16 *)0x04000046) // window 1, top and bottom
 
 // A REG_WINxH or REG_WINxV value: the window covers start up to, but not including, end.
 #define WIN_RANGE(start, end)            (((start) << 8) | (end))
@@ -1203,7 +1203,8 @@ typedef struct PROJECTION
 #define RamWorldMapScroll          FIXED_ADDRESS((Sint32 *), 0x0202a630, MapScreenScrollX)
 
 // The map screen's state, as its setup (fdMapScreenInit) reaches it.
-#define RamWorldMapState           FIXED_ADDRESS((struct WORLD_MAP_STATE *), 0x0202a000, WorldMapStateWork)
+#define RamWorldMapState                                                                           \
+    FIXED_ADDRESS((struct WORLD_MAP_STATE *), 0x0202a000, WorldMapStateWork)
 // Where fdMapScreenUpdateScroll reads the cursor from (x, then y, 16.16 pixels): the setup points
 // it at the state's cursor.
 #define RamWorldMapCursor          FIXED_ADDRESS((Sint32 **), 0x0202a62c, MapScreenCursor)
@@ -1261,12 +1262,12 @@ typedef struct MAIN_ROUTINE_STATE
     Sint16 returnEntrance;
     // The current scene's group; a new group resets its state.
     Sint16 area;
-    // The after-battle destination, -1 for none: read by gmReturnFromMode when the party was not
+    // The after-battle destination, -1 for none: read by gmReturnFromEngine when the party was not
     // defeated, before the default scene and entrance.
     Uint16 afterBattleScene;
     // Its entrance; -1 for none.
     Uint16 afterBattleEntrance;
-    // The defeat destination, -1 for none: read by gmReturnFromMode after a defeat.
+    // The defeat destination, -1 for none: read by gmReturnFromEngine after a defeat.
     Uint16 defeatScene;
     // Its entrance; -1 for none.
     Uint16 defeatEntrance;
@@ -1352,7 +1353,7 @@ typedef struct MAIN_ROUTINE_STATE
     // 11), or a Mimic's flag with CONDITION_FLAG_SET, resolved on returning to the field.
     Sint16 pendingDjinni;
     // The last battle's result: the enemies defeated, BATTLE_OUTCOME_FLED or BATTLE_OUTCOME_LOST.
-    Sint16 modeResult;
+    Sint16 engineResult;
     // Reset on entering a new scene group.
     Sint32 encounterSteps;
     // Cleared with the battle's spoils; no code reads it by name.

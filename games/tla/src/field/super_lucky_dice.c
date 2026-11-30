@@ -2,7 +2,7 @@
 
 #include "sounds.h"
 #include "field/super_lucky_dice.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "menu/menu.h"
 #include "battle/battle_camera.h"

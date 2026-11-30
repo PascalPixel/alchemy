@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_GRAPHICS_H
 #define ALCHEMY_GRAPHICS_H
 
-// Code the window engine copies to RAM to run, and the sprite colour remap. The screen fade's state
+// Code the window system copies to RAM to run, and the sprite colour remap. The screen fade's state
 // and the decoders belong to the system library (system.h).
 //
 // A routine of handwritten ARM code that the game copies to RAM before running it (RAM_CODE_LOAD,
@@ -16,7 +16,7 @@
 #include "system.h"
 
 // The text decoder's symbol lookup, which mnMessageFind copies to the heap to run
-// (window/lookup_symbol.s).
+// (window/message_decode.s).
 extern const Uint8 TextLookupSymbolCode[];
 // The size of TextLookupSymbolCode.
 extern Uint8       TextLookupSymbolCodeSize[];

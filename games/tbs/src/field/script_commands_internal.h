@@ -45,8 +45,8 @@ typedef enum PENDING_BATTLE_KIND
 {
     // A Djinni battle, by its DJINNI_BATTLE_SCRIPT_FIRST script.
     PENDING_DJINNI_BATTLE = 0,
-    // A mimic chest's battle, by the chest's flag, which the field mode stores with
-    // CONDITION_FLAG_SET (field_mode_cues.c).
+    // A mimic chest's battle, by the chest's flag, which the field engine stores with
+    // CONDITION_FLAG_SET (field_engine_cues.c).
     PENDING_MIMIC_CHEST   = CONDITION_FLAG_SET
 } PENDING_BATTLE_KIND;
 

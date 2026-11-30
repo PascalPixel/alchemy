@@ -1,6 +1,6 @@
 # Battle & Effects
 
-Battle mode runs every fight in Golden Sun: The Broken Seal through one
+The battle engine runs every fight in Golden Sun: The Broken Seal through one
 turn-and-action pipeline decoupled from its visual spell effects.
 
 Whether you stumble into skeletons in Goma Cave, open a Mimic, fight Saturos
@@ -21,7 +21,7 @@ playback, and zoomed battlefield backdrops.
 Random encounters, Mimics, and cutscene scripts all start a battle the same way.
 They write a **[formation](glossary.md#unit-and-formation)** ID (`Formations`,
 **380 rows**) into `MainRoutineStateWork`, snapshot field actors, request
-`MODE_BATTLE`, and return to `gmMainRoutineRun`.
+`ENGINE_BATTLE`, and return to `gmMainRoutineRun`.
 
 Each formation specifies up to 5 enemy species with minimum and maximum spawn
 counts, fitting into **5 screen slots** (giant bosses occupy two slots). Spawned
@@ -57,10 +57,10 @@ flowchart TD
   endturn --> input
   next -- "Battle over" --> finish(["Spoils & level-ups (or defeat/flee) -> return to gmMainRoutineRun"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
   class input,finish mainRoutine
-  class sort,build,stage,impact,playback,endturn mode
+  class sort,build,stage,impact,playback,endturn engine
   class next request
 ```
 
@@ -83,7 +83,7 @@ flowchart TD
 
 Watch the end of Quake above: the first target flinches while the ground is
 still shaking. That overlap comes from the cleanest architectural boundary in
-battle mode:
+the battle engine:
 
 - The **battle effect** (`battle_effect_*.c`) is foreground blocking C painting
   onto a **128×128 6-bit brightness canvas** with palette ramps and VBlank trail

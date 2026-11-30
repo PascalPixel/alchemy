@@ -71,7 +71,7 @@ void fdScriptSetDefeatDestination(Sint32 sceneId, Sint32 entrance)
     MainRoutineStateWork.defeatEntrance = entrance;
 }
 
-// Sends the party to an entrance of another scene: the field mode leaves on its next pass
+// Sends the party to an entrance of another scene: the field engine leaves on its next pass
 // (EXIT_KEEP_DESTINATION).
 void fdScriptLeaveFor(Uint16 sceneId, Uint16 entrance)
 {

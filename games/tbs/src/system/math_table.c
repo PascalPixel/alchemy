@@ -49,7 +49,9 @@ const Sint32 MathQuadrantSin[4] = {
     0, toFIXED(1), 0, toFIXED(-1),
 };
 
-// Tangents scaled by 256: index i is about tan(i * 45 / 128 degrees), so index 128 is tan(45 degrees); the last entries before 90 degrees run high. syAtan starts its binary search at index 127.
+// Tangents scaled by 256: index i is about tan(i * 45 / 128 degrees), so index 128 is tan(45
+// degrees); the last entries before 90 degrees run high. syAtan starts its binary search at index
+// 127.
 const Uint16 MathTanTable[258] = {
     0, 1, 3, 4, 6, 7, 9, 11,
     12, 14, 15, 17, 18, 20, 22, 23,

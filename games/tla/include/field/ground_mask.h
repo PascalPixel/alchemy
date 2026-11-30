@@ -2,7 +2,7 @@
 #define ALCHEMY_GROUND_MASK_H
 
 // The ground mask, sprites kept beside an actor where the ground before it rises
-// (field_mode_ground_mask.c), in its fade overlay form: its state and the view of the actor it
+// (field_engine_ground_mask.c), in its fade overlay form: its state and the view of the actor it
 // follows.
 
 #include "types.h"

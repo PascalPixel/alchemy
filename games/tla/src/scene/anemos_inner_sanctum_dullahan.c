@@ -9,7 +9,7 @@
 // is beaten, his light rises in his place.
 #include "shared/actor_set_sprite_priority.c"
 #include "field/actor_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 #include "shared/actor_create_silhouette.c"
 #include "graphics/palette_buffers.h"

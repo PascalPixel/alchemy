@@ -135,7 +135,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_SHORT_SWORD] = {
         .price = 120,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 12,
         .attack = 8,
         .element = ELEMENT_NONE,
@@ -143,7 +144,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_HUNTERS_SWORD] = {
         .price = 520,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 13,
         .attack = 28,
         .element = ELEMENT_NONE,
@@ -151,7 +153,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_BATTLE_RAPIER] = {
         .price = 2900,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 14,
         .attack = 58,
         .element = ELEMENT_NONE,
@@ -159,7 +162,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_MASTER_RAPIER] = {
         .price = 6800,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 15,
         .attack = 86,
         .element = ELEMENT_NONE,
@@ -168,7 +172,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 8800,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 16,
         .attack = 94,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -179,7 +184,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 9400,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 17,
         .attack = 104,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -191,7 +197,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 2200,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 18,
         .attack = 44,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -202,7 +209,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 7800,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 19,
         .attack = 90,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -213,7 +221,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 6400,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 20,
         .attack = 84,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -224,7 +233,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 13400,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 21,
         .attack = 128,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -235,7 +245,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 19000,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 22,
         .attack = 135,
         .element = ELEMENT_NONE,
@@ -244,7 +255,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 700,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN) | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(IVAN)
+                   | EQUIP_CHARACTER(FELIX) | EQUIP_CHARACTER(JENNA),
         .icon = 169,
         .attack = 12,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -333,7 +345,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_MACE] = {
         .price = 80,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 31,
         .attack = 6,
         .element = ELEMENT_NONE,
@@ -341,7 +354,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_HEAVY_MACE] = {
         .price = 500,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 32,
         .attack = 26,
         .element = ELEMENT_NONE,
@@ -349,7 +363,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_BATTLE_MACE] = {
         .price = 2600,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 33,
         .attack = 56,
         .element = ELEMENT_NONE,
@@ -357,7 +372,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
     [ITEM_WAR_MACE] = {
         .price = 6200,
         .type = ITEM_TYPE_WEAPON,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 34,
         .attack = 84,
         .element = ELEMENT_NONE,
@@ -366,7 +382,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 8400,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 35,
         .attack = 112,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -378,7 +395,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 7000,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 36,
         .attack = 88,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -389,7 +407,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 14500,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 37,
         .attack = 126,
         .useType = ITEM_USE_MAY_BREAK,
@@ -401,7 +420,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .price = 13800,
         .type = ITEM_TYPE_WEAPON,
         .flags = ITEM_CURSED | ITEM_CANNOT_UNEQUIP | ITEM_RARE,
-        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA) | EQUIP_CHARACTER(FELIX),
+        .equipMask = EQUIP_CHARACTER(ISAAC) | EQUIP_CHARACTER(GARET) | EQUIP_CHARACTER(MIA)
+                   | EQUIP_CHARACTER(FELIX),
         .icon = 38,
         .attack = 130,
         .unleashChance = UNLEASH_PERCENT(35),
@@ -1764,7 +1784,8 @@ const ITEM_DEFINITION ItemDefinitionTable[] = {
         .element = ELEMENT_NONE,
         .effects = {{.kind = EQUIP_EFFECT_CURSE_REMOVABLE}},
     },
-    // Spares: one placeholder weapon for Isaac copied to every row, which would unleash Move on every attack. Nothing gives them and the text has no names for them.
+    // Spares: one placeholder weapon for Isaac copied to every row, which would unleash Move on
+    // every attack. Nothing gives them and the text has no names for them.
     [ITEM_SPARE_FIRST ... ITEM_SPARE_LAST] = {
         .price = 100,
         .type = ITEM_TYPE_WEAPON,

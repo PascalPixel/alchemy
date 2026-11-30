@@ -346,7 +346,7 @@ void mnSelectionMenuDraw(void)
         // in, the double-size area moves it 16 up and left, wrapped as the 9-bit x and the 8-bit y
         // wrap.
         commandSprite->x        = node->x - 4;
-        commandSprite->y        = node->y + (MenuCursorBobOffsets[(IntCount >> 1) & 15] >> 1) - 4;
+        commandSprite->y        = node->y + (MenuCursorBobOffsets[(FrameCount >> 1) & 15] >> 1) - 4;
         if (largeIcon->scale != largeIcon->scaleEnd)
         {
             state->transform.scaleX  = largeIcon->scale;
@@ -422,7 +422,7 @@ void mnSelectionMenuDraw(void)
         // The hand's picture: one of 16, each shown for 4 frames.
         entryIndex = (Sint32)MenuAnimatedCursorTiles;
         {
-            void *src         = (void *)(entryIndex + (((IntCount >> 2) & 15) << 8));
+            void *src         = (void *)(entryIndex + (((FrameCount >> 2) & 15) << 8));
 
             cursorEntry->tile = syVRAMCacheLoad(cursor->slot, HAND_FRAME_BYTES, src);
         }
@@ -449,7 +449,7 @@ void mnSelectionMenuDraw(void)
                 cursor->y = cursor->targetY;
             }
         }
-        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(IntCount >> 2) & 15] - 32;
+        cursorEntry->y = cursor->y + MenuCursorBobOffsets[(FrameCount >> 2) & 15] - 32;
         cursorEntry->x = cursor->x - 4;
         if (gmFlagGetStub(FLAG_IN_BATTLE) != 0)
         {
@@ -472,7 +472,7 @@ void mnSelectionMenuDraw(void)
 // the nudge in pixels.
 void mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
 {
-    Uint32         animationStep = (IntCount >> 2) & 7;
+    Uint32         animationStep = (FrameCount >> 2) & 7;
     SELECTION_SPR *arrow;
     const Uint8   *arrowTiles;
     const Uint8   *tmp;
@@ -1285,7 +1285,9 @@ Sint32 mnSelectionIconLoadIntoSlot(Sint32 kind, Sint32 entry, Sint32 slot, Sint3
             mnItemIconLoadLayersIntoSlot(
                 entry, ICON_COUNT_ABOVE_ONE | ICON_BROKEN | ICON_CURSED, slot);
             break;
-        case ICON_KIND_ABILITY    : mnAbilityBuildIconTiles(entry, baseIcon, &slot, &output, 1); break;
+        case ICON_KIND_ABILITY:
+            mnAbilityBuildIconTiles(entry, baseIcon, &slot, &output, 1);
+            break;
         case ICON_KIND_PATTERN    : mnIconBuildMiscellaneousIconTiles(entry, 0, slot); break;
         case ICON_KIND_TABLE_ENTRY: mnTitleLoadFirstTile(entry, 0, slot); break;
     }
@@ -1563,7 +1565,7 @@ void mnSelectionMenuFreeLargeIcon(void)
 
 // Runs the field menu until the player picks something that leaves it, and returns the chosen
 // screen's result. Cancelling the menu returns an undefined value, the missing result of
-// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdModeRun, ignores the result. Its
+// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdEngineRun, ignores the result. Its
 // case for command 0, which stores the cue tile ahead in the field state's examineMetatile, is
 // unreachable.
 Sint32 mnFieldMenuRun(void)

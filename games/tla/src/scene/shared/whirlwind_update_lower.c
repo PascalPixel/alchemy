@@ -1,6 +1,6 @@
 #include "scene/whirlwind_catch.h"
 
-// Unused: the lower floors' copy of a whirlwind's update (whirlwind_update.h), for nothing in these
+// Unused: the lower floors' copy of a whirlwind's update (whirlwind_update.c), for nothing in these
 // rooms spawns a whirlwind. It travels forward, catches the leader it reaches and ends off screen
 // or at a wall.
 void scWhirlwindUpdate(ACTOR *self)

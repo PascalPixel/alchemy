@@ -11,7 +11,7 @@
 
 #include "field/emote.h"
 #include "field/field_functions.h"
-#include "field/field_mode_functions.h"
+#include "field/field_engine_functions.h"
 #include "field/speaker.h"
 #include "fixed_math.h"
 #include "sounds.h"

@@ -14,7 +14,7 @@
 #include "types.h"
 #include "field/script_commands.h"
 #include "field/field.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "menu/menu.h"
 #include "shop/shop.h"

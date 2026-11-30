@@ -33,7 +33,7 @@ extern Sint32            MagmaRockInsideFlameScript[];
 
 extern Sint32            MagmaRockInsideLastStepMetatile;
 
-void                     scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 sound);
+void                     scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick);
 void                     scMagmaRockInsideTrackStepMetatile(void);
 void                     fdActorSetMetatileShape(Sint32 heightOffset, Sint32 layer, Sint32 owner);
 
@@ -357,7 +357,7 @@ void          scParticleUpdateFalling(void);
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 
-void          scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 sound);
+void          scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick);
 
 void          syImportFieldPsynergySetupActorPair(Sint32 owner, Uint16 value);
 void          fdActorPlaySoundInView(ACTOR *actor, Sint32 sound);
@@ -954,11 +954,11 @@ enum
 // Burst on one of the tall cracked pillars: rocks fall round it while Burst lasts, one at each
 // small explosion and eight at the last blast, which also takes the pillar away, leaving a cloud of
 // dust; meanwhile the pillar crumbles.
-void scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 sound)
+void scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 tick)
 {
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
 
-    if (sound == 0)
+    if (tick == 0)
         scMagmaRockInsideStartFallingRocks();
     if (stage == BURST_STAGE_SMALL_BLAST)
     {
@@ -975,9 +975,9 @@ void scMagmaRockInsideBurstCrackedPillar(Sint32 stage, Sint32 sound)
         target = state->target;
         SET_ACTOR_POSITION(target, 0, 0, 0);
     }
-    if (sound == PSYNERGY_SCRIPT_LAST_TICK)
+    if (tick == PSYNERGY_SCRIPT_LAST_TICK)
         scRockEndFalling();
-    if (sound == CRACKED_PILLAR_CRUMBLE_TICK)
+    if (tick == CRACKED_PILLAR_CRUMBLE_TICK)
         fdActorSelectAnimation(state->target, CRACKED_PILLAR_ANIMATION_CRUMBLE);
 }
 
@@ -1418,11 +1418,11 @@ void scMagmaRockInsideDrainLava(void)
 // Defines what Burst does to a cracked pillar: it crumbles (scMagmaRockInsideBurstCrackedPillar)
 // and its flag is set.
 #define DEFINE_MAGMA_ROCK_INSIDE_BURST_PILLAR(name, pillar, flag)                                  \
-    void name(Sint32 stage, Sint32 sound)                                                          \
+    void name(Sint32 stage, Sint32 tick)                                                           \
     {                                                                                              \
         FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;                                \
         state->target             = fdActorGet(pillar);                                            \
-        scMagmaRockInsideBurstCrackedPillar(stage, sound);                                         \
+        scMagmaRockInsideBurstCrackedPillar(stage, tick);                                          \
         fdScriptSetFlag(flag);                                                                     \
     }
 

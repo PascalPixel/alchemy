@@ -13,7 +13,8 @@ const Uint8 SummonOrderList[SUMMON_COUNT] = {
 };
 
 // clang-format off
-// The 29 summons, by summon id, read through gmSummonDefinitionGetNearStub. Each needs this many standby Djinn of each element.
+// The 29 summons, by summon id, read through gmSummonDefinitionGetNearStub. Each needs this many
+// standby Djinn of each element.
 const SUMMON_DEFINITION SummonDefinitionTable[] = {
     [SUMMON_VENUS] = {
         .abilityId = ABILITY_VENUS,

@@ -33,9 +33,11 @@ const ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16] = {
 };
 
 // clang-format off
-// The 48 enemy element presets, by ENEMY_DEFINITION.elementPreset; each is named by the enemies that have it, in the English release's words.
+// The 48 enemy element presets, by ENEMY_DEFINITION.elementPreset; each is named by the enemies
+// that have it, in the English release's words.
 const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
-    // The default: ???, Ruffian, Ruffian 2, Ruffian 3, Briggs, Sea Fighter, Champa 2, Champa 3, Moapa, Knight, Knight 3 and the enemy with no name message
+    // The default: ???, Ruffian, Ruffian 2, Ruffian 3, Briggs, Sea Fighter, Champa 2, Champa 3,
+    // Moapa, Knight, Knight 3 and the enemy with no name message
     [ELEMENT_PRESET_DEFAULT] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {1, 1, 1, 1},
@@ -70,7 +72,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
     },
     // Chestbeater, Wild Gorilla, Crazy Gorilla, Wild Wolf, Dire Wolf, White
 
-    // Wolf, Vermin, Mad Vermin, Rat, Armored Rat, Plated Rat, Troll, Cave Troll, Brutal Troll, Mauler, Ravager, Mole, Mad Mole, Mole Mage and Ape
+    // Wolf, Vermin, Mad Vermin, Rat, Armored Rat, Plated Rat, Troll, Cave Troll, Brutal Troll,
+    // Mauler, Ravager, Mole, Mad Mole, Mole Mage and Ape
     [ELEMENT_PRESET_CHESTBEATER] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {1},
@@ -92,7 +95,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 80, .resistance = 127},
         },
     },
-    // Punch Ant, Flash Ant, Numb Ant, Angle Worm, Fire Worm, Chimera Worm, Spider, Tarantula, Recluse, Grub, Worm and Acid Maggot
+    // Punch Ant, Flash Ant, Numb Ant, Angle Worm, Fire Worm, Chimera Worm, Spider, Tarantula,
+    // Recluse, Grub, Worm and Acid Maggot
     [ELEMENT_PRESET_PUNCH_ANT] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {1},
@@ -103,7 +107,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 85, .resistance = 48},
         },
     },
-    // King Scorpion, Devil Scorpion, Sand Scorpion, Urchin Beast, Needle Egg, Sea Hedgehog, Conch Shell, Spiral Shell and Poison Shell
+    // King Scorpion, Devil Scorpion, Sand Scorpion, Urchin Beast, Needle Egg, Sea Hedgehog, Conch
+    // Shell, Spiral Shell and Poison Shell
     [ELEMENT_PRESET_KING_SCORPION] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {1},
@@ -158,7 +163,9 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 105, .resistance = 25},
         },
     },
-    // Momonga, Squirrelfang, Momangler, Emu, Talon Runner, Winged Runner, Wyvern Chick, Pteranodon, Winged Lizard, Seabird, Seafowl, Great Seagull, Bat, Rabid Bat, Giant Bat, Harpy, Virago, Dirge, Foul Dirge and Vile Dirge
+    // Momonga, Squirrelfang, Momangler, Emu, Talon Runner, Winged Runner, Wyvern Chick, Pteranodon,
+    // Winged Lizard, Seabird, Seafowl, Great Seagull, Bat, Rabid Bat, Giant Bat, Harpy, Virago,
+    // Dirge, Foul Dirge and Vile Dirge
     [ELEMENT_PRESET_MOMONGA] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {1, 1, 1, 2},
@@ -169,7 +176,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 110, .resistance = 7},
         },
     },
-    // Pixie, Faery, Weird Nypmh, Roc, Raptor, Fell Raptor, Wyvern, Sky Dragon, Winged Dragon and Harridan
+    // Pixie, Faery, Weird Nypmh, Roc, Raptor, Fell Raptor, Wyvern, Sky Dragon, Winged Dragon and
+    // Harridan
     [ELEMENT_PRESET_PIXIE] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {1, 1, 1, 2},
@@ -239,7 +247,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 95, .resistance = 127},
         },
     },
-    // Serpent, Serpent 6, Serpent 7, Dino, Dinox, Dinosaurus, Minotaurus, Minos Warrior, Minos Knight and Guardian Ball
+    // Serpent, Serpent 6, Serpent 7, Dino, Dinox, Dinosaurus, Minotaurus, Minos Warrior, Minos
+    // Knight and Guardian Ball
     [ELEMENT_PRESET_SERPENT] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {4, 2, 2},
@@ -252,7 +261,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
     },
     // Aqua Hydra, Hydra, Pyrodra, Poseidon, Poseidon 3, Sea Dragon, Turtle
 
-    // Dragon, Ocean Dragon, Blue Dragon, Cruel Dragon, Dragon, Cerberus, Fenrir, Toadonpa, Poison Toad, Devil Frog, Kraken and Refresh Ball
+    // Dragon, Ocean Dragon, Blue Dragon, Cruel Dragon, Dragon, Cerberus, Fenrir, Toadonpa, Poison
+    // Toad, Devil Frog, Kraken and Refresh Ball
     [ELEMENT_PRESET_AQUA_HYDRA] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {2, 4, 0, 2},
@@ -263,7 +273,9 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 95, .resistance = 100},
         },
     },
-    // Avimander, Macetail, Bombander, Flame Dragon, Fire Dragon, Manticore, Magicore, Manticore King, Dread Hound, Chimera, Chimera Mage, Grand Chimera, Ant Lion, Roach, Doodle Bug and Anger Ball
+    // Avimander, Macetail, Bombander, Flame Dragon, Fire Dragon, Manticore, Magicore, Manticore
+    // King, Dread Hound, Chimera, Chimera Mage, Grand Chimera, Ant Lion, Roach, Doodle Bug and
+    // Anger Ball
     [ELEMENT_PRESET_AVIMANDER] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {2, 0, 4, 2},
@@ -371,7 +383,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 120, .resistance = 193},
         },
     },
-    // Mini-Goblin, Alec Goblin, Baboon Goblin, Kobold, Wargold, Kobold King, Gnome Wizard, Orc, Orc Captain and Goblin
+    // Mini-Goblin, Alec Goblin, Baboon Goblin, Kobold, Wargold, Kobold King, Gnome Wizard, Orc, Orc
+    // Captain and Goblin
     [ELEMENT_PRESET_MINI_GOBLIN] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {3, 2, 2, 2},
@@ -382,7 +395,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 85, .resistance = 48},
         },
     },
-    // Assassin, Slayer, Dark Murder, Doomsayer, Lich, Bane Wight, Gressil, Little Death, Mini-Death, Red Demon, Lesser Demon, Mad Demon, Orc Lord and Hobgoblin
+    // Assassin, Slayer, Dark Murder, Doomsayer, Lich, Bane Wight, Gressil, Little Death,
+    // Mini-Death, Red Demon, Lesser Demon, Mad Demon, Orc Lord and Hobgoblin
     [ELEMENT_PRESET_ASSASSIN] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {3, 2, 2, 2},
@@ -406,7 +420,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 85, .resistance = 72},
         },
     },
-    // Merman, Gillman, Gillman Lord, Aka Manah, Druj, Aeshma, Siren, Succubus, Lizard Man, Lizard Fighter and Lizard King
+    // Merman, Gillman, Gillman Lord, Aka Manah, Druj, Aeshma, Siren, Succubus, Lizard Man, Lizard
+    // Fighter and Lizard King
     [ELEMENT_PRESET_MERMAN] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {2, 3, 2, 2},

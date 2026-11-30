@@ -16,8 +16,8 @@
         (y) >> 8, (Sint8)(y) \
     }
 
-// Atalanta's path while her shafts of light gather: a move a tick for 209 ticks, the last move never
-// read.
+// Atalanta's path while her shafts of light gather: a move a tick for 209 ticks, the last move
+// never read.
 const Sint8 BattleEffectAtalantaPath[][2] = {
     PATH_START(160, 95),
     {-5, -3},

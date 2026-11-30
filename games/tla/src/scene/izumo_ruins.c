@@ -12,7 +12,7 @@
 // green pool: Parch dries the pool (scIzumoRuinsParchThePool) and opens the way to the room of the
 // stone tablet that teaches Ulysses, which stands in a ring of six stone pillars.
 
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/scene.h"
 #include "scene/trial_road.h"
@@ -136,8 +136,8 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
 {
     Sint32 column = FIELD_METATILE(actor->x.fixed);
     Sint32 row    = FIELD_METATILE(actor->z.fixed);
-    Sint32 lower  = fdMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, column, row);
-    Sint32 upper  = fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, column, row);
+    Sint32 lower  = scMapMetatileGetAttributes(MAPGRID_LAYER_GROUND, column, row);
+    Sint32 upper  = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, column, row);
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
@@ -147,7 +147,7 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
         lower &= ~MAP_METATILE_JUMP;
         if (METATILE_HEIGHT_STEPS(actor->groundHeight) != height)
             height -= STAKE_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 3);
+        scSetActorSpritePriority(actor, 3);
     }
     else
     {
@@ -157,7 +157,7 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
             upper = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_SAND, upper & METATILE_ATTRIBUTE_BITS);
         lower  |= MAP_METATILE_JUMP;
         height += STAKE_HEIGHT_STEPS;
-        fdSetActorSpritePriority(actor, 2);
+        scSetActorSpritePriority(actor, 2);
     }
     scMapMetatileSetAttributes(MAPGRID_LAYER_GROUND, column, row, lower);
     scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD, column, row, upper);
@@ -261,7 +261,7 @@ void scIzumoRuinsFreezePuddle(void)
 void scIzumoRuinsSinkIntoSand(void)
 {
     ACTOR *leader   = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Sint32 metatile = fdMapMetatileGetAttributes(
+    Sint32 metatile = scMapMetatileGetAttributes(
         MAPGRID_LAYER_OVERHEAD, FIELD_METATILE(leader->x.fixed), FIELD_METATILE(leader->z.fixed));
 
     if (METATILE_CODE(metatile) == METATILE_BEHAVIOR_SAND)
@@ -288,7 +288,7 @@ void scIzumoRuinsStartMovingPillar(void)
     }
     else
     {
-        Sint32 metatile = fdMapMetatileGetAttributes(
+        Sint32 metatile = scMapMetatileGetAttributes(
             MAPGRID_LAYER_OVERHEAD, RING_SOUTH_GAP_COLUMN, RING_SOUTH_GAP_ROW);
 
         metatile = METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, metatile & METATILE_ATTRIBUTE_BITS);
@@ -309,7 +309,7 @@ void scIzumoRuinsFinishMovingPillar(void)
         scMapMetatileSetAttributes(MAPGRID_LAYER_OVERHEAD,
                                    RING_SOUTH_GAP_COLUMN,
                                    RING_SOUTH_GAP_ROW,
-                                   fdMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
+                                   scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD,
                                                               RING_SOUTH_GAP_COLUMN,
                                                               RING_SOUTH_GAP_ROW)
                                        & METATILE_ATTRIBUTE_BITS);
@@ -408,7 +408,8 @@ const Sint32 *FieldEffectDurationScripts[] = {
     FieldEffectLongScript,
 };
 
-// Pound's stakes in each scene (scIzumoRuinsPlaceStakes, fdPoundSinkTarget): actor, the metatile kind Pound opens under it, and the flag set while it is driven down; ended by -1.
+// Pound's stakes in each scene (scIzumoRuinsPlaceStakes, fdPoundSinkTarget): actor, the metatile
+// kind Pound opens under it, and the flag set while it is driven down; ended by -1.
 Sint16 IzumoRuinsUpperStakes[] = {
     ACTOR_FIRST_STAKE, 0, FLAG_FIRST_STAKE_POUNDED,
     ACTOR_SECOND_STAKE, 0, FLAG_SECOND_STAKE_POUNDED,
@@ -430,7 +431,8 @@ Sint16 IzumoRuinsPuddles[] = {
 
 #include "shared/scene_entrances_default.c"
 
-// The top of the ladder up out of each scene, which takes Felix out by its exit: up to Izumo from the upper floor, up to the upper floor from the lower.
+// The top of the ladder up out of each scene, which takes Felix out by its exit: up to Izumo from
+// the upper floor, up to the upper floor from the lower.
 SCENE_REGION IzumoRuinsUpperRegions[] = {
     {208, 44, 752, 224, 60, 768, CONDITION_ALWAYS,
      IZUMO_RUINS_UPPER_TO_IZUMO},
@@ -468,24 +470,38 @@ ACTOR_PLACE IzumoRuinsActorPlacements[] = {
 };
 
 ACTOR_PLACE IzumoRuinsUpperActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 168, 0, 824, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 824, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 824, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 824, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 696, 0, 248, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 88, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 168, 0, 824, FACING_NORTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 200, 0, 824, FACING_NORTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 136, 0, 824, FACING_NORTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 232, 0, 824, FACING_NORTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 696, 0, 248, FACING_NORTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 88,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE IzumoRuinsLowerActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 440, 0, 552, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 552, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 824, 0, 152, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 760, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 216, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 824, 0, 216, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 856, 0, 184, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 440, 0, 552, FACING_NORTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 408, 0, 552, FACING_NORTH,
+                    TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 152,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 824, 0, 152,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 760, 0, 184,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 792, 0, 216,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 824, 0, 216,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 856, 0, 184,
+                    FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 // clang-format on

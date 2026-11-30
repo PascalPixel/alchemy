@@ -178,8 +178,10 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION_RECORD *request, Sint32 delay)
             // A beast's attack passes mode 2, a bit btStagingRunAttack never tests: the beast comes
             // from the plan's staging (btMotionCallBeast).
             case STAGING_BEAST_ATTACK: btStagingRunAttack(&battle->plan, 2); break;
-            case STAGING_SUMMON      : btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR); break;
-            case STAGING_FULL_SCREEN : btStagingRunFullScreen(&battle->plan, 0); break;
+            case STAGING_SUMMON:
+                btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR);
+                break;
+            case STAGING_FULL_SCREEN: btStagingRunFullScreen(&battle->plan, 0); break;
             case STAGING_DAEDALUS:
                 btStagingRunFullScreen(&battle->plan, STAGING_HIDE_ACTOR | STAGING_NO_CAST);
                 break;

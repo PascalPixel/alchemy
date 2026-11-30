@@ -14,7 +14,7 @@
 #include "field/actor_script.h"
 #include "game/game.h"
 #include "macros.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/map_grid.h"
 #include "field/field_psynergy_state.h"
 
@@ -139,7 +139,7 @@ void scCavernsPlaceAngaraBlocks(const Sint16 *data)
             METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)) + 2;
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, height);
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 2, height);
-        metatile = fdMapMetatileGetAttributes(
+        metatile = scMapMetatileGetAttributes(
             0, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
         actor->sceneWord = metatile;
         scMapMetatileSetAttributes(0,
@@ -362,13 +362,13 @@ void scCavernsFinishMovingAngaraBlock(void)
             // FAKEMATCH(temporary): sum holds kind + 2 for the one call; as
             // * kind + 2 at its use.
             sum                   = kind + 2;
-            spawned               = fdActorCreateSilhouette(actor->x.fixed,
+            spawned               = scActorCreateSilhouette(actor->x.fixed,
                                               0,
                                               actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
                                               SPRITE_YELLOW_BLOCK);
             sySoundPlay(SE_DUST_PUFF);
-            fdActorWaitUntilLanded(actor);
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             actor->x.fixed = actor->y.fixed = actor->z.fixed = 0;
             fdActorRelease(spawned);
             sySynch(1);
@@ -376,8 +376,8 @@ void scCavernsFinishMovingAngaraBlock(void)
         }
         else
         {
-            fdActorWaitUntilLanded(actor);
-            fdActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
+            scActorWaitUntilLanded(actor);
             sySoundPlay(SE_THUMP);
             options.palette     = SPRITE_COLOR_WHITE;
             options.priority    = 2;
@@ -426,7 +426,7 @@ void scCavernsFinishMovingAngaraBlock(void)
     height = METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed)) + 2;
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, height);
     fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 2, height);
-    value = fdMapMetatileGetAttributes(
+    value = scMapMetatileGetAttributes(
         0, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
     actor->sceneWord = value;
     scMapMetatileSetAttributes(0,
@@ -774,7 +774,8 @@ SCENE_ENTRANCE SceneEntrances[] = {
     {SCENE_TABLE_END},
 };
 
-// Osenia Cavern's exit regions: the tunnel's two ends, climbed up to the west hole (exit 4) and to the one Scoop digs (exit 5).
+// Osenia Cavern's exit regions: the tunnel's two ends, climbed up to the west hole (exit 4) and to
+// the one Scoop digs (exit 5).
 Sint16 OseniaCavernRegions[] = {
     132, 28, 692, 140, 36, 700, -1, 4,
     292, 28, 692, 300, 36, 700, -1, 5,
@@ -783,17 +784,29 @@ Sint16 OseniaCavernRegions[] = {
 
 Uint32 SceneExits[] = {
     SCENE_EXITS(OseniaCavern),
-    SCENE_EXIT_UNLESS(OSENIA_CAVERN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_OSENIA_CAVERN, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(OSENIA_CAVERN_TO_WORLD_MAP,
+                      WorldMap,
+                      WORLD_MAP_FROM_OSENIA_CAVERN,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, OseniaCavern, 4, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, OseniaCavern, 5, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(4, OseniaCavern, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(5, OseniaCavern, 3, EXIT_FLAG_NONE),
     SCENE_EXITS(IndraCavern),
-    SCENE_EXIT_UNLESS(INDRA_CAVERN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_INDRA_CAVERN, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(INDRA_CAVERN_TO_WORLD_MAP,
+                      WorldMap,
+                      WORLD_MAP_FROM_INDRA_CAVERN,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS(AttekaCavern),
-    SCENE_EXIT_UNLESS(ATTEKA_CAVERN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_ATTEKA_CAVERN, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ATTEKA_CAVERN_TO_WORLD_MAP,
+                      WorldMap,
+                      WORLD_MAP_FROM_ATTEKA_CAVERN,
+                      EXIT_FLAG_NONE),
     SCENE_EXITS(AngaraCavern),
-    SCENE_EXIT_UNLESS(ANGARA_CAVERN_TO_WORLD_MAP, WorldMap, WORLD_MAP_FROM_ANGARA_CAVERN, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(ANGARA_CAVERN_TO_WORLD_MAP,
+                      WorldMap,
+                      WORLD_MAP_FROM_ANGARA_CAVERN,
+                      EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(2, AngaraCavern, 3, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(3, AngaraCavern, 2, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(4, AngaraCavern, 5, EXIT_FLAG_NONE),
@@ -807,24 +820,32 @@ Uint32 SceneExits[] = {
 
 // Osenia and Atteka Caverns' actors: the passage marker.
 ACTOR_PLACE CavernsPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION,
+                    0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 // Indra Cavern's actors, in INDRA_CAVERN_ACTOR_ID's order.
 ACTOR_PLACE IndraCavernPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 328, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 280, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 216, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    328, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_TIGHTROPE_POST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    280, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    216, 0, 168, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
 // Angara Cavern's actors, in ANGARA_CAVERN_ACTOR_ID's order.
 ACTOR_PLACE AngaraCavernPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 536, 0, 552, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 600, 0, 536, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 488, 0, 512, FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 520, 0, 512, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    536, 0, 552, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SPIRAL_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    600, 0, 536, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    488, 0, 512, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LIT_CANDLESTICK, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+                    520, 0, 512, FACING_NORTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -833,33 +854,44 @@ ACTOR_PLACE AngaraCavernPlacements[] = {
 // Scoop on the sand where the second is dug.
 CUE OseniaCavernCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, OSENIA_CAVERN_TO_WORLD_MAP},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scCavernsWalkSouthIntoPassage)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scCavernsWalkWestIntoPassage)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scCavernsWalkEastIntoPassage)},
-    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_SCOOPED_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scCavernsWalkSouthIntoPassage)},
-    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_SCOOPED_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scCavernsWalkWestIntoPassage)},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_SCOOPED_HOLE, CONDITION_ALWAYS, SCRIPT_REF(scCavernsWalkEastIntoPassage)},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_SCOOP_SAND, FLAG_OSENIA_CAVERN_SCOOPED, SCRIPT_REF(scCavernsScoopOseniaPassage)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsWalkSouthIntoPassage)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsWalkWestIntoPassage)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_WEST_HOLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsWalkEastIntoPassage)},
+    {STEP_CUE_WALKING_INTO(FACING_SOUTH), METATILE_BEHAVIOR_SCOOPED_HOLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsWalkSouthIntoPassage)},
+    {STEP_CUE_WALKING_INTO(FACING_WEST), METATILE_BEHAVIOR_SCOOPED_HOLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsWalkWestIntoPassage)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_SCOOPED_HOLE, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsWalkEastIntoPassage)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_SCOOP, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_SCOOP_SAND,
+     FLAG_OSENIA_CAVERN_SCOOPED, SCRIPT_REF(scCavernsScoopOseniaPassage)},
     {CUE_TABLE_END},
 };
 
 // Indra Cavern's exit, the ledge's edge by the gap, Lash on the rope post and Move on the pillar.
 CUE IndraCavernCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, INDRA_CAVERN_TO_WORLD_MAP},
-    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_GAP_EDGE, CONDITION_ALWAYS, SCRIPT_REF(scCavernsJumpEastAcrossGap)},
+    {STEP_CUE_WALKING_INTO(FACING_EAST), METATILE_BEHAVIOR_GAP_EDGE, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsJumpEastAcrossGap)},
     {PSYNERGY_ON_ACTOR(ABILITY_LASH), ACTOR_LOWER_ROPE_POST, FLAG_INDRA_ROPE_TIED, 0},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR, CONDITION_ALWAYS, SCRIPT_REF(scCavernsMoveIndraPillar)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_PILLAR, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsMoveIndraPillar)},
     {CUE_TABLE_END},
 };
 
 // Atteka Cavern's exit and Parch on its pool.
 CUE AttekaCavernCues[] = {
     {CUE_EXIT, 5, CONDITION_ALWAYS, ATTEKA_CAVERN_TO_WORLD_MAP},
-    {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_GREEN_POOL, CONDITION_ALWAYS, SCRIPT_REF(scCavernsParchAttekaWater)},
+    {PSYNERGY_PHASE_ON_METATILE(ABILITY_PARCH, PSYNERGY_PHASE_ACTS), METATILE_BEHAVIOR_GREEN_POOL,
+     CONDITION_ALWAYS, SCRIPT_REF(scCavernsParchAttekaWater)},
     {CUE_TABLE_END},
 };
 
-// Angara Cavern's exits and stairs, its stone door, and pushing, Move and Carry on either spiral block until they are stacked.
+// Angara Cavern's exits and stairs, its stone door, and pushing, Move and Carry on either spiral
+// block until they are stacked.
 CUE AngaraCavernCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, ANGARA_CAVERN_TO_WORLD_MAP},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 2, CONDITION_ALWAYS, 2},
@@ -868,17 +900,26 @@ CUE AngaraCavernCues[] = {
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 5, CONDITION_ALWAYS, 5},
     {CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6, CONDITION_ALWAYS, 6},
     {CUE_EXIT | EXIT_STYLE_STAIRS_UP, 7, CONDITION_ALWAYS, 7},
-    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_HAURUS_DOOR, CONDITION_ALWAYS, SCRIPT_REF(scCavernsOpenAngaraDoor)},
+    {STEP_CUE_WALKING_INTO(FACING_NORTH), METATILE_BEHAVIOR_HAURUS_DOOR, CONDITION_ALWAYS,
+     SCRIPT_REF(scCavernsOpenAngaraDoor)},
     {CUE_EXIT, 9, CONDITION_ALWAYS, 9},
     {CUE_PUSH, 0, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
     {CUE_PUSHED, 0, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SECOND_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
-    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SECOND_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
-    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_SECOND_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_BLOCK,
+     FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_FIRST_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP,
+     SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_MOVE, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SECOND_BLOCK,
+     FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_MOVE), ACTOR_SECOND_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP,
+     SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_FIRST_BLOCK,
+     FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_FIRST_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP,
+     SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
+    {PSYNERGY_PHASE_ON_ACTOR(ABILITY_CARRY, PSYNERGY_PHASE_BEFORE_CAST), ACTOR_SECOND_BLOCK,
+     FLAG_ANGARA_BLOCK_ON_TOP, SCRIPT_REF(scCavernsStartMovingAngaraBlock)},
+    {PSYNERGY_ON_ACTOR(ABILITY_CARRY), ACTOR_SECOND_BLOCK, FLAG_ANGARA_BLOCK_ON_TOP,
+     SCRIPT_REF(scCavernsFinishMovingAngaraBlock)},
     {CUE_TABLE_END},
 };

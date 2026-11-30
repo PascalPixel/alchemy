@@ -2,7 +2,7 @@
 	.include "enums/item_ids.inc"
 	.include "enums/game/game.inc"
 	.include "enums/field/scene_tables.inc"
-	.include "enums/src/field/field_mode_internal.inc"
+	.include "enums/src/field/field_engine_internal.inc"
 
 @ The nine Mimics counted from the Kandorean Temple's (enemy_ids.h), which
 @ enemy_ids.h does not name individually.

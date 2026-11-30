@@ -1,6 +1,6 @@
 # Game Logic & Tables (`games/tla/src/game/`)
 
-The RPG database, character stat calculations, and top-level mode switcher for
+The RPG database, character stat calculations, and top-level engine switcher for
 Golden Sun: The Lost Age live here.
 
 Whenever the game recalculates Felix's class after setting a Djinni, rolls a
@@ -34,7 +34,7 @@ Every table uses dense integer indices matching enums in `include/*_ids.h`
 
 | File(s)                                               | Role                                                                                                                                                              |
 | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`main_routine.c`](main_routine.c)                    | `gmMainRoutineRun` and `gmReturnFromMode` across all 5 gameplay modes (plus four hidden `DebugMode` boot shortcuts)                                               |
+| [`main_routine.c`](main_routine.c)                    | `gmMainRoutineRun` and `gmReturnFromEngine` across all 5 gameplay engines (plus four hidden `DebugMode` boot shortcuts)                                           |
 | [`game.c`](game.c), `game_internal.h`                 | Parent translation unit `#include`ing the `game_*.c` parts below in ROM order                                                                                     |
 | `game_units.c`, `game_snapshot.c`                     | `gmUnitCalculate` from-scratch recalculation over `CharacterUnits` and active enemies, plus actor snapshot helpers                                                |
 | `game_djinn.c`, `game_classes.c`                      | Djinn state transitions and `gmClassDetermine` (including Jenna and Piers series, plus item-class series for Mysterious Card, Trainer's Whip, and Tomegathericon) |

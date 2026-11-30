@@ -33,9 +33,9 @@ Bool scPushTargetFillRectangle(Sint32 id)
     toX    = x + i;
     toZ    = z + (Uint16)mapZ;
     fdMapGridCopyMetatileAttributes(x, z, width, height, toX, toZ);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, x, z, width, height, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_OVERHEAD, x, z, width, height, METATILE_BEHAVIOR_WALL);
     return TRUE;
 }

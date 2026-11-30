@@ -382,7 +382,7 @@ typedef enum LUCKY_WHEELS_SYMBOL
 #define LUCKY_WHEELS_SPARK_COUNT        (4 * LUCKY_WHEELS_BURST_SPARKS)
 // A spark's size steps down every 12 ticks of its life, from 2 or 3 to 1.
 #define LUCKY_WHEELS_SPARK_SHRINK_TICKS 12
-// A held direction moves the cursor once, waits 12 frames, then moves it again every 4 frames.
+// A held direction moves the cursor once, waits 12 ticks, then moves it again every 4 ticks.
 #define LUCKY_WHEELS_REPEAT_DELAY       12
 #define LUCKY_WHEELS_REPEAT_INTERVAL    4
 
@@ -532,7 +532,7 @@ void fdLuckyWheelsUpdate(void)
     sprite     = 0;
     objectMode = OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
 
-    // A random number drawn every frame, so where the wheels stop hangs on the moment of each
+    // A random number drawn every tick, so where the wheels stop hangs on the moment of each
     // press.
     syRandom();
 

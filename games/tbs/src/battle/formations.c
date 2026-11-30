@@ -55,7 +55,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {3},
     },
     [10] = {
-        .memberIds = {ENEMY_ROW(ENEMY_VERMIN), ENEMY_ROW(ENEMY_WILD_MUSHROOM), ENEMY_ROW(ENEMY_BAT)},
+        .memberIds = {ENEMY_ROW(ENEMY_VERMIN), ENEMY_ROW(ENEMY_WILD_MUSHROOM),
+                      ENEMY_ROW(ENEMY_BAT)},
         .minCounts = {0, 0, 1},
         .maxCounts = {1, 1, 2},
     },
@@ -75,7 +76,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {2, 3},
     },
     [14] = {
-        .memberIds = {ENEMY_ROW(ENEMY_SLIME_SOL_SANCTUM), ENEMY_ROW(ENEMY_VERMIN), ENEMY_ROW(ENEMY_WILD_MUSHROOM), ENEMY_ROW(ENEMY_BAT)},
+        .memberIds = {ENEMY_ROW(ENEMY_SLIME_SOL_SANCTUM), ENEMY_ROW(ENEMY_VERMIN),
+                      ENEMY_ROW(ENEMY_WILD_MUSHROOM), ENEMY_ROW(ENEMY_BAT)},
         .minCounts = {1},
         .maxCounts = {2, 1, 1, 1},
     },
@@ -85,12 +87,14 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {1},
     },
     [16] = {
-        .memberIds = {ENEMY_ROW(ENEMY_AMAZE_SOL_SANCTUM), ENEMY_ROW(ENEMY_SLIME_SOL_SANCTUM), ENEMY_ROW(ENEMY_VERMIN)},
+        .memberIds = {ENEMY_ROW(ENEMY_AMAZE_SOL_SANCTUM), ENEMY_ROW(ENEMY_SLIME_SOL_SANCTUM),
+                      ENEMY_ROW(ENEMY_VERMIN)},
         .minCounts = {1},
         .maxCounts = {1, 2, 2},
     },
     [17] = {
-        .memberIds = {ENEMY_ROW(ENEMY_AMAZE_SOL_SANCTUM), ENEMY_ROW(ENEMY_BAT), ENEMY_ROW(ENEMY_WILD_MUSHROOM)},
+        .memberIds = {ENEMY_ROW(ENEMY_AMAZE_SOL_SANCTUM), ENEMY_ROW(ENEMY_BAT),
+                      ENEMY_ROW(ENEMY_WILD_MUSHROOM)},
         .minCounts = {1},
         .maxCounts = {1, 2, 2},
     },
@@ -132,12 +136,14 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {1},
     },
     [26] = {
-        .memberIds = {ENEMY_ROW(ENEMY_VERMIN_WORLD_MAP), ENEMY_ROW(ENEMY_BAT_WORLD_MAP), ENEMY_ROW(ENEMY_WILD_MUSHROOM_WORLD_MAP)},
+        .memberIds = {ENEMY_ROW(ENEMY_VERMIN_WORLD_MAP), ENEMY_ROW(ENEMY_BAT_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_WILD_MUSHROOM_WORLD_MAP)},
         .minCounts = {1},
         .maxCounts = {2, 1, 1},
     },
     [27] = {
-        .memberIds = {ENEMY_ROW(ENEMY_SLIME_WORLD_MAP), ENEMY_ROW(ENEMY_AMAZE_WORLD_MAP), ENEMY_ROW(ENEMY_BAT_WORLD_MAP)},
+        .memberIds = {ENEMY_ROW(ENEMY_SLIME_WORLD_MAP), ENEMY_ROW(ENEMY_AMAZE_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_BAT_WORLD_MAP)},
         .minCounts = {0, 1},
         .maxCounts = {1, 2, 1},
     },
@@ -159,12 +165,14 @@ FORMATION Formations[FORMATION_COUNT] = {
 
     // Goma Cave
     [31] = {
-        .memberIds = {ENEMY_ROW(ENEMY_GHOST), ENEMY_ROW(ENEMY_VERMIN_WORLD_MAP), ENEMY_ROW(ENEMY_WILD_MUSHROOM_WORLD_MAP)},
+        .memberIds = {ENEMY_ROW(ENEMY_GHOST), ENEMY_ROW(ENEMY_VERMIN_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_WILD_MUSHROOM_WORLD_MAP)},
         .minCounts = {1},
         .maxCounts = {1, 2, 2},
     },
     [32] = {
-        .memberIds = {ENEMY_ROW(ENEMY_ZOMBIE), ENEMY_ROW(ENEMY_BAT_WORLD_MAP), ENEMY_ROW(ENEMY_SLIME_WORLD_MAP)},
+        .memberIds = {ENEMY_ROW(ENEMY_ZOMBIE), ENEMY_ROW(ENEMY_BAT_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_SLIME_WORLD_MAP)},
         .minCounts = {1},
         .maxCounts = {2, 2, 2},
     },
@@ -223,12 +231,14 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {2, 1},
     },
     [52] = {
-        .memberIds = {ENEMY_ROW(ENEMY_GHOST), ENEMY_ROW(ENEMY_BAT_WORLD_MAP), ENEMY_ROW(ENEMY_ZOMBIE)},
+        .memberIds = {ENEMY_ROW(ENEMY_GHOST), ENEMY_ROW(ENEMY_BAT_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_ZOMBIE)},
         .minCounts = {1},
         .maxCounts = {1, 2, 1},
     },
     [53] = {
-        .memberIds = {ENEMY_ROW(ENEMY_SKELETON), ENEMY_ROW(ENEMY_BAT_WORLD_MAP), ENEMY_ROW(ENEMY_RAT_SOLDIER)},
+        .memberIds = {ENEMY_ROW(ENEMY_SKELETON), ENEMY_ROW(ENEMY_BAT_WORLD_MAP),
+                      ENEMY_ROW(ENEMY_RAT_SOLDIER)},
         .minCounts = {0, 0, 1},
         .maxCounts = {1, 3, 2},
     },
@@ -238,7 +248,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {2, 2},
     },
     [55] = {
-        .memberIds = {ENEMY_ROW(ENEMY_RAT_SOLDIER), ENEMY_ROW(ENEMY_RAT), ENEMY_ROW(ENEMY_BAT_WORLD_MAP)},
+        .memberIds = {ENEMY_ROW(ENEMY_RAT_SOLDIER), ENEMY_ROW(ENEMY_RAT),
+                      ENEMY_ROW(ENEMY_BAT_WORLD_MAP)},
         .minCounts = {1},
         .maxCounts = {2, 2, 1},
     },
@@ -248,7 +259,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {3, 2},
     },
     [57] = {
-        .memberIds = {ENEMY_ROW(ENEMY_SKELETON), ENEMY_ROW(ENEMY_GHOST), ENEMY_ROW(ENEMY_WILL_HEAD)},
+        .memberIds = {ENEMY_ROW(ENEMY_SKELETON), ENEMY_ROW(ENEMY_GHOST),
+                      ENEMY_ROW(ENEMY_WILL_HEAD)},
         .minCounts = {1},
         .maxCounts = {3, 2, 1},
     },
@@ -285,7 +297,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {3, 3},
     },
     [65] = {
-        .memberIds = {ENEMY_ROW(ENEMY_DRONE_BEE), ENEMY_ROW(ENEMY_RAT_SOLDIER), ENEMY_ROW(ENEMY_RAT)},
+        .memberIds = {ENEMY_ROW(ENEMY_DRONE_BEE), ENEMY_ROW(ENEMY_RAT_SOLDIER),
+                      ENEMY_ROW(ENEMY_RAT)},
         .minCounts = {1},
         .maxCounts = {2, 2, 2},
     },
@@ -302,7 +315,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {2},
     },
     [69] = {
-        .memberIds = {ENEMY_ROW(ENEMY_RAT_SOLDIER), ENEMY_ROW(ENEMY_RAT), ENEMY_ROW(ENEMY_DRONE_BEE)},
+        .memberIds = {ENEMY_ROW(ENEMY_RAT_SOLDIER), ENEMY_ROW(ENEMY_RAT),
+                      ENEMY_ROW(ENEMY_DRONE_BEE)},
         .minCounts = {0, 0, 1},
         .maxCounts = {2, 2, 2},
     },
@@ -351,7 +365,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {1},
     },
     [79] = {
-        .memberIds = {ENEMY_ROW(ENEMY_TROLL), ENEMY_ROW(ENEMY_DRONE_BEE), ENEMY_ROW(ENEMY_RAT_SOLDIER)},
+        .memberIds = {ENEMY_ROW(ENEMY_TROLL), ENEMY_ROW(ENEMY_DRONE_BEE),
+                      ENEMY_ROW(ENEMY_RAT_SOLDIER)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },
@@ -1212,7 +1227,8 @@ FORMATION Formations[FORMATION_COUNT] = {
     },
     [296] = {
         .layout = FORMATION_LAYOUT_CENTERED,
-        .memberIds = {ENEMY_ROW(ENEMY_LIZARD_KING), ENEMY_ROW(ENEMY_HARRIDAN), ENEMY_ROW(ENEMY_STONE_SOLDIER)},
+        .memberIds = {ENEMY_ROW(ENEMY_LIZARD_KING), ENEMY_ROW(ENEMY_HARRIDAN),
+                      ENEMY_ROW(ENEMY_STONE_SOLDIER)},
         .minCounts = {1, 1, 2},
         .maxCounts = {1, 1, 2},
     },
@@ -1307,7 +1323,8 @@ FORMATION Formations[FORMATION_COUNT] = {
         .maxCounts = {2, 1},
     },
     [323] = {
-        .memberIds = {ENEMY_ROW(ENEMY_NIGHTMARE), ENEMY_ROW(ENEMY_EARTH_GOLEM), ENEMY_ROW(ENEMY_HORNED_GHOST)},
+        .memberIds = {ENEMY_ROW(ENEMY_NIGHTMARE), ENEMY_ROW(ENEMY_EARTH_GOLEM),
+                      ENEMY_ROW(ENEMY_HORNED_GHOST)},
         .minCounts = {1, 1, 1},
         .maxCounts = {1, 1, 1},
     },

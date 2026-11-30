@@ -160,6 +160,7 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
 {
     void       *state = WindowStateWork[0];
     WIN_STATE  *base  = state;
+    WINDOW_SPR *out;
     Sint32      index;
     Uint16     *slot;
     QUEUED_SPR *sprite;
@@ -173,16 +174,18 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
     if (mode == GLYPH_DRAW_PAGE_ARROW)
     {
         Sint32 column = (Uint16)-2;
-
-        // Reuse state (no longer needed as the window state on this branch) for the acquired
-        // sprite.
+        // FAKEMATCH(temporary): state, done with the window state, holds the
+        // * acquired sprite until out takes it; as one WIN_STATE *state and out
+        // * set by the call, which drops the window state's copy to a second
+        // * register (one adds).
         state         = mnWindowSpriteAcquireFree();
         if (state == NULL)
             return;
-        index                         = ((WINDOW_SPR *)state - base->sprites) * 4;
-        ((WINDOW_SPR *)state)->motion = WINDOW_SPRITE_MOTION_PAGE_ARROW;
-        sprite                        = &((WINDOW_SPR *)state)->sprite;
-        slot                          = &base->glyphResource;
+        out         = state;
+        index       = (out - base->sprites) * 4;
+        out->motion = WINDOW_SPRITE_MOTION_PAGE_ARROW;
+        sprite      = &out->sprite;
+        slot        = &base->glyphResource;
         if (*slot == NO_GLYPH_RESOURCE)
             *slot = syVRAMCacheFindFreeEntry();
         // 0xfffe and 254 are -2: the arrow sits on the interior's last tile, 4 pixels right and 1
@@ -195,14 +198,14 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
 #    else
         row = (Uint8)window->y + (row = (Uint8)window->height + 254);
 #    endif
-        sprite->oam.y                = row * 8 - 1;
-        ((WINDOW_SPR *)state)->x     = sprite->oam.x;
-        ((WINDOW_SPR *)state)->y     = sprite->oam.y;
-        ((WINDOW_SPR *)state)->next  = NULL;
-        ((WINDOW_SPR *)state)->index = index;
-        if (((WINDOW_SPR *)state)->motion == 0)
-            ((WINDOW_SPR *)state)->motion = mode;
-        mnWindowSpriteAppendToList(&window->sprites, state);
+        sprite->oam.y = row * 8 - 1;
+        out->x        = sprite->oam.x;
+        out->y        = sprite->oam.y;
+        out->next     = NULL;
+        out->index    = index;
+        if (out->motion == 0)
+            out->motion = mode;
+        mnWindowSpriteAppendToList(&window->sprites, out);
     }
     else if (tile <= TEXT_LAST_FONT_CODE)
     {
@@ -444,7 +447,7 @@ void mnWindowSpriteUpdateAll(void)
             continue;
         windowSprite = window->sprites.head;
         // The page arrow's picture: one of 8, each shown for 4 frames.
-        phase        = (IntCount >> 2) & 7;
+        phase        = (FrameCount >> 2) & 7;
         while (windowSprite != NULL)
         {
             QUEUED_SPR *sprite = &windowSprite->sprite;
@@ -472,7 +475,7 @@ void mnWindowSpriteUpdateAll(void)
                         sprite->oam.size       = 0;
                         sprite->oam.shape      = SPRITE_SHAPE_TALL;
                         sprite->oam.y =
-                            windowSprite->y + WindowSpriteCursorBobOffsets[IntCount % 80] + 2;
+                            windowSprite->y + WindowSpriteCursorBobOffsets[FrameCount % 80] + 2;
                         sprite->oam.affineMode = SPRITE_AFFINE_OFF;
                         sprite->oam.matrix     = 0;
                     }
@@ -480,7 +483,7 @@ void mnWindowSpriteUpdateAll(void)
                 case WINDOW_SPRITE_MOTION_SHAKE:
                     // Every other tick each axis moves -1 to 1 pixels from its place: half the sum
                     // of two random 0 to 2, less 1.
-                    if (IntCount & 1)
+                    if (FrameCount & 1)
                     {
                         sprite->oam.x = windowSprite->x
                                       + (Sint32)((syRandom16Below(3) + syRandom16Below(3)) >> 1)
@@ -526,7 +529,7 @@ void mnWindowSpriteUpdateAll(void)
                     break;
                 case WINDOW_SPRITE_MOTION_WOBBLE:
                     // One step of WindowSpriteWobbleOffsets every other tick.
-                    if (IntCount & 1)
+                    if (FrameCount & 1)
                         windowSprite->animationStep++;
                     sprite->oam.x =
                         windowSprite->x
@@ -596,7 +599,7 @@ void mnWindowSpriteUpdateAll(void)
                 syOAMAddSpriteAtDepth(sprite, windowSprite->depth);
             }
             windowSprite = windowSprite->next;
-            phase        = (IntCount >> 2) & 7;
+            phase        = (FrameCount >> 2) & 7;
         }
     }
 }

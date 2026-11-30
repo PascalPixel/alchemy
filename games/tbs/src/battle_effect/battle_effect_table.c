@@ -154,7 +154,7 @@ Uint8  TargetStrikeBiteStages[]         = {0, 1, 2, 3, 2};
 // The flips a glint may be drawn in.
 Uint8  TargetStrikeGlintDrawFlags[]     = GLINT_FLIPS;
 
-// battle_effect_death_plunge.c: Blade rain and shattering tile pieces.
+// battle_effect_element_pillar.c: Blade rain and shattering tile pieces.
 
 // The sword pictures, by how steeply the sword falls.
 Uint8  BladeRainSwordWidths[]           = {20, 21, 22, 25};
@@ -180,7 +180,7 @@ Uint8  ShatteringOpeningPieceStartY[] = {0,  0,  0,  0,  0,  0,  19, 17, 23,  28
                                          36, 43, 43, 40, 47, 48, 37, 42, 67,  60, 79,
                                          62, 75, 61, 62, 60, 70, 74, 85, 108, 63, 74};
 
-// battle_effect_death_plunge.c and battle_effect_spider_web.c: Canvas corner sparks and
+// battle_effect_element_pillar.c and battle_effect_spider_web.c: Canvas corner sparks and
 // two-resource pictures.
 
 // The element burst's corner sparks: offsets and flips.
@@ -508,7 +508,7 @@ BATTLE_EFFECT_HANDLER BattleEffectHandlers[BATTLE_EFFECT_COUNT - 1] = {
     [BATTLE_EFFECT_SLEEP - 1]                   = btEffectRunSleep,
     // battle_effect_bind.c: Bind
     [BATTLE_EFFECT_BIND - 1]                    = btEffectRunBind,
-    // battle_effect_planet_diver.c: Haunt
+    // battle_effect_haunt.c: Haunt
     [BATTLE_EFFECT_HAUNT - 1]                   = btEffectRunHaunt,
     // battle_effect_condemn.c: Condemn
     [BATTLE_EFFECT_CONDEMN - 1]                 = btEffectRunCondemn,
@@ -1153,7 +1153,7 @@ Uint16 HelmSplitterPictures[]         = {0, 286, 1206, 3537, 8542, 12442, 14548}
 Sint8  HelmSplitterPictureBiasX[]     = {53, 36, 16, 2, 2, 2, 2};
 Sint8  HelmSplitterPictureBiasY[]     = {2, 3, 3, 3, 4, 14, 29};
 
-// battle_effect_helm_splitter.c: Sprite formation coordinates and impact burst pictures.
+// battle_effect_starfield_fall.c: Sprite formation coordinates and impact burst pictures.
 
 // The offsets of btEffectPlaceFormationSprites' formations in pixels, one axis at a time: Nereid's
 // twelve in rows of 1, 3, 4 and 4; Cybele's eight in rows of 3, 2 and 3; Tiamat's eight drawn

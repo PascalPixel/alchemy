@@ -13,7 +13,7 @@
 #include "game/game.h"
 #include "menu/menu.h"
 #include "field/script_inline.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "scene/scene.h"
 #include "scene/title.h"
 #include "window/screens.h"
@@ -22,7 +22,7 @@
 #include "field/call.h"
 #include "macros.h"
 #include "item_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "window/text_font.h"
 #include "shop/shop.h"
 
@@ -1303,7 +1303,7 @@ Sint32 scClearEnterPassword(void)
             Sint32 symbolColumn;
             Sint32 x;
 
-            frame        = (IntCount >> 1) & 7;
+            frame        = (FrameCount >> 1) & 7;
             symbolColumn = placeOnPage % PASSWORD_SYMBOLS_PER_ROW;
             x            = symbolColumn * 12 + grid->x * 8 + 16;
 
@@ -2096,7 +2096,7 @@ Uint16 ClearExtraButtonCode[] = {
 #endif
 };
 
-// The caret's bob in pixels: scClearEnterPassword adds the step (IntCount >> 1) & 7 to its x
+// The caret's bob in pixels: scClearEnterPassword adds the step (FrameCount >> 1) & 7 to its x
 // and the step five on to its y, so that it circles over the place being entered.
 Sint8 ClearCursorBob[] = {
     0, 1, 2, 3, 3, 2, 1, 0,

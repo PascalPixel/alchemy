@@ -1,6 +1,6 @@
 # Battle & Effects
 
-Battle mode runs every fight in Golden Sun: The Lost Age through one
+The battle engine runs every fight in Golden Sun: The Lost Age through one
 turn-and-action pipeline decoupled from its 2D and 3D visual effects.
 
 Random encounters on land and sea, Mimics, story bosses, superbosses like
@@ -20,7 +20,8 @@ animations and hit playback, and zoomed battlefield backdrops.
 Random encounters, Mimics, and story scripts all trigger battle the exact same
 way. They write a **[formation](glossary.md#unit-and-formation)** ID
 (`Formations`, **660 rows**) into `MainRoutineStateWork`, snapshot field actors
-into `SnapshotObjects`, request `MODE_BATTLE`, and return to `gmMainRoutineRun`.
+into `SnapshotObjects`, request `ENGINE_BATTLE`, and return to
+`gmMainRoutineRun`.
 
 Formations spawn up to **6 screen slots** (large enemies take two slots) into
 the exact same 332-byte `UNIT` struct as party members. Up to 4 heroes fight in
@@ -55,10 +56,10 @@ flowchart TD
   endturn --> input
   next -- "Battle over" --> finish(["Spoils & level-ups (or defeat/flee) -> return to gmMainRoutineRun"])
   classDef mainRoutine fill:#DDE3EC,stroke:#8FA0B8,color:#2E3C50
-  classDef mode fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
+  classDef engine fill:#D2EEF3,stroke:#7FC3D0,color:#1E5966
   classDef request fill:#FBE7C6,stroke:#E0B46A,color:#7A5212
   class input,finish mainRoutine
-  class sort,build,stage,impact,playback,endturn,reserve mode
+  class sort,build,stage,impact,playback,endturn,reserve engine
   class next request
 ```
 

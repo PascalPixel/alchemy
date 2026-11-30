@@ -7,7 +7,7 @@
 #include "sounds.h"
 #include "static_assert.h"
 #include "types.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "graphics/palette_buffers.h"
 #include "system.h"
 

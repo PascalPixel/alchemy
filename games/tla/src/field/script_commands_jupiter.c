@@ -75,7 +75,7 @@ void fdDjinnRunJupiterJoinEffect(Sint32 djinniId)
 void fdEffectPulseActorScale(ACTOR *actor)
 {
     const Uint32 *table = FieldEffectPulseScales;
-    Uint32        index = ((Uint32)IntCount >> 2) & 1;
+    Uint32        index = ((Uint32)FrameCount >> 2) & 1;
     Uint32        scale = table[index];
 
     actor->scaleX       = scale;
@@ -153,7 +153,7 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
         ((SPR *)effect->sprite)->image.priority = (*(SPR **)&owner->sprite)->image.priority;
         effect->flags                           = 0;
         effect->age                             = 0;
-        if ((IntCount & 1) != 0)
+        if ((FrameCount & 1) != 0)
             sySoundPlayStub(SE_HEAVY_IMPACT);
     }
     else if (state == MARS_SPARK_RISING)
@@ -190,7 +190,7 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
         effect->targetX = pos.x;
         effect->targetZ = pos.z;
         effect->state++;
-        if ((IntCount & 1) != 0)
+        if ((FrameCount & 1) != 0)
             sySoundPlayStub(SE_CRASH);
     }
     else if (state == MARS_SPARK_SWARMING)

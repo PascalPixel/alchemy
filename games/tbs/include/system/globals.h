@@ -30,7 +30,7 @@ extern INTERRUPT_HANDLER       IrqHandlers[IRQ_COUNT];
 extern const Uint32            DefaultIrqHandlers[IRQ_COUNT];
 
 // The interrupt dispatcher at the start of the IWRAM-resident code, whose other functions are
-// reached at fixed offsets from it (iwram_call.h).
+// reached at fixed offsets from it (the iwram_call group in system/definitions.h).
 extern Uint8                   syIWRAMIRQMain[];
 // An instruction inside the dispatcher (`orr r3, r3, #0x92`), whose value btDMAStopDMA3 runs as a
 // function.
@@ -169,7 +169,7 @@ extern Uint32                  CpuLoadPeak;
 // Ticks sySynch() has finished. volatile: the VBlank pass reads it (fdWorldMapApplyAffinePage picks
 // the world map's affine page by it) while sySynch() counts it.
 extern volatile Uint32         TickCount;
-extern Uint32                  IntCount; // Counted up by every VBlank.
+extern Uint32                  FrameCount; // Counted up by every VBlank.
 // A function for the next VBlank alone: the handler clears it, then calls it.
 extern void                    (*UserFunction)(void);
 
@@ -181,7 +181,7 @@ extern volatile Uint8          IdleSleepEnabled;
 // tick.
 extern volatile Uint8          SleepRequested;
 // Debug builds: Start+Select pauses the tick loop. volatile: fdActorUpdatePlayerControl and
-// fdModeRun each read it again after an earlier test.
+// fdEngineRun each read it again after an earlier test.
 extern volatile Uint8          DebugMode;
 extern Uint8                   DebugPaused; // The debug pause is on.
 // Set by the keypad interrupt; sySynch() performs the soft reset.

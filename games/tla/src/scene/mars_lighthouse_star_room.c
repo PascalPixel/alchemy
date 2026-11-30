@@ -12,12 +12,12 @@
 #include "graphics/palette_buffers.h"
 #include "scene/flame_throwers.h"
 #include "item_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "field/script_inline.h"
 #include "scene/mars_lighthouse_star_room.h"
 #include "scene/scene.h"
 #include "edition.h"
-#include "field/field_mode_script.h"
+#include "field/field_engine_script.h"
 #include "field/field_sprite.h"
 #include "scene/mars_lighthouse_shared.h"
 #include "field/call.h"
@@ -1483,7 +1483,8 @@ extern Sint32 MarsLighthouseStarRoomTorchScript[];
 #include "shared/debris_script.c"
 
 // clang-format off
-// The west sparkle's way from the west torch round the west side of the hall and up to the ice, where it leaves its fireball to roll in.
+// The west sparkle's way from the west torch round the west side of the hall and up to the ice,
+// where it leaves its fireball to roll in.
 Sint32 MarsLighthouseStarRoomWestSparkleRoute[] = {
     SC_CALL(scActorPopUp),
     SC_MOVE(616, 0, 264),
@@ -1595,7 +1596,8 @@ Sint32 MarsLighthouseStarRoomLightSinkScript[] = {
     SC_END,
 };
 
-// The dragons shrink to nothing over 40 ticks and are put away; Karst's, which faces the other way, mirrored.
+// The dragons shrink to nothing over 40 ticks and are put away; Karst's, which faces the other way,
+// mirrored.
 Sint32 MarsLighthouseStarRoomAgatioDragonShrinkScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 64),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),

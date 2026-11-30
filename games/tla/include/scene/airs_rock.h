@@ -18,7 +18,7 @@
 // A statue breathes a whirlwind every this many ticks.
 #define WHIRLWIND_BREATH_TICKS 240
 
-Sint32              fdMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
+Sint32              scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 y);
 
 extern SCENE_REGION AirsRockEntranceRegions[];
 extern SCENE_REGION AirsRockCliffRegions[];

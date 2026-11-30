@@ -112,6 +112,6 @@ Camelot's custom **352-sample/frame** IWRAM mixer renders the stream from
 - **[Graphics assets (`games/tbs/src/graphics/`)](../../games/tbs/src/graphics/README.md):**
   Folder inventory of all ~2,100 PNGs and `.tsv` tables, monster strips, and
   `ags-graphics` build details.
-- **[Audio engine & assets (`games/tbs/src/sound/`)](../../games/tbs/src/sound/README.md):**
+- **[Sound and music (`games/tbs/src/sound/`)](../../games/tbs/src/sound/README.md):**
   `sound.c`, `sounds.h`, `music_rules.s`, `battle_music.c`, the 352-sample/frame
   IWRAM mixer, shared reconstructed m4a routines, and MIDI and WAV sources.

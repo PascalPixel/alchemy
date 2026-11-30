@@ -23,7 +23,7 @@ followed by the full file map. For the conceptual architecture, see
   depth back to the icon bar without tracking depth.
 - **Party-only vs. deferred field actions (`menu_use.c`):** Healing, equipping,
   and Djinn swaps run right inside the menu. Field Psynergy writes a request
-  into `FieldStateWork` and unwinds so `fdModeRun` casts it on the field.
+  into `FieldStateWork` and unwinds so `fdEngineRun` casts it on the field.
 - **Live-copy Djinn preview (`menu_djinn_preview.c`):** Clones the character's
   `UNIT`, applies the Djinni change for real, calls `gmUnitCalculate`
   ([Game logic & tables](../game/README.md)), renders exact stat and class

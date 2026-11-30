@@ -40,7 +40,7 @@ uses specific words:
 
 | Period word          | Meaning in this codebase                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `mode`               | Top-level gameplay loop run by `gmMainRoutineRun` ([Mode](#mode))                                             |
+| `mode`               | A setting, as in SGL's screen, colour and TV modes and the game's `DebugMode`; never an [engine](#engine)     |
 | `event`              | Per-tick C callback in `EventBuf`, not a cutscene ([Event](#event))                                           |
 | `trigger`            | A gamepad button press, which is why scene interaction rows are called [cues](#cue-script-and-script-command) |
 | `character` / `cell` | An 8×8 hardware tile, which is why a 16×16 map square is called a [metatile](#map-and-metatile)               |
@@ -79,19 +79,23 @@ One of the **14** fixed-address stretches of always-loaded Thumb code in the
 
 ## Engine & Hardware
 
-### Mode
+### Engine
 
-One complete top-level gameplay context run by `gmMainRoutineRun`: field mode
-(one scene), battle mode (`MODE_BATTLE`), Lucky Dice (`MODE_DICE`), or Lucky
-Wheels (`MODE_SLOTS`). Menus and shops are blocking functions inside field mode,
-not modes ([Engine & Runtime](engine.md#1-the-mode-loop-and-cold-starts)).
+One of the four game states `gmMainRoutineRun` runs, one at a time: the field
+engine (one scene), the battle engine (`ENGINE_BATTLE`), the Lucky Dice engine
+(`ENGINE_LUCKY_DICE`), or the Lucky Wheels engine (`ENGINE_LUCKY_WHEELS`). Each
+engine is built on the system library (`sy…`), which is a library rather than an
+engine because it has no loop of its own. Menus and shops are blocking functions
+inside the field engine, not engines
+([The system library](engine.md#1-the-engine-loop-and-cold-starts)). A `mode` is
+only ever a setting, such as a colour mode or `DebugMode`.
 
 ### Wait, tick, frame, VBlank, and slowdown
 
 - **Wait:** Calling `sySynch(n)` (`system_frame.c`), which runs `n` game ticks
   inline and returns (combining SGL's `slExecuteEvent` and `slSynch`). Only
   foreground C may call `sySynch()`.
-- **Tick:** One logical engine step (`TickCount`) inside `sySynch()`.
+- **Tick:** One logical game-loop step (`TickCount`) inside `sySynch()`.
 - **Frame and VBlank:** One ~60 Hz display refresh (`FrameCount`) ending in the
   vertical blanking interrupt (`syVBlankHandler`), which commits finished ticks,
   polls input, and runs `MixerEnter`.
@@ -118,7 +122,7 @@ following Sega's SGL conventions.
 GBA Work RAM regions (GBATEK): 32 KB fast single-cycle **IWRAM** (stack, IRQs,
 hot ARM math, and audio mixer) and 256 KB slower **EWRAM** (persistent globals,
 32 KB unpacked overlay, and current map). Two linear bump allocators
-(`IwramHeap` and `EwramHeap`) wipe between modes, while **62 numbered heap
+(`IwramHeap` and `EwramHeap`) wipe between engines, while **62 numbered heap
 slots** (`HeapSlots[64]`) cache subsystem state pointers.
 
 ### Resource directory and overlay
@@ -127,7 +131,7 @@ slots** (`HeapSlots[64]`) cache subsystem state pointers.
 pointer table for compressed assets and **96 scene overlays**. Entering a scene
 unpacks one overlay into EWRAM (`0x02008000`) and patches its long branches,
 exposing a fixed 6-stub entry table (`scene/entry.s`) and a build-generated
-import table ([Engine & Runtime](engine.md#3-compressed-scene-overlays)).
+import table ([The system library](engine.md#3-compressed-scene-overlays)).
 
 ### Flash chip
 
@@ -173,7 +177,7 @@ distinct from an [actor script](#actor-and-actor-script) or an [event](#event).
 ### Field request
 
 A prioritized request recorded in `FieldStateWork` during a tick and serviced
-cleanly between ticks by `fdModeRun` (12 kinds: battle, talk, examine, step,
+cleanly between ticks by `fdEngineRun` (12 kinds: battle, talk, examine, step,
 menu, Psynergy, exit, and more).
 
 ### Still image and map screen

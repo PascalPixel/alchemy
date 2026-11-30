@@ -4,7 +4,7 @@
 
 // Fixes the priority of the actor's sprite and its shadow, which then no longer follows the map
 // metatile under it (clears ACTOR_PRIORITY_AUTOMATIC).
-void fdSetActorSpritePriority(ACTOR *actor, Sint32 priority)
+void scSetActorSpritePriority(ACTOR *actor, Sint32 priority)
 {
     SPR *sprite;
 

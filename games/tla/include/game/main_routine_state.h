@@ -34,7 +34,7 @@ typedef enum BATTLE_TYPE
     BATTLE_TYPE_LOST      = 6
 } BATTLE_TYPE;
 
-// btRun's results in MainRoutineStateWork.modeResult besides the number of enemies defeated.
+// btRun's results in MainRoutineStateWork.engineResult besides the number of enemies defeated.
 #define BATTLE_OUTCOME_LOST -1
 #define BATTLE_OUTCOME_FLED 999
 
@@ -46,7 +46,7 @@ typedef enum HAZARD_MODE
 {
     // The distance the leader walks on MAP_METATILE_HAZARD ground.
     HAZARD_COUNT_ON_METATILES = 0,
-    // One each tick the field mode runs; no code in the game sets it.
+    // One each tick the field engine runs; no code in the game sets it.
     HAZARD_COUNT_TICKS        = 1
 } HAZARD_MODE;
 

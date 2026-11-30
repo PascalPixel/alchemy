@@ -1,4 +1,4 @@
-# Audio Engine & Assets (`games/tbs/src/sound/`)
+# Sound and music (`games/tbs/src/sound/`)
 
 This folder provides the high-level audio controls for Golden Sun: The Broken
 Seal and ties together the music rules, custom mixer, and sound assets.
@@ -10,11 +10,11 @@ Camelot's custom IWRAM mixer, and the editable MIDI and WAV sources.
 
 That setup is why town music keeps looping seamlessly when you step inside a
 house, and why a victory fanfare fades smoothly back into the field theme. Below
-are the core engine notes and a complete file map. For sound ID ranges, player
+are the core notes and a complete file map. For sound ID ranges, player
 slots, and VBlank ducking concepts, see
 [Graphics & Sound](../../../../docs/tbs/assets.md#sound-architecture-and-musicplayer2000-m4a).
 
-## Engine notes
+## How it works
 
 - **ID dispatch and 8 players (`sound.c`, `../../include/sounds.h`):** IDs
   `0–79` (`MUS_*`) loop as BGM, and requesting the active track is a no-op

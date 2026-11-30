@@ -56,7 +56,8 @@ const CHARACTER_DEFINITION CharacterDefinitionTable[] = {
         .luck = {2, 2, 2, 2, 2, 2},
         .elementBonus = {54, 3, 1, 2},
         .startingLevel = 5,
-        .items = {ITEM_SHORT_SWORD, ITEM_COTTON_SHIRT, ITEM_PADDED_GLOVES, ITEM_HERB, ITEM_HERB, ITEM_SHAMANS_ROD, ITEM_MYTHRIL_BAG_JUPITER_STAR},
+        .items = {ITEM_SHORT_SWORD, ITEM_COTTON_SHIRT, ITEM_PADDED_GLOVES, ITEM_HERB, ITEM_HERB,
+                  ITEM_SHAMANS_ROD, ITEM_MYTHRIL_BAG_JUPITER_STAR},
     },
     [JENNA] = {
         .hp = {29, 177, 326, 474, 622, 770},
@@ -67,7 +68,8 @@ const CHARACTER_DEFINITION CharacterDefinitionTable[] = {
         .luck = {4, 4, 4, 4, 4, 4},
         .elementBonus = {1, 2, 54, 3},
         .startingLevel = 5,
-        .items = {ITEM_WOODEN_STICK, ITEM_ONE_PIECE_DRESS, ITEM_PADDED_GLOVES, ITEM_HERB, ITEM_HERB, ITEM_HERB},
+        .items = {ITEM_WOODEN_STICK, ITEM_ONE_PIECE_DRESS, ITEM_PADDED_GLOVES,
+                  ITEM_HERB, ITEM_HERB, ITEM_HERB},
     },
     [SHEBA] = {
         .hp = {28, 169, 311, 452, 593, 735},
@@ -78,7 +80,8 @@ const CHARACTER_DEFINITION CharacterDefinitionTable[] = {
         .luck = {5, 5, 5, 5, 5, 5},
         .elementBonus = {2, 1, 3, 54},
         .startingLevel = 5,
-        .items = {ITEM_WOODEN_STICK, ITEM_TRAVEL_VEST, ITEM_LEATHER_ARMLET, ITEM_CIRCLET, ITEM_HERB},
+        .items = {ITEM_WOODEN_STICK, ITEM_TRAVEL_VEST, ITEM_LEATHER_ARMLET, ITEM_CIRCLET,
+                  ITEM_HERB},
     },
     [PIERS] = {
         .hp = {30, 184, 337, 491, 644, 798},
@@ -89,7 +92,8 @@ const CHARACTER_DEFINITION CharacterDefinitionTable[] = {
         .luck = {3, 3, 3, 3, 3, 3},
         .elementBonus = {3, 54, 2, 1},
         .startingLevel = 18,
-        .items = {ITEM_BATTLE_MACE, ITEM_CHAIN_MAIL, ITEM_IRON_SHIELD, ITEM_BRONZE_HELM, ITEM_HERB, ITEM_ANTIDOTE, ITEM_ELIXIR},
+        .items = {ITEM_BATTLE_MACE, ITEM_CHAIN_MAIL, ITEM_IRON_SHIELD, ITEM_BRONZE_HELM,
+                  ITEM_HERB, ITEM_ANTIDOTE, ITEM_ELIXIR},
     },
 };
 // clang-format on

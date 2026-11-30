@@ -4,7 +4,7 @@ Sint32 scStatueFindUnderBurst(Uint16 *table)
 {
     FIELD_EFFECT_STATE *watch    = RamHeapSlots->fieldEffectState;
     Sint32              result   = 0;
-    Sint32              metatile = fdMapMetatileGetAttributes(
+    Sint32              metatile = scMapMetatileGetAttributes(
                           MAPGRID_LAYER_GROUND, FIELD_METATILE(watch->x), FIELD_METATILE(watch->z))
                    >> 8;
     Uint32 id;

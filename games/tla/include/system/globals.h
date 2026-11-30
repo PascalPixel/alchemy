@@ -134,7 +134,7 @@ extern Uint32                           CartridgeResetMarker;
 extern Uint32                           TickCount;
 extern Uint32                           PlayTimeTicks; // the play time clock, in ticks
 
-extern Uint32                           IntCount;      // counted up by every VBlank
+extern Uint32                           FrameCount;    // counted up by every VBlank
 // volatile: the VBlank handler sets it while syWaitForVBlankInterrupt waits on it, so it is no
 // device. Bit 0 is set by the VBlank handler; syWaitForVBlankInterrupt clears it and halts until it
 // is set again.

@@ -6,7 +6,7 @@
 // Returns the first placed actor (ACTOR_FIRST_PLACED up to the treasure spots,
 // FIELD_TREASURE_ACTOR) standing in the same 16-pixel metatile as position (x, y and z), or NULL.
 // Callers pass the actor asking; the search does not use it.
-ACTOR *fdActorFindInMetatile(Sint32 *pos, ACTOR *self)
+ACTOR *scActorFindInMetatile(Sint32 *pos, ACTOR *self)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
     Uint32       i;

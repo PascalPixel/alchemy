@@ -14,7 +14,7 @@
 #include "battle/battle.h"
 #include "battle/battle_random.h"
 #include "battle/battle_side.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/script.h"
 #include "game/game_flags.h"
 #include "graphics/graphics.h"

@@ -6,7 +6,8 @@
 
 #if (LANGUAGE == LANGUAGE_JAPANESE) || (LANGUAGE == LANGUAGE_ENGLISH)
 // clang-format off
-// The glyph drawn over a kana for the mark in its code's top two bits: none, the voiced mark (dakuten) or the semi-voiced mark (handakuten).
+// The glyph drawn over a kana for the mark in its code's top two bits: none, the voiced mark
+// (dakuten) or the semi-voiced mark (handakuten).
 const Uint16 FontMarkGlyphCodes[] = {
     TEXT_MARK_NONE,
     TEXT_MARK_VOICED,
@@ -39,7 +40,8 @@ const Sint8 *const ArticleTable[8] = {
     ArticleEmpty,
 };
 
-// Counted nouns, each plural before its singular; LocalizedWordCountedNouns (counted_nouns.c) pairs them as {singular, plural}.
+// Counted nouns, each plural before its singular; LocalizedWordCountedNouns (counted_nouns.c) pairs
+// them as {singular, plural}.
 const Uint8 LocalizedWordBattles[] = "K\xe4pfe";
 const Uint8 LocalizedWordBattle[] = "Kampf";
 const Uint8 LocalizedWordTickets[] = "Tickets";
@@ -204,7 +206,8 @@ const Sint8 *const ArticleTable[8] = {
 
 // Sprite motion.
 
-// The next-page arrow's bob (WINDOW_SPRITE_MOTION_PAGE_ARROW): a smooth rise and fall of 8 pixels over 80 ticks.
+// The next-page arrow's bob (WINDOW_SPRITE_MOTION_PAGE_ARROW): a smooth rise and fall of 8 pixels
+// over 80 ticks.
 const Uint8 WindowSpriteCursorBobOffsets[80] = {
     0, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5,
     5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7,
@@ -213,7 +216,8 @@ const Uint8 WindowSpriteCursorBobOffsets[80] = {
     5, 5, 4, 4, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 1, 1,
 };
 
-// A swing along an arc of radius 4, as {x, y} pairs: x runs 0, 4, 0, -4, 0 while y rises at each side.
+// A swing along an arc of radius 4, as {x, y} pairs: x runs 0, 4, 0, -4, 0 while y rises at each
+// side.
 const Sint8 WindowSpriteWobbleOffsets[40] = {
     0, 4, 1, 4, 2, 3, 3, 2,
     4, 1, 4, 0, 4, 1, 3, 2,

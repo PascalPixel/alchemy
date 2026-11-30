@@ -122,7 +122,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     Uint8                   *canvas;
     BATTLE_EFFECT_STATE     *state;
     // LEFTOVER(frame): blit[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // * frame reserves and never touches; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE           blit[2];
     Sint32                   frame;
     Sint32                   savedScroll;
@@ -144,7 +144,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     Sint32                   ring;
     Sint32                   shade;
     Sint32                   offset;
-    Uint8                   *cells;
+    Uint8                   *pictures;
     Sint32                   fade;
     Sint16                   list[UNIT_MAX];
     FIXED                    place[4]; // a sprite's x, height, y and ground
@@ -186,10 +186,10 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             state->scrollStepY    = 0;
             sySetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_TICK);
             background->busy = 1;
-            cells            = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_TILES);
-            syWordsCopy((void *)OBJ_PLTT, cells, ECLIPSE_DRAGON_COLORS * 2);
-            cells += ECLIPSE_DRAGON_COLORS * 2;
-            syDecompressTaggedLZ(cells, MapGridMetatileBuffer);
+            pictures         = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_TILES);
+            syWordsCopy((void *)OBJ_PLTT, pictures, ECLIPSE_DRAGON_COLORS * 2);
+            pictures += ECLIPSE_DRAGON_COLORS * 2;
+            syDecompressTaggedLZ(pictures, MapGridMetatileBuffer);
             tiles = MapGridMetatileBuffer;
             for (i = 0; i != ECLIPSE_BODY_PICTURES; i++)
             {
@@ -200,10 +200,10 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 tiles += OBJ_32X32_8BPP_BYTES;
             }
             // The head's first picture; the rest stay decoded for its open jaws.
-            cells = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_HEAD_TILES);
-            syWordsCopy((void *)OBJ_PLTT, cells, ECLIPSE_DRAGON_COLORS * 2);
-            cells += ECLIPSE_DRAGON_COLORS * 2;
-            syDecompressTaggedLZ(cells, MapGridMetatileBuffer);
+            pictures = syResourceGetTableEntry(RESOURCE_GOLDEN_DRAGON_HEAD_TILES);
+            syWordsCopy((void *)OBJ_PLTT, pictures, ECLIPSE_DRAGON_COLORS * 2);
+            pictures += ECLIPSE_DRAGON_COLORS * 2;
+            syDecompressTaggedLZ(pictures, MapGridMetatileBuffer);
             object = btEffectSpriteCreateWithTiles(32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
             state->sprites[ECLIPSE_BODY_PICTURES] = object;
             object->image.priority                = 2;
@@ -523,12 +523,13 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                     }
                     else
                     {
-                        Uint32 a = syRandom() & 63;
-                        Sint32 r = ECLIPSE_ORB.variant;
+                        Uint32 along  = syRandom() & 63;
+                        Sint32 radius = ECLIPSE_ORB.variant;
 
-                        x = (FIXEDtoINT(orbX)) - (a >> 1) - (BattleEffectGlintPictureWidths[t] >> 1)
-                          + syRandom() % r - r / 2 - 8;
-                        y = a + (FIXEDtoINT(orbY)) - (BattleEffectGlintPictureHeights[t] >> 1);
+                        x             = (FIXEDtoINT(orbX)) - (along >> 1)
+                          - (BattleEffectGlintPictureWidths[t] >> 1) + syRandom() % radius
+                          - radius / 2 - 8;
+                        y = along + (FIXEDtoINT(orbY)) - (BattleEffectGlintPictureHeights[t] >> 1);
                     }
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         EclipseGlintFlips[syRandom() & 3] | EFFECT_CLIP_BOUNDS,
@@ -583,18 +584,20 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     for (i = 0; i != ECLIPSE_RAMP_SIZE; i++)
     {
-        Sint32 v = i / 2;
+        Sint32 level = i / 2;
 
-        if (v > CANVAS_LEVEL_BRIGHTEST)
+        if (level > CANVAS_LEVEL_BRIGHTEST)
         {
-            v = CANVAS_LEVEL_BRIGHTEST;
+            level = CANVAS_LEVEL_BRIGHTEST;
         }
         for (j = 0; j != ECLIPSE_RAMP_SIZE; j++)
         {
-            state->sheet[j * ECLIPSE_RAMP_SIZE + i] = v;
+            state->sheet[j * ECLIPSE_RAMP_SIZE + i] = level;
         }
     }
-    // The blast whites out the battlefield.
+    // The blast whites out the battlefield: its beam sweeps down from tick 16, it strikes at tick
+    // 18 with a crash, a white flash and 90 ticks of shaking, and from tick 40 the canvas
+    // brightens.
     fade = 0;
     for (frame = 0; frame != ECLIPSE_BLAST_TICKS; frame++)
     {
@@ -650,9 +653,9 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 }
                 if (frame <= 27)
                 {
-                    cells = state->sheet + ECLIPSE_BLAST_GLOW;
-                    btEffectDrawShadedDiscQuarter(cells, 96, toFIXED(1));
-                    btCanvasBlitMirroredQuarters(cells, FIXEDtoINT(q->x), FIXEDtoINT(q->y), 96);
+                    pictures = state->sheet + ECLIPSE_BLAST_GLOW;
+                    btEffectDrawShadedDiscQuarter(pictures, 96, toFIXED(1));
+                    btCanvasBlitMirroredQuarters(pictures, FIXEDtoINT(q->x), FIXEDtoINT(q->y), 96);
                 }
                 syInitMatrix();
                 syTranslate(q->x - toFIXED(63), q->y - toFIXED(64), 0);
@@ -666,23 +669,23 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             syHeapRelease(verts);
         }
         {
-            Sint32 r = 8;
+            Sint32 shake = 8;
 
             // DEAD: the blast ends before tick 110, so the shake stays at 8; the ROM keeps the
             // three compares.
             if (frame > 130)
             {
-                r = 2;
+                shake = 2;
             }
             else if (frame > 120)
             {
-                r = 4;
+                shake = 4;
             }
             else if (frame > 110)
             {
-                r = 6;
+                shake = 6;
             }
-            btCameraShake(r, r);
+            btCameraShake(shake, shake);
         }
         EFFECT_END_TICK(state);
     }
@@ -967,6 +970,9 @@ UNUSED void btEffectNoOperationB(void)
 #define FLASH_PICTURE_TICKS      3
 // The glow's largest radius: it widens a pixel a tick from 8.
 #define FORM_CHANGE_GLOW_RADIUS  64
+// How long the change plays; after the last form it runs on while the screen whitens.
+#define FORM_CHANGE_TICKS        76
+#define FORM_CHANGE_FINALE_TICKS 100
 // The level the last form's change fills the canvas with after each copy, as the screen whitens.
 #define FORM_CHANGE_FINALE_LEVEL 16
 // How far the columns lean.
@@ -1006,10 +1012,9 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
     state->fadeFrame = BACKGROUND_DARKEN_TICKS;
     state->fadeStep  = 0;
 
-    // The last form's change runs on while the screen whitens.
-    ticks            = 100;
+    ticks            = FORM_CHANGE_FINALE_TICKS;
     if (kind != FORMATION_DOOM_DRAGON_C)
-        ticks = 76;
+        ticks = FORM_CHANGE_TICKS;
     for (frame = 0; frame != ticks; frame++)
     {
         index = (frame - FORM_CHANGE_BURST) * 2;
@@ -1151,7 +1156,7 @@ void btEffectRunFormChange(BATTLE_EFFECT_PARM *args, Sint32 kind)
             void         *corners;
             Sint32        shade;
 
-            // The glow widens until it reaches FORM_CHANGE_GLOW_RADIUS.
+            // The glow widens until it reaches FORM_CHANGE_GLOW_RADIUS, and shows until tick 64.
             if (frame <= 63)
             {
                 Sint32 size   = FORM_CHANGE_GLOW_RADIUS * 2;
@@ -1518,7 +1523,7 @@ void btEffectApplyBg2Reference(void)
 }
 
 // Darkens the battle background a step each tick while the canvas is open, so the effect stands
-// out, for as many ticks as fadeTicks says.
+// out, for as many ticks as fadeFrame says.
 void btEffectDarkenBackgroundStep(void)
 {
     BATTLE_EFFECT_STATE *state = RamHeapSlots->battleEffect;
@@ -1588,17 +1593,17 @@ void btEffectSetupCanvasWindows(void)
 // Opens the canvas layer over the battle, darkening the battle background behind it.
 void btEffectStartCanvasLayer(Sint32 bgControl)
 {
-    BATTLE_EFFECT_STATE     *state   = RamHeapSlots->battleEffect;
-    BATTLE_STATE            *battle  = RamHeapSlots->battleState;
-    void                    *canvas  = RamHeapSlots->battleCanvas;
-    BATTLE_BACKGROUND_STATE *display = RamHeapSlots->battleBg;
+    BATTLE_EFFECT_STATE     *state      = RamHeapSlots->battleEffect;
+    BATTLE_STATE            *battle     = RamHeapSlots->battleState;
+    void                    *canvas     = RamHeapSlots->battleCanvas;
+    BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
     Sint32                   row;
     Sint32                   column;
     Sint32                   offset;
 
     btEffectConfigureEffectDisplay();
     btEffectClearTintTimers();
-    display->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
     sySynch(1);
     REG_BLDCNT = 0;
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -1625,7 +1630,7 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
                             | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
     btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
-    display->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
     sySynch(1);
 
     btEffectSetupCanvasWindows();
@@ -1652,16 +1657,16 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
 // battle background's saved colours put back before it darkens; nothing calls it.
 UNUSED void btEffectOpenCanvasLayer(Sint32 bgControl)
 {
-    BATTLE_EFFECT_STATE     *state   = RamHeapSlots->battleEffect;
-    BATTLE_STATE            *battle  = RamHeapSlots->battleState;
-    void                    *canvas  = RamHeapSlots->battleCanvas;
-    BATTLE_BACKGROUND_STATE *display = RamHeapSlots->battleBg;
+    BATTLE_EFFECT_STATE     *state      = RamHeapSlots->battleEffect;
+    BATTLE_STATE            *battle     = RamHeapSlots->battleState;
+    void                    *canvas     = RamHeapSlots->battleCanvas;
+    BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
     Sint32                   row;
     Sint32                   column;
     Sint32                   offset;
 
     btEffectClearTintTimers();
-    display->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
     sySynch(1);
     REG_BLDCNT = 0;
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -1685,7 +1690,7 @@ UNUSED void btEffectOpenCanvasLayer(Sint32 bgControl)
                             | DISPCNT_OBJ_ON,
                         IO_WRITE_HALFWORD);
     btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
-    display->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
     sySynch(1);
 
     btEffectSetupCanvasWindows();
@@ -1806,11 +1811,11 @@ void btEffectEndCanvasLayer(void)
 void btEffectHideBg1AndRestoreBackdrop(void)
 {
     BATTLE_STATE *battle;
-    Sint32       *flag;
+    Sint32       *scrollMode;
 
-    flag   = &(RamHeapSlots->battleBg)->bg1ScrollMode;
-    battle = RamHeapSlots->battleState;
-    *flag  = BATTLE_BACKGROUND_FIXED;
+    scrollMode  = &(RamHeapSlots->battleBg)->bg1ScrollMode;
+    battle      = RamHeapSlots->battleState;
+    *scrollMode = BATTLE_BACKGROUND_FIXED;
     syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
                           DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG2_ON
                               | DISPCNT_OBJ_ON);
@@ -1834,17 +1839,17 @@ void btEffectHideBg1AndRestoreBackdrop(void)
 // Shows the canvas on BG1 instead of BG2, at its own size.
 void btEffectSetupCanvasTileMap(void)
 {
-    void                    *canvas = RamHeapSlots->battleCanvas;
-    BATTLE_STATE            *screen = RamHeapSlots->battleState;
-    BATTLE_BACKGROUND_STATE *layer  = RamHeapSlots->battleBg;
+    void                    *canvas     = RamHeapSlots->battleCanvas;
+    BATTLE_STATE            *battle     = RamHeapSlots->battleState;
+    BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
     Sint32                   row;
     Sint32                   column;
     Sint32                   byteOffset;
 
     btEffectClearTintTimers();
-    btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, screen->bg, 0);
-    BgScrollWork[1].y    = BATTLE_BACKGROUND_SCROLL_Y;
-    layer->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
+    btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 0);
+    BgScrollWork[1].y         = BATTLE_BACKGROUND_SCROLL_Y;
+    background->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
     // A blank tile, then the rows above the canvas, from the first one BG1 shows, which show
     // nothing.
     syWordsClear(BG_CHAR_BLOCK(0) + CANVAS_BG1_BLANK_TILE * TILE_SIZE_8BPP, TILE_SIZE_8BPP);

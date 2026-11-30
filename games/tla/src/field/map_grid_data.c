@@ -168,7 +168,7 @@ Sint32          fdActorFlyOnWorldMap();
 Sint32          fdActorMoveAsSandOnWorldMap();
 Bool            fdActorUpdateHoverControl();
 Sint32          fdActorUpdateWalkingControl();
-Sint32          fdCheckConfiguredKeysAndCount();
+Sint32          fdActorScriptCheckKeys();
 Sint32          fdActorScriptRelease();
 Sint32          fdActorScriptSetAnimation();
 Sint32          fdActorScriptNoOperation();
@@ -179,9 +179,9 @@ Sint32          fdCameraFollowWatchedInBounds();
 Sint32          fdActorScriptMoveXZ();
 
 // Each runs one control command every tick: the command, SC_WAIT(1), SC_LOOP(SC_FOREVER, SC_TOP).
-// The first checks the configured keys (fdCheckConfiguredKeysAndCount).
+// The first checks the configured keys (fdActorScriptCheckKeys).
 const Sint32    ActorKeyCheckScript[] = {
-    SC_KEY_COUNT,
+    SC_CHECK_KEYS,
     SC_WAIT(1),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
@@ -328,7 +328,7 @@ const SCRIPT_COMMAND_FN ActorScriptCommandTable[54] = {
     fdActorMoveAsSandOnWorldMap,                 // 0x22 SC_WORLD_SAND
     fdActorUpdateHoverControl,                   // 0x23 SC_HOVER
     fdActorUpdateWalkingControl,                 // 0x24 SC_WALK
-    fdCheckConfiguredKeysAndCount,               // 0x25 SC_KEY_COUNT
+    fdActorScriptCheckKeys,                      // 0x25 SC_CHECK_KEYS
     fdActorScriptRelease,                        // 0x26 SC_RELEASE
     fdActorScriptSetAnimation,                   // 0x27 SC_ANIMATION
     fdActorScriptNoOperation,                    // 0x28 SC_NOP

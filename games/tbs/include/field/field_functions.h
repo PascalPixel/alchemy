@@ -270,7 +270,7 @@ Sint32 fdCheckConfiguredKeys(void);
 Sint32 fdCheckSpheresOverlap(FIXED *firstPos, Sint32 radiusA, FIXED *secondPos, Sint32 radiusB);
 Sint32 fdActorUpdatePlayerControl(struct ACTOR *interpreter);
 Sint32 fdActorMoveOnWorldMap(struct ACTOR *interpreter);
-Sint32 fdCheckConfiguredKeysAndCount(struct ACTOR *interpreter);
+Sint32 fdActorScriptCheckKeys(struct ACTOR *interpreter);
 Sint32 fdActorMoveByKeys(struct ACTOR *interpreter);
 void   fdTileMapDecodeStagedBuffer(Sint32 size);
 void   fdTileMapNumberPlaceholderMetatileTiles(void);

@@ -8,10 +8,10 @@ const Sint32 ActorDefaultScript[] = {
     SC_END,
 };
 
-// Runs SC_KEY_COUNT every tick; started by fdActorStartKeyCheck. This and the scripts below each
+// Runs SC_CHECK_KEYS every tick; started by fdActorStartKeyCheck. This and the scripts below each
 // repeat one command every tick.
 const Sint32 ActorKeyCheckScript[] = {
-    SC_KEY_COUNT,
+    SC_CHECK_KEYS,
     SC_WAIT(1),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
@@ -89,7 +89,7 @@ const SCRIPT_COMMAND ActorScriptCommandTable[47] = {
     [SCRIPT_COMMAND_HIDE_SPRITES]     = fdActorScriptHideSprites,
     [SCRIPT_COMMAND_SHOW_SPRITE]      = fdActorScriptShowSprite,
     [SCRIPT_COMMAND_CALL]             = fdActorScriptInvokeCallback,
-    [SCRIPT_COMMAND_KEY_COUNT]        = fdCheckConfiguredKeysAndCount,
+    [SCRIPT_COMMAND_CHECK_KEYS]       = fdActorScriptCheckKeys,
     // SCRIPT_COMMAND_COUNT onwards.
     fdActorScriptEnd,
     fdActorScriptEnd,

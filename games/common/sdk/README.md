@@ -27,6 +27,8 @@ Camelot's custom IWRAM mixers sit beside each game's system library.
   - `tables.c`: Jump table and pitch lookup tables.
   - `clear_buffer.s`, `mixer.s`, `umul_high.s`: Handwritten assembly for song
     commands, IWRAM mixing, and `SoundMain` math.
+  - `real_clear_chain.c`: `RealClearChain`, linked between the first and second
+    sections of `clear_buffer.s`.
   - `sound_info.inc`: `SOUND_INFO_PTR` and `ID_NUMBER` for this assembly and for
     each game's sound assembly, under the names `sound_driver_types.h` gives
     them in C.
@@ -39,7 +41,7 @@ Each edition builds its own objects under `out/<edition>/obj/games/common/sdk/`:
 
 - `flash.c`, `sst.c`, `atmel.c`, and `program_flash_sector.c` (`FLASH_C` in the
   root `Makefile`) compile with **`old_agbcc -O`**.
-- `sound.c`, `driver.c`, `tables.c`, and TLA's
+- `sound.c`, `driver.c`, `tables.c`, `real_clear_chain.c`, and TLA's
   `games/tla/src/sound/sdk/player_work_copy.c` (`SOUND_C` in the root
   `Makefile`) compile with **`old_agbcc -O2`**.
 - The chip parameter tables and `empty_callback.c` compile with the game's

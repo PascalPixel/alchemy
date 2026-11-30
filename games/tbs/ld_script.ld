@@ -343,6 +343,8 @@ SECTIONS
     .rom_tail :
     {
         "*/games/common/sdk/sound/clear_buffer.o"(.text)
+        "*/games/common/sdk/sound/real_clear_chain.o"(.text)
+        "*/games/common/sdk/sound/clear_buffer.o"(.text.ply_fine)
         "*/games/common/sdk/sound/sound.o"(.text)
         "*/games/common/sdk/sound/sound_get_jump_list.o"(.text)
         "*/games/common/sdk/sound/driver.o"(.text)

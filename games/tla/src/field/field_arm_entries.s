@@ -6,9 +6,11 @@
 @   address, switching back to ARM via bx pc on return.
 @ - fdGridDrawOutlineCode: Thumb entry of fdGridDrawOutlineArm (grid_outline.c).
 @
-@ Why assembly: each entry performs an in-function Thumb/ARM mode switch via
-@ bx pc (the halfword after bx pc is never run), and fdMatrixCallInThumb uses a
-@ custom ip-target interworking linkage no procedure-call standard produces.
+@ Why fdWorldMapUpdateAffineLinesCode and fdGridDrawOutlineCode are assembly:
+@ Each is arm_entry's bx pc (stub.inc), in front of ARM code compiled from C.
+@ Why fdMatrixCallInThumb is assembly:
+@ Line 30, bx pc: no Thumb pattern of alchemy-gcc or old_agbcc names pc. Line 33,
+@ ldmfd sp!, {pc}: GCC 2.95.2 returns by bx under -mthumb-interwork.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

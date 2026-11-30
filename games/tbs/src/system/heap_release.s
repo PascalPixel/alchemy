@@ -1,16 +1,11 @@
 @ Why syHeapSlotRelease is assembly:
-@ it branches on lsrs flags without cmp/cmn (lsrs r3, r1, #22 / beq);
-@ alchemy-gcc's Thumb cbranchsi4 and negated_cbranchsi4 always emit a compare.
+@ Not shown to be assembly; C still to be written. May prove it: its beq (line 20) uses
+@ lsrs r3, r1, #22's flags with no compare.
 @ Why syHeapRelease is assembly:
-@ its six instructions (ldr, movs, lsrs, ands, str, bx lr) are ordinary Thumb
-@ with no tell of their own; its proof is the pool alone. The single word
-@ .L_heap_heads after syHeapRelease's bx lr is loaded by syHeapRelease's ldr r4
-@ and also by syHeapSlotRelease's,
-@ which reaches forward over its own bx lr and the whole of syHeapRelease.
-@ GCC's per-function arm_reorg emits and clears each function's pool, so
-@ compiled functions never share one.
-@ The two zero bytes before syHeapRelease are this file's own fill: its
-@ .balign 4, 0 word-aligns syHeapRelease after the 22-byte syHeapSlotRelease.
+@ Not shown to be assembly; C still to be written. May prove it: syHeapSlotRelease also loads its
+@ pool word, .L_heap_heads, reaching over its own bx lr.
+@ The two zero bytes before syHeapRelease are this file's own fill: its .balign 4, 0 word-aligns
+@ syHeapRelease after the 22-byte syHeapSlotRelease.
 .syntax unified
 .text
 	.balign 2
@@ -45,14 +40,8 @@ syHeapRelease:
 	.4byte	HeapSlots
 
 @ Why syStopOnGamePakRemoved is assembly:
-@ it has a reachable exit with no return or interworking branch: when
-@ (IE & IF & 0x2000) is zero, its final bne falls straight into Thumb syInit
-@ while the CPU is still in ARM mode. Neither a procedure return nor a tail
-@ call can have this linkage: agbcc's gcc_arm/config/arm/arm.c
-@ output_func_epilogue emits bx lr for this frameless interworking exit, and
-@ output_return_instruction does likewise for an early return. The proof is
-@ the missing exit, not ands/bne, which the ARM backend can emit; preserve the
-@ fallthrough as shipped.
+@ Not shown to be assembly; C still to be written. May prove it: when (IE & IF & 0x2000) is zero,
+@ its final bne (line 67) falls into Thumb syInit while the CPU is still in ARM mode.
 @ Only DE and ES contain these eight ARM instructions, with no pool; The Lost
 @ Age keeps this routine, after a halt loop, in every edition.
 	.ifdef TBS_EDITION_DE

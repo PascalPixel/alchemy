@@ -1,6 +1,6 @@
-@ Why assembly: in European editions (HALT_ON_CARTRIDGE_REMOVED), entries 10
-@ and 11 of DefaultIrqHandlers hold an inline ARM `svc 0x00030000; b .` halt
-@ loop copied into IWRAM at `syHalt`.
+@ In European editions (HALT_ON_CARTRIDGE_REMOVED), entries 10 and 11 of DefaultIrqHandlers hold
+@ an inline ARM halt loop, svc 0x00030000; b ., copied into IWRAM at syHalt.
+@ Why assembly: line 40, svc 0x00030000: GCC 2.95.2 has no swi pattern.
 	.include "games/tbs/include/edition.inc"
 .syntax unified
 	.section .data,"aw",%progbits

@@ -2,12 +2,15 @@
 @ field bank (using SpriteColorTables) and BattleEffectDecodePictureCode in the
 @ field-engine bank (using SpriteColorTablesCopy).
 @
-@ Why assembly: computed add pc dispatch into code; the colour-table copy saves
-@ r5-r9 without lr; each copy's Thumb entry uses bx pc to switch to ARM inside
-@ the function (the halfword after bx pc is never run), and the nop after
-@ `add pc, pc, r2, lsl #2` is never run because pc reads 8 bytes ahead. Each
-@ block is copied to EWRAM together with the .data words immediately following
-@ its .text, which its PC-relative loads and stores reach directly.
+@ Each block is copied to EWRAM together with the .data words right after its .text, which its
+@ pc-relative loads and stores reach directly. The nop after add pc, pc, r2, lsl #2 is never run,
+@ as pc reads 8 bytes ahead.
+@ Why fdRenderDecodePictureCode and BattleEffectDecodePictureCode are assembly:
+@ Each Thumb entry is arm_entry's bx pc (stub.inc). In picture_decoder, line 41,
+@ add pc, pc, r2, lsl #2: GCC 2.95.2 prints only addls pc (-fpic casesi); line 90,
+@ ldrsh r4, [pc, r4]: GCC 2.95.2 never indexes off pc; and line 122,
+@ ldm r2!, {r4, r5, r6, r7, r8, r9, ip}: GCC 2.95.2 writes back only over a register range. The
+@ .Lfill blocks are part of each decoder.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

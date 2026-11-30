@@ -13,30 +13,6 @@ Sint32 btEffectLoadBlitter(Sint32 slot, Sint32 modeAndFlags)
 // runs those of BLITTER_ADDITIVE, BLITTER_MAX, BLITTER_TRANSPARENT or a plain copy, and the second
 // run copied from the first by its measured length.
 
-// Copies two words from source to destination with one block load and store.
-static __inline__ void CopyWords2(const void *src, void *dest)
-{
-    ASM_REGISTER(const void *from, "r0") = src;
-    ASM_REGISTER(void *to, "r1")         = dest;
-    ASM_COPY_WORDS_2(from, to);
-}
-
-// Copies three words from source to destination with one block load and store.
-static __inline__ void CopyWords3(const void *src, void *dest)
-{
-    ASM_REGISTER(const void *from, "r0") = src;
-    ASM_REGISTER(void *to, "r1")         = dest;
-    ASM_COPY_WORDS_3(from, to);
-}
-
-// Copies four words from source to destination with one block load and store.
-static __inline__ void CopyWords4(const void *src, void *dest)
-{
-    ASM_REGISTER(const void *from, "r0") = src;
-    ASM_REGISTER(void *to, "r1")         = dest;
-    ASM_COPY_WORDS_4(from, to);
-}
-
 // The most bytes a built blitter takes.
 #define BLITTER_BYTES              436
 // The run fragments' lengths in words: eight pixels copied, eight copied where not 0, and four kept
@@ -57,7 +33,7 @@ static __inline__ void CopyWords4(const void *src, void *dest)
         *dest++ = (word);                                                                          \
     } while (0)
 #define COPY_FROM(from, n)                                                                         \
-    CopyWords##n(from, dest);                                                                      \
+    syCopyWords(dest, from, n);                                                                    \
     dest += (n)
 #define COPY(n)                                                                                    \
     do                                                                                             \

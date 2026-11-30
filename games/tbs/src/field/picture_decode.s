@@ -1,14 +1,12 @@
 @ Why fdRenderDecodePicture is assembly:
-@ Computed add pc dispatch into code; a later block saves r5-r9 without lr.
+@ Line 36, add pc, pc, r2, lsl #2: GCC 2.95.2 jumps via pc only in casesi's ldrls; line 85's
+@ add pc, pc, r4 is the same. Line 106's push {r5, r6, r7, r8, r9} has no lr, which GCC 2.95.2
+@ always pushes with saved registers. The .Lfill and .Lmap blocks are part of it.
 @ Why fdTileMapDrawRows is assembly:
-@ r4 (0xffa00038) is at once two packed loop counters and an AND mask.
-@ subs r4, r4, #0x01000000 / bpl counts the inner loop in its top byte, reset
-@ by add r4, r4, #0x1e000000; sub r4, r4, #0x10000 with tst r4, #0x70000 and
-@ tst r4, #0xff0000 / bne counts the rows in bits 16-23; and every
-@ and sl, r4, r8, lsr #20 uses the same register as the mask, of which only
-@ the low 0x38 can meet the 12 shifted bits. A compiler keeps two counters
-@ and a constant mask as separate values.
-@ Why assembly: r11/fp is a tile-data address (add fp, r3, r7, lsr #26), not a frame pointer.
+@ Line 161, push {r5, r6, r7, r8, r9, sl, fp, lr}: GCC 2.95.2 pushes only r5-sl with lr.
+@ Its r4 (0xffa00038) is at once two packed loop counters and an AND mask: its top byte counts
+@ the inner loop, bits 16-23 count the rows, and its low 0x38 is the mask of and sl, r4, r8,
+@ lsr #20.
 .syntax unified
 	.arm
 

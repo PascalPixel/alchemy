@@ -448,9 +448,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             t           = &texture;
             // The corona: a 64x16 picture of the fire stripes, its sizes as powers of two.
             model->kind = MODEL_SHADED_MAX;
-            // FAKEMATCH(barrier): an empty asm that rewrites model and reads a
-            // * zero.
-            asm("" : "+r"(model) : "r"(0));
+            ASM_REWRITE_READING_ZERO(model);
             t->logWidth     = 6;
             model->vertices = transformed;
             t->logHeight    = 4;

@@ -1,6 +1,5 @@
-@ Why assembly: push saves r5-r9/sl without lr.
-@ Its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
+@ Why assembly: not shown to be assembly; C still to be written. Only its Thumb entry, arm_entry's
+@ bx pc (stub.inc), is. May prove it: push {r5, r6, r7, r8, r9, sl} (line 7) has no lr.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

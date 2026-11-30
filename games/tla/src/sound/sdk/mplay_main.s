@@ -8,31 +8,47 @@
 @ 0x1a70 bytes before the twin's callee. The fifth stops short after the
 @ player slot's offset, its two loads reaching 8 bytes further than its
 @ twin's.
-@ Why assembly: copies of functions the ROM also links, their calls keeping
-@ those functions' offsets, their pool words never filled in and the last cut
-@ short; the multiply switches to ARM inside its Thumb entry.
-@ Why assembly: bx pc switches to ARM for umlalne and umull, a mode switch
-@ inside a function; the nop after bx pc is never run.
+@ Why m4aSoundInitWorkCopy is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it calls into
+@ SoundDriverCalculateStereoVolume midway.
+@ Why m4aSoundMainWorkCopy to m4aSongNumStartOrChangeWorkCopy are assembly:
+@ Not shown to be assembly; C still to be written.
+@ Why m4aSongNumStartWorkCopyHead is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it loads two pool words of
+@ SoundDriverMidiKeyToFrequency and falls into umul3232H32WorkCopy.
+@ Why umul3232H32WorkCopy is assembly:
+@ Line 217, bx pc: no Thumb pattern of alchemy-gcc or old_agbcc names pc. Its ARM code
+@ (lines 220-221) is not shown to be assembly; C still to be written.
+@ Why .L_081c05e8 is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it jumps into
+@ SoundDriverMidiKeyToFrequency midway.
+@ Why SoundDriverMidiKeyToFrequency is assembly:
+@ Line 238, adr r4, .L_midi_scale_table: alchemy-gcc and old_agbcc print no Thumb adr. In its
+@ ARM part, line 253, umlalne r4, r1, r3, r2: GCC 2.95.2 has no smlal or umlal pattern.
 @ Why SoundChannelUnlink is assembly:
-@ bcc on the flags of subs r1, #20 with no compare.
-@ Why SoundDriverCalculateStereoVolume is assembly:
-@ it takes its channel and track in r4 and r5, a linkage no procedure-call
-@ standard produces, with its two clamps placed before its entry.
+@ Not shown to be assembly; C still to be written. May prove it: its bcc uses the flags of
+@ subs r1, #20 with no compare.
+@ SoundDriverCalculateStereoVolume takes its channel and track in r4 and r5, with its two clamps
+@ placed before its entry, after clear_modM_note.
+@ Why clear_modM_note and SoundDriverCalculateStereoVolume are assembly:
+@ Not shown to be assembly; C still to be written. May prove it: the clamps between them jump
+@ back into SoundDriverCalculateStereoVolume.
+@ MusicPlayer2000's note-on, pret's ChnVolSetAsm and ply_note: the stereo volume of a channel
+@ from its track's volume and pan, and the song command that starts a note on a free or the
+@ weakest channel. Func081c08a4 is a label inside it that the leftover copy in leftover_driver.s
+@ branches to.
 @ Why ply_note is assembly:
-@ it picks its channel with adcs r2, r2 on the carry of lsrs r1, r1, #7.
-@ MusicPlayer2000's note-on, pret's ChnVolSetAsm and ply_note: the stereo
-@ volume of a channel from its track's volume and pan, and the song command
-@ that starts a note on a free or the weakest channel. Func081c08a4 is a
-@ label inside it that the leftover copy in leftover_driver.s branches to.
-@ Why assembly: push {r4, r5, r6, r7} saves without lr, after pop {r0} has
-@ taken back the r0 pushed with lr; r11 is an ordinary register, the mask of
-@ the tracks still playing (mov r11, r4), not a frame pointer; bcc consumes
-@ the carry of lsrs r0, r3, #7; mov lr, r3 and a lone BL suffix
-@ (.inst.n 0xf800) call through lr. The bx r3 after its return is the
-@ driver's call through r3.
-@ MusicPlayer2000's MPlayMain, run once a VBlank: runs a player's callback,
-@ steps its fade and, as often as its tempo allows, every track's song
-@ commands and notes, then updates each channel's volume and pitch.
+@ Line 400, tst r0, r2: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 610,
+@ bpl.n .L_081c0972, in Func081c08a4, is another: alchemy-gcc and old_agbcc never branch on mi or
+@ pl.
+@ MusicPlayer2000's MPlayMain, run once a VBlank: runs a player's callback, steps its fade and,
+@ as often as its tempo allows, every track's song commands and notes, then updates each
+@ channel's volume and pitch. Func081c0a68 and Func081c0c0c are labels inside it, and the bx r3
+@ after its return is the driver's call through r3.
+@ Why MPlayMain is assembly:
+@ Line 717, tst r1, r0: neither alchemy-gcc nor old_agbcc prints Thumb tst. Line 835,
+@ bpl .L_081c0b0a, in Func081c0a68, is another: alchemy-gcc and old_agbcc never branch on mi or
+@ pl.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/common/sdk/sound/sound_info.inc"
 

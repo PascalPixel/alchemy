@@ -1,9 +1,7 @@
 @ Decodes a move-to-front bitstream (r0) of 4-bit palette indices into bytes
 @ (r1). The 16-entry MTF queue lives in r3 (positions 0..7) and r2 (8..15).
 @
-@ Why assembly:
-@ push saves r5/r6 without lr, and rrx / conditional rrxs consume the shift
-@ carry in the bit reader.
+@ Why assembly: line 28, rrx ip, ip: GCC 2.95.2 never prints rrx.
 .syntax unified
 	.include "games/tbs/src/system/move_to_front.inc"
 .text

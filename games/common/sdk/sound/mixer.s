@@ -1,7 +1,14 @@
-@ Why assembly: its Thumb entry switches to ARM within its body (add r1, pc,
-@ #4; bx r1), a mode switch inside a function; the ARM blocks use fp (r11) as
-@ a channel volume, the multiplier in mul, not a frame pointer, and
-@ push {r4, ip} saves without lr.
+@ Why SoundMainRAM is assembly:
+@ Line 21, add r1, pc, #4: alchemy-gcc and old_agbcc print no Thumb adr. The ARM code its bx r1
+@ enters (lines 25-46) is not shown to be assembly; C still to be written.
+@ Why the code from .Lclear is assembly:
+@ Line 101, tst r0, r6: neither alchemy-gcc nor old_agbcc prints Thumb tst. In its ARM part,
+@ line 342, ldrsbne r0, [r3, r9]!: GCC 2.95.2 has no ldrsb with register writeback.
+@ Why .Lnext_channel is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it loads a pool word of
+@ MixerCallViaR3, enters .Lclear midway and falls into MixerCallViaR3.
+@ Why MixerCallViaR3 is assembly:
+@ Not shown to be assembly; C still to be written.
 	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb

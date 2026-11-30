@@ -1,7 +1,8 @@
-@ Why assembly: rrx and conditional rrxs consume the bit reader's shift carry,
-@ and rrx r3, r3 rotates through carry before the final bit shift.
-@ Each Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
+@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ Why TextDecodeSymbolCode is assembly:
+@ Line 27, rrx ip, ip: GCC 2.95.2's shift_op never prints rrx.
+@ Why TextLookupSymbolCode is assembly:
+@ Line 124, rrx r3, r3: GCC 2.95.2's shift_op never prints rrx.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

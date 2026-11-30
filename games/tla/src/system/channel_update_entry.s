@@ -1,10 +1,11 @@
-@ Why assembly: SoundDriverVSyncRefresh branches on carry from lsls (each bcc
-@ consumes the carry of lsls r1, r1, #7, a DMA channel's repeat bit) and
-@ branches with bgt on the flags of subs r1, #1 with no compare.
-@ SoundDriverEnterVBlankUpdate reads its three words with one pc-relative block
-@ load (adr r1, .L_vblank_params; ldmia r1!, {r0, r2, r3}), calls its two
-@ VBlank callbacks via bl_via r3, and jumps directly into the IWRAM mixer with
-@ a live stack frame.
+@ SoundDriverEnterVBlankUpdate calls its two VBlank callbacks via bl_via r3 and jumps straight
+@ into the IWRAM mixer with a live stack frame.
+@ Why SoundDriverVSyncRefresh is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: bgt (line 37) and bcc (lines 44 and
+@ 49) reuse the flags of subs and lsls with no cmp.
+@ Why SoundDriverEnterVBlankUpdate is assembly:
+@ Line 70, adr r1, .L_vblank_params (add r1, pc, #20): alchemy-gcc and old_agbcc never add
+@ from pc.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/common/sdk/sound/sound_info.inc"
 

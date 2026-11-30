@@ -403,8 +403,20 @@ void                BiosCpuSet(const void *src, void *dest, Uint32 control);
                    CPU_SET_32BIT | CPU_SET_SRC_FIXED | ((size) / 4));                              \
     }
 
+// The BIOS's Stop (SWI 03h): stops the CPU and the screen until an enabled interrupt wakes them.
+// The one BIOS call the game makes in place, a swi, which no C compiles to; the BIOS's arithmetic
+// and decompression it never calls: the system library brings its own.
+static __inline__ void BiosStop(void)
+{
+    __asm__ volatile("swi 3");
+}
+
 // Starts a transfer on DMA channel `channel`: its source, destination and control written in one
 // store.
+// A channel's three registers, source, destination and control (GBATEK's DMAxSAD, DMAxDAD and
+// DMAxCNT), take one stmia of three registers, which no agscc pattern emits without an ldmia to
+// pair it. The arguments are in the registers a call would pass them, as SGL's slDMAXCopy takes
+// them.
 static __inline__ void
 syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel)
 {
@@ -412,7 +424,37 @@ syDMAXCopy(const void *src, void *dest, Uint32 control, volatile Uint32 *channel
     ASM_REGISTER(Uint32 srcReg, "r0")        = (Uint32)src;
     ASM_REGISTER(Uint32 destReg, "r1")       = (Uint32)dest;
     ASM_REGISTER(Uint32 count, "r2")         = control;
-    ASM_DMA_STORE(srcReg, count, dma, destReg);
+    __asm__ volatile("stmia %2!, {%0, %3, %1}\n\tsub %2, #12"
+                     : "+r"(srcReg), "+r"(count)
+                     : "r"(dma), "r"(destReg)
+                     : "memory", "cc");
+}
+
+// Copies `count` words, a constant from 2 to 4, from `source` to `destination` with one block load
+// and store: the pointers in r0 and r1, as syDMAXCopy takes them, and the words in r2 up. agscc's
+// own block moves leave the pointers to the allocator and stop at three words: a 16-byte struct
+// copy compiles to 12 and 4.
+static __inline__ void
+syCopyWords(volatile void *destination, const volatile void *source, Sint32 count)
+{
+    ASM_REGISTER(const volatile void *from, "r0") = source;
+    ASM_REGISTER(volatile void *to, "r1")         = destination;
+
+    if (count == 2)
+        __asm__ volatile("ldmia %0!, {r2, r3}\n\tstmia %1!, {r2, r3}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "memory");
+    else if (count == 3)
+        __asm__ volatile("ldmia %0!, {r2, r3, r4}\n\tstmia %1!, {r2, r3, r4}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "r4", "memory");
+    else
+        __asm__ volatile("ldmia %0!, {r2, r3, r4, r5}\n\tstmia %1!, {r2, r3, r4, r5}"
+                         : "+r"(from), "+r"(to)
+                         :
+                         : "r2", "r3", "r4", "r5", "memory");
 }
 
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU load display and the
@@ -682,9 +724,18 @@ void                   syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out);
 
 // Sets a twelve-word matrix to the unit matrix: toFIXED(1) (1.0) on the rotation's diagonal, the
 // rest 0.
+// SGL's slUnitMatrix: three stmia of four registers, which no C store or copy compiles to. It
+// destroys r0 to r4, the registers every function of the system library treats as scratch.
 static __inline__ void syUnitMatrix(MATRIX matrix)
 {
-    ASM_MATRIX_UNIT(matrix);
+    __asm__ volatile("mov r0, %0\n\tmov r1, #128\n\tmov r2, #0\n\tmov r3, #0\n\t"
+                     "mov r4, #0\n\tlsl r1, r1, #9\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}\n\t"
+                     "stmia r0!, {r1, r2, r3, r4}"
+                     :
+                     : "r"(matrix)
+                     : "r0", "r1", "r2", "r3", "r4", "memory");
 }
 
 #include "system/mul_fx.h"

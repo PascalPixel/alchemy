@@ -1,4 +1,5 @@
-@ Why assembly: svc 11 and svc 25 are BIOS software interrupts.
+@ Why assembly: each bios_call (lines 19, 20 and 21) runs svc (line 13): alchemy-gcc and
+@ old_agbcc have no swi pattern.
 	.syntax unified
 
 	.macro bios_call name:req, number:req, arg=

@@ -84,12 +84,13 @@ how it plays:
 
 Under `sySoundPlay` sit reconstructed **MusicPlayer2000 (`m4a`)** routines
 matching the driver linked into the cartridge, exposing **8 music players**: 1
-for BGM, 1 for jingles, and 6 for sound effects. Each row of `SongTable` pins a sound to a specific player, which is why
-dialogue voice blips cleanly cut off the previous blip rather than overlapping.
-Sequences (`songs/*.mid`) play over pitched 8-bit PCM samples
-(`direct_sound_samples/*.pcm8.wav`) and the four legacy Game Boy tone channels.
-Camelot's custom **352-sample/frame** IWRAM mixer renders the stream from
-`system/resident_mixer.s`, where it shares the system library's `r4`-scratch ABI.
+for BGM, 1 for jingles, and 6 for sound effects. Each row of `SongTable` pins a
+sound to a specific player, which is why dialogue voice blips cleanly cut off
+the previous blip rather than overlapping. Sequences (`songs/*.mid`) play over
+pitched 8-bit PCM samples (`direct_sound_samples/*.pcm8.wav`) and the four
+legacy Game Boy tone channels. Camelot's custom **352-sample/frame** IWRAM mixer
+renders the stream from `system/resident_mixer.s`, where it shares the system
+library's `r4`-scratch ABI.
 
 ### Rule-based music selection and VBlank jingle ducking
 

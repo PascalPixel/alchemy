@@ -69,10 +69,11 @@ battle camera using `btRenderTransformVertices`. It then copies ARM rasterizer
 kernels (`MODEL_KIND`) into IWRAM to draw rings, columns, coils (Coatlicue),
 whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
 
-- **Solid, textured, shaded, and transform kernels (`render_kernels.s`):** Flat-shaded
-  faces (replace, max-brightness, additive), affine texture-mapped faces
-  (replace, max-brightness, additive, narrow-span), shaded texels that discard
-  pixels darkened to `0`, narrow solid spans, and `btRenderTransformVertices`.
+- **Solid, textured, shaded, and transform kernels (`render_kernels.s`):**
+  Flat-shaded faces (replace, max-brightness, additive), affine texture-mapped
+  faces (replace, max-brightness, additive, narrow-span), shaded texels that
+  discard pixels darkened to `0`, narrow solid spans, and
+  `btRenderTransformVertices`.
 - **Unused fill kernels (`render_fill_mesh_kernels.s`):** An unused ARM
   counterpart of `btRenderFillMesh`, and textured and shaded max-brightness
   prototypes that nothing reaches.

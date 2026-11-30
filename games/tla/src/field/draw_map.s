@@ -1,13 +1,8 @@
-@ Why assembly: r11/fp is a tile-data address (add fp, r3, r7, lsr #26), not a
-@ frame pointer. r4 (0xffa00038) is at once two packed loop counters and an
-@ AND mask. subs r4, r4, #0x1000000 / bpl counts the inner loop in its top
-@ byte, reset by add r4, r4, #0x1e000000; sub r4, r4, #0x10000 with
-@ tst r4, #0x70000 and tst r4, #0xff0000 / bne counts the rows in bits
-@ 16-23; and every and sl, r4, r8, lsr #20 uses the same register as the
-@ mask, of which only the low 0x38 can meet the 12 shifted bits. A compiler
-@ keeps two counters and a constant mask as separate values.
-@ Its Thumb entry's bx pc switches to the ARM code that follows, a mode
-@ switch inside a function; the halfword after bx pc is never run.
+@ Its r4 (0xffa00038) is at once two packed loop counters and an AND mask: its top byte counts
+@ the inner loop, bits 16-23 count the rows, and its low 0x38 is the mask of and sl, r4, r8,
+@ lsr #20. fp holds a tile-data address (add fp, r3, r7, lsr #26).
+@ Why assembly: line 43, ldrsh r5, [r0], #32: GCC 2.95.2 post-indexes ldrsh only by #2. Its
+@ Thumb entry is arm_entry's bx pc (stub.inc).
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

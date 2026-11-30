@@ -64,11 +64,11 @@ runs in 16-bit Thumb mode.
   (callee-saved). Camelot compiles with **`-fcall-used-r4`**, moving `r4` into
   the scratch pool across all game code. That covers every Thumb C file (Alchemy
   GCC `xgcc`, a July 2000 GCC 2.96 snapshot), ARM C file (GCC 2.95.2),
-  hand-written assembly routine, and inline macro in `include/system/asm.h`.
-  Doing so trades one saved register for smaller, faster Thumb prologues
-  (`syDMAXCopy` takes its 4 arguments in `r0–r3` and clobbers no callee-saved
-  registers). Only the reconstructed flash and `m4a` sound routines in
-  `games/common/sdk/` compile with `old_agbcc`.
+  hand-written assembly routine, and inline asm statement. Doing so trades one
+  saved register for smaller, faster Thumb prologues (`syDMAXCopy` takes its 4
+  arguments in `r0–r3` and clobbers no callee-saved registers). Only the
+  reconstructed flash and `m4a` sound routines in `games/common/sdk/` compile
+  with `old_agbcc`.
 - **Empirical measurements from matching:** Outside `syAtan`'s 16-bit return,
   angles pass in 32-bit registers (narrowing to 16-bit `ANGLE` breaks matching
   in 349 TBS functions and 663 TLA functions). Outside `system/`, game code

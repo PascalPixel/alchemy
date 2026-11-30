@@ -3,10 +3,11 @@
 @ adds picture pixels (r1) to the canvas (r9) with sl as the cap mask, forward
 @ or reverse.
 @
-@ Why assembly:
-@ btEffectBuildBlitter copies these 14-word fragments into generated
-@ ARM functions. r1/r5/r8/r9 are shared state and sl is the mask; r5/r8/r9
-@ change without callee saves, and neither fragment has a return.
+@ Why BattleEffectColorForward is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into
+@ BattleEffectColorReverse.
+@ Why BattleEffectColorReverse is assembly:
+@ Not shown to be assembly; C still to be written.
 .syntax unified
 .text
 	.arm

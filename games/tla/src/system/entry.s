@@ -1,7 +1,8 @@
-@ Why assembly: syEntry uses msr CPSR_fc to select IRQ and system modes before
-@ their stack setup; the unused resampler records below use fp (r11) as a
-@ packed sample operand in arithmetic and rotates and chain via bare branches
-@ with no return.
+@ The resampler records below are unused and chain through bare branches with no return.
+@ Why syEntry is assembly:
+@ Line 13, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
+@ Why the resampler records are assembly:
+@ Line 90, ldrsb ip, [sl], #2: GCC 2.95.2 post-increments an ldrsb only by 1.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4

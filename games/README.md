@@ -24,9 +24,9 @@ recordings captured straight from the games.
 There are three ways to wander through Alchemy, depending on what you feel like
 doing:
 
-- **Guides:** Seven division guides per game that explain how the game works
-  in plain English, illustrated with live recordings of the game and links into
-  the real C source.
+- **Guides:** Seven division guides per game that explain how the game works in
+  plain English, illustrated with live recordings of the game and links into the
+  real C source.
 - **Places:** A story-ordered tour of every town, interior room, and dungeon in
   both games, complete with rendered maps and recorded events.
 - **Codebase and reference:** A folder-by-folder map of the source tree, a
@@ -44,25 +44,23 @@ idea you learn here carries straight into the sequel.
   [World, Scenes & Maps](../docs/tbs/world.md) ·
   [Battle & Effects](../docs/tbs/battle.md) ·
   [Dialogue, Menus & Shops](../docs/tbs/ui.md) ·
-  [Graphics & Sound](../docs/tbs/assets.md) ·
-  [Debug Mode](../docs/tbs/debug.md)
+  [Graphics & Sound](../docs/tbs/assets.md) · [Debug Mode](../docs/tbs/debug.md)
 - **Explore:** [Codebase Map](tbs/src/README.md) ·
   [Places](https://alchemy.pascalpixel.com/tbs/places) ·
   [Glossary](../docs/tbs/glossary.md)
 
 ## ⚓️ [Golden Sun: The Lost Age](tla/README.md)
 
-The 2002 sequel (16 MB ROM, six languages). It scales the exact same code up
-to an eight-member party, 325 scenes, 29 summons with software-rendered 3D
-models, the Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
+The 2002 sequel (16 MB ROM, six languages). It scales the exact same code up to
+an eight-member party, 325 scenes, 29 summons with software-rendered 3D models,
+the Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
 
 - **Guides:** [The system library](../docs/tla/engine.md) ·
   [RPG Data & Rules](../docs/tla/rpg-data.md) ·
   [World, Scenes & Maps](../docs/tla/world.md) ·
   [Battle & Effects](../docs/tla/battle.md) ·
   [Dialogue, Menus & Shops](../docs/tla/ui.md) ·
-  [Graphics & Sound](../docs/tla/assets.md) ·
-  [Debug Mode](../docs/tla/debug.md)
+  [Graphics & Sound](../docs/tla/assets.md) · [Debug Mode](../docs/tla/debug.md)
 - **Explore:**
   [How The Lost Age Evolved from The Broken Seal](../docs/tla/sequel.md) ·
   [Codebase Map](tla/src/README.md) ·
@@ -84,11 +82,13 @@ straightforward C while animations keep running behind the scenes.
 
 ## Build it yourself
 
-Three commands give you all twelve retail ROMs built from source and verified
+Five commands give you all twelve retail ROMs built from source and verified
 against their original checksums:
 
 ```bash
-git clone --recurse-submodules https://github.com/PascalPixel/alchemy
+git clone https://github.com/PascalPixel/alchemy
+git clone https://github.com/PascalPixel/alchemy-gcc
+make -C alchemy-gcc install
 cd alchemy
 make
 ```

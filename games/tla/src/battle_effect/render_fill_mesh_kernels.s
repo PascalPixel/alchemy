@@ -6,16 +6,17 @@
 @   that keep the brighter of each pixel and its texel, the shaded one with a shade added to every
 @   texel. Nothing reaches them.
 @
-@ Why assembly: the veneers switch from Thumb to ARM inside a function (stub.inc), and the bodies
-@ are GCC 2.95 ARM output that no C source in this repository compiles to. They read as the ARM
-@ C compiler's work (gcc2952_arm with the ARM_C flags: r4 call-used, calls through literal-pool
-@ pointers as mov lr, pc; bx), but btRenderFillMeshKernel's cross product is smull and then
-@ smlals with addgt on the flags it sets, which only an asm statement emits, and C for its body
-@ built through the ARM_C rule came close without matching: the compiler loaded the corners in
-@ another order and kept the row counter in the top corner's register and the right edge's slope
-@ in r9, where this code holds the row in r8, the bottom corner's y in r4 across the divides and
-@ that slope on the stack. The other two have no C counterpart to start from. So each body stays
-@ as the compiler left it, with its labels and stack slots named.
+@ The bodies read as GCC 2.95 ARM output (gcc2952_arm with the ARM_C flags: r4 call-used, calls
+@ through literal-pool pointers as mov lr, pc; bx). C for btRenderFillMeshKernel's body built
+@ through the ARM_C rule came close without matching: the compiler loaded the corners in another
+@ order and kept the row counter in the top corner's register and the right edge's slope in r9,
+@ where this code holds the row in r8, the bottom corner's y in r4 across the divides and that
+@ slope on the stack. The other two have no C counterpart to start from.
+@ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
+@ Why btRenderFillMeshKernel is assembly:
+@ Line 122, smlals r1, r2, ip, r3: GCC 2.95.2 has no smlal or umlal pattern.
+@ Why btRenderFillTexturedMeshKernel and btRenderFillShadedMeshKernel are assembly:
+@ Not shown to be assembly; C still to be written.
 @
 @ A face of the two prototypes is three words: three vertex indices, a byte each, in the low 24
 @ bits (zero ends the list), then the corners' texture coordinates, a halfword each, (v << 8) | u.

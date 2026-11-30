@@ -31,7 +31,7 @@ static __inline__ void sySoftReset(void)
         VBlankDone &= ~1;                                                                          \
         do                                                                                         \
         {                                                                                          \
-            ASM_BIOS_HALT();                                                                       \
+            BiosHalt();                                                                            \
         } while (!(VBlankDone & 1));                                                               \
     }
 
@@ -104,7 +104,7 @@ void sySynch(Sint32 ticks)
     Sint16 savedDisplayControl;
     Sint16 savedBackdropColor;
 
-    ASM_STACK_POINTER_GET(sp);
+    syStackPointerGet(sp);
 
     // Save the caller's stack and continue at the tick-wait stack top
     base = sp;
@@ -114,7 +114,7 @@ void sySynch(Sint32 ticks)
 
         SavedStackSize = top - base;
         syDMAXCopy(base, SavedStack, DMA_COPY_WORDS(SavedStackSize >> 2), REG_DMA3);
-        ASM_STACK_POINTER_SET(top);
+        syStackPointerSet(top);
     }
     for (frameIndex = 0; frameIndex < ticks; frameIndex++)
     {
@@ -239,7 +239,7 @@ void sySynch(Sint32 ticks)
                 SleepActive = 1;
                 IO_WRITE16(KEYCNT_SHOULDERS_WAKE, &REG_KEYCNT);
                 BiosSoundBiasOff();
-                ASM_BIOS_STOP();
+                BiosStop();
                 BiosSoundBiasOn();
                 IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
                 SleepActive = 0;
@@ -276,14 +276,14 @@ void sySynch(Sint32 ticks)
                 base++;
                 base--;
             }
-            ASM_STACK_POINTER_GET(base);
+            syStackPointerGet(base);
             // FAKEMATCH(dead): updates of size by the new base that cancel out,
             // * before the size is read again and the copy's size by name.
             size += (Uint32)base;
             size -= (Uint32)base;
             base -= *size;
             sp    = base;
-            ASM_STACK_POINTER_SET(sp);
+            syStackPointerSet(sp);
             syDMAXCopy(SavedStack, base, DMA_COPY_WORDS(SavedStackSize >> 2), REG_DMA3);
             while (DMA3->control & DMA_BUSY)
                 ;

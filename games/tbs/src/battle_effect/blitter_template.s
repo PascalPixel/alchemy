@@ -3,10 +3,8 @@
 @ and battle_effect_blitter.c describes its blocks. None of this code runs where
 @ it is.
 @
-@ Why assembly:
-@ btEffectBuildBlitter copies and patches these ARM instruction words at
-@ runtime, and r11 (fp) is used as an ordinary column-wrap counter
-@ (rsb fp, ip, #16; mov lr, fp), not a frame pointer.
+@ Why assembly: line 85, and lr, r3, #0, 26: GCC 2.95.2 prints plain #0, which as encodes
+@ without this rotation.
 .syntax unified
 .text
 	.arm

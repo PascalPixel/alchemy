@@ -2,15 +2,17 @@
 @ IWRAM (`syDecompressTaggedLZArm`, `syDecompressMoveToFrontLZCommands`,
 @ `syResourceExecuteTransfer`, `syResourcePatchThumbBranch`).
 @
-@ Why assembly:
-@ - `syDecompressTaggedLZArm` branches on carry directly after shifting its
-@   live bit reservoir and uses unshifted `movs r2, r2` for copy-and-test.
-@ - `syDecompressMoveToFrontLZCommands` loads its initial MTF queue via
-@   PC-relative `adr` into `sl`/`fp`, dispatches 32-byte code slots via
-@   computed `add pc`, and carries live bit-reader state across internal loops.
-@ - `syResourceExecuteTransfer` saves callee-saved r5 without lr.
-@ - `syResourcePatchThumbBranch` saves r5/r6 without lr and patches Thumb BL
-@   instructions in place.
+@ Why syDecompressTaggedLZArm is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: movs r2, r2, with bcs and bcc on
+@ a shift's carry.
+@ Why syDecompressMoveToFrontLZCommands is assembly:
+@ Line 231, add pc, r9, r8, lsl #5: GCC 2.95.2 jumps via pc only in casesi's ldrls. The 32-byte
+@ .Ltake slots it enters are part of it.
+@ Why syResourceExecuteTransfer is assembly:
+@ Line 454, ldm r0!, {r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0, and
+@ register pairs.
+@ Why syResourcePatchThumbBranch is assembly:
+@ Line 486, push {r5, r6}: GCC 2.95.2 always pushes lr with saved registers.
 .syntax unified
 	.include "games/tbs/src/system/move_to_front.inc"
 .text

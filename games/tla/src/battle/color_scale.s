@@ -4,11 +4,11 @@
 @ btColorBufferScale copies to the stack and runs. It scales count BGR555
 @ colours by scale / 256, at most 1.0, masking each channel in place.
 @
-@ Why assembly:
-@ ColorBufferScaleKernelCode enters via a Thumb bx pc + 0x0200 veneer switching
-@ to ARM, and btColorBufferScale loads its three DMA words with a pc-relative
-@ ldmia and calls the stack copy via a lone Thumb BL suffix (bl_via sp), as the
-@ colour backup kernels in system/decompress_byte_lz.s do.
+@ Why ColorBufferScaleKernelCode is assembly:
+@ Not shown to be assembly; C still to be written. Only its Thumb entry, arm_entry's bx pc
+@ (stub.inc), is.
+@ Why btColorBufferScale is assembly:
+@ Line 57, adr r4, .Ldma_params: alchemy-gcc and old_agbcc print no Thumb adr.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

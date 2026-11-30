@@ -1,4 +1,7 @@
-@ Why assembly: IwramEntry emits aligned 8-byte Thumb ldr r3/bx r3/target-word stubs.
+@ IwramEntry emits 8-byte Thumb stubs: ldr r3, bx r3 and the target word.
+@ Why __divsi3 to __umodsi3 are assembly:
+@ Not shown to be assembly; C still to be written. May prove it: each is a tail jump, ldr r3 then
+@ bx r3 (lines 12-13).
 .syntax unified
 	.thumb
 

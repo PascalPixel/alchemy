@@ -1,11 +1,8 @@
-@ Why assembly: fdWorldMapBuildScanlineTableArm is a Thumb entry whose bx pc
-@ switches to the ARM scanline table builder that follows (a mode switch inside
-@ a function; the halfword after bx pc is never run). An unused ARM copy of the
-@ perspective map's scanline table builder (fdWorldMapBuildScanlineTable is the
-@ Thumb one), it calls syIWRAMSquart and syIWRAMTransformVector by bl through
-@ two 8-byte stubs placed after its literal pool, and two of its smull take free
-@ registers for their high halves (r2/r1 and r2/r0) and shift them back, which
-@ GCC's register-pair multiply cannot emit.
+@ An unused ARM copy of the perspective map's scanline table builder (fdWorldMapBuildScanlineTable
+@ is the Thumb one). It calls syIWRAMSquart and syIWRAMTransformVector by bl through two 8-byte
+@ stubs placed after its literal pool.
+@ Why assembly: not shown to be assembly; C still to be written. Only its Thumb entry, arm_entry's
+@ bx pc (stub.inc), is.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 

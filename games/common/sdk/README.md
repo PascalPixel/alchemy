@@ -26,9 +26,9 @@ Camelot's custom IWRAM mixers sit beside each game's system library.
   - `tables.c`: Jump table and pitch lookup tables.
   - `clear_buffer.s`, `mixer.s`, `umul_high.s`: Handwritten assembly for song
     commands, IWRAM mixing, and `SoundMain` math.
-  - `sound_info.inc`: `SOUND_INFO_PTR` and `ID_NUMBER` for this assembly and
-    for each game's sound assembly, under the names `sound_driver_types.h`
-    gives them in C.
+  - `sound_info.inc`: `SOUND_INFO_PTR` and `ID_NUMBER` for this assembly and for
+    each game's sound assembly, under the names `sound_driver_types.h` gives
+    them in C.
 - **Headers:** `flash.h`, `flash_data.h`, `sound_driver.h`, and
   `sound_driver_types.h`, included from game code as `#include "sdk/..."`.
 
@@ -66,9 +66,9 @@ comes from the active game's headers and linker script.
 
 - **`include/sound/sound_driver_symbols.h`:** Camelot's per-game sound ID
   ranges, player assignments, reverb codes, and volume ramp definitions.
-- **`src/system/{channel_update_entry.s, resident_mixer.s}`:**
-  Camelot's custom IWRAM mixer. The Broken Seal mixes 352 samples per frame,
-  while The Lost Age mixes 528 samples per frame with different instructions.
+- **`src/system/{channel_update_entry.s, resident_mixer.s}`:** Camelot's custom
+  IWRAM mixer. The Broken Seal mixes 352 samples per frame, while The Lost Age
+  mixes 528 samples per frame with different instructions.
 - **`games/tla/src/sound/sdk/`:** Extra SDK bytes present only on _The Lost
   Age_'s cartridge. This folder holds TLA's active `MPlayMain` and `ply_note`
   (`mplay_main.s`), unreferenced older driver copies (`leftover_driver.s`,

@@ -1,7 +1,8 @@
-@ Why btParticleAdvanceWithGravity3D and btParticleAdvanceWithGravity2D are
-@ assembly:
-@ each bge.n branches on the flags of the muls before it (muls reg, r1; bge.n),
-@ a conditional branch on flags with no compare.
+@ Why btParticleAdvanceWithGravity3D is assembly:
+@ Line 22, ldmia r0!, {r2, r3, r4, r5, r6, r7}: alchemy-gcc and old_agbcc move at most 3
+@ registers.
+@ Why btParticleAdvanceWithGravity2D is assembly:
+@ Line 40, ldmia r0!, {r2, r3, r4, r5, r6}: alchemy-gcc and old_agbcc move at most 3 registers.
 .syntax unified
 	.thumb
 

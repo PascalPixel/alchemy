@@ -1852,6 +1852,9 @@ typedef struct VRAM_CACHE_ENTRY
 STATIC_ASSERT(sizeof(VRAM_CACHE_ENTRY) == 4);
 STATIC_ASSERT(offsetof(VRAM_CACHE_ENTRY, offset) == 2);
 
+// syVRAMCacheLoad's source that clears the entry's VRAM instead of copying.
+#define VRAM_CACHE_CLEAR ((const void *)-1)
+
 // The vector3 group. Three coordinates as one value, and their array view. Three coordinates, x, y
 // and z: a position, a velocity or a direction.
 

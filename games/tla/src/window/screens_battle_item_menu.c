@@ -103,7 +103,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
         iconSlots[i]          = syVRAMCacheAllocateEntry(128);
-        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], (const void *)-1);
+        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
     // The border's tees go into tiles 0, 1, 16 and 17 of the second text range, which nothing shows
     // here. In battle BG1 takes 8bpp tiles from character block 0 (BATTLE_BG1CNT), so these are its

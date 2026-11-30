@@ -83,7 +83,7 @@ typedef enum LEMURIA_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_LEMURIA_EAST_PATH,
     METATILE_BEHAVIOR_LEMURIA_COLONNADE_STAIRS,
     METATILE_BEHAVIOR_LEMURIA_SPRING     = 25,
-    METATILE_BEHAVIOR_LEMURIA_WEST_WEEDS = 30,
+    METATILE_BEHAVIOR_LEMURIA_LONE_WEEDS = 30,
     METATILE_BEHAVIOR_LEMURIA_PASTURE_WEEDS,
     METATILE_BEHAVIOR_LEMURIA_WEEDS_SOUTH_OF_COW,
     METATILE_BEHAVIOR_LEMURIA_WEEDS_NORTH_OF_COW,
@@ -372,15 +372,16 @@ void scLemuriaTalkToLonelyChild(void)
     sySynch(1);
 }
 
-// Felix casts Cyclone on the lone clump of weeds south-east of the spring, metatiles (39, 67) to
-// (40, 68): leaves whirl up and the clump is gone, leaving bare grass.
-void scLemuriaCycloneWestWeeds(void)
+// Felix casts Cyclone on the lone clump of weeds at the foot of the cliff below the colonnade's
+// east end, west of the cow's pasture, metatiles (39, 71) to (40, 72): leaves whirl up and the
+// clump is gone, leaving bare grass.
+void scLemuriaCycloneLoneWeeds(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(37, 72, 2, 2, 39, 71, 2);
 }
 
 // Felix casts Cyclone on the weeds beside the tree in the cow's pasture, below the cliff under
-// Lunpa's tower, metatiles (49, 67) to (52, 69): leaves whirl up and the clumps are gone, leaving
+// Lunpa's tower, metatiles (49, 71) to (52, 73): leaves whirl up and the clumps are gone, leaving
 // bare grass.
 void scLemuriaCyclonePastureWeeds(void)
 {
@@ -388,14 +389,14 @@ void scLemuriaCyclonePastureWeeds(void)
 }
 
 // Felix casts Cyclone on the clump of weeds just south of the cow in its pasture, metatile (53,
-// 65): leaves whirl up and the clump is gone.
+// 69): leaves whirl up and the clump is gone.
 void scLemuriaCycloneWeedsSouthOfCow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(52, 69, 1, 1, 53, 69, 2);
 }
 
 // Felix casts Cyclone on the clump of weeds just north of the cow, at the foot of the cliff the
-// vine hangs down, metatile (52, 60): leaves whirl up and the clump is gone.
+// vine hangs down, metatile (52, 64): leaves whirl up and the clump is gone.
 void scLemuriaCycloneWeedsNorthOfCow(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(53, 64, 1, 1, 52, 64, 2);
@@ -409,7 +410,7 @@ enum
 };
 
 // Felix casts Cyclone over the south of the weeds beside the tree in the cow's pasture, metatile
-// (50, 69): the clumps are gone as for scLemuriaCyclonePastureWeeds, and a Hard Nut lies in the
+// (50, 73): the clumps are gone as for scLemuriaCyclonePastureWeeds, and a Hard Nut lies in the
 // grass where they were until it is picked up. If Felix stands on that very spot he hops a step
 // east off it.
 void scLemuriaCycloneHardNutWeeds(void)
@@ -699,6 +700,15 @@ Sint16 LemuriaRippleLines[2][160] BSS_DATA ALIGNED(16);
 // Background palette `n`, as the water's colour cycle turns it.
 #define WATER_PALETTE(n) ((volatile Uint16 *)&BG_PLTT_COLOR(n, 0))
 
+// The water's two palettes. The streams that run down either side of the avenue below the palace
+// take the lighter blues; their heads under the palace and the falls where they drop into the two
+// pools take the darker ones.
+enum
+{
+    WATER_STREAMS_PALETTE = 7,
+    WATER_FALLS_PALETTE   = 8
+};
+
 // The water's cycling colours in each of its palettes, 1 to 14: all but the palette's first and
 // last.
 enum
@@ -707,7 +717,7 @@ enum
     WATER_CYCLE_LAST_COLOR  = 14
 };
 
-// Every fourth tick rotates the water's colours of background palettes 7 and 8 by one place.
+// Every fourth tick rotates the colours of the streams and of their falls by one place.
 void scLemuriaCycleWaterColors(void)
 {
     if ((TickCount & 3) == 0)
@@ -715,14 +725,14 @@ void scLemuriaCycleWaterColors(void)
         Sint16 saved;
         Sint32 i;
 
-        saved = WATER_PALETTE(7)[WATER_CYCLE_LAST_COLOR];
+        saved = WATER_PALETTE(WATER_STREAMS_PALETTE)[WATER_CYCLE_LAST_COLOR];
         for (i = WATER_CYCLE_LAST_COLOR; i != WATER_CYCLE_FIRST_COLOR; i--)
-            WATER_PALETTE(7)[i] = WATER_PALETTE(7)[i - 1];
-        WATER_PALETTE(7)[WATER_CYCLE_FIRST_COLOR] = saved;
-        saved                                     = WATER_PALETTE(8)[WATER_CYCLE_LAST_COLOR];
+            WATER_PALETTE(WATER_STREAMS_PALETTE)[i] = WATER_PALETTE(WATER_STREAMS_PALETTE)[i - 1];
+        WATER_PALETTE(WATER_STREAMS_PALETTE)[WATER_CYCLE_FIRST_COLOR] = saved;
+        saved = WATER_PALETTE(WATER_FALLS_PALETTE)[WATER_CYCLE_LAST_COLOR];
         for (i = WATER_CYCLE_LAST_COLOR; i != WATER_CYCLE_FIRST_COLOR; i--)
-            WATER_PALETTE(8)[i] = WATER_PALETTE(8)[i - 1];
-        WATER_PALETTE(8)[WATER_CYCLE_FIRST_COLOR] = saved;
+            WATER_PALETTE(WATER_FALLS_PALETTE)[i] = WATER_PALETTE(WATER_FALLS_PALETTE)[i - 1];
+        WATER_PALETTE(WATER_FALLS_PALETTE)[WATER_CYCLE_FIRST_COLOR] = saved;
     }
 }
 
@@ -754,6 +764,8 @@ void scLemuriaFillRippleLines(void)
 {
     MAP_LAYER *layer = fdMapGridGetLayer(1);
     Sint16    *lines = LemuriaRippleLines[LemuriaRippleBuffer ^ 1];
+    // FAKEMATCH(temporary): count, a pointer standing in for the line counter's own address, the
+    // second word of a pair whose first takes each sine; as a plain Sint32 line counter.
     FIXED      v[2];
     Sint32    *count = &v[1];
     FIXED      sine;
@@ -1655,8 +1667,8 @@ CUE                         SceneCues[]            = {
      ACTOR_SPROUT, FLAG_LEMURIA_VINE_GROWN,
      SCRIPT_REF(scLemuriaGrowVine)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
-     METATILE_BEHAVIOR_LEMURIA_WEST_WEEDS, CONDITION_ALWAYS,
-     SCRIPT_REF(scLemuriaCycloneWestWeeds)},
+     METATILE_BEHAVIOR_LEMURIA_LONE_WEEDS, CONDITION_ALWAYS,
+     SCRIPT_REF(scLemuriaCycloneLoneWeeds)},
     {PSYNERGY_PHASE_ON_METATILE(ABILITY_CYCLONE, PSYNERGY_PHASE_ACTS),
      METATILE_BEHAVIOR_LEMURIA_PASTURE_WEEDS, CONDITION_ALWAYS,
      SCRIPT_REF(scLemuriaCyclonePastureWeeds)},

@@ -251,7 +251,8 @@ void scGarohMatchSecondLayer(void)
 void scGarohWavePathLayer(void)
 {
     Sint32     x;
-    // The sine function itself, called at the address sySin's stub call jumps to.
+    // sySin itself, its address read from the second word of its stub, so the loop calls it without
+    // passing through the stub.
     Sint32     (*sine)(Sint32) = *(Sint32 (**)(Sint32))(((Uint32)sySin & ~3) + 4);
     MAP_LAYER *layer           = fdMapGridGetLayer(1);
     Uint16    *line            = GarohWaveLines;
@@ -391,8 +392,7 @@ const void        *scGetActorPlacements(void)
 // (14, 23), the old couple's at (8, 14), the weapons and armor shop's at (10, 24), the inn at
 // (21, 25) and the sanctum's wide arched door at (14, 15).
 //
-// The door's metatile behavior is the exit it leaves by, which also picks its opening ticks from
-// `GarohDoors`.
+// The door's metatile behavior is the exit it leaves by, which also picks its row of GarohDoors.
 void scGarohOpenDoorAndEnter(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -634,6 +634,7 @@ void scGarohWerewolfPeersFromCave(void)
         scGarohOpenCaveEntrance(ACTOR_CAVE_ENTRANCE);
         scFieldScriptWait(20);
         fdActorWalkByAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, -16);
+        // flag is still 0 here: Maha's own motion stops.
         fdActorGet(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE)->motionFlags = flag;
         fdActorWalkByAndWait(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, -16);
         fdActorSetPos(ACTOR_MAHA_AT_THE_CAVE_ENTRANCE, 0, 0);
@@ -923,7 +924,7 @@ void scGarohSinkPillar(Sint32 id, ACTOR *actor)
 
 // Defines a check that sinks pillar actorId (scGarohSinkPillar) once it stands on metatile
 // (metatileX, metatileZ), and sets flag so it sinks once.
-#define DEFINE_GAROH_CUE_AT_METATILE(name, actorId, flag, metatileX, metatileZ)                    \
+#define DEFINE_GAROH_SINK_PILLAR_ON_METATILE(name, actorId, flag, metatileX, metatileZ)            \
     void name(void)                                                                                \
     {                                                                                              \
         ACTOR *actor = fdActorGet(actorId);                                                        \
@@ -940,11 +941,11 @@ void scGarohSinkPillar(Sint32 id, ACTOR *actor)
     }
 
 // The first pillar sinks once it stands on metatile (10, 29), one west of where it starts.
-DEFINE_GAROH_CUE_AT_METATILE(
+DEFINE_GAROH_SINK_PILLAR_ON_METATILE(
     scGarohSinkFirstPillarOnMetatile, ACTOR_FIRST_PILLAR, FLAG_FIRST_PILLAR_SUNK, 10, 29)
 
 // The second pillar sinks once it stands on metatile (15, 28), one east of where it starts.
-DEFINE_GAROH_CUE_AT_METATILE(
+DEFINE_GAROH_SINK_PILLAR_ON_METATILE(
     scGarohSinkSecondPillarOnMetatile, ACTOR_SECOND_PILLAR, FLAG_SECOND_PILLAR_SUNK, 15, 28)
 
 // The third pillar has no slot to sink into: its check reads the pillar and the rope's flag and
@@ -1151,7 +1152,7 @@ void scGarohCrossUpperTwilightLine(void)
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 #undef DEFINE_GAROH_LOAD_PALETTE
-#undef DEFINE_GAROH_CUE_AT_METATILE
+#undef DEFINE_GAROH_SINK_PILLAR_ON_METATILE
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
                         Sint32                z,
@@ -1402,8 +1403,8 @@ void scGarohWerewolfRunsPast(void)
     scFieldScriptWait(10);
     fdActorRunRepeatedMotion(ACTOR_WEREWOLF, 2);
     fdActorSetScript(ACTOR_WEREWOLF, GarohWerewolfLookAroundScript);
+    // Back one message, for the same howl again: "Awoooooo!!!"
     FieldStateWork->msg--;
-    // "Awoooooo!!!"
     scFieldScriptShowMessageThenWait(ACTOR_WEREWOLF, 0, 0);
     scFieldActorStop(ACTOR_WEREWOLF);
     scFieldScriptWait(20);
@@ -2402,8 +2403,8 @@ void scGarohWerewolvesRevealThemselves(void)
 // Ether.
 void scGarohMahaTellsTheLegend(void)
 {
-    Sint32 ticks;
-    FIXED  total;
+    Sint32 step;
+    FIXED  growth;
     ACTOR *ether;
     SPR   *sprite;
 
@@ -3011,13 +3012,14 @@ void scGarohMahaTellsTheLegend(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ETHER), 0);
     fdActorSetPos(ACTOR_ETHER, 328, 160);
     scFieldActorJump(ACTOR_ETHER, 9, 0);
-    total = 0;
-    for (ticks = 0; ticks <= ETHER_GROW_STEPS; ticks++)
+    // The Ether spins as it grows from two fifths of its size to full.
+    growth = 0;
+    for (step = 0; step <= ETHER_GROW_STEPS; step++)
     {
-        sprite->scale  = syMathDivide(total, ETHER_GROW_STEPS) + toFIXED(2) / 5;
+        sprite->scale  = syMathDivide(growth, ETHER_GROW_STEPS) + toFIXED(2) / 5;
         ether->facing += FACING_STEP;
         sySynch(1);
-        total += toFIXED(3) / 5;
+        growth += toFIXED(3) / 5;
     }
     ether->facing = FACING_SOUTH;
     fdActorWalkByAndWait(ACTOR_ETHER, 0, 8);

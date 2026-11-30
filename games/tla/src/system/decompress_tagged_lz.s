@@ -8,28 +8,7 @@
 @ syResourcePatchThumbBranch saves {r5, r6} without lr while patching BL
 @ instructions. All four routines enter via Thumb-to-ARM veneers (arm_entry).
 	.include "games/tla/src/system/stub.inc"
-
-	.macro mtf_take_low i:req
-	lsr	r9, fp, #(\i + 1) * 4
-	orr	r9, r9, fp, lsl #(32 - \i * 4)
-	and	r8, ip, fp, lsr #(\i * 4)
-	orr	fp, r8, r9, ror #(28 - \i * 4)
-	bx	lr
-	.rept	3
-	nop
-	.endr
-	.endm
-
-	.macro mtf_take_high i:req
-	and	r8, ip, sl, lsr #(\i * 4)
-	lsr	r9, sl, #(\i + 1) * 4
-	orr	r9, r9, sl, lsl #(32 - \i * 4)
-	ror	r9, r9, #(28 - \i * 4)
-	b	.Lpush_front
-	.rept	3
-	nop
-	.endr
-	.endm
+	.include "games/tla/src/system/move_to_front.inc"
 
 	.section .text,"ax",%progbits
 	arm_entry syDecompressTaggedLZArmCode, syDecompressTaggedLZArm
@@ -415,17 +394,17 @@
 	nop
 	.endr
 .Ltake_1:
-	mtf_take_low 1
+	mtf_take_low 1, fp, r8, r9, ip, pad=3
 .Ltake_2:
-	mtf_take_low 2
+	mtf_take_low 2, fp, r8, r9, ip, pad=3
 .Ltake_3:
-	mtf_take_low 3
+	mtf_take_low 3, fp, r8, r9, ip, pad=3
 .Ltake_4:
-	mtf_take_low 4
+	mtf_take_low 4, fp, r8, r9, ip, pad=3
 .Ltake_5:
-	mtf_take_low 5
+	mtf_take_low 5, fp, r8, r9, ip, pad=3
 .Ltake_6:
-	mtf_take_low 6
+	mtf_take_low 6, fp, r8, r9, ip, pad=3
 .Ltake_7:
 	ror	fp, fp, #28
 	and	r8, ip, fp
@@ -444,17 +423,17 @@
 	nop
 	.endr
 .Ltake_9:
-	mtf_take_high 1
+	mtf_take_high 9, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_10:
-	mtf_take_high 2
+	mtf_take_high 10, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_11:
-	mtf_take_high 3
+	mtf_take_high 11, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_12:
-	mtf_take_high 4
+	mtf_take_high 12, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_13:
-	mtf_take_high 5
+	mtf_take_high 13, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_14:
-	mtf_take_high 6
+	mtf_take_high 14, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_15:
 	and	r8, ip, sl, lsr #28
 	lsl	r9, sl, #4

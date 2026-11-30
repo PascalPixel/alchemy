@@ -5,6 +5,7 @@
 @ push saves r5/r6 without lr, and rrx / conditional rrxs consume the shift
 @ carry in the bit reader.
 .syntax unified
+	.include "games/tbs/src/system/move_to_front.inc"
 .text
 	.arm
 
@@ -12,24 +13,6 @@
 	lsrs	ip, ip, #1
 	ldreq	ip, [r0], #4
 	rrxseq	ip, ip
-.endm
-
-@ Pull nibble pos (1..6) of r3 to the front (nibble 0) of r3 and emit it.
-.macro take_low pos
-	lsr	r4, r3, #((\pos + 1) * 4)
-	orr	r4, r4, r3, lsl #(32 - \pos * 4)
-	and	r6, r5, r3, lsr #(\pos * 4)
-	orr	r3, r6, r4, ror #(28 - \pos * 4)
-	b	.Lput
-.endm
-
-@ Pull nibble pos-8 (pos in 9..14) of r2 to the front of r3 via .Lpush_front.
-.macro take_high pos
-	and	r6, r5, r2, lsr #((\pos - 8) * 4)
-	lsr	r4, r2, #((\pos - 7) * 4)
-	orr	r4, r4, r2, lsl #(32 - (\pos - 8) * 4)
-	ror	r4, r4, #(28 - (\pos - 8) * 4)
-	b	.Lpush_front
 .endm
 
 	.global mnTileDecompress4bpp
@@ -73,7 +56,7 @@ mnTileDecompress4bpp:
 	bcc	.Lcode_4_5
 	next_bit
 	bcs	.Lcode_7_up
-	take_low 6
+	mtf_take_low 6, r3, r6, r4, r5, .Lput
 .Lcode_7_up:
 	next_bit
 	bcs	.Lcode_9_up
@@ -89,27 +72,27 @@ mnTileDecompress4bpp:
 .Lcode_9_up:
 	next_bit
 	bcs	.Lcode_10_up
-	take_high 9
+	mtf_take_high 9, r2, r6, r4, r5, .Lpush_front
 .Lcode_10_up:
 	next_bit
 	bcs	.Lcode_12_up
 	next_bit
 	bcs	.Ltake_11
-	take_high 10
+	mtf_take_high 10, r2, r6, r4, r5, .Lpush_front
 .Ltake_11:
-	take_high 11
+	mtf_take_high 11, r2, r6, r4, r5, .Lpush_front
 .Lcode_12_up:
 	next_bit
 	bcs	.Lcode_13_up
-	take_high 12
+	mtf_take_high 12, r2, r6, r4, r5, .Lpush_front
 .Lcode_13_up:
 	next_bit
 	bcs	.Lcode_15_end
 	next_bit
 	bcs	.Ltake_14
-	take_high 13
+	mtf_take_high 13, r2, r6, r4, r5, .Lpush_front
 .Ltake_14:
-	take_high 14
+	mtf_take_high 14, r2, r6, r4, r5, .Lpush_front
 .Lcode_15_end:
 	next_bit
 	bcs	.Ldone
@@ -119,19 +102,19 @@ mnTileDecompress4bpp:
 .Lcode_4_5:
 	next_bit
 	bcc	.Ltake_4
-	take_low 5
+	mtf_take_low 5, r3, r6, r4, r5, .Lput
 .Ltake_4:
-	take_low 4
+	mtf_take_low 4, r3, r6, r4, r5, .Lput
 .Lcode_1_3:
 	next_bit
 	bcc	.Ltake_1
 	next_bit
 	bcs	.Ltake_3
-	take_low 2
+	mtf_take_low 2, r3, r6, r4, r5, .Lput
 .Ltake_3:
-	take_low 3
+	mtf_take_low 3, r3, r6, r4, r5, .Lput
 .Ltake_1:
-	take_low 1
+	mtf_take_low 1, r3, r6, r4, r5, .Lput
 .Ldone:
 	pop	{r5, r6}
 	bx	lr

@@ -26,6 +26,9 @@ Camelot's custom IWRAM mixers sit beside each game's system library.
   - `tables.c`: Jump table and pitch lookup tables.
   - `clear_buffer.s`, `mixer.s`, `umul_high.s`: Handwritten assembly for song
     commands, IWRAM mixing, and `SoundMain` math.
+  - `sound_info.inc`: `SOUND_INFO_PTR` and `ID_NUMBER` for this assembly and
+    for each game's sound assembly, under the names `sound_driver_types.h`
+    gives them in C.
 - **Headers:** `flash.h`, `flash_data.h`, `sound_driver.h`, and
   `sound_driver_types.h`, included from game code as `#include "sdk/..."`.
 

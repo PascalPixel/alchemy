@@ -39,7 +39,7 @@
 	rsb	r1, r1, #0
 	str	r1, [sp]
 .Lscanline:
-	ldr	r2, .Lscanline_origin_y
+	ldr	r2, .Lprojection_center_y
 	ldr	r0, [sp]
 	ldr	r1, [r2]
 	ldr	r3, .Ldiv_fx
@@ -96,8 +96,8 @@
 
 .Lprojection_work:
 	.4byte	ProjectionWork
-.Lscanline_origin_y:
-	.4byte	Data030011f0
+.Lprojection_center_y:
+	.4byte	ProjectionWork + 16
 .Ldiv_fx:
 	.4byte	syIWRAMDivFX
 .Lcall_squart:

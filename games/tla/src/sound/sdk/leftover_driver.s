@@ -37,7 +37,7 @@
 @ Why assembly: a copy of a function the ROM also links, its calls keeping
 @ that function's offsets and its pool words never filled in.
 	.syntax unified
-	.equ SOUND_INFO_PTR, 0x03007ff0
+	.include "games/common/sdk/sound/sound_info.inc"
 
 	.section .text,"ax",%progbits
 	.balign 2

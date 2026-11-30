@@ -73,8 +73,9 @@ whirlpools, and pillars (Iris) directly onto the 128×128 canvas:
   faces (replace, max-brightness, additive), affine texture-mapped faces
   (replace, max-brightness, additive, narrow-span), shaded texels that discard
   pixels darkened to `0`, narrow solid spans, and `btRenderTransformVertices`.
-- **Unused fill kernel (`render_fill_mesh_kernels.s`):** An unused ARM build of
-  `btRenderFillMesh`.
+- **Unused fill kernels (`render_fill_mesh_kernels.s`):** An unused ARM
+  counterpart of `btRenderFillMesh`, and textured and shaded max-brightness
+  prototypes that nothing reaches.
 
 ## File map
 

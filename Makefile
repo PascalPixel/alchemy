@@ -558,9 +558,15 @@ $(MAPS): %/maps.s: %/maps.tsv $$(wildcard $$*/*/header.tsv $$*/*/layers.tsv $$*/
 tools:
 	$(MAKE) -f tools/Makefile
 
+# Markdown is the docs (docs/ and one README.md a folder under games/, which
+# ags-check holds to that name) and, anywhere else, only the root's README.md
+# and CONTRIBUTING.md.
+MARKDOWN_OUTSIDE_DOCS = git ls-files '*.md' ':!docs/' ':!games/' | tr '\n' ' '
+
 test: tools format-check
 	$(MAKE) -f tools/Makefile test
 	git ls-files games tools | $(TOOLS)/ags-check
+	@test "$$($(MARKDOWN_OUTSIDE_DOCS))" = 'CONTRIBUTING.md README.md ' || { printf 'Markdown outside docs/ and games/ is README.md and CONTRIBUTING.md alone: %s\n' "$$($(MARKDOWN_OUTSIDE_DOCS))"; exit 1; }
 
 # make test-linking: the tree links itself. A scene's, a resource's, an
 # overlay's or a map's number is its row in games/<game>/src/field/scenes.s,

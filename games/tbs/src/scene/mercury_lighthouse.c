@@ -1441,11 +1441,9 @@ static void scMercuryLighthousePushJetRoomPipes(void)
                         scMercuryLighthouseStartJet(JET_EASTWARD);
                         fdActorWaitForScriptEndById(ACTOR_SLIDING_STATUE);
                         // Two still, translucent black crates are set in front of the hole, at z
-                        // 786 and 818, before the statue slides into it.
-                        // XXX: whether they cut the statue off at the hole's edge as it falls, as
-                        // the crate of scMercuryLighthouseJumpDownPastCrystal cuts Isaac off; a
-                        // recording of the eastward jet pushing the statue from metatile (49, 46)
-                        // would settle it.
+                        // 786 and 818, before the statue slides into it. They show nothing of
+                        // themselves: they cut the statue off at the hole's south edge as it drops,
+                        // so it sinks into the floor and is gone in a few frames.
                         scPlaceTranslucentBlackActorFX(x, 0, toFIXED(786), SPRITE_CRATE);
                         scPlaceTranslucentBlackActorFX(x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);

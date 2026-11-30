@@ -1,7 +1,8 @@
 # Scene Overlays (`games/tla/src/scene/`)
 
-Compressed scene overlays script every town, dungeon, cutscene, and menu-like
-field screen in Golden Sun: The Lost Age.
+This page is a guide to the `games/tla/src/scene/` folder of the Alchemy
+project. Its compressed scene overlays script every town, dungeon, cutscene, and
+menu-like field screen in Golden Sun: The Lost Age.
 
 Each C file here compiles with `-Os` into a compressed overlay. Together, these
 109 gameplay overlays and the 5 debug overlays in

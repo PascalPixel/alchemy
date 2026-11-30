@@ -1,7 +1,8 @@
 # Shops, Sanctums, Inns & Forge (`games/tla/src/shop/`)
 
-Every town counter in Golden Sun: The Lost Age runs here, from weapon shops and
-inns to sanctums and Sunshine's Forge.
+This page is a guide to the `games/tla/src/shop/` folder of the Alchemy project.
+Every town counter in Golden Sun: The Lost Age runs from its code, from weapon
+shops and inns to sanctums and Sunshine's Forge.
 
 These blocking UI routines take over whenever Felix buys gear, rests at an inn,
 or revives a fallen ally at a Sanctum. Beyond The Broken Seal's counters, The

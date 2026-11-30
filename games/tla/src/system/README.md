@@ -1,7 +1,8 @@
 # System Library (`games/tla/src/system/`)
 
-The runtime kernel of Golden Sun: The Lost Age lives here, handling hardware
-boot, the frame loop, flash saving, and the resource directory.
+This page is a guide to the `games/tla/src/system/` folder of the Alchemy
+project, where the runtime kernel of Golden Sun: The Lost Age lives, handling
+hardware boot, the frame loop, flash saving, and the resource directory.
 
 Module 0 runs every tick of gameplay: startup, the caller-stack `sySynch()`
 loop, 24 event slots, `RamHeapSlots`, OAM and VRAM, atomic 12 KB flash saves,

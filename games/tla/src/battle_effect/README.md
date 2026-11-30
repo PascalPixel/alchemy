@@ -1,7 +1,8 @@
 # Battle Effects (`games/tla/src/battle_effect/`)
 
-Spells, weapon unleashes, and summon animations all come to life on the
-battlefield from this folder.
+This page is a guide to the `games/tla/src/battle_effect/` folder of the Alchemy
+project. Spells, weapon unleashes, and summon animations all come to life on the
+battlefield from its code.
 
 Each animation runs as a blocking C handler on a shared 128×128 brightness
 canvas, deciding no combat math at all. When the strike lands, the handler

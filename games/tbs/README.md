@@ -1,7 +1,8 @@
 # ☀️ Golden Sun: The Broken Seal
 
-Every scene, battle, sprite, song, and line of Golden Sun: The Broken Seal is
-here to read, study, and rebuild from source.
+This page is a guide to the `games/tbs/` folder of the Alchemy project, where
+every scene, battle, sprite, song, and line of Golden Sun: The Broken Seal is
+kept as source to read and study.
 
 ![The Title Screen of Golden Sun: The Broken Seal with the golden sun rising over Mt. Aleph](https://alchemy.pascalpixel.com/story/title.gif)
 
@@ -73,5 +74,4 @@ make compare-tbs-en  # build and verify against rom.sha1
 ```
 
 An 8 MB ROM split into 14 resident modules, with 201 scenes across 96 overlays
-and 71 areas, 380 formations, 28 Djinn, 16 summons, and about 2,100 editable
-PNGs.
+and 71 areas, 380 formations, 28 Djinn, 16 summons, and about 2,100 PNGs.

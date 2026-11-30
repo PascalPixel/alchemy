@@ -1,7 +1,8 @@
 # Field Menus, Intro & Credits (`games/tla/src/menu/`)
 
-The field menu system, opening intro, and ending credits of Golden Sun: The Lost
-Age all live in this folder.
+This page is a guide to the `games/tla/src/menu/` folder of the Alchemy project,
+where the field menu system, opening intro, and ending credits of Golden Sun:
+The Lost Age all live.
 
 Open the menu on the field and you land here for Psynergy, Djinn, Item, and
 Status, all expanded for an eight-member party with four heroes per page plus

@@ -1,7 +1,8 @@
 # Shops, Sanctums & Inns (`games/tbs/src/shop/`)
 
-This folder runs every town counter in Golden Sun: The Broken Seal, covering
-shops, sanctums, inns, and the full-pack item picker.
+This page is a guide to the `games/tbs/src/shop/` folder of the Alchemy project.
+Its code runs every town counter in Golden Sun: The Broken Seal, covering shops,
+sanctums, inns, and the full-pack item picker.
 
 Whenever Isaac steps up to a counter to buy gear, sell artifacts, repair a
 broken weapon, revive a fallen friend, or rest for the night, a blocking loop in

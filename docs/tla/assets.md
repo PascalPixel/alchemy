@@ -1,7 +1,7 @@
 # Graphics & Sound
 
-Every picture and sound in Golden Sun: The Lost Age lives in an editable format
-that compiles byte-for-byte into GBA hardware formats during the build.
+Every picture and sound in Golden Sun: The Lost Age lives in an open format that
+compiles byte-for-byte into GBA hardware formats during the build.
 
 Sprites, monsters, tilesets, and 3D summon textures are stored as indexed PNGs
 and `.tsv` tables, while music and sound effects live as MIDI sequences and

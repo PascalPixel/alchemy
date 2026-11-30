@@ -1,7 +1,8 @@
 # Sound and music (`games/tla/src/sound/`)
 
-The high-level music and sound effects code that scores Golden Sun: The Lost Age
-lives here.
+This page is a guide to the `games/tla/src/sound/` folder of the Alchemy
+project, where the high-level music and sound effects code that scores Golden
+Sun: The Lost Age lives.
 
 Every town theme, battle track, jingle, and spell sound runs through
 `sySoundPlay` in [`sound.c`](sound.c), which also manages BGM volume ramps, the
@@ -57,4 +58,4 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
 | [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c), [`../field/field_engine_encounter.c`](../field/field_engine_encounter.c) | Area music rules (`fdChooseMusic`), boss battle tracks (`EncounterBattleMusic`), and ship- and front-row-aware battle music (`fdEncounterSelectBattleMusic`) |
 | [`../system/resident_mixer.s`](../system/resident_mixer.s), `../system/channel_update_entry.s`                                                                                     | Camelot's 528-sample-per-frame IWRAM mixer (`-fcall-used-r4`, `31,536 Hz`)                                                                                   |
 | [`../../../common/sdk/sound/`](../../../common/sdk/sound) and [`sdk/`](sdk)                                                                                                        | Reconstructed `m4a` routines plus TLA overrides and leftover ROM fragments                                                                                   |
-| [`../../sound/`](../../sound)                                                                                                                                                      | Editable MIDI songs (`songs/*.mid`), 8-bit PCM WAV samples (`direct_sound_samples/*.pcm8.wav`), voice groups, and `song_table.s`                             |
+| [`../../sound/`](../../sound)                                                                                                                                                      | MIDI songs (`songs/*.mid`), 8-bit PCM WAV samples (`direct_sound_samples/*.pcm8.wav`), voice groups, and `song_table.s`                                      |

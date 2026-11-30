@@ -1,7 +1,8 @@
 # Maps & Tilesets (`games/tbs/src/map/`)
 
-Every town, dungeon, house interior, and outdoor path in Golden Sun: The Broken
-Seal is stored here as editable tab-separated map data.
+This page is a guide to the `games/tbs/src/map/` folder of the Alchemy project,
+where every town, dungeon, house interior, and outdoor path in Golden Sun: The
+Broken Seal is stored as tab-separated map data.
 
 This folder holds 182 map directories, each storing its tile layouts, terrain
 heights, and treasure locations in open `.tsv` grids. All of them are listed in
@@ -9,10 +10,10 @@ ROM order in [`maps.tsv`](maps.tsv) and wired into the game through the 186-row
 `MapsWork` table in [`resources.s`](resources.s).
 
 When Isaac walks behind a Vale roofline, climbs a staircase, or watches a
-waterfall rush past, those rules come straight out of these tables. Below, we
-cover how three GBA layers fit into one grid, plus tile animations, World Map
-chunks, and runtime unpacking. For how maps drive movement and height collision,
-see
+waterfall rush past, those rules come straight out of these tables. The sections
+below cover how three GBA layers fit into one grid, plus tile animations, World
+Map chunks, and runtime unpacking. For how maps drive movement and height
+collision, see
 [World, Scenes & Maps](../../../../docs/tbs/world.md#maps-and-height-based-collision).
 
 ## Three layers in one `.tsv` grid

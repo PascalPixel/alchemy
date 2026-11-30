@@ -1,7 +1,8 @@
 # Scene Overlays (`games/tbs/src/scene/`)
 
-Every town, dungeon, cutscene, and menu screen in Golden Sun: The Broken Seal
-gets its local logic from a compressed scene overlay in this folder.
+This page is a guide to the `games/tbs/src/scene/` folder of the Alchemy
+project. Every town, dungeon, cutscene, and menu screen in Golden Sun: The
+Broken Seal gets its local logic from a compressed scene overlay in it.
 
 Each C file here compiles into a standalone overlay that unpacks on demand when
 you walk through a door or change areas. Together, the 93 gameplay overlays in
@@ -9,10 +10,10 @@ this folder and the 3 debug overlays in [`../debug/`](../debug/README.md) cover
 all 201 scenes in the game. You can open any file, like [`vale.c`](vale.c), to
 read a town's NPCs, triggers, and cutscenes straight through.
 
-Below, we walk through the six-stub entry table every overlay shares, show real
-cue and door script examples, explain how temporary flags reset between areas,
-and trace how Clear Data passwords are encoded. For conceptual context, see
-[World, Scenes & Maps](../../../../docs/tbs/world.md).
+The sections below walk through the six-stub entry table every overlay shares,
+show real cue and door script examples, explain how temporary flags reset
+between areas, and trace how Clear Data passwords are encoded. For conceptual
+context, see [World, Scenes & Maps](../../../../docs/tbs/world.md).
 
 ## The 6-stub entry table (`entry.s`)
 

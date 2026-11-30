@@ -1,7 +1,8 @@
 # Field Engine (`games/tbs/src/field/`)
 
-The field engine runs every non-battle scene in Golden Sun: The Broken Seal,
-from walking through towns and dungeons to crossing the World Map.
+This page is a guide to the `games/tbs/src/field/` folder of the Alchemy
+project. The field engine in it runs every non-battle scene in Golden Sun: The
+Broken Seal, from walking through towns and dungeons to crossing the World Map.
 
 At the center of this folder is `fdEngineRun`, which coordinates up to 64 active
 actors, smooth wall-sliding physics, height-based terrain, field Psynergy,

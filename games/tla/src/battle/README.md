@@ -1,7 +1,8 @@
 # Battle Engine (`games/tla/src/battle/`)
 
-This folder runs the turn-based combat engine behind every fight in Golden Sun:
-The Lost Age.
+This page is a guide to the `games/tla/src/battle/` folder of the Alchemy
+project. Its code runs the turn-based combat engine behind every fight in Golden
+Sun: The Lost Age.
 
 Whenever Felix's party hits a random encounter on land or at sea, faces a boss,
 or steps into the Battle Arena, `btRun` takes over the screen. Compared with The

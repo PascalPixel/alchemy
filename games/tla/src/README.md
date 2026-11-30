@@ -1,12 +1,13 @@
 # Codebase Map (`games/tla/src/`)
 
-This directory holds the C source, assembly routines, map grids, and graphics
-that build Golden Sun: The Lost Age.
+This page is a guide to the `games/tla/src/` folder of the Alchemy project. It
+holds the C source, assembly routines, map grids, and graphics of Golden Sun:
+The Lost Age.
 
 Inside `games/tla/`, everything splits cleanly across four top-level folders.
 This `src/` tree contains the game code, town scripts, maps, and artwork, while
 `include/` holds shared headers, `text/` carries every localized line of
-dialogue, and `sound/` stores the editable MIDI songs and WAV samples.
+dialogue, and `sound/` stores the MIDI songs and WAV samples.
 
 Whether you want to trace a cutscene in Daila, check a Psynergy formula, or see
 how The Lost Age grew onto a 16 MB cartridge with an eight-member party, start

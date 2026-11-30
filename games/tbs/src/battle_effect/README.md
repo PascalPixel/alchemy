@@ -1,7 +1,9 @@
 # Battle Effects (`games/tbs/src/battle_effect/`)
 
-Every weapon slash, Psynergy blast, Djinni prelude, and summon animation in
-Golden Sun: The Broken Seal lives here as a self-contained visual effect.
+This page is a guide to the `games/tbs/src/battle_effect/` folder of the Alchemy
+project, where every weapon slash, Psynergy blast, Djinni prelude, and summon
+animation in Golden Sun: The Broken Seal lives as a self-contained visual
+effect.
 
 Each animation is a blocking C handler that paints onto a 128×128 brightness
 canvas. None of these handlers decide combat math, damage numbers, or hit

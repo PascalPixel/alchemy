@@ -1,7 +1,8 @@
 # Shared Code (`games/common/`)
 
-This folder holds reconstructed flash and MusicPlayer2000 (`m4a`) routines
-matching the libraries linked into both Golden Sun cartridges.
+This page is a guide to the `games/common/` folder of the Alchemy project. It
+holds reconstructed flash and MusicPlayer2000 (`m4a`) routines matching the
+libraries linked into both Golden Sun cartridges.
 
 Inside [`sdk/`](sdk/README.md) sit the two reconstructed support modules shared
 across both builds: the flash save routines (`flash/`) and the MusicPlayer2000

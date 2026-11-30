@@ -1,7 +1,8 @@
 # Battle Engine (`games/tbs/src/battle/`)
 
-The battle engine runs every turn-based fight in Golden Sun: The Broken Seal,
-from spawning monster formations to awarding spoils at the end.
+This page is a guide to the `games/tbs/src/battle/` folder of the Alchemy
+project. The battle engine in it runs every turn-based fight in Golden Sun: The
+Broken Seal, from spawning monster formations to awarding spoils at the end.
 
 Inside this folder, `btRun` drives the entire combat loop. It sets up all 380
 enemy formations, runs the two-phase enemy AI, and stages and resolves every
@@ -9,7 +10,7 @@ action in seven steps. It also streams hit reactions through the playback queue,
 zooms the battle backdrop, and handles link-cable battles.
 
 On screen, this is everything between the battle curtain sweeping in and the XP
-screen wrapping up. Below, we walk through turns and AI quirks, ability
+screen wrapping up. The sections below cover turns and AI quirks, ability
 resolution, concurrent playback, backdrops and spoils, and a full file map. For
 the conceptual architecture, see
 [Battle & Effects](../../../../docs/tbs/battle.md).

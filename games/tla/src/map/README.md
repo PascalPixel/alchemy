@@ -1,12 +1,13 @@
 # Maps & Tilesets (`games/tla/src/map/`)
 
-All 301 towns, dungeons, interiors, and sailing maps in Golden Sun: The Lost Age
-live here as editable grids.
+This page is a guide to the `games/tla/src/map/` folder of the Alchemy project,
+where all 301 towns, dungeons, interiors, and sailing maps in Golden Sun: The
+Lost Age live as plain text grids.
 
 Rather than opaque binary dumps, every place in the game sits in this tree as
-four open `.tsv` grids you can inspect and edit directly. All 301 folders appear
-in ROM order inside [`maps.tsv`](maps.tsv) and hook into the game through the
-332-row `MapsWork` table in [`resources.s`](resources.s).
+four open `.tsv` grids you can read directly. All 301 folders appear in ROM
+order inside [`maps.tsv`](maps.tsv) and hook into the game through the 332-row
+`MapsWork` table in [`resources.s`](resources.s).
 
 This guide breaks down how The Lost Age splits terrain flags into a fourth map
 grid, then covers animated tiles, World Map streaming, and special folders. For

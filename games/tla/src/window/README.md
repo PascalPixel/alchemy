@@ -1,7 +1,8 @@
 # Windows & Text (`games/tla/src/window/`)
 
-Every text box, dialogue line, Pause screen, Save menu, and battle command
-window in Golden Sun: The Lost Age is drawn here.
+This page is a guide to the `games/tla/src/window/` folder of the Alchemy
+project. Every text box, dialogue line, Pause screen, Save menu, and battle
+command window in Golden Sun: The Lost Age is drawn by its code.
 
 Whenever a villager talks in Daila, a damage line scrolls in combat, or you
 press Start to save your quest, this 12-window system handles box zooms,

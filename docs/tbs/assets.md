@@ -1,7 +1,7 @@
 # Graphics & Sound
 
-Every picture and sound in Golden Sun: The Broken Seal lives in an editable
-format that compiles byte-for-byte into GBA hardware formats during the build.
+Every picture and sound in Golden Sun: The Broken Seal lives in an open format
+that compiles byte-for-byte into GBA hardware formats during the build.
 
 Instead of opaque binary blobs, the repository stores indexed PNGs, `.tsv`
 animation and metadata tables, MIDI sequences, and 8-bit PCM WAV samples. You

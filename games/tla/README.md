@@ -1,7 +1,8 @@
 # ⚓️ Golden Sun: The Lost Age
 
-Every scene, battle, sprite, song, and line of Golden Sun: The Lost Age is here
-to read, study, and rebuild from source.
+This page is a guide to the `games/tla/` folder of the Alchemy project, where
+every scene, battle, sprite, song, and line of Golden Sun: The Lost Age is kept
+as source to read and study.
 
 ![The Golden Sun: The Lost Age title opening dropping through clouds onto Venus Lighthouse as a gull crosses the valley, revealing The Lost Age and fading through white into the full logo](https://alchemy.pascalpixel.com/tla/story/title.gif)
 
@@ -81,5 +82,4 @@ make compare-tla-en  # build and verify against rom.sha1
 ```
 
 A 16 MB ROM split into 15 resident modules, with 325 scenes across 114 overlays
-and 97 areas, 660 formations, 72 named Djinn, 29 summons, and about 3,400
-editable PNGs.
+and 97 areas, 660 formations, 72 named Djinn, 29 summons, and about 3,400 PNGs.

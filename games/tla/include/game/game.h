@@ -92,8 +92,8 @@ extern const DJINN_DEFINITION   DjinnDefinitionTable[];
 extern const ENEMY_DEFINITION   EnemyDefinitions[];
 
 // Counts the Djinn recovery down twenty times, setting every recovering Djinni of a party member
-// with HP (btDjinnRecoveryCountDownTwenty).
-void                            btDjinnRecoveryCountDownTwentyStub(void);
+// with HP (btDjinnRecoverAll).
+void                            btDjinnRecoverAllStub(void);
 // Gives a Djinni to a unit.
 Sint32                          gmDjinnGiveStub(Sint32 unitId, Sint32 element, Sint32 djinnIndex);
 // Clears each button shortcut whose Psynergy can no longer be cast (fdPartyClearUnusableShortcuts).

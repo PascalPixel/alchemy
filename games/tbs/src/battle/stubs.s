@@ -35,7 +35,7 @@ StubsBattle:
 	export_stub btGraphicsScaleRGB555Clamped
 	export_stub btDjinnRecoveryCountDown
 	export_stub btObjectGetPalette
-	export_stub btDjinnRecoveryCountDownTwenty
+	export_stub btDjinnRecoverAll
 	export_stub btDebugParamSetLoad
 	export_stub btObjectPut
 	unnamed_stub btObjectDestroySprites

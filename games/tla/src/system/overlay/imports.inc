@@ -481,7 +481,7 @@
 	stub mnCursorAdvance
 	stub mnInnCheckIn
 	stub mnForgeRun
-	stub btDjinnRecoveryCountDownTwenty
+	stub btDjinnRecoverAll
 	stub btDebugParamSetLoad
 	stub mnCursorSet
 	stub mnSoundWaitForJingle

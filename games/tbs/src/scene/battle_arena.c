@@ -1844,7 +1844,7 @@ Sint32 scInit(void)
         || !gmFlagGet(FLAG_MONSTER_BATTLE))
     {
         gmPartyRestoreHpPp(1);
-        btDjinnRecoveryCountDownTwenty();
+        btDjinnRecoverAll();
     }
     return 0;
 }

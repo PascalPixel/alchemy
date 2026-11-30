@@ -342,7 +342,7 @@
 	stub mnSoundWaitForJingle
 	stub mnInnPlaySleep
 @ Battle module (battle/stubs.s)
-	stub btDjinnRecoveryCountDownTwenty
+	stub btDjinnRecoverAll
 	stub btDebugParamSetLoad
 @ Credits module (menu/credits_stubs.s)
 	stub syImportCreditsRun, mnCreditsRunStub

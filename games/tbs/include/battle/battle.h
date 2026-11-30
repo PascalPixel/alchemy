@@ -313,7 +313,7 @@ Bool          btUnitCountDownPsynergySeal(Sint32 unitId);
 Bool          btUnitCountDownRegenerate(Sint32 unitId);
 Bool          btUnitCountDownReflect(Sint32 unitId);
 Sint32        btDjinnRecoveryCountDown(void);
-Sint32        btDjinnRecoveryCountDownTwenty(void);
+Sint32        btDjinnRecoverAll(void);
 void          btTurnEndNoOperation(void);
 
 // Auto battle, the battle test menu's mode (battle_auto_battle.c).

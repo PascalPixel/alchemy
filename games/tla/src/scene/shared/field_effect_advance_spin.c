@@ -5,7 +5,7 @@
 
 // fdEffectAdvanceMotion with a fixed spin: moves the effect by its velocity, which loses drag,
 // grows it at its rates and turns its sprite a sixteenth of a turn each tick. Nothing calls it.
-UNUSED void fdEffectAdvanceMotionAndSpin(FIELD_OBJECT *object)
+UNUSED void scEffectAdvanceMotionAndSpin(FIELD_OBJECT *object)
 {
     FIELD_EFFECT *effect = &object->effect;
     Sint32        velocityX;

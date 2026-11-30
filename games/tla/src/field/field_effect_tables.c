@@ -1,4 +1,4 @@
-// Tables of the field Psynergy, in the order of The Broken Seal's field_mode_tables.c: the pad's
+// Tables of the field Psynergy, in the order of The Broken Seal's field_engine_tables.c: the pad's
 // eight headings, Move's hand poses, the scripts of Growth's leaves, Force's fist and the three
 // effect lengths, a halted actor's flicker, the Arrow's wobble, the metatiles Cyclone looks at and
 // Blaze's tints.
@@ -66,7 +66,8 @@ const Sint32 FieldEffectLongEffectScript[] = {
     SC_RELEASE,
 };
 
-// The colour modes a halted actor flickers through at random (fdPsynergyUpdateHaltedActor): its own colours twice as often as each of the others.
+// The colour modes a halted actor flickers through at random (fdPsynergyUpdateHaltedActor): its own
+// colours twice as often as each of the others.
 const Sint8 HaltFlickerColorModes[8] = {
     SPRITE_COLOR_NORMAL, SPRITE_COLOR_NORMAL, SPRITE_COLOR_GRB,
     SPRITE_COLOR_RBG,    SPRITE_COLOR_BGR,    SPRITE_COLOR_GBR,

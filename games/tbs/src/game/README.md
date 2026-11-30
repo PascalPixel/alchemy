@@ -1,13 +1,13 @@
 # Game Logic & Tables (`games/tbs/src/game/`)
 
-This folder holds the core RPG rules, data tables, and top-level mode switcher
+This folder holds the core RPG rules, data tables, and top-level engine switcher
 that power Golden Sun: The Broken Seal.
 
 The seven master definition tables for items, abilities, enemies, classes,
 Djinn, summons, and characters all live here. Alongside them sit `UNIT` stat
 recalculation, all 4,096 game flags, and the shared combat math used across
 battles and menus. This folder also houses `gmMainRoutineRun`, which switches
-between top-level game modes.
+between the game's engines.
 
 When you level up Isaac, swap a Djinni to see a new class, or check why a weapon
 hits so hard, the numbers come straight from these files. Below are the seven
@@ -34,7 +34,7 @@ Every table uses dense integer indices matching enums in `include/*_ids.h`
 
 | File(s)                                             | Role                                                                                                                                                                                                 |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`main_routine.c`](main_routine.c)                  | `gmMainRoutineRun` and `gmReturnFromMode` top-level mode dispatcher                                                                                                                                  |
+| [`main_routine.c`](main_routine.c)                  | `gmMainRoutineRun` and `gmReturnFromEngine` top-level engine dispatcher                                                                                                                              |
 | `game_units.c`                                      | `gmUnitGet` (contains an unused return-address read removed in TLA) and `gmUnitCalculate` from-scratch stat recalculation                                                                            |
 | `game_djinn.c`, `game_classes.c`                    | Djinn state transitions and `gmClassDetermine` (the highest two element levels select class series and tier)                                                                                         |
 | `game_levels.c`, `game_party.c`, `game_inventory.c` | 99-level XP curves (reused at New Game so future party members like Mia roll starting stats up front), party flags `0–7`, roster and coins, 15 packed inventory slots, and global rare-item counters |

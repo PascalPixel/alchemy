@@ -8,7 +8,8 @@
 // shows it, and the scene whose area name (fdAreaGetNameIndex) the cursor shows near it.
 #define MAP_SCREEN_MARKER(tile, group, scene) (tile) << 16 | FLAG_AREA_VISITED(group), (scene)
 // A town's or a place on the way's marker.
-#define AREA_MARKER(group, scene)             MAP_SCREEN_MARKER(MAP_SCREEN_MARKER_AREA, group, scene)
+#define AREA_MARKER(group, scene)                                                                  \
+    MAP_SCREEN_MARKER(MAP_SCREEN_MARKER_AREA, group, scene)
 // A lighthouse's or Sol Sanctum's marker.
 #define LIGHTHOUSE_MARKER(group, scene)                                                            \
     MAP_SCREEN_MARKER(MAP_SCREEN_MARKER_LIGHTHOUSE, group, scene)

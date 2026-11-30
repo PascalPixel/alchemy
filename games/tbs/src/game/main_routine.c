@@ -16,8 +16,8 @@
 #define EXIT_DEFAULT_SCENE_MASK 0x1ff
 
 // Chooses the scene and entrance to go to when the party leaves the current scene. exitId is the
-// kind of exit fdModeRun ended on; the scene's exit table gives the first exit of that kind (or of
-// any kind) whose flag, if it has one, is not set.
+// kind of exit fdEngineRun ended on; the scene's exit table gives the first exit of that kind (or
+// of any kind) whose flag, if it has one, is not set.
 void gmTakeExit(Sint32 exitId)
 {
     Sint16        currentScene;
@@ -86,19 +86,19 @@ void gmTakeExit(Sint32 exitId)
     }
 }
 
-// Chooses where the game continues after a mode other than the field mode (see gmMainRoutineRun).
-// result is its result: -1 when the party was defeated, which revives the leader with 1 HP (and,
-// with FLAG_CHILDHOOD, fully heals Isaac and Garet) and returns to the story battle's defeat point
-// (fdScriptSetDefeatDestination) or, when none is set, to the restart point, usually the last
-// Sanctum (fdSetRestartPoint).
-void gmReturnFromMode(Sint32 result)
+// Chooses where the game continues after an engine other than the field engine (see
+// gmMainRoutineRun). result is its result: -1 when the party was defeated, which revives the leader
+// with 1 HP (and, with FLAG_CHILDHOOD, fully heals Isaac and Garet) and returns to the story
+// battle's defeat point (fdScriptSetDefeatDestination) or, when none is set, to the restart point,
+// usually the last Sanctum (fdSetRestartPoint).
+void gmReturnFromEngine(Sint32 result)
 {
     UNIT  *unit;
     Sint32 i;
     Sint32 sceneId;
     Sint32 entrance;
 
-    MainRoutineStateWork.modeResult = result;
+    MainRoutineStateWork.engineResult = result;
     if (result == -1)
     {
         // Revive the leader before choosing the restart point.
@@ -177,8 +177,8 @@ enum
     MINIGAME_PALETTE_BYTES = 64  // palettes 14 and 15: 2 x 16 colours x 2 bytes
 };
 
-// Each runs a minigame's mode, preserving BG palettes 14 and 15 in a 64-byte syHeapAllocate copy
-// freed afterwards, and returns its start function's result, 0, for gmReturnFromMode.
+// Each runs a minigame's engine, preserving BG palettes 14 and 15 in a 64-byte syHeapAllocate copy
+// freed afterwards, and returns its start function's result, 0, for gmReturnFromEngine.
 #define MAIN_ROUTINE_DEFINE_RUN_MINIGAME(name, start)                                              \
     static __inline__ Sint32 name(Sint32 entrance)                                                 \
     {                                                                                              \
@@ -192,13 +192,13 @@ enum
         return result;                                                                             \
     }
 
-// Runs the dice mode (Lucky Dice).
+// Runs the Lucky Dice engine.
 MAIN_ROUTINE_DEFINE_RUN_MINIGAME(gmMainRoutineRunDice, fdLuckyDiceStartStub)
-// Runs the slots mode (Lucky Wheels).
+// Runs the Lucky Wheels engine.
 MAIN_ROUTINE_DEFINE_RUN_MINIGAME(gmMainRoutineRunSlots, fdLuckyWheelsStartStub)
 
-// The main routine: runs one mode after another and never returns. start, a GAME_START, chooses the
-// first scene.
+// The main routine: runs one engine after another and never returns. start, a GAME_START, chooses
+// the first scene.
 void gmMainRoutineRun(Sint32 start)
 {
     const SCENE *table;
@@ -253,18 +253,18 @@ void gmMainRoutineRun(Sint32 start)
         syHeapInit();
         syPrintClear();
         syVRAMCacheReset();
-        // The battle, dice and slots modes return a result, not an exit: the return scene is chosen
-        // from the main routine's state, and no overlay is loaded.
-        if (MainRoutineStateWork.next >= MODE_NONE)
+        // The battle, Lucky Dice and Lucky Wheels engines return a result, not an exit: the return
+        // scene is chosen from the main routine's state, and no overlay is loaded.
+        if (MainRoutineStateWork.next >= ENGINE_NONE)
         {
             switch (MainRoutineStateWork.next)
             {
-                case MODE_BATTLE: entrance = btRunStub(entrance); break;
-                case MODE_DICE  : entrance = gmMainRoutineRunDice(entrance); break;
-                case MODE_SLOTS : entrance = gmMainRoutineRunSlots(entrance); break;
-                case MODE_NONE  : entrance = 0; break;
+                case ENGINE_BATTLE      : entrance = btRunStub(entrance); break;
+                case ENGINE_LUCKY_DICE  : entrance = gmMainRoutineRunDice(entrance); break;
+                case ENGINE_LUCKY_WHEELS: entrance = gmMainRoutineRunSlots(entrance); break;
+                case ENGINE_NONE        : entrance = 0; break;
             }
-            gmReturnFromMode(entrance);
+            gmReturnFromEngine(entrance);
             continue;
         }
 
@@ -283,7 +283,7 @@ void gmMainRoutineRun(Sint32 start)
         else if (MainRoutineStateWork.returnMusic != -1)
         {
             // Back where the party was: resume the music saved when the Pause menu last opened
-            // (field_mode.c).
+            // (field_engine.c).
             sySoundPlayStub(MainRoutineStateWork.returnMusic);
         }
         else
@@ -292,7 +292,7 @@ void gmMainRoutineRun(Sint32 start)
         }
         MainRoutineStateWork.mapId = record->mapIndex;
         gmLoadOverlay(0);
-        gmTakeExit(fdModeRun(entrance));
+        gmTakeExit(fdEngineRun(entrance));
     }
 }
 

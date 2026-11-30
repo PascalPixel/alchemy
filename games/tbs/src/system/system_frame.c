@@ -440,7 +440,7 @@ void syVBlankHandler(void)
         PerRepeatTimer--;
     }
     PerDataAtVBlank = keys;
-    IntCount++;
+    FrameCount++;
     TickFrames++;
     VBlankDone = 1;
     MixerEnter();

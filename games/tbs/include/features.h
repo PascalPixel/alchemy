@@ -28,11 +28,11 @@
 #define BY_LANGUAGE_5(ja, en, de, es, fr, it) it
 
 // One language's value, and the others' shared one.
-#define JAPANESE_OR(ja, others)               BY_LANGUAGE(ja, others, others, others, others, others)
-#define ENGLISH_OR(en, others)                BY_LANGUAGE(others, en, others, others, others, others)
-#define GERMAN_OR(de, others)                 BY_LANGUAGE(others, others, de, others, others, others)
-#define SPANISH_OR(es, others)                BY_LANGUAGE(others, others, others, es, others, others)
-#define FRENCH_OR(fr, others)                 BY_LANGUAGE(others, others, others, others, fr, others)
-#define ITALIAN_OR(it, others)                BY_LANGUAGE(others, others, others, others, others, it)
+#define JAPANESE_OR(ja, others) BY_LANGUAGE(ja, others, others, others, others, others)
+#define ENGLISH_OR(en, others)  BY_LANGUAGE(others, en, others, others, others, others)
+#define GERMAN_OR(de, others)   BY_LANGUAGE(others, others, de, others, others, others)
+#define SPANISH_OR(es, others)  BY_LANGUAGE(others, others, others, es, others, others)
+#define FRENCH_OR(fr, others)   BY_LANGUAGE(others, others, others, others, fr, others)
+#define ITALIAN_OR(it, others)  BY_LANGUAGE(others, others, others, others, others, it)
 
 #endif

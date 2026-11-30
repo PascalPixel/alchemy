@@ -652,7 +652,7 @@ WINDOW *mnPauseMenuOpen(void)
 
 // Runs the Pause menu until the player picks an entry (enum PAUSE_MENU_ENTRY) or cancels with B or
 // START (-1). The result counts in the full entry table even when only Change settings is shown.
-// The menu's window and state are freed before it returns; mnPauseMenuRun (screens_pause_menu.c)
+// The menu's window and state are freed before it returns; mnPauseMenuRun (screens_debug.c)
 // acts on the result.
 Sint32 mnPauseMenuChoose(Sint32 init)
 {

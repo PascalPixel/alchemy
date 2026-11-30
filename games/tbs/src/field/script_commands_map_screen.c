@@ -221,8 +221,8 @@ void fdMapScreenUpdateMarkers(void)
     nearestDistanceSquared = MAP_SCREEN_NAME_RANGE;
     blend = WorldMapMarkerBlendCycle[(TickCount >> 1) & (MAP_SCREEN_MARKER_BLEND_STEPS - 1)];
 
-    // fdModeRun creates the selected actor before FIELD_RAISED_CUE_MAP_SCREEN opens this screen. No
-    // actor event removes it while the marker event runs.
+    // fdEngineRun creates the selected actor before FIELD_RAISED_CUE_MAP_SCREEN opens this screen.
+    // No actor event removes it while the marker event runs.
     if (!gmFlagGetStub(FLAG_WORLD_MAP_LEFT) && (PerData & KEYS_SHOULDERS))
     {
         // L or R: the current area.

@@ -1095,7 +1095,7 @@
 
 // In Super Lucky Dice's higher-or-lower guess, B cannot leave any hi-lo game. Japanese blocks B
 // only in the first. In games 2 to 5, B goes back to throwing and keeps hiLoGame and the target
-// (the bug noted in dice_game.c).
+// (the bug noted in super_lucky_dice.c).
 #ifndef HI_LO_GAMES_CANNOT_BE_QUIT
 #    define HI_LO_GAMES_CANNOT_BE_QUIT 0
 #endif

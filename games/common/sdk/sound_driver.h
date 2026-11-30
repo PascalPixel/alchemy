@@ -22,7 +22,7 @@ extern MPlayFunc                MPlayJumpTable[36];
 
 // The driver's tables: its music players, every sound by number, the functions of the extended
 // commands, and its pitch and rate tables. Each music player's work area, its tracks and how many
-// it has, by enum MusicPlayerId (sound/music_player_table.s).
+// it has, by enum MusicPlayerId (sound/music_player_table.c).
 extern const struct MusicPlayer MPlayTable[];
 // Each sound's header and music player, by sound id (sound/song_table.s).
 extern const struct Song        SongTable[];
@@ -35,9 +35,9 @@ extern const u16                PcmSamplesPerVBlankTable[];
 extern const u8                 NoiseTable[];
 extern const u32                FreqTable[];
 extern const u8                 ScaleTable[];
-// The music player count, MPlayTable's rows, as this symbol's address (sound/music_player_table.s).
+// The music player count, MPlayTable's rows, as this symbol's address (each game's ld_script.ld).
 extern char                     NumMusicPlayers[];
-// The mixer's line limit, 0 for none, as this symbol's address (sound/music_player_table.s).
+// The mixer's line limit, 0 for none, as this symbol's address (each game's ld_script.ld).
 extern char                     MaxLines[];
 
 // What the driver calls outside it, which each game's system library provides: the BIOS's CpuSet

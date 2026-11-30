@@ -2,8 +2,8 @@
 // scattered for good by Whirlwind. The third hides the passage north, which leads out to the top of
 // the falls where the Djinni Haze waits.
 
-#include "field/field_mode_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine_script.h"
+#include "field/field_engine.h"
 #include "game/game.h"
 #include "field/script_inline.h"
 #include "field/actor_script.h"
@@ -70,7 +70,8 @@ Sint32 scPrepareMap(void)
 }
 
 // clang-format off
-// The weeds' script: each clump stands still three pixels up, on ground four pixels up, drawn half as tall again.
+// The weeds' script: each clump stands still three pixels up, on ground four pixels up, drawn half
+// as tall again.
 Uint32 ApojiiIslandsCaveWeedsScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_SET(SW_GROUND, toFIXED(4)),

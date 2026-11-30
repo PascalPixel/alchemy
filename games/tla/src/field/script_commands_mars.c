@@ -186,7 +186,7 @@ void fdEffectUpdateRadialSpread(FIELD_PARTICLE *effect)
         effect->turnStepLimited = state;
         effect->state++;
 
-        if ((IntCount & 1) != 0)
+        if ((FrameCount & 1) != 0)
             sySoundPlayStub(SE_CLATTER);
     }
     else if (state == VENUS_PARTICLE_RISING)

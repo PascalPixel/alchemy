@@ -31,7 +31,7 @@
 #include "game/character.h"
 #include "fixed_math.h"
 #include "field/field_script.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 #include "game/character_ids.h"
 #include "game/stubs.h"
 #include "menu/stubs.h"
@@ -257,8 +257,8 @@ STATIC_ASSERT(offsetof(SHOP_STATE, iconsVisible) == 3302);
 STATIC_ASSERT(offsetof(SHOP_STATE, listWindow) == 3304);
 STATIC_ASSERT(sizeof(SHOP_STATE) == 3308);
 
-// The quantity cursor's x, in pixels: buy.c and sell.c both place it, further left in the longer
-// languages.
+// The quantity cursor's x, in pixels: shop_buy.c and shop_sell.c both place it, further left in the
+// longer languages.
 #if LANGUAGE == LANGUAGE_GERMAN
 #    define SHOP_QUANTITY_CURSOR_X 120
 #elif LANGUAGE == LANGUAGE_SPANISH || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN

@@ -86,7 +86,7 @@ Whenever Djinn change, `gmClassDetermine` reads the character's four element
 levels and picks the matching class series and highest eligible tier from
 `ClassDefinitionTable`. That class supplies stat multipliers and learned
 Psynergy. **28 named Djinn** (7 per element) fuel **16 single-element summons**
-(4 tiers across 4 elements). When you fight a wild field Djinni, the engine
+(4 tiers across 4 elements). When you fight a wild field Djinni, the game
 actually puts it on the _party_ side of `UNIT` slots so defeating it plays the
 party kneel pose and `"goes down!"` instead of an enemy dissolve animation.
 

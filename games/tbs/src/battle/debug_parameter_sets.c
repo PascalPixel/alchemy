@@ -286,7 +286,8 @@ DEBUG_PARM_SET_ROW DebugParameterSets[] = {
         .unitId = IVAN,
         .level = 35,
         .djinnCounts = {3, 0, 0, 4},
-        .items = {ITEM_ASSASSIN_BLADE, ITEM_MAGICAL_CASSOCK, ITEM_GUARDIAN_ARMLET, ITEM_JEWELED_CROWN},
+        .items = {ITEM_ASSASSIN_BLADE, ITEM_MAGICAL_CASSOCK, ITEM_GUARDIAN_ARMLET,
+                  ITEM_JEWELED_CROWN},
         .abilities = {ABILITY_MIND_READ},
     },
     {

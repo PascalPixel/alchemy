@@ -13,7 +13,7 @@ edition the sequel forked from.
 Everything on this page comes straight from reading both games' source code,
 sticking strictly to what the retail ROMs actually contain without speculation.
 
-## Engine differences at a glance
+## ROM differences at a glance
 
 | Subsystem                     | _The Broken Seal_ (`tbs`)                   | _The Lost Age_ (`tla`)                                                                                       |
 | ----------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |

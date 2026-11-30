@@ -10,7 +10,7 @@ behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
 `syInit()` clears it to `0`, and only an unreachable sprite viewer ever turns it
 on.
 
-The two tables below map every `DebugMode` button shortcut across the engine and
+The two tables below map every `DebugMode` button shortcut across the game and
 walk through the five debug overlays stored here. For an overview of how
 `DebugMode` is gated, see [Debug Mode](../../../../docs/tla/debug.md).
 
@@ -18,7 +18,7 @@ walk through the five debug overlays stored here. For an overview of how
 
 ![The debug scene selector opened in Daila steps through DELY00 Daila, WORLD, SHOPTEST, and YAMTEST2 Psynergy Test 2](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
 
-When `DebugMode` is non-zero, the retail engine unlocks these shortcuts (grep
+When `DebugMode` is non-zero, the retail game unlocks these shortcuts (grep
 `games/tla/src/` for `DebugMode` to see every hook):
 
 | Input or flag                                     | Where it lives                                         | Effect                                                                                                          |
@@ -28,7 +28,7 @@ When `DebugMode` is non-zero, the retail engine unlocks these shortcuts (grep
 | `Select + B` (field)                              | `window/` (`mnDebugFlagEditorRun`)                     | Open the 4,096-flag grid editor                                                                                 |
 | Hold `L` while walking                            | `field/field_player_control.c`                         | Walk through walls                                                                                              |
 | `Start + Select`                                  | `system/system_frame.c`                                | Freeze and single-tick step (`DebugPaused`: `A`, `B`, `Select`, or the D-pad steps 1 tick, and `Start` resumes) |
-| `R` or `L` during cutscenes                       | `field/field_mode_script.c`                            | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
+| `R` or `L` during cutscenes                       | `field/field_engine_script.c`                          | Fast-forward `fdScriptWait` (`R` on, `L` off)                                                                   |
 | Hold `R` in battle (`FLAG_DEBUG_BATTLE_KEYS`)     | `battle/battle_action.c`                               | Instant battle victory (`R + Select` defeats the party)                                                         |
 | Hold `Start` + Status in battle                   | `window/screens_battle_party_commands.c`               | Inspect enemy Status screens                                                                                    |
 | `FLAG_DEBUG_STEPS_OFF`, or `FLAG_FAST_WALK` + `B` | `field/`                                               | Disable random encounters, or move at fast-walk speed                                                           |

@@ -91,7 +91,7 @@ enum
 #define ENTRY_WIDE_GAP         TEXT_MARK_VOICED
 // The codes a wide gap follows: the Japanese font's upper half, codes 128 to
 // 255, its kana (from を, code 0x86), to 256, its first kanji (神,
-// charmap_tla_ja.tsv).
+// charmap_ja.tsv).
 #define WIDE_GAP_FIRST         128
 #define WIDE_GAP_LAST          256
 // Halting speech breaks off with three dots at a space, or after this many codes.

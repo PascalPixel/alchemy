@@ -1,5 +1,4 @@
-// Haunt, the orbiting spirals, and the evil spirits of Demon Night, Rumble, Haunting and Thorny
-// Grave. Part of battle_effect.c.
+// Haunt and the orbiting spirals. Part of battle_effect.c.
 
 // The spirits scattered at the start, up to 64 pixels from their centre.
 #define HAUNT_SCATTERED 512

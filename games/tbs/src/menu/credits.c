@@ -220,7 +220,7 @@ void mnCreditsBuildBackgroundTilemap(Uint32 *dest)
 // aligned throughout the crossfade.
 void mnCreditsScrollBackgrounds(void)
 {
-    if ((IntCount & 3) == 0)
+    if ((FrameCount & 3) == 0)
     {
         Uint32 decrement   = (Uint16)-1;
 
@@ -1001,7 +1001,7 @@ void mnCreditsUpdateTextSprites(void)
         }
     }
     syDMAXCopy(SCROLL_OBJECTS, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
-    if (CREDITS_END_OF_TEXT == 0 && (IntCount & 3) == 0)
+    if (CREDITS_END_OF_TEXT == 0 && (FrameCount & 3) == 0)
         CreditsScrollPosition++;
 }
 

@@ -112,7 +112,8 @@ const DJINN_DEFINITION DjinnDefinitionTable[] = {
         .pp = 5,
         .defense = 2,
     },
-    // The spares after each element's eighteenth Djinni, which hold only their abilities; the text names both after the element ("Earth18").
+    // The spares after each element's eighteenth Djinni, which hold only their abilities; the text
+    // names both after the element ("Earth18").
     [DJINNI_CRYSTAL + 1] = {.abilityId = ABILITY_CRYSTAL + 1},
     [DJINNI_CRYSTAL + 2] = {.abilityId = ABILITY_CRYSTAL + 2},
     [DJINNI_FIZZ] = {

@@ -28,7 +28,7 @@ typedef struct MAGMA_ROCK_CRUMBLING_PILLAR
     Uint16 flags;
 } MAGMA_ROCK_CRUMBLING_PILLAR;
 
-Sint32        fdMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
+Sint32        scMapMetatileGetAttributes(Uint32 layer, Sint32 x, Sint32 z);
 
 extern Sint16 MagmaRockEntrancePillars[];
 
@@ -60,7 +60,7 @@ void          scMagmaRockBurstCrackedPillar(Sint32 mode, Sint32 sound);
 
 void          fdActorSetMetatileShape(Sint32 level, Sint32 layer, Sint32 id);
 
-struct ACTOR *fdActorFindInMetatile(Sint32 *pos, struct ACTOR *self);
+struct ACTOR *scActorFindInMetatile(Sint32 *pos, struct ACTOR *self);
 
 extern Sint16 MagmaRockCrumblingPillars[];
 

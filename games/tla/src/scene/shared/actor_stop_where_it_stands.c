@@ -4,7 +4,7 @@
 #include "macros.h"
 
 // Stops an actor where it stands: no movement target, no speed, and its timer back to 0.
-void fdActorStopWhereItStands(ACTOR *actor)
+void scActorStopWhereItStands(ACTOR *actor)
 {
     actor->targetX = ACTOR_NO_TARGET;
     actor->targetY = ACTOR_NO_TARGET;

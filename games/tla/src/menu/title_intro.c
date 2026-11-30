@@ -726,7 +726,8 @@ const Sint16 TitleIntroGullPictures[] = {
     -1, -1, -1,
 };
 
-// The gull's path, rows of three: an x and y position and a duration in ticks, ending in a row of -1.
+// The gull's path, rows of three: an x and y position and a duration in ticks,
+// ending in a row of -1.
 const Sint16 TitleIntroGullPath[] = {
     101, 150, 1,
     103, 150, 1,

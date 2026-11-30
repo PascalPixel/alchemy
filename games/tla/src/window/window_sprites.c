@@ -326,7 +326,7 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
 
             line = (window->y + y) * BG_SCREEN_WIDTH;
             // XXX (no evidence): whether a mark ever lands on a top edge or a divider, where this
-            // puts tiles 30 and 31 (in window_tiles_tla_ja.png the HP label's second tile and the
+            // puts tiles 30 and 31 (in window_tiles_ja.png the HP label's second tile and the
             // PP label) or 14 and 15 (the dividers themselves); the render probe stages scenes
             // only, and cannot open a tla-ja window drawn by tiles with a voiced kana on its top
             // line.
@@ -551,7 +551,7 @@ void mnWindowSpriteUpdateAll(void)
             continue;
         windowSprite = (WINDOW_SPR_BYTES *)window->sprites.head;
         // The page arrow's picture: one of 8, each shown for 4 frames.
-        while (phase = (IntCount >> 2) & 7, windowSprite != NULL)
+        while (phase = (FrameCount >> 2) & 7, windowSprite != NULL)
         {
             QUEUED_SPR_BYTES *sprite = &windowSprite->sprite;
 
@@ -573,13 +573,13 @@ void mnWindowSpriteUpdateAll(void)
                         sprite->size        = 0;
                         sprite->shape       = OBJ_SHAPE_VERTICAL;
                         sprite->y =
-                            windowSprite->y + WindowSpriteCursorBobOffsets[IntCount % 80] + 2;
+                            windowSprite->y + WindowSpriteCursorBobOffsets[FrameCount % 80] + 2;
                         sprite->affineMode = OAM_AFFINE_OFF;
                         sprite->matrix     = 0;
                     }
                     break;
                 case WINDOW_SPRITE_MOTION_SHAKE:
-                    if (IntCount & 1)
+                    if (FrameCount & 1)
                     {
                         sprite->x = windowSprite->x
                                   + (Sint32)(((syRandomBelow(3)) + (syRandomBelow(3))) >> 1) - 1;
@@ -626,7 +626,7 @@ void mnWindowSpriteUpdateAll(void)
                         - 2;
                     break;
                 case WINDOW_SPRITE_MOTION_WOBBLE:
-                    if (IntCount & 1)
+                    if (FrameCount & 1)
                         windowSprite->animationStep++;
                     sprite->x =
                         windowSprite->x

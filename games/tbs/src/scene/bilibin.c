@@ -48,7 +48,6 @@ extern CUE            BilibinBarricadeCues[];
 extern CUE            BilibinTreasuryCues[];
 extern Uint16        *BilibinDoorSteps[];
 extern Sint16         BilibinDoorMetatiles[][2];
-// The metatiles round the crates' place that push them, as column and row pairs.
 extern Uint8          BilibinCratesPushMetatiles[];
 extern Sint32         BilibinRippleScript[];
 
@@ -425,7 +424,7 @@ static void scBilibinOpenDoorAndLeave(void)
 {
     Uint32       actorSlot;
     ACTOR       *actor;
-    Sint32       exitIndex;
+    Sint32       door;
     Sint32       column;
     Sint32       row;
     FIELD_STATE *state;
@@ -441,8 +440,8 @@ static void scBilibinOpenDoorAndLeave(void)
             actor->motionFlags = 0;
         }
     }
-    exitIndex = (Sint16)(state->stepCue - BILIBIN_TO_INN);
-    if (exitIndex == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
+    door = (Sint16)(state->stepCue - BILIBIN_TO_INN);
+    if (door == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
     {
         sySoundPlay(SE_THUMP);
     }
@@ -451,13 +450,13 @@ static void scBilibinOpenDoorAndLeave(void)
         sySoundPlay(SE_DOOR_OPEN);
     }
     // Each door has its metatile and the steps that draw it opening.
-    column = BilibinDoorMetatiles[exitIndex][0];
-    row    = BilibinDoorMetatiles[exitIndex][1];
-    fdMapGridPlayMapEdit(BilibinDoorSteps[exitIndex], column, row);
+    column = BilibinDoorMetatiles[door][0];
+    row    = BilibinDoorMetatiles[door][1];
+    fdMapGridPlayMapEdit(BilibinDoorSteps[door], column, row);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     FieldStateWork->transition                  = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    if (exitIndex == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
+    if (door == BILIBIN_TO_SANCTUM - BILIBIN_TO_INN)
     {
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
         fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -4);
@@ -470,7 +469,7 @@ static void scBilibinOpenDoorAndLeave(void)
     }
     // The item shop's door is cut into the cliff: at sprite priority 3 the rock over the doorway
     // hides Isaac's head as he walks under it. At the other doors he keeps priority 2.
-    if (exitIndex == BILIBIN_TO_ITEM_SHOP - BILIBIN_TO_INN)
+    if (door == BILIBIN_TO_ITEM_SHOP - BILIBIN_TO_INN)
     {
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     }
@@ -479,7 +478,7 @@ static void scBilibinOpenDoorAndLeave(void)
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(exitIndex + BILIBIN_TO_INN);
+    syImportScriptSetExitRequest(door + BILIBIN_TO_INN);
     fdScriptEnd();
 }
 
@@ -883,7 +882,9 @@ static void scBilibinUpdateCratesMetatiles(void)
         BARRICADE_WALL_METATILE_COLUMN, SPARE_METATILE_ROW, 1, 1, cratesColumn, cratesRow);
 }
 
-// Sets up the Bilibin Treasury.
+// The Treasury opens with an interlaced wipe, and its statue's metatiles are set for where it
+// stands. Coming in by either of its two ladders (from the lower floor, or down the hole under the
+// village statue), Isaac starts 16 pixels up the ladder, with the view already on him.
 static void scBilibinSetUpTreasury(void)
 {
     ACTOR *leader;
@@ -1472,7 +1473,8 @@ CUE BilibinTreasuryCues[] = {
     { CUE_TABLE_END },
 };
 
-// Each door's opening, as map grid animations, and the doors in turn.
+// How each of Bilibin's doors is drawn opening, two steps of map edits; BilibinDoorSteps lists them
+// in the order of the exits from BILIBIN_TO_INN.
 Uint16 BilibinSanctumDoorSteps[] = {
     MAP_EDIT_STEP_ROW(37, 33, 4, 2, 5),
     MAP_EDIT_STEP_ROW(33, 33, 4, 2, 5),

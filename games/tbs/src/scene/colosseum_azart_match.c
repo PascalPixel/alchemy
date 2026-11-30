@@ -148,15 +148,15 @@ enum
     ACTOR_PRIZE_B
 };
 
-// The temporary flags that keep what the friends changed on the stages, for the race.
-//
-// scInit restores them.
+// The temporary flags that keep what the friends changed on the stages for the race; scInit
+// restores the stages from them.
 enum
 {
-    // the Pipeworks' pipes, as water filled them
+    // The Pipeworks' pans have tipped, the west one full of water and down.
     FLAG_PIPES_MOVED           = FLAG_AREA_TEMP(0x01),
+    // The loose length of pipe has been pushed west under the spout.
     FLAG_PIPEWORKS_PIPE_PUSHED = FLAG_AREA_TEMP(0x02),
-    // by Growth, before the Broken Bridge
+    // Growth has grown the sprout before the Broken Bridge into a vine.
     FLAG_PLANT_GROWN           = FLAG_AREA_TEMP(0x03),
     // The byte of flags that keeps the Rock Challenge's second rock's column.
     FLAG_SECOND_ROCK_COLUMN    = FLAG_AREA_TEMP(0x10)
@@ -194,13 +194,13 @@ typedef enum COLOSSEUM_AZART_MATCH_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_SECOND_NUT_CHEST           = 103
 } COLOSSEUM_AZART_MATCH_METATILE_BEHAVIOR;
 
-// Metatiles kept off the course whose attributes (behaviour and height) the stages' changes copy.
+// Metatiles kept off the course whose attributes (behavior and height) the stages' changes copy.
 typedef enum COLOSSEUM_AZART_MATCH_SPARE_METATILE
 {
     // A square to hop to (METATILE_BEHAVIOR_JUMP_FORWARD), stamped on a pillar's top.
     HOP_SQUARE_COLUMN      = 14,
     HOP_SQUARE_ROW         = 13,
-    // Three metatiles of low ground with no behaviour, laid over the Rock Challenge's (23..25, 12)
+    // Three metatiles of low ground with no behavior, laid over the Rock Challenge's (23..25, 12)
     // before the pillars' tops are stamped again.
     LOW_GROUND_COLUMN      = 27,
     LOW_GROUND_ROW         = 13,
@@ -379,12 +379,12 @@ static void scColosseumAzartMatchWaitForBridgeOpening(void)
 static void scColosseumAzartMatchUpdateRockMetatiles(void)
 {
     ACTOR *actor;
-    FIXED  blocked;
+    FIXED  height;
 
     fdMapGridCopyMetatileAttributes(LOW_GROUND_COLUMN, LOW_GROUND_ROW, 3, 1, 23, 12);
-    actor   = fdActorGet(ACTOR_ROCK_A);
-    blocked = fdMapGridGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
-    if (actor->y.fixed == 0 && blocked == 0)
+    actor  = fdActorGet(ACTOR_ROCK_A);
+    height = fdMapGridGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
+    if (actor->y.fixed == 0 && height == 0)
     {
         actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
         actor->motionFlags   = 0;
@@ -1165,7 +1165,7 @@ static void scColosseumAzartMatchTalkToBridgeAttendant(Sint32 attendant)
             // "Carefully time your bridge crossings to reach the next stage."
             fdScriptShowMessage(attendant, 0);
             scColossoFadeInWarrior(ACTOR_PARTY_LEADER, 736, 200);
-            COLOSSEUM_AZART_MATCH_FACE_DIRECTION(ACTOR_PARTY_LEADER, 0, 0);
+            COLOSSEUM_AZART_MATCH_FACE_DIRECTION(ACTOR_PARTY_LEADER, FACING_EAST, 0);
             scColosseumAzartMatchWaitForBridgeOpening();
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 816, 200);
@@ -1319,19 +1319,19 @@ ACTOR_PLACE ColosseumAzartMatchActorPlacements[] = {
         408, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         456, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PIPE_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_PIPE_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         601, 0, 146, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         552, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         664, 0, 200, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         760, 0, 194, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         944, 0, 216, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         1048, 0, 136, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         1016, 0, 168, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         360, 0, 424, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
@@ -1350,7 +1350,7 @@ ACTOR_PLACE ColosseumAzartMatchActorPlacements[] = {
     { SCENE_TABLE_END },
 };
 
-// The ticks left in the broken bridge's cycle (BRIDGE_CYCLE_TICKS).
+// The ticks left in the Broken Bridge's cycle (BRIDGE_CYCLE_TICKS).
 Uint32 ColosseumAzartMatchBridgeTimer = 0;
 
 CUE ColosseumAzartMatchCues[] = {

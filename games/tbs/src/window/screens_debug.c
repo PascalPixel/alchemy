@@ -373,7 +373,7 @@ void mnDjinnSetFoundFlagAndAdd(Sint32 member, Sint32 element, Sint32 index)
 // The Pause menu: Save your quest, Sleep or Change settings. A cancelled save or settings menu
 // reopens the Pause menu; cancelling the Pause menu returns -1. Sleep shows its message and sets
 // SleepRequested. Otherwise returns 0. The field engine reaches it by stub call
-// (field/field_mode_run.c).
+// (field/field_engine_run.c).
 Sint32 mnPauseMenuRun(void)
 {
     Sint32 result;

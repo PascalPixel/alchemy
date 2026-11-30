@@ -145,7 +145,7 @@ typedef enum EFFECT_DURATION
 // over.
 #define EFFECT_SCRIPT_REPEAT_COUNT 3
 
-// The resident scripts, by EFFECT_DURATION (field_mode_tables.c).
+// The resident scripts, by EFFECT_DURATION (field_engine_tables.c).
 extern const Sint32 FieldEffectShortEffectScript[];
 extern const Sint32 FieldEffectMediumEffectScript[];
 extern const Sint32 FieldEffectLongEffectScript[];

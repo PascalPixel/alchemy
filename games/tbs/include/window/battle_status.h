@@ -60,7 +60,7 @@ typedef enum BATTLE_SUMMARY_STAT
 } BATTLE_SUMMARY_STAT;
 
 // The Status screen's help lines, from MsgOwnerStatusEntryHelp, which the cursor stops
-// (battle_status_cursors.c) name; the status icons' places follow.
+// (status_tables.c) name; the status icons' places follow.
 typedef enum BATTLE_SUMMARY_HELP
 {
     // The name, whose help says how to switch party members with L and R.

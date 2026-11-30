@@ -3,7 +3,7 @@
 
 #include "item_ids.h"
 #include "sounds.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 
 // Lists the current shop's artifacts: every item of the shop's type whose shared stock counter is
 // above zero, or of any type at a general store. Writes them to the shop state's stock list and

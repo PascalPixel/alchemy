@@ -6,7 +6,7 @@
 
 #include "resource_ids.h"
 #include "battle/battle.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "game/game.h"
 #include "sdk/flash.h"
 #include "sound/stubs.h"

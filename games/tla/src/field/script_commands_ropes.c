@@ -313,13 +313,19 @@ void fdRopeSwingBetween(Sint32 index, Sint32 from, Sint32 to, FIXED height)
                        height);
 }
 
-// VIEW(ropes): routine syAtan as returning Sint16; system/system.h has it return Sint32.
+// VIEW(ropes): routine syAtan as returning Sint16; system.h has it return Sint32.
 extern Sint16 syTrigAtanHalfword(Sint32 x, Sint32 y);
 
 // Lays a rope's nodes along the line between two points again, bowed by half a sine height pixels
 // (16.16) high.
-Sint32        fdRopeLayBowed(
-           Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, FIXED height)
+Sint32        fdRopeLayBowed(Sint32 index,
+                             Sint32 x,
+                             Sint32 y,
+                             Sint32 z,
+                             Sint32 toX,
+                             Sint32 toY,
+                             Sint32 toZ,
+                             FIXED  height)
 {
     ROPE_WORK *state    = ROPE_STATE;
     Sint32     dx       = toX - x;
@@ -440,8 +446,14 @@ void fdRopeGetEndNodePos(Sint32 index, Sint32 *pos)
 
 extern Sint32 RopeLashPhase;
 
-Sint32        fdRopeThrow(
-           Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, Sint32 wave);
+Sint32        fdRopeThrow(Sint32 index,
+                          Sint32 x,
+                          Sint32 y,
+                          Sint32 z,
+                          Sint32 toX,
+                          Sint32 toY,
+                          Sint32 toZ,
+                          Sint32 wave);
 Sint32 fdRopeRecoil(
     Sint32 index, Sint32 x, Sint32 y, Sint32 z, Sint32 toX, Sint32 toY, Sint32 toZ, Sint32 wave);
 

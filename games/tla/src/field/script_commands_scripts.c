@@ -1,5 +1,5 @@
 // The particle scripts of the field commands after the rope and vine pictures, Mind Read's colour
-// cycle and the pad's headings, in the order of The Broken Seal's field_mode_tables.c.
+// cycle and the pad's headings, in the order of The Broken Seal's field_engine_tables.c.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -54,7 +54,8 @@ const Uint8 MindReadCasterColorCycle[8] = {
 
 // clang-format off
 
-// An angle for each value of the right, left, up and down bits of the +Control Pad; DPAD_ANGLE_NONE for none (fdInputGetDpadAngle, script_commands_mind_read.c).
+// An angle for each value of the right, left, up and down bits of the +Control Pad; DPAD_ANGLE_NONE
+// for none (fdInputGetDpadAngle, script_commands_mind_read.c).
 const Uint16 InputDpadAngles[16] = {
     DPAD_ANGLE_NONE, FACING_EAST,     FACING_WEST,     DPAD_ANGLE_NONE,
     FACING_NORTH,    DPAD_ANGLE_NONE, DPAD_ANGLE_NONE, FACING_NORTH,

@@ -1,4 +1,4 @@
-
+// Ice and Douse: shards and drops of water falling on the targets' side. Part of battle_effect.c.
 
 // Fills window 0's per-line edges: from line 8 to line lastY, slant, the band the shards and drops
 // fall down, which moves along as the lines go down until the line before it reaches span, the

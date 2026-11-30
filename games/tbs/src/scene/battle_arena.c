@@ -258,7 +258,7 @@ static Sint32 BattleArenaWaitTicks;
 #    define BATTLE_ARENA_NO_RESULT
 #endif
 
-// The Battle Arena's entrances, which fdModeRun reads through entry/battle_arena.s.
+// The Battle Arena's entrances, which fdEngineRun reads through entry/battle_arena.s.
 Uint8 *scGetEntrances(void)
 {
     return (Uint8 *)BattleArenaEntrances;
@@ -1858,11 +1858,16 @@ Uint8 BattleArenaSlotColumns[] = {
 // Where the party appears: BATTLE_ARENA_FROM_FILE_SCREEN from the File Screen, and the
 // BATTLE_ARENA_AFTER_ ones after a battle (scBattleArenaEnterBattle).
 SCENE_ENTRANCE BattleArenaEntrances[] = {
-    { BATTLE_ARENA_AFTER_LINK_LOSS, CONDITION_ALWAYS, 128, 0, 164, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_AFTER_LINK_WIN, CONDITION_ALWAYS, 352, 0, 148, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_AFTER_MONSTER_WIN, CONDITION_ALWAYS, 216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_AFTER_MONSTER_LOSS, CONDITION_ALWAYS, 216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
-    { BATTLE_ARENA_FROM_FILE_SCREEN, CONDITION_ALWAYS, 216, 0, 288, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_LINK_LOSS, CONDITION_ALWAYS,
+      128, 0, 164, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_LINK_WIN, CONDITION_ALWAYS,
+      352, 0, 148, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_MONSTER_WIN, CONDITION_ALWAYS,
+      216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_AFTER_MONSTER_LOSS, CONDITION_ALWAYS,
+      216, 0, 200, FACING_WEST, 0, 16, 0, 416, 310, 0 },
+    { BATTLE_ARENA_FROM_FILE_SCREEN, CONDITION_ALWAYS,
+      216, 0, 288, FACING_NORTH, 0, 16, 0, 416, 310, 0 },
     { ENTRANCE_DEFAULT, CONDITION_ALWAYS, 216, 0, 208, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };

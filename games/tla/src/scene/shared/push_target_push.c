@@ -34,7 +34,7 @@ void scPushTargetPush(PUSH_TARGET target)
     metatile[2]  = FIELD_METATILE(actor->z.fixed + toFIXED(PushRectangles[rectangle][1]));
     width        = (ABS(PushRectangles[rectangle][0]) + ABS(PushRectangles[rectangle][2])) >> 4;
     height       = (ABS(PushRectangles[rectangle][1]) + ABS(PushRectangles[rectangle][3])) >> 4;
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, metatile[0], metatile[2], width, height, METATILE_BEHAVIOR_NORMAL);
     fdActorSetSpeedAndAcceleration(MainRoutineStateWork.leaderActorId, 0.5, 0.1);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
@@ -93,16 +93,16 @@ void scPushTargetPush(PUSH_TARGET target)
     originZ    = FIELD_METATILE(map->layers[MAPGRID_LAYER_MIDDLE].offsetY);
     fdMapGridCopyMetatileAttributes(
         target.x, target.z, width, height, originX + target.x, originZ + target.z);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_GROUND, target.x, target.z, width, height, METATILE_BEHAVIOR_WALL);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_OVERHEAD, target.x, target.z, width, height, METATILE_BEHAVIOR_WALL);
     metatile[0]  = FIELD_METATILE(from[0] + toFIXED(PushRectangles[rectangle][0]));
     metatile[2]  = FIELD_METATILE(from[2] + toFIXED(PushRectangles[rectangle][1]));
     originX     += metatile[0];
     originZ     += metatile[2];
     fdMapGridCopyMetatileAttributes(originX, originZ, width, height, metatile[0], metatile[2]);
-    fdMapGridFillCollisionRectangle(
+    scMapGridFillCollisionRectangle(
         MAPGRID_LAYER_OVERHEAD, metatile[0], metatile[2], width, height, METATILE_BEHAVIOR_NORMAL);
     fdScriptNoOperation();
 }

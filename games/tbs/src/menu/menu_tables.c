@@ -39,7 +39,8 @@ Uint8 MenuListOrderEquippedThenEquipment[20] = {
     ITEM_TYPE_BOOTS, ITEM_TYPE_PSYNERGY, ITEM_TYPE_UNUSED, ITEM_TYPE_RING, ITEM_TYPE_SHIRT,
     ITEM_TYPE_NONE, LIST_ORDER_END,
 };
-// LIST_SORT_EQUIPPED_THEN_ITEMS: the equipped items, the items that are not equipment, then the other equipment.
+// LIST_SORT_EQUIPPED_THEN_ITEMS: the equipped items, the items that are not equipment, then the
+// other equipment.
 Uint8 MenuListOrderEquippedThenItems[20] = {
     LIST_ORDER_EQUIPPED | ITEM_TYPE_WEAPON, LIST_ORDER_EQUIPPED | ITEM_TYPE_HELM,
     LIST_ORDER_EQUIPPED | ITEM_TYPE_SHIELD, LIST_ORDER_EQUIPPED | ITEM_TYPE_ARMOR,
@@ -53,7 +54,8 @@ Uint8 MenuListOrderEquippedThenItems[20] = {
 };
 
 #if LANGUAGE != LANGUAGE_JAPANESE
-// The x in pixels of the item command cursor, three columns on each of two rows (mnItemMenuCommandCursorX; the Japanese edition has neither).
+// The x in pixels of the item command cursor, three columns on each of two rows
+// (mnItemMenuCommandCursorX; the Japanese edition has neither).
 Sint32 ItemMenuCommandColumnXTable[6] = {
     86, 117, 166,
     86, 117, 166,

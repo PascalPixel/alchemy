@@ -17,7 +17,7 @@
 #include "field/script_operands.h"
 #include "field/facing.h"
 #include "field/map_grid.h"
-#include "field/mode_stubs.h"
+#include "field/engine_stubs.h"
 #include "field/world_map_affine.h"
 #include "game/stubs.h"
 #include "graphics/graphics.h"

@@ -2,9 +2,8 @@
 // scrolling images with their border strips.
 //
 // One object, as The Broken Seal's credits.c is, with its slides and lines at its end; the
-// background decoders linked before it are assembly (credits_background_decode.s and
-// credits_background_expand.s, then the ending images' ending_image_decode.s and
-// ending_image_expand.s).
+// background decoders linked before it are assembly (credits_background_decode.s, the backdrops'
+// decoder and then the ending images').
 
 #include "field/field.h"
 #include "game/game.h"
@@ -44,7 +43,7 @@ extern const Uint8  DisplayScrollFont[];
 
 void                mnEndingImageInitStrips(void);
 // EndingImageDecode, the ARM decoder RAM_CODE_LOAD copies into a heap block to run
-// (ending_image_decode.s).
+// (credits_background_decode.s).
 extern const Uint8  EndingImageDecodeCode[];
 // EndingImageDecodeCode's bytes, as its address.
 extern Uint8        EndingImageDecodeCodeSize[];
@@ -270,7 +269,7 @@ void mnCreditsBuildBackgroundTilemap(Uint32 *dest)
 // aligned throughout the crossfade.
 void mnCreditsScrollBackgrounds(void)
 {
-    if ((IntCount & 3) == 0)
+    if ((FrameCount & 3) == 0)
     {
         BgScrollWork[2].x--;
         BgScrollWork[3].x--;
@@ -406,9 +405,9 @@ void mnCreditsUpdateCrawlSprites(void)
 #endif
     if (DisplayScrollBusy == CRAWL_SCROLLING)
     {
-        if ((IntCount & 3) == 0)
+        if ((FrameCount & 3) == 0)
             DisplayScrollPosition++;
-        if ((PerWork.data & KEY_B) && (IntCount & 3))
+        if ((PerWork.data & KEY_B) && (FrameCount & 3))
             DisplayScrollPosition++;
     }
 }
@@ -602,7 +601,7 @@ void mnCreditsUpdateTextSprites(void)
         }
     }
     syDMAXCopy(DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
-    if (IntCount % 3 == 0)
+    if (FrameCount % 3 == 0)
         DisplayScrollPosition++;
 }
 
@@ -1295,7 +1294,8 @@ const Uint32 DisplayScrollUnusedSlideResources[] = {
     0
 };
 
-// The backdrops the slideshow fades between, in turn; 0 ends the list, and the table has room for 25.
+// The backdrops the slideshow fades between, in turn; 0 ends the list, and the table has room for
+// 25.
 const Uint32 DisplayScrollSlideResources[25] = {
     RESOURCE_VALE_STORM_BACKDROP,
     RESOURCE_SOL_SANCTUM_BACKDROP,

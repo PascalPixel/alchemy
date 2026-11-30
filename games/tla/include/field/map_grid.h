@@ -42,9 +42,9 @@ typedef struct MAP_ANIMATION
 #define MAPGRID_SHAPE_KIND_MASK         0xf
 // A 16.16 height in the 8-pixel steps fdMapGridSetMetatileHeight and the collision tags take.
 #define METATILE_HEIGHT_STEPS(height)   ((height) >> 19)
-// The collision code in fdMapMetatileGetAttributes's halfword, above its attribute byte.
+// The collision code in scMapMetatileGetAttributes's halfword, above its attribute byte.
 #define METATILE_CODE(attributes)       ((attributes) >> 8)
-// fdMapMetatileGetAttributes's halfword: the collision code over the second attribute byte
+// scMapMetatileGetAttributes's halfword: the collision code over the second attribute byte
 // (MAP_METATILE.attributeB), and the halfword built from the two.
 #define METATILE_CODE_BITS              0xff00
 #define METATILE_ATTRIBUTE_BITS         0xff
@@ -157,7 +157,7 @@ typedef struct MAP_RESOURCES
     Uint16 animationTiles; // into MapGridAnimationTiles
 } MAP_RESOURCES;
 
-// Every layout's resources, by map number (field/map_resources.s).
+// Every layout's resources, by map number (map/resources.s).
 extern const MAP_RESOURCES MapsWork[];
 
 // One background layer of the field map: its scroll position, origin, parallax against the view,
@@ -351,7 +351,7 @@ typedef enum BATTLE_ENVIRONMENT
     BATTLE_ENVIRONMENT_BLIZZARD_FOREST = 12
 } BATTLE_ENVIRONMENT;
 
-void fdMapGridFillCollisionRectangle(
+void scMapGridFillCollisionRectangle(
     Sint32 layer, Sint32 x, Sint32 y, Uint32 width, Uint32 height, Sint32 value);
 
 STATIC_ASSERT(sizeof(MAP_LAYER) == 56);

@@ -39,7 +39,7 @@ typedef struct PREVIEW_SPR
 } PREVIEW_SPR;
 
 // The up arrow a Djinni preview shows beside a stat that would rise, 16 by 16 pixels
-// (graphics/ui/pointing_hand.s).
+// (graphics/ui/pointing_hand.list.tsv).
 extern const Uint8 DjinnMenuArrowUpTiles[];
 // The down arrow, beside a stat that would fall.
 extern const Uint8 DjinnMenuArrowDownTiles[];

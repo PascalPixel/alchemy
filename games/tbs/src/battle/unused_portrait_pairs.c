@@ -19,7 +19,8 @@ const Sint16 BattleUnusedCharacterPortraits[][2] = {
     {-1, -1},
 };
 
-// {sprite, portrait} pairs, as in PortraitSpriteMap: portrait n is the row PORTRAIT_JUPITER_DJINNI + n.
+// {sprite, portrait} pairs, as in PortraitSpriteMap: portrait n is the row PORTRAIT_JUPITER_DJINNI
+// + n.
 const Sint16 BattleUnusedSpritePortraits[][2] = {
     {SPRITE_JUPITER_DJINNI, 0},
     {SPRITE_VENUS_DJINNI, 1},

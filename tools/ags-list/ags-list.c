@@ -1,8 +1,8 @@
 // ags-list.c
 //
 // Write the assembly that places the files a table lists, in the table's order. The table's first
-// line names its columns and says which of four kinds it is. The tool knows these forms and nothing
-// of what the files hold.
+// line names its columns and says which of three kinds it is. The tool knows these forms and
+// nothing of what the files hold.
 //
 //   ags-list FOLDER/list.tsv FOLDER/list.s
 //
@@ -11,11 +11,6 @@
 // _it beside NAME.png replaces it in that edition. Each list becomes a global table of pointers
 // ended by -1, with a global LISTEnd label at that -1, followed by its pictures in the same order.
 // A picture named again later is pointed at again and placed once.
-//
-// "section" and a form: pictures one after another, each under the global name FOLDER and NAME in
-// mixed case, run together (monster/blue_devil is MonsterBlueDevil). The columns are: section
-// (empty, or the letter of a .rodata.X section), the picture, "left" (bytes the original packer
-// left after it, as hex digits) and "pad" (an alignment to zero-fill to after it).
 //
 // "name": a plain run of placements, one row each: the global name it starts (empty when it
 // continues the one above), the packed file beside the table, "section" (empty, or the letter of a

@@ -14,7 +14,8 @@ const CHARACTER_DEFINITION CharacterDefinitionTable[] = {
         .luck = {3, 3, 3, 3, 3, 3},
         .elementBonus = {54, 3, 1, 2},
         .startingLevel = 1,
-        .items = {ITEM_MACHETE, ITEM_COTTON_SHIRT, ITEM_PADDED_GLOVES, ITEM_HERB, ITEM_HERB, ITEM_HERB},
+        .items = {ITEM_MACHETE, ITEM_COTTON_SHIRT, ITEM_PADDED_GLOVES, ITEM_HERB, ITEM_HERB,
+                  ITEM_HERB},
     },
     [GARET] = {
         .hp = {33, 191, 351, 510, 670, 830},
@@ -36,7 +37,8 @@ const CHARACTER_DEFINITION CharacterDefinitionTable[] = {
         .luck = {4, 4, 4, 4, 4, 4},
         .elementBonus = {2, 1, 3, 54},
         .startingLevel = 4,
-        .items = {ITEM_WOODEN_STICK, ITEM_TRAVEL_VEST, ITEM_LEATHER_ARMLET, ITEM_CIRCLET, ITEM_HERB},
+        .items = {ITEM_WOODEN_STICK, ITEM_TRAVEL_VEST, ITEM_LEATHER_ARMLET, ITEM_CIRCLET,
+                  ITEM_HERB},
     },
     [MIA] = {
         .hp = {29, 173, 317, 462, 606, 751},
@@ -47,7 +49,8 @@ const CHARACTER_DEFINITION CharacterDefinitionTable[] = {
         .luck = {5, 5, 5, 5, 5, 5},
         .elementBonus = {3, 54, 2, 1},
         .startingLevel = 10,
-        .items = {ITEM_WITCHS_WAND, ITEM_TRAVEL_ROBE, ITEM_LEATHER_GLOVES, ITEM_WOODEN_CAP, ITEM_HERB, ITEM_ANTIDOTE, ITEM_ELIXIR},
+        .items = {ITEM_WITCHS_WAND, ITEM_TRAVEL_ROBE, ITEM_LEATHER_GLOVES, ITEM_WOODEN_CAP,
+                  ITEM_HERB, ITEM_ANTIDOTE, ITEM_ELIXIR},
     },
     [FELIX] = {},
     [JENNA] = {

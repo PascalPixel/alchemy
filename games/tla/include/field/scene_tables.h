@@ -21,7 +21,7 @@ typedef struct SCENE
     Sint8  sceneType;
     // the map loaded for it, copied to MainRoutineStateWork.mapId
     Uint16 mapIndex;
-    // Two nibbles the field mode reads on arrival (gmFieldGetSceneAttributes).
+    // Two nibbles the field engine reads on arrival (gmFieldGetSceneAttributes).
     Sint16 attributes;
 } SCENE;
 

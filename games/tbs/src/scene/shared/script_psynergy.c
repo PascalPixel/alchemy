@@ -2,7 +2,7 @@
 // Psynergy shown in a script. One is the villager's in Vale: "Behold, the power of Psynergy!"
 
 #include "ability_ids.h"
-#include "field/field_mode.h"
+#include "field/field_engine.h"
 
 // Prepares the effect state and spark tiles of Move (ABILITY_MOVE) for the script's Psynergy.
 void scStartScriptPsynergy(void)

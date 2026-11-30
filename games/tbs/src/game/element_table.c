@@ -13,7 +13,8 @@ const Sint32 ClassSeriesByElements[] = {
     CLASS_SERIES_SEER, CLASS_SERIES_HERMIT, CLASS_SERIES_PILGRIM, CLASS_SERIES_WIND_SEER,
 };
 
-// A character's base power and resistance in an element, by its whole element level 0 to 15; gmUnitCalculateBaseElements adds the level's tenths to both.
+// A character's base power and resistance in an element, by its whole element level 0 to 15;
+// gmUnitCalculateBaseElements adds the level's tenths to both.
 ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16]
     __attribute__((section(".rodata"))) = {
     {75, 85},   {80, 90},   {85, 95},   {90, 100},
@@ -22,7 +23,8 @@ ELEMENT_LEVEL_BONUS ElementPowerResistByLevel[16]
     {135, 145}, {140, 150}, {145, 160}, {150, 165},
 };
 
-// The 44 enemy element presets, by ENEMY_DEFINITION.elementPreset; each is named by the enemies that have it, in the English release's words.
+// The 44 enemy element presets, by ENEMY_DEFINITION.elementPreset; each is named by the enemies
+// that have it, in the English release's words.
 const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
     // Unused: only ??? has it, and ??? is in no formation.
     [ELEMENT_PRESET_DEFAULT] = {
@@ -57,7 +59,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 80, .resistance = 90},
         },
     },
-    // Vermin, Mad Vermin, Rat, Armored Rat, Plated Rat, Troll, Cave Troll, Brutal Troll, Mauler, Ravager, Mole, Mad Mole, Mole Mage and Ape
+    // Vermin, Mad Vermin, Rat, Armored Rat, Plated Rat, Troll, Cave Troll, Brutal Troll, Mauler,
+    // Ravager, Mole, Mad Mole, Mole Mage and Ape
     [ELEMENT_PRESET_VERMIN] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {1, 0, 0, 0},
@@ -244,7 +247,8 @@ const ENEMY_ELEMENT_PRESET EnemyElementPresetTable[] = {
             {.power = 95, .resistance = 100},
         },
     },
-    // Manticore, Magicore, Manticore King, Dread Hound, Chimera, Chimera Mage, ? (ENEMY_UNUSED_CHIMERA), Ant Lion, Roach and Doodle Bug
+    // Manticore, Magicore, Manticore King, Dread Hound, Chimera, Chimera Mage, ?
+    // (ENEMY_UNUSED_CHIMERA), Ant Lion, Roach and Doodle Bug
     [ELEMENT_PRESET_MANTICORE] = {
         .attackElement = ELEMENT_NONE,
         .elementLevels = {2, 0, 4, 2},

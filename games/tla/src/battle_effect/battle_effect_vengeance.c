@@ -525,10 +525,12 @@ typedef struct SHEARS
 #define LIFE_SHEAR_PALE_BLADE          (LIFE_SHEAR_STRIKING + PICTURE_BYTES(LIFE_SHEAR_STRIKING))
 #define LIFE_SHEAR_PALE_BLADE_WIDTH    128
 #define LIFE_SHEAR_PALE_BLADE_HEIGHT   64
-#define LIFE_SHEAR_ORANGE_BLADE        (LIFE_SHEAR_PALE_BLADE + PICTURE_BYTES(LIFE_SHEAR_PALE_BLADE))
+#define LIFE_SHEAR_ORANGE_BLADE                                                                    \
+    (LIFE_SHEAR_PALE_BLADE + PICTURE_BYTES(LIFE_SHEAR_PALE_BLADE))
 #define LIFE_SHEAR_ORANGE_BLADE_WIDTH  128
 #define LIFE_SHEAR_ORANGE_BLADE_HEIGHT 32
-#define LIFE_SHEAR_FLAME               (LIFE_SHEAR_ORANGE_BLADE + PICTURE_BYTES(LIFE_SHEAR_ORANGE_BLADE))
+#define LIFE_SHEAR_FLAME                                                                           \
+    (LIFE_SHEAR_ORANGE_BLADE + PICTURE_BYTES(LIFE_SHEAR_ORANGE_BLADE))
 // Where her striking picture stands on the canvas on the enemies' side; on the party's side it is
 // mirrored.
 #define LIFE_SHEAR_STRIKE_X            64

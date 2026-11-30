@@ -1,4 +1,4 @@
-// The Procne summon, and the Tiamat summon and Dragon Driver. Part of battle_effect.c.
+// The Tiamat summon and Dragon Driver. Part of battle_effect.c.
 
 // Who breathes the dragon's fire (btEffectRunDragonFire).
 typedef enum DRAGON_FIRE_MODE

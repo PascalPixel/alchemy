@@ -289,7 +289,7 @@ void   mnArrowNoOperation6(void);
 Sint32 mnPortraitGetForSpeaker(Uint32 value);
 // Runs the field menu until the player picks something that leaves it, and returns the chosen
 // screen's result. Cancelling the menu returns an undefined value, the missing result of
-// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdModeRun, ignores the result. Its
+// mnPartyStatusCloseWithMenu (0 under UBFIX); its one caller, fdEngineRun, ignores the result. Its
 // case for command 0, which stores the cue tile ahead in the field state's examineMetatile, is
 // unreachable.
 Sint32 mnFieldMenuRun(void);
@@ -966,7 +966,7 @@ enum
 };
 
 // The spinning hand of the selection screen and the battle target cursor, 16 by 16 pixels in 256
-// colours, 256 bytes a tick (sprite_cursors.s).
+// colours, 256 bytes a tick (sprite_cursors.list.tsv).
 extern const Uint8 MenuAnimatedCursorTiles[];
 
 // The width in pixels of a string of 16-bit character codes.
@@ -979,7 +979,7 @@ Sint32             mnPauseMenuChoose(Sint32 init);
 // Loads a 32x32 icon into sprite tile slot *slot (a free one unless reuse is set) and its colours
 // into sprite palette `palette`; its tile goes to *tile.
 void               mnIconLoadWithPalette(
-                  Uint32 icon, Sint32 unused, Sint32 *slot, Sint32 *tile, Sint32 palette, Sint32 reuse);
+    Uint32 icon, Sint32 unused, Sint32 *slot, Sint32 *tile, Sint32 palette, Sint32 reuse);
 
 // Lets the player choose the reserve member who takes party slot `slot` in battle.
 Sint32             mnBattlePartyChooseReserve(Sint32 slot);

@@ -1,5 +1,5 @@
 // The grid outliner, compiled as ARM code and copied to RAM to run, entered in Thumb through
-// fdGridDrawOutlineCode (grid_outline_entry.s).
+// fdGridDrawOutlineCode (field_arm_entries.s).
 
 #include "types.h"
 

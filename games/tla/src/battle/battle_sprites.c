@@ -8,7 +8,8 @@
 
 // clang-format off
 BATTLE_SPR_DEFINITION BattleSprites[] = {
-    // The characters' rows: their attack and hop are read, but a party member's sprite comes from btObjectMake by character, so each row's Vermin sprite is never shown.
+    // The characters' rows: their attack and hop are read, but a party member's sprite comes from
+    // btObjectMake by character, so each row's Vermin sprite is never shown.
     [ISAAC] = {
         .animation = SPRITE_BATTLE_VERMIN,
         .attackEffect = ATTACK_EFFECT_SLASH,

@@ -1,8 +1,8 @@
 #ifndef ALCHEMY_MAIN_ROUTINE_STATE_H
 #define ALCHEMY_MAIN_ROUTINE_STATE_H
 
-// The main routine's state: the transition data the main routine reads between modes and the state
-// every mode shares, which a save file keeps.
+// The main routine's state: the transition data the main routine reads between engines and the
+// state every engine shares, which a save file keeps.
 
 #include "fixed_math.h"
 #include "static_assert.h"
@@ -23,7 +23,7 @@ typedef enum HAZARD_MODE
 {
     // The distance the leader walks on METATILE_BEHAVIOR_DESERT_SAND ground.
     HAZARD_COUNT_ON_METATILES = 0,
-    // One each tick the field mode runs; no code in the game sets it.
+    // One each tick the field engine runs; no code in the game sets it.
     HAZARD_COUNT_TICKS        = 1
 } HAZARD_MODE;
 
@@ -36,7 +36,7 @@ typedef enum HAZARD_MODE
 typedef enum BATTLE_TYPE
 {
     BATTLE_TYPE_NORMAL    = 0,
-    // A battle the party cannot run from: a Mimic's (field/field_mode_cues.c) and the travelers'
+    // A battle the party cannot run from: a Mimic's (field/field_engine_cues.c) and the travelers'
     // fight in Vale (scValePlazaFightTravelers, scene/vale_plaza.c).
     BATTLE_TYPE_NO_ESCAPE = 2,
     // The battles a script starts.
@@ -76,9 +76,10 @@ typedef struct PARTY_HOLDINGS
     Sint8  wonPrizes[16];
 } PARTY_HOLDINGS;
 
-// The main routine's state: the transition data the main routine reads between modes (the scene and
-// entrance it runs next, modeResult, the return point, the after-battle and defeat destinations and
-// the restart point), and what every mode shares (the party, coins, Djinn, play time and options).
+// The main routine's state: the transition data the main routine reads between engines (the scene
+// and entrance it runs next, engineResult, the return point, the after-battle and defeat
+// destinations and the restart point), and what every engine shares (the party, coins, Djinn, play
+// time and options).
 typedef struct MAIN_ROUTINE_STATE
 {
     // gmBuildStampGetTime's value when the game was last saved; its low half goes into the file's
@@ -90,9 +91,9 @@ typedef struct MAIN_ROUTINE_STATE
     PARTY_HOLDINGS holdings;
     Uint8          unusedAfterPrizes[132];
     // What the main routine runs next: a scene (a SceneId row of ScenesWork), which means the field
-    // mode running that scene, or a MODE_ value above the table's rows for another mode.
+    // engine running that scene, or an ENGINE_ value above the table's rows for another engine.
     Sint16         next;
-    // The destination's entrance; in MODE_BATTLE, the formation to fight.
+    // The destination's entrance; in ENGINE_BATTLE, the formation to fight.
     Sint16         entrance;
     // The restart point, usually the last Sanctum: read after a defeat with no defeat destination,
     // and by the File Screen.
@@ -100,19 +101,19 @@ typedef struct MAIN_ROUTINE_STATE
     // The restart point's entrance.
     Sint16         restartEntrance;
     // The return point: the scene that was running when a battle or minigame started, where
-    // gmReturnFromMode returns unless an after-battle destination is set.
+    // gmReturnFromEngine returns unless an after-battle destination is set.
     Sint16         returnScene;
     // The return point's entrance.
     Sint16         returnEntrance;
     // The current scene's area; a new one resets its flags.
     Sint16         area;
-    // The after-battle destination, -1 for none: read by gmReturnFromMode when the party was not
+    // The after-battle destination, -1 for none: read by gmReturnFromEngine when the party was not
     // defeated, before the return point (a minigame's return reads it too), and cleared as each
     // scene starts.
     Sint16         afterBattleScene;
     // Its entrance; -1 for none.
     Sint16         afterBattleEntrance;
-    // The defeat destination, -1 for none: read by gmReturnFromMode after a defeat, before the
+    // The defeat destination, -1 for none: read by gmReturnFromEngine after a defeat, before the
     // restart point.
     Sint16         defeatScene;
     // Its entrance; -1 for none.
@@ -196,7 +197,7 @@ typedef struct MAIN_ROUTINE_STATE
     // 11), resolved on returning to the field.
     Sint16         pendingDjinni;
     // The last battle's result; -1 for a defeat.
-    Sint16         modeResult;
+    Sint16         engineResult;
     // The encounter count, reset with a new area.
     Sint32         encounterSteps;
     // Given on returning to the field if the party has room.

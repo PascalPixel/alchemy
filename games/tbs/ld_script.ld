@@ -31,7 +31,7 @@
 #define FIELD_BANK_START          0x08009000
 #define WINDOW_BANK_START         0x08015000
 #define GAME_BANK_START           0x0806d000
-#define FIELD_MODE_BANK_START     0x08081000
+#define FIELD_ENGINE_BANK_START     0x08081000
 #define MENU_BANK_START           0x08098000
 #define SHOP_BANK_START           0x080a7000
 #define BATTLE_BANK_START         0x080ac000
@@ -47,7 +47,7 @@
 #define FIELD_BANK_START          0x08008800
 #define WINDOW_BANK_START         0x08013d00
 #define GAME_BANK_START           0x0807ae00
-#define FIELD_MODE_BANK_START     0x0808d600
+#define FIELD_ENGINE_BANK_START     0x0808d600
 #define MENU_BANK_START           0x080a3e00
 #define SHOP_BANK_START           0x080b2600
 #define BATTLE_BANK_START         0x080b7600
@@ -63,7 +63,7 @@
 #define FIELD_BANK_START          0x08008800
 #define WINDOW_BANK_START         0x08014000
 #define GAME_BANK_START           0x0807c000
-#define FIELD_MODE_BANK_START     0x0808f000
+#define FIELD_ENGINE_BANK_START     0x0808f000
 #define MENU_BANK_START           0x080a5800
 #define SHOP_BANK_START           0x080b4000
 #define BATTLE_BANK_START         0x080b9000
@@ -79,7 +79,7 @@
 #define FIELD_BANK_START          0x08009000
 #define WINDOW_BANK_START         0x08015000
 #define GAME_BANK_START           0x08077000
-#define FIELD_MODE_BANK_START     0x0808a000
+#define FIELD_ENGINE_BANK_START     0x0808a000
 #define MENU_BANK_START           0x080a1000
 #define SHOP_BANK_START           0x080b0000
 #define BATTLE_BANK_START         0x080b5000
@@ -105,7 +105,6 @@ mnScanlineWindowBuildEdgesCodeSize = mnTileDecompress4bpp - mnScanlineWindowBuil
 fdWorldMapUpdateAffineLinesCodeSize = fdTileConvertMapGrid - fdWorldMapUpdateAffineLines;
 mnGlyphDrawCodeSize = mnScanlineWindowBuildEdges - mnGlyphDrawArm;
 BitDecoderSize = btDebugParamSetLoad - btBitDecoderDecodeImage;
-NumMusicPlayers = 8;
 MaxLines = 0;
 
 MEMORY
@@ -179,9 +178,12 @@ SECTIONS
         "*/games/tbs/src/field/actor_shadow.list.o"(.rodata)
         "*/games/tbs/src/field/sprite_sources.o"(.rodata)
         "*/games/tbs/src/field/facing.o"(.rodata)
-        "*/games/tbs/src/field/facing.o"(.data)
+        "*/games/tbs/src/field/world_map_resources.o"(.data)
         "*/games/tbs/src/field/terrain_tables.o"(.rodata)
         "*/games/tbs/src/field/map_grid_data.o"(.rodata)
+        "*/games/tbs/src/field/sprite_viewer_scale.o"(.rodata)
+        "*/games/tbs/src/field/actor_script.o"(.rodata)
+        "*/games/tbs/src/field/actor_script_operands.o"(.rodata)
         "*/games/tbs/src/map/resources.o"(.rodata)
         . = ABSOLUTE(ROM_SHIFT + WINDOW_BANK_START);
         "*/games/tbs/src/window/stubs.o"(.text)
@@ -239,10 +241,10 @@ SECTIONS
         "*/games/tbs/src/game/class_table.o"(.rodata)
         "*/games/tbs/src/game/element_table.o"(.rodata)
         "*/games/tbs/src/game/djinn_table.o"(.rodata)
-        . = ABSOLUTE(ROM_SHIFT + FIELD_MODE_BANK_START);
-        "*/games/tbs/src/field/mode_stubs.o"(.text)
+        . = ABSOLUTE(ROM_SHIFT + FIELD_ENGINE_BANK_START);
+        "*/games/tbs/src/field/engine_stubs.o"(.text)
         "*/games/tbs/src/game/main_routine.o"(.text)
-        "*/games/tbs/src/field/field_mode.o"(.text)
+        "*/games/tbs/src/field/field_engine.o"(.text)
         "*/games/tbs/src/field/script_commands.o"(.text)
         "*/games/tbs/src/graphics/field_effects/field_effects.list.o"(.rodata)
         "*/games/tbs/src/field/encounter_zones.o"(.rodata)
@@ -254,7 +256,7 @@ SECTIONS
         "*/games/tbs/src/field/battle_background_rules.o"(.data)
         "*/games/tbs/src/field/battle_music.o"(.rodata)
         "*/games/tbs/src/graphics/palette_editor/swatch.list.o"(.rodata)
-        "*/games/tbs/src/field/field_mode_tables.o"(.rodata)
+        "*/games/tbs/src/field/field_engine_tables.o"(.rodata)
         "*/games/tbs/src/field/scenes.o"(.rodata)
         "*/games/tbs/src/field/actor_placement.o"(.rodata)
         "*/games/tbs/src/field/screen_transition_shapes.o"(.data)
@@ -349,6 +351,8 @@ SECTIONS
         "*/games/tbs/sound/voice_groups.o"(.rodata)
         "*/games/tbs/sound/programmable_wave_samples.o"(.rodata)
         "*/games/tbs/sound/music_player_table.o"(.rodata)
+        /* The music player count: MPlayTable's rows, 12 bytes each. */
+        NumMusicPlayers = ABSOLUTE((. - MPlayTable) / 12);
         "*/games/tbs/sound/song_table.o"(.rodata)
         "*/games/tbs/sound/direct_sound_samples.o"(.rodata)
         "*/games/tbs/sound/songs/mus_village_theme.o"(.rodata)

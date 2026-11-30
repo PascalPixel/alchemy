@@ -41,8 +41,8 @@
 #define BOREAS_STREAK_WIDTH        40
 #define BOREAS_STREAK_HEIGHT       80
 
-// The pictures in the ice block sprite sheet that this file draws; the tables in effect_table.c
-// give the rest.
+// The pictures in the ice block sprite sheet that this file draws; the tables in
+// battle_effect_table.c give the rest.
 typedef enum ICE_BLOCK_SHEET_PICTURE
 {
     // After the three crystals and the four large shards.

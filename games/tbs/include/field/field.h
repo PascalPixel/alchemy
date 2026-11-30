@@ -143,7 +143,7 @@ extern const Sint32 WorldMapFootprintActions[6];
 // same heading.
 extern const Sint16 WorldMapKeyHeadings[16];
 
-// The field effects' scripts and tables (field_mode_tables.c, movement_scripts.c,
+// The field effects' scripts and tables (field_engine_tables.c, actor_scripts.c,
 // field_effect_tables.c and graphics/field_effects/field_effects.list.tsv).
 extern const Uint16 InputDpadAngles[];
 extern const Sint8  HaltFlickerColorModes[];
@@ -378,7 +378,7 @@ typedef enum COLLISION
 #define SHAKE_KEEP (-1)
 
 // The built-in scripts an actor script can hand its actor to: key checks, the player, the world map
-// and the camera (map_grid_data.c).
+// and the camera (actor_script.c).
 extern const Sint32 ActorKeyCheckScript[];
 extern const Sint32 ActorKeysScript[];
 extern const Sint32 ActorPlayerScript[];

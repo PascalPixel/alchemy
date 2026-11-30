@@ -1307,7 +1307,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     }
     fdActorShadowLoadTilesStub();
-    battle->arrowTiles = syVRAMCacheAllocateEntry(128);
+    battle->arrowTiles = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
     btEffectShowLivingTargets(state->args);
     for (i = 0; i != args->targetCount; i++)
     {

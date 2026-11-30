@@ -1396,7 +1396,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         btEffectSetupBlendedDisplay();
         for (i = 0; i != DAEDALUS_MISSILE + 1 + DAEDALUS_MISSILE_COPIES; i++)
             fdSpriteDestroyStub(state->sprites[i]);
-        battle->arrowTiles = syVRAMCacheAllocateEntry(128);
+        battle->arrowTiles = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
         syPaletteLoadBasicSpriteColors();
         syDMAXCopy((void *)OBJ_PLTT,
                    (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),

@@ -249,7 +249,7 @@ extern const Uint8                    btModelDecodeCode[];
 extern Uint8                          ModelDecodeCodeSize[]; // btModelDecodeCode's
 // bytes
 
-// The advance arrow beside a battle message: eight 128-byte pictures of a 256-colour sprite, one
+// The advance arrow beside a battle message: eight pictures of ADVANCE_ARROW_PICTURE_BYTES, one
 // every four ticks.
 extern Uint8                          BattleMessageAdvanceArrowTiles[];
 
@@ -347,6 +347,9 @@ void   btPlaybackRun(void);
 Sint32 btPlaybackWaitForReady(void);
 Uint32 btPlaybackReset(void);
 void   btMessageWaitForAdvance(void);
+// The advance arrow's room in sprite VRAM: one of its pictures (BattleMessageAdvanceArrowTiles), an
+// 8 by 16 sprite of 256 colours.
+#define ADVANCE_ARROW_PICTURE_BYTES (2 * TILE_SIZE_8BPP)
 
 // The battle objects: each unit's sprites on the battlefield, and how they move.
 #ifndef OWN_btObjectMake

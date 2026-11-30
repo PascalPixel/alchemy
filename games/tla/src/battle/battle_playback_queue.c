@@ -60,11 +60,11 @@ void btMessageWaitForAdvance(void)
     // * members at its uses.
     prompt   = &promptStorage;
     sheet    = (Sint32)BattleMessageAdvanceArrowTiles;
-    tileSlot = syVRAMCacheAllocateEntry(128);
+    tileSlot = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
     for (frame = 0;; frame++)
     {
         // Cycle the eight pictures, one every four ticks.
-        pictureTiles = ((TickCount >> 2) & 7) * 128 + sheet;
+        pictureTiles = ((TickCount >> 2) & 7) * ADVANCE_ARROW_PICTURE_BYTES + sheet;
         window       = RamHeapSlots->battleMsg->window;
         msg          = RamHeapSlots->battleMsg->msg;
         syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);

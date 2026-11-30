@@ -46,11 +46,14 @@
 // The beams' palette when they light up.
 extern Sint32                     StaffCreditBeamsLightPalette[];
 
+// The beacon light's blend over the map (scStaffCreditBlendBeacon), and whether it has stopped
+// flickering.
 Uint16 StaffCreditBlendLevel      BSS_DATA;
 Uint16 StaffCreditBlendSteady     BSS_DATA;
 // The actors the World Map has placed (world_map_objects.c).
 ACTOR                            *WorldMapPlacedActors[128] BSS_DATA;
 
+// The lit lighthouse's blend over the map (scStaffCreditUpdateTransitionBlend).
 Uint16 StaffCreditTransitionBlend BSS_DATA;
 Sint16 GaugeShown BSS_DATA        ALIGNED(4);
 Sint16 GaugeVram                  BSS_DATA;
@@ -673,7 +676,7 @@ Sint32 scPrepareMap(void)
 #include "shared/tile_sprite_reset.c"
 #include "shared/world_map_objects.c"
 
-// The ship's flicker and its sparks while it powers up (flight mode 1).
+// The ship's flicker and its sparks while it powers up (SHIP_POWERING_UP).
 void scStaffCreditFlashPoweringUp(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -693,7 +696,7 @@ void scStaffCreditFlashPoweringUp(ACTOR *actor)
 // The step through StaffCreditGlowColorModes, every other tick.
 extern Sint32 StaffCreditGlowColorStep;
 
-// The ship's glow and its trail in flight (flight mode 2).
+// The ship's glow and its trail in flight (SHIP_IN_FLIGHT).
 void          scStaffCreditGlowInFlight(ACTOR *actor)
 {
     if (TickCount & 1)
@@ -754,9 +757,17 @@ void scStaffCreditUpdateTransitionBlend(void)
 
 #include "shared/camera_jitter.c"
 
+// The lighthouses scStaffCreditPlayLighthouseTransition can show lit, as world_map.c's own: each
+// the row of WorldMapPalettes its picture takes.
+typedef enum LIGHTHOUSE_VIEW
+{
+    LIGHTHOUSE_VIEW_VENUS   = 1,
+    LIGHTHOUSE_VIEW_JUPITER = 2
+} LIGHTHOUSE_VIEW;
+
 // Unused: the copy of the world map's scWorldMapPlayLighthouseTransition, the view of a lighthouse
 // lit, which the credits never call.
-UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
+UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
 {
     Uint8 *buf;
 
@@ -767,7 +778,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
     FieldStateWork->transitionFrame                                   = 16;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    if (mode == 2)
+    if (view == LIGHTHOUSE_VIEW_JUPITER)
     {
         fdMapGridSetShake(2, 3, 1);
         fdScriptPlaySound(SE_RUMBLE);
@@ -777,26 +788,10 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
     syDecompressTaggedLZ(WorldMapPackedTiles, buf);
     syDecompressTaggedLZ(WorldMapPackedPictures, buf + PICTURE_FIRST_TILE * TILE_SIZE_4BPP);
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
-                        (Uint32)(WorldMapPalettes + mode * PALETTE_COLORS * 2),
+                        (Uint32)(WorldMapPalettes + view * PALETTE_COLORS * 2),
                         DMA_COPY_HALFWORDS(PALETTE_COLORS));
-    {
-        IO_WRITE_QUEUE *queue = &IoWriteQueueWork;
-        Uint32          saved;
-        Sint32          count;
-
-        IRQ_LOCK(saved);
-        count = queue->count;
-        if (count < (Sint32)ARRAY_COUNT(queue->entries))
-        {
-            Uint32 *entry = queue->entries[count];
-
-            *entry++      = (Uint32)buf;
-            queue->count  = count + 1;
-            *entry++      = PICTURE_TILES;
-            *entry        = DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4);
-        }
-        IRQ_UNLOCK(saved);
-    }
+    IO_WRITE_QUEUE_PUSH(
+        PICTURE_TILES, (Uint32)buf, DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
     sySetTickEvent(scStaffCreditUpdateTransitionBlend, EVENT_PASS_TICK);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -839,7 +834,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
     scFieldScriptWait(4);
     StaffCreditTransitionBlend = BLEND_ALPHA(0, 12);
     PUSH_PICTURE(7);
-    if (mode == 1)
+    if (view == LIGHTHOUSE_VIEW_VENUS)
     {
         fdMapGridSetShake(2, 2, 1);
         fdScriptPlaySound(SE_RUMBLE);
@@ -876,7 +871,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 mode)
 }
 
 // Unused: the copy of the world map's scWorldMapFlashWithSparks: the actor flashes white, with a
-// pair of sparks every sixteenth tick.
+// pair of golden rings every sixteenth tick.
 UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -893,13 +888,14 @@ UNUSED void scStaffCreditFlashWithSparks(ACTOR *actor)
     }
 }
 
-// Cycles an actor's colour mode, sending out a growing pair of sparks every sixteenth tick.
-void scActorAnimateAndEmit(ACTOR *actor)
+// Unused: steps an actor's sprite through the six colour swaps, SPRITE_COLOR_NORMAL to
+// SPRITE_COLOR_BRG, one every two ticks, with a pair of golden rings every sixteenth tick.
+UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 {
     Uint32 tick = TickCount;
 
     if (tick & 1)
-        fdActorSetSpriteColorMode(actor, (tick >> 1) % 6);
+        fdActorSetSpriteColorMode(actor, (tick >> 1) % (SPRITE_COLOR_BRG + 1));
     if ((TickCount & 15) == 0)
         scStaffCreditSpawnGrowingPair(actor);
 }
@@ -908,8 +904,13 @@ void scActorAnimateAndEmit(ACTOR *actor)
 #include "shared/actor_grow_up.c"
 #include "shared/actor_grow_down.c"
 
-// Adds a pair of sparks under an actor, one growing and one shrinking.
-void scStaffCreditSpawnGrowingPair(ACTOR *parent)
+// The golden rings' sprite, 32 by 16 pixels: size 2 of OBJ_SHAPE_HORIZONTAL (GBATEK, "LCD OBJ -
+// OAM Attributes").
+#define RING_OAM_SIZE_32X16 2
+
+// Unused: two golden rings rise from the actor, one growing and one shrinking (actor_grow_up.c and
+// actor_grow_down.c); only the unused routines above call it.
+UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
 {
     ACTOR               *pair[2];
     ACTOR               *child;
@@ -938,9 +939,9 @@ void scStaffCreditSpawnGrowingPair(ACTOR *parent)
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =
                     VramCacheEntries[sprite->slot].offset / TILE_SIZE_4BPP & OBJ_TILE_MASK;
-                sprite->image.fullColor     = 0;
-                sprite->image.shape         = 1;
-                sprite->image.size          = 2;
+                sprite->image.fullColor     = OBJ_COLORS_16;
+                sprite->image.shape         = OBJ_SHAPE_HORIZONTAL;
+                sprite->image.size          = RING_OAM_SIZE_32X16;
                 sprite->entries[0]->picture = 0;
             }
         }

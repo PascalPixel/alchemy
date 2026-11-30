@@ -1,13 +1,13 @@
-// Lookup tables of field Psynergy after Burst's glow: Parch's picture map, the sprite shapes' sizes
-// and the darkening maps of the colour ramp.
+// Lookup tables of field Psynergy after Burst's glow: the Ring's picture map, the sprite shapes'
+// sizes and the darkening maps of the colour ramp.
 
 #include "window/window.h"
 
 // clang-format off
 
-// The screen entries of Parch's 16x16-tile picture (fdBgMapDrawClipped16x16), row by row: tile
+// The screen entries of the Ring's 16x16-tile picture (fdBgMapDrawClipped16x16), row by row: tile
 // numbers with their flip bits.
-const Uint16 ParchPictureTiles[256] = {
+const Uint16 RingPictureTiles[256] = {
     0, 1, 2, 3, 4, 5, 6, 7,
     64, 65, 66, 67, 68, 69, 70, 71,
     8, 9, 10, 11, 12, 13, 14, 15,

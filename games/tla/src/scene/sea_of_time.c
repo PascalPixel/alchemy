@@ -23,8 +23,8 @@
 #include "scene/scene.h"
 #include "game/game.h"
 
-extern volatile Uint32 SeaOfTimeWaveStartTick;
-extern Uint32          SeaOfTimeWaveState;
+extern volatile Uint32 SeaOfTimeLastSwirlStepTick;
+extern Uint32          SeaOfTimeSwirlStepTicks;
 // The scene's view of SceneStateWork (system/globals.h): its words.
 #define SceneStateWork ((Uint32 *)SceneStateWork)
 
@@ -535,8 +535,7 @@ void scSeaOfTimeFollowChannel(void)
                     sySoundPlay(SE_CURRENT);
                 }
                 // Spray as over a swirl's ring (scSeaOfTimeRideCurrent), but larger, from further
-                // out and thrown 4 pixels wide. Each routine writes its spray out: as one inline
-                // routine shared by the three, its frame and registers are not the ROM's.
+                // out and thrown 4 pixels wide.
                 spray.priority     = 2;
                 spray.palette      = SPRITE_COLOR_WHITE;
                 spray.startScaleX  = toFIXED(7) / 5;
@@ -736,20 +735,18 @@ void scSeaOfTimeCountLaps(void)
 // The ticks the waves run.
 #define WAVE_TICKS 120
 
-// While the waves run, ends them `WAVE_TICKS` after the sea has gone still, and keeps their start,
-// the sea's colour step and the tick count in case the scene is left and entered again.
+// While the waves run, ends them `WAVE_TICKS` after the sea has gone still, and keeps the tick it
+// went still, the swirls' pace and the tick count in case the scene is left and entered again.
 void scSeaOfTimeTimeWaves(void)
 {
     Uint32 *state = SceneStateWork;
 
-    if (TickCount - SeaOfTimeWaveStartTick > WAVE_TICKS)
+    if (TickCount - SeaOfTimeLastSwirlStepTick > WAVE_TICKS)
         FieldStateWork->raisedCue = RAISED_STOP_WAVES;
-    *state++ = SeaOfTimeWaveStartTick;
-    *state++ = SeaOfTimeWaveState;
+    *state++ = SeaOfTimeLastSwirlStepTick;
+    *state++ = SeaOfTimeSwirlStepTicks;
     *state   = TickCount;
 }
-
-extern Uint32 SeaOfTimeWaveState;
 
 // Steps one of a colour's channels a unit toward its target, setting changed if it moved: the sea's
 // colours fade a step at a time this way, toward the waves' colour and back to the colours saved on
@@ -826,11 +823,11 @@ void scSeaOfTimeStartWaves(void)
         sySynch(10);
         changed = 0;
         STEP_SEA_TOWARD_WAVES(palette, i, changed);
-        tick                = TickCount;
-        SeaOfTimeWaveState += tick & 1;
+        tick                     = TickCount;
+        SeaOfTimeSwirlStepTicks += tick & 1;
     } while (changed);
-    SeaOfTimeWaveState     = WAVE_COLOR_STEP_TICKS;
-    SeaOfTimeWaveStartTick = tick;
+    SeaOfTimeSwirlStepTicks    = WAVE_COLOR_STEP_TICKS;
+    SeaOfTimeLastSwirlStepTick = tick;
     sySetEvent(scSeaOfTimeTimeWaves, EVENT_PASS_TICK);
     fdScriptEnd();
 }
@@ -853,7 +850,7 @@ void                           scSeaOfTimeStopWaves(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     sySoundPlay(SE_RISE_WITH_SPARKS_HIGH);
-    SeaOfTimeWaveState = 1;
+    SeaOfTimeSwirlStepTicks = 1;
     // Each of the sea's colours steps one unit per channel toward its saved colour every 10 ticks,
     // until none changes.
     do
@@ -862,19 +859,10 @@ void                           scSeaOfTimeStopWaves(void)
         changed = 0;
         STEP_SEA_TOWARD_SAVED_COLORS(palette, saved, i, j, changed);
     } while (changed);
-    SeaOfTimeWaveState = 1;
+    SeaOfTimeSwirlStepTicks = 1;
     fdScriptClearFlag(FLAG_WAVES_RUNNING);
     fdScriptEnd();
 }
-
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
 
 // The Lemurian ship sails into the rough water of the great sea's north, the band along the north
 // edge at metatiles (46, 1) to (61, 3) or the one at (18, 8) to (35, 9), and the water pushes it
@@ -1020,7 +1008,9 @@ void scSeaOfTimeUpdateWater(ACTOR *actor)
 }
 
 // Poseidon's battle, in the story battles' encounter table.
-#define ENCOUNTER_SLOT_POSEIDON 6
+#define ENCOUNTER_SLOT_POSEIDON          6
+// Poseidon swinging his trident down to point it at the ship, in his sprite sheet's numbering.
+#define POSEIDON_ANIMATION_POINT_TRIDENT 1
 
 // The Lemurian ship sails up the last stretch to metatiles (20, 18) to (23, 20), and Poseidon is
 // met: the ship sails north on its own as the camera rises, the music stops, the water goes flat
@@ -1057,6 +1047,7 @@ void scSeaOfTimeFacePoseidon(void)
                (void *)&BG_PLTT_COLOR(SEA_PALETTE, 1),
                DMA_FILL_HALFWORDS(SEA_COLORS),
                REG_DMA3);
+    // A great ring shows in the water ahead of the ship, where Poseidon will rise.
     fdMapGridCopyMetatileTilesIndicesRect(49, 70, 19, 73, 6, 6);
     // Steps each colour's red, green and blue by one toward the saved palette every 10 ticks until
     // none changes.
@@ -1129,7 +1120,7 @@ void scSeaOfTimeFacePoseidon(void)
     actor         = syImportActorCreate(SPRITE_POSEIDON, toFIXED(348), 0, toFIXED(184));
     actor->update = (OBJECT_UPDATE)scSeaOfTimeUpdateWater;
     fdScriptWait(60);
-    fdActorSelectAnimation(actor, 1);
+    fdActorSelectAnimation(actor, POSEIDON_ANIMATION_POINT_TRIDENT);
     fdScriptWait(40);
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
     fdScriptSetAfterBattleDestination(SCENE_SEA_OF_TIME_POSEIDON, ENTRANCE_AFTER_POSEIDON);
@@ -1219,12 +1210,13 @@ const CUE *scGetCues(void)
 // colours are cycled, one colour's red pulses (fading out as the waves start and back as they
 // stop), and the whole sea ripples sideways line by line.
 //
-// The swirls' colours turn a step at the pace `SeaOfTimeWaveState` sets and the channels' every
-// other tick.
+// The swirls' colours turn a step at the pace `SeaOfTimeSwirlStepTicks` sets and the channels'
+// every other tick.
 void scSeaOfTimeAnimateSea(void)
 {
     Uint16       *line  = SeaOfTimeRippleLines;
-    MAP_LAYER    *layer = fdMapGridGetLayer(2);
+    // The rippling sea is the map's top layer, BG1.
+    MAP_LAYER    *layer = fdMapGridGetLayer(MAPGRID_LAYER_OVERHEAD);
     PALETTE_FADE *fade  = RamHeapSlots->paletteFade;
     FIELD_STATE  *field = RamHeapSlots->fieldState;
     Sint32        i;
@@ -1237,7 +1229,7 @@ void scSeaOfTimeAnimateSea(void)
     if (field->transitionActive == 0)
         return;
 
-    if (TickCount - SeaOfTimeWaveStartTick > SeaOfTimeWaveState)
+    if (TickCount - SeaOfTimeLastSwirlStepTick > SeaOfTimeSwirlStepTicks)
     {
         Sint16 target;
 
@@ -1256,7 +1248,7 @@ void scSeaOfTimeAnimateSea(void)
         }
         BG_PLTT_COLOR(SEA_PALETTE, 1)  = color;
         SeaOfTimeSavedColors.colors[0] = target;
-        SeaOfTimeWaveStartTick         = TickCount;
+        SeaOfTimeLastSwirlStepTick     = TickCount;
     }
 
     if ((TickCount & 1) == 0)
@@ -1393,6 +1385,7 @@ void scSeaOfTimeOpen(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptPlaySound(MUS_SILENCE);
+    // The ring in the water where Poseidon rose (scSeaOfTimeFacePoseidon).
     fdMapGridCopyMetatilesTo(49, 70, 19, 73, 6, 6);
     actor         = scFieldActorCreate(SPRITE_POSEIDON, toFIXED(348), 0, toFIXED(184));
     actor->update = (OBJECT_UPDATE)scSeaOfTimeUpdateWater;
@@ -1414,8 +1407,7 @@ void scSeaOfTimeOpen(void)
     fdScriptPlaySound(SE_SEA_OF_TIME_OPENS);
     fdScriptWait(40);
     // The shower of water, as at Poseidon's rising (scSeaOfTimeFacePoseidon) but with smaller puffs
-    // in front and SE_SCATTER every 32 ticks. The shower's cadence stays spelled out in each: as
-    // one expression it moves bytes in both.
+    // in front and SE_SCATTER every 32 ticks.
     for (i = 0; i != PUFF_SHOWER_TICKS; i++)
     {
         if (i % 32 == 0)
@@ -1485,7 +1477,7 @@ void scSeaOfTimeOpen(void)
         sySynch(10);
         changed = 0;
         STEP_SEA_TOWARD_WAVES(palette, i, changed);
-        SeaOfTimeWaveState += TickCount & 1;
+        SeaOfTimeSwirlStepTicks += TickCount & 1;
     } while (changed);
     syCloseEvent(scSeaOfTimeAnimateSea);
     gmPlayMusic();
@@ -1503,8 +1495,8 @@ Sint32 scInit(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_SWIRLS)
     {
-        SeaOfTimeWaveStartTick = TickCount;
-        SeaOfTimeWaveState     = 1;
+        SeaOfTimeLastSwirlStepTick = TickCount;
+        SeaOfTimeSwirlStepTicks    = 1;
         syDMAXCopy((const void *)&BG_PLTT_COLOR(SEA_PALETTE, 1),
                    SeaOfTimeSavedColors.colors,
                    DMA_COPY_HALFWORDS(SEA_COLORS),
@@ -1514,12 +1506,12 @@ Sint32 scInit(void)
             Uint32 *state = SceneStateWork;
             Uint32  offset, i;
 
-            SeaOfTimeWaveStartTick = *state++;
-            SeaOfTimeWaveState     = *state++;
-            TickCount              = *state;
+            SeaOfTimeLastSwirlStepTick = *state++;
+            SeaOfTimeSwirlStepTicks    = *state++;
+            TickCount                  = *state;
             // The sea's colours but the last, by their byte offsets.
-            i                      = 1;
-            offset                 = (SEA_PALETTE * PALETTE_COLORS + 1) * sizeof(Uint16);
+            i                          = 1;
+            offset                     = (SEA_PALETTE * PALETTE_COLORS + 1) * sizeof(Uint16);
             do
             {
                 *(volatile Uint16 *)((Uint32)BG_PLTT + offset) =
@@ -1532,8 +1524,8 @@ Sint32 scInit(void)
     }
     else if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_POSEIDON)
     {
-        SeaOfTimeWaveStartTick = TickCount;
-        SeaOfTimeWaveState     = 0;
+        SeaOfTimeLastSwirlStepTick = TickCount;
+        SeaOfTimeSwirlStepTicks    = 0;
         if (MainRoutineStateWork.entrance <= NORTH_PART_LAST_ENTRANCE)
         {
             if (!syGameFlagGet(FLAG_SEA_OF_TIME_OPENED))
@@ -1733,15 +1725,16 @@ ACTOR_PLACE SeaOfTimePoseidonPlacements[] = {
 };
 
 // The ship's laps round a trunk: the last step cue it crossed, the steps counted, the way it turns
-// and the tick of its last step; then the waves' start tick and state.
-Uint16          SeaOfTimeLastLapMetatile = 0;
-Uint16          SeaOfTimeLapCount        = 0;
-Sint16          SeaOfTimeLapTurn         = 0;
-Uint32          SeaOfTimeLastLapTick     = 0;
-volatile Uint32 SeaOfTimeWaveStartTick   = 0;
-Uint32          SeaOfTimeWaveState       = 0;
+// and the tick of its last step; then the tick the swirls' colours last turned a step, and the
+// ticks between their steps (1 as the sea flows, `WAVE_COLOR_STEP_TICKS` while the waves run).
+Uint16          SeaOfTimeLastLapMetatile   = 0;
+Uint16          SeaOfTimeLapCount          = 0;
+Sint16          SeaOfTimeLapTurn           = 0;
+Uint32          SeaOfTimeLastLapTick       = 0;
+volatile Uint32 SeaOfTimeLastSwirlStepTick = 0;
+Uint32          SeaOfTimeSwirlStepTicks    = 0;
 
-CUE             SeaOfTimeSwirlsCues[]    = {
+CUE             SeaOfTimeSwirlsCues[]      = {
     {CUE_EXIT, SEA_OF_TIME_SWIRLS_TO_WORLD_MAP, CONDITION_ALWAYS, SEA_OF_TIME_SWIRLS_TO_WORLD_MAP},
     {CUE_EXIT,
      SEA_OF_TIME_SWIRLS_TO_SEA_OF_TIME_POSEIDON, CONDITION_ALWAYS,

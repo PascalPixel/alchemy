@@ -72,7 +72,7 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
     void                *canvas;
-    Sint32               frame;
+    Sint32               tick;
     BATTLE_CAMERA       *camera;
     // The plain blitter and the flipped one.
     DRAW_RECTANGLE       draw[2];
@@ -168,11 +168,11 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
     speed       = toFIXED(16);
     ticks       = VENGEANCE_TICKS;
 
-    for (frame = 0; frame != ticks; frame++)
+    for (tick = 0; tick != ticks; tick++)
     {
         camera = RamHeapSlots->cameraState;
         btEffectPosProjectScaledBattler(args->targets[0], &targetScreen);
-        if (frame <= 31)
+        if (tick <= 31)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
@@ -183,11 +183,11 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
                 camera->yaw += VENGEANCE_CAMERA_TURN;
             }
         }
-        if (frame >= ticks - BLEND_WEIGHT_MAX)
+        if (tick >= ticks - BLEND_WEIGHT_MAX)
         {
-            REG_BLDALPHA = BLEND_ALPHA(ticks - frame - 1, BLEND_WEIGHT_MAX);
+            REG_BLDALPHA = BLEND_ALPHA(ticks - tick - 1, BLEND_WEIGHT_MAX);
         }
-        if (frame == 0)
+        if (tick == 0)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
@@ -227,7 +227,7 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
         }
 
         // The archer slides in, her window following.
-        if (frame <= 24)
+        if (tick <= 24)
         {
             REG_BG2X = -(FIXEDtoINT(backgroundX)) << 8;
             if (args->side == EFFECT_SIDE_ENEMIES)
@@ -254,13 +254,12 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
 
         // The bow is drawn until the first shot and while each arrow is nocked.
         loosed       = 0;
-        if (frame >= VENGEANCE_FIRST_SHOT + VENGEANCE_ARROWS * VENGEANCE_SHOT_INTERVAL)
+        if (tick >= VENGEANCE_FIRST_SHOT + VENGEANCE_ARROWS * VENGEANCE_SHOT_INTERVAL)
         {
             loosed = 1;
         }
-        else if (frame >= VENGEANCE_FIRST_SHOT
-                 && (frame - VENGEANCE_FIRST_SHOT) % VENGEANCE_SHOT_INTERVAL
-                        >= VENGEANCE_NOCK_TICKS)
+        else if (tick >= VENGEANCE_FIRST_SHOT
+                 && (tick - VENGEANCE_FIRST_SHOT) % VENGEANCE_SHOT_INTERVAL >= VENGEANCE_NOCK_TICKS)
         {
             loosed = 1;
         }
@@ -309,12 +308,12 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != VENGEANCE_ARROWS; i++)
         {
             arrow = &state->particles[i];
-            if (frame < i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT
-                && (frame >= VENGEANCE_FIRST_SHOT || i != 0))
+            if (tick < i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT
+                && (tick >= VENGEANCE_FIRST_SHOT || i != 0))
             {
                 continue;
             }
-            if (frame >= i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT + VENGEANCE_NOCK_TICKS
+            if (tick >= i * VENGEANCE_SHOT_INTERVAL + VENGEANCE_FIRST_SHOT + VENGEANCE_NOCK_TICKS
                 && arrow->variant == 0)
             {
                 arrow->x -= arrow->velocityX;
@@ -535,6 +534,8 @@ typedef struct SHEARS
 // The shears' scale until they tumble away, and the flash's as it starts.
 #define LIFE_SHEAR_SHEARS_SCALE        45536
 #define LIFE_SHEAR_FLASH_SCALE         85536
+// The shears' roll as they wait above the target, about 40 degrees.
+#define LIFE_SHEAR_START_ROLL          (-7216)
 // How far the flash's four flames are turned, beyond their quarter turns.
 #define LIFE_SHEAR_FLASH_ANGLE         22096
 
@@ -554,7 +555,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
     FIXED                womanX;
     FIXED                womanY;
     Sint32               speed;
-    Sint32               frame;
+    Sint32               tick;
     SHEARS              *shears;
     Sint32               i;
 
@@ -587,7 +588,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
     speed  = 0;
     btEffectPosProjectScaledBattler(args->targets[0], &target);
 
-    for (frame = 0; frame != LIFE_SHEAR_TICKS; frame++)
+    for (tick = 0; tick != LIFE_SHEAR_TICKS; tick++)
     {
         Sint32 x;
         Sint32 shift;
@@ -597,20 +598,20 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
         Sint32 logWidth = 7;
 
         shift           = 0;
-        if (frame == 0)
+        if (tick == 0)
         {
             sySoundPlayStub(SE_CURSE_FALL);
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
                 state->particles[0].x = toFIXED(32);
                 state->particles[0].y = -toFIXED(64);
-                state->particles[0].z = -7216;
+                state->particles[0].z = LIFE_SHEAR_START_ROLL;
             }
             else
             {
                 state->particles[0].x = -toFIXED(32);
                 state->particles[0].y = -toFIXED(64);
-                state->particles[0].z = -7216;
+                state->particles[0].z = LIFE_SHEAR_START_ROLL;
             }
             state->particles[0].velocityZ = 0;
             state->particles[0].variant   = 0;
@@ -626,7 +627,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 speed  = -toFIXED(15);
             }
         }
-        if (frame > 61)
+        if (tick > 61)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
@@ -654,7 +655,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             x     = 0;
         }
         REG_BG2X = -x << 8;
-        if ((Uint32)(frame - 24) <= 39)
+        if ((Uint32)(tick - 24) <= 39)
         {
             x = args->side == EFFECT_SIDE_ENEMIES
                   ? LIFE_SHEAR_STRIKE_X
@@ -670,7 +671,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
-                x = frame * 2 + 16;
+                x = tick * 2 + 16;
                 if (x > LIFE_SHEAR_STRIKE_X)
                 {
                     x = LIFE_SHEAR_STRIKE_X;
@@ -678,7 +679,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             }
             else
             {
-                x = 57 - frame * 2;
+                x = 57 - tick * 2;
                 if (x <= 8)
                 {
                     x = 9;
@@ -692,7 +693,8 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                     LIFE_SHEAR_WOMAN_HEIGHT);
         }
 
-        // The shears' path: still, a backswing from timer 24 and the strike at 33.
+        // The shears' path, in a loop over their one pair: still, a backswing from timer 24 and the
+        // strike at 33.
         for (i = 0; i != 1; i++)
         {
             shears = &((SHEARS *)state->particles)[i];
@@ -725,9 +727,9 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 shears->velocityY = 0;
             }
             // From tick 64 they tumble away, turning faster each tick.
-            if (frame > 63)
+            if (tick > 63)
             {
-                Sint32 tumble      = (frame - 64) * (TRIG_TURN / 512);
+                Sint32 tumble      = (tick - 64) * (TRIG_TURN / 512);
 
                 shears->velocityY -= toFIXED(1) / 4;
                 if (tumble > TRIG_TURN / 64)
@@ -756,7 +758,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             RENDER_MODEL *model    = btRenderAllocateModelList(1);
             Sint32        shade    = 0;
 
-            phase                  = frame - LIFE_SHEAR_SNIP_TICK;
+            phase                  = tick - LIFE_SHEAR_SNIP_TICK;
             if (phase == -4)
             {
                 sySoundPlayStub(SE_POWER_UP);
@@ -771,16 +773,16 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
             }
             // The blades close from tick 44, shut just after the snip, and part a little again.
             timer = state->particles[0].variant;
-            if ((Uint32)(frame - 44) <= 13)
+            if ((Uint32)(tick - 44) <= 13)
             {
                 state->particles[0].velocityZ++;
             }
             if (timer >= 0)
             {
                 scale = LIFE_SHEAR_SHEARS_SCALE;
-                if (frame > 63)
+                if (tick > 63)
                 {
-                    scale = scale - (frame - 64) * (toFIXED(1) / 128);
+                    scale = scale - (tick - 64) * (toFIXED(1) / 128);
                 }
                 if (scale > 0)
                 {
@@ -821,7 +823,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 if ((Uint32)phase <= 7)
                 {
                     scale =
-                        LIFE_SHEAR_FLASH_SCALE - (frame - LIFE_SHEAR_SNIP_TICK) * (toFIXED(1) / 8);
+                        LIFE_SHEAR_FLASH_SCALE - (tick - LIFE_SHEAR_SNIP_TICK) * (toFIXED(1) / 8);
                     syInitMatrix();
                     if (args->side == EFFECT_SIDE_ENEMIES)
                     {
@@ -883,9 +885,9 @@ void btEffectRunDjinnStorm(BATTLE_EFFECT_PARM *args)
 }
 
 #define GEYSER_TICKS            54
-// The column is drawn.
+// The column shows for GEYSER_DRAW_TICKS; at GEYSER_PEAK_TICK the target hops back and the battle
+// shows the damage.
 #define GEYSER_DRAW_TICKS       40
-// The result phase starts.
 #define GEYSER_PEAK_TICK        20
 // Drops in PARTICLES, used in a ring.
 #define GEYSER_DROP_COUNT       512
@@ -913,7 +915,7 @@ static inline void btGeyserCopyPalette(const void *palette)
 // sine and 200 drops burst at once. Djinn Storm's column keeps widening and fades from tick 32,
 // with 200 drops and 16 more each tick to tick 23; Djinn Blast's is thin, with 100 drops and 2 more
 // each tick. Theirs also step the palette through the Mercury, Mars and Jupiter Djinn's. At tick 20
-// the target is knocked back and the result phase starts.
+// the target hops back and the battle shows the damage.
 void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     MODEL_TEXTURE        texture;
@@ -925,7 +927,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
     PARTICLE            *drop;
     RENDER_MODEL        *column;
     void                *vertices;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     Sint32               count;
     Sint32               scale;
@@ -954,16 +956,16 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btGeyserCopyPalette(syResourceGetTableEntry(RESOURCE_BLAST_SHEET));
         }
 
-        for (frame = 0; frame != GEYSER_TICKS; frame++)
+        for (tick = 0; tick != GEYSER_TICKS; tick++)
         {
             // The geyser follows the targets' midpoint while it rises.
-            if (frame < GEYSER_PEAK_TICK)
+            if (tick < GEYSER_PEAK_TICK)
                 btEffectGetTargetsMidpoint(&midpoint);
-            if (frame == 0)
+            if (tick == 0)
                 sySoundPlayStub(SE_CLATTER);
-            if (frame == 0)
+            if (tick == 0)
                 state->shakeFrame = 16;
-            if (frame == GEYSER_PEAK_TICK)
+            if (tick == GEYSER_PEAK_TICK)
             {
                 state->shakeFrame = 8;
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -971,7 +973,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
 
             // The first tick clears every drop.
-            if (frame == 0)
+            if (tick == 0)
             {
                 spawned = 0;
                 // UB: the lives are cleared through one Sint32 pointer stepped a whole drop at a
@@ -1001,11 +1003,11 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 for (i = 0; i != 3; i++)
                 {
-                    if (frame >= 8)
+                    if (tick >= 8)
                     {
-                        if (frame < 20)
+                        if (tick < 20)
                             btEffectStepPaletteToResource(RESOURCE_MERCURY_DJINN_SHEET);
-                        else if (frame < 32)
+                        else if (tick < 32)
                             btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
                         else
                             btEffectStepPaletteToResource(RESOURCE_JUPITER_DJINN_SHEET);
@@ -1017,18 +1019,18 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             count = 0;
             if (mode == GEYSER_DJINN_BLAST)
             {
-                if (frame == 0)
+                if (tick == 0)
                     count = DJINN_BLAST_BURST;
-                if (frame >= 1 && frame < 24)
+                if (tick >= 1 && tick < 24)
                     count = DJINN_BLAST_STREAM;
             }
             else
             {
-                if (frame == 0)
+                if (tick == 0)
                     count = GEYSER_BURST;
                 if (mode == GEYSER_DJINN_STORM || mode == GEYSER_DJINN_BLAST)
                 {
-                    if (frame >= 1 && frame < 24)
+                    if (tick >= 1 && tick < 24)
                         count = GEYSER_STREAM;
                 }
             }
@@ -1084,15 +1086,15 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
 
             // The column, for the first 40 ticks.
-            if (frame < GEYSER_DRAW_TICKS)
+            if (tick < GEYSER_DRAW_TICKS)
             {
                 vertices          = syHeapAllocateEWRAM(512);
                 column            = btRenderAllocateModelList(1);
                 texture.logWidth  = 5;
                 texture.logHeight = 5;
                 texture.pixels    = state->sheet;
-                column->scrollU   = (frame << 2) & 31;
-                column->scrollV   = (frame << 1) & 31;
+                column->scrollU   = (tick << 2) & 31;
+                column->scrollV   = (tick << 1) & 31;
                 syInitMatrix();
                 syTranslate(INTtoFIXED(midpoint.x / 2 - CANVAS_SIZE / 2), -toFIXED(16), 0);
                 syRotX(GEYSER_TILT);
@@ -1100,28 +1102,28 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (mode == GEYSER_PURGATORY)
                 {
                     // Up on a sine in 16 ticks, held, and down again from tick 24.
-                    if (frame < 16)
-                        scale = sySin(frame * (TRIG_TURN / 64));
-                    else if (frame < 24)
+                    if (tick < 16)
+                        scale = sySin(tick * (TRIG_TURN / 64));
+                    else if (tick < 24)
                         scale = toFIXED(1);
                     else
-                        scale = sySin(frame * (TRIG_TURN / 64) - DEGtoANG(45));
+                        scale = sySin(tick * (TRIG_TURN / 64) - DEGtoANG(45));
                     shade = MODEL_SHADE_INVISIBLE / 2;
                 }
                 else if (mode == GEYSER_DJINN_STORM)
                 {
                     // Wider every tick.
-                    scale = frame * (toFIXED(1) / 16);
+                    scale = tick * (toFIXED(1) / 16);
                     shade = MODEL_SHADE_INVISIBLE / 2;
-                    if (frame > 31)
-                        shade = 224 - (frame << 3);
+                    if (tick > 31)
+                        shade = 224 - (tick << 3);
                 }
                 else
                 {
                     scale = toFIXED(1) / 4;
                     shade = MODEL_SHADE_INVISIBLE / 2;
-                    if (frame > 31)
-                        shade = 224 - (frame << 3);
+                    if (tick > 31)
+                        shade = 224 - (tick << 3);
                 }
                 column->kind     = MODEL_SHADED_ADDITIVE;
                 column->shade    = shade;
@@ -1177,9 +1179,9 @@ void btEffectRunMysticCall(BATTLE_EFFECT_PARM *args)
 // stars burst from a point that rises out of it, each turning about the point on one of four axes
 // and drawn smaller the deeper it is, and from tick 24 they are pulled back into the point, each
 // one gone once it has arrived. The palette steps through the Mercury, Mars and Jupiter Djinn's.
-// Djinn Stun: 16 stars a target, the target flashes as its swarm starts, and the effect lasts eight
-// ticks a target more than 38. Mystic Call: 48 stars, a flash at the start and 55 ticks later, 72
-// ticks in all.
+// Djinn Stun: 16 stars a target, the target flashes as its swarm starts, and the effect lasts 38
+// ticks and eight more for each target. Mystic Call: 48 stars, a flash at the start and 55 ticks
+// later, 72 ticks in all.
 void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
 {
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
@@ -1189,7 +1191,7 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
     Uint8               *sparkPictures = RamHeapSlots->battleSheet;
     Sint32               ticks;
     BATTLE_CAMERA       *camera;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     SCREEN_POINT         screen;
 
@@ -1208,13 +1210,13 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
-    for (frame = 0; frame != ticks; frame++)
+    for (tick = 0; tick != ticks; tick++)
     {
         camera = RamHeapSlots->cameraState;
 
         // The first tick sets each target's point on it, rising, and every star at its point with a
         // random push across the floor.
-        if (frame == 0)
+        if (tick == 0)
         {
             for (i = 0; i != args->targetCount; i++)
             {
@@ -1258,11 +1260,11 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // Two palette steps a tick from tick 8.
         for (i = 0; i != 2; i++)
         {
-            if (frame >= 8)
+            if (tick >= 8)
             {
-                if (frame < 20)
+                if (tick < 20)
                     btEffectStepPaletteToResource(RESOURCE_MERCURY_DJINN_SHEET);
-                else if (frame < 32)
+                else if (tick < 32)
                     btEffectStepPaletteToResource(RESOURCE_MARS_DJINN_SHEET);
                 else
                     btEffectStepPaletteToResource(RESOURCE_JUPITER_DJINN_SHEET);
@@ -1271,15 +1273,15 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         for (target = 0; target != args->targetCount; target++)
         {
-            PARTICLE *point      = &state->particles[target];
-            Sint32    startFrame = target;
+            PARTICLE *point     = &state->particles[target];
+            Sint32    startTick = target;
             Sint32    starCount;
 
-            startFrame *= 8;
-            starCount   = DJINN_STUN_STARS;
+            startTick *= 8;
+            starCount  = DJINN_STUN_STARS;
             if (mode != STAR_SWARM_DJINN_STUN)
                 starCount = MYSTIC_CALL_STARS;
-            if (frame == startFrame)
+            if (tick == startTick)
             {
                 if (mode == STAR_SWARM_DJINN_STUN)
                     btEffectTintBattler(
@@ -1288,14 +1290,14 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     btEffectTintBattler(
                         args->targets[target], SPRITE_COLOR_WHITE, TINT_KEEP, target, 16);
             }
-            if (frame == startFrame + 55 && mode != STAR_SWARM_DJINN_STUN)
+            if (tick == startTick + 55 && mode != STAR_SWARM_DJINN_STUN)
                 btEffectTintBattler(
                     args->targets[target], SPRITE_COLOR_WHITE, TINT_KEEP, target, 16);
 
             // The swarm turns about its point, which rises from tick 4.
             syInitMatrix();
             syLookAtLoad(camera->eye, camera->focus);
-            if (frame >= startFrame + 4 && startFrame < 44)
+            if (tick >= startTick + 4 && startTick < 44)
                 btParticleAdvanceWithGravity3D(point, PARTICLE_DAMPING_NONE, 0);
             syMatrixTranslateVector(&point->x);
 
@@ -1305,19 +1307,19 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 PARTICLE *star = &PARTICLES[target * STARS_PER_TARGET + i];
 
-                if (frame >= i / 8 + startFrame && star->variant == 0)
+                if (tick >= i / 8 + startTick && star->variant == 0)
                 {
                     Sint32 size;
 
                     syPushMatrix();
                     switch ((target + i) & 3)
                     {
-                        case 0: syRotY(frame * (i + 8) * (TRIG_TURN / 2048)); break;
-                        case 1: syRotX(-frame * (i + 8) * (TRIG_TURN / 2048)); break;
-                        case 2: syRotZ(-frame * (i + 8) * (TRIG_TURN / 2048)); break;
+                        case 0: syRotY(tick * (i + 8) * (TRIG_TURN / 2048)); break;
+                        case 1: syRotX(-tick * (i + 8) * (TRIG_TURN / 2048)); break;
+                        case 2: syRotZ(-tick * (i + 8) * (TRIG_TURN / 2048)); break;
                         case 3:
-                            syRotX(-frame * (i + 8) * (TRIG_TURN / 2048));
-                            syRotZ(-frame * (i + 8) * (TRIG_TURN / 2048));
+                            syRotX(-tick * (i + 8) * (TRIG_TURN / 2048));
+                            syRotZ(-tick * (i + 8) * (TRIG_TURN / 2048));
                             break;
                     }
                     btEffectPosProjectPoint(&star->x, &screen);
@@ -1335,7 +1337,7 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     // The pull back into the point; a star within four pixels of it across the
                     // floor is gone.
-                    if (frame >= i / 8 + 24)
+                    if (tick >= i / 8 + 24)
                     {
                         Sint32 dx        = -star->x >> 7;
                         Sint32 dy        = -star->y >> 7;
@@ -1394,10 +1396,9 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 {
     void                *canvas = RamHeapSlots->battleCanvas;
     BATTLE_EFFECT_STATE *state  = RamHeapSlots->battleEffect;
-    // LEFTOVER(frame): draw[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // LEFTOVER(frame): draw[1], the idle half of the pair; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       draw[2];
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
     PARTICLE            *bubble;
 
@@ -1412,10 +1413,10 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         (void *)BG_PLTT, syResourceGetTableEntry(RESOURCE_BLUE_BEAM_SHEET), SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_BUBBLE_ANIMATION_SHEET, state->sheet, 0, 0);
 
-    for (frame = 0; frame != BUBBLE_TICKS; frame++)
+    for (tick = 0; tick != BUBBLE_TICKS; tick++)
     {
         // The first tick scatters every bubble below the bottom left.
-        if (frame == 0)
+        if (tick == 0)
         {
             PARTICLE *spawn = BUBBLES;
 
@@ -1457,7 +1458,7 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         // The targets flash in turn from tick 18; the first hit lets the battle show the damage.
         for (i = 0; i != args->targetCount; i++)
         {
-            if (frame == i * 8 + 18)
+            if (tick == i * 8 + 18)
             {
                 if (i == 0)
                 {
@@ -1691,8 +1692,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE *state;
     Uint8               *sprites;
     Uint8               *cellBuf = MapGridMetatileBuffer;
-    // LEFTOVER(frame): blit[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // LEFTOVER(frame): blit[1], the idle half of the pair; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       blit[2];
     VECTOR2              grid;
     Sint32               skip;
@@ -1886,8 +1886,8 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         }
         // The backdrop brightens a level every 32 ticks until it is 8 up; it flares from
         // COATLICUE_FLARE_TICK, settles back from COATLICUE_SETTLE_TICK, and brightens from the
-        // fling. DEAD: tick never reaches 1999999, so the
-        // test always passes; the ROM keeps its load and compare.
+        // fling. DEAD: tick never reaches 1999999, so the test always passes; the ROM keeps its
+        // load and compare.
         if (tick <= 1999999)
         {
             Uint16 *row        = state->backdropLines;
@@ -1926,13 +1926,14 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             FILL_GRADIENT(row, i, brightness, color);
         }
         // From COATLICUE_SILHOUETTE_TICK to the flare every sprite colour is one cyan, brightening:
-        // her silhouette.
+        // her silhouette. Green starts at level 14 and rises a level every two ticks, blue at 29
+        // and a level a tick.
         if ((Uint32)(tick - COATLICUE_SILHOUETTE_TICK)
             <= COATLICUE_FLARE_TICK - 1 - COATLICUE_SILHOUETTE_TICK)
         {
             Sint32  green = (tick - COATLICUE_SILHOUETTE_TICK) / 2 + 14;
             Uint16 *dest  = (Uint16 *)OBJ_PLTT;
-            Sint32  blue  = tick - 253;
+            Sint32  blue  = tick - (COATLICUE_SILHOUETTE_TICK - 29);
             Uint32  color;
 
             if (green > RGB_LEVEL_MAX)
@@ -2901,6 +2902,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 #undef LIFE_SHEAR_STRIKE_X
 #undef LIFE_SHEAR_SHEARS_SCALE
 #undef LIFE_SHEAR_FLASH_SCALE
+#undef LIFE_SHEAR_START_ROLL
 #undef LIFE_SHEAR_FLASH_ANGLE
 #undef GEYSER_TICKS
 #undef GEYSER_DRAW_TICKS
@@ -2985,3 +2987,27 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 #undef COATLICUE_WASH_COGS
 #undef COATLICUE_WASH_BLUE
 #undef COATLICUE_TICKS
+#undef COATLICUE_LAST_SKIP_TICK
+#undef COATLICUE_SILHOUETTE_TICK
+#undef COATLICUE_FIGURE_TICK
+#undef COATLICUE_FLARE_TICK
+#undef COATLICUE_SCATTER_TICK
+#undef COATLICUE_SETTLE_TICK
+#undef COATLICUE_PALE_TICK
+#undef COATLICUE_OWN_COLORS_TICK
+#undef COATLICUE_DRIFT_TICK
+#undef COATLICUE_DRIFT_TICKS
+#undef COATLICUE_BRIGHTEN_TICK
+#undef COATLICUE_CLOUD_TICK
+#undef COATLICUE_SPIN_TICK
+#undef COATLICUE_SWIRL_TICK
+#undef COATLICUE_NARROW_TICK
+#undef COATLICUE_FLIP_TICK
+#undef COATLICUE_CLOUD_DROP
+#undef COATLICUE_FLIPPED_DROP
+#undef COATLICUE_FLASH_TICK
+#undef COATLICUE_FLASH_GAP
+#undef COATLICUE_FIRST_RING_TICK
+#undef COATLICUE_RING_TICKS
+#undef COATLICUE_GLOW_TICKS
+#undef COATLICUE_COIL_SWEEP_TICK

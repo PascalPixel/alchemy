@@ -2,24 +2,27 @@
 // their bands, ribbons and flames on (Catastrophe's smoke, Cruel Ruin's ribbons, Megiddo's corona).
 // Part of battle_effect.c.
 
-// The attack's particles in the effect state: the drops, each target's curse (where on the screen
-// it caught the target, and the ticks since, -1 before) and its home, then the four columns of
-// light; the last particle's variant holds the shockwave's radius.
-#define DROPS                      (state->particles)
+// The attack's particles in the effect state: the bubbles, each target's curse (where on the screen
+// it caught the target, and the ticks since, -1 before) and its home, then the shadow's four bands;
+// the last particle's variant holds the radius of the disc the shadow closes in as.
+//
+// The attack's canvas ramp runs from pink violet at its faintest to black at its brightest, so
+// what it draws brightest shows as the black of the shadow.
+#define BUBBLES                    (state->particles)
 #define CURSES                     (state->particles + 16)
 #define HOMES                      (state->particles + 32)
-#define COLUMNS                    (state->particles + 48)
-#define WAVE_RADIUS                (state->particles[63].variant)
-// The drops' particles, how many of them fall, and their size: shaded circles of this radius, in
-// the act's pictures.
-#define CHARON_DROP_SLOTS          16
-#define CHARON_DROPS               12
-#define CHARON_DROP_RADIUS         16
-// The columns of light: each this tall and the next this much lower, its left end rounded by a
-// shaded quarter circle of size CHARON_COLUMN_END.
-#define CHARON_COLUMNS             4
-#define CHARON_COLUMN_HEIGHT       30
-#define CHARON_COLUMN_END          56
+#define SHADOW_BANDS               (state->particles + 48)
+#define SHADOW_RADIUS              (state->particles[63].variant)
+// The bubbles that billow off the shadow's edge, rising and drifting left: their particles, how
+// many are drawn, and their size, shaded circles of this radius in the act's pictures.
+#define CHARON_BUBBLE_SLOTS        16
+#define CHARON_BUBBLES             12
+#define CHARON_BUBBLE_RADIUS       16
+// The shadow is drawn as four bands, each this tall and the next this much lower, its left end
+// rounded by a shaded quarter circle of size CHARON_SHADOW_EDGE.
+#define CHARON_SHADOW_BANDS        4
+#define CHARON_SHADOW_BAND_HEIGHT  30
+#define CHARON_SHADOW_EDGE         56
 // The summon's sprites in the effect state: the red dome's until CHARON_ARRIVAL_TICK, then
 // Charon's.
 #define SUMMON_SPRITES             ((SPR **)state->sprites)
@@ -105,9 +108,9 @@ extern const SCALE CharonFinaleScale;
 // Where each act decodes its own sprite sheet in the effect's pictures: SwirlTexture with
 // CharmRingSheet, CurseSealSheet, FireRingTexture or shaded circles.
 #define CHARON_ACT_PICTURES      4096
-// The finale's brightest block, which the four columns of light are drawn from, and GlowRingTexture
-// made all bright.
-#define CHARON_BRIGHT_BLOCK      8192
+// A block at the canvas's brightest level, which the shadow's bands are drawn from, and
+// GlowRingTexture made all bright.
+#define CHARON_SHADOW_BLOCK      8192
 #define CHARON_GLOW_RING         12288
 // The bytes of either, a 64x64 texture.
 #define CHARON_TEXTURE_BYTES     (64 * 64)
@@ -155,7 +158,7 @@ extern const SCALE CharonFinaleScale;
 // CHARON_ORB_GONE_TICK. A white flash brings three rings of fire (CHARON_RINGS_TICK); the orb comes
 // back magenta and swells (CHARON_MAGENTA_TICK), and the dark disc rimmed in magenta swells over
 // the canvas from CHARON_DISC_TICK. Charon's own colours are tinted toward violet from
-// CHARON_VIOLET_TICK, back from CHARON_UNVIOLET_TICK, and toward red from CHARON_REDDEN_TICK.
+// CHARON_VIOLET_TICK, back from CHARON_VIOLET_FADE_TICK, and toward red from CHARON_REDDEN_TICK.
 #define CHARON_DRAIN_TICK        32
 #define CHARON_SEAL_TICK         56
 #define CHARON_SWIRL_FADE_TICK   96
@@ -166,7 +169,7 @@ extern const SCALE CharonFinaleScale;
 #define CHARON_VIOLET_TICK       214
 #define CHARON_CURSE_SWIRL_TICK  232
 #define CHARON_ORB_TICK          244
-#define CHARON_UNVIOLET_TICK     251
+#define CHARON_VIOLET_FADE_TICK  251
 #define CHARON_CURSE_FADE_TICK   254
 #define CHARON_RINGS_TICK        302
 #define CHARON_ORB_GONE_TICK     310
@@ -206,8 +209,9 @@ extern const SCALE CharonFinaleScale;
 #define CHARON_FLASH_DIMMING     20
 
 // Charon: over a red wasteland a violet whirlpool turns about a red dome that rises out of it; in a
-// white flash among dark shards Charon appears and slashes across the vortex, and a black shadow
-// sweeps from the left over the foes.
+// white flash among dark shards Charon appears and slashes across the vortex. Then a black shadow
+// rimmed in pink violet draws back to the right, the foes are carried into it from the left, and it
+// sweeps back over the screen, closes into a disc and bursts, throwing them out.
 //
 // Abilities: Charon.
 void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
@@ -228,25 +232,25 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE     *state;
     BATTLE_BACKGROUND_STATE *backgroundView;
     Sint32                   j;
-    Sint32                   frame;
+    Sint32                   tick;
     Uint32                   savedScrollX;
     Uint8                   *motePictures;
     BATTLE_STATE            *battle;
     DRAW_RECTANGLE          *blit;
     FIXED                    beastX;
     FIXED                    beastZ;
-    Sint32                   sealFrame;
+    Sint32                   sealTick;
     Sint32                   tintRed;
     Sint32                   tintGreen;
     Sint32                   tintBlue;
     BATTLE_CAMERA           *camera;
-    Sint32                   shake;
+    Sint32                   shadowEdge;
     Sint16                   savedYaw;
     Sint32                   i;
     Sint32                   tinted;
     Uint16                  *palette;
     Uint8                   *src;
-    Sint32                   darkenFrame;
+    Sint32                   drainTick;
     SPR                    **shardSprites;
     VRAM_CACHE_ENTRY        *slots;
     VRAM_CACHE_ENTRY        *objectSlots;
@@ -270,9 +274,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
     {
-        Sint32 order = EVENT_PASS_VBLANK;
+        Sint32 priority = EVENT_PASS_VBLANK;
 
-        sySetEvent(btEffectTransferCanvas, order);
+        sySetEvent(btEffectTransferCanvas, priority);
     }
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_FILL);
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
@@ -345,17 +349,17 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         moteSize = CHARON_RING_MOTE;
         for (i = 0; i != moteSize * moteSize * 2; i++)
         {
-            Sint32 value = state->sheet[BattleEffectMotePictures[moteSize - 1] + i];
+            Sint32 level = state->sheet[BattleEffectMotePictures[moteSize - 1] + i];
 
-            if (value != 0)
+            if (level != 0)
             {
-                value -= j * 7;
-                if (value <= 0)
+                level -= j * 7;
+                if (level <= 0)
                 {
-                    value = 1;
+                    level = 1;
                 }
             }
-            motePictures[moteSize * moteSize * j * 2 + i] = value;
+            motePictures[moteSize * moteSize * j * 2 + i] = level;
         }
     }
     btResourceLoadAndDecompress(RESOURCE_SWIRL_TEXTURE, state->sheet, 0, 0);
@@ -368,67 +372,67 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     beastX     = 0;
     beastZ     = 0;
 
-    for (frame = 0; frame != CHARON_TICKS && !(PerWork.repeat & (KEY_A | KEY_B)); frame++)
+    for (tick = 0; tick != CHARON_TICKS && !(PerWork.repeat & (KEY_A | KEY_B)); tick++)
     {
-        Uint8 *order = REVEAL_SOURCE + (frame - CHARON_ORB_TICK) * 2;
+        Uint8 *order = REVEAL_SOURCE + (tick - CHARON_ORB_TICK) * 2;
 
         // The backdrop's red drains away and its blue comes back.
-        darkenFrame  = frame - CHARON_DRAIN_TICK;
-        if (darkenFrame >= 0 && darkenFrame < 22)
+        drainTick    = tick - CHARON_DRAIN_TICK;
+        if (drainTick >= 0 && drainTick < 22)
         {
-            btPaletteBrightenSavedBattleBg(-darkenFrame,
+            btPaletteBrightenSavedBattleBg(-drainTick,
                                            -CHARON_DRAIN_DIMMING,
-                                           frame - (CHARON_DRAIN_TICK + CHARON_DRAIN_DIMMING));
+                                           tick - (CHARON_DRAIN_TICK + CHARON_DRAIN_DIMMING));
         }
-        if (frame == CHARON_SEAL_TICK - 1)
+        if (tick == CHARON_SEAL_TICK - 1)
         {
             btPaletteBrightenSavedBattleBg(0, -CHARON_DRAIN_DIMMING / 2, -CHARON_DRAIN_DIMMING);
         }
-        if (frame == 4)
+        if (tick == 4)
         {
             sySoundPlayStub(SE_TREMOR);
         }
-        if (frame == CHARON_SEAL_TICK - 1)
+        if (tick == CHARON_SEAL_TICK - 1)
         {
             sySoundPlayStub(SE_BANE_ESCAPE);
         }
-        if (frame == 78)
+        if (tick == 78)
         {
             sySoundPlayStub(SE_GUSH);
         }
-        if (frame == CHARON_ARRIVAL_TICK - 5)
+        if (tick == CHARON_ARRIVAL_TICK - 5)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
-        if (frame == CHARON_ARRIVAL_TICK - 1)
+        if (tick == CHARON_ARRIVAL_TICK - 1)
         {
             sySoundPlayStub(SE_MONSTER_ROAR);
         }
-        if (frame == CHARON_CURSE_TICK + 6)
+        if (tick == CHARON_CURSE_TICK + 6)
         {
             sySoundPlayStub(SE_SWIRL);
         }
-        if (frame == CHARON_ORB_TICK)
+        if (tick == CHARON_ORB_TICK)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
-        if (frame == CHARON_RINGS_TICK)
+        if (tick == CHARON_RINGS_TICK)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
-        if (frame == CHARON_RINGS_TICK + 6)
+        if (tick == CHARON_RINGS_TICK + 6)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
-        if (frame == CHARON_RINGS_TICK + 10)
+        if (tick == CHARON_RINGS_TICK + 10)
         {
             sySoundPlayStub(SE_POWER_UP);
         }
-        if (frame == CHARON_DISC_SWAY_TICK)
+        if (tick == CHARON_DISC_SWAY_TICK)
         {
             sySoundPlayStub(SE_LAUNCH);
         }
-        if (frame == 0)
+        if (tick == 0)
         {
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
             REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -472,13 +476,13 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        if (frame >= CHARON_ARRIVAL_TICK && frame < CHARON_SWARM_END_TICK)
+        if (tick >= CHARON_ARRIVAL_TICK && tick < CHARON_SWARM_END_TICK)
         {
             SCALE swarmScale = CharonSwarmScale;
 
             swarmScale.y     = toFIXED(5) / 4;
             swarmScale.x     = toFIXED(5) / 4;
-            if (frame == CHARON_ARRIVAL_TICK)
+            if (tick == CHARON_ARRIVAL_TICK)
             {
                 for (i = 0; i != CHARON_SWARM; i++)
                 {
@@ -519,20 +523,20 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        sealFrame = frame - CHARON_SEAL_TICK;
-        if (sealFrame >= 0 && sealFrame < 76)
+        sealTick = tick - CHARON_SEAL_TICK;
+        if (sealTick >= 0 && sealTick < 76)
         {
             SCALE pulseScale = CharonPulseScale;
 
-            pulseScale.x = pulseScale.y = sySin(sealFrame << 7) * 2 + toFIXED(1) / 4;
+            pulseScale.x = pulseScale.y = sySin(sealTick << 7) * 2 + toFIXED(1) / 4;
             pulsePlace[3]               = 0;
             pulsePlace[1]               = toFIXED(255);
             pulsePlace[0]               = toFIXED(114);
-            // DEAD: sealFrame is never negative here; the ROM keeps the test and its other height.
-            pulsePlace[2]               = sealFrame >= 0 ? toFIXED(78) : toFIXED(100);
+            // DEAD: sealTick is never negative here; the ROM keeps the test and its other height.
+            pulsePlace[2]               = sealTick >= 0 ? toFIXED(78) : toFIXED(100);
             fdRenderApplyProjectedPlacementStub(SUMMON_SPRITES[0], pulsePlace, &pulseScale.x, 0);
         }
-        if (frame == CHARON_ARRIVAL_TICK - 1)
+        if (tick == CHARON_ARRIVAL_TICK - 1)
         {
             btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_AERIAL_VIEW_BACKDROP, 0);
             syWordsFill((Uint16 *)&BG_PLTT_COLOR(6, 0),
@@ -540,17 +544,17 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         COLOR_PAIR(RGB_WHITE));
             syWordsFill(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
-        if (frame >= CHARON_ARRIVAL_TICK && frame < CHARON_ARRIVAL_TICK + 15)
+        if (tick >= CHARON_ARRIVAL_TICK && tick < CHARON_ARRIVAL_TICK + 15)
         {
             syWordsFill(
                 canvas,
                 CANVAS_VIEW_BYTES,
-                CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST - (frame - CHARON_ARRIVAL_TICK) * 4));
+                CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST - (tick - CHARON_ARRIVAL_TICK) * 4));
         }
         // Every fourth tick the backdrop fades a step from the flash's white to its own colours,
         // and from CHARON_DUSK_TICK on toward a red dusk; the wisp darkens from white to a deep
         // red.
-        if ((frame & 3) == 0 && (frame >= CHARON_ARRIVAL_TICK && frame < CHARON_SWARM_END_TICK))
+        if ((tick & 3) == 0 && (tick >= CHARON_ARRIVAL_TICK && tick < CHARON_SWARM_END_TICK))
         {
             Uint16 *target = syResourceGetTableEntry(RESOURCE_AERIAL_VIEW_BACKDROP);
             Uint16 *color  = (Uint16 *)&BG_PLTT_COLOR(6, 0);
@@ -564,7 +568,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 Sint32 targetGreen;
                 Sint32 targetRed;
 
-                if (frame < CHARON_DUSK_TICK)
+                if (tick < CHARON_DUSK_TICK)
                 {
                     targetBlue  = RGB_BLUE(*target);
                     targetGreen = RGB_GREEN(*target);
@@ -593,7 +597,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
             for (i = 0; i != PALETTE_COLORS - 1; i++)
             {
-                Sint32 red   = RGB_LEVEL_MAX - (frame - CHARON_ARRIVAL_TICK) / 4;
+                Sint32 red   = RGB_LEVEL_MAX - (tick - CHARON_ARRIVAL_TICK) / 4;
                 Sint32 green = red;
                 Sint32 blue  = red;
 
@@ -624,7 +628,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 OBJ_PLTT_COLOR(CHARON_WISP_PALETTE, 1 + i) = RGB(red, green, blue);
             }
         }
-        if (frame >= CHARON_ARRIVAL_TICK && frame < CHARON_SWARM_END_TICK)
+        if (tick >= CHARON_ARRIVAL_TICK && tick < CHARON_SWARM_END_TICK)
         {
             Uint16 *target = syResourceGetTableEntry(RESOURCE_CRIMSON_BEAST_TILES);
             Uint16 *color  = (Uint16 *)&OBJ_PLTT_COLOR(0, 0);
@@ -644,28 +648,28 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         }
         // Charon's own colours are tinted toward violet, back, and toward red.
         tinted = 0;
-        if (frame >= CHARON_VIOLET_TICK && frame < CHARON_VIOLET_TICK + CHARON_TINT_TICKS)
+        if (tick >= CHARON_VIOLET_TICK && tick < CHARON_VIOLET_TICK + CHARON_TINT_TICKS)
         {
-            Sint32 level = (frame - CHARON_VIOLET_TICK) / 4;
+            Sint32 level = (tick - CHARON_VIOLET_TICK) / 4;
 
             tintRed      = level / 2;
             tintGreen    = 0;
             tintBlue     = level;
             tinted       = 1;
         }
-        if (frame >= CHARON_UNVIOLET_TICK && frame < CHARON_UNVIOLET_TICK + CHARON_TINT_TICKS)
+        if (tick >= CHARON_VIOLET_FADE_TICK && tick < CHARON_VIOLET_FADE_TICK + CHARON_TINT_TICKS)
         {
-            Sint32 level = (frame - CHARON_UNVIOLET_TICK) / 2;
+            Sint32 level = (tick - CHARON_VIOLET_FADE_TICK) / 2;
 
             tintRed      = 4 - level / 4;
             tintGreen    = -(level / 2);
             tintBlue     = 8 - level / 2;
             tinted       = 1;
         }
-        // DEAD: frame never reaches 412 before CHARON_TICKS; the ROM keeps the test.
-        if (frame >= CHARON_REDDEN_TICK && frame < 412)
+        // DEAD: tick never reaches 412 before CHARON_TICKS; the ROM keeps the test.
+        if (tick >= CHARON_REDDEN_TICK && tick < 412)
         {
-            tintRed   = (frame - CHARON_REDDEN_TICK) / 4;
+            tintRed   = (tick - CHARON_REDDEN_TICK) / 4;
             tintGreen = tintRed / 2 - 8;
             tintBlue  = tintRed / 8 - 4;
             tinted    = 1;
@@ -684,10 +688,10 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 OBJ_PLTT_COLOR(0, i) = RGB(red, green, blue);
             }
         }
-        // DEAD: frame never reaches 860 before CHARON_TICKS; the ROM keeps the test.
-        if (frame >= CHARON_ARRIVAL_TICK && frame < 860)
+        // DEAD: tick never reaches 860 before CHARON_TICKS; the ROM keeps the test.
+        if (tick >= CHARON_ARRIVAL_TICK && tick < 860)
         {
-            if (frame == CHARON_ARRIVAL_TICK)
+            if (tick == CHARON_ARRIVAL_TICK)
             {
                 fdSpriteDestroyStub((SPR *)SUMMON_SPRITES[0]);
                 src = (Uint8 *)syResourceGetTableEntry(RESOURCE_CRIMSON_BEAST_TILES);
@@ -749,7 +753,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 beastX = toFIXED(72);
                 beastZ = toFIXED(56);
             }
-            if (frame == CHARON_ORB_TICK - 1)
+            if (tick == CHARON_ORB_TICK - 1)
             {
                 src = (Uint8 *)syResourceGetTableEntry(RESOURCE_RED_ORB_TILES);
                 syWordsFill(
@@ -806,12 +810,12 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 objectPlace[3] = 0;
                 objectPlace[1] = toFIXED(255);
                 // Charon drifts right, rising until tick 160 and sinking slowly until 332.
-                if (frame < 160)
+                if (tick < 160)
                 {
                     beastX += toFIXED(1) / 8;
                     beastZ -= toFIXED(1) / 4;
                 }
-                else if (frame < 332)
+                else if (tick < 332)
                 {
                     beastX += toFIXED(1) / 8;
                     beastZ += toFIXED(1) / 16;
@@ -820,8 +824,11 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 {
                     beastX += toFIXED(1) / 8;
                 }
+                // DEAD: a scale of 5/4, overwritten at once by the wisp's own; the ROM keeps both
+                // stores.
                 objectScale[1] = toFIXED(5) / 4;
                 objectScale[0] = toFIXED(5) / 4;
+                // The wisp shrinks as Charon rises and grows as it sinks.
                 objectScale[0] = objectScale[1] = beastZ / 48 + toFIXED(1) / 4;
                 objectPlace[0]                  = beastX + toFIXED(64);
                 objectPlace[2]                  = toFIXED(144);
@@ -839,25 +846,25 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         SUMMON_SPRITES[i], objectPlace, objectScale, 0);
                 }
             }
-            if (frame == CHARON_CURSE_TICK)
+            if (tick == CHARON_CURSE_TICK)
             {
                 src = (Uint8 *)syResourceGetTableEntry(RESOURCE_BOLT_SHEET);
                 syWordsCopy(BG_PLTT, src, SHEET_PALETTE_BYTES);
             }
             // The curse seal falls turning onto the ground and fades; the swirl turns under it.
-            if (frame >= CHARON_CURSE_TICK && frame < CHARON_RINGS_TICK)
+            if (tick >= CHARON_CURSE_TICK && tick < CHARON_RINGS_TICK)
             {
                 void         *vertices = syHeapAllocateEWRAM(32);
                 RENDER_MODEL *model    = btRenderAllocateModelList(1);
-                Sint32        tick     = frame - CHARON_CURSE_TICK;
+                Sint32        fallTick = tick - CHARON_CURSE_TICK;
                 Sint32        shade;
                 Sint32        scale;
 
-                shade = tick * 4 + MODEL_SHADE_INVISIBLE;
-                scale = CHARON_FALL_SCALE - tick * CHARON_SCALE_STEP;
-                if (frame > CHARON_CURSE_FADE_TICK - 1)
+                shade = fallTick * 4 + MODEL_SHADE_INVISIBLE;
+                scale = CHARON_FALL_SCALE - fallTick * CHARON_SCALE_STEP;
+                if (tick > CHARON_CURSE_FADE_TICK - 1)
                 {
-                    shade = (CHARON_CURSE_FADE_TICK - frame) * 8;
+                    shade = (CHARON_CURSE_FADE_TICK - tick) * 8;
                 }
                 if (scale < CHARON_SEAL_SCALE_MIN)
                 {
@@ -876,22 +883,22 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 model->texture        = &sealTexture;
                 model->mesh           = BattleEffectLargeSquareMesh;
                 model->vertices       = vertices;
-                if (frame <= 282)
+                if (tick <= 282)
                 {
                     syInitMatrix();
                     syScale(scale * 2, scale * 2, scale * 2);
                     syTranslate(-toFIXED(16), -toFIXED(8), 0);
                     syRotX(TRIG_TURN * 7 / 8);
-                    syRotZ(DEGtoANG(90) - tick * (TRIG_TURN / 256));
-                    syRotY(-tick * (TRIG_TURN / 64));
+                    syRotZ(DEGtoANG(90) - fallTick * (TRIG_TURN / 256));
+                    syRotY(-fallTick * (TRIG_TURN / 64));
                     btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
-                if (frame > CHARON_CURSE_SWIRL_TICK - 1)
+                if (tick > CHARON_CURSE_SWIRL_TICK - 1)
                 {
-                    tick  = frame - CHARON_CURSE_SWIRL_TICK;
-                    shade = tick * 2 + MODEL_SHADE_INVISIBLE;
-                    scale = CHARON_FALL_SCALE - tick * CHARON_SWIRL_SHRINK;
+                    fallTick = tick - CHARON_CURSE_SWIRL_TICK;
+                    shade    = fallTick * 2 + MODEL_SHADE_INVISIBLE;
+                    scale    = CHARON_FALL_SCALE - fallTick * CHARON_SWIRL_SHRINK;
                     if (shade < MODEL_SHADE_INVISIBLE)
                     {
                         shade = MODEL_SHADE_INVISIBLE;
@@ -912,7 +919,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     syTranslate(-toFIXED(8), -toFIXED(8), 0);
                     syScale(scale, scale, scale);
                     syRotX(TRIG_TURN * 3 / 4);
-                    syRotY(-tick * (TRIG_TURN / 64));
+                    syRotY(-fallTick * (TRIG_TURN / 64));
                     btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
@@ -921,11 +928,11 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
             // The red orb is revealed in its sprite, two pixel pairs of every tile a tick, as its
             // colours rise from black, and it shrinks away to nothing.
-            if (frame >= CHARON_ORB_TICK && frame < CHARON_ORB_GONE_TICK)
+            if (tick >= CHARON_ORB_TICK && tick < CHARON_ORB_GONE_TICK)
             {
                 SCALE revealScale = CharonRevealScale;
 
-                if (frame < CHARON_ORB_TICK + CHARON_DISSOLVE_PAIRS / 2)
+                if (tick < CHARON_ORB_TICK + CHARON_DISSOLVE_PAIRS / 2)
                 {
                     Uint8 *low       = REVEAL_SOURCE;
                     Uint8 *high      = REVEAL_SOURCE + 1;
@@ -960,7 +967,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     }
                 }
                 revealScale.y = revealScale.x =
-                    CHARON_ORB_GONE_TICK * (toFIXED(1) / 32) - frame * (toFIXED(1) / 32);
+                    CHARON_ORB_GONE_TICK * (toFIXED(1) / 32) - tick * (toFIXED(1) / 32);
                 revealPlace[3] = 0;
                 revealPlace[1] = toFIXED(255);
                 revealPlace[0] = toFIXED(92);
@@ -998,9 +1005,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
             // A white flash; the backdrop comes back and fades toward a deeper dusk, and three
             // rings of fire spread, eight ticks apart.
-            if (frame > CHARON_RINGS_TICK - 1)
+            if (tick > CHARON_RINGS_TICK - 1)
             {
-                if (frame == CHARON_RINGS_TICK)
+                if (tick == CHARON_RINGS_TICK)
                 {
                     syWordsFill(
                         canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -1016,7 +1023,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         RESOURCE_FIRE_RING_TEXTURE, state->sheet + CHARON_ACT_PICTURES, 0, 0);
                     btGraphicsLoadGreyRamp();
                 }
-                if (frame > CHARON_RINGS_TICK + 1)
+                if (tick > CHARON_RINGS_TICK + 1)
                 {
                     Uint16 *target = syResourceGetTableEntry(RESOURCE_AERIAL_VIEW_BACKDROP);
                     Uint16 *color  = (Uint16 *)&BG_PLTT_COLOR(6, 0);
@@ -1046,7 +1053,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         *color = RGB(red, green, blue);
                     }
                 }
-                if (frame > CHARON_RINGS_TICK - 1)
+                if (tick > CHARON_RINGS_TICK - 1)
                 {
                     Sint32        k;
                     Sint32        ringTick;
@@ -1064,7 +1071,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     model->vertices           = vertices;
                     for (k = 0; k != 3; k++)
                     {
-                        ringTick = frame - CHARON_RINGS_TICK - k * 8;
+                        ringTick = tick - CHARON_RINGS_TICK - k * 8;
                         if (ringTick >= 0)
                         {
                             ringShade = ringTick * 4 - 16;
@@ -1103,25 +1110,25 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
             }
             // The orb turns magenta and swells from nothing, shaking from the disc's tick on.
-            if (frame == CHARON_MAGENTA_TICK)
+            if (tick == CHARON_MAGENTA_TICK)
             {
                 syWordsFill((Uint16 *)&OBJ_PLTT_COLOR(CHARON_ORB_PALETTE, 0),
                             CHARON_ORB_COLORS * 2,
                             COLOR_PAIR(RGB(RGB_LEVEL_MAX, 0, RGB_LEVEL_MAX)));
             }
-            if (frame >= CHARON_MAGENTA_TICK && frame < 351)
+            if (tick >= CHARON_MAGENTA_TICK && tick < 351)
             {
                 SCALE  finaleScale = CharonFinaleScale;
                 Sint32 dx          = 0;
                 Sint32 dz          = 0;
 
-                if (frame > CHARON_DISC_TICK - 1)
+                if (tick > CHARON_DISC_TICK - 1)
                 {
-                    dx = CHARON_DISC_TICK - frame;
-                    dz = (frame - CHARON_DISC_TICK) / 4;
+                    dx = CHARON_DISC_TICK - tick;
+                    dz = (tick - CHARON_DISC_TICK) / 4;
                 }
                 finaleScale.x = finaleScale.y =
-                    frame * (toFIXED(1) / 32) - CHARON_MAGENTA_TICK * (toFIXED(1) / 32);
+                    tick * (toFIXED(1) / 32) - CHARON_MAGENTA_TICK * (toFIXED(1) / 32);
                 finalePlace[3] = 0;
                 finalePlace[1] = toFIXED(255);
                 finalePlace[0] = toFIXED(dx) + toFIXED(92);
@@ -1132,7 +1139,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             // The canvas is drawn opaque in magenta: a dark disc rimmed in magenta swells, and from
             // CHARON_DISC_SWAY_TICK sways across; the backdrop flashes white twice, 19 ticks apart,
             // from ten ticks on.
-            if (frame == CHARON_DISC_TICK)
+            if (tick == CHARON_DISC_TICK)
             {
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
                 REG_BLDCNT = 0;
@@ -1155,23 +1162,22 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            if (frame > CHARON_DISC_TICK - 1)
+            if (tick > CHARON_DISC_TICK - 1)
             {
-                Sint32 radius  = (frame - (CHARON_DISC_TICK - 2)) * 4;
+                Sint32 radius  = (tick - (CHARON_DISC_TICK - 2)) * 4;
                 Sint32 centerX = CHARON_DISC_X;
 
-                if (frame >= CHARON_DISC_SWAY_TICK)
+                if (tick >= CHARON_DISC_SWAY_TICK)
                 {
-                    centerX =
-                        (FIXEDtoINT(-(sySin((frame - CHARON_DISC_SWAY_TICK) * (TRIG_TURN / 64))
-                                      * CHARON_DISC_X)))
-                        + CHARON_DISC_X;
+                    centerX = (FIXEDtoINT(-(sySin((tick - CHARON_DISC_SWAY_TICK) * (TRIG_TURN / 64))
+                                            * CHARON_DISC_X)))
+                            + CHARON_DISC_X;
                 }
-                if (frame == 360)
+                if (tick == 360)
                 {
                     state->transferMode = CANVAS_COPY;
                 }
-                if (frame <= 371)
+                if (tick <= 371)
                 {
                     btEffectDrawShadedDiscQuarter(
                         state->sheet + CHARON_ACT_PICTURES, radius, toFIXED(1));
@@ -1189,15 +1195,15 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
             for (j = 0; j != 2; j++)
             {
-                Sint32 flashFrame = frame - (CHARON_DISC_TICK + 10) - j * 19;
+                Sint32 flashTick = tick - (CHARON_DISC_TICK + 10) - j * 19;
 
-                if (flashFrame == 0)
+                if (flashTick == 0)
                 {
                     syWordsFill((Uint16 *)&BG_PLTT_COLOR(6, 0),
                                 BATTLE_BACKGROUND_COLORS * 2,
                                 COLOR_PAIR(RGB_WHITE));
                 }
-                if (flashFrame >= 0 && flashFrame < 160)
+                if (flashTick >= 0 && flashTick < 160)
                 {
                     Uint16 *target = syResourceGetTableEntry(RESOURCE_AERIAL_VIEW_BACKDROP);
                     Uint16 *color  = (Uint16 *)&BG_PLTT_COLOR(6, 0);
@@ -1211,7 +1217,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         Sint32 targetGreen;
                         Sint32 targetRed;
 
-                        if (flashFrame < 8)
+                        if (flashTick < 8)
                         {
                             targetBlue  = RGB_BLUE(*target);
                             targetGreen = RGB_GREEN(*target);
@@ -1242,9 +1248,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
         }
         // As the seal is stamped a ring of motes spreads from it, darker as it grows.
-        if (sealFrame >= 0 && sealFrame < 24)
+        if (sealTick >= 0 && sealTick < 24)
         {
-            Sint32 radius = frame * 2 - 104;
+            Sint32 radius = tick * 2 - 104;
             Sint32 shade  = (radius - 10) / 6;
             Sint32 x;
             Sint32 y;
@@ -1272,7 +1278,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
         }
         // Before Charon comes the backdrop's green drains away, then its red.
-        if (frame >= CHARON_GREEN_DRAIN_TICK && frame < CHARON_ARRIVAL_TICK)
+        if (tick >= CHARON_GREEN_DRAIN_TICK && tick < CHARON_ARRIVAL_TICK)
         {
             Uint16 *color;
 
@@ -1317,9 +1323,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         }
         // The rune seal is stamped into the battle background's own tiles, on the ground, and its
         // colours pulse for 32 ticks.
-        if (sealFrame >= 0 && sealFrame < 36)
+        if (sealTick >= 0 && sealTick < 36)
         {
-            if (frame == CHARON_SEAL_TICK)
+            if (tick == CHARON_SEAL_TICK)
             {
                 Sint32 x;
                 Sint32 y;
@@ -1335,35 +1341,35 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                         Uint16 *dest =
                             (Uint16 *)(CHARON_SEAL_TILES
                                        + ((((y / 8) * 32 + x / 8) * 8 + (y & 7)) * 8 + (x & 7)));
-                        Uint8 hi = *dest >> 8;
-                        Uint8 lo = *dest;
+                        Uint8 right = *dest >> 8;
+                        Uint8 left  = *dest;
 
                         if (state->sheet[CHARON_RUNE_SEAL + y * RUNE_SEAL_WIDTH + x + 1] != 0)
                         {
-                            hi = state->sheet[CHARON_RUNE_SEAL + y * RUNE_SEAL_WIDTH + x + 1]
-                               + CHARON_SEAL_COLOR;
+                            right = state->sheet[CHARON_RUNE_SEAL + y * RUNE_SEAL_WIDTH + x + 1]
+                                  + CHARON_SEAL_COLOR;
                         }
                         if (state->sheet[CHARON_RUNE_SEAL + y * RUNE_SEAL_WIDTH + x] != 0)
                         {
-                            lo = state->sheet[CHARON_RUNE_SEAL + y * RUNE_SEAL_WIDTH + x]
-                               + CHARON_SEAL_COLOR;
+                            left = state->sheet[CHARON_RUNE_SEAL + y * RUNE_SEAL_WIDTH + x]
+                                 + CHARON_SEAL_COLOR;
                         }
-                        *dest = (hi << 8) | lo;
+                        *dest = (right << 8) | left;
                     }
                 }
             }
-            if (frame < CHARON_SEAL_TICK + 32)
+            if (tick < CHARON_SEAL_TICK + 32)
             {
                 Uint16 *color = syResourceGetTableEntry(RESOURCE_RUNE_SEAL_SHEET);
                 Uint16 *entry = (Uint16 *)&BG_PLTT_COLOR(CHARON_SEAL_PALETTE, 0);
 
                 for (i = 0; i != PALETTE_COLORS; i++, color++, entry++)
                 {
-                    Sint32 add = (FIXEDtoINT(syCos(sealFrame << 9) * CHARON_SEAL_GLOW_PULSE))
-                               + CHARON_SEAL_GLOW;
-                    Sint32 red   = RGB_RED(*color) + add;
-                    Sint32 green = RGB_GREEN(*color) + add;
-                    Sint32 blue  = RGB_BLUE(*color) + add;
+                    Sint32 glow = (FIXEDtoINT(syCos(sealTick << 9) * CHARON_SEAL_GLOW_PULSE))
+                                + CHARON_SEAL_GLOW;
+                    Sint32 red   = RGB_RED(*color) + glow;
+                    Sint32 green = RGB_GREEN(*color) + glow;
+                    Sint32 blue  = RGB_BLUE(*color) + glow;
 
                     COLOR_LEVELS_CAP(red, green, blue);
                     *entry = RGB(red, green, blue);
@@ -1371,18 +1377,18 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             }
         }
         // The canvas flashes as the seal comes: half bright, then white.
-        if (frame == CHARON_SEAL_TICK - 2)
+        if (tick == CHARON_SEAL_TICK - 2)
         {
             syWordsFill(
                 canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD((CANVAS_LEVEL_BRIGHTEST + 1) / 2));
         }
-        if (frame == CHARON_SEAL_TICK - 1)
+        if (tick == CHARON_SEAL_TICK - 1)
         {
             syWordsFill(canvas, CANVAS_VIEW_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         // Until Charon comes the swirl turns on the ground, a second inside it the other way; from
         // the seal on, the charm ring and a smaller one inside it turn with them.
-        if (frame < CHARON_ARRIVAL_TICK)
+        if (tick < CHARON_ARRIVAL_TICK)
         {
             Sint32        risingScale;
             Sint32        shade;
@@ -1394,12 +1400,12 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             RENDER_MODEL *model    = btRenderAllocateModelList(1);
 
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-            twice       = frame * 2;
-            quarter     = frame * (CHARON_SCALE_STEP / 4);
+            twice       = tick * 2;
+            quarter     = tick * (CHARON_SCALE_STEP / 4);
             shade       = twice + MODEL_SHADE_INVISIBLE;
             base        = quarter * 4;
             risingScale = CHARON_SWIRL_SCALE - base;
-            if (frame >= CHARON_SEAL_TICK)
+            if (tick >= CHARON_SEAL_TICK)
             {
                 risingScale = base + rise;
             }
@@ -1407,9 +1413,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             {
                 shade = -8;
             }
-            if (frame > CHARON_SWIRL_FADE_TICK - 1)
+            if (tick > CHARON_SWIRL_FADE_TICK - 1)
             {
-                shade        = 184 - frame * 2;
+                shade        = 184 - tick * 2;
                 model->shade = shade;
             }
             swirlTexture.logWidth  = 6;
@@ -1426,20 +1432,20 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 syTranslate(toFIXED(4), 0, 0);
                 syScale(risingScale, risingScale, risingScale);
                 syRotX(DEGtoANG(45));
-                if (frame >= CHARON_SEAL_TICK)
+                if (tick >= CHARON_SEAL_TICK)
                 {
-                    syRotY(frame * (TRIG_TURN / 64));
+                    syRotY(tick * (TRIG_TURN / 64));
                 }
                 else
                 {
-                    syRotY(-frame * (TRIG_TURN / 64));
+                    syRotY(-tick * (TRIG_TURN / 64));
                 }
                 btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
-            if (frame > CHARON_SWIRL_FADE_TICK - 1)
+            if (tick > CHARON_SWIRL_FADE_TICK - 1)
             {
-                shade        = 568 - frame * 6;
+                shade        = 568 - tick * 6;
                 model->shade = shade;
             }
             if (shade > CHARON_SWIRL_SHADE_MIN)
@@ -1448,13 +1454,13 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 syTranslate(toFIXED(4), -toFIXED(16), 0);
                 syMatrixScaleUniform(-CHARON_INNER_SWIRL_SCALE);
                 syRotX(DEGtoANG(45));
-                syRotY(-frame * (TRIG_TURN / 128));
+                syRotY(-tick * (TRIG_TURN / 128));
                 btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
-            if (frame >= CHARON_SEAL_TICK)
+            if (tick >= CHARON_SEAL_TICK)
             {
-                Sint32 ringShade    = frame * 2 - 208;
+                Sint32 ringShade    = tick * 2 - 208;
 
                 swirlTexture.pixels = state->sheet + CHARON_ACT_PICTURES;
                 if (ringShade >= MODEL_SHADE_INVISIBLE / 2)
@@ -1466,24 +1472,24 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 syTranslate(toFIXED(2), -toFIXED(32), 0);
                 syMatrixScaleUniform(CHARON_CHARM_RING_SCALE);
                 syRotX(DEGtoANG(45));
-                syRotY(frame * (TRIG_TURN / 64));
+                syRotY(tick * (TRIG_TURN / 64));
                 btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
                 // FAKEMATCH(dead): twice raised to tick though nothing reads
                 // * it again.
-                if (frame > twice)
+                if (tick > twice)
                 {
-                    twice = frame;
+                    twice = tick;
                 }
                 // DEAD: the swirls' test of their shade, made of tick, which is never that low; the
                 // ROM keeps the test.
-                if (frame > CHARON_SWIRL_SHADE_MIN)
+                if (tick > CHARON_SWIRL_SHADE_MIN)
                 {
                     syInitMatrix();
                     syTranslate(toFIXED(2), -toFIXED(48), 0);
                     syMatrixScaleUniform(-CHARON_INNER_RING_SCALE);
                     syRotX(DEGtoANG(45));
-                    syRotY(-frame * (TRIG_TURN / 64));
+                    syRotY(-tick * (TRIG_TURN / 64));
                     btRenderTransformVertices(BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
@@ -1501,7 +1507,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     }
 
     sySoundPlayStub(SE_WAVE);
-    if (frame < CHARON_ARRIVAL_TICK)
+    if (tick < CHARON_ARRIVAL_TICK)
     {
         fdSpriteDestroyStub((SPR *)SUMMON_SPRITES[0]);
     }
@@ -1526,9 +1532,10 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     IWRAM_FILL_WORDS((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES, 0);
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     camera                 = RamHeapSlots->cameraState;
-    shake                  = 0;
+    shadowEdge             = 0;
+    // The camera faces straight ahead (shadowEdge's 0) until tick 121 of the attack.
     savedYaw               = camera->yaw;
-    camera->yaw            = shake;
+    camera->yaw            = shadowEdge;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 4);
@@ -1558,10 +1565,10 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
     }
     args->targets[args->targetCount] = BATTLE_UNIT_LIST_END;
     btActorSpawnObjectsForListStub(args->targets, 0);
-    btEffectDrawShadedDiscQuarter(state->sheet, CHARON_COLUMN_END, toFIXED(1));
+    btEffectDrawShadedDiscQuarter(state->sheet, CHARON_SHADOW_EDGE, toFIXED(1));
     btEffectDrawShadedDiscQuarter(
-        state->sheet + CHARON_ACT_PICTURES, CHARON_DROP_RADIUS, toFIXED(1));
-    syWordsFill(state->sheet + CHARON_BRIGHT_BLOCK,
+        state->sheet + CHARON_ACT_PICTURES, CHARON_BUBBLE_RADIUS, toFIXED(1));
+    syWordsFill(state->sheet + CHARON_SHADOW_BLOCK,
                 CHARON_TEXTURE_BYTES,
                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
     btResourceLoadAndDecompress(RESOURCE_GLOW_RING_TEXTURE, state->sheet + CHARON_GLOW_RING, 0, 0);
@@ -1588,9 +1595,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         }
     }
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
-    for (i = 0; i != CHARON_DROP_SLOTS; i++)
+    for (i = 0; i != CHARON_BUBBLE_SLOTS; i++)
     {
-        DROPS[i].variant = -i;
+        BUBBLES[i].variant = -i;
     }
     EFFECT_FREE_PARTICLES(i, CHARON_PARTICLES, CHARON_MOTE_COUNT + CHARON_BURST_COUNT);
     for (i = 0; i != args->targetCount; i++)
@@ -1602,20 +1609,20 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         HOMES[i].z   = actor->z.fixed;
     }
 
-    width   = CHARON_COLUMN_END;
+    width   = CHARON_SHADOW_EDGE;
     dimming = CHARON_FLASH_DIMMING;
-    frame   = 0;
+    tick    = 0;
     do
     {
-        if ((PerWork.repeat & (KEY_A | KEY_B)) && frame < 120)
+        if ((PerWork.repeat & (KEY_A | KEY_B)) && tick < 120)
         {
-            frame = 120;
+            tick = 120;
         }
-        if (frame == 0)
+        if (tick == 0)
         {
             sySoundPlayStub(SE_WAVE);
-            WAVE_RADIUS = 160;
-            shake       = 0;
+            SHADOW_RADIUS = 160;
+            shadowEdge    = 0;
             for (i = 0; i != args->targetCount; i++)
             {
                 CURSES[i].variant = -1;
@@ -1632,7 +1639,7 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 actor->gravity = 0;
             }
         }
-        if (frame == 120)
+        if (tick == 120)
         {
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
             // The battle's own background comes back as dark as a canvas effect's fade leaves it.
@@ -1648,15 +1655,15 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 actor->gravity = 0;
             }
         }
-        if (frame == 160)
+        if (tick == 160)
         {
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }
-        // At tick 140 the curse breaks in a white flash: flash bursts and sparks fly from the
-        // middle, and the targets are thrown up.
-        if (frame >= 140)
+        // At tick 140 the shadow bursts: the canvas goes black, flash bursts and sparks fly from
+        // the middle, and the targets are thrown up, flashing white.
+        if (tick >= 140)
         {
-            if (frame == 140)
+            if (tick == 140)
             {
                 for (i = 0; i != CHARON_BURST_COUNT; i++)
                 {
@@ -1708,66 +1715,66 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
             blitters[0] = (RamHeapSlots->ramCode);
             for (i = 0; i != CHARON_BURSTS_DRAWN; i++)
             {
-                PARTICLE *p = &CHARON_BURSTS[i];
+                PARTICLE *burst = &CHARON_BURSTS[i];
 
-                if (p->variant >= 0 && p->variant < CHARON_BURST_TICKS)
+                if (burst->variant >= 0 && burst->variant < CHARON_BURST_TICKS)
                 {
-                    Sint32 row  = (p->variant / 4) * PICTURE_BYTES(FLASH_BURST);
+                    Sint32 row  = (burst->variant / 4) * PICTURE_BYTES(FLASH_BURST);
                     Uint8 *buf  = BURST_PICTURES;
-                    Sint32 x    = (FIXEDtoINT(p->x)) - FLASH_BURST_WIDTH / 2;
+                    Sint32 x    = (FIXEDtoINT(burst->x)) - FLASH_BURST_WIDTH / 2;
 
                     row        += (Sint32)buf;
                     buf         = (Uint8 *)row;
                     blitters[0](canvas,
                                 buf,
                                 x,
-                                (FIXEDtoINT(p->y)) - FLASH_BURST_HEIGHT / 2,
+                                (FIXEDtoINT(burst->y)) - FLASH_BURST_HEIGHT / 2,
                                 FLASH_BURST_WIDTH,
                                 FLASH_BURST_HEIGHT);
-                    btParticleAdvanceWithGravity2D(p, 60, -toFIXED(1) / 8);
+                    btParticleAdvanceWithGravity2D(burst, 60, -toFIXED(1) / 8);
                 }
-                p->variant++;
+                burst->variant++;
             }
             for (i = 0; i != CHARON_SPARK_COUNT; i++)
             {
-                PARTICLE *p = &CHARON_SPARKS[i];
+                PARTICLE *spark = &CHARON_SPARKS[i];
 
-                if (p->variant >= 0)
+                if (spark->variant >= 0)
                 {
-                    Sint32 size = (p->variant >> 3) + 2;
+                    Sint32 size = (spark->variant >> 3) + 2;
                     Sint32 k;
 
                     for (k = 0; k != 4; k++)
                     {
                         blitters[0](canvas,
                                     motePictures + BattleEffectMotePictures[size - 1],
-                                    (FIXEDtoINT(p->x)) - size / 2,
-                                    (FIXEDtoINT(p->y)) - size,
+                                    (FIXEDtoINT(spark->x)) - size / 2,
+                                    (FIXEDtoINT(spark->y)) - size,
                                     size,
                                     size * 2);
-                        btParticleAdvanceWithGravity2D(p, 63, 0);
-                        if (p->y > toFIXED(112))
+                        btParticleAdvanceWithGravity2D(spark, 63, 0);
+                        if (spark->y > toFIXED(112))
                         {
-                            p->velocityY = -p->velocityY;
+                            spark->velocityY = -spark->velocityY;
                         }
                     }
-                    p->variant--;
+                    spark->variant--;
                 }
             }
             syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         }
         // The backdrop flashes white three times as the targets are drawn in.
-        if (frame < 120)
+        if (tick < 120)
         {
             for (i = 0; i != CHARON_FLASHES; i++)
             {
-                if (frame == CharonFlashTicks[i])
+                if (tick == CharonFlashTicks[i])
                 {
                     syWordsFill((Uint16 *)&BG_PLTT_COLOR(6, 0),
                                 BATTLE_BACKGROUND_COLORS * 2,
                                 COLOR_PAIR(RGB_WHITE));
                 }
-                if (frame >= CharonFlashTicks[i] + 1 && frame < CharonFlashTicks[i] + 16)
+                if (tick >= CharonFlashTicks[i] + 1 && tick < CharonFlashTicks[i] + 16)
                 {
                     Uint16 *target = RamHeapSlots->battleState->palette;
                     Uint16 *color  = (Uint16 *)&BG_PLTT_COLOR(6, 0);
@@ -1812,20 +1819,20 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        if (frame > 120)
+        if (tick > 120)
         {
-            if (frame == 121)
+            if (tick == 121)
             {
                 BgScrollWork[1].x    = savedScrollX;
                 backgroundView->busy = 0;
                 camera->yaw          = savedYaw;
             }
-            if (frame < 148)
+            if (tick < 148)
             {
-                Sint32 step = 8 - (frame - 120) / 6;
-                Sint32 wave = WAVE_RADIUS;
+                Sint32 step   = 8 - (tick - 120) / 6;
+                Sint32 wave   = SHADOW_RADIUS;
 
-                WAVE_RADIUS = wave - step;
+                SHADOW_RADIUS = wave - step;
                 if (wave > 0)
                 {
                     btEffectDrawShadedDiscQuarter(state->sheet, wave, toFIXED(1));
@@ -1835,23 +1842,24 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         }
         else
         {
-            if (frame >= 4 && frame < 26)
+            // The shadow draws back to the right from tick 4, and sweeps back from tick 108.
+            if (tick >= 4 && tick < 26)
             {
-                shake += 4;
+                shadowEdge += 4;
             }
-            if (frame > 107)
+            if (tick > 107)
             {
-                shake -= 8;
-                if (shake < 0)
+                shadowEdge -= 8;
+                if (shadowEdge < 0)
                 {
-                    shake = 0;
+                    shadowEdge = 0;
                 }
             }
             for (i = 0; i != args->targetCount; i++)
             {
                 ACTOR    *actor  = btObjectGetStub(args->targets[i])->object;
                 PARTICLE *curse  = &CURSES[i];
-                Sint32    landed = 0;
+                Sint32    caught = 0;
 
                 if (actor->y.fixed < toFIXED(100))
                 {
@@ -1867,9 +1875,9 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     {
                         if (actor->x.fixed > toFIXED(48))
                         {
-                            landed = 1;
+                            caught = 1;
                         }
-                        if (landed == 1)
+                        if (caught == 1)
                         {
                             curse->variant = 0;
                             btEffectPosProjectScaledBattler(args->targets[i], curse);
@@ -1878,16 +1886,16 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                             {
                                 Sint32    angle = syRandom() & (TRIG_TURN / 2 - 1);
                                 Sint32    speed;
-                                PARTICLE *p  = &CHARON_PARTICLES[i * CHARON_CURSE_MOTES + j];
+                                PARTICLE *mote  = &CHARON_PARTICLES[i * CHARON_CURSE_MOTES + j];
 
-                                speed        = (syRandom() & 255) + 256;
+                                speed           = (syRandom() & 255) + 256;
 
                                 // The canvas is half the screen's width.
-                                p->x         = curse->x * (toFIXED(1) / 2);
-                                p->y         = toFIXED(curse->y);
-                                p->velocityX = -(sySin(angle) * speed) >> 7;
-                                p->velocityY = (syCos(angle) * speed) >> 6;
-                                p->variant   = (syRandom() & 15) + 16;
+                                mote->x         = curse->x * (toFIXED(1) / 2);
+                                mote->y         = toFIXED(curse->y);
+                                mote->velocityX = -(sySin(angle) * speed) >> 7;
+                                mote->velocityY = (syCos(angle) * speed) >> 6;
+                                mote->variant   = (syRandom() & 15) + 16;
                             }
                         }
                     }
@@ -1896,11 +1904,11 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 {
                     btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 32);
                 }
-                // FAKEMATCH(dead): landed set to 2 though nothing reads it
+                // FAKEMATCH(dead): caught set to 2 though nothing reads it
                 // * again.
                 if (actor == 0)
                 {
-                    landed = 2;
+                    caught = 2;
                 }
                 if (curse->variant == 6)
                 {
@@ -1911,90 +1919,90 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                     SET_ACTOR_POSITION(actor, 0, toFIXED(148), 0);
                 }
             }
-            if (frame >= 0)
+            if (tick >= 0)
             {
                 BgScrollWork[1].x -= 12;
                 EFFECT_LOAD_BLITTER(
                     HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y, BLITTER_MAX);
                 {
-                    PARTICLE *column;
+                    PARTICLE *band;
                     Sint32    x;
                     Sint32    y;
-                    Sint32    y2;
+                    Sint32    lastEndY;
+
+                    // The shadow's edge slants right down the screen, 8 pixels a band, each band
+                    // wavering on a sine. The last band's rounded end is drawn the other way up,
+                    // from y 64, under the third's.
                     for (i        = 0,
-                        y2        = -26,
+                        lastEndY  = -26,
                         y         = 0,
-                        x         = shake,
-                        phase     = frame * (TRIG_TURN / 64),
-                        column    = COLUMNS,
+                        x         = shadowEdge,
+                        phase     = tick * (TRIG_TURN / 64),
+                        band      = SHADOW_BANDS,
                         halfWidth = width / 2;
-                         i != CHARON_COLUMNS;
-                         y2   += CHARON_COLUMN_HEIGHT,
-                        y     += CHARON_COLUMN_HEIGHT,
-                        x     += 8,
-                        phase += DEGtoANG(45),
-                        column++,
+                         i != CHARON_SHADOW_BANDS;
+                         lastEndY += CHARON_SHADOW_BAND_HEIGHT,
+                        y         += CHARON_SHADOW_BAND_HEIGHT,
+                        x         += 8,
+                        phase     += DEGtoANG(45),
+                        band++,
                         i++)
                     {
-                        column->x = x + (FIXEDtoINT(sySin(phase) * 4));
-                        column->y = y;
-                        if (i == 3)
+                        band->x = x + (FIXEDtoINT(sySin(phase) * 4));
+                        band->y = y;
+                        if (i == CHARON_SHADOW_BANDS - 1)
                         {
-                            column->x -= 8;
-                            column->y  = y2;
+                            band->x -= 8;
+                            band->y  = lastEndY;
                             syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                             EFFECT_LOAD_BLITTER(
                                 HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
                         }
-                        (RamHeapSlots->ramCode)(canvas,
-                                                state->sheet,
-                                                column->x - halfWidth,
-                                                column->y,
-                                                halfWidth,
-                                                width);
+                        (RamHeapSlots->ramCode)(
+                            canvas, state->sheet, band->x - halfWidth, band->y, halfWidth, width);
                     }
                 }
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-                for (i = 0; i != CHARON_DROPS; i++)
+                for (i = 0; i != CHARON_BUBBLES; i++)
                 {
-                    PARTICLE *drop = &DROPS[i];
+                    PARTICLE *bubble = &BUBBLES[i];
 
-                    if (++drop->variant == 4)
+                    if (++bubble->variant == 4)
                     {
-                        drop->variant = 0;
+                        bubble->variant = 0;
                     }
-                    if (drop->variant == 0)
+                    if (bubble->variant == 0)
                     {
-                        drop->x         = toFIXED(syRandom() % 24 + shake - i * 2);
-                        drop->y         = toFIXED(80) + i * toFIXED(3);
-                        drop->velocityX = -(syRandom() & TRIG_ANGLE_MASK) - toFIXED(0.25);
-                        drop->velocityY = -toFIXED(1);
+                        bubble->x         = toFIXED(syRandom() % 24 + shadowEdge - i * 2);
+                        bubble->y         = toFIXED(80) + i * toFIXED(3);
+                        bubble->velocityX = -(syRandom() & TRIG_ANGLE_MASK) - toFIXED(0.25);
+                        bubble->velocityY = -toFIXED(1);
                     }
-                    if (drop->variant >= 0)
+                    if (bubble->variant >= 0)
                     {
                         btCanvasBlitMirroredQuarters(state->sheet + CHARON_ACT_PICTURES,
-                                                     FIXEDtoINT(drop->x),
-                                                     FIXEDtoINT(drop->y),
-                                                     CHARON_DROP_RADIUS);
-                        drop->x += drop->velocityX;
-                        drop->y += drop->velocityY;
+                                                     FIXEDtoINT(bubble->x),
+                                                     FIXEDtoINT(bubble->y),
+                                                     CHARON_BUBBLE_RADIUS);
+                        bubble->x += bubble->velocityX;
+                        bubble->y += bubble->velocityY;
                     }
                 }
                 EFFECT_LOAD_BLITTER(
                     HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP, BLITTER_MAX);
                 blitters[0] = (RamHeapSlots->ramCode);
-                for (i = 0; i != CHARON_COLUMNS; i++)
+                for (i = 0; i != CHARON_SHADOW_BANDS; i++)
                 {
-                    Sint32 width = 120 - COLUMNS[i].x;
+                    Sint32 length = 120 - SHADOW_BANDS[i].x;
 
-                    if (width > 0)
+                    if (length > 0)
                     {
                         blitters[0](canvas,
-                                    state->sheet + CHARON_BRIGHT_BLOCK,
-                                    COLUMNS[i].x,
-                                    i * CHARON_COLUMN_HEIGHT,
-                                    width,
-                                    CHARON_COLUMN_HEIGHT);
+                                    state->sheet + CHARON_SHADOW_BLOCK,
+                                    SHADOW_BANDS[i].x,
+                                    i * CHARON_SHADOW_BAND_HEIGHT,
+                                    length,
+                                    CHARON_SHADOW_BAND_HEIGHT);
                     }
                 }
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
@@ -2003,20 +2011,20 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
                 blitters[0] = (RamHeapSlots->ramCode);
                 for (i = 0; i != CHARON_MOTE_COUNT; i++)
                 {
-                    PARTICLE *p = &CHARON_PARTICLES[i];
+                    PARTICLE *mote = &CHARON_PARTICLES[i];
 
-                    if (p->variant >= 0)
+                    if (mote->variant >= 0)
                     {
-                        Sint32 size = (p->variant >> 3) + 2;
+                        Sint32 size = (mote->variant >> 3) + 2;
 
                         blitters[0](canvas,
                                     motePictures + BattleEffectMotePictures[size - 1],
-                                    (FIXEDtoINT(p->x)) - size / 2,
-                                    (FIXEDtoINT(p->y)) - size,
+                                    (FIXEDtoINT(mote->x)) - size / 2,
+                                    (FIXEDtoINT(mote->y)) - size,
                                     size,
                                     size * 2);
-                        btParticleAdvanceWithGravity2D(p, 60, 0);
-                        p->variant--;
+                        btParticleAdvanceWithGravity2D(mote, 60, 0);
+                        mote->variant--;
                     }
                 }
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
@@ -2063,8 +2071,8 @@ void btEffectRunCharon(BATTLE_EFFECT_PARM *args)
         btEffectCountDownBattlerTints();
         state->transferPending = 1;
         sySynch(1);
-        frame++;
-    } while (frame != CHARON_ATTACK_TICKS);
+        tick++;
+    } while (tick != CHARON_ATTACK_TICKS);
     // DEAD: an empty loop over the targets; the ROM keeps its count and test.
     for (i = 0; i != args->targetCount; i++)
     {
@@ -2117,9 +2125,9 @@ void btRenderBuildQuadStrip(STRIP_QUAD *quad, Sint32 width, Sint32 height, Sint3
 #undef REVEAL_SOURCE
 #undef ORB_PICTURE
 #undef CHARON_SEAL_TILES
-#undef DROPS
+#undef BUBBLES
 #undef CURSES
 #undef HOMES
-#undef COLUMNS
-#undef WAVE_RADIUS
+#undef SHADOW_BANDS
+#undef SHADOW_RADIUS
 #undef SUMMON_SPRITES

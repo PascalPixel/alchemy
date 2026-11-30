@@ -6,11 +6,11 @@
 // rope in the village's south west corner with Lash and jumps along the painted poles
 // (scKibomboJumpForward) to the grounds. There Akafubu offers the Black Crystal, the jewel Piers
 // calls his black orb, to the Great Gabomba (scKibomboCeremonyStarts to scKibomboCeremonyEnds),
-// and Piers, come to take his orb back, joins
-// the party once Move drops a pillar for him (scKibomboPiersJoinsParty). The path east of the
-// statue ends at four marks on the ground; digging them shows the party that the patch it passed
-// covers a vent into the statue (scKibomboDeadEndByTheStatue, scKibomboScoopVent). The villagers'
-// talk changes once Akafubu is the witch doctor (scKibomboTalkPathToPeace).
+// and Piers, come to take his orb back, joins the party once Move drops a pillar for him
+// (scKibomboPiersJoinsParty). The path east of the statue ends at four marks on the ground; digging
+// them shows the party that the patch it passed covers a vent into the statue
+// (scKibomboDeadEndByTheStatue, scKibomboScoopVent). The villagers' talk changes once Akafubu is
+// the witch doctor (scKibomboTalkPathToPeace).
 
 #include "graphics/palette_buffers.h"
 #include "game/system_call.h"
@@ -2374,13 +2374,26 @@ void scKibomboAkafubuCastsOnCrystal(void)
     fdPsynergyEnd();
 }
 
+// The stages of a spark that circles Akafubu as he chants.
+enum
+{
+    SPARK_SWELLING,  // spins as it grows to one and a half times its size
+    SPARK_LAST_TURN, // spins once more, then shimmers
+    SPARK_RISING,    // rises 4 pixels a tick
+    SPARK_SPREADING, // its circle widens to 40 pixels
+    SPARK_HOLDING,   // circles for 10 ticks
+    SPARK_CLOSING,   // its circle narrows to nothing as it rises a little more
+    SPARK_SHRINKING, // spins as it shrinks away
+    SPARK_GONE       // released
+};
+
 // A spark's update while Akafubu casts on the crystal: it circles its center at its radius,
 // wobbling in and out, and rises.
 void scKibomboSpinSpark(FIELD_OBJECT *object)
 {
     FIXED   wobble = 0;
     Uint8  *timer  = &object->actor.sceneByte;
-    Sint16 *action;
+    Sint16 *orbit;
     Uint8  *stage;
     VECTOR3 center;
     Sint32  radius;
@@ -2389,13 +2402,13 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
 
     if (*timer != 0)
         wobble = sySin((object->actor.timer + (Sint16)object->actor.userValue) * 9 << 9) * 6;
-    action   = &object->actor.timer;
+    orbit    = &object->actor.timer;
     center.x = object->actor.targetX;
     center.y = object->actor.targetY;
     center.z = object->actor.targetZ;
     radius   = object->actor.sceneWord;
     spin     = (Sint16)object->actor.userValue;
-    turn     = *action;
+    turn     = *orbit;
     syVectorAddPolarOffset(toFIXED(radius) + wobble, turn * (TRIG_TURN * 3 / 256) + spin, &center);
     object->actor.x.fixed = center.x;
     object->actor.y.fixed = center.y;
@@ -2403,8 +2416,8 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
     stage                 = &object->actor.sceneCount;
     switch (*stage)
     {
-        case 0:
-            *action                                       += 4;
+        case SPARK_SWELLING:
+            *orbit                                        += 4;
             object->actor.sceneWord                        = 1;
             ((FIELD_SPR *)object->actor.sprite)->rotation += TRIG_TURN / 16;
             object->actor.scaleX                          += toFIXED(0.025);
@@ -2412,50 +2425,50 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
             if (object->actor.scaleX > toFIXED(3) / 2
                 && ((FIELD_SPR *)object->actor.sprite)->rotation == 0)
             {
-                *stage = 1;
+                *stage = SPARK_LAST_TURN;
                 *timer = 1;
             }
             break;
-        case 1:
-            *action                                       += 4;
+        case SPARK_LAST_TURN:
+            *orbit                                        += 4;
             ((FIELD_SPR *)object->actor.sprite)->rotation += TRIG_TURN / 16;
             if (((FIELD_SPR *)object->actor.sprite)->rotation == 0 && --*timer == 0)
             {
                 sySoundPlay(SE_SHIMMER);
-                *stage = 2;
+                *stage = SPARK_RISING;
             }
             break;
-        case 2:
-            *action               += 1;
+        case SPARK_RISING:
+            *orbit                += 1;
             object->actor.targetY += toFIXED(4);
             if (object->actor.targetY > toFIXED(100))
-                *stage = 3;
+                *stage = SPARK_SPREADING;
             break;
-        case 3:
-            *action                 += 1;
+        case SPARK_SPREADING:
+            *orbit                  += 1;
             object->actor.sceneWord += 2;
             *timer                   = 10;
             if (object->actor.sceneWord > 40)
-                *stage = 4;
+                *stage = SPARK_HOLDING;
             break;
-        case 4:
-            *action += 1;
+        case SPARK_HOLDING:
+            *orbit += 1;
             if (--*timer == 0)
-                *stage = 5;
+                *stage = SPARK_CLOSING;
             break;
-        case 5:
-            *action                 += 1;
+        case SPARK_CLOSING:
+            *orbit                  += 1;
             object->actor.sceneWord -= 2;
             if (object->actor.targetY < toFIXED(136))
                 object->actor.targetY += toFIXED(2);
             if (object->actor.sceneWord <= 1)
             {
                 object->actor.sceneWord = 0;
-                *stage                  = 6;
+                *stage                  = SPARK_SHRINKING;
             }
             break;
-        case 6:
-            *action                                       += 4;
+        case SPARK_SHRINKING:
+            *orbit                                        += 4;
             ((FIELD_SPR *)object->actor.sprite)->rotation += TRIG_TURN / 16;
             object->actor.scaleX                          += -toFIXED(1) / 16;
             object->actor.scaleY                          += -toFIXED(1) / 16;
@@ -2463,10 +2476,10 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
             {
                 object->actor.targetX = 100;
                 object->actor.targetZ = 100;
-                *stage                = 7;
+                *stage                = SPARK_GONE;
             }
             break;
-        case 7:
+        case SPARK_GONE:
             syVRAMCacheFreeEntry(((FIELD_SPR *)object->actor.sprite)->slot);
             fdActorRelease(&object->actor);
             break;
@@ -2516,7 +2529,7 @@ void scKibomboAkafubuChants(void)
             spark->timer      = 0;
             spark->sceneWord  = 0;
             spark->userValue  = angle / 360;
-            spark->sceneCount = 0;
+            spark->sceneCount = SPARK_SWELLING;
             spark->targetX    = center->x.fixed;
             spark->targetY    = center->y.fixed + toFIXED(24);
             spark->targetZ    = center->z.fixed;
@@ -2654,7 +2667,7 @@ void scKibomboStopFireFlicker(void)
 
 // Felix walks off the village or the statue's grounds by one of their ways out on the ceremony
 // night: the village's south edge to the world map, its north and north-west paths up to the
-// statue's grounds, or the grounds' south and south-west paths back down. The torches stop
+// statue's grounds, or the grounds' south and south-west paths back down. The fires stop
 // flickering, the exit sound plays and the screen closes.
 void scKibomboLeaveRoom(void)
 {
@@ -2671,7 +2684,7 @@ void scKibomboLeaveRoom(void)
 }
 
 // Felix walks into the Gabomba Statue's mouth on the statue's grounds, metatile (16, 19): the
-// screen closes in on him and he goes inside, the torches going still as he leaves.
+// screen closes in on him and he goes inside, the fires going still as he leaves.
 void scKibomboLeaveRoomFading(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -3563,7 +3576,9 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// The village: the frozen puddles, the rope and the roofs.
+// The village by day or night: the two candlesticks by the north-east house's door, the blank
+// overlay the ring among the poles hands to Felix (scKibomboOverlayFollowsLeader), the puddle as
+// Frost left it, the rope as Lash left it, and the two gate guards made to stop short of others.
 void scKibomboInitVillage(void)
 {
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_WEST_CANDLESTICK), 0);
@@ -3577,7 +3592,7 @@ void scKibomboInitVillage(void)
     fdActorGetById(ACTOR_EAST_GATE_GUARD)->collisionFlags |= ACTOR_BLOCKED_BY_SOLID;
 }
 
-// The village by day: its signal fire smoking and the row of flames lit.
+// The village by day: the cooking fire burning and smoking, and the signal fire lit.
 void scKibomboInitVillageByDay(void)
 {
     fdActorSetPos(ACTOR_FLAME, 88, 314);
@@ -3591,10 +3606,11 @@ void scKibomboInitVillageByDay(void)
     scKibomboLightSignalFire();
 }
 
-// The village on the ceremony night: the signal fire's flame is raised, and when the party starts
-// again before the healer after a defeat with Piers along, he is healed and stays behind. The
-// fires' colours are kept for their flicker, the candlesticks lit and, once Akafubu has offered his
-// help, the ceremony's actors moved; the screen fades in with the village fires flickering.
+// The village on the ceremony night: the flame in the square is raised 42 pixels, and when the
+// party starts again before the healer after a defeat with Piers along, he is healed and stays
+// behind. The fires' colours are kept for their flicker, the candlesticks lit and, once Akafubu has
+// offered his help, the ceremony's actors moved; the screen fades in with the village fires
+// flickering.
 void scKibomboInitCeremony(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_FLAME);
@@ -3976,27 +3992,6 @@ void scKibomboJumpForward(void)
     fdTryJumpForward();
 }
 
-void scKibomboAskAboutFewerWarriors(void);
-void scKibomboAskAboutRevenge(void);
-void scKibomboTalkPathToPeace(void);
-void scKibomboAskGoingWest(void);
-void scKibomboOpenWeaponShop(void);
-void scKibomboOpenArmorShop(void);
-void scKibomboOpenItemShop(void);
-void scKibomboOpenInn(void);
-void scKibomboOpenSanctum(void);
-void scKibomboTalkForeignCeremony(void);
-void scKibomboTalkAchingBack(void);
-void scKibomboReadMindNeverAgain(void);
-void scKibomboFreezePuddle(void);
-void scKibomboMovePillarForPiers(void);
-void scKibomboMeetPiers(void);
-void scKibomboPiersThanksParty(void);
-void scKibomboPiersRefusesToLeave(void);
-void scKibomboDeadEndByTheStatue(void);
-void scKibomboOverlayFollowsLeader(void);
-void scKibomboOverlayStopsFollowing(void);
-
 // clang-format off
 Uint32 KibomboEmberScript[] = {
     SC_WAIT(28),
@@ -4010,16 +4005,26 @@ Uint32 KibomboEmberScript[] = {
 #include "shared/leader_walk_through_door_script.c"
 
 Uint32 KibomboKradenMeetsPiersScript[] = {
-      SC_ANIMATION(2),   SC_MOVE(98, 0, 408),                         
-      SC_SYNC,     SC_ANIMATION(1),                                                  
-      SC_WAIT(1), SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),              
-      SC_WAIT(1), SC_END,                                                     
-  };
+    SC_ANIMATION(2),
+    SC_MOVE(98, 0, 408),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
+    SC_WAIT(1),
+    SC_END,
+};
 
 Uint32 KibomboJennaMeetsPiersScript[] = {
-      SC_ANIMATION(2),   SC_MOVE(80, 0, 376), SC_SYNC,     SC_ANIMATION(1), 
-      SC_WAIT(1), SC_SET(SW_FACING, FACING_EAST),     SC_WAIT(1), SC_END,    
-  };
+    SC_ANIMATION(2),
+    SC_MOVE(80, 0, 376),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_EAST),
+    SC_WAIT(1),
+    SC_END,
+};
 
 Sint32 KibomboShebaMeetsPiersScript[] = {
     SC_ANIMATION(2),
@@ -4069,26 +4074,46 @@ Uint32 KibomboLeaderStepsUpScript[] = {
     SC_END,
 };
 
-Uint32 KibomboPiersStepsUpScript[] =
-      {                                                                        
-          SC_ANIMATION(2), SC_MOVE(88, 0, 372), SC_SYNC, SC_ANIMATION(1),   
-          SC_END,                                                              
-  };
+Uint32 KibomboPiersStepsUpScript[] = {
+    SC_ANIMATION(2),
+    SC_MOVE(88, 0, 372),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_END,
+};
 
 Uint32 KibomboKradenJoinsPiersScript[] = {
-      SC_ANIMATION(2),   SC_MOVE(48, 0, 384), SC_SYNC,     SC_ANIMATION(1), 
-      SC_WAIT(1), SC_SET(SW_FACING, FACING_EAST),     SC_WAIT(1), SC_END,    
-  };
+    SC_ANIMATION(2),
+    SC_MOVE(48, 0, 384),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_EAST),
+    SC_WAIT(1),
+    SC_END,
+};
 
 Uint32 KibomboJennaJoinsPiersScript[] = {
-      SC_ANIMATION(2),   SC_MOVE(48, 0, 360), SC_SYNC,     SC_ANIMATION(1), 
-      SC_WAIT(1), SC_SET(SW_FACING, FACING_EAST),     SC_WAIT(1), SC_END,    
-  };
+    SC_ANIMATION(2),
+    SC_MOVE(48, 0, 360),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_EAST),
+    SC_WAIT(1),
+    SC_END,
+};
 
 Uint32 KibomboShebaJoinsPiersScript[] = {
-      SC_ANIMATION(2),   SC_MOVE(36, 0, 372), SC_SYNC,     SC_ANIMATION(1), 
-      SC_WAIT(1), SC_SET(SW_FACING, FACING_EAST),     SC_WAIT(1), SC_END,    
-  };
+    SC_ANIMATION(2),
+    SC_MOVE(36, 0, 372),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_EAST),
+    SC_WAIT(1),
+    SC_END,
+};
 
 Uint32 KibomboPartyFollowsScript[] = {
     SC_ANIMATION(2),
@@ -4100,35 +4125,46 @@ Uint32 KibomboPartyFollowsScript[] = {
     SC_END,
 };
 
-Uint32 KibomboJennaAtDeadEndScript[] =
-      {                                                                        
-          SC_ANIMATION(2),   SC_MOVE(298, 0, 200),                     
-          SC_SYNC,     SC_ANIMATION(1),                                              
-          SC_WAIT(1), SC_SET(SW_FACING, FACING_NORTHWEST),                    
-          SC_WAIT(1), SC_END,                                                 
-  };
+Uint32 KibomboJennaAtDeadEndScript[] = {
+    SC_ANIMATION(2),
+    SC_MOVE(298, 0, 200),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_NORTHWEST),
+    SC_WAIT(1),
+    SC_END,
+};
 
-Uint32 KibomboShebaAtDeadEndScript[] =
-      {                                                                        
-          SC_ANIMATION(2),   SC_MOVE(308, 0, 188),                     
-          SC_SYNC,     SC_ANIMATION(1),                                              
-          SC_WAIT(1), SC_SET(SW_FACING, FACING_NORTHWEST),                    
-          SC_WAIT(1), SC_END,                                                 
-  };
+Uint32 KibomboShebaAtDeadEndScript[] = {
+    SC_ANIMATION(2),
+    SC_MOVE(308, 0, 188),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_NORTHWEST),
+    SC_WAIT(1),
+    SC_END,
+};
 
-Uint32 KibomboKradenAtDeadEndScript[] =
-      {                                                                        
-          SC_ANIMATION(2),   SC_MOVE(298, 0, 176),                     
-          SC_SYNC,     SC_ANIMATION(1),                                              
-          SC_WAIT(1), SC_SET(SW_FACING, FACING_NORTHWEST),                    
-          SC_WAIT(1), SC_END,                                                 
-  };
+Uint32 KibomboKradenAtDeadEndScript[] = {
+    SC_ANIMATION(2),
+    SC_MOVE(298, 0, 176),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_NORTHWEST),
+    SC_WAIT(1),
+    SC_END,
+};
 
-Uint32 KibomboPiersAtDeadEndScript[] =
-      {                                                                        
-          SC_ANIMATION(2), SC_MOVE(222, 0, 184), SC_SYNC, SC_ANIMATION(1),   
-          SC_END,                                                              
-  };
+Uint32 KibomboPiersAtDeadEndScript[] = {
+    SC_ANIMATION(2),
+    SC_MOVE(222, 0, 184),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_END,
+};
 
 Uint32 KibomboPartyLeavesDeadEndScript[] = {
     SC_ANIMATION(2),
@@ -4568,7 +4604,7 @@ ACTOR_PLACE KibomboHousesActorPlacements[] = {
 };
 // clang-format on
 
-CUE  KibomboCues[] = {
+CUE KibomboCues[] = {
     {CUE_TABLE_END},
 };
 
@@ -4971,8 +5007,12 @@ CUE KibomboHousesCues[] = {
     {CUE_EXIT,
      KIBOMBO_HOUSES_TO_KIBOMBO_NORTHWEST, CONDITION_ALWAYS,
      KIBOMBO_HOUSES_TO_KIBOMBO_NORTHWEST},
-    {CUE_EXIT, 2, CONDITION_ALWAYS, 2},
-    {CUE_EXIT, 3, CONDITION_ALWAYS, 3},
+    {CUE_EXIT,
+     KIBOMBO_HOUSES_NORTHWEST_BACK_DOOR, CONDITION_ALWAYS,
+     KIBOMBO_HOUSES_NORTHWEST_BACK_DOOR},
+    {CUE_EXIT,
+     KIBOMBO_HOUSES_ACHING_BACK_ROOM_DOOR, CONDITION_ALWAYS,
+     KIBOMBO_HOUSES_ACHING_BACK_ROOM_DOOR},
     {CUE_EXIT, KIBOMBO_HOUSES_TO_KIBOMBO_WEST, CONDITION_ALWAYS, KIBOMBO_HOUSES_TO_KIBOMBO_WEST},
     {CUE_EXIT, KIBOMBO_HOUSES_TO_KIBOMBO_EAST, CONDITION_ALWAYS, KIBOMBO_HOUSES_TO_KIBOMBO_EAST},
     {CUE_EXIT,
@@ -4990,8 +5030,12 @@ CUE KibomboHousesCues[] = {
     {CUE_EXIT,
      KIBOMBO_HOUSES_TO_KIBOMBO_SOUTHEAST, CONDITION_ALWAYS,
      KIBOMBO_HOUSES_TO_KIBOMBO_SOUTHEAST},
-    {CUE_EXIT, 11, CONDITION_ALWAYS, 11},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, 12},
+    {CUE_EXIT,
+     KIBOMBO_HOUSES_SOUTHWEST_BACK_DOOR, CONDITION_ALWAYS,
+     KIBOMBO_HOUSES_SOUTHWEST_BACK_DOOR},
+    {CUE_EXIT,
+     KIBOMBO_HOUSES_ROOM_OF_BEDS_DOOR, CONDITION_ALWAYS,
+     KIBOMBO_HOUSES_ROOM_OF_BEDS_DOOR},
     {STEP_CUE_WALKING,
      METATILE_BEHAVIOR_TWO_BEDS_LADDER, CONDITION_ALWAYS,
      SCRIPT_REF(scKibomboStepOntoTwoBedsLadder)},

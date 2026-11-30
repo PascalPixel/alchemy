@@ -25,6 +25,7 @@ typedef struct GROUND_MASK_ACTOR
     Sint16 floor;
     // No code names it.
     Uint8  unusedAfterFloor[10];
+    // The map layer it stands on.
     Uint8  terrainId;
 } GROUND_MASK_ACTOR;
 

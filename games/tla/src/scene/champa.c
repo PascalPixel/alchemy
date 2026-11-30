@@ -19,13 +19,14 @@
 #include "edition.h"
 #include "field/actor_script.h"
 
-struct ACTOR;
+extern ACTOR_PLACE ChampaActorPlacements[];
 extern ACTOR_PLACE ChampaActorPlacementsOnceBriggsSailed[];
 extern MAP_EDIT    ChampaDoors[];
 extern CUE         ChampaCues[];
 extern CUE         ChampaCuesOnceBriggsSailed[];
 extern Uint16      ChampaNoDoor[];
 extern Uint16      ChampaSanctumDoorOpening[];
+extern Uint32      ChampaQuestionMarkScript[];
 // Closes at once the portrait window of a speaker, if one is open (mnPortraitCloseWindow, through
 // the overlay's own import row).
 Sint32             mnWindowCloseMatchingId();
@@ -153,9 +154,7 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE ChampaActorPlacements[];
-
-const Sint16      *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (fdScriptGetFlag(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
         return ChampaActorPlacementsOnceBriggsSailed;
@@ -661,10 +660,10 @@ void scChampaCycleWaterfallPalettes(void)
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    sySetTickEvent((Sint32)scChampaCycleWaterfallPalettes, EVENT_PASS_VBLANK);
+    sySetTickEvent(scChampaCycleWaterfallPalettes, EVENT_PASS_VBLANK);
     fdTilesetAnimationPause(SANCTUM_DOOR_ANIMATION);
-    fdActorSetSpriteFlags((Sint32)fdActorGet(ACTOR_WEST_FLAG), 0);
-    fdActorSetSpriteFlags((Sint32)fdActorGet(ACTOR_EAST_FLAG), 0);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_FLAG), 0);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_EAST_FLAG), 0);
     scFieldActorSetSpritePriority(ACTOR_WOMAN_WAITING_FOR_FOOD, 3);
     fdActorGet(ACTOR_ROCK)->scaleX = toFIXED(1) / 2;
     fdActorGet(ACTOR_ROCK)->scaleY = toFIXED(1) / 2;
@@ -703,12 +702,10 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-extern Uint32 ChampaQuestionMarkScript[];
-
 // A question mark over someone's head, the emote sprite's, turned to `angle`, for `ticks` ticks.
-void          scChampaSpawnQuestionMark(Sint32 x, Sint32 y, Sint32 z, Sint32 angle, Sint32 ticks)
+void scChampaSpawnQuestionMark(Sint32 x, Sint32 y, Sint32 z, Sint32 angle, Sint32 ticks)
 {
-    Sint16     value = angle;
+    Sint16     rotation = angle;
     ACTOR     *actor;
     FIELD_SPR *sprite;
 
@@ -716,13 +713,13 @@ void          scChampaSpawnQuestionMark(Sint32 x, Sint32 y, Sint32 z, Sint32 ang
     if (actor != 0)
     {
         sprite = actor->sprite;
-        fdActorSelectAnimation(actor, 1);
+        fdActorSelectAnimation(actor, EMOTE_QUESTION);
         fdActorStartScript(actor, ChampaQuestionMarkScript);
         actor->motionFlags = 0;
         actor->wait        = ticks;
 
         sprite->flags      = 0;
-        sprite->rotation   = value;
+        sprite->rotation   = rotation;
     }
 }
 
@@ -804,16 +801,15 @@ void scChampaCloseTwoMessages(Sint32 first, Sint32 second)
     mnWindowCloseMatchingId(secondSprite);
 }
 
-// Nothing visible happens when the party, coming in from the south, walks up the path past the
-// plank bridge (metatiles (17, 40) to (22, 40)): the game notes that it has entered the village, so
-// that Alex meets it on the bridge on its way back out.
+// Walking up the path from the plank bridge into the village (metatiles (17, 40) to (22, 40)) marks
+// the village as entered, so that Alex meets the party on the bridge on its way back out.
 void scChampaWalkIntoTheVillage(void)
 {
     syGameFlagSet(FLAG_WALKED_INTO_THE_VILLAGE);
 }
 
 // Shows the speaker's message by its actor (fdMessageShowAtActor).
-static __inline__ void scChampaMessageOpen(Sint32 speaker, Sint32 flags)
+static inline void scChampaMessageOpen(Sint32 speaker, Sint32 flags)
 {
     fdMessageShowAtActor(speaker, flags);
 }
@@ -1545,9 +1541,8 @@ void scChampaMeetAlex(void)
     // "What you learned on this quest?"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SHEBA, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
-    // One unit past east. Sheba turns from due west by the south, toward the viewer, just as east
-    // itself would take her (fdActorStepAngle turns a half turn the same way), so the unit changes
-    // nothing on screen.
+    // One unit past east, which turns her from due west the way east itself would: by the south,
+    // toward the viewer.
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_EAST + 1);
     scFieldScriptWait(25);
     scChampaJennaAndShebaLookPuzzled(ACTOR_JENNA, ACTOR_SHEBA);

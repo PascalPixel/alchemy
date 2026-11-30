@@ -1,19 +1,19 @@
 // The Yampi Desert, between southern Osenia and Alhafra: twelve rooms on one overlay
-// (SceneIdYampiDesertEntrance to SceneIdYampiDesertCavern). In the first room Pound
-// sinks the wooden stake before the Guardian Ring's chest. In the second, travelers from Madra
-// chasing Briggs rest by the spring, beside a sand puddle that hides a ladder. In Blitz's room the
-// stakes are Pounded into the sand or walked across on their tops, to the Antidote's chest and up
-// to Blitz. Past the Psynergy Stone the King Scorpion moves under the sand: Pound on a stake makes
-// it burst out and flee north, twice, until the stakes of the trap corner it in the ring of rocks
-// at the north of its room. Walking up to it, Felix is dragged down with it by its Scoop into its
-// pit and fights it for the Scoop Gem; Scoop between the pit's four rocks then opens a geyser out.
-// Back at the spring, Scoop opens the ladder, whose cave leads up to a ledge over the travelers,
-// who then find their way north; the next room hides 315 coins in a sand puddle, and the cave
-// beyond it, all slides of flowing sand, holds the Hard Nut and the Blow Mace. In the long room
-// after it Reveal changes two rings of rocks, one to a hint and one to the Lucky Medal's chest, and
-// Lash ties the rope to the Trainer's Whip's chest; Reveal also brings out a Psynergy Stone in the
-// room that leads on from there to the World Map. Sand lets Felix travel under the sand, past rocks
-// and standing stakes, in most of the rooms.
+// (SceneIdYampiDesertEntrance to SceneIdYampiDesertCavern). In the first room Pound sinks the
+// wooden stake before the Guardian Ring's chest. In the second, travelers from Madra chasing Briggs
+// rest by the spring, beside a sand puddle that hides a ladder. In Blitz's room the stakes are
+// Pounded into the sand or walked across on their tops, to the Antidote's chest and up to Blitz.
+// Past the Psynergy Stone the King Scorpion moves under the sand: Pound on a stake makes it burst
+// out and flee, east into the next room and there north, until the stakes of the trap corner it in
+// the ring of rocks at the north of its room. Walking up to it, Felix is dragged down with it by
+// its Scoop into its pit and fights it for the Scoop Gem; Scoop between the pit's four rocks then
+// opens a geyser out. Back at the spring, Scoop opens the ladder, whose cave leads up to a ledge
+// over the travelers, who then find their way north; the next room hides 315 coins in a sand
+// puddle, and the cave beyond it, all slides of flowing sand, holds the Hard Nut and the Blow Mace.
+// In the long room after it Reveal changes two rings of rocks, one to a hint and one to the Lucky
+// Medal's chest, and Lash ties the rope to the Trainer's Whip's chest; Reveal also brings out a
+// Psynergy Stone in the room that leads on from there to the World Map. Sand lets Felix travel
+// under the sand, past rocks and standing stakes, in most of the rooms.
 #include "item_ids.h"
 #include "macros.h"
 #include "edition.h"
@@ -54,7 +54,7 @@
 #define FLAG_YAMPI_DESERT_TRAVELERS_MET          0x8f0
 // Set while the leader walks on the tops of the stakes Pound has not sunk.
 #define FLAG_YAMPI_DESERT_ON_STAKE_TOPS          FLAG_SCENE_TEMP(0x0b)
-// Set while the unseen blocks by the sand's flow are shown.
+// Set while the unseen blocks by the sand's flow are drawn.
 #define FLAG_YAMPI_DESERT_BLOCKS_SHOWN           FLAG_SCENE_TEMP(0x0d)
 // Set once Lash has tied the sand slides' rope.
 #define FLAG_YAMPI_DESERT_ROPE_TIED              FLAG_SCENE_TEMP(0x0c)
@@ -102,8 +102,9 @@ typedef enum YAMPI_DESERT_ROOM_PART
     ENTRANCE_FROM_SOUTH_PART = 3  // arriving in the north part
 } YAMPI_DESERT_ROOM_PART;
 
-// The ways between the small chamber of the cave under the spring, where the ladder from the spring
-// comes down, and the cave below it.
+// The ways between the two levels of the cave under the spring: the lower cave, which the ladder
+// Scoop opens in the spring's sand puddle comes down into, and the small chamber above it, which
+// opens onto the ledge over the travelers.
 typedef enum YAMPI_DESERT_SPRING_CAVE_LEVEL
 {
     SPRING_CAVE_TO_LOWER_CAVE   = 2, // the chamber's ladder down
@@ -130,7 +131,9 @@ typedef enum YAMPI_DESERT_METATILE
     METATILE_BEFORE_TRAP          = 10,
     // The King Scorpion's pit: the sand between its four rocks.
     METATILE_BETWEEN_FOUR_ROCKS   = 10,
-    // The sand slides: the inner and outer corner of the flowing sand by the invisible blocks.
+    // The cave under the spring: the ladder down in its small chamber.
+    METATILE_SPRING_CAVE_LADDER   = 2,
+    // The sand slides: the inner and outer corner of the flowing sand by the unseen blocks.
     METATILE_FLOW_CORNER_INSIDE   = 7,
     METATILE_FLOW_CORNER_OUTSIDE  = 8
 } YAMPI_DESERT_METATILE;
@@ -188,8 +191,8 @@ static inline void scYampiDesertDigUpTreasure(Sint32 mode, Sint32 actorId, Sint3
 #define STAKE(n)                           (ACTOR_FIRST_PLACED + (n))
 #define FLAG_YAMPI_DESERT_STAKE_POUNDED(n) (FLAG_SCENE_TEMP(0x00) + (n))
 // A row of a room's stake list, as fdPoundSinkTarget and fdActorSetMetatileOpen read it: the stake,
-// its look (0, wood) and its flag. A list ends at ACTOR_LIST_END.
-#define STAKE_ROW(n)                       STAKE(n), 0, FLAG_YAMPI_DESERT_STAKE_POUNDED(n)
+// its look (all the desert's are STAKE_WOOD) and its flag. A list ends at ACTOR_LIST_END.
+#define STAKE_ROW(n)                       STAKE(n), STAKE_WOOD, FLAG_YAMPI_DESERT_STAKE_POUNDED(n)
 
 // The travelers from Madra resting by the spring (SceneIdYampiDesertSpring), by the rows of
 // YampiDesertSpringActorPlacements and YampiDesertSpringActorPlacementsAfterMeeting, chasing Briggs
@@ -251,6 +254,10 @@ typedef enum YAMPI_DESERT_SCORPION_PIT_ACTOR_ID
     // dug the pit there; scGeyserAdd takes its shadow off.
     ACTOR_GEYSER
 } YAMPI_DESERT_SCORPION_PIT_ACTOR_ID;
+
+// The King Scorpion's sprite facing the party with its claws raised, as it cries out before its
+// battle.
+#define ANIM_KING_SCORPION_CLAWS_RAISED 3
 
 // The room's hidden item: the Lucky Medal's chest in the sand slides, the Psynergy Stone of the
 // south exit, and the 315 coins under the sand puddle north of the spring.
@@ -473,8 +480,9 @@ void scYampiDesertElderRefusesToQuit(void)
     fdScriptShowMessageAndWait(ACTOR_ELDER, 0);
 }
 
-// A traveler tells how insistent the elder is on finding a way through, and the elder refuses to
-// quit.
+// The traveler who would turn back, before the party is seen from the ledge: the first time, the
+// elder refuses to quit (scYampiDesertElderRefusesToQuit); then the traveler says how insistent
+// the elder is on finding a way through.
 void scYampiDesertTalkToElderAboutWay(void)
 {
     fdScriptStart();
@@ -489,7 +497,9 @@ void scYampiDesertTalkToElderAboutWay(void)
     fdScriptEnd();
 }
 
-// The elder says this is where his son must prove himself as mayor.
+// The elder, before the party is seen from the ledge: the first time, he refuses to quit
+// (scYampiDesertElderRefusesToQuit); then he says this is where his son must prove himself as
+// mayor.
 void scYampiDesertTalkToElder(void)
 {
     fdScriptStart();
@@ -1118,7 +1128,7 @@ void scYampiDesertRevealRockHint(void)
 
 #undef MOVE_LEADER_TO
 
-// Moves the leader to the centre of a metatile, in pixels.
+// Moves the leader to the centre of a metatile, as above.
 #define MOVE_LEADER_TO(column, row)                                                                \
     {                                                                                              \
         MAIN_ROUTINE_STATE *state = &MainRoutineStateWork;                                         \
@@ -1161,6 +1171,8 @@ void scYampiDesertHideRockHint(void)
         }
     }
 }
+
+#undef MOVE_LEADER_TO
 
 // Reveal cast in the south exit, leading from the sand slides to the World Map, brings out a
 // hidden Psynergy Stone at metatile (18, 15), moving Felix a metatile south if he stands on its
@@ -1209,7 +1221,7 @@ void scYampiDesertScoopLadderPit(Sint32 mode)
     }
 }
 
-// Shows or hides the unseen blocks of the sand slides or the cavern.
+// Draws (`show` 1) or stops drawing the unseen blocks of the sand slides or the cavern.
 void scYampiDesertSetBlocksShown(Sint32 show)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -1223,9 +1235,9 @@ void scYampiDesertSetBlocksShown(Sint32 show)
 
 // Nothing visible happens when Felix steps onto the sand round the corner of the flowing sand in
 // the sand slides (metatiles (48, 23) to (51, 23) and (48, 24) to (48, 26)) after the inner corner
-// has hidden the two blocks at metatiles (51, 26) and (51, 27): the game marks them placed again.
-// The room's set-up hid both with scActorHide, see-through and without collision, so placed or not
-// they stop nothing and show nothing.
+// has stopped drawing the two blocks at metatiles (51, 26) and (51, 27): the game draws them again.
+// The room's set-up hid both with scActorHide, see-through and out of play, so drawn or not they
+// stop nothing and show nothing.
 void scYampiDesertShowBlocks(void)
 {
     scYampiDesertSetBlocksShown(1);
@@ -1233,8 +1245,8 @@ void scYampiDesertShowBlocks(void)
 }
 
 // Nothing visible happens when Felix steps onto the inner corner of the flowing sand in the sand
-// slides (metatiles (49, 24) to (51, 24) and (49, 25)); the game takes the two invisible blocks at
-// metatiles (51, 26) and (51, 27) away.
+// slides (metatiles (49, 24) to (51, 24) and (49, 25)); the game stops drawing the two unseen
+// blocks at metatiles (51, 26) and (51, 27).
 void scYampiDesertHideBlocks(void)
 {
     scYampiDesertSetBlocksShown(0);
@@ -1433,7 +1445,8 @@ ACTOR *scYampiDesertCreateScoopGem(void)
     return actor;
 }
 
-// After the battle, the King Scorpion leaves the Scoop Gem behind.
+// Back in the pit after the battle, Felix raises his arms with the Scoop Gem the King Scorpion
+// left, its icon shown while the gem is given to the party.
 void scYampiDesertDropScoopGem(void)
 {
     ACTOR *actor;
@@ -1479,10 +1492,14 @@ void scYampiDesertRippleFollowsScorpion(void)
     }
 }
 
-#undef MOVE_LEADER_TO
-
-// The flowing sand carries the leader by (dx, dz), throwing up dust every other tick; with no
-// direction held, it draws the leader to the middle of its metatiles.
+// The flowing sand carries the leader by (dx, dz), hiding his shadow and, unless he travels as
+// Sand, throwing up a puff of dust every other tick; with no direction held, it draws him to the
+// middle of its metatiles.
+//
+// The puff is moved as a field effect (scEffectAdvanceMotionAtLeaderPriority), which reads the
+// actor's bounce, gravity and sceneWord as its velocity and its timer as its spin: it drifts with
+// the flow plus a push a pixel a tick toward a random quarter turn, the flow counted twice with B
+// held and the push halved with the pad let go.
 void scYampiDesertCarryLeader(ACTOR *actor, FIXED dx, FIXED dz)
 {
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);
@@ -1554,9 +1571,10 @@ void scYampiDesertCarryLeader(ACTOR *actor, FIXED dx, FIXED dz)
     }
 }
 
-// The event of the rooms with flowing sand: on the flow's metatiles the sand carries the leader a
-// pixel and a half a tick its way; on the metatiles the ground marks, holding the pad that way
-// moves the leader a quarter as fast.
+// The event of the rooms with flowing sand. Where the map's middle layer marks a stream, the sand
+// carries the leader a pixel and a half a tick its way; where the ground layer marks one and the
+// pad is held along it, he is carried only a quarter as fast. While Psynergy or a menu is up,
+// nothing is carried and the leader's and the sand's animations stop.
 void scYampiDesertUpdateSandFlow(void)
 {
     FIELD_STATE  *state  = RamHeapSlots->fieldState;
@@ -1583,8 +1601,9 @@ void scYampiDesertUpdateSandFlow(void)
     under     = map->layers[MAPGRID_LAYER_MIDDLE].metatiles + index;
     fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL);
     fdTilesetAnimationResumeAll();
-    // On a stream or its rim, a leader moving as Sand is not carried, and one on foot has his
-    // sprite flags set to show his shadow alone.
+    // On a stream or its rim, Felix travelling as Sand is not carried. On foot his shadow is turned
+    // back on here, so that it shows on the rim; scYampiDesertCarryLeader hides it again while the
+    // sand carries him.
     if ((Uint8)(under->collisionCode - METATILE_BEHAVIOR_YAMPI_DESERT_FLOW_NORTH)
         <= METATILE_BEHAVIOR_YAMPI_DESERT_FLOW_RIM - METATILE_BEHAVIOR_YAMPI_DESERT_FLOW_NORTH)
     {
@@ -1644,8 +1663,9 @@ void scYampiDesertUpdateSandFlow(void)
     }
 }
 
-// Notes whether the leader stands on the upper level; in Blitz's room, keeps the stake before the
-// climbable wall drawn as the leader is.
+// Notes whether the leader stands on the upper level, more than 16 pixels up. In Blitz's room it
+// keeps the stake before the climbable wall drawn as the leader is, and in the room's south-east
+// (east of x 472, south of z 488) he counts as up from 16 pixels below the ground's level.
 void scYampiDesertCheckUpperLevel(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1725,7 +1745,8 @@ UNUSED void scYampiDesertCheckLeaderNearPit(void)
         syGameFlagClear(FLAG_MENUS_RAISE_CUE);
 }
 
-// While the King Scorpion roams buried, a rumble every five ticks, unless the leader stands still.
+// While the King Scorpion roams buried, a rumble every five ticks, but not while Psynergy is being
+// cast, nor while Felix travels as Sand with a direction held.
 void scYampiDesertPlayScorpionRumble(void)
 {
     if (FieldStateWork->psynergy == 0 && TickCount % 5 == 0)
@@ -2183,9 +2204,8 @@ void scYampiDesertClimbDownSpringCaveLadder(void)
         fdActorGetById(MainRoutineStateWork.leaderActorId), 408, 432, SPRING_CAVE_TO_LOWER_CAVE);
 }
 
-void scYampiDesertBurstSand(Sint32 x, Sint32 y, Sint32 z);
-
-// Dropping into the scorpion pit, the leader lands before the King Scorpion, and its battle starts.
+// Felix and the King Scorpion drop into its pit and land in bursts of sand; the scorpion cries out,
+// raises its claws and leaps at him, and its battle begins, one the party cannot run from.
 void scYampiDesertLandAndFightKingScorpion(void)
 {
     MAIN_ROUTINE_STATE *party    = &MainRoutineStateWork;
@@ -2231,7 +2251,7 @@ void scYampiDesertLandAndFightKingScorpion(void)
     fdActorFaceDirectionById(party->leaderActorId, FACING_NORTH, 0);
     scFieldScriptWait(40);
     sySoundPlay(SE_BEAST_CRY);
-    fdActorSetAnimationById(ACTOR_KING_SCORPION, 3);
+    fdActorSetAnimationById(ACTOR_KING_SCORPION, ANIM_KING_SCORPION_CLAWS_RAISED);
     scFieldScriptWait(20);
     scorpion->velocityY = toFIXED(8);
     scorpion->gravity   = toFIXED(9) / 10;
@@ -2298,8 +2318,8 @@ void scYampiDesertSetUpEntrance(void)
 // met (FLAG_YAMPI_DESERT_TRAVELERS_MET) they stand about the spring.
 void scYampiDesertSetUpSpring(void)
 {
-    Sint32 angleA;
-    Sint32 angleB;
+    Sint32 northNorthwest;
+    Sint32 northNortheast;
 
     if (syGameFlagGet(FLAG_ALHAFRA_MADRANS_ARRIVED))
     {
@@ -2313,20 +2333,20 @@ void scYampiDesertSetUpSpring(void)
     }
     else if (syGameFlagGet(FLAG_YAMPI_DESERT_TRAVELERS_MET))
     {
-        angleA = FACING_NORTH_NORTHWEST;
+        northNorthwest = FACING_NORTH_NORTHWEST;
         scYampiDesertSetPosAndFacing(
-            ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, toFIXED(520), toFIXED(242), angleA);
+            ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, toFIXED(520), toFIXED(242), northNorthwest);
         scYampiDesertSetPosAndFacing(
             ACTOR_TRAVELER_SEEKING_EVIDENCE, toFIXED(533), toFIXED(271), FACING_WEST);
         scYampiDesertSetPosAndFacing(
             ACTOR_DIZZY_TRAVELER, toFIXED(435), toFIXED(232), FACING_SOUTH_SOUTHEAST);
         scYampiDesertSetPosAndFacing(
             ACTOR_PARCHED_TRAVELER, toFIXED(467), toFIXED(248), FACING_SOUTH_SOUTHWEST);
-        angleB = FACING_NORTH_NORTHEAST;
+        northNortheast = FACING_NORTH_NORTHEAST;
         scYampiDesertSetPosAndFacing(
-            ACTOR_TRAVELER_WHO_WOULD_TURN_BACK, toFIXED(462), toFIXED(340), angleB);
-        scYampiDesertSetPosAndFacing(ACTOR_ELDER, toFIXED(482), toFIXED(340), angleB);
-        scYampiDesertSetPosAndFacing(ACTOR_MAYOR, toFIXED(489), toFIXED(320), angleA);
+            ACTOR_TRAVELER_WHO_WOULD_TURN_BACK, toFIXED(462), toFIXED(340), northNortheast);
+        scYampiDesertSetPosAndFacing(ACTOR_ELDER, toFIXED(482), toFIXED(340), northNortheast);
+        scYampiDesertSetPosAndFacing(ACTOR_MAYOR, toFIXED(489), toFIXED(320), northNorthwest);
     }
     if (syGameFlagGet(FLAG_YAMPI_DESERT_LADDER_DUG_UP))
         scYampiDesertOpenLadderPit();
@@ -2336,11 +2356,11 @@ void scYampiDesertSetUpSpring(void)
 // Keeps two of Blitz's room's stakes drawn as the leader is.
 void scYampiDesertLayerStakesWithLeader(void)
 {
-    Sint32 variant =
+    Sint32 priority =
         ((FIELD_SPR *)fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite)->priority;
 
-    fdActorSetSpritePriority(STAKE(5), variant);
-    fdActorSetSpritePriority(STAKE(6), variant);
+    fdActorSetSpritePriority(STAKE(5), priority);
+    fdActorSetSpritePriority(STAKE(6), priority);
 }
 
 // Sets up Blitz's room: its stakes and the events that layer them.
@@ -2366,7 +2386,8 @@ void scYampiDesertSetStakeSunk(Sint32 id)
     fdActorSetAnimationById(id, 2);
 }
 
-// Sets up the Psynergy Stone's room: its stakes, and the King Scorpion until it has been stirred.
+// Sets up the Psynergy Stone's room: its stakes, the four that stand sunk in its north part from
+// the start, and the King Scorpion until it has been stirred.
 void scYampiDesertSetUpPsynergyStone(void)
 {
     fdEffectStartBlankOverlay(0);
@@ -2629,7 +2650,8 @@ void scYampiDesertPlaceStakes(const void *script)
 #undef WALK_ON
 #undef ARRIVE_OR
 
-// Finds the current target's table row and shrinks it.
+// The routines the desert shares with other scenes: Pound sinking a stake, a stake's metatile as
+// its flag leaves it, and the geysers.
 #include "shared/pound_sink_target.c"
 #include "shared/actor_set_metatile_open.c"
 #include "shared/geyser_update.c"
@@ -2704,10 +2726,6 @@ Uint32 YampiDesertFlowDust[] = {
     SC_RELEASE,
 };
 // clang-format on
-
-#undef MOVE_LEADER_TO
-#undef fdActorSetAnimationAndWait
-#undef fdActorSetMovementTypeAndWaitById
 
 void                    scYampiDesertFightBlitz(void);
 void                    scYampiDesertTalkToTraveler(void);
@@ -3552,7 +3570,7 @@ LATE_DATA CUE YampiDesertSpringCaveCues[] = {
      YAMPI_DESERT_SPRING_CAVE_TO_YAMPI_DESERT_SPRING_NORTH, CONDITION_ALWAYS,
      YAMPI_DESERT_SPRING_CAVE_TO_YAMPI_DESERT_SPRING_NORTH},
     {STEP_CUE_WALKING_INTO(FACING_NORTH),
-     SPRING_CAVE_TO_LOWER_CAVE, CONDITION_ALWAYS,
+     METATILE_SPRING_CAVE_LADDER, CONDITION_ALWAYS,
      SCRIPT_REF(scYampiDesertClimbDownSpringCaveLadder)},
     {CUE_TABLE_END},
 };

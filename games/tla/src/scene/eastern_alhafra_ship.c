@@ -581,7 +581,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     scFieldActorSetSpriteRotationById(ACTOR_FIRST_PIRATE, DEGtoANG(180));
     fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_FIRST_PIRATE), 0);
     fdActorSetPos(ACTOR_SECOND_PIRATE, 420, 424);
-    fdActorSetSpriteRotationById(ACTOR_SECOND_PIRATE, TRIG_TURN * 3 / 4);
+    fdActorSetSpriteRotationById(ACTOR_SECOND_PIRATE, DEGtoANG(270));
     fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_SECOND_PIRATE), 0);
     fdActorSetPos(ACTOR_THIRD_PIRATE, 388, 440);
     fdActorSetSpriteRotationById(ACTOR_THIRD_PIRATE, DEGtoANG(90));
@@ -978,7 +978,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptWait(10);
     // "I am the scholar Kraden."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
-    fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH - 1, 0);
+    fdActorFaceDirectionById(ACTOR_KRADEN, FACING_SOUTH_BY_EAST, 0);
     fdScriptWait(20);
     // "He is Felix, the leader of our group."
     scFieldScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_KRADEN, 0, 10);
@@ -1014,7 +1014,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdActorStartRepeatedMotion(ACTOR_MADRAS_MAYOR, 3);
     fdActorSetAttachedEffect(ACTOR_MADRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_ALHAFRAS_MAYOR, 3);
-    fdEffectSetAttached(ACTOR_ALHAFRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_ALHAFRAS_MAYOR, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_ALHAFRAS_MAYOR, FACING_NORTHEAST, 0);
     fdActorFaceDirectionById(ACTOR_MADRAS_MAYOR, FACING_SOUTH_SOUTHWEST, 0);
@@ -1566,7 +1566,7 @@ void scEasternAlhafraShipBriggsIsCaught(void)
     fdScriptWait(30);
     fdActorShowEmoteById(ACTOR_CHAUCHA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 50);
     fdActorStartRepeatedMotion(ACTOR_CHAUCHA, 3);
-    fdEffectSetAttached(ACTOR_CHAUCHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+    fdActorSetAttachedEffect(ACTOR_CHAUCHA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(40);
     // "Oh! N-Nothing. Never mind..."
     fdScriptShowMessageThenWait(ACTOR_CHAUCHA, 0, 10);

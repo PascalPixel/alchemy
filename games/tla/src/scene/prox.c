@@ -200,8 +200,19 @@ typedef enum PROX_METATILE_BEHAVIOR
     // Upper village: metatiles (7, 8) to (8, 10), at the top of the west path by Puelle.
     METATILE_BEHAVIOR_BEFORE_PUELLE      = 13,
     // Lower village: the hidden spot east of the igloo, metatile (40, 21).
-    METATILE_BEHAVIOR_DARK_MATTER        = 100
+    METATILE_BEHAVIOR_DARK_MATTER        = 100,
+    // Houses and basements: the ovens Felix can look into, each with its own dish.
+    METATILE_BEHAVIOR_OVEN_OF_VEGETABLES = 200,
+    METATILE_BEHAVIOR_OVEN_OF_CHEESE_STEW,
+    METATILE_BEHAVIOR_OVEN_OF_STRANGE_DISH,
+    METATILE_BEHAVIOR_OVEN_OF_STRANGE_MEAT
 } PROX_METATILE_BEHAVIOR;
+
+// Kraden, Felix and Isaac waving goodbye to the player before the credits, each in his own sprite
+// sheet's numbering.
+#define KRADEN_ANIMATION_WAVE 9
+#define FELIX_ANIMATION_WAVE  33
+#define ISAAC_ANIMATION_WAVE  40
 
 extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_MODE   fdActorSelectAnimation
@@ -229,10 +240,13 @@ void scProxMercuryDjinniJoins(void)
 
 #include "shared/position_distance.c"
 
+extern ACTOR_PLACE ProxSouthGatePlacements[];
 extern ACTOR_PLACE ProxSouthGateFarewellPlacements[];
 extern ACTOR_PLACE ProxTownPlacements[];
 extern ACTOR_PLACE ProxNorthPlacements[];
 extern ACTOR_PLACE ProxNorthPlacementsOnceLit[];
+extern ACTOR_PLACE ProxHousesPlacements[];
+extern ACTOR_PLACE ProxHousesPlacementsOnceLit[];
 extern ACTOR_PLACE ProxCaveHomesPlacements[];
 extern ACTOR_PLACE ProxCaveHomesPlacementsOnceLit[];
 extern ACTOR_PLACE ProxSanctumPlacements[];
@@ -240,94 +254,69 @@ extern CUE         ProxCues[];
 extern CUE         ProxSouthGateCues[];
 extern CUE         ProxTownCues[];
 extern CUE         ProxNorthCues[];
+extern CUE         ProxHousesCues[];
 extern CUE         ProxCaveHomesCues[];
 extern CUE         ProxSanctumCues[];
 
-extern Sint32      ProxKradenStepsUpToPuelle[];
-
-extern Sint32      ProxStepBackFromPuelle[];
-extern Sint32      LeaderWalkThroughDoorScript[];
-
-// Sets up the lower village: after the ending, its three children play chase outside the igloo.
-void               scProxInitTown(void);
-
-void               scProxInitMold(void);
-
-// Sets up the houses: on the arrival from the Mars Lighthouse after the ending, the clan's thanks
-// in the big north-west house.
-void               scProxInitHouses(void);
-
-// Sets up the basements: arriving from a house, Felix comes down its stairs.
-void               scProxInitCaveHomes(void);
 extern Sint32      ProxFirstChildRuns[];
 extern Sint32      ProxSecondChildRuns[];
 extern Sint32      ProxThirdChildRuns[];
-// Felix comes down the stairs from a house into its basement.
-void               scProxComeDownStairs(Sint32 westOrSouth);
+extern Sint32      ProxKradenStepsUpToPuelle[];
+extern Sint32      ProxIsaacStepsUpToPuelle[];
+extern Sint32      ProxStepBackFromPuelle[];
+extern Sint32      ProxIsaacStepsForward[];
 extern Sint32      ProxKradenStepsForward[];
 extern Sint32      ProxJennasFatherWalksSouth[];
 extern Sint32      ProxJennasMotherWalksSouth[];
 extern Sint32      ProxLeftFileWalksSouth[];
+extern Sint32      ProxRightFileWalksSouth[];
+extern Sint32      ProxGaretWalksSouth[];
 extern Sint32      ProxJennaWalksSouth[];
+extern Sint32      ProxIsaacWalksSouth[];
 extern Sint32      ProxLeaderWalksSouth[];
 extern Sint32      ProxKradenWalksSouth[];
 extern Sint32      ProxJennaRunsAhead[];
+extern Sint32      ProxGaretRunsAhead[];
+extern Sint32      LeaderWalkThroughDoorScript[];
+extern Uint32      FieldEffectShortScript[];
+extern Uint32      FieldEffectMediumScript[];
+
+void               scProxInitTown(void);
+void               scProxInitNorth(void);
+void               scProxInitHouses(void);
+void               scProxInitCaveHomes(void);
+void               scProxComeDownStairs(Sint32 westOrSouth);
 void               fdLeaderStopIfPending(void);
 void               scParticleUpdateFalling(void);
-
 void               scProxMercuryDjinniJoins(void);
-
 void               scProxTalkToShopkeeper(void);
-
 void               scProxTalkToHealer(void);
 void               scProxTalkToPlayingChild(void);
-
 void               scProxTalkToTrainingChild(void);
-
 void               scProxSearchForParents(void);
-
 void               scProxDecideToGoToLighthouse(void);
-
 void               scProxMeetPuelle(void);
-
-// Felix walks up to Mold, who stands on the frozen river just south of the wooden bridge in the
-// upper village, and Mold bolts away north under the bridge and up the river. There is a thud, the
-// ground shakes, a cry is heard, and Felix is left with "...". Mold has hidden in the pile of snow
-// at the river's head, where Scoop will find him.
 void               scProxMoldHidesInSnow(void);
-
-// Felix casts Scoop on the pile of snow at the head of the frozen river in the upper village,
-// metatile (25, 9), and digs Mold out: the Djinni hops up and turns to him.
 void               scProxScoopUpMold(void);
 void               scProxStartScoop(void);
 void               scProxEndScoop(void);
-
 void               scProxEnterInn(void);
-
 void               scProxEnterSouthHouse(void);
 void               scProxEnterWestHouse(void);
 void               scProxEnterNorthwestHouse(void);
-
 void               scProxEnterEastHouse(void);
-
 void               scProxEnterSanctum(void);
-
 void               scProxEnterUpperHouse(void);
-// Felix walks north onto the stairs in one of the three basements and climbs up into the house
-// above it: the east house, the big north-west house, or the inn.
 void               scProxClimbStairs(void);
 void               scProxSayFarewell(void);
+void               scProxSmokeFromChimneys(void);
+// The overlay's call to fdScriptEnd.
+Sint32             scProxEndScript();
 
 // Felix steps onto the frozen river in the upper village, between the cliff and the wooden bridge,
 // and slides on the way he was going, metatile by metatile, until a wall, a rise in the ground, a
 // person or the end of the ice stops him.
 void               fdLeaderSlideOnIce(void);
-extern Uint32      FieldEffectShortScript[];
-extern Uint32      FieldEffectMediumScript[];
-
-// After the ending, with the storm over, smoke rises from the chimneys of the lower village's
-// houses and of the upper house.
-void               scProxSmokeFromChimneys(void);
 
 // The sixteenth of a turn a heading points into, as a mask.
 #define HEADING_SECTOR_MASK  (TRIG_TURN - FACING_STEP)
@@ -450,10 +439,6 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE ProxSouthGatePlacements[];
-extern ACTOR_PLACE ProxHousesPlacements[];
-extern ACTOR_PLACE ProxHousesPlacementsOnceLit[];
-
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
@@ -500,8 +485,6 @@ void scProxScoopUpDarkMatter(Sint32 mode)
     fdScriptDigUpTreasure(mode, FIELD_TREASURE_ACTOR, FLAG_DIG_SPOT_SCOOPED);
 }
 
-extern CUE ProxHousesCues[];
-
 const CUE *scGetCues(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
@@ -521,12 +504,9 @@ const CUE *scGetCues(void)
     return ProxCues;
 }
 
-// The overlay's call to fdScriptEnd.
-Sint32 scProxEndScript();
-
 // The boy inside the igloo asks Felix whether he likes igloos. Either way, the boy says the
 // children built it to have something to do in the cold.
-void   scProxAskAboutIgloos(void)
+void scProxAskAboutIgloos(void)
 {
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -732,6 +712,7 @@ void scProxSearchForParents(void)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         fdScriptPlaySound(SE_DOOR_OPEN);
+        // The upper house's door opens, as when Felix walks into it (scProxEnterUpperHouse).
         fdMapGridCopyMetatilesTo(89, 0, 77, 16, 1, 2);
         fdScriptSetFlag(FLAG_DOOR_LEFT_OPEN);
         scFieldScriptWait(10);
@@ -746,14 +727,14 @@ void scProxSearchForParents(void)
         fdActorFaceDirection(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, FACING_WEST, 0);
         fdActorWalkToAndWait(ACTOR_WARRIOR_SENT_FOR_PARENTS, 540, 388);
         fdActorFaceDirectionAndWait(ACTOR_WARRIOR_SENT_FOR_PARENTS, FACING_EAST);
-        fdActorSetAnimation(ACTOR_WARRIOR_SENT_FOR_PARENTS, 4);
+        fdActorSetAnimation(ACTOR_WARRIOR_SENT_FOR_PARENTS, ANIM_SHAKE_HEAD);
         scFieldScriptSetMessageId((Sint32)MsgProxTheyreNotHere);
         // "They're not here..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_SENT_FOR_PARENTS, 0);
         fdActorShowEmote(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         // "Strange... We looked all over the village, and we can't find any..."
         fdScriptShowMessage(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, 0);
-        fdActorSetAnimation(ACTOR_WARRIOR_SENT_FOR_PARENTS, 3);
+        fdActorSetAnimation(ACTOR_WARRIOR_SENT_FOR_PARENTS, ANIM_NOD);
         // "Everyone says they've practically vanished without a trace... It's..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_SENT_FOR_PARENTS, 0);
         fdActorShowEmote(
@@ -763,17 +744,17 @@ void scProxSearchForParents(void)
         fdScriptShowMessage(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, 0);
         fdActorFaceDirection(ACTOR_WARRIOR_SENT_FOR_PARENTS, FACING_NORTH_NORTHWEST, 40);
         fdActorFaceDirectionAndWait(ACTOR_WARRIOR_SENT_FOR_PARENTS, FACING_EAST);
-        fdActorSetAnimation(ACTOR_WARRIOR_SENT_FOR_PARENTS, 4);
+        fdActorSetAnimation(ACTOR_WARRIOR_SENT_FOR_PARENTS, ANIM_SHAKE_HEAD);
         // "They wouldn't have gone to the lighthouse..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_SENT_FOR_PARENTS, 0);
         fdActorFaceDirectionAndWait(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, FACING_WEST);
-        fdActorSetAnimationAndWait(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, 3);
+        fdActorSetAnimationAndWait(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, ANIM_NOD);
         // "Yeah, you're probably right."
         fdScriptShowMessage(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, 0);
         fdActorShowEmote(ACTOR_WARRIOR_SENT_FOR_PARENTS, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
         // "Puelle's going to be upset that we didn't follow his order to free..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_WARRIOR_SENT_FOR_PARENTS, 0);
-        fdActorSetAnimation(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, 3);
+        fdActorSetAnimation(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, ANIM_NOD);
         // "He was clear about it, too... "When Felix returns to Prox, set his..."
         fdScriptShowMessage(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, 0);
         fdActorFaceDirection(ACTOR_WARRIOR_SEARCHING_FOR_PARENTS, FACING_NORTH_NORTHWEST, 0);
@@ -831,12 +812,12 @@ void scProxDecideToGoToLighthouse(void)
     fdActorSetAttachedEffect(ACTOR_VILLAGER_ON_THE_HOSTAGES,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     scFieldScriptWait(20);
-    fdActorSetAnimation(ACTOR_VILLAGER_GUARDING_THE_ROAD, 4);
+    fdActorSetAnimation(ACTOR_VILLAGER_GUARDING_THE_ROAD, ANIM_SHAKE_HEAD);
     // "Puelle, I can't let you go on your own..."
     fdScriptShowMessage(ACTOR_VILLAGER_GUARDING_THE_ROAD, 0);
     fdActorFaceDirection(ACTOR_PUELLE, FACING_SOUTH_SOUTHEAST, 0);
     fdActorShowEmote(ACTOR_PUELLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
-    fdActorSetAnimationAndWait(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, 4);
+    fdActorSetAnimationAndWait(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, ANIM_SHAKE_HEAD);
     // "If something were to happen to you, who would lead our village?"
     fdScriptShowMessage(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, 0);
     scFieldActorJump(ACTOR_VILLAGER_WAITING_FOR_AGATIO, 4, 10);
@@ -850,7 +831,7 @@ void scProxDecideToGoToLighthouse(void)
     // "They may have been more powerful than any of us, but we can't just..."
     fdScriptShowMessage(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, 0);
     scFieldActorJump(ACTOR_VILLAGER_FEELING_HELPLESS, 2, 0);
-    fdActorSetAnimation(ACTOR_VILLAGER_FEELING_HELPLESS, 3);
+    fdActorSetAnimation(ACTOR_VILLAGER_FEELING_HELPLESS, ANIM_NOD);
     // "They're not coming back, just like Saturos... You have to let us try."
     fdScriptShowMessage(ACTOR_VILLAGER_FEELING_HELPLESS, 0);
     // "I can't. I can't allow it."
@@ -865,7 +846,7 @@ void scProxDecideToGoToLighthouse(void)
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorShowEmote(ACTOR_PUELLE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_WEST);
-    fdActorSetAnimation(ACTOR_ELDER, 4);
+    fdActorSetAnimation(ACTOR_ELDER, ANIM_SHAKE_HEAD);
     // "If Agatio and Karst cannot do the task, how can you, a single man..."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorSetAttachedEffect(ACTOR_PUELLE, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -887,21 +868,19 @@ void scProxDecideToGoToLighthouse(void)
     // "We can't risk sacrificing any more lives."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorFaceDirection(ACTOR_PUELLE, FACING_NORTH_NORTHWEST, 80);
-    fdActorSetAnimationAndWait(ACTOR_PUELLE, 4);
+    fdActorSetAnimationAndWait(ACTOR_PUELLE, ANIM_SHAKE_HEAD);
     // "So, we must sit here and wait for a miracle to come."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     fdScriptSetFlag(FLAG_CLAN_SPOKE_OF_LIGHTHOUSE);
     scProxEndScript();
 }
 
-extern Sint32 ProxIsaacStepsUpToPuelle[];
-
 // Felix reaches the top of the west path in the upper village, metatiles (7, 8) to (8, 10), and
 // walks up to Puelle and the elder before the clan. The elder knows him at once; Kraden and Isaac
 // introduce themselves, Puelle names Isaac as the one Agatio said killed Saturos and Menardi, and
 // Isaac and Kraden tell how it happened. Talk turns to Agatio and Karst, who have the Mars Star
 // now, and to the lighthouse.
-void          scProxMeetPuelle(void)
+void scProxMeetPuelle(void)
 {
     Uint32 i;
     Sint32 answer;
@@ -937,7 +916,7 @@ void          scProxMeetPuelle(void)
     fdActorShowEmote(ACTOR_ELDER, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
     // "It seems he has brought some allies with him."
     fdScriptShowMessage(ACTOR_ELDER, 0);
-    fdActorSetAnimation(ACTOR_MOLD_KRADEN, 3);
+    fdActorSetAnimation(ACTOR_MOLD_KRADEN, ANIM_NOD);
     // "Yes... I am Kraden."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
@@ -963,7 +942,7 @@ void          scProxMeetPuelle(void)
     fdActorWalkToAndWait(ACTOR_ISAAC, 160, 140);
     scFieldScriptWait(1);
     fdActorGet(ACTOR_ISAAC)->steeringFlags |= ACTOR_FACES_MOTION;
-    fdActorSetAnimationAndWait(ACTOR_ISAAC, 21);
+    fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_CAST_PSYNERGY_END);
     fdActorFaceDirection(ACTOR_VILLAGER_GUARDING_THE_ROAD, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_VILLAGER_FEELING_HELPLESS, FACING_NORTH_NORTHWEST, 0);
@@ -979,14 +958,14 @@ void          scProxMeetPuelle(void)
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_STAND);
     scFieldScriptWait(10);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTHEAST);
-    fdActorSetAnimation(ACTOR_MOLD_KRADEN, 3);
+    fdActorSetAnimation(ACTOR_MOLD_KRADEN, ANIM_NOD);
     // "You are correct, but Isaac had reasons for fighting them."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdActorSetSpeed(ACTOR_ISAAC, 0.8);
     fdActorWalkToAndWait(ACTOR_ISAAC, 160, 154);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTHWEST, 0);
-    fdActorSetAnimationAndWait(ACTOR_MOLD_KRADEN, 4);
+    fdActorSetAnimationAndWait(ACTOR_MOLD_KRADEN, ANIM_SHAKE_HEAD);
     // "Saturos and Menardi had invaded Vale, stolen its sacred treasure..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
     scFieldActorShowEmote(ACTOR_MOLD_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
@@ -1022,24 +1001,24 @@ void          scProxMeetPuelle(void)
     fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_NOD);
     fdActorFaceDirection(ACTOR_PUELLE, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_ELDER, FACING_EAST);
-    fdActorSetAnimation(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, 3);
+    fdActorSetAnimation(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, ANIM_NOD);
     // "You were probably really tense the whole time..."
     fdScriptShowMessage(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTHEAST);
     fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_NOD);
     fdActorFaceDirection(ACTOR_ELDER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_PUELLE, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorSetAnimationAndWait(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, 3);
+    fdActorSetAnimationAndWait(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, ANIM_NOD);
     // "Saturos and Menardi had a job to do... That was all."
     fdScriptShowMessage(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTHWEST);
     fdActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
-    fdActorSetAnimation(ACTOR_VILLAGER_FEELING_HELPLESS, 3);
+    fdActorSetAnimation(ACTOR_VILLAGER_FEELING_HELPLESS, ANIM_NOD);
     // "If I'd been in your shoes, I'd have done the same thing... I can't..."
     fdScriptShowMessage(ACTOR_VILLAGER_FEELING_HELPLESS, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_VILLAGER_ON_THE_HOSTAGES, 4);
+    fdActorSetAnimation(ACTOR_VILLAGER_ON_THE_HOSTAGES, ANIM_SHAKE_HEAD);
     // "And in the end, you were stronger than they were... You should be..."
     fdScriptShowMessage(ACTOR_VILLAGER_ON_THE_HOSTAGES, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_SOUTHWEST, 20);
@@ -1049,25 +1028,25 @@ void          scProxMeetPuelle(void)
     // "I am sad that they lost their lives in their quest, but there was no..."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 40);
-    fdActorSetAnimationAndWait(ACTOR_PUELLE, 3);
+    fdActorSetAnimationAndWait(ACTOR_PUELLE, ANIM_NOD);
     // "What has happened cannot be undone. We should cooperate to find a..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     fdActorFaceDirectionAndWait(ACTOR_MOLD_KRADEN, FACING_NORTH_NORTHEAST);
-    fdActorSetAnimation(ACTOR_MOLD_KRADEN, 3);
+    fdActorSetAnimation(ACTOR_MOLD_KRADEN, ANIM_NOD);
     // "We understand that Agatio and Karst have made for Mars Lighthouse..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
-    fdActorSetAnimation(ACTOR_ELDER, 3);
+    fdActorSetAnimation(ACTOR_ELDER, ANIM_NOD);
     // "Then all that remains for us is to wait until Gaia Falls carries us..."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTH);
     // "It seems that Mars Lighthouse is as dangerous as all the rest."
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_ISAAC, 0);
-    fdActorSetAnimation(ACTOR_PUELLE, 3);
+    fdActorSetAnimation(ACTOR_PUELLE, ANIM_NOD);
     // "We have only a few soldiers remaining, and none who can make the..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     // "Only Saturos and perhaps Agatio were strong enough to reach the top..."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
-    fdActorSetAnimation(ACTOR_ELDER, 4);
+    fdActorSetAnimation(ACTOR_ELDER, ANIM_SHAKE_HEAD);
     // "And none of them can help us now."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_WEST);
@@ -1096,14 +1075,14 @@ void          scProxMeetPuelle(void)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
     fdActorFaceDirection(ACTOR_ELDER, FACING_EAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_WEST);
-    fdActorSetAnimation(ACTOR_ELDER, 3);
-    fdActorSetAnimationAndWait(ACTOR_PUELLE, 3);
+    fdActorSetAnimation(ACTOR_ELDER, ANIM_NOD);
+    fdActorSetAnimationAndWait(ACTOR_PUELLE, ANIM_NOD);
     fdActorFaceDirection(ACTOR_ELDER, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_SOUTH_SOUTHWEST);
     fdActorShowEmote(ACTOR_PUELLE, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
     // "They've proven themselves strong enough! I say we trust in Felix to..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
-    fdActorSetAnimation(ACTOR_ELDER, 3);
+    fdActorSetAnimation(ACTOR_ELDER, ANIM_NOD);
     // "This is an unexpected turn of events, but yes, I think you can light..."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
@@ -1111,19 +1090,19 @@ void          scProxMeetPuelle(void)
     fdActorFaceDirectionAndWait(ACTOR_MOLD_KRADEN, FACING_NORTHWEST);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_MOLD_KRADEN, 3);
+    fdActorSetAnimationAndWait(ACTOR_MOLD_KRADEN, ANIM_NOD);
     fdActorFaceDirection(ACTOR_VILLAGER_GUARDING_THE_ROAD, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_VILLAGER_FEELING_HELPLESS, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_VILLAGER_WAITING_FOR_AGATIO, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, FACING_WEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_VILLAGER_ON_THE_HOSTAGES, FACING_EAST);
-    fdActorSetAnimation(ACTOR_VILLAGER_GUARDING_THE_ROAD, 3);
-    fdActorSetAnimation(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, 3);
-    fdActorSetAnimation(ACTOR_VILLAGER_FEELING_HELPLESS, 3);
-    fdActorSetAnimation(ACTOR_VILLAGER_WAITING_FOR_AGATIO, 3);
-    fdActorSetAnimation(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, 3);
-    fdActorSetAnimationAndWait(ACTOR_VILLAGER_ON_THE_HOSTAGES, 3);
+    fdActorSetAnimation(ACTOR_VILLAGER_GUARDING_THE_ROAD, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_VILLAGER_WISHING_FOR_BETTER_ADEPTS, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_VILLAGER_FEELING_HELPLESS, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_VILLAGER_WAITING_FOR_AGATIO, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_VILLAGER_WITH_WEAK_PSYNERGY, ANIM_NOD);
+    fdActorSetAnimationAndWait(ACTOR_VILLAGER_ON_THE_HOSTAGES, ANIM_NOD);
     fdActorFaceDirectionAndWait(ACTOR_MOLD_KRADEN, FACING_WEST);
     // "Off to the Mars Lighthouse! Let's go, Felix! Come on, Isaac!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_MOLD_KRADEN, 0);
@@ -1140,7 +1119,7 @@ void          scProxMeetPuelle(void)
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 20);
-    fdActorSetAnimation(ACTOR_PUELLE, 4);
+    fdActorSetAnimation(ACTOR_PUELLE, ANIM_SHAKE_HEAD);
     // "In order to light the beacon at Mars Lighthouse, you will need to..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     fdActorShowEmote(ACTOR_ELDER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
@@ -1148,19 +1127,23 @@ void          scProxMeetPuelle(void)
     // "Ah! And Agatio and Karst have the Mars Star now!"
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_WEST);
-    fdActorSetAnimationAndWait(ACTOR_PUELLE, 3);
+    fdActorSetAnimationAndWait(ACTOR_PUELLE, ANIM_NOD);
     fdActorFaceDirectionAndWait(ACTOR_PUELLE, FACING_SOUTH_SOUTHWEST);
     // "You must find Agatio and Karst, and you must take the Mars Star from..."
     fdScriptShowMessage(ACTOR_PUELLE, 0);
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorFaceDirectionAndWait(ACTOR_ELDER, FACING_SOUTH_SOUTHEAST);
-    fdActorSetAnimationAndWait(ACTOR_ELDER, 3);
+    fdActorSetAnimationAndWait(ACTOR_ELDER, ANIM_NOD);
     // "Thanks for your help. The future of Weyard rests in your hands."
     fdScriptShowMessage(ACTOR_ELDER, 0);
     fdScriptSetFlag(FLAG_MET_PUELLE);
     scProxEndScript();
 }
 
+// Felix walks up to Mold, who stands on the frozen river just south of the wooden bridge in the
+// upper village, and Mold bolts away north under the bridge and up the river. There is a thud, the
+// ground shakes, a cry is heard, and Felix is left with "...". Mold has hidden in the pile of snow
+// at the river's head, where Scoop will find him.
 void scProxMoldHidesInSnow(void)
 {
     ACTOR *actor;
@@ -1217,6 +1200,8 @@ typedef enum PROX_RAISED_CUE
     RAISED_MOLD_JOINS = 200
 } PROX_RAISED_CUE;
 
+// Felix casts Scoop on the pile of snow at the head of the frozen river in the upper village,
+// metatile (25, 9), and digs Mold out: the Djinni hops up and turns to him.
 void scProxScoopUpMold(void)
 {
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT) == 0
@@ -1254,6 +1239,8 @@ void scProxEndScoop(void)
 #include "shared/smoke_drift.c"
 #include "shared/smoke_spawn.c"
 
+// After the ending, with the storm over, smoke rises from the chimneys of the lower village's
+// houses and of the upper house.
 void scProxSmokeFromChimneys(void)
 {
     Sint32 scene = MainRoutineStateWork.next;
@@ -1380,6 +1367,8 @@ void scProxEnterUpperHouse(void)
     scProxEnterDoor(89, 0, 77, 16, 1, 2);
 }
 
+// Felix walks north onto the stairs in one of the three basements and climbs up into the house
+// above it: the east house, the big north-west house, or the inn.
 void scProxClimbStairs(void)
 {
     FIELD_STATE *state      = RamHeapSlots->fieldState;
@@ -1483,7 +1472,7 @@ void scProxGiveThanksForBeacon(void)
     // "Thank you, Felix. And you, too, Isaac and Kraden."
     fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, 3);
+    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, ANIM_NOD);
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
     fdActorFaceDirection(ACTOR_HOUSES_ELDER, FACING_SOUTH_SOUTHWEST, 0);
     scFieldActorShowEmote(ACTOR_HOUSES_ELDER, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
@@ -1501,10 +1490,10 @@ void scProxGiveThanksForBeacon(void)
     scFieldScriptWait(20);
     // "You've been through many trials, more than any of us can ever know..."
     fdScriptShowMessage(ACTOR_HOUSES_PUELLE, 0);
-    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, 4);
+    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, ANIM_SHAKE_HEAD);
     // "We had no idea what to expect when we lit the final beacon..."
     fdScriptShowMessage(ACTOR_HOUSES_KRADEN, 0);
-    fdActorSetAnimation(ACTOR_VILLAGER_ON_PUELLES_WORRY, 4);
+    fdActorSetAnimation(ACTOR_VILLAGER_ON_PUELLES_WORRY, ANIM_SHAKE_HEAD);
     // "When we saw the flash of the beacon, we had no idea what you..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_VILLAGER_ON_PUELLES_WORRY, 0);
     scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
@@ -1521,7 +1510,7 @@ void scProxGiveThanksForBeacon(void)
     // "You know, I shall always regret that I didn't get to look upon the..."
     fdScriptShowMessage(ACTOR_HOUSES_KRADEN, 0);
     fdActorFaceDirectionAndWait(ACTOR_HOUSES_ELDER, FACING_SOUTH_SOUTHEAST);
-    fdActorSetAnimation(ACTOR_HOUSES_ELDER, 4);
+    fdActorSetAnimation(ACTOR_HOUSES_ELDER, ANIM_SHAKE_HEAD);
     // "I understand your regret... As a scholar of Alchemy, you would have..."
     fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
     // "I saw the beams of blue, red, and purple streaming out toward the..."
@@ -1560,7 +1549,7 @@ void scProxGiveThanksForBeacon(void)
     fdActorShowEmote(ACTOR_HOUSES_PUELLE, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
     // "Oh... Is there nothing we can do to convince you to stay?"
     fdScriptShowMessage(ACTOR_HOUSES_PUELLE, 0);
-    fdActorSetAnimation(ACTOR_HOUSES_ELDER, 4);
+    fdActorSetAnimation(ACTOR_HOUSES_ELDER, ANIM_SHAKE_HEAD);
     // "We had hoped you might stay in Prox a while, but that sounds unlikely..."
     scFieldScriptShowMessageThenWait(ACTOR_HOUSES_ELDER, 0, 20);
     fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_EAST);
@@ -1571,7 +1560,7 @@ void scProxGiveThanksForBeacon(void)
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 0);
     if (!scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0))
     {
-        fdActorSetAnimationAndWait(ACTOR_HOUSES_ELDER, 3);
+        fdActorSetAnimationAndWait(ACTOR_HOUSES_ELDER, ANIM_NOD);
         // "Our village will not soon forget that you saved us from the edge of..."
         fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
         FieldStateWork->msg++;
@@ -1579,12 +1568,12 @@ void scProxGiveThanksForBeacon(void)
     else
     {
         FieldStateWork->msg++;
-        fdActorSetAnimationAndWait(ACTOR_HOUSES_ELDER, 4);
+        fdActorSetAnimationAndWait(ACTOR_HOUSES_ELDER, ANIM_SHAKE_HEAD);
         // "You have just completed a long and difficult journey. Perhaps when..."
         fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
     }
     fdActorFaceDirectionAndWait(ACTOR_HOUSES_KRADEN, FACING_WEST);
-    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, 4);
+    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, ANIM_SHAKE_HEAD);
     // "When that time comes, I may no longer be in this world."
     fdScriptShowMessage(ACTOR_HOUSES_KRADEN, 0);
     fdActorFaceDirection(ACTOR_HOUSES_PUELLE, FACING_SOUTH_SOUTHEAST, 0);
@@ -1592,7 +1581,7 @@ void scProxGiveThanksForBeacon(void)
     // "Don't say such things... I'm sure a long life awaits you."
     fdScriptShowMessage(ACTOR_HOUSES_PUELLE, 0);
     fdActorFaceDirection(ACTOR_HOUSES_KRADEN, FACING_NORTH_NORTHWEST, 20);
-    fdActorSetAnimationAndWait(ACTOR_HOUSES_KRADEN, 3);
+    fdActorSetAnimationAndWait(ACTOR_HOUSES_KRADEN, ANIM_NOD);
     fdActorFaceDirectionAndWait(ACTOR_HOUSES_KRADEN, FACING_WEST);
     // "Well, I suppose we should be departing for Vale soon."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_HOUSES_KRADEN, 0);
@@ -1610,14 +1599,14 @@ void scProxGiveThanksForBeacon(void)
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_HOUSES_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionAndWait(ACTOR_HOUSES_PUELLE, FACING_WEST);
-    fdActorSetAnimationAndWait(ACTOR_HOUSES_PUELLE, 3);
+    fdActorSetAnimationAndWait(ACTOR_HOUSES_PUELLE, ANIM_NOD);
     fdActorFaceDirectionAndWait(ACTOR_HOUSES_PUELLE, FACING_SOUTH_SOUTHWEST);
     // "I would not have thought it possible had I not seen it."
     fdScriptShowMessage(ACTOR_HOUSES_PUELLE, 0);
     scFieldActorShowEmote(ACTOR_HOUSES_KRADEN, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 20);
     // "Even I do not fully understand it..."
     fdScriptShowMessage(ACTOR_HOUSES_KRADEN, 0);
-    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, 4);
+    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, ANIM_SHAKE_HEAD);
     // "But their can be no doubt. The fire Psynergy released by the beacon..."
     fdScriptShowMessage(ACTOR_HOUSES_KRADEN, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
@@ -1627,13 +1616,13 @@ void scProxGiveThanksForBeacon(void)
     scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     scFieldActorShowEmote(ACTOR_HOUSES_ELDER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_HOUSES_PUELLE, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
-    fdActorSetAnimationAndWait(ACTOR_HOUSES_KRADEN, 3);
+    fdActorSetAnimationAndWait(ACTOR_HOUSES_KRADEN, ANIM_NOD);
     // "I hadn't expected so much Psynergy to be released by the..."
     fdScriptShowMessage(ACTOR_HOUSES_KRADEN, 0);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    fdActorSetAnimation(ACTOR_HOUSES_ELDER, 3);
-    fdActorSetAnimation(ACTOR_HOUSES_PUELLE, 3);
+    fdActorSetAnimation(ACTOR_HOUSES_ELDER, ANIM_NOD);
+    fdActorSetAnimation(ACTOR_HOUSES_PUELLE, ANIM_NOD);
     fdActorFaceDirection(ACTOR_HOUSES_KRADEN, FACING_WEST, 0);
     fdActorShowEmote(ACTOR_HOUSES_KRADEN, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
     // "I have no real explanation, other than that their life force had not..."
@@ -1714,18 +1703,18 @@ void scProxGiveThanksForBeacon(void)
     // "They have no patience whatsoever. Ah, well... I suppose it is time..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_HOUSES_KRADEN, 0);
     fdActorFaceDirection(ACTOR_HOUSES_PUELLE, FACING_SOUTH_SOUTHWEST, 0);
-    fdActorSetAnimationAndWait(ACTOR_HOUSES_PUELLE, 3);
+    fdActorSetAnimationAndWait(ACTOR_HOUSES_PUELLE, ANIM_NOD);
     // "May your journey home be safe and uneventful..."
     fdScriptShowMessage(ACTOR_HOUSES_PUELLE, 0);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_HOUSES_KRADEN, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_NORTH);
-    fdActorSetAnimationAndWait(ACTOR_HOUSES_ELDER, 3);
+    fdActorSetAnimationAndWait(ACTOR_HOUSES_ELDER, ANIM_NOD);
     // "We shall never forget what you have done for Prox."
     fdScriptShowMessage(ACTOR_HOUSES_ELDER, 0);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    fdActorSetAnimationAndWait(ACTOR_HOUSES_KRADEN, 3);
+    fdActorSetAnimationAndWait(ACTOR_HOUSES_KRADEN, ANIM_NOD);
     fdActorSetSpeed(ACTOR_ISAAC, 1.6);
     fdActorSetSpeed(ACTOR_HOUSES_KRADEN, 1.6);
     fdActorSetAnimation(ACTOR_ISAAC, ANIM_WALK);
@@ -1736,7 +1725,7 @@ void scProxGiveThanksForBeacon(void)
     }
     scFieldActorWaitForMoveById(ACTOR_ISAAC);
     fdActorSetPos(ACTOR_ISAAC, 0, 0);
-    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, 2);
+    fdActorSetAnimation(ACTOR_HOUSES_KRADEN, ANIM_WALK);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     if (leader != 0)
     {
@@ -1795,6 +1784,8 @@ Sint32 scInit(void)
         REG_BLDALPHA = BLEND_ALPHA(8, 12);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         sySetEvent(scProxSmokeFromChimneys, EVENT_PASS_TICK);
+        // The map's tile animations 0 and 1, which run in the storm, stop, and its calm ones, 2 to
+        // 6, start.
         fdTilesetAnimationPause(0);
         fdTilesetAnimationPause(1);
         fdTilesetAnimationResume(2);
@@ -1812,7 +1803,7 @@ Sint32 scInit(void)
     }
     else if (scene == SCENE_PROX_NORTH)
     {
-        scProxInitMold();
+        scProxInitNorth();
     }
     if (fdScriptGetFlag(FLAG_STORM_RAGING))
     {
@@ -1840,6 +1831,7 @@ void scProxStartPlayingChase(Sint32 actorId, Sint32 x, Sint32 z, Sint32 quarry)
     fdActorSetPos(actorId, x, z);
 }
 
+// Sets up the lower village: after the ending, its three children play chase outside the igloo.
 void scProxInitTown(void)
 {
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
@@ -1864,7 +1856,7 @@ void scProxInitTown(void)
 // Sets up the upper village. While the lighthouse is unlit, the warrior from the upper house is
 // there only once Felix has overheard the two warriors, the house's door stays open, and Puelle
 // faces away once the clan has argued. Mold stays hidden in his snow pile once he has run into it.
-void scProxInitMold(void)
+void scProxInitNorth(void)
 {
     ACTOR *actor;
 
@@ -1878,6 +1870,7 @@ void scProxInitMold(void)
         }
         if (fdScriptGetFlag(FLAG_DOOR_LEFT_OPEN))
         {
+            // The upper house's door stands open, as the warrior left it.
             fdMapGridCopyMetatilesTo(89, 0, 77, 16, 1, 2);
         }
         if (fdScriptGetFlag(FLAG_CLAN_SPOKE_OF_LIGHTHOUSE))
@@ -1887,6 +1880,7 @@ void scProxInitMold(void)
             sySynch(1);
         }
     }
+    // The snow pile lies at the cliff's foot, where Mold ran into it (scProxMoldHidesInSnow).
     if (fdScriptGetFlag(FLAG_MARS_BEACON_LIT))
     {
         fdMapGridCopyMetatilesTo(72, 3, 69, 3, 3, 3);
@@ -1920,6 +1914,8 @@ void scProxMatchHousesPriority(void)
                                   ((FIELD_SPR *)actor->sprite)->priority);
 }
 
+// Sets up the houses: on the arrival from the Mars Lighthouse after the ending, the clan's thanks
+// in the big north-west house.
 void scProxInitHouses(void)
 {
     fdEffectStartBlankOverlay(0);
@@ -1943,6 +1939,7 @@ void scProxMatchCaveHomesPriority(void)
     scFieldActorSetSpritePriority(ACTOR_SHOPKEEPER, priority);
 }
 
+// Sets up the basements: arriving from a house, Felix comes down its stairs.
 void scProxInitCaveHomes(void)
 {
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
@@ -1957,17 +1954,11 @@ void scProxInitCaveHomes(void)
     sySetTickEvent(scProxMatchCaveHomesPriority, EVENT_PASS_TICK);
 }
 
-extern Sint32 ProxIsaacStepsForward[];
-extern Sint32 ProxRightFileWalksSouth[];
-extern Sint32 ProxGaretWalksSouth[];
-extern Sint32 ProxIsaacWalksSouth[];
-extern Sint32 ProxGaretRunsAhead[];
-
 // After the thanks in the big north-west house, Felix walks south through the south gate, metatiles
 // (8, 9) and (9, 9), where everyone is waiting. Jenna asks what took him so long, the families and
 // both parties say their farewells, Felix, Isaac and Kraden wave goodbye, and the picture dims and
 // fades to black for the credits.
-void          scProxSayFarewell(void)
+void scProxSayFarewell(void)
 {
     Uint32 i;
 
@@ -1998,7 +1989,7 @@ void          scProxSayFarewell(void)
         fdActorSetSpeed(ACTOR_SOUTH_GATE_KRADEN, 0.8);
         fdActorSetScript(ACTOR_ISAAC, ProxIsaacStepsForward);
         fdActorRunScriptAndWait(ACTOR_SOUTH_GATE_KRADEN, ProxKradenStepsForward);
-        fdActorSetAnimationAndWait(ACTOR_JENNAS_FATHER, 3);
+        fdActorSetAnimationAndWait(ACTOR_JENNAS_FATHER, ANIM_NOD);
         // "Don't worry about us, Felix... Puelle and the others took good care..."
         fdScriptShowMessage(ACTOR_JENNAS_FATHER, 0);
         fdActorFaceDirectionAndWait(ACTOR_JENNA, FACING_SOUTHWEST);
@@ -2063,7 +2054,7 @@ void          scProxSayFarewell(void)
         }
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
         fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_NOD);
-        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "Sorry to keep you all waiting. At last, the time has come for us..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SOUTH_GATE_KRADEN, 0);
         fdActorFaceDirection(ACTOR_SOUTH_GATE_KRADEN, FACING_SOUTH_SOUTHEAST, 20);
@@ -2075,13 +2066,13 @@ void          scProxSayFarewell(void)
         // "I can't wait to see this winged ship of yours! It sounds so incredible!"
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_ABOVE | ACTOR_JENNAS_MOTHER, 0);
         fdActorFaceDirectionAndWait(ACTOR_JENNAS_FATHER, FACING_EAST);
-        fdActorSetAnimation(ACTOR_JENNAS_FATHER, 3);
+        fdActorSetAnimation(ACTOR_JENNAS_FATHER, ANIM_NOD);
         // "I remember so little of our trip to Prox... This is really my..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_JENNAS_FATHER, 0);
         fdActorFaceDirectionAndWait(ACTOR_KYLE, FACING_EAST);
         // "I've heard that the wind and waves make the boat rock... I hope I..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | SPEAKER_WINDOW_ABOVE | ACTOR_KYLE, 0);
-        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "This ancient ship of ours actually flies above the ocean... It's..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SOUTH_GATE_KRADEN, 0);
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_EAST);
@@ -2112,13 +2103,13 @@ void          scProxSayFarewell(void)
         fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_JENNA, 0);
         fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
         fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
         fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
         fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_KYLE, 3);
-        fdActorSetAnimation(ACTOR_JENNAS_FATHER, 3);
-        fdActorSetAnimation(ACTOR_JENNAS_MOTHER, 3);
+        fdActorSetAnimation(ACTOR_KYLE, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_JENNAS_FATHER, ANIM_NOD);
+        fdActorSetAnimation(ACTOR_JENNAS_MOTHER, ANIM_NOD);
         fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
         fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
@@ -2182,7 +2173,7 @@ void          scProxSayFarewell(void)
         fdActorFaceDirection(ACTOR_ISAAC, FACING_EAST, 0);
         if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
         {
-            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
             // "It's hard to believe that our quest is almost at its end. I know..."
             fdScriptShowMessage(
                 SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0);
@@ -2191,7 +2182,7 @@ void          scProxSayFarewell(void)
         else
         {
             FieldStateWork->msg++;
-            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 4);
+            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_SHAKE_HEAD);
             // "After all that we've been through, you can't possibly be nervous..."
             fdScriptShowMessage(
                 SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0);
@@ -2199,7 +2190,7 @@ void          scProxSayFarewell(void)
         fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 20);
         // "I just hope that Vale came out of this in as good a condition as..."
         fdScriptShowMessage(ACTOR_ISAAC, 0);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 4);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_SHAKE_HEAD);
         // "We won't know until we get there."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
@@ -2215,13 +2206,13 @@ void          scProxSayFarewell(void)
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
         // "Can't you make a guess, Kraden? Will Vale still be standing when..."
         fdScriptShowMessage(ACTOR_JENNA, 0);
-        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 4);
+        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_SHAKE_HEAD);
         // "Not even I can know that..."
         fdScriptShowMessage(ACTOR_SOUTH_GATE_KRADEN, 0);
         scFieldActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
         // "I can see it in your eyes, Kraden! You think something's happened..."
         scFieldScriptShowMessageThenWait(ACTOR_GARET, 0, 20);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "It's a possibility... One that cannot be ignored..."
         fdScriptShowMessage(ACTOR_SOUTH_GATE_KRADEN, 0);
         fdActorFaceDirection(ACTOR_ISAAC, FACING_EAST, 0);
@@ -2239,7 +2230,7 @@ void          scProxSayFarewell(void)
                             0);
         if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
         {
-            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 4);
+            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_SHAKE_HEAD);
             // "Have you already forgotten all that we discussed? You ought to..."
             fdScriptShowMessage(
                 SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0);
@@ -2248,7 +2239,7 @@ void          scProxSayFarewell(void)
         else
         {
             FieldStateWork->msg++;
-            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
             // "You remember, don't you, Felix? Think about it for a moment, Isaac."
             fdScriptShowMessage(
                 SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0);
@@ -2262,11 +2253,11 @@ void          scProxSayFarewell(void)
         fdActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
         // "Don't you remember us talking to the children from Imil at the..."
         fdScriptShowMessage(ACTOR_JENNA, 0);
-        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "When they were warning people away from the lighthouses?"
         fdScriptShowMessage(ACTOR_ISAAC, 0);
         fdActorFaceDirectionAndWait(ACTOR_SOUTH_GATE_KRADEN, FACING_NORTH_NORTHWEST);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "Yes. The Wise One instructed everyone to seek refuge."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
@@ -2283,7 +2274,7 @@ void          scProxSayFarewell(void)
         fdScriptShowMessage(ACTOR_SOUTH_GATE_KRADEN, 0);
         fdActorSetAttachedEffect(ACTOR_GARET, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "Even if Vale were destroyed, I'd expect that the villagers have..."
         fdScriptShowMessage(ACTOR_SOUTH_GATE_KRADEN, 0);
         fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_NOD);
@@ -2292,7 +2283,7 @@ void          scProxSayFarewell(void)
         scFieldActorJump(ACTOR_GARET, 2, 10);
         // "That's true... So whatever happens, my family's alive!"
         fdScriptShowMessage(ACTOR_GARET, 0);
-        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTH);
         // "I'd forgotten about that... Thanks, Kraden."
         fdScriptShowMessage(ACTOR_ISAAC, 0);
@@ -2310,7 +2301,7 @@ void          scProxSayFarewell(void)
         fdActorRunScriptAndWait(ACTOR_GARET, ProxGaretRunsAhead);
         scFieldScriptWait(20);
         fdActorFaceDirectionAndWait(ACTOR_SOUTH_GATE_KRADEN, FACING_NORTH_NORTHWEST);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "OK, let's go. The both of you! We have to catch up to everyone."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
@@ -2333,7 +2324,7 @@ void          scProxSayFarewell(void)
         fdActorFaceDirection(ACTOR_ISAAC, FACING_EAST, 0);
         if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
         {
-            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
             // "I cannot speak for him, but I think he knew that they would be..."
             fdScriptShowMessage(
                 SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0);
@@ -2342,20 +2333,20 @@ void          scProxSayFarewell(void)
         else
         {
             FieldStateWork->msg++;
-            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 4);
+            fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_SHAKE_HEAD);
             // "Ah... You don't understand why he put you through all this if he..."
             fdScriptShowMessage(
                 SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0);
         }
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTHEAST);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 4);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_SHAKE_HEAD);
         // "We cannot hope to fathom the motives of a being as all-powerful as..."
         scFieldScriptShowMessageThenWait(
             SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN, 0, 20);
         // "You don't know either, Kraden?"
         fdScriptShowMessage(ACTOR_ISAAC, 0);
         scFieldScriptWait(20);
-        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimationAndWait(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         scFieldScriptWait(20);
         // "I can only hazard a guess... The Wise One... wanted to test you."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
@@ -2366,7 +2357,7 @@ void          scProxSayFarewell(void)
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_SOUTHEAST);
         // "What do you mean, test us?"
         fdScriptShowMessage(ACTOR_ISAAC, 0);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 4);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_SHAKE_HEAD);
         // "I cannot tell you more... It is up to you to find the answer."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
@@ -2377,7 +2368,7 @@ void          scProxSayFarewell(void)
                             0);
         fdActorSetAnimation(ACTOR_ISAAC, ANIM_NOD);
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 3);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, ANIM_NOD);
         // "You were willing to sacrifice everything for your quest. I'd say..."
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
@@ -2415,9 +2406,10 @@ void          scProxSayFarewell(void)
         // "Isaac! Felix! We're off!"
         fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | SPEAKER_WINDOW_BELOW | ACTOR_SOUTH_GATE_KRADEN,
                             0);
-        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, 9);
-        fdActorSetAnimation(MainRoutineStateWork.leaderActorId, 33);
-        fdActorSetAnimation(ACTOR_ISAAC, 40);
+        fdActorSetAnimation(ACTOR_SOUTH_GATE_KRADEN, KRADEN_ANIMATION_WAVE);
+        fdActorSetAnimation(MainRoutineStateWork.leaderActorId, FELIX_ANIMATION_WAVE);
+        fdActorSetAnimation(ACTOR_ISAAC, ISAAC_ANIMATION_WAVE);
+        // The village's tiles stop moving as the picture dims.
         fdTilesetAnimationPause(2);
         fdTilesetAnimationPause(3);
         fdTilesetAnimationPause(4);
@@ -2521,67 +2513,67 @@ const Sint32 *FieldEffectDurationScripts[] = {
 };
 
 Sint32 ProxFirstChildRuns[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(560, 0, 380),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(564, 0, 424),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(536, 0, 424),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(536, 0, 380),
     SC_SYNC,
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 Sint32 ProxSecondChildRuns[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(536, 0, 380),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(560, 0, 380),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(564, 0, 424),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(536, 0, 424),
     SC_SYNC,
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 Sint32 ProxThirdChildRuns[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_SPEED(1),
     SC_ACCELERATION(0.4),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(536, 0, 424),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(536, 0, 380),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(560, 0, 380),
     SC_SYNC,
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(564, 0, 424),
     SC_SYNC,
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
 Sint32 ProxKradenStepsUpToPuelle[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(176, 0, 154),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(10),
     SC_SET(SW_FACING, FACING_NORTH_NORTHWEST),
     SC_WAIT(10),
@@ -2589,10 +2581,10 @@ Sint32 ProxKradenStepsUpToPuelle[] = {
 };
 
 Sint32 ProxIsaacStepsUpToPuelle[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(160, 0, 154),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(10),
     SC_SET(SW_FACING, FACING_NORTHWEST),
     SC_WAIT(10),
@@ -2600,10 +2592,10 @@ Sint32 ProxIsaacStepsUpToPuelle[] = {
 };
 
 Sint32 ProxStepBackFromPuelle[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(144, 0, 154),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
@@ -3218,13 +3210,13 @@ CUE ProxHousesCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_VILLAGER_ON_FELIXS_MOTHER, CONDITION_ALWAYS,
         MSGNO(MsgProxWhenEarthquakeHitFelix)},
     {CUE_TALK, ACTOR_MERCURY_DJINNI, CONDITION_ALWAYS, SCRIPT_REF(scProxMercuryDjinniJoins)},
-    {EXAMINE_CUE(EXAMINE_OVEN), 200, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_VEGETABLES, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxThoseBoilingVegetablesLookLike))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 201, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_CHEESE_STEW, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxTheresCheeseInThisStew))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 202, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_STRANGE_DISH, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxThereIsSomeStrangeDish))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 203, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_STRANGE_MEAT, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxTheyveGotSomeStrangeMeat))},
     {CUE_TABLE_END},
 };
@@ -3262,13 +3254,13 @@ CUE ProxCaveHomesCues[] = {
         MSGNO(MsgProxThinkOfYourOldGrandmas)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_OLD_WOMAN_ON_HER_COOKING, CONDITION_ALWAYS,
         MSGNO(MsgProxImSoSadFelixDoesnt)},
-    {EXAMINE_CUE(EXAMINE_OVEN), 200, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_VEGETABLES, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxThoseBoilingVegetablesLookLike))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 201, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_CHEESE_STEW, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxTheresCheeseInThisStew))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 202, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_STRANGE_DISH, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxThereIsSomeStrangeDish))},
-    {EXAMINE_CUE(EXAMINE_OVEN), 203, CONDITION_ALWAYS,
+    {EXAMINE_CUE(EXAMINE_OVEN), METATILE_BEHAVIOR_OVEN_OF_STRANGE_MEAT, CONDITION_ALWAYS,
         FIND_MESSAGE(MSGNO(MsgProxTheyveGotSomeStrangeMeat))},
     {CUE_TABLE_END},
 };
@@ -3284,10 +3276,10 @@ CUE ProxSanctumCues[] = {
 };
 
 Sint32 ProxIsaacStepsForward[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(120, 0, 196),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(10),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(10),
@@ -3295,10 +3287,10 @@ Sint32 ProxIsaacStepsForward[] = {
 };
 
 Sint32 ProxKradenStepsForward[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 196),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(10),
     SC_SET(SW_FACING, FACING_SOUTH_SOUTHWEST),
     SC_WAIT(10),
@@ -3306,10 +3298,10 @@ Sint32 ProxKradenStepsForward[] = {
 };
 
 Sint32 ProxJennasFatherWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(136, 0, 348),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
@@ -3317,10 +3309,10 @@ Sint32 ProxJennasFatherWalksSouth[] = {
 };
 
 Sint32 ProxJennasMotherWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 348),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
@@ -3328,12 +3320,12 @@ Sint32 ProxJennasMotherWalksSouth[] = {
 };
 
 Sint32 ProxLeftFileWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(136, 0, 248),
     SC_SYNC,
     SC_MOVE(136, 0, 348),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
@@ -3341,12 +3333,12 @@ Sint32 ProxLeftFileWalksSouth[] = {
 };
 
 Sint32 ProxRightFileWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 248),
     SC_SYNC,
     SC_MOVE(152, 0, 348),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
@@ -3354,30 +3346,30 @@ Sint32 ProxRightFileWalksSouth[] = {
 };
 
 Sint32 ProxGaretWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 248),
     SC_SYNC,
     SC_MOVE(152, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 ProxJennaWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 272),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_END,
 };
 
 Sint32 ProxIsaacWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(120, 0, 220),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(10),
     SC_SET(SW_FACING, FACING_SOUTHEAST),
     SC_WAIT(5),
@@ -3391,10 +3383,10 @@ Sint32 ProxIsaacWalksSouth[] = {
 };
 
 Sint32 ProxLeaderWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(140, 0, 220),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(10),
     SC_SET(SW_FACING, FACING_SOUTHWEST),
     SC_WAIT(5),
@@ -3408,19 +3400,19 @@ Sint32 ProxLeaderWalksSouth[] = {
 };
 
 Sint32 ProxKradenWalksSouth[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 240),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(10),
     SC_END,
 };
 
 Sint32 ProxJennaRunsAhead[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(168, 0, 348),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),
@@ -3429,10 +3421,10 @@ Sint32 ProxJennaRunsAhead[] = {
 
 // The same script as ProxJennasMotherWalksSouth, under another name.
 Sint32 ProxGaretRunsAhead[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(152, 0, 348),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(1),
     SC_POSITION_ORIGIN,
     SC_WAIT(1),

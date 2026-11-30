@@ -29,14 +29,14 @@ extern Uint8       mnGlyphDrawCodeSize[];
 // GLYPH_DRAW_PAGE_ARROW shows the next-page arrow instead. A sprite glyph takes a window sprite and
 // its four tiles from the glyph sheet (WIN_STATE.glyphTiles, four for each sprite); with no sprite
 // free nothing is drawn and it returns 0. The sprite stays until its window is cleared or closed.
-Sint32 mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 mode)
+Sint32 mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 kind)
 {
     WIN_STATE *state = WINDOW_STATE;
     Sint32     width;
     Uint32     spacingX = state->letterSpacing;
     Uint32     spacingY = state->lineSpacing;
 
-    if (mode != GLYPH_DRAW_PAGE_ARROW && (window->flags & WINDOW_FLAG_TEXT_CANVAS) != 0)
+    if (kind != GLYPH_DRAW_PAGE_ARROW && (window->flags & WINDOW_FLAG_TEXT_CANVAS) != 0)
     {
 #if LANGUAGE == LANGUAGE_JAPANESE
         Uint8        *font = NULL;
@@ -111,7 +111,7 @@ Sint32 mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 
         firstTile            = (windowSprite - state->sprites) * 4;
         windowSprite->motion = WINDOW_SPRITE_MOTION_STILL;
         windowSprite->kind   = WINDOW_SPRITE_PLAIN;
-        if (mode == GLYPH_DRAW_PAGE_ARROW)
+        if (kind == GLYPH_DRAW_PAGE_ARROW)
         {
             width                = 1;
             windowSprite->motion = WINDOW_SPRITE_MOTION_PAGE_ARROW;
@@ -224,8 +224,8 @@ Sint32 mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y)
     return width;
 }
 
-// Draws a character into the four tiles of a 16 by 16 glyph sprite at dest: the Lemurian password
-// screen's glyphs (scene/clear.c).
+// Draws a character into the four tiles of a 16 by 16 glyph sprite at dest: the symbols of the
+// password that brings The Broken Seal's data over (scene/clear.c).
 void mnGlyphDrawToTiles(Sint32 character, void *dest)
 {
     Uint8 buf[128];
@@ -281,7 +281,7 @@ void *mnGlyphAddBlankSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y
 // Puts a character into a window's tilemap as a tile, at tile (x, y) of its interior;
 // GLYPH_DRAW_PAGE_ARROW instead shows the next-page arrow sprite on the interior's last tile. In
 // Japanese, a kana mark goes in the tile above the character before it.
-void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mode)
+void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 kind)
 {
     WIN_STATE  *state   = WINDOW_STATE;
     Uint16     *tilemap = state->tilemap[0];
@@ -294,7 +294,7 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
         return;
     if (x > (window->width - 2))
         return;
-    if (mode == GLYPH_DRAW_PAGE_ARROW)
+    if (kind == GLYPH_DRAW_PAGE_ARROW)
     {
         windowSprite = mnWindowSpriteAcquireFree();
         if (windowSprite == NULL)
@@ -312,7 +312,7 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
         windowSprite->next  = NULL;
         // Never true: the arrow's motion was set just above.
         if ((Uint8)windowSprite->motion == 0)
-            windowSprite->motion = mode;
+            windowSprite->motion = kind;
         mnWindowSpriteAppendToList(&window->sprites, windowSprite);
     }
     else if (tile <= TEXT_LAST_FONT_CODE)
@@ -361,11 +361,12 @@ void mnWindowPutGlyph(WINDOW *window, Uint32 tile, Uint32 x, Uint32 y, Sint32 mo
 #define TILEMAP_WIDTH   BG_SCREEN_WIDTH
 #define TILEMAP_ENTRIES (TILEMAP_WIDTH * DISPLAY_TILE_HEIGHT)
 
-// Writes value into a window's tilemap at tile (x, y) of its interior, with the palette mode names
-// (TILEMAP_ENTRY_), or as it is for TILEMAP_ENTRY_PLAIN; TILEMAP_ENTRY_NONE writes nothing. y -1 is
-// the border's top row, where the menus put their page numbers and arrows (menu/menu_shared.c); a
-// place beyond the bottom or right border, or outside the tilemap, is ignored.
-void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 mode)
+// Writes value into a window's tilemap at tile (x, y) of its interior, in the palette that kind
+// names (TILEMAP_ENTRY_), or as it is for TILEMAP_ENTRY_PLAIN; TILEMAP_ENTRY_NONE writes nothing. y
+// -1 is the border's top row, where the menus put their page numbers and arrows
+// (menu/menu_shared.c); a place beyond the bottom or right border, or outside the tilemap, is
+// ignored.
+void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, Uint32 kind)
 {
     Uint16 *map = WINDOW_STATE->tilemap[0];
     Sint32  palette;
@@ -378,7 +379,7 @@ void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, U
     if ((Uint32)x > (Uint32)(window->width - 1))
         return;
 
-    switch (mode)
+    switch (kind)
     {
         case TILEMAP_ENTRY_WINDOW   : palette = BG_TILE_PALETTE(WINDOW_PALETTE); break;
         case TILEMAP_ENTRY_HIGHLIGHT: palette = BG_TILE_PALETTE(HIGHLIGHT_PALETTE); break;
@@ -386,7 +387,7 @@ void mnWindowSetTilemapEntry(WINDOW *window, Sint32 value, Sint32 x, Sint32 y, U
         default                     : palette = 0; break;
     }
 
-    switch (mode)
+    switch (kind)
     {
         case TILEMAP_ENTRY_NONE: return;
         case TILEMAP_ENTRY_HIGHLIGHT:
@@ -523,12 +524,12 @@ extern const Sint8 WindowSpriteWobbleOffsets[][2];
 extern const Sint8 WindowSpriteBounceOffsets[];
 
 // A picture of the next-page arrow: an 8 by 16 sprite of 256 colors.
-#define PAGE_ARROW_FRAME_BYTES (2 * TILE_SIZE_8BPP)
+#define PAGE_ARROW_PICTURE_BYTES (2 * TILE_SIZE_8BPP)
 // The steps of WindowSpriteWobbleOffsets and WindowSpriteBounceOffsets.
-#define WOBBLE_STEPS           20
-#define HOP_STEPS              16
+#define WOBBLE_STEPS             20
+#define HOP_STEPS                16
 
-// The per-tick sprite update: moves each sprite that an open window carries by its animation mode
+// The per-tick sprite update: moves each sprite that an open window carries by its motion
 // (WINDOW_SPRITE_MOTION_) and queues it for drawing, at its depth (WINDOW_SPR.depth).
 void mnWindowSpriteUpdateAll(void)
 {
@@ -562,10 +563,10 @@ void mnWindowSpriteUpdateAll(void)
                     if (state->glyphResource != VRAM_CACHE_ENTRY_COUNT)
                     {
                         const Uint8 *tiles =
-                            &WindowSpritePageArrowTiles[phase * PAGE_ARROW_FRAME_BYTES];
+                            &WindowSpritePageArrowTiles[phase * PAGE_ARROW_PICTURE_BYTES];
 
                         sprite->index =
-                            syVRAMCacheLoad(state->glyphResource, PAGE_ARROW_FRAME_BYTES, tiles);
+                            syVRAMCacheLoad(state->glyphResource, PAGE_ARROW_PICTURE_BYTES, tiles);
                         windowSprite->index = sprite->index;
                         sprite->objectMode  = OBJ_MODE_NORMAL;
                         sprite->mosaic      = 0;

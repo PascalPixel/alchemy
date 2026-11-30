@@ -141,6 +141,7 @@ void scJupiterLighthouseUncoverMadPlant(void)
     if (!fdScriptGetFlag(FLAG_MAD_PLANT(3)))
     {
         scFieldMadPlantLeapAtLeader(SPRITE_MAD_PLANT, 424, 488);
+        // Its flag is set once the battle is won, and the weeds hide nothing after.
         MainRoutineStateWork.pendingDjinni = IF_FLAG_SET(FLAG_MAD_PLANT(3));
         SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
         fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_MAD_PLANTS, 3);
@@ -264,8 +265,8 @@ void scJupiterLighthouseSpawnSparks(void)
 }
 
 // Sets up the basement room being entered: the teleporters' palettes, cycling whether or not the
-// lighthouse is lit, and the ring the party arrives in by teleporter, or the Psynergy Stone room's
-// blended sparks. Returns 0.
+// lighthouse is lit, and the whirlwind Felix spins down in when the party arrives by teleporter, or
+// the Psynergy Stone room's blended sparks. Returns 0.
 Sint32 scInit(void)
 {
     FieldStateWork->transition =
@@ -306,7 +307,8 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 extern Sint32      PaletteCycleTick;
 
-// Sets the palette cycle's tick (PaletteCycleTick).
+// Sets how many ticks the palette cycle has run, which picks the place its colours stand at
+// (fdPaletteCycleStep); 0 starts it from the first.
 static inline void scPaletteCycleSetTick(Sint32 value)
 {
     PaletteCycleTick = value;

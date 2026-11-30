@@ -136,11 +136,9 @@ typedef struct DJINN_MENU_STATE
     Sint32                helpWindow;
     // ITEM_MENU_STATE's cursor grid; not named here.
     Uint8                 cursorGrid[4];
-    // The party members' figures.
+    // The party members' figures and where they stand on screen, in pixels.
     void                 *memberSprites[8];
-    // Screen pixels.
     Sint16                memberX[8];
-    // Screen pixels.
     Sint16                memberY[8];
     // ITEM_MENU_STATE's; not named here.
     FIXED                 memberScale[8];
@@ -164,8 +162,8 @@ typedef struct DJINN_MENU_STATE
     Uint16                entries[32];
     // The party in order.
     Uint16                members[DJINN_LIST_MEMBERS];
-    // Not read by name here.
-    Uint8                 pairCount;
+    // ITEM_MENU_STATE's; not read here.
+    Uint8                 itemCount;
     Uint8                 memberCount;
     // The party member giving and the one receiving.
     Uint8                 shownMember[2];

@@ -294,8 +294,9 @@ CurrentMatrixTranslation:
 	mov	r1, r0
 	mov	r0, #0
 .L_divide_core:
-	@ Dual-mode Thumb->ARM entry (bx pc; .2byte 0x0200 / ARM andeq r4, r0, #120, 14)
-	.4byte	0x02004778
+	@ The dual-mode word again, with no Thumb caller: the fall-through above
+	@ and the bcc and bl to .L_divide_core all run it as andeq.
+	arm_entry_fallthrough
 	cmp	r2, #0x4000
 	bcs	.L_divide_16
 	ldr	r3, .L_reciprocal_table

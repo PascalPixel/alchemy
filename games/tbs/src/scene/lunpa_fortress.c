@@ -839,10 +839,9 @@ static void scLunpaFortressSearchSealedDoor(void)
     mnFieldMessageShow(MsgFieldDoorTightlyLocked, 1);
 }
 
-// The four chests, from ACTOR_FIRST_SWORD_CHEST, that the unused sword pickups open.
-//
-// XXX (no evidence): which scene's chests these are; the pickups name no scene, and the ground
-// floor's first four rows (chests at the map's origin) are the only rows nothing else uses.
+// The four chests, from ACTOR_FIRST_SWORD_CHEST, that the unused sword pickups open: the ground
+// floor's, whose first four placements are chests at the map's origin. In the other three scenes
+// those slots hold the Cell Key and three guards, the cave's ivy, and the cells' blank actors.
 enum
 {
     ACTOR_FIRST_SWORD_CHEST = ACTOR_FIRST_PLACED
@@ -4269,7 +4268,7 @@ ACTOR_PLACE LunpaFortressUnusedWestLunpaCaveActorPlacements[] = {
 };
 
 ACTOR_PLACE LunpaFortressGroundFloorActorPlacements[] = {
-    // Unused: four chests at the map's origin, likely those the unused sword pickups open
+    // Unused: four chests at the map's origin, the ones the unused sword pickups open
     // (ACTOR_FIRST_SWORD_CHEST).
     ACTOR_PLACEMENT(SPRITE_CHEST, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),

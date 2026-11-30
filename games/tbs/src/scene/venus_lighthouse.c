@@ -335,13 +335,12 @@ typedef enum VENUS_LIGHTHOUSE_SECOND_FLOOR_ACTOR_ID
 // VenusLighthouseThirdFloorActorPlacements.
 typedef enum VENUS_LIGHTHOUSE_THIRD_FLOOR_ACTOR_ID
 {
-    // A lady statue (SPRITE_LADY_STATUE), where the two gate effects set out once all three switch
+    // A lady statue (SPRITE_LADY_STATUE), where the two lights set out once all three switch
     // pillars have sunk.
     ACTOR_SWITCH_STATUE = ACTOR_FIRST_PLACED,
     // The three pillars that sink into free sockets (scVenusLighthouseMoveSwitchPillar).
     ACTOR_FIRST_SWITCH_PILLAR,
-    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the gate effects end once the gate is
-    // open.
+    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the lights end once the gate is open.
     ACTOR_SWITCH_GATE_SPARKLE = ACTOR_FIRST_SWITCH_PILLAR + 3
 } VENUS_LIGHTHOUSE_THIRD_FLOOR_ACTOR_ID;
 
@@ -355,13 +354,12 @@ typedef enum VENUS_LIGHTHOUSE_FOURTH_FLOOR_ACTOR_ID
     ACTOR_BALANCE_EAST,
     // The four floating pillars Carry sets down (scVenusLighthouseCarryFloatingPillar).
     ACTOR_FIRST_FLOATING_PILLAR,
-    // A lady statue (SPRITE_LADY_STATUE), where the first gate effect sets out once all four socket
+    // A lady statue (SPRITE_LADY_STATUE), where the first light sets out once all four socket
     // pillars have sunk. The camera goes to it first.
     ACTOR_SOCKET_STATUE = ACTOR_FIRST_FLOATING_PILLAR + 4,
     // The four pillars of the pillar room (scVenusLighthouseMoveSocketPillar).
     ACTOR_FIRST_SOCKET_PILLAR,
-    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the gate effects end once the gate is
-    // open.
+    // SPRITE_PARTICLE, as ACTOR_GATE_SPARKLE, placed where the lights end once the gate is open.
     ACTOR_SOCKET_GATE_SPARKLE = ACTOR_FIRST_SOCKET_PILLAR + 4,
     // The platform, SPRITE_FLOATING_PLATFORM as the floating platforms of Mercury Lighthouse's
     // aerie. It dips as the leader lands on it at
@@ -1911,8 +1909,8 @@ static void scVenusLighthouseMoveSwitchPillar(void)
     ACTOR *leader          = fdActorGet(ACTOR_PARTY_LEADER);
     ACTOR *pillar;
     ACTOR *other;
-    ACTOR *firstGateEffect;
-    ACTOR *secondGateEffect;
+    ACTOR *firstLight;
+    ACTOR *secondLight;
     Uint32 pillarId;
     Uint32 candidateIndex;
     Uint32 socketIndex;
@@ -2016,13 +2014,13 @@ static void scVenusLighthouseMoveSwitchPillar(void)
             continue;
         }
         // With all three sunk, two lights run from the statue along the track.
-        firstGateEffect  = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToNortheast);
-        secondGateEffect = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToSoutheast);
+        firstLight  = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToNortheast);
+        secondLight = scVenusLighthouseCreateLight(888, 680, VenusThirdFloorLightToSoutheast);
         // The gate opens as soon as either light reaches it (SW_VENUS_LIGHT_ARRIVED), while the
         // other may still be running.
-        while ((firstGateEffect)->script != 0 || (secondGateEffect)->script != 0)
+        while ((firstLight)->script != 0 || (secondLight)->script != 0)
         {
-            if (firstGateEffect->sceneByte != 0 || secondGateEffect->sceneByte != 0)
+            if (firstLight->sceneByte != 0 || secondLight->sceneByte != 0)
             {
                 fdScriptWait(30);
                 sySoundPlay(SE_DOOR_OPEN);
@@ -2596,24 +2594,22 @@ static void scVenusLighthouseMoveSocketPillar(void)
              & fourthPillar->priorityFlags)
             & ACTOR_PRIORITY_UNDERFOOT)
         {
-            ACTOR *firstGateEffect;
-            ACTOR *secondGateEffect;
+            ACTOR *firstLight;
+            ACTOR *secondLight;
 
             fdCameraSetSpeed(1);
             fdCameraMoveToActorById(ACTOR_SOCKET_STATUE, 1);
             fdCameraWaitForMove();
-            firstGateEffect =
-                scVenusLighthouseCreateLight(136, 776, VenusFourthFloorLightFromStatue);
+            firstLight = scVenusLighthouseCreateLight(136, 776, VenusFourthFloorLightFromStatue);
             fdScriptWait(30);
             fdCameraSetSpeed(0.4);
             fdCameraMoveTo(216, CAMERA_KEEP, 632, 1);
-            fdActorWaitForScriptEnd(firstGateEffect);
-            fdActorStartScript(firstGateEffect, VenusFourthFloorLightToSoutheast);
-            secondGateEffect =
-                scVenusLighthouseCreateLight(216, 760, VenusFourthFloorLightToSouthwest);
-            while ((firstGateEffect)->script != 0 || (secondGateEffect)->script != 0)
+            fdActorWaitForScriptEnd(firstLight);
+            fdActorStartScript(firstLight, VenusFourthFloorLightToSoutheast);
+            secondLight = scVenusLighthouseCreateLight(216, 760, VenusFourthFloorLightToSouthwest);
+            while ((firstLight)->script != 0 || (secondLight)->script != 0)
             {
-                if (firstGateEffect->sceneByte != 0 || secondGateEffect->sceneByte != 0)
+                if (firstLight->sceneByte != 0 || secondLight->sceneByte != 0)
                 {
                     fdScriptWait(30);
                     fdMapGridAnimateMetatiles(VenusFourthFloorGateMetatiles, 77, 35);
@@ -3095,6 +3091,8 @@ Sint32 scInit(void)
                 }
                 else
                 {
+                    // A fresh arrival: the two platforms evenly weighted (3), level 48 pixels down,
+                    // and the floating pillars hanging still and shadowless.
                     actor                   = fdActorGet(ACTOR_BALANCE_WEST);
                     actor->motionFlags      = 0;
                     actor->y.fixed          = -toFIXED(48);

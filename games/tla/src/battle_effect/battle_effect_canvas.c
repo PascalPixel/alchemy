@@ -43,6 +43,14 @@
 #define ECLIPSE_BREATH             172
 #define ECLIPSE_BREATH_FADE        204
 #define ECLIPSE_DRAGON_TICKS       220
+// While it bobs it also edges right, a quarter pixel a tick, until ECLIPSE_EDGE_RIGHT_END; glints
+// sparkle about the orb from ECLIPSE_GLINTS_START, the sky's first flicker. The breath throws it
+// back up and to the right, its motion damped until ECLIPSE_RECOIL_DAMPED_END, and after
+// ECLIPSE_RECOIL_PEAK it sinks back down and to the left.
+#define ECLIPSE_GLINTS_START       148
+#define ECLIPSE_EDGE_RIGHT_END     159
+#define ECLIPSE_RECOIL_PEAK        183
+#define ECLIPSE_RECOIL_DAMPED_END  205
 // The canvas fills that flicker the sky while the dragon gathers its breath and breathes, rows of
 // EclipseFillTicks and EclipseFillLevels.
 #define ECLIPSE_FILLS              17
@@ -278,12 +286,12 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
             baseY       += velocityY;
             if (frame >= ECLIPSE_BREATH)
             {
-                if (frame > 183)
+                if (frame > ECLIPSE_RECOIL_PEAK)
                 {
                     velocityX += -toFIXED(1) / 128;
                     velocityY += toFIXED(1) / 64;
                 }
-                if (frame <= 205)
+                if (frame <= ECLIPSE_RECOIL_DAMPED_END)
                 {
                     velocityX = velocityX * 54 / DAMPING_SCALE;
                     velocityY = velocityY * 54 / DAMPING_SCALE;
@@ -302,7 +310,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 if (frame >= ECLIPSE_BOB_START)
                 {
                     baseY += sySin((frame - ECLIPSE_BOB_START) << 9) << 2 >> 4;
-                    if (frame <= 159)
+                    if (frame <= ECLIPSE_EDGE_RIGHT_END)
                     {
                         baseX += toFIXED(1) / 4;
                     }
@@ -428,11 +436,9 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                         && state->particles[i].variant < LIGHT_RAY_TICKS)
                     {
                         syInitMatrix();
-                        {
-                            Sint32 x = toFIXED((i & 3) * 2) + toFIXED(2);
-                            Sint32 o = -toFIXED(64);
-                            syTranslate(orbX + x + o, orbY - INTtoFIXED((i & 3) + 2) + o, 0);
-                        }
+                        syTranslate(orbX + INTtoFIXED((i & 3) * 2 + 2) - toFIXED(64),
+                                    orbY - INTtoFIXED((i & 3) + 2) - toFIXED(64),
+                                    0);
                         syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
                         syRotZ(state->particles[i].x);
                         syScale(
@@ -496,7 +502,7 @@ void btEffectRunEclipse(BATTLE_EFFECT_PARM *args)
                 syHeapRelease(verts);
             }
             // Glints sparkle about the orb, and then along the breath.
-            if (frame >= 148 && frame < ECLIPSE_DRAGON_TICKS)
+            if (frame >= ECLIPSE_GLINTS_START && frame < ECLIPSE_DRAGON_TICKS)
             {
                 for (j = 0; j != 4; j++)
                 {

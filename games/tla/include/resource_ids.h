@@ -953,10 +953,10 @@ extern char ResourceIdUiIconTiles;
 extern char ResourceIdShopGemTiles;
 #define RESOURCE_SHOP_GEM_TILES ((Sint32)&ResourceIdShopGemTiles)
 // The Djinn menu's up and down arrows, a red one and a blue one.
-extern char ResourceIdItemMenuTilesA;
-#define RESOURCE_ITEM_MENU_TILES_A ((Sint32)&ResourceIdItemMenuTilesA)
-extern char ResourceIdItemMenuTilesB;
-#define RESOURCE_ITEM_MENU_TILES_B ((Sint32)&ResourceIdItemMenuTilesB)
+extern char ResourceIdDjinnArrowUpTiles;
+#define RESOURCE_DJINN_ARROW_UP_TILES ((Sint32)&ResourceIdDjinnArrowUpTiles)
+extern char ResourceIdDjinnArrowDownTiles;
+#define RESOURCE_DJINN_ARROW_DOWN_TILES ((Sint32)&ResourceIdDjinnArrowDownTiles)
 // The small up arrow beside a stat that equipping raises (mnLoadStatArrows and mnShopInitState).
 extern char ResourceIdMenuArrowTiles;
 #define RESOURCE_MENU_ARROW_TILES ((Sint32)&ResourceIdMenuArrowTiles)

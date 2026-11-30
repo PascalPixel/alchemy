@@ -22,6 +22,6 @@ MenuSpritesSmallDownArrowTiles	menu_sprites/sdown.4bpp16x16.plz				4
 MenuSpritesArrowTiles	menu_sprites/sup.4bpp16x16.plz			00			
 MenuSpritesShopUpArrowTiles	menu_sprites/up.4bpp16x16.plz				4		
 MenuSpritesShopDownArrowTiles	menu_sprites/down.4bpp16x16.plz			00			
-MenuSpritesItemMenuTilesA	djinn_arrow_up.4bpp16x16.plz			03f5			
-MenuSpritesItemMenuTilesB	djinn_arrow_down.4bpp16x16.plz				4		
+MenuSpritesDjinnArrowUpTiles	djinn_arrow_up.4bpp16x16.plz			03f5			
+MenuSpritesDjinnArrowDownTiles	djinn_arrow_down.4bpp16x16.plz				4		
 MenuSpritesNameCaretTiles	menu_sprites/sprite_c.4bpp16x16.plz						

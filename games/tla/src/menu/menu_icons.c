@@ -2,8 +2,8 @@
 // the five status icons, and the statuses the Status screens list. Part of menu.c.
 
 // Loads the Djinn preview's up and down stat arrows, the pictures djinn_arrow_up and
-// djinn_arrow_down (RESOURCE_ITEM_MENU_TILES_A and RESOURCE_ITEM_MENU_TILES_B), into free VRAM
-// cache slots, the state's resourceSlots 0 and 1, for mnIconCreateDjinnArrow.
+// djinn_arrow_down, into free VRAM cache slots, the state's resourceSlots 0 and 1, for
+// mnIconCreateDjinnArrow.
 void mnLoadDjinnArrows(void)
 {
     Sint32           firstSlot;
@@ -15,13 +15,13 @@ void mnLoadDjinnArrows(void)
     activeState->resourceSlots[0] = (Sint16)firstSlot;
     if (firstSlot != -1)
     {
-        mnVRAMBlockLoadResourceStub(firstSlot, ICON_TILE_BYTES, RESOURCE_ITEM_MENU_TILES_A);
+        mnVRAMBlockLoadResourceStub(firstSlot, ICON_TILE_BYTES, RESOURCE_DJINN_ARROW_UP_TILES);
     }
     secondSlot                    = syVRAMCacheFindFreeEntry();
     activeState->resourceSlots[1] = (Sint16)secondSlot;
     if (secondSlot != -1)
     {
-        mnVRAMBlockLoadResourceStub(secondSlot, ICON_TILE_BYTES, RESOURCE_ITEM_MENU_TILES_B);
+        mnVRAMBlockLoadResourceStub(secondSlot, ICON_TILE_BYTES, RESOURCE_DJINN_ARROW_DOWN_TILES);
     }
 }
 

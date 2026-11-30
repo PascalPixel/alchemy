@@ -546,8 +546,8 @@ ResourceDirectoryTable:
 	resource MenuArrowTiles, MenuSpritesArrowTiles
 	resource ShopUpArrowTiles, MenuSpritesShopUpArrowTiles
 	resource ShopDownArrowTiles, MenuSpritesShopDownArrowTiles
-	resource ItemMenuTilesA, MenuSpritesItemMenuTilesA
-	resource ItemMenuTilesB, MenuSpritesItemMenuTilesB
+	resource DjinnArrowUpTiles, MenuSpritesDjinnArrowUpTiles
+	resource DjinnArrowDownTiles, MenuSpritesDjinnArrowDownTiles
 	resource NameCaretTiles, MenuSpritesNameCaretTiles
 	resource BlueDevilSprites, MonsterBlueDevil
 	resource PinkBruteSprites, MonsterPinkBrute

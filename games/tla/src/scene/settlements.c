@@ -25,9 +25,8 @@
 #include "graphics/glyph.h"
 #include "text/msg_ids.h"
 
-// The ROM's callers here are compiled with no declaration in scope, as against this form: no
-// parameter list and an Sint32 result, where the definition takes the rope and two posts and
-// returns nothing.
+// Declared here the old way, with no parameter list and an Sint32 result; the routine takes the
+// rope and its two posts and returns nothing.
 Sint32 fdRopeLash();
 
 #define EFFECT_SET_MODE   fdActorSelectAnimation
@@ -118,6 +117,13 @@ typedef enum KALT_ISLAND_METATILE
     // The frozen river's ice.
     KALT_ICE            = 20
 } KALT_ISLAND_METATILE;
+
+// Kalt Island's houses' metatiles that run a script.
+typedef enum KALT_ISLAND_HOUSES_METATILE
+{
+    // The oven with the Kaltic stew.
+    KALT_HOUSES_OVEN = 200
+} KALT_ISLAND_HOUSES_METATILE;
 
 // The people of Gondowan Settlement, by the rows of SettlementsGondowanSettlementPlacements.
 typedef enum GONDOWAN_SETTLEMENT_ACTOR_ID
@@ -780,38 +786,38 @@ extern Sint32 SettlementsWaterColorTick;
 void          scSettlementsCycleWaterColors(void)
 {
     FIELD_STATE *state = (FIELD_STATE *)RamHeapSlots->fieldState;
-    Sint32      *frame;
+    Sint32      *tick;
     Sint32       phase, i;
 
     if (state->psynergy != 0 || state->revealActive != 0)
         return;
-    frame = &SettlementsWaterColorTick;
-    if (*frame == -1)
+    tick = &SettlementsWaterColorTick;
+    if (*tick == -1)
     {
         Uint16 *colors = SettlementsLoadedWaterColors;
 
         syWordsCopy(
             colors, (void *)&BG_PLTT_COLOR(FALLS_PALETTE, 0), sizeof(SettlementsLoadedWaterColors));
         syWordsCopy(SettlementsShownWaterColors, colors, sizeof(SettlementsLoadedWaterColors));
-        *frame = 0;
+        *tick = 0;
     }
-    phase = (*frame / 8) % 4;
+    phase = (*tick / 8) % WATER_COLORS;
     for (i = 0; i < WATER_COLORS; i++)
         SettlementsShownWaterColors[FIRST_WATER_COLOR + (phase + i) % WATER_COLORS] =
             SettlementsLoadedWaterColors[FIRST_WATER_COLOR + i];
     {
-        IO_WRITE_QUEUE *q = &IoWriteQueueWork;
+        IO_WRITE_QUEUE *queue = &IoWriteQueueWork;
         Uint32          saved;
         Sint32          count;
 
         IRQ_LOCK(saved);
-        count = q->count;
+        count = queue->count;
         if (count < IO_WRITE_QUEUE_SIZE)
         {
-            Uint32 *entry = q->entries[count];
+            Uint32 *entry = queue->entries[count];
 
             *entry++      = (Uint32)SettlementsShownWaterColors;
-            q->count      = count + 1;
+            queue->count  = count + 1;
             *entry++      = (Uint32)&BG_PLTT_COLOR(FALLS_PALETTE, 0);
             *entry        = DMA_COPY_WORDS(PALETTE_COLORS / 2);
         }
@@ -855,9 +861,8 @@ void scLayerTrackScroll(void)
     MAP_LAYER *layer                = fdMapGridGetLayer(2);
     Sint16     y                    = FIXEDtoINT(layer->y);
 
-    // The third layer's picture starts 1024 pixels down the map; the line is the map's row 424,
-    // line 72 of the screen with the view at the foot of its box (render probe SouthwestAttekaIslet
-    // --entrance 99).
+    // The third layer's picture starts 1024 pixels down the map, and the split is its row 424: line
+    // 72 of the screen with the view as far down as it goes.
     SettlementsWaterfallLine        = 1024 + 424 - y;
     SettlementsWaterfallScrollAbove = FIXEDtoINT(layer->x);
     SettlementsWaterfallScrollBelow = (Sint16)FIXEDtoINT(layer->x) - (TickCount >> 2);
@@ -1027,17 +1032,12 @@ void scSettlementsRestoreWallMetatiles(void)
 }
 
 // Nothing visible happens when Felix steps on metatile (13, 11), on the stairs in the cliff west of
-// Hesperia Settlement's wall; the game swaps in the wall top's metatiles until he steps on metatile
-// (10, 9). Until the crate is pushed off the wall it is done again when he comes back after a
-// battle there. The metatiles swapped in are the overhead layer's (map.txt's rows 73 on are its
-// rows 9 on): its closed block over the wall, metatiles (11, 11) to (20, 14), becomes open ground
-// 96 pixels up at (12, 12) to (19, 14), ringed by closed metatiles, as the probe of the room with
-// FLAG_ON_WALL set shows. What they let him do shows nowhere on screen: with the swap made (the
-// room entered after a battle with FLAG_ON_WALL set, which makes it at entry) and without it, Move
-// cast from metatile (17, 13) at the crate two metatiles north of him, with South held, pulls it
-// one metatile south, and Felix then walks west and north past its old place along its west side,
-// alike. A walk from metatile (12, 9) down the stairs onto (13, 11) and on into the fenced square
-// did not run this.
+// Hesperia Settlement's wall: until the crate is pushed off the wall, the wall's metatiles are kept
+// and the overhead layer's are swapped in, so that its closed block over the wall, metatiles
+// (11, 11) to (20, 14), becomes open ground 96 pixels up, ringed by closed metatiles. Coming back
+// after a battle there does it again; stepping on metatile (10, 9) undoes it.
+// XXX: what the open ground lets Felix do; moving the crate from (17, 13) and walking past it go
+// alike with the swap and without, so a walk along the wall top's north edge would settle it.
 void scSettlementsStepOntoWall(void)
 {
     if (!fdScriptGetFlag(FLAG_WALL_CRATE_DROPPED) && !fdScriptGetFlag(FLAG_ON_WALL))
@@ -1176,8 +1176,7 @@ extern Sint32 SettlementsSmokeScript[];
 // Water splashes up where the pillar or crate goes into the river.
 void          scSettlementsSplashIntoRiver(Sint32 id)
 {
-    // LEFTOVER(frame): an unused local the ROM's frame reserves and never
-    // * touches.
+    // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED SETTLEMENTS_VECTOR velocity;
     EFFECT_OPTIONS            spawn;
     ACTOR                    *actor = fdActorGet(id);
@@ -1594,7 +1593,7 @@ CUE SettlementsKaltIslandHousesCues[] = {
      ACTOR_OLD_WOMAN_ON_PROX_TRADE, CONDITION_ALWAYS,
      MSGNO(MsgSettlementsNorthernSeaIsThick)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     KALT_HOUSES_OVEN, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgSettlementsTheresKalticStewMade))},
     {CUE_TABLE_END},
 };

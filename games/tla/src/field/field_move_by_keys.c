@@ -151,7 +151,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     ROPE_WORK   *rope;
     Sint32       bestDistance;
     Sint32       animationSpeed;
-    Sint32       speed;
+    FIXED        mirror;
     ROPE_NODE   *best;
     ROPE_NODE   *node;
     ROPE_SLOT   *slot;
@@ -165,7 +165,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     sprite              = actor->sprite;
     // The rope, in its heap slot.
     rope                = HEAP_SLOT_AT(RamHeapSlots, HEAP_SLOT_ROPE);
-    speed               = toFIXED(1);
+    mirror              = toFIXED(1);
     collisionFlags      = 0;
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 2;
@@ -192,7 +192,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
         {
             collisionFlags = PLAYER_STEP_BLOCKED_BY_MAP;
             state          = RamHeapSlots->fieldState;
-            goto report;
+            goto record_step;
         }
         for (count = 0; count < ROPE_NODE_COUNT; count++, node++)
         {
@@ -217,23 +217,25 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     }
     else
     {
+        // The leader's sprite is mirrored and turned to hang along the rope between its two
+        // posts.
         slot   = &rope->slots[best->slot - 1];
         first  = fdActorGetByIdStub(slot->first);
         second = fdActorGetByIdStub(slot->second);
         if (first->x.fixed > second->x.fixed)
-            speed = -speed;
+            mirror = -mirror;
         first  = fdActorGetByIdStub(slot->first);
         second = fdActorGetByIdStub(slot->second);
         if (first->y.fixed > second->y.fixed)
         {
-            speed = -speed;
-            turn  = DEGtoANG(270);
+            mirror = -mirror;
+            turn   = DEGtoANG(270);
         }
         else
         {
             turn = DEGtoANG(90);
         }
-        actor->scaleX = speed;
+        actor->scaleX = mirror;
         if (best->x == actor->x.fixed && best->y == actor->y.fixed && best->z == actor->z.fixed)
         {
             collisionFlags = PLAYER_STEP_BLOCKED_BY_MAP;
@@ -250,7 +252,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
         }
     }
     state = RamHeapSlots->fieldState;
-report:
+record_step:
     if (state != NULL)
     {
         if (collisionFlags & PLAYER_STEP_BLOCKED)
@@ -283,10 +285,10 @@ static inline void fdTurnToward(ACTOR *actor, Uint16 angle)
 {
     Sint16 delta = angle - actor->facing;
 
-    if (delta > TRIG_TURN / 16)
-        delta = TRIG_TURN / 16;
-    if (delta < -(TRIG_TURN / 16))
-        delta = -(TRIG_TURN / 16);
+    if (delta > FIELD_BLOCKED_TURN_MAX)
+        delta = FIELD_BLOCKED_TURN_MAX;
+    if (delta < -FIELD_BLOCKED_TURN_MAX)
+        delta = -FIELD_BLOCKED_TURN_MAX;
     actor->facing += delta;
 }
 
@@ -436,7 +438,7 @@ void fdSandJitterGrain(ACTOR *actor)
 
 // Whether the player ends Sand: when the Select, A or Start keys are pressed, plays SE_MENU_CANCEL
 // where the leader is blocked (fdActorCheckBlockedStub), and otherwise, while FLAG_SAND_CANNOT_END
-// is clear, asks for Sand again (ABILITY_SAND, packed) and returns 1.
+// is clear, asks for Sand again (ABILITY_SAND, packed), which ends it, and returns TRUE.
 Bool fdSandCheckEndKeys(ACTOR *actor)
 {
     FIELD_STATE *state   = RamHeapSlots->fieldState;
@@ -609,7 +611,6 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
     }
     else
     {
-
         // On foot.
         collision           = 0;
         actor->speedLimit   = toFIXED(1);
@@ -653,7 +654,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                         && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading - FIELD_PROBE_ANGLE)
                         && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading + DEGtoANG(45))
                         && STEP_IS_CLEAR(actor, &testPos, (Uint16)heading - DEGtoANG(45)))
-                        goto counted;
+                        goto record_step;
                 }
                 SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                 collision |= PLAYER_STEP_BLOCKED_BY_MAP;
@@ -700,7 +701,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                 }
             }
         }
-    counted:
+    record_step:
     {
         FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -722,17 +723,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             actor->velocityX = 0;
             actor->velocityZ = 0;
             if (collision & PLAYER_STEP_BLOCKED)
-            {
-                Sint32 difference;
-                Uint16 turn = angle;
-
-                difference  = (Sint16)(turn - actor->facing);
-                if (difference > FIELD_BLOCKED_TURN_MAX)
-                    difference = FIELD_BLOCKED_TURN_MAX;
-                if (difference < -FIELD_BLOCKED_TURN_MAX)
-                    difference = -FIELD_BLOCKED_TURN_MAX;
-                actor->facing += difference;
-            }
+                fdTurnToward(actor, angle);
             actor->sandPuffTimer = 0;
         }
         else
@@ -790,7 +781,7 @@ done:
 // SC_WORLD_SAND (LEADER_MOVEMENT_WORLD_SAND): the leader as sand on the world map (the Sand
 // Psynergy). Moves him on the world map by the direction pad at a fixed pace (faster while L
 // repeats), trying six turned headings when the way is blocked, as fdActorMoveOnWorldMap does;
-// records the held keys in the script state and leaves a puff of sand (SPRITE_SAND_PUFF) behind it
+// records the held keys in the field state and leaves a puff of sand (SPRITE_SAND_PUFF) behind it
 // every fifth tick it moves.
 Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
 {
@@ -803,7 +794,6 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
     Uint16          direction;
     Sint32          angleIndex;
     Sint32          count;
-    Sint32          difference;
     Sint32          terrainCollision;
     FIXED           speed;
     Sint32          targetCameraYaw;
@@ -872,7 +862,7 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
                         == 0)
                     {
                         angle = (Sint16)direction;
-                        goto update_object;
+                        goto record_step;
                     }
                 }
                 collision |= PLAYER_STEP_BLOCKED_BY_MAP;
@@ -880,7 +870,7 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
         }
     }
 
-update_object:
+record_step:
     state = RamHeapSlots->fieldState;
     if (state != NULL)
     {
@@ -900,15 +890,7 @@ update_object:
         actor->velocityX = 0;
         actor->velocityZ = 0;
         if ((collision & PLAYER_STEP_BLOCKED) != 0)
-        {
-            direction  = angle;
-            difference = (Sint16)(direction - actor->facing);
-            if (difference > FIELD_BLOCKED_TURN_MAX)
-                difference = FIELD_BLOCKED_TURN_MAX;
-            if (difference < -FIELD_BLOCKED_TURN_MAX)
-                difference = -FIELD_BLOCKED_TURN_MAX;
-            actor->facing += difference;
-        }
+            fdTurnToward(actor, angle);
         actor->sandPuffTimer = 0;
         actor->userValue     = FOOTPRINT_BOTH_FEET;
     }

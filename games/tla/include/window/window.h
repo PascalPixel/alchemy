@@ -381,8 +381,8 @@ mnWindowSpriteCreateLoaded(Sint32 icon, Sint32 layers, WINDOW *window, Sint32 x,
 // Lets the player choose a file and saves the game to it, asking before it writes over a file in
 // use.
 Sint32 mnSaveToChosenFile(void);
-// Selects a file and loads it.
-Sint32 mnSaveChooseAndLoadFile(Sint32 mode);
+// Lets the player choose a file for `purpose` (FILE_LIST_PURPOSE) and loads it.
+Sint32 mnSaveChooseAndLoadFile(Sint32 purpose);
 // Selects a file and copies it to a free file. Its failures say "Failed to erase."
 // (MsgEraseFailed), as erasing's do.
 Sint32 mnSaveCopyFile(void);
@@ -512,8 +512,8 @@ void   mnPageArrowsDraw(Sint32 offset);
 // Unused: writes ticks as "HHH:MM:SS:CC", hours to hundredths, into out and returns out. The window
 // stub table (StubsWindow) exports it, but no overlay imports it and nothing calls it.
 Uint8 *mnStringFormatStopwatch(Uint32 ticks, Uint8 *out);
-// Saves the game to slot (at most 2).
-Sint32 mnSaveToFile(Uint32 slot);
+// Saves the game to `file`, the last file for any past it.
+Sint32 mnSaveToFile(Uint32 file);
 // Draws an item's icon as mnItemIconCompose does and loads it into VRAM cache entry cacheSlot.
 Sint32 mnItemIconLoadLayersIntoSlot(Sint32 inventoryCode, Sint32 layers, Sint32 cacheSlot);
 // Draws message centred in a 192-pixel canvas of one byte a pixel, as the story crawl draws its

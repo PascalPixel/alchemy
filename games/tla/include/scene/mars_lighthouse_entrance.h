@@ -54,7 +54,7 @@ void   scMarsLighthouseEntranceTeleportFromDragonFaceNorth(void);
 void   scMarsLighthouseEntranceTeleportFromDragonFaceSouth(void);
 
 // The ice cones Pound beats into the floor, and the one a fireball flings away.
-void   scMarsLighthouseEntranceStartPoundIceCone(Sint32 mode, Sint32 index);
+void   scMarsLighthouseEntranceStartPoundIceCone(Sint32 phase, Sint32 frame);
 void   scMarsLighthouseEntranceScatterIceChips(Sint32 id);
 void   scMarsLighthouseEntranceFlingIceCone(struct ACTOR *actor);
 

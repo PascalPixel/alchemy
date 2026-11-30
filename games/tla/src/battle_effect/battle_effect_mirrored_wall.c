@@ -69,7 +69,7 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     SCREEN_POINT         target;
     RENDER_MODEL        *quad;
     void                *vertices;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               picture;
     Sint32               y;
     Sint32               x;
@@ -115,27 +115,27 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         state->shakeFrame = 32;
     }
 
-    for (frame = 0; frame != MIRRORED_WALL_TICKS; frame++)
+    for (tick = 0; tick != MIRRORED_WALL_TICKS; tick++)
     {
-        if (frame == 0)
+        if (tick == 0)
         {
             if (mode == MIRRORED_WALL_RECOVERY)
                 btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 32);
             else
                 btEffectTintBattler(args->targets[0], SPRITE_COLOR_RED_TINT, TINT_KEEP, 0, 32);
         }
-        if (frame == 24)
+        if (tick == 24)
             EFFECT_SHOW_DAMAGE(0);
-        if (frame == 8 && mode == MIRRORED_WALL_SPASM)
+        if (tick == 8 && mode == MIRRORED_WALL_SPASM)
             sySoundPlayStub(SE_RECOVERY);
 
         // Pictures 0, 1 and 2 four ticks each, then 1 and 2 by turns.
-        if (frame < 32)
+        if (tick < 32)
         {
-            picture = frame / 4;
+            picture = tick / 4;
             if (picture > 2)
                 picture = (picture & 1) + 1;
-            if (frame < MIRRORED_WALL_DRAW_TICKS)
+            if (tick < MIRRORED_WALL_DRAW_TICKS)
             {
                 vertices          = syHeapAllocateEWRAM(32);
                 quad              = btRenderAllocateModelList(1);

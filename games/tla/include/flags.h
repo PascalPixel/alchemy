@@ -92,10 +92,8 @@
 #define FLAG_SKIP_SCENE_CHANGE_SOUND                       0x101
 // Set as a battle starts, cleared as a field scene starts.
 #define FLAG_IN_BATTLE                                     0x103
-// Set while the item menu's info window holds a message mnItemMenuShowMessage left there; the item
-// and Psynergy menus then leave the window be once and clear it, in place of drawing the
-// selection's description.
-#define FLAG_INFO_WINDOW_HOLDS_MESSAGE                     0x151
+// Set while the field engine handles its requests, and cleared while the party walks (fdEngineRun).
+#define FLAG_FIELD_HANDLING_REQUESTS                       0x104
 // Set while the field menu is open; scenes hold their moving actors still.
 #define FLAG_MENU_OPEN                                     0x106
 // While set, opening the field menu or pressing a shortcut raises the scene's menu cue instead.
@@ -103,11 +101,6 @@
 // Set while a field Psynergy's tint holds the palettes, from fdStartColorTransition until
 // fdStartPaletteTransition.
 #define FLAG_PSYNERGY_TINTED                               0x108
-// While set, a field Psynergy fades toward FieldPsynergyCastColors[n] (PSYNERGY_TINT) in place of
-// its own tint; of several set, the highest n wins (fdPsynergyFadeToCastColor).
-#define FLAG_PSYNERGY_TINT(n)                              (0x148 + (n))
-// Set while the field engine handles its requests, and cleared while the party walks (fdEngineRun).
-#define FLAG_FIELD_HANDLING_REQUESTS                       0x104
 // The next field scene starts where the party was, as after a battle: the scene's flags are not
 // reset, the actors come back from their snapshot, and the music saved in
 // MainRoutineStateWork.returnMusic resumes if there is one (a random battle clears it, so the
@@ -116,6 +109,12 @@
 // Sunshine the blacksmith forges for the party: Yallam sets it while the party carries a rusty
 // weapon or a forging material, and keeps it while he works or his wife holds what he made.
 #define FLAG_FORGE_OPEN                                    0x10f
+// Each lighthouse's scenes set its flag on every arrival, and gmArrive clears all four when the
+// party enters another area, so a flag is set only while the party is inside.
+#define FLAG_IN_VENUS_LIGHTHOUSE                           0x110
+#define FLAG_IN_MERCURY_LIGHTHOUSE                         0x111
+#define FLAG_IN_MARS_LIGHTHOUSE                            0x112
+#define FLAG_IN_JUPITER_LIGHTHOUSE                         0x113
 // The next scene keeps the music that is playing; main_routine.c clears FLAG_KEEP_MUSIC_ONCE as it
 // does, and leaves FLAG_KEEP_MUSIC_HELD set.
 #define FLAG_KEEP_MUSIC_ONCE                               0x11a
@@ -126,10 +125,17 @@
 // The leader stands in the corner of the World Map that the map screen leaves out
 // (fdMapScreenGetLeaderPoint): "This place doesn't seem to appear on the map..."
 #define FLAG_LEADER_OFF_MAP_SCREEN                         0x11e
+// The leader left through an EXIT_STYLE_STAIRS_UP exit; the next scene plays the leader's arrival,
+// unless its setup clears this first.
+#define FLAG_ARRIVAL_STAIRS_UP                             0x120
+// As FLAG_ARRIVAL_STAIRS_UP, for an EXIT_STYLE_STAIRS_DOWN exit.
+#define FLAG_ARRIVAL_STAIRS_DOWN                           0x121
 // The leader falls into the next scene from above, as after jumping down a ledge into it.
 #define FLAG_ARRIVE_FALLING                                0x122
 // The party is in a town; the scene loader sets and clears it.
 #define FLAG_IN_TOWN                                       0x123
+// The scene shows its area's name once it is on screen; entering a new area sets it.
+#define FLAG_SHOW_AREA_NAME                                0x12f
 // The file was loaded to restart at its last Sanctum.
 #define FLAG_SAVE_RESTARTED_AT_SANCTUM                     0x13e
 // The file was recovered at its last Sanctum.
@@ -140,54 +146,37 @@
 // Aim the field Psynergy at the actor ahead rather than run the kind's untargeted body;
 // fdUsePsynergy keeps it set only when a cue applies to what the leader faces.
 #define FLAG_PSYNERGY_TARGET                               0x141
-// The next layout keeps the palette and tiles already loaded, once (fdMapGridLoadMap).
-#define FLAG_KEEP_LAYER_GRAPHICS                           0x170
-// With it set, holding B on the World Map moves the party at 4 pixels a tick. Nothing in the game
-// sets it.
-#define FLAG_FAST_WALK                                     0x17f
+// Set before the party acts on the field; still set afterwards, nothing came of it and the game
+// says so. A script that acts clears it.
+#define FLAG_NOTHING_HAPPENS                               0x142
 // The item just used is removed afterwards.
 #define FLAG_ITEM_USED_UP                                  0x143
+// Retreat is blocked, whether cast or used from an item; the scenes that forbid Retreat set it.
+#define FLAG_RETREAT_BLOCKED                               0x144
 // The Psynergy comes from an item.
 #define FLAG_PSYNERGY_FROM_ITEM                            0x145
-// Set while the flying ship hovers on the World Map: Hover cast aboard it sets it, the ship takes
-// off and the World Map announces "Hover" (scWorldMapSetUpFlyingShip); taking off with the dash
-// keys clears it.
-#define FLAG_SHIP_HOVERING                                 0x147
 // While set, the keys that end Sand do nothing (fdSandCheckEndKeys): Ankohl Ruins sets it as the
 // great face's raft passes rows 31 to 35, and clears it at row 37; gmArrive clears it on every
 // arrival.
 #define FLAG_SAND_CANNOT_END                               0x146
-// While set, the save screen refuses to save with "Cannot save here".
-#define FLAG_CANNOT_SAVE_HERE                              0x17c
-// While set, the save screen refuses to save with "This is no place for that!": the scenes set it
-// while the party rides a moving platform, lift or raft.
-#define FLAG_NO_PLACE_TO_SAVE                              0x17d
-// Set when the cleared game's link lobby goes to the Battle Arena: there the Pause menu offers only
-// Change settings; gmArrive clears it.
-#define FLAG_IN_BATTLE_ARENA                               0x17e
+// Set while the flying ship hovers on the World Map: Hover cast aboard it sets it, the ship takes
+// off and the World Map announces "Hover" (scWorldMapSetUpFlyingShip); taking off with the dash
+// keys clears it.
+#define FLAG_SHIP_HOVERING                                 0x147
+// While set, a field Psynergy fades toward FieldPsynergyCastColors[n] (PSYNERGY_TINT) in place of
+// its own tint; of several set, the highest n wins (fdPsynergyFadeToCastColor).
+#define FLAG_PSYNERGY_TINT(n)                              (0x148 + (n))
 // Set while Start is pressed in the Psynergy menu, which ends its waits.
 #define FLAG_MENU_START_PRESSED                            0x150
-// The leader left through an EXIT_STYLE_STAIRS_UP exit; the next scene plays the leader's arrival,
-// unless its setup clears this first.
-#define FLAG_ARRIVAL_STAIRS_UP                             0x120
-// As FLAG_ARRIVAL_STAIRS_UP, for an EXIT_STYLE_STAIRS_DOWN exit.
-#define FLAG_ARRIVAL_STAIRS_DOWN                           0x121
-// Each lighthouse's scenes set its flag on every arrival, and gmArrive clears all four when the
-// party enters another area, so a flag is set only while the party is inside.
-#define FLAG_IN_VENUS_LIGHTHOUSE                           0x110
-#define FLAG_IN_MERCURY_LIGHTHOUSE                         0x111
-#define FLAG_IN_MARS_LIGHTHOUSE                            0x112
-#define FLAG_IN_JUPITER_LIGHTHOUSE                         0x113
-// The scene shows its area's name once it is on screen; entering a new area sets it.
-#define FLAG_SHOW_AREA_NAME                                0x12f
+// Set while the item menu's info window holds a message mnItemMenuShowMessage left there; the item
+// and Psynergy menus then leave the window be once and clear it, in place of drawing the
+// selection's description.
+#define FLAG_INFO_WINDOW_HOLDS_MESSAGE                     0x151
+// Holds the field's palette blend still while a menu is open.
+#define FLAG_PALETTE_BLEND_HELD                            0x152
 // Encounters are rolled even where FLAG_NO_ENCOUNTERS, FLAG_NO_ENCOUNTERS_IN_AREA, a zone of 0 or
 // Cloak would stop them (fdEncounterCountStepsAndSelectFormation).
 #define FLAG_IGNORE_ENCOUNTER_CHECKS                       0x15f
-// Set before the party acts on the field; still set afterwards, nothing came of it and the game
-// says so. A script that acts clears it.
-#define FLAG_NOTHING_HAPPENS                               0x142
-// Retreat is blocked, whether cast or used from an item; the scenes that forbid Retreat set it.
-#define FLAG_RETREAT_BLOCKED                               0x144
 // No random encounters while set (fdEncounterCountStepsAndSelectFormation).
 #define FLAG_NO_ENCOUNTERS                                 0x160
 // No random battles until the party enters another area; gmArrive clears it with a new area.
@@ -212,6 +201,19 @@
 #define FLAG_DEBUG_BATTLE_KEYS                             0x16d
 // The Djinn lesson: its battle and the parts of it the Djinn menu plays.
 #define FLAG_DJINN_LESSON                                  0x16e
+// With FLAG_DJINN_LESSON set, this and FLAG_DJINN_LESSON_PART_B choose the part of the lesson the
+// Djinn menu plays.
+#define FLAG_DJINN_LESSON_PART_A                           0x16f
+#define FLAG_DJINN_LESSON_PART_B                           0x171
+// The next layout keeps the palette and tiles already loaded, once (fdMapGridLoadMap).
+#define FLAG_KEEP_LAYER_GRAPHICS                           0x170
+// A linked battle has been arranged in the Battle Arena, with FLAG_LINK_BATTLE: only the first
+// three party members take part.
+#define FLAG_LINK_BATTLE_ARRANGED                          0x172
+// A battle against monsters with formations matched to the party's level, and no spoils.
+#define FLAG_MONSTER_BATTLE                                0x173
+// Lets the monster battles choose enemies above level 3 the party has never defeated.
+#define FLAG_MONSTER_BATTLE_ANY_ENEMY                      0x174
 // Set when Up is held as Echo's Djinn lesson begins on the World Map: the lesson then takes its
 // second set of messages, opening "You look like you already know a little about us, huh?"
 // (MsgDjinnGiveTutorialB and its kin).
@@ -220,19 +222,17 @@
 // the main routine keeps it while an actor other than the leader is the one scripts control
 // (MAIN_ROUTINE_STATE.ownerOverride). The World Map takes MUS_TO_THE_OPEN_SEA while it is set.
 #define FLAG_SAILING                                       0x176
-// With FLAG_DJINN_LESSON set, this and FLAG_DJINN_LESSON_PART_B choose the part of the lesson the
-// Djinn menu plays.
-#define FLAG_DJINN_LESSON_PART_A                           0x16f
-#define FLAG_DJINN_LESSON_PART_B                           0x171
-// A battle against monsters with formations matched to the party's level, and no spoils.
-#define FLAG_MONSTER_BATTLE                                0x173
-// Lets the monster battles choose enemies above level 3 the party has never defeated.
-#define FLAG_MONSTER_BATTLE_ANY_ENEMY                      0x174
-// A linked battle has been arranged in the Battle Arena, with FLAG_LINK_BATTLE: only the first
-// three party members take part.
-#define FLAG_LINK_BATTLE_ARRANGED                          0x172
-// Holds the field's palette blend still while a menu is open.
-#define FLAG_PALETTE_BLEND_HELD                            0x152
+// While set, the save screen refuses to save with "Cannot save here".
+#define FLAG_CANNOT_SAVE_HERE                              0x17c
+// While set, the save screen refuses to save with "This is no place for that!": the scenes set it
+// while the party rides a moving platform, lift or raft.
+#define FLAG_NO_PLACE_TO_SAVE                              0x17d
+// Set when the cleared game's link lobby goes to the Battle Arena: there the Pause menu offers only
+// Change settings; gmArrive clears it.
+#define FLAG_IN_BATTLE_ARENA                               0x17e
+// With it set, holding B on the World Map moves the party at 4 pixels a tick. Nothing in the game
+// sets it.
+#define FLAG_FAST_WALK                                     0x17f
 
 // A scene's own flags, cleared on every ordinary entry (gmArrive): puzzles reset when the party
 // walks back in.

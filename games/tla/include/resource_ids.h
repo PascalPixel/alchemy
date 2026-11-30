@@ -23,7 +23,7 @@ extern char ResourceIdBlueGlowSheet;
 // Drawn by Bind, Gasp, the healing motes, Lucky Wheels, Rime, the stat changes, Thor and Vengeance.
 extern char ResourceIdJupiterDjinnSheet;
 #define RESOURCE_JUPITER_DJINN_SHEET ((Sint32)&ResourceIdJupiterDjinnSheet)
-// Shared by the burst showers, the canvas layer, the casting impacts, the charge of Core and
+// Drawn by the burst showers, the canvas layer, the casting impacts, the charge of Core and
 // Cannon, the glowing lunge, the rushing strike and the monster strikes, and by Catastrophe,
 // Charon, Cruel Ruin, Daedalus, Death Plunge, Dragon Cloud, Fume, Legend, Liquifier, Meteor Blow,
 // Moloch, Ocean Fist, Plasma, Procne, Raging Heat, Ragnarok, Thunder Mine, Trident, Undead Sword
@@ -207,7 +207,7 @@ extern char ResourceIdMercuryDjinnSmallSheet;
 #define RESOURCE_MERCURY_DJINN_SMALL_SHEET ((Sint32)&ResourceIdMercuryDjinnSmallSheet)
 // Drawn by Bolt, the blessings' burst showers, the canvas layer, the casting impacts, Catastrophe,
 // the rush bursts, Judgment, the Djinn openings, the status motes, the monster strikes, Thor,
-// Thunder Mine, Trident and Froth and Whirlwind.
+// Thunder Mine, Trident, and Froth and Whirlwind.
 extern char ResourceIdTornadoSheet;
 #define RESOURCE_TORNADO_SHEET ((Sint32)&ResourceIdTornadoSheet)
 // Drawn by the effect position helpers and the monster strikes.
@@ -321,7 +321,7 @@ extern char ResourceIdStarCrossSheet;
 // Drawn by the blade rain and Sabre Dance.
 extern char ResourceIdCrossedDaggersSheet;
 #define RESOURCE_CROSSED_DAGGERS_SHEET ((Sint32)&ResourceIdCrossedDaggersSheet)
-// Drawn by the burst showers, the casting impacts and the stat boosts.
+// Colours for the burst showers, the casting impacts and the stat boosts.
 extern char ResourceIdGreyPaletteA;
 #define RESOURCE_GREY_PALETTE_A ((Sint32)&ResourceIdGreyPaletteA)
 // Drawn by Azul, the breaths, the casting impacts, Catastrophe, Charon, Coatlicue, Cruel Ruin,
@@ -333,7 +333,7 @@ extern char ResourceIdFireRingTexture;
 // family, Light Surge, Liquifier and Megiddo.
 extern char ResourceIdGlowBandTextureA;
 #define RESOURCE_GLOW_BAND_TEXTURE_A ((Sint32)&ResourceIdGlowBandTextureA)
-// Drawn by the bolt trail and the drain motes.
+// Colours for the bolt trail and the drain motes.
 extern char ResourceIdVioletPaletteC;
 #define RESOURCE_VIOLET_PALETTE_C ((Sint32)&ResourceIdVioletPaletteC)
 // Drawn by the burst showers and the Gasp family.
@@ -345,7 +345,7 @@ extern char ResourceIdFlameWallTexture;
 // Drawn by Atalanta.
 extern char ResourceIdLeafWarriorTiles;
 #define RESOURCE_LEAF_WARRIOR_TILES ((Sint32)&ResourceIdLeafWarriorTiles)
-// Drawn by the form changes.
+// Colours for the form changes.
 extern char ResourceIdOrangePaletteC;
 #define RESOURCE_ORANGE_PALETTE_C ((Sint32)&ResourceIdOrangePaletteC)
 // Drawn by Balm.
@@ -467,10 +467,10 @@ extern char ResourceIdCloudPuffSheet;
 #define RESOURCE_CLOUD_PUFF_SHEET ((Sint32)&ResourceIdCloudPuffSheet)
 extern char ResourceIdFlameSheetA;
 #define RESOURCE_FLAME_SHEET_A ((Sint32)&ResourceIdFlameSheetA)
-// Drawn by the casting impacts, Flora, Megaera and the wind funnel.
+// Colours for the casting impacts, Flora, Megaera and the wind funnel.
 extern char ResourceIdTanPalette;
 #define RESOURCE_TAN_PALETTE ((Sint32)&ResourceIdTanPalette)
-// Drawn by the casting impacts.
+// Colours for the casting impacts.
 extern char ResourceIdVioletPaletteG;
 #define RESOURCE_VIOLET_PALETTE_G ((Sint32)&ResourceIdVioletPaletteG)
 extern char ResourceIdBlueBeastSheet;
@@ -565,8 +565,8 @@ extern char ResourceIdWhirlBeamSheet;
 // Drawn by Light Surge.
 extern char ResourceIdGlowOrbTexture;
 #define RESOURCE_GLOW_ORB_TEXTURE ((Sint32)&ResourceIdGlowOrbTexture)
-// Drawn by Catastrophe, Death Plunge, the element cards, the Gasp family, Light Surge, Trident and
-// Whiplash.
+// Colours for Catastrophe, Death Plunge, the element cards, the Gasp family, Light Surge, Trident
+// and Whiplash.
 extern char ResourceIdVioletPaletteF;
 #define RESOURCE_VIOLET_PALETTE_F ((Sint32)&ResourceIdVioletPaletteF)
 // Drawn by the geyser and the water column.
@@ -868,6 +868,65 @@ extern char ResourceIdDragonHallABackdrop;
 // Mars Lighthouse's halls frozen: the dragon's face in purple brick and blue ice.
 extern char ResourceIdDragonHallBBackdrop;
 #define RESOURCE_DRAGON_HALL_B_BACKDROP ((Sint32)&ResourceIdDragonHallBBackdrop)
+// The battle backdrops that SceneBattleBackgroundRules chooses, named by their pictures.
+extern char ResourceIdCanyonMeadowBackdrop;
+#define RESOURCE_CANYON_MEADOW_BACKDROP ((Sint32)&ResourceIdCanyonMeadowBackdrop)
+extern char ResourceIdFireCavePoolBackdrop;
+#define RESOURCE_FIRE_CAVE_POOL_BACKDROP ((Sint32)&ResourceIdFireCavePoolBackdrop)
+extern char ResourceIdBlueCaveBackdrop;
+#define RESOURCE_BLUE_CAVE_BACKDROP ((Sint32)&ResourceIdBlueCaveBackdrop)
+extern char ResourceIdRedMesaBackdrop;
+#define RESOURCE_RED_MESA_BACKDROP ((Sint32)&ResourceIdRedMesaBackdrop)
+extern char ResourceIdPinkRocksBackdrop;
+#define RESOURCE_PINK_ROCKS_BACKDROP ((Sint32)&ResourceIdPinkRocksBackdrop)
+extern char ResourceIdPinkTotemBackdrop;
+#define RESOURCE_PINK_TOTEM_BACKDROP ((Sint32)&ResourceIdPinkTotemBackdrop)
+extern char ResourceIdStoneTownBackdrop;
+#define RESOURCE_STONE_TOWN_BACKDROP ((Sint32)&ResourceIdStoneTownBackdrop)
+extern char ResourceIdPalmCliffBackdrop;
+#define RESOURCE_PALM_CLIFF_BACKDROP ((Sint32)&ResourceIdPalmCliffBackdrop)
+extern char ResourceIdToyRoomBackdrop;
+#define RESOURCE_TOY_ROOM_BACKDROP ((Sint32)&ResourceIdToyRoomBackdrop)
+extern char ResourceIdShipCabinBackdrop;
+#define RESOURCE_SHIP_CABIN_BACKDROP ((Sint32)&ResourceIdShipCabinBackdrop)
+extern char ResourceIdGoldRocksBackdrop;
+#define RESOURCE_GOLD_ROCKS_BACKDROP ((Sint32)&ResourceIdGoldRocksBackdrop)
+extern char ResourceIdStoneCorridorBackdrop;
+#define RESOURCE_STONE_CORRIDOR_BACKDROP ((Sint32)&ResourceIdStoneCorridorBackdrop)
+extern char ResourceIdFaceTempleBackdrop;
+#define RESOURCE_FACE_TEMPLE_BACKDROP ((Sint32)&ResourceIdFaceTempleBackdrop)
+extern char ResourceIdMistyHillsBackdrop;
+#define RESOURCE_MISTY_HILLS_BACKDROP ((Sint32)&ResourceIdMistyHillsBackdrop)
+extern char ResourceIdWaterfallGorgeBackdrop;
+#define RESOURCE_WATERFALL_GORGE_BACKDROP ((Sint32)&ResourceIdWaterfallGorgeBackdrop)
+extern char ResourceIdBlueRuinsBackdrop;
+#define RESOURCE_BLUE_RUINS_BACKDROP ((Sint32)&ResourceIdBlueRuinsBackdrop)
+extern char ResourceIdGreenRuinsBackdrop;
+#define RESOURCE_GREEN_RUINS_BACKDROP ((Sint32)&ResourceIdGreenRuinsBackdrop)
+extern char ResourceIdStatueCliffBackdrop;
+#define RESOURCE_STATUE_CLIFF_BACKDROP ((Sint32)&ResourceIdStatueCliffBackdrop)
+extern char ResourceIdLavaTempleBackdrop;
+#define RESOURCE_LAVA_TEMPLE_BACKDROP ((Sint32)&ResourceIdLavaTempleBackdrop)
+extern char ResourceIdArrowBeachBackdrop;
+#define RESOURCE_ARROW_BEACH_BACKDROP ((Sint32)&ResourceIdArrowBeachBackdrop)
+extern char ResourceIdStormySeaBackdrop;
+#define RESOURCE_STORMY_SEA_BACKDROP ((Sint32)&ResourceIdStormySeaBackdrop)
+extern char ResourceIdAngelHallBackdrop;
+#define RESOURCE_ANGEL_HALL_BACKDROP ((Sint32)&ResourceIdAngelHallBackdrop)
+extern char ResourceIdPurpleLighthouseBackdrop;
+#define RESOURCE_PURPLE_LIGHTHOUSE_BACKDROP ((Sint32)&ResourceIdPurpleLighthouseBackdrop)
+extern char ResourceIdStormyLighthouseBackdrop;
+#define RESOURCE_STORMY_LIGHTHOUSE_BACKDROP ((Sint32)&ResourceIdStormyLighthouseBackdrop)
+extern char ResourceIdIceHallBackdrop;
+#define RESOURCE_ICE_HALL_BACKDROP ((Sint32)&ResourceIdIceHallBackdrop)
+extern char ResourceIdOrbAltarBackdrop;
+#define RESOURCE_ORB_ALTAR_BACKDROP ((Sint32)&ResourceIdOrbAltarBackdrop)
+extern char ResourceIdPurpleCaveBackdrop;
+#define RESOURCE_PURPLE_CAVE_BACKDROP ((Sint32)&ResourceIdPurpleCaveBackdrop)
+extern char ResourceIdGorgePoolBackdrop;
+#define RESOURCE_GORGE_POOL_BACKDROP ((Sint32)&ResourceIdGorgePoolBackdrop)
+extern char ResourceIdSpikeHallBackdrop;
+#define RESOURCE_SPIKE_HALL_BACKDROP ((Sint32)&ResourceIdSpikeHallBackdrop)
 // The World Map's backdrops by the ground the party stands on
 // (fdBattleBackgroundSelectForEnvironment): trees on a green plain below the mountains,
 extern char ResourceIdGrasslandBBackdrop;
@@ -991,16 +1050,17 @@ extern char ResourceIdWorldMapPicture;
 extern char ResourceIdWorldMapPictureLarge;
 #define RESOURCE_WORLD_MAP_PICTURE_LARGE ((Sint32)&ResourceIdWorldMapPictureLarge)
 
-// The World Map: its four graphics sets, its cells and its perspective view.
+// The World Map: its four graphics sets, the rows of WorldMapGraphicsResources that the region the
+// party is in chooses (each a palette, a tile animation, its metatiles' tile attributes and six
+// banks of tiles), its metatiles and entrances, and its perspective view.
 
-// The colours of the world map's first graphics set (WorldMapGraphicsResources).
+// The default set's colours and tile attributes, for the green lands, deserts and mountains.
 extern char ResourceIdWorldMapPaletteA;
 #define RESOURCE_WORLD_MAP_PALETTE_A ((Sint32)&ResourceIdWorldMapPaletteA)
-// The world map's cell tiles attributes in its first graphics set (WorldMapGraphicsResources).
 extern char ResourceIdDefaultMetatileTilesAttributes;
 #define RESOURCE_DEFAULT_METATILE_TILES_ATTRIBUTES                                                 \
     ((Sint32)&ResourceIdDefaultMetatileTilesAttributes)
-// The colours of the world map's third graphics set (WorldMapGraphicsResources).
+// The tropical set's colours, for the palm-covered islands at the world's edges.
 extern char ResourceIdWorldMapPaletteB;
 #define RESOURCE_WORLD_MAP_PALETTE_B ((Sint32)&ResourceIdWorldMapPaletteB)
 // The world map's tile offsets and packed tiles, read by fdWorldMapInitPerspective.
@@ -1010,112 +1070,77 @@ extern char ResourceIdPerspectiveDataA;
 // its graphics set changes.
 extern char ResourceIdDefaultMapMetatiles;
 #define RESOURCE_DEFAULT_MAP_METATILES ((Sint32)&ResourceIdDefaultMapMetatiles)
-// The tile animation of world map set A: a row of WorldMapGraphicsResources.
+// The default set's tile animation and tiles.
 extern char ResourceIdDefaultMapAnimation;
 #define RESOURCE_DEFAULT_MAP_ANIMATION ((Sint32)&ResourceIdDefaultMapAnimation)
-// Tiles 1 of 6 of world map set A, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesA1;
 #define RESOURCE_WORLD_MAP_TILES_A1 ((Sint32)&ResourceIdWorldMapTilesA1)
-// Tiles 2 of 6 of world map set A, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesA2;
 #define RESOURCE_WORLD_MAP_TILES_A2 ((Sint32)&ResourceIdWorldMapTilesA2)
-// Tiles 3 of 6 of world map set A, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesA3;
 #define RESOURCE_WORLD_MAP_TILES_A3 ((Sint32)&ResourceIdWorldMapTilesA3)
-// Tiles 4 of 6 of world map set A, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesA4;
 #define RESOURCE_WORLD_MAP_TILES_A4 ((Sint32)&ResourceIdWorldMapTilesA4)
-// Tiles 5 of 6 of world map set A, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesA5;
 #define RESOURCE_WORLD_MAP_TILES_A5 ((Sint32)&ResourceIdWorldMapTilesA5)
-// Tiles 6 of 6 of world map set A, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesA6;
 #define RESOURCE_WORLD_MAP_TILES_A6 ((Sint32)&ResourceIdWorldMapTilesA6)
-// The palette of world map set C, a row of WorldMapGraphicsResources.
+// The snowfield set, for Kalt Island, the Northern Reaches and Tundaria.
 extern char ResourceIdWorldMapPaletteC;
 #define RESOURCE_WORLD_MAP_PALETTE_C ((Sint32)&ResourceIdWorldMapPaletteC)
-// The tile animation of world map set C, in DefaultMapAnimation's format: a row of
-// WorldMapGraphicsResources.
 extern char ResourceIdWorldMapAnimationC;
 #define RESOURCE_WORLD_MAP_ANIMATION_C ((Sint32)&ResourceIdWorldMapAnimationC)
-// The cell tiles attributes of world map set C, in DefaultMetatileTilesAttributes' format: a row of
-// WorldMapGraphicsResources.
 extern char ResourceIdWorldMapMetatileTilesAttributesC;
 #define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_C                                             \
     ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesC)
-// Tiles 1 of 6 of world map set C, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesC1;
 #define RESOURCE_WORLD_MAP_TILES_C1 ((Sint32)&ResourceIdWorldMapTilesC1)
-// Tiles 2 of 6 of world map set C, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesC2;
 #define RESOURCE_WORLD_MAP_TILES_C2 ((Sint32)&ResourceIdWorldMapTilesC2)
-// Tiles 3 of 6 of world map set C, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesC3;
 #define RESOURCE_WORLD_MAP_TILES_C3 ((Sint32)&ResourceIdWorldMapTilesC3)
-// Tiles 4 of 6 of world map set C, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesC4;
 #define RESOURCE_WORLD_MAP_TILES_C4 ((Sint32)&ResourceIdWorldMapTilesC4)
-// Tiles 5 of 6 of world map set C, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesC5;
 #define RESOURCE_WORLD_MAP_TILES_C5 ((Sint32)&ResourceIdWorldMapTilesC5)
-// Tiles 6 of 6 of world map set C, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesC6;
 #define RESOURCE_WORLD_MAP_TILES_C6 ((Sint32)&ResourceIdWorldMapTilesC6)
-// The tile animation of world map set B, in DefaultMapAnimation's format: a row of
-// WorldMapGraphicsResources.
+// The tropical set's tile animation, tile attributes and tiles.
 extern char ResourceIdWorldMapAnimationB;
 #define RESOURCE_WORLD_MAP_ANIMATION_B ((Sint32)&ResourceIdWorldMapAnimationB)
-// The cell tiles attributes of world map set B, in DefaultMetatileTilesAttributes' format: a row of
-// WorldMapGraphicsResources.
 extern char ResourceIdWorldMapMetatileTilesAttributesB;
 #define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_B                                             \
     ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesB)
-// Tiles 1 of 6 of world map set B, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesB1;
 #define RESOURCE_WORLD_MAP_TILES_B1 ((Sint32)&ResourceIdWorldMapTilesB1)
-// Tiles 2 of 6 of world map set B, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesB2;
 #define RESOURCE_WORLD_MAP_TILES_B2 ((Sint32)&ResourceIdWorldMapTilesB2)
-// Tiles 3 of 6 of world map set B, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesB3;
 #define RESOURCE_WORLD_MAP_TILES_B3 ((Sint32)&ResourceIdWorldMapTilesB3)
-// Tiles 4 of 6 of world map set B, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesB4;
 #define RESOURCE_WORLD_MAP_TILES_B4 ((Sint32)&ResourceIdWorldMapTilesB4)
-// Tiles 5 of 6 of world map set B, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesB5;
 #define RESOURCE_WORLD_MAP_TILES_B5 ((Sint32)&ResourceIdWorldMapTilesB5)
-// Tiles 6 of 6 of world map set B, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesB6;
 #define RESOURCE_WORLD_MAP_TILES_B6 ((Sint32)&ResourceIdWorldMapTilesB6)
-// The palette of world map set D, a row of WorldMapGraphicsResources.
+// The blizzard set, for Prox and Mars Lighthouse in falling snow.
 extern char ResourceIdWorldMapPaletteD;
 #define RESOURCE_WORLD_MAP_PALETTE_D ((Sint32)&ResourceIdWorldMapPaletteD)
-// The tile animation of world map set D, in DefaultMapAnimation's format: a row of
-// WorldMapGraphicsResources.
 extern char ResourceIdWorldMapAnimationD;
 #define RESOURCE_WORLD_MAP_ANIMATION_D ((Sint32)&ResourceIdWorldMapAnimationD)
-// The cell tiles attributes of world map set D, in DefaultMetatileTilesAttributes' format: a row of
-// WorldMapGraphicsResources.
 extern char ResourceIdWorldMapMetatileTilesAttributesD;
 #define RESOURCE_WORLD_MAP_METATILE_TILES_ATTRIBUTES_D                                             \
     ((Sint32)&ResourceIdWorldMapMetatileTilesAttributesD)
-// Tiles 1 of 6 of world map set D, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesD1;
 #define RESOURCE_WORLD_MAP_TILES_D1 ((Sint32)&ResourceIdWorldMapTilesD1)
-// Tiles 2 of 6 of world map set D, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesD2;
 #define RESOURCE_WORLD_MAP_TILES_D2 ((Sint32)&ResourceIdWorldMapTilesD2)
-// Tiles 3 of 6 of world map set D, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesD3;
 #define RESOURCE_WORLD_MAP_TILES_D3 ((Sint32)&ResourceIdWorldMapTilesD3)
-// Tiles 4 of 6 of world map set D, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesD4;
 #define RESOURCE_WORLD_MAP_TILES_D4 ((Sint32)&ResourceIdWorldMapTilesD4)
-// Tiles 5 of 6 of world map set D, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesD5;
 #define RESOURCE_WORLD_MAP_TILES_D5 ((Sint32)&ResourceIdWorldMapTilesD5)
-// Tiles 6 of 6 of world map set D, a row of WorldMapGraphicsResources.
 extern char ResourceIdWorldMapTilesD6;
 #define RESOURCE_WORLD_MAP_TILES_D6 ((Sint32)&ResourceIdWorldMapTilesD6)
 // The World Map's entrances, decoded into MapScene as the world map is set up.
@@ -1350,101 +1375,28 @@ extern char ResourceIdSpriteMetadata;
 extern char ResourceIdEmptyMap;
 #define RESOURCE_EMPTY_MAP ((Sint32)&ResourceIdEmptyMap)
 
-// The battle backdrops that SceneBattleBackgroundRules chooses, named by their pictures.
-extern char ResourceIdCanyonMeadowBackdrop;
-#define RESOURCE_CANYON_MEADOW_BACKDROP ((Sint32)&ResourceIdCanyonMeadowBackdrop)
-extern char ResourceIdFireCavePoolBackdrop;
-#define RESOURCE_FIRE_CAVE_POOL_BACKDROP ((Sint32)&ResourceIdFireCavePoolBackdrop)
-extern char ResourceIdBlueCaveBackdrop;
-#define RESOURCE_BLUE_CAVE_BACKDROP ((Sint32)&ResourceIdBlueCaveBackdrop)
-extern char ResourceIdRedMesaBackdrop;
-#define RESOURCE_RED_MESA_BACKDROP ((Sint32)&ResourceIdRedMesaBackdrop)
-extern char ResourceIdPinkRocksBackdrop;
-#define RESOURCE_PINK_ROCKS_BACKDROP ((Sint32)&ResourceIdPinkRocksBackdrop)
-extern char ResourceIdPinkTotemBackdrop;
-#define RESOURCE_PINK_TOTEM_BACKDROP ((Sint32)&ResourceIdPinkTotemBackdrop)
-extern char ResourceIdStoneTownBackdrop;
-#define RESOURCE_STONE_TOWN_BACKDROP ((Sint32)&ResourceIdStoneTownBackdrop)
-extern char ResourceIdPalmCliffBackdrop;
-#define RESOURCE_PALM_CLIFF_BACKDROP ((Sint32)&ResourceIdPalmCliffBackdrop)
-extern char ResourceIdToyRoomBackdrop;
-#define RESOURCE_TOY_ROOM_BACKDROP ((Sint32)&ResourceIdToyRoomBackdrop)
-extern char ResourceIdShipCabinBackdrop;
-#define RESOURCE_SHIP_CABIN_BACKDROP ((Sint32)&ResourceIdShipCabinBackdrop)
-extern char ResourceIdGoldRocksBackdrop;
-#define RESOURCE_GOLD_ROCKS_BACKDROP ((Sint32)&ResourceIdGoldRocksBackdrop)
-extern char ResourceIdStoneCorridorBackdrop;
-#define RESOURCE_STONE_CORRIDOR_BACKDROP ((Sint32)&ResourceIdStoneCorridorBackdrop)
-extern char ResourceIdFaceTempleBackdrop;
-#define RESOURCE_FACE_TEMPLE_BACKDROP ((Sint32)&ResourceIdFaceTempleBackdrop)
-extern char ResourceIdMistyHillsBackdrop;
-#define RESOURCE_MISTY_HILLS_BACKDROP ((Sint32)&ResourceIdMistyHillsBackdrop)
-extern char ResourceIdWaterfallGorgeBackdrop;
-#define RESOURCE_WATERFALL_GORGE_BACKDROP ((Sint32)&ResourceIdWaterfallGorgeBackdrop)
-extern char ResourceIdBlueRuinsBackdrop;
-#define RESOURCE_BLUE_RUINS_BACKDROP ((Sint32)&ResourceIdBlueRuinsBackdrop)
-extern char ResourceIdGreenRuinsBackdrop;
-#define RESOURCE_GREEN_RUINS_BACKDROP ((Sint32)&ResourceIdGreenRuinsBackdrop)
-extern char ResourceIdStatueCliffBackdrop;
-#define RESOURCE_STATUE_CLIFF_BACKDROP ((Sint32)&ResourceIdStatueCliffBackdrop)
-extern char ResourceIdLavaTempleBackdrop;
-#define RESOURCE_LAVA_TEMPLE_BACKDROP ((Sint32)&ResourceIdLavaTempleBackdrop)
-extern char ResourceIdArrowBeachBackdrop;
-#define RESOURCE_ARROW_BEACH_BACKDROP ((Sint32)&ResourceIdArrowBeachBackdrop)
-extern char ResourceIdStormySeaBackdrop;
-#define RESOURCE_STORMY_SEA_BACKDROP ((Sint32)&ResourceIdStormySeaBackdrop)
-extern char ResourceIdAngelHallBackdrop;
-#define RESOURCE_ANGEL_HALL_BACKDROP ((Sint32)&ResourceIdAngelHallBackdrop)
-extern char ResourceIdPurpleLighthouseBackdrop;
-#define RESOURCE_PURPLE_LIGHTHOUSE_BACKDROP ((Sint32)&ResourceIdPurpleLighthouseBackdrop)
-extern char ResourceIdStormyLighthouseBackdrop;
-#define RESOURCE_STORMY_LIGHTHOUSE_BACKDROP ((Sint32)&ResourceIdStormyLighthouseBackdrop)
-extern char ResourceIdIceHallBackdrop;
-#define RESOURCE_ICE_HALL_BACKDROP ((Sint32)&ResourceIdIceHallBackdrop)
-extern char ResourceIdOrbAltarBackdrop;
-#define RESOURCE_ORB_ALTAR_BACKDROP ((Sint32)&ResourceIdOrbAltarBackdrop)
-extern char ResourceIdPurpleCaveBackdrop;
-#define RESOURCE_PURPLE_CAVE_BACKDROP ((Sint32)&ResourceIdPurpleCaveBackdrop)
-extern char ResourceIdGorgePoolBackdrop;
-#define RESOURCE_GORGE_POOL_BACKDROP ((Sint32)&ResourceIdGorgePoolBackdrop)
-extern char ResourceIdSpikeHallBackdrop;
-#define RESOURCE_SPIKE_HALL_BACKDROP ((Sint32)&ResourceIdSpikeHallBackdrop)
-
 // Moapa's recorded runs through the Trial Road's stages, in TrialRoadRivalRecordings' order, which
 // scTrialRoadPlayRivalRecording plays.
-extern char ResourceIdTrialRoadPillarRecording; // the pillar stage
+extern char ResourceIdTrialRoadPillarRecording;
 #define RESOURCE_TRIAL_ROAD_PILLAR_RECORDING ((Sint32)&ResourceIdTrialRoadPillarRecording)
 extern char ResourceIdTrialRoadTorchRecording;
-
-// the weeds stage
 #define RESOURCE_TRIAL_ROAD_TORCH_RECORDING ((Sint32)&ResourceIdTrialRoadTorchRecording)
 extern char ResourceIdTrialRoadWeedsRecording;
-
-// the Pound stage
 #define RESOURCE_TRIAL_ROAD_WEEDS_RECORDING ((Sint32)&ResourceIdTrialRoadWeedsRecording)
 extern char ResourceIdTrialRoadPoundRecording;
-
-// the crumbling stage
 #define RESOURCE_TRIAL_ROAD_POUND_RECORDING ((Sint32)&ResourceIdTrialRoadPoundRecording)
 extern char ResourceIdTrialRoadCrumblingRecording;
-
-// the log stage
 #define RESOURCE_TRIAL_ROAD_CRUMBLING_RECORDING ((Sint32)&ResourceIdTrialRoadCrumblingRecording)
 extern char ResourceIdTrialRoadLogRecording;
-
-// the fountain stage
 #define RESOURCE_TRIAL_ROAD_LOG_RECORDING ((Sint32)&ResourceIdTrialRoadLogRecording)
 extern char ResourceIdTrialRoadFountainRecording;
-
-// the sand stage
 #define RESOURCE_TRIAL_ROAD_FOUNTAIN_RECORDING ((Sint32)&ResourceIdTrialRoadFountainRecording)
 extern char ResourceIdTrialRoadSandRecording;
 #define RESOURCE_TRIAL_ROAD_SAND_RECORDING ((Sint32)&ResourceIdTrialRoadSandRecording)
-// The chests stage, Moapa at the switch first.
+// The chests stage has two runs, by who reaches its switch first.
 extern char ResourceIdTrialRoadChestsMoapaFirstRecording;
 #define RESOURCE_TRIAL_ROAD_CHESTS_MOAPA_FIRST_RECORDING                                           \
     ((Sint32)&ResourceIdTrialRoadChestsMoapaFirstRecording)
-// The chests stage, Felix at the switch first.
 extern char ResourceIdTrialRoadChestsFelixFirstRecording;
 #define RESOURCE_TRIAL_ROAD_CHESTS_FELIX_FIRST_RECORDING                                           \
     ((Sint32)&ResourceIdTrialRoadChestsFelixFirstRecording)

@@ -20,7 +20,7 @@
 #include "window/window.h"
 #include "text/msg_ids.h"
 
-// Set once Force has pushed the log off its ledge, where it now lies as a step.
+// Set once Force has pushed the log off its ledge, to stand upright in the gap below.
 #define FLAG_YALLAM_LOG_FALLEN FLAG_AREA_TEMP(0x00)
 
 // Yallam's actors, numbering the rows of YallamPlacements.
@@ -155,7 +155,7 @@ Sint32 scYallamHideShadow(ACTOR *actor)
 void scYallamRunSongPath(Sint32 id);
 void scYallamShowSongGame(void);
 
-// A song game runner's Actor fields of the same names, kept while the game is paused for a talk.
+// A song game runner's ACTOR fields of the same names, kept while the game waits between songs.
 typedef struct SONG_RUNNER_STATE
 {
     Sint32 timer;
@@ -231,7 +231,7 @@ Sint32 scYallamStopIfFacingNear(ACTOR *actor, ACTOR *target, Sint32 range, Sint3
 
 #if CHILDREN_WALK_ON_WHEN_TOUCHING_LEADER
 // The update of the two children running their rings. Each stops when it runs up behind the other,
-// and otherwise when the leader is in its way; from patch 1 it walks on while the leader is right
+// and otherwise when the leader is in its way; outside Japan it walks on while the leader is right
 // beside it.
 Sint32 scYallamUpdateRunningChild(ACTOR *actor)
 {
@@ -304,8 +304,9 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-// The children's meadow, where the song game is played: the path off the village's east edge
-// (metatiles (45, 15) to (45, 17)) leads there, and its own way out back to the village.
+// The children's meadow, where the song game is played. The path off the village's east edge
+// (metatiles (45, 15) to (45, 17)) is exit 12, arriving by the meadow's entrance 15; the meadow's
+// own way out, exit 15, arrives back by entrance 12.
 enum
 {
     YALLAM_TO_SONG_GAME   = 12,
@@ -381,13 +382,11 @@ void scYallamUncoverCaveHole(void)
     fdMapGridCopyMetatileAttributes(23, 29, 1, 1, 5, 8);
 }
 
-// Cyclone cast by the weeds on the ledge below the shops' doors (metatiles (15,
-// 22) and (16, 22)) scatters them; nothing lies under them. The eastern of the
-// two weeds south of the Sanctum's door (metatile (27, 14) of the raised ground's layer) also runs
-// this. Cast there, Cyclone still scatters that pair and shows the Antidote under them
-// (scYallamUncoverAntidote). Only the metatiles Cyclone's whirl touched are cleared, and only those
-// inside the two metatiles below the shops, so a cast at the Sanctum's pair clears nothing here:
-// the weeds below the shops stay until Cyclone is cast beside them.
+// Cyclone cast by the weeds on the ledge below the shops' doors (metatiles (15, 22) and (16, 22))
+// scatters them; nothing lies under them. The eastern of the two weeds south of the Sanctum's door
+// (metatile (27, 14) of the raised ground's layer) runs this too, but only the metatiles the whirl
+// touched inside the two below the shops are cleared, so a cast there clears nothing here; that
+// pair is scattered, and its Antidote shown, by scYallamUncoverAntidote.
 void scYallamScatterWeedsBelowShops(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 1, 79, 22, 1);
@@ -455,8 +454,8 @@ void scYallamUncoverNut(void)
     }
 }
 
-// Cyclone cast at the two weeds just west of the Sanctum's door (metatiles (24,
-// 8) and (23, 9)) scatters them; nothing lies under them.
+// Cyclone cast at the two weeds just west of the Sanctum's door (metatiles (24, 8) and (23, 9))
+// scatters them; nothing lies under them.
 void scYallamScatterWeedsBySanctum(void)
 {
     scFieldTileCopiesCopyTouchedMetatiles(67, 25, 2, 2, 87, 8, 1);
@@ -634,8 +633,8 @@ enum
         return
 
 // One step of a runner's path round the meadow's rings in the song game, by its step counter,
-// stopping or going on by the game's mode. Each verse of the songs ends at a step the singing waits
-// for (scYallamShowSongGame).
+// halting or going on as the song leader commands (scYallamUpdateSongGame). Each verse of the songs
+// ends at a step the singing waits for (scYallamShowSongGame).
 void scYallamRunSongPath(Sint32 actorId)
 {
     ACTOR  *actor = fdActorGetById(actorId);
@@ -839,7 +838,8 @@ void scYallamRunSongPath(Sint32 actorId)
 #undef RUN_TO_AT_SPEED
 #undef RUN_PAST
 
-// An event: sets every runner's mode from the lead child's and moves them on.
+// The song game's tick event: passes the song leader's command on to every runner, Felix among
+// them, and moves each a step along the path.
 void scYallamUpdateSongGame(void)
 {
     ACTOR *songLeader   = fdActorGet(ACTOR_SONG_LEADER);
@@ -976,6 +976,7 @@ void          scYallamShowSongGame(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_SONG_LEADER);
     ACTOR *leader;
+
     scFieldScriptSetMessageId(MsgHereLetMe);
     // "Here, let me show you!"
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1317,6 +1318,7 @@ Sint32 scInit(void)
     return 0;
 }
 
+// Once the log has fallen, its metatile takes the hop again (scYallamForceLogDown).
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_YALLAM && fdScriptGetFlag(FLAG_YALLAM_LOG_FALLEN))
@@ -1331,8 +1333,8 @@ void scYallamNoOperation(void)
 
 // Force cast at the log standing on its stump east of the cave mouth near Sunshine's house tips it
 // over west: it spins off the ledge with a crash and drops upright into the gap below (metatile
-// (10, 12)), a post Felix can now hop onto. The hop comes from the map's own hop metatile at (8,
-// 12), whose flags are copied onto the log's metatile.
+// (10, 12)), a post Felix can now hop onto. The hop comes from the map's own hop metatile at
+// (8, 12), whose flags are copied onto the log's metatile.
 void scYallamForceLogDown(void)
 {
     Sint32     step;

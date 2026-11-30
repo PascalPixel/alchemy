@@ -1,9 +1,9 @@
-// Inside Madra's buildings: the inn, the round sanctum, the houses, the mayor's house with the
+// Inside Madra's buildings: the inn, the round sanctum, the houses, the elder's house with the
 // Black Crystal on its mantel, the jail where Piers is held, and, as a second scene, the left
 // cavern home in the cliff. Walking into the jail the first time, Felix sees Shin accuse Piers of
 // being one of the Champa and Piers, angered, lift him on a shaft of ice. Later the old couple who
 // love mushrooms trade Char, the Mars Djinni, for the Healing Fungus from the Gondowan Cliffs, and
-// when Felix brings Piers home the mayor's household welcomes him.
+// when Felix brings Piers home the elder's household welcomes him.
 
 #include "item_ids.h"
 #include "field/field.h"
@@ -168,7 +168,7 @@ typedef enum MADRA_ROOMS_CAVERN_HOME_ACTOR_ID
     ACTOR_HER_SISTER
 } MADRA_ROOMS_CAVERN_HOME_ACTOR_ID;
 
-// The metatiles, (44, 5) and (44, 6) a few steps in from the mayor's door, whose step cue runs
+// The metatiles, (44, 5) and (44, 6) a few steps in from the elder's door, whose step cue runs
 // scMadraRoomsWelcomePiersHome.
 enum
 {
@@ -340,7 +340,7 @@ void scMadraRoomsTalkToHealer(Sint32 actor)
     }
 }
 
-// Felix goes to touch the Black Crystal on the mantel in the mayor's house: the auburn-haired woman
+// Felix goes to touch the Black Crystal on the mantel in the elder's house: the auburn-haired woman
 // by the table hops up, turns to him and cries "Don't touch that gem! The elder gave us strict
 // orders to protect it!"
 void scMadraRoomsGuardElderGem(void)
@@ -549,7 +549,7 @@ const CUE *scGetCues(void)
     return MadraRoomsCuesBeforeRaid;
 }
 
-// The Black Crystal sits on the mantel in the mayor's house until the Kibombo steal it in their
+// The Black Crystal sits on the mantel in the elder's house until the Kibombo steal it in their
 // raid (FLAG_BRIGGS_CAUGHT), after which it is gone.
 void scMadraRoomsPlaceBlackCrystal(void)
 {
@@ -884,6 +884,7 @@ void scMadraRoomsShinAngersPiers(void)
     scFieldActorWaitForScriptEndById(ACTOR_SHINS_FRIEND);
     fdActorSetPos(ACTOR_SHIN, 0, 0);
     fdActorSetPos(ACTOR_SHINS_FRIEND, 0, 0);
+    // The shaft of ice melts back into the puddle (puddle.tsv's animation 6).
     fdActorSetAnimation(ACTOR_JAIL_PUDDLE, 6);
     fdActorSetSpriteColorById(ACTOR_JAIL_PUDDLE, SPRITE_COLOR_NORMAL);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
@@ -1137,7 +1138,7 @@ void scMadraRoomsGiveLaughingFungus(void)
     fdScriptEnd();
 }
 
-// A party member walks into Felix and vanishes, as the party gathers up to leave the mayor's house.
+// A party member walks into Felix and vanishes, as the party gathers up to leave the elder's house.
 static inline void scMadraRoomsWalkIntoLeader(Sint32 actorId)
 {
     ACTOR *leader;
@@ -1151,7 +1152,7 @@ static inline void scMadraRoomsWalkIntoLeader(Sint32 actorId)
     fdActorSetPos(actorId, 0, 0);
 }
 
-// Walking into the mayor's house when Felix brings Piers home (metatiles (44, 5) and (44, 6), a few
+// Walking into the elder's house when Felix brings Piers home (metatiles (44, 5) and (44, 6), a few
 // steps in from the door), the mayor cries "Felix! You're back!" and his household welcomes Piers
 // home, asking after his jewel and apologising for his imprisonment.
 void scMadraRoomsWelcomePiersHome(void)
@@ -1591,7 +1592,7 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
-// Madra's houses, shops, inn and sanctum until the party returns with Piers (MADRA_ROOMS_ACTOR_ID,
+// Madra's houses, inn and sanctum until the party returns with Piers (MADRA_ROOMS_ACTOR_ID,
 // then MADRA_ROOMS_TRAVELERS_ACTOR_ID).
 ACTOR_PLACE MadraRoomsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_BALD_MAN_IN_ORANGE_VEST, CONDITION_ALWAYS, MOVEMENT_TYPE_WANDER_NEAR,

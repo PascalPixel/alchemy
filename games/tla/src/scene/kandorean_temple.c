@@ -2,7 +2,7 @@
 // (SceneIdKandoreanTempleLifts to SceneIdKandoreanTemplePoi).
 //
 // Its gate is shut for the meditation (scKandoreanTempleStartGate): Kraden spots a suspicious wall,
-// and Whirlwind on the bush in the courtyard's north west corner opens a hidden way in through a
+// and Whirlwind on the weeds in the courtyard's north west corner opens a hidden way in through a
 // cave of shallow water (scKandoreanTempleFindTheHiddenPassage). Inside, Poi tests three students
 // (scKandoreanTempleTestTheStudents), and the party follows the one who can levitate, through the
 // door below Poi's statue, into the caverns of his trials: the Mimic's chest, the student who gave
@@ -300,13 +300,19 @@ enum
     FLAG_POT_MOVED              = FLAG_AREA_TEMP(0x04)
 };
 
+// How far a wader has gone since its last ring on the water (scKandoreanTempleLeaveSplashRings).
 Sint32 KandoreanTempleSplashRingCounter BSS_DATA;
+// Whether each vent of the vent room blows its steam (KandoreanTempleBlowWestVent).
 Sint32 KandoreanTempleWestVentBlowing   BSS_DATA;
 Sint32 KandoreanTempleEastVentBlowing   BSS_DATA;
-Sint32 KandoreanTempleWestTimer         BSS_DATA; // ticks into its cycle
-Sint32 KandoreanTempleEastTimer         BSS_DATA; // ticks into its cycle
+// The west and east vents' timers, in ticks through their cycle (VENT_TICK), which in the lift room
+// time the lifts at their columns' tops (LIFT_TICK); and the angles of the covers' or lifts' float
+// as they bob on their columns.
+Sint32 KandoreanTempleWestTimer         BSS_DATA;
+Sint32 KandoreanTempleEastTimer         BSS_DATA;
 Uint16 KandoreanTempleWestFloatPhase    BSS_DATA;
 Uint16 KandoreanTempleEastFloatPhase    BSS_DATA;
+// The Lash Pebble lying on Poi's table, until he gives it to the party.
 ACTOR *KandoreanTempleLashPebble        BSS_DATA;
 extern Sint32                           KandoreanTempleSteamScript[];
 extern Uint32                           KandoreanTempleSplashRingScript[];
@@ -319,12 +325,6 @@ extern Sint32                           KandoreanTempleSquashAndStretchScript[];
 extern Uint32                           KandoreanTempleLookAroundScript[];
 extern Sint16                           KandoreanTempleLiftRoomPillarActors[];
 extern Sint16                           KandoreanTemplePillarOrPotActors[];
-
-// Creates an actor of the given sprite at a 16.16 position.
-static __inline__ ACTOR *scKandoreanTempleCreateActor(Sint32 type, FIXED x, FIXED y, FIXED z)
-{
-    return ((ACTOR *)syImportActorCreate(type, x, y, z));
-}
 
 // The map state as the two water rooms write it: MAP_STATE.groundEffects as its two fields, the
 // footprints and the kind of wading, which they set to 1.
@@ -369,7 +369,6 @@ void                scKandoreanTempleFindTheHiddenPassage(void);
 void                scKandoreanTempleFightChestbeaters(void);
 
 extern Uint32       FieldEffectShortScript[];
-
 extern Uint32       FieldEffectMediumScript[];
 
 extern Sint32       KandoreanTempleHighFlameScript[];
@@ -634,8 +633,8 @@ void scKandoreanTempleLeaveSplashRings(ACTOR *actor, Sint32 step)
 // Spreads a translucent ring on the water at an actor's feet, which goes after 24 ticks.
 void scKandoreanTempleSpawnSplashRing(ACTOR *actor)
 {
-    ACTOR *ring = scKandoreanTempleCreateActor(
-        SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
+    ACTOR *ring =
+        scFieldActorCreate(SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     FIELD_SPR *sprite;
 
     if (ring)
@@ -665,8 +664,8 @@ void scKandoreanTemplePushAlongTheCurrent(void)
 
     if ((TickCount & 7) == 0)
     {
-        splash = ((ACTOR *)syImportActorCreate(
-            SPRITE_WADING_SPLASH, leader->x.fixed, leader->y.fixed + toFIXED(6), leader->z.fixed));
+        splash = scFieldActorCreate(
+            SPRITE_WADING_SPLASH, leader->x.fixed, leader->y.fixed + toFIXED(6), leader->z.fixed);
         if (splash)
         {
             fdActorSetSpriteFlags(splash, 0);
@@ -720,7 +719,9 @@ Bool scKandoreanTempleIsOverActor(ACTOR *a, ACTOR *b)
 }
 
 // A cloud of the vents' steam: drifts and slows, grows and turns, and rises instead of drifting on
-// where the leader or the pillar stands over it.
+// where the leader or the pillar stands over it. A cloud keeps its drift across in its bounce and
+// south in its sceneWord, how fast it grows across and up in its speedLimit and acceleration, and
+// its spin in its timer.
 void scKandoreanTempleUpdateVentSteam(ACTOR *actor)
 {
     ACTOR     *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -782,8 +783,8 @@ void scKandoreanTempleInitSteam(ACTOR *actor, Sint32 priority)
 // Blows a cloud of steam from a vent at position, drifting south at the given strength.
 void scKandoreanTempleBlowSteam(Sint32 *position, Sint32 strength)
 {
-    ACTOR *actor = scKandoreanTempleCreateActor(
-        SPRITE_DUST_CLOUD, position[0], position[1], position[2] - toFIXED(2));
+    ACTOR *actor =
+        scFieldActorCreate(SPRITE_DUST_CLOUD, position[0], position[1], position[2] - toFIXED(2));
 
     if (actor)
     {
@@ -843,8 +844,7 @@ void scKandoreanTempleUpdateStreamSteam(ACTOR *actor)
 // Blows a cloud of steam from the lift room's stream.
 void scKandoreanTempleBlowStreamSteam(void)
 {
-    ACTOR *actor =
-        ((ACTOR *)syImportActorCreate(SPRITE_DUST_CLOUD, toFIXED(696), toFIXED(28), toFIXED(156)));
+    ACTOR *actor = scFieldActorCreate(SPRITE_DUST_CLOUD, toFIXED(696), toFIXED(28), toFIXED(156));
 
     if (actor)
     {
@@ -1448,7 +1448,7 @@ void scKandoreanTempleWatchVents(void)
     metatileX  = FIELD_METATILE(leader->x.fixed);
     metatileZ  = FIELD_METATILE(leader->z.fixed);
     onMetatile = 0;
-    if (metatileX == 13 && metatileZ == 13)
+    if (metatileX == WEST_COVER_METATILE_X && metatileZ == WEST_COVER_METATILE_Z)
     {
         fdScriptSetFlag(FLAG_ON_WEST_LIFT);
         onMetatile = 1;
@@ -1457,7 +1457,7 @@ void scKandoreanTempleWatchVents(void)
     {
         fdScriptClearFlag(FLAG_ON_WEST_LIFT);
     }
-    if (metatileX == 23 && metatileZ == 15)
+    if (metatileX == EAST_COVER_METATILE_X && metatileZ == EAST_COVER_METATILE_Z)
     {
         fdScriptSetFlag(FLAG_ON_EAST_LIFT);
         onMetatile = 1;
@@ -1493,7 +1493,9 @@ void scKandoreanTempleWatchVents(void)
     }
 }
 
-// The lift room's event: a leader stepping onto a lift rides it, and cannot save while it does.
+// The lift room's event: a leader stepping onto a lift rides it, and cannot save while it does. It
+// looks only while the leader is on the floor around the lifts, 400 to 640 pixels across and 180 to
+// 280 down.
 void scKandoreanTempleWatchLifts(void)
 {
     ACTOR *leader    = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1509,17 +1511,17 @@ void scKandoreanTempleWatchLifts(void)
         return;
     if ((Uint32)(z - toFIXED(180)) > toFIXED(100))
         return;
-    if (metatileX == 27 && metatileZ == 12)
+    if (metatileX == WEST_LIFT_METATILE_X && metatileZ == WEST_LIFT_METATILE_Z)
     {
         ACTOR *lift = fdActorGetById(ACTOR_WEST_LIFT);
         fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);
         fdActorSetAnimationById(ACTOR_WEST_LIFT, 4);
-        leader->motionFlags = riding;
+        leader->motionFlags = 0;
         leader->y.fixed     = lift->y.fixed;
         syGameFlagSet(FLAG_ON_WEST_LIFT);
         riding = 1;
     }
-    if (metatileX == 37 && metatileZ == 14)
+    if (metatileX == EAST_LIFT_METATILE_X && metatileZ == EAST_LIFT_METATILE_Z)
     {
         ACTOR *lift = fdActorGetById(ACTOR_EAST_LIFT);
         fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId), 0);
@@ -1759,7 +1761,8 @@ void scKandoreanTempleStartMovingBlock(void)
 
 // The pillar in the lift room comes to rest; pushed east as far as column 43, over the shaft at
 // metatiles (43, 10) to (43, 13), it blocks the shaft, and Felix can walk across without sinking
-// into it.
+// into it. Once it has left column 39, where it first stands at metatile (39, 10), that metatile
+// takes back the attributes kept for it at (39, 0).
 void scKandoreanTempleFinishMovingBlock(void)
 {
     Sint32 x = FIELD_METATILE(fdActorGetById(ACTOR_LIFT_ROOM_PILLAR)->x.fixed);
@@ -1773,8 +1776,9 @@ void scKandoreanTempleFinishMovingBlock(void)
         fdMapGridCopyMetatileAttributes(39, 0, 1, 1, 39, 10);
 }
 
-// Move takes hold of the pillar in the vent room, or Felix pushes it; lifted off a vent's cover,
-// that vent is free to blow again.
+// Move takes hold of the pillar in the vent room, or Felix pushes it; lifted from anywhere but the
+// floor between the vents, columns 15 to 21, it was on a vent's cover, and that vent is free to
+// blow again.
 void scKandoreanTempleStartMovingPillar(void)
 {
     if ((Uint32)(FIELD_METATILE(fdActorGetById(ACTOR_VENT_ROOM_PILLAR)->x.fixed) - 15) > 6)
@@ -1793,11 +1797,11 @@ void scKandoreanTempleFinishMovingPillar(void)
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
 
     fdActorPlaceMovedBlock();
-    if (x == 13 && z == 13)
+    if (x == WEST_COVER_METATILE_X && z == WEST_COVER_METATILE_Z)
         syGameFlagSet(FLAG_PILLAR_ON_WEST_VENT);
     else
         syGameFlagClear(FLAG_PILLAR_ON_WEST_VENT);
-    if (x == 23 && z == 15)
+    if (x == EAST_COVER_METATILE_X && z == EAST_COVER_METATILE_Z)
         syGameFlagSet(FLAG_PILLAR_ON_EAST_VENT);
     else
         syGameFlagClear(FLAG_PILLAR_ON_EAST_VENT);
@@ -1908,14 +1912,14 @@ void scKandoreanTempleFindTheHiddenPassage(void)
 // crosses the north rope back to the upper hall.
 void scKandoreanTempleReceiveLash(void)
 {
-    Sint16     angle = *(Sint16 *)&fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
+    Uint16     facing = fdActorGetById(MainRoutineStateWork.leaderActorId)->facing;
     ACTOR     *actor;
     FIELD_SPR *sprite;
 
     fdScriptStart();
-    scFieldScriptEndLastingPsynergy(0);
+    fdScriptEndLastingPsynergy(0);
     fdCameraGetActor()->motionFlags = 0;
-    ((void (*)())fdActorFaceDirectionById)(ACTOR_POI, FACING_EAST);
+    fdActorFaceDirectionById(ACTOR_POI, FACING_EAST, 0);
     fdScriptSetMessageId((Sint32)&MsgKandoreanTempleSecretOfLash);
     // "This is the power and the secret of our temple!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_POI, 0);
@@ -1933,7 +1937,7 @@ void scKandoreanTempleReceiveLash(void)
     fdActorSetAnimationAndWait(ACTOR_POI, ANIM_NOD);
     // "Take this power with you, and do good."
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_POI, 0);
-    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, (Uint16)angle, 10);
+    fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, facing, 10);
     if (KandoreanTempleLashPebble != 0)
         fdItemDisplayShowPicture(KandoreanTempleLashPebble,
                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
@@ -1951,9 +1955,9 @@ void scKandoreanTempleReceiveLash(void)
     sprite = actor->sprite;
     fdActorSetSpeed(ACTOR_POI, 0.8);
     fdActorWalkToAndWait(ACTOR_POI, 424, 376);
-    scFieldActorSetSpritePriority(ACTOR_POI, 1);
+    fdActorSetSpritePriority(ACTOR_POI, 1);
     fdActorSetSpeed(ACTOR_POI, 1.6);
-    scFieldActorJump(ACTOR_POI, 4, 0);
+    fdActorJump(ACTOR_POI, 4, 0);
     fdActorMoveToAndWait(ACTOR_POI, 444, 376);
     fdActorSetAnimation(ACTOR_POI, 7);
     actor->scaleX       = -toFIXED(1);
@@ -1963,7 +1967,7 @@ void scKandoreanTempleReceiveLash(void)
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_POI), 0);
     fdActorSetSpeed(ACTOR_POI, 0.4);
     scFieldActorSetMoveTarget(actor, 492, 8, 376);
-    scFieldActorWaitForMoveById(ACTOR_POI);
+    fdActorWaitForMoveById(ACTOR_POI);
     actor->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     actor->groundHeight = 0;
     actor->scaleX       = toFIXED(1);
@@ -1971,13 +1975,13 @@ void scKandoreanTempleReceiveLash(void)
     fdActorSetAnimation(ACTOR_POI, ANIM_STAND);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_POI), SPRITE_FLAG_SHADOW);
     fdActorSetSpeed(ACTOR_POI, 1.6);
-    scFieldActorJump(ACTOR_POI, 4, 0);
+    fdActorJump(ACTOR_POI, 4, 0);
     fdActorMoveToAndWait(ACTOR_POI, 504, 376);
     fdActorSetSpeed(ACTOR_POI, 0.8);
     fdActorWalkToAndWait(ACTOR_POI, 496, 394);
     fdActorWalkToAndWait(ACTOR_POI, 432, 394);
-    scFieldActorWatchAndSetScript(ACTOR_POI, MainRoutineStateWork.leaderActorId);
-    scFieldActorSetSpritePriority(ACTOR_POI, 2);
+    fdActorWatchAndSetScript(ACTOR_POI, MainRoutineStateWork.leaderActorId);
+    fdActorSetSpritePriority(ACTOR_POI, 2);
     fdScriptSetFlag(FLAG_LASH_RECEIVED);
     fdScriptEnd();
 }
@@ -2372,7 +2376,7 @@ void scKandoreanTempleLandFromAbove(void)
         scKandoreanTempleShrinkColumn(lower, toFIXED(3) / 4, limit);                               \
         scKandoreanTempleShrinkColumn(foot, 0, limit);                                             \
         sySynch(1);                                                                                \
-    } while (fdActorGetById(foot)->scaleY > limit);
+    } while (fdActorGetById(foot)->scaleY > limit)
 
 // Coming down a lift from the room above: the party arrives atop that vent's cover, raised high on
 // its column, and sinks with it to the ground. It now rides this side's lift and the pillar weighs
@@ -2397,8 +2401,7 @@ void scKandoreanTempleLandFromAbove(void)
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);                        \
         ACTOR *cover  = fdActorGetById(coverId);                                                   \
         ACTOR *camera = fdCameraGetActor();                                                        \
-        Sint16 i;                                                                                  \
-        Uint16 next;                                                                               \
+        Uint16 i;                                                                                  \
         Sint32 limit;                                                                              \
         fdScriptStart();                                                                           \
         fdScriptEndLastingPsynergy(0);                                                             \
@@ -2424,10 +2427,8 @@ void scKandoreanTempleLandFromAbove(void)
             scKandoreanTempleGrowColumn(middle, toFIXED(1), limit);                                \
             scKandoreanTempleGrowColumn(lower, toFIXED(1) / 2, limit);                             \
             scKandoreanTempleGrowColumn(foot, 0, limit);                                           \
-            next = i;                                                                              \
-            next++;                                                                                \
-            i = next;                                                                              \
-        } while (next < VENT_RISE_END - VENT_BLOW);                                                \
+            i++;                                                                                   \
+        } while (i < VENT_RISE_END - VENT_BLOW);                                                   \
         fdMapGridCenterOnFollowedPoint();                                                          \
         sySynch(1);                                                                                \
         FieldStateWork->transition =                                                               \
@@ -2435,7 +2436,8 @@ void scKandoreanTempleLandFromAbove(void)
         fdScriptStartScreenTransition();                                                           \
         fdScriptWaitTransitionTicks();                                                             \
         fdScriptWait(10);                                                                          \
-        SINK_COVER(top, upper, middle, lower, foot) blowingVar = 0;                                \
+        SINK_COVER(top, upper, middle, lower, foot);                                               \
+        blowingVar = 0;                                                                            \
         syGameFlagClear(blowingFlag);                                                              \
         sySoundPlay(SOUND_FADE_OUT_ACTION_SE);                                                     \
         fdActorSetPos(top, 0, 0);                                                                  \
@@ -2547,11 +2549,7 @@ void scKandoreanTempleSinkIntoTheSteam(void)
     fdActorSetSpritePriority(party->leaderActorId, 3);
     for (frame = 0; frame <= 39; frame++)
     {
-        {
-            Sint32 scale  = actor->scaleX;
-
-            actor->scaleX = scale + -toFIXED(1) / 64;
-        }
+        actor->scaleX  += -toFIXED(1) / 64;
         actor->scaleY  += -toFIXED(1) / 64;
         actor->y.fixed += -toFIXED(2);
         sySynch(1);
@@ -2594,12 +2592,8 @@ void scKandoreanTempleSinkIntoTheSteam(void)
             fdActorGetById(columnId), toFIXED(x), toFIXED(LIFT_SUNK_HEIGHT), toFIXED(z));          \
         fdActorSetSpritePriority(liftId, 2);                                                       \
         fdActorSetSpritePriority(columnId, 3);                                                     \
-        {                                                                                          \
-            Uint8 *flags = &column->priorityFlags;                                                 \
-            Sint32 under = ACTOR_PRIORITY_UNDERFOOT | *flags;                                      \
-            *flags       = under;                                                                  \
-        }                                                                                          \
-        column->scaleY = toFIXED(1) / 64;                                                          \
+        column->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;                                         \
+        column->scaleY         = toFIXED(1) / 64;                                                  \
         fdActorSetAnimationById(liftId, 4);                                                        \
         fdActorSetAnimationById(columnId, 2);                                                      \
         FieldStateWork->transition =                                                               \
@@ -2686,7 +2680,7 @@ void scKandoreanTempleRideEastLiftDown(void)
     syImportScriptSetExitRequest(KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_EAST_LIFT);
 }
 
-// Sets up the cave of shallow water behind the bush by the gate, where the party wades.
+// Sets up the cave of shallow water behind the weeds by the gate, where the party wades.
 void scKandoreanTempleStartStreamRoom(void)
 {
     MAP_STATE_GROUND_EFFECTS *map    = (MAP_STATE_GROUND_EFFECTS *)RamHeapSlots->mapGrid;
@@ -3408,7 +3402,7 @@ void scKandoreanTempleMeetPoi(void)
     actor->y.fixed     += toFIXED(4);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_POI), 0);
     fdActorSetSpeed(ACTOR_POI, 0.4);
-    scFieldActorSetMoveTarget((Sint32)actor, 444, 40, 376);
+    scFieldActorSetMoveTarget(actor, 444, 40, 376);
     fdActorWaitForMoveById(ACTOR_POI);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_POI), SPRITE_FLAG_SHADOW);
@@ -3453,10 +3447,10 @@ void scKandoreanTempleCreateLashPebble(void)
 {
     ACTOR **slot  = &KandoreanTempleLashPebble;
     Uint8   clear = 0;
-    ACTOR  *actor = ((ACTOR *)syImportActorCreate(
-        SPRITE_UNSEEN_MARKER, toFIXED(408), toFIXED(40), toFIXED(344)));
+    ACTOR  *actor =
+        scFieldActorCreate(SPRITE_UNSEEN_MARKER, toFIXED(408), toFIXED(40), toFIXED(344));
 
-    *slot         = actor;
+    *slot = actor;
     if (actor)
     {
         FIELD_SPR     *sprite = actor->sprite;
@@ -3573,11 +3567,15 @@ Uint32 KandoreanTempleLeaderStepsAsideScript[] = {
 };
 
 Uint32 KandoreanTempleKradenStepsAsideScript[] = {
-      SC_ANIMATION(2),   SC_MOVE(440, 0, 392),                         
-      SC_SYNC,     SC_ANIMATION(1),                                                  
-      SC_WAIT(1), SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),              
-      SC_WAIT(1), SC_END,                                                     
-  };
+    SC_ANIMATION(2),
+    SC_MOVE(440, 0, 392),
+    SC_SYNC,
+    SC_ANIMATION(1),
+    SC_WAIT(1),
+    SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
+    SC_WAIT(1),
+    SC_END,
+};
 
 Uint32 KandoreanTemplePoiWalksToTheRopeScript[] = {
     SC_ANIMATION(2),

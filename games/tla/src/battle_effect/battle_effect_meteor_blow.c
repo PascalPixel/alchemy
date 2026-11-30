@@ -190,7 +190,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     FIXED                    scale;
     Sint32                   meteorX;
     Sint32                   meteorZ;
-    void                    *verts;
+    void                    *vertices;
     Sint32                   billowX;
     Sint32                   canvasX;
     Sint32                   offset;
@@ -250,7 +250,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     coneMesh      = state->sheet + METEOR_BLOW_CONE_MESH;
     background    = RamHeapSlots->battleBg;
     stars         = (METEOR_STAR *)(state->sheet + METEOR_BLOW_STARS);
-    // Default: the flight sets these at tick 0.
+    // The flight sets the meteor's place and size and the view's turn on its first tick.
     pitch         = 0;
     yaw           = 0;
     x             = 0;
@@ -295,16 +295,16 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         for (star = 0; star != METEOR_BLOW_STAR_COUNT;
              star++, starKind += sizeof(METEOR_STAR) / sizeof(Sint32), current++)
         {
-            Sint32 a =
+            Sint32 latitude =
                 (star & (METEOR_BLOW_STAR_COUNT - 1)) * (TRIG_TURN / 2) / METEOR_BLOW_STAR_COUNT;
-            Sint32 r = METEOR_BLOW_SKY_RADIUS;
-            Sint32 b;
+            Sint32 radius = METEOR_BLOW_SKY_RADIUS;
+            Sint32 longitude;
 
-            current->y = sySin(a) * r;
-            r          = FIXEDtoINT(syCos(a) * r);
-            b          = syRandom() & (DEGtoANG(180) - 1);
-            current->x = sySin(b) * r;
-            current->z = syCos(b) * r;
+            current->y = sySin(latitude) * radius;
+            radius     = FIXEDtoINT(syCos(latitude) * radius);
+            longitude  = syRandom() & (DEGtoANG(180) - 1);
+            current->x = sySin(longitude) * radius;
+            current->z = syCos(longitude) * radius;
             if ((star & (METEOR_BLOW_STARS_PER_ORB - 1)) == 0)
             {
                 *starKind = (star / METEOR_BLOW_STARS_PER_ORB) % METEOR_BLOW_ORB_PICTURE_COUNT;
@@ -438,13 +438,13 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             model->scrollU    = 0;
             if (tick >= METEOR_BLOW_PLUNGE_TICK)
             {
-                Sint32 d = (tick << 6) - toFIXED(1) / 8;
+                Sint32 growth = (tick << 6) - toFIXED(1) / 8;
 
-                if (d > toFIXED(1) / 64 - 1)
+                if (growth > toFIXED(1) / 64 - 1)
                 {
-                    d = toFIXED(1) / 64;
+                    growth = toFIXED(1) / 64;
                 }
-                scale += d;
+                scale += growth;
                 syScale(scale, scale, scale);
             }
             i      = 0;
@@ -639,6 +639,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             meteorX = METEOR_BLOW_LANDING_X;
             meteorZ = 0;
         }
+        // The meteor comes down steeply for 16 ticks, then sinks slowly until the damage shows.
         if (tick <= 33)
         {
             meteorScale    = MeteorBlowDoubleScale;
@@ -700,11 +701,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        verts                    = syHeapAllocateEWRAM(1024);
+        vertices                 = syHeapAllocateEWRAM(1024);
         model                    = btRenderAllocateModelList(1);
         shade                    = 0;
         model->texture           = &landingTexture;
-        model->vertices          = verts;
+        model->vertices          = vertices;
         model->shade             = shade;
         landingTexture.logWidth  = 6;
         landingTexture.logHeight = 6;
@@ -730,13 +731,13 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                 }
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
-                    Sint32 s =
+                    Sint32 billowScale =
                         (tick - start) * MeteorBlowWaveGrowth[i] * 2000 + toFIXED(2673) / 4096;
 
                     model->shade = shade;
                     syInitMatrix();
                     syTranslate(toFIXED(billowX), toFIXED(40), 0);
-                    syScale(s, s * MeteorBlowWaveStretch[i], s / 4);
+                    syScale(billowScale, billowScale * MeteorBlowWaveStretch[i], billowScale / 4);
                     syRotX(METEOR_BLOW_BILLOW_TILT);
                     if (i & 1)
                     {
@@ -746,7 +747,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                     {
                         syRotY(back);
                     }
-                    btRenderTransformVertices(BattleEffectRingCorners, verts, 32);
+                    btRenderTransformVertices(BattleEffectRingCorners, vertices, 32);
                     btRenderDrawModelList(model);
                 }
             }
@@ -773,21 +774,22 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                 }
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
-                    Sint32 s = (tick - start) * MeteorBlowRingGrowth[i] * 1500 + toFIXED(131) / 512;
+                    Sint32 ringScale =
+                        (tick - start) * MeteorBlowRingGrowth[i] * 1500 + toFIXED(131) / 512;
 
                     model->shade   = shade;
                     model->scrollU = ((tick + i * 5) & 7) << 4;
                     syInitMatrix();
                     syTranslate(toFIXED(canvasX), toFIXED(MeteorBlowRingHeights[i]), 0);
-                    syScale(s, s * 2, s);
+                    syScale(ringScale, ringScale * 2, ringScale);
                     syRotX(METEOR_BLOW_RING_TILT);
-                    btRenderTransformVertices(BattleEffectCylinderCorners, verts, 32);
+                    btRenderTransformVertices(BattleEffectCylinderCorners, vertices, 32);
                     btRenderDrawModelList(model);
                 }
             }
         }
         syHeapRelease(model);
-        syHeapRelease(verts);
+        syHeapRelease(vertices);
 
         {
             PARTICLE *p;
@@ -797,14 +799,14 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             {
                 if (p->variant >= 0)
                 {
-                    Sint32 n = (p->variant >> 2) + 1;
+                    Sint32 sparkSize = (p->variant >> 2) + 1;
 
                     blit[0](canvas,
-                            sprites + BattleEffectMotePictures[n - 1],
-                            FIXED_INTEGER_PART(p->x) - n / 2,
-                            FIXED_INTEGER_PART(p->y) - n,
-                            n,
-                            n * 2);
+                            sprites + BattleEffectMotePictures[sparkSize - 1],
+                            FIXED_INTEGER_PART(p->x) - sparkSize / 2,
+                            FIXED_INTEGER_PART(p->y) - sparkSize,
+                            sparkSize,
+                            sparkSize * 2);
                     p->variant--;
                     btParticleAdvanceWithGravity2D(p, 56, toFIXED(1) / 8);
                 }

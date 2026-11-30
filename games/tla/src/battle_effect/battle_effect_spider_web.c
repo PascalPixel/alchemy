@@ -32,10 +32,10 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
     MOTION_OBJECT       *target;
     SCREEN_POINT         pos;
     // LEFTOVER(frame): draw[1], the pair's idle second blitter, which the ROM's
-    // * tick reserves and never touches; as one DRAW_RECTANGLE.
+    // frame reserves and never touches; as one DRAW_RECTANGLE.
     DRAW_RECTANGLE       draw[2];
     Sint32               ticks;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               picture;
 
     // The canvas at its own width, and a transparent blitter, mirrored when the targets are the
@@ -74,10 +74,10 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
     if (mode != SWIRL_SWIPE_SPINNING_BEAT)
         ticks = 48;
 
-    for (frame = 0; frame != ticks; frame++)
+    for (tick = 0; tick != ticks; tick++)
     {
         // The swirl: six pictures, four ticks each, the last two from the tail.
-        picture = frame / 4;
+        picture = tick / 4;
         if (picture <= 5)
         {
             if (picture <= 3)
@@ -95,7 +95,7 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         SwirlSwipePictureWidths[picture],
                         SwirlSwipePictureHeights[picture]);
         }
-        if (frame == 8)
+        if (tick == 8)
         {
             if (mode == SWIRL_SWIPE_POISON_BEAT)
             {
@@ -112,13 +112,13 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // Spinning Beat throws the target up at tick 13; it lands at tick 65.
         if (mode == SWIRL_SWIPE_SPINNING_BEAT)
         {
-            if (frame == 13)
+            if (tick == 13)
             {
                 target->velocityY              = toFIXED(12);
                 target->verticalMotionStrength = toFIXED(47) / 100;
                 target->verticalMotionPhase    = toFIXED(1) / 4;
             }
-            if (frame == 65)
+            if (tick == 65)
             {
                 state->shakeFrame = 4;
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -153,7 +153,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
     volatile Uint16     *blend;
     Sint32               size;
     Sint32               flags;
-    Sint32               frame;
+    Sint32               tick;
     Sint32               i;
 
     // The canvas, unseen at first, on the targets' middle.
@@ -168,15 +168,15 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
     sySoundPlayStub(SE_CRACK);
     blend = &REG_BLDALPHA;
 
-    frame = 0;
+    tick  = 0;
     size  = SPIDER_WEB_QUARTER_SIZE;
-    for (; frame != SPIDER_WEB_TICKS; frame++)
+    for (; tick != SPIDER_WEB_TICKS; tick++)
     {
         // It fades in over its first nine ticks and out over its last nine.
-        if (frame <= 8)
-            *blend = EFFECT_BLEND_CANVAS(frame << 1);
-        if (frame > 53)
-            *blend = EFFECT_BLEND_CANVAS(124 - (frame << 1));
+        if (tick <= 8)
+            *blend = EFFECT_BLEND_CANVAS(tick << 1);
+        if (tick > 53)
+            *blend = EFFECT_BLEND_CANVAS(124 - (tick << 1));
 
         // The four quarters: the one picture as it is, mirrored, flipped, and both. Each blitter is
         // built, drawn with and released before the next is built.
@@ -198,11 +198,11 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
         syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
 
         // Every target flashes at tick 10, and the damage shows at 32 with a crack.
-        if (frame == 32)
+        if (tick == 32)
             EFFECT_SHOW_DAMAGE(SE_CRACK);
         for (i = 0; i != args->targetCount; i++)
         {
-            if (frame == 10)
+            if (tick == 10)
                 btEffectTintBattler(args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
         }
         EFFECT_END_TICK(state);

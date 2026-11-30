@@ -277,8 +277,8 @@ done:
     if (state->mindRead)
         width = width + 2;
 #endif
-    // In textMode a message of three lines or more is squeezed into 32 pixels, and spacing's last
-    // entry tells mnMessageStart so (MESSAGE.compressLines).
+    // While WIN_STATE.textMode is set, a message of three lines or more is squeezed into 32 pixels,
+    // and spacing's last entry tells mnMessageStart so (MESSAGE.compressLines).
     if (state->textMode != 0)
     {
         if (height > 44)

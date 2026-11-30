@@ -124,6 +124,14 @@ typedef enum WORLD_MAP_METATILE_BEHAVIOR
 // one by the leader's approach.
 #define STEP_CUE_AREA(area)     (STEP_CUE_AREA_BASE + (area))
 
+// The battles fought here, by their column of the encounter table: Echo's lesson's, in
+// ENCOUNTER_ZONE_SCRIPTED_EARLY_STORY, and the bandit's and thieves', in ENCOUNTER_ZONE_SCRIPTED.
+enum
+{
+    BATTLE_ECHO_LESSON        = 5,
+    BATTLE_BANDIT_AND_THIEVES = 3
+};
+
 // Daila's, Yallam's and Prox's slots among WorldMapPlacedActors.
 enum
 {
@@ -156,7 +164,7 @@ typedef enum LIGHTHOUSE_VIEW
     LIGHTHOUSE_VIEW_JUPITER = 2
 } LIGHTHOUSE_VIEW;
 
-void                       scWorldMapPlayLighthouseTransition(Sint32 mode);
+void                       scWorldMapPlayLighthouseTransition(Sint32 lighthouse);
 void                       scWorldMapMeetSour(void);
 void                       scWorldMapMeetChill(void);
 void                       scWorldMapMeetWheeze(void);
@@ -484,7 +492,6 @@ void scWorldMapSetUpShip(void)
     pp    = 0;
     for (i = 0; i < count; i++)
     {
-        // One member's PP.
         pp += gmUnitGet(MainRoutineStateWork.party[i])->pp;
     }
     if (pp == 0)
@@ -991,6 +998,15 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
+// A message of Echo's Djinn lesson: the second set (from MsgDjinnGiveTutorialB), for a player who
+// knows Djinn already, when secondSet is 1.
+#define TUTORIAL_SET_MESSAGE(secondSet, base)                                                      \
+    ((secondSet) * ((Sint32)MsgDjinnGiveTutorialB - (Sint32)MsgDjinnGiveTutorialA) + (Sint32)(base))
+
+// A message of Echo's Djinn lesson, from its second set when the player held Up as the lesson began
+// and Echo says "You look like you already know a little about us, huh?".
+#define TUTORIAL_MESSAGE(base) TUTORIAL_SET_MESSAGE(fdScriptGetFlag(FLAG_ALREADY_KNOWS_DJINN), base)
+
 // Echo's lesson on Djinn: "After bringing a Djinni into your party, you must set it to somebody."
 // and the Djinn menu, then "Next, I'll show you how you can use us in battle." and the menu again,
 // and a battle. With FLAG_ALREADY_KNOWS_DJINN set he says the lesson's second copy of its lines.
@@ -1001,9 +1017,7 @@ void scWorldMapExplainGivingDjinn(void)
     fdScriptWaitForZoomTransition();
     fdWorldMapFreeze();
     fdActorRunRepeatedMotion(ACTOR_ECHO, 2);
-    scFieldScriptSetMessageId(fdScriptGetFlag(FLAG_ALREADY_KNOWS_DJINN)
-                                  * ((Sint32)MsgDjinnGiveTutorialB - (Sint32)MsgDjinnGiveTutorialA)
-                              + (Sint32)MsgAfterBringingA);
+    scFieldScriptSetMessageId(TUTORIAL_MESSAGE(MsgAfterBringingA));
     fdScriptShowMessage(ACTOR_ECHO, 0);
     scFieldScriptWait(30);
     fdScriptPlaySound(SE_MENU_CURSOR_MOVE);
@@ -1016,21 +1030,23 @@ void scWorldMapExplainGivingDjinn(void)
         Sint32 flag = fdScriptGetFlag(FLAG_ALREADY_KNOWS_DJINN);
         Sint32 base = (Sint32)MsgNextILl;
 
-        scFieldScriptSetMessageId(
-            flag * ((Sint32)MsgDjinnGiveTutorialB - (Sint32)MsgDjinnGiveTutorialA) + base);
+        scFieldScriptSetMessageId(TUTORIAL_SET_MESSAGE(flag, base));
     }
     fdScriptShowMessage(ACTOR_ECHO, 0);
     fdScriptClearFlag(FLAG_DJINN_LESSON_PART_A);
     fdScriptSetFlag(FLAG_DJINN_LESSON_PART_B);
     mnDjinnMenuRun();
     scFieldScriptWait(30);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_EARLY_STORY, 5);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED_EARLY_STORY, BATTLE_ECHO_LESSON);
 }
 
-// The bandit and the thieves from Vault, after a linked game, want Isaac.
+// The bandit and the two thieves from Vault, after a linked game. Leaving Madra, the party is
+// stopped by them looking for Isaac to repay him, and they fight. If the party wins, the thieves
+// fear jail, offer to help and run off, leaving the Golden Boots behind; if it loses, they tell it
+// to send Isaac their way, and the party goes back to its restart point.
 void scWorldMapFightBanditAndThieves(Sint32 entrance)
 {
-    Sint32 south, north, facingSouth, southB, northB;
+    Sint32 south, north, facingSouth, thievesFacing, partyFacing;
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1140,7 +1156,7 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdScriptSetDefeatDestination(SCENE_WORLD_MAP, WORLD_MAP_BANDIT_LOST);
         fdWorldMapReloadPendingAreaGraphics();
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 3);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, BATTLE_BANDIT_AND_THIEVES);
     }
     else if (entrance == WORLD_MAP_BANDIT_LOST)
     {
@@ -1203,13 +1219,13 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
     else
     {
         fdScriptClearFlag(FLAG_BANDIT_ON_WORLD_MAP);
-        southB = FACING_SOUTH;
-        fdActorSetPosAndFacing(ACTOR_BANDIT, toFIXED(10168), toFIXED(9632), southB);
-        northB = FACING_NORTH;
-        fdActorSetPosAndFacing(ACTOR_WEST_THIEF, toFIXED(10152), toFIXED(9632), southB);
-        fdActorSetPosAndFacing(ACTOR_EAST_THIEF, toFIXED(10184), toFIXED(9632), southB);
-        fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(10160), toFIXED(9680), northB);
-        fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(10176), toFIXED(9680), northB);
+        thievesFacing = FACING_SOUTH;
+        fdActorSetPosAndFacing(ACTOR_BANDIT, toFIXED(10168), toFIXED(9632), thievesFacing);
+        partyFacing = FACING_NORTH;
+        fdActorSetPosAndFacing(ACTOR_WEST_THIEF, toFIXED(10152), toFIXED(9632), thievesFacing);
+        fdActorSetPosAndFacing(ACTOR_EAST_THIEF, toFIXED(10184), toFIXED(9632), thievesFacing);
+        fdActorSetPosAndFacing(ACTOR_KRADEN, toFIXED(10160), toFIXED(9680), partyFacing);
+        fdActorSetPosAndFacing(ACTOR_FELIX, toFIXED(10176), toFIXED(9680), partyFacing);
         scScriptCameraFollowActor(ACTOR_FELIX, 0);
         scFieldWorldMapStartZoom(toFIXED(3) / 2, 1);
         fdScriptStartScreenTransition();
@@ -1247,9 +1263,9 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         // "We're not gonna have to go to jail, are we?"
         scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_QUESTION, 30);
-        fdActorFaceDirection(ACTOR_BANDIT, southB, 0);
-        fdActorFaceDirection(ACTOR_WEST_THIEF, southB, 0);
-        fdActorFaceDirection(ACTOR_EAST_THIEF, southB, 0);
+        fdActorFaceDirection(ACTOR_BANDIT, thievesFacing, 0);
+        fdActorFaceDirection(ACTOR_WEST_THIEF, thievesFacing, 0);
+        fdActorFaceDirection(ACTOR_EAST_THIEF, thievesFacing, 0);
         // "You're thieves!"
         scFieldScriptShowMessageThenWait(ACTOR_KRADEN, 0, 5);
         fdActorSetAnimation(ACTOR_BANDIT, ANIM_NOD);
@@ -1267,7 +1283,7 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         fdActorFaceDirection(ACTOR_EAST_THIEF, FACING_WEST, 0);
         fdActorShowEmote(ACTOR_EAST_THIEF, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 30);
         fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_WINCE, 40);
-        fdActorFaceDirectionAndWait(ACTOR_BANDIT, southB);
+        fdActorFaceDirectionAndWait(ACTOR_BANDIT, thievesFacing);
         fdScriptWait(20);
         // "Are you guys, like, wandering sheriffs or something?"
         fdScriptOpenMessage(ACTOR_BANDIT, 0);
@@ -1304,6 +1320,7 @@ void scWorldMapFightBanditAndThieves(Sint32 entrance)
         // "Yeah! We didn't have enough time to do anything bad before we ran..."
         scFieldScriptShowMessageThenWait(ACTOR_EAST_THIEF, 0, 5);
         fdActorRunRepeatedMotion(ACTOR_BANDIT, 2);
+        // The Golden Boots, which the thieves leave on the ground at the bandit's feet.
         scWorldMapShowGoldenBoots();
         fdScriptWait(5);
         fdActorShowEmote(ACTOR_BANDIT, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 30);
@@ -1421,15 +1438,6 @@ void          scWorldMapDeliverLohoCannon(void)
     scFieldWorldMapStartZoom(toFIXED(1), 6);
     fdScriptEnd();
 }
-
-// A message of Echo's Djinn lesson: the second set (from MsgDjinnGiveTutorialB), for a player who
-// knows Djinn already, when secondSet is 1.
-#define TUTORIAL_SET_MESSAGE(secondSet, base)                                                      \
-    ((secondSet) * ((Sint32)MsgDjinnGiveTutorialB - (Sint32)MsgDjinnGiveTutorialA) + (Sint32)(base))
-
-// A message of Echo's Djinn lesson, from its second set when the player held Up as the lesson began
-// and Echo says "You look like you already know a little about us, huh?".
-#define TUTORIAL_MESSAGE(base) TUTORIAL_SET_MESSAGE(fdScriptGetFlag(FLAG_ALREADY_KNOWS_DJINN), base)
 
 // The first Djinni, Echo, joins south of Daila, however often he is refused.
 void scWorldMapMeetEcho(void)
@@ -1575,6 +1583,10 @@ void scWorldMapMeetEcho(void)
         fdActorRunRepeatedMotion(ACTOR_ECHO, 2);
         fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
         fdActorJump(ACTOR_ECHO, 2, 30);
+        // "So what do you say? Will you be a pal and take me with you?" Each no hears one more plea
+        // ("Oh, come on!..."), seven in all; at the last, "You don't really want to leave me
+        // behind, do you?", a yes hears "Oh, all right... I'm coming with you anyway!". A yes to
+        // any other, or a no to the last, hears "I'm so happy!".
         fdMessageShowAtActor(ACTOR_ECHO, 0);
         count = 0;
     plead:
@@ -2042,9 +2054,9 @@ void scWorldMapShowAirsRockFromAlhafra(void)
 void scWorldMapTakeTheTiller(void)
 {
     Sint32 scale;
-    Sint32 seen = fdScriptGetFlag(FLAG_SHIP_CAN_SAIL);
+    Sint32 canSail = fdScriptGetFlag(FLAG_SHIP_CAN_SAIL);
 
-    if (seen == 0)
+    if (canSail == 0)
     {
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
@@ -2376,7 +2388,7 @@ Sint32 scWorldMapSetPlacedActorTile(ACTOR *actor)
 
 #include "shared/world_map_objects.c"
 
-// The ship's flicker and its sparks while it powers up (flight mode 1).
+// The ship's flicker and its sparks while it powers up (SHIP_POWERING_UP).
 void scWorldMapFlashPoweringUp(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
@@ -2396,8 +2408,8 @@ void scWorldMapFlashPoweringUp(ACTOR *actor)
 // The step through WorldMapGlowColorModes, every other tick.
 extern Sint32 WorldMapGlowColorStep;
 
-// The ship's glow and its trail in flight (flight mode 2): the colour cycles every other tick, and
-// a particle every fourth.
+// The ship's glow and its trail in flight (SHIP_IN_FLIGHT): the colour changes every other tick,
+// and a particle trails it every fourth.
 void          scWorldMapGlowInFlight(ACTOR *actor)
 {
     if (TickCount & 1)
@@ -2411,7 +2423,8 @@ void          scWorldMapGlowInFlight(ACTOR *actor)
     }
 }
 
-// Sets the ship's look by flight mode (SHIP_FLIGHT_MODE).
+// Gives the ship the look of its state in flight: plain once landed, flickering white as it powers
+// up, glowing once it flies.
 void scActorSetFlightMode(ACTOR *actor, Sint32 mode)
 {
     if (mode == SHIP_LANDED)
@@ -2439,8 +2452,8 @@ void scWorldMapEndFlight(void)
     scActorSetFlightMode(fdActorGetById(fdPartyGetLeaderActor()), SHIP_LANDED);
 }
 
-// Run each tick of the lighthouse transition: every other two ticks the blend alternates between
-// two strengths.
+// Each tick of the lighthouse's view: the picture's glow flickers, its second weight dropping by 4
+// for two ticks in every four.
 void scWorldMapUpdateTransitionBlend(void)
 {
     scQueueIOWrite16((Uint32)&REG_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL);
@@ -2454,8 +2467,8 @@ void scWorldMapUpdateTransitionBlend(void)
 #include "shared/camera_jitter.c"
 
 // The view of a lighthouse lit, seen from the World Map; Jupiter's beacon also rumbles and shakes
-// the ground.
-void scWorldMapPlayLighthouseTransition(Sint32 mode)
+// the ground. lighthouse is a LIGHTHOUSE_VIEW.
+void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
 {
     Uint8 *buf;
 
@@ -2466,7 +2479,7 @@ void scWorldMapPlayLighthouseTransition(Sint32 mode)
     FieldStateWork->transitionFrame                                   = 16;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    if (mode == LIGHTHOUSE_VIEW_JUPITER)
+    if (lighthouse == LIGHTHOUSE_VIEW_JUPITER)
     {
         fdMapGridSetShake(2, 3, 1);
         fdScriptPlaySound(SE_RUMBLE);
@@ -2476,7 +2489,7 @@ void scWorldMapPlayLighthouseTransition(Sint32 mode)
     syDecompressTaggedLZ(WorldMapPackedTiles, buf);
     syDecompressTaggedLZ(WorldMapPackedPictures, buf + PICTURE_FIRST_TILE * TILE_SIZE_4BPP);
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
-                        (Uint32)(WorldMapPalettes + mode * PALETTE_COLORS * 2),
+                        (Uint32)(WorldMapPalettes + lighthouse * PALETTE_COLORS * 2),
                         DMA_COPY_HALFWORDS(PALETTE_COLORS));
     IO_WRITE_QUEUE_PUSH(
         PICTURE_TILES, (Uint32)buf, DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
@@ -2522,7 +2535,7 @@ void scWorldMapPlayLighthouseTransition(Sint32 mode)
     scFieldScriptWait(4);
     WorldMapBlend = BLEND_ALPHA(0, 12);
     PUSH_PICTURE(7);
-    if (mode == LIGHTHOUSE_VIEW_VENUS)
+    if (lighthouse == LIGHTHOUSE_VIEW_VENUS)
     {
         fdMapGridSetShake(2, 2, 1);
         fdScriptPlaySound(SE_RUMBLE);
@@ -2585,6 +2598,7 @@ void scWorldMapLoadTidalWave(Sint32 unused)
     BgScrollWork[0].y = 352;
     IO_WRITE_QUEUE_PUSH(
         (Uint32)&REG_BG0CNT, BGCNT_SIZE(3) | BGCNT_SCREEN_BASE(2), IO_WRITE_HALFWORD);
+    // The tidal wave's picture slides across the view over 96 ticks.
     y = 11616;
     x = 561;
     for (i = 0; i < 96; i++)
@@ -2621,8 +2635,8 @@ void scWorldMapLoadTidalWave(Sint32 unused)
     BgScrollWork[0].y = 0;
 }
 
-// The actor flashes white, with a pair of sparks every sixteenth tick.
-void scWorldMapFlashWithSparks(ACTOR *actor)
+// Unused: the actor flashes white, with a pair of golden rings every sixteenth tick.
+UNUSED void scWorldMapFlashWithSparks(ACTOR *actor)
 {
     if ((TickCount & 2) != 0)
     {
@@ -2638,13 +2652,14 @@ void scWorldMapFlashWithSparks(ACTOR *actor)
     }
 }
 
-// Animates an actor, running scWorldMapSpawnTwinSparks every sixteenth tick.
-void scActorAnimateAndEmit(ACTOR *actor)
+// Unused: steps an actor's sprite through the six colour swaps, SPRITE_COLOR_NORMAL to
+// SPRITE_COLOR_BRG, one every two ticks, with a pair of golden rings every sixteenth tick.
+UNUSED void scActorAnimateAndEmit(ACTOR *actor)
 {
-    Uint32 frame = TickCount;
+    Uint32 tick = TickCount;
 
-    if (frame & 1)
-        fdActorSetSpriteColorMode(actor, (frame >> 1) % 6);
+    if (tick & 1)
+        fdActorSetSpriteColorMode(actor, (tick >> 1) % (SPRITE_COLOR_BRG + 1));
     if ((TickCount & 15) == 0)
         scWorldMapSpawnTwinSparks(actor);
 }
@@ -2653,7 +2668,8 @@ void scActorAnimateAndEmit(ACTOR *actor)
 #include "shared/actor_grow_up.c"
 #include "shared/actor_grow_down.c"
 
-// Two golden rings rise from the actor and grow away.
+// Two golden rings rise from the actor, one in front of it and one upside down behind it, each
+// swelling and shrinking away over 32 ticks; only the two unused updates above call it.
 void scWorldMapSpawnTwinSparks(ACTOR *parent)
 {
     ACTOR               *pair[2];
@@ -2690,25 +2706,26 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
         }
     }
     {
-        ACTOR     *p  = pair[0];
-        FIELD_SPR *sp = p->sprite;
+        ACTOR     *behind     = pair[0];
+        FIELD_SPR *ringSprite = behind->sprite;
 
-        p->update     = (void *)scActorGrowDown;
-        sp->priority  = 1;
+        behind->update        = (void *)scActorGrowDown;
+        ringSprite->priority  = 1;
     }
     {
-        ACTOR     *p     = pair[1];
-        FIELD_SPR *sp    = p->sprite;
+        ACTOR     *inFront     = pair[1];
+        FIELD_SPR *ringSprite  = inFront->sprite;
 
-        sp->priority     = 1;
-        p->update        = (void *)scActorGrowUp;
-        p->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+        ringSprite->priority   = 1;
+        inFront->update        = (void *)scActorGrowUp;
+        inFront->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
     }
 }
 
 #include "shared/world_map_gauge.c"
 
 // clang-format off
+// Loho's men walk off home once the cannon is aboard.
 Uint32 WorldMapLohoSpokesmanLeaveScript[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE_XZ(8961, 5837),
@@ -2738,6 +2755,7 @@ Uint32 WorldMapSouthLohoWorkerLeaveScript[] = {
     SC_END,
 };
 
+// Idejima drifts on, 24 pixels a step.
 Uint32 WorldMapIdejimaDriftScript[] = {
     SC_MOVE_BY(24, 0, 0),
     SC_SYNC,
@@ -2750,6 +2768,7 @@ Uint32 WorldMapIdejimaDriftScript[] = {
     SC_END,
 };
 
+// A puff of the drifting Idejima's spray, swelling as it drifts, gone after 48 ticks.
 Sint32 WorldMapIdejimaWakeScript[] = {
     SC_ADD(SW_X, -toFIXED(0.1)),
     SC_ADD(SW_Z, toFIXED(0.1)),
@@ -2762,6 +2781,7 @@ Sint32 WorldMapIdejimaWakeScript[] = {
     SC_RELEASE,
 };
 
+// A sparkle of the path to Aqua Rock, changing colour, gone after 120 ticks.
 Sint32 WorldMapAquaRockSparkleScript[] = {
     SC_CALL(scWorldMapChangeSparkleColor),
     SC_WAIT(1),
@@ -2787,660 +2807,107 @@ Uint32 WorldMapGlowColorModes[] = {
 #undef TUTORIAL_SET_MESSAGE
 #undef TUTORIAL_MESSAGE
 
-void                     scWorldMapMeetIron(void);
-void                     scWorldMapBoardShip(void);
-void                     scWorldMapLeaveShip(void);
+void scWorldMapMeetIron(void);
+void scWorldMapBoardShip(void);
+void scWorldMapLeaveShip(void);
+
+// One of the World Map's ways in: where the leader stands on arrival, in pixels, and the way he
+// faces; none needs a flag or bounds the camera.
+#define WORLD_MAP_ENTRANCE(entrance, x, z, facing)                                                 \
+    {(entrance), CONDITION_ALWAYS, (x), 0, (z), (facing), 0, -1, -1, -1, -1, 0}
 
 LATE_DATA SCENE_ENTRANCE SceneEntrances[] = {
-    {0, CONDITION_ALWAYS, 9850, 0, 9748, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_IDEJIMA_SOUTHWEST,
-     CONDITION_ALWAYS, 10240,
-     0, 7974,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_DAILA_SOUTH,
-     CONDITION_ALWAYS, 10144,
-     0, 8330,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_DAILA_NORTH,
-     CONDITION_ALWAYS, 10144,
-     0, 8240,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_KANDOREAN_TEMPLE_GATE,
-     CONDITION_ALWAYS, 10137,
-     0, 8602,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SHRINE_OF_THE_SEA_GOD_ENTRANCE,
-     CONDITION_ALWAYS, 10423,
-     0, 8354,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_DEHKAN_PLATEAU_ENTRANCE,
-     CONDITION_ALWAYS, 10190,
-     0, 8883,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_DEHKAN_PLATEAU_TIGHTROPES,
-     CONDITION_ALWAYS, 10578,
-     0, 8952,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH,
-     CONDITION_ALWAYS, 10635,
-     0, 9040,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_MADRA, CONDITION_ALWAYS, 10168, 0, 9630, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_MADRA_DRAWBRIDGE_SOUTH,
-     CONDITION_ALWAYS, 10270,
-     0, 9522,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_MADRA_DRAWBRIDGE_NORTH,
-     CONDITION_ALWAYS, 10271,
-     0, 9425,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_OSENIA_CLIFFS_WEST,
-     CONDITION_ALWAYS, 10380,
-     0, 9370,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_OSENIA_CLIFFS_EAST,
-     CONDITION_ALWAYS, 10440,
-     0, 9399,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_MIKASALLA,
-     CONDITION_ALWAYS, 11125,
-     0, 10695,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_GAROH_ENTRANCE,
-     CONDITION_ALWAYS, 12070,
-     0, 10470,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_AIRS_ROCK_ENTRANCE,
-     CONDITION_ALWAYS, 11880,
-     0, 10090,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_YAMPI_DESERT_ENTRANCE,
-     CONDITION_ALWAYS, 10976,
-     0, 9960,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_YAMPI_DESERT_SAND_SLIDES,
-     CONDITION_ALWAYS, 11736,
-     0, 9530,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_YAMPI_DESERT_SOUTH_EXIT,
-     CONDITION_ALWAYS, 11910,
-     0, 9729,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_ALHAFRA, CONDITION_ALWAYS, 11633, 0, 9406, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_GONDOWAN_CLIFFS_A,
-     CONDITION_ALWAYS, 9244,
-     0, 9528,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_GONDOWAN_CLIFFS_B,
-     CONDITION_ALWAYS, 9328,
-     0, 9528,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_NARIBWE_SOUTH,
-     CONDITION_ALWAYS, 9148,
-     0, 9048,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_NARIBWE_NORTH,
-     CONDITION_ALWAYS, 9148,
-     0, 8988,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_SOUTH,
-     CONDITION_ALWAYS, 9199,
-     0, 8410,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_NORTH,
-     CONDITION_ALWAYS, 9060,
-     0, 8290,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_KIBOMBO, CONDITION_ALWAYS, 9256, 0, 7950, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_WEST_INDRA_ISLET,
-     CONDITION_ALWAYS, 9546,
-     0, 8316,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_EAST_TUNDARIA_ISLET,
-     CONDITION_ALWAYS, 12770,
-     0, 11570,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_NORTH_OSENIA_ISLET_A,
-     CONDITION_ALWAYS, 11724,
-     0, 8064,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SOUTHEAST_ANGARA_ISLET,
-     CONDITION_ALWAYS, 11680,
-     0, 6678,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SEA_OF_TIME_ISLET,
-     CONDITION_ALWAYS, 13486,
-     0, 7482,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_YALLAM_NORTH,
-     CONDITION_ALWAYS, 12923,
-     0, 9681,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_YALLAM_SOUTH,
-     CONDITION_ALWAYS, 12921,
-     0, 9752,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_TAOPO_SWAMP_ENTRANCE,
-     CONDITION_ALWAYS, 12680,
-     0, 10297,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_APOJII_ISLANDS,
-     CONDITION_ALWAYS, 14478,
-     0, 8410,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_AQUA_ROCK_ENTRANCE_SOUTH,
-     CONDITION_ALWAYS, 14250,
-     0, 8728,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_IZUMO, CONDITION_ALWAYS, 13376, 0, 6068, FACING_WEST, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_GAIA_ROCK_ENTRANCE,
-     CONDITION_ALWAYS, 13452,
-     0, 6204,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_CHAMPA, CONDITION_ALWAYS, 10903, 0, 6285, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_ANKOHL_RUINS_ENTRANCE,
-     CONDITION_ALWAYS, 11201,
-     0, 6105,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SEA_OF_TIME_SWIRLS,
-     CONDITION_ALWAYS, 12461,
-     0, 7566,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SEA_OF_TIME_POSEIDON_NORTHEAST,
-     CONDITION_ALWAYS, 12090,
-     0, 7165,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SEA_OF_TIME_POSEIDON_NORTH,
-     CONDITION_ALWAYS, 13010,
-     0, 1240,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_LEMURIA_ENTRANCE,
-     CONDITION_ALWAYS, 13088,
-     0, 1090,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_TUNDARIA_TOWER_ENTRANCE,
-     CONDITION_ALWAYS, 9490,
-     0, 10960,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SOUTHWEST_ATTEKA_ISLET,
-     CONDITION_ALWAYS, 5836,
-     0, 10120,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_GONDOWAN_SETTLEMENT,
-     CONDITION_ALWAYS, 8582,
-     0, 7420,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_HESPERIA_SETTLEMENT,
-     CONDITION_ALWAYS, 6314,
-     0, 6223,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_KALT_ISLAND,
-     CONDITION_ALWAYS, 8847,
-     0, 4629,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_MAGMA_ROCK_ENTRANCE,
-     CONDITION_ALWAYS, 8970,
-     0, 7500,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_ATTEKA_INLET_EAST,
-     CONDITION_ALWAYS, 7256,
-     0, 8325,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_ATTEKA_INLET_GEODE_NORTH,
-     CONDITION_ALWAYS, 7280,
-     0, 8180,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_CONTIGO, CONDITION_ALWAYS, 7714, 0, 7760, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_JUPITER_LIGHTHOUSE_ENTRANCE,
-     CONDITION_ALWAYS, 7277,
-     0, 7330,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SHAMAN_VILLAGE_CAVE_WEST,
-     CONDITION_ALWAYS, 7383,
-     0, 5753,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SHAMAN_VILLAGE_CAVE_EAST,
-     CONDITION_ALWAYS, 7504,
-     0, 5650,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_SHAMAN_VILLAGE,
-     CONDITION_ALWAYS, 7663,
-     0, 5535,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_LOHO, CONDITION_ALWAYS, 8960, 0, 5856, FACING_WEST, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_FROM_NORTHERN_REACHES_SOUTH,
-     CONDITION_ALWAYS, 8933,
-     0, 3704,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_NORTHERN_REACHES_NORTH,
-     CONDITION_ALWAYS, 8916,
-     0, 1640,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_PROX_SOUTH_GATE,
-     CONDITION_ALWAYS, 9056,
-     0, 1250,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_PROX_NORTH,
-     CONDITION_ALWAYS, 9056,
-     0, 1175,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_VENUS_COLLAPSE, CONDITION_ALWAYS, 1992, 0, 7272, FACING_EAST, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_DRIFT_NORTH, CONDITION_ALWAYS, 10239, 0, 7884, FACING_EAST, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_ALHAFRA_MANOR_VIEW,
-     CONDITION_ALWAYS, 11633,
-     0, 9406,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FIRST_VOYAGE, CONDITION_ALWAYS, 7256, 0, 8325, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_SAIL_TO_DECK, CONDITION_ALWAYS, 10640, 0, 9075, FACING_EAST, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_AFTER_TILLER_TALK,
-     CONDITION_ALWAYS, 10720,
-     0, 9075,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_JUPITER_BEACON, CONDITION_ALWAYS, 7279, 0, 7307, FACING_EAST, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_BANDIT_BEATEN, CONDITION_ALWAYS, 10168, 0, 9630, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_BANDIT_LOST, CONDITION_ALWAYS, 10168, 0, 9630, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_IDEJIMA_DRIFTING,
-     CONDITION_ALWAYS, 12096,
-     0, 8325,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_CARRIED_TO_AQUA_ROCK,
-     CONDITION_ALWAYS, 14558,
-     0, 8457,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_NORTH_OSENIA_ISLET_B,
-     CONDITION_ALWAYS, 11754,
-     0, 8030,
-     FACING_EAST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_NORTH_OSENIA_ISLET_C,
-     CONDITION_ALWAYS, 11700,
-     0, 8034,
-     FACING_WEST, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_OSENIA_CAVERN,
-     CONDITION_ALWAYS, 11596,
-     0, 10204,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_INDRA_CAVERN,
-     CONDITION_ALWAYS, 10240,
-     0, 9142,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_MARS_LIGHTHOUSE_OUTSIDE,
-     CONDITION_ALWAYS, 9020,
-     0, 882,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_NORTH,
-     CONDITION_ALWAYS, 9288,
-     0, 9434,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_SOUTH,
-     CONDITION_ALWAYS, 9288,
-     0, 9640,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_TREASURE_ISLE_ENTRANCE,
-     CONDITION_ALWAYS, 12640,
-     0, 4390,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_ATTEKA_CAVERN,
-     CONDITION_ALWAYS, 7868,
-     0, 9120,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_FROM_ANGARA_CAVERN,
-     CONDITION_ALWAYS, 9479,
-     0, 5060,
-     FACING_SOUTH, 0,
-     -1,
-     -1,
-     -1,
-     -1,
-     0},
-    {WORLD_MAP_DEBUG_FLIGHT, CONDITION_ALWAYS, 8916, 0, 1640, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
-    {WORLD_MAP_DEBUG_SAILING, CONDITION_ALWAYS, 10271, 0, 9540, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    WORLD_MAP_ENTRANCE(ENTRANCE_DEFAULT, 9850, 9748, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_IDEJIMA_SOUTHWEST, 10240, 7974, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_DAILA_SOUTH, 10144, 8330, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_DAILA_NORTH, 10144, 8240, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_KANDOREAN_TEMPLE_GATE, 10137, 8602, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SHRINE_OF_THE_SEA_GOD_ENTRANCE, 10423, 8354, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_DEHKAN_PLATEAU_ENTRANCE, 10190, 8883, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_DEHKAN_PLATEAU_TIGHTROPES, 10578, 8952, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_LEMURIAN_SHIP_MAIN_DECK_NORTH, 10635, 9040, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_MADRA, 10168, 9630, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_MADRA_DRAWBRIDGE_SOUTH, 10270, 9522, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_MADRA_DRAWBRIDGE_NORTH, 10271, 9425, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_OSENIA_CLIFFS_WEST, 10380, 9370, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_OSENIA_CLIFFS_EAST, 10440, 9399, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_MIKASALLA, 11125, 10695, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_GAROH_ENTRANCE, 12070, 10470, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_AIRS_ROCK_ENTRANCE, 11880, 10090, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_YAMPI_DESERT_ENTRANCE, 10976, 9960, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_YAMPI_DESERT_SAND_SLIDES, 11736, 9530, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_YAMPI_DESERT_SOUTH_EXIT, 11910, 9729, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_ALHAFRA, 11633, 9406, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_GONDOWAN_CLIFFS_A, 9244, 9528, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_GONDOWAN_CLIFFS_B, 9328, 9528, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_NARIBWE_SOUTH, 9148, 9048, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_NARIBWE_NORTH, 9148, 8988, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_SOUTH, 9199, 8410, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_KIBOMBO_MOUNTAINS_NORTH, 9060, 8290, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_KIBOMBO, 9256, 7950, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_WEST_INDRA_ISLET, 9546, 8316, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_EAST_TUNDARIA_ISLET, 12770, 11570, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_NORTH_OSENIA_ISLET_A, 11724, 8064, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SOUTHEAST_ANGARA_ISLET, 11680, 6678, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SEA_OF_TIME_ISLET, 13486, 7482, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_YALLAM_NORTH, 12923, 9681, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_YALLAM_SOUTH, 12921, 9752, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_TAOPO_SWAMP_ENTRANCE, 12680, 10297, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_APOJII_ISLANDS, 14478, 8410, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_AQUA_ROCK_ENTRANCE_SOUTH, 14250, 8728, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_IZUMO, 13376, 6068, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_GAIA_ROCK_ENTRANCE, 13452, 6204, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_CHAMPA, 10903, 6285, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_ANKOHL_RUINS_ENTRANCE, 11201, 6105, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SEA_OF_TIME_SWIRLS, 12461, 7566, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SEA_OF_TIME_POSEIDON_NORTHEAST, 12090, 7165, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SEA_OF_TIME_POSEIDON_NORTH, 13010, 1240, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_LEMURIA_ENTRANCE, 13088, 1090, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_TUNDARIA_TOWER_ENTRANCE, 9490, 10960, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SOUTHWEST_ATTEKA_ISLET, 5836, 10120, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_GONDOWAN_SETTLEMENT, 8582, 7420, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_HESPERIA_SETTLEMENT, 6314, 6223, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_KALT_ISLAND, 8847, 4629, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_MAGMA_ROCK_ENTRANCE, 8970, 7500, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_ATTEKA_INLET_EAST, 7256, 8325, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_ATTEKA_INLET_GEODE_NORTH, 7280, 8180, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_CONTIGO, 7714, 7760, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_JUPITER_LIGHTHOUSE_ENTRANCE, 7277, 7330, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SHAMAN_VILLAGE_CAVE_WEST, 7383, 5753, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SHAMAN_VILLAGE_CAVE_EAST, 7504, 5650, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_SHAMAN_VILLAGE, 7663, 5535, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_LOHO, 8960, 5856, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_NORTHERN_REACHES_SOUTH, 8933, 3704, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_NORTHERN_REACHES_NORTH, 8916, 1640, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_PROX_SOUTH_GATE, 9056, 1250, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_PROX_NORTH, 9056, 1175, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_VENUS_COLLAPSE, 1992, 7272, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_DRIFT_NORTH, 10239, 7884, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_ALHAFRA_MANOR_VIEW, 11633, 9406, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FIRST_VOYAGE, 7256, 8325, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_SAIL_TO_DECK, 10640, 9075, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_AFTER_TILLER_TALK, 10720, 9075, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_JUPITER_BEACON, 7279, 7307, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_BANDIT_BEATEN, 10168, 9630, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_BANDIT_LOST, 10168, 9630, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_IDEJIMA_DRIFTING, 12096, 8325, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_CARRIED_TO_AQUA_ROCK, 14558, 8457, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_NORTH_OSENIA_ISLET_B, 11754, 8030, FACING_EAST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_NORTH_OSENIA_ISLET_C, 11700, 8034, FACING_WEST),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_OSENIA_CAVERN, 11596, 10204, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_INDRA_CAVERN, 10240, 9142, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_MARS_LIGHTHOUSE_OUTSIDE, 9020, 882, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_NORTH, 9288, 9434, FACING_NORTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_GONDOWAN_CLIFFS_PASS_SOUTH, 9288, 9640, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_TREASURE_ISLE_ENTRANCE, 12640, 4390, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_ATTEKA_CAVERN, 7868, 9120, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_FROM_ANGARA_CAVERN, 9479, 5060, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_DEBUG_FLIGHT, 8916, 1640, FACING_SOUTH),
+    WORLD_MAP_ENTRANCE(WORLD_MAP_DEBUG_SAILING, 10271, 9540, FACING_SOUTH),
     {SCENE_TABLE_END},
 };
+
+#undef WORLD_MAP_ENTRANCE
 
 LATE_DATA Uint32 SceneExits[] = {
     SCENE_EXITS(WorldMap),
@@ -3613,209 +3080,59 @@ LATE_DATA Sint32 WorldMapEchoScript[] = {
     SC_END,
 };
 
+// clang-format off
+// The World Map in play, in WORLD_MAP_ACTOR_ID order, with Jenna and Piers.
 LATE_DATA ACTOR_PLACE WorldMapActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_BLANK,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTileSpriteScript,
-                    10640,
-                    0,
-                    9075,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI,
-                    FLAG_DJINNI(DJINNI_ECHO),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI,
-                    FLAG_DJINNI(DJINNI_IRON),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI,
-                    FLAG_DJINNI(DJINNI_SOUR),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI,
-                    FLAG_DJINNI(DJINNI_CHILL),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI,
-                    FLAG_DJINNI(DJINNI_WHEEZE),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI,
-                    FLAG_DJINNI(DJINNI_PETRA),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI,
-                    FLAG_DJINNI(DJINNI_CORE),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_JENNA,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_PIERS,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_LOHO_WORKER,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_NORTHWEST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_PURPLE_ROBE,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_LOHO_WORKER,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_WEST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_NORTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_MAN_WITH_LONG_DARK_HAIR,
-                    IF_FLAG_SET(FLAG_BANDIT_ON_WORLD_MAP),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_NORTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_PERSON_IN_PURPLE,
-                    IF_FLAG_SET(FLAG_BANDIT_ON_WORLD_MAP),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_NORTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_PERSON_IN_PURPLE,
-                    IF_FLAG_SET(FLAG_BANDIT_ON_WORLD_MAP),
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_NORTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
+    ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, (Sint32)WorldMapTileSpriteScript, 10640, 0,
+        9075, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_ECHO), MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_IRON), MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_SOUR), MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MERCURY_DJINNI, FLAG_DJINNI(DJINNI_CHILL), MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_JUPITER_DJINNI, FLAG_DJINNI(DJINNI_WHEEZE), MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_VENUS_DJINNI, FLAG_DJINNI(DJINNI_PETRA), MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_CORE), MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_SOUTH, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH,
+        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH,
+        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LOHO_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_NORTHWEST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_OLD_MAN_IN_PURPLE_ROBE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_LOHO_WORKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_WEST,
+        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0,
+        FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_MAN_WITH_LONG_DARK_HAIR, IF_FLAG_SET(FLAG_BANDIT_ON_WORLD_MAP),
+        MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PERSON_IN_PURPLE, IF_FLAG_SET(FLAG_BANDIT_ON_WORLD_MAP),
+        MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PERSON_IN_PURPLE, IF_FLAG_SET(FLAG_BANDIT_ON_WORLD_MAP),
+        MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 0, 0, 0, FACING_SOUTH,
+        TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
+// Venus Lighthouse's collapse: Kraden, Jenna and Alex on Idejima, and the piece of it that breaks
+// away.
 LATE_DATA ACTOR_PLACE WorldMapCollapsePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_KRADEN,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    1968,
-                    0,
-                    7488,
-                    FACING_NORTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_JENNA,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    1936,
-                    0,
-                    7472,
-                    FACING_NORTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_ALEX,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    1904,
-                    0,
-                    7488,
-                    FACING_NORTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_BLANK,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTileSpriteScript,
-                    1946,
-                    0,
-                    7557,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1968, 0, 7488,
+        FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1936, 0, 7472,
+        FACING_NORTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ALEX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 1904, 0, 7488, FACING_NORTH,
+        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, (Sint32)WorldMapTileSpriteScript, 1946, 0, 7557,
+        FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
@@ -3830,226 +3147,84 @@ LATE_DATA Sint32 WorldMapTidalWaveScript[] = {
     SC_END,
 };
 
+// Idejima drifting north of the continent: the party on it, the island, the tidal wave (a line of
+// spray), and a piece of the map's tiles where the party is seen last.
 LATE_DATA ACTOR_PLACE WorldMapDriftPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_KRADEN,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    11000,
-                    0,
-                    7500,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_JENNA,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    10000,
-                    0,
-                    7500,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_ALEX,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    10000,
-                    0,
-                    8000,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    11000,
-                    0,
-                    8000,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_WORLD_MAP_ISLAND,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapIslandScript,
-                    10207,
-                    0,
-                    7900,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10524,
-                    0,
-                    7450,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10532,
-                    0,
-                    7480,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    1),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10540,
-                    0,
-                    7510,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    1),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10548,
-                    0,
-                    7540,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    1),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10556,
-                    0,
-                    7570,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    1),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10564,
-                    0,
-                    7600,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    1),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10572,
-                    0,
-                    7630,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    1),
-    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTidalWaveScript,
-                    10580,
-                    0,
-                    7660,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    1),
-    ACTOR_PLACEMENT(SPRITE_BLANK,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTileSpriteScript,
-                    3515,
-                    0,
-                    7621,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 11000, 0, 7500,
+        FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10000, 0, 7500,
+        FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_ALEX, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10000, 0, 8000, FACING_EAST,
+        TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 11000, 0, 8000,
+        FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WORLD_MAP_ISLAND, CONDITION_ALWAYS, (Sint32)WorldMapIslandScript, 10207,
+        0, 7900, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10524, 0,
+        7450, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10532, 0,
+        7480, FACING_SOUTH, TALK_FACING_KEEP, 1),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10540, 0,
+        7510, FACING_SOUTH, TALK_FACING_KEEP, 1),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10548, 0,
+        7540, FACING_SOUTH, TALK_FACING_KEEP, 1),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10556, 0,
+        7570, FACING_SOUTH, TALK_FACING_KEEP, 1),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10564, 0,
+        7600, FACING_SOUTH, TALK_FACING_KEEP, 1),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10572, 0,
+        7630, FACING_SOUTH, TALK_FACING_KEEP, 1),
+    ACTOR_PLACEMENT(SPRITE_WATER_SPRAY, CONDITION_ALWAYS, (Sint32)WorldMapTidalWaveScript, 10580, 0,
+        7660, FACING_SOUTH, TALK_FACING_KEEP, 1),
+    ACTOR_PLACEMENT(SPRITE_BLANK, CONDITION_ALWAYS, (Sint32)WorldMapTileSpriteScript, 3515, 0, 7621,
+        FACING_EAST, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
+// The first voyage: the ship, Kraden, Jenna, Piers and Sheba.
 LATE_DATA ACTOR_PLACE WorldMapFirstVoyagePlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WINGED_SHIP_SMALL,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapTileSpriteScript,
-                    10640,
-                    0,
-                    9075,
-                    FACING_EAST,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_KRADEN,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    10550,
-                    0,
-                    8682,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_JENNA,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    10550,
-                    0,
-                    9282,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_PIERS,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    10850,
-                    0,
-                    8682,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_SHEBA,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    10850,
-                    0,
-                    9282,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
+    ACTOR_PLACEMENT(SPRITE_WINGED_SHIP_SMALL, CONDITION_ALWAYS, (Sint32)WorldMapTileSpriteScript,
+        10640, 0, 9075, FACING_EAST, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10550, 0, 8682,
+        FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_JENNA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10550, 0, 9282,
+        FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_PIERS, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10850, 0, 8682,
+        FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_SHEBA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 10850, 0, 9282,
+        FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
+// Idejima alone, drifting away north.
 LATE_DATA ACTOR_PLACE WorldMapDriftingIdejimaPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_WORLD_MAP_ISLAND,
-                    CONDITION_ALWAYS,
-                    (Sint32)WorldMapIslandScript,
-                    12096,
-                    0,
-                    8325,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
+    ACTOR_PLACEMENT(SPRITE_WORLD_MAP_ISLAND, CONDITION_ALWAYS, (Sint32)WorldMapIslandScript, 12096,
+        0, 8325, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
 
+// Boarding and leaving the ship and its flight, the Djinn's grounds, the pond, and the ways into
+// the areas.
 LATE_DATA CUE SceneCues[] = {
     {CUE_RAISED, WORLD_MAP_RAISED_BOARD_SHIP, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapBoardShip)},
     {CUE_RAISED, WORLD_MAP_RAISED_LEAVE_SHIP, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapLeaveShip)},
-    {CUE_RAISED,
-     WORLD_MAP_RAISED_TAKE_OFF, CONDITION_ALWAYS,
-     SCRIPT_REF(scWorldMapSetUpFlyingShip)},
+    {CUE_RAISED, WORLD_MAP_RAISED_TAKE_OFF, CONDITION_ALWAYS,
+        SCRIPT_REF(scWorldMapSetUpFlyingShip)},
     {CUE_RAISED, WORLD_MAP_RAISED_LAND, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapSetUpShip)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_IRON, FLAG_DJINNI(DJINNI_IRON),
-     SCRIPT_REF(scWorldMapMeetIron)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_SOUR, FLAG_DJINNI(DJINNI_SOUR),
-     SCRIPT_REF(scWorldMapMeetSour)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_CHILL, FLAG_DJINNI(DJINNI_CHILL),
-     SCRIPT_REF(scWorldMapMeetChill)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_WHEEZE, FLAG_DJINNI(DJINNI_WHEEZE),
-     SCRIPT_REF(scWorldMapMeetWheeze)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_PETRA, FLAG_DJINNI(DJINNI_PETRA),
-     SCRIPT_REF(scWorldMapMeetPetra)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_CORE, FLAG_DJINNI(DJINNI_CORE),
-     SCRIPT_REF(scWorldMapMeetCore)},
-    {CUE_EXAMINE,
-     CUE_SUBJECT_OWN_EFFECT | SHIP_SEA_EXAMINE_CODE,
-     CONDITION_ALWAYS, SCRIPT_REF(scWorldMapGazeIntoPond)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_IRON, FLAG_DJINNI(DJINNI_IRON),
+        SCRIPT_REF(scWorldMapMeetIron)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_SOUR, FLAG_DJINNI(DJINNI_SOUR),
+        SCRIPT_REF(scWorldMapMeetSour)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_CHILL, FLAG_DJINNI(DJINNI_CHILL),
+        SCRIPT_REF(scWorldMapMeetChill)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_WHEEZE, FLAG_DJINNI(DJINNI_WHEEZE),
+        SCRIPT_REF(scWorldMapMeetWheeze)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_PETRA, FLAG_DJINNI(DJINNI_PETRA),
+        SCRIPT_REF(scWorldMapMeetPetra)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_CORE, FLAG_DJINNI(DJINNI_CORE),
+        SCRIPT_REF(scWorldMapMeetCore)},
+    {CUE_EXAMINE, CUE_SUBJECT_OWN_EFFECT | SHIP_SEA_EXAMINE_CODE, CONDITION_ALWAYS,
+        SCRIPT_REF(scWorldMapGazeIntoPond)},
     {CUE_STEP, STEP_CUE_AREA(PLACED_DAILA), CONDITION_ALWAYS, SCRIPT_REF(scWorldMapEnterDaila)},
     // Walking into a place's marker (its slot among WorldMapPlacedActors) leaves by the exit to
     // that place.
@@ -4112,53 +3287,40 @@ LATE_DATA CUE SceneCues[] = {
     // metatile seems to answer this row; logging the step cue codes as the leader walks the shores
     // round Daila would settle it.
     {CUE_EXIT, 1, CONDITION_ALWAYS, WORLD_MAP_TO_DAILA_NORTH},
-    {CUE_EXIT,
-     WORLD_MAP_TO_DEHKAN_PLATEAU_TIGHTROPES, CONDITION_ALWAYS,
-     WORLD_MAP_TO_DEHKAN_PLATEAU_TIGHTROPES},
-    {CUE_EXIT,
-     WORLD_MAP_TO_MADRA_DRAWBRIDGE_SOUTH, CONDITION_ALWAYS,
-     WORLD_MAP_TO_MADRA_DRAWBRIDGE_SOUTH},
-    {CUE_EXIT,
-     WORLD_MAP_TO_MADRA_DRAWBRIDGE_NORTH, CONDITION_ALWAYS,
-     WORLD_MAP_TO_MADRA_DRAWBRIDGE_NORTH},
-    {CUE_EXIT,
-     WORLD_MAP_TO_YAMPI_DESERT_ENTRANCE, CONDITION_ALWAYS,
-     WORLD_MAP_TO_YAMPI_DESERT_ENTRANCE},
-    {CUE_EXIT,
-     WORLD_MAP_TO_YAMPI_DESERT_SAND_SLIDES, CONDITION_ALWAYS,
-     WORLD_MAP_TO_YAMPI_DESERT_SAND_SLIDES},
+    {CUE_EXIT, WORLD_MAP_TO_DEHKAN_PLATEAU_TIGHTROPES, CONDITION_ALWAYS,
+        WORLD_MAP_TO_DEHKAN_PLATEAU_TIGHTROPES},
+    {CUE_EXIT, WORLD_MAP_TO_MADRA_DRAWBRIDGE_SOUTH, CONDITION_ALWAYS,
+        WORLD_MAP_TO_MADRA_DRAWBRIDGE_SOUTH},
+    {CUE_EXIT, WORLD_MAP_TO_MADRA_DRAWBRIDGE_NORTH, CONDITION_ALWAYS,
+        WORLD_MAP_TO_MADRA_DRAWBRIDGE_NORTH},
+    {CUE_EXIT, WORLD_MAP_TO_YAMPI_DESERT_ENTRANCE, CONDITION_ALWAYS,
+        WORLD_MAP_TO_YAMPI_DESERT_ENTRANCE},
+    {CUE_EXIT, WORLD_MAP_TO_YAMPI_DESERT_SAND_SLIDES, CONDITION_ALWAYS,
+        WORLD_MAP_TO_YAMPI_DESERT_SAND_SLIDES},
     {CUE_EXIT, WORLD_MAP_TO_SEA_OF_TIME_SWIRLS, CONDITION_ALWAYS, WORLD_MAP_TO_SEA_OF_TIME_SWIRLS},
-    {CUE_EXIT,
-     WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTHEAST, CONDITION_ALWAYS,
-     WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTHEAST},
-    {CUE_EXIT,
-     WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTH, CONDITION_ALWAYS,
-     WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTH},
+    {CUE_EXIT, WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTHEAST, CONDITION_ALWAYS,
+        WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTHEAST},
+    {CUE_EXIT, WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTH, CONDITION_ALWAYS,
+        WORLD_MAP_TO_SEA_OF_TIME_POSEIDON_NORTH},
     {CUE_EXIT, WORLD_MAP_TO_LEMURIA_ENTRANCE, CONDITION_ALWAYS, WORLD_MAP_TO_LEMURIA_ENTRANCE},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_ATTEKA_INLET_LANDING, CONDITION_ALWAYS,
-     SCRIPT_REF(scWorldMapMoorAtAttekaInlet)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_AWAY_FROM_CONTIGO, CONDITION_ALWAYS,
-     SCRIPT_REF(scWorldMapRefuseToRunAway)},
-    {CUE_STEP,
-     METATILE_BEHAVIOR_WORLD_MAP_FIRST_FLIGHT, FLAG_SHIP_TOOK_OFF,
-     SCRIPT_REF(scWorldMapTakeOff)},
-    {CUE_EXIT,
-     WORLD_MAP_TO_NORTHERN_REACHES_SOUTH, CONDITION_ALWAYS,
-     WORLD_MAP_TO_NORTHERN_REACHES_SOUTH},
-    {CUE_EXIT,
-     WORLD_MAP_TO_NORTHERN_REACHES_NORTH, CONDITION_ALWAYS,
-     WORLD_MAP_TO_NORTHERN_REACHES_NORTH},
-    {CUE_EXIT,
-     WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_NORTH, CONDITION_ALWAYS,
-     WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_NORTH},
-    {CUE_EXIT,
-     WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH, CONDITION_ALWAYS,
-     WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_ATTEKA_INLET_LANDING, CONDITION_ALWAYS,
+        SCRIPT_REF(scWorldMapMoorAtAttekaInlet)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_AWAY_FROM_CONTIGO, CONDITION_ALWAYS,
+        SCRIPT_REF(scWorldMapRefuseToRunAway)},
+    {CUE_STEP, METATILE_BEHAVIOR_WORLD_MAP_FIRST_FLIGHT, FLAG_SHIP_TOOK_OFF,
+        SCRIPT_REF(scWorldMapTakeOff)},
+    {CUE_EXIT, WORLD_MAP_TO_NORTHERN_REACHES_SOUTH, CONDITION_ALWAYS,
+        WORLD_MAP_TO_NORTHERN_REACHES_SOUTH},
+    {CUE_EXIT, WORLD_MAP_TO_NORTHERN_REACHES_NORTH, CONDITION_ALWAYS,
+        WORLD_MAP_TO_NORTHERN_REACHES_NORTH},
+    {CUE_EXIT, WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_NORTH, CONDITION_ALWAYS,
+        WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_NORTH},
+    {CUE_EXIT, WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH, CONDITION_ALWAYS,
+        WORLD_MAP_TO_GONDOWAN_CLIFFS_PASS_SOUTH},
     {CUE_TALK, ACTOR_GOLDEN_BOOTS, CONDITION_ALWAYS, SCRIPT_REF(scWorldMapPickUpGoldenBoots)},
     {CUE_TABLE_END},
 };
+// clang-format on
 
 // A cloud of dust as the earthquake shakes the land, gone after 16 ticks.
 LATE_DATA Uint32 WorldMapCollapseDustScript[] = {

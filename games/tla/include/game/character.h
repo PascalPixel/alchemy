@@ -7,7 +7,6 @@
 #include "types.h"
 #include "static_assert.h"
 #include "battle/battle_unit.h"
-
 #include "battle/battle_side.h"
 
 // Levels between two points of a growth curve.
@@ -33,11 +32,9 @@ typedef struct CHARACTER_DEFINITION
     Uint8  elementBonus[4];
     // The level a new game raises the character to.
     Uint8  startingLevel;
-    // Padding.
     Uint8  paddingBeforeItems;
     // The starting items, each added and equipped at a new game; the low nine bits are the item.
     Uint16 items[13];
-    // Padding.
     Uint8  paddingAfterItems[2];
 } CHARACTER_DEFINITION;
 
@@ -52,7 +49,7 @@ typedef struct CLASS_ABILITY
 {
     Uint16 ability; // the action taught, 0 for none
     Uint8  level;   // the level it is taught at
-    Uint8  padding; // padding
+    Uint8  padding;
 } CLASS_ABILITY;
 
 // CLASS_DEFINITION.series, each named by its first class. The ten The Broken Seal has are the
@@ -81,16 +78,11 @@ typedef enum CLASS_SERIES
 
 // The caps on a unit's level and stats (gmUnitCalculate).
 #define UNIT_LEVEL_MAX        99
-
 #define UNIT_ENEMY_HP_MAX     16383 // maximum HP, an enemy's
-
 #define UNIT_ENEMY_PP_MAX     9999  // maximum PP, an enemy's
-
 #define UNIT_CHARACTER_HP_MAX 1999  // maximum HP and PP, a character's
-
 #define UNIT_STAT_MAX         999   // Attack, Defense and Agility
 #define UNIT_LUCK_MAX         99
-
 #define UNIT_ELEMENT_MAX      200   // elemental power and resistance
 #define UNIT_HP_REGEN_MAX     10000
 #define UNIT_PP_REGEN_MAX     200
@@ -113,13 +105,14 @@ typedef struct CLASS_DEFINITION
     Uint8         defense;                        // tenths of the base stat
     Uint8         agility;                        // tenths of the base stat
     Uint8         luck;                           // tenths of the base stat
-    Uint8         padding[2];                     // padding
+    Uint8         padding[2];
     CLASS_ABILITY abilities[CLASS_ABILITY_SLOTS]; // the Psynergy the class teaches
     Uint8         weakEffects[4];                 // the ability effects the class is weak to
 } CLASS_DEFINITION;
 
 extern const CLASS_DEFINITION ClassDefinitionTable[];
 STATIC_ASSERT(sizeof(CLASS_DEFINITION) == 84);
+// DJINN_RECOVERY_TABLE's layout (battle_side.h), as the Djinn code reads it.
 STATIC_ASSERT(offsetof(DJINN_RECOVERY_TABLE, list) == 8);
 STATIC_ASSERT(offsetof(DJINN_RECOVERY_TABLE, list.count) == 296);
 
@@ -189,9 +182,9 @@ typedef struct ENEMY_DEFINITION
     // PP restored at each turn's end.
     Uint8  ppRegen;
     // The items the enemy carries into battle, copied into its unit's inventory to use
-    // (itemActions), 0 for none; they are not the spoils, which are `spoilsItem` below.
+    // (itemActions), 0 for none; they are not the spoils, which are spoilsItem below.
     Uint16 carriedItems[4];
-    // How many of each of `carriedItems` it carries.
+    // How many of each of carriedItems it carries.
     Uint8  carriedCounts[4];
     // Row of EnemyElementPresetTable.
     Uint8  elementPreset;
@@ -199,7 +192,7 @@ typedef struct ENEMY_DEFINITION
     Sint8  targetStrategy;
     // How the action is chosen from abilities.
     Sint8  actionStrategy;
-    // One bit per place in `abilities` (ITEM_ACTION): use an item held instead.
+    // One bit per place in abilities (ITEM_ACTION): use an item held instead.
     Uint8  itemActions;
     // The abilities the enemy chooses from.
     Uint16 abilities[8];
@@ -214,7 +207,6 @@ typedef struct ENEMY_DEFINITION
     Sint16 spoilsChance;
     // Experience won.
     Uint16 experience;
-    // Padding.
     Uint8  padding[2];
 } ENEMY_DEFINITION;
 
@@ -223,7 +215,7 @@ STATIC_ASSERT(offsetof(ENEMY_DEFINITION, carriedItems) == 30);
 STATIC_ASSERT(offsetof(ENEMY_DEFINITION, abilities) == 46);
 STATIC_ASSERT(offsetof(ENEMY_DEFINITION, coins) == 66);
 STATIC_ASSERT(offsetof(ENEMY_DEFINITION, experience) == 72);
-// ENEMY_DEFINITION.itemActions' bit for `place` in its abilities.
+// ENEMY_DEFINITION.itemActions' bit for the place in its abilities.
 #define ITEM_ACTION(place) (1 << (place))
 
 // An enemy's element preset in EnemyElementPresetTable: the element it attacks with, its level in

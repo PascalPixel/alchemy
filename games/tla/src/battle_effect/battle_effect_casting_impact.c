@@ -1,9 +1,11 @@
 // The casting impacts, the Djinn attacks, unleashes and enemy abilities that open the same way:
 // sparks close in on the caster, a streak shoots at the target and the orb flashes over it in a
 // spray of sparks, and then each impact plays its own effect over the target (CASTING_IMPACT). And
-// the step of the background colours toward a palette. Part of battle_effect.c.
+// the step of the canvas's colours toward a sheet's palette, which many effects take a tick at a
+// time so their colours shift as they play. Part of battle_effect.c.
 
-// Steps background colours 0 to 63 one level towards a palette resource.
+// Steps the canvas's 64 colours, background colours 0 to 63, one level towards a sheet's palette;
+// colour 0 stays black.
 void btEffectStepPaletteToResource(Sint32 resourceId)
 {
     Uint16  target[SHEET_PALETTE_COLORS];
@@ -327,12 +329,12 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
     SCREEN_POINT         targetPoint;
     BLITTER_PAIR         blitters;
     MODEL_TEXTURE        stunBoltTexture;
-    MODEL_TEXTURE        reverseStarTexture;
-    MODEL_TEXTURE        boscaHitTexture;
+    MODEL_TEXTURE        groundTexture;
+    MODEL_TEXTURE        fireRingTexture;
     MODEL_TEXTURE        stunJipTexture;
     MODEL_TEXTURE        armorCrushTexture;
     Sint32               i;
-    Sint32               v;
+    Sint32               grey;
     Sint32              *vector;
 
     pictures        = RamMapMetatileBuffer;
@@ -353,7 +355,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         btEffectStartCanvasLayer(0);
 
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    // Setup: the pictures.
+    // Load the impact's pictures.
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_FIRE_STREAK_SHEET, state->sheet, 1, 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_ORB_SHEET, pictures, 1, 0);
@@ -374,7 +376,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
     else if (kind == CASTING_IMPACT_WHEEZE)
     {
         Sint32 j;
-        Sint32 v;
+        Sint32 pixel;
         Uint8 *src;
 
         btResourceLoadAndDecompress(RESOURCE_IMP_FACE_SHEET, pictures, 1, 0);
@@ -387,16 +389,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
             src  = pictures;
             for (; j != PICTURE_BYTES(IMP_FACE); j++)
             {
-                v = *src++;
-                if (v == 0)
+                pixel = *src++;
+                if (pixel == 0)
                 {
                     pictures[j + i * PICTURE_BYTES(IMP_FACE)] = 0;
                     continue;
                 }
-                v -= fade;
-                if (v <= 0)
-                    v = 1;
-                pictures[j + i * PICTURE_BYTES(IMP_FACE)] = v;
+                pixel -= fade;
+                if (pixel <= 0)
+                    pixel = 1;
+                pictures[j + i * PICTURE_BYTES(IMP_FACE)] = pixel;
             }
         }
     }
@@ -749,7 +751,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         casterPos.x = casterPos.x / 2;
         sySoundPlayStub(SE_POWER_UP);
 
-        // Phase 1, the gathering (CASTING_IMPACT_GATHER_TICKS).
+        // Phase 1: sparks close in on the caster; for the Djinn's kinds their Djinni shows above it
+        // once the first sparks arrive.
         for (frame = 0; frame != CASTING_IMPACT_GATHER_TICKS; frame++)
         {
             PARTICLE *p;
@@ -924,8 +927,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         {
             for (i = 1; i != SHEET_PALETTE_COLORS; i++)
             {
-                v          = RGB_LEVEL_MAX - (FIXEDtoINT(syCos(i << 8) << 5));
-                BG_PLTT[i] = RGB(v, v, v);
+                grey       = RGB_LEVEL_MAX - (FIXEDtoINT(syCos(i << 8) << 5));
+                BG_PLTT[i] = RGB(grey, grey, grey);
             }
         }
         // The Djinni flies to the target in six steps.
@@ -1129,7 +1132,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
         else
             duration = 80;
 
-        // Phase 3, the impact, for duration ticks.
+        // Phase 3: the impact, for duration ticks.
         for (frame = 0; frame != duration; frame++)
         {
             PARTICLE *p;
@@ -1150,7 +1153,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     *scanline++  = CANVAS_WAVE_BG2X(toFIXED(4) - sySin(phase) * 4);
                 }
             }
-            // Step the background palette towards the impact's colours.
+            // The canvas's colours shift towards the impact's own.
             switch (kind)
             {
                 case CASTING_IMPACT_CHILL:
@@ -1352,24 +1355,24 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 || kind == CASTING_IMPACT_PSY_LEECH || kind == CASTING_IMPACT_STEEL
                 || kind == CASTING_IMPACT_REVERSE_STAR)
             {
-                Sint32         burstFrame;
+                Sint32         burstTick;
                 MOTION_OBJECT *casterObject;
                 Sint32         half;
                 Sint32         dx;
                 Sint32         dy;
                 Sint32         dz;
-                Sint32         slot;
+                Sint32         blitter;
 
-                burstFrame = 12;
+                burstTick = 12;
                 if (frame == 12)
                     sySoundPlayStub(SE_SWIRL);
                 if (kind == CASTING_IMPACT_FLARE_BURST)
-                    burstFrame = 0;
+                    burstTick = 0;
                 if (frame == 50)
                     btEffectTintBattler(action->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
                 if (frame == 79)
                     btEffectTintBattler(action->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
-                if (frame == burstFrame)
+                if (frame == burstTick)
                 {
                     PARTICLE *p;
 
@@ -1389,12 +1392,12 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                         p->variant = 0;
                     }
                 }
-                if (frame >= burstFrame)
+                if (frame >= burstTick)
                 {
                     p            = impactParticles;
                     casterObject = btObjectGetStub(action->user)->object;
                     half         = btUnitGetEffectHeightStub(action->user) / 2;
-                    slot         = kind == CASTING_IMPACT_FLARE_BURST;
+                    blitter      = kind == CASTING_IMPACT_FLARE_BURST;
                     for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT / 2; i++, p++)
                     {
                         if (p->variant >= 0)
@@ -1404,7 +1407,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                             moteSize = (i & 1) + 6;
                             btEffectPosProjectPoint(p, &projected);
                             projected.x = projected.x >> 1;
-                            EFFECT_DRAW_MOTE(blitters[slot],
+                            EFFECT_DRAW_MOTE(blitters[blitter],
                                              canvas,
                                              sprites,
                                              projected.x,
@@ -2017,6 +2020,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                             Sint32 life;
 
                             life = p->variant;
+                            // A burst shows the first five of its pictures.
                             if (life <= 9)
                             {
                                 Sint32 half;
@@ -2059,6 +2063,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 if (frame > 6)
                     scrollSpeed = scrollSpeed * 48 / DAMPING_SCALE;
                 REG_BG2X = (FIXEDtoINT(scrollPos)) << 8;
+                // From tick 28 the canvas fades out over 16 ticks as the battle behind it shows
+                // through more.
                 t        = frame - 28;
                 if (t >= 0 && t < BLEND_WEIGHT_MAX)
                     REG_BLDALPHA = ((t / 2 + 8) << 8) | (BLEND_WEIGHT_MAX - t);
@@ -2134,6 +2140,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 if (frame > 6)
                     scrollSpeed = scrollSpeed * 48 / DAMPING_SCALE;
                 REG_BG2X = (FIXEDtoINT(scrollPos)) << 8;
+                // From tick 29 the canvas fades out over 16 ticks as the battle behind it shows
+                // through more.
                 t        = frame - 29;
                 if (t >= 0 && t < BLEND_WEIGHT_MAX)
                     REG_BLDALPHA = ((t / 2 + 8) << 8) | (BLEND_WEIGHT_MAX - t);
@@ -2755,14 +2763,14 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                     fade = (40 - frame) * 4;
                 else
                     state->shakeFrame = 1;
-                reverseStarTexture.logWidth  = 6;
-                reverseStarTexture.logHeight = 6;
-                reverseStarTexture.pixels    = pictures;
-                model->kind                  = MODEL_SHADED_ADDITIVE;
-                model->texture               = &reverseStarTexture;
-                model->mesh                  = BattleEffectSquareMesh;
-                model->vertices              = vertices;
-                model->shade                 = fade;
+                groundTexture.logWidth  = 6;
+                groundTexture.logHeight = 6;
+                groundTexture.pixels    = pictures;
+                model->kind             = MODEL_SHADED_ADDITIVE;
+                model->texture          = &groundTexture;
+                model->mesh             = BattleEffectSquareMesh;
+                model->vertices         = vertices;
+                model->shade            = fade;
                 syInitMatrix();
                 syTranslate(INTtoFIXED(targetPos.x / 2 - 64), INTtoFIXED(targetPos.y - 64), 0);
                 syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
@@ -2828,10 +2836,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
 
                 vertices                  = syHeapAllocateEWRAM(512);
                 model                     = btRenderAllocateModelList(1);
-                boscaHitTexture.logWidth  = 7;
-                boscaHitTexture.logHeight = 7;
-                boscaHitTexture.pixels    = pictures;
-                model->texture            = &boscaHitTexture;
+                fireRingTexture.logWidth  = 7;
+                fireRingTexture.logHeight = 7;
+                fireRingTexture.pixels    = pictures;
+                model->texture            = &fireRingTexture;
                 model->kind               = MODEL_SHADED_ADDITIVE;
                 model->mesh               = BattleEffectLargeSquareMesh;
                 model->vertices           = vertices;
@@ -2931,8 +2939,6 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
 
                     if (frame == 4)
                     {
-                        PARTICLE *p;
-
                         for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                         {
                             PARTICLE *p;
@@ -3433,7 +3439,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
                 djinnPos[1] += djinnStep[1];
                 djinnPos[2] += djinnStep[2];
             }
-            // The sounds.
+            // The blow lands at tick 3, but for Echo's: the damage shows and an impact sounds; at
+            // tick 6 most impacts knock the target back and shake the screen, and it flinches at
+            // ticks 6 and 14.
             if (kind != CASTING_IMPACT_ECHO && frame == 3)
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
             if (frame == 4)
@@ -3552,6 +3560,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *action, Sint32 kind)
 #undef ASURA_SHEET_CRESCENT_HEIGHT
 #undef ASURA_SHEET_SWUNG
 #undef ASURA_SHEET_CRESCENT
+#undef ASURA_CRESCENT_FADE_A
 #undef ASURA_CRESCENT_FADE_A_HEIGHT
 #undef ASURA_CRESCENT_FADE_B_HEIGHT
 #undef ASURA_CRESCENT_FADE_C_HEIGHT

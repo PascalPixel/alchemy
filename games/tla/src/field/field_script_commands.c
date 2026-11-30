@@ -1,8 +1,8 @@
 // Actor script commands: waits, jumps, flags, moves and work values.
 //
-// Each `SC_` handler here is reached through ActorScriptCommandTable (map_grid_data.c), which
-// fdActorUpdateAllOnField calls for each live actor; each returns 1 to run on and 0 to end the
-// actor's tick (the protocol is in this folder's README). Part of field.c.
+// Each SC_ handler here is reached through ActorScriptCommandTable (map_grid_data.c), which
+// fdActorUpdateAllOnField calls for each live actor; each returns 1 to run the actor's next command
+// at once and 0 to end the actor's tick. Part of field.c.
 
 #include "sounds.h"
 
@@ -871,13 +871,13 @@ Bool fdActorApproachWatchedActor(ACTOR *actor)
     Sint32 deltaXPixels;
     Sint32 remainingDistance;
     FIXED  moveX;
-    ACTOR *watchedObject;
+    ACTOR *watched;
 
-    watchedObject       = (ACTOR *)actor->watchedActor;
-    actor->speedLimit   = watchedObject->speedLimit;
-    actor->acceleration = watchedObject->acceleration;
-    dx                  = watchedObject->x.fixed - actor->x.fixed;
-    dz                  = watchedObject->z.fixed - actor->z.fixed;
+    watched             = (ACTOR *)actor->watchedActor;
+    actor->speedLimit   = watched->speedLimit;
+    actor->acceleration = watched->acceleration;
+    dx                  = watched->x.fixed - actor->x.fixed;
+    dz                  = watched->z.fixed - actor->z.fixed;
     deltaXPixels        = FIXEDtoINT(dx);
     deltaZPixels        = FIXEDtoINT(dz);
     distancePixels = sySquartIWRAM((deltaXPixels * deltaXPixels) + (deltaZPixels * deltaZPixels));
@@ -1276,7 +1276,7 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
     POS    pos;
     POS    testPos;
     POS    contact;
-    Sint16 angleOffsets[22];
+    Sint16 slideHeadings[22];
     Sint32 collision;
     Sint16 heading;
     Sint32 angle;
@@ -1315,12 +1315,15 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
         collision = 0;
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
         syVectorAddPolarOffset(toFIXED(8), (Uint16)angle, &pos);
+        // With debug mode on, holding L hovers through walls and actors.
         if (DebugMode != 0 && (PerWork.data & KEY_L))
         {
             heading = angle;
         }
         else
         {
+            // The way pressed is open when the point 8 pixels ahead and those turned a little and
+            // 45 degrees either side are all clear.
             if (fdMapGridCheckCollisionAbove(actor, &pos) == 0)
             {
                 SET_POSITION(&testPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -1347,17 +1350,19 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
                     }
                 }
             }
-            direction                    = angle;
-            headingCount                 = 0;
-            angleOffsets[headingCount++] = direction + FIELD_PROBE_ANGLE;
-            angleOffsets[headingCount++] = direction - FIELD_PROBE_ANGLE;
-            angleOffsets[headingCount++] = direction + DEGtoANG(45);
-            angleOffsets[headingCount++] = direction - DEGtoANG(45);
-            angleOffsets[headingCount++] = direction + FIELD_PROBE_ANGLE * 3;
-            angleOffsets[headingCount++] = direction - FIELD_PROBE_ANGLE * 3;
+            // Blocked: try headings turned ever further either side, so the leader slides along
+            // the wall; with none open the leader stays put.
+            direction                     = angle;
+            headingCount                  = 0;
+            slideHeadings[headingCount++] = direction + FIELD_PROBE_ANGLE;
+            slideHeadings[headingCount++] = direction - FIELD_PROBE_ANGLE;
+            slideHeadings[headingCount++] = direction + DEGtoANG(45);
+            slideHeadings[headingCount++] = direction - DEGtoANG(45);
+            slideHeadings[headingCount++] = direction + FIELD_PROBE_ANGLE * 3;
+            slideHeadings[headingCount++] = direction - FIELD_PROBE_ANGLE * 3;
             for (angleIndex = 0; angleIndex < headingCount; angleIndex++)
             {
-                heading = angleOffsets[angleIndex];
+                heading = slideHeadings[angleIndex];
                 SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
                 syVectorAddPolarOffset(toFIXED(8), (Uint16)heading, &pos);
                 if (fdMapGridCheckCollisionAbove(actor, &pos) != 0)

@@ -195,24 +195,20 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
     return width;
 }
 
-// German, Spanish, French, and Italian count ten pixels for every character up to
-// TEXT_LAST_FONT_CODE but the space, and nothing for those above it.
-#if WIDE_STRING_FIXED_WIDTH
-#    define WIDE_WIDTH_FIXED 1
-#endif
-
 // Glyph n in the font.
 #define FONT_GLYPH(n) ((const GLYPH *)((n) * sizeof(GLYPH) + (const Uint8 *)FontGlyphs))
 
 // Measures a string of 16-bit character codes in pixels: a space takes four, a character up to
 // TEXT_LAST_FONT_CODE its glyph's width (TEXT_MARK_VOICED and TEXT_MARK_SEMIVOICED nothing) and a
-// code above it KANJI_WIDTH; see WIDE_WIDTH_FIXED for the four editions that count otherwise.
+// code above it KANJI_WIDTH. German, Spanish, French and Italian (WIDE_STRING_FIXED_WIDTH) count
+// ten pixels for every character up to TEXT_LAST_FONT_CODE but the space, and nothing for those
+// above.
 Sint32 mnTextGetWideStringWidth(Uint16 *text)
 {
     Sint32  width;
     Uint16 *cursor;
     Uint32  code;
-#if !defined(WIDE_WIDTH_FIXED)
+#if !WIDE_STRING_FIXED_WIDTH
     Uint32 glyphIndex;
 #endif
 
@@ -227,7 +223,7 @@ Sint32 mnTextGetWideStringWidth(Uint16 *text)
         }
         else if (code <= TEXT_LAST_FONT_CODE)
         {
-#if defined(WIDE_WIDTH_FIXED)
+#if WIDE_STRING_FIXED_WIDTH
             width += 10;
 #else
             glyphIndex = code - TEXT_MARK_VOICED;
@@ -387,14 +383,14 @@ void mnTextDrawWideStringAtOffset(Uint16 *text, WINDOW *window, Sint32 x, Sint32
 UNUSED void
 mnTextDrawWideStringAsTiles(Uint16 *buf, const WINDOW *window, Sint32 offsetX, Sint32 offsetY)
 {
-    WIN_STATE *canvas = WINDOW_STATE;
+    WIN_STATE *state = WINDOW_STATE;
     Uint32     cell;
 
     if (buf == NULL)
     {
-        buf                                 = canvas->textBuf;
-        canvas->textBuf[canvas->textBufEnd] = 0;
-        canvas->textBufEnd                  = (canvas->textBufEnd + 1) & TEXT_BUFFER_MASK;
+        buf                               = state->textBuf;
+        state->textBuf[state->textBufEnd] = 0;
+        state->textBufEnd                 = (state->textBufEnd + 1) & TEXT_BUFFER_MASK;
     }
 
     cell = ((window->y + offsetY + 1) << 5) + (window->x + offsetX) + 1;
@@ -406,7 +402,7 @@ mnTextDrawWideStringAsTiles(Uint16 *buf, const WINDOW *window, Sint32 offsetX, S
 
         cell *= 2;
         dest  = (Sint32)WINDOW_TILEMAP_VRAM + cell;
-        src   = (Sint32)canvas->tilemap + cell;
+        src   = (Sint32)state->tilemap + cell;
 
         mnTextDrawStringAsTiles(buf, (Uint16 *)src, (Uint16 *)dest, offsetX & 7);
     }
@@ -562,5 +558,4 @@ Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
 #undef GLYPH_PIXEL
 #undef GLYPH_BUFFER_WIDTH
 #undef GLYPH_PAIR_SECOND
-#undef WIDE_WIDTH_FIXED
 #undef FONT_GLYPH

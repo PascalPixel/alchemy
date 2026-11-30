@@ -21,8 +21,9 @@ typedef enum SPIN_AXIS
 #define DJINNI_SPARK_DEPTH_FAR       634
 
 // Sparks swirl around a point that travels from the user to the anchor and gather into a Djinni,
-// which sways for 16 ticks and bursts into motes. packed is DJINNI_ENTRANCE's; the anchor's screen
-// point goes to screen and its world point to world.
+// which sways for 16 ticks and bursts into motes. packed is a DJINNI_ENTRANCE() value: the Djinni's
+// element, the side casting and the anchor; the anchor's screen point goes to screen and its world
+// point to world.
 void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
                                Uint32              packed,
                                Sint32             *screen,
@@ -205,6 +206,8 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
     {
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
+        // The long entrance fades its canvas out over its last eight ticks; the centre-brightening
+        // one lightens the battle background from tick 24.
         if (tick > 75)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(168 - tick * 2);
         if (anchor == DJINNI_ANCHOR_CENTRE_BRIGHTENING && tick > 23)
@@ -509,11 +512,8 @@ void btEffectRunChillBreath(BATTLE_EFFECT_PARM *args)
 // The particle buffer at the map cell buffer: flashes from 0, sparks from 100, the smoke trails
 // from 512, the falling-streak particles from 960.
 #define PROJECTILE_VOLLEY_PARTICLE_COUNT PARTICLE_POOL_COUNT
-// The first spark in PARTICLES.
 #define PROJECTILE_VOLLEY_FIRST_SPARK    100
-// The first trail in PARTICLES.
 #define PROJECTILE_VOLLEY_FIRST_TRAIL    512
-// The first streak in PARTICLES.
 #define PROJECTILE_VOLLEY_FIRST_STREAK   960
 #define PROJECTILE_VOLLEY_STREAKS                                                                  \
     (PROJECTILE_VOLLEY_PARTICLE_COUNT - PROJECTILE_VOLLEY_FIRST_STREAK)
@@ -547,7 +547,7 @@ typedef enum PROJECTILE_VOLLEY_COMET
 #define PROJECTILE_VOLLEY_STREAK_PICTURES 8192  // wind streaks
 #define PROJECTILE_VOLLEY_DJINNI_PICTURE  26048 // the small Mercury Djinni
 
-// comets: the top half of each
+// The comet's picture, its upper half, which is drawn again flipped for the lower.
 #define PROJECTILE_VOLLEY_COMET_PICTURES  4096
 // The hit flashes turned on their side, after the upright ones.
 #define PROJECTILE_VOLLEY_FLASH_TURNED                                                             \
@@ -932,12 +932,12 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // The prelude's small Mercury Djinni circles, then from tick 70 flies off upwards.
             if (args->prelude == 1)
             {
-                Sint32 djinnX = FIXEDtoINT(-sySin(tick * (TRIG_TURN / 32)) * 4) + screen.x / 2
-                              - SMALL_DJINNI_WIDTH / 2;
-                Sint32 djinnY = FIXEDtoINT(syCos(tick * (TRIG_TURN / 32)) * 2) + screen.y - 24;
+                Sint32 djinniX = FIXEDtoINT(-sySin(tick * (TRIG_TURN / 32)) * 4) + screen.x / 2
+                               - SMALL_DJINNI_WIDTH / 2;
+                Sint32 djinniY = FIXEDtoINT(syCos(tick * (TRIG_TURN / 32)) * 2) + screen.y - 24;
 
                 if (tick > 69)
-                    djinnY = djinnY - tick * 2 + 138;
+                    djinniY = djinniY - tick * 2 + 138;
                 if (args->side == EFFECT_SIDE_PARTY)
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
@@ -946,17 +946,18 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     EFFECT_LOAD_BLITTER(
                         HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
                 draw[1] = DRAW_ALTERNATE;
+                // Drawn twice over its first four ticks, it flashes in at twice its brightness.
                 if (tick <= 3)
                     draw[1](canvas,
                             state->sheet + PROJECTILE_VOLLEY_DJINNI_PICTURE,
-                            djinnX,
-                            djinnY,
+                            djinniX,
+                            djinniY,
                             SMALL_DJINNI_WIDTH,
                             SMALL_DJINNI_HEIGHT);
                 draw[1](canvas,
                         state->sheet + PROJECTILE_VOLLEY_DJINNI_PICTURE,
-                        djinnX,
-                        djinnY,
+                        djinniX,
+                        djinniY,
                         SMALL_DJINNI_WIDTH,
                         SMALL_DJINNI_HEIGHT);
                 syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
@@ -1428,7 +1429,6 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     if ((Uint32)p->variant <= 7)
                     {
                         Sint32 glint  = tick & 3;
-
                         Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
                         Sint32 radius = (syRandom() & 31) + 4;
                         Sint32 glintX = FIXED_INTEGER_PART(p->x)

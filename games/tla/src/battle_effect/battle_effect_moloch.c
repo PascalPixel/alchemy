@@ -1,45 +1,54 @@
-// The Moloch and Iris summons, and the diagonal canvas line Iris's light bars are drawn with. Part
-// of battle_effect.c.
+// The Moloch and Iris summons: Moloch's snowstorm and frosty breath, and Iris's opening, petals,
+// drops, pillars and fountain of light, with the diagonal canvas line her light bars are drawn
+// with. Part of battle_effect.c.
 
 struct RENDER_MODEL;
 
 extern const MODEL_VERTEX IrisPillarVertices[6];
 
 // Moloch's ticks, and the tick A or B skips to.
-#define MOLOCH_TICKS           296
-#define MOLOCH_SKIP_TO         232
-// The motes, in the map cell buffer; the flame columns, four pixels apart from MOLOCH_FLAME_LEFT
-// (MOLOCH_FLAMES_SET_UP are set up, the first MOLOCH_FLAMES drawn); the embers, from
-// state->particles[MOLOCH_FIRST_EMBER]; and the summoned sprites.
-#define MOLOCH_MOTES           256
-#define MOLOCH_FLAMES          12
-#define MOLOCH_FLAMES_SET_UP   16
-#define MOLOCH_FLAME_LEFT      44
-#define MOLOCH_FIRST_EMBER     24
-#define MOLOCH_EMBERS          16
-#define MOLOCH_SPRITES         12
-// A flame or ember lives four ticks on each of FlashBurstSheet's six pictures; the ring texture
-// follows them.
-#define MOLOCH_FLAME_LIFE      (6 * 4)
-#define MOLOCH_RING_TEXTURE    (6 * PICTURE_BYTES(FLASH_BURST))
-// The motes fall to the ground here; each falls a quarter pixel a tick for every pixel of its size.
-#define MOLOCH_GROUND_Y        114
-// At this tick the flame columns part and the rings start to spread.
-#define MOLOCH_SPREAD_TICK     136
+#define MOLOCH_TICKS             296
+#define MOLOCH_SKIP_TO           232
+// The snowflakes, in the map cell buffer; the snow cloud, billows rising in columns four pixels
+// apart from MOLOCH_BILLOW_LEFT (MOLOCH_BILLOWS_SET_UP are set up, the first MOLOCH_BILLOWS drawn);
+// the puffs of Moloch's frosty breath, from state->particles[MOLOCH_FIRST_BREATH_PUFF]; and
+// Moloch's own sprites.
+#define MOLOCH_SNOWFLAKES        256
+#define MOLOCH_BILLOWS           12
+#define MOLOCH_BILLOWS_SET_UP    16
+#define MOLOCH_BILLOW_LEFT       44
+#define MOLOCH_FIRST_BREATH_PUFF 24
+#define MOLOCH_BREATH_PUFFS      16
+#define MOLOCH_SPRITES           12
+// A billow or a puff of breath lives four ticks on each of FlashBurstSheet's six pictures; the
+// rings' texture follows them.
+#define MOLOCH_PUFF_LIFE         (6 * 4)
+#define MOLOCH_RING_TEXTURE      (6 * PICTURE_BYTES(FLASH_BURST))
+// The snowflakes land here; each falls a quarter pixel a tick for every pixel of its size.
+#define MOLOCH_GROUND_Y          114
+// At this tick the snow cloud parts on Moloch and the rings start to spread.
+#define MOLOCH_SPREAD_TICK       136
 // How far the rings lean back.
-#define MOLOCH_RING_TILT       3000
-// The level the canvas is cleared to each tick as the screen brightens to white, before its last
-// two ticks at the brightest.
-#define MOLOCH_WHITENING_LEVEL 16
+#define MOLOCH_RING_TILT         3000
+// The level the canvas is cleared to each tick as the screen whitens, before its last two ticks at
+// the brightest.
+#define MOLOCH_WHITENING_LEVEL   16
 
-// Moloch. A shower of 256 motes drifts down the screen and, from tick 91, gathers toward the
-// middle; from tick 97 flames rise in twelve columns and from tick 136 four textured rings spread
-// out from the summoned objects. At ticks 212 to 268 the targets are struck in turn, and the scene
-// closes with a glow of the whole palette. A or B skips to tick 232.
+// How a billow of the snow cloud is drawn (its velocityZ): over the canvas keeping the brighter
+// level, then while the cloud thickens added to it, and at last no more.
+typedef enum MOLOCH_BILLOW_DRAW
+{
+    MOLOCH_BILLOW_BRIGHTER,
+    MOLOCH_BILLOW_ADDED,
+    MOLOCH_BILLOW_DONE
+} MOLOCH_BILLOW_DRAW;
+
+// Snow falls over the battle and, from tick 91, drifts toward the middle; from tick 97 a white
+// cloud of snow billows up, and at tick 136 it parts on Moloch, a great white horned beast, as
+// rings spread out about it. From tick 201 it breathes frost to the left, the foes are struck in
+// turn from tick 212, and the screen whitens before the battle returns. A or B skips to tick 232.
 //
-// The state's particles 0-11 are the flames (velocityZ picks the blitter, 2 retires the column),
-// particles 24-39 the embers of the closing glow; the map cell buffer holds the motes (variant
-// counts down the ticks before a mote appears, 0 is a live mote).
+// Abilities: Moloch.
 void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
 {
     DRAW_RECTANGLE       draw[2];
@@ -47,9 +56,9 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
     void                *canvas;
     BATTLE_EFFECT_STATE *state;
     Uint8               *graphics;
-    PARTICLE            *mote;
-    PARTICLE            *flame;
-    PARTICLE            *motes;
+    PARTICLE            *flake;
+    PARTICLE            *puff;
+    PARTICLE            *flakes;
     RENDER_MODEL        *model;
     void                *projected;
     Sint32               i;
@@ -90,198 +99,198 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
             {
                 EFFECT_FREE_PARTICLES(i, state->particles, 64);
 
-                // The motes start along the top, each after its own delay.
-                motes = MapGridMetatileBuffer;
-                for (i = 0; i != MOLOCH_MOTES; i++)
+                // The snowflakes start along the top, each after its own delay.
+                flakes = MapGridMetatileBuffer;
+                for (i = 0; i != MOLOCH_SNOWFLAKES; i++)
                 {
-                    mote = &motes[i];
+                    flake = &flakes[i];
                     syRandom(); // a number drawn and not used
-                    mote->variant   = i;
-                    mote->x         = toFIXED((syRandom() & 255) - 64);
-                    mote->y         = 0;
-                    mote->velocityX = 0;
-                    mote->velocityY = 0;
+                    flake->variant   = i;
+                    flake->x         = toFIXED((syRandom() & 255) - 64);
+                    flake->y         = 0;
+                    flake->velocityX = 0;
+                    flake->velocityY = 0;
                 }
 
-                // The flame columns rise from y = 72.
-                for (i = 0; i != MOLOCH_FLAMES_SET_UP; i++)
+                // The snow cloud's billows rise from y = 72.
+                for (i = 0; i != MOLOCH_BILLOWS_SET_UP; i++)
                 {
-                    flame            = &state->particles[i];
-                    flame->x         = INTtoFIXED(i * 3 + i + MOLOCH_FLAME_LEFT);
-                    flame->y         = toFIXED(72);
-                    flame->velocityX = 0;
-                    flame->velocityY = INTtoFIXED(-((syRandom() & 3) + 2));
-                    flame->velocityZ = 0;
-                    flame->variant   = -i - (syRandom() & 15);
+                    puff            = &state->particles[i];
+                    puff->x         = INTtoFIXED(i * 3 + i + MOLOCH_BILLOW_LEFT);
+                    puff->y         = toFIXED(72);
+                    puff->velocityX = 0;
+                    puff->velocityY = INTtoFIXED(-((syRandom() & 3) + 2));
+                    puff->velocityZ = MOLOCH_BILLOW_BRIGHTER;
+                    puff->variant   = -i - (syRandom() & 15);
                 }
 
-                // The embers of the closing glow start at (54, 56).
-                for (i = 0; i != MOLOCH_EMBERS; i++)
+                // Moloch's breath leaves its mouth at (54, 56).
+                for (i = 0; i != MOLOCH_BREATH_PUFFS; i++)
                 {
-                    flame            = &state->particles[MOLOCH_FIRST_EMBER + i];
-                    flame->x         = toFIXED(54);
-                    flame->y         = toFIXED(56);
-                    flame->variant   = i * -2;
-                    flame->velocityX = -(toFIXED(syRandom() & 3) + toFIXED(2));
-                    flame->velocityY = -(syRandom() & 3) << 15;
+                    puff            = &state->particles[MOLOCH_FIRST_BREATH_PUFF + i];
+                    puff->x         = toFIXED(54);
+                    puff->y         = toFIXED(56);
+                    puff->variant   = i * -2;
+                    puff->velocityX = -(toFIXED(syRandom() & 3) + toFIXED(2));
+                    puff->velocityY = -(syRandom() & 3) << 15;
                 }
             }
 
             if (tick <= 271)
             {
-                motes = MapGridMetatileBuffer;
-                for (i = 0; i != MOLOCH_MOTES; i++)
+                flakes = MapGridMetatileBuffer;
+                for (i = 0; i != MOLOCH_SNOWFLAKES; i++)
                 {
-                    mote = &motes[i];
-                    if (mote->variant == 0)
+                    flake = &flakes[i];
+                    if (flake->variant == 0)
                     {
                         Sint32 size = MolochMoteSizes[i & 7];
 
                         draw[0](canvas,
                                 graphics + BattleEffectMotePictures[size - 1],
-                                FIXED_INTEGER_PART(mote->x) - (size >> 1),
-                                FIXED_INTEGER_PART(mote->y) - size,
+                                FIXED_INTEGER_PART(flake->x) - (size >> 1),
+                                FIXED_INTEGER_PART(flake->y) - size,
                                 size,
                                 size * 2);
 
-                        // Ticks 91-119: motes still at rest head for a random point of the middle,
-                        // timed to arrive as they reach the ground.
-                        if ((Uint32)(tick - 91) <= 28 && mote->velocityX == 0
-                            && FIXED_INTEGER_PART(mote->y) < MOLOCH_GROUND_Y)
+                        // Ticks 91-119: flakes still falling straight head for a random point of
+                        // the middle, timed to arrive as they reach the ground.
+                        if ((Uint32)(tick - 91) <= 28 && flake->velocityX == 0
+                            && FIXED_INTEGER_PART(flake->y) < MOLOCH_GROUND_Y)
                         {
                             Sint32 dx;
 
-                            mote->velocityX = toFIXED(syRandom() & 63) + toFIXED(56);
-                            dx              = mote->velocityX - mote->x;
-                            mote->velocityX = dx
-                                            / ((toFIXED(MOLOCH_GROUND_Y) - mote->y)
-                                               / (size * (toFIXED(1) / 4)));
+                            flake->velocityX = toFIXED(syRandom() & 63) + toFIXED(56);
+                            dx               = flake->velocityX - flake->x;
+                            flake->velocityX = dx
+                                             / ((toFIXED(MOLOCH_GROUND_Y) - flake->y)
+                                                / (size * (toFIXED(1) / 4)));
                         }
 
                         // Ticks 142-161: they swirl about the centre line.
                         if ((Uint32)(tick - 142) <= 19)
                         {
-                            FIXED distance = mote->x - toFIXED(96);
+                            FIXED distance = flake->x - toFIXED(96);
                             FIXED pull;
 
                             if (distance < 0)
                                 distance = -distance;
-                            pull = (mote->y / 2 - distance + (Sint32)toFIXED(syRandom() & 31)
+                            pull = (flake->y / 2 - distance + (Sint32)toFIXED(syRandom() & 31)
                                     + toFIXED(96))
                                  / 32;
-                            if (mote->x < toFIXED(96) && pull > 0)
+                            if (flake->x < toFIXED(96) && pull > 0)
                                 pull = -pull;
-                            if (mote->x > toFIXED(96) && pull < 0)
+                            if (flake->x > toFIXED(96) && pull < 0)
                                 pull = -pull;
-                            mote->velocityX += pull / 8;
+                            flake->velocityX += pull / 8;
                         }
 
-                        mote->x += mote->velocityX + sySin(mote->y >> 5) / 5;
-                        mote->y += mote->velocityY + size * (toFIXED(1) / 4);
-                        if (mote->y > toFIXED(MOLOCH_GROUND_Y))
+                        flake->x += flake->velocityX + sySin(flake->y >> 5) / 5;
+                        flake->y += flake->velocityY + size * (toFIXED(1) / 4);
+                        if (flake->y > toFIXED(MOLOCH_GROUND_Y))
                         {
                             if (tick > 215)
                             {
-                                // Late motes fly back in from the right.
-                                mote->variant   = 0;
-                                mote->x         = toFIXED(120);
-                                mote->y         = toFIXED((syRandom() & 127) - 32);
-                                mote->velocityX = toFIXED((syRandom() & 3) - 8);
-                                mote->velocityY = 0;
+                                // Late flakes blow back in from the right.
+                                flake->variant   = 0;
+                                flake->x         = toFIXED(120);
+                                flake->y         = toFIXED((syRandom() & 127) - 32);
+                                flake->velocityX = toFIXED((syRandom() & 3) - 8);
+                                flake->velocityY = 0;
                             }
                             else
                             {
-                                mote->variant   = syRandom() & 255;
-                                mote->x         = toFIXED((syRandom() & 255) - 64);
-                                mote->y         = -toFIXED(8);
-                                mote->velocityX = 0;
-                                mote->velocityY = 0;
+                                flake->variant   = syRandom() & 255;
+                                flake->x         = toFIXED((syRandom() & 255) - 64);
+                                flake->y         = -toFIXED(8);
+                                flake->velocityX = 0;
+                                flake->velocityY = 0;
                             }
                         }
                     }
                     else
                     {
-                        mote->variant--;
+                        flake->variant--;
                     }
 
-                    // Ticks 217-245: the wind turns.
+                    // Ticks 217-245: the wind turns, blowing the snow down and to the left.
                     if ((Uint32)(tick - 217) <= 28)
                     {
-                        mote->velocityX -= toFIXED(1) / 8;
-                        mote->velocityY += toFIXED(1) / 8;
+                        flake->velocityX -= toFIXED(1) / 8;
+                        flake->velocityY += toFIXED(1) / 8;
                     }
                 }
             }
 
-            // Ticks 91-255: the flame columns, a 32x64 cell for every four ticks.
+            // Ticks 91-255: the snow cloud, each billow a picture for every four ticks of its life.
             if ((Uint32)(tick - 91) <= 164)
             {
-                for (i = 0; i != MOLOCH_FLAMES; i++)
+                for (i = 0; i != MOLOCH_BILLOWS; i++)
                 {
-                    flame = &state->particles[i];
-                    if (flame->velocityZ != 2)
+                    puff = &state->particles[i];
+                    if (puff->velocityZ != MOLOCH_BILLOW_DONE)
                     {
-                        if ((Uint32)flame->variant < MOLOCH_FLAME_LIFE)
+                        if ((Uint32)puff->variant < MOLOCH_PUFF_LIFE)
                         {
-                            draw[flame->velocityZ](
+                            draw[puff->velocityZ](
                                 canvas,
-                                state->sheet + (flame->variant >> 2) * PICTURE_BYTES(FLASH_BURST),
-                                FIXED_INTEGER_PART(flame->x),
-                                FIXED_INTEGER_PART(flame->y),
+                                state->sheet + (puff->variant >> 2) * PICTURE_BYTES(FLASH_BURST),
+                                FIXED_INTEGER_PART(puff->x),
+                                FIXED_INTEGER_PART(puff->y),
                                 FLASH_BURST_WIDTH,
                                 FLASH_BURST_HEIGHT);
-                            flame->x += flame->velocityX;
-                            flame->y += flame->velocityY;
+                            puff->x += puff->velocityX;
+                            puff->y += puff->velocityY;
                         }
-                        if (++flame->variant == MOLOCH_FLAME_LIFE)
+                        if (++puff->variant == MOLOCH_PUFF_LIFE)
                         {
-                            flame->x         = INTtoFIXED(i * 3 + i + MOLOCH_FLAME_LEFT);
-                            flame->y         = toFIXED(72);
-                            flame->variant   = 0;
-                            flame->velocityY = INTtoFIXED(-((syRandom() & 3) + 2));
-                            flame->velocityZ = 0;
+                            puff->x         = INTtoFIXED(i * 3 + i + MOLOCH_BILLOW_LEFT);
+                            puff->y         = toFIXED(72);
+                            puff->variant   = 0;
+                            puff->velocityY = INTtoFIXED(-((syRandom() & 3) + 2));
+                            puff->velocityZ = MOLOCH_BILLOW_BRIGHTER;
                             if ((Uint32)(tick - 97) <= 42)
-                                flame->velocityZ = 1;
+                                puff->velocityZ = MOLOCH_BILLOW_ADDED;
                             else if (tick > 140)
-                                flame->velocityZ = 2;
+                                puff->velocityZ = MOLOCH_BILLOW_DONE;
                         }
                         if (tick == MOLOCH_SPREAD_TICK)
                         {
-                            if (flame->x < toFIXED(80))
-                                flame->velocityX -= toFIXED(4);
+                            if (puff->x < toFIXED(80))
+                                puff->velocityX -= toFIXED(4);
                             else
-                                flame->velocityX += toFIXED(4);
+                                puff->velocityX += toFIXED(4);
                         }
                     }
                 }
             }
 
-            // Ticks 201-271: the embers of the closing glow.
+            // Ticks 201-271: Moloch's frosty breath, blown out to the left.
             if ((Uint32)(tick - 200) <= 71)
             {
                 if (tick > 200)
                 {
-                    for (i = 0; i != MOLOCH_EMBERS; i++)
+                    for (i = 0; i != MOLOCH_BREATH_PUFFS; i++)
                     {
-                        flame = &state->particles[MOLOCH_FIRST_EMBER + i];
-                        if ((Uint32)flame->variant < MOLOCH_FLAME_LIFE)
+                        puff = &state->particles[MOLOCH_FIRST_BREATH_PUFF + i];
+                        if ((Uint32)puff->variant < MOLOCH_PUFF_LIFE)
                         {
                             draw[0](canvas,
                                     state->sheet
-                                        + (flame->variant >> 2) * PICTURE_BYTES(FLASH_BURST),
-                                    FIXED_INTEGER_PART(flame->x),
-                                    FIXED_INTEGER_PART(flame->y),
+                                        + (puff->variant >> 2) * PICTURE_BYTES(FLASH_BURST),
+                                    FIXED_INTEGER_PART(puff->x),
+                                    FIXED_INTEGER_PART(puff->y),
                                     FLASH_BURST_WIDTH,
                                     FLASH_BURST_HEIGHT);
-                            flame->x += flame->velocityX;
-                            flame->y += flame->velocityY;
+                            puff->x += puff->velocityX;
+                            puff->y += puff->velocityY;
                         }
-                        if (++flame->variant == MOLOCH_FLAME_LIFE)
+                        if (++puff->variant == MOLOCH_PUFF_LIFE)
                         {
-                            flame->x         = toFIXED(54);
-                            flame->y         = toFIXED(56);
-                            flame->velocityX = -(toFIXED(syRandom() & 3) + toFIXED(2));
-                            flame->variant   = 0;
+                            puff->x         = toFIXED(54);
+                            puff->y         = toFIXED(56);
+                            puff->velocityX = -(toFIXED(syRandom() & 3) + toFIXED(2));
+                            puff->variant   = 0;
                         }
                     }
                 }
@@ -365,8 +374,8 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
             if (tick == 232)
                 sySoundPlayStub(SE_CLATTER);
 
-            // Ticks 256-271 brighten the whole screen to white; at 272 the battle phase resumes and
-            // the canvas fades back.
+            // Ticks 256-271 brighten the whole screen to white; at 272 the damage shows and the
+            // canvas fades back.
             if (tick == 272)
             {
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -1188,7 +1197,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         {
             if (state->particles[i].variant != 0)
             {
-                Sint32 n      = state->particles[i].variant & IRIS_MOTE_SIZE;
+                Sint32 size   = state->particles[i].variant & IRIS_MOTE_SIZE;
                 Sint32 px     = FIXEDtoINT(state->particles[i].x);
                 Sint32 py     = FIXEDtoINT(state->particles[i].y);
                 Sint32 offset = 0;
@@ -1213,8 +1222,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 }
                 if (state->particles[i].variant & IRIS_MOTE_GLOWING)
                 {
-                    void         *verts = syHeapAllocateEWRAM(32);
-                    RENDER_MODEL *model = btRenderAllocateModelList(1);
+                    void         *vertices = syHeapAllocateEWRAM(32);
+                    RENDER_MODEL *model    = btRenderAllocateModelList(1);
                     Sint32        age;
 
                     offset = 0;
@@ -1236,22 +1245,22 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     model->kind                    = MODEL_TEXTURED_MAX;
                     model->texture                 = &texture;
                     model->mesh                    = IrisParticleMesh;
-                    model->vertices                = verts;
-                    btRenderTransformVertices(IrisParticleCorners, verts, 4);
+                    model->vertices                = vertices;
+                    btRenderTransformVertices(IrisParticleCorners, vertices, 4);
                     btRenderDrawModelList(model);
                     syHeapRelease(model);
-                    syHeapRelease(verts);
+                    syHeapRelease(vertices);
                     if (offset == (IRIS_GLOW_TEXTURES - 1) * IRIS_TEXTURE_BYTES)
                         state->particles[i].variant = 0;
                 }
                 else
                 {
                     draw[0](canvas,
-                            state->sheet + (BattleEffectMotePictures[n - 1] + offset),
-                            px - n / 2,
-                            py - n,
-                            n,
-                            n * 2);
+                            state->sheet + (BattleEffectMotePictures[size - 1] + offset),
+                            px - size / 2,
+                            py - size,
+                            size,
+                            size * 2);
                 }
                 state->particles[i].x += state->particles[i].velocityX;
                 state->particles[i].y += state->particles[i].velocityY;
@@ -1754,7 +1763,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // over the battle falls.
         if (IRIS_DURING(tick, IRIS_APPEAR_TICK + 3, IRIS_APPEAR_TICK + 41))
         {
-            Sint32 radius = tick - 170;
+            Sint32 radius = tick - (IRIS_APPEAR_TICK - 6);
 
             for (i = 0; i != IRIS_APPEAR_RING_POINTS; i++)
             {
@@ -1781,7 +1790,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
         }
         if (IRIS_DURING(tick, IRIS_APPEAR_TICK + 3, IRIS_APPEAR_TICK + 34))
-            REG_BLDALPHA = EFFECT_BLEND_CANVAS((210 - tick) >> 1);
+            REG_BLDALPHA = EFFECT_BLEND_CANVAS((IRIS_APPEAR_TICK + 34 - tick) >> 1);
 
         // The drops: the motes' fading sets, the drops' pictures and the spray's column.
         if (tick == IRIS_DROPS_TICK)
@@ -1885,13 +1894,13 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     {
                         for (i = 0; i != 6; i++)
                         {
-                            Sint32 s        = FindFreePetal();
+                            Sint32 slot        = FindFreePetal();
 
-                            petals->life[s] = 121 * IRIS_PETAL_TICK;
-                            petals->x[s]    = IRIS_SCREEN_X_FX(IrisSplashX[j]);
-                            petals->y[s]    = INTtoFIXED(IrisSplashY[j]) + toFIXED(32);
-                            petals->vx[s]   = ((syRandom() & 31) - 16) << 12;
-                            petals->vy[s]   = -(syRandom() & 31) << 12;
+                            petals->life[slot] = 121 * IRIS_PETAL_TICK;
+                            petals->x[slot]    = IRIS_SCREEN_X_FX(IrisSplashX[j]);
+                            petals->y[slot]    = INTtoFIXED(IrisSplashY[j]) + toFIXED(32);
+                            petals->vx[slot]   = ((syRandom() & 31) - 16) << 12;
+                            petals->vy[slot]   = -(syRandom() & 31) << 12;
                         }
                     }
                 }
@@ -1942,50 +1951,50 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         {
             if (tick > IRIS_PILLARS_TICK)
             {
-                Sint32 h = (tick - IRIS_PILLARS_TICK) << 3;
+                Sint32 rise = (tick - IRIS_PILLARS_TICK) << 3;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                btIrisDrawPillar(3, 34, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                btIrisDrawPillar(3, 34, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 5)
             {
                 FIVE_WIDTHS widths = IrisRisingPillarWidths;
-                Sint32      h      = (tick - (IRIS_PILLARS_TICK + 5)) << 3;
+                Sint32      rise   = (tick - (IRIS_PILLARS_TICK + 5)) << 3;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                btIrisDrawPillar(widths.widths[h >> 5], (h >> 5) * 2 + 94, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                btIrisDrawPillar(widths.widths[rise >> 5], (rise >> 5) * 2 + 94, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 10)
             {
                 SEVEN_WIDTHS widths = IrisWideningPillarWidths;
-                Sint32       h      = (tick - (IRIS_PILLARS_TICK + 10)) << 2;
-                Sint32       q;
+                Sint32       rise   = (tick - (IRIS_PILLARS_TICK + 10)) << 2;
+                Sint32       stage;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                q = h / IRIS_WIDENING_STEP;
-                btIrisDrawPillar(widths.widths[q], q + 12, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                stage = rise / IRIS_WIDENING_STEP;
+                btIrisDrawPillar(widths.widths[stage], stage + 12, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 12)
             {
                 SEVEN_WIDTHS widths = IrisNarrowingPillarWidths;
-                Sint32       h      = (tick - (IRIS_PILLARS_TICK + 12)) << 3;
-                Sint32       q;
+                Sint32       rise   = (tick - (IRIS_PILLARS_TICK + 12)) << 3;
+                Sint32       stage;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                q = h / IRIS_NARROWING_STEP;
-                btIrisDrawPillar(widths.widths[q], q * 2 + 70, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                stage = rise / IRIS_NARROWING_STEP;
+                btIrisDrawPillar(widths.widths[stage], stage * 2 + 70, rise);
             }
             if (tick > IRIS_PILLARS_TICK + 15)
             {
-                Sint32 h = (tick - (IRIS_PILLARS_TICK + 15)) << 2;
+                Sint32 rise = (tick - (IRIS_PILLARS_TICK + 15)) << 2;
 
-                if (h > CANVAS_SIZE - 1)
-                    h = CANVAS_SIZE - 1;
-                btIrisDrawPillar(14, (h >> 3) + 48, h);
+                if (rise > CANVAS_SIZE - 1)
+                    rise = CANVAS_SIZE - 1;
+                btIrisDrawPillar(14, (rise >> 3) + 48, rise);
             }
             if (tick == IRIS_PILLARS_END_TICK)
             {
@@ -2186,8 +2195,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             DrawMotes();
         if (IRIS_DURING(tick, IRIS_FOUNTAIN_TICK + 1, IRIS_FOUNTAIN_TICK + 195))
         {
-            void         *verts = syHeapAllocateEWRAM(80);
-            RENDER_MODEL *model = btRenderAllocateModelList(1);
+            void         *vertices = syHeapAllocateEWRAM(80);
+            RENDER_MODEL *model    = btRenderAllocateModelList(1);
             Sint32        scroll;
             FOUR_SPANS    leftSpans;
             FOUR_SPANS    rightSpans;
@@ -2197,7 +2206,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             syUnitMatrixCurrent();
             model->kind     = MODEL_TEXTURED_MAX;
             model->mesh     = IrisStripMesh;
-            model->vertices = verts;
+            model->vertices = vertices;
             if (tick <= IRIS_STRIPS_END_TICK)
             {
                 scroll = 2 * IRIS_TEXTURE_BYTES;
@@ -2210,26 +2219,26 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 texture.pixels = state->sheet + IRIS_TEXTURES + scroll;
                 if (!(tick & 7))
                 {
-                    Sint32 s;
+                    Sint32 slot;
 
                     leftSpans = IrisLeftStripSpans;
-                    s         = FindFreePetal();
+                    slot      = FindFreePetal();
 
-                    if (s != -1)
+                    if (slot != -1)
                     {
-                        Sint32 r        = syRandom() & 127;
+                        Sint32 r           = syRandom() & 127;
 
-                        petals->life[s] = -124 * IRIS_PETAL_TICK;
-                        petals->x[s]    = (leftSpans.spans[(r + 1) >> 5].left
-                                        + syRandom() % leftSpans.spans[(r + 1) >> 5].width)
-                                    << 16;
-                        petals->y[s]  = INTtoFIXED(r) + toFIXED(16);
-                        petals->vx[s] = (syRandom() & 15) * 3 << 11;
-                        petals->vy[s] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
+                        petals->life[slot] = -124 * IRIS_PETAL_TICK;
+                        petals->x[slot]    = (leftSpans.spans[(r + 1) >> 5].left
+                                           + syRandom() % leftSpans.spans[(r + 1) >> 5].width)
+                                       << 16;
+                        petals->y[slot]  = INTtoFIXED(r) + toFIXED(16);
+                        petals->vx[slot] = (syRandom() & 15) * 3 << 11;
+                        petals->vy[slot] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
                     }
                 }
                 model->texture = &texture;
-                btRenderTransformVertices(IrisLeftStripCorners, verts, 10);
+                btRenderTransformVertices(IrisLeftStripCorners, vertices, 10);
                 btRenderDrawModelList(model);
             }
             if (tick <= IRIS_STRIPS_END_TICK)
@@ -2244,48 +2253,48 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 texture.pixels = state->sheet + IRIS_TEXTURES + scroll;
                 if (!(tick & 7) && tick <= IRIS_RIGHT_STRIP_PETALS_END_TICK)
                 {
-                    Sint32 s;
+                    Sint32 slot;
 
                     rightSpans = IrisRightStripSpans;
-                    s          = FindFreePetal();
+                    slot       = FindFreePetal();
 
-                    if (s != -1)
+                    if (slot != -1)
                     {
-                        Sint32 r        = syRandom() & 127;
+                        Sint32 r           = syRandom() & 127;
 
-                        petals->life[s] = -124 * IRIS_PETAL_TICK;
-                        petals->x[s]    = (rightSpans.spans[(r + 1) >> 5].left
-                                        + syRandom() % rightSpans.spans[(r + 1) >> 5].width)
-                                    << 16;
-                        petals->y[s]  = INTtoFIXED(r) + toFIXED(16);
-                        petals->vx[s] = (syRandom() & 15) * 3 << 11;
-                        petals->vy[s] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
+                        petals->life[slot] = -124 * IRIS_PETAL_TICK;
+                        petals->x[slot]    = (rightSpans.spans[(r + 1) >> 5].left
+                                           + syRandom() % rightSpans.spans[(r + 1) >> 5].width)
+                                       << 16;
+                        petals->y[slot]  = INTtoFIXED(r) + toFIXED(16);
+                        petals->vx[slot] = (syRandom() & 15) * 3 << 11;
+                        petals->vy[slot] = -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
                     }
                 }
                 if (!(tick & 3))
                 {
-                    Sint32 n = FindFreeMote();
+                    Sint32 slot = FindFreeMote();
 
-                    if (n != -1)
+                    if (slot != -1)
                     {
-                        state->particles[n].x = toFIXED(32);
+                        state->particles[slot].x = toFIXED(32);
                         if (tick <= IRIS_WIDE_MOTES_END_TICK)
-                            state->particles[n].x += INTtoFIXED(syRandom() & 63);
+                            state->particles[slot].x += INTtoFIXED(syRandom() & 63);
                         else
-                            state->particles[n].x += INTtoFIXED(syRandom() & motesMask);
-                        state->particles[n].y         = toFIXED(127);
-                        state->particles[n].velocityX = (syRandom() & 15) << 12;
-                        state->particles[n].velocityY =
+                            state->particles[slot].x += INTtoFIXED(syRandom() & motesMask);
+                        state->particles[slot].y         = toFIXED(127);
+                        state->particles[slot].velocityX = (syRandom() & 15) << 12;
+                        state->particles[slot].velocityY =
                             -toFIXED(1) / 2 - ((syRandom() & 31) * 7 << 11);
-                        state->particles[n].variant = (syRandom() & 3) + 1;
+                        state->particles[slot].variant = (syRandom() & 3) + 1;
                     }
                 }
                 model->texture = &texture;
-                btRenderTransformVertices(IrisRightStripCorners, verts, 10);
+                btRenderTransformVertices(IrisRightStripCorners, vertices, 10);
                 btRenderDrawModelList(model);
             }
             syHeapRelease(model);
-            syHeapRelease(verts);
+            syHeapRelease(vertices);
         }
 
         // The five light bars, each from its own tick: the corner's, then an inner and an outer
@@ -2488,11 +2497,11 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // The cone of light, stretching out to its full length over 64 ticks.
         if (tick >= IRIS_CONE_TICK)
         {
-            void         *verts = syHeapAllocateEWRAM(64);
-            RENDER_MODEL *model = btRenderAllocateModelList(1);
+            void         *vertices = syHeapAllocateEWRAM(64);
+            RENDER_MODEL *model    = btRenderAllocateModelList(1);
             FIXED         place[3];
             Sint32        grow[3];
-            Sint32        s;
+            Sint32        slot;
 
             coneTexture.logWidth  = 5;
             coneTexture.logHeight = 5;
@@ -2512,49 +2521,49 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             model->kind     = MODEL_TEXTURED_MAX;
             model->mesh     = IrisConeMesh;
             model->texture  = &coneTexture;
-            model->vertices = verts;
-            btRenderTransformVertices(IrisConeCorners, verts, 8);
+            model->vertices = vertices;
+            btRenderTransformVertices(IrisConeCorners, vertices, 8);
             btRenderDrawModelList(model);
             syHeapRelease(model);
-            syHeapRelease(verts);
-            s = FindFreePetal();
-            if (s != -1)
+            syHeapRelease(vertices);
+            slot = FindFreePetal();
+            if (slot != -1)
             {
-                petals->life[s] = (syRandom() & 15) << 15;
-                petals->x[s]    = toFIXED(239);
-                petals->y[s]    = toFIXED(syRandom() & 255);
-                petals->vx[s]   = -(syRandom() & 31) << 12;
-                petals->vy[s]   = ((syRandom() & 31) - 16) << 12;
+                petals->life[slot] = (syRandom() & 15) << 15;
+                petals->x[slot]    = toFIXED(239);
+                petals->y[slot]    = toFIXED(syRandom() & 255);
+                petals->vx[slot]   = -(syRandom() & 31) << 12;
+                petals->vy[slot]   = ((syRandom() & 31) - 16) << 12;
             }
             // Every four ticks a mote flies out along the cone, one to two and a half pixels a
             // tick, and a glow drifts down and to the left.
             if (!(tick & 3))
             {
-                Sint32 n = FindFreeMote();
+                Sint32 slot = FindFreeMote();
 
-                if (n != -1)
+                if (slot != -1)
                 {
-                    Sint32 speed          = syRandom() & 3;
+                    Sint32 speed             = syRandom() & 3;
 
-                    state->particles[n].x = toFIXED(96);
-                    state->particles[n].y = toFIXED(syRandom() & 7) + toFIXED(36);
-                    state->particles[n].z = tick;
-                    state->particles[n].velocityX =
+                    state->particles[slot].x = toFIXED(96);
+                    state->particles[slot].y = toFIXED(syRandom() & 7) + toFIXED(36);
+                    state->particles[slot].z = tick;
+                    state->particles[slot].velocityX =
                         syMulFX(IRIS_HALF_PIXELS_FX(speed + 2), sySin(TRIG_TURN * 19 / 32));
-                    state->particles[n].velocityY =
+                    state->particles[slot].velocityY =
                         -syMulFX(IRIS_HALF_PIXELS_FX(speed + 2), syCos(TRIG_TURN * 19 / 32));
-                    state->particles[n].variant = (syRandom() & 3) | IRIS_MOTE_FADING;
+                    state->particles[slot].variant = (syRandom() & 3) | IRIS_MOTE_FADING;
                 }
-                n = FindFreeMote();
-                if (n != -1)
+                slot = FindFreeMote();
+                if (slot != -1)
                 {
-                    state->particles[n].x         = toFIXED(syRandom() & 31) + toFIXED(96);
-                    state->particles[n].y         = toFIXED(syRandom() & 31);
-                    state->particles[n].z         = tick;
-                    state->particles[n].velocityX = -((syRandom() & 15) << 13);
-                    state->particles[n].velocityY = (syRandom() & 15) << 14;
-                    state->particles[n].velocityZ = toFIXED(1) / 2;
-                    state->particles[n].variant =
+                    state->particles[slot].x         = toFIXED(syRandom() & 31) + toFIXED(96);
+                    state->particles[slot].y         = toFIXED(syRandom() & 31);
+                    state->particles[slot].z         = tick;
+                    state->particles[slot].velocityX = -((syRandom() & 15) << 13);
+                    state->particles[slot].velocityY = (syRandom() & 15) << 14;
+                    state->particles[slot].velocityZ = toFIXED(1) / 2;
+                    state->particles[slot].variant =
                         ((syRandom() & 3) + 1) | IRIS_MOTE_GLOWING | IRIS_MOTE_FADING;
                 }
             }
@@ -2617,14 +2626,18 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
 #undef MOLOCH_TICKS
 #undef MOLOCH_SKIP_TO
-#undef MOLOCH_MOTES
-#undef MOLOCH_FLAMES
-#undef MOLOCH_FLAME_LEFT
-#undef MOLOCH_FIRST_EMBER
-#undef MOLOCH_EMBERS
+#undef MOLOCH_SNOWFLAKES
+#undef MOLOCH_BILLOWS
+#undef MOLOCH_BILLOWS_SET_UP
+#undef MOLOCH_BILLOW_LEFT
+#undef MOLOCH_FIRST_BREATH_PUFF
+#undef MOLOCH_BREATH_PUFFS
 #undef MOLOCH_SPRITES
-#undef MOLOCH_FLAME_LIFE
+#undef MOLOCH_PUFF_LIFE
 #undef MOLOCH_RING_TEXTURE
+#undef MOLOCH_GROUND_Y
+#undef MOLOCH_SPREAD_TICK
+#undef MOLOCH_RING_TILT
 #undef MOLOCH_WHITENING_LEVEL
 #undef IRIS_MOTE_FADES
 #undef IRIS_DROPS

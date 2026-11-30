@@ -16,6 +16,13 @@ enum
     SERIAL_TIMER_RELOAD           = 65536 - 13981
 };
 
+// The bits sySerialGetActiveTransfers returns.
+enum
+{
+    SERIAL_SENDING   = 1,
+    SERIAL_RECEIVING = 2
+};
+
 // A halfword in a record of its own, which sySerialStepBlockTransfer keeps its constant 1 in.
 typedef struct SERIAL_HALFWORD
 {
@@ -82,7 +89,7 @@ void sySerialEnableTransferTimer(void)
 {
     SERIAL_STATE *state = &SerialStateWork;
 
-    if (state->mode != 0)
+    if (state->mode != SERIAL_MODE_CHILD)
         state->transferEnabled = 1;
 }
 
@@ -96,7 +103,7 @@ void sySerialDisableTransfer(void)
     REG_IE                 &= (Uint16)~(INTR_FLAG_SERIAL | INTR_FLAG_TIMER3);
     REG_IME                 = 1;
     REG_SIOCNT16            = SIO_MULTI_MODE | SIO_115200_BPS;
-    // Timer 3 stopped, with its reload set
+    // Timer 3 stopped, with its reload set.
     REG_TM3CNT              = SERIAL_TIMER_RELOAD;
     REG_IF                  = INTR_FLAG_SERIAL | INTR_FLAG_TIMER3;
     state                   = &SerialStateWork;
@@ -279,11 +286,11 @@ void sySerialPrepareSendPacket(void *payload)
         packet->checksum = checksum;
     }
 
-    // Stop timer 3, rewind the send position and start the timer again
-    if (state->mode != 0)
+    // Stop timer 3, rewind the send position and start the timer again.
+    if (state->mode != SERIAL_MODE_CHILD)
         REG_TM3CNT_H = 0;
     state->sendIndex = -1;
-    if (state->mode != 0 && state->transferEnabled != 0)
+    if (state->mode != SERIAL_MODE_CHILD && state->transferEnabled != 0)
         REG_TM3CNT_H = TIMER_INTR_ENABLE | TIMER_ENABLE;
 }
 
@@ -328,7 +335,7 @@ Uint8 sySerialCollectReceivedPayloads(void *payload)
             SerialStateWork.currentMask |= 1 << i;
         }
         // Complementing a halfword spoils the sum, so a buffer that comes round again unchanged is
-        // never taken twice
+        // never taken twice.
         if ((Sint16)sum == -1)
             SerialStateWork.pendingBuf[i][1] = ~SerialStateWork.pendingBuf[i][1];
     }
@@ -344,7 +351,7 @@ void sySerialHandleTransferInterrupt(void)
     Sint32           channel;
 
     // The four consoles' halfwords, SIOMULTI0 to 3. UB: the Uint16 array is written through one
-    // doubleword store
+    // doubleword store.
 #if FIX_TYPE_PUNNING
     {
         volatile Uint16 *multi = (volatile Uint16 *)REG_SIODATA32;
@@ -359,7 +366,7 @@ void sySerialHandleTransferInterrupt(void)
 #endif
     sioControl                    = &REG_SIOCNT;
     // SIOCNT's error bit (SIO_ERROR): a packet heard while it is set is refused
-    // (SERIAL_CHANNEL_ERROR, below)
+    // (SERIAL_CHANNEL_ERROR, below).
     SerialStateWork.transferError = SIO_ERROR_OF(*sioControl);
 
     if (SerialStateWork.sendIndex == -1)
@@ -411,7 +418,7 @@ void sySerialHandleTransferInterrupt(void)
     }
 
     // The console that clocks the transfers starts the next one, and restarts timer 3 so its count
-    // reloads
+    // reloads.
     if (SerialStateWork.mode == SERIAL_MODE_CLOCKING)
     {
         REG_TM3CNT_H  = 0;
@@ -525,8 +532,8 @@ void sySerialWaitForTransfers(void)
     }
 }
 
-// Returns bit 0 while a send runs and bit 1 while a receive runs. The link battle and the Battle
-// Arena poll it between ticks.
+// Returns SERIAL_SENDING while a send runs and SERIAL_RECEIVING while a receive runs. The link
+// battle and the Battle Arena wait on it between ticks.
 Sint32 sySerialGetActiveTransfers(void)
 {
     Sint32 flags;
@@ -534,11 +541,11 @@ Sint32 sySerialGetActiveTransfers(void)
     flags = 0;
     if (SerialSendSource != 0)
     {
-        flags = 1;
+        flags = SERIAL_SENDING;
     }
     if (SerialReceiveDestination != 0)
     {
-        flags |= 2;
+        flags |= SERIAL_RECEIVING;
     }
     return flags;
 }
@@ -578,7 +585,7 @@ void sySerialStepBlockTransfer(void)
     one.value = 1;
     own       = &SerialTransfer;
     peer      = &SerialPeerPayloads[id];
-    // Both consoles must have been heard from this tick
+    // Both consoles must have been heard from this tick.
     if ((LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
         return;
     // Receiving advances only when the peer presents the expected block number. peerFlags is the
@@ -594,7 +601,7 @@ void sySerialStepBlockTransfer(void)
                 switch (peer->peerFlags)
                 {
                     case SERIAL_SEND_MORE:
-                        // A block with more to come: store it and move on
+                        // A block with more to come: store it and move on.
                         syDMAXCopy(peer->payload,
                                    (void *)SerialReceiveDestination,
                                    DMA_COPY_WORDS(SERIAL_BLOCK_BYTES / 4),
@@ -604,7 +611,7 @@ void sySerialStepBlockTransfer(void)
                         own->status               = (own->status + 1) | SERIAL_STATUS_RUNNING;
                         break;
                     case SERIAL_SEND_LAST:
-                        // The last block: store it and report the receive finished
+                        // The last block: store it and report the receive finished.
                         syDMAXCopy(peer->payload,
                                    (void *)SerialReceiveDestination,
                                    DMA_COPY_WORDS(SERIAL_BLOCK_BYTES / 4),
@@ -620,7 +627,7 @@ void sySerialStepBlockTransfer(void)
             else if (SerialBlockNumber & SERIAL_BLOCK_REWIND)
             {
                 // Out of step and already asked: bit 7 of active is the request to rewind to the
-                // block number in its low bits
+                // block number in its low bits.
                 if (own->active & SERIAL_BLOCK_REWIND)
                 {
                     own->active = one.value;
@@ -655,7 +662,7 @@ void sySerialStepBlockTransfer(void)
                 SerialBlockNumber -= gap;
                 SerialBlockNumber &= SERIAL_BLOCK_NUMBER_MASK;
             }
-            // Send the next block, marked as the last when it empties the size
+            // Send the next block, marked as the last when it empties the size.
             if (SerialSendSize != 0)
             {
                 syDMAXCopy((void *)SerialSendSource,
@@ -678,7 +685,7 @@ void sySerialStepBlockTransfer(void)
                 SerialBlockNumber = (SerialBlockNumber + 1) & SERIAL_BLOCK_NUMBER_MASK;
             }
         }
-        // The partner has stored the last block: the send is finished
+        // The partner has stored the last block: the send is finished.
         if (own->peerFlags == SERIAL_SEND_LAST && peer->flags == SERIAL_RECEIVE_DONE)
         {
             SerialSendSource = 0;
@@ -687,7 +694,7 @@ void sySerialStepBlockTransfer(void)
         }
     }
     // flags tells the partner this side is receiving or has received the last block; the receive
-    // ends once the partner has seen that
+    // ends once the partner has seen that.
     if (own->flags == SERIAL_RECEIVE_DONE)
     {
         if (peer->peerFlags != SERIAL_SEND_LAST)
@@ -719,8 +726,9 @@ void         sySerialTestDelay(void)
 // What B sends: the cartridge's bytes from 4 KB in, where A sends its first.
 #define LINK_TEST_SECOND_SOURCE (RomStart + 4096)
 
-// A link cable test left in the game: it shows a row of tiles, receives blocks into the map grid
-// metatile buffer and shows them as tiles, and sends a part of the ROM when A or B is held.
+// Unused: a link cable test nothing calls. It shows a row of tiles, receives the partner's blocks
+// into the map grid metatile buffer and shows them as those tiles, and sends a part of the
+// cartridge while A or B is held; Start stalls it a while.
 void sySerialTestRun(void)
 {
     Uint16 *tile;

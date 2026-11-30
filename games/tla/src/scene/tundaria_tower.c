@@ -289,21 +289,21 @@ extern ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[];
 extern ACTOR_PLACE TundariaTowerPillarsActorPlacements[];
 extern ACTOR_PLACE TundariaTowerBurstBroochActorPlacements[];
 
-const CUE         *scGetActorPlacements(void)
+const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_CENTER_PRONG)
-        return (const CUE *)TundariaTowerCenterProngActorPlacements;
+        return TundariaTowerCenterProngActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_BLACK_ICE)
-        return (const CUE *)TundariaTowerBlackIceActorPlacements;
+        return TundariaTowerBlackIceActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_REFLUX)
-        return (const CUE *)TundariaTowerRefluxActorPlacements;
+        return TundariaTowerRefluxActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_ICE_COLUMNS)
-        return (const CUE *)TundariaTowerIceColumnsActorPlacements;
+        return TundariaTowerIceColumnsActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLARS)
-        return (const CUE *)TundariaTowerPillarsActorPlacements;
+        return TundariaTowerPillarsActorPlacements;
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_BURST_BROOCH)
-        return (const CUE *)TundariaTowerBurstBroochActorPlacements;
-    return (const CUE *)TundariaTowerCenterProngActorPlacements;
+        return TundariaTowerBurstBroochActorPlacements;
+    return TundariaTowerCenterProngActorPlacements;
 }
 
 // Parch on the pool left of the first hall's middle way dries it, uncovering a green door in the
@@ -1231,7 +1231,7 @@ void scDustScatter(Sint32 spread)
 {
     ACTOR        *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
     FIELD_EFFECT *effect;
-    Uint32        sharedSprite = 0;
+    void         *sharedSprite = NULL;
     Uint32        i;
 
     for (i = 0; i <= 7; i++)
@@ -1279,12 +1279,12 @@ void scDustScatter(Sint32 spread)
 void scDustBurst(void)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32 sharedSprite;
+    void  *sharedSprite;
     Uint32 i;
 
     if (leader != NULL)
     {
-        sharedSprite = 0;
+        sharedSprite = NULL;
         for (i = 0; i <= DUST_RING_PUFFS; i++)
         {
             FIELD_EFFECT *effect = ((FIELD_EFFECT *)syImportActorCreate(
@@ -1606,7 +1606,8 @@ Uint32 SceneExits[] = {
 };
 
 ACTOR_PLACE TundariaTowerCenterProngActorPlacements[] = {
-    {SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_EAST, 2, 2},
+    {SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     1, 0, 0, FACING_EAST, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
 };
 
@@ -1615,34 +1616,46 @@ ACTOR_PLACE TundariaTowerBlackIceActorPlacements[] = {
 };
 
 ACTOR_PLACE TundariaTowerRefluxActorPlacements[] = {
-    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_REFLUX), 7, 424, 0, 536, FACING_WEST,
-                    TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_REFLUX), MOVEMENT_TYPE_CLEAR_COLLISION,
+                    424, 0, 536, FACING_WEST, TALK_FACING_PARTY, 0),
     {SCENE_TABLE_END},
 };
 
 // The ice columns wear the sheet of stakes and pillars (SPRITE_STAKE), whose last animation is the
 // ice pillar; scTundariaTowerSetUpIceColumns picks it.
 ACTOR_PLACE TundariaTowerIceColumnsActorPlacements[] = {
-    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     3, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     4, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE TundariaTowerPillarsActorPlacements[] = {
-    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 1, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STAKE, CONDITION_ALWAYS, 1, 3, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 4, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 5, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 6, 0, 0, FACING_SOUTH, 2, 2},
-    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 7, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     1, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STAKE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     3, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     4, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     5, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     6, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     7, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
 };
 
 ACTOR_PLACE TundariaTowerBurstBroochActorPlacements[] = {
-    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, 1, 2, 0, 0, FACING_SOUTH, 2, 2},
+    {SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+     2, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_AT_SCENE_POINT},
     {SCENE_TABLE_END},
 };
 

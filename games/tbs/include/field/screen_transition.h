@@ -57,7 +57,7 @@ extern const Sint32     RevealMarkerScript[];
 Bool                    fdIsRevealActive(struct ACTOR *interpreter);
 
 // Pixels: the width of WINDOW_TRANSITION_BARS' bar on each line, by progress.
-extern const Uint8      ScreenTransitionNoiseWidths[];
+extern const Uint8      ScreenTransitionBarWidths[];
 
 // Pixels: how far each line's edge of Reveal's rippling ellipse moves out.
 extern const Sint8      ScreenTransitionEdgeOffsets[];

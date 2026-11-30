@@ -113,7 +113,7 @@ const Sint32 RevealMarkerScript[] = {
 };
 
 // The width of the bars of WINDOW_TRANSITION_BARS, by progress.
-const Uint8 ScreenTransitionNoiseWidths[34] = {
+const Uint8 ScreenTransitionBarWidths[34] = {
     0, 1, 2, 2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 11, 13,
     16, 18, 22, 26, 30, 36, 43, 51, 60, 72, 85, 101, 120, 143, 170, 202, 240,
 };

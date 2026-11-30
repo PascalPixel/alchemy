@@ -52,7 +52,7 @@ extern Uint16           FieldEffectChannelCurveLight[];
 extern Uint16           FieldEffectChannelCurveContrast[];
 
 // The width of the bars of WINDOW_TRANSITION_BARS, by progress.
-extern const Uint8      ScreenTransitionNoiseWidths[];
+extern const Uint8      ScreenTransitionBarWidths[];
 // The wobble of the circle edge of WINDOW_TRANSITION_RIPPLE.
 extern const Sint8      ScreenTransitionEdgeOffsets[];
 // The window shape of each step of WINDOW_TRANSITION_SHAPE.

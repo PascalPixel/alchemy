@@ -1171,6 +1171,7 @@ static void scTolbiShipDeckConfrontCrewman(void)
     fdCameraWaitForMove();
     fdScriptWait(20);
     scTolbiShipDeckOpenCaptainsQuartersDoor();
+    // The open door drawn again, which the line above has already done this visit.
     fdMapGridCopyMetatilesTo(30, 108, 13, 108, 1, 2);
     fdScriptWait(10);
     fdActorSetPos(ACTOR_KALAY_CREWMAN, 216, 800);

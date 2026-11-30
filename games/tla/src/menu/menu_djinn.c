@@ -167,8 +167,8 @@ void   mnDjinnMenuBuildLists(DJINN_MENU_BACKDROP *backdrop);
         (menu)->selection[0] = column + found * DJINN_CURSOR_ROW_STRIDE;                           \
     } while (0)
 
-// The screen chooses an operation, optionally previews it, then commits it. The Broken Seal's steps
-// 1, 4 and 8, its trade's second choice, are gone.
+// The Djinn screen's steps: choose a Djinni and what to do with it, confirm the change on its
+// preview, then apply it. Steps 1, 4 and 8, The Broken Seal's second choice for a trade, are gone.
 typedef enum DJINN_MENU_STEP
 {
     // After a chooser: a negative result closes the screen, any other goes back to choosing a
@@ -191,7 +191,8 @@ typedef enum DJINN_MENU_STEP
 
 // The Djinn menu's screen loop, one step at a time: choose a Djinni, then what to do with it (set
 // it, put it on standby, give it or trade it), preview the change and apply it; L shows the party
-// member's status and Select the help. Returns -1 once the player leaves the menu.
+// member's status and Select the help. Returns -1 when B or Start leaves the Djinn list, and 0 when
+// Start closes the menu from any other screen.
 Sint32 mnDjinnMenuRunScreen(void)
 {
     // icon holds the cursor, then each arrow in turn.
@@ -424,21 +425,20 @@ Sint32 mnDjinnMenuRunScreen(void)
 
 #undef DJINN_RESELECT_PAIR_ENTRY
 
-// The BG palettes the Djinn screen adds, each made from the one after it, the palette a highlight
-// (mnWindowHighlightRect) swaps a cell's for: palette 4, the basic colours lightened for a
-// highlighted row, and DJINN_DIM_PALETTE, a copy of WINDOW_PALETTE (DJINN_WINDOW_COPY_PALETTE)
-// darkened DJINN_DIM_LEVELS colour levels, for the Djinn list behind the help and the column a
-// Djinni is taken from.
+// The Djinn screen's own BG palettes. DJINN_WINDOW_COPY_PALETTE keeps a copy of WINDOW_PALETTE,
+// and DJINN_DIM_PALETTE, before it, is that copy DJINN_DIM_LEVELS colour levels darker: the
+// greyed-out look of the Djinn list behind the help and of the column a Djinni is taken from.
 #define DJINN_WINDOW_COPY_PALETTE 7
 #define DJINN_DIM_PALETTE         6
 #define DJINN_DIM_LEVELS          12
 // The Djinn help's topics: Djinn, Set, Standby, Summon, Recovery, Class and Psynergy.
 #define DJINN_HELP_TOPICS         7
 
-// Writes copies of WINDOW_PALETTE, BASIC_COLORS_PALETTE and DJINN_WINDOW_COPY_PALETTE, each
-// brightnessDelta levels lighter in every channel (clamped to 0-31), into the palette before each:
-// HIGHLIGHT_PALETTE, palette 4 and DJINN_DIM_PALETTE, whose copy is DJINN_DIM_LEVELS darker
-// instead.
+// Makes the lighter and darker palettes the Djinn screen swaps a cell's palette for: each of
+// WINDOW_PALETTE and BASIC_COLORS_PALETTE, brightnessDelta levels lighter in every channel, into
+// the palette before it (HIGHLIGHT_PALETTE, for the chosen row, and palette 4), and
+// DJINN_WINDOW_COPY_PALETTE, DJINN_DIM_LEVELS darker, into DJINN_DIM_PALETTE. Channels stay within
+// 0 to 31.
 void mnDjinnMenuAdjustPalettes(Sint32 brightnessDelta)
 {
     Sint32 copyIndex;
@@ -884,7 +884,8 @@ Sint32 mnDjinnMenuShowHelp(void)
     mnTextDrawMessageAsTilesStub(msg, menu->helpWindow, 0, 0);
     msg++;
     mnTextDrawMessageAsTilesStub(msg, menu->helpWindow, 0, 16);
-    // "Select the items" and "Select:Djinni selection"
+    // While the help is open, the party member's window at the top left and the Djinn list are
+    // greyed out.
     mnWindowSetRectPalette(1, 1, 11, 3, DJINN_DIM_PALETTE);
     mnWindowSetInteriorRectPalette(menu->listWindow, 0, 0, 28, 10, DJINN_DIM_PALETTE);
     list         = mnWindowCreateStub(0, 9, 8, 10, 6);
@@ -1828,26 +1829,34 @@ Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
 // first losing it. Returns 1.
 Sint32 mnDjinnMenuDrawPairPreview(Sint32 mode, Sint32 pageIndex)
 {
-    Sint32            savedMode;
-    Uint8             partner;
-    Uint8             recipient;
     DJINN_MENU_STATE *menu;
 
     menu = RamHeapSlots->menuState;
     if (mode == DJINN_COMPARE_TRADE)
     {
-        savedMode = mode;
-        partner   = menu->pairMember[1];
+        mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
+                                   0,
+                                   0,
+                                   menu->pairMember[1],
+                                   1,
+                                   0,
+                                   DJINN_PREVIEW_TRADE,
+                                   pageIndex,
+                                   1);
         mnDjinnMenuDrawStatPreview(
-            (Sint32)menu->secondWindow, 0, 0, partner, 1, mode, DJINN_PREVIEW_TRADE, pageIndex, 1);
-        mnDjinnMenuDrawStatPreview(
-            menu->window, 0, 0, menu->pairMember[0], mode, 1, DJINN_PREVIEW_TRADE, pageIndex, mode);
+            menu->window, 0, 0, menu->pairMember[0], 0, 1, DJINN_PREVIEW_TRADE, pageIndex, 0);
     }
     else
     {
-        recipient = menu->shownMember[1];
-        mnDjinnMenuDrawStatPreview(
-            (Sint32)menu->secondWindow, 0, 0, recipient, 1, 0, DJINN_PREVIEW_ADD, pageIndex, 1);
+        mnDjinnMenuDrawStatPreview((Sint32)menu->secondWindow,
+                                   0,
+                                   0,
+                                   menu->shownMember[1],
+                                   1,
+                                   0,
+                                   DJINN_PREVIEW_ADD,
+                                   pageIndex,
+                                   1);
         mnDjinnMenuDrawStatPreview(
             menu->window, 0, 0, menu->shownMember[0], 0, 0, DJINN_PREVIEW_UNSET, pageIndex, 0);
     }
@@ -1930,8 +1939,8 @@ Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
                                   Sint32 page,
                                   Sint32 side)
 {
-    // The element whose set Djinn are counted first, always Venus.
-    Sint32            firstElement = 0;
+    // The element whose set Djinn are counted first.
+    Sint32            firstElement = ELEMENT_VENUS;
     // The unit's size, for the copy that puts it back at the end.
     Sint32            size;
     UNIT             *unit;
@@ -2114,6 +2123,7 @@ Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
         Sint8  row;
         Sint8  line;
 
+        // Six Psynergy a page, five when a line under them says what was gained or lost.
         rows  = 6 - (previewMode != DJINN_PREVIEW_NO_CHANGE);
         first = rows * (page - 1);
         count = mnPsynergyListDifference(

@@ -155,10 +155,10 @@ const CUE *scGetCues(void)
 // Runs the glow along the risen ship's hull, a colour at a time.
 static void scLemurianShipCycleGlow(void)
 {
-    Uint16 paletteIndex;
+    Uint16 firstColor;
 
-    paletteIndex = syMathDivideUnsigned(LemurianShipGlowStep, SHIP_GLOW_STEP_TICKS);
-    syDMAXCopy(&LemurianShipGlowColors[paletteIndex],
+    firstColor = syMathDivideUnsigned(LemurianShipGlowStep, SHIP_GLOW_STEP_TICKS);
+    syDMAXCopy(&LemurianShipGlowColors[firstColor],
                (void *)&BG_PLTT_COLOR(7, 4),
                DMA_COPY_HALFWORDS(SHIP_GLOW_COLORS),
                REG_DMA3);
@@ -606,7 +606,7 @@ typedef struct RIPPLE_SCROLL_STATE
 {
     Uint16 pages[2][960]; // per page: 160 lines of BG3 x, y; the rest unused
     Uint8  page;          // the page the HBlank DMA shows; the other is built
-    Uint8  mode;
+    Uint8  mode;          // scLineScrollInitWave's first argument, 0 here; nothing here reads it
     Uint16 phase;         // ticks built so far, added to BG3's y
     Uint8  unused[4];     // zeroed with the block; nothing reads or writes it
     FIXED  frequency[2];  // x, y: 16.16 sine entries per tick and per row

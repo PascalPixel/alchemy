@@ -66,6 +66,8 @@
 #include "scene/walk_into_leader.h"
 #include "text/msg_ids.h"
 
+// Each falling light's step, advanced three ticks in four: 0 to 4 as it falls, then on until it
+// starts again (STEP_FALLING_LIGHT).
 Uint16 SolSanctumLunaSolRoomsSecondLightTimer         BSS_DATA;
 Uint16 SolSanctumLunaSolRoomsThirdLightTimer BSS_DATA ALIGNED(4);
 Uint16 SolSanctumLunaSolRoomsFirstLightTimer BSS_DATA ALIGNED(4);
@@ -96,9 +98,8 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_ACTOR_ID
 // The rooms of Sol and Luna show SOL_SANCTUM_WARM_TINT, so a return after a battle keeps it.
 #define FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_WARM_TINTED FLAG_SCENE_TEMP(0x02)
 
-// Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
-// use the numbers for their own. Set once Isaac and Garet's arrival after the Wise One's rescue has
-// played.
+// Set once Isaac and Garet's arrival after the Wise One's rescue has played. An area flag, cleared
+// when the party enters another area.
 #define FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN        FLAG_AREA_TEMP(0x09)
 
 // The blue the room of Luna is bathed in.
@@ -1193,7 +1194,7 @@ static void scSolSanctumLunaSolRoomsDiscussFloorSymbolChangingToLuna(void)
 static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
 {
     ACTOR *actor;
-    Sint32 frame;
+    Sint32 tick;
     SPR   *sprite;
 
     if (gmFlagGet(FLAG_SOL_SANCTUM_FLOOR_SYMBOL_SEEN) != 0)
@@ -1272,22 +1273,22 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.3);
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
-        // Default: NULL until it is pointed at the leader's sprite below.
+        // DEAD: the sprite cleared before it is set below; the ROM keeps its store.
         sprite                = NULL;
         actor->motionFlags    = 0;
         sySoundPlay(SE_ASCEND);
         fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_BLINK);
         sprite        = actor->sprite;
-        frame         = 0;
+        tick          = 0;
         sprite->flags = 0;
         do
         {
             actor->y.fixed += toFIXED(1) / 5;
             sySynch(1);
-            frame++;
-        } while (frame != 120);
+            tick++;
+        } while (tick != 120);
         sySoundPlay(SE_WARP);
-        for (frame = 0; frame != 60; frame++)
+        for (tick = 0; tick != 60; tick++)
         {
             actor->y.fixed += toFIXED(1) / 10;
             sprite->scale  -= toFIXED(1) / 64;
@@ -1309,15 +1310,15 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         fdActorSetSpriteColorById(ACTOR_KRADEN, SPRITE_COLOR_BLINK);
         sprite        = actor->sprite;
         sprite->flags = 0;
-        frame         = 0;
+        tick          = 0;
         do
         {
             actor->y.fixed += toFIXED(1) / 5;
             sySynch(1);
-            frame++;
-        } while (frame != 120);
+            tick++;
+        } while (tick != 120);
         sySoundPlay(SE_WARP);
-        for (frame = 0; frame != 60; frame++)
+        for (tick = 0; tick != 60; tick++)
         {
             actor->y.fixed += toFIXED(1) / 10;
             sprite->scale  -= toFIXED(1) / 64;
@@ -1473,26 +1474,26 @@ Sint32 scInit(void)
             // floor: two metatiles of the four-by-two picture.
             if (gmFlagGet(FLAG_SOL_SANCTUM_NORTHWEST_SEAL_OPEN) != 0)
             {
-                fdMapGridCopyMetatilesTo(45, 28, 34, 10, 2, 1);
-                fdMapGridCopyMetatilesTo(45, 30, 16, 10, 2, 1);
+                fdMapGridCopyMetatilesTo(45, STATUE_LIGHTS_LIT_ROW, 34, 10, 2, 1);
+                fdMapGridCopyMetatilesTo(45, STATUE_LIGHTS_DARK_ROW, 16, 10, 2, 1);
                 anyLightLit = TRUE;
             }
             if (gmFlagGet(FLAG_SOL_SANCTUM_NORTHEAST_SEAL_OPEN) != 0)
             {
-                fdMapGridCopyMetatilesTo(47, 28, 36, 10, 2, 1);
-                fdMapGridCopyMetatilesTo(47, 30, 18, 10, 2, 1);
+                fdMapGridCopyMetatilesTo(47, STATUE_LIGHTS_LIT_ROW, 36, 10, 2, 1);
+                fdMapGridCopyMetatilesTo(47, STATUE_LIGHTS_DARK_ROW, 18, 10, 2, 1);
                 anyLightLit = TRUE;
             }
             if (gmFlagGet(FLAG_SOL_SANCTUM_SOUTHWEST_SEAL_OPEN) != 0)
             {
-                fdMapGridCopyMetatilesTo(45, 29, 34, 11, 2, 1);
-                fdMapGridCopyMetatilesTo(45, 31, 16, 11, 2, 1);
+                fdMapGridCopyMetatilesTo(45, STATUE_LIGHTS_LIT_ROW + 1, 34, 11, 2, 1);
+                fdMapGridCopyMetatilesTo(45, STATUE_LIGHTS_DARK_ROW + 1, 16, 11, 2, 1);
                 anyLightLit = TRUE;
             }
             if (gmFlagGet(FLAG_SOL_SANCTUM_SOUTHEAST_SEAL_OPEN) != 0)
             {
-                fdMapGridCopyMetatilesTo(47, 29, 36, 11, 2, 1);
-                fdMapGridCopyMetatilesTo(47, 31, 18, 11, 2, 1);
+                fdMapGridCopyMetatilesTo(47, STATUE_LIGHTS_LIT_ROW + 1, 36, 11, 2, 1);
+                fdMapGridCopyMetatilesTo(47, STATUE_LIGHTS_DARK_ROW + 1, 18, 11, 2, 1);
                 anyLightLit = TRUE;
             }
             // Once the trap has sprung or a quarter is lit, the blue light over the picture of Luna

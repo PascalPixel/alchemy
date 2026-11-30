@@ -1950,8 +1950,11 @@ void          fdTeleportPlayWhirl(void);
 
 extern Sint32 MarsLighthouseAerieBeaconFireScript[];
 
-// The beacon's fire: a flash and a quake, then it rises up through the beacon's well from far
-// below, trailing glittering sparks, and the screen dims as it clears the rim.
+// The beacon's fire, a tick event: the background flashes pale yellow and the ground quakes; at
+// tick 24 the fire is put 360 pixels below the floor at (512, 204) and climbs 2.25 pixels a tick, a
+// spark (SPRITE_PARTICLE) made each tick to circle it and a glitter sounding every 8, until it
+// stands 20 pixels above the floor; as it passes the floor the whole palette dims toward RGB(16,
+// 16, 12).
 void          scMarsLighthouseAerieRaiseBeaconFire(void)
 {
     ACTOR                     *anchor = fdActorGetById(ACTOR_BEACON_FIRE);

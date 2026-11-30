@@ -12,7 +12,7 @@
 // AREA_NAME_WINDOW_TICKS; a per-tick event closes it.
 void mnAreaNameWindowShow(void)
 {
-    FIELD_STATE *field;
+    FIELD_STATE *state;
     Sint32       height;
     Sint32       width;
     Sint32       y;
@@ -20,7 +20,7 @@ void mnAreaNameWindowShow(void)
     Sint32       areaMsg;
     WINDOW      *nameWindow;
 
-    field   = FieldStateWork;
+    state   = FieldStateWork;
     x       = 8;
     y       = 8;
     areaMsg = fdAreaGetNameIndexStub(MainRoutineStateWork.next, MainRoutineStateWork.entrance)
@@ -29,24 +29,24 @@ void mnAreaNameWindowShow(void)
     x                     = (DISPLAY_TILE_WIDTH - width) >> 1;
     y                     = (10 - height) >> 1;
     nameWindow            = mnWindowCreate(x, y, width, height, WINDOW_FLAG_INSTANT);
-    field->areaNameWindow = nameWindow;
+    state->areaNameWindow = nameWindow;
     mnTextDrawMessage(areaMsg, nameWindow, 0, 0);
-    field->areaNameCountdown = AREA_NAME_WINDOW_TICKS;
+    state->areaNameCountdown = AREA_NAME_WINDOW_TICKS;
     sySetEvent(mnAreaNameWindowUpdate, EVENT_PASS_TICK);
 }
 
 // Counts the area name down, and closes it at 0.
 void mnAreaNameWindowUpdate(void)
 {
-    FIELD_STATE *field;
+    FIELD_STATE *state;
     Uint16       ticksLeft;
 
-    field                    = FieldStateWork;
+    state                    = FieldStateWork;
     // Adding (Uint16)-1 takes one off in 16 bits.
-    field->areaNameCountdown = (ticksLeft = field->areaNameCountdown + (Uint16)-1);
+    state->areaNameCountdown = (ticksLeft = state->areaNameCountdown + (Uint16)-1);
     if (ticksLeft == 0)
     {
-        mnWindowClose(field->areaNameWindow, WINDOW_FLAG_INSTANT);
+        mnWindowClose(state->areaNameWindow, WINDOW_FLAG_INSTANT);
         syCloseEvent(mnAreaNameWindowUpdate);
     }
 }

@@ -13,17 +13,17 @@
 // restores normal waits.
 void fdScriptUpdateDebugSkip(void)
 {
-    FIELD_STATE *field = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
     if (DebugMode != 0)
     {
         if (PerWork.push & KEY_L)
         {
-            field->fastForward = 0;
+            state->fastForward = 0;
         }
         if (PerWork.push & KEY_R)
         {
-            field->fastForward = -1;
+            state->fastForward = -1;
         }
     }
 }
@@ -61,27 +61,27 @@ void fdLeaderStopMoving(void)
 // the leader as the message speaker.
 void fdScriptStart(void)
 {
-    FIELD_STATE *field = RamHeapSlots->fieldState;
+    FIELD_STATE *state = RamHeapSlots->fieldState;
     mnAreaNameWindowHideStub();
     fdLeaderStopMoving();
-    if (field->busy != 0)
+    if (state->busy != 0)
         fdScriptEndAllLastingPsynergy();
-    field->choiceMsg             = 0;
-    field->choiceWidth           = 0;
-    field->choiceSelection       = 0;
-    field->transitionFrame       = MAP_TRANSITION_TICKS;
-    field->fastForward           = 0;
-    field->unusedAfterMsg        = -1;
-    field->unusedBeforeCamera[0] = -1;
-    field->unusedBeforeCamera[1] = -1;
+    state->choiceMsg             = 0;
+    state->choiceWidth           = 0;
+    state->choiceSelection       = 0;
+    state->transitionFrame       = MAP_TRANSITION_TICKS;
+    state->fastForward           = 0;
+    state->unusedAfterMsg        = -1;
+    state->unusedBeforeCamera[0] = -1;
+    state->unusedBeforeCamera[1] = -1;
     sySetEvent((Sint32)fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
     // XXX (no evidence): what flag 0x132 means; every script start in both games clears it, and
     // nothing in either game's code, tables or cleared ranges of flags sets or reads it.
     syGameFlagClear(0x132);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
-        field->speaker            = party->leaderActorId;
-        field->msgWindow          = 0;
+        state->speaker            = party->leaderActorId;
+        state->msgWindow          = 0;
     }
 }
 
@@ -492,20 +492,20 @@ void fdPartyLearnAbility(Sint32 unit, Sint32 ability)
 // transitionActive.
 void fdScriptStartScreenTransition(void)
 {
-    FIELD_STATE *field = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
-    fdScreenTransitionStart(field->transition, field->transitionFrame);
-    field->transitionActive = 1;
+    fdScreenTransitionStart(state->transition, state->transitionFrame);
+    state->transitionActive = 1;
 }
 
 // The script command "close screen": finishes the script's screen transition and clears
 // transitionActive.
 void fdScriptFinishScreenTransition(void)
 {
-    FIELD_STATE *field = FieldStateWork;
+    FIELD_STATE *state = FieldStateWork;
 
-    fdScreenTransitionFinish(field->transition, field->transitionFrame);
-    field->transitionActive = 0;
+    fdScreenTransitionFinish(state->transition, state->transitionFrame);
+    state->transitionActive = 0;
 }
 
 // The script command "wait for screen": waits as long as the transition runs (transitionFrame).
@@ -526,10 +526,10 @@ void fdScriptSetDestination(Sint32 sceneId, Sint32 entrance)
 // Makes the script leave and records sceneId and entrance as the restart point.
 void fdScriptSetRestartPoint(Sint32 sceneId, Sint32 entrance)
 {
-    FIELD_STATE        *field = RamHeapSlots->fieldState;
+    FIELD_STATE        *state = RamHeapSlots->fieldState;
     MAIN_ROUTINE_STATE *party;
 
-    field->exit            = EXIT_KEEP_DESTINATION;
+    state->exit            = EXIT_KEEP_DESTINATION;
     party                  = &MainRoutineStateWork;
     party->restartScene    = sceneId;
     party->restartEntrance = entrance;
@@ -539,8 +539,8 @@ void fdScriptSetRestartPoint(Sint32 sceneId, Sint32 entrance)
 // for MainRoutineStateWork's next and entrance).
 void fdScriptSetExitRequest(Uint16 exit)
 {
-    FIELD_STATE *field = FieldStateWork;
-    field->exit        = exit;
+    FIELD_STATE *state = FieldStateWork;
+    state->exit        = exit;
 }
 
 #undef GIFT_RECEIVED_MESSAGE_MODE

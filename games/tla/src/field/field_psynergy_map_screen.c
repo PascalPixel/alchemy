@@ -154,13 +154,13 @@ void fdMapScreenPlaceLeaderAt(Sint32 x, Sint32 z)
 void fdMapScreenGetLeaderPoint(Sint32 *screenX, Sint32 *screenY)
 {
     Sint32       leader = fdPartyGetLeaderActor();
-    FIELD_STATE *field  = RamHeapSlots->fieldState;
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
     ACTOR       *actor;
     Sint32       x;
     Sint32       z;
 
     syGameFlagClear(FLAG_LEADER_OFF_MAP_SCREEN);
-    if (field->mode == ACTOR_SYSTEM_WORLD_MAP)
+    if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         actor = fdActorLookup(leader);
         if (actor == 0)

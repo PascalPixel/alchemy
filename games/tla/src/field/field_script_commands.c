@@ -6,7 +6,8 @@
 
 #include "sounds.h"
 
-// The heading of each direction-pad combination, -1 for none (facing.c).
+// The heading of each direction-pad combination (facing.c), read here and by the leader's controls
+// after this file in field.c, on foot as on the World Map.
 extern const Sint16 WorldMapKeyHeadings[16];
 
 // The actor script commands' limits, angles and distances.
@@ -555,7 +556,7 @@ Sint32 fdActorScriptResetToOrigin(ACTOR *actor)
 }
 
 // SC_MOVE(x, y, z): sends the actor towards (x, y, z).
-Sint32 fdActorScriptApplyAbsolutePos(ACTOR *actor)
+Sint32 fdActorScriptMove(ACTOR *actor)
 {
     const Sint32 *argument = actor->script + actor->scriptCursor + 1;
     Sint32        x        = *argument++;
@@ -568,7 +569,7 @@ Sint32 fdActorScriptApplyAbsolutePos(ACTOR *actor)
 }
 
 // SC_MOVE_XZ(x, z): sends the actor towards (x, z), keeping its height.
-Sint32 fdActorScriptSetMoveTargetXZ(ACTOR *actor)
+Sint32 fdActorScriptMoveXZ(ACTOR *actor)
 {
     const Sint32 *argument = actor->script + actor->scriptCursor + 1;
     Sint32        x        = *argument++;
@@ -580,7 +581,7 @@ Sint32 fdActorScriptSetMoveTargetXZ(ACTOR *actor)
 }
 
 // SC_MOVE_BY(x, y, z): sends the actor towards its position plus (x, y, z).
-Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
+Sint32 fdActorScriptMoveBy(ACTOR *actor)
 {
     Uint8  *commandBytes = (Uint8 *)(actor->script + actor->scriptCursor);
     Sint32 *arguments    = (Sint32 *)(commandBytes + 4);
@@ -595,7 +596,7 @@ Sint32 fdActorScriptApplyRelativePos(ACTOR *actor)
 }
 
 // SC_FACE_WATCHED: turns the actor to face its watched actor, on the ground plane (x and z).
-Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
+Sint32 fdActorScriptFaceWatched(ACTOR *actor)
 {
     ACTOR *target;
 
@@ -606,7 +607,7 @@ Sint32 fdActorScriptStoreAngleToWatchedActor(ACTOR *actor)
 }
 
 // SC_MOVE_TO_WATCHED: sends the actor towards its watched actor.
-Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
+Sint32 fdActorScriptMoveToWatched(ACTOR *actor)
 {
     ACTOR *target;
 
@@ -618,7 +619,7 @@ Sint32 fdActorScriptApplyWatchedActorPos(ACTOR *actor)
 
 // SC_MOVE_LOCAL(a, b): sends the actor towards its position plus an offset that is never filled in;
 // the operands are skipped unread.
-Sint32 fdActorScriptApplyLocalOffsetPos(ACTOR *actor)
+Sint32 fdActorScriptMoveLocal(ACTOR *actor)
 {
     Sint32 localOffset[3];
 
@@ -768,7 +769,9 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *interpreter)
     return 1;
 }
 
-// SC_CAMERA_IN_BOUNDS: as SC_CAMERA, clamped to the map alone, without its camera boxes.
+// SC_CAMERA_IN_BOUNDS: as SC_CAMERA, clamped to the map alone, without its camera boxes. Its
+// approach is SC_CAMERA's written out again: its bounds ignore the leader's height and it scales
+// the step by syMulFX, not the IWRAM copy, so no one body serves both.
 Sint32 fdCameraFollowWatchedInBounds(ACTOR *camera)
 {
     ACTOR     *leader;
@@ -1300,6 +1303,8 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
         actor->acceleration = toFIXED(1) / 8;
     }
 
+    // FAKEMATCH(signature): WorldMapKeyHeadings is declared Sint16 above, though facing.c defines
+    // it Uint16, so this read is signed.
     angle = WorldMapKeyHeadings[DPAD_INDEX(PerWork.data)];
     if ((Uint16)angle == WORLD_MAP_KEY_HEADING_NONE)
     {

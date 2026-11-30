@@ -850,7 +850,7 @@ void fdLuckyWheelsUpdate(void)
                                                      LUCKY_WHEELS_STOP_WIDTH,
                                                      3,
                                                      WINDOW_FLAG_INSTANT | WINDOW_FLAG_UNREAD);
-                mnTextDrawMessageAsTilesStub(MsgSlotsStopReels, machine->window, 0, 0);
+                mnTextDrawMessageAsTilesStub(MsgSlotsStop, machine->window, 0, 0);
             }
             if (machine->timer == LUCKY_WHEELS_STOP_PROMPT_FRAME)
                 sySoundPlayStub(SE_LUCKY_WHEELS_STOP_PROMPT);

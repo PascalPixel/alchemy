@@ -15,7 +15,7 @@
 #include "item_ids.h"
 
 extern char MsgSlotsBet[];        // "Bet"
-extern char MsgSlotsStopReels[];  // "{button_icon:4}:Stop slots"
+extern char MsgSlotsStop[];       // "{button_icon:4}:Stop slots"
 extern char MsgSlotsChooseHeld[]; // "When you've chosen which slots"
 extern char MsgSlotsPullLever[];  // "to lock, pull the lever!"
 extern char MsgSlotsHold[];       // "{button_icon:1}:Stop"
@@ -894,7 +894,7 @@ void fdLuckyWheelsUpdate(void)
             {
                 state->window =
                     mnWindowCreateStub(LUCKY_WHEELS_STOP_X, 17, LUCKY_WHEELS_STOP_WIDTH, 3, 6);
-                mnTextDrawMessageAsTilesStub(MsgSlotsStopReels, state->window, 0, 0);
+                mnTextDrawMessageAsTilesStub(MsgSlotsStop, state->window, 0, 0);
             }
             if (state->timer == LUCKY_WHEELS_STOP_PROMPT_TICK)
                 sySoundPlayStub(SE_LUCKY_WHEELS_STOP_PROMPT);

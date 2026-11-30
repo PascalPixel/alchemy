@@ -398,9 +398,9 @@ void fdPartyAddHp(Sint32 amount, Sint32 scaled)
         else
         {
             value = unit->hpMax * amount / 100;
-            // XXX: a percentage that comes to 0 changes HP by amount's size as a gain, a loss
-            // included; a hazard of 1% on a character under 100 maximum HP, watched, would show
-            // whether the game heals there.
+            // A percentage that comes to 0 changes HP by amount's size as a gain, a loss included.
+            // Nothing in this game reaches it: the only hazard damage ever set is 1 HP, without
+            // HAZARD_DAMAGE_PERCENT (fdEngineRun), and the fall damage passes 0 for scaled.
             if (value == 0)
             {
                 value = amount;

@@ -48,17 +48,17 @@
 #include "game/system_call.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE              AltinNoEntrances[];
-extern SCENE_ENTRANCE              AltinEntrances[];
-extern SCENE_ENTRANCE              CottageRoomsDEntrances[];
-extern Uint32                      AltinExits[];
-extern ACTOR_PLACE                 AltinNoActorPlacements[];
-extern ACTOR_PLACE                 AltinActorPlacements[];
-extern ACTOR_PLACE                 CottageRoomsDActorPlacements[];
-extern CUE                         AltinNoCues[];
-extern CUE                         AltinCues[];
-extern CUE                         CottageRoomsDCues[];
-extern MAP_GRID_METATILE_ANIMATION AltinDoors[];
+extern SCENE_ENTRANCE AltinNoEntrances[];
+extern SCENE_ENTRANCE AltinEntrances[];
+extern SCENE_ENTRANCE CottageRoomsDEntrances[];
+extern Uint32         AltinExits[];
+extern ACTOR_PLACE    AltinNoActorPlacements[];
+extern ACTOR_PLACE    AltinActorPlacements[];
+extern ACTOR_PLACE    CottageRoomsDActorPlacements[];
+extern CUE            AltinNoCues[];
+extern CUE            AltinCues[];
+extern CUE            CottageRoomsDCues[];
+extern MAP_EDIT       AltinDoors[];
 
 // The x of the easternmost pot the cook from Xian walks to and nods over, 4 pixels further west in
 // the French, Spanish and Italian editions.
@@ -1813,41 +1813,41 @@ CUE CottageRoomsDCues[] = {
 // The opening pictures of the village's doors, two metatiles square. The Sanctum's door (the
 // second) is wider, and scAltinEnterDoor redraws it by hand instead.
 Uint16 AltinSanctumDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(42, 33, 2, 2, 0),
-    MAPGRID_ANIMATION_STEP(42, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(40, 33, 2, 2, 0),
-    MAPGRID_ANIMATION_STEP(40, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(42, 33, 2, 2, 0),
+    MAP_EDIT_STEP_ROW(42, 35, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(40, 33, 2, 2, 0),
+    MAP_EDIT_STEP_ROW(40, 35, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinInnDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 48, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 48, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 48, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 48, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinItemShopDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 35, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 35, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 35, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinArmorShopDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 46, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 46, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 46, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 46, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinEastHouseDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 50, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 50, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 50, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 50, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinCliffHouseAndWeaponShopDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 33, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 33, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 33, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 33, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 AltinSouthHouseDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(35, 52, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(33, 52, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(35, 52, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(33, 52, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 // Each door's opening pictures and the metatile they are drawn at, in the order of the doors'
@@ -1855,7 +1855,7 @@ Uint16 AltinSouthHouseDoorMetatiles[] = {
 // the map's column 32: the inn's (41, 5) is that layer's (9, 5), on the inn's door just above the
 // ground metatile (10, 13) Isaac walks into (render probe Altin --entrance 2 --mark-metatiles
 // 9,5,10,6,1).
-MAP_GRID_METATILE_ANIMATION AltinDoors[] = {
+MAP_EDIT AltinDoors[] = {
     {AltinInnDoorMetatiles,                     41, 5 },
     {AltinSanctumDoorMetatiles,                 51, 6 },
     {AltinEastHouseDoorMetatiles,               57, 17},

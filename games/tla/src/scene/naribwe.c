@@ -80,16 +80,16 @@ typedef enum NARIBWE_ACTOR_ID
 // its long jet of flame.
 #define NARIBWE_FIRE_LIT_ENTRANCE 10
 
-extern Uint32                      SceneExits[];
+extern Uint32         SceneExits[];
 
-extern ACTOR_PLACE                 NaribwePlacements[];
-extern ACTOR_PLACE                 NaribweFireLitPlacements[];
-extern ACTOR_PLACE                 NaribwePlacementsOnReturn[];
-extern CUE                         NaribweCues[];
-extern CUE                         NaribweCuesOnReturn[];
-extern MAP_GRID_METATILE_ANIMATION NaribweDoors[];
+extern ACTOR_PLACE    NaribwePlacements[];
+extern ACTOR_PLACE    NaribweFireLitPlacements[];
+extern ACTOR_PLACE    NaribwePlacementsOnReturn[];
+extern CUE            NaribweCues[];
+extern CUE            NaribweCuesOnReturn[];
+extern MAP_EDIT       NaribweDoors[];
 
-const SCENE_ENTRANCE              *scGetEntrances(void)
+const SCENE_ENTRANCE *scGetEntrances(void)
 {
     return SceneEntrances;
 }
@@ -637,13 +637,13 @@ Sint32 NaribweWeedsAnimation[] = {
 // How the inn's and the fortune-teller's doors open: the open door's metatiles are copied over the
 // closed one's, and held six ticks.
 Uint16 NaribweDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(8, 42, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(8, 42, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The inn's door and the fortune-teller's, which open as the party walks through, and the metatiles
 // their opening is drawn at, by exit.
-MAP_GRID_METATILE_ANIMATION NaribweDoors[] = {
+MAP_EDIT NaribweDoors[] = {
     {NaribweDoorOpening, 18, 51},
     {NaribweDoorOpening, 21, 34},
 };

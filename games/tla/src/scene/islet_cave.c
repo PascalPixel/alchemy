@@ -319,7 +319,7 @@ void scIsletCaveDarkenPalette(Sint32 scale)
     } while (i < count);
 }
 
-extern MAP_GRID_METATILE_ANIMATION IsletCaveDoors[];
+extern MAP_EDIT IsletCaveDoors[];
 
 // The last of the actor ids the scene's placed actors take.
 #define LAST_PLACED_ACTOR 63
@@ -1135,7 +1135,7 @@ CUE IsletCaveSentinelRoomCues[] = {
     {CUE_TABLE_END},
 };
 
-// A grey stone door sliding open, as MAPGRID_ANIMATION_STEP rows: two steps of two ticks.
+// A grey stone door sliding open, as MAP_EDIT_STEP_ROW rows: two steps of two ticks.
 Sint16 IsletCaveDoorFrames[] = {
     72, 4, 2, 2, 2, 73, 4, 2,
     2, 2, -1, 0,
@@ -1146,7 +1146,7 @@ Sint16 IsletCaveDoorFrames[] = {
 // plays at. The doors are drawn on map layer 1, whose cells begin at the map's column 64: the first
 // door, which Felix walks into at metatile (8, 6), is drawn at the map's (72, 4), its layer's (8,
 // 4).
-MAP_GRID_METATILE_ANIMATION IsletCaveDoors[] = {
+MAP_EDIT IsletCaveDoors[] = {
     {IsletCaveDoorFrames, 72,  4},
     {IsletCaveDoorFrames, 84,  4},
     {IsletCaveDoorFrames, 96,  4},

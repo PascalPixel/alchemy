@@ -1516,8 +1516,8 @@ void scAnemosInnerSanctumTeleportOut(void)
     scTeleportStopShimmer();
 }
 
-extern Sint16                      AnemosInnerSanctumNorthDoorFrames[];
-extern MAP_GRID_METATILE_ANIMATION AnemosInnerSanctumMimicStoneDoors[];
+extern Sint16          AnemosInnerSanctumNorthDoorFrames[];
+extern MAP_EDIT        AnemosInnerSanctumMimicStoneDoors[];
 
 // Plays a door's map edit at x, y.
 static __inline__ void scAnemosInnerSanctumAnimateDoor(const void *steps, Sint32 x, Sint32 y)
@@ -2074,8 +2074,8 @@ void syGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 
-extern Uint32               FieldEffectShortScript[];
-extern Uint32               FieldEffectMediumScript[];
+extern Uint32 FieldEffectShortScript[];
+extern Uint32 FieldEffectMediumScript[];
 
 // clang-format off
 // The same three lifetimes as FieldEffectShortScript, MediumScript and LongScript
@@ -2868,7 +2868,7 @@ CUE AnemosInnerSanctumMimicStonesCues[] = {
     {CUE_TABLE_END},
 };
 
-// The north door's opening, as MAPGRID_ANIMATION_STEP rows: two steps of two ticks.
+// The north door's opening, as MAP_EDIT_STEP_ROW rows: two steps of two ticks.
 Sint16 AnemosInnerSanctumNorthDoorFrames[] = {
     52, 7, 1, 2, 2, 54, 7, 1,
     2, 2, -1,
@@ -2882,7 +2882,7 @@ Sint16 AnemosInnerSanctumMimicStoneDoorFrames[] = {
 // clang-format on
 
 // The three mimic stone rooms' doors, by their step cue's number.
-MAP_GRID_METATILE_ANIMATION AnemosInnerSanctumMimicStoneDoors[] = {
+MAP_EDIT      AnemosInnerSanctumMimicStoneDoors[] = {
     {AnemosInnerSanctumMimicStoneDoorFrames, 11, 4},
     {AnemosInnerSanctumMimicStoneDoorFrames, 26, 4},
     {AnemosInnerSanctumMimicStoneDoorFrames, 53, 4},

@@ -184,7 +184,7 @@ enum
 
 // The song game's five runners, kept while it is paused.
 SONG_RUNNER_STATE YallamSavedSongGame[5] BSS_DATA ALIGNED(16);
-extern MAP_GRID_METATILE_ANIMATION                YallamDoors[];
+extern MAP_EDIT                                   YallamDoors[];
 
 Sint32 scYallamStopIfFacingNear(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force);
 void   scYallamUpdateSongGame(void);
@@ -1674,34 +1674,34 @@ ACTOR_PLACE YallamSongGamePlacements[] = {
 
 // The huts' doors' metatile animations as they open, one for each shape of door.
 Uint16 YallamDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(93, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(92, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(93, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(92, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The second shape of hut door's opening, as YallamDoorOpening.
 Uint16 YallamSecondDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(95, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(94, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(95, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(94, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The third shape of hut door's opening, as YallamDoorOpening.
 Uint16 YallamThirdDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(89, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(90, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(89, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(90, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The sanctum's door opening, two metatiles wide.
 Uint16 YallamSanctumDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(92, 30, 2, 2, 6),
-    MAPGRID_ANIMATION_STEP(94, 30, 2, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(92, 30, 2, 2, 6),
+    MAP_EDIT_STEP_ROW(94, 30, 2, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // Each door's opening and the metatile it is drawn at, by its exit's number.
-MAP_GRID_METATILE_ANIMATION YallamDoors[] = {
+MAP_EDIT YallamDoors[] = {
     {YallamDoorOpening, 98, 19},
     {YallamSecondDoorOpening, 92, 20},
     {YallamThirdDoorOpening, 84, 18},

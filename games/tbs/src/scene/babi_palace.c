@@ -2836,8 +2836,8 @@ Sint32 scInit(void)
 // clang-format off
 // The palace door between the two guards opening, a column of three metatiles at a time.
 Uint16 BabiPalaceDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(25, 28, 1, 3, 5), MAPGRID_ANIMATION_STEP(26, 28, 1, 3, 5),
-    MAPGRID_ANIMATION_STEP(27, 28, 1, 3, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(25, 28, 1, 3, 5), MAP_EDIT_STEP_ROW(26, 28, 1, 3, 5),
+    MAP_EDIT_STEP_ROW(27, 28, 1, 3, 5), MAP_EDIT_STEPS_END,
 };
 
 Sint32 BabiPalaceIndigestionScript[] = {

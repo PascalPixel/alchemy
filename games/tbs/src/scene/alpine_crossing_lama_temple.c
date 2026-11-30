@@ -1116,14 +1116,14 @@ Sint32 AlpineCrossingHsuStruggle[] = {
 
 // The door of Hama's room sliding open, and shut again.
 Uint16 LamaTempleDoorOpenMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEP(63, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
+    MAP_EDIT_STEP_ROW(63, 46, 3, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 LamaTempleDoorCloseMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEP(69, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
+    MAP_EDIT_STEP_ROW(69, 46, 3, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE LamaTempleEntrances[] = {

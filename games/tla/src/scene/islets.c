@@ -2883,7 +2883,7 @@ Uint32 IsletsPacingSonScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The snow hut's door swinging open, as MAPGRID_ANIMATION_STEP rows, and no opening at all.
+// The snow hut's door swinging open, as MAP_EDIT_STEP_ROW rows, and no opening at all.
 Uint16 IsletsDoorFrames[] = {
     92,
     10,

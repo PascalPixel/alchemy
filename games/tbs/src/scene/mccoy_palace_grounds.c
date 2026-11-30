@@ -493,8 +493,8 @@ static void scMcCoyPalaceGroundsOpenDoor(void)
 // The door's opening, drawn in three steps of 5 ticks each from the spare metatiles at (34, 25) to
 // (36, 27).
 Uint16 McCoyPalaceGroundsDoorOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(34, 25, 1, 3, 5), MAPGRID_ANIMATION_STEP(35, 25, 1, 3, 5),
-    MAPGRID_ANIMATION_STEP(36, 25, 1, 3, 5), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(34, 25, 1, 3, 5), MAP_EDIT_STEP_ROW(35, 25, 1, 3, 5),
+    MAP_EDIT_STEP_ROW(36, 25, 1, 3, 5), MAP_EDIT_STEPS_END,
 };
 
 // A guard turns to keep facing Isaac.

@@ -147,7 +147,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     return MadraPlacements;
 }
 
-extern MAP_GRID_METATILE_ANIMATION MadraDoors[];
+extern MAP_EDIT MadraDoors[];
 
 // Felix walks up to one of Madra's doors: it opens with a door's sound, he steps through and the
 // screen fades to the room inside. The doors are the left cavern home's two in the cliff at the top
@@ -159,7 +159,7 @@ extern MAP_GRID_METATILE_ANIMATION MadraDoors[];
 // Each door metatile's step cue is the number of the exit it leads by, and `MadraDoors` holds, at
 // that number less one, the metatiles that redraw the door open. Everyone else on the map stops
 // while Felix walks in.
-void                               scMadraEnterDoor(void)
+void            scMadraEnterDoor(void)
 {
     FIELD_STATE *state;
     ACTOR       *actor;
@@ -2031,20 +2031,20 @@ ACTOR_PLACE MadraPlacementsOnReturn[] = {
 
 // A door opening: the one metatile animation step of most of the town's doors.
 Uint16 MadraDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(1, 39, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(1, 39, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door opening of the left cavern home's two doors, from other metatiles.
 Uint16 MadraCavernHomeDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(3, 39, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(3, 39, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The town's doors that open with a metatile animation as the party walks through, by the exits
 // they lead by.
-MAP_GRID_METATILE_ANIMATION MadraDoors[] = {
+MAP_EDIT MadraDoors[] = {
     {MadraCavernHomeDoorOpening, 20, 3 },
     {MadraDoorOpening,           13, 23},
     {MadraDoorOpening,           17, 17},

@@ -1028,29 +1028,29 @@ Sint32 XianTrainingParticleScript[] = {
 // Each door opening: two steps, each a rectangle of the map's stored metatiles copied over the door
 // and held for 4 ticks (fdMapGridPlayMapEdit).
 Uint16 XianHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(64, 48, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 48, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(64, 48, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 48, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianNorthHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(69, 50, 2, 2, 4),
-    MAPGRID_ANIMATION_STEP(65, 50, 2, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(69, 50, 2, 2, 4),
+    MAP_EDIT_STEP_ROW(65, 50, 2, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianInnDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 46, 3, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 46, 3, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(67, 50, 4, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 50, 4, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(67, 50, 4, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 50, 4, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 XianSchoolDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 44, 3, 2, 4),
-    MAPGRID_ANIMATION_STEP(63, 44, 3, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 44, 3, 2, 4),
+    MAP_EDIT_STEP_ROW(63, 44, 3, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE XianEntrances[] = {

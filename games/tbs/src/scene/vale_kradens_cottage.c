@@ -1431,7 +1431,7 @@ CUE ValeKradensCottageCuesAfterKalay[] = {
 // The cottage's arched front door opening. It is two pictures from the layout's metatiles below the
 // village, drawn over the closed door on the middle layer.
 Uint16 ValeKradensCottageDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(2, 36, 2, 2, 1),
-    MAPGRID_ANIMATION_STEP(4, 36, 2, 2, 1),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 36, 2, 2, 1),
+    MAP_EDIT_STEP_ROW(4, 36, 2, 2, 1),
+    MAP_EDIT_STEPS_END,
 };

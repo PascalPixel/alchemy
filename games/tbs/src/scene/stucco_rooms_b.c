@@ -39,14 +39,14 @@
 #include "field/script.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE              StuccoRoomsBEntrances[];
-extern Uint32                      StuccoRoomsBExits[];
-extern ACTOR_PLACE                 StuccoRoomsBActorPlacements[];
-extern ACTOR_PLACE                 StuccoRoomsBActorPlacementsAfterColosso[];
-extern CUE                         StuccoRoomsBCuesFestival[];
-extern CUE                         StuccoRoomsBCuesFinalsDay[];
-extern CUE                         StuccoRoomsBCuesAfterColosso[];
-extern MAP_GRID_METATILE_ANIMATION StuccoRoomsBDoors[];
+extern SCENE_ENTRANCE StuccoRoomsBEntrances[];
+extern Uint32         StuccoRoomsBExits[];
+extern ACTOR_PLACE    StuccoRoomsBActorPlacements[];
+extern ACTOR_PLACE    StuccoRoomsBActorPlacementsAfterColosso[];
+extern CUE            StuccoRoomsBCuesFestival[];
+extern CUE            StuccoRoomsBCuesFinalsDay[];
+extern CUE            StuccoRoomsBCuesAfterColosso[];
+extern MAP_EDIT       StuccoRoomsBDoors[];
 
 // The placed actors, numbering the rows of the actor placement table from ACTOR_FIRST_PLACED. Both
 // tables hold the same people in the same order up to the healer, except that after Colosso
@@ -1447,11 +1447,11 @@ CUE StuccoRoomsBCuesAfterColosso[] = {
 // layer 2, whose rows begin at the map's row 60, over the door's step metatile, in the order of the
 // exits the doors' metatiles carry.
 Uint16 StuccoRoomsBDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(2, 123, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(4, 123, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 123, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(4, 123, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
-MAP_GRID_METATILE_ANIMATION StuccoRoomsBDoors[] = {
+MAP_EDIT StuccoRoomsBDoors[] = {
     {StuccoRoomsBDoorOpening, 24, 100},
     {StuccoRoomsBDoorOpening, 33, 100},
     {StuccoRoomsBDoorOpening, 50, 99 },

@@ -1974,16 +1974,16 @@ Sint32 TunnelRuinsDouseSplashScript[] = {
 
 // The east wall's door opening once all five statues stand on their marks, and shutting again.
 Uint16 TunnelRuinsDoorOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(28, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(26, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(24, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(28, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(26, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(24, 59, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 TunnelRuinsDoorCloseSteps[] = {
-    MAPGRID_ANIMATION_STEP(26, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(28, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(30, 59, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(26, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(28, 59, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(30, 59, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 // Unused: the entrances of any scene but the two this overlay serves, so no scene reads them.

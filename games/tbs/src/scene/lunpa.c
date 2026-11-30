@@ -227,9 +227,9 @@ enum
     TREASURE_SPOT_PSYNERGY_STONE = 102
 };
 
-extern MAP_GRID_METATILE_ANIMATION LunpaDoors[];
+extern MAP_EDIT LunpaDoors[];
 
-static void                        scLunpaWatchForUncloakedParty(void);
+static void     scLunpaWatchForUncloakedParty(void);
 
 // Unused: nothing in the scene reads them.
 enum
@@ -1487,35 +1487,19 @@ CUE LunpaFortressGatesCues[] = {
 
 // Each door's opening, as a map grid animation.
 Uint16 LunpaDoorSteps[DOOR_COUNT][11] = {
-    {MAPGRID_ANIMATION_STEP(38, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(40, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(42, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(44, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(46, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(48, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(46, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(48, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(50, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(52, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(50, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(52, 35, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(42, 33, 4, 2, 5),
-     MAPGRID_ANIMATION_STEP(38, 33, 4, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
-    {MAPGRID_ANIMATION_STEP(54, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEP(56, 33, 2, 2, 5),
-     MAPGRID_ANIMATION_STEPS_END},
+    {MAP_EDIT_STEP_ROW(38, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(40, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(42, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(44, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(46, 33, 2, 2, 5), MAP_EDIT_STEP_ROW(48, 33, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(46, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(48, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(50, 33, 2, 2, 5), MAP_EDIT_STEP_ROW(52, 33, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(50, 35, 2, 2, 5), MAP_EDIT_STEP_ROW(52, 35, 2, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(42, 33, 4, 2, 5), MAP_EDIT_STEP_ROW(38, 33, 4, 2, 5), MAP_EDIT_STEPS_END},
+    {MAP_EDIT_STEP_ROW(54, 33, 2, 2, 5), MAP_EDIT_STEP_ROW(56, 33, 2, 2, 5), MAP_EDIT_STEPS_END},
 };
 
 // Each door's opening animation and the map grid metatile it plays at, by its step cue from
 // METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR.
-MAP_GRID_METATILE_ANIMATION LunpaDoors[] = {
+MAP_EDIT LunpaDoors[] = {
     {LunpaDoorSteps[0], 46, 9 },
     {LunpaDoorSteps[1], 52, 12},
     {LunpaDoorSteps[2], 52, 18},

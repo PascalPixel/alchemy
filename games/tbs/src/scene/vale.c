@@ -4168,24 +4168,24 @@ CUE ValeCuesAfterKalay[] = {
 // opens. The two of Jenna's grandparents' kind and the west house's show their one open picture
 // twice, where the stormy night's show two.
 Uint16 ValeSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ValeIsaacsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ValeGrandparentsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ValeWestHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The man guarding Mt. Aleph drives Isaac back down the path to the Sanctum's door: at the first

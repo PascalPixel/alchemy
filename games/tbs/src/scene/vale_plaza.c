@@ -2822,7 +2822,7 @@ CUE ValePlazaCuesAfterKalay[] = {
 
 // A door of the plaza opening, in three pictures a tick each.
 Uint16 ValePlazaDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 57, 2, 2, 1), MAPGRID_ANIMATION_STEP(0, 59, 2, 2, 1),
-    MAPGRID_ANIMATION_STEP(2, 59, 2, 2, 1), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 57, 2, 2, 1), MAP_EDIT_STEP_ROW(0, 59, 2, 2, 1),
+    MAP_EDIT_STEP_ROW(2, 59, 2, 2, 1), MAP_EDIT_STEPS_END,
 };
 // clang-format on

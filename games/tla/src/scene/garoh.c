@@ -350,18 +350,18 @@ const Uint32 *scGetExits(void)
     return SceneExits;
 }
 
-extern ACTOR_PLACE                 GarohActorPlacements[];
-extern ACTOR_PLACE                 GarohVillageActorPlacements[];
-extern ACTOR_PLACE                 GarohEntranceActorPlacements[];
-extern ACTOR_PLACE                 GarohTunnelsActorPlacements[];
-extern ACTOR_PLACE                 GarohPathActorPlacements[];
-extern ACTOR_PLACE                 GarohWerewolfCaveActorPlacements[];
+extern ACTOR_PLACE GarohActorPlacements[];
+extern ACTOR_PLACE GarohVillageActorPlacements[];
+extern ACTOR_PLACE GarohEntranceActorPlacements[];
+extern ACTOR_PLACE GarohTunnelsActorPlacements[];
+extern ACTOR_PLACE GarohPathActorPlacements[];
+extern ACTOR_PLACE GarohWerewolfCaveActorPlacements[];
 
-extern MAP_GRID_METATILE_ANIMATION GarohDoors[];
+extern MAP_EDIT    GarohDoors[];
 
 // The people of the scene being entered: in the village, the hooded villagers by night or their
 // faces once Maha has shared the secret.
-const void                        *scGetActorPlacements(void)
+const void        *scGetActorPlacements(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
@@ -3483,7 +3483,7 @@ ACTOR_PLACE GarohWerewolfCaveActorPlacements[] = {
     {SCENE_TABLE_END},
 };
 
-// The village's doors opening, as MAPGRID_ANIMATION_STEP rows: two steps of six ticks each: a door,
+// The village's doors opening, as MAP_EDIT_STEP_ROW rows: two steps of six ticks each: a door,
 // the shop's wide door, the sanctum's tall door.
 Sint16 GarohDoorFrames[] = {
     82, 32, 1, 2, 6, 80, 32, 1,
@@ -3500,7 +3500,7 @@ Sint16 GarohTallDoorFrames[] = {
 
 // The doors Felix walks into, a row for each exit from the first: the opening and the metatile it
 // plays at.
-MAP_GRID_METATILE_ANIMATION GarohDoors[] = {
+MAP_EDIT GarohDoors[] = {
     {GarohDoorFrames, 78, 21},
     {GarohDoorFrames, 0, 0},
     {GarohDoorFrames, 72, 10},

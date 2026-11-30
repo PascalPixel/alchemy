@@ -2546,21 +2546,21 @@ ACTOR_PLACE LemurianShipEngineRoomPlacements[] = {
 };
 
 // How a ship's door swings open, as three ticks of metatiles copied over the closed door, ended by
-// -1 (MAPGRID_ANIMATION_STEPS_END).
+// -1 (MAP_EDIT_STEPS_END).
 Sint16 LemurianShipDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(0, 126, 1, 2, 2),
-    MAPGRID_ANIMATION_STEP(1, 126, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(2, 126, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(0, 126, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(1, 126, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(2, 126, 1, 2, 4),
     -1,
 };
 
 // How the logbook room's door swings open, in two ticks.
 Sint16 LemurianShipFirstDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(10, 126, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(11, 126, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(10, 126, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(11, 126, 1, 2, 4),
     -1,
     // Unused: the same for a door two metatiles wide.
-    MAPGRID_ANIMATION_STEP(4, 126, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(4, 126, 2, 2, 2),
     -1,
     0,
 };

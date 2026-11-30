@@ -172,8 +172,8 @@ void   fdWorldMapUpdateView(void);
 // Puts the default world map metatiles back after the still image and returns to the perspective
 // view, without reloading the area's palette or tiles.
 void   fdWorldMapLoadDefaultMetatilesAndUpdateBlock(void);
-// Plays a map edit (MAP_GRID_METATILE_ANIMATION_STEP entries, ended by a source of
-// MAPGRID_ANIMATION_STEPS_END): copies each entry's rectangle of metatile picture numbers to
+// Plays a map edit (MAP_EDIT_STEP entries, ended by a source of
+// MAP_EDIT_STEPS_END): copies each entry's rectangle of metatile picture numbers to
 // (destX, destY) and waits its delay in ticks.
 void   fdMapGridPlayMapEdit(const Uint16 *steps, Sint32 destX, Uint32 destY);
 // Plays every edit of the map whose flag is set, as fdMapApplyFlagEdits does, MAP_EDIT_ATTRIBUTES

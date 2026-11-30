@@ -4351,25 +4351,25 @@ Sint32 VenusFourthFloorLightNorthwestToGate[] = {
 
 // The gates' metatile animations as each opens, a metatile column at a time.
 Uint16 VenusSecondFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(124, 50, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(124, 47, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(124, 44, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(124, 41, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(124, 50, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 47, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 44, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 41, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 VenusThirdFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(117, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(115, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(113, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(111, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(117, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(115, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(113, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(111, 59, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 VenusFourthFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(96, 58, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(95, 58, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(96, 56, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(95, 56, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(96, 58, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(95, 58, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(96, 56, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(95, 56, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE VenusLighthouseEntryEntrances[] = {

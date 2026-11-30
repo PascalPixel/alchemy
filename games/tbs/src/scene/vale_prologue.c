@@ -3549,44 +3549,44 @@ CUE ValePrologueCues[] = {
 
 // The Sanctum's door (scValePrologueUnusedOpenSanctumDoor).
 Uint16 ValePrologueSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of Isaac's house, and of Garet's and the house by the river.
 Uint16 ValePrologueIsaacsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door of the house of Jenna's grandparents, and two more of the kind.
 Uint16 ValePrologueGrandparentsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The door VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_WEST goes through.
 Uint16 ValePrologueWestHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(6, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(6, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueIsaacsDoorOpens's kind, with the shut picture of Isaac's door, after
 // Dora and Jenna come out of the house by the river.
 Uint16 ValePrologueIsaacsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(50, 44, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(50, 44, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // Shuts a door of ValePrologueGrandparentsDoorOpens's kind behind Dora and Jenna as they go into
 // the house by the river.
 Uint16 ValePrologueGrandparentsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(44, 108, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(44, 108, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };

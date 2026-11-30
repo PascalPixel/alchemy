@@ -3333,31 +3333,31 @@ Sint32 PaletteCycleBlue = 0;
 // The gate room's sealed arch on the dais opening a column at a time, and closing; then the upper
 // gate room's middle arch, the same.
 Uint16 MercuryLighthouseGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(15, 1, 1, 2, 10), MAPGRID_ANIMATION_STEP(13, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(11, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(9, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(15, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(9, 1, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseGateCloseMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(9, 1, 1, 2, 10), MAPGRID_ANIMATION_STEP(11, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(13, 1, 1, 2, 6), MAPGRID_ANIMATION_STEP(15, 1, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(9, 1, 1, 2, 10), MAP_EDIT_STEP_ROW(11, 1, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(13, 1, 1, 2, 6), MAP_EDIT_STEP_ROW(15, 1, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseUpperGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(16, 28, 1, 2, 10), MAPGRID_ANIMATION_STEP(14, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(12, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(10, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(16, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(10, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 MercuryLighthouseUpperGateCloseMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(10, 28, 1, 2, 10), MAPGRID_ANIMATION_STEP(12, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(14, 28, 1, 2, 6), MAPGRID_ANIMATION_STEP(16, 28, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(10, 28, 1, 2, 10), MAP_EDIT_STEP_ROW(12, 28, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(14, 28, 1, 2, 6), MAP_EDIT_STEP_ROW(16, 28, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The lighthouse door opening in five steps as Mia casts Ply on it.
 Uint16 MercuryLighthouseColumnMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(126, 35, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 38, 1, 2, 2),
-    MAPGRID_ANIMATION_STEP(126, 41, 1, 2, 2), MAPGRID_ANIMATION_STEP(126, 44, 1, 2, 2),
-    MAPGRID_ANIMATION_STEP(126, 47, 1, 2, 2), MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(126, 35, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 38, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(126, 41, 1, 2, 2), MAP_EDIT_STEP_ROW(126, 44, 1, 2, 2),
+    MAP_EDIT_STEP_ROW(126, 47, 1, 2, 2), MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE MercuryLighthouseLowerEntrances[] = {

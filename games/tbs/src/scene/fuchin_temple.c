@@ -2951,19 +2951,19 @@ Sint32 FuchinTempleHiddenSpriteScript[] = {
 // (scFuchinTempleEnterTemple), and the door Feh and Feizhi come out of in Master Feh's school,
 // opening and closing behind them.
 Uint16 FuchinTempleTempleDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEP(63, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
+    MAP_EDIT_STEP_ROW(63, 46, 3, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 FuchinTempleFehsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(62, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(64, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(64, 19, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 FuchinTempleFehsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(62, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(60, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(60, 19, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {

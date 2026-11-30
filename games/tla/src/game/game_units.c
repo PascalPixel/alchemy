@@ -114,8 +114,8 @@ void gmUnitCalculate(Sint32 unitId)
         stats->element[index].resistance = unit->baseElement[index].resistance;
     }
 
-    // HP and PP keep their share of the maximum; gauges that no longer match are reset to full
-    // first.
+    // A unit whose HP or PP has drifted more than a point from its gauge's share of the maximum is
+    // healed to full, gauges and all, before the new maximums are worked out.
     if (UNIT_STAT_DIFF(unit->hpMax * unit->hpGauge / UNIT_GAUGE_FULL, unit->hp) > 1
         || UNIT_STAT_DIFF(unit->ppMax * unit->ppGauge / UNIT_GAUGE_FULL, unit->pp) > 1)
     {
@@ -125,7 +125,8 @@ void gmUnitCalculate(Sint32 unitId)
         unit->pp      = unit->ppMax;
     }
 
-    // CURSE_KEEP_BOUND keeps CURSE_BOUND, and CURSE_REMOVABLE clears both again below.
+    // The curse is worked out afresh: a cursed item equipped binds the unit, CURSE_KEEP_BOUND binds
+    // it whatever it wears, and gear whose curse "can be removed" frees it again below.
     unit->curse &= ~(CURSE_BOUND | CURSE_ITEM);
     if (unit->curse & CURSE_KEEP_BOUND)
         unit->curse |= CURSE_BOUND;
@@ -217,7 +218,7 @@ void gmUnitCalculate(Sint32 unitId)
             }
         }
 
-        // The class's multipliers are in tenths (STAT_SCALE_ONE keeps a stat)
+        // The class's multipliers are in tenths (STAT_SCALE_ONE keeps a stat).
         {
             const CLASS_DEFINITION *classDefinition = gmClassGetDefinition(unit->classId);
 
@@ -274,8 +275,8 @@ void gmUnitCalculate(Sint32 unitId)
         }
     }
 
-    // Then the battle's changes apply: the Attack, Defense and Agility stages, a summon's boost to
-    // each element's power, and the Resistance stage.
+    // Then the battle's changes apply: the Attack, Defense and Agility stages, each an eighth of
+    // the stat, a summon's boost to each element's power, and the Resistance stage.
     stats->attack  = stats->attack * (unit->attackStage + 8) / 8;
     stats->defense = stats->defense * (unit->defenseStage + 8) / 8;
     stats->agility = stats->agility * (unit->agilityStage + 8) / 8;
@@ -859,7 +860,6 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     // Each element's first seven Djinn, The Broken Seal's, become the transferred Djinn flags.
     for (i = 0, k = 0; i < ELEMENT_COUNT; i++, k += TRANSFERRED_DJINN_PER_ELEMENT)
     {
-
         for (j = 0; j < TRANSFERRED_DJINN_PER_ELEMENT; j++)
         {
             Sint32 flag = FLAG_TRANSFERRED_DJINN_FIRST + k + j;
@@ -878,6 +878,8 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         else
             syGameFlagClear(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + i);
     }
+    // The Broken Seal's flag says Hsu was rescued without Isaac's party; this game keeps the
+    // opposite.
     if (syGameFlagGet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH))
         syGameFlagClear(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
     else
@@ -901,8 +903,8 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     {
         UNIT *unit = gmUnitGet(i);
 
-        // The saved name is put aside and written back over the copy, so the unit takes The Broken
-        // Seal's name either way.
+        // The name is taken out of the save and written back over the copied unit, which changes
+        // nothing: the unit keeps the name it had in The Broken Seal.
         memcpy(name, &units[i], sizeof(units->name));
         syWordsCopyEntry(unit, &units[i], sizeof(UNIT));
         memcpy(unit, name, sizeof(units->name));
@@ -922,6 +924,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     }
     gmDjinnSetAllForParty();
     gmPartyRestoreHpPp(1);
+    // FLAG_TRANSFERRED_BY_LINK, or FLAG_TRANSFERRED_BY_PASSWORD after it.
     syGameFlagSet((byPassword & 1) + FLAG_TRANSFERRED_BY_LINK);
     syGameFlagSet(FLAG_DATA_TRANSFERRED);
     PlayTimeTicks = MainRoutineStateWork.playTime;
@@ -1009,8 +1012,9 @@ void gmPartyAddIsaacsParty(void)
     gmPartyRestoreHpPp(1);
     syGameFlagSet(FLAG_REUNION);
 
-    // One of The Broken Seal's Djinn of each element the party lacks, picked at random, plus one; 0
-    // when it has them all.
+    // For each element, one of The Broken Seal's Djinn the party lacks, picked at random, for the
+    // element's last Djinni in the field to stand for (fdRequestDjinnBattle): its number plus one,
+    // or 0 when the party has them all.
     for (i = 0; i < ELEMENT_COUNT; i++)
     {
         count = 0;

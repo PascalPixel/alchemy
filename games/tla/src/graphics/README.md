@@ -2,37 +2,37 @@
 
 This page is a guide to the `games/tla/src/graphics/` folder of the Alchemy
 project, where all 3,422 indexed PNG images and metadata tables that draw Golden
-Sun: The Lost Age live.
+Sun: The Lost Age are kept.
 
 Every character sprite, monster sheet, map tileset, battle backdrop, font, and
 menu icon sits in this tree in plain form. At build time, `tools/ags-graphics`
 compiles each PNG and its sibling `.tsv` table into native GBA formats,
-stretching 105 monster strips across 380 enemies and 126 tilesets across 301
+spreading 105 monster strips across 380 enemies and 126 tilesets across 301
 maps.
 
-First up is how sprite strips, monster animations, and shared tilesets stretch
-across the game, followed by a layout of every asset subfolder. For GBA indexed
-color, bit depths, and sprite animation concepts, see
-[Graphics & Sound](../../../../docs/tla/assets.md).
+The sections below cover how sprite strips, monster animations, and shared
+tilesets are spread across the game, followed by a layout of every asset
+subfolder. GBA indexed colour, bit depths, and sprite animation concepts are
+explained in [Graphics & Sound](../../../../docs/tla/assets.md).
 
 ## Monsters, sprite sheets, and tileset sharing
 
 ![A battle opens on one Wild Wolf: watch its sprite flip between front and back poses as the camera swings around](https://alchemy.pascalpixel.com/tla/guides/graphics/monster.gif)
 
-- **Sprites (`sprite/`):** Characters live as vertical 5-direction strips, such
-  as `isaac.png` (215 poses at 32×32) paired with `isaac.tsv` animation rows.
-  Those character strips and enemy `battle_*.tsv` tables register in the
+- **Sprites (`sprite/`):** Characters are stored as vertical 5-direction strips,
+  such as `isaac.png` (215 poses at 32×32) paired with `isaac.tsv` animation
+  rows. Those character strips and enemy `battle_*.tsv` tables register in the
   **716-row** master table `sprite/sprites.tsv`, alongside a Japanese variant
-  table. Named IDs live in `include/sprite_ids.h`, while unnamed rows keep
-  placeholders like `SPR_207`.
+  table. Named IDs are in `include/sprite_ids.h`, while unnamed rows keep
+  placeholders such as `SPR_207`.
 - **Monsters (`monster/`):** There are **105** `8bpp` battle strips with 39–157
-  colors per strip, palette-swapped across all **380** enemies. That set covers
+  colours per strip, palette-swapped across all **380** enemies. That set covers
   64×64 front and back pairs (drawn at 3/4 scale by default via `sprites.tsv`),
-  32×32 small enemies, and dual-sprite bosses like `dragon_left.png` and
+  32×32 small enemies, and dual-sprite bosses such as `dragon_left.png` and
   `dragon_right.png`.
 - **Tilesets and battle backdrops:** **126** map tileset folders and **72**
-  standalone recolor palettes in `tileset/palette/` serve all 301 maps.
-  Meanwhile, `battle_backgrounds/` holds **82** raw 256×120 128-color bitmaps.
+  standalone recolour palettes in `tileset/palette/` serve all 301 maps.
+  `battle_backgrounds/` holds **82** raw 256×120 128-colour bitmaps.
 
 ## Directory layout (3,422 PNGs)
 
@@ -40,8 +40,8 @@ color, bit depths, and sprite animation concepts, see
 | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `sprite/`                                                                                           | 5-direction character strips (`isaac.png` and `isaac.tsv`), `battle_*.tsv`, and the 716-row `sprites.tsv`   |
 | `monster/`                                                                                          | 105 `8bpp` battle strips (64×64 front and back pairs, 32×32 small enemies, two-part bosses) across 380 foes |
-| `tileset/`                                                                                          | 126 map tileset folders (`4bpp` sheets and 14×16-color palettes) plus 72 standalone palettes in `palette/`  |
-| `battle_backgrounds/`                                                                               | 82 raw 256×120 128-color bitmaps (half-palette so credits can crossfade two backdrops at once)              |
+| `tileset/`                                                                                          | 126 map tileset folders (`4bpp` sheets and 14×16-colour palettes) plus 72 standalone palettes in `palette/` |
+| `battle_backgrounds/`                                                                               | 82 raw 256×120 128-colour bitmaps (half-palette so credits can crossfade two backdrops at once)             |
 | `battle_effects/`, `summon/`, `field_effects/`                                                      | Variable-sized battle effect motes, summon artwork and 3D model textures, and field Psynergy sparks         |
 | `font/`, `credits/`                                                                                 | Per-language 16×16 `1bpp` font sheets, proportional width table, `charmap_tla_ja.tsv`, and credits font     |
 | `ui/`, `palettes/`, `palette_editor/`                                                               | Window borders, menu icons, cursors, shared palettes, and debug palette editor swatch                       |

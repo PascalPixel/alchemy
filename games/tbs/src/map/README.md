@@ -10,10 +10,10 @@ ROM order in [`maps.tsv`](maps.tsv) and wired into the game through the 186-row
 `MapsWork` table in [`resources.s`](resources.s).
 
 When Isaac walks behind a Vale roofline, climbs a staircase, or watches a
-waterfall rush past, those rules come straight out of these tables. The sections
-below cover how three GBA layers fit into one grid, plus tile animations, World
-Map chunks, and runtime unpacking. For how maps drive movement and height
-collision, see
+waterfall rush past, those rules come from these tables. The sections below
+cover how three GBA layers fit into one grid, plus tile animations, World Map
+chunks, and runtime unpacking. How maps drive movement and height collision is
+described in
 [World, Scenes & Maps](../../../../docs/tbs/world.md#maps-and-height-based-collision).
 
 ## Three layers in one `.tsv` grid
@@ -23,13 +23,13 @@ collision, see
 Each map is a 128×128 grid of 16×16-pixel
 [metatiles](../../../../docs/tbs/glossary.md#map-and-metatile). Inside the
 `.tsv` files, the three GBA background layers (ground, walls, and roofs) sit
-side-by-side in one grid. Their column offsets, scroll ratios, and independent
-drift rates, like blowing desert haze, live in `layers.tsv`.
+side by side in one grid. Their column offsets, scroll ratios, and independent
+drift rates, such as that of blowing desert haze, live in `layers.tsv`.
 
 | File                                                       | Contents                                                                                                       |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `grid_picture.tsv`                                         | Metatile appearance indices into `metatile_tiles.tsv`                                                          |
-| `grid_behavior.tsv`                                        | Metatile behavior IDs (`0` = plain ground, `240+` = universal behaviors, lower values = scene cue triggers)    |
+| `grid_behavior.tsv`                                        | Metatile behaviour IDs (`0` = plain ground, `240+` = universal behaviours, lower values = scene cue triggers)  |
 | `grid_shape.tsv`                                           | Ground height shape indices into `shapes.tsv`                                                                  |
 | `grid_actors.tsv`                                          | Metatiles overriding an actor's BG layer or OAM priority (for walking behind roofs with no script code)        |
 | `metatile_tiles.tsv`, `shapes.tsv`                         | 2×2 tile definitions and per-pixel terrain height profiles                                                     |

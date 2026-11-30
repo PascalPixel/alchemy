@@ -6,14 +6,14 @@ menu-like field screen in Golden Sun: The Lost Age.
 
 Each C file here compiles with `-Os` into a compressed overlay. Together, these
 109 gameplay overlays and the 5 debug overlays in
-[`../debug/`](../debug/README.md) cover all 325 scenes of the game. Open any
-file such as [`daila.c`](daila.c) to read its NPCs, exits, interaction cues, and
+[`../debug/`](../debug/README.md) cover all 325 scenes of the game. Any file,
+such as [`daila.c`](daila.c), gives its NPCs, exits, interaction cues, and
 cutscenes directly in C.
 
-Next up is the 7-stub entry table (including TLA's new `scPrepareMap` hook),
-real exit, cue, and door script examples, and notes on auto-clearing temp flags,
-shared puzzle code, and UI overlays. For conceptual context, see
-[World, Scenes & Maps](../../../../docs/tla/world.md).
+The sections below cover the 7-stub entry table (including TLA's new
+`scPrepareMap` hook), real exit, cue, and door script examples, and notes on
+auto-clearing temp flags, shared puzzle code, and UI overlays. Conceptual
+context is given in [World, Scenes & Maps](../../../../docs/tla/world.md).
 
 ## The 7-stub entry table (`entry.s`)
 
@@ -36,10 +36,10 @@ expose **7 fixed-order stubs**, adding `scPrepareMap` over TBS's 6:
    `CUE_STEP`, `CUE_EXAMINE`, `PSYNERGY_ON_ACTOR`, `CUE_EXIT`, and similar
    triggers).
 6. **`scGetExitRegions`:** Map-edge exit checks.
-7. **`scPrepareMap` _(new in TLA)_:** Runs **right after** map load and before
-   camera setup (never on the World Map) to mutate loaded metatiles or palettes
-   from story flags. For example, Daila clears Parch-dried puddles here, and
-   Alhafra recolors four palette entries once Briggs is caught.
+7. **`scPrepareMap` _(new in TLA)_:** Runs **immediately after** map load and
+   before camera setup (never on the World Map) to mutate loaded metatiles or
+   palettes from story flags. For example, Daila clears Parch-dried puddles
+   here, and Alhafra recolours four palette entries once Briggs is caught.
 
 Globals use `BSS_DATA` in C in ROM order. Import tables generate from
 [`../system/overlay/imports.inc`](../system/overlay/imports.inc).
@@ -91,13 +91,14 @@ void scDailaEnterDoor(void)
 ![Frost cast on a puddle in Daila creates an ice pillar backed by a scene temp flag; entering a house and returning resets the puddle](https://alchemy.pascalpixel.com/tla/guides/scene/log-state.gif)
 
 - **Temp flags:** Two 256-flag ranges reset automatically. **Scene temp flags**
-  wipe on every scene entry, so Daila's Frost pillar melts when you step indoors
-  and return. **Area temp flags** wipe only on leaving the area, so a Scooped
-  spot stays dug until you step out to the World Map. Battles wipe neither.
+  wipe on every scene entry, so Daila's Frost pillar melts when Felix steps
+  indoors and returns. **Area temp flags** wipe only on leaving the area, so a
+  Scooped spot stays dug until Felix steps out to the World Map. Battles wipe
+  neither.
 - **UI overlays:** [`title.c`](title.c) runs the Title Screen,
   [`clear.c`](clear.c) (`SceneIdClear`) handles the File Screen plus TBS Clear
   Data link and password import, and [`lobby.c`](lobby.c) runs the Battle Arena
-  lobby and track selector. Credits and epilogue scenes also live here.
+  lobby and track selector. Credits and epilogue scenes are also kept here.
 - **Shared puzzle code (`shared/`):** These helpers compile into each overlay
   that includes them. Shared `.c` helpers cover `cracked_tile_fall.c`,
   `pillar_place.c`, `pound_sink_target.c`, `dust.c`, `leader_slide_on_ice.c`,
@@ -110,5 +111,5 @@ void scDailaEnterDoor(void)
 - **Multi-scene overlays and rooms maps:** One overlay often drives multiple
   scenes (for example, [`suhalla_gate.c`](suhalla_gate.c) covers 3 scenes and
   Daila drives 2 maps). `champa_rooms.c` also hosts distant islet houses via
-  entrances 8–9, using entrance camera bounds to keep neighboring rooms out of
+  entrances 8–9, using entrance camera bounds to keep neighbouring rooms out of
   view.

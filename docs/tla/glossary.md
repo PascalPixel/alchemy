@@ -1,18 +1,17 @@
 # Glossary
 
-Plain definitions of the technical and game-specific terms used across Golden
-Sun: The Lost Age's documentation and source code.
+This glossary gives plain definitions of the technical and game-specific terms
+used across Golden Sun: The Lost Age's documentation and source code.
 
-Reading a decompiled Game Boy Advance game mixes three vocabularies at once:
-Golden Sun's own English and Japanese game terms, Sega's Saturn Graphics Library
+A reconstructed Game Boy Advance game mixes three vocabularies at once: Golden
+Sun's own English and Japanese game terms, Sega's Saturn Graphics Library
 (**SGL**) naming style used across Japanese studios around 2000, and GBA
 hardware names from **GBATEK**. Several everyday words, such as `event`,
-`trigger`, and `character`, mean something specific in this codebase that
-differs from modern engines.
+`trigger`, and `character`, carry a specific meaning in this codebase that
+differs from their meaning in modern engines.
 
-Whenever a term in the guides or source comments feels unfamiliar, look it up
-here for a short explanation and a link to the division guide that covers it in
-full.
+Each entry gives a short explanation of a term found in the guides or source
+comments, with a link to the division guide that covers it in full.
 
 ## Project & 2000-Era Studio Conventions
 
@@ -54,10 +53,10 @@ uses specific words:
 
 ### BUG, BUGFIX, and UBFIX
 
-Source markers that preserve retail behavior beside clean fixes. `/* BUG: */`
+Source markers that preserve retail behaviour beside clean fixes. `/* BUG: */`
 and `BUGFIX` keep a shipped bug (such as Shaman Village allocating 7 of 8 sprite
 pictures and overflowing by 1,024 bytes) beside an opt-in fix. `/* UB: */` and
-`UBFIX` mark C undefined behavior (such as an uninitialized read in battle
+`UBFIX` mark C undefined behaviour (such as an uninitialised read in battle
 background code) beside a clean version.
 
 ### Unused
@@ -124,7 +123,7 @@ following Sega's SGL conventions.
 ### IWRAM, EWRAM, and heap slots
 
 GBA Work RAM regions (GBATEK): 32 KB fast single-cycle **IWRAM** (stack, IRQs,
-hot ARM math, 3D rasterizers, and audio mixer) and 256 KB slower **EWRAM**
+hot ARM math, 3D rasterisers, and audio mixer) and 256 KB slower **EWRAM**
 (persistent globals, 32 KB unpacked overlay, and current map). Two linear bump
 allocators (`IwramHeap` and `EwramHeap`) wipe between engines, while **62
 numbered heap slots** are accessed directly at a fixed address via
@@ -160,7 +159,7 @@ isolated by entrance camera bounds.
 
 A 128×128 grid of 16×16-pixel **metatiles** drawn across 3 GBA background layers
 (ground, walls, and roofs). Each TLA metatile combines four grids: 2×2 tiles
-(`grid_picture.tsv`), **metatile behavior** (`grid_behavior.tsv`), dedicated
+(`grid_picture.tsv`), **metatile behaviour** (`grid_behavior.tsv`), dedicated
 terrain flags (`grid_shape.tsv`), and ground height shape (`shape_grid.tsv`)
 ([World, Scenes & Maps](world.md#four-grid-maps-and-height-based-collision)).
 
@@ -184,15 +183,15 @@ distinct from an [actor script](#actor-and-actor-script) or an [event](#event).
 
 ### Field request
 
-A prioritized request recorded in `FIELD_STATE` (`RamHeapSlots->fieldState`)
-during a tick and serviced cleanly between ticks by `fdEngineRun` (12 kinds,
-with step cues and pushes serviced before random battles in TLA).
+A prioritised request recorded in `FIELD_STATE` (`RamHeapSlots->fieldState`)
+during a tick and serviced between ticks by `fdEngineRun` (12 kinds, with step
+cues and pushes serviced before random battles in TLA).
 
 ### Still image and map screen
 
 Because the tilted World Map consumes the GBA's affine background layer, opening
-a menu or dialogue freezes the view onto a static **still image** first so UI
-windows have a layer to draw on. Pressing `R` on the World Map opens the flat
+a menu or dialogue first freezes the view onto a static **still image**, so that
+UI windows have a layer to draw on. Pressing `R` on the World Map opens the flat
 **map screen**, placing a marker for every visited area (`L` and `R` cycle
 markers, and `Select` zooms out).
 
@@ -232,7 +231,7 @@ Resist scales elemental damage and chooses whether the damage line ends in `!!!`
 
 A **battle effect** (`battle_effect_*.c`) is a blocking C animation painted onto
 a 128×128 6-bit brightness canvas using palette ramps, VBlank decay, blitters,
-motes, and (new in TLA) **3D software-rasterized polygon models**
+motes, and (new in TLA) **3D software-rasterised polygon models**
 (`btRenderDrawModelList` in IWRAM). Calling `btPlaybackStart()` releases the
 **playback queue** (`battle_playback.c`) to resolve targets and animate hit
 shakes, HP drops, and log lines concurrently ([Battle & Effects](battle.md)).
@@ -283,13 +282,13 @@ before typing ([Dialogue, Menus & Shops](ui.md)).
   import a cleared Broken Seal party and story flags into The Lost Age.
 - **Sunshine's Forge:** Sunshine's smithy in Yallam (`shop/shop_forge.c`). It
   rolls weighted recipes from `shop_tables.c` on drop-off, stores the result in
-  `MainRoutineStateWork`, and unlocks purchase as soon as you talk to Yallam's
-  innkeeper.
+  `MainRoutineStateWork`, and unlocks purchase as soon as Yallam's innkeeper is
+  spoken to.
 
 ### Palette number, OAM sprite, tileset, and texture
 
 GBA display primitives: 4 background layers (`BG0–BG3`) built from 8×8 tiles in
 a **tileset**, hardware **sprites** (`OBJ` in **OAM**) showing pictures from
 vertical **sprite sheets**, 4-bit **palette numbers** selecting one of sixteen
-16-color palettes, and **textures** mapped across TLA's 3D summon models
+16-colour palettes, and **textures** mapped across TLA's 3D summon models
 ([Graphics & Sound](assets.md)).

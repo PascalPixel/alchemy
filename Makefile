@@ -462,7 +462,7 @@ ifndef EDITION
 # --- Toolchain -------------------------------------------------------------
 # The compilers, the assembler and libgcc are alchemy-gcc's, built beside this
 # folder and installed into tools/alchemy-gcc, as pret installs agbcc into a
-# decompilation's tools/agbcc (README.md, Build):
+# decompilation's tools/agbcc (CONTRIBUTING.md, Building):
 #   git clone https://github.com/PascalPixel/alchemy-gcc ../alchemy-gcc
 #   make -C ../alchemy-gcc install
 
@@ -470,7 +470,7 @@ ifndef EDITION
 bootstrap: tools compilers
 compilers: $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC)
 $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC):
-	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (README.md, Build)\n' '$@' >&2; exit 1
+	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (CONTRIBUTING.md, Building)\n' '$@' >&2; exit 1
 
 # --- Lists -----------------------------------------------------------------
 # Packed files placed in order have a list.tsv or NAME.list.tsv beside them;

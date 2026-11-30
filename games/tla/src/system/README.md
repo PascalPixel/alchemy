@@ -1,7 +1,7 @@
 # System Library (`games/tla/src/system/`)
 
 This page is a guide to the `games/tla/src/system/` folder of the Alchemy
-project, where the runtime kernel of Golden Sun: The Lost Age lives, handling
+project, where the runtime kernel of Golden Sun: The Lost Age is kept, handling
 hardware boot, the frame loop, flash saving, and the resource directory.
 
 Module 0 runs every tick of gameplay: startup, the caller-stack `sySynch()`
@@ -10,12 +10,12 @@ link-cable packets, and the 16 MB Game Pak layout. Over The Broken Seal, TLA
 drops stack switching from `sySynch()`, adds four event slots, and moves
 `gmUnitGet` and `syGameFlag*` here.
 
-Use the sections ahead to trace swapped event passes, compiler codegen changes,
-flash saving, the 15-module ROM layout, a file map, and every system call
-changed from TBS. See [The system library](../../../../docs/tla/engine.md) for
-the conceptual architecture, or
-[The Broken Seal's system library](../../../tbs/src/system/README.md#sgl-lineage-and-call-reference)
-for the full base SGL call reference.
+The sections below cover swapped event passes, compiler codegen changes, flash
+saving, the 15-module ROM layout, a file map, and every system call changed from
+TBS. The conceptual architecture is described in
+[The system library](../../../../docs/tla/engine.md), and the full base SGL call
+reference is given in
+[The Broken Seal's system library](../../../tbs/src/system/README.md#sgl-lineage-and-call-reference).
 
 ## Boot, `sySynch()`, and swapped event passes
 
@@ -39,19 +39,19 @@ entry.
 The Lost Age inherits the same SGL-derived system library and `-fcall-used-r4`
 register contract explained in
 [The Broken Seal's system library](../../../tbs/src/system/README.md#raw-gba-hardware-and-the-r4-abi),
-with three visible signs that Camelot kept evolving both the library and its
-compiler:
+with three visible signs that Camelot appears to have continued developing both
+the library and its compiler:
 
 - **Inline 4-byte indirect calls:** TBS reaches fast IWRAM multiply through a
   helper macro returning via `ip` so the caller keeps `lr`. TLA drops both the
   macro and helper: its compiler emits `mov lr, rN` followed by the second half
-  of a `bl`. That takes four bytes inline with no helper at all, which no
-  released GCC produces.
-- **High-register function pointer caching:** Thumb instructions barely touch
-  `r8–r11`, while the new indirect call accepts any register. That lets
-  `syMatrixBuildLookAt` park the addresses of fixed-point multiply, divide, and
-  dot-product in `r11`, `r9`, and `r10` by name.
-- **Updated unit-matrix macro:** `system/` builds `1.0` first when initializing
+  of a `bl`. The sequence takes four bytes inline with no helper, and no
+  released GCC produces it.
+- **High-register function pointer caching:** Thumb instructions rarely use
+  `r8–r11`, while the new indirect call accepts any register. This allows
+  `syMatrixBuildLookAt` to hold the addresses of fixed-point multiply, divide,
+  and dot-product in `r11`, `r9`, and `r10` by name.
+- **Updated unit-matrix macro:** `system/` builds `1.0` first when initialising
   an identity matrix, while `battle/` still carries The Broken Seal's original
   order.
 
@@ -65,8 +65,8 @@ on the 64 KB chip, leaving two spare slots at all times.
 verifies it by reading it back, and only then retires the older copy. Each copy
 is tagged with a checksum and `ResourceBuildStamp`. Before every read or write,
 the reconstructed flash routines
-([`games/common/sdk/flash/`](../../../common/sdk/flash)) probes which of the
-four flash vendors' chips is on the cartridge and enforces hardware timeouts.
+([`games/common/sdk/flash/`](../../../common/sdk/flash)) probe which of the four
+flash vendors' chips is on the cartridge and enforce hardware timeouts.
 
 ## 16 MB Game Pak, modules, and the resource directory
 
@@ -114,7 +114,7 @@ All base calls match
 TLA adds these calls to `StubsSystem` (moving `gmUnitGet` and `syGameFlag*` from
 `game/` into module 0) and drops TBS's `syRandom16Below` and `syDMAWait`:
 
-| Call                                                                                           | Behavior                                                                                                                   | SGL and TBS note                                          |
+| Call                                                                                           | Behaviour                                                                                                                  | SGL and TBS note                                          |
 | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
 | `gmUnitGet`                                                                                    | Returns `UNIT *` for a character or active enemy (`NULL` out of range)                                                     | Moved from TBS `game/` (dead return-address read removed) |
 | `syGameFlagGet`, `syGameFlagSet`, `syGameFlagClear`, `syGameFlagToggle`                        | Read, set, clear, or flip one of 4,096 game flags (wraps modulo 4,096; `Toggle` unused)                                    | Moved from TBS `game/`                                    |

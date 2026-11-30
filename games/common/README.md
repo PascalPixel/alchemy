@@ -13,5 +13,5 @@ byte-for-byte identical between the two games.
 Each edition compiles `games/common/` into its own object files under
 `out/<edition>/obj/games/common/`, and each game's linker script places them at
 that cartridge's exact ROM addresses. Because the build searches `games/common`
-after `games/<game>/include`, game source files include SDK headers cleanly as
+after `games/<game>/include`, game source files include SDK headers as
 `#include "sdk/flash.h"` or `#include "sdk/sound_driver.h"`.

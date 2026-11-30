@@ -2,7 +2,7 @@
 
 This page is a guide to the `games/tla/src/sound/` folder of the Alchemy
 project, where the high-level music and sound effects code that scores Golden
-Sun: The Lost Age lives.
+Sun: The Lost Age is kept.
 
 Every town theme, battle track, jingle, and spell sound runs through
 `sySoundPlay` in [`sound.c`](sound.c), which also manages BGM volume ramps, the
@@ -10,9 +10,9 @@ debug sound test, and the heard-track bitfield for the Battle Arena. To hold the
 sequel's larger soundtrack, The Lost Age extends BGM into the `700+` range and
 layers five TLA-specific files into [`sdk/`](sdk).
 
-Use these notes to trace sound ID ranges, four-player SFX fallback, area and
-battle music rules, the IWRAM mixer, and MIDI and WAV naming, then check the
-file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
+The notes below cover sound ID ranges, four-player SFX fallback, area and battle
+music rules, the IWRAM mixer, and MIDI and WAV naming, followed by the file map.
+Sound ID ranges, player fallback, and VBlank ducking concepts are explained in
 [Graphics & Sound](../../../../docs/tla/assets.md#sound-architecture-700-tracks-and-musicplayer2000-m4a).
 
 ## How it works, and `sdk/` overrides
@@ -30,7 +30,7 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
   Normal battle themes pick sea music while sailing before the ship gains wings,
   or choose a theme by front-row party lead (Felix, Isaac, or Jenna). Bosses
   override the theme through `EncounterBattleMusic` (`../field/battle_music.c`).
-- **IWRAM mixer and `sdk/`:** Reconstructed `m4a` routines live in
+- **IWRAM mixer and `sdk/`:** Reconstructed `m4a` routines are kept in
   [`../../../common/sdk/sound/`](../../../common/sdk/sound)
   ([SDK notes](../../../common/sdk/README.md)). Camelot's 528-sample-per-frame
   IWRAM mixer (`31,536 Hz`) places
@@ -46,8 +46,8 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
     `bios_sound_driver_mode.s`:** TLA-specific `m4a` work copies and BIOS
     wrappers (`BiosSoundDriverMode`, `BiosSwi23`).
 - **MIDI and WAV naming (`../../sound/`):** Music samples take their names from
-  General MIDI voices or drum key slots, like `timpani.pcm8.wav` and
-  `side_stick.pcm8.wav`. SFX samples are named for the sound itself, like
+  General MIDI voices or drum key slots, such as `timpani.pcm8.wav` and
+  `side_stick.pcm8.wav`. SFX samples are named for the sound itself, such as
   `rumble.pcm8.wav`.
 
 ## File map

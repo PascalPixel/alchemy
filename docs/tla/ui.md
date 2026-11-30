@@ -7,21 +7,21 @@ Villager dialogue, battle messages, the paginated eight-member field menu, the
 Pause menu, shops, General Stores, sanctums, inns, and Sunshine's Forge all
 build on the same window primitives across `window/`, `menu/`, and `shop/`.
 Because every box shares one renderer and palette, changing Window Color in
-Settings recolors the entire interface at once.
+Settings recolours the entire interface at once.
 
 The whole UI rests on two patterns from [The system library](engine.md). One
 per-tick event (`mnWindowSystemUpdate`, or `mnWindowSystemUpdateBattle` in
-combat) animates and types into every open window behind the scenes, and every
-menu or shop counter is a blocking C function running its own `sySynch(1)` input
-loop and returning directly to its caller.
+combat) animates and types into every open window, and every menu or shop
+counter is a blocking C function running its own `sySynch(1)` input loop and
+returning directly to its caller.
 
 ## Shared 12-window system and context-Huffman text
 
-![Slowed-down view of a guest's dialogue box in Daila's inn growing from its center, typing two pages, and shrinking back to its center](https://alchemy.pascalpixel.com/tla/guides/window/window-zoom.gif)
+![Slowed-down view of a guest's dialogue box in Daila's inn growing from its centre, typing two pages, and shrinking back to its centre](https://alchemy.pascalpixel.com/tla/guides/window/window-zoom.gif)
 
 A **[window](glossary.md#window-and-message)** draws its border and background
 fill as tiles on the UI background layer while owning sprites or tile strips for
-its letters, portrait, and cursor hand. Unlike _The Broken Seal_, which dropped
+its letters, portrait, and cursor hand. Unlike _The Broken Seal_, which reduced
 international editions to 8, TLA supports **12 simultaneous windows** in all six
 languages.
 
@@ -29,11 +29,12 @@ languages.
 
 ![Felix asks Daila's innkeeper for a room; the night's price is dynamically filled into the sentence beside Yes/No and Your Coins](https://alchemy.pascalpixel.com/tla/guides/window/message-blanks.gif)
 
-All localized strings live in `games/tla/text/<lang>.po`, referenced by symbol
-(`MSGNO(...)`) and compressed with **1st-order Markov (context-sensitive)
+All localised strings are held in `games/tla/text/<lang>.po`, referenced by
+symbol (`MSGNO(...)`) and compressed with **1st-order Markov (context-sensitive)
 Huffman coding**. The cartridge stores a separate Huffman tree for each
-character, and the character just decoded chooses the tree used for the next
-one. Sentences carry named placeholders instead of hardcoded names or prices:
+character, and the character most recently decoded selects the tree used for the
+next one. Sentences carry named placeholders instead of hardcoded names or
+prices:
 
 ```text
 Ah! {actor_name:5}, you're awake!
@@ -45,7 +46,7 @@ Displaying a message takes two steps:
 1. **Decode (`mnMessageDecode`):** Decompresses the full string into a 512-entry
    ring buffer (`textBuf`), filling custom character names, typed caller
    arguments, and European grammar tags for articles, counted nouns, item
-   genders, and capitalization.
+   genders, and capitalisation.
 2. **Type and render (`window_typing.c`):** Advances glyphs per tick (or 8 per
    tick in battle) using proportional widths and pauses at `{page_break}` and
    `{end_wait}`. It draws through three backends: one OAM sprite per glyph for
@@ -71,11 +72,11 @@ flowchart LR
 
 Opening the field menu does not switch gameplay engines. `fdEngineRun` hides
 actors, suspends overlay events, and calls the menu directly as a C function.
-Nested blocking prompts descend on `A`, return on `B`, and unwind cleanly to the
-icon row when `Start` sets the shared unwind flag. **Party-only actions** run
-right inside the menu, while **world-affecting Psynergies** (Frost, Lash, Scoop,
-and so on) record a request in `FIELD_STATE` and close every window so
-`fdEngineRun` casts on the field.
+Nested blocking prompts descend on `A`, return on `B`, and unwind to the icon
+row when `Start` sets the shared unwind flag. **Party-only actions** run inside
+the menu, while **world-affecting Psynergies** (Frost, Lash, Scoop, and so on)
+record a request in `FIELD_STATE` and close every window, so that `fdEngineRun`
+casts on the field.
 
 To support an **eight-member party**, selectors paginate 4 characters per page.
 Status lets `L` and `R` reorder the active front four, Item adds `L + A` sorting
@@ -90,14 +91,14 @@ and hold-`R` gear previews, and Djinn adds a 7-topic `Select` reference screen.
 - **General Stores and Game Tickets:** Alongside Weapon, Armor, and Item shops,
   TLA adds **General Stores**, which resell global rare artifacts of every
   equipment category. Buying feeds a hidden coin-spent tally that awards a Game
-  Ticket each time it passes the next threshold. It looks like luck, though it
-  is completely deterministic.
+  Ticket each time it passes the next threshold. The award has the appearance of
+  chance but is fully deterministic.
 - **Sunshine's Forge (`shop_forge.c`):** Handing Sunshine in Yallam a forgeable
   stone (such as a Tear Stone, which can roll a Cloud Wand, Spirit Ring, and
-  more) or a rusty weapon rolls its weighted recipe from `shop_tables.c` on the
-  spot and saves the result in `MainRoutineStateWork`. Simply talking to
-  Yallam's innkeeper across the counter, whether you stay the night or not,
-  finishes the forge so Sunshine's wife sells the finished item.
+  more) or a rusty weapon rolls its weighted recipe from `shop_tables.c` at once
+  and saves the result in `MainRoutineStateWork`. Talking to Yallam's innkeeper
+  across the counter, whether or not the party stays the night, finishes the
+  forge, so that Sunshine's wife sells the finished item.
 - **Pause menu and save-lock flags:** Pressing `Start` opens Save, Sleep, and
   Settings. Two game flags let restricted scenes block saving
   (`Cannot save here` or `This is no place for that!`). Compact save summary

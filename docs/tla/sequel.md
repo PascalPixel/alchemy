@@ -4,14 +4,14 @@ Golden Sun: The Lost Age is a direct evolution of Golden Sun: The Broken Seal's
 codebase.
 
 Because both games were originally designed as one story split across two Game
-Boy Advance cartridges, reading their decompilations side by side is like
-opening two snapshots of the same studio's source tree a year apart. You can see
-exactly where Camelot scaled systems up for a 16 MB sequel, which unused pieces
-from the first game came alive in the second, and even concrete proof of which
-edition the sequel forked from.
+Boy Advance cartridges, their reconstructed sources, read side by side, resemble
+two snapshots of the same studio's source tree taken a year apart. They show
+where Camelot scaled systems up for a 16 MB sequel, which unused pieces of the
+first game were put to use in the second, and concrete evidence of the edition
+from which the sequel was forked.
 
-Everything on this page comes straight from reading both games' source code,
-sticking strictly to what the retail ROMs actually contain without speculation.
+Everything on this page derives from a reading of both games' source code and is
+confined to what the retail ROMs contain, without speculation.
 
 ## ROM differences at a glance
 
@@ -22,13 +22,13 @@ sticking strictly to what the retail ROMs actually contain without speculation.
 | **Resource directory**        | 1,000 rows                                  | 2,048 rows                                                                                                   |
 | **Scenes / Overlays / Areas** | 201 scenes / 96 overlays / 71 areas         | 325 scenes / 114 overlays / 97 areas                                                                         |
 | **Overlay entry table**       | 6 stubs (`scInit`..`scGetExitRegions`)      | 7 stubs (adds `scPrepareMap`)                                                                                |
-| **Overlay C optimization**    | `-O2` across all game C                     | `-Os` for overlay-only C, `-O2` for main image                                                               |
+| **Overlay C optimisation**    | `-O2` across all game C                     | `-Os` for overlay-only C, `-O2` for main image                                                               |
 | **Event table (`EventBuf`)**  | 20 slots; tick `0xC80`, VBlank `0x480`      | 24 slots; VBlank `0xC80`, tick `0x480` (IRQ early-exit)                                                      |
 | **`sySynch()` stack**         | Relocates stack to fixed IWRAM address      | Runs events directly on caller's stack                                                                       |
 | **Heap slot access**          | Linked `HeapSlots[64]` array + macros       | Fixed-address typed struct `RamHeapSlots->fieldState`                                                        |
 | **Flash save layout**         | 3 files × 2 parts × 4 KB (10 spare sectors) | 3 files × 1 copy × 12 KB (2 spare 3-sector slots)                                                            |
 | **Party & Battle**            | 4 fighters; 380 formations; 16 summons      | 8-member roster (4 front + 4 reserve); 660 formations; 29 summons (13 multi-element)                         |
-| **Battle effects**            | 2D sprites/particles on 128×128 canvas      | Adds IWRAM 3D software-rasterized polygon models                                                             |
+| **Battle effects**            | 2D sprites/particles on 128×128 canvas      | Adds IWRAM 3D software-rasterised polygon models                                                             |
 | **Field engine**              | 3 metatile grids; battle before step/push   | 4 metatile grids; `fdActorMoveWithCarriers`; step/push before battle; 12 new field Psynergies; Lemurian Ship |
 | **UI & Shops**                | 12 windows (JA) / 8 (intl); 3 shop kinds    | 12 windows (all editions); adds General Stores & Sunshine's Forge                                            |
 | **Audio mixer**               | 352 samples/frame; IDs `0–699`              | 528 samples/frame; adds `700+` BGM & 4-player SFX fallback                                                   |
@@ -36,7 +36,7 @@ sticking strictly to what the retail ROMs actually contain without speculation.
 
 ## It grew from the Japanese Broken Seal
 
-Two pieces of code show clearly that _The Lost Age_ forked from the **Japanese**
+Two pieces of code show that _The Lost Age_ was forked from the **Japanese**
 build of _The Broken Seal_ rather than the later international builds:
 
 - **The debug level and item room (`debug/level.c`):** _The Broken Seal_ ships
@@ -52,8 +52,8 @@ build of _The Broken Seal_ rather than the later international builds:
   same single-loop structure as Japanese TBS's Tolbi spring
   ([`tolbi_games.c`](../../games/tbs/src/scene/tolbi_games.c)), whereas the
   international editions of both games rewrite the flow separately. Japanese TLA
-  also deducts the coin or medal immediately on selection so backing out loses
-  it, a bug absent in TBS and fixed in international TLA builds.
+  also deducts the coin or medal immediately on selection, so that backing out
+  loses it, a bug absent in TBS and fixed in international TLA builds.
 
 ## What The Broken Seal already holds
 
@@ -98,23 +98,23 @@ build of _The Broken Seal_ rather than the later international builds:
 
 - **Heap slot indirection:** Both games cache subsystem states in 62
   [heap slots](glossary.md#iwram-ewram-and-heap-slots). TBS looks them up
-  through a linked array, `HeapSlots`, wrapped in macros like `FieldStateWork`.
-  TLA puts them at a fixed address cast to `RamHeapSlots` (such as
-  `RamHeapSlots->fieldState`, used across nearly 400 files). Logically identical
-  functions therefore often compile to quite different instructions across the
-  two games.
+  through a linked array, `HeapSlots`, wrapped in macros such as
+  `FieldStateWork`. TLA places them at a fixed address cast to `RamHeapSlots`
+  (such as `RamHeapSlots->fieldState`, used across nearly 400 files). Logically
+  identical functions therefore often compile to quite different instructions
+  across the two games.
 - **Tick and event refinements:** Comparing
   [TLA `system_frame.c`](../../games/tla/src/system/system_frame.c) beside
   [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c) shows
   several cleanups. TLA expands `EventBuf` from 20 to 24 slots, drops
   `sySynch()`'s IWRAM stack relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`)
-  ahead of `EVENT_PASS_TICK` (`0x480`) so the VBlank IRQ handler stops at the
-  first tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10` (bumping
-  `fdActorUpdateAllOnField` to `+11`), and services field step and push requests
-  before random battles.
+  ahead of `EVENT_PASS_TICK` (`0x480`) so that the VBlank IRQ handler stops at
+  the first tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10`
+  (bumping `fdActorUpdateAllOnField` to `+11`), and services field step and push
+  requests before random battles.
 - **Non-standard compiler indirect calls:** TBS called `syMulFX` through an
   `ip`-return helper macro to preserve `lr`. TLA's compiler emits inline 4-byte
   indirect calls (`mov lr, rN` plus the second half of `bl`, which no released
-  GCC produces). That lets Thumb routines like `syMatrixBuildLookAt` park the
-  addresses of multiply, divide, and dot product in high registers `r11`, `r9`,
-  and `r10` by name.
+  GCC produces). This allows Thumb routines such as `syMatrixBuildLookAt` to
+  hold the addresses of multiply, divide, and dot product in high registers
+  `r11`, `r9`, and `r10` by name.

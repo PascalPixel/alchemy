@@ -10,9 +10,9 @@ action in seven steps. It also streams hit reactions through the playback queue,
 zooms the battle backdrop, and handles link-cable battles.
 
 On screen, this is everything between the battle curtain sweeping in and the XP
-screen wrapping up. The sections below cover turns and AI quirks, ability
-resolution, concurrent playback, backdrops and spoils, and a full file map. For
-the conceptual architecture, see
+screen closing. The sections below cover turns and AI quirks, ability
+resolution, concurrent playback, backdrops and spoils, and a full file map. The
+conceptual architecture is described in
 [Battle & Effects](../../../../docs/tbs/battle.md).
 
 ## Spawning, turns, and enemy AI quirks
@@ -24,14 +24,14 @@ the conceptual architecture, see
 - **Turns and two-phase AI (`battle_turn.c`, `battle_enemy_ai.c`):** Asleep or
   stunned party members receive placeholder actions so status messages print in
   Agility order. Enemies roll from weighted 8-move tables at turn start (kept
-  only for guard or flee), then re-pick at execution time so they don't swing at
-  a newly downed ally.
+  only for guard or flee), then re-pick at execution time so that they do not
+  attack a newly downed ally.
   - _Empty-item quirk:_ If an enemy rolls an item move while holding no items,
     it receives `ABILITY_CANT_USE` (`509`), which indexes inventory slot `509`,
     far past the 15-slot array. For enemy slots `0–2`, that reads another
     enemy's empty inventory. For slots `3–4` (only Rat Fighters in Ape, Grub,
-    and Orc formations ever hit this), it reads past the enemy array (zeroes or
-    a Claymore) and safely falls back to Defend.
+    and Orc formations ever reach this), it reads past the enemy array (zeroes
+    or a Claymore) and safely falls back to Defend.
 
 ## Weapon unleashes and 7-step ability resolution
 

@@ -3,10 +3,10 @@
 The battle engine runs every fight in Golden Sun: The Lost Age through one
 turn-and-action pipeline decoupled from its 2D and 3D visual effects.
 
-Random encounters on land and sea, Mimics, story bosses, superbosses like
+Random encounters on land and sea, Mimics, story bosses, superbosses such as
 Dullahan, and Battle Arena matches all run through `btRun` in `battle/`. The
 sequel scales The Broken Seal's combat engine up to an eight-member roster, 660
-enemy formations, multi-action enemies, and a software 3D polygon rasterizer in
+enemy formations, multi-action enemies, and a software 3D polygon rasteriser in
 `battle_effect/` that renders textured models directly in IWRAM.
 
 This page follows a fight from formation spawning and reserve switching through
@@ -17,17 +17,16 @@ animations and hit playback, and zoomed battlefield backdrops.
 
 ![A battle opens in the Kandorean Temple: watch the camera swing in as a Punch Ant, Giant Bat, and Wild Wolf are announced and the Fight menu opens](https://alchemy.pascalpixel.com/tla/guides/battle/opening.gif)
 
-Random encounters, Mimics, and story scripts all trigger battle the exact same
-way. They write a **[formation](glossary.md#unit-and-formation)** ID
-(`Formations`, **660 rows**) into `MainRoutineStateWork`, snapshot field actors
-into `SnapshotObjects`, request `ENGINE_BATTLE`, and return to
-`gmMainRoutineRun`.
+Random encounters, Mimics, and story scripts all trigger battle in the same way.
+They write a **[formation](glossary.md#unit-and-formation)** ID (`Formations`,
+**660 rows**) into `MainRoutineStateWork`, snapshot field actors into
+`SnapshotObjects`, request `ENGINE_BATTLE`, and return to `gmMainRoutineRun`.
 
 Formations spawn up to **6 screen slots** (large enemies take two slots) into
-the exact same 332-byte `UNIT` struct as party members. Up to 4 heroes fight in
-the front row while up to 4 wait in reserve. The **Switch** command swaps front
-and back members mid-turn, and if the entire front row falls, living reserves
-automatically step in to keep the fight going.
+the same 332-byte `UNIT` struct as party members. Up to 4 heroes fight in the
+front row while up to 4 wait in reserve. The **Switch** command swaps front and
+back members mid-turn, and if the entire front row falls, living reserves take
+their place automatically and the fight continues.
 
 ## Turn loop, two-phase & multi-action AI, and the action pipeline
 
@@ -35,10 +34,10 @@ automatically step in to keep the fight going.
 
 Each turn collects commands (with select bosses and monsters acting multiple
 times per turn), sorts by Agility and priority, and checks for victory or defeat
-after every action. Just as in _The Broken Seal_, **enemies choose twice**. An
-enemy's turn-start pick counts only if it decides to guard or flee. Otherwise,
-the AI picks again right at execution time so it never wastes an attack on a
-target that already fell.
+after every action. As in _The Broken Seal_, **enemies choose twice**. An
+enemy's turn-start choice counts only if it decides to guard or flee. Otherwise,
+the AI chooses again at execution time, so that it never spends an attack on a
+target that has already fallen.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
@@ -65,7 +64,7 @@ flowchart TD
 
 1. **Build (`battle_action.c`):** `btActionRunBuild` decides final targets,
    dead-target redirection, spread decay, dodges, critical hits, and weapon
-   unleashes up front.
+   unleashes in advance.
 2. **Stage (`battle_staging.c`):** `btStagingDispatchAction` animates camera
    motion, attacker movement, and cast glow, installs `btPlaybackRun` on the
    tick pass, and launches the foreground **battle effect**.
@@ -79,17 +78,18 @@ flowchart TD
 
 ![Felix casts Quake Sphere at Jenna, Sheba, and Piers. Watch the targets flinch while the rock pillars are still shaking the screen.](https://alchemy.pascalpixel.com/tla/abilities/quake-sphere.gif)
 
-- **2D brightness canvas and 3D IWRAM rasterizer (`battle_effect/`):** Every
-  battle effect is foreground blocking C painting onto a 128×128 6-bit
+- **2D brightness canvas and 3D IWRAM rasteriser (`battle_effect/`):** Every
+  battle effect is foreground blocking C that paints onto a 128×128 6-bit
   brightness canvas with palette ramps, VBlank trail decay, blitters, and
-  particle motes. New in TLA, effects can also draw **software-rasterized 3D
-  polygon models** (`btRenderDrawModelList` in IWRAM) with perspective
-  projection, textured and shaded faces, and depth sorting. That renderer powers
-  summons like Zagan, Coatlicue, Catastrophe, Charon, and Iris.
+  particle motes. In TLA, effects can also draw **software-rasterised 3D polygon
+  models** (`btRenderDrawModelList` in IWRAM), a capability absent from TBS,
+  with perspective projection, textured and shaded faces, and depth sorting.
+  That renderer draws summons such as Zagan, Coatlicue, Catastrophe, Charon, and
+  Iris.
 - **Concurrent playback queue (`battle_playback.c`):** At the impact frame, the
-  battle effect calls **`btPlaybackStart()`**. That releases a tick-pass event
-  that resolves targets and drains hit shakes, HP drops, damage lines, and enemy
-  dissolves concurrently while the spell animation finishes.
+  battle effect calls **`btPlaybackStart()`**. The call releases a tick-pass
+  event that resolves targets and drains hit shakes, HP drops, damage lines, and
+  enemy dissolves concurrently while the spell animation finishes.
 
 ## Zoomed backgrounds, spoils, and per-action link battles
 
@@ -99,8 +99,8 @@ flowchart TD
   GBA's single affine background layer via HBlank DMA as the camera orbits.
 - **Spoils and link battles:** Victory gives 100% XP to surviving front-row
   fighters and 50% to conscious reserves, alongside coins and drops. Link-cable
-  Battle Arena matches keep both consoles in lockstep by syncing deterministic
-  `gmBattleRandom` turns per action.
+  Battle Arena matches keep both consoles in lockstep by synchronising
+  deterministic `gmBattleRandom` turns per action.
 
 ## Code references
 
@@ -110,4 +110,4 @@ flowchart TD
   backgrounds, spoils, and link battles.
 - **[Battle effects (`games/tla/src/battle_effect/`)](../../games/tla/src/battle_effect/README.md):**
   The 128×128 brightness canvas, blitters, motes, 29 summons (25 dedicated
-  handlers), and TLA's IWRAM 3D software polygon rasterizer.
+  handlers), and TLA's IWRAM 3D software polygon rasteriser.

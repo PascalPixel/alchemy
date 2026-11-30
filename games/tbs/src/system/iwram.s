@@ -1,12 +1,6 @@
 	.include "games/tbs/include/edition.inc"
+	.include "games/tbs/src/system/ram.inc"
 	.section .sym_iwram,"aw",%nobits
-.macro ram name, size=0
-    .global \name
-\name:
-.if \size
-    .space \size
-.endif
-.endm
 	.if IWRAM_LAYOUT_SHIFT
 	.space 16
 	.endif

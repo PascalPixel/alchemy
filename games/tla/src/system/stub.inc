@@ -53,15 +53,21 @@
     .arm
 .endm
 
-@ Dual-mode Thumb-to-ARM entry placed directly after fallthrough ARM code:
-@ 0x02004778 is a Thumb `bx pc; .2byte 0x0200` when entered from Thumb, and
-@ an ARM `andeq r4, r0, #120, 14` (no-op when Z=0) when fallen into from ARM.
-.macro arm_entry_fallthrough code_name
+@ Dual-mode Thumb-to-ARM entry placed directly after ARM code that falls into
+@ it. Its word, 78 47 00 02, is two instructions at once. A Thumb caller runs
+@ bx pc (0x4778) and lands on the ARM code after the word; the halfword
+@ 0x0200 (lsls r0, r0, #8) is never run. ARM code that falls through or
+@ branches in runs the whole word as andeq r4, r0, #120, 14, which writes r4
+@ only when Z is set. Without code_name it emits only the word, for a spot
+@ that keeps it though only ARM code reaches it.
+.macro arm_entry_fallthrough code_name=
     .arm
     .balign 4
+.ifnb \code_name
     .global \code_name
 \code_name:
-    .4byte 0x02004778
+.endif
+    andeq r4, r0, #120, 14
 .endm
 
 @ Lone Thumb BL-suffix indirect call through a register holding a Thumb

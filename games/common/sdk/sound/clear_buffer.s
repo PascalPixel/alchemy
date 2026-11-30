@@ -51,6 +51,7 @@
 @ Why ply_lfos to ply_mod are assembly:
 @ Both nested-call entries return through ip saved from lr rather than a
 @ procedure-standard return.
+	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb
 	.global SoundMainBTM
@@ -802,9 +803,9 @@ call_r3:
 .Lmplay_clock_table:
 	.4byte ClockTable
 .Lmplay_sound_info:
-	.4byte 0x03007ff0
+	.4byte SOUND_INFO_PTR
 .Lmplay_ident:
-	.4byte 0x68736d53
+	.4byte ID_NUMBER
 	.global TrackStop
 	.thumb_func
 TrackStop:
@@ -845,7 +846,7 @@ TrackStop:
 	bx	r0
 	.2byte	0x0000
 .Lstop_sound_info:
-	.4byte	0x03007ff0
+	.4byte	SOUND_INFO_PTR
 	.global ChnVolSetAsm
 	.thumb_func
 ChnVolSetAsm:
@@ -1153,7 +1154,7 @@ ply_note:
 	bx	r0
 	.2byte	0x0000
 .Lnote_sound_info:
-	.4byte	0x03007ff0
+	.4byte	SOUND_INFO_PTR
 .Lnote_clock_table:
 	.4byte	ClockTable
 	.global ply_endtie

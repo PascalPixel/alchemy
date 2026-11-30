@@ -1,11 +1,5 @@
+	.include "games/tla/src/system/ram.inc"
 	.section .sym_iwram_slots,"aw",%nobits
-.macro ram name, size=0
-    .global \name
-\name:
-.if \size
-    .space \size
-.endif
-.endm
 	ram HeapSlotsWork, 112
 	.section .sym_iwram,"aw",%nobits
 	.space 96
@@ -35,8 +29,7 @@
 	ram TickFrames, 4
 	ram LastTickFrames, 4
 	ram ScreenFadeToWhite, 4
-	ram ProjectionWork, 16
-	ram Data030011f0, 4
+	ram ProjectionWork, 20
 	ram ScreenFadeLayers, 4
 	ram UserFunction, 4
 	ram OamMatrixCount, 4

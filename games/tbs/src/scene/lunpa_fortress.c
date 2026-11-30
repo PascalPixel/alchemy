@@ -310,6 +310,14 @@ enum
     EXIT_THROWN_OUT = 60
 };
 
+// The battles the fortress's guards and Dodonpa start, by their slot of ENCOUNTER_ZONE_SCRIPTED.
+enum
+{
+    ENCOUNTER_SLOT_BRIGAND        = 2,
+    ENCOUNTER_SLOT_THREE_BRIGANDS = 3,
+    ENCOUNTER_SLOT_TOADONPA       = 4
+};
+
 // The first of the flags that remember which cell doors the Cell Key opened, per scene: one
 // for each door cue from METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR.
 enum
@@ -1473,10 +1481,10 @@ static void scLunpaFortressCheckGroundFloorDoorApproach(void)
 
         if (leaderColumn == 43 && leaderRow > 28 && leaderRow <= 31)
         {
-            Sint16 *touchedCue = &FieldStateWork->stepCue;
-            Sint32  doorCue    = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1;
+            Sint16 *stepCue = &FieldStateWork->stepCue;
+            Sint32  doorCue = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR + 1;
 
-            *touchedCue        = doorCue;
+            *stepCue        = doorCue;
             scLunpaFortressUnlockGroundFloorDoor();
         }
     }
@@ -1496,10 +1504,10 @@ static void scLunpaFortressCheckUpperFloorDoorApproach(void)
         if (leaderColumn == 16 && leaderRow > 55 && leaderRow <= 58
             && (leader->facing == FACING_NORTH || leader->facing == FACING_SOUTH))
         {
-            Sint16 *touchedCue = &FieldStateWork->stepCue;
-            Sint32  doorCue    = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR;
+            Sint16 *stepCue = &FieldStateWork->stepCue;
+            Sint32  doorCue = METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR;
 
-            *touchedCue        = doorCue;
+            *stepCue        = doorCue;
             scLunpaFortressUnlockUpperFloorDoor();
         }
     }
@@ -1517,13 +1525,13 @@ static void UNUSED scLunpaFortressUnusedFirstPatrolThrowsPartyOut(void)
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_FIRST_PATROL, ANIM_STILL);
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
     {
-        Sint32 challengeMessage = MsgLunpaWhoAreYou;
+        Sint32 challengeMsg = MsgLunpaWhoAreYou;
 
-        fdScriptSetMessageId(challengeMessage);
+        fdScriptSetMessageId(challengeMsg);
         // "Who are you?"
         fdScriptShowMessage(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
-        fdScriptSetMessageId(challengeMessage + 1);
+        fdScriptSetMessageId(challengeMsg + 1);
     }
     // "How did you get in here?"
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0);
@@ -1553,14 +1561,14 @@ static void scLunpaFortressGuardThrowsPartyOut(Sint32 actorId)
     fdActorSetAnimation(actorId, ANIM_STILL);
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
     {
-        Sint32 challengeMessage = MsgLunpaWhoAreYou;
+        Sint32 challengeMsg = MsgLunpaWhoAreYou;
 
-        fdScriptSetMessageId(challengeMessage);
+        fdScriptSetMessageId(challengeMsg);
         // "Who are you?"
         fdScriptShowMessage(actorId, 0);
         fdActorFaceActor(ACTOR_PARTY_LEADER, actorId, 0);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
-        fdScriptSetMessageId(challengeMessage + 1);
+        fdScriptSetMessageId(challengeMsg + 1);
     }
     // "How did you get in here?"
     fdScriptShowMessage(actorId, 0);
@@ -1610,17 +1618,17 @@ static void scLunpaFortressCryIntruder(Sint32 actorId)
 // A guard asks who is there. "Huh? Who's that?"
 static void scLunpaFortressAskWhosThat(Sint32 actorId)
 {
-    Sint32 messageBase = MsgLunpaGuardWhosThat;
+    Sint32 msgBase = MsgLunpaGuardWhosThat;
 
-    fdScriptSetMessageId(messageBase);
+    fdScriptSetMessageId(msgBase);
     // "Huh? Who's that?"
     fdScriptShowMessage(actorId, 0);
     fdActorRunRepeatedMotion(actorId, 1);
-    fdScriptSetMessageId(messageBase + 1);
+    fdScriptSetMessageId(msgBase + 1);
     // "You're pretty bold to come charging into a den of thieves."
     fdScriptShowMessage(actorId, 0);
     fdActorSetAnimationAndWait(actorId, ANIM_SHAKE_HEAD);
-    fdScriptSetMessageId(messageBase + 2);
+    fdScriptSetMessageId(msgBase + 2);
     // "But your luck ran out when you ran into me! Show me your stuff!"
     fdScriptShowMessage(actorId, 0);
 }
@@ -1652,21 +1660,21 @@ static void scLunpaFortressAskIfShiftIsUp(Sint32 actorId)
 // A guard calls the party a scoundrel. "You scoundrel!"
 static void scLunpaFortressCallPartyScoundrel(Sint32 actorId)
 {
-    Sint32 messageBase = MsgLunpaScoundrel;
+    Sint32 msgBase = MsgLunpaScoundrel;
 
-    fdScriptSetMessageId(messageBase);
+    fdScriptSetMessageId(msgBase);
     // "You scoundrel!"
     fdScriptShowMessage(actorId, 0);
     fdActorSetAnimationAndWait(actorId, ANIM_SHAKE_HEAD);
-    fdScriptSetMessageId(messageBase + 1);
+    fdScriptSetMessageId(msgBase + 1);
     // "Dodonpa always said you'd come, and here you are!"
     fdScriptShowMessage(actorId, 0);
     fdActorRunRepeatedMotion(actorId, 1);
-    fdScriptSetMessageId(messageBase + 2);
+    fdScriptSetMessageId(msgBase + 2);
     // "If I stop you here, Dodonpa will finally reward me!"
     fdScriptShowMessage(actorId, 0);
     fdActorSetAnimationAndWait(actorId, ANIM_NOD);
-    fdScriptSetMessageId(messageBase + 3);
+    fdScriptSetMessageId(msgBase + 3);
     // "What a stroke of luck! My time has finally come!"
     fdScriptShowMessage(actorId, 0);
 }
@@ -1682,7 +1690,7 @@ static void scLunpaFortressFightCellKeyRoomGuard(void)
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN);
@@ -1699,7 +1707,7 @@ static void scLunpaFortressFightMiddleHallGuard(void)
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_MIDDLE_HALL_GUARD_BEATEN);
@@ -1772,7 +1780,7 @@ static void scLunpaFortressFightThreeGuards(void)
     fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_UPPER_FLOOR,
                                       LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_AFTER_BATTLE);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 3);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_THREE_BRIGANDS);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, 0, 0);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, 0, 0);
     fdActorSetPos(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, 0, 0);
@@ -1806,7 +1814,7 @@ static void scLunpaFortressFightDonpasDoorGuard(void)
     scLunpaFortressGuardChallengesParty(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
-    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 2);
+    fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_BRIGAND);
     fdActorSetPos(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD, 0, 0);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_DONPAS_DOOR_GUARD_BEATEN);
@@ -1827,13 +1835,13 @@ static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
     sySoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     {
-        Sint32 challengeMessage = MsgLunpaWhoAreYou;
+        Sint32 challengeMsg = MsgLunpaWhoAreYou;
 
-        fdScriptSetMessageId(challengeMessage);
+        fdScriptSetMessageId(challengeMsg);
         // "Who are you?"
         fdScriptShowMessage(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, 0);
         fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
-        fdScriptSetMessageId(challengeMessage + 1);
+        fdScriptSetMessageId(challengeMsg + 1);
     }
     // "How did you get in here?"
     fdScriptShowMessage(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, 0);
@@ -2071,7 +2079,7 @@ static void scLunpaFortressRevealMonster(void)
 }
 
 // The party spreads out and faces Toadonpa.
-static void scLunpaFortressPosPartyForMonster(void)
+static void scLunpaFortressPartyFacesMonster(void)
 {
     fdActorSetSpeed(ACTOR_IVAN, 1);
     fdActorWalkTo(ACTOR_IVAN, 504, 216);
@@ -2150,7 +2158,7 @@ static void scLunpaFortressFindHammet(void)
         fdActorStartRepeatedMotion(ACTOR_MIA, 2);
         fdScriptWait(20);
         msgBase += 2;
-        scLunpaFortressPosPartyForMonster();
+        scLunpaFortressPartyFacesMonster();
         fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_PARTY_LEADER, 0);
         fdScriptSetMessageId(msgBase);
         // "Go ahead-keep trying! You'll never win!"
@@ -2161,7 +2169,7 @@ static void scLunpaFortressFindHammet(void)
         SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
         fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_TOADONPA,
                                           LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 4);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TOADONPA);
     }
     else
     {
@@ -2378,7 +2386,7 @@ static void scLunpaFortressFindHammet(void)
         fdActorFaceActor(ACTOR_IVAN, ACTOR_TOADONPA_BOSS, 0);
         fdActorFaceActor(ACTOR_MIA, ACTOR_TOADONPA_BOSS, 0);
         fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_BOSS, 0);
-        scLunpaFortressPosPartyForMonster();
+        scLunpaFortressPartyFacesMonster();
         scLunpaFortressRevealMonster();
         gmFlagSet(FLAG_LUNPA_FORTRESS_TRAP_SEEN);
         FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
@@ -2386,7 +2394,7 @@ static void scLunpaFortressFindHammet(void)
         SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
         fdScriptSetAfterBattleDestination(SCENE_LUNPA_FORTRESS_TOADONPA,
                                           LUNPA_FORTRESS_TOADONPA_AFTER_BATTLE);
-        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, 4);
+        fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_SCRIPTED, ENCOUNTER_SLOT_TOADONPA);
     }
     fdScriptEnd();
 }
@@ -3066,6 +3074,7 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_TOADONPA_HAMMET, ANIM_NOD);
     fdScriptWait(100);
+    // Garet, Ivan and Mia, one by one, walk into Isaac and are put out of sight, back in the party.
     fdActorSetAnimation(ACTOR_GARET, ANIM_WALK);
     actor = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
@@ -3589,15 +3598,15 @@ static void UNUSED scLunpaFortressNoOperationF(void)
 // (ACTOR_INVISIBLE_TOADONPA_DODONPA).
 static void scLunpaFortressTalkToJailedDodonpa(void)
 {
-    Sint32 pleaMessage = MsgLunpaWrongTurnOver;
+    Sint32 pleaMsg = MsgLunpaWrongTurnOver;
 
-    fdScriptSetMessageId(pleaMessage);
+    fdScriptSetMessageId(pleaMsg);
     // "I was wrong! I'll turn over a new leaf, Dad! Please forgive me!"
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_TOADONPA_DODONPA, 0);
     if (gmPartyInventoryFindMember(ITEM_CELL_KEY) != -1)
     {
         // "The key doesn't work. Maybe Donpa changed the locks."
-        mnFieldMessageShow(pleaMessage + 2, 1);
+        mnFieldMessageShow(pleaMsg + 2, 1);
     }
 }
 
@@ -3714,6 +3723,10 @@ static void scLunpaFortressInitGroundFloor(void)
             sySynch(1);
             fdMapGridCenterOnFollowedPoint();
             sySynch(1);
+            // Here the overhead layer scrolls with the hall's patrolling guard, so the circle of
+            // light drawn round the north-east hall's guard, at (110, 9) to (119, 16) on the map
+            // grid (cell (46, 9) of the overhead layer), is painted over with the plain dark at
+            // (101, 9).
             fdMapGridCopyMetatiles(101, 9, 10, 8, 110, 9);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
@@ -3827,6 +3840,7 @@ static void scLunpaFortressInitUpperFloor(void)
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
     }
+    // The Cell Key is drawn at three quarters of its size.
     keyActor = fdActorGet(ACTOR_UPPER_FLOOR_CELL_KEY);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_UPPER_FLOOR_CELL_KEY), 0);
     fdActorSetSpritePriority(ACTOR_UPPER_FLOOR_CELL_KEY, 1);
@@ -3980,7 +3994,9 @@ static void scLunpaFortressRestoreToadonpaDoors(void)
 #include "shared/pushed_actor_tables.c"
 // clang-format off
 
-// Which of the four challenges the guards who fight greet the party with, drawn on every arrival.
+// A number below 7 drawn on every arrival: its low two bits pick which of the four challenges the
+// guards who fight greet the party with, and the whole of it the second sentry's thought under Mind
+// Read.
 Sint32 LunpaFortressRandomPick = 0;
 
 // The patrolling guards' rounds: the west hall's pair walk east and west across it in step, and

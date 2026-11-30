@@ -294,6 +294,10 @@ Sint32 scInit(void)
     scFieldActorSetSpritePriority(FIELD_TREASURE_ACTOR, 3);
     WhirlwindRiding                                 = 0;
     fdActorGet(ACTOR_WHIRLWIND_SOURCE)->motionFlags = 0;
+    // Each hall's tiles keep their cracked and broken pictures below a metatile of their own:
+    // (48, 1) for the Hover hall's, (49, 1) for the cracked hall's. A fall from the Hover hall
+    // lands in the cracked hall 21 metatiles west and 32 south of the tile fallen through; one from
+    // the cracked hall lands in the stake room 2 west and 27 north.
     if (MainRoutineStateWork.entrance >= WAY_HOVER_HALL_DOWN_TO_CRACKED_HALL
         && MainRoutineStateWork.entrance <= WAY_HOVER_HALL_UP_TO_AERIE_PASSAGE)
     {

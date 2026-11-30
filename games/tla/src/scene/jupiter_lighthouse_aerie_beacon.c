@@ -552,6 +552,8 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             shadow->speedLimit   = toFIXED(2) / 5;
             shadow->scaleX       = toFIXED(1) / 8;
             shadow->scaleY       = toFIXED(1) / 8;
+            // The message after the question, in the English text Piers's line on the lit beacon,
+            // which scJupiterLighthouseBeaconIsLit sets again when the party is back beside it.
             scFieldScriptSetMessageId((Sint32)MsgThereSeemsTo + 1);
             fdScriptPlaySound(MUS_CONFRONTATION);
             if (star != 0)

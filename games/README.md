@@ -36,7 +36,7 @@ doing:
 ## ☀️ [Golden Sun: The Broken Seal](tbs/README.md)
 
 The 2001 original (8 MB ROM, six languages). Start here if you are new to the
-engine. Its smaller scale makes Camelot's core design easiest to see, and every
+code. Its smaller scale makes Camelot's core design easiest to see, and every
 idea you learn here carries straight into the sequel.
 
 - **Guides:** [The system library](../docs/tbs/engine.md) ·

@@ -1876,11 +1876,9 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         fdActorWalkTo(ACTOR_MIA, 840, 600);
         fdActorWaitForMoveById(ACTOR_MIA);
         fdMapGridCopyMetatileAttributes(116, 36, 3, 4, 52, 36);
-        // A translucent black crate over the doorway, in front of Mia as she walks in.
-        // XXX: whether it cuts her off at the doorway, as the crate of
-        // scMercuryLighthouseJumpDownPastCrystal cuts Isaac off at the hole; a recording of this
-        // event would settle it (render event's Move from (52, 39), steered west, has not pushed
-        // the statue).
+        // A translucent black crate over the doorway, in front of Mia as she walks in. It shows
+        // nothing of itself: it cuts her off at the doorway's foot, so she sinks out of sight from
+        // the feet up as she walks on into the dark.
         scPlaceTranslucentBlackActor(840, 56, 608, SPRITE_CRATE);
         fdActorSetSpeed(ACTOR_MIA, 0.8);
         fdActorWalkToAndWait(ACTOR_MIA, 840, 560);

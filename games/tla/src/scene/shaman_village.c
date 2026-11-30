@@ -58,9 +58,42 @@ enum
     ACTOR_WOMAN_IN_MOAPAS_HOUSE = ACTOR_FIRST_PLACED,
     ACTOR_MOAPAS_SON,
     ACTOR_GIRL_IN_MOAPAS_HOUSE,
-    ACTOR_PICNIC_SHAMAN_A = ACTOR_FIRST_PLACED + 9,
+    // In the inn, the worker who asks the party to forgive the villagers' unkind words; in another
+    // house, the man glad to open his door at last and the woman who missed the trial.
+    ACTOR_INN_WORKER = ACTOR_FIRST_PLACED + 6,
+    ACTOR_MAN_AIRING_HIS_HOUSE,
+    ACTOR_WOMAN_WHO_MISSED_THE_TRIAL,
+    ACTOR_PICNIC_SHAMAN_A,
     ACTOR_PICNIC_SHAMAN_B,
     ACTOR_CHEF
+};
+
+// The villagers about the village's square, silent until Moapa is beaten, and after it each with
+// a word on the trial: "So, you rose to the challenge of Trial Road?", "The people of Shaman
+// Village are normally quiet...", "...that is ample proof of your skill as warriors", "...heroes
+// can be foreigners, too", "...you have fulfilled Hoabna's promise."
+enum
+{
+    ACTOR_CHILD_ON_THE_CHALLENGE = ACTOR_FIRST_PLACED,
+    ACTOR_WOMAN_ON_QUIET_VILLAGERS,
+    ACTOR_MAN_ON_PROOF_OF_SKILL,
+    ACTOR_WOMAN_ON_FOREIGN_HEROES,
+    ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE
+};
+
+// The old man by the fortune-teller's tent: "Your battle with Moapa was just like the legendary
+// battle..."
+#define ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE (ACTOR_FIRST_PLACED + 7)
+
+// The family in the east tent, who tell of the old wars with Atteka and Contigo, and in the west
+// tent the general storekeeper's husband, whose weapons Moapa fought with.
+enum
+{
+    ACTOR_OLD_MAN_ON_THE_ATTEKA_WAR = ACTOR_FIRST_PLACED,
+    ACTOR_OLD_WOMAN_ON_THE_CONTIGO_WARS,
+    ACTOR_BOY_ON_THE_CHAMPIONS,
+    ACTOR_GIRL_ON_THE_FINAL_BATTLE,
+    ACTOR_WAREHOUSE_OWNER = ACTOR_FIRST_PLACED + 5
 };
 
 // The villager who asks whether the party has looked over the mountain.
@@ -144,7 +177,12 @@ typedef enum SHAMAN_VILLAGE_METATILE
     MOAPAS_DOOR_METATILE          = 21,
     // Before the entrance of a tent, closed while Moapa is unbeaten: metatiles (13, 24) and (17,
     // 28) in the village, (37, 14) in the north-east.
-    CLOSED_TENT_METATILE          = 22
+    CLOSED_TENT_METATILE          = 22,
+    // The ovens of the houses and the tents: roasted river fish, a broth of cow bones, and
+    // vegetables no one has seen before.
+    FISH_OVEN_METATILE            = 200,
+    BROTH_OVEN_METATILE,
+    VEGETABLE_OVEN_METATILE
 } SHAMAN_VILLAGE_METATILE;
 
 #include "../field/field_effect_move.c"
@@ -648,9 +686,9 @@ void          scShamanVillageBlowAwaySand(void)
     fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = SPRITE_COLOR_GREY;
     for (i = 0; i != 65; i++)
     {
-        Uint32 q     = i >> 2;
+        Uint32 level = i >> 2;
 
-        REG_BLDALPHA = (q << 8) | (BLEND_WEIGHT_MAX - q);
+        REG_BLDALPHA = (level << 8) | (BLEND_WEIGHT_MAX - level);
         fdScriptWait(1);
     }
     syCloseEvent(scShamanVillageWaveWhirlwindLines);
@@ -1287,12 +1325,12 @@ extern Uint32 ShamanVillageWalkToRightStartScript[];
 // and the race starts.
 void          scShamanVillageTakeLeftPath(void)
 {
-    ACTOR *owner;
-    ACTOR *shaman;
+    ACTOR *leader;
+    ACTOR *moapa;
     ACTOR *target;
 
-    owner  = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
-    shaman = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
+    leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+    moapa  = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorStop(ACTOR_WEST_KNIGHT);
@@ -1330,14 +1368,14 @@ void          scShamanVillageTakeLeftPath(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraSetSpeed(1.6);
     fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);
-    owner->sceneByte  = 0;
-    shaman->sceneByte = 0;
+    leader->sceneByte = 0;
+    moapa->sceneByte  = 0;
     fdActorSetScript(MainRoutineStateWork.leaderActorId, ShamanVillageWalkToLeftStartScript);
     fdActorSetScript(ACTOR_MOAPA, ShamanVillageWalkToRightStartScript);
     do
     {
         sySynch(1);
-    } while (owner->sceneByte == 0 || shaman->sceneByte == 0);
+    } while (leader->sceneByte == 0 || moapa->sceneByte == 0);
     scShamanVillageCountDownToStart();
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);
@@ -1360,12 +1398,12 @@ void          scShamanVillageTakeLeftPath(void)
 // and the race starts.
 void scShamanVillageTakeRightPath(void)
 {
-    ACTOR *owner;
-    ACTOR *shaman;
+    ACTOR *leader;
+    ACTOR *moapa;
     ACTOR *target;
 
-    owner  = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
-    shaman = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
+    leader = ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId));
+    moapa  = ((ACTOR *)fdActorGetById(ACTOR_MOAPA));
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorStop(ACTOR_WEST_KNIGHT);
@@ -1403,14 +1441,14 @@ void scShamanVillageTakeRightPath(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraSetSpeed(1.6);
     fdCameraMoveTo(224, CAMERA_KEEP, 200, 1);
-    owner->sceneByte  = 0;
-    shaman->sceneByte = 0;
+    leader->sceneByte = 0;
+    moapa->sceneByte  = 0;
     fdActorSetScript(ACTOR_MOAPA, ShamanVillageWalkToLeftStartScript);
     fdActorSetScript(MainRoutineStateWork.leaderActorId, ShamanVillageWalkToRightStartScript);
     do
     {
         sySynch(1);
-    } while (owner->sceneByte == 0 || shaman->sceneByte == 0);
+    } while (leader->sceneByte == 0 || moapa->sceneByte == 0);
     scShamanVillageCountDownToStart();
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(224, CAMERA_KEEP, 168, 1);
@@ -1578,7 +1616,7 @@ extern Uint32 ShamanVillageEastKnightLeavesHouseScript[];
 void          scShamanVillageShowShamansRod(void)
 {
     ACTOR *rod;
-    ACTOR *actor;
+    ACTOR *westKnight;
     Sint32 angle;
 
     fdScriptStart();
@@ -1734,8 +1772,8 @@ void          scShamanVillageShowShamansRod(void)
         fdCameraSetSpeed(0.4);
         fdCameraMoveToFX(toFIXED(180), toFIXED(32), z, 1);
     }
-    actor            = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
-    actor->sceneByte = 0;
+    westKnight            = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
+    westKnight->sceneByte = 0;
     fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_MOAPA);
     fdActorWatchAndSetScript(ACTOR_JENNA, ACTOR_MOAPA);
     fdActorWatchAndSetScript(ACTOR_SHEBA, ACTOR_MOAPA);
@@ -1752,7 +1790,7 @@ void          scShamanVillageShowShamansRod(void)
     do
     {
         sySynch(1);
-    } while (actor->sceneByte == 0);
+    } while (westKnight->sceneByte == 0);
     fdActorStop(MainRoutineStateWork.leaderActorId);
     fdActorStop(ACTOR_KRADEN);
     fdActorStop(ACTOR_PIERS);
@@ -2267,11 +2305,11 @@ void scShamanVillageCountDownToStart(void)
 // Moapa's first test: Sheba steps up and casts Whirlwind on the purple rock, and the sand is gone.
 void scShamanVillageShebaClearsSand(void)
 {
-    FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
-    ACTOR              *actor  = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
+    FIELD_EFFECT_STATE *effect     = RamHeapSlots->fieldEffectState;
+    ACTOR              *westKnight = ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT));
 
     Sint32              result;
-    Sint32              owner;
+    Sint32              leader;
     Sint32              angle;
     Uint8              *done;
 
@@ -2513,18 +2551,18 @@ void scShamanVillageShebaClearsSand(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHWEST, 0);
     result = fdScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0);
-    done   = &actor->sceneByte;
-    owner  = MainRoutineStateWork.leaderActorId;
+    done   = &westKnight->sceneByte;
+    leader = MainRoutineStateWork.leaderActorId;
     if (result == 0)
     {
-        fdActorWaitForAnimationChange(owner);
+        fdActorWaitForAnimationChange(leader);
         fdActorSetAnimationAndWait(ACTOR_MOAPA, 4);
         // "You seem confident, but it is your ignorance speaking."
         fdScriptShowMessage(ACTOR_MOAPA, 0);
     }
     else
     {
-        fdActorWaitForAnimationChange(owner);
+        fdActorWaitForAnimationChange(leader);
         fdActorSetAnimationAndWait(ACTOR_MOAPA, 4);
         FieldStateWork->msg++;
         // "So... You are not as sure of yourselves as you first seemed."
@@ -2969,15 +3007,15 @@ void scShamanVillageBlowChimneySmoke(void)
 #define DEFINE_LEADER_LAYER_TASK(name, first, second)                                              \
     void name(void)                                                                                \
     {                                                                                              \
-        FIELD_SPR *sprite  = fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;           \
-        Sint32     variant = sprite->priority;                                                     \
-        fdActorSetSpritePriority(first, variant);                                                  \
-        fdActorSetSpritePriority(second, variant);                                                 \
+        FIELD_SPR *sprite   = fdActorGetById(MainRoutineStateWork.leaderActorId)->sprite;          \
+        Sint32     priority = sprite->priority;                                                    \
+        fdActorSetSpritePriority(first, priority);                                                 \
+        fdActorSetSpritePriority(second, priority);                                                \
     }
 
 // An event: the sprout and the girl below the cave take the leader's sprite priority each tick, so
 // they pass behind what he passes behind.
-DEFINE_LEADER_LAYER_TASK(ShamanVillageLayerVillageActors, ACTOR_SPROUT, ACTOR_GIRL_BELOW_THE_CAVE)
+DEFINE_LEADER_LAYER_TASK(scShamanVillageLayerVillageActors, ACTOR_SPROUT, ACTOR_GIRL_BELOW_THE_CAVE)
 
 // The village: Moapa and his Knights at his door once met, until the Shaman's Rod is shown, and the
 // Knights alone there once he is beaten; his door left open; the tents' entrances open once he is
@@ -3016,7 +3054,7 @@ void scShamanVillageSetUpVillage(void)
         scShamanVillageGrowVine();
     REG_BLDALPHA = BLEND_ALPHA(8, 12);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-    scFieldSetTickEvent(ShamanVillageLayerVillageActors, EVENT_PASS_TICK);
+    scFieldSetTickEvent(scShamanVillageLayerVillageActors, EVENT_PASS_TICK);
     scFieldSetTickEvent(scShamanVillageBlowChimneySmoke, EVENT_PASS_TICK);
 }
 
@@ -3054,6 +3092,7 @@ void scShamanVillageSetUpHouses(void)
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptWait(20);
+        // He lies a second and sits up half a second, either cut short by a held key.
         for (i = 0; i < 60; i++)
         {
             sySynch(1);
@@ -3083,7 +3122,7 @@ void scShamanVillageSetUpHouses(void)
 }
 
 // An event: the sanctum's two shamans take the leader's sprite priority each tick.
-DEFINE_LEADER_LAYER_TASK(ShamanVillageLayerSanctumActors,
+DEFINE_LEADER_LAYER_TASK(scShamanVillageLayerSanctumActors,
                          ACTOR_SANCTUM_SHAMAN_A,
                          ACTOR_SANCTUM_SHAMAN_B)
 
@@ -3095,7 +3134,7 @@ void scShamanVillageSetUpSanctum(void)
     state->transition  = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (fdScriptGetFlag(FLAG_MOAPA_BEATEN))
     {
-        sySetEvent(ShamanVillageLayerSanctumActors, EVENT_PASS_TICK);
+        sySetEvent(scShamanVillageLayerSanctumActors, EVENT_PASS_TICK);
     }
     else
     {
@@ -3701,13 +3740,17 @@ CUE ShamanVillageNorthEndCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_FORTUNE_TELLER, CONDITION_ALWAYS,
      MSGNO(MsgShamanCloudyFortuneAfterTrial)},
-    {CUE_TALK, 15, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 15, CONDITION_ALWAYS, MSGNO(MsgShamanNewLegendaryBattle)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, FLAG_MOAPA_BEATEN,
+     MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanNewLegendaryBattle)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     15, FLAG_MOAPA_BEATEN,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanAncestorsDistrustOutsiders)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     15, CONDITION_ALWAYS,
+     ACTOR_OLD_MAN_ON_THE_LEGENDARY_BATTLE, CONDITION_ALWAYS,
      MSGNO(MsgShamanContigoHeroVictorySurprise)},
     {CUE_TABLE_END},
 };
@@ -3761,43 +3804,53 @@ CUE ShamanVillageVillageCues[] = {
     {EXAMINE_CUE_FACING(FACING_NORTH),
      MOAPAS_DOOR_METATILE, FLAG_SHAMAN_VILLAGE_MOAPA_MET,
      SCRIPT_REF(scShamanVillageMeetMoapa)},
-    {CUE_TALK, 8, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 8, CONDITION_ALWAYS, MSGNO(MsgShamanMoapaImpressedByChallenge)},
+    {CUE_TALK, ACTOR_CHILD_ON_THE_CHALLENGE, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_CHILD_ON_THE_CHALLENGE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanMoapaImpressedByChallenge)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     8, FLAG_MOAPA_BEATEN,
+     ACTOR_CHILD_ON_THE_CHALLENGE, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanWaitForOutsidersToLeave)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     8, CONDITION_ALWAYS,
+     ACTOR_CHILD_ON_THE_CHALLENGE, CONDITION_ALWAYS,
      MSGNO(MsgShamanMoapaPraisesOpponents)},
-    {CUE_TALK, 9, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 9, CONDITION_ALWAYS, MSGNO(MsgShamanRespectForeignWarriors)},
+    {CUE_TALK, ACTOR_WOMAN_ON_QUIET_VILLAGERS, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_WOMAN_ON_QUIET_VILLAGERS, CONDITION_ALWAYS,
+     MSGNO(MsgShamanRespectForeignWarriors)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     9, FLAG_MOAPA_BEATEN,
+     ACTOR_WOMAN_ON_QUIET_VILLAGERS, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanChiefForbidsTalkingToOutsiders)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), 9, CONDITION_ALWAYS, MSGNO(MsgShamanDoubtMoapaDefeat)},
-    {CUE_TALK, 10, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 10, CONDITION_ALWAYS, MSGNO(MsgShamanVictoryProvesSkill)},
+    {CUE_TALK, ACTOR_MAN_ON_PROOF_OF_SKILL, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK, ACTOR_MAN_ON_PROOF_OF_SKILL, CONDITION_ALWAYS, MSGNO(MsgShamanVictoryProvesSkill)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     10, FLAG_MOAPA_BEATEN,
+     ACTOR_MAN_ON_PROOF_OF_SKILL, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanWhoInvitedOutsiders)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     10, CONDITION_ALWAYS,
+     ACTOR_MAN_ON_PROOF_OF_SKILL, CONDITION_ALWAYS,
      MSGNO(MsgShamanHopeForStrongerShamanChild)},
-    {CUE_TALK, 11, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 11, CONDITION_ALWAYS, MSGNO(MsgShamanForeignersCanBeHeroes)},
+    {CUE_TALK, ACTOR_WOMAN_ON_FOREIGN_HEROES, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_WOMAN_ON_FOREIGN_HEROES, CONDITION_ALWAYS,
+     MSGNO(MsgShamanForeignersCanBeHeroes)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     11, FLAG_MOAPA_BEATEN,
+     ACTOR_WOMAN_ON_FOREIGN_HEROES, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanRefuseToTalkToOutsiders)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     11, CONDITION_ALWAYS,
+     ACTOR_WOMAN_ON_FOREIGN_HEROES, CONDITION_ALWAYS,
      MSGNO(MsgShamanWorldShouldWelcomeStrangers)},
-    {CUE_TALK, 12, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 12, CONDITION_ALWAYS, MSGNO(MsgShamanHoabnaPromiseFulfilled)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, FLAG_MOAPA_BEATEN,
+     MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanHoabnaPromiseFulfilled)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     12, FLAG_MOAPA_BEATEN,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanTrustContigoFriends)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     12, CONDITION_ALWAYS,
+     ACTOR_OLD_WOMAN_ON_HOABNAS_PROMISE, CONDITION_ALWAYS,
      MSGNO(MsgShamanRemainFriendsWithContigo)},
     {CUE_TALK, ACTOR_MOUNTAIN_SIDE_SHAMAN, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
     {CUE_TALK,
@@ -3907,21 +3960,23 @@ CUE ShamanVillageHousesCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_INNKEEPER, CONDITION_ALWAYS,
      MSGNO(MsgShamanMoapaMiserableAfterDefeat)},
-    {CUE_TALK, 14, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
-    {CUE_TALK, 14, CONDITION_ALWAYS, MSGNO(MsgShamanForgiveUnkindVillagers)},
+    {CUE_TALK, ACTOR_INN_WORKER, FLAG_MOAPA_BEATEN, MSGNO(MsgShamanSilentVillager)},
+    {CUE_TALK, ACTOR_INN_WORKER, CONDITION_ALWAYS, MSGNO(MsgShamanForgiveUnkindVillagers)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     14, FLAG_MOAPA_BEATEN,
+     ACTOR_INN_WORKER, FLAG_MOAPA_BEATEN,
      MSGNO(MsgShamanMoapaAllowsStrangersToStay)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     14, CONDITION_ALWAYS,
+     ACTOR_INN_WORKER, CONDITION_ALWAYS,
      MSGNO(MsgShamanVillagersWorryTooMuch)},
-    {CUE_TALK, 15, CONDITION_ALWAYS, MSGNO(MsgShamanFinallyOpenLockedDoor)},
+    {CUE_TALK, ACTOR_MAN_AIRING_HIS_HOUSE, CONDITION_ALWAYS, MSGNO(MsgShamanFinallyOpenLockedDoor)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     15, CONDITION_ALWAYS,
+     ACTOR_MAN_AIRING_HIS_HOUSE, CONDITION_ALWAYS,
      MSGNO(MsgShamanQuietWhileLockedInside)},
-    {CUE_TALK, 16, CONDITION_ALWAYS, MSGNO(MsgShamanMissedTrialRoadChallenge)},
+    {CUE_TALK,
+     ACTOR_WOMAN_WHO_MISSED_THE_TRIAL, CONDITION_ALWAYS,
+     MSGNO(MsgShamanMissedTrialRoadChallenge)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     16, CONDITION_ALWAYS,
+     ACTOR_WOMAN_WHO_MISSED_THE_TRIAL, CONDITION_ALWAYS,
      MSGNO(MsgShamanHidingLawPreventedWatching)},
     {CUE_TALK, ACTOR_PICNIC_SHAMAN_A, CONDITION_ALWAYS, MSGNO(MsgShamanEnjoyGettingOutside)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
@@ -3936,13 +3991,13 @@ CUE ShamanVillageHousesCues[] = {
      ACTOR_CHEF, CONDITION_ALWAYS,
      MSGNO(MsgShamanSaltAndPepperOnly)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     FISH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanRoastedRiverFish))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     201, CONDITION_ALWAYS,
+     BROTH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanTraditionalBoneBroth))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     202, CONDITION_ALWAYS,
+     VEGETABLE_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanStrangeBoiledVegetables))},
     {CUE_TABLE_END},
 };
@@ -3951,21 +4006,27 @@ CUE ShamanVillageTentsCues[] = {
     {CUE_EXIT, 15, CONDITION_ALWAYS, 15},
     {CUE_EXIT, 16, CONDITION_ALWAYS, 16},
     {CUE_EXIT, 17, CONDITION_ALWAYS, 17},
-    {CUE_TALK, 8, CONDITION_ALWAYS, MSGNO(MsgShamanAncientHesperiaAttekaWar)},
+    {CUE_TALK,
+     ACTOR_OLD_MAN_ON_THE_ATTEKA_WAR, CONDITION_ALWAYS,
+     MSGNO(MsgShamanAncientHesperiaAttekaWar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     8, CONDITION_ALWAYS,
+     ACTOR_OLD_MAN_ON_THE_ATTEKA_WAR, CONDITION_ALWAYS,
      MSGNO(MsgShamanNewContigoHeroStronger)},
-    {CUE_TALK, 9, CONDITION_ALWAYS, MSGNO(MsgShamanHoabnaYegelosDecideWar)},
+    {CUE_TALK,
+     ACTOR_OLD_WOMAN_ON_THE_CONTIGO_WARS, CONDITION_ALWAYS,
+     MSGNO(MsgShamanHoabnaYegelosDecideWar)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     9, CONDITION_ALWAYS,
+     ACTOR_OLD_WOMAN_ON_THE_CONTIGO_WARS, CONDITION_ALWAYS,
      MSGNO(MsgShamanDoubtShamanSuperiority)},
-    {CUE_TALK, 10, CONDITION_ALWAYS, MSGNO(MsgShamanTownsChooseChampions)},
+    {CUE_TALK, ACTOR_BOY_ON_THE_CHAMPIONS, CONDITION_ALWAYS, MSGNO(MsgShamanTownsChooseChampions)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     10, CONDITION_ALWAYS,
+     ACTOR_BOY_ON_THE_CHAMPIONS, CONDITION_ALWAYS,
      MSGNO(MsgShamanGrandparentsUpsetByDefeat)},
-    {CUE_TALK, 11, CONDITION_ALWAYS, MSGNO(MsgShamanYegelosBraveJourney)},
+    {CUE_TALK,
+     ACTOR_GIRL_ON_THE_FINAL_BATTLE, CONDITION_ALWAYS,
+     MSGNO(MsgShamanYegelosBraveJourney)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     11, CONDITION_ALWAYS,
+     ACTOR_GIRL_ON_THE_FINAL_BATTLE, CONDITION_ALWAYS,
      MSGNO(MsgShamanGrandparentsTiredOfWarStories)},
     {CUE_TALK,
      ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
@@ -3973,18 +4034,20 @@ CUE ShamanVillageTentsCues[] = {
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
      ACTOR_GENERAL_STOREKEEPER, CONDITION_ALWAYS,
      MSGNO(MsgShamanHusbandWorriesAboutWeapons)},
-    {CUE_TALK, 13, CONDITION_ALWAYS, MSGNO(MsgShamanWarehouseOwnerFeelsResponsible)},
+    {CUE_TALK,
+     ACTOR_WAREHOUSE_OWNER, CONDITION_ALWAYS,
+     MSGNO(MsgShamanWarehouseOwnerFeelsResponsible)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ),
-     13, CONDITION_ALWAYS,
+     ACTOR_WAREHOUSE_OWNER, CONDITION_ALWAYS,
      MSGNO(MsgShamanWeaponsDidNotCauseLoss)},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     200, CONDITION_ALWAYS,
+     FISH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanRoastedRiverFish))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     201, CONDITION_ALWAYS,
+     BROTH_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanTraditionalBoneBroth))},
     {EXAMINE_CUE(EXAMINE_OVEN),
-     202, CONDITION_ALWAYS,
+     VEGETABLE_OVEN_METATILE, CONDITION_ALWAYS,
      FIND_MESSAGE(MSGNO(MsgShamanStrangeBoiledVegetables))},
     {CUE_TABLE_END},
 };

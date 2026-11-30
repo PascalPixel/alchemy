@@ -33,9 +33,8 @@ enum
     ENTRANCE_SKIP_TO_CREDITS      = 10
 };
 
-// Alex's lines that open a run of the summit's talk, counted from
-// MsgGoldenSunEternalLifeAndPower: scInit keeps that message's number in a register, and a line's
-// own message symbol would be loaded afresh.
+// Alex's lines that open a run of the summit's talk, as message numbers counted from the talk's
+// first line, MsgGoldenSunEternalLifeAndPower.
 typedef enum MT_ALEPH_SUMMIT_ALEX_LINE
 {
     ALEX_WHO_ARE_YOU        = 4, // "Wh-Who are you?"
@@ -250,8 +249,6 @@ CUE SceneCues[] = {
 
 #include "../field/field_effect_advance_motion.c"
 
-// The summit's scripts: the Golden Sun's formation and what follows it.
-
 void scFieldEffectSpawn(Sint32                x,
                         Sint32                y,
                         Sint32                z,
@@ -332,7 +329,8 @@ void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
 // The Wise One's blinks at each of its four sways as Alex gathers his power.
 #define WISE_ONE_BLINKS          10
 
-// The passes of the other entrances' hold on the summit, which waits no tick between them.
+// How many times any other entrance reads the buttons before it goes on to the credits. It waits no
+// tick between reads, so it passes at once unless B is held.
 #define SUMMIT_HOLD_PASSES       320
 
 // Plays the stretch of the ending the entrance names, the Golden Sun forming or Alex taking its
@@ -457,7 +455,7 @@ Sint32 scInit(void)
         fdCameraSetSpeed(1);
         fdActorSetAnimation(ACTOR_ALEX, 14);
         actor                           = fdActorGet(ACTOR_ALEX);
-        actor->facing                   = 0;
+        actor->facing                   = FACING_EAST;
         fdActorGet(ACTOR_ALEX)->x.fixed = toFIXED(248);
         fdActorGet(ACTOR_ALEX)->z.fixed = toFIXED(152);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
@@ -777,6 +775,9 @@ Sint32 scInit(void)
         // "If you survive, perhaps we shall meet again someday..."
         scFieldScriptShowMessageThenWait(ACTOR_WISE_ONE, 0, 5);
         scFieldScriptWait(10);
+        // Mt. Aleph is drawn into the earth: for 128 ticks the summit (map layer 1) and Alex sink a
+        // pixel a tick, while the Wise One stretches thin and tall, rises and is gone, and from the
+        // 64th tick the screen fades to white.
         map = RamHeapSlots->mapGrid;
         fdMapGridSetShake(16, 16, 1);
         for (j = 0, scale = -toFIXED(15) / 8; j != 128; j++, scale += toFIXED(1) / 16)

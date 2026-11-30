@@ -162,7 +162,7 @@ extern Uint16 FileScreenPasswordKeyItems[PASSWORD_KEY_ITEMS];
 #define EXTRA_CODE_HELD                                                                            \
     WHEN(FIX_TYPE_PUNNING, FileScreenExtraCodeHeld, (*(Sint16 *)&FileScreenExtraCodeHeld))
 
-static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out);
+static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out);
 static Sint32 scFileScreenEncodePassword(Uint8 *data, Sint32 size, Uint8 *out);
 static Uint16 scFileScreenCalculatePasswordCrc16(Uint32 byteCount, Uint8 *data);
 
@@ -172,7 +172,7 @@ Uint8        *scGetEntrances(void)
     return (Uint8 *)ScreenEntrances;
 }
 
-// The exit regions entry: the File Screen has no exit boxes.
+// The File Screen has no exit regions.
 Sint32 scGetExitRegions(void)
 {
     return 0;
@@ -475,7 +475,7 @@ Sint32 scInit(void)
     ask_to_save:
         // "Save your adventure?"
         mnFieldMessageShow(MsgSaveAdventureQuestion, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
-        index = fdYesNoAsk(1);
+        index = fdYesNoAsk(TRUE);
         mnMessageCloseFinishedWindows();
         if (index == YES)
         {
@@ -609,7 +609,7 @@ menu_top:;
             // "Do you wish to try to recover from a Sanctum?"
             mnFieldMessageShow(MsgSaveDataCorrupted + 1,
                                FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN | FIELD_MESSAGE_LOWER);
-            if (mnYesNoMenuRun(1, 0, 0, YES) != YES)
+            if (mnYesNoMenuRun(TRUE, 0, 0, YES) != YES)
             {
                 mnMessageCloseFinishedWindows();
                 goto menu_top;
@@ -921,6 +921,7 @@ menu_top:;
                 if (index == 1)
                 {
                     mnWindowSpritePrepareForRedraw(pageWindow);
+                    // The four lines between the page's five rows.
                     index = 0;
                     limit = 2;
                     do
@@ -1054,21 +1055,21 @@ UNUSED static void scFileScreenFillTileGridByWindowWidth(WINDOW     *window,
 // TILE_GRID_COLUMNS to a row.
 UNUSED static void scFileScreenFillTileGridByGridWidth(const WINDOW *window)
 {
-    Sint16 *mirror = ((WIN_STATE *)WindowStateWork[0])->tilemap;
+    Sint16 *shadow = ((WIN_STATE *)WindowStateWork[0])->tilemap;
     Sint16 *buf    = syHeapAllocateEWRAM(768);
     Sint16 *vram;
     Sint32  corner;
     Sint32  row;
-    Sint32  base;
+    Sint32  rowFirstTile;
 
-    corner  = window->y * BG_SCREEN_WIDTH + window->x;
-    vram    = (Sint16 *)WINDOW_TILEMAP_VRAM + corner;
-    mirror += corner;
-    row     = 0;
-    base    = 0;
+    corner        = window->y * BG_SCREEN_WIDTH + window->x;
+    vram          = (Sint16 *)WINDOW_TILEMAP_VRAM + corner;
+    shadow       += corner;
+    row           = 0;
+    rowFirstTile  = 0;
     do
     {
-        Sint32 tile = base + TILE_GRID_FIRST_TILE;
+        Sint32 tile = rowFirstTile + TILE_GRID_FIRST_TILE;
         Sint32 column;
 
         for (column = 0; column < TILE_GRID_COLUMNS; column++)
@@ -1077,14 +1078,14 @@ UNUSED static void scFileScreenFillTileGridByGridWidth(const WINDOW *window)
 
             *vram        = value;
             tile++;
-            *mirror = value;
+            *shadow = value;
             vram++;
-            mirror++;
+            shadow++;
         }
         row++;
-        vram   += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
-        mirror += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
-        base   += TILE_GRID_COLUMNS;
+        vram         += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
+        shadow       += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
+        rowFirstTile += TILE_GRID_COLUMNS;
     } while (row < TILE_GRID_ROWS);
     syHeapRelease(buf);
 }
@@ -1117,10 +1118,10 @@ typedef struct PASSWORD_MEMBER
     Uint32         djinnHeld[ELEMENT_COUNT];   // the Djinn held, a bit per Djinni, by element
 } PASSWORD_MEMBER;
 
-// Packs the four heroes' data for a password of level mode (enum PASSWORD_LEVEL), its checksum's
-// bytes still to come; any other mode clears PASSWORD_BRONZE_BYTES. It clamps each party member's
-// base stats and level in place first, and returns the byte count.
-static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
+// Packs the four heroes' data for a password of the given level (enum PASSWORD_LEVEL), its
+// checksum's bytes still to come; any other level clears PASSWORD_BRONZE_BYTES. It clamps each
+// party member's base stats and level in place first, and returns the byte count.
+static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
 {
     Sint32 length;
     Uint32 levelBits;
@@ -1136,7 +1137,7 @@ static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *ou
     Sint32 n;
 
     length = PASSWORD_BRONZE_BYTES;
-    switch (mode)
+    switch (level)
     {
         case PASSWORD_LEVEL_GOLD  : length = PASSWORD_GOLD_BYTES - PASSWORD_CRC_BYTES; break;
         case PASSWORD_LEVEL_SILVER: length = PASSWORD_SILVER_BYTES - PASSWORD_CRC_BYTES; break;
@@ -1237,7 +1238,7 @@ static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *ou
     }
 
     // The largest password also carries inventories, stack counts and coins.
-    if (mode == PASSWORD_LEVEL_GOLD)
+    if (level == PASSWORD_LEVEL_GOLD)
     {
         outputIndex = PASSWORD_ITEMS_BYTE;
         bitOffset   = 0;
@@ -1310,9 +1311,9 @@ static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *ou
     // Silver and Gold carry the stats rows. Each packs two party members in
     // PASSWORD_STATS_ROW_BYTES: each one's first word and the top 28 bits of its second, whose low
     // four bits are always 0.
-    if (mode != PASSWORD_LEVEL_BRONZE)
+    if (level != PASSWORD_LEVEL_BRONZE)
     {
-        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (mode != PASSWORD_LEVEL_GOLD);
+        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (level != PASSWORD_LEVEL_GOLD);
 
         for (i = 0; i != PASSWORD_MEMBERS / 2; i++)
         {
@@ -1347,7 +1348,7 @@ static Sint32 scFileScreenPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *ou
     out[5]                   = djinnBits >> 12;
     out[6]                   = djinnBits >> 20;
     out[PASSWORD_FLAGS_BYTE] = flagBits;
-    if (mode != PASSWORD_LEVEL_GOLD)
+    if (level != PASSWORD_LEVEL_GOLD)
     {
         out[PASSWORD_KEY_ITEMS_BYTE] = keyItemBits;
     }

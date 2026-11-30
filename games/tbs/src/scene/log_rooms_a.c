@@ -128,8 +128,8 @@ STATIC_ASSERT(sizeof(LOG_ROOMS_A_STOP) == 16);
 
 extern LOG_ROOMS_A_STOP  LogRoomsAStops[LOG_STOP_COUNT];
 extern Sint32            LogRoomsABeatenThiefGasps[];
-extern Sint32            LogRoomsAFirstThiefEntryScript[];
-extern Sint32            LogRoomsASecondThiefEntryScript[];
+extern Sint32            LogRoomsAFirstThiefComesIn[];
+extern Sint32            LogRoomsASecondThiefComesIn[];
 extern Sint32            LogRoomsAVillagerLeavesLoft[];
 extern Sint32            LogRoomsATiedThiefLeavesLoft[];
 extern Sint32            LogRoomsAToSecondChest[];
@@ -381,7 +381,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 }
 
 #if !JUMP_LANDS_ON_CELL_CENTER
-// Jumps the leader to the requested destination when nothing blocks it there. Returns 1 when it
+// Jumps the leader to the requested destination when nothing blocks it there. Returns TRUE when it
 // jumped.
 static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
 {
@@ -426,8 +426,6 @@ static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
 // the crate cannot move; as he lands south, it takes the bare floor east of it again.
 static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
 {
-    Sint32 x;
-    Sint32 z;
 #if !JUMP_LANDS_ON_CELL_CENTER
     FIELD_POS target;
 #endif
@@ -444,9 +442,7 @@ static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
                      fdActorGet(ACTOR_PARTY_LEADER)->z.fixed - toFIXED(30));
         scLogRoomsATryJumpTo(&target);
 #endif
-        x = 42;
-        z = 85;
-        fdMapGridCopyMetatileAttributes(41, 85, 1, 1, x, z);
+        fdMapGridCopyMetatileAttributes(41, 85, 1, 1, 42, 85);
     }
     else if (fdActorGet(ACTOR_PARTY_LEADER)->facing >= FACING_SOUTHEAST
              && fdActorGet(ACTOR_PARTY_LEADER)->facing <= FACING_SOUTHWEST)
@@ -460,9 +456,7 @@ static void scLogRoomsAJumpAcrossHoleInAtticFloor(void)
                      fdActorGet(ACTOR_PARTY_LEADER)->z.fixed + toFIXED(30));
         scLogRoomsATryJumpTo(&target);
 #endif
-        x = 42;
-        z = 85;
-        fdMapGridCopyMetatileAttributes(43, 85, 1, 1, x, z);
+        fdMapGridCopyMetatileAttributes(43, 85, 1, 1, 42, 85);
     }
 }
 
@@ -1365,7 +1359,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
     scLogRoomsAPlayAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD, 20);
     fdActorRunRepeatedMotion(ACTOR_GARET, 1);
     fdScriptWait(20);
-    // "Let's use Mind Read to find the thieves!" Garet worries people will notice.
+    // Garet worries that people will notice.
     scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD, 10);
     // "Wait a second... Won't people know that we're using Mind Read?"
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
@@ -1417,7 +1411,7 @@ static void scLogRoomsAIvanJoinsRodSearch(void)
 // in, tell of Lunpa and Dodonpa, ask to be let go, and attack.
 static void scLogRoomsAFreeVillagerAndFightThieves(void)
 {
-    Sint32 base;
+    Sint32 msg;
 
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -1426,10 +1420,10 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     // Isaac cuts the tied-up villager free from the ropes; he gets up and nods.
     fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 3);
     fdScriptWait(20);
-    base = MsgVaultVaultCutFree;
-    mnFieldMessageShow(base, 1);
-    base++;
-    fdScriptSetMessageId(base);
+    msg = MsgVaultVaultCutFree;
+    mnFieldMessageShow(msg, 1);
+    msg++;
+    fdScriptSetMessageId(msg);
     fdScriptWait(30);
     fdActorSetAnimation(ACTOR_TIED_UP_VILLAGER, ANIM_STAND);
     fdScriptWait(60);
@@ -1481,8 +1475,8 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
     // "Maybe all that stolen stuff is in these crates..."
     scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 40);
-    // The ominous music starts as the thieves' leader appears at the ladder and says "Looks like
-    // we've been found out!"; everyone turns to him.
+    // The ominous music starts as the thieves' leader appears in the way in from the attic and says
+    // "Looks like we've been found out!"; everyone turns to him.
     fdActorSetPos(ACTOR_THIEF_LEADER, 744, 408);
     sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
@@ -1508,9 +1502,9 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     fdActorFaceActor(ACTOR_GARET, ACTOR_THIEF_LEADER, 0);
     fdActorFaceActor(ACTOR_IVAN, ACTOR_THIEF_LEADER, 0);
     fdActorFaceActor(ACTOR_TIED_UP_VILLAGER, ACTOR_THIEF_LEADER, 0);
-    fdActorSetScript(ACTOR_FIRST_THIEF, LogRoomsAFirstThiefEntryScript);
+    fdActorSetScript(ACTOR_FIRST_THIEF, LogRoomsAFirstThiefComesIn);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_SECOND_THIEF, LogRoomsASecondThiefEntryScript);
+    fdActorSetScript(ACTOR_SECOND_THIEF, LogRoomsASecondThiefComesIn);
     fdActorWaitForScriptEndById(ACTOR_SECOND_THIEF);
     fdActorFaceDirection(ACTOR_FIRST_THIEF, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_SECOND_THIEF, FACING_SOUTHEAST, 0);
@@ -1599,15 +1593,15 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
         fdScriptWait(40);
         fdActorFaceActor(ACTOR_GARET, ACTOR_THIEF_LEADER, 0);
         fdActorFaceActor(ACTOR_IVAN, ACTOR_THIEF_LEADER, 0);
-        base = MsgVaultVaultThievesCaught;
-        fdScriptSetMessageId(base);
+        msg = MsgVaultVaultThievesCaught;
+        fdScriptSetMessageId(msg);
         fdActorRunRepeatedMotion(ACTOR_THIEF_LEADER, 2);
         fdScriptWait(20);
         // "What? You mean, even if we return everything we stole and..."
         fdScriptShowMessage(ACTOR_THIEF_LEADER, 0);
-        // Both answers go on with the same refusal.
-        base -= 3;
-        fdScriptSetMessageId(base);
+        // Both answers go on with the same refusal, three lines back.
+        msg -= 3;
+        fdScriptSetMessageId(msg);
     }
     // "We stole this stuff fair and square!" They agree to keep the party quiet, and the leader
     // cries "Get 'em!!!"
@@ -1716,6 +1710,7 @@ static void scLogRoomsAApproachSuspects(void)
     fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectToSouthWestCorner);
     fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectRoundToWestBedHead);
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_LEADER);
+    // Stepping back out through the doorway now has the party talk it over.
     fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
     gmFlagSet(FLAG_VAULT_SUSPECTS_APPROACHED);
     gmFlagSet(FLAG_SUSPECTS_FLEEING);
@@ -1735,7 +1730,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
 {
     ACTOR *suspectedLeader;
     ACTOR *suspectedThief;
-    Sint32 base;
+    Sint32 msg;
 
     suspectedLeader = fdActorGet(ACTOR_SUSPECTED_LEADER);
     suspectedThief  = fdActorGet(ACTOR_SUSPECTED_THIEF);
@@ -1773,8 +1768,8 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     scLogRoomsAFaceActorAndWait(ACTOR_IVAN, ACTOR_PARTY_LEADER, 30);
     // Ivan: they're acting suspicious.
     fdActorRunRepeatedMotion(ACTOR_IVAN, 1);
-    base = MsgVaultTheyreActingSuspiciousSomethingsNot;
-    fdScriptSetMessageId(base);
+    msg = MsgVaultTheyreActingSuspiciousSomethingsNot;
+    fdScriptSetMessageId(msg);
     // "They're acting suspicious. Something's not right..."
     fdScriptShowMessage(ACTOR_IVAN, 0);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
@@ -1792,7 +1787,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     }
     scLogRoomsAShowMessageAndWait(ACTOR_GARET, 30);
     // Ivan's plan: the three of them surround one of the two.
-    fdScriptSetMessageId(base + 4);
+    fdScriptSetMessageId(msg + 4);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_IVAN, 0);
     scLogRoomsAFaceActorAndWait(ACTOR_GARET, ACTOR_IVAN, 50);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -1826,6 +1821,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     fdActorSetPos(ACTOR_SUSPECTED_THIEF, 120, 696);
     fdActorFaceDirection(ACTOR_SUSPECTED_LEADER, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SUSPECTED_THIEF, FACING_WEST, 0);
+    // Coming back in through the doorway now starts the chase.
     fdMapGridCopyMetatileAttributes(14, 50, 3, 1, 14, 44);
     fdScriptEnd();
 }
@@ -1867,6 +1863,7 @@ static void scLogRoomsAResetSuspectRoutes(void)
     // As scLogRoomsAApproachSuspects leaves them.
     fdActorGet(ACTOR_SUSPECTED_LEADER)->scriptParameter = LEADER_ROUTE_WEST_BED_HEAD;
     fdActorGet(ACTOR_SUSPECTED_THIEF)->scriptParameter  = THIEF_ROUTE_SOUTH_WEST_CORNER;
+    // The doorway is walled off until the chase ends.
     fdMapGridCopyMetatileAttributes(14, 48, 4, 1, 14, 44);
 }
 
@@ -1977,6 +1974,7 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scLogRoomsADiscussMindReading();
+    // The doorway opens again, and with the suspects no longer fleeing its metatiles play nothing.
     // The suspects stay at their table, turned toward the leader from now on.
     fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
     gmFlagSet(FLAG_VAULT_SUSPECTS_MIND_READ);
@@ -1993,7 +1991,7 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
 // Isaac's sense of duty.
 static void scLogRoomsADiscussMindReading(void)
 {
-    Sint32 persistedWithQuestions;
+    Sint32 garetVouchedForIsaac;
 
     gmPlayMusic();
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
@@ -2055,7 +2053,7 @@ static void scLogRoomsADiscussMindReading(void)
     // Garet: they have to search the inn. Each no leads to another plea, from Garet and then Ivan;
     // three noes and Garet vouches for Isaac's sense of duty, while any yes gets "Leave it to us!"
     fdScriptOpenMessage(ACTOR_GARET, 0);
-    persistedWithQuestions = 0;
+    garetVouchedForIsaac = 0;
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) != 0)
     {
         fdScriptWait(20);
@@ -2063,7 +2061,7 @@ static void scLogRoomsADiscussMindReading(void)
         scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_SHAKE_HEAD, 30);
         // "It's a lot to cover, but we're the only ones who can do it, right?"
         fdScriptOpenMessage(ACTOR_GARET, 0);
-        persistedWithQuestions = 0;
+        garetVouchedForIsaac = 0;
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) != 0)
         {
             fdScriptWait(20);
@@ -2073,7 +2071,7 @@ static void scLogRoomsADiscussMindReading(void)
             scLogRoomsAFaceEachOtherAndWait(ACTOR_PARTY_LEADER, ACTOR_IVAN, 20);
             // "Please, Isaac... I beg you..."
             fdScriptOpenMessage(ACTOR_IVAN, 0);
-            persistedWithQuestions = 0;
+            garetVouchedForIsaac = 0;
             if (fdScriptAskYesNoWithActorAnimation(ACTOR_IVAN, 0) != 0)
             {
                 fdScriptWait(20);
@@ -2094,13 +2092,13 @@ static void scLogRoomsADiscussMindReading(void)
                 scLogRoomsAShowMessageAndWait(ACTOR_GARET, 10);
                 scLogRoomsAFaceEachOtherAndWait(ACTOR_GARET, ACTOR_PARTY_LEADER, 20);
                 scLogRoomsAPlayAnimationAndWait(ACTOR_GARET, ANIM_NOD, 20);
-                persistedWithQuestions = 1;
+                garetVouchedForIsaac = 1;
                 // "But when it really comes down to it, he'll help. It's just the way he is."
                 scLogRoomsAShowMessageAndWait(ACTOR_GARET, 20);
             }
         }
     }
-    if (persistedWithQuestions == 0)
+    if (garetVouchedForIsaac == 0)
     {
         fdScriptSetMessageId(MsgVaultLeave);
         // "Leave it to us!"
@@ -2308,6 +2306,7 @@ Sint32 scInit(void)
                 && gmFlagGet(FLAG_VAULT_SUSPECTS_MIND_READ) == 0
                 && gmFlagGet(FLAG_SUSPECTS_FLEEING) != 0)
             {
+                // Stepping out through the doorway still has the party talk it over.
                 fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
                 sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
                 break;
@@ -2317,8 +2316,9 @@ Sint32 scInit(void)
                 fdActorSetPos(ACTOR_SUSPECTED_THIEF, 120, 696);
                 fdActorFaceDirection(ACTOR_SUSPECTED_THIEF, FACING_WEST, 0);
             }
-            // Once approached, the room's doorway metatile behavior changes; after the mind reading
-            // the suspects sit turned toward the leader.
+            // Once the suspects have been approached, coming in through the doorway starts the
+            // chase until their minds are read; after that it plays nothing, and the suspects sit
+            // turned toward the leader.
             if (gmFlagGet(FLAG_VAULT_SUSPECTS_APPROACHED) != 0)
             {
                 fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
@@ -3112,6 +3112,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH_NORTHEAST, 0);
     fdActorWaitForScriptEndById(ACTOR_LOFT_MAYOR);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_LOFT_MAYOR, 0);
+    // The mayor turns back with a start, and the strongman stops where he is.
     strongmanThenRod = fdActorGet(ACTOR_STRONGMAN_OPENING_THE_CHESTS);
     {
         Uint8 *pauseFlag = &strongmanThenRod->paused;
@@ -3359,7 +3360,7 @@ static LOG_ROOMS_A_STOP *scLogRoomsAFindStopAtPos(Sint32 *pos)
 
 // The stop linked to this one in the direction nearest requestedFacing, which is turned to that
 // link's heading; NULL when it has no link.
-static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *node,
+static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *stop,
                                                            Sint16           *requestedFacing)
 {
     LOG_ROOMS_A_STOP_CONNECTION *connection;
@@ -3372,7 +3373,7 @@ static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *nod
 
     stopIndex         = -1;
     chosenFacing      = *requestedFacing;
-    connection        = node->connections;
+    connection        = stop->connections;
     nearestDifference = DEGtoANG(180);
     for (connectionIndex = 0; connectionIndex <= 2; connectionIndex++, connection++)
     {
@@ -3395,14 +3396,14 @@ static LOG_ROOMS_A_STOP *scLogRoomsAChooseStopTowardFacing(LOG_ROOMS_A_STOP *nod
         }
     }
     if (stopIndex == -1)
-        return 0;
+        return NULL;
     *requestedFacing = chosenFacing;
     return &LogRoomsAStops[stopIndex];
 }
 
 // Whether the actor's destination, or where it stands when it has none, is within half a metatile
 // (8 pixels) of the stop at (x, z).
-static Sint32 scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 id)
+static Bool scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 id)
 {
     ACTOR *actor   = fdActorLookup(id);
     Sint32 targetX = actor->targetX;
@@ -3422,8 +3423,8 @@ static Sint32 scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 i
     targetZ = FIXEDtoINT(targetZ - z);
     if (targetX * targetX + targetZ * targetZ
         <= (MAPGRID_METATILE_PIXELS / 2) * (MAPGRID_METATILE_PIXELS / 2))
-        return 1;
-    return 0;
+        return TRUE;
+    return FALSE;
 }
 
 // Whether the actor's destination, or where it stands when it has none, is within a metatile (16
@@ -3431,18 +3432,18 @@ static Sint32 scLogRoomsAIsWithinHalfMetatileOfStop(Sint32 x, Sint32 z, Sint32 i
 static Bool scLogRoomsAIsWithinMetatileOfStop(Sint32 x, Sint32 z, Sint32 id)
 {
     ACTOR *actor = fdActorLookup(id);
-    Sint32 ax;
-    Sint32 az;
+    Sint32 targetX;
+    Sint32 targetZ;
 
-    ax = actor->targetX;
-    if (ax == ACTOR_NO_TARGET)
-        ax = actor->x.fixed;
-    az = actor->targetZ;
-    if (az == ACTOR_NO_TARGET)
-        az = actor->z.fixed;
-    ax = FIXEDtoINT(ax - x);
-    az = FIXEDtoINT(az - z);
-    if (ax * ax + az * az <= MAPGRID_METATILE_PIXELS * MAPGRID_METATILE_PIXELS)
+    targetX = actor->targetX;
+    if (targetX == ACTOR_NO_TARGET)
+        targetX = actor->x.fixed;
+    targetZ = actor->targetZ;
+    if (targetZ == ACTOR_NO_TARGET)
+        targetZ = actor->z.fixed;
+    targetX = FIXEDtoINT(targetX - x);
+    targetZ = FIXEDtoINT(targetZ - z);
+    if (targetX * targetX + targetZ * targetZ <= MAPGRID_METATILE_PIXELS * MAPGRID_METATILE_PIXELS)
         return TRUE;
     return FALSE;
 }
@@ -3484,8 +3485,8 @@ static void scLogRoomsAUpdateCorneringChase(void)
     ACTOR            *leader;
     ACTOR            *actor;
     FIELD_STATE      *state;
-    LOG_ROOMS_A_STOP *entry;
-    LOG_ROOMS_A_STOP *dest;
+    LOG_ROOMS_A_STOP *currentStop;
+    LOG_ROOMS_A_STOP *nextStop;
     Sint32            dx;
     Sint32            dz;
     Sint32            blocked;
@@ -3493,15 +3494,15 @@ static void scLogRoomsAUpdateCorneringChase(void)
     Sint16            facing;
     Sint16            facingDifference;
 
-    leader  = fdActorLookup(ACTOR_PARTY_LEADER);
-    blocked = 0;
-    state   = FieldStateWork;
+    leader      = fdActorLookup(ACTOR_PARTY_LEADER);
+    blocked     = 0;
+    state       = FieldStateWork;
 
     // Ivan runs ahead of the leader when the leader pushes toward him from close by, and otherwise
     // walks on the way he faces.
-    actor   = fdActorLookup(ACTOR_IVAN);
-    entry   = scLogRoomsAFindStopAtPos(&actor->x.fixed);
-    if (entry != NULL && actor->targetX == ACTOR_NO_TARGET)
+    actor       = fdActorLookup(ACTOR_IVAN);
+    currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
+    if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
         dx     = actor->x.fixed - leader->x.fixed;
         dz     = actor->z.fixed - leader->z.fixed;
@@ -3526,10 +3527,10 @@ static void scLogRoomsAUpdateCorneringChase(void)
 #endif
             facing = actor->facing;
         }
-        dest = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-        if (scLogRoomsACheckStopBlocked(dest) == 0)
+        nextStop = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+        if (scLogRoomsACheckStopBlocked(nextStop) == 0)
         {
-            scLogRoomsAMoveActorToStop(actor, dest);
+            scLogRoomsAMoveActorToStop(actor, nextStop);
             fdActorSelectAnimation(actor, ANIM_WALK);
         }
         else
@@ -3541,9 +3542,9 @@ static void scLogRoomsAUpdateCorneringChase(void)
     // Each suspect tries a random turn of three sixteenths, the leader to either side and the thief
     // to either side or straight on, reckoned in 16.16 so that it wraps round. Where someone stands
     // he turns back, and with both ways taken he shakes his head.
-    actor = fdActorLookup(ACTOR_SUSPECTED_LEADER);
-    entry = scLogRoomsAFindStopAtPos(&actor->x.fixed);
-    if (entry != NULL && actor->targetX == ACTOR_NO_TARGET)
+    actor       = fdActorLookup(ACTOR_SUSPECTED_LEADER);
+    currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
+    if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
         Uint32 turn = syRandomBelow(2);
         Sint32 currentFacing;
@@ -3551,12 +3552,12 @@ static void scLogRoomsAUpdateCorneringChase(void)
         turn          *= toFIXED(FACING_STEP * 6);
         currentFacing  = actor->facing;
         facing         = FIXEDtoINT(turn - toFIXED(FACING_STEP * 3)) + currentFacing;
-        dest           = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-        if (scLogRoomsACheckStopBlocked(dest) != 0)
+        nextStop       = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+        if (scLogRoomsACheckStopBlocked(nextStop) != 0)
         {
-            facing = actor->facing + DEGtoANG(180);
-            dest   = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-            if (scLogRoomsACheckStopBlocked(dest) == 0)
+            facing   = actor->facing + DEGtoANG(180);
+            nextStop = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+            if (scLogRoomsACheckStopBlocked(nextStop) == 0)
             {
                 fdActorSetAttachedEffect(ACTOR_SUSPECTED_LEADER, ATTACHED_EFFECT_ONCE);
                 goto leaderMoves;
@@ -3567,13 +3568,13 @@ static void scLogRoomsAUpdateCorneringChase(void)
         else
         {
         leaderMoves:
-            scLogRoomsAMoveActorToStop(actor, dest);
+            scLogRoomsAMoveActorToStop(actor, nextStop);
             fdActorSelectAnimation(actor, ANIM_WALK);
         }
     }
-    actor = fdActorLookup(ACTOR_SUSPECTED_THIEF);
-    entry = scLogRoomsAFindStopAtPos(&actor->x.fixed);
-    if (entry != NULL && actor->targetX == ACTOR_NO_TARGET)
+    actor       = fdActorLookup(ACTOR_SUSPECTED_THIEF);
+    currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
+    if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
         Uint32 turn = syRandomBelow(3);
         Sint32 currentFacing;
@@ -3581,12 +3582,12 @@ static void scLogRoomsAUpdateCorneringChase(void)
         turn          *= toFIXED(FACING_STEP * 3);
         currentFacing  = actor->facing;
         facing         = FIXEDtoINT(turn - toFIXED(FACING_STEP * 3)) + currentFacing;
-        dest           = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-        if (scLogRoomsACheckStopBlocked(dest) != 0)
+        nextStop       = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+        if (scLogRoomsACheckStopBlocked(nextStop) != 0)
         {
-            facing = actor->facing + DEGtoANG(180);
-            dest   = scLogRoomsAChooseStopTowardFacing(entry, &facing);
-            if (scLogRoomsACheckStopBlocked(dest) == 0)
+            facing   = actor->facing + DEGtoANG(180);
+            nextStop = scLogRoomsAChooseStopTowardFacing(currentStop, &facing);
+            if (scLogRoomsACheckStopBlocked(nextStop) == 0)
             {
                 fdActorSetAttachedEffect(ACTOR_SUSPECTED_THIEF, ATTACHED_EFFECT_ONCE);
                 goto thiefMoves;
@@ -3597,7 +3598,7 @@ static void scLogRoomsAUpdateCorneringChase(void)
         else
         {
         thiefMoves:
-            scLogRoomsAMoveActorToStop(actor, dest);
+            scLogRoomsAMoveActorToStop(actor, nextStop);
             fdActorSelectAnimation(actor, ANIM_WALK);
         }
     }
@@ -3769,7 +3770,8 @@ Sint32 LogRoomsABeatenThiefGasps[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-Sint32 LogRoomsAFirstThiefEntryScript[] = {
+// The leader's two men come in from the attic behind him and take their places beside him.
+Sint32 LogRoomsAFirstThiefComesIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 408),
     SC_SYNC,
@@ -3783,7 +3785,7 @@ Sint32 LogRoomsAFirstThiefEntryScript[] = {
     SC_END,
 };
 
-Sint32 LogRoomsASecondThiefEntryScript[] = {
+Sint32 LogRoomsASecondThiefComesIn[] = {
     SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 408),
     SC_SYNC,

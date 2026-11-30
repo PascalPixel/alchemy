@@ -241,12 +241,14 @@ typedef enum COTTAGE_ROOMS_B_AREA_FLAG
 } COTTAGE_ROOMS_B_AREA_FLAG;
 
 // The inn number of Vale's inn (mnInnCheckIn).
-#define VALE_INN                               0
+#define VALE_INN                                0
 
 // The entrance beside Isaac's bed upstairs where the party starts again after a defeat on the
 // stormy night, from ValePrologue's VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA
 // (SceneRestartRules).
-#define COTTAGE_ROOMS_B_ISAACS_BEDSIDE_RESTART 16
+#define COTTAGE_ROOMS_B_ISAACS_BEDSIDE_RESTART  16
+// An entrance beside Isaac's bed that no exit or rule leads to.
+#define COTTAGE_ROOMS_B_UNUSED_BEDSIDE_ENTRANCE 10
 
 // The map's paused tileset animations that redraw the beds in Isaac's house: his own as he sleeps,
 // gets up and has left it, on the stormy night, and Dora's sickbed with her in it and once she has
@@ -306,7 +308,7 @@ static void scCottageRoomsBScholarAsksAboutKraden(Sint32 speakerId)
     fdScriptSetMessageId(firstMessage);
     // "You folks seem to know quite a bit about Kraden, don't you?"
     fdScriptOpenMessage(speakerId, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
         fdScriptWait(10);
         fdScriptSetMessageId(firstMessage + 1);
@@ -364,7 +366,7 @@ static void scCottageRoomsBAskIsaacHisBusiness(void)
     fdScriptWait(20);
     // "Do you have business with me?"
     fdScriptOpenMessage(ACTOR_MASKED_MAN, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == NO)
     {
         FieldStateWork->msg++;
     }
@@ -386,7 +388,7 @@ static void scCottageRoomsBAskWhetherMaskedManWasFelix(void)
     fdScriptSetMessageId(MsgValeTheMaskedManWasFelix);
     // "That masked man... He was Felix, right?"
     fdScriptOpenMessage(ACTOR_YOUNG_MAN_SAW_MASK, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
         // "It's hard to believe, but...what if Jenna was involved in all this?"
         fdScriptShowMessage(ACTOR_YOUNG_MAN_SAW_MASK, 0);
@@ -634,11 +636,11 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     // On a dark screen, Dora's voice: "Isaac, wake up!" "Please, dear, wake up!"
     fdMessageSetVoiceFromActor(ACTOR_DORA);
     firstMsg = MsgValeWake;
-    mnFieldMessageShowCentered(firstMsg, 1, 0);
+    mnFieldMessageShowCentered(firstMsg, CENTERED_MESSAGE_WINDOW, 0);
     fdScriptWait(40);
     fdMapGridSetShake(1, 1, 1);
     fdMessageSetVoiceFromActor(ACTOR_DORA);
-    mnFieldMessageShowCentered(firstMsg + 1, 1, 0);
+    mnFieldMessageShowCentered(firstMsg + 1, CENTERED_MESSAGE_WINDOW, 0);
     fdActorSystemResumeProjectionAndHideLayers();
     fdScriptWait(40);
     // Widen the camera bounds and reveal the lightning outside.
@@ -733,7 +735,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     // "Have you got everything you need?" Yes: "Good for you, Isaac."; no: "I'm sorry, but we don't
     // have time..."
     fdScriptOpenMessage(SPEAKER_WINDOW_BELOW | ACTOR_DORA, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 0)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == YES)
     {
         FieldStateWork->msg++;
     }
@@ -1038,7 +1040,7 @@ static void scCottageRoomsBVisitSickDora(void)
     fdActorSetAnimation(ACTOR_DORA, DORA_ANIMATION_HEAD_SWAYING);
     // "You promised you wouldn't come back until your quest was complete, right?"
     fdScriptOpenMessage(ACTOR_DORA, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == NO)
     {
         FieldStateWork->msg += 1;
     }
@@ -1055,7 +1057,7 @@ static void scCottageRoomsBVisitSickDora(void)
     fdScriptSetMessageId(firstMsg);
     // "Who told you I was ill? The mayor? Or cough ...was it the innkeeper?"
     fdScriptOpenMessage(ACTOR_DORA, 0);
-    if (fdScriptAskYesNoWithActorAnimation(0, 0) == 1)
+    if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == NO)
     {
         FieldStateWork->msg += 1;
     }
@@ -1142,7 +1144,7 @@ static void scCottageRoomsBTalkToDora(void)
         // "Unn... Ohh... Kyle... Don't go..."
         fdScriptShowMessageThenWait(ACTOR_DORA, 0, 40);
         // "I think Dora is dreaming."
-        mnFieldMessageShow((msg + 1), 1);
+        mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     }
     fdScriptEnd();
 }
@@ -1574,8 +1576,13 @@ SCENE_ENTRANCE CottageRoomsBEntrances[] = {
      328, 600,
      624, 816,
      0},
-    // Entrance 10, beside Isaac's bed, is one no exit or rule leads to.
-    {10, CONDITION_ALWAYS, 528, 0, 683, FACING_SOUTH, 0, 328, 600, 624, 816, 0},
+    {COTTAGE_ROOMS_B_UNUSED_BEDSIDE_ENTRANCE,
+     CONDITION_ALWAYS, 528,
+     0, 683,
+     FACING_SOUTH, 0,
+     328, 600,
+     624, 816,
+     0},
     {COTTAGE_ROOMS_B_FROM_VALE_PROLOGUE_WEST,
      CONDITION_ALWAYS, 705,
      0, 817,

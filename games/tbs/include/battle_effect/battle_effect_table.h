@@ -13,12 +13,12 @@
 #define STRIKE_KIND_SLASH      0 // sideways slashes
 #define STRIKE_KIND_BITE       1 // rows of fangs above and below that close on it
 
-// A target strike style's extras.
-#define STRIKE_SMOKE           1  // each hit raises smoke puffs from the target's feet
-#define STRIKE_ABSORB          2  // motes fly out of the target and back into the user
-#define STRIKE_GLINTS          4  // glints sparkle around the target
-#define STRIKE_SPARKS          8  // each hit scatters sparks
-#define STRIKE_HEAVY           16 // one heavy hit: a big shake and the target recoils
+// A target strike style's extras, the bits of its TARGET_STRIKE_FLAGS.
+#define STRIKE_SMOKE           0x01 // each hit raises smoke puffs from the target's feet
+#define STRIKE_ABSORB          0x02 // motes fly out of the target and back into the user
+#define STRIKE_GLINTS          0x04 // glints sparkle around the target
+#define STRIKE_SPARKS          0x08 // each hit scatters sparks
+#define STRIKE_HEAVY           0x10 // one heavy hit: a big shake and the target recoils
 
 // The palettes a target strike's background takes (TARGET_STRIKE_COLOR).
 #define STRIKE_COLOR_BLUE      0 // BlueBeamSheet's
@@ -391,9 +391,9 @@ extern Uint8     GrowthPuffHeights[];
 extern Uint16    GrowthPuffPictures[];
 // Each of Vine's roots, across from the middle of the targets.
 extern Sint8     VineColumnOffsets[];
-// A thorn's kind in ThornKinds.
-#define THORN_MIRRORED 1 // drawn mirrored across
-#define THORN_SMALL    2 // 32 pixels wide, not 48
+// The bits of a thorn's kind in ThornKinds.
+#define THORN_MIRRORED 0x01 // drawn mirrored across
+#define THORN_SMALL    0x02 // 32 pixels wide, not 48
 // Thorn: each thorn's kind and root, the thorns by variant, and the seven pictures of a puff of
 // dust.
 extern Uint8  ThornKinds[];

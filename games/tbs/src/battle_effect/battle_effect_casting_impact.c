@@ -1353,7 +1353,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         SET_VELOCITY(particle,
                                      syRandom() & TRIG_ANGLE_MASK,
                                      syRandom() & TRIG_ANGLE_MASK,
-                                     syRandom() & 0xffff);
+                                     syRandom() & TRIG_ANGLE_MASK);
                     }
                     // Chip 63's y, not its radius, is set to 159, so it flies up to 159 pixels off
                     // its line and the target gives the last flinch with no chip on it, as the last
@@ -1470,9 +1470,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else if (mode != EFFECT_RANGE_CASTING_IMPACT)
             {
-                // Unused: the test leaves impact mode 100 without smoke, a mode this game never
-                // dispatches; The Lost Age's twin makes the same test. The smoke impacts: a puff
-                // rises each tick.
+                // The smoke impacts: a puff rises each tick. Unused: the test that leaves out
+                // impact mode 100, a mode this game never dispatches; The Lost Age's twin makes it
+                // too.
                 PARTICLE *puff;
                 for (i = 0; i != CASTING_IMPACT_RISING_PICTURES; i++)
                 {
@@ -1566,16 +1566,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             EFFECT_END_TICK(state);
         }
     }
-    // Phase 4: Meltdown hands the cleared canvas to the stat reduction (Impair), as
-    // btCastingImpactEndPrelude does.
+    // Phase 4: Meltdown hands the cleared canvas to the stat reduction (Impair).
     if (mode == CASTING_IMPACT_MELTDOWN)
     {
-        syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
-        syWordsClear(canvas, CANVAS_BYTES);
-        state->args->prelude = 0;
-        syCloseEvent(btEffectDarkenBackgroundStep);
-        syCloseEvent(btEffectTransferCanvas);
-        EFFECT_RELEASE_BLITTERS();
+        btCastingImpactEndPrelude(state, canvas);
         btEffectRunImpair(args);
     }
     else
@@ -1600,3 +1594,24 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
 #undef CASTING_IMPACT_PARTICLE_COUNT
 #undef CASTING_IMPACT_PICTURE_X
 #undef BAD_OMEN_SKULL_LIFT_SHIFT
+#undef CASTING_IMPACT_DJINNI_WIDTH
+#undef CASTING_IMPACT_DJINNI_HEIGHT
+#undef CASTING_IMPACT_RISING_PICTURES
+#undef CASTING_IMPACT_RISING_LIFE
+#undef CASTING_IMPACT_BURST_LIFE
+#undef BROIL_STREAKS
+#undef ASURA_SHEET_LOW_WIDTH
+#undef ASURA_SHEET_LOW_HEIGHT
+#undef ASURA_SHEET_SWUNG_WIDTH
+#undef ASURA_SHEET_SWUNG_HEIGHT
+#undef ASURA_SHEET_CRESCENT_WIDTH
+#undef ASURA_SHEET_CRESCENT_HEIGHT
+#undef ASURA_LOW_DRAW_HEIGHT
+#undef ASURA_CRESCENT_FADE_A_HEIGHT
+#undef ASURA_CRESCENT_FADE_B_HEIGHT
+#undef ASURA_CRESCENT_FADE_C_HEIGHT
+#undef ASURA_CRESCENT_FADE_D_HEIGHT
+#undef ROCK_SPIRE_WIDTH
+#undef ROCK_SPIRE_HEIGHT
+#undef FALLING_FLAME_WIDTH
+#undef FALLING_FLAME_HEIGHT

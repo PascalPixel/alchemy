@@ -112,7 +112,7 @@ static void           scValePrologueCopyLeaderSpritePriority(void);
 
 // The placed actors, numbered in the order of ValePrologueActorPlacements. The elders holding back
 // the Boulder (ValePrologueBoulderElders) follow them.
-typedef enum STORM_NIGHT_ACTOR_ID
+typedef enum VALE_PROLOGUE_ACTOR_ID
 {
     // The strongman who comes back to the river with Jenna, his Psynergy restored at the Psynergy
     // Stone (vale_plaza.c). After the Boulder has passed he tries to go for help and cannot. "I...
@@ -170,7 +170,7 @@ typedef enum STORM_NIGHT_ACTOR_ID
     // ACTOR_ELDER_WEST, and drawn as that elder is.
     ACTOR_ELDER_EAST,
     ACTOR_ELDER_WEST
-} STORM_NIGHT_ACTOR_ID;
+} VALE_PROLOGUE_ACTOR_ID;
 
 // What the night's metatiles do when Isaac steps on them, walks into them or searches them, by the
 // cue rows that answer them. The day's Vale (vale.c) numbers the same metatiles the same way.
@@ -239,7 +239,7 @@ typedef enum VALE_PROLOGUE_METATILE_BEHAVIOR
 
 // Animations of the night's own sprites beyond ACTOR_ANIMATION, as each sprite's animation table
 // and ticks under graphics/sprite draw them.
-typedef enum STORM_NIGHT_ANIMATION
+typedef enum VALE_PROLOGUE_ANIMATION
 {
     // Garet leaning into his chest to drag it (garet_child.png).
     ANIM_GARET_DRAG              = 5,
@@ -269,10 +269,10 @@ typedef enum STORM_NIGHT_ANIMATION
     ANIM_PARENT_RECOIL           = 5,
     // ANIM_FELIX_CLING's first frame held.
     ANIM_FELIX_CLING_STILL       = 8
-} STORM_NIGHT_ANIMATION;
+} VALE_PROLOGUE_ANIMATION;
 
 // Vale's area flags this scene keeps while the party is in Vale.
-typedef enum STORM_NIGHT_AREA_FLAG
+typedef enum VALE_PROLOGUE_AREA_FLAG
 {
     // The strongman at the river tried to go for help and could not.
     FLAG_VALE_STORM_STRONGMAN_TRIED_TO_GO  = FLAG_AREA_TEMP(0x05),
@@ -286,26 +286,26 @@ typedef enum STORM_NIGHT_AREA_FLAG
     FLAG_VALE_STORM_SECOND_ROCK_PASSED     = FLAG_AREA_TEMP(0x11),
     FLAG_VALE_STORM_THIRD_ROCK_PASSED      = FLAG_AREA_TEMP(0x12),
     FLAG_VALE_STORM_FOURTH_ROCK_PASSED     = FLAG_AREA_TEMP(0x13)
-} STORM_NIGHT_AREA_FLAG;
+} VALE_PROLOGUE_AREA_FLAG;
 
-// Scene flags, cleared on every ordinary arrival:
-// - FLAG_VALE_ISAACS_DOOR_OPEN: the door of Isaac's house, from which Dora and
-//   Isaac came, stands open.
-// - FLAG_VALE_SHOVING_MANS_DOOR_OPEN: the stout man has run out of the door of
-//   VALE_PROLOGUE_TO_COTTAGE_ROOMS_A_SOUTH, leaving it open.
-// - FLAG_VALE_ON_BRIDGE (scene/vale.h, as Vale has it): the leader is on the
-//   rope bridge over the river.
+// Scene flags, cleared on every ordinary arrival. FLAG_VALE_ON_BRIDGE (scene/vale.h), the leader
+// on the rope bridge over the river, is Vale's own.
+
+// The door of Isaac's house, from which Dora and Isaac came out into the storm, stands open.
+#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP(0x05)
+// The stout man has run out of his door and shoved Isaac, leaving the door open.
+#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP(0x06)
 
 // 0 while the westernmost elder strains at the Boulder, 1 once he lets go.
-static Sint32 ShakeDone;
-// 0 to 2, raised and lowered as the Boulder lurches and settles: each step puts RINGS_INTERVAL_STEP
-// more ticks between the elders' rings.
-static Sint32 ShakeShift;
+static Sint32 FarWestElderLetGo;
+// How hard the Boulder lurches, 0 to 2, raised and lowered as it slips and settles: each step puts
+// RINGS_INTERVAL_STEP more ticks between the elders' rings.
+static Sint32 BoulderLurch;
 
 // How long the elders call up their Psynergy once the camera reaches the Boulder, in ticks.
 #define ELDERS_FLASH_TICKS           40
 // Ticks between an elder's rings: RINGS_INTERVAL, and RINGS_INTERVAL_STEP more for each step of
-// ShakeShift.
+// BoulderLurch.
 #define RINGS_INTERVAL               16
 #define RINGS_INTERVAL_STEP          8
 // The colour modes an elder or the Boulder cycles through: plain colours and their five swaps,
@@ -315,7 +315,8 @@ static Sint32 ShakeShift;
 // A random pause of 20 to 39 ticks between the glances of ValePrologueLookAroundScript.
 #define VALE_PROLOGUE_GLANCE_PAUSE() (syMathRemainderUnsigned(syRandomNext(), 20) + 20)
 
-// The step of ValePrologueLookAroundScript.
+// Turns the actor to a random facing, then waits 20 to 39 ticks before the next glance: the
+// onlookers on the riverbank, wondering what the crashes are (ValePrologueLookAroundScript).
 static Sint32 scValePrologueLookAround(ACTOR *actor)
 {
     Sint32 timer     = actor->scriptParameter;
@@ -332,11 +333,6 @@ static Sint32 scValePrologueLookAround(ACTOR *actor)
 }
 
 #include "shared/squash_and_stretch.c"
-
-// The door of Isaac's house, from which Dora and Isaac came out into the storm, stands open.
-#define FLAG_VALE_ISAACS_DOOR_OPEN       FLAG_SCENE_TEMP(0x05)
-// The stout man has run out of his door and shoved Isaac, leaving the door open.
-#define FLAG_VALE_SHOVING_MANS_DOOR_OPEN FLAG_SCENE_TEMP(0x06)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -1279,6 +1275,7 @@ static void scValePrologueGaretCallsAfterIsaac(void)
         fdActorRunRepeatedMotion(ACTOR_GARET_CHILD, 2);
         fdScriptWait(20);
         fdScriptSetMessageId(MsgValeDontLeaveMeHere);
+        // "You're not just going to leave me here, are you, Isaac?"
         scValePrologueGaretLeavesHisChest();
         fdScriptEnd();
     }
@@ -1305,6 +1302,7 @@ static void scValePrologueTalkToGaret(void)
         {
             fdScriptStart();
             fdScriptSetMessageId(MsgValeWantDumpStuff);
+            // "What, you want me to just dump my stuff?"
             scValePrologueGaretLeavesHisChest();
             fdScriptEnd();
         }
@@ -1322,11 +1320,13 @@ static void scValePrologueGaretLeavesHisChest(void)
     agreedToLeaveBelongings = 0;
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
+        // "You think I should forget these things and save my own life?"
         fdScriptSetMessageId(MsgValeThinkForgetThings);
         agreedToLeaveBelongings = 1;
     }
     else
     {
+        // "Hmm... If a rock hits me now, I'll lose both my chest and my life."
         fdScriptSetMessageId(MsgValeRockHitsLose);
     }
     fdScriptWait(20);
@@ -1340,10 +1340,12 @@ static void scValePrologueGaretLeavesHisChest(void)
     fdActorSetAnimationAndWait(ACTOR_GARET_CHILD, ANIM_NOD);
     if (agreedToLeaveBelongings != 0)
     {
+        // "You know, you're right. OK! Let's get out of here!"
         fdScriptSetMessageId(MsgValeKnowRightOk);
     }
     else
     {
+        // "You're right-I should just ditch my stuff. Let's get out of here."
         fdScriptSetMessageId(MsgValeRightDitchStuff);
     }
     fdScriptShowMessage(ACTOR_GARET_CHILD, 0);
@@ -1471,7 +1473,6 @@ static void scValePrologueWatchBoulderFall(void)
 {
     Uint32     i;
     ACTOR     *movingActor;
-    Sint32    *shakeShift;
     ACTOR     *actor;
     EVENT_FUNC updateEffects;
     FIXED      boulderHeight;
@@ -1536,14 +1537,13 @@ static void scValePrologueWatchBoulderFall(void)
             scValePrologueFlashPaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_FAR_WEST));
             sySynch(1);
         }
-        shakeShift    = &ShakeShift;
-        updateEffects = scValePrologueUpdateEldersPsynergy;
-        ShakeDone     = 0;
-        *shakeShift   = 0;
+        updateEffects     = scValePrologueUpdateEldersPsynergy;
+        FarWestElderLetGo = 0;
+        BoulderLurch      = 0;
         sySetOrUpdateTickEvent(updateEffects, EVENT_PASS_TICK);
         sySetTickEvent(scValePrologueCycleBoulderPalette, EVENT_PASS_TICK);
         fdScriptWait(40);
-        *shakeShift = 1;
+        BoulderLurch = 1;
         fdScriptWait(30);
         fdActorSetPos(ACTOR_BOULDER, 114, 290);
         movingActor          = fdActorGet(ACTOR_BOULDER);
@@ -1556,31 +1556,31 @@ static void scValePrologueWatchBoulderFall(void)
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 0;
+        BoulderLurch = 0;
         fdActorSetSpeed(ACTOR_BOULDER, 0.4);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 300);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(5, 5, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 2;
+        BoulderLurch = 2;
         fdActorSetSpeed(ACTOR_BOULDER, 0.8);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 333);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 0;
+        BoulderLurch = 0;
         fdActorSetSpeed(ACTOR_BOULDER, 0.4);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 300);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(4, 4, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 2;
+        BoulderLurch = 2;
         fdActorSetSpeed(ACTOR_BOULDER, 0.8);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 333);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
         sySoundPlay(SE_CRASH);
-        *shakeShift = 1;
+        BoulderLurch = 1;
         fdScriptWait(20);
         fdActorSetAttachedEffect(ACTOR_ELDER_EAST, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdActorRunRepeatedMotion(ACTOR_ELDER_EAST, 2);
@@ -1597,7 +1597,7 @@ static void scValePrologueWatchBoulderFall(void)
         fdScriptShowMessage(ACTOR_ELDER_FAR_EAST, 0);
         // The westernmost elder stops straining, looks about and calls to the boys, and the camera
         // returns to Isaac.
-        ShakeDone = 1;
+        FarWestElderLetGo = 1;
         fdActorSetAnimation(ACTOR_ELDER_FAR_WEST, ANIM_STAND);
         sySynch(1);
         fdActorSetSpriteColorById(ACTOR_ELDER_FAR_WEST, SPRITE_COLOR_NORMAL);
@@ -1681,11 +1681,11 @@ static void scValePrologueSetActorColorMode(ACTOR *actor, Sint32 mode)
     }
 }
 
-// Unused: flashes the four elders white one beat in four, a beat lasting 2 to the power ShakeShift
-// ticks, as the Boulder slips.
+// Unused: flashes the four elders white one beat in four, a beat lasting 2 to the power
+// BoulderLurch ticks, as the Boulder slips.
 UNUSED static void scValePrologueUnusedFlashEldersWhite(void)
 {
-    if (((TickCount >> ShakeShift) & 3) != 0)
+    if (((TickCount >> BoulderLurch) & 3) != 0)
     {
         scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_EAST), SPRITE_COLOR_NORMAL + 1);
         scValePrologueSetActorColorMode(fdActorGet(ACTOR_ELDER_WEST), SPRITE_COLOR_NORMAL + 1);
@@ -2057,11 +2057,13 @@ static void scValePrologueDoraGoesForHelp(void)
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
         fdActorSetAnimationAndWait(ACTOR_DORA, ANIM_NOD);
+        // "I have to go get help before Felix drowns!"
         fdScriptSetMessageId(northMsg + 4);
     }
     else
     {
         fdActorRunRepeatedMotion(ACTOR_DORA, 2);
+        // "I'm looking for someone who can help Felix. He's fallen into the river."
         fdScriptSetMessageId(northMsg + 5);
     }
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_DORA, 0);
@@ -2711,10 +2713,10 @@ static void scValePrologueUpdateBoulderShadow(void)
 static void scValePrologueFlickerBoulderShadow(void)
 {
     ACTOR *actor  = fdActorGet(ACTOR_BOULDER_SHADOW);
-    Uint32 frame  = TickCount;
+    Uint32 tick   = TickCount;
     SPR   *sprite = actor->sprite;
 
-    if (frame & 1)
+    if (tick & 1)
     {
         sprite->offsetY = 2;
     }
@@ -2910,10 +2912,11 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
         fdActorSetColorMode(actor, SPRITE_COLOR_NORMAL);
     }
     {
-        volatile Uint32 *frame = &TickCount;
+        // FAKEMATCH(temporary): the tick count read through a pointer to it.
+        Uint32 *tick  = &TickCount;
 
-        spawnInterval          = ShakeShift * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
-        if (syMathRemainderUnsigned(*frame, spawnInterval) == 0)
+        spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
+        if (syMathRemainderUnsigned(*tick, spawnInterval) == 0)
         {
             scSpawnPsynergyRings(actor);
         }
@@ -2924,15 +2927,15 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
 // and fall as in scValePrologueFlashPaletteAndSpawnEffects.
 static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
 {
-    Sint32 paletteFrame;
+    Sint32 colorStep;
     Sint32 spawnInterval;
 
     if ((TickCount & 1) != 0)
     {
-        paletteFrame = (TickCount >> 1);
-        fdActorSetColorMode(actor, syMathRemainderUnsigned(paletteFrame, SWAPPED_COLOR_MODES));
+        colorStep = (TickCount >> 1);
+        fdActorSetColorMode(actor, syMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
     }
-    spawnInterval = ShakeShift * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
+    spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
     if (syMathRemainderUnsigned(TickCount, spawnInterval) == 0)
     {
         scSpawnPsynergyRings(actor);
@@ -2942,12 +2945,12 @@ static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
 // Cycles the sprite through the SWAPPED_COLOR_MODES, a step every second tick.
 static void scValePrologueCycleActorPalettes(ACTOR *actor)
 {
-    Sint32 paletteFrame;
+    Sint32 colorStep;
 
     if ((TickCount & 1) != 0)
     {
-        paletteFrame = (TickCount >> 1);
-        fdActorSetColorMode(actor, syMathRemainderUnsigned(paletteFrame, SWAPPED_COLOR_MODES));
+        colorStep = (TickCount >> 1);
+        fdActorSetColorMode(actor, syMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
     }
 }
 
@@ -2958,13 +2961,13 @@ static void scValePrologueCycleActorPalettes(ACTOR *actor)
 #include "shared/script_psynergy.c"
 
 // Cycles the four elders' palettes and effects while they hold the Boulder. The westernmost elder's
-// stop once that elder lets go (ShakeDone).
+// stop once that elder lets go (FarWestElderLetGo).
 static void scValePrologueUpdateEldersPsynergy(void)
 {
     scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_EAST));
     scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_WEST));
     scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_FAR_EAST));
-    if (ShakeDone == 0)
+    if (FarWestElderLetGo == 0)
     {
         scValePrologueCyclePaletteAndSpawnEffects(fdActorGet(ACTOR_ELDER_FAR_WEST));
     }

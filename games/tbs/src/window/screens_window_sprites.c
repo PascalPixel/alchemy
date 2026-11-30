@@ -1,4 +1,6 @@
-// Window sprites, portraits and the window spans. Part of screens.c.
+// The sprites that sit on windows: item, Psynergy and command icons and the speakers' portraits
+// beside their messages. Also the windows' outline that keeps them in view through a screen
+// transition. Part of screens.c.
 
 // Attribute 0's eight bits of y: a sprite above the screen is at 256 less its distance.
 #define OBJ_Y_MASK        0xff
@@ -58,14 +60,14 @@ mnWindowSpriteCreate(Sint32 slot, Sint32 oamFlags, WINDOW *window, Sint32 offset
     return sprite;
 }
 
-// Loads resource `resource` in loading mode `mode` into a VRAM slot and shows it as a 16x16 sprite
-// at (x, y) in `window`.
+// Shows the icon of `entry`, of `kind` (ICON_KIND: a command, item or Psynergy), as a 16x16 sprite
+// at (x, y) in `window`; the Psynergy, Item and Status menus show their icons this way.
 WINDOW_SPR *
-mnWindowSpriteCreateFromResource(Sint32 mode, Sint32 resource, WINDOW *window, Sint32 x, Sint32 y)
+mnWindowSpriteCreateFromResource(Sint32 kind, Sint32 entry, WINDOW *window, Sint32 x, Sint32 y)
 {
     Sint32 slot;
 
-    slot = mnSelectionIconLoad(mode, resource);
+    slot = mnSelectionIconLoad(kind, entry);
     if (slot < 0)
     {
         return NULL;
@@ -73,10 +75,10 @@ mnWindowSpriteCreateFromResource(Sint32 mode, Sint32 resource, WINDOW *window, S
     return mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
 }
 
-// Copies icon `icon` (with `layers` passed on to the copier) into a free VRAM slot and shows it as
-// a 16x16 sprite at (x, y) in `window`.
+// Shows the icon of the item `inventoryCode` as a 16x16 sprite at (x, y) in `window`, with the
+// marks `layers` asks for (ICON_EQUIPPED and the like over the item): the shops' item icons.
 WINDOW_SPR *
-mnWindowSpriteCreateLoaded(Sint32 icon, Sint32 layers, WINDOW *window, Sint32 x, Sint32 y)
+mnWindowSpriteCreateLoaded(Sint32 inventoryCode, Sint32 layers, WINDOW *window, Sint32 x, Sint32 y)
 {
     Sint32      slot;
     WINDOW_SPR *sprite;
@@ -85,7 +87,7 @@ mnWindowSpriteCreateLoaded(Sint32 icon, Sint32 layers, WINDOW *window, Sint32 x,
     sprite = NULL;
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
-        mnItemIconLoadLayersIntoSlot(icon, layers, slot);
+        mnItemIconLoadLayersIntoSlot(inventoryCode, layers, slot);
         sprite = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     }
     return sprite;
@@ -243,10 +245,11 @@ void mnWindowSpriteSetPriority(void *sprite, Sint32 priority)
 
 typedef void (*WINDOW_SPAN_ROUTINE)(Uint16 *spans, Uint16 *tilemap);
 
-// Fills `spans`, a page of the screen transition's window edges past its WININ and WINOUT, with the
-// windows' horizontal extent on each of the 160 scan lines: (left << 8) | right in the second
-// halfword (WIN1H) of each line's pair, read from the UI tilemap by the ARM function
-// mnScanlineWindowBuildEdges, copied into RAM for the call.
+// Fills `spans`, a page of the screen transition's scan line table, with the outline of the windows
+// on screen, so that they stay in view while the transition covers the rest: for each of the 160
+// lines, (left << 8) | right in the second halfword (WIN1H) of its pair. The edges are read off the
+// UI tilemap by mnScanlineWindowBuildEdges, ARM code copied into RAM for the call; before the
+// window state is set up, every line's span is empty.
 void         mnScanlineWindowFillSpans(void *spans)
 {
     void *tilemap = WindowStateWork[0];

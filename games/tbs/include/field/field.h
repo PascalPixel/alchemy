@@ -43,7 +43,7 @@ typedef struct PATH_RECORDER
     Sint16 mirror;    // nonzero mirrors the path across the finish
     Sint16 actorId;   // the actor id moved along the path
     Uint16 pathIndex; // the next halfword of COLOSSO_RACE_STATE.path, x then z
-    Sint16 still;     // Ticks the actor has not moved; from 3 it stands (fdActorSelectAnimation 1)
+    Sint16 still;     // ticks the actor has not moved; from 3 it stands (ANIM_STAND)
 } PATH_RECORDER;
 
 // A Venus Lighthouse switch or pillar socket's map metatile.

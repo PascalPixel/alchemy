@@ -95,8 +95,8 @@ void mnWindowCloseIfOpen(WINDOW **handle, Sint32 instant)
 
 // Draws the status panel of the Item and Psynergy screens for party member `member` (window at tile
 // 0,5, 13 by 12): the name, up to two statuses or the level, the party member's portrait, and below
-// them what mode's panel kind asks for. slot is the inventory slot of the item the panel is about,
-// for the equipment and Psynergy item panels.
+// them what the panel kind in mode (STAT_PANEL_KIND) asks for. slot is the inventory slot of the
+// item the panel is about, for the equipment and Psynergy item panels.
 void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
 {
     Sint32           created;
@@ -191,6 +191,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
             mnStatusPanelDrawHpPp(unit, window);
             break;
         case STATUS_PANEL_EQUIP:
+        // STATUS_PANEL_EQUIP + 1, which no call passes, draws the same.
         case STATUS_PANEL_EQUIP + 1:
         {
             UNIT *backup;
@@ -322,8 +323,9 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
     value = unit->hpMax;
     mnTextDrawNumberRightAligned(value, window, 88, 40);
     value = unit->hp;
+    // Below a quarter of maximum HP.
     if (value < unit->hpMax >> 2)
-    { // below a quarter of maximum HP
+    {
         mnTextSetColorStub(TEXT_COLOR_LOW_HP);
     }
     if (value == 0)
@@ -345,8 +347,9 @@ void mnStatusPanelDrawHpPp(UNIT *unit, WINDOW *window)
     value = unit->hpMax;
     mnTextDrawNumberInWindowStub(value, 4, window, 56, 40);
     value = unit->hp;
+    // Below a quarter of maximum HP.
     if (value < unit->hpMax >> 2)
-    { // below a quarter of maximum HP
+    {
         mnTextSetColorStub(TEXT_COLOR_LOW_HP);
     }
     if (value == 0)
@@ -542,7 +545,7 @@ void mnCreatePartyFigures(
         }
     }
     // Clear the unused party slots so the event can skip them.
-    for (; i < 8; i++)
+    for (; i < (Sint32)ARRAY_COUNT(menu->memberSprites); i++)
     {
         menu->memberSprites[i] = 0;
     }
@@ -721,8 +724,8 @@ void mnPsynergyMenuPlaceEntryIcons(Sint32 originX, Sint32 originY, Sint32 column
     } while (index < MENU_ENTRY_ICONS);
 }
 
-// Places the icon in *slot at grid cell index (0 above 31) of a grid of 16x16 cells, columns wide,
-// from (originX, originY), and shows it.
+// Places the icon in *slot at grid cell index (an index above 31 is taken as 0) of a grid of 16x16
+// cells, columns wide, from (originX, originY), and shows it.
 void mnPsynergyMenuPlaceEntryIcon(
     WINDOW_SPR **slot, Sint32 index, Sint32 originX, Sint32 originY, Sint32 columns)
 {

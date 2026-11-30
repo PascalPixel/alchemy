@@ -3,13 +3,17 @@
 
 #include "menu_internal.h"
 
-// In every edition but the Japanese the menu resets eight party figure rows rather than four, and
-// saves and clears more window tiles for the extra text tiles it then uses; the editions outside
-// Japanese also lay the menu out for longer words.
+// The party figures the chooser lowers before it raises the chosen one's: eight outside Japan and
+// four in the Japanese edition, as the Status menu's STATUS_MEMBER_FIGURE_COUNT.
 #define MEMBER_CHOOSER_MEMBER_COUNT WHEN(EIGHT_PARTY_FIGURES_RESET, 8, 4)
 
-// The window tiles the Status menu saves and restores.
+// The window tiles the Status menu saves and restores, more where it draws its text into extra
+// tiles.
 #define STATUS_SAVED_TILE_BYTES     WHEN(STATUS_MENU_EXTRA_TEXT_TILES, 8192, 2048)
+
+// Background palettes 0 and 1, which the Status menu fills with the element icons' colours: two
+// palettes of PALETTE_COLORS two-byte colours.
+#define STATUS_SAVED_PALETTE_BYTES  (2 * PALETTE_COLORS * 2)
 
 // The page modes of mnStatusScreenDrawStatusPage and mnStatusScreenDrawTopRows, in the mode's low
 // byte: the party row's summary, or the full status page, with the elemental levels, Power and
@@ -21,64 +25,113 @@ enum
 };
 
 // A bit over the page mode: draw without clearing the window first, as for a window just opened.
-#define STATUS_PAGE_NO_CLEAR           (1 << 8)
-#define STATUS_PAGE_MODE_MASK          (STATUS_PAGE_NO_CLEAR - 1)
+#define STATUS_PAGE_NO_CLEAR          (1 << 8)
+#define STATUS_PAGE_MODE_MASK         (STATUS_PAGE_NO_CLEAR - 1)
 
 // The longest status help text, in characters.
-#define STATUS_HELP_TEXT_MAX           JAPANESE_OR(64, 128)
+#define STATUS_HELP_TEXT_MAX          JAPANESE_OR(64, 128)
 
 // The stat column of the status page's top rows: three digits from 200 or four from 192, both
 // ending at pixel 224.
-#define STATUS_STAT_DIGITS             JAPANESE_OR(4, 3)
-#define STATUS_STAT_X                  JAPANESE_OR(192, 200)
+#define STATUS_STAT_DIGITS            JAPANESE_OR(4, 3)
+#define STATUS_STAT_X                 JAPANESE_OR(192, 200)
 
 // Items to a page of the equipment page's list.
-#define STATUS_EQUIP_PAGE_SIZE         JAPANESE_OR(6, 5)
+#define STATUS_EQUIP_PAGE_SIZE        JAPANESE_OR(6, 5)
 
 // The hand cursor on the Psynergy page.
-#define STATUS_PSYNERGY_CURSOR_X       JAPANESE_OR(58, 55)
-#define STATUS_PSYNERGY_CURSOR_Y       JAPANESE_OR(52, 60)
+#define STATUS_PSYNERGY_CURSOR_X      JAPANESE_OR(58, 55)
+#define STATUS_PSYNERGY_CURSOR_Y      JAPANESE_OR(52, 60)
 
 // The highlight over the equipment window's four slot rows.
-#define STATUS_EQUIP_SLOT_X            JAPANESE_OR(2, 1)
-#define STATUS_EQUIP_SLOT_WIDTH        JAPANESE_OR(9, 12)
+#define STATUS_EQUIP_SLOT_X           JAPANESE_OR(2, 1)
+#define STATUS_EQUIP_SLOT_WIDTH       JAPANESE_OR(9, 12)
 
 // The equipment page's item list: its page icons, the item names, and the Attack and Defense
 // figures.
-#define STATUS_ITEM_PAGE_ICONS_X       JAPANESE_OR(123, 119)
-#define STATUS_ITEM_NAME_X             JAPANESE_OR(136, 128)
-#define STATUS_ITEM_STAT_X             JAPANESE_OR(72, 80)
+#define STATUS_ITEM_PAGE_ICONS_X      JAPANESE_OR(123, 119)
+#define STATUS_ITEM_NAME_X            JAPANESE_OR(136, 128)
+#define STATUS_ITEM_STAT_X            JAPANESE_OR(72, 80)
 
 // The x of "You have no items." in the equipment page's list, in pixels.
-#define STATUS_ITEM_EMPTY_MESSAGE_X    GERMAN_OR(112, 120)
+#define STATUS_ITEM_EMPTY_MESSAGE_X   GERMAN_OR(112, 120)
 
 // The equipment window, and the equipped items' names in it.
-#define STATUS_EQUIP_WINDOW_WIDTH      JAPANESE_OR(13, 15)
-#define STATUS_EQUIPPED_NAME_X         JAPANESE_OR(16, 8)
+#define STATUS_EQUIP_WINDOW_WIDTH     JAPANESE_OR(13, 15)
+#define STATUS_EQUIPPED_NAME_X        JAPANESE_OR(16, 8)
 
 // The Djinn figures stand in a row 32 pixels apart, at y STATUS_FIGURE_ROW_Y, over the status
 // page's Djinn counts. On the full status page those stand three tiles higher, and the figures at
 // STATUS_FIGURE_FULL_PAGE_ROW_Y; the Psynergy page puts them above the screen.
-#define STATUS_FIGURE_X(index)         (130 + (index) * 32)
-#define STATUS_FIGURE_ROW_Y            128
-#define STATUS_FIGURE_FULL_PAGE_ROW_Y  104
-#define STATUS_FIGURE_ABOVE_SCREEN_Y   -16
+#define STATUS_FIGURE_X(index)        (130 + (index) * 32)
+#define STATUS_FIGURE_ROW_Y           128
+#define STATUS_FIGURE_FULL_PAGE_ROW_Y 104
+#define STATUS_FIGURE_ABOVE_SCREEN_Y  -16
 
 // The Djinn list (mnStatusScreenShowDjinnList): a column for each element, its Djinni figure
 // standing over it.
-#define DJINN_LIST_COLUMN_WIDTH        56
-#define DJINN_LIST_FIGURE_X(element)   (32 + (element) * DJINN_LIST_COLUMN_WIDTH)
-#define DJINN_LIST_FIGURE_Y            70
+#define DJINN_LIST_COLUMN_WIDTH       56
+#define DJINN_LIST_FIGURE_X(element)  (32 + (element) * DJINN_LIST_COLUMN_WIDTH)
+#define DJINN_LIST_FIGURE_Y           70
 // The window tile of the first element icon, Venus's; the four elements follow it in order.
 // STATUS_ELEMENT_TILE is its map entry in palette 1, as TILEMAP_ENTRY_ICON gives it.
-#define ELEMENT_ICON_FIRST_TILE        1
-#define STATUS_ELEMENT_TILE            (BG_TILE_PALETTE(1) | ELEMENT_ICON_FIRST_TILE)
+#define ELEMENT_ICON_FIRST_TILE       1
+#define STATUS_ELEMENT_TILE           (BG_TILE_PALETTE(1) | ELEMENT_ICON_FIRST_TILE)
 
 // The switch help's two lines, drawn above the status window's interior.
-#define SWITCH_HELP_Y                  -24
+#define SWITCH_HELP_Y                 -24
 
 // The status page's ailments, one a row of 16 pixels from y 40.
-#define STATUS_AILMENT_Y(row)          ((row) * 16 + 40)
+#define STATUS_AILMENT_Y(row)         ((row) * 16 + 40)
+
+// The two sides of the status page: the statuses on the left, the stats on the right.
+enum
+{
+    STATUS_SIDE_STATUSES,
+    STATUS_SIDE_STATS,
+    STATUS_SIDE_COUNT
+};
+
+// The rows of the status page's right side, in the order of their help (MsgProgressHelp): the
+// first four beside the top rows, the others under the element icons. Without Djinn there is no
+// Djinn row, and the rows after it move up one.
+enum
+{
+    STATUS_ROW_NAME,
+    STATUS_ROW_EXPERIENCE,
+    STATUS_ROW_HP,
+    STATUS_ROW_PP,
+    STATUS_ROW_DJINN,
+    STATUS_ROW_ELEMENTAL_LEVEL,
+    STATUS_ROW_POWER,
+    STATUS_ROW_RESIST,
+    STATUS_ROW_COUNT,
+    // The experience row's help at the top level, "These are your experience points."
+    STATUS_HELP_EXPERIENCE_AT_MAX_LEVEL = STATUS_ROW_COUNT
+};
+
+// Where a Psynergy can be used, as the Psynergy page tells it outside Japan.
+enum
+{
+    PSYNERGY_USABLE_IN_BATTLE = 1,
+    PSYNERGY_USABLE_IN_FIELD  = 2,
+    PSYNERGY_USABLE_ANYWHERE  = PSYNERGY_USABLE_IN_BATTLE | PSYNERGY_USABLE_IN_FIELD
+};
+
+// The equipment window's four slots, from the top, under the game's labels "Weapon", "Head",
+// "Shield" and "Chest"; each slot's item name is on the tile row below its label.
+enum
+{
+    EQUIP_ROW_WEAPON,
+    EQUIP_ROW_HEAD,
+    EQUIP_ROW_SHIELD,
+    EQUIP_ROW_CHEST
+};
+
+#define EQUIP_ROW_NAME_TILE_ROW(row)   ((row) * 2 + 1)
+
+// Each element's column of the Djinn list holds its seven Djinn.
+#define DJINN_LIST_DJINN_PER_ELEMENT   7
 
 // The status page's four element columns, 4 tiles apart from tile 15, where each element's icon
 // stands; its figures end left of it.
@@ -160,7 +213,7 @@ Sint32 mnPartyMemberChooserRun(void)
 Sint32 mnStatusScreenRun(void)
 {
     STATUS_SCREEN_STATE *menu    = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-    void                *palette = syHeapAllocateEWRAM(64);
+    void                *palette = syHeapAllocateEWRAM(STATUS_SAVED_PALETTE_BYTES);
     void                *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
     Sint32               result;
     Sint32               index;
@@ -173,7 +226,7 @@ Sint32 mnStatusScreenRun(void)
     menu->page       = STATUS_SCREEN_PAGE_STATUS;
     menu->partyCount = gmPartyListMembersStub(menu->memberIds);
     mnStatusScreenInit(0, 3, 0, 7);
-    syWordsCopy(palette, (void *)BG_PLTT, 64);
+    syWordsCopy(palette, (void *)BG_PLTT, STATUS_SAVED_PALETTE_BYTES);
 #if !STATUS_MENU_EXTRA_TEXT_TILES
     syWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
 #endif
@@ -212,7 +265,7 @@ Sint32 mnStatusScreenRun(void)
     mnTextUseExtraTilesStub(0);
     sySynch(1);
 #endif
-    syWordsCopy((void *)BG_PLTT, palette, 64);
+    syWordsCopy((void *)BG_PLTT, palette, STATUS_SAVED_PALETTE_BYTES);
     syWordsCopy(BG_CHAR_BLOCK(1), tiles, STATUS_SAVED_TILE_BYTES);
     syHeapRelease(tiles);
     syHeapRelease(palette);
@@ -222,7 +275,7 @@ Sint32 mnStatusScreenRun(void)
     syHeapSlotRelease(HEAP_SLOT_MENU);
     ActorSystemStateWork->suspended = 0;
     sySynch(1);
-    mnWindowEraseBorderRectStub(0, 0, 30, 20);
+    mnWindowEraseBorderRectStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
     WINDOW_STATE->holdTilemapUpload = 0;
     return result;
 }
@@ -357,7 +410,7 @@ Sint32 mnStatusScreenShowDjinnList(void)
     mnTextDrawMessageStub(MsgCurrentDjinn, menu->helpWindow, -96, 132);
     for (element = 0; element < ELEMENT_COUNT; element++)
     {
-        for (djinn = 0; djinn < 7; djinn++)
+        for (djinn = 0; djinn < DJINN_LIST_DJINN_PER_ELEMENT; djinn++)
         {
             Sint32 id = element * DJINN_PER_ELEMENT + djinn;
 
@@ -456,6 +509,7 @@ Sint32 mnStatusScreenRunPartyRow(void)
             mnTextDrawMessageAsTilesStub(MsgRearrangeHelp - 3, menu->selectorWindow, 0, 8);
             memberIndex = (memberIndex + memberCount) % memberCount;
             gmUnitGetStub(menu->memberIds[memberIndex]);
+            // A wrap over three pages, which mnStatusScreenShowMemberStatus does not use.
             page = (page + 3) % 3;
             mnStatusScreenShowMemberStatus(menu->memberIds[memberIndex], page);
             mnReloadMemberPortrait(menu, menu->memberIds[memberIndex]);
@@ -555,6 +609,7 @@ Sint32 mnPartyMemberChooserChooseMember(void)
 
     gmUnitGetStub(menu->memberIds[memberIndex]);
     mnWindowSpriteRedrawSavedRectStub(menu->selectorWindow);
+    // "Choose a character" and "A: Decide".
     mnTextDrawMessageAsTilesStub(MsgChooseCharacter, menu->selectorWindow, 0, 0);
     mnTextDrawMessageAsTilesStub(MsgChooseCharacter + 1, menu->selectorWindow, 0, 16);
     for (;;)
@@ -564,6 +619,7 @@ Sint32 mnPartyMemberChooserChooseMember(void)
             redraw      = FALSE;
             memberIndex = (memberIndex + memberCount) % memberCount;
             gmUnitGetStub(menu->memberIds[memberIndex]);
+            // A wrap over three pages, which mnStatusScreenShowMemberStatus does not use.
             page = (page + 3) % 3;
             mnStatusScreenShowMemberStatus(menu->memberIds[memberIndex], page);
             mnReloadMemberPortrait(menu, menu->memberIds[memberIndex]);
@@ -751,7 +807,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
     Uint8                entries[8];
 
     menu       = MenuState;
-    side       = 0;
+    side       = STATUS_SIDE_STATUSES;
     result     = 0;
     selected   = 0;
     djinnTotal = gmPartySumDjinnCountsStub(DJINN_ALL_ELEMENTS);
@@ -787,11 +843,12 @@ Sint32 mnStatusScreenRunStatusPage(void)
 
                 redraw = FALSE;
                 limit  = count;
-                side   = (side + 2) % 2;
-                if (side == 0)
+                side   = (side + STATUS_SIDE_COUNT) % STATUS_SIDE_COUNT;
+                if (side == STATUS_SIDE_STATUSES)
                 {
                     selected = (selected + limit) % limit;
                     mnWindowSpriteRedrawSavedRectStub(menu->helpWindow);
+                    // "L-R: Switch characters" and "A: Psynergy".
                     if (hasAilments == 0)
                     {
                         mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp,
@@ -807,14 +864,14 @@ Sint32 mnStatusScreenRunStatusPage(void)
                     // The right side has eight entries, seven without the Djinn row.
                     mnWindowSpriteRedrawSavedRectStub(menu->helpWindow);
                     if (hasDjinn != 0)
-                        selected = (selected + 8) % 8;
+                        selected = (selected + STATUS_ROW_COUNT) % STATUS_ROW_COUNT;
                     else
-                        selected = (selected + 7) % 7;
+                        selected = (selected + STATUS_ROW_COUNT - 1) % (STATUS_ROW_COUNT - 1);
                 }
                 mnStatusScreenDrawSelectionCursor(side, selected, entries, 0);
                 mnWindowSpriteClearListStub(menu->helpWindow);
                 sySynch(1);
-                if (side == 0)
+                if (side == STATUS_SIDE_STATUSES)
                     mnStatusScreenDrawSelectionLabels(menu->helpWindow, selected, entries);
                 else
                     mnStatusScreenShowMemberProgressMessage(menu->helpWindow, selected, hasDjinn);
@@ -822,9 +879,9 @@ Sint32 mnStatusScreenRunStatusPage(void)
             // The statuses are 16 pixels apart; the right side's first four rows (name to PP) are 8
             // apart, the rows below them 8 apart from y 112.
             menu->memberCursors[0]->motion = ICON_SHOWN;
-            if (side == 0)
+            if (side == STATUS_SIDE_STATUSES)
                 mnCursorPos(-10, selected * 16 + 88);
-            else if (selected <= 3)
+            else if (selected <= STATUS_ROW_PP)
                 mnCursorPos(24, selected * 8 + 48);
             else
                 mnCursorPos(48, selected * 8 + 80);
@@ -911,7 +968,7 @@ void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entr
     Sint32               palette;
     Uint8                width;
 
-    if (side == 0)
+    if (side == STATUS_SIDE_STATUSES)
     {
         y     = selected * 2 + 5;
         x     = 0;
@@ -930,7 +987,7 @@ void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entr
             }
         }
     }
-    else if (selected <= 3)
+    else if (selected <= STATUS_ROW_PP)
     {
         y     = selected;
         x     = 5;
@@ -991,18 +1048,18 @@ void mnStatusScreenShowMemberProgressMessage(WINDOW *dest, Sint32 row, Sint32 ha
     STATUS_SCREEN_STATE *menu = MenuState;
     void                *buf;
 
-    // Entry 4 is the Djinn row's help: without Djinn the rows below it come one entry earlier.
-    if (hasDjinn == 0 && row > 3)
+    // Without Djinn the rows from the Djinn row's place on are the next row's.
+    if (hasDjinn == 0 && row > STATUS_ROW_PP)
     {
         row++;
     }
-    if (row == 1)
+    if (row == STATUS_ROW_EXPERIENCE)
     {
         UNIT *member = gmUnitGetStub(menu->selectedIds[0]);
 
         if (member->level == UNIT_LEVEL_MAX)
         {
-            row = 8; // "These are your experience points."
+            row = STATUS_HELP_EXPERIENCE_AT_MAX_LEVEL;
         }
         else
         {
@@ -1120,6 +1177,7 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
         if (!hasDjinn)
             djinnRow--;
         MENU_DRAW_STATUS_LABEL(MenuLvString, window, 64, (djinnRow + 2) * 8);
+        // "Power" and "Resist".
         mnTextDrawMessageAsTilesStub(MsgPowerLabel, window, 64, (djinnRow + 3) * 8);
         mnTextDrawMessageAsTilesStub(MsgPowerLabel + 1, window, 64, (djinnRow + 4) * 8);
     }
@@ -1402,25 +1460,25 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
                                              & PSYNERGY_ABILITY_MASK);
 #if LANGUAGE != LANGUAGE_JAPANESE
         mnWindowClearInteriorTilesStub(window, 0, 96, 224, 104);
-        // row holds where it can be used meanwhile: 2 for the field, 1 for battle.
+        // row holds where it can be used meanwhile, as PSYNERGY_USABLE_ bits.
         row = 0;
         if (ability->fieldPsynergy != 0 || (ability->flags & ABILITY_USABLE_IN_FIELD) != 0)
         {
-            row = 2;
+            row = PSYNERGY_USABLE_IN_FIELD;
         }
         if ((ability->flags & ABILITY_USABLE_IN_BATTLE) != 0)
         {
-            row |= 1;
+            row |= PSYNERGY_USABLE_IN_BATTLE;
         }
-        if (row == 3)
+        if (row == PSYNERGY_USABLE_ANYWHERE)
         {
             mnTextDrawMessageAsTilesStub(MsgUsableAnywhere, window, 0, 96);
         }
-        else if (row == 2)
+        else if (row == PSYNERGY_USABLE_IN_FIELD)
         {
             mnTextDrawMessageAsTilesStub(MsgUsableInField, window, 0, 96);
         }
-        else if (row == 1)
+        else if (row == PSYNERGY_USABLE_IN_BATTLE)
         {
             mnTextDrawMessageAsTilesStub(MsgUsableInBattle, window, 0, 96);
         }
@@ -1452,7 +1510,7 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window,
-                                            ability->element + 1,
+                                            ELEMENT_ICON_FIRST_TILE + ability->element,
                                             24,
                                             row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW,
                                             TILEMAP_ENTRY_PLAIN);
@@ -1474,7 +1532,7 @@ Sint32 mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *
             if (ability->element != ELEMENT_NONE)
             {
                 mnWindowSetTilemapEntryStub(window,
-                                            ability->element + 1,
+                                            ELEMENT_ICON_FIRST_TILE + ability->element,
                                             24,
                                             row * 2 + STATUS_PSYNERGY_LIST_FIRST_ROW,
                                             TILEMAP_ENTRY_ICON);
@@ -1628,6 +1686,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     mnSpawnIconEntries((ITEM_MENU_STATE *)menu, menu->msgWindow);
     mnTextDrawMessageAsTilesStub(
         MsgSwitchCharacterHelp, menu->statusWindow, SWITCH_HELP_X, SWITCH_HELP_Y);
+    // "A: Item"
     mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp + 2, menu->statusWindow, 0, SWITCH_HELP_Y);
 
     while (done == 0 && gmFlagGetStub(FLAG_MENU_START_PRESSED) == 0)
@@ -1776,8 +1835,11 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
                 gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
             if (item->element != ELEMENT_NONE)
             {
-                mnWindowSetTilemapEntryStub(
-                    window, item->element + 1, 27, rowIndex * 2 + 1, TILEMAP_ENTRY_PLAIN);
+                mnWindowSetTilemapEntryStub(window,
+                                            ELEMENT_ICON_FIRST_TILE + item->element,
+                                            27,
+                                            rowIndex * 2 + 1,
+                                            TILEMAP_ENTRY_PLAIN);
                 mnWindowSetHighlightRect(window, 14, rowIndex * 2 + 1, 13, 1, HIGHLIGHT_PALETTE);
             }
             else
@@ -1791,8 +1853,11 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
                                            & INVENTORY_ITEM_ID_MASK);
             if (item->element != ELEMENT_NONE)
             {
-                mnWindowSetTilemapEntryStub(
-                    window, item->element + 1, 27, rowIndex * 2 + 1, TILEMAP_ENTRY_ICON);
+                mnWindowSetTilemapEntryStub(window,
+                                            ELEMENT_ICON_FIRST_TILE + item->element,
+                                            27,
+                                            rowIndex * 2 + 1,
+                                            TILEMAP_ENTRY_ICON);
                 mnWindowSetHighlightRect(window, 14, rowIndex * 2 + 1, 13, 1, WINDOW_PALETTE);
             }
             else
@@ -1802,18 +1867,17 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
         }
     }
 
-    for (rowIndex = 0; rowIndex <= 3; rowIndex++)
+    for (rowIndex = EQUIP_ROW_WEAPON; rowIndex <= EQUIP_ROW_CHEST; rowIndex++)
     {
         mnWindowSetHighlightRect(menu->equipWindow,
                                  STATUS_EQUIP_SLOT_X,
-                                 rowIndex * 2 + 1,
+                                 EQUIP_ROW_NAME_TILE_ROW(rowIndex),
                                  STATUS_EQUIP_SLOT_WIDTH,
                                  1,
                                  WINDOW_PALETTE);
     }
 
-    // The slots' name rows: weapon 1, head 3, shield 5, chest 7, each under its label
-    // (mnItemMenuDrawEquipment). Other worn items have no row.
+    // Other worn items have no row.
     if (menu->items[state->selectedIndex] & INVENTORY_EQUIPPED)
     {
         item = gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
@@ -1822,7 +1886,7 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
             case ITEM_TYPE_WEAPON:
                 mnWindowSetHighlightRect(menu->equipWindow,
                                          STATUS_EQUIP_SLOT_X,
-                                         1,
+                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_WEAPON),
                                          STATUS_EQUIP_SLOT_WIDTH,
                                          1,
                                          HIGHLIGHT_PALETTE);
@@ -1830,7 +1894,7 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
             case ITEM_TYPE_HELM:
                 mnWindowSetHighlightRect(menu->equipWindow,
                                          STATUS_EQUIP_SLOT_X,
-                                         3,
+                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_HEAD),
                                          STATUS_EQUIP_SLOT_WIDTH,
                                          1,
                                          HIGHLIGHT_PALETTE);
@@ -1838,7 +1902,7 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
             case ITEM_TYPE_SHIELD:
                 mnWindowSetHighlightRect(menu->equipWindow,
                                          STATUS_EQUIP_SLOT_X,
-                                         5,
+                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_SHIELD),
                                          STATUS_EQUIP_SLOT_WIDTH,
                                          1,
                                          HIGHLIGHT_PALETTE);
@@ -1846,7 +1910,7 @@ Sint32 mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST 
             case ITEM_TYPE_ARMOR:
                 mnWindowSetHighlightRect(menu->equipWindow,
                                          STATUS_EQUIP_SLOT_X,
-                                         7,
+                                         EQUIP_ROW_NAME_TILE_ROW(EQUIP_ROW_CHEST),
                                          STATUS_EQUIP_SLOT_WIDTH,
                                          1,
                                          HIGHLIGHT_PALETTE);
@@ -1901,6 +1965,7 @@ Sint32 mnStatusScreenDrawEquipmentPage(WINDOW *window, Sint32 unused, PAGED_LIST
         }
     }
     mnTextDrawStringAtOffsetStub(unit->name, window, 40, 0);
+    // "Attack" and "Defense".
     msg = MsgStatLabel;
     mnTextDrawMessageAsTilesStub(msg, window, 32, 16);
     mnTextDrawMessageAsTilesStub(msg + 1, window, 32, 24);
@@ -1948,6 +2013,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
 
     syCloseEvent(mnPlacePartyFigures);
     mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp, menu->statusWindow, 64, SWITCH_HELP_Y);
+    // "A: Status"
     mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp + 3, menu->statusWindow, 0, SWITCH_HELP_Y);
     mnHideEntryIcons();
     sySynch(1);
@@ -2148,9 +2214,9 @@ UNUSED Sint32 mnGridCursorReturnTrue(void)
     return 1;
 }
 
-// The worn items' rows in mnItemMenuDrawEquipment's window, 16 pixels apart: weapon, helm, shield
-// and armor from the top. A slot's label stands on its row, its item's name a line below, and its
-// icon at EQUIPPED_ICON_X on screen.
+// The equipment slots' rows (EQUIP_ROW_) in mnItemMenuDrawEquipment's window, 16 pixels apart. A
+// slot's label stands on its row, its item's name a line below, and its icon at EQUIPPED_ICON_X on
+// screen.
 #define EQUIPPED_ROW_Y(row)  ((row) * 16)
 #define EQUIPPED_ICON_X      216
 #define EQUIPPED_ICON_Y(row) (EQUIPPED_ROW_Y(row) + 32)
@@ -2165,10 +2231,13 @@ void mnItemMenuDrawEquipment(WINDOW *window, Sint32 memberId, Sint32 mode)
     gmUnitGetStub(memberId);
     mnHideEntryIcons();
     mnItemMenuHideAllIcons();
-    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels, window, 0, 0);
-    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 1, window, 0, EQUIPPED_ROW_Y(2));
-    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 2, window, 0, EQUIPPED_ROW_Y(1));
-    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 3, window, 0, EQUIPPED_ROW_Y(3));
+    // The labels are messages in the order "Weapon", "Shield", "Head" and "Chest".
+    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_WEAPON));
+    mnTextDrawMessageAsTilesStub(
+        MsgEquipSlotLabels + 1, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_SHIELD));
+    mnTextDrawMessageAsTilesStub(MsgEquipSlotLabels + 2, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_HEAD));
+    mnTextDrawMessageAsTilesStub(
+        MsgEquipSlotLabels + 3, window, 0, EQUIPPED_ROW_Y(EQUIP_ROW_CHEST));
     items = menu->items;
     mnItemMenuDrawEquippedItemNames(window, items);
     if (mode == 0)
@@ -2197,25 +2266,25 @@ void mnItemMenuDrawEquippedItemNames(WINDOW *window, Uint16 *items)
                     mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
                                                  window,
                                                  STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(0) + 8);
+                                                 EQUIPPED_ROW_Y(EQUIP_ROW_WEAPON) + 8);
                     break;
                 case ITEM_TYPE_ARMOR:
                     mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
                                                  window,
                                                  STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(3) + 8);
+                                                 EQUIPPED_ROW_Y(EQUIP_ROW_CHEST) + 8);
                     break;
                 case ITEM_TYPE_SHIELD:
                     mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
                                                  window,
                                                  STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(2) + 8);
+                                                 EQUIPPED_ROW_Y(EQUIP_ROW_SHIELD) + 8);
                     break;
                 case ITEM_TYPE_HELM:
                     mnTextDrawMessageAsTilesStub(itemId + MsgItemName,
                                                  window,
                                                  STATUS_EQUIPPED_NAME_X,
-                                                 EQUIPPED_ROW_Y(1) + 8);
+                                                 EQUIPPED_ROW_Y(EQUIP_ROW_HEAD) + 8);
                     break;
             }
         }
@@ -2283,19 +2352,19 @@ void mnItemMenuPlaceEquippedIcons(Uint16 *items)
                 {
                     case ITEM_TYPE_WEAPON:
                         icon->x = EQUIPPED_ICON_X;
-                        icon->y = EQUIPPED_ICON_Y(0);
+                        icon->y = EQUIPPED_ICON_Y(EQUIP_ROW_WEAPON);
                         break;
                     case ITEM_TYPE_ARMOR:
                         icon->x = EQUIPPED_ICON_X;
-                        icon->y = EQUIPPED_ICON_Y(3);
+                        icon->y = EQUIPPED_ICON_Y(EQUIP_ROW_CHEST);
                         break;
                     case ITEM_TYPE_SHIELD:
                         icon->x = EQUIPPED_ICON_X;
-                        icon->y = EQUIPPED_ICON_Y(2);
+                        icon->y = EQUIPPED_ICON_Y(EQUIP_ROW_SHIELD);
                         break;
                     case ITEM_TYPE_HELM:
                         icon->x = EQUIPPED_ICON_X;
-                        icon->y = EQUIPPED_ICON_Y(1);
+                        icon->y = EQUIPPED_ICON_Y(EQUIP_ROW_HEAD);
                         break;
                 }
                 mnIconShow(icon);
@@ -2350,7 +2419,7 @@ Sint32 mnStatusScreenCreateStatusIcons(WINDOW *window)
             slotIndex += 1;
             *slot      = icon;
             slot      += 1;
-        } while (slotIndex <= 7);
+        } while (slotIndex < (Sint32)ARRAY_COUNT(menu->statusIcons));
         return 1;
     }
 }
@@ -2432,6 +2501,9 @@ Sint32 mnStatusScreenLoadStatusIcons(const Uint8 *enabled)
 
 #undef MEMBER_CHOOSER_MEMBER_COUNT
 #undef STATUS_SAVED_TILE_BYTES
+#undef STATUS_SAVED_PALETTE_BYTES
+#undef EQUIP_ROW_NAME_TILE_ROW
+#undef DJINN_LIST_DJINN_PER_ELEMENT
 #undef STATUS_HELP_TEXT_MAX
 #undef STATUS_STAT_DIGITS
 #undef STATUS_STAT_X

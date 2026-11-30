@@ -47,7 +47,6 @@ void btCameraUpdate(void)
     {
         delta        = view->targetYaw - camera->yaw;
         delta       /= CAMERA_YAW_EASE;
-        // The step is added to the yaw read as an unsigned halfword.
         camera->yaw  = (Uint16)camera->yaw + delta;
         view->ticks--;
     }
@@ -69,7 +68,7 @@ void btCameraUpdate(void)
     eyeOffset.z = camera->distance;
     syCalcPoint(&eyeOffset.x, (Sint32 *)camera);
 
-    // The plane centred on the projection's centre, at a zoom of 1.
+    // Unless a view holds its own, the background's zoom of 1, centred on the screen.
     if (view->keepRange == 0)
     {
         btCameraSetRange(toFIXED(BATTLE_PROJECTION_CENTER_X),
@@ -288,8 +287,8 @@ UNREAD_RESULT btDjinnRecoveryReconcile(void)
     }
 }
 
-// The summon mask's bits, one a summon id; gmSummonDefinitionGetNearStub gives NULL for the ids
-// past the last summon.
+// The summon mask's bits, one for each summon id; gmSummonDefinitionGetNearStub gives NULL for the
+// ids past the last summon.
 #define SUMMON_MASK_BITS 32
 
 // Works out which summons the party can call, by the Djinn it holds of each element, set or not;

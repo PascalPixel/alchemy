@@ -262,8 +262,8 @@ static void scMogallForestStartDjinnBattle(void)
     fdRequestDjinnBattle(ACTOR_SECOND_AREA_QUARTZ, DJINNI_QUARTZ);
 }
 
-// The leader springs and leaps to a spot (in 16.16 pixels). Returns 0, and does nothing, when the
-// spot is blocked.
+// The leader springs and leaps to a spot (in 16.16 pixels). Returns FALSE, and does nothing, when
+// the spot is blocked.
 static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
 {
     ACTOR *leader           = fdActorGet(ACTOR_PARTY_LEADER);
@@ -299,7 +299,7 @@ static Sint32 scMogallForestSetColorFromTimer(ACTOR *actor)
     return 0;
 }
 
-// Clears the actor's sprite flags when its script requests it.
+// An actor script call: takes the actor's shadow away.
 static Sint32 scMogallForestClearActorSpriteFlags(ACTOR *actor)
 {
     fdActorSetSpriteFlags(actor, 0);
@@ -336,14 +336,14 @@ static void scMogallForestHopActorToWithSpeedFX(Sint32 actorId,
 
 // With a thump, scatters a ring of puffs of dust round an actor: the puff an ape makes popping out
 // of a stump or diving back in.
-static void scMogallForestSpawnPuffRing(Sint32 id)
+static void scMogallForestSpawnPuffRing(Sint32 actorId)
 {
     VECTOR3        velocity;
     EFFECT_OPTIONS options;
     ACTOR         *actor;
     Uint32         direction;
 
-    actor = fdActorGet(id);
+    actor = fdActorGet(actorId);
     sySoundPlay(SE_THUMP);
     options.priority = 1;
     // Seventeen puffs a sixteenth of a turn apart, the first and last together, spread a third
@@ -692,8 +692,6 @@ static void scMogallForestCatchNut(void)
 static void scMogallForestSecondAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
-    Sint32             destColumn;
-    Sint32             destRow;
 
     fdScriptStart();
 
@@ -704,9 +702,7 @@ static void scMogallForestSecondAreaPushLog(void)
         if (probe.actorSlot == ACTOR_SECOND_AREA_LOG
             && (FIELD_METATILE(probe.pos.z)) == SECOND_AREA_LOG_OPENS_WAY_ROW)
         {
-            destColumn = 35;
-            destRow    = 68;
-            fdMapGridCopyMetatileAttributes(35, 67, 4, 1, destColumn, destRow);
+            fdMapGridCopyMetatileAttributes(35, 67, 4, 1, 35, 68);
         }
         else if (probe.actorSlot == ACTOR_SECOND_AREA_RIVER_LOG
                  && (FIELD_METATILE(probe.pos.x)) == SECOND_AREA_RIVER_BANK_COLUMN)
@@ -720,9 +716,7 @@ static void scMogallForestSecondAreaPushLog(void)
 
             fdActorGet(ACTOR_SECOND_AREA_RIVER_LOG)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
 
-            destColumn                                             = 34;
-            destRow                                                = 30;
-            fdMapGridCopyMetatileAttributes(44, 30, 2, 4, destColumn, destRow);
+            fdMapGridCopyMetatileAttributes(44, 30, 2, 4, 34, 30);
             scMapGridFillCollisionRectangle(
                 MAPGRID_LAYER_OVERHEAD, 35, 30, 1, 4, METATILE_BEHAVIOR_NORMAL);
         }
@@ -916,10 +910,10 @@ static void scMogallForestSecondAreaSouthApeShowsWay(void)
 static void scMogallForestThirdAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
-    Sint32             landed;
+    Sint32             rolledIn;
 
     fdScriptStart();
-    landed = 0;
+    rolledIn = 0;
     if (scPushedActorFindClearPos(&probe) != 0)
     {
         scPushedActorRoll(probe);
@@ -933,7 +927,7 @@ static void scMogallForestThirdAreaPushLog(void)
                 {
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 23);
                     fdActorSetSpritePriority(ACTOR_THIRD_AREA_NORTH_RIVER_LOG, 1);
-                    landed = 1;
+                    rolledIn = 1;
                     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_NORTH_LOG_ROLLED);
                 }
             }
@@ -943,11 +937,11 @@ static void scMogallForestThirdAreaPushLog(void)
                 {
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, FIELD_METATILE(probe.pos.x), 32);
                     fdActorSetSpritePriority(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG, 1);
-                    landed = 1;
+                    rolledIn = 1;
                     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_SOUTH_LOG_ROLLED);
                 }
             }
-            if (landed == 0)
+            if (rolledIn == 0)
             {
                 fdScriptEnd();
                 return;
@@ -1068,8 +1062,6 @@ static void scMogallForestThirdAreaUpdateSouthRock(void)
 static void scMogallForestThirdAreaApeAttacks(void)
 {
     ACTOR *ape;
-    Sint32 leaderX;
-    ACTOR *leaderForZ;
 
     ape = fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE);
     fdScriptStart();
@@ -1084,10 +1076,10 @@ static void scMogallForestThirdAreaApeAttacks(void)
     fdActorShowEmote(ACTOR_THIRD_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     sySoundPlay(SE_BEAST_CRY);
     fdScriptWait(60);
-    leaderX    = fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer;
-    leaderForZ = fdActorGet(ACTOR_PARTY_LEADER);
-    scMogallForestHopActorTo(
-        ACTOR_THIRD_AREA_ATTACKING_APE, leaderX, leaderForZ->z.part[0].integer, 6);
+    scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE,
+                             fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
+                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer,
+                             6);
     fdScriptWait(10);
     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
@@ -1276,8 +1268,6 @@ static void scMogallForestKillerApeAttacks(void)
     VECTOR3 velocity;
     ACTOR  *actor;
     Uint32  directionIndex;
-    Sint32  x;
-    FIXED   z;
 
     actor = fdActorGet(ACTOR_THIRD_AREA_EAST_APE);
     fdScriptStart();
@@ -1312,13 +1302,16 @@ static void scMogallForestKillerApeAttacks(void)
     {
         velocity.x  = syCos(directionIndex * FACING_STEP);
         velocity.y  = 0;
-        z           = sySin(directionIndex * FACING_STEP);
-        x           = velocity.x;
-        velocity.z  = z;
-        x          += x / 2;
-        velocity.x  = x;
-        fdEffectSpawn(
-            actor->x.fixed, 0, actor->z.fixed, x, velocity.y, z, EFFECT_SCRIPT_MEDIUM, NULL);
+        velocity.z  = sySin(directionIndex * FACING_STEP);
+        velocity.x += velocity.x / 2;
+        fdEffectSpawn(actor->x.fixed,
+                      0,
+                      actor->z.fixed,
+                      velocity.x,
+                      velocity.y,
+                      velocity.z,
+                      EFFECT_SCRIPT_MEDIUM,
+                      NULL);
     }
     fdScriptWait(30);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1327,14 +1320,10 @@ static void scMogallForestKillerApeAttacks(void)
     fdActorRunRepeatedMotion(ACTOR_THIRD_AREA_EAST_APE, 2);
     fdScriptWait(20);
     // It leaps at Isaac, and the battle begins.
-    {
-        Sint32 leaderX = fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer;
-
-        scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE,
-                                 leaderX,
-                                 fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer - 16,
-                                 8);
-    }
+    scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE,
+                             fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
+                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer - 16,
+                             8);
     fdScriptWait(10);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_MOGALL_FOREST_KILLER_APE,
@@ -2221,10 +2210,14 @@ CUE MogallForestSidePathsCues[] = {
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_EAST),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_KILLER_APE_SOUTH),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_MOGALL_FOREST_SIGN_EAST),
-    // The two exit metatiles whose metatile behaviors are 11 and 12 take exits 20 and 19, not their
-    // own numbers.
-    {CUE_EXIT, 11, CONDITION_ALWAYS, MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_WEST},
-    {CUE_EXIT, 12, CONDITION_ALWAYS, MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_EAST},
+    // The paths marked as the way to the north clearing's west side and to the west clearing's east
+    // side lead instead to the west clearing's west side and the north clearing's east side.
+    {CUE_EXIT,
+     MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_WEST, CONDITION_ALWAYS,
+     MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_WEST},
+    {CUE_EXIT,
+     MOGALL_FOREST_SIDE_PATHS_TO_WEST_CLEARING_EAST, CONDITION_ALWAYS,
+     MOGALL_FOREST_SIDE_PATHS_TO_NORTH_CLEARING_EAST},
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_CENTER_CLEARING),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_EAST_CLEARING),
     EXIT_METATILE(MOGALL_FOREST_SIDE_PATHS_TO_SOUTHWEST_CLEARING),

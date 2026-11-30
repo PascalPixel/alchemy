@@ -738,7 +738,7 @@ void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
     }
 }
 
-// Offers to equip the item just bought, and warns of a curse. Returns 1 when it was equipped.
+// Offers to equip the item just bought, and warns of a curse. Returns TRUE when it was equipped.
 Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
 {
     SHOP_STATE      *shop   = MenuState;
@@ -792,7 +792,7 @@ Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
 }
 
 // Offers to sell the item the new one replaced, unless there is none or it is a Psynergy item or
-// indispensable. Returns 1 when it offered.
+// indispensable. Returns TRUE when it offered.
 Bool mnShopSellOld(Sint32 unitId, Sint32 slot)
 {
     UNIT  *unit;

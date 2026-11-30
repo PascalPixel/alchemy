@@ -17,10 +17,10 @@
 // and joins when spoken to. Five doorways lead into the houses and shops (SceneIdLogRoomsC), the
 // west and east edges out to the World Map, and one more door into Kolima Tunnel.
 //
-// Kolima Tunnel (SceneIdKolimaTunnel) is an empty passage from one of the houses to the village.
-// It shares the village's cue table: its two regions lead out by exits 1 and 2, which the
-// village's table answers as KOLIMA_TO_WORLD_MAP and KOLIMA_TO_WORLD_MAP_EAST and the tunnel's own
-// exit list reads as KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA.
+// Kolima Tunnel (SceneIdKolimaTunnel) is a cave passage with no one in it, from one of the houses
+// to the village, with a ladder up at each end. Climbing a ladder to its top leads out, by the
+// tunnel's two exit regions (KOLIMA_TUNNEL_TO_LOG_ROOMS_C and KOLIMA_TUNNEL_TO_KOLIMA). It is given
+// the village's cue table.
 //
 // Kolima Bridge (SceneIdKolimaBridge) is "the grand bridge across the river" and "the pride of
 // Kolima" to the village's armor seller, with the World Map at both ends. It is a drawbridge,
@@ -68,7 +68,7 @@ extern Sint32            KolimaGoldenRingsScript[];
 // The pieces the drawbridge throws out where it lands (SPRITE_DUST_PUFF).
 enum
 {
-    BRIDGE_DUST_PUFFS = 10
+    BRIDGE_DEBRIS_PIECES = 10
 };
 
 // SPRITE_DUST_PUFF's quick billow: its eight pictures once, then blank.
@@ -373,6 +373,7 @@ static void scKolimaEnterDoor(void)
             y = 12;
             break;
         case KOLIMA_TO_HOUSE_NORTH:
+            // The house's north doorway is walked into heading south, and no door is drawn opening.
             fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
             fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, 8);
@@ -387,7 +388,9 @@ static void scKolimaEnterDoor(void)
 }
 
 // At Kolima Bridge, the first time the party steps up to it, the villager beside it
-// (ACTOR_BRIDGE_VILLAGER) asks whether they are going to cross.
+// (ACTOR_BRIDGE_VILLAGER) asks whether they are going to cross, hops aside and lets the drawbridge
+// down across the river, which lands with a thump and a scatter of pieces as the screen shakes.
+// From then on he turns to watch the leader.
 static void scKolimaLowerBridge(void)
 {
     Uint32 debrisIndex;
@@ -436,8 +439,8 @@ static void scKolimaLowerBridge(void)
     fdMapGridCopyMetatilesTo(91, 13, 72, 9, 5, 6);
     fdScriptWait(3);
     sySoundPlay(SE_THUMP);
-    // Puffs of dust where it lands, 4 pixels apart, thrown alternately left and right.
-    for (debrisIndex = 0; debrisIndex < BRIDGE_DUST_PUFFS; debrisIndex++)
+    // Pieces fly out where it lands, 4 pixels apart, thrown alternately left and right.
+    for (debrisIndex = 0; debrisIndex < BRIDGE_DEBRIS_PIECES; debrisIndex++)
     {
         ACTOR *debris =
             scFieldActorCreate(SPRITE_DUST_PUFF, toFIXED(148 + debrisIndex * 4), 0, toFIXED(258));
@@ -732,6 +735,7 @@ static void scKolimaWitnessForestCurse(void)
     }
     else
     {
+        // Without Mia, her line is passed over; so at each of her lines below.
         FieldStateWork->msg++;
     }
     fdActorFaceActor(ACTOR_IVAN, ACTOR_PARTY_LEADER, 0);
@@ -1609,16 +1613,16 @@ static void scKolimaFaceActorAndWait(Sint32 actorId, Sint32 facing, Sint32 waitT
 
 #include "shared/kolima_grow.c"
 
-// Every eighth tick, a golden ring of the curse falls from the sky over the party, with its sound
-// while KolimaSparkleSoundOn is set.
+// Every eighth tick, a sparkle of the curse (SPRITE_GOLDEN_RINGS) falls from the sky over the
+// party, with its sound while KolimaSparkleSoundOn is set.
 static void scKolimaSpawnCurseSparkle(void)
 {
     ACTOR *sparkle;
     SPR   *sprite;
-    Sint32 framePhase;
+    Sint32 tickPhase;
 
-    framePhase = TickCount & 7;
-    if (framePhase != 0)
+    tickPhase = TickCount & 7;
+    if (tickPhase != 0)
     {
         return;
     }
@@ -1741,6 +1745,8 @@ Sint32 KolimaSparkleSoundOn   BSS_DATA;
 
 #include "shared/kolima_squash.c"
 
+// A Psynergy field grows over its character from a tenth of its size, a fiftieth more each tick for
+// 70 ticks, then flashes if a speck has burst on the fields meanwhile.
 Sint32 KolimaPsynergyFieldGrowActions[] = {
     SC_SET(SW_SCALE_X, toFIXED(1) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(1) / 10),
@@ -1754,6 +1760,8 @@ Sint32 KolimaPsynergyFieldGrowActions[] = {
     SC_END,
 };
 
+// A Psynergy field, whole again, shrinks away over 90 ticks, drifting north, then is moved off to
+// the map's corner.
 Sint32 KolimaPsynergyFieldShrinkActions[] = {
     SC_ANIMATION(PSYNERGY_FIELD_ANIMATION_WHOLE),
     SC_ADD(SW_Z, -toFIXED(1) / 10),
@@ -1778,11 +1786,13 @@ Sint32 KolimaGroundSparkleActions[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
+// A piece thrown out where the drawbridge lands (scKolimaUpdateFallingDebris).
 Sint32 KolimaDebrisScript[] = {
     SC_CALL(scKolimaUpdateFallingDebris),
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
+// Kolima Bridge's villager, once the drawbridge is down, turning to face the leader.
 Sint32 KolimaFaceLeaderScript[] = {
     SC_CALL(scTurnTowardTarget),
     SC_LOOP(SC_FOREVER, SC_TOP),
@@ -1829,10 +1839,11 @@ SCENE_ENTRANCE KolimaTunnelEntrances[] = {
     {SCENE_TABLE_END},
 };
 
+// The tops of Kolima Tunnel's two ladders.
 SCENE_EXIT_REGION KolimaTunnelRegions[] = {
-    {207, 31, 311, 225, 49, 329, -1, 1},
-    {303, 31, 303, 321, 49, 321, -1, 2},
-    {-1, 0, 0, 0, 0, 0, 0, 0},
+    {207, 31, 311, 225, 49, 329, CONDITION_ALWAYS, KOLIMA_TUNNEL_TO_LOG_ROOMS_C},
+    {303, 31, 303, 321, 49, 321, CONDITION_ALWAYS, KOLIMA_TUNNEL_TO_KOLIMA},
+    {SCENE_TABLE_END},
 };
 
 // Kolima's exits, then Kolima Bridge's and Kolima Tunnel's.
@@ -1940,9 +1951,8 @@ ACTOR_PLACE KolimaBridgeActorPlacements[] = {
 };
 
 // The cues Kolima and Kolima Tunnel share: the exits and doorways, the villagers' words once the
-// curse is lifted and their thoughts before and after, the healer, Granite and two jars. Exits 1
-// and 2 are Kolima Tunnel's two ways out as well (KOLIMA_TUNNEL_TO_LOG_ROOMS_C and
-// KOLIMA_TUNNEL_TO_KOLIMA).
+// curse is lifted and their thoughts before and after, the healer, Granite and two jars. Kolima
+// Tunnel, which leaves by its regions, is given the same table.
 CUE KolimaCues[] = {
     { CUE_EXIT, METATILE_BEHAVIOR_KOLIMA_UNUSED_EXIT, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP },
     { CUE_EXIT, 1, CONDITION_ALWAYS, KOLIMA_TO_WORLD_MAP },
@@ -2033,6 +2043,7 @@ CUE KolimaBridgeCues[] = {
 };
 // clang-format on
 
+// A sparkle of the curse stretching as it falls, until it lands (scKolimaSpawnCurseSparkle).
 Sint32 KolimaGoldenRingsScript[] = {
     SC_CALL(scFieldEffectStretchUntilArrived),
     SC_LOOP(SC_FOREVER, SC_TOP),
@@ -2040,6 +2051,8 @@ Sint32 KolimaGoldenRingsScript[] = {
 
 #include "shared/kolima_sparkle_burst_script.c"
 
+// A speck of the curse dust falls, flickering, two pixels a tick and then one, and bursts if it
+// lands on a Psynergy field (scKolimaBurstOnPsynergyField).
 Sint32 KolimaCurseDustScript[] = {
     SC_ADD(SW_Y, -toFIXED(2)),
     SC_CALL(scKolimaFlickerCurseDust),

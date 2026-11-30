@@ -193,7 +193,7 @@ typedef enum TOLBI_SHIP_DECK_ACTOR_ID
     // TolbiShipDeckRowerStrokes.
     //
     // There is one for each OAR_STROKE, from the still oar to the fastest, drawn under the deck.
-    // Each oar at the sides copies the frames of its seat's stroke (scTolbiShipDeckSwingOar). At
+    // Each oar at the sides copies the pictures of its seat's stroke (scTolbiShipDeckSwingOar). At
     // rest the first stands in for the first oar.
     ACTOR_FIRST_STROKE_OAR = ACTOR_FIRST_PLACED,
     // The eight oars at the ship's sides (SPRITE_OAR).
@@ -338,12 +338,13 @@ typedef enum TOLBI_SHIP_DECK_METATILE_BEHAVIOR
 // The door to the captain's quarters has been drawn open this visit.
 #define FLAG_TOLBI_SHIP_DECK_CAPTAINS_QUARTERS_DOOR_OPEN FLAG_SCENE_TEMP(0x72)
 
-// An actor script call that shows the actor's sprite.
+// An actor script call that gives a monster leaping aboard from the sea its shadow, once it is over
+// the deck.
 //
 // Returns 0 to end the call.
-static Sint32 scTolbiShipDeckShowSprite(ACTOR *a)
+static Sint32 scTolbiShipDeckShowShadow(ACTOR *actor)
 {
-    fdActorSetSpriteFlags(a, SPRITE_FLAG_SHADOW);
+    fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
     return 0;
 }
 
@@ -1170,6 +1171,7 @@ static void scTolbiShipDeckConfrontCrewman(void)
     fdCameraWaitForMove();
     fdScriptWait(20);
     scTolbiShipDeckOpenCaptainsQuartersDoor();
+    // The open door drawn again, which the line above has already done this visit.
     fdMapGridCopyMetatilesTo(30, 108, 13, 108, 1, 2);
     fdScriptWait(10);
     fdActorSetPos(ACTOR_KALAY_CREWMAN, 216, 800);
@@ -1944,6 +1946,7 @@ static void scTolbiShipDeckJumpIntoKrakenBattle(void)
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_TOLBI_SHIP_DECK,
                                       TOLBI_SHIP_DECK_AFTER_JUMP_INTO_KRAKEN_BATTLE);
+    // The Kraken, slot 3 of the ship's encounter zone.
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_TOLBI_SHIP, 3);
     fdScriptEnd();
 }
@@ -2259,7 +2262,7 @@ static Sint32 scTolbiShipDeckGetRowerAtSeat(Uint32 seat)
 // The sea's pattern repeats every 32 pixels, where its scroll wraps.
 #define TOLBI_SHIP_DECK_SEA_WRAP toFIXED(32)
 
-// The event that rocks the deck while under sail.
+// Each tick once the ship is under way, rocks the view and scrolls the sea past.
 static void scTolbiShipDeckRockDeck(void)
 {
     MAP_GRID_SCROLL_STATE *grid   = MapGridState[0];
@@ -2406,8 +2409,8 @@ static Sint32 scTolbiShipDeckGetSeatStroke(Uint32 seat)
     return 0;
 }
 
-// The event that rows, which advances the four strokes and swings the eight oars at the sides, each
-// following its stroke's phase.
+// Each tick while the ship is rowed, advances the four strokes and swings the eight oars at the
+// sides, each following its stroke's phase.
 static void scTolbiShipDeckRowOars(void)
 {
     scTolbiShipDeckAdvanceStroke(ACTOR_FIRST_STROKE_OAR, 0);
@@ -2458,7 +2461,7 @@ static void scTolbiShipDeckAdvanceStroke(Sint32 actorId, Sint32 slot)
 }
 
 // Swings one oar at the side to its angle, turning it and moving it fore and aft about its depth; a
-// rowing oar first takes its stroke's angle and ticks.
+// rowing oar first takes its stroke's angle and picture.
 static void scTolbiShipDeckSwingOar(Sint32 id, Sint32 slot, Sint32 flags)
 {
     ACTOR *actor  = fdActorGet(id);
@@ -2939,7 +2942,7 @@ const Sint32 TolbiShipDeckMonsterLeapsAboardActions[] = {
     SC_SYNC,
     SC_SET(SW_TIMER, 1),
     SC_SET(SW_VELOCITY_Y, toFIXED(4)),
-    SC_CALL(scTolbiShipDeckShowSprite),
+    SC_CALL(scTolbiShipDeckShowShadow),
     SC_MOVE(216, 0, 596),
     SC_SYNC,
     SC_MOVE(216, 0, 586),

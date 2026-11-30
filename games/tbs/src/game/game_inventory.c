@@ -74,7 +74,7 @@ Sint32 gmInventoryCount(Sint32 unitId)
     return count;
 }
 
-// Returns 1 when the leader or any party member has a free inventory slot.
+// Returns TRUE when the leader or any party member has a free inventory slot.
 Bool gmPartyInventoryHasSpace(void)
 {
     Sint16  unitIds[10];
@@ -132,11 +132,11 @@ Sint32 gmInventoryAddItem(Sint32 unitId, Sint32 itemId)
             if (count >= INVENTORY_STACK_MAX)
                 return -1;
             {
-                Sint32 value           = INVENTORY_ENTRY_MASK;
+                Sint32 stacked         = INVENTORY_ENTRY_MASK;
 
-                value                 &= entry;
-                value                 |= count << INVENTORY_QUANTITY_SHIFT;
-                unit->inventory[slot]  = value;
+                stacked               &= entry;
+                stacked               |= count << INVENTORY_QUANTITY_SHIFT;
+                unit->inventory[slot]  = stacked;
             }
             return slot;
         }
@@ -288,7 +288,7 @@ const ITEM_DEFINITION *gmInventoryGetEquippedDefinition(UNIT *unit, Sint32 type)
             }
         }
     }
-    return 0;
+    return NULL;
 }
 
 // Returns the id of the unit's equipped item of `type`, or 0.
@@ -420,8 +420,8 @@ Sint32 gmInventoryRepair(Sint32 unitId, Sint32 slot)
     return 0;
 }
 
-// Returns how the ability an item uses picks its targets. Only its unnamed slot in the stub table
-// (stubs.s) reaches it, and nothing calls it.
+// Unused: returns how the ability an item uses picks its targets. Only its unnamed slot in the
+// game module's stub table (src/game/stubs.s) reaches it, and nothing calls through that slot.
 Uint8 gmItemGetTargetMode(Sint32 itemId)
 {
     return gmAbilityGetDefinition(gmItemGetDefinition(itemId)->abilityId)->targetMode;
@@ -432,44 +432,46 @@ Uint8 gmItemGetTargetMode(Sint32 itemId)
 Sint32 gmRareItemStockAdjust(Sint32 index, Sint32 delta)
 {
     Uint8 *stock = RareItemStock;
-    Sint32 value;
+    Sint32 newStock;
     Sint32 count;
 
     if (index >= RARE_ITEM_STOCK_COUNT)
         return 0;
-    value  = stock[index];
-    value += delta;
-    if (value < 0)
+    newStock  = stock[index];
+    newStock += delta;
+    if (newStock < 0)
     {
-        value = 0;
-        count = 0;
+        newStock = 0;
+        count    = 0;
     }
-    else if (value > RARE_ITEM_STOCK_MAX)
+    else if (newStock > RARE_ITEM_STOCK_MAX)
     {
-        value = RARE_ITEM_STOCK_MAX;
-        count = RARE_ITEM_STOCK_MAX;
+        newStock = RARE_ITEM_STOCK_MAX;
+        count    = RARE_ITEM_STOCK_MAX;
     }
     else
     {
-        count = value;
+        count = newStock;
     }
-    stock[index] = value;
+    stock[index] = newStock;
     return count;
 }
 
 // Adds delta to how many of an item the shops' Artifacts offer, and returns the new count; 0 for an
-// item they keep no stock of. A delta of 0 reads it.
+// item they keep no stock of. A delta of 0 reads it. ItemRareItemStockIndex holds each item's stock
+// number plus one, 0 meaning none.
 Sint32 gmItemAdjustRareItemStock(Sint32 itemId, Sint32 delta)
 {
-    Sint32 count   = 0;
-    Uint8  counter = ItemRareItemStockIndex[itemId & INVENTORY_ITEM_ID_MASK];
+    Sint32 count       = 0;
+    Uint8  stockNumber = ItemRareItemStockIndex[itemId & INVENTORY_ITEM_ID_MASK];
 
-    if (counter != 0)
-        count = gmRareItemStockAdjust(counter - 1, delta);
+    if (stockNumber != 0)
+        count = gmRareItemStockAdjust(stockNumber - 1, delta);
     return count;
 }
 
-// Counts matching nonstackable items, or the quantity in the first matching stack.
+// Returns how many of an item the unit carries: the number of slots holding it, or for a stackable
+// item the quantity in its first stack.
 Sint32 gmInventoryCountItem(Sint32 unitId, Sint32 itemId)
 {
     UNIT  *unit  = gmUnitGet(unitId);

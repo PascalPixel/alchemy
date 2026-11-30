@@ -82,8 +82,7 @@ Sint32 mnGlyphDrawArm(WINDOW *window, Uint32 character, Uint32 x, Uint32 y, cons
     Uint32 glyphIndex;
 #endif
 #if !GLYPH_DRAW_UNUSED_STACK_ARRAY_REMOVED
-    // LEFTOVER(frame): an unused local the tbs-ja ROM's frame reserves and
-    // * never touches.
+    // LEFTOVER(frame): an unused local the tbs-ja ROM's frame reserves and never touches.
     UNUSED GLYPH_RECT unusedStackFrame[4];
 #endif
 

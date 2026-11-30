@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_MENU_H
 #define ALCHEMY_MENU_H
 
-// The menus' list orders, sign strings and functions.
+// The menus: the field menu's Item, Psynergy, Status and Djinn screens, the title and the credits,
+// with the tables, strings and pictures they share.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -153,9 +154,10 @@ Sint32 mnPsynergyMenuRun(void);
 Sint32 mnStatusScreenRun(void);
 Sint32 mnPartyMemberChooserOpen(void);
 Sint32 mnIconCreateHandCursor(struct WINDOW *window, Sint32 x, Sint32 y);
-void mnCreatePartyFigures(void *src, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused);
-void mnReleasePartyFigures(void);
-void mnIconShow(struct WINDOW_SPR *object);
+void   mnCreatePartyFigures(
+      void *parent, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused);
+void   mnReleasePartyFigures(void);
+void   mnIconShow(struct WINDOW_SPR *object);
 Sint32 mnDjinnMenuRun(void);
 void   mnItemMenuDrawItemDetails(struct WINDOW *window, Sint32 inventoryEntry);
 
@@ -198,9 +200,9 @@ void mnTextDrawStatComparison(const struct UNIT *after,
 
 Sint32
      mnIconCreateHandCursorUnusedArgument(struct WINDOW *window, Sint32 unused, Sint32 x, Sint32 y);
-void mnReloadMemberPortrait(const void *unused, Sint32 unit);
+void mnReloadMemberPortrait(const void *unused, Sint32 member);
 
-struct WINDOW *mnCursorCreate(void *src);
+struct WINDOW *mnCursorCreate(void *state);
 void           mnPlacePartyFigures(void);
 void           mnCursorPos(Sint32 xOffset, Sint32 yOffset);
 void           mnCursorSlide(Sint32 x, Sint32 y);
@@ -271,7 +273,7 @@ void   mnItemMenuDrawMessage(Sint32 unused, Sint32 msg);
 void   mnHideEmptyEntryIcons(const Uint16 *items);
 Sint32 mnItemMenuCountItems(Sint32 memberId);
 Sint32 mnItemMenuGetItemQuantity(Sint32 memberId, Sint32 itemId);
-Sint32 mnItemMenuCollectItems(struct UNIT *unit, Uint16 *items, Sint32 mode);
+Sint32 mnItemMenuCollectItems(struct UNIT *unit, Uint16 *items, Sint32 unused);
 void   mnItemMenuDrawIcons(Uint16 *inventoryEntries, Sint32 iconStyle);
 void   mnItemMenuRefreshMember(Sint32 memberId, Sint32 mode);
 void   mnItemMenuNoOperation(void);
@@ -285,7 +287,7 @@ void   mnItemMenuDrawCommands(const Sint8 *commandStates, struct WINDOW *window)
 Sint32 mnItemClassifyUseMode(Sint32 memberId, Sint32 inventoryEntry);
 void   mnItemMenuTryBreak(void);
 Sint32 mnItemMenuOpenDetail(Sint32 itemIndex);
-Sint32 mnItemMenuShowDetails(Sint32 value);
+Sint32 mnItemMenuShowDetails(Sint32 inventoryEntry);
 void   mnItemMenuDrawStat(
       Sint32 statChange, Sint32 unused, struct WINDOW *window, Sint32 x, Sint32 y);
 void   mnItemMenuPlaceItemWindowBelowItemQuestion(void);
@@ -319,7 +321,7 @@ Sint32 mnPsynergyMenuReturnTrue(void);
 void   mnPsynergyMenuNoOperation(void);
 Sint32 mnPsynergyMenuSelectTarget(Sint32 targetMode);
 Sint32 mnPsynergyMenuSetShortcut(Sint32 memberId, Sint32 abilityId, Sint32 shortcutIndex);
-Sint32 mnPsynergyMenuDrawShortcuts(struct WINDOW *window, Sint32 member);
+Sint32 mnPsynergyMenuDrawShortcuts(struct WINDOW *window, Sint32 memberId);
 void   mnPsynergyMenuCreateEntryGrid(void);
 void   mnPsynergyMenuCloseWindows(void);
 void   mnPsynergyMenuDrawPsynergyIcons(Uint16 *psynergies);
@@ -342,7 +344,7 @@ Sint32 mnStatusScreenRunPartyRow(void);
 Sint32 mnPartyMemberChooserChooseMember(void);
 Bool   mnStatusScreenMovePartyMember(Sint32 selectedIndex, Sint32 direction);
 void   mnStatusScreenInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns);
-void   mnStatusScreenShowMemberStatus(Sint32 member, Sint32 frame);
+void   mnStatusScreenShowMemberStatus(Sint32 member, Sint32 page);
 Sint32 mnStatusScreenRunStatusPage(void);
 void mnStatusScreenDrawSelectionCursor(Sint32 side, Sint32 selected, Uint8 *entries, Sint32 invert);
 void mnStatusScreenDrawSelectionLabels(struct WINDOW *target,
@@ -352,7 +354,7 @@ void mnStatusScreenShowMemberProgressMessage(struct WINDOW *dest, Sint32 row, Si
 void mnStatusScreenDrawStatusPage(struct WINDOW *window, Sint32 memberId, Sint32 mode);
 void mnBusyWait(void);
 void mnStatusScreenDrawTopRows(struct WINDOW *window, Sint32 memberId, Sint32 flags);
-Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 requested, Sint32 memberId);
+Sint32 mnStatusScreenListStatuses(Uint8 *ailments, Sint32 includeDown, Sint32 memberId);
 Sint32 mnPagedListBuild(struct PAGED_LIST *result, Sint32 index);
 
 void   mnBuildPatternTiles(void);
@@ -392,9 +394,10 @@ void   mnItemPrepareUsePalette(void);
 void   mnItemUseNoOperation(void);
 Sint32 mnItemUse(Sint32 slot, Sint32 memberId, Sint32 targetId);
 Sint32 mnItemUseReturnTrue(void);
-Sint32 mnAbilityApplyToTargets(Sint32 effectId, Sint32 srcId, Sint32 targetId, Sint32 fixedScale);
-void   mnItemPlayUseSound(Uint32 item);
-void   mnAbilityPlayUseSound(Sint32 action);
+Sint32
+     mnAbilityApplyToTargets(Sint32 abilityId, Sint32 casterId, Sint32 targetId, Sint32 fixedPower);
+void mnItemPlayUseSound(Uint32 item);
+void mnAbilityPlayUseSound(Sint32 abilityId);
 Sint32 mnAbilityReturnFalse(void);
 
 // The Djinn menu (menu_djinn.c): its screen, the Djinn lists and their help.

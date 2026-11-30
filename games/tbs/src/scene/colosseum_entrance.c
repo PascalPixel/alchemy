@@ -76,7 +76,7 @@ extern Sint32         ColosseumEntranceApproachFinalsGroupScript[];
 extern Sint32         ColosseumEntranceJoinFinalsFromEastScript[];
 extern Sint32         ColosseumEntranceJoinFinalsFromSouthScript[];
 extern Sint32         ColosseumEntranceEnterFinalsScript[];
-extern Sint32         ColosseumEntrancePulseScaleScript[];
+extern Sint32         ColosseumEntranceQuiverScript[];
 extern SCENE_ENTRANCE ColosseumEntranceEntrancesOther[];
 extern SCENE_ENTRANCE ColosseumEntrances[];
 extern SCENE_ENTRANCE ColosseumEntranceEntrances[];
@@ -1120,7 +1120,7 @@ static void scColosseumEntranceShowFailedTrial(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_FAILING_WARRIOR, 3);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_FAILING_WARRIOR, ColosseumEntrancePulseScaleScript);
+    fdActorSetScript(ACTOR_FAILING_WARRIOR, ColosseumEntranceQuiverScript);
     fdScriptWait(80);
     fdActorSetAttachedEffect(ACTOR_FAILING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1221,8 +1221,8 @@ static void scColosseumEntranceShowClearedTrial(void)
     Uint32 i;
     ACTOR *pillar;
 
-    // The opening, up to the flash at the pillar, is scColosseumEntranceShowFailedTrial's with the
-    // other warrior; written as one inline routine for both, it compiles to other code.
+    // The opening, up to the flash at the pillar, is scColosseumEntranceShowFailedTrial's, with the
+    // failing warrior already gone and the clearing warrior stepping up to the pillar instead.
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     sySoundPlay(SE_COLOSSO_LETTERING);
@@ -1269,7 +1269,7 @@ static void scColosseumEntranceShowClearedTrial(void)
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_CLEARING_WARRIOR, 3);
     fdScriptWait(40);
-    fdActorSetScript(ACTOR_CLEARING_WARRIOR, ColosseumEntrancePulseScaleScript);
+    fdActorSetScript(ACTOR_CLEARING_WARRIOR, ColosseumEntranceQuiverScript);
     fdScriptWait(80);
     fdActorSetAttachedEffect(ACTOR_CLEARING_WARRIOR,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1955,54 +1955,54 @@ static void scColosseumEntranceInitContestants(void)
 }
 
 Sint32 ColosseumEntranceGatherIntoIsaacScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(262, 0, 188),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
 Sint32 ColosseumEntranceGatherIntoGaretScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(246, 0, 200),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
 Sint32 ColosseumEntranceGatherIntoIsaacInWaitingRoomScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 120),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
 Sint32 ColosseumEntranceEnterGatesScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(268, 0, 146),
     SC_SYNC,
     SC_MOVE(262, 0, 24),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_END,
 };
 
 Sint32 ColosseumEntranceApproachFinalsGroupScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(776, 0, 120),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(20),
     SC_END,
 };
 
 Sint32 ColosseumEntranceJoinFinalsFromEastScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(894, 0, 106),
     SC_SYNC,
     SC_MOVE(882, 0, 136),
@@ -2011,19 +2011,19 @@ Sint32 ColosseumEntranceJoinFinalsFromEastScript[] = {
     SC_SYNC,
     SC_MOVE(792, 0, 152),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHEAST),
     SC_WAIT(20),
     SC_END,
 };
 
 Sint32 ColosseumEntranceJoinFinalsFromSouthScript[] = {
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(840, 0, 136),
     SC_SYNC,
     SC_MOVE(824, 0, 152),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_NORTH_NORTHWEST),
     SC_WAIT(20),
     SC_END,
@@ -2032,17 +2032,19 @@ Sint32 ColosseumEntranceJoinFinalsFromSouthScript[] = {
 Sint32 ColosseumEntranceEnterFinalsScript[] = {
     SC_SPEED(0.8),
     SC_ACCELERATION(0.4),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE(808, 0, 88),
     SC_SYNC,
     SC_MOVE(808, 0, 58),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_POSITION(0, 0, 0),
     SC_END,
 };
 
-Sint32 ColosseumEntrancePulseScaleScript[] = {
+// A trial warrior quivering at the pillar before the flash: his sprite jumps an eighth taller and
+// narrower and settles back, every six ticks.
+Sint32 ColosseumEntranceQuiverScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(1)),
     SC_SET(SW_SCALE_Y, toFIXED(1)),
     SC_WAIT(2),
@@ -2062,7 +2064,7 @@ Sint32 ColosseumEntrancePulseScaleScript[] = {
 };
 
 SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
-    {0, CONDITION_ALWAYS, 72, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 72, 0, 72, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {COLOSSEUM_TUNNEL_FROM_BABI_PALACE,
      CONDITION_ALWAYS, 72,
      0, 72,
@@ -2081,7 +2083,7 @@ SCENE_ENTRANCE ColosseumEntranceEntrancesOther[] = {
 };
 
 SCENE_ENTRANCE ColosseumEntrances[] = {
-    {0, CONDITION_ALWAYS, 56, 0, 296, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
+    {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 56, 0, 296, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {COLOSSEUM_STONE_PASSAGE_FROM_STANDS_NORTH,
      CONDITION_ALWAYS, 184,
      0, 72,
@@ -2553,20 +2555,23 @@ CUE ColosseumEntranceCuesOther[] = {
 };
 
 CUE ColosseumTunnelCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_BABI_PALACE },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_COLOSSEUM },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_TO_BABI_PALACE,
+      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_BABI_PALACE },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_TUNNEL_TO_COLOSSEUM,
+      CONDITION_ALWAYS, COLOSSEUM_TUNNEL_TO_COLOSSEUM },
     { CUE_TABLE_END },
 };
 
 CUE ColosseumCues[] = {
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 1, CONDITION_ALWAYS,
-      COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, 2, CONDITION_ALWAYS,
-      COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 4, CONDITION_ALWAYS, COLOSSEUM_TO_COLOSSEUM_TUNNEL },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 5,
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH,
+      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_NORTH },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_UP, COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST,
+      CONDITION_ALWAYS, COLOSSEUM_STONE_PASSAGE_TO_STANDS_WEST },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_TO_COLOSSEUM_TUNNEL,
+      CONDITION_ALWAYS, COLOSSEUM_TO_COLOSSEUM_TUNNEL },
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST,
       CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_WEST },
-    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, 6,
+    { CUE_EXIT | EXIT_STYLE_STAIRS_DOWN, COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH,
       CONDITION_ALWAYS, COLOSSEUM_STANDS_TO_STONE_PASSAGE_NORTH },
     { CUE_TALK, ACTOR_SPECTATOR_CHEERING,
       CONDITION_ALWAYS, MSGNO(MsgColosseumEntranceGoForItThatsItIm) },
@@ -2594,8 +2599,9 @@ CUE ColosseumCues[] = {
 };
 
 CUE ColosseumEntranceCues[] = {
-    { CUE_EXIT, 1, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_TOLBI },
-    { CUE_EXIT, 2, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_COLOSSEUM },
+    { CUE_EXIT, COLOSSEUM_ENTRANCE_TO_TOLBI, CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_TOLBI },
+    { CUE_EXIT, COLOSSEUM_ENTRANCE_TO_COLOSSEUM,
+      CONDITION_ALWAYS, COLOSSEUM_ENTRANCE_TO_COLOSSEUM },
     { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS,
       FLAG_BABI_SAVED, MSGNO(MsgColosseumEntranceTheyreHoldingThePreliminaryColossoHeats) },
     { CUE_TALK, ACTOR_VILLAGER_PRELIMINARY_HEATS,

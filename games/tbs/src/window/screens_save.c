@@ -1,4 +1,6 @@
-// Save files and the file list. Part of screens.c.
+// Saving, loading, copying and erasing the three save files, and the file list the player picks one
+// from: for the file under the cursor, its summary, its party and its Djinn, in that file's own
+// window colours. Part of screens.c.
 
 // A file's half in bytes: the first is written to the file's own part, the second to the part
 // BUP_FILE_COUNT on.
@@ -10,7 +12,7 @@
 #define SAVE_ERROR_READ         -2 // a part could not be read
 #define SAVE_ERROR_WRITE        -3 // writing failed: "Failed to save." (or "Failed to erase.")
 #define SAVE_ERROR_ERASE        -4 // erasing failed: "Failed to erase."
-#define SAVE_ERROR_NO_FILE      -5 // no empty file to copy into
+#define SAVE_ERROR_NO_FILE      -5 // no empty file to copy into: "Failed to erase."
 #define SAVE_ERROR_NO_MEMORY    -9 // no backup memory: "Unable to detect backup memory."
 
 // mnFileListSelectFile's result when no file can be chosen in its mode.
@@ -329,7 +331,7 @@ Sint32 mnSaveWriteFile(Sint32 file)
 }
 
 // Saves the Battle Arena's results, under "Saving battle results." or "Saving Monster Battle
-// results.": writes the 64 bytes of BattleArenaSaveStamp, which lie in the first half of the save
+// results.": writes the 16 bytes at BattleArenaSaveStamp, which lie in the first half of the save
 // buffer, into the current file's first part, and leaves the rest of the file as it was saved.
 Sint32 mnSaveWriteLinkTallies(void)
 {
@@ -449,6 +451,7 @@ Sint32 mnSaveCopyFile(void)
                 file = mnSaveFindFreeFile();
                 if (file == SAVE_NO_FREE_FILE)
                 {
+                    // The game says "Failed to erase." here too.
                     mnFieldMessageShow(MsgEraseFailed, FIELD_MESSAGE_ZOOM);
                     result = SAVE_ERROR_NO_FILE;
                 }
@@ -530,8 +533,8 @@ Sint32 mnSaveEraseSelectedFile(void)
 
 #if FILE_LIST_GLOW_BAR_CURSOR
 
-// An event that makes colours 8-11 of HIGHLIGHT_PALETTE glow: each follows a sine wave of the tick
-// counter, eight ticks behind the one before.
+// An event that makes colours 8 to 11 of HIGHLIGHT_PALETTE glow: each follows a sine wave of the
+// frame count, eight frames behind the one before.
 void mnFileListUpdateGlow(void)
 {
     Sint32          *frameCount;
@@ -546,7 +549,7 @@ void mnFileListUpdateGlow(void)
     do
     {
 #    if FIX_SIGNED_OVERFLOW
-        // Wrap the tick phase before sySin takes its low sixteen bits.
+        // Wrap the frame phase before sySin takes its low sixteen bits.
         sine = sySin((((Uint32)*frameCount + i * 8U) * (TRIG_TURN * 3 / 256U)) & TRIG_ANGLE_MASK);
 #    else
         sine = sySin((*frameCount + i * 8) * (TRIG_TURN * 3 / 256));
@@ -646,7 +649,7 @@ void mnWindowFillTilemapRect(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, S
 #endif
 
 // The file list shows the chosen file's party as standing sprites in a row, and four Djinn sprites,
-// one for each element, over the file's Djinn counts.
+// one for each element, over the file's Djinn counts: both rows three tiles apart.
 #define FILE_LIST_SPRITE_SPACING 3
 
 // Shows the party of save file `summary` (up to four party members) as sprites in a row from tile
@@ -1162,7 +1165,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
                 else
                 {
                     mnFileListHideDjinnSprites();
-                    mnWindowClose(djinnWindow, 2);
+                    mnWindowClose(djinnWindow, WINDOW_FLAG_INSTANT);
                     djinnWindow = NULL;
                 }
             }
@@ -1172,9 +1175,9 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
                                    MainRoutineStateWork.windowBrightness);
                 mnFileListHideDjinnSprites();
                 mnFileListHidePartySprites();
-                mnWindowClose(djinnWindow, 2);
-                mnWindowClose(partyWindow, 2);
-                mnWindowClose(summaryWindow, 2);
+                mnWindowClose(djinnWindow, WINDOW_FLAG_INSTANT);
+                mnWindowClose(partyWindow, WINDOW_FLAG_INSTANT);
+                mnWindowClose(summaryWindow, WINDOW_FLAG_INSTANT);
                 djinnWindow   = NULL;
                 partyWindow   = NULL;
                 summaryWindow = NULL;
@@ -1243,10 +1246,10 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     // Close the list and put the current game's window colours back.
     mnFileListHideDjinnSprites();
     mnFileListHidePartySprites();
-    mnWindowClose(djinnWindow, 2);
-    mnWindowClose(partyWindow, 2);
-    mnWindowClose(summaryWindow, 2);
-    mnWindowClose(fileList, 2);
+    mnWindowClose(djinnWindow, WINDOW_FLAG_INSTANT);
+    mnWindowClose(partyWindow, WINDOW_FLAG_INSTANT);
+    mnWindowClose(summaryWindow, WINDOW_FLAG_INSTANT);
+    mnWindowClose(fileList, WINDOW_FLAG_INSTANT);
 #if FILE_LIST_GLOW_BAR_CURSOR
     mnFileListStopGlow();
 #endif

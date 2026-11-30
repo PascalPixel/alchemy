@@ -409,8 +409,8 @@ Sint32 mnMessageOpenDecoded(WINDOW *window, Sint32 msg)
 
 // Sets the decode flags the next message is decoded with (mnMessageDecode):
 // MESSAGE_DECODE_HALTING_SPEECH makes it halting speech, a short pause before each character,
-// broken off with an ellipsis after the first word; MESSAGE_DECODE_SPACING_AFTER puts a wide gap
-// (ENTRY_WIDE_GAP) after certain characters in English and Japanese.
+// broken off with an ellipsis after the first word; MESSAGE_DECODE_VOICED_SPEECH writes a voiced
+// mark after each kana in English and Japanese.
 void mnMessageSetDecodeFlags(Sint32 flags)
 {
     WIN_STATE *state;
@@ -422,9 +422,9 @@ void mnMessageSetDecodeFlags(Sint32 flags)
         {
             state->haltingSpeech = 1;
         }
-        if (MESSAGE_DECODE_SPACING_AFTER & flags)
+        if (MESSAGE_DECODE_VOICED_SPEECH & flags)
         {
-            state->spacingAfter = 1;
+            state->voicedSpeech = 1;
         }
     }
 }
@@ -475,7 +475,7 @@ WINDOW *mnMessageOpenWindow(Sint32 msg, Sint32 x, Sint32 y, Uint32 packed)
         return NULL;
     }
     state->haltingSpeech = 0;
-    state->spacingAfter  = 0;
+    state->voicedSpeech  = 0;
     return window;
 }
 

@@ -183,16 +183,16 @@ typedef struct WIN_STATE
     // first word (MESSAGE_DECODE_HALTING_SPEECH).
     Uint8           haltingSpeech;
     // 1 writes a voiced mark (TEXT_MARK_VOICED) after each kana, in English after each character
-    // from code 128 on (MESSAGE_DECODE_SPACING_AFTER); no message is decoded with it.
-    Uint8           spacingAfter;
+    // from code 128 on (MESSAGE_DECODE_VOICED_SPEECH); no message is decoded with it.
+    Uint8           voicedSpeech;
 } WIN_STATE;
 
-// mnMessageSetDecodeFlags' flags, which set WIN_STATE.haltingSpeech and spacingAfter for the
+// mnMessageSetDecodeFlags' flags, which set WIN_STATE.haltingSpeech and voicedSpeech for the
 // messages decoded next.
 typedef enum MESSAGE_DECODE_FLAG
 {
     MESSAGE_DECODE_HALTING_SPEECH = 1, // a pause before each character
-    MESSAGE_DECODE_SPACING_AFTER  = 2  // a voiced mark after each kana; nothing passes it
+    MESSAGE_DECODE_VOICED_SPEECH  = 2  // a voiced mark after each kana; nothing passes it
 } MESSAGE_DECODE_FLAG;
 
 // The byte of WIN_STATE that Mind Read sets, for the scenes that read it through a byte pointer.

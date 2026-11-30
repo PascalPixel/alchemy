@@ -24,7 +24,7 @@ recordings captured straight from the games.
 There are three ways to wander through Alchemy, depending on what you feel like
 doing:
 
-- **Guides:** Seven division guides per game that explain how the engine works
+- **Guides:** Seven division guides per game that explain how the game works
   in plain English, illustrated with live recordings of the game and links into
   the real C source.
 - **Places:** A story-ordered tour of every town, interior room, and dungeon in
@@ -52,7 +52,7 @@ idea you learn here carries straight into the sequel.
 
 ## ⚓️ [Golden Sun: The Lost Age](tla/README.md)
 
-The 2002 sequel (16 MB ROM, six languages). It scales the exact same engine up
+The 2002 sequel (16 MB ROM, six languages). It scales the exact same code up
 to an eight-member party, 325 scenes, 29 summons with software-rendered 3D
 models, the Lemurian Ship, Sunshine's Forge, and Super Lucky Dice.
 

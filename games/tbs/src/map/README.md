@@ -5,7 +5,7 @@ Seal is stored here as editable tab-separated map data.
 
 This folder holds 182 map directories, each storing its tile layouts, terrain
 heights, and treasure locations in open `.tsv` grids. All of them are listed in
-ROM order in [`maps.tsv`](maps.tsv) and wired into the engine through the
+ROM order in [`maps.tsv`](maps.tsv) and wired into the game through the
 186-row `MapsWork` table in [`resources.s`](resources.s).
 
 When Isaac walks behind a Vale roofline, climbs a staircase, or watches a

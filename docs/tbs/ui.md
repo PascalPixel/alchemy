@@ -1,7 +1,7 @@
 # Dialogue, Menus & Shops
 
 Every bordered UI box in Golden Sun: The Broken Seal runs on one shared
-interface engine.
+interface system.
 
 Villager dialogue, battle messages, the field menu, the Pause menu, shops,
 sanctums, and inns all share the exact same window primitives spread across

@@ -10,7 +10,7 @@ behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
 `syInit()` clears it to `0`, and only an unreachable sprite viewer ever turns it
 on.
 
-The two tables below map every `DebugMode` button shortcut across the engine and
+The two tables below map every `DebugMode` button shortcut across the game and
 walk through the five debug overlays stored here. For an overview of how
 `DebugMode` is gated, see [Debug Mode](../../../../docs/tla/debug.md).
 
@@ -18,7 +18,7 @@ walk through the five debug overlays stored here. For an overview of how
 
 ![The debug scene selector opened in Daila steps through DELY00 Daila, WORLD, SHOPTEST, and YAMTEST2 Psynergy Test 2](https://alchemy.pascalpixel.com/tla/guides/debug/map-select.gif)
 
-When `DebugMode` is non-zero, the retail engine unlocks these shortcuts (grep
+When `DebugMode` is non-zero, the retail game unlocks these shortcuts (grep
 `games/tla/src/` for `DebugMode` to see every hook):
 
 | Input or flag                                     | Where it lives                                         | Effect                                                                                                          |

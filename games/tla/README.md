@@ -14,7 +14,7 @@ every line of dialogue.
 The Lost Age doubles the cartridge to 16 MB and scales up nearly every system.
 It adds an eight-member party, 29 summons with software-rendered 3D models, the
 Lemurian Ship, Sunshine's Forge, and Super Lucky Dice. Underneath all that new
-content, it runs on the exact same engine architecture as The Broken Seal, so
+content, it runs on the exact same architecture as The Broken Seal, so
 the guides below follow the same seven divisions and point out everything the
 sequel changed.
 
@@ -31,7 +31,7 @@ holds together:
    maps, and type dialogue behind the scenes.
 
 Start with **[The system library](../../docs/tla/engine.md)** if you are new to
-the engine, jump to
+the code, jump to
 **[How The Lost Age Evolved from The Broken Seal](../../docs/tla/sequel.md)** if
 you already know the first game, or open
 **[Debug Mode](../../docs/tla/debug.md)** to explore Camelot's built-in

@@ -4,7 +4,7 @@ This directory holds the C source, assembly routines, map grids, and graphics
 that build Golden Sun: The Lost Age.
 
 Inside `games/tla/`, everything splits cleanly across four top-level folders.
-This `src/` tree contains the playable engine, town scripts, maps, and artwork,
+This `src/` tree contains the game code, town scripts, maps, and artwork,
 while `include/` holds shared headers, `text/` carries every localized line of
 dialogue, and `sound/` stores the editable MIDI songs and WAV samples.
 

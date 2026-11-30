@@ -20,7 +20,7 @@ For an overview of how `DebugMode` is gated, see
 ![The TBS debug scene selector opened in Vale, stepping through SPWV00, PLOGV00, WORLD, UTIL, TITLE, MENU, and GET_ITEM](https://alchemy.pascalpixel.com/guides/debug/map-select.gif)
 
 When `DebugMode` is non-zero in memory (initialized to `0` inside `syInit()` in
-`system/system_start_up.c`), the retail engine enables every hook below:
+`system/system_start_up.c`), the retail game enables every hook below:
 
 | Input or Flag                              | Where     | Effect                                                                                                                                                                              |
 | ------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

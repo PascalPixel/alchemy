@@ -4,30 +4,12 @@
 @ switch inside a function; the halfword after bx pc is never run.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
+	.include "games/tla/src/system/move_to_front.inc"
 
 .macro next_bit
 	lsrs	ip, ip, #1
 	ldreq	ip, [r0], #4
 	rrxseq	ip, ip
-.endm
-
-@ Move nibble `idx` (1..6) from the low half of the MTF queue (r3) to the front.
-.macro take_low idx
-	lsr	r4, r3, #(\idx * 4 + 4)
-	orr	r4, r4, r3, lsl #(32 - \idx * 4)
-	and	r6, r5, r3, lsr #(\idx * 4)
-	orr	r3, r6, r4, ror #(28 - \idx * 4)
-	b	.Lput
-.endm
-
-@ Move nibble `idx` (9..14) from the high half of the MTF queue (r2) to r6 and
-@ rotate the remaining nibbles into r4 for .Lpush_front.
-.macro take_high idx
-	and	r6, r5, r2, lsr #((\idx - 8) * 4)
-	lsr	r4, r2, #((\idx - 8) * 4 + 4)
-	orr	r4, r4, r2, lsl #(32 - (\idx - 8) * 4)
-	ror	r4, r4, #(28 - (\idx - 8) * 4)
-	b	.Lpush_front
 .endm
 
 	arm_entry mnTileDecompress4bppCode
@@ -73,7 +55,7 @@
 	bcc	.Lcode_4_5
 	next_bit
 	bcs	.Lcode_7_up
-	take_low 6
+	mtf_take_low 6, r3, r6, r4, r5, .Lput
 .Lcode_7_up:
 	next_bit
 	bcs	.Lcode_9_up
@@ -89,27 +71,27 @@
 .Lcode_9_up:
 	next_bit
 	bcs	.Lcode_10_up
-	take_high 9
+	mtf_take_high 9, r2, r6, r4, r5, .Lpush_front
 .Lcode_10_up:
 	next_bit
 	bcs	.Lcode_12_up
 	next_bit
 	bcs	.Ltake_11
-	take_high 10
+	mtf_take_high 10, r2, r6, r4, r5, .Lpush_front
 .Ltake_11:
-	take_high 11
+	mtf_take_high 11, r2, r6, r4, r5, .Lpush_front
 .Lcode_12_up:
 	next_bit
 	bcs	.Lcode_13_up
-	take_high 12
+	mtf_take_high 12, r2, r6, r4, r5, .Lpush_front
 .Lcode_13_up:
 	next_bit
 	bcs	.Lcode_15_end
 	next_bit
 	bcs	.Ltake_14
-	take_high 13
+	mtf_take_high 13, r2, r6, r4, r5, .Lpush_front
 .Ltake_14:
-	take_high 14
+	mtf_take_high 14, r2, r6, r4, r5, .Lpush_front
 .Lcode_15_end:
 	next_bit
 	bcs	.Ldone
@@ -119,19 +101,19 @@
 .Lcode_4_5:
 	next_bit
 	bcc	.Ltake_4
-	take_low 5
+	mtf_take_low 5, r3, r6, r4, r5, .Lput
 .Ltake_4:
-	take_low 4
+	mtf_take_low 4, r3, r6, r4, r5, .Lput
 .Lcode_1_3:
 	next_bit
 	bcc	.Ltake_1
 	next_bit
 	bcs	.Ltake_3
-	take_low 2
+	mtf_take_low 2, r3, r6, r4, r5, .Lput
 .Ltake_3:
-	take_low 3
+	mtf_take_low 3, r3, r6, r4, r5, .Lput
 .Ltake_1:
-	take_low 1
+	mtf_take_low 1, r3, r6, r4, r5, .Lput
 .Ldone:
 	pop	{r5, r6}
 	bx	lr

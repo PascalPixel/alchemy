@@ -6,10 +6,15 @@
 @ VBlank callbacks via bl_via r3, and jumps directly into the IWRAM mixer with
 @ a live stack frame.
 	.include "games/tla/src/system/stub.inc"
+	.include "games/common/sdk/sound/sound_info.inc"
 
-	.equ REG_DMA1CNT,    0x040000bc
-	.equ SOUND_INFO_PTR, 0x03007ff0
-	.equ ID_NUMBER,      0x68736d53
+	@ r2 holds REG_DMA1SAD, the start of DMA1's block; the count and control
+	@ registers of DMA1 and DMA2 are reached as offsets from it.
+	.equ REG_DMA1SAD,    0x040000bc
+	.equ REG_DMA1CNT,    0x040000c4
+	.equ REG_DMA1CNT_H,  0x040000c6
+	.equ REG_DMA2CNT,    0x040000d0
+	.equ REG_DMA2CNT_H,  0x040000d2
 	.equ STACK_FLOOR,    0x03007900
 
 	.section .text,"ax",%progbits
@@ -31,30 +36,30 @@ SoundDriverVSyncRefresh:
 	bgt.n	.L_vsync_done
 	ldrb	r1, [r0, #11]
 	strb	r1, [r0, #4]
-	ldr	r2, .L_dma1_cnt
-	ldr	r1, [r2, #8]
+	ldr	r2, .L_dma1_sad
+	ldr	r1, [r2, #REG_DMA1CNT - REG_DMA1SAD]
 	ldr	r0, .L_dma_stop_ctrl
 	lsls	r1, r1, #7
 	bcc.n	.L_check_dma2
-	str	r0, [r2, #8]
+	str	r0, [r2, #REG_DMA1CNT - REG_DMA1SAD]
 .L_check_dma2:
-	ldr	r1, [r2, #20]
+	ldr	r1, [r2, #REG_DMA2CNT - REG_DMA1SAD]
 	lsls	r1, r1, #7
 	bcc.n	.L_restart_dmas
-	str	r0, [r2, #20]
+	str	r0, [r2, #REG_DMA2CNT - REG_DMA1SAD]
 .L_restart_dmas:
 	movs	r1, #4
 	lsls	r1, r1, #8
-	strh	r1, [r2, #10]
-	strh	r1, [r2, #22]
+	strh	r1, [r2, #REG_DMA1CNT_H - REG_DMA1SAD]
+	strh	r1, [r2, #REG_DMA2CNT_H - REG_DMA1SAD]
 	movs	r1, #182
 	lsls	r1, r1, #8
-	strh	r1, [r2, #10]
-	strh	r1, [r2, #22]
+	strh	r1, [r2, #REG_DMA1CNT_H - REG_DMA1SAD]
+	strh	r1, [r2, #REG_DMA2CNT_H - REG_DMA1SAD]
 .L_vsync_done:
 	bx	lr
-.L_dma1_cnt:
-	.4byte	REG_DMA1CNT
+.L_dma1_sad:
+	.4byte	REG_DMA1SAD
 .L_dma_stop_ctrl:
 	.4byte	0x84400004
 

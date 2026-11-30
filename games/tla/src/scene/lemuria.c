@@ -155,18 +155,19 @@ typedef enum LEMURIA_TREASURE_ACTOR_ID
 // once the leader is right by it.
 Sint32 scLemuriaNoticeLeader(ACTOR *self)
 {
-    FIELD_STATE *event = RamHeapSlots->fieldState;
-    Uint8       *state;
-    Uint32       mode;
+    FIELD_STATE *field = RamHeapSlots->fieldState;
+    Uint8       *paused;
+    Uint32       psynergy;
     ACTOR       *other;
 
     fdActorSetSpritePriorityDirect(
         self, fdActorGetSpritePriority(fdActorGet(MainRoutineStateWork.leaderActorId)));
-    mode  = ABILITY_ID(event->psynergy);
-    state = &self->paused;
-    if (mode != ABILITY_MIND_READ
+    psynergy = ABILITY_ID(field->psynergy);
+    paused   = &self->paused;
+    if (psynergy != ABILITY_MIND_READ
         || (Sint8)((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->msgShown == 0)
     {
+        // The talk scripts set the child's timer to 1 while it is talked to.
         if (self->timer != 1)
         {
             other = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -178,13 +179,13 @@ Sint32 scLemuriaNoticeLeader(ACTOR *self)
                                            CHILD_SEES_LEADER_RANGE)
                            == 0))
             {
-                *state = 0;
+                *paused = 0;
                 fdActorSelectAnimation(self, ANIM_WALK);
                 return 0;
             }
         }
     }
-    *state = 1;
+    *paused = 1;
     fdActorSelectAnimation(self, ANIM_STAND);
     return 0;
 }
@@ -227,9 +228,9 @@ void scLemuriaRestoreGirl(void)
     fdActorFaceDirection(ACTOR_KRADEN_STAND_IN, FACING_WEST, 0);
 }
 
-// The door opens and Felix walks in through it, lined up with it first (`mode`
-// 0) or straight ahead (`mode` 1), as the screen closes.
-void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
+// The door opens and Felix walks in through it as the screen closes: lined up with the door first,
+// or straight ahead through a door two metatiles wide (`straight`).
+void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 straight)
 {
     Sint32 id;
 
@@ -241,7 +242,7 @@ void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     id = MainRoutineStateWork.leaderActorId;
-    if (mode == 0)
+    if (straight == 0)
         fdActorCenterAndWalk(id, 2, -8);
     else
         fdActorSetDestinationOffset(id, 0, -8);
@@ -261,8 +262,8 @@ void scLemuriaOpenDoorAndEnter(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
 // inside..."
 void scLemuriaEnterDoor(Sint32 exit)
 {
-    const MAP_EDIT *door = &LemuriaUnclesDoor;
-    Sint32          mode = 0;
+    const MAP_EDIT *door     = &LemuriaUnclesDoor;
+    Sint32          straight = 0;
 
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_C && fdScriptGetFlag(FLAG_MET_KING_HYDROS))
     {
@@ -273,40 +274,40 @@ void scLemuriaEnterDoor(Sint32 exit)
     }
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_A)
     {
-        door = &LemuriaUnclesDoor;
-        mode = 0;
+        door     = &LemuriaUnclesDoor;
+        straight = 0;
     }
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_B)
     {
-        door = &LemuriaGirlsHouseDoor;
-        mode = 0;
+        door     = &LemuriaGirlsHouseDoor;
+        straight = 0;
     }
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_WEST_C)
     {
-        door = &LemuriaSenateDoor;
-        mode = 1;
+        door     = &LemuriaSenateDoor;
+        straight = 1;
     }
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_EAST_A)
     {
-        door = &LemuriaLunpasWindow;
-        mode = 0;
+        door     = &LemuriaLunpasWindow;
+        straight = 0;
     }
     if (exit == LEMURIA_TO_LEMURIA_PALACE_SOUTH)
     {
-        door = &LemuriaPalaceFrontDoor;
-        mode = 1;
+        door     = &LemuriaPalaceFrontDoor;
+        straight = 1;
     }
     if (exit == LEMURIA_TO_LEMURIA_PALACE_NORTHEAST)
     {
-        door = &LemuriaPalaceUpperDoor;
-        mode = 1;
+        door     = &LemuriaPalaceUpperDoor;
+        straight = 1;
     }
     if (exit == LEMURIA_TO_LEMURIA_ROOMS_EAST_C)
     {
-        door = &LemuriaLunpasDoor;
-        mode = 0;
+        door     = &LemuriaLunpasDoor;
+        straight = 0;
     }
-    scLemuriaOpenDoorAndEnter(door, exit, mode);
+    scLemuriaOpenDoorAndEnter(door, exit, straight);
 }
 
 // Felix talks to the child who walks about with another in the west of the town: the child stops
@@ -315,11 +316,11 @@ void scLemuriaEnterDoor(Sint32 exit)
 // the child faces the way it was walking again.
 void scLemuriaTalkToSpoiledChild(void)
 {
-    FIELD_STATE *state = RamHeapSlots->fieldState;
-    ACTOR       *actor = fdActorGet(ACTOR_SPOILED_CHILD);
-    Sint16       angle = actor->facing;
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
+    ACTOR       *actor  = fdActorGet(ACTOR_SPOILED_CHILD);
+    Sint16       facing = actor->facing;
 
-    actor->timer       = 1;
+    actor->timer        = 1;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     if (state->psynergy == 0)
@@ -337,7 +338,7 @@ void scLemuriaTalkToSpoiledChild(void)
     scFieldScriptShowMessageThenWait(ACTOR_SPOILED_CHILD, 0, 10);
     fdScriptEnd();
     actor->timer  = 0;
-    actor->facing = angle;
+    actor->facing = facing;
     sySynch(1);
 }
 
@@ -346,11 +347,11 @@ void scLemuriaTalkToSpoiledChild(void)
 // Read hears the child wonder, "Are there other children in the lands beyond the Sea of Time?"
 void scLemuriaTalkToLonelyChild(void)
 {
-    FIELD_STATE *state = RamHeapSlots->fieldState;
-    ACTOR       *actor = fdActorGet(ACTOR_LONELY_CHILD);
-    Sint16       angle = actor->facing;
+    FIELD_STATE *state  = RamHeapSlots->fieldState;
+    ACTOR       *actor  = fdActorGet(ACTOR_LONELY_CHILD);
+    Sint16       facing = actor->facing;
 
-    actor->timer       = 1;
+    actor->timer        = 1;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     if (state->psynergy == 0)
@@ -368,7 +369,7 @@ void scLemuriaTalkToLonelyChild(void)
     scFieldScriptShowMessageThenWait(ACTOR_LONELY_CHILD, 0, 10);
     fdScriptEnd();
     actor->timer  = 0;
-    actor->facing = angle;
+    actor->facing = facing;
     sySynch(1);
 }
 
@@ -526,8 +527,8 @@ UNUSED void scLemuriaScoopVial(Sint32 id)
 // door's broken, I'm afraid. But I opened up a window just above the door." If no one in the party
 // has Lash and the rope east of the tower is not tied, Felix just looks up, and Lunpa throws a rope
 // down from the middle balcony: "There! Is that better? Now climb up here." From up on the tower,
-// or once Lunpa has burst the door open, checking it does nothing. A girl of the town stands in for
-// Lunpa.
+// or once Lunpa has burst the door open, the A button opens the field menu as if nothing were
+// there. A girl of the town stands in for Lunpa.
 void scLemuriaTryStuckDoor(void)
 {
     ACTOR *actor;
@@ -620,7 +621,8 @@ void scLemuriaTryStuckDoor(void)
 
 // Felix drinks from the spring in the middle of the town, the turtles' pool beside the man who
 // offers the test of luck, metatiles (27, 57) to (30, 58): "Felix and the others drank of the
-// spring. Their HP and PP were fully replenished!" From up on the spring's rim nothing happens.
+// spring. Their HP and PP were fully replenished!" From up on the spring's rim the A button opens
+// the field menu instead.
 void scLemuriaDrinkFromSpring(void)
 {
     FIXED y = fdActorGet(MainRoutineStateWork.leaderActorId)->y.fixed;
@@ -895,11 +897,11 @@ Sint32 scPrepareMap(void)
     return 0;
 }
 
-// Felix steps onto the stone path west of the spring's avenue, metatiles (22,
-// 56) to (23, 57), or east of it, metatiles (34, 56) to (35, 57), before the
-// party has gone up to the palace: Kraden comes out, looks round, "Oh! Goodness!", and runs up the
-// avenue and the stairs through the colonnade, jumping for joy: "Felix! Look over here! This palace
-// is magnificient!" Felix follows him up the stairs.
+// Felix steps onto the stone path west of the spring's avenue, metatiles (22, 56) to (23, 57), or
+// east of it, metatiles (34, 56) to (35, 57), before the party has gone up to the palace: Kraden
+// comes out, looks round, "Oh! Goodness!", and runs up the avenue and the stairs through the
+// colonnade, jumping for joy: "Felix! Look over here! This palace is magnificient!" Felix follows
+// him up the stairs.
 void scLemuriaAdmirePalace(Sint32 id)
 {
     ACTOR *leader;
@@ -1486,26 +1488,15 @@ Uint16 LemuriaWindowOpening[] = {
 };
 // clang-format on
 
-// The opening of the door of Piers's uncle's house, at its place on the map grid.
+// Each door's opening at its place on the map grid: Piers's uncle's house, the girl's house, the
+// House of the Senate, the window on the middle balcony of Lunpa's tower that Lunpa opened for the
+// party, the palace's front and upper doors, and the front door of Lunpa's tower.
 MAP_EDIT      LemuriaUnclesDoor      = {LemuriaDoorOpening, 22, 47};
-
-// The opening of the door of the girl's house, at its place on the map grid.
 MAP_EDIT      LemuriaGirlsHouseDoor  = {LemuriaDoorOpening, 35, 47};
-
-// The Senate's door's opening, at its place on the map grid.
 MAP_EDIT      LemuriaSenateDoor      = {LemuriaWideDoorOpening, 9, 40};
-
-// The opening of the window on the middle balcony of Lunpa's tower, which Lunpa opened for the
-// party, at its place on the map grid.
 MAP_EDIT      LemuriaLunpasWindow    = {LemuriaWindowOpening, 54, 45};
-
-// The palace front door's opening, at its place on the map grid.
 MAP_EDIT      LemuriaPalaceFrontDoor = {LemuriaWideDoorOpening, 28, 20};
-
-// The palace upper door's opening, at its place on the map grid.
 MAP_EDIT      LemuriaPalaceUpperDoor = {LemuriaWideDoorOpening, 28, 13};
-
-// The opening of the front door of Lunpa's tower, at its place on the map grid.
 MAP_EDIT      LemuriaLunpasDoor      = {LemuriaDoorOpening, 54, 50};
 
 CUE           SceneCues[]            = {

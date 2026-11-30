@@ -26,25 +26,25 @@ void fdSpriteSkipToStop(SPR *sprite)
 
     for (i = 0; i < sprite->count; i++)
     {
-        SPR_ANIMATION *animation = sprite->entries[i];
+        SPR_ANIMATION *spriteAnimation = sprite->entries[i];
         Uint8          command;
         Uint8          argument;
 
-        if (animation == 0 || animation->script == 0)
+        if (spriteAnimation == 0 || spriteAnimation->script == 0)
             continue;
         for (;;)
         {
-            command  = animation->script[animation->scriptOffset++];
-            argument = animation->script[animation->scriptOffset++];
+            command  = spriteAnimation->script[spriteAnimation->scriptOffset++];
+            argument = spriteAnimation->script[spriteAnimation->scriptOffset++];
             switch (command)
             {
-                case ANIMCMD_SET_KIND                            : animation->kind = argument; continue;
+                case ANIMCMD_SET_KIND                            : spriteAnimation->kind = argument; continue;
                 case ANIMCMD_OFFSET_X                            : sprite->offsetX = argument; continue;
                 case ANIMCMD_OFFSET_Y                            : sprite->offsetY = argument; continue;
-                case ANIMCMD_BLANK                               : animation->pictureBase = SPRITE_PICTURE_NONE; continue;
+                case ANIMCMD_BLANK                               : spriteAnimation->pictureBase = SPRITE_PICTURE_NONE; continue;
                 case ANIMCMD_UNUSED_FIRST ... ANIMCMD_UNUSED_LAST:
                 case ANIMCMD_SOUND                               : continue;
-                default                                          : animation->pictureBase = command; continue;
+                default                                          : spriteAnimation->pictureBase = command; continue;
                 case ANIMCMD_END                                 :
                 case ANIMCMD_HOLD                                :
                 case ANIMCMD_JUMP                                :
@@ -52,9 +52,9 @@ void fdSpriteSkipToStop(SPR *sprite)
             }
             break;
         }
-        animation->scriptOffset -= 2;
-        sprite->dirty            = 1;
-        animation->timer         = 1;
+        spriteAnimation->scriptOffset -= 2;
+        sprite->dirty                  = 1;
+        spriteAnimation->timer         = 1;
     }
 }
 

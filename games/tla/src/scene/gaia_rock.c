@@ -112,6 +112,17 @@ typedef enum GAIA_ROCK_PASSAGE
     (MainRoutineStateWork.entrance >= GAIA_ROCK_CLIFFS_WALL_FROM_VINES                             \
      && MainRoutineStateWork.entrance <= GAIA_ROCK_CLIFFS_WALL_FROM_VINES + 1)
 
+// Susa's sheet's animation lying on his back, worn out.
+#define ANIM_SUSA_LYING_DOWN 5
+
+// The whirlwind sheet's animations: spinning, and spinning a while longer before it breaks up and
+// vanishes.
+enum
+{
+    ANIM_WHIRLWIND_SPIN_AWAY = 1,
+    ANIM_WHIRLWIND_SPIN
+};
+
 // The whirlwind's circling leaves.
 enum
 {
@@ -352,6 +363,7 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         scFieldScriptSetMessageId(MsgYouReGoing);
+        // He squashes and springs back once where he lies before he asks.
         scFieldActorStartRepeatedMotion(ACTOR_SUSA, 1);
         scFieldScriptWait(15);
         fdScriptAskYesNo(ACTOR_SUSA, 0);
@@ -553,7 +565,7 @@ void scGaiaRockStatueBlowsWind(void)
             actor->scaleX        = toFIXED(1) / 2;
             actor->scaleY        = toFIXED(1) / 10;
             actor->priorityFlags = phase;
-            fdActorSelectAnimation(actor, 2);
+            fdActorSelectAnimation(actor, ANIM_WHIRLWIND_SPIN);
             scFieldActorSetMoveTargetFX(
                 actor, actor->x.fixed - toFIXED(32), actor->y.fixed, actor->z.fixed);
             fdActorStartScript(actor, GaiaRockWindScript);
@@ -633,11 +645,13 @@ Sint32 scInit(void)
             // mouth; both take the wall of metatile (53, 52), so that no one walks over him.
             fdMapCopyMetatileAttributeRect(53, 52, 1, 1, 49, 49);
             fdMapCopyMetatileAttributeRect(53, 52, 1, 1, 50, 49);
-            fdActorSetAnimationById(ACTOR_SUSA, 5);
+            fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_LYING_DOWN);
             if (!fdScriptGetFlag(FLAG_SUSA_RESTED))
             {
                 fdScriptStartScreenTransition();
                 fdScriptWaitTransitionTicks();
+                // He squashes and springs back three times where he lies, and twice more when he
+                // has spoken.
                 scFieldActorStartRepeatedMotion(ACTOR_SUSA, 3);
                 fdCameraMoveToActorById(ACTOR_SUSA, 1);
                 scFieldScriptWait(30);
@@ -694,8 +708,11 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Arriving on the great wall's side of the next cliffs, the map's second layer is offset by (-128,
-// 1096) pixels, for the camera of that part of the map.
+// Arriving on the great wall's side of the next cliffs, sets back the far layer of sky and hills,
+// which scrolls a quarter as fast as the view, so that it shows behind the wall as it does behind
+// the vines. That side's views lie 512 pixels east of the vines' side's in the map's picture, and
+// lower down: the layer is set a quarter of 512 west, and 216 pixels (a quarter of 864) above the
+// 1312 its map gives it.
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_CLIFFS && ARRIVES_AT_GREAT_WALL())
@@ -946,7 +963,7 @@ Sint32 GaiaRockWindScript[] = {
     SC_SET(SW_SCALE_X, toFIXED(17) / 10),
     SC_SET(SW_SCALE_Y, toFIXED(13) / 10),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_WHIRLWIND_SPIN_AWAY),
     SC_WAIT(6),
     SC_CALL(scGaiaRockWhirlwindBlowsVine),
     SC_WAIT(2),

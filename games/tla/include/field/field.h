@@ -122,7 +122,7 @@ typedef void (*OUTLINE_FN)(Uint32 w, Uint32 h, void *pixels, Uint32 edge, Uint32
 // An affine sprite's matrix, of the 32, in its attr01 word.
 #define OBJ_AFFINE_MATRIX(n) ((n) << 25)
 
-// fdRenderDecodePicture's Thumb entry and ARM code (picture_decode.s), which btRenderLoadDecoder
+// fdRenderDecodePicture's Thumb entry and ARM code (picture_decode.s), which RENDER_LOAD_DECODER
 // copies into the tick scratch slot.
 extern Uint8       fdRenderDecodePictureCode[];
 

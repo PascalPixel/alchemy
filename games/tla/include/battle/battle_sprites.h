@@ -11,7 +11,8 @@
 // btEffectRunAttackSlash's beam from the attacker and the target's recoil, or the canvas burst.
 typedef enum ATTACK_EFFECT
 {
-    ATTACK_EFFECT_SLASH = 1,        // a blue arc; the target is nudged
+    ATTACK_EFFECT_NONE,             // none set: played as ATTACK_EFFECT_SLASH
+    ATTACK_EFFECT_SLASH,            // a blue arc; the target is nudged
     ATTACK_EFFECT_CLAW,             // three blue arcs; the target is nudged
     ATTACK_EFFECT_THRUST,           // a beam reaching further each picture
     ATTACK_EFFECT_WAVE,             // a wave, played backwards
@@ -45,7 +46,7 @@ typedef struct BATTLE_SPR_DEFINITION
 
     // 1 for a small enemy, which takes one sprite slot.
     Uint8  isSmall      : 1;
-    // ATTACK_EFFECT; 0 reads as ATTACK_EFFECT_SLASH.
+    // ATTACK_EFFECT; ATTACK_EFFECT_NONE reads as ATTACK_EFFECT_SLASH.
     Uint8  attackEffect : 4;
     // The attack-hop height.
     Uint8  attackHop    : 3;

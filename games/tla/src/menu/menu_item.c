@@ -147,8 +147,10 @@ Sint32 mnItemMenuRun(void)
 // The resident IWRAM word copy, called through its address.
 typedef Sint32 (*ITEM_WORD_COPY_FN)(void *dest, const void *src, Sint32 size);
 
-// syWordsCopy's function reached from syIWRAMIRQMain rather than at its fixed address: the trade's
-// snapshot copies call it this way.
+// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain, at its offset rather
+// than at its fixed address (syWordsCopyEntry): the same function at the same address, so the
+// trade's snapshot copies need nothing it does not do. The Daedalus effect and the Psynergy gauge
+// name it the same way.
 #define ITEM_IWRAM_COPY_WORDS ((ITEM_WORD_COPY_FN)(syIWRAMIRQMain + syWordsCopyOffset))
 
 // The item command grid, by row * 3 + column: Use, Equip and Details on top, Give, Remove and Drop
@@ -885,18 +887,14 @@ void mnItemMenuInit(Sint32 x, Sint32 y, Sint32 mode, Sint32 columns)
     for (ownerIndex = 0; ownerIndex < 4; ownerIndex++)
         menu->memberY[ownerIndex] = MENU_MEMBER_Y;
 
-    {
-        Sint32 style;
-        menu->buttonHelpWindow = NULL;
-        menu->statusWindow     = NULL;
-        style                  = WINDOW_FLAG_INSTANT;
-        menu->infoWindow       = (WINDOW *)mnWindowCreateStub(0, 17, 30, 3, style);
-        menu->itemWindow       = NULL;
-        menu->selectedColumn   = 0;
-        menu->selectedRow      = 0;
-        menu->columnCount      = 8;
-        menu->rowCount         = style; // the grid's two rows
-    }
+    menu->buttonHelpWindow = NULL;
+    menu->statusWindow     = NULL;
+    menu->infoWindow       = (WINDOW *)mnWindowCreateStub(0, 17, 30, 3, WINDOW_FLAG_INSTANT);
+    menu->itemWindow       = NULL;
+    menu->selectedColumn   = 0;
+    menu->selectedRow      = 0;
+    menu->columnCount      = 8;
+    menu->rowCount         = 2;
 }
 
 // mnSpawnIconEntries makes the icons a row of the eight-wide icon grid at a time (columnCount), as

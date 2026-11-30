@@ -1,8 +1,9 @@
 // The stat arrows and the other icons the menus load into VRAM blocks, the party and Djinn figures,
 // the five status icons, and the statuses the Status screens list. Part of menu.c.
 
-// Loads the Djinn menu's up and down arrows (djinn_arrow_up and djinn_arrow_down) into free VRAM
-// cache slots, the state's resourceSlots, for mnIconCreateDjinnArrow.
+// Loads the Djinn preview's up and down stat arrows, the pictures djinn_arrow_up and
+// djinn_arrow_down (RESOURCE_ITEM_MENU_TILES_A and RESOURCE_ITEM_MENU_TILES_B), into free VRAM
+// cache slots, the state's resourceSlots 0 and 1, for mnIconCreateDjinnArrow.
 void mnLoadDjinnArrows(void)
 {
     Sint32           firstSlot;

@@ -211,7 +211,8 @@ ARM_C   := games/tbs/src/system/rom_start.c games/tbs/src/window/glyph_arm.c gam
            games/tbs/src/battle_effect/blitter_fragments.c games/tbs/src/battle_effect/blitter_color_fragments.c \
            games/tla/src/system/rom_start.c games/tla/src/window/glyph_arm.c games/tla/src/window/window_spans.c \
            games/tla/src/field/grid_outline.c games/tla/src/field/world_map_lines.c \
-           games/tla/src/battle_effect/blitter_fragments.c games/tla/src/battle_effect/blitter_color_fragments.c
+           games/tla/src/battle_effect/blitter_fragments.c games/tla/src/battle_effect/blitter_color_fragments.c \
+           games/tla/src/battle/color_scale_kernel.c
 
 ASFLAGS := -mcpu=arm7tdmi -mthumb-interwork
 EDITION_ASFLAGS := --defsym $(DEFINE)=1 -I$(BUILD) $(ASFLAGS) $(if $(SHIFT),--defsym ROM_SHIFT=$(SHIFT))

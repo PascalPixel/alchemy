@@ -81,6 +81,7 @@ RenderDecodePictureBlockSize = fdRenderDecodePictureEnd - fdRenderDecodePictureC
 ModelDecodeCodeSize = btModelDecodeEnd - btModelDecodeCode;
 GridDrawOutlineCodeSize = fdResourceGetMetadataRecordStub - fdGridDrawOutlineCode;
 fdWorldMapUpdateAffineLinesCodeSize = fdRenderConvertMapCode - fdWorldMapUpdateAffineLinesCode;
+ASSERT(btColorBufferScale - ColorBufferScaleKernelCode == ColorBufferScaleKernelSize, "ColorBufferScaleKernelSize (color_scale.s) is not the size of the kernel and its entry")
 
 MEMORY
 {
@@ -281,6 +282,8 @@ SECTIONS
         . = ABSOLUTE(ROM_SHIFT + BATTLE_BANK_START);
         "*/games/tla/src/battle/stubs.o"(.text)
         "*/games/tla/src/battle/background_decode.o"(.text)
+        "*/games/tla/src/battle/color_scale.o"(.text.kernel_entry)
+        "*/games/tla/src/battle/color_scale_kernel.o"(.text)
         "*/games/tla/src/battle/color_scale.o"(.text)
         "*/games/tla/src/battle/battle.o"(.text)
         "*/games/tla/src/battle/battle_tables.o"(.rodata)

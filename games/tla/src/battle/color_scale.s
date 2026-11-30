@@ -1,54 +1,27 @@
-@ BGR555 palette scaling kernel and its stack-DMA loader.
+@ The BGR555 palette scaling kernel's Thumb entry and its stack-DMA loader.
 @
-@ ColorBufferScaleKernelCode(source, destination, scale, count): the ARM kernel
-@ btColorBufferScale copies to the stack and runs. It scales count BGR555
-@ colours by scale / 256, at most 1.0, masking each channel in place.
+@ ColorBufferScaleKernelCode(source, destination, scale, count): the Thumb entry of
+@ btColorBufferScaleArm (color_scale_kernel.c), the ARM kernel btColorBufferScale
+@ copies to the stack with its entry and runs. It scales count BGR555 colours by
+@ scale / 256, at most 1.0, masking each channel in place.
 @
 @ Why ColorBufferScaleKernelCode is assembly:
-@ Not shown to be assembly; C still to be written. Only its Thumb entry, arm_entry's bx pc
-@ (stub.inc), is.
+@ It is arm_entry's bx pc (stub.inc), in front of ARM code compiled from C.
 @ Why btColorBufferScale is assembly:
-@ Line 57, adr r4, .Ldma_params: alchemy-gcc and old_agbcc print no Thumb adr.
+@ Line 30, adr r4, .Ldma_params: alchemy-gcc and old_agbcc print no Thumb adr.
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 
 	.equ REG_DMA3, 0x040000d4
+	@ The bytes btColorBufferScale copies: the entry's word and btColorBufferScaleArm's 30
+	@ instructions. The link checks it (ld_script.ld).
+	.equ ColorBufferScaleKernelSize, 124
+	.global ColorBufferScaleKernelSize
 
+	.section .text.kernel_entry,"ax",%progbits
 	arm_entry ColorBufferScaleKernelCode
-	push	{r5, r6, r7, r8, lr}
-	mov	r5, r0
-	mov	r0, r1
-	asr	lr, r2, #8
-	cmp	lr, #0x100
-	movge	lr, #0x100
-	mov	r6, #0x3e0
-	mov	r7, #0x7c00
-	mov	r8, #31
-	cmp	r3, #0
-	ble	.Lscale_done
-	mov	r4, r3
-.Lscale_loop:
-	ldrh	r3, [r5], #2
-	and	r1, r3, r8
-	mul	r1, lr, r1
-	and	r2, r3, r6
-	mul	r2, lr, r2
-	and	ip, r3, r7
-	mul	r3, lr, ip
-	subs	r4, r4, #1
-	and	r1, r8, r1, lsr #8
-	and	r2, r6, r2, lsr #8
-	and	ip, r7, r3, lsr #8
-	orr	r3, r1, r2
-	orr	r3, r3, ip
-	strh	r3, [r0], #2
-	bne	.Lscale_loop
-.Lscale_done:
-	mov	r0, #0
-	pop	{r5, r6, r7, r8, lr}
-	bx	lr
-	.set ColorBufferScaleKernelSize, . - ColorBufferScaleKernelCode
 
+	.text
 	.thumb
 	.global btColorBufferScale
 	.thumb_func

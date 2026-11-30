@@ -40,11 +40,11 @@
 // tell him he was only dreaming of the finals.
 //
 // The shifting floor's four lifts run on every visit until Halt stops them
-// (scColosseumSatrageMatchUpdateLifts). Every COLOSSEUM_SATRAGE_MATCH_LIFT_CYCLE_TICKS they change
-// places: for a while all four stand in a line across the channel, metatiles (58, 13) to (64, 13),
-// and Isaac can hop from one to the next; then the first and third slide north and the second and
-// fourth south, and the line is broken. Only while they stand still in a line are their metatiles
-// squares to hop onto (METATILE_BEHAVIOR_JUMP_FORWARD); otherwise they are walls.
+// (scColosseumSatrageMatchUpdateLifts). Every LIFT_CYCLE_TICKS they change places: for a while all
+// four stand in a line across the channel, metatiles (58, 13) to (64, 13), and Isaac can hop from
+// one to the next; then the first and third slide north and the second and fourth south, and the
+// line is broken. Only while they stand still in a line are their metatiles squares to hop onto
+// (METATILE_BEHAVIOR_JUMP_FORWARD); otherwise they are walls.
 
 #include "ability_ids.h"
 #include "item_ids.h"
@@ -71,6 +71,12 @@ enum
     FINALS_MATCH = 2
 };
 
+// An entrance no exit leads to, on the Board Walk just east of the tall log.
+enum
+{
+    COLOSSEUM_SATRAGE_MATCH_ON_BOARD_WALK = 10
+};
+
 // The stages, as their attendants number them: "This is stage 1 of the second finals".
 typedef enum COLOSSEUM_SATRAGE_MATCH_STAGE
 {
@@ -78,7 +84,8 @@ typedef enum COLOSSEUM_SATRAGE_MATCH_STAGE
     STAGE_SHIFTING_FLOOR = 2,
     STAGE_LOG_ROLLING    = 3,
     STAGE_WALL           = 4,
-    STAGE_BOARD_WALK     = 5
+    STAGE_BOARD_WALK     = 5,
+    STAGE_COUNT          = 5
 } COLOSSEUM_SATRAGE_MATCH_STAGE;
 
 // Where scInit keeps a copy of the metatiles under the logs, off the stages, to put back before the
@@ -108,7 +115,7 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
                                            Sint32 firstItem,
                                            Sint32 secondItem);
 #endif
-extern const Uint8    ColosseumSatrageMatchRollLogScript[];
+extern const Uint8    ColosseumSatrageMatchRollLogAnimations[];
 extern SCENE_ENTRANCE ColosseumSatrageMatchEntrances[];
 extern Uint32         ColosseumSatrageMatchExits[];
 extern ACTOR_PLACE    ColosseumSatrageMatchActorPlacements[];
@@ -119,23 +126,20 @@ extern char           HexDigits[20];
 
 // The lifts' cycle in ticks, the tick of it the demonstration waits for them to stand lined up, and
 // how long it waits at most; and how far a riding log carries Isaac, in pixels.
-#define COLOSSEUM_SATRAGE_MATCH_LIFT_CYCLE_TICKS            120
-#define COLOSSEUM_SATRAGE_MATCH_LIFT_CROSSING_TICK          75
-#define COLOSSEUM_SATRAGE_MATCH_DEMONSTRATION_TIMEOUT_TICKS 600
-#define COLOSSEUM_SATRAGE_MATCH_LOG_TRAVEL_PIXELS           64
+#define LIFT_CYCLE_TICKS            120
+#define LIFT_LINED_UP_TICK          75
+#define DEMONSTRATION_TIMEOUT_TICKS 600
+#define RIDING_LOG_TRAVEL_PIXELS    64
 // The map grid rows the two riding logs lie across, from their first row.
-#define RIDING_LOG_NORTH_ROW                                10
-#define RIDING_LOG_SOUTH_ROW                                13
+#define RIDING_LOG_NORTH_ROW        10
+#define RIDING_LOG_SOUTH_ROW        13
 // The falling log's spin, in 1/65536 turns a tick: it speeds up by FALL_SPIN_ACCELERATION each
 // tick, from 0 as it tips and from SETTLE_SPIN_START as it drops into the water.
-#define FALL_SPIN_ACCELERATION                              36
-#define SETTLE_SPIN_START                                   360
-// The column the stone pillar by The Wall stands in once pushed, a metatile east of its place (568,
-// 264).
-#define WALL_PILLAR_MOVED_COLUMN                            36
-
-// A log offset, -64, 0 or 64, in fixed point.
-#define COLOSSEUM_SATRAGE_MATCH_OFFSET_FIXED(value)         toFIXED(value)
+#define FALL_SPIN_ACCELERATION      36
+#define SETTLE_SPIN_START           360
+// The column the stone pillar by The Wall stands in once Move has slid it a metatile east of its
+// place, (568, 264).
+#define WALL_PILLAR_MOVED_COLUMN    36
 
 // UB: each of these calls a void function through an Sint32 function type, the call the bytes show;
 // UBFIX calls it as declared.
@@ -196,8 +200,8 @@ typedef enum COLOSSEUM_SATRAGE_MATCH_ACTOR_ID
     ACTOR_PUDDLE_WEST,
     ACTOR_PUDDLE_EAST,
     // The shifting floor stage's four lifts, from west to east, which the lifts' operator runs.
-    ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT,
-    ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT = ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 3,
+    ACTOR_FIRST_LIFT,
+    ACTOR_LAST_LIFT = ACTOR_FIRST_LIFT + 3,
     // Four platforms in the lifts' sprite laid across the water channel at the Board Walk's south
     // edge, drawn underfoot. Nothing but scInit touches them.
     ACTOR_BOARD_WALK_FIRST_PLATFORM,
@@ -249,7 +253,7 @@ enum
 typedef enum FALLING_LOG_ANIMATION
 {
     FALLING_LOG_ANIMATION_STANDING = 3, // standing on end
-    FALLING_LOG_ANIMATION_FALLEN   = 4  // Lying across the water, bobbing
+    FALLING_LOG_ANIMATION_FALLEN   = 4  // lying across the water, bobbing
 } FALLING_LOG_ANIMATION;
 
 // SPRITE_YOUNG_MAN_WITH_FAIR_HAIR's two poses at the lever of the shifting floor, which the lifts'
@@ -297,13 +301,11 @@ const SCENE_EXIT_REGION *scGetExitRegions(void)
     return 0;
 }
 
-// Returns the packed stage and battle-result exits.
 const Uint32 *scGetExits(void)
 {
     return ColosseumSatrageMatchExits;
 }
 
-// Returns Colosseum Final 2's warriors, obstacles and attendants.
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     return ColosseumSatrageMatchActorPlacements;
@@ -494,12 +496,8 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, S
     log   = fdActorGet(logId);
     fdScriptStart();
     {
-        destX =
-            ((rider->x.fixed + COLOSSEUM_SATRAGE_MATCH_OFFSET_FIXED(offsetX)) & FIELD_METATILE_MASK)
-            + toFIXED(8);
-        destZ =
-            ((rider->z.fixed + COLOSSEUM_SATRAGE_MATCH_OFFSET_FIXED(offsetZ)) & FIELD_METATILE_MASK)
-            + toFIXED(8);
+        destX = ((rider->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
+        destZ = ((rider->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
 
         rider->speedLimit   = toFIXED(1);
         rider->acceleration = toFIXED(1) / 2;
@@ -507,12 +505,8 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, S
     }
     fdActorSelectAnimation(rider, ANIM_LEADER_WALK_BACKWARDS);
     {
-        destX =
-            ((log->x.fixed + COLOSSEUM_SATRAGE_MATCH_OFFSET_FIXED(offsetX)) & FIELD_METATILE_MASK)
-            + toFIXED(8);
-        destZ =
-            ((log->z.fixed + COLOSSEUM_SATRAGE_MATCH_OFFSET_FIXED(offsetZ)) & FIELD_METATILE_MASK)
-            + toFIXED(8);
+        destX             = ((log->x.fixed + toFIXED(offsetX)) & FIELD_METATILE_MASK) + toFIXED(8);
+        destZ             = ((log->z.fixed + toFIXED(offsetZ)) & FIELD_METATILE_MASK) + toFIXED(8);
 
         log->speedLimit   = toFIXED(1);
         log->acceleration = toFIXED(1) / 2;
@@ -555,12 +549,12 @@ static void scColosseumSatrageMatchRideLog(void)
     {
         if (PerData & KEY_LEFT)
         {
-            offsetX = -COLOSSEUM_SATRAGE_MATCH_LOG_TRAVEL_PIXELS;
+            offsetX = -RIDING_LOG_TRAVEL_PIXELS;
         }
     }
     else if (PerData & KEY_RIGHT)
     {
-        offsetX = COLOSSEUM_SATRAGE_MATCH_LOG_TRAVEL_PIXELS;
+        offsetX = RIDING_LOG_TRAVEL_PIXELS;
     }
     if (offsetX != 0)
     {
@@ -603,11 +597,11 @@ scColosseumSatrageMatchRollLogToMetatile(Sint32 logId, Sint32 halfMetatileX, Sin
     fdScriptWait(6);
     log->speedLimit   = toFIXED(1) / 2;
     log->acceleration = toFIXED(1) / 5;
-    fdActorSelectAnimation(log, ColosseumSatrageMatchRollLogScript[heading / (DEGtoANG(90))]);
+    fdActorSelectAnimation(log, ColosseumSatrageMatchRollLogAnimations[heading / (DEGtoANG(90))]);
     scFieldActorSetMoveTargetFX(log, halfMetatileX, 0, halfMetatileZ);
     fdScriptWait(6);
     fdActorSetAnimation(pusher, ANIM_WALK);
-    // Follow halfway behind the rolling log while its finish effect runs.
+    // The camera follows the log.
     fdActorStartCamera(
         ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))->camera,
         (Sint32)log);
@@ -697,8 +691,7 @@ static UNUSED void scColosseumSatrageMatchUnusedRollCenterLogSouth(void)
 
 // Each tick while the shifting floor runs, carries Isaac north or south with the lift he stands on,
 // swaps the lifts between a line across the channel and their broken pattern every
-// COLOSSEUM_SATRAGE_MATCH_LIFT_CYCLE_TICKS, and makes their metatiles squares to hop onto only
-// while they stand in line.
+// LIFT_CYCLE_TICKS, and makes their metatiles squares to hop onto only while they stand in line.
 static void scColosseumSatrageMatchUpdateLifts(void)
 {
     Sint32 liftId;
@@ -713,9 +706,7 @@ static void scColosseumSatrageMatchUpdateLifts(void)
 
     rider = fdActorGet(MainRoutineStateWork.leaderActorId);
     // Carry a rider only while both horizontal distances are less than ten pixels.
-    for (liftId = ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT;
-         liftId <= ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT;
-         liftId++)
+    for (liftId = ACTOR_FIRST_LIFT; liftId <= ACTOR_LAST_LIFT; liftId++)
     {
         lift         = fdActorGet(liftId);
         lift->paused = 0;
@@ -767,7 +758,8 @@ static void scColosseumSatrageMatchUpdateLifts(void)
         }
         rider->z.fixed = riderZ;
     }
-    // The final lift's destination selects the metatile behaviors for the row.
+    // Once the lifts have stopped, their row, (58..64, 13), is squares to hop onto if they stand in
+    // a line; while they move, it is walled.
     if (ColosseumSatrageMatchLiftTimer != 0 && lift->targetX == ACTOR_NO_TARGET)
     {
         if (ColosseumSatrageMatchLiftsApart == 0)
@@ -789,31 +781,23 @@ static void scColosseumSatrageMatchUpdateLifts(void)
         ColosseumSatrageMatchLiftsApart ^= 1;
         if (ColosseumSatrageMatchLiftsApart != 0)
         {
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT), 936, 0, 184);
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 1), 968, 0, 248);
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 2), 1000, 0, 184);
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT), 1032, 0, 248);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT), 936, 0, 184);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 1), 968, 0, 248);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 2), 1000, 0, 184);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_LAST_LIFT), 1032, 0, 248);
             fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_APART);
         }
         else
         {
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT), 936, 0, 216);
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 1), 968, 0, 216);
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 2), 1000, 0, 216);
-            scFieldActorSetMoveTarget(
-                fdActorGet(ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT), 1032, 0, 216);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT), 936, 0, 216);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 1), 968, 0, 216);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_FIRST_LIFT + 2), 1000, 0, 216);
+            scFieldActorSetMoveTarget(fdActorGet(ACTOR_LAST_LIFT), 1032, 0, 216);
             fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
         }
     }
     ColosseumSatrageMatchLiftTimer++;
-    if (ColosseumSatrageMatchLiftTimer >= COLOSSEUM_SATRAGE_MATCH_LIFT_CYCLE_TICKS)
+    if (ColosseumSatrageMatchLiftTimer >= LIFT_CYCLE_TICKS)
     {
         if (gmFlagGet(FLAG_FIELD_HANDLING_REQUESTS) == 0)
         {
@@ -829,10 +813,10 @@ static void scColosseumSatrageMatchResetLifts(void)
     ColosseumSatrageMatchLiftTimer  = 0;
     ColosseumSatrageMatchLiftsApart = 0;
     syCloseEvent(scColosseumSatrageMatchUpdateLifts);
-    fdActorSetPos(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT, 936, 216);
-    fdActorSetPos(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 1, 968, 216);
-    fdActorSetPos(ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT + 2, 1000, 216);
-    fdActorSetPos(ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT, 1032, 216);
+    fdActorSetPos(ACTOR_FIRST_LIFT, 936, 216);
+    fdActorSetPos(ACTOR_FIRST_LIFT + 1, 968, 216);
+    fdActorSetPos(ACTOR_FIRST_LIFT + 2, 1000, 216);
+    fdActorSetPos(ACTOR_LAST_LIFT, 1032, 216);
     fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
 }
 
@@ -853,11 +837,11 @@ static void scColosseumSatrageMatchWaitForLiftsLinedUp(void)
 
     elapsedTicks = 0;
     while (ColosseumSatrageMatchLiftsApart != 0
-           || ColosseumSatrageMatchLiftTimer != COLOSSEUM_SATRAGE_MATCH_LIFT_CROSSING_TICK)
+           || ColosseumSatrageMatchLiftTimer != LIFT_LINED_UP_TICK)
     {
         sySynch(1);
         elapsedTicks++;
-        if (elapsedTicks >= COLOSSEUM_SATRAGE_MATCH_DEMONSTRATION_TIMEOUT_TICKS)
+        if (elapsedTicks >= DEMONSTRATION_TIMEOUT_TICKS)
         {
             return;
         }
@@ -898,7 +882,6 @@ static void scColosseumSatrageMatchHaltLifts(void)
 #define COLOSSO_AFTER_MATCH_LOST COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST
 #include "shared/colosso_arena.c"
 
-// Returns Colosseum Final 2's stages, chests, Psynergy targets and attendants.
 const CUE *scGetCues(void)
 {
     return ColosseumSatrageMatchCues;
@@ -914,7 +897,7 @@ Sint32 scInit(void)
     Sint32 actorId;
     Sint32 column;
     Sint32 liftId;
-    Sint32 columnOffset;
+    Sint32 liftColumn;
     Sint32 row;
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_FADE, 0);
@@ -956,7 +939,7 @@ Sint32 scInit(void)
     }
     if (gmFlagGet(FLAG_PLANT_GROWN))
     {
-        fdActorSetAnimation(ACTOR_GROWTH_PLANT, ANIM_SHAKE_HEAD);
+        fdActorSetAnimation(ACTOR_GROWTH_PLANT, SPROUT_ANIMATION_GROWN);
         fdMapGridCopyMetatileAttributes(32, 37, 1, 4, 32, 77);
     }
     if (gmFlagGet(FLAG_WEST_PUDDLE_FROZEN))
@@ -977,14 +960,14 @@ Sint32 scInit(void)
     column               = FIELD_METATILE(actor->x.fixed);
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, 10);
+    fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, RIDING_LOG_NORTH_ROW);
     actor                = fdActorGet(ACTOR_RIDING_LOG_SOUTH);
     column               = FIELD_METATILE(actor->x.fixed);
     actor->motionFlags   = 0;
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-    fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, 13);
+    fdMapGridCopyMetatileAttributes(52, 28, 1, 3, column, RIDING_LOG_SOUTH_ROW);
 
-    // Each Mini-Maze pillar returns to the column its area temp flag byte keeps.
+    // Each Mini-Maze pillar stands in the column Move last left it in, or else in its own.
     x = scFieldGameFlagGetByte(FLAG_MINI_MAZE_FIRST_PILLAR_COLUMN);
     if (x == 0)
     {
@@ -1021,23 +1004,20 @@ Sint32 scInit(void)
     fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
     if (gmFlagGet(FLAG_LIFTS_HALTED))
     {
-        for (liftId = ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT, row = 13, columnOffset = 58;
-             liftId <= ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT;
-             liftId++, columnOffset += 2)
+        for (liftId = ACTOR_FIRST_LIFT, row = 13, liftColumn = 58; liftId <= ACTOR_LAST_LIFT;
+             liftId++, liftColumn += 2)
         {
             actor                = fdActorGet(liftId);
             actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
             fdActorSelectAnimation(actor, PLATFORM_ANIMATION_AT_WATERLINE);
-            fdMapGridCopyMetatileAttributes(56, 13, 1, 1, columnOffset, row);
+            fdMapGridCopyMetatileAttributes(56, 13, 1, 1, liftColumn, row);
         }
         fdActorSetAnimation(ACTOR_LIFT_OPERATOR, LIFT_OPERATOR_ANIMATION_LIFTS_LINED_UP);
         fdPsynergyHaltActor(ACTOR_LIFT_OPERATOR);
     }
     else
     {
-        for (liftId = ACTOR_COLOSSEUM_SATRAGE_MATCH_FIRST_LIFT;
-             liftId <= ACTOR_COLOSSEUM_SATRAGE_MATCH_LAST_LIFT;
-             liftId++)
+        for (liftId = ACTOR_FIRST_LIFT; liftId <= ACTOR_LAST_LIFT; liftId++)
         {
             actor                = fdActorGet(liftId);
             actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
@@ -1046,7 +1026,7 @@ Sint32 scInit(void)
             actor->acceleration = toFIXED(1) / 5;
         }
         sySetTickEvent(scColosseumSatrageMatchUpdateLifts, EVENT_PASS_TICK + 5);
-        sySetEventFlags(scColosseumSatrageMatchUpdateLifts, 1);
+        sySetEventFlags(scColosseumSatrageMatchUpdateLifts, EVENT_FLAG_KEEP_RUNNING);
     }
     fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
     MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
@@ -1059,9 +1039,9 @@ Sint32 scInit(void)
         case COLOSSEUM_SATRAGE_MATCH_RACE_FROM_LEND_A_HAND:
             scColosseumSatrageMatchStartRaceGauge(ACTOR_PARTY_LEADER,
                                                   ACTOR_OPPONENT,
-                                                  5,
-                                                  toFIXED(104),
-                                                  toFIXED(256),
+                                                  STAGE_COUNT,
+                                                  toFIXED(COLOSSO_ARENA_X),
+                                                  toFIXED(COLOSSO_ARENA_Z),
                                                   ACTOR_PRIZE_A,
                                                   ACTOR_PRIZE_B);
             fdMapGridCopyMetatilesLayered(127, 0, 1, 2, 79, 6);
@@ -1102,11 +1082,11 @@ Sint32 scInit(void)
             }
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON:
-            scColossoRestoreMatchResult(2);
+            scColossoRestoreMatchResult(FINALS_MATCH);
             syImportScriptSetExitRequest(COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_NORTH);
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST:
-            scColossoRestoreMatchResult(-2);
+            scColossoRestoreMatchResult(-FINALS_MATCH);
             syImportScriptSetExitRequest(COLOSSEUM_SATRAGE_MATCH_TO_BABI_PALACE);
             break;
     }
@@ -1289,7 +1269,7 @@ static void scColosseumSatrageMatchTalkToLogRollingAttendant(Sint32 attendant)
             scColossoWalkActorToAndStand(ACTOR_PARTY_LEADER, 840, 232);
             fdScriptWait(10);
             COLOSSEUM_SATRAGE_MATCH_MOVE_RIDING_LOG(
-                ACTOR_RIDING_LOG_SOUTH, -COLOSSEUM_SATRAGE_MATCH_LOG_TRAVEL_PIXELS, 0);
+                ACTOR_RIDING_LOG_SOUTH, -RIDING_LOG_TRAVEL_PIXELS, 0);
             fdCameraMoveTo(752, CAMERA_KEEP, 216, 1);
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
             fdScriptWait(10);
@@ -1492,8 +1472,8 @@ static void scColosseumSatrageMatchTalkToBoardWalkAttendant(Sint32 attendant)
 
 #include "shared/colosso_path_opponent.c"
 
-// Colosseum Final 2's own copy of scColossoStartRaceGauge (shared/colosso_setup.c), which passes
-// the gauge function's address as it is.
+// Starts the race gauge, as scColossoStartRaceGauge (shared/colosso_setup.c) does for Colosseum
+// Final 1 and 3: Isaac and Satrage, a bar of segments pieces, and the finish at the arena.
 void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
                                            Sint32 opponentId,
                                            Sint32 segments,
@@ -1509,7 +1489,7 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
     Sint32              vramSlot;
 
     state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE, sizeof(COLOSSO_RACE_STATE));
-    graphics = syHeapAllocateEWRAM(512);
+    graphics = syHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
 
     state->gauge.playerActorId      = leaderId;
     state->gauge.opponentActorId    = opponentId;
@@ -1537,14 +1517,15 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
 
     vramSlot               = syVRAMCacheFindFreeEntry();
     state->gauge.vramBlock = vramSlot;
-    syVRAMCacheLoad((Sint16)vramSlot, 512, graphics);
+    syVRAMCacheLoad((Sint16)vramSlot, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, graphics);
 
     sySetTickEvent(scColossoDrawGauge, EVENT_PASS_TICK - 10);
 
     syHeapRelease(graphics);
 }
 
-// Decodes the opponent's recorded path and starts its playback event.
+// Decodes Satrage's recorded path and sets him running it, as scColossoStartOpponent does for the
+// other two matches.
 static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
 {
     COLOSSO_RACE_STATE *state    = HEAP_SLOT_BLOCK(HEAP_SLOT_COLOSSO_RACE);
@@ -1582,8 +1563,14 @@ enum
     METATILE_BEHAVIOR_SHIFTING_FLOOR_NUT_CHEST = 104
 };
 
-// The rolling log's animation for each quarter turn of the way it is pushed.
-const Uint8 ColosseumSatrageMatchRollLogScript[] = {2, 2, 3, 3};
+// A Board Walk log's roll for each quarter turn of the way Isaac pushes it, from east: east or
+// south, it rolls east; west or north, west.
+const Uint8 ColosseumSatrageMatchRollLogAnimations[] = {
+    LOG_ANIMATION_ROLL_EAST,
+    LOG_ANIMATION_ROLL_EAST,
+    LOG_ANIMATION_ROLL_WEST,
+    LOG_ANIMATION_ROLL_WEST,
+};
 
 #include "shared/colosso_lettering_tables.c"
 // clang-format off
@@ -1594,13 +1581,13 @@ char HexDigits[20] = "0123456789ABCDEF";
 
 #include "shared/pushed_actor_direction_steps.c"
 
-// No exit leads to entrance 10, on the Board Walk.
 SCENE_ENTRANCE ColosseumSatrageMatchEntrances[] = {
     { COLOSSEUM_SATRAGE_MATCH_RACE_FROM_LEND_A_HAND, CONDITION_ALWAYS,
       1272, 0, 168, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST, CONDITION_ALWAYS,
       1224, 0, 488, FACING_NORTH, 0, -1, -1, -1, -1, 0 },
-    { 10, CONDITION_ALWAYS, 384, 0, 264, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
+    { COLOSSEUM_SATRAGE_MATCH_ON_BOARD_WALK, CONDITION_ALWAYS,
+      384, 0, 264, FACING_SOUTH, 0, -1, -1, -1, -1, 0 },
     { SCENE_TABLE_END },
 };
 
@@ -1644,13 +1631,13 @@ ACTOR_PLACE ColosseumSatrageMatchActorPlacements[] = {
         1224, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
     ACTOR_PLACEMENT(SPRITE_STONE_PILLAR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         1176, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         264, 0, 208, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         392, 0, 208, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_LOG_WEST_EAST, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         0, 0, 0, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FALLING_LOG, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_FALLING_LOG, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         360, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         520, 0, 258, FACING_SOUTH, TALK_FACING_KEEP, 0),
@@ -1658,29 +1645,29 @@ ACTOR_PLACE ColosseumSatrageMatchActorPlacements[] = {
         712, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_PUDDLE, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         808, 0, 280, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         936, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         968, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         1000, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         1032, 0, 216, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         248, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         264, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         296, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_WHITE_PLATFORM, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         312, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, ACTOR_PLACEMENT_SHARE_PREVIOUS_SPRITE),
-    ACTOR_PLACEMENT(SPRITE_FALLING_LOG, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_FALLING_LOG, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         360, 0, 264, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_FAIR_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         1072, 0, 280, FACING_WEST, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         840, 0, 184, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, 7,
+    ACTOR_PLACEMENT(SPRITE_FLOATING_LOG_NORTH_SOUTH, CONDITION_ALWAYS, MOVEMENT_TYPE_RESET_ACTION,
         840, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_SOLDIER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
         1224, 0, 488, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
@@ -1704,7 +1691,7 @@ ACTOR_PLACE ColosseumSatrageMatchActorPlacements[] = {
 // Set while the lifts stand in their broken pattern rather than in a line.
 Sint32 ColosseumSatrageMatchLiftsApart = 0;
 
-// The ticks into the lifts' cycle (COLOSSEUM_SATRAGE_MATCH_LIFT_CYCLE_TICKS).
+// The ticks into the lifts' cycle (LIFT_CYCLE_TICKS).
 Uint32 ColosseumSatrageMatchLiftTimer = 0;
 
 CUE ColosseumSatrageMatchCues[] = {

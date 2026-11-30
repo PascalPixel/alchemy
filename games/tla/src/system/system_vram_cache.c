@@ -246,9 +246,9 @@ Sint32 syVRAMCacheAllocateEntry(Sint32 size)
 
 // Copies `src` again into entry `id`'s VRAM, keeping its size. Returns the first sprite tile
 // number.
-Sint32 syVRAMCacheReload(Sint32 id, Sint32 src)
+Sint32 syVRAMCacheReload(Sint32 id, const void *src)
 {
-    return syVRAMCacheLoad(id, VramCacheEntries[id].size, (const void *)src);
+    return syVRAMCacheLoad(id, VramCacheEntries[id].size, src);
 }
 
 // Takes the next of the OBJ_AFFINE_MATRIX_COUNT sprite affine matrices and fills it with a rotation

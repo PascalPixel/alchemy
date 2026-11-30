@@ -362,7 +362,7 @@ Sint32 mnMiscellaneousIconLoadIntoSlot(Sint32 resource, Sint32 index)
 
     state = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
     mnIconDrawMiscellaneous(resource);
-    result = syVRAMCacheReload(index, (Sint32)state->tiles);
+    result = syVRAMCacheReload(index, state->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
@@ -377,7 +377,7 @@ Sint32 mnItemIconLoadIntoSlot(Sint32 resource, Sint32 index)
 
     state = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
     mnItemIconCompose(resource, ICON_COUNT_ABOVE_ONE | ICON_EQUIPPED | ICON_BROKEN);
-    result = syVRAMCacheReload(index, (Sint32)state->tiles);
+    result = syVRAMCacheReload(index, state->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
@@ -394,7 +394,7 @@ Sint32 mnAbilityIconLoadIntoSlot(Sint32 resource, Sint32 index)
     state = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
     slot  = index;
     mnAbilityBuildIconTiles(resource, 0, &slot, &tile, 1);
-    result = syVRAMCacheReload(index, (Sint32)state->tiles);
+    result = syVRAMCacheReload(index, state->tiles);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
@@ -464,7 +464,7 @@ Sint32 mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon)
 
     *encoded = target;
     syDecompressByteLZ(target, buf);
-    tile = syVRAMCacheReload(slotIndex, (Sint32)buf);
+    tile = syVRAMCacheReload(slotIndex, buf);
     syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return tile;
 }

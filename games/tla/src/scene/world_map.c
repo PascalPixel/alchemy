@@ -923,7 +923,7 @@ Sint32        scInit(void)
     {
         case WORLD_MAP_FROM_GAIA_ROCK_ENTRANCE:
             if (syGameFlagGet(FLAG_SERPENT_SLAIN))
-                syGameFlagSet(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE);
+                syGameFlagSet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT);
             break;
         case WORLD_MAP_FROM_MADRA:
         case WORLD_MAP_BANDIT_BEATEN:

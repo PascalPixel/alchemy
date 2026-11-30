@@ -1081,7 +1081,7 @@
 // Set once the Serpent is slain, as Susa by Gaia Rock's cave mouth asks whether Felix will tell
 // Kushinada (scGaiaRockSusaAsksAboutTheSerpent), or as the party leaves Gaia Rock for the World
 // Map; his talk then asks again and his Mind Read is "Kushinada's safe... She's safe!".
-#define FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE              0x9ab
+#define FLAG_SUSA_ASKED_ABOUT_THE_SERPENT              0x9ab
 // Set as Jenna says "They're waiting for us. Let's go to Contigo." on the World Map, once the
 // Jupiter beacon is lit.
 #define FLAG_JENNA_POINTED_TO_CONTIGO                  0x9b3

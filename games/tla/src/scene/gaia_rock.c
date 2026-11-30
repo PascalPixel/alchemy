@@ -367,7 +367,7 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
         scFieldActorStartRepeatedMotion(ACTOR_SUSA, 1);
         scFieldScriptWait(15);
         fdScriptAskYesNo(ACTOR_SUSA, 0);
-        fdScriptSetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE);
+        fdScriptSetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT);
         fdScriptEnd();
     }
 }
@@ -376,7 +376,7 @@ void scGaiaRockSusaAsksAboutTheSerpent(void)
 // you're going to Izumo, tell my sister that I'm still alive."; after, he asks again.
 void scGaiaRockTalkToSusa(void)
 {
-    if (fdScriptGetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
+    if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
     {
         scFieldScriptSetMessageId(MsgYouReGoing);
         fdScriptAskYesNo(ACTOR_SUSA, 0);
@@ -394,7 +394,7 @@ void scGaiaRockTalkToSusa(void)
 // She's safe!" after.
 void scGaiaRockMindReadSusa(void)
 {
-    if (fdScriptGetFlag(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
+    if (fdScriptGetFlag(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
     {
         scFieldScriptSetMessageId(MsgKushinadaSSafe);
         // "Kushinada's safe... She's safe! Nothing else matters."
@@ -638,7 +638,7 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatileAttributes(38, 46, 1, 1, 39, 46);
             }
         }
-        if (syGameFlagGet(FLAG_SERPENT_SLAIN) && !syGameFlagGet(FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE))
+        if (syGameFlagGet(FLAG_SERPENT_SLAIN) && !syGameFlagGet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
         {
             fdActorSetPos(ACTOR_SUSA, 798, 800);
             // He lies across metatiles (49, 49) and (50, 49), in front of the sapling by the cave
@@ -887,7 +887,7 @@ CUE GaiaRockEntranceCues[] = {
     {CUE_EXIT, GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_INSIDE_ENTRANCE, CONDITION_ALWAYS,
      GAIA_ROCK_ENTRANCE_TO_GAIA_ROCK_INSIDE_ENTRANCE},
     {CUE_EXIT, GAIA_ROCK_ENTRANCE_TO_WORLD_MAP, CONDITION_ALWAYS, GAIA_ROCK_ENTRANCE_TO_WORLD_MAP},
-    {CUE_STEP, METATILE_BEHAVIOR_PAST_SUSA, FLAG_SUSA_HEARS_KUSHINADA_IS_SAFE,
+    {CUE_STEP, METATILE_BEHAVIOR_PAST_SUSA, FLAG_SUSA_ASKED_ABOUT_THE_SERPENT,
      SCRIPT_REF(scGaiaRockSusaAsksAboutTheSerpent)},
     {CUE_TALK, ACTOR_SUSA, CONDITION_ALWAYS, SCRIPT_REF(scGaiaRockTalkToSusa)},
     {PSYNERGY_ON_ACTOR(ABILITY_MIND_READ), ACTOR_SUSA, CONDITION_ALWAYS,

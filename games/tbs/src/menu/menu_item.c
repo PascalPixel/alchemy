@@ -64,7 +64,7 @@ Sint32 mnItemMenuRun(void)
 #endif
     screen                          = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     ActorSystemStateWork->suspended = 1;
-    mnWindowDrawBorderStub(0, 0, 30, 20);
+    mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
     sySynch(1);
     mnInitState(0);
     screen->partyCount = gmPartyListMembersStub(screen->memberIds);
@@ -97,7 +97,7 @@ Sint32 mnItemMenuRun(void)
     mnWindowSpriteClearListStub(screen->statusWindow);
     WINDOW_STATE->holdTilemapUpload = 1;
     mnItemMenuClose();
-    mnWindowDrawBorderStub(0, 0, 30, 20);
+    mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
     mnIconMenuReleaseArrows();
     syHeapSlotRelease(HEAP_SLOT_MENU);
     ActorSystemStateWork->suspended = 0;
@@ -111,7 +111,7 @@ Sint32 mnItemMenuRun(void)
     mnResumeFieldEvents();
 #endif
     sySynch(1);
-    mnWindowEraseBorderRectStub(0, 0, 30, 20);
+    mnWindowEraseBorderRectStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
     WINDOW_STATE->holdTilemapUpload = 0;
     fdPartyClearUnusableShortcutsStub();
     return result;
@@ -154,7 +154,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
     ITEM_DEFINITION *item;
     UNIT            *srcCopy;
     UNIT            *targetCopy;
-    Uint32           state;
+    Uint32           step;
     Sint32           command;
     Sint32           result;
     Sint32           heldCount;
@@ -175,12 +175,12 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
 #endif
     selection  = 0;
     menuResult = 0;
-    state      = ITEM_STEP_MEMBER;
+    step       = ITEM_STEP_MEMBER;
     menu       = MenuState;
 
     while (done == 0 && gmFlagGetStub(FLAG_MENU_START_PRESSED) == 0)
     {
-        switch (state)
+        switch (step)
         {
             // Choose whose items to look at.
             case ITEM_STEP_MEMBER:
@@ -215,14 +215,14 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
 #endif
                 mnWindowSpriteRedrawSavedRectStub(menu->descriptionWindow);
                 mnItemMenuHideAllIcons();
-                state = ITEM_STEP_ITEM;
+                step = ITEM_STEP_ITEM;
                 break;
 
             // Choose one of their items.
             case ITEM_STEP_ITEM:
                 if (mnItemMenuCountItems(menu->sideMember[0]) == 0)
                 {
-                    state = ITEM_STEP_MEMBER;
+                    step = ITEM_STEP_MEMBER;
                     break;
                 }
                 mnItemMenuFitMessageWindowToQuestion();
@@ -231,13 +231,13 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 menu->sideIcons[0]->motion     = ICON_SHOWN;
                 mnItemMenuDrawMessage(0, MsgWhichItem);
                 selection = mnItemMenuRunList(0);
-                state     = ITEM_STEP_MEMBER;
+                step      = ITEM_STEP_MEMBER;
                 if (selection == -1)
                 {
                     break;
                 }
                 menu->listMode = -1;
-                state          = ITEM_STEP_COMMAND;
+                step           = ITEM_STEP_COMMAND;
                 break;
 
             // Choose what to do with it.
@@ -245,7 +245,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 command = mnItemMenuChooseCommand();
                 if (command == -1)
                 {
-                    state                = ITEM_STEP_ITEM;
+                    step                 = ITEM_STEP_ITEM;
                     menu->completionFlag = 1;
                 }
                 if (command == ITEM_COMMAND_USE)
@@ -271,7 +271,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                     result = mnItemClassifyUseMode(menu->sideMember[0], menu->selectedItems[0]);
                     if (result == ITEM_USE_MODE_CHOOSE_MEMBER)
                     {
-                        state = ITEM_STEP_USE;
+                        step = ITEM_STEP_USE;
                     }
                     if (result == ITEM_USE_MODE_WHOLE_PARTY)
                     {
@@ -285,7 +285,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                         menu->itemCount            = mnItemMenuCollectItems(
                             gmUnitGetStub(menu->sideMember[0]), menu->items, 0);
                         mnItemMenuDrawIcons(menu->items, 0);
-                        state = ITEM_STEP_MEMBER;
+                        step = ITEM_STEP_MEMBER;
                     }
                     if (result == ITEM_USE_MODE_UNUSABLE || result == ITEM_USE_MODE_FROM_FIELD)
                     {
@@ -298,23 +298,23 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 }
                 if (command == ITEM_COMMAND_EQUIP)
                 {
-                    state = ITEM_STEP_EQUIP;
+                    step = ITEM_STEP_EQUIP;
                 }
                 if (command == ITEM_COMMAND_GIVE)
                 {
-                    state = ITEM_STEP_TARGET;
+                    step = ITEM_STEP_TARGET;
                 }
                 if (command == ITEM_COMMAND_DROP)
                 {
-                    state = ITEM_STEP_DROP;
+                    step = ITEM_STEP_DROP;
                 }
                 if (command == ITEM_COMMAND_REMOVE)
                 {
-                    state = ITEM_STEP_REMOVE;
+                    step = ITEM_STEP_REMOVE;
                 }
                 if (command == ITEM_COMMAND_DETAILS)
                 {
-                    state = ITEM_STEP_DETAILS;
+                    step = ITEM_STEP_DETAILS;
                 }
                 break;
 
@@ -351,7 +351,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
 #endif
                         menu->sideIcons[0]->motion = ICON_HIDDEN;
                         mnItemMenuTryBreak();
-                        state = ITEM_STEP_ITEM;
+                        step = ITEM_STEP_ITEM;
                     }
                     menu->itemCount =
                         mnItemMenuCollectItems(gmUnitGetStub(menu->sideMember[0]), menu->items, 0);
@@ -360,7 +360,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 }
                 else
                 {
-                    state = ITEM_STEP_COMMAND;
+                    step = ITEM_STEP_COMMAND;
                 }
                 break;
 
@@ -373,18 +373,18 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 mnTextDrawMessageAsTilesStub(MsgGiveToWhom, menu->questionWindow, 16, 16);
 #if ITEM_EVENT_USED_BY_SHOWN_HOLDER
                 giveTarget = mnItemMenuSelectTarget(ITEM_TARGET_GIVE);
-                state      = ITEM_STEP_GIVE;
+                step       = ITEM_STEP_GIVE;
                 if (giveTarget == -1)
                 {
 #else
                 chosen = mnItemMenuSelectTarget(ITEM_TARGET_GIVE);
-                state  = ITEM_STEP_GIVE;
+                step   = ITEM_STEP_GIVE;
                 if (chosen == -1)
                 {
 #endif
                     mnItemMenuDrawEquipPreview(
                         menu->sideMember[0], menu->selectedSlots[0], 0, menu->sideMember[0]);
-                    state = ITEM_STEP_COMMAND;
+                    step = ITEM_STEP_COMMAND;
                 }
                 break;
 
@@ -404,7 +404,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 }
                 if (result == -1)
                 {
-                    state = ITEM_STEP_COMMAND;
+                    step = ITEM_STEP_COMMAND;
                     break;
                 }
                 menu->sideMember[1] = 0;
@@ -452,11 +452,11 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                     mnWindowSpriteClearListStub(menu->descriptionWindow);
                     mnItemMenuShowMessage(MsgDroppedIt, ITEM_MODAL_SHORT_X, 13);
                     menu->completionFlag = 1;
-                    state                = ITEM_STEP_ITEM;
+                    step                 = ITEM_STEP_ITEM;
                 }
                 else
                 {
-                    state = ITEM_STEP_COMMAND;
+                    step = ITEM_STEP_COMMAND;
                 }
                 gmUnitCalculateStub(menu->sideMember[0]);
                 menu->selectedItemIcon->motion = ICON_HIDDEN;
@@ -480,7 +480,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                     if (mnItemMenuCountItems(menu->sideMember[1]) == INVENTORY_SLOTS
                         && heldCount == 0)
                     {
-                        state = ITEM_STEP_TRADE;
+                        step = ITEM_STEP_TRADE;
                         break;
                     }
                     stackSize = (menu->selectedItems[0] >> INVENTORY_QUANTITY_SHIFT) + 1;
@@ -504,7 +504,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                         }
                         if (result == -1)
                         {
-                            state = ITEM_STEP_TARGET;
+                            step = ITEM_STEP_TARGET;
                             break;
                         }
                         // Move result + 1 one at a time (counted in command, free here); the broken
@@ -534,7 +534,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                         menu->selectedItems[0] & (INVENTORY_ITEM_ID_MASK | INVENTORY_BROKEN));
                     if (result == -1)
                     {
-                        state = ITEM_STEP_TRADE;
+                        step = ITEM_STEP_TRADE;
                         break;
                     }
                     menu->selectedSlots[1] = result;
@@ -597,7 +597,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                     }
                 }
                 fdPartyClearUnusableShortcutsStub();
-                state = ITEM_STEP_MEMBER;
+                step = ITEM_STEP_MEMBER;
                 break;
 
             // Trade: the receiver gives back one of their items.
@@ -614,7 +614,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 if (selection == -1)
                 {
 #endif
-                    state = ITEM_STEP_TARGET;
+                    step = ITEM_STEP_TARGET;
                     break;
                 }
                 // Snapshot both inventories so any failed part of the trade can roll back.
@@ -749,7 +749,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 syHeapRelease(targetCopy);
                 syHeapRelease(srcCopy);
                 fdPartyClearUnusableShortcutsStub();
-                state = ITEM_STEP_MEMBER;
+                step = ITEM_STEP_MEMBER;
                 break;
 
             // Equip it.
@@ -757,7 +757,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 result = gmInventoryEquipStub(menu->sideMember[0], menu->selectedSlots[0]);
                 if (result == INVENTORY_EQUIP_REFUSED)
                 {
-                    state = ITEM_STEP_ITEM;
+                    step = ITEM_STEP_ITEM;
                     break;
                 }
                 // The item it would replace is cursed and will not come off.
@@ -768,7 +768,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
 #if LANGUAGE == LANGUAGE_JAPANESE
                     mnWindowSpriteRedrawSavedRectStub(menu->descriptionWindow);
 #endif
-                    state = ITEM_STEP_ITEM;
+                    step = ITEM_STEP_ITEM;
                     break;
                 }
                 gmUnitCalculateStub(menu->sideMember[0]);
@@ -790,7 +790,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                     // "You were cursed!"
                     mnItemMenuShowMessage(MsgEquippedIt + 7, ITEM_MODAL_SHORT_X, 8);
                 }
-                state = ITEM_STEP_ITEM;
+                step = ITEM_STEP_ITEM;
                 break;
 
             // Unequip it.
@@ -812,7 +812,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 mnWindowSpriteClearListStub(menu->descriptionWindow);
                 mnItemMenuShowMessage(MsgRemoved, ITEM_MODAL_REMOVED_X, 8);
                 fdPartyClearUnusableShortcutsStub();
-                state = ITEM_STEP_ITEM;
+                step = ITEM_STEP_ITEM;
                 break;
 
             // Show its description.
@@ -823,7 +823,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                 mnItemMenuDrawEquipPreview(
                     menu->sideMember[0], menu->selectedSlots[0], 0, menu->sideMember[0]);
                 menu->sideIcons[0]->motion = ICON_SHOWN;
-                state                      = ITEM_STEP_COMMAND;
+                step                       = ITEM_STEP_COMMAND;
                 break;
 
             // Unused: not reached from any command. Chooses a quantity and keeps it in heldCount,
@@ -835,7 +835,7 @@ Sint32 mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemO
                     // Unused: the quantity chosen, which nothing reads.
                     heldCount = result;
                 }
-                state = ITEM_STEP_ITEM;
+                step = ITEM_STEP_ITEM;
                 break;
 
             case ITEM_STEP_IDLE: break;
@@ -1212,8 +1212,9 @@ Sint32 mnItemMenuSelectTarget(Sint32 mode)
             memberIndex = (memberIndex + memberCount) % memberCount;
             window      = menu->itemWindow;
             gmUnitGetStub(menu->memberIds[memberIndex]);
-            // The marker over the chosen party member, three tiles a party member; no screen makes
-            // it, so it is NULL (mnCursorCreate).
+            // The marker over the chosen party member, three tiles a party member. No screen makes
+            // it: it is NULL, and these stores land in the BIOS, which ignores them
+            // (mnCursorCreate).
             targetMarker               = menu->sideIcons[1];
             targetMarker->sprite.oam.x = targetMarker->x =
                 ((menu->mainWindow->x + memberIndex * 3) << 3) - 2;
@@ -1386,7 +1387,7 @@ void mnEquipmentMenuStopCompatibilityIndicators(void)
     syCloseEvent(&mnEquipmentMenuUpdateCompatibilityIndicators);
 }
 
-// Returns 1 for the items that raise a stat for good (Apple, Hard Nut, Mint and Lucky Pepper),
+// Returns TRUE for the items that raise a stat for good (Apple, Hard Nut, Mint and Lucky Pepper),
 // whose use shows the stats panel instead of HP and PP.
 Bool mnItemMenuIsStatRaisingItem(Sint32 itemId)
 {
@@ -1473,8 +1474,8 @@ Sint32 mnItemMenuGetItemQuantity(Sint32 memberId, Sint32 itemId)
 }
 
 // Copies the unit's items into the list items (32 entries), skipping empty slots and clearing the
-// rest. Returns how many there are. mode is not used.
-Sint32 mnItemMenuCollectItems(UNIT *unit, Uint16 *items, Sint32 mode)
+// rest. Returns how many there are.
+Sint32 mnItemMenuCollectItems(UNIT *unit, Uint16 *items, Sint32 unused)
 {
     Sint32 itemCount;
     Sint32 slotIndex;
@@ -1691,6 +1692,11 @@ Sint32 mnInventoryMakeRoom(Sint32 memberId)
     return result;
 }
 
+// The command grid's size: three commands to a row, two rows (ITEM_MENU_COMMAND counts them row
+// by row).
+#define ITEM_COMMAND_COLUMNS       3
+#define ITEM_COMMAND_ROWS          2
+
 // The item command cursor on the command grid's rows, 8 pixels apart from y 30, and in Japanese on
 // its columns, 40 pixels apart from x 86.
 #define ITEM_COMMAND_CURSOR_Y(row) ((row) * 8 + 30)
@@ -1706,7 +1712,7 @@ Sint32 mnItemMenuCommandCursorX(Sint32 column, Sint32 row)
 {
     if (column > 2 || row > 2 || column < 0 || row < 0)
         return 0;
-    return ItemMenuCommandColumnXTable[row * 3 + column];
+    return ItemMenuCommandColumnXTable[row * ITEM_COMMAND_COLUMNS + column];
 }
 
 // Returns the y of the item command cursor: its top row, or the row below for any other row.
@@ -1728,12 +1734,12 @@ Sint32 mnItemMenuCommandCursorY(Sint32 column, Sint32 row)
 #define ITEM_COMMAND_STATE_DISABLED  (-1)
 #define ITEM_COMMAND_STATE_AVAILABLE 1
 
-// The item command grid: Use, Equip and Details on the top row, Give, Remove and Drop below (grid
-// index = row * 3 + column, as ITEM_MENU_COMMAND counts them).
+// The item command grid: Use, Equip and Details on the top row, Give, Remove and Drop below.
+// Returns the ITEM_MENU_COMMAND chosen, or -1 for B.
 Sint32 mnItemMenuChooseCommand(void)
 {
     ITEM_MENU_STATE *menu;
-    Sint8            commandStates[6];
+    Sint8            commandStates[ITEM_COMMAND_COLUMNS * ITEM_COMMAND_ROWS];
     Sint32           column;
     Sint32           lastCommand;
     Sint32           row;
@@ -1805,9 +1811,9 @@ Sint32 mnItemMenuChooseCommand(void)
     }
     else
     {
-        column       = (Sint8)(lastCommand % 3);
-        row          = (Sint8)(lastCommand / 3);
-        commandIndex = row * 3 + column;
+        column       = (Sint8)(lastCommand % ITEM_COMMAND_COLUMNS);
+        row          = (Sint8)(lastCommand / ITEM_COMMAND_COLUMNS);
+        commandIndex = row * ITEM_COMMAND_COLUMNS + column;
     }
 #if LANGUAGE != LANGUAGE_JAPANESE
     cursorX = mnItemMenuCommandCursorX(column, row);
@@ -1824,14 +1830,14 @@ Sint32 mnItemMenuChooseCommand(void)
         if (redraw != 0)
         {
             redraw       = FALSE;
-            column       = (column + 3) % 3;
-            row          = (row + 2) % 2;
-            commandIndex = row * 3 + column;
+            column       = (column + ITEM_COMMAND_COLUMNS) % ITEM_COMMAND_COLUMNS;
+            row          = (row + ITEM_COMMAND_ROWS) % ITEM_COMMAND_ROWS;
+            commandIndex = row * ITEM_COMMAND_COLUMNS + column;
             mnEquipmentMenuStopCompatibilityIndicators();
             // Preview the item in the status panel for the command under the cursor: the bottom row
             // (Give, Remove, Drop) without it, Equip and Details with it, Use the party member's
             // status.
-            if (commandIndex > 2)
+            if (commandIndex >= ITEM_COMMAND_GIVE)
             {
                 menu->equipPreview = 1;
                 mnItemMenuDrawEquipPreview(
@@ -2214,8 +2220,8 @@ Sint32 mnItemMenuShowDetails(Sint32 inventoryEntry)
     }
 
     // The Japanese window, 13 tiles wide, leaves the command grid at tile 13 up, so flags 1 tells
-    // mnItemMenuChooseCommand not to draw it again; the international one, 30 wide, covers it, and
-    // the grid's tick is redrawn.
+    // mnItemMenuChooseCommand not to draw it again; the international one, 30 wide, covers it, so
+    // the grid's window border is drawn again here and the grid itself by mnItemMenuChooseCommand.
     {
         WINDOW_SPR *cursor = menu->cursor;
 #if LANGUAGE != LANGUAGE_JAPANESE
@@ -3153,7 +3159,7 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
                         menu->itemCount             = mnItemMenuCollectItems(
                             gmUnitGetStub(menu->sideMember[sideIndex]), menu->items, 0);
                     } while (menu->itemCount == 0);
-                    for (i = 0; i <= 3; i++)
+                    for (i = 0; i < 4; i++)
                     {
                         menu->memberY[i] = MENU_MEMBER_Y;
                     }
@@ -3191,6 +3197,8 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
 #undef ITEM_LIST_PAGE_ICONS_X
 #undef ITEM_LIST_NAME_X
 #undef SAVED_WINDOW_TILE_BYTES
+#undef ITEM_COMMAND_COLUMNS
+#undef ITEM_COMMAND_ROWS
 #undef ITEM_COMMAND_STATE_DISABLED
 #undef ITEM_COMMAND_STATE_AVAILABLE
 #undef TEXT_COLOR_DISABLED

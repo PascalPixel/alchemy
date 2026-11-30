@@ -271,7 +271,7 @@ void   mnItemMenuDrawMessage(Sint32 unused, Sint32 msg);
 void   mnHideEmptyEntryIcons(const Uint16 *items);
 Sint32 mnItemMenuCountItems(Sint32 memberId);
 Sint32 mnItemMenuGetItemQuantity(Sint32 memberId, Sint32 itemId);
-Sint32 mnItemMenuCollectItems(struct UNIT *unit, Uint16 *items, Sint32 mode);
+Sint32 mnItemMenuCollectItems(struct UNIT *unit, Uint16 *items, Sint32 unused);
 void   mnItemMenuDrawIcons(Uint16 *inventoryEntries, Sint32 iconStyle);
 void   mnItemMenuRefreshMember(Sint32 memberId, Sint32 mode);
 void   mnItemMenuNoOperation(void);
@@ -285,7 +285,7 @@ void   mnItemMenuDrawCommands(const Sint8 *commandStates, struct WINDOW *window)
 Sint32 mnItemClassifyUseMode(Sint32 memberId, Sint32 inventoryEntry);
 void   mnItemMenuTryBreak(void);
 Sint32 mnItemMenuOpenDetail(Sint32 itemIndex);
-Sint32 mnItemMenuShowDetails(Sint32 value);
+Sint32 mnItemMenuShowDetails(Sint32 inventoryEntry);
 void   mnItemMenuDrawStat(
       Sint32 statChange, Sint32 unused, struct WINDOW *window, Sint32 x, Sint32 y);
 void   mnItemMenuPlaceItemWindowBelowItemQuestion(void);

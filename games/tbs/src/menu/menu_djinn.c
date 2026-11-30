@@ -11,23 +11,26 @@
 // no list entry has.
 #define DJINN_ENTRY_NONE      (DJINN_ENTRY_ELEMENT | DJINN_ENTRY_INDEX)
 
-// List entry entry's Djinni as gmDjinnSetStub and the other Djinn routines take it: its party
+// The Djinni of a list entry as gmDjinnSetStub and the other Djinn routines take it: its party
 // member, element and number.
 #define DJINN_OF_ENTRY(entry) DJINN_MEMBER(entry), DJINN_ELEMENT(entry), DJINN_NUMBER(entry)
 
-// Whether list entry entry's Djinni can be set now, and whether it is set or can be: the Djinni the
-// list does not show in yellow as recovering.
+// Whether a list entry's Djinni can be set now, and whether it is set or can be: the Djinn the list
+// does not show in yellow as recovering.
 #define DJINN_CAN_SET(entry)  gmDjinnCanSetStub(DJINN_OF_ENTRY(entry))
 #define DJINN_NOT_RECOVERING(entry)                                                                \
     (DJINN_CAN_SET(entry) || gmDjinnIsSetStub(DJINN_OF_ENTRY(entry)))
 
-// Sets list entry entry's Djinni, taking it off its side's standby list, or puts it on standby, at
-// the end of that list.
+// Sets a list entry's Djinni, taking it off its side's standby and recovery list, or puts it on
+// standby, at the end of that list.
 #define DJINN_SET_ENTRY(entry)                                                                     \
     (gmDjinnSetStub(DJINN_OF_ENTRY(entry)), gmDjinnRecoveryRemoveStub(DJINN_OF_ENTRY(entry)))
 #define DJINN_PUT_ENTRY_ON_STANDBY(entry)                                                          \
     (gmDjinnPutOnStandbyStub(DJINN_OF_ENTRY(entry)),                                               \
      gmDjinnRecoveryAddStandbyStub(DJINN_OF_ENTRY(entry)))
+
+// mnDjinnListUnitEntries's element for every element's Djinn, each entry carrying its party member.
+#define DJINN_LIST_ALL_ELEMENTS   (-1)
 
 // The tile of BG character block 1 the backdrop's digits are copied to.
 #define DJINN_BACKDROP_DIGIT_TILE 128
@@ -273,7 +276,7 @@ Sint32 mnDjinnMenuRunScreen(void)
             case DJINN_STEP_RESERVED: break;
             case DJINN_STEP_SELECT_DJINN:
                 mnDjinnMenuPlacePartyFigures(0);
-                mnDjinnFiguresSetSlotPos(1, 0, MENU_FIGURE_HIDDEN_Y, 0);
+                mnDjinnFiguresSetSlotPos(DJINN_SELECT_ACTION, 0, MENU_FIGURE_HIDDEN_Y, 0);
                 result = mnDjinnMenuSelectDjinn(DJINN_SELECT_DJINNI);
                 step   = DJINN_STEP_SHOW_HELP;
                 if (result == DJINN_RESULT_HELP)
@@ -319,7 +322,8 @@ Sint32 mnDjinnMenuRunScreen(void)
                 mnDjinnMenuPlacePartyFigures(-8);
                 menu->member         = menu->members[menu->selectedColumn[0]];
                 menu->shownMember[0] = menu->members[menu->selectedColumn[0]];
-                mnDjinnFiguresSetSlotPos(0, DJINN_FIGURE_X(menu->selectedColumn[0]), 54, 0);
+                mnDjinnFiguresSetSlotPos(
+                    DJINN_SELECT_DJINNI, DJINN_FIGURE_X(menu->selectedColumn[0]), 54, 0);
                 result = mnDjinnMenuSelectDjinn(DJINN_SELECT_ACTION);
                 for (listIndex = 0; listIndex < menu->memberCount; listIndex++)
                     menu->memberY[listIndex] += 8;
@@ -656,7 +660,7 @@ Sint32 mnDjinnMenuBuildLists(void *table)
         entries = ((DJINN_LIST_TABLE *)table)->ids;
         do
         {
-            entryCount   = mnDjinnListUnitEntries(*entries, *members, -1);
+            entryCount   = mnDjinnListUnitEntries(*entries, *members, DJINN_LIST_ALL_ELEMENTS);
             memberCount  = menu->memberCount;
             memberIndex += 1;
             *counts      = entryCount;
@@ -691,8 +695,8 @@ void mnDjinnMenuDrawElementList(DJINN_LIST_TABLE *table)
     {
         do
         {
-            table->counts[listIndex] =
-                mnDjinnListUnitEntries(table->ids[listIndex], menu->members[listIndex], -1);
+            table->counts[listIndex] = mnDjinnListUnitEntries(
+                table->ids[listIndex], menu->members[listIndex], DJINN_LIST_ALL_ELEMENTS);
             listIndex++;
         } while (listIndex < menu->memberCount);
     }
@@ -1205,8 +1209,11 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 // "What will you do?"
                 mnTextDrawMessageAsTilesStub(MsgDjinnOwnerLabel + 2, menu->helpWindow, 0, 8);
             }
-            // The Djinni's figure, its element's: standing for one on standby or recovering,
-            // walking for one that is set.
+            // The Djinni's figure, one for each chooser (mode), in its element: standing for one
+            // on standby or recovering, walking for one that is set.
+            // XXX: a recovering Djinni's figure is placed with the last argument set, which marks
+            // its y to face west and also makes it negative; is it shown turned west, or off
+            // screen? A render of the Djinn menu with a Djinni in recovery would settle it.
             if (selectedRow == -1)
             {
                 mnDjinnFiguresSetSlotPos(mode, 0, MENU_FIGURE_HIDDEN_Y, 0);
@@ -1713,7 +1720,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
 
 // Lists party member memberId's Djinn into entriesOut as Djinn list entries, the set ones marked
 // DJINN_ENTRY_IS_SET: every element's with the party member in each (DJINN_ENTRY_MEMBER) for
-// element -1, else only that element's. Returns how many.
+// DJINN_LIST_ALL_ELEMENTS, else only that element's. Returns how many.
 Sint32 mnDjinnListUnitEntries(Uint16 *entriesOut, Sint32 memberId, Sint32 element)
 {
     UNIT  *unit  = gmUnitGetStub(memberId);
@@ -1722,7 +1729,7 @@ Sint32 mnDjinnListUnitEntries(Uint16 *entriesOut, Sint32 memberId, Sint32 elemen
     Sint32 djinnIndex;
     Sint32 encodedDjinn;
 
-    if (element == -1)
+    if (element == DJINN_LIST_ALL_ELEMENTS)
     {
         for (elementIndex = 0; elementIndex < DJINN_ELEMENTS; elementIndex++)
         {
@@ -1918,7 +1925,7 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
             unit->luck, 2, window, x * 8 + DJINN_PREVIEW_LUCK_X, DJINN_PREVIEW_STAT_Y(y, 5));
     }
 
-    // Only the temporary unit changes; the saved record is restored below.
+    // Make the change on the party member itself, to measure it; the copy puts them back below.
     switch (previewMode)
     {
         case DJINN_PREVIEW_ADD_AND_SET:
@@ -2093,6 +2100,7 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
 }
 
 #undef DJINN_ENTRY_NONE
+#undef DJINN_LIST_ALL_ELEMENTS
 #undef DJINN_BACKDROP_DIGIT_TILE
 #undef DJINN_BACKDROP_PALETTE
 #undef DJINN_DIM_PALETTE

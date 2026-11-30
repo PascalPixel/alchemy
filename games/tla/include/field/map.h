@@ -1,8 +1,7 @@
 #ifndef ALCHEMY_FIELD_MAP_H
 #define ALCHEMY_FIELD_MAP_H
 
-// The map's buffers in EWRAM and its shape table, the world map's blocks, and the map functions the
-// scenes call.
+// The map's shapes and tile sets, the World Map's blocks, and the map routines the scenes call.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -12,23 +11,25 @@
 
 struct ACTOR;
 
-// One block of the world map, an entry of WORLD_MAP_BLOCKS: the place it belongs to and its
+// One 32-pixel block of the World Map, an entry of WORLD_MAP_BLOCKS: its metatile behavior and its
 // terrain.
 typedef struct WORLD_MAP_BLOCK
 {
     Uint8 unused[2]; // no code names it
-    Uint8 place;     // METATILE_BEHAVIOR_WALL where the map has no block
-    Uint8 terrain;   // the terrain kind and flags (fdWorldMapGetBattleEnvironment)
+    // Its metatile behavior, which the World Map's step cues answer
+    // (fdWorldMapGetBlockMetatileBehavior); METATILE_BEHAVIOR_WALL where the map has no block.
+    Uint8 place;
+    Uint8 terrain; // the terrain kind and flags (fdWorldMapGetBattleEnvironment)
 } WORLD_MAP_BLOCK;
 
-// The world map's blocks, a row of 32 for each z, in the metatile tiles buffer (MetatileTiles)
-// while the world map is shown.
+// The World Map's blocks, a row of 32 for each z, in the metatile tiles buffer (MetatileTiles)
+// while the World Map is shown.
 typedef struct WORLD_MAP_BLOCKS
 {
     WORLD_MAP_BLOCK blocks[32 * 32];
 } WORLD_MAP_BLOCKS;
 
-// The world map area's four tile sets, decoded one after another into BgTileBuffer and copied to
+// The World Map area's four tile sets, decoded one after another into BgTileBuffer and copied to
 // the two halves of BG char blocks 2 and 3.
 #define WORLD_MAP_TILE_SET_BYTES 8192
 #define WORLD_MAP_TILE_SET(n)    (RamBgTileBuffer + (n) * WORLD_MAP_TILE_SET_BYTES)
@@ -52,7 +53,7 @@ void               fdWorldMapPreloadCurrentTileBlock(void);
 // waits out before it reloads an area's graphics.
 Sint32             fdScreenTransitionIsScanlineActiveStub(void);
 
-// The world map's row drawer, its Thumb entry and ARM code (draw_map.s), copied to RAM to run.
+// The World Map's row drawer, its Thumb entry and ARM code (draw_map.s), copied to RAM to run.
 extern const Uint8 fdRenderDrawMapCode[];
 // The size of fdRenderDrawMapCode (draw_map.s).
 extern Uint8       fdRenderDrawMapCodeSize[];

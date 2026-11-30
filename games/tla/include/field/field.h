@@ -1,7 +1,10 @@
 #ifndef ALCHEMY_FIELD_H
 #define ALCHEMY_FIELD_H
 
-// The field module's functions and tables other modules call, and the field Psynergy's reach.
+// The field engine's routines, tables and types that other files share: the actors and their
+// scripts, the sprites, the map grid and the World Map, entering and leaving a scene, field
+// Psynergy and its effects, the ropes and tightropes, and the other modules' routines the field
+// calls.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -65,7 +68,7 @@ Bool                fdActorIsTargetUnset(ACTOR *actor);
 void                fdActorTurnPairToFaceEachOther(ACTOR *first, ACTOR *second);
 void                fdActorUpdateBlink(ACTOR *actor);
 void                fdActorStartCameraStub(void *actor, void *effect);
-Sint32              fdActorPlaySoundInViewStub(ACTOR *interpreter, Sint32 value);
+Sint32              fdActorPlaySoundInViewStub(ACTOR *actor, Sint32 sound);
 void                fdActorSpawnWaterSplashStub(ACTOR *actor, Sint32 kind);
 void                fdActorSetSquareSprite(Uint32 objectId);
 Sint32              fdActorGetSpriteShape(Uint32 objectId);
@@ -82,7 +85,7 @@ extern const Uint8  ActorBlinkSpriteColors[4];
 typedef Sint32      (*SCRIPT_COMMAND_FN)();
 
 // The actor scripts the field starts: the idle script, the camera, and one for each way the leader
-// moves (the SC_ movement commands, which run until the mode changes).
+// moves, each looping on one of the leader's controls (SC_PLAYER and those after it).
 extern Uint16       ActorScriptIdleScript[];
 // A script that ends at once.
 extern const Sint32 ActorScriptEndScript[];
@@ -285,7 +288,7 @@ Sint32        fdRunStepCueOrExit(Sint32 value);
 Sint32        fdRunPushMetatile(Sint32 keys);
 Sint32        fdExamineMetatile(Sint32 id);
 Sint32        fdCheckConfiguredKeys(void);
-Sint32        fdPartyCheckShortcut(Uint32 packed_id);
+Sint32        fdPartyCheckShortcut(Uint32 shortcut);
 
 // A party member's unit as the field reads it: its gauges and its HP and PP.
 typedef struct FIELD_UNIT
@@ -381,21 +384,19 @@ typedef struct RISING_PARTICLE
         {
             // No code names it.
             Uint8  unusedAfterWords[4];
-            // OAM attributes 0 to 2.
-
-            // Screen pixels.
-            Uint16 y          : 8;
-            Uint16 attr0      : 2;
-            Uint16 objectMode : 2;
-            Uint16 attr0b     : 2;
-            Uint16 shape      : 2;
-            // Screen pixels.
-            Uint16 x          : 9;
-            Uint16 attr1      : 5;
-            Uint16 size       : 2;
-            Uint16 tile       : 10;
-            Uint16 priority   : 2;
-            Uint16 palette    : 4;
+            // OAM attributes 0 to 2, x and y in screen pixels.
+            Uint16 y           : 8;
+            Uint16 affine      : 2;
+            Uint16 objectMode  : 2;
+            Uint16 mosaic      : 1;
+            Uint16 fullColor   : 1;
+            Uint16 shape       : 2;
+            Uint16 x           : 9;
+            Uint16 affineIndex : 5;
+            Uint16 size        : 2;
+            Uint16 tile        : 10;
+            Uint16 priority    : 2;
+            Uint16 palette     : 4;
             // No code names it.
             Uint8  unusedAfterPalette[2];
         } attributes;
@@ -452,7 +453,7 @@ typedef struct LINE_SCROLL_STATE
 {
     BG_SCROLL rows[2][160][3]; // per page and scanline: BG3, BG2, BG1
     Uint8     page;            // the page the HBlank DMA shows; the other is built
-    Uint8     mode;            // set at the start; not read by name
+    Uint8     mode;            // LINE_SCROLL_ALL_LAYERS, or any other to wave BG3 alone
     Uint16    frame;           // ticks built so far, added to BG3's y for the wave's phase
     Uint8     unused[4];       // zeroed with the block; nothing reads or writes it
     FIXED     frequencyX;      // phase per tick and per BG3 row, 16.16 wave table entries
@@ -634,7 +635,7 @@ Sint32 btEffectBuildBlitterStub(
 
 // The game module's routines the field calls through their stubs: the party's members, their
 // Psynergy, and the Lure Cap's flag.
-Sint32 gmPartyAddMemberStub(Sint32 event_id);
+Sint32 gmPartyAddMemberStub(Sint32 unitId);
 void   gmPartyRemoveMemberStub(Sint32 owner);
 Sint32 gmUnitKnowsPsynergyStub(Sint32 group, Sint32 entry);
 void   gmFlagRefreshLureCapStub(void);
@@ -646,7 +647,7 @@ Sint32 mnWindowIsClosedStub(Sint32 window);
 void   mnAreaNameWindowHideStub(void);
 void   mnPortraitCloseWindowStub(Sint32 sprite);
 void   mnIconDrawItemStub(Sint32 item);
-Sint32 mnPartyShowJoinedMessageStub(Sint32 event_id, Sint32 value);
+Sint32 mnPartyShowJoinedMessageStub(Sint32 member, Sint32 value);
 Sint32 mnPartyShowPairJoinedMessageStub(Sint32 first, Sint32 second);
 void   mnDjinnShowJoinedMessageStub(Sint32 owner, Sint32 element, Sint32 djinni);
 

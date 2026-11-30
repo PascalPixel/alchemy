@@ -16,9 +16,7 @@ typedef struct FIELD_SPR
 {
     // The link to the next sprite queued at its depth (struct ANIMATION_SPR_PART's first word).
     struct SPR           *link;
-    // The image's OAM attributes 0 to 2.
-
-    // Screen pixels.
+    // The image's OAM attributes 0 to 2, x and y in screen pixels.
     Uint16                y           : 8;
     Uint16                affine      : 2;
     Uint16                objectMode  : 2;
@@ -26,7 +24,6 @@ typedef struct FIELD_SPR
     // 256 colours.
     Uint16                fullColor   : 1;
     Uint16                shape       : 2;
-    // Screen pixels.
     Uint16                x           : 9;
     Uint16                affineIndex : 5;
     Uint16                size        : 2;
@@ -46,13 +43,11 @@ typedef struct FIELD_SPR
     Uint8                 sunkRows         : 6;
     // 1/65536 turns.
     Uint16                rotation;
-    // Pixels; zero marks a free sprite.
+    // Its picture's size and its offset from its place, in pixels; a width of zero marks a free
+    // sprite.
     Uint8                 width;
-    // Pixels.
     Uint8                 height;
-    // Pixels.
     Sint8                 offsetX;
-    // Pixels.
     Sint8                 offsetY;
     // The animation number last selected, saved with the actor's snapshot.
     Uint8                 lastNo;

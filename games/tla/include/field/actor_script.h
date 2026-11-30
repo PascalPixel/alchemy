@@ -136,8 +136,8 @@ typedef enum ACTOR_SCRIPT_COMMAND
         SC_ADD(SW_SCALE_X, toFIXED(1) / 16), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(2),     \
         SC_ADD(SW_SCALE_X, toFIXED(1) / 16), SC_ADD(SW_SCALE_Y, -toFIXED(1) / 32), SC_WAIT(4)
 
-// The leader's controls, one a movement mode: each runs every tick until the mode changes. Walk or
-// run on the field by the direction pad.
+// The leader's controls: each moves the leader for one tick, and the leader's script loops on one
+// (ActorPlayerScript). Walk or run on the field by the direction pad.
 #define SC_PLAYER           SCRIPT_COMMAND_PLAYER
 // Walk on the World Map by the direction pad.
 #define SC_WORLD            SCRIPT_COMMAND_WORLD
@@ -229,7 +229,7 @@ typedef enum ACTOR_SCRIPT_VALUE
     SW_PAUSED            = 32, // ACTOR.paused: nonzero stops its motion and script
     SW_REPEAT            = 33, // ACTOR.repeatCount, SC_LOOP's count
     SW_WAIT              = 34, // ACTOR.wait, SC_WAIT's ticks left
-    // ACTOR.timer, the parameter an actor script reads.
+    // ACTOR.timer, the parameter the actor's script reads (a follow distance or an angle to face).
     SW_TIMER             = 35,
     // ACTOR.userValue, scene scratch: a script sets it for the scene code that reads or waits on
     // it.
@@ -240,9 +240,9 @@ typedef enum ACTOR_SCRIPT_VALUE
     // ACTOR.update, the function the motion update calls with the actor each tick before its
     // script; SC_SET(SW_HOOK, 0) stops it.
     SW_HOOK              = 38,
-    // ACTOR.sceneCount, scene code's own byte.
+    // ACTOR.sceneCount, a tick count scene code keeps for itself (a bobbing actor's).
     SW_SCENE_COUNTER     = 39,
-    // ACTOR.sceneByte, scene code's own byte.
+    // ACTOR.sceneByte, a byte scene code keeps for itself (a countdown, or a block's blocking).
     SW_SCENE_BYTE        = 40
 } ACTOR_SCRIPT_VALUE;
 

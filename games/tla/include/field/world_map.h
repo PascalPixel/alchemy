@@ -22,13 +22,14 @@ typedef enum WORLD_MAP_MARKER_KIND
     WORLD_MAP_MARKER_SHIP = 15
 } WORLD_MAP_MARKER_KIND;
 
-// A world map destination, keyed by its number (fdWorldMapMarkPlaceVisited sets
+// A World Map destination, keyed by its number (fdWorldMapMarkPlaceVisited sets
 // FLAG_PLACE_VISITED(place)); fdWorldMapPlacesGetTable returns them, ended by a place 0.
 typedef struct WORLD_MAP_PLACE
 {
     // The place's number: FLAG_PLACE_VISITED(place) marks it visited, and a zero ends the table.
     Uint8  place;
-    // Its markers: low nibble, high nibble on the map screen.
+    // Its markers on the map screen, a nibble each: the low one is shown, the high one only while
+    // MapScreenFirstListOnly is set (fdWorldMapPlaceGetMarker).
     Uint8  markers;
     // The actor the World Map places there (scWorldMapUpdatePlacedActors): its sprite, place in
     // pixels and facing, and the flag it is shown by (-1 always; bit 12 set: shown while the rest

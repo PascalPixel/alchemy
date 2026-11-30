@@ -202,10 +202,32 @@ enum
     STREAM_COLUMN            = 10,
     STREAM_ROW               = 19,
     // Where the stream at its other level is drawn, WATER_PANEL_SCROLL_Y below.
-    WATER_PANEL_ROW          = STREAM_ROW + 12
+    WATER_PANEL_ROW          = STREAM_ROW + 12,
+    // The notch in the cliff at the stream bed's north-east corner, metatile (24, 8): drained, a
+    // foothold 8 pixels below the ground north of it, where Isaac can stand. Raised water gives it
+    // the flat ground of the stream bed, 32 pixels below, as the metatile south of it has.
+    // Metatiles (24, 3) and (24, 4), in the cliff at the top of the map, keep the raised and
+    // drained ones.
+    // XXX: what the raised ground lets Isaac do there; a staged walk off the floating log beside
+    // it with the water raised would settle it, which the moment recorder could not stage (with
+    // the water raised it stands Isaac at a height of about 300 pixels, off the logs).
+    CLIFF_NOTCH_COLUMN       = 24,
+    CLIFF_NOTCH_ROW          = 8,
+    RAISED_CLIFF_NOTCH_ROW   = 3,
+    DRAINED_CLIFF_NOTCH_ROW  = 4
 };
 
 #define WATER_DISSOLVE_LINES 48
+
+// The stone dragon's head, metatiles (60, 10) and (60, 11) on map layer 2: it opens its jaws wide
+// as it breathes fire, drawn from column 73, and shuts them again after, from column 72.
+enum
+{
+    DRAGON_HEAD_COLUMN      = 60,
+    DRAGON_HEAD_ROW         = 10,
+    DRAGON_JAWS_OPEN_COLUMN = 73,
+    DRAGON_JAWS_SHUT_COLUMN = 72
+};
 
 // A damped particle loses a PARTICLE_DRAG-th of its speed across the ground each tick, and a
 // PARTICLE_DRAG_Y-th of its speed up or down.
@@ -486,8 +508,10 @@ static void scCrossboneIsleSteppingStonesSetMetatileAttributes(
 }
 
 // Lets the actor fall down the cliff south of it to the next ledge, then takes it out of play, to
-// the map's origin. Returns whether a ledge was found.
-static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Sint32 far)
+// the map's origin. Returns whether a ledge was found. The ledge holds a stand-in while the actor
+// falls: with pillarStandIn a capped pillar three metatiles down, else a crate two metatiles down.
+// Only the stacked pillars room calls it, always with a pillar.
+static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Bool pillarStandIn)
 {
     ACTOR *actor = fdActorGet(id);
     Sint32 found;
@@ -522,7 +546,7 @@ static Sint32 scCrossboneIsleSteppingStonesLowerActorToLedge(Sint32 id, Sint32 f
             x = FIELD_METATILE_CENTER(FIELD_METATILE(actor->x.fixed));
             // A black, see-through crate or capped pillar stands at the ledge until the actor has
             // stopped.
-            if (far == 0)
+            if (!pillarStandIn)
             {
                 row += 2;
                 z    = FIELD_METATILE_ORIGIN(row + FIELD_METATILE(actor->z.fixed)) + toFIXED(2);
@@ -964,7 +988,8 @@ static void scCrossboneIsleSteppingStonesFlipWaterSwitch(void)
         fdMapGridCopyMetatilesTo(65, 40, 16, 27, 2, 4);
         scCrossboneIsleSteppingStonesAnimateWaterLevel();
         scCrossboneIsleSteppingStonesFloatLogs();
-        fdMapGridCopyMetatileAttributes(24, 3, 1, 1, 24, 8);
+        fdMapGridCopyMetatileAttributes(
+            CLIFF_NOTCH_COLUMN, RAISED_CLIFF_NOTCH_ROW, 1, 1, CLIFF_NOTCH_COLUMN, CLIFF_NOTCH_ROW);
         gmFlagSet(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED);
     }
     else
@@ -987,7 +1012,8 @@ static void scCrossboneIsleSteppingStonesFlipWaterSwitch(void)
         scCrossboneIsleSteppingStonesStrandLog(ACTOR_FIRST_LOG + 5);
         scCrossboneIsleSteppingStonesStrandLog(ACTOR_FIRST_LOG + 6);
         scCrossboneIsleSteppingStonesStrandLog(ACTOR_FIRST_LOG + 7);
-        fdMapGridCopyMetatileAttributes(24, 4, 1, 1, 24, 8);
+        fdMapGridCopyMetatileAttributes(
+            CLIFF_NOTCH_COLUMN, DRAINED_CLIFF_NOTCH_ROW, 1, 1, CLIFF_NOTCH_COLUMN, CLIFF_NOTCH_ROW);
         gmFlagClear(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED);
     }
     fdScriptEnd();
@@ -1053,9 +1079,10 @@ static Sint32 scCrossboneIsleSteppingStonesSyncPriorityIfAhead(ACTOR *front, ACT
 // Isaac's layers. Otherwise a pillar just behind Isaac or another pillar is drawn no nearer than
 // it, and then the pillars just behind it no nearer than it in turn; a pillar whose top is below
 // Isaac's feet is walked over, drawn under him and not solid. A pillar none of this touches goes
-// back to the priority its place gives it. XXX: what the player would see without it; a recording
-// of Isaac walking round the stacked pillars, with this function and with it returning at once,
-// would settle it.
+// back to the priority its place gives it. XXX: what the player would see without it. A push of a
+// pillar looks the same frame for frame with it returning at once (render event --skip); a walk
+// behind a pillar and over a sunken one, with it and without it, would settle it, and the moment
+// recorder, which can walk there, cannot skip a function.
 static UNREAD_RESULT scCrossboneIsleSteppingStonesUpdateActorPriority(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -1220,7 +1247,7 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
             {
                 sySoundPlay(SE_STONE_GRIND);
                 actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-                scCrossboneIsleSteppingStonesLowerActorToLedge(id, 1);
+                scCrossboneIsleSteppingStonesLowerActorToLedge(id, TRUE);
                 actor->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
             }
             else if (fdMapGridGetMetatileBehaviorAt(2, actor->x.fixed, actor->z.fixed)
@@ -1528,7 +1555,8 @@ static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
         fdCameraMoveTo(312, CAMERA_KEEP, 184, 1);
         fdCameraWaitForMove();
         fdScriptWait(20);
-        fdMapGridCopyMetatilesTo(73, 10, 60, 10, 1, 2);
+        fdMapGridCopyMetatilesTo(
+            DRAGON_JAWS_OPEN_COLUMN, DRAGON_HEAD_ROW, DRAGON_HEAD_COLUMN, DRAGON_HEAD_ROW, 1, 2);
         fdScriptWait(20);
         // The third puddle freezes while the frozen second puddle melts.
         sySetTickEvent(scCrossboneIsleSteppingStonesSpawnDragonFire, EVENT_PASS_TICK);
@@ -1556,7 +1584,8 @@ static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
         }
         syCloseEvent(scCrossboneIsleSteppingStonesSpawnDragonFire);
         fdScriptWait(20);
-        fdMapGridCopyMetatilesTo(72, 10, 60, 10, 1, 2);
+        fdMapGridCopyMetatilesTo(
+            DRAGON_JAWS_SHUT_COLUMN, DRAGON_HEAD_ROW, DRAGON_HEAD_COLUMN, DRAGON_HEAD_ROW, 1, 2);
         fdScriptWait(20);
         fdScriptEnd();
     }
@@ -1775,7 +1804,12 @@ Sint32 scInit(void)
             fdMapGridCopyMetatilesTo(
                 KEPT_LAYER_2_COLUMN, RAISED_WATER_ROW, FLOODGATE_LAYER_2_COLUMN, 0, 32, 32);
             scCrossboneIsleSteppingStonesFloatLogs();
-            fdMapGridCopyMetatileAttributes(24, 3, 1, 1, 24, 8);
+            fdMapGridCopyMetatileAttributes(CLIFF_NOTCH_COLUMN,
+                                            RAISED_CLIFF_NOTCH_ROW,
+                                            1,
+                                            1,
+                                            CLIFF_NOTCH_COLUMN,
+                                            CLIFF_NOTCH_ROW);
         }
     }
     else if (MainRoutineStateWork.next == SCENE_CROSSBONE_ISLE_STACKED_PILLARS)

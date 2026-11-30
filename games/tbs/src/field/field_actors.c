@@ -1,4 +1,6 @@
-// Actors: creating and releasing them, dissolving sprites, starting scripts. Part of field.c.
+// The field's actors: the 64 slots and creating and releasing them, starting them on their scripts,
+// setting their sprites' animations and looks, and dissolving sprites pixel by pixel. Part of
+// field.c.
 
 #include "field_internal.h"
 
@@ -484,11 +486,11 @@ void fdActorStartCamera(ACTOR *actor, Sint32 watchedActorHandle)
 // soon as the script idles, and after the limit whether or not it has.
 void fdActorWaitForScriptEnd(void *rawActor)
 {
-    ACTOR *interpreter = rawActor;
+    ACTOR *actor = rawActor;
     Sint32 waitedTicks;
 
     waitedTicks = 0;
-    if (interpreter->script[interpreter->scriptCursor] != SC_END)
+    if (actor->script[actor->scriptCursor] != SC_END)
     {
         do
         {
@@ -496,7 +498,7 @@ void fdActorWaitForScriptEnd(void *rawActor)
             waitedTicks++;
             if (waitedTicks > 299)
                 break;
-        } while (interpreter->script[interpreter->scriptCursor] != SC_END);
+        } while (actor->script[actor->scriptCursor] != SC_END);
     }
 }
 
@@ -520,14 +522,14 @@ void fdActorSetBlendMode(ACTOR *actor, Uint32 mode)
     }
 }
 
-// Makes the fixed camera draw a one-sprite actor at its own scale instead of scaling it by
-// distance.
-void fdActorSetSpriteScale(ACTOR *actor, Uint32 fixedScale)
+// Sets whether the fixed camera draws a one-sprite actor at its own scale (nonzero) instead of
+// scaling it by distance.
+void fdActorSetSpriteScale(ACTOR *actor, Uint32 useOwnScale)
 {
     if (actor != 0 && actor->spriteStorageKind == ACTOR_SPRITE_ONE)
     {
         SPR *sprite         = actor->sprite;
-        sprite->useOwnScale = fixedScale;
+        sprite->useOwnScale = useOwnScale;
     }
 }
 
@@ -539,8 +541,10 @@ void fdActorSetSpriteColorMode(ACTOR *actor, Uint32 colorMode)
         fdSpriteSetAnimationColorModes(actor->sprite, colorMode);
 }
 
-// Suspends the actor camera updates, starts fading the palette back to normal and, a tick later,
-// shows the sprites with BG1-3 hidden, leaving BG0 unchanged.
+// Stops placing the actors' sprites each tick, starts fading the palette back to normal and, a tick
+// later, shows the sprites with BG1-3 hidden, leaving BG0 unchanged. Tolbi's ship deck calls it
+// before Ouranos's "Arrgh!" at each monster attack, and fdActorSystemResumeProjectionAndHideLayers
+// after.
 void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
     sySuspendEvent(fdActorSystemPlaceSprites);
@@ -552,7 +556,7 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
         (REG_DISPCNT & ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON)) | DISPCNT_OBJ_ON;
 }
 
-// Resumes the actor camera updates and hides BG1-3 and the sprites.
+// Places the actors' sprites each tick again, and hides BG1-3 and the sprites.
 void fdActorSystemResumeProjectionAndHideLayers(void)
 {
     syResumeEvent(fdActorSystemPlaceSprites);

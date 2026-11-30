@@ -101,3 +101,32 @@ FRAGMENT BattleEffectTransparentReverse(void)
         *canvas = pixel;
     canvas++;
 }
+
+FRAGMENT BattleEffectTransparent8Forward(void)
+{
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[0] = pixel;
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[1] = pixel;
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[2] = pixel;
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[3] = pixel;
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[4] = pixel;
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[5] = pixel;
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[6] = pixel;
+    pixel = *picture++;
+    if (pixel != 0)
+        canvas[7] = pixel;
+    canvas += 8;
+}

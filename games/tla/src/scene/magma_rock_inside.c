@@ -1461,6 +1461,7 @@ void scMagmaRockInsideDrainLava(void)
     fdScriptPlaySound(SE_BOOM);
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
+    // The gate lifts a metatile.
     rowAbove = row - 1;
     fdMapGridCopyMetatilesTo(srcX, row, srcX, rowAbove, 3, 4);
     if (flooded == 0)
@@ -1493,6 +1494,7 @@ void scMagmaRockInsideDrainLava(void)
                                    &options);
             }
             sySynch(3);
+            // The lava pours out under the gate, a longer fall every other row of embers.
             fdMapGridCopyMetatilesTo(75, 64, destX, destZ, 3, (row >> 1) + 1);
         }
         for (j = 0; j != BLEND_WEIGHT_MAX * 4; j++)
@@ -1501,6 +1503,7 @@ void scMagmaRockInsideDrainLava(void)
             REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
             sySynch(3);
         }
+        // The way under the gate, empty of lava.
         fdMapGridCopyMetatilesTo(78, 64, destX, destZ, 3, 5);
     }
     if (MainRoutineStateWork.next == SCENE_MAGMA_ROCK_INSIDE_ENTRANCE)
@@ -1509,6 +1512,7 @@ void scMagmaRockInsideDrainLava(void)
     fdScriptPlaySound(SE_BOOM);
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
+    // The gate drops shut.
     fdMapGridCopyMetatilesTo(72, 63, srcX, rowAbove, 3, 4);
     scFieldMapGridWaitForShakeToSettle();
     fdScriptPlaySound(SE_BUTTON_PRESS);

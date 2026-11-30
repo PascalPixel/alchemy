@@ -1,9 +1,10 @@
 #ifndef ALCHEMY_ASM_H
 #define ALCHEMY_ASM_H
 
-// Every piece of assembly the C holds, one macro to each instruction sequence and one for a local
-// kept in a register, each a fake match. The helpers that use them are ordinary inlines in their
-// own headers. No other file has an asm statement with anything in it.
+// Every piece of assembly the C holds, one macro to each instruction sequence, one for a local kept
+// in a register and one to each statement that emits nothing, each a fake match. The helpers that
+// use them are ordinary inlines in their own headers. No other file has an asm statement with
+// anything in it.
 //
 // They are one set, not a scattering: the system library is built to the shape of SGL, Sega's
 // engine for the Saturn, on the hardware GBATEK describes, and these are the few operations of it
@@ -174,7 +175,16 @@
                      : "r2", "r3", "r4", "ip", "lr", "cc", "memory");                              \
     (angle) = (Uint16)result
 
-// A statement that emits nothing
+// Statements that emit nothing
+
+// The statement in the starfield fall's backdrop loop: it emits nothing, but takes `input` in a
+// register, leaves `output` in one with no value set, and destroys r1 and r6, so what lives
+// across it is kept out of those two.
+#define ASM_CLOBBER_R1_R6(output, input)                                                           \
+    /* FAKEMATCH(barrier): an empty asm that reads input, sets output                              \
+     * and clobbers r1 and r6; as no asm, 192 of 1580 instructions                                 \
+     * differ in tla-en. */                                                                        \
+    __asm__("" : "=r"(output) : "r"(input) : "r1", "r6")
 
 // The statement that ends a sprite's set-up, a menu sprite's or a battle effect's: it emits
 // nothing, the compiler counts four bytes for it when it places the next literal pool, and nothing

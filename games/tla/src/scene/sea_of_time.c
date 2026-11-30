@@ -196,6 +196,13 @@ enum
     EXIT_BACK_NORTH          = 5
 };
 
+// The great sea's exit 3, back to its own start where the ship sails in from the world map.
+// Unused: no cue or script of the great sea requests it.
+enum
+{
+    EXIT_SWIRLS_TO_START = 3
+};
+
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_POSEIDON)
@@ -250,7 +257,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 void scSeaOfTimeCircleSwirl(void)
 {
     ACTOR  *actor = fdActorGetById(ACTOR_SHIP);
-    Sint32  turn[1];
+    FIXED   cosine;
     FIXED   center[3];
     Sint32 *pos;
     FIXED   sine;
@@ -277,18 +284,18 @@ void scSeaOfTimeCircleSwirl(void)
                 >> 8
             == METATILE_BEHAVIOR_SWIRL_COUNTERCLOCKWISE)
         {
-            turn[0] = scSeaOfTimeCos(-TRIG_TURN / 128);
-            sine    = sySin(-TRIG_TURN / 128);
+            cosine = scSeaOfTimeCos(-TRIG_TURN / 128);
+            sine   = sySin(-TRIG_TURN / 128);
         }
         else
         {
-            turn[0] = scSeaOfTimeCos(TRIG_TURN / 128);
-            sine    = sySin(TRIG_TURN / 128);
+            cosine = scSeaOfTimeCos(TRIG_TURN / 128);
+            sine   = sySin(TRIG_TURN / 128);
         }
         dx              = actor->x.fixed - center[0];
         dz              = actor->z.fixed - center[2];
-        x               = syMulFX(dx, turn[0]) - syMulFX(dz, sine);
-        z               = syMulFX(dx, sine) + syMulFX(dz, turn[0]);
+        x               = syMulFX(dx, cosine) - syMulFX(dz, sine);
+        z               = syMulFX(dx, sine) + syMulFX(dz, cosine);
         x              += center[0];
         z              += center[2];
         actor->x.fixed  = x;
@@ -309,7 +316,7 @@ void scSeaOfTimeRideCurrent(void)
     FIXED          center[3];
     FIXED          sides[4];
     EFFECT_OPTIONS spray;
-    Sint32         turn[1];
+    FIXED          turnCosine;
     Sint32        *pos;
     FIXED          dx;
     FIXED          dz;
@@ -380,20 +387,20 @@ void scSeaOfTimeRideCurrent(void)
             >> 8
         == METATILE_BEHAVIOR_SWIRL_COUNTERCLOCKWISE)
     {
-        turn[0]  = scSeaOfTimeCos(-TRIG_TURN / 128);
-        turnSine = sySin(-TRIG_TURN / 128);
+        turnCosine = scSeaOfTimeCos(-TRIG_TURN / 128);
+        turnSine   = sySin(-TRIG_TURN / 128);
     }
     else
     {
-        turn[0]  = scSeaOfTimeCos(TRIG_TURN / 128);
-        turnSine = sySin(TRIG_TURN / 128);
+        turnCosine = scSeaOfTimeCos(TRIG_TURN / 128);
+        turnSine   = sySin(TRIG_TURN / 128);
     }
     dx              = actor->x.fixed - center[0];
     dz              = actor->z.fixed - center[2];
-    x               = syMulFX(dx, turn[0]);
+    x               = syMulFX(dx, turnCosine);
     x              -= syMulFX(dz, turnSine);
     z               = syMulFX(dx, turnSine);
-    z              += syMulFX(dz, turn[0]);
+    z              += syMulFX(dz, turnCosine);
     x              += center[0];
     z              += center[2];
     actor->x.fixed  = x;
@@ -405,6 +412,8 @@ void scSeaOfTimeRideCurrent(void)
     phase          &= tick;
     if (phase == 0)
     {
+        // The rush of the current on two spray ticks in four, ticks 0 and 4 of each 16 (bit 1 of
+        // the mask is already clear on a spray tick).
         if ((tick & 10) == 0)
             fdScriptPlaySound(SE_CURRENT);
         spray.priority    = 2;
@@ -527,12 +536,14 @@ void scSeaOfTimeFollowChannel(void)
             phase        &= TickCount;
             if (phase == 0)
             {
+                // The current's rush, as over a swirl's ring.
                 if ((TickCount & 10) == 0)
                 {
                     sySoundPlay(SE_CURRENT);
                 }
                 // Spray as over a swirl's ring (scSeaOfTimeRideCurrent), but larger, from further
-                // out and thrown 4 pixels wide.
+                // out and thrown 4 pixels wide. Each routine writes its spray out: as one inline
+                // routine shared by the three, its frame and registers are not the ROM's.
                 spray.priority     = 2;
                 spray.palette      = SPRITE_COLOR_WHITE;
                 spray.startScaleX  = toFIXED(7) / 5;
@@ -893,7 +904,7 @@ void scSeaOfTimePushBackInRoughWater(void)
     {
         if ((TickCount & 3) == 0)
         {
-            // The same spray as on a channel (scSeaOfTimeFollowChannel).
+            // The same spray as on a channel (scSeaOfTimeFollowChannel), written out here too.
             spray.priority     = 2;
             spray.palette      = SPRITE_COLOR_WHITE;
             spray.startScaleX  = toFIXED(7) / 5;
@@ -1409,6 +1420,9 @@ void scSeaOfTimeOpen(void)
     FieldStateWork->raisedCue = RAISED_START_WAVES;
     fdScriptPlaySound(SE_SEA_OF_TIME_OPENS);
     fdScriptWait(40);
+    // The shower of water, as at Poseidon's rising (scSeaOfTimeFacePoseidon) but with smaller puffs
+    // in front and SE_SCATTER every 32 ticks. The shower's cadence stays spelled out in each: as
+    // one expression it moves bytes in both.
     for (i = 0; i != PUFF_SHOWER_TICKS; i++)
     {
         if (i % 32 == 0)
@@ -1627,7 +1641,8 @@ Uint32 SceneExits[] = {
                       SeaOfTimePoseidon,
                       SEA_OF_TIME_POSEIDON_FROM_SEA_OF_TIME_SWIRLS,
                       EXIT_FLAG_NONE),
-    SCENE_EXIT_UNLESS(3, SeaOfTimeSwirls, SEA_OF_TIME_SWIRLS_FROM_WORLD_MAP, EXIT_FLAG_NONE),
+    SCENE_EXIT_UNLESS(
+        EXIT_SWIRLS_TO_START, SeaOfTimeSwirls, SEA_OF_TIME_SWIRLS_FROM_WORLD_MAP, EXIT_FLAG_NONE),
     SCENE_EXIT_UNLESS(SEA_OF_TIME_SWIRLS_TO_LEMURIAN_SHIP_TILLER,
                       LemurianShipTiller,
                       LEMURIAN_SHIP_TILLER_FROM_SEA_OF_TIME_SWIRLS,

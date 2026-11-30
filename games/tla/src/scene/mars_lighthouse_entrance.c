@@ -215,18 +215,18 @@ enum
     CRACKED_ICE_NORTHWEST_FROM_NORTH = 6
 };
 
-// The Mars Star rooms' passages from their east hall to the south corridor and from that to the
-// middle room.
+// The Mars Star rooms' passages from their hall to the corridor south-west of it and from that to
+// the small room north of it, as mars_lighthouse_star_room.c names them.
 enum
 {
-    STAR_ROOM_EAST_TO_SOUTH = 1,
-    STAR_ROOM_SOUTH_TO_EAST,
-    STAR_ROOM_SOUTH_TO_MIDDLE,
-    STAR_ROOM_MIDDLE_TO_SOUTH,
-    STAR_ROOM_EAST_FROM_SOUTH = 1,
-    STAR_ROOM_SOUTH_FROM_EAST,
-    STAR_ROOM_SOUTH_FROM_MIDDLE,
-    STAR_ROOM_MIDDLE_FROM_SOUTH
+    STAR_ROOM_HALL_TO_CORRIDOR = 1,
+    STAR_ROOM_CORRIDOR_TO_HALL,
+    STAR_ROOM_CORRIDOR_TO_SMALL_ROOM,
+    STAR_ROOM_SMALL_ROOM_TO_CORRIDOR,
+    STAR_ROOM_HALL_FROM_CORRIDOR = 1,
+    STAR_ROOM_CORRIDOR_FROM_HALL,
+    STAR_ROOM_CORRIDOR_FROM_SMALL_ROOM,
+    STAR_ROOM_SMALL_ROOM_FROM_CORRIDOR
 };
 
 // The attribute bit that makes a floor metatile here a hole Felix drops through to the room below;
@@ -2592,10 +2592,10 @@ Uint32 SceneExits[] = {
                MarsLighthouseStarRoom,
                MARS_LIGHTHOUSE_STAR_ROOM_FROM_MARS_LIGHTHOUSE_CRACKED_ICE_NORTHWEST_B),
     SCENE_EXITS(MarsLighthouseStarRoom),
-    SCENE_EXIT(STAR_ROOM_EAST_TO_SOUTH, MarsLighthouseStarRoom, STAR_ROOM_SOUTH_FROM_EAST),
-    SCENE_EXIT(STAR_ROOM_SOUTH_TO_EAST, MarsLighthouseStarRoom, STAR_ROOM_EAST_FROM_SOUTH),
-    SCENE_EXIT(STAR_ROOM_SOUTH_TO_MIDDLE, MarsLighthouseStarRoom, STAR_ROOM_MIDDLE_FROM_SOUTH),
-    SCENE_EXIT(STAR_ROOM_MIDDLE_TO_SOUTH, MarsLighthouseStarRoom, STAR_ROOM_SOUTH_FROM_MIDDLE),
+    SCENE_EXIT(STAR_ROOM_HALL_TO_CORRIDOR, MarsLighthouseStarRoom, STAR_ROOM_CORRIDOR_FROM_HALL),
+    SCENE_EXIT(STAR_ROOM_CORRIDOR_TO_HALL, MarsLighthouseStarRoom, STAR_ROOM_HALL_FROM_CORRIDOR),
+    SCENE_EXIT(STAR_ROOM_CORRIDOR_TO_SMALL_ROOM, MarsLighthouseStarRoom, STAR_ROOM_SMALL_ROOM_FROM_CORRIDOR),
+    SCENE_EXIT(STAR_ROOM_SMALL_ROOM_TO_CORRIDOR, MarsLighthouseStarRoom, STAR_ROOM_CORRIDOR_FROM_SMALL_ROOM),
     SCENE_EXIT(MARS_LIGHTHOUSE_STAR_ROOM_TO_MARS_LIGHTHOUSE_CRACKED_ICE_SOUTHEAST,
                MarsLighthouseCrackedIce,
                MARS_LIGHTHOUSE_CRACKED_ICE_FROM_MARS_LIGHTHOUSE_STAR_ROOM_SOUTHEAST),

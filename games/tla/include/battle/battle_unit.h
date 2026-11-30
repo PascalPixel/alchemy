@@ -184,11 +184,11 @@ typedef enum ABILITY_EFFECT
     // Torch.
     ABILITY_EFFECT_HALVE_DEFENSE           = 35,
     // A chance of an ability's critical hit on every target, rolled by btActionRunBuild.
-    ABILITY_EFFECT_CRITICAL_A              = 36, // 1 in 64
-    ABILITY_EFFECT_CRITICAL_B              = 37, // 1 in 32
-    ABILITY_EFFECT_CRITICAL_C              = 38, // 1 in 16
-    ABILITY_EFFECT_CRITICAL_D              = 39, // 1 in 8
-    ABILITY_EFFECT_CRITICAL_E              = 40, // 1 in 4
+    ABILITY_EFFECT_CRITICAL_1_IN_64        = 36,
+    ABILITY_EFFECT_CRITICAL_1_IN_32        = 37,
+    ABILITY_EFFECT_CRITICAL_1_IN_16        = 38,
+    ABILITY_EFFECT_CRITICAL_1_IN_8         = 39,
+    ABILITY_EFFECT_CRITICAL_1_IN_4         = 40,
     // A chance of a double or triple blow, rolled by btActionRunBuild.
     ABILITY_EFFECT_DOUBLE_BLOW_RARE        = 41,
     // Double Fang, Twin Beaks.

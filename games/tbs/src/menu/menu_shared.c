@@ -113,7 +113,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
     menu       = MenuState;
     unit       = gmUnitGetStub(member);
     item       = unit->inventory[slot];
-    definition = gmItemGetDirectStub(item & INVENTORY_ITEM_ID_MASK);
+    definition = gmItemGetDefinitionStub(item & INVENTORY_ITEM_ID_MASK);
     if (!(mode & STATUS_PANEL_LOWER_ONLY))
         created = mnWindowUpdateOrCreate(
             &menu->statusWindow, 0, 5, 13, 12, WINDOW_KEEP_EXISTING | WINDOW_FLAG_INSTANT);
@@ -195,7 +195,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
         {
             UNIT *backup;
 
-            if (!gmItemCanUnitEquipDirectStub(member, item))
+            if (!gmItemCanUnitEquipStub(member, item))
             {
                 mnTextDrawMessageAsTilesStub(
                     MsgCannotEquip, window, STATUS_PANEL_CANNOT_EQUIP_X, 48);
@@ -511,11 +511,11 @@ WINDOW *mnCursorCreate(void *state)
 void mnCreatePartyFigures(
     void *parent, Sint32 originX, Sint32 originY, Sint32 spacing, Sint32 unused)
 {
-    Uint16             memberIds[14];
-    STAT_SCREEN_STATE *menu        = MenuState;
-    WINDOW            *window      = parent;
-    Sint32             memberCount = (Uint16)gmPartyListMembersStub(memberIds);
-    Sint32             i;
+    Uint16               memberIds[14];
+    STATUS_SCREEN_STATE *menu        = MenuState;
+    WINDOW              *window      = parent;
+    Sint32               memberCount = (Uint16)gmPartyListMembersStub(memberIds);
+    Sint32               i;
 
     menu->memberCount[0] = memberCount;
     // Create and position the figures before scheduling their updates.
@@ -552,11 +552,11 @@ void mnCreatePartyFigures(
 // Releases the party figures mnCreatePartyFigures created and stops their placement event.
 void mnReleasePartyFigures(void)
 {
-    Uint16             memberIds[14];
-    STAT_SCREEN_STATE *menu = MenuState;
-    Sint32             count;
-    SPR              **figures;
-    Sint32             i;
+    Uint16               memberIds[14];
+    STATUS_SCREEN_STATE *menu = MenuState;
+    Sint32               count;
+    SPR                **figures;
+    Sint32               i;
 
     count = (Uint16)gmPartyListMembersStub(memberIds);
     if (count != 0)
@@ -585,11 +585,11 @@ void mnReleasePartyFigures(void)
 // position and scale, through the field's projected placement.
 void mnPlacePartyFigures(void)
 {
-    STAT_SCREEN_STATE *menu = MenuState;
-    SPR_SCALE          scale;
-    SPR_PLACEMENT      pos;
-    Sint32             i;
-    Sint32             count;
+    STATUS_SCREEN_STATE *menu = MenuState;
+    SPR_SCALE            scale;
+    SPR_PLACEMENT        pos;
+    Sint32               i;
+    Sint32               count;
 
     count = (Uint16)gmPartyCountMembersStub();
     for (i = 0; i < count; i++)
@@ -895,7 +895,7 @@ Sint32 mnItemMenuSort(Uint16 *inventory, Sint32 mode)
             {
                 if (items[i] == 0)
                     continue;
-                item = gmItemGetDirectStub(items[i]);
+                item = gmItemGetDefinitionStub(items[i]);
                 if ((order[pass] & LIST_ORDER_TYPE_MASK) != item->type)
                     continue;
                 if ((order[pass] & LIST_ORDER_EQUIPPED) && (items[i] & INVENTORY_EQUIPPED) == 0)

@@ -87,14 +87,14 @@ typedef enum LOHO_METATILE_BEHAVIOR
 } LOHO_METATILE_BEHAVIOR;
 
 // Set once Lift has raised the boulder, this visit.
-#define FLAG_LOHO_BOULDER_LIFTED         FLAG_SCENE_TEMP_01
+#define FLAG_LOHO_BOULDER_LIFTED         FLAG_SCENE_TEMP(0x01)
 // The buried treasures dug up this visit: the Mythril Silver, the Golem Core behind the wall, and
 // the one under the boulder.
-#define FLAG_LOHO_MYTHRIL_SILVER_DUG     FLAG_AREA_TEMP_00
-#define FLAG_LOHO_WALL_GOLEM_CORE_DUG    FLAG_AREA_TEMP_01
-#define FLAG_LOHO_BOULDER_GOLEM_CORE_DUG FLAG_AREA_TEMP_02
+#define FLAG_LOHO_MYTHRIL_SILVER_DUG     FLAG_AREA_TEMP(0x00)
+#define FLAG_LOHO_WALL_GOLEM_CORE_DUG    FLAG_AREA_TEMP(0x01)
+#define FLAG_LOHO_BOULDER_GOLEM_CORE_DUG FLAG_AREA_TEMP(0x02)
 // The orange-haired woman has come up to her counter, so talking to her opens the shop or the inn.
-#define FLAG_LOHO_SHOPKEEPER_AT_COUNTER  FLAG_AREA_TEMP_20
+#define FLAG_LOHO_SHOPKEEPER_AT_COUNTER  FLAG_AREA_TEMP(0x20)
 
 // The houses' stairs, each an exit and the entrance beside it, in pairs: each leads to its
 // partner's entrance and back.
@@ -106,31 +106,31 @@ typedef enum LOHO_ROOMS_WAY
     WAY_HATCH_ROOM_STAIRS       // up to the house in the south west
 } LOHO_ROOMS_WAY;
 
-extern Sint32                      LohoShopkeeperToEastCounter[];
-extern Sint32                      LohoShopkeeperToSouthCounter[];
+extern Sint32       LohoShopkeeperToEastCounter[];
+extern Sint32       LohoShopkeeperToSouthCounter[];
 
-extern Sint32                      LohoVillagerReturns[];
+extern Sint32       LohoVillagerReturns[];
 
-void                               scLohoClimbDownLadder(void);
-extern SCENE_REGION                LohoRegions[];
-extern ACTOR_PLACE                 LohoTownPlacements[];
-extern ACTOR_PLACE                 LohoRoomsPlacements[];
-extern Sint32                      LohoFirstMinerGoesToWall[];
-extern Sint32                      LohoSecondMinerStepsUp[];
+void                scLohoClimbDownLadder(void);
+extern SCENE_REGION LohoRegions[];
+extern ACTOR_PLACE  LohoTownPlacements[];
+extern ACTOR_PLACE  LohoRoomsPlacements[];
+extern Sint32       LohoFirstMinerGoesToWall[];
+extern Sint32       LohoSecondMinerStepsUp[];
 
-extern Sint32                      LohoThirdMinerStepsUp[];
+extern Sint32       LohoThirdMinerStepsUp[];
 
-extern Sint32                      LohoFirstMinerWalksBack[];
-extern Sint32                      LohoFirstMinerFetchesCannon[];
-extern Sint32                      LohoFirstMinerReturns[];
-extern Sint32                      LohoCannonRises[];
-extern CUE                         LohoCues[];
-extern CUE                         LohoTownCues[];
-extern CUE                         LohoRoomsCues[];
-extern MAP_GRID_METATILE_ANIMATION LohoSanctumDoor;
-extern Sint32                      LohoVillagerPaces[];
+extern Sint32       LohoFirstMinerWalksBack[];
+extern Sint32       LohoFirstMinerFetchesCannon[];
+extern Sint32       LohoFirstMinerReturns[];
+extern Sint32       LohoCannonRises[];
+extern CUE          LohoCues[];
+extern CUE          LohoTownCues[];
+extern CUE          LohoRoomsCues[];
+extern MAP_EDIT     LohoSanctumDoor;
+extern Sint32       LohoVillagerPaces[];
 
-extern Uint16                      LohoDoorOpening[];
+extern Uint16       LohoDoorOpening[];
 
 // How long the blast throws sparks (EXPLOSION_SPARK_COUNT of them, scene/scene.h), in ticks.
 #define LOHO_BLAST_TICKS 120
@@ -1382,12 +1382,12 @@ CUE LohoRoomsCues[] = {
 // How the Sanctum's double door swings open, as three ticks of metatiles copied over the closed
 // door.
 Uint16 LohoDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(64, 50, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(64, 52, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(64, 54, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(64, 50, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(64, 52, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(64, 54, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 // clang-format on
 
 // The Sanctum's door opening, at its place on the map grid.
-MAP_GRID_METATILE_ANIMATION LohoSanctumDoor = {LohoDoorOpening, 79, 15};
+MAP_EDIT LohoSanctumDoor = {LohoDoorOpening, 79, 15};

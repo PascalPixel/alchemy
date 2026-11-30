@@ -41,7 +41,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
         effectState = FieldEffectStateWork;
     }
     effectState->ability       = abilityId;
-    effectState->fieldPsynergy = gmAbilityGetDirectStub(abilityId)->fieldPsynergy;
+    effectState->fieldPsynergy = gmAbilityGetDefinitionStub(abilityId)->fieldPsynergy;
     running                    = fieldState->psynergyActing;
     if (running != 0)
         return;
@@ -138,7 +138,7 @@ void fdPsynergyEnd(void)
     {
         effectSlot = &effectState->particles[i];
         if (effectSlot->active != 0)
-            fdEffectClearOwnedSlot(effectSlot);
+            fdParticleFree(effectSlot);
     }
 
     // While fdUsePsynergy resolves a field Psynergy (psynergyActing), a cleanup from inside it

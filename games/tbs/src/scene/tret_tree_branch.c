@@ -507,7 +507,7 @@ CUE TretTreeBranchCues[] = {
 // Unused: the two steps of a door opening, as Vale's doors have them
 // (ValePrologueSanctumDoorOpens). Nothing on the branch plays them.
 Uint16 TretTreeBranchUnusedMetatileSteps[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };

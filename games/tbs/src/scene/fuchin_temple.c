@@ -113,9 +113,9 @@ enum
 // Fuchin Temple's area temp flags last until the party enters another area.
 
 // The party refused Nyunpa's test, so talking to him offers it again.
-#define FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED     FLAG_AREA_TEMP_00
+#define FLAG_FUCHIN_TEMPLE_NYUNPA_TEST_DECLINED     FLAG_AREA_TEMP(0x00)
 // Feh's students saw the training tree fall, but not to Chi from the line.
-#define FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL FLAG_AREA_TEMP_01
+#define FLAG_FUCHIN_TEMPLE_FEH_SCHOOL_SAW_TREE_FALL FLAG_AREA_TEMP(0x01)
 
 // The placed actors outside Fuchin Temple (FuchinTempleGrounds), numbered in the order of
 // FuchinTempleGroundsActorPlacements.
@@ -206,7 +206,7 @@ static void scFuchinTempleAnimateRevealLesson(void);
 
 // The Psynergy Stone outside the temple has been taken. It refills once the party enters another
 // area.
-#define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP_50
+#define FLAG_FUCHIN_TEMPLE_PSYNERGY_STONE FLAG_AREA_TEMP(0x50)
 
 // A script step that takes the actor's shadow and other sprite flags away.
 static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *actor)
@@ -2788,7 +2788,7 @@ static void scFuchinTempleStartMindReadDemonstration(Sint32 caster, Sint32 targe
 static void scFuchinTempleFinishMindReadDemonstration(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_FINISH);
+    fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_END_MIND_READ);
     fdPsynergyStopCasterUpdate();
 }
 
@@ -2951,19 +2951,19 @@ Sint32 FuchinTempleHiddenSpriteScript[] = {
 // (scFuchinTempleEnterTemple), and the door Feh and Feizhi come out of in Master Feh's school,
 // opening and closing behind them.
 Uint16 FuchinTempleTempleDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(66, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEP(63, 46, 3, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 46, 3, 2, 5),
+    MAP_EDIT_STEP_ROW(63, 46, 3, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 FuchinTempleFehsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(62, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(64, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(64, 19, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 FuchinTempleFehsDoorCloses[] = {
-    MAPGRID_ANIMATION_STEP(62, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEP(60, 19, 2, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(62, 19, 2, 2, 5),
+    MAP_EDIT_STEP_ROW(60, 19, 2, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE FuchinTempleGroundsEntrances[] = {

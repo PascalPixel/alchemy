@@ -95,7 +95,7 @@ typedef enum COLLAPSE_ACTOR_ID
 } COLLAPSE_ACTOR_ID;
 
 // Saturos's group has started to leave, and the embers fall without their sound.
-#define FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING FLAG_SCENE_TEMP_46
+#define FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING FLAG_SCENE_TEMP(0x46)
 
 static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId);
 static void scSolSanctumEruptionThrowEruptionRing(void);

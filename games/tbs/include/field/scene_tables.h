@@ -433,7 +433,7 @@ typedef struct SCENE
 {
     // The overlay syOverlayLoad loads into OverlayArea.
     Sint16 resourceId;
-    // The area: entering a new one clears the FLAG_AREA_TEMP_xx flags and the step counters and
+    // The area: entering a new one clears the FLAG_AREA_TEMP(n) flags and the step counters and
     // moves Retreat's destination; FLAG_AREA_VISITED(area) marks it visited (gmArrive).
     Sint8  area;
     // An SCENE_TYPE, copied to MainRoutineStateWork.sceneType: SCENE_TYPE_TOWN for towns and their

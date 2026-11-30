@@ -150,7 +150,7 @@ typedef struct DJINN_MENU_STATE
     Uint16                selection[2];
     // Each side's chosen list entry.
     Uint16                pairEntries[2];
-    // The Status menu's portrait (STAT_SCREEN_STATE.statusCursor), hidden while its Djinn list
+    // The Status menu's portrait (STATUS_SCREEN_STATE.statusCursor), hidden while its Djinn list
     // shows.
     struct WINDOW_SPR    *secondCursor;
     // No view of the menu state names it.

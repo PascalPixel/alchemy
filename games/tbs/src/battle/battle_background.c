@@ -422,30 +422,20 @@ void btBackgroundFadeAlphaIn(void)
     }
 }
 
-// What btTransitionInitEntries treats as an array of these; syUnitMatrix writes over it as a
-// matrix.
-typedef struct BATTLE_TRANSITION_ENTRY
-{
-    Uint32 value;   // the first word, read before and after the identity is set
-    Uint32 sum;     // set to the first word's old value plus its new one
-    Uint32 rest[2]; // never read
-} BATTLE_TRANSITION_ENTRY;
-
 // Unused: lightens every layer by REG_BLDY.
 UNUSED void btBackgroundSetBlendControl(void)
 {
     REG_BLDCNT = BLDCNT_TGT1_ALL | BLDCNT_EFFECT_LIGHTEN;
 }
 
-// Unused: sets entries to the identity transform, then stores the first word's old value plus its
-// new one in the second.
-UNUSED void btTransitionInitEntries(BATTLE_TRANSITION_ENTRY *entries)
+// Unused: sets matrix to the unit matrix, then puts its old first element plus toFIXED(1) in its
+// second, where the unit matrix has 0.
+UNUSED void btMatrixSetUnit(MATRIX matrix)
 {
-    // XXX (no evidence): what the sum is for; nothing calls this in either game.
-    Uint32 prev = entries[0].value;
+    FIXED first = matrix[0];
 
-    syUnitMatrix((FIXED *)entries);
-    entries[0].sum = prev + entries[0].value;
+    syUnitMatrix(matrix);
+    matrix[1] = first + matrix[0];
 }
 
 // Unused: returns value divided by 16.

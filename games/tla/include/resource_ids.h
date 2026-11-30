@@ -822,8 +822,8 @@ extern char ResourceIdTretTreeRoomsBackdrop;
 #define RESOURCE_TRET_TREE_ROOMS_BACKDROP ((Sint32)&ResourceIdTretTreeRoomsBackdrop)
 // A wooden storeroom of crates, a barrel and a red chest, The Broken Seal's backdrop for Vault's
 // and Lalivero's rooms; here only the credits' slideshow shows it.
-extern char ResourceIdRoomsBackdrop;
-#define RESOURCE_ROOMS_BACKDROP ((Sint32)&ResourceIdRoomsBackdrop)
+extern char ResourceIdStoreroomBackdrop;
+#define RESOURCE_STOREROOM_BACKDROP ((Sint32)&ResourceIdStoreroomBackdrop)
 extern char ResourceIdAltinPeakBackdrop;
 #define RESOURCE_ALTIN_PEAK_BACKDROP ((Sint32)&ResourceIdAltinPeakBackdrop)
 extern char ResourceIdTolbiShipDeckBackdrop;

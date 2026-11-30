@@ -172,41 +172,39 @@ typedef enum LOBBY_RAISED_CUE
 
 // The attendant has asked the player to take part. Every LOBBY_PROMPT_REPEAT_TICKS calls of
 // scLinkLobbyPromptToParticipate clear it so she asks again.
-#define FLAG_LINK_LOBBY_ATTENDANT_ASKED      FLAG_SCENE_TEMP_00
+#define FLAG_LINK_LOBBY_ATTENDANT_ASKED      FLAG_SCENE_TEMP(0x00)
 // The linked partner has asked for a battle. Its signature matches and it stands asked or in the
 // circle.
-#define FLAG_LINK_LOBBY_PARTNER_ASKED        FLAG_SCENE_TEMP_01
+#define FLAG_LINK_LOBBY_PARTNER_ASKED        FLAG_SCENE_TEMP(0x01)
 // The player has applied for a battle ("Would you like to apply?").
-#define FLAG_LINK_LOBBY_PLAYER_APPLIED       FLAG_SCENE_TEMP_02
+#define FLAG_LINK_LOBBY_PLAYER_APPLIED       FLAG_SCENE_TEMP(0x02)
 // The party is on its way into the battle.
-#define FLAG_LINK_LOBBY_ENTERING_BATTLE      FLAG_SCENE_TEMP_03
+#define FLAG_LINK_LOBBY_ENTERING_BATTLE      FLAG_SCENE_TEMP(0x03)
 // ACTOR_PARTY_ORDER_VISITOR has given the linked finals' limit of three allies, so the next talk
 // explains how to change the party's order.
-#define FLAG_LINK_LOBBY_PARTY_ORDER_NEXT     FLAG_SCENE_TEMP_04
+#define FLAG_LINK_LOBBY_PARTY_ORDER_NEXT     FLAG_SCENE_TEMP(0x04)
 // The link was lost and the attendant has yet to say so.
-#define FLAG_LINK_LOBBY_LINK_LOST_UNREPORTED FLAG_SCENE_TEMP_05
+#define FLAG_LINK_LOBBY_LINK_LOST_UNREPORTED FLAG_SCENE_TEMP(0x05)
 // A visitor has spoken once this visit, so the rooting visitor goes on to "I'll be rooting..."
 // (scLinkLobbyTalkToVisitor).
-#define FLAG_LINK_LOBBY_VISITOR_SPOKE        FLAG_SCENE_TEMP_06
+#define FLAG_LINK_LOBBY_VISITOR_SPOKE        FLAG_SCENE_TEMP(0x06)
 // The first of eight flags, one per character from Isaac, each set while that character is in the
 // battle party (scInit).
-#define FLAG_LINK_LOBBY_IN_PARTY_FIRST       FLAG_SCENE_TEMP_F0
+#define FLAG_LINK_LOBBY_IN_PARTY_FIRST       FLAG_SCENE_TEMP(0xf0)
 // The attendant has explained the Battle Arena once. Talking to her again offers to apply.
-#define FLAG_LINK_LOBBY_ATTENDANT_EXPLAINED  FLAG_AREA_TEMP_00
+#define FLAG_LINK_LOBBY_ATTENDANT_EXPLAINED  FLAG_AREA_TEMP(0x00)
 // This console is the link's child (multiplayer id 1), which receives the parties first.
-#define FLAG_LINK_LOBBY_LINK_CHILD           FLAG_AREA_TEMP_02
+#define FLAG_LINK_LOBBY_LINK_CHILD           FLAG_AREA_TEMP(0x02)
 // The link is up. Both consoles were heard (LINK_STATUS_HEARD_BOTH).
-#define FLAG_LINK_LOBBY_LINK_UP              FLAG_AREA_TEMP_03
+#define FLAG_LINK_LOBBY_LINK_UP              FLAG_AREA_TEMP(0x03)
 // A linked battle has ended since the leader last walked south of z 224, so the party and the
 // visitors speak of it.
-#define FLAG_LINK_LOBBY_LINK_BATTLE_ENDED    FLAG_AREA_TEMP_04
+#define FLAG_LINK_LOBBY_LINK_BATTLE_ENDED    FLAG_AREA_TEMP(0x04)
 // The last linked battle was won.
-#define FLAG_LINK_LOBBY_LINK_BATTLE_WON      FLAG_AREA_TEMP_05
+#define FLAG_LINK_LOBBY_LINK_BATTLE_WON      FLAG_AREA_TEMP(0x05)
 // The byte of eight flags counting a monster series' victories, 0 to 2, towards a stronger monster.
-#define FLAG_LINK_LOBBY_MONSTER_VICTORIES    FLAG_AREA_TEMP_E8
-// Set by the battle when a linked battle broke off, so the lobby reports the link lost instead of a
-// win; the same bit as the lowest of FLAG_LINK_LOBBY_MONSTER_VICTORIES.
-#define FLAG_LINK_LOBBY_LINK_BROKE           FLAG_AREA_TEMP_E8
+// Its lowest bit is FLAG_LINK_BATTLE_BROKE.
+#define FLAG_LINK_LOBBY_MONSTER_VICTORIES    FLAG_AREA_TEMP(0xe8)
 
 // The highest level bonus a monster series reaches (FLAG_MONSTER_BATTLE_WINS, raised by every third
 // win in a row), which battle_formation.c adds to the next monster's level over the party's
@@ -1663,11 +1661,11 @@ Sint32 scInit(void)
         fdScriptWaitTransitionTicks();
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_SIGNATURE);
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
-        if (fdScriptGetFlag(FLAG_LINK_LOBBY_LINK_BROKE))
+        if (fdScriptGetFlag(FLAG_LINK_BATTLE_BROKE))
         {
             FIELD_STATE *state = RamHeapSlots->fieldState;
 
-            fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BROKE);
+            fdScriptClearFlag(FLAG_LINK_BATTLE_BROKE);
             state->raisedCue = LOBBY_CUE_DISCONNECTED;
             fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BATTLE_ENDED);
             sySynch(20);
@@ -1736,7 +1734,7 @@ Sint32 scInit(void)
         || !fdScriptGetFlag(FLAG_MONSTER_BATTLE))
     {
         gmPartyRestoreHpPp(1);
-        btDjinnRecoveryCountDownTwenty();
+        btDjinnRecoverAll();
     }
     return 0;
 }

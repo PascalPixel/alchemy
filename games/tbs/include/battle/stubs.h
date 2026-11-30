@@ -38,7 +38,7 @@ void                  btPlaybackStartStub(Sint32 sound);
 Sint32 btGraphicsScaleRGB555ClampedStub(Uint16 *src, Uint16 *dest, Sint32 scale, Sint32 count);
 Sint32 btDjinnRecoveryCountDownStub(void);
 Sint32 btObjectGetPaletteStub(Sint32 id);
-Sint32 btDjinnRecoveryCountDownTwentyStub(void);
+Sint32 btDjinnRecoverAllStub(void);
 Sint32 btDebugParamSetLoadStub(Sint32 set);
 void   btObjectPutStub(void);
 UNREAD_RESULT btMessageWaitForAdvanceAtStub(Sint32 x, Sint32 y);

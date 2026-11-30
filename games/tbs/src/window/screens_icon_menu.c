@@ -482,7 +482,7 @@ typedef enum FILE_ACTION_ROW
 // The File Screen's row of icons, from the save summaries: New Game, Continue, Copy and Erase for
 // one or two files (starting on Continue); no New Game or Copy with three; with every file cleared
 // no Continue, and only Erase with three such files; then Battle and Send when they are enabled.
-// Returns the action chosen (SAVE_ACTION) by its position. With no files it returns 0 at once, and
+// Returns the action chosen (FILE_ACTION) by its position. With no files it returns 0 at once, and
 // -1 when cancelled or the backup memory cannot be read.
 Sint32 mnFileListSelectAction(void)
 {
@@ -543,7 +543,7 @@ Sint32 mnFileListSelectAction(void)
     mnIconMenuCenter(ICON_MENU_BOTTOM_ROW, FILE_SCREEN_ICON_ROW_WIDTH, 0);
     result = mnIconMenuRun(init);
     mnIconMenuClose();
-    // With Send shown but not Battle, Send's place maps to SAVE_ACTION_BATTLE:
+    // With Send shown but not Battle, Send's place maps to FILE_ACTION_BATTLE:
     // FileListActionByPosition lists Battle before Send in every row.
     if (result >= 0)
     {

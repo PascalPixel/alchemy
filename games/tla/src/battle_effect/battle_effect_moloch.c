@@ -68,8 +68,8 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
     btGraphicsLoadGreyRamp();
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     {
-        POINT2_D focus;
-        Sint32   tick;
+        VECTOR2 focus;
+        Sint32  tick;
 
         focus.x = toFIXED(128);
         focus.y = toFIXED(64);

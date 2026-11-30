@@ -16,25 +16,25 @@
 #include "scene/pushed_actor.h"
 
 // Set once Burst has broken the pillar in the entrance.
-#define FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST     FLAG_AREA_TEMP_00
+#define FLAG_YAMPI_DESERT_CAVE_ENTRANCE_PILLAR_BURST     FLAG_AREA_TEMP(0x00)
 // Set once Burst has broken the pillar in Crystal's room.
-#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST FLAG_AREA_TEMP_01
+#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_ROOM_PILLAR_BURST FLAG_AREA_TEMP(0x01)
 // Set once Scoop has dug up the Mythril Silver in Valukar's room.
-#define FLAG_YAMPI_DESERT_CAVE_MYTHRIL_SILVER_DUG_UP     FLAG_AREA_TEMP_02
+#define FLAG_YAMPI_DESERT_CAVE_MYTHRIL_SILVER_DUG_UP     FLAG_AREA_TEMP(0x02)
 // Set as Move leaves each pillar where it opens the way: Valukar's room's, and Crystal's room's
 // west and east pillars.
-#define FLAG_YAMPI_DESERT_CAVE_GUARDIAN_PILLAR_MOVED     FLAG_AREA_TEMP_03
-#define FLAG_YAMPI_DESERT_CAVE_WEST_PILLAR_MOVED         FLAG_AREA_TEMP_04
-#define FLAG_YAMPI_DESERT_CAVE_EAST_PILLAR_MOVED         FLAG_AREA_TEMP_05
+#define FLAG_YAMPI_DESERT_CAVE_GUARDIAN_PILLAR_MOVED     FLAG_AREA_TEMP(0x03)
+#define FLAG_YAMPI_DESERT_CAVE_WEST_PILLAR_MOVED         FLAG_AREA_TEMP(0x04)
+#define FLAG_YAMPI_DESERT_CAVE_EAST_PILLAR_MOVED         FLAG_AREA_TEMP(0x05)
 // Set once Pound has sunk the stake in Crystal's room.
-#define FLAG_YAMPI_DESERT_CAVE_STAKE_POUNDED             FLAG_SCENE_TEMP_06
+#define FLAG_YAMPI_DESERT_CAVE_STAKE_POUNDED             FLAG_SCENE_TEMP(0x06)
 // Set while the sand ripple runs, the Djinni Crystal racing under it.
-#define FLAG_YAMPI_DESERT_CAVE_RIPPLE_RUNNING            FLAG_SCENE_TEMP_70
+#define FLAG_YAMPI_DESERT_CAVE_RIPPLE_RUNNING            FLAG_SCENE_TEMP(0x70)
 // Set once Scoop has dug Crystal out of the sand.
-#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_DUG_UP            FLAG_SCENE_TEMP_71
-// The ripple's step count, the byte of flags from FLAG_SCENE_TEMP_78: each RIPPLE_STEPS_PER_POINT
-// steps it moves on one point of YampiDesertCaveRipplePath.
-#define FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP          FLAG_SCENE_TEMP_78
+#define FLAG_YAMPI_DESERT_CAVE_CRYSTAL_DUG_UP            FLAG_SCENE_TEMP(0x71)
+// The ripple's step count, the byte of flags from FLAG_SCENE_TEMP(0x78): each
+// RIPPLE_STEPS_PER_POINT steps it moves on one point of YampiDesertCaveRipplePath.
+#define FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP          FLAG_SCENE_TEMP(0x78)
 // The steps the ripple takes at each point of its path.
 #define RIPPLE_STEPS_PER_POINT                           32
 

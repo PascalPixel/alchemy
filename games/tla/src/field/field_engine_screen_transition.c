@@ -150,7 +150,7 @@ void fdScreenTransitionUpdateScanlineTable(void)
                 value = TRANSITION_OPEN - (value & (TRANSITION_OPEN - 1));
             else
                 value &= TRANSITION_OPEN - 1;
-            value = ScreenTransitionNoiseWidths[value];
+            value = ScreenTransitionBarWidths[value];
             for (i = 0; i < DISPLAY_HEIGHT; i++)
             {
                 leftEdge         = (syRandom() * (DISPLAY_WIDTH + 1 - value)) >> 16;

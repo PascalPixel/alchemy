@@ -36,7 +36,7 @@ void          fdScriptEndAllLastingPsynergyStub(void);
 // the Speech option off.
 Sint32        fdSpeakerGetVoiceStub(Uint16 id);
 // Frees a field effect sprite and its sprite, clearing it to zero.
-void          fdEffectClearOwnedSlotStub(struct FIELD_PARTICLE *effect);
+void          fdParticleFreeStub(struct FIELD_PARTICLE *effect);
 // Returns the battle background chosen for the current scene.
 Sint32        fdBattleBackgroundGetSelectedStub(void);
 

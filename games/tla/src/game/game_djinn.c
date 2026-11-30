@@ -319,7 +319,7 @@ void gmDjinnSetAllForParty(void)
     Sint32 element;
     Sint32 djinn;
 
-    btDjinnRecoveryCountDownTwentyStub();
+    btDjinnRecoverAllStub();
     for (i = 0; i < count; i++)
     {
         for (element = 0; element < ELEMENT_COUNT; element++)

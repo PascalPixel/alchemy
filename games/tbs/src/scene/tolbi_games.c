@@ -62,7 +62,7 @@ extern const Uint8          TolbiSpringObstacleStartZ[];
 extern const Uint16         TolbiSpringObstacleStartHeadings[];
 
 // The spring's water has sunk and faded away this visit.
-#define FLAG_TOLBI_SPRING_DRAINED FLAG_SCENE_TEMP_00
+#define FLAG_TOLBI_SPRING_DRAINED FLAG_SCENE_TEMP(0x00)
 
 // The party's coins as Lucky Dice starts, kept in SceneLocalState so the attendant can tell the
 // change when the party comes back.

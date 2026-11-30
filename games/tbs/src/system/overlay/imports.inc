@@ -152,14 +152,14 @@
 	stub gmDjinnGetRecoveryTable
 	stub gmUnitGet
 	stub gmUnitCalculate
-	stub gmItemGetDirect
+	stub gmItemGetDefinition
 	stub gmInventoryAddItem
 	stub gmPartyInventoryAdd
 	stub gmInventoryFind
 	stub gmPartyInventoryFindMember
 	stub gmPartyInventoryRemove
 	stub gmInventoryEquip
-	stub gmAbilityGetDirect
+	stub gmAbilityGetDefinition
 	stub gmMainRoutineStateInitDefaults
 	stub gmFlagGet
 	stub gmFlagSet
@@ -310,7 +310,7 @@
 	stub fdParticleSetAnimation
 	stub fdParticleSetCallback
 	stub fdParticleInit
-	stub fdEffectClearOwnedSlot
+	stub fdParticleFree
 	stub fdCameraWorldToScreen
 	stub fdPartyClearUnusableShortcuts
 	stub fdEffectInitSlots
@@ -342,7 +342,7 @@
 	stub mnSoundWaitForJingle
 	stub mnInnPlaySleep
 @ Battle module (battle/stubs.s)
-	stub btDjinnRecoveryCountDownTwenty
+	stub btDjinnRecoverAll
 	stub btDebugParamSetLoad
 @ Credits module (menu/credits_stubs.s)
 	stub syImportCreditsRun, mnCreditsRunStub

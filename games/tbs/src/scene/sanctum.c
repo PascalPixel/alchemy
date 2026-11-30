@@ -84,10 +84,10 @@ typedef enum SANCTUM_METATILE_BEHAVIOR
 
 // After the quest is refused, the Great Healer has warned Isaac at the door that stepping outside
 // the village is final.
-#define FLAG_SANCTUM_WARNED_BEFORE_LEAVING FLAG_SCENE_TEMP_00
+#define FLAG_SANCTUM_WARNED_BEFORE_LEAVING FLAG_SCENE_TEMP(0x00)
 // The party is starting again from the Great Healer after refusing the quest, so the account of Sol
 // Sanctum is skipped.
-#define FLAG_SANCTUM_QUEST_RESTARTED       FLAG_SCENE_TEMP_01
+#define FLAG_SANCTUM_QUEST_RESTARTED       FLAG_SCENE_TEMP(0x01)
 
 // The placed actors, numbering the rows of the table scGetActorPlacements returns for the entrance.
 //

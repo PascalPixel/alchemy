@@ -71,7 +71,7 @@ Sint32 mnPsynergyMenuRun(void)
         FIELD_STATE *target = FieldStateWork;
         Uint16       request;
         // The action looked up here is not used.
-        gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK & menu->sideAction[0]);
+        gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->sideAction[0]);
         request          = psynergy | (member << PSYNERGY_SHORTCUT_MEMBER_SHIFT);
         target->psynergy = request;
     }
@@ -261,7 +261,8 @@ Sint32 mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outActi
                 }
                 if (useResult != -1)
                 {
-                    action = gmAbilityGetDirectStub(menu->sideAction[0] & PSYNERGY_ABILITY_MASK);
+                    action =
+                        gmAbilityGetDefinitionStub(menu->sideAction[0] & PSYNERGY_ABILITY_MASK);
                     gmUnitAddPpStub(menu->memberIds[0], -action->ppCost);
                 }
                 gmUnitCalculateStub(menu->memberIds[0]);
@@ -321,8 +322,8 @@ Sint32 mnPsynergyMenuClassifySelectedPsynergy(void)
     ABILITY_DEFINITION *action;
     Sint32              classification;
 
-    action = gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK
-                                    & ((PSYNERGY_MENU_STATE *)MenuState)->sideAction[0]);
+    action = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK
+                                        & ((PSYNERGY_MENU_STATE *)MenuState)->sideAction[0]);
     if (fdHasPsynergyCueStub(action->fieldPsynergy) != 0)
     {
         return ITEM_USE_MODE_FROM_FIELD;
@@ -353,12 +354,12 @@ Sint32 mnPsynergyMenuSelectPartySlot(Sint32 partySlot)
     Uint16              *actions;
     Sint32               result;
 
-    result                     = 0;
-    icon                       = menu->sideIcon[partySlot];
-    icon->motion               = ICON_SHOWN;
-    icon->animationStep        = result;
-    menu->cursorIcon->motion   = ICON_HIDDEN;
-    menu->tabCounts[partySlot] = menu->memberCount;
+    result                           = 0;
+    icon                             = menu->sideIcon[partySlot];
+    icon->motion                     = ICON_SHOWN;
+    icon->animationStep              = result;
+    menu->cursorIcon->motion         = ICON_HIDDEN;
+    menu->sideMemberCount[partySlot] = menu->memberCount;
 
     if (memberIndex == -1)
     {
@@ -398,7 +399,7 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *memberIds, Uint16 *unused)
 
     menu        = MenuState;
     selection   = menu->tabIndex[0];
-    memberCount = menu->tabCounts[0];
+    memberCount = menu->sideMemberCount[0];
     redraw      = TRUE;
     result      = 0;
     shown       = FALSE;
@@ -425,9 +426,9 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *memberIds, Uint16 *unused)
             mnPsynergyMenuDrawShortcuts(menu->shortcutWindow, memberIds[selection]);
             mnReloadMemberPortrait(menu, memberIds[selection]);
             for (i = 0; i < 4; i++)
-                menu->rowPositions[i] = MENU_MEMBER_Y;
+                menu->memberY[i] = MENU_MEMBER_Y;
             // Raise the chosen party member.
-            menu->rowPositions[selection] = MENU_MEMBER_RAISED_Y;
+            menu->memberY[selection] = MENU_MEMBER_RAISED_Y;
             if (!gmFlagGetStub(FLAG_MENU_INFO_KEPT) && !shown)
             {
                 mnWindowSpriteClearListStub((void *)menu->infoWindow);
@@ -930,8 +931,8 @@ Sint32 mnPsynergyMenuCollectActions(UNIT *unit, Uint16 *actions, Sint32 mode)
         {
             if (unit->psynergy[slotIndex].encodedAction != 0)
             {
-                if (gmAbilityGetDirectStub(unit->psynergy[slotIndex].encodedAction
-                                           & PSYNERGY_ABILITY_MASK)
+                if (gmAbilityGetDefinitionStub(unit->psynergy[slotIndex].encodedAction
+                                               & PSYNERGY_ABILITY_MASK)
                         ->fieldPsynergy
                     != 0)
                 {
@@ -949,7 +950,7 @@ Sint32 mnPsynergyMenuCollectActions(UNIT *unit, Uint16 *actions, Sint32 mode)
             {
                 if (unit->psynergy[slotIndex].encodedAction != 0)
                 {
-                    ABILITY_DEFINITION *ability = gmAbilityGetDirectStub(
+                    ABILITY_DEFINITION *ability = gmAbilityGetDefinitionStub(
                         unit->psynergy[slotIndex].encodedAction & PSYNERGY_ABILITY_MASK);
 
                     if (passIndex == 0
@@ -1046,12 +1047,12 @@ Sint32 mnPsynergyMenuShowSelectedRow(WINDOW *window, Sint32 *memberState, PAGED_
     }
     else
     {
-        // BUG: clears FLAG_SCENE_TEMP_FF instead of FLAG_MENU_INFO_KEPT, so a kept message keeps
+        // BUG: clears FLAG_SCENE_TEMP(0xff) instead of FLAG_MENU_INFO_KEPT, so a kept message keeps
         // the descriptions away until another screen clears it.
 #if FIX_KEPT_MESSAGE_FLAG_CLEAR
         gmFlagClearStub(FLAG_MENU_INFO_KEPT);
 #else
-        gmFlagClearStub(FLAG_SCENE_TEMP_FF);
+        gmFlagClearStub(FLAG_SCENE_TEMP(0xff));
 #endif
     }
 
@@ -1128,7 +1129,7 @@ Sint32 mnPsynergyMenuDrawPage(WINDOW *window, Sint32 unused, const PAGED_LIST *p
         do
         {
             member  = gmUnitGetStub(menu->memberIds[0]);
-            ability = gmAbilityGetDirectStub(PSYNERGY_ABILITY_MASK & menu->psynergies[cursor]);
+            ability = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_MASK & menu->psynergies[cursor]);
 
             if (ability->ppCost > member->pp)
             {
@@ -1241,7 +1242,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                 }
                 for (i = 0; i < menu->memberCount; i++)
                 {
-                    fdSpriteStartAnimationStub(menu->tabSprites[i], ANIM_STAND);
+                    fdSpriteStartAnimationStub(menu->memberSprites[i], ANIM_STAND);
                 }
             }
 
@@ -1276,8 +1277,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
             {
                 if ((PerPush & KEY_SELECT) != 0 && shortcutHelp == 0)
                 {
-                    ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                     & PSYNERGY_ABILITY_MASK);
+                    ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                         & PSYNERGY_ABILITY_MASK);
                     if (ability->fieldPsynergy == 0)
                     {
                         sySoundPlayStub(SE_MENU_ERROR);
@@ -1319,8 +1320,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                         sySoundPlayStub(SE_MENU_ERROR);
                         continue;
                     }
-                    ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                     & PSYNERGY_ABILITY_MASK);
+                    ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                         & PSYNERGY_ABILITY_MASK);
                     if (ability->ppCost > memberUnit->pp)
                     {
                         sySoundPlayStub(SE_MENU_ERROR);
@@ -1371,9 +1372,9 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                 menu->tabIndex[sideIndex] = member;
                 for (i = 0; i < 4; i++)
                 {
-                    menu->rowPositions[i] = MENU_MEMBER_Y;
+                    menu->memberY[i] = MENU_MEMBER_Y;
                 }
-                menu->rowPositions[member] = MENU_MEMBER_RAISED_Y;
+                menu->memberY[member] = MENU_MEMBER_RAISED_Y;
                 mnStatusPanelDraw(
                     menu->statusWindow, menu->memberTable[member], 0, STATUS_PANEL_EXPERIENCE);
                 mnReloadMemberPortrait(menu, menu->memberTable[member]);
@@ -1383,8 +1384,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
             // Select + L or R: make the field Psynergy that shortcut.
             if ((PerPush & KEY_L) != 0 && (PerData & KEY_SELECT) != 0)
             {
-                ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                 & PSYNERGY_ABILITY_MASK);
+                ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
                     sySoundPlayStub(SE_MENU_ERROR);
@@ -1407,8 +1408,8 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
 
             if ((PerPush & KEY_R) != 0 && (PerData & KEY_SELECT) != 0)
             {
-                ability = gmAbilityGetDirectStub(menu->psynergies[state.selectedIndex]
-                                                 & PSYNERGY_ABILITY_MASK);
+                ability = gmAbilityGetDefinitionStub(menu->psynergies[state.selectedIndex]
+                                                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
                     sySoundPlayStub(SE_MENU_ERROR);
@@ -1452,7 +1453,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
 // both in the field and in battle.
 Bool mnPsynergyMenuIsActionRestricted(Sint32 actionEntry)
 {
-    ABILITY_DEFINITION *action = gmAbilityGetDirectStub(PSYNERGY_ABILITY_OF(actionEntry));
+    ABILITY_DEFINITION *action = gmAbilityGetDefinitionStub(PSYNERGY_ABILITY_OF(actionEntry));
 
     if (action->fieldPsynergy != 0
         || (action->flags & (ABILITY_USABLE_IN_FIELD | ABILITY_USABLE_IN_BATTLE))

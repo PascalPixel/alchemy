@@ -42,17 +42,17 @@ Sint32 fdActorStartIdle();
 #define FLAG_GABOMBA_CHARGES_REACHED_APART 0x9eb
 
 // The ladder-top blocks are drawn (scGabombaStatueRestoreLadderTopBlocks).
-#define FLAG_LADDER_TOP_BLOCKS_DRAWN       FLAG_SCENE_TEMP_00
+#define FLAG_LADDER_TOP_BLOCKS_DRAWN       FLAG_SCENE_TEMP(0x00)
 // Tied by fdRopePlace.
-#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP_01
+#define FLAG_GABOMBA_FIRST_ROPE_TIED       FLAG_SCENE_TEMP(0x01)
 // Tied by fdRopePlace.
-#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP_02
+#define FLAG_GABOMBA_SECOND_ROPE_TIED      FLAG_SCENE_TEMP(0x02)
 // A tied rope has stopped the cogs (scGabombaStatueLashRope).
-#define FLAG_COGS_STOPPED                  FLAG_SCENE_TEMP_03
+#define FLAG_COGS_STOPPED                  FLAG_SCENE_TEMP(0x03)
 // The party has fallen in beside Steel, who can then be talked to.
-#define FLAG_LANDED_BESIDE_STEEL           FLAG_SCENE_TEMP_04
+#define FLAG_LANDED_BESIDE_STEEL           FLAG_SCENE_TEMP(0x04)
 // The offering below has been heard (scGabombaStatueHearTheOffering).
-#define FLAG_OFFERING_HEARD                FLAG_SCENE_TEMP_05
+#define FLAG_OFFERING_HEARD                FLAG_SCENE_TEMP(0x05)
 
 // The mouse that runs ahead across the cogs of its room and shows the way
 // (scGabombaStatueMouseShowsTheWay).

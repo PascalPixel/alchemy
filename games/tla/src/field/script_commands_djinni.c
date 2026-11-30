@@ -378,7 +378,7 @@ void fdEffectReleaseSlots(void)
     {
         slot = &scene->particles[i];
         if (slot->active != 0)
-            fdEffectClearOwnedSlot(slot);
+            fdParticleFree(slot);
     }
     syHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
     sySynch(1);
@@ -446,7 +446,7 @@ void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
     }
     else if (particle->state == DJINNI_LIGHT_DONE)
     {
-        fdEffectClearOwnedSlot(particle);
+        fdParticleFree(particle);
     }
     pos.x = particle->originX;
     pos.z = particle->originZ;

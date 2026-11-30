@@ -440,8 +440,8 @@ void btEffectRunMegaera(BATTLE_EFFECT_PARM *args)
     Sint32               frame;
     Uint8               *sprites;
     DRAW_RECTANGLE      *rects;
-    POINT2_D             pos;
-    POINT2_D             velocity;
+    VECTOR2              pos;
+    VECTOR2              velocity;
     DRAW_RECTANGLE       blitters[2];
     SCALE                scale;
     Sint32               placement[4];

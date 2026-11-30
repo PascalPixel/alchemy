@@ -269,7 +269,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         result = mnItemPickerRunToDropStub(&member, &slot);
         if (result == -1)
         {
-            if (gmItemGetDirectStub(item)->flags & ITEM_INDISPENSABLE)
+            if (gmItemGetDefinitionStub(item)->flags & ITEM_INDISPENSABLE)
             {
                 mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
                 // "That <item>'s valuable! You must get it!"

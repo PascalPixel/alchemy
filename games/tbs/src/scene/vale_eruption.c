@@ -583,7 +583,7 @@ CUE ValeEruptionCues[] = {
 
 // The sanctum's door, two metatiles wide, opening in two steps.
 Uint16 ValeEruptionSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };

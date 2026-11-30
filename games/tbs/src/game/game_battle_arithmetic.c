@@ -140,7 +140,7 @@ Sint32 gmEquipmentGetUnleashRateBonus(UNIT *unit)
     {
         if (unit->inventory[inventorySlot] & INVENTORY_EQUIPPED)
         {
-            item = gmItemGetDirect(unit->inventory[inventorySlot]);
+            item = gmItemGetDefinition(unit->inventory[inventorySlot]);
             for (effectIndex = 0; effectIndex < EQUIP_EFFECT_SLOTS; effectIndex++)
             {
                 if (item->effects[effectIndex].kind == EQUIP_EFFECT_ADD_UNLEASH_CHANCE)

@@ -57,20 +57,20 @@
 #include "scene/vault_range.h"
 #include "text/msg_ids.h"
 
-extern Sint32                      TolbiOlderBrotherRun[];
-extern Sint32                      TolbiYoungerSisterRun[];
-extern SCENE_ENTRANCE              TolbiEntrances[];
-extern Uint32                      TolbiExits[];
-extern ACTOR_PLACE                 TolbiActorPlacements[];
-extern CUE                         TolbiCuesFestival[];
-extern CUE                         TolbiCuesFinalsDay[];
-extern CUE                         TolbiCuesAfterColosso[];
-extern MAP_GRID_METATILE_ANIMATION TolbiDoors[];
+extern Sint32         TolbiOlderBrotherRun[];
+extern Sint32         TolbiYoungerSisterRun[];
+extern SCENE_ENTRANCE TolbiEntrances[];
+extern Uint32         TolbiExits[];
+extern ACTOR_PLACE    TolbiActorPlacements[];
+extern CUE            TolbiCuesFestival[];
+extern CUE            TolbiCuesFinalsDay[];
+extern CUE            TolbiCuesAfterColosso[];
+extern MAP_EDIT       TolbiDoors[];
 
 // Growth has raised the sprout on the town's east side into a vine the leader can climb.
-#define FLAG_TOLBI_SPROUT_GROWN  FLAG_SCENE_TEMP_00
+#define FLAG_TOLBI_SPROUT_GROWN  FLAG_SCENE_TEMP(0x00)
 // Frost has frozen the puddle north of the sprout into an ice pillar.
-#define FLAG_TOLBI_PUDDLE_FROZEN FLAG_SCENE_TEMP_01
+#define FLAG_TOLBI_PUDDLE_FROZEN FLAG_SCENE_TEMP(0x01)
 
 // The placed actors, numbered in the order of TolbiActorPlacements from ACTOR_FIRST_PLACED.
 typedef enum TOLBI_ACTOR_ID
@@ -1362,13 +1362,13 @@ CUE TolbiCuesAfterColosso[] = {
 
 // How a door opens, as two ticks of metatiles copied over the closed door.
 Uint16 TolbiDoorOpening[] = {
-    MAPGRID_ANIMATION_STEP(39, 32, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(40, 32, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(39, 32, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(40, 32, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 // The doors, in the order of their metatile behaviors 1 to 9, by map metatile.
-MAP_GRID_METATILE_ANIMATION TolbiDoors[] = {
+MAP_EDIT TolbiDoors[] = {
     {TolbiDoorOpening, 48, 6 },
     {TolbiDoorOpening, 63, 4 },
     {TolbiDoorOpening, 71, 8 },

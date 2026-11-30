@@ -19,7 +19,6 @@ struct BATTLE_EFFECT_PARM;
 struct BATTLE_OBJECT;
 struct BATTLE_PLAYBACK_STATE;
 struct BATTLE_SIDE_ORDER;
-struct BATTLE_TRANSITION_ENTRY;
 struct DJINN_RECOVERY_TABLE;
 struct MIND_READ_STATE;
 struct POS;
@@ -313,7 +312,7 @@ Bool          btUnitCountDownPsynergySeal(Sint32 unitId);
 Bool          btUnitCountDownRegenerate(Sint32 unitId);
 Bool          btUnitCountDownReflect(Sint32 unitId);
 Sint32        btDjinnRecoveryCountDown(void);
-Sint32        btDjinnRecoveryCountDownTwenty(void);
+Sint32        btDjinnRecoverAll(void);
 void          btTurnEndNoOperation(void);
 
 // Auto battle, the battle test menu's mode (battle_auto_battle.c).
@@ -437,7 +436,7 @@ void   btHighlightSetModes(Uint16 *selectedUnits, Sint32 mode);
 void   btHighlightSetSpriteMode(Sint32 unitId, Sint32 mode);
 void   btHighlightSetOtherSpriteModes(Sint32 selectedUnitId);
 void   btHighlightClearAllSpriteModes(void);
-void   btTransitionInitEntries(struct BATTLE_TRANSITION_ENTRY *entries);
+void   btMatrixSetUnit(MATRIX matrix);
 Sint32 btAdjustDebugValue(Sint32 selectedValue);
 
 // The glows about a unit in its element (battle_element_glow.c).

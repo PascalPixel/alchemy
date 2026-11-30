@@ -53,13 +53,13 @@
 // from then on.
 #define FLAG_YAMPI_DESERT_TRAVELERS_MET          0x8f0
 // Set while the leader walks on the tops of the stakes Pound has not sunk.
-#define FLAG_YAMPI_DESERT_ON_STAKE_TOPS          FLAG_SCENE_TEMP_0B
+#define FLAG_YAMPI_DESERT_ON_STAKE_TOPS          FLAG_SCENE_TEMP(0x0b)
 // Set while the unseen blocks by the sand's flow are shown.
-#define FLAG_YAMPI_DESERT_BLOCKS_SHOWN           FLAG_SCENE_TEMP_0D
+#define FLAG_YAMPI_DESERT_BLOCKS_SHOWN           FLAG_SCENE_TEMP(0x0d)
 // Set once Lash has tied the sand slides' rope.
-#define FLAG_YAMPI_DESERT_ROPE_TIED              FLAG_SCENE_TEMP_0C
+#define FLAG_YAMPI_DESERT_ROPE_TIED              FLAG_SCENE_TEMP(0x0c)
 // Set once Scoop has dug up the 315 coins in the room north of the spring.
-#define FLAG_YAMPI_DESERT_COINS_PUDDLE_DUG_UP    FLAG_AREA_TEMP_02
+#define FLAG_YAMPI_DESERT_COINS_PUDDLE_DUG_UP    FLAG_AREA_TEMP(0x02)
 
 extern Uint16 YampiDesertEntranceStakes[];
 extern Uint16 YampiDesertBlitzStakes[];
@@ -186,7 +186,7 @@ static inline void scYampiDesertDigUpTreasure(Sint32 mode, Sint32 actorId, Sint3
 // Psynergy Stone's, the King Scorpion's and the cavern): stake n is the placed actor STAKE(n), and
 // FLAG_YAMPI_DESERT_STAKE_POUNDED(n) is set once Pound has sunk it.
 #define STAKE(n)                           (ACTOR_FIRST_PLACED + (n))
-#define FLAG_YAMPI_DESERT_STAKE_POUNDED(n) (FLAG_SCENE_TEMP_00 + (n))
+#define FLAG_YAMPI_DESERT_STAKE_POUNDED(n) (FLAG_SCENE_TEMP(0x00) + (n))
 // A row of a room's stake list, as fdPoundSinkTarget and fdActorSetMetatileOpen read it: the stake,
 // its look (0, wood) and its flag. A list ends at ACTOR_LIST_END.
 #define STAKE_ROW(n)                       STAKE(n), 0, FLAG_YAMPI_DESERT_STAKE_POUNDED(n)

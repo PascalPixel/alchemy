@@ -138,14 +138,14 @@ typedef struct MAP_GRID_TILE_POS
 } MAP_GRID_TILE_POS;
 
 // One step of a map edit: the rectangle of metatiles to copy from and the wait after it.
-typedef struct MAP_GRID_METATILE_ANIMATION_STEP
+typedef struct MAP_EDIT_STEP
 {
-    // The source rectangle's x in metatiles, or MAPGRID_ANIMATION_STEPS_END.
+    // The source rectangle's x in metatiles, or MAP_EDIT_STEPS_END.
     Uint16 src;
     // The source rectangle's y, width and height in metatiles, and the ticks to wait after the
     // copy.
     Sint16 y, width, height, delay;
-} __attribute__((packed, aligned(2))) MAP_GRID_METATILE_ANIMATION_STEP;
+} __attribute__((packed, aligned(2))) MAP_EDIT_STEP;
 
 // A sprite (SPR) whose image priority, its layer, is copied a byte at a time, under SPR's names: a
 // wading splash's.

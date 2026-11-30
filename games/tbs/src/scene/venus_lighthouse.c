@@ -131,24 +131,24 @@ extern Sint32        **VenusFourthFloorSocketPaths[];
 // own.
 //
 // The second floor's pink floor switch has slid the wall beside it aside.
-#define FLAG_VENUS_LIGHTHOUSE_WALL_MOVED                  FLAG_AREA_TEMP_00
+#define FLAG_VENUS_LIGHTHOUSE_WALL_MOVED                  FLAG_AREA_TEMP(0x00)
 // The fourth floor's west and east floor switches have slid their walls aside.
-#define FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED             FLAG_AREA_TEMP_06
-#define FLAG_VENUS_LIGHTHOUSE_EAST_WALL_MOVED             FLAG_AREA_TEMP_07
+#define FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED             FLAG_AREA_TEMP(0x06)
+#define FLAG_VENUS_LIGHTHOUSE_EAST_WALL_MOVED             FLAG_AREA_TEMP(0x07)
 // The light from the second floor's lady statue has opened the gate at the end of its track.
-#define FLAG_VENUS_LIGHTHOUSE_GATE_OPEN                   FLAG_AREA_TEMP_01
+#define FLAG_VENUS_LIGHTHOUSE_GATE_OPEN                   FLAG_AREA_TEMP(0x01)
 // The pillars stand in every socket of VenusThirdFloorSockets but the southeast one.
-#define FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY      FLAG_AREA_TEMP_02
+#define FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY      FLAG_AREA_TEMP(0x02)
 // The pillars stand in every socket of VenusThirdFloorSockets but the northwest one.
-#define FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY      FLAG_AREA_TEMP_03
+#define FLAG_VENUS_LIGHTHOUSE_NORTHWEST_SOCKET_EMPTY      FLAG_AREA_TEMP(0x03)
 // The third floor's gate, opened by the light its three sunken pillars carry.
-#define FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN      FLAG_AREA_TEMP_04
+#define FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN      FLAG_AREA_TEMP(0x04)
 // The fourth floor's gate, opened by the light the four pillars of its pillar room carry.
-#define FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN            FLAG_AREA_TEMP_08
+#define FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN            FLAG_AREA_TEMP(0x08)
 // The first floor's Psynergy Stone, taken until the party leaves the climb.
-#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE  FLAG_AREA_TEMP_50
+#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOOR_PSYNERGY_STONE  FLAG_AREA_TEMP(0x50)
 // The fourth floor's Psynergy Stone, as the first floor's.
-#define FLAG_VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE FLAG_AREA_TEMP_51
+#define FLAG_VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE FLAG_AREA_TEMP(0x51)
 
 // The metatile behaviors the floors' scripts answer, by floor. A number means one thing on one
 // floor and another on the next.
@@ -249,13 +249,13 @@ static void scVenusLighthouseRaiseLeaderInSparkles(void);
 //
 // On the ground floor, Move has slid the lady statue onto the floor switch in front of her, and the
 // lightning south of her has stopped.
-#define FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH              FLAG_SCENE_TEMP_00
+#define FLAG_VENUS_LIGHTHOUSE_STATUE_ON_SWITCH              FLAG_SCENE_TEMP(0x00)
 // On the ground floor, the leader stands on that switch and holds it down.
-#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH        FLAG_SCENE_TEMP_01
+#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH        FLAG_SCENE_TEMP(0x01)
 // On the fourth floor, the first of four flags, one for each floating pillar by its number (0 to
 // 3): that pillar has come to rest, set down on a balance platform or at metatile (13, 7), or
 // dropped through the floor.
-#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED FLAG_SCENE_TEMP_00
+#define FLAG_VENUS_LIGHTHOUSE_FIRST_FLOATING_PILLAR_SETTLED FLAG_SCENE_TEMP(0x00)
 
 // Each scene numbers its actors by the rows of its own actor placement table, so each has an enum
 // of its own; a row drawn as one of the party's characters (Garet in VenusLighthouseGroundFloor) is
@@ -4351,25 +4351,25 @@ Sint32 VenusFourthFloorLightNorthwestToGate[] = {
 
 // The gates' metatile animations as each opens, a metatile column at a time.
 Uint16 VenusSecondFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(124, 50, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(124, 47, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(124, 44, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(124, 41, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(124, 50, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 47, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 44, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(124, 41, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 VenusThirdFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(117, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(115, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(113, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(111, 59, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(117, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(115, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(113, 59, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(111, 59, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 VenusFourthFloorGateMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(96, 58, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(95, 58, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(96, 56, 1, 2, 6),
-    MAPGRID_ANIMATION_STEP(95, 56, 1, 2, 6),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(96, 58, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(95, 58, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(96, 56, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(95, 56, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
 
 SCENE_ENTRANCE VenusLighthouseEntryEntrances[] = {

@@ -276,7 +276,7 @@ void   mnItemMenuDrawIcons(Uint16 *inventoryEntries, Sint32 iconStyle);
 void   mnItemMenuRefreshMember(Sint32 memberId, Sint32 mode);
 void   mnItemMenuNoOperation(void);
 void   mnItemMenuDrawEquipPreview(Sint32 member, Sint32 slot, Sint32 mode, Sint32 target);
-Sint32 mnInventoryRemoveFirstUnflagged(Sint32 memberId);
+Sint32 mnInventoryMakeRoom(Sint32 memberId);
 Sint32 mnItemMenuCommandCursorX(Sint32 column, Sint32 row);
 Sint32 mnItemMenuCommandCursorY(Sint32 column, Sint32 row);
 Sint32 mnItemMenuChooseCommand(void);

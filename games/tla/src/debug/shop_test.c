@@ -21,7 +21,7 @@
 
 // Set while Sunshine forges what the party brought him, as Yallam's FLAG_SUNSHINE_FORGING is; here
 // only leaving the room clears it.
-#define FLAG_SHOP_TEST_SUNSHINE_FORGING FLAG_SCENE_TEMP_00
+#define FLAG_SHOP_TEST_SUNSHINE_FORGING FLAG_SCENE_TEMP(0x00)
 
 // The room's people, numbered in the order of ActorPlacements: the shops' people, then the testers,
 // each named for what talking to it opens (SceneCues).
@@ -288,7 +288,7 @@ void dbShopTestTalkToSunshinesWife(Sint32 actor)
     else if (mnForgeGetItem())
     {
         Sint32 item  = mnForgeGetItem();
-        Uint32 price = (Uint16)gmItemGetDirect(item)->price;
+        Uint32 price = (Uint16)gmItemGetDefinition(item)->price;
         Sint32 msg;
 
         mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
@@ -740,7 +740,7 @@ void dbShopTestDamageAndAfflictParty(void)
     unit         = gmUnitGet(FELIX);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
-        item = gmItemGetDirect(unit->inventory[i]);
+        item = gmItemGetDefinition(unit->inventory[i]);
         if (unit->inventory[i] == 0)
             break;
         if (item->useType == ITEM_USE_MAY_BREAK)
@@ -752,7 +752,7 @@ void dbShopTestDamageAndAfflictParty(void)
     unit = gmUnitGet(JENNA);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
-        item = gmItemGetDirect(unit->inventory[i]);
+        item = gmItemGetDefinition(unit->inventory[i]);
         if (unit->inventory[i] == 0)
             break;
         if (item->useType == ITEM_USE_MAY_BREAK)
@@ -1029,14 +1029,14 @@ void dbShopTestSelectItem(void)
         if (step == -1)
         {
             for (item = (item + ITEM_SELECTOR_ITEM_COUNT) % entryCount;
-                 gmItemGetDirect(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
+                 gmItemGetDefinition(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
                  item = (item + ITEM_SELECTOR_ITEM_COUNT - 1) % entryCount)
                 ;
         }
         if (step == 1)
         {
             for (item = (item + ITEM_SELECTOR_ITEM_COUNT) % entryCount;
-                 gmItemGetDirect(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
+                 gmItemGetDefinition(item & INVENTORY_ITEM_ID_MASK)->icon == 0;
                  item = (item + ITEM_SELECTOR_ITEM_COUNT + 1) % entryCount)
                 ;
         }

@@ -9,6 +9,6 @@
 // deck's shapes and metatile behaviors: its two middle rows are walkable at the deck's height, and
 // its rails are walls. Stepping off puts back the river's, walled water between open banks. A scene
 // flag, cleared on every ordinary arrival.
-#define FLAG_VALE_ON_BRIDGE FLAG_SCENE_TEMP_10
+#define FLAG_VALE_ON_BRIDGE FLAG_SCENE_TEMP(0x10)
 
 #endif

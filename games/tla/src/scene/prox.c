@@ -173,10 +173,10 @@ typedef enum PROX_SANCTUM_ACTOR_ID
 // Mold hid in the snow pile at the head of the frozen river.
 #define FLAG_MOLD_HID_IN_SNOW 0xa2d
 // The door of the upper house, which the warrior comes out of, stays open.
-#define FLAG_DOOR_LEFT_OPEN   FLAG_SCENE_TEMP_00
+#define FLAG_DOOR_LEFT_OPEN   FLAG_SCENE_TEMP(0x00)
 // Set while the Mars Lighthouse is unlit: rain and storm over the village.
-#define FLAG_STORM_RAGING     FLAG_SCENE_TEMP_01
-#define FLAG_DIG_SPOT_SCOOPED FLAG_AREA_TEMP_00
+#define FLAG_STORM_RAGING     FLAG_SCENE_TEMP(0x01)
+#define FLAG_DIG_SPOT_SCOOPED FLAG_AREA_TEMP(0x00)
 
 // The metatiles the cue tables answer, other than doors and exits, whose metatiles carry the number
 // of the exit they leave by.

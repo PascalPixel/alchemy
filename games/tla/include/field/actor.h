@@ -440,12 +440,12 @@ void   fdActorSelectAnimationStub(ACTOR *, Sint32);
 void   fdActorWaitForScriptEndStub(ACTOR *);
 void   scActorWaitUntilLanded(ACTOR *actor);
 void   fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor, Sint32 magnitude, Sint32 angle);
-ACTOR *scActorCreateSilhouette(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
+ACTOR *scPlaceTranslucentBlackActorFX(Sint32 x, Sint32 y, Sint32 z, Sint32 type);
 extern const Sint32 ActorLaunchScript[];
 
 extern const Sint32 ActorFaceWatchedScript[];
 extern const Sint32 ActorOffsetScript[];
-extern const Uint8  ActorVariantScripts[];
+extern const Uint8  RepeatedSquashScript[];
 
 // Sets bits in one of an actor's flag bytes.
 static inline void  fdActorFlagsSet(Uint8 *flags, Uint8 bits)

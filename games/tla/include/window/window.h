@@ -298,7 +298,7 @@ Sint32 mnFieldMenuRun(void);
 // one or two files (starting on Continue); no New Game or Copy with three; with every file cleared
 // no Continue, and only Erase with three such files; then Battle and Update when they are enabled.
 // Returns the action chosen (FILE_ACTION) by its position; with Battle off, the action after Erase
-// is Update's. With no files it returns SAVE_ACTION_NEW_GAME at once, and -1 when cancelled or the
+// is Update's. With no files it returns FILE_ACTION_NEW_GAME at once, and -1 when cancelled or the
 // backup memory cannot be read.
 Sint32 mnFileListSelectAction(void);
 // Selects the transfer method or the password level (`mode`, enum SEND_OPTION_MENU), with a heading

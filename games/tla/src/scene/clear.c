@@ -337,7 +337,7 @@ top:
         result = mnFileListSelectAction();
     else
         result = 0;
-    if (result == SAVE_ACTION_NEW_GAME)
+    if (result == FILE_ACTION_NEW_GAME)
     {
         // Felix is named, and with either code Jenna, Sheba and Piers too.
         gmMainRoutineStateInitDefaults();
@@ -497,7 +497,7 @@ top:
         fdScriptSetDestination(SCENE_TITLE, TITLE_STORY_CRAWL);
         goto finish;
     }
-    if (result == SAVE_ACTION_CONTINUE)
+    if (result == FILE_ACTION_CONTINUE)
     {
         result = mnSaveChooseAndLoadFile(FILE_LIST_CONTINUE);
         if (result == -1)
@@ -549,17 +549,17 @@ top:
         fdScriptClearFlag(FLAG_MENU_OPEN);
         goto finish;
     }
-    if (result == SAVE_ACTION_COPY)
+    if (result == FILE_ACTION_COPY)
     {
         mnSaveCopyFile();
         goto top;
     }
-    if (result == SAVE_ACTION_ERASE)
+    if (result == FILE_ACTION_ERASE)
     {
         mnSaveEraseSelectedFile();
         goto top;
     }
-    if (result == SAVE_ACTION_BATTLE)
+    if (result == FILE_ACTION_BATTLE)
     {
         result = mnSaveChooseAndLoadFile(FILE_LIST_BATTLE);
         if (result == -1)
@@ -579,7 +579,7 @@ top:
         }
         goto finish;
     }
-    if (result != SAVE_ACTION_UPDATE)
+    if (result != FILE_ACTION_UPDATE)
         goto top;
 link:
     result = mnSaveChooseAndLoadFile(FILE_LIST_UPDATE);

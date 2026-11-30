@@ -54,7 +54,7 @@ extern CUE            SuhallaCuesLater[];
 // Growth has grown the sprout.
 //
 // A return that keeps the party's position draws it grown again.
-#define FLAG_SUHALLA_SPROUT_GROWN FLAG_SCENE_TEMP_01
+#define FLAG_SUHALLA_SPROUT_GROWN FLAG_SCENE_TEMP(0x01)
 
 // The metatile behaviors of the village's edges, each a way out onto the World Map.
 typedef enum SUHALLA_METATILE_BEHAVIOR
@@ -342,12 +342,12 @@ Sint16 SuhallaDoorMetatiles[][2] = {
     { 0, 0 }, { 8, 7 }, { 15, 5 }, { 5, 16 }, { 13, 15 }, { 18, 16 },
 };
 Uint16 SuhallaDoorOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(25, 0, 1, 2, 8), MAPGRID_ANIMATION_STEP(26, 0, 1, 2, 1),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(25, 0, 1, 2, 8), MAP_EDIT_STEP_ROW(26, 0, 1, 2, 1),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 SuhallaWideDoorOpenSteps[] = {
-    MAPGRID_ANIMATION_STEP(26, 2, 2, 2, 8), MAPGRID_ANIMATION_STEP(28, 2, 2, 2, 1),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(26, 2, 2, 2, 8), MAP_EDIT_STEP_ROW(28, 2, 2, 2, 1),
+    MAP_EDIT_STEPS_END,
 };
 
 CUE SuhallaCues[] = {

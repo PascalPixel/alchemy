@@ -178,7 +178,7 @@ typedef enum VALE_KRADENS_COTTAGE_ACTOR_ID
 
 // The front door of Kraden's cottage stands open since Kraden set off, so walking in
 // (METATILE_BEHAVIOR_KRADENS_COTTAGE_DOOR) skips its opening.
-#define FLAG_VALE_KRADENS_DOOR_OPEN FLAG_SCENE_TEMP_42
+#define FLAG_VALE_KRADENS_DOOR_OPEN FLAG_SCENE_TEMP(0x42)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -1431,7 +1431,7 @@ CUE ValeKradensCottageCuesAfterKalay[] = {
 // The cottage's arched front door opening. It is two pictures from the layout's metatiles below the
 // village, drawn over the closed door on the middle layer.
 Uint16 ValeKradensCottageDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(2, 36, 2, 2, 1),
-    MAPGRID_ANIMATION_STEP(4, 36, 2, 2, 1),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(2, 36, 2, 2, 1),
+    MAP_EDIT_STEP_ROW(4, 36, 2, 2, 1),
+    MAP_EDIT_STEPS_END,
 };

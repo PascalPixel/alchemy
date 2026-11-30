@@ -90,16 +90,16 @@ typedef enum SOL_SANCTUM_LUNA_SOL_ROOMS_ACTOR_ID
 
 // The rooms of Sol and Luna show their plain colours (PALETTE_TINT_NONE), so a return after a
 // battle keeps them.
-#define FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_NO_TINT     FLAG_SCENE_TEMP_00
+#define FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_NO_TINT     FLAG_SCENE_TEMP(0x00)
 // The rooms of Sol and Luna show SOL_SANCTUM_BLUE_TINT, so a return after a battle keeps it.
-#define FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_BLUE_TINTED FLAG_SCENE_TEMP_01
+#define FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_BLUE_TINTED FLAG_SCENE_TEMP(0x01)
 // The rooms of Sol and Luna show SOL_SANCTUM_WARM_TINT, so a return after a battle keeps it.
-#define FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_WARM_TINTED FLAG_SCENE_TEMP_02
+#define FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_WARM_TINTED FLAG_SCENE_TEMP(0x02)
 
 // Area flags: gmArrive clears 0x300 to 0x3ff when the party enters another area, and other areas
 // use the numbers for their own. Set once Isaac and Garet's arrival after the Wise One's rescue has
 // played.
-#define FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN        FLAG_AREA_TEMP_09
+#define FLAG_SOL_SANCTUM_RESCUE_ARRIVAL_SEEN        FLAG_AREA_TEMP(0x09)
 
 // The blue the room of Luna is bathed in.
 #define SOL_SANCTUM_BLUE_TINT                       (PALETTE_TINT_CUSTOM | RGB(12, 14, 20))

@@ -29,18 +29,18 @@
 #include "graphics/graphics.h"
 #include "text/msg_ids.h"
 
-extern SCENE_ENTRANCE              StuccoRoomsAHouseEntrances[];
-extern SCENE_ENTRANCE              StuccoRoomsASanctumEntrances[];
-extern Uint32                      StuccoRoomsAExits[];
-extern ACTOR_PLACE                 StuccoRoomsANoActorPlacements[];
-extern ACTOR_PLACE                 StuccoRoomsAHouseActorPlacements[];
-extern ACTOR_PLACE                 StuccoRoomsAInnActorPlacements[];
-extern ACTOR_PLACE                 StuccoRoomsASanctumActorPlacements[];
-extern CUE                         StuccoRoomsANoCues[];
-extern CUE                         StuccoRoomsAHouseCues[];
-extern CUE                         StuccoRoomsAInnCues[];
-extern CUE                         StuccoRoomsASanctumCues[];
-extern MAP_GRID_METATILE_ANIMATION StuccoRoomsADoorMetatiles[];
+extern SCENE_ENTRANCE StuccoRoomsAHouseEntrances[];
+extern SCENE_ENTRANCE StuccoRoomsASanctumEntrances[];
+extern Uint32         StuccoRoomsAExits[];
+extern ACTOR_PLACE    StuccoRoomsANoActorPlacements[];
+extern ACTOR_PLACE    StuccoRoomsAHouseActorPlacements[];
+extern ACTOR_PLACE    StuccoRoomsAInnActorPlacements[];
+extern ACTOR_PLACE    StuccoRoomsASanctumActorPlacements[];
+extern CUE            StuccoRoomsANoCues[];
+extern CUE            StuccoRoomsAHouseCues[];
+extern CUE            StuccoRoomsAInnCues[];
+extern CUE            StuccoRoomsASanctumCues[];
+extern MAP_EDIT       StuccoRoomsADoorMetatiles[];
 
 // The placed actors of the houses, the inn and the Kalay Sanctum, each table numbered from
 // ACTOR_FIRST_PLACED. The inn's table serves the inn, its basement passage and the guest room
@@ -895,11 +895,11 @@ CUE StuccoRoomsASanctumCues[] = {
 // map layer 2, whose rows begin at the map's row 60, over the door's step metatile, so the door
 // stepped into at (34, 40) opens at (34, 98) and (34, 99).
 Uint16 StuccoRoomsADoorMetatileSteps[] = {
-    MAPGRID_ANIMATION_STEP(7, 125, 1, 2, 5),
-    MAPGRID_ANIMATION_STEP(8, 125, 1, 2, 5),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(7, 125, 1, 2, 5),
+    MAP_EDIT_STEP_ROW(8, 125, 1, 2, 5),
+    MAP_EDIT_STEPS_END,
 };
-MAP_GRID_METATILE_ANIMATION StuccoRoomsADoorMetatiles[] = {
+MAP_EDIT StuccoRoomsADoorMetatiles[] = {
     {StuccoRoomsADoorMetatileSteps, 34, 98 },
     {StuccoRoomsADoorMetatileSteps, 39, 98 },
     {StuccoRoomsADoorMetatileSteps, 50, 96 },

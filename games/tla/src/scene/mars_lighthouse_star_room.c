@@ -39,10 +39,10 @@
 // thawed; set again, it only rises and falls back.
 #define FLAG_MARS_STAR_SET              0xa9e
 // Both fireballs have reached the ice: Burst can break it.
-#define FLAG_BURST_CAN_BREAK_DRAGON_ICE FLAG_SCENE_TEMP_33
+#define FLAG_BURST_CAN_BREAK_DRAGON_ICE FLAG_SCENE_TEMP(0x33)
 // In every edition but the Japanese: the ice is burst, and fireballs still on their way no longer
 // crack it.
-#define FLAG_DRAGON_ICE_BURST           FLAG_SCENE_TEMP_38
+#define FLAG_DRAGON_ICE_BURST           FLAG_SCENE_TEMP(0x38)
 
 // The room's own ways between its parts: the dragon hall's south end and the west doorway of a long
 // corridor lead to each other, and the corridor's east doorway to the south end of a small room,

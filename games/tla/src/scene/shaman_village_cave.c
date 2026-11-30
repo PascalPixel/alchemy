@@ -42,16 +42,16 @@
 // Set as Lift raises one of the back room's four boulders, n counting from 0 in the west. While the
 // second or third stands in its gap, the party can jump across the gap in the ledges above it;
 // lifted, it fills the gap and there is no jump.
-#define FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(n)      (FLAG_SCENE_TEMP_00 + (n))
+#define FLAG_SHAMAN_VILLAGE_CAVE_BOULDER_LIFTED(n)      (FLAG_SCENE_TEMP(0x00) + (n))
 // Set once Eddy, its way south blocked by the lifted third boulder, has winced at the party.
-#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_CORNERED          FLAG_SCENE_TEMP_04
+#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_CORNERED          FLAG_SCENE_TEMP(0x04)
 // Set once Eddy has been fought or has joined: it no longer hops away from the party.
-#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_STOPS_FLEEING     FLAG_SCENE_TEMP_05
+#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_STOPS_FLEEING     FLAG_SCENE_TEMP(0x05)
 // Set as the battle with Eddy begins: back in the cave, Eddy stands on the ledge between the third
 // and fourth boulders.
-#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_FOUGHT            FLAG_SCENE_TEMP_06
+#define FLAG_SHAMAN_VILLAGE_CAVE_EDDY_FOUGHT            FLAG_SCENE_TEMP(0x06)
 // Set once Frost has frozen the back room's puddle into a pillar of ice.
-#define FLAG_SHAMAN_VILLAGE_CAVE_PUDDLE_FROZEN          FLAG_AREA_TEMP_02
+#define FLAG_SHAMAN_VILLAGE_CAVE_PUDDLE_FROZEN          FLAG_AREA_TEMP(0x02)
 
 // The cave's ways between its rooms. Each passage's metatile, and the metatile at each room's edge,
 // holds the number of the exit it leads by.

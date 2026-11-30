@@ -55,7 +55,7 @@ top:
         return;
     }
     if (state == OUT_AND_BACK_FLYING_BACK && fdParticleHasPendingTarget(effect) == 0)
-        fdEffectClearOwnedSlot(effect);
+        fdParticleFree(effect);
 }
 
 // Pauses the target (effectState->target) and runs fdPsynergyHalt.

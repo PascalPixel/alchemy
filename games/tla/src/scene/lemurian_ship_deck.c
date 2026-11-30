@@ -75,14 +75,14 @@ typedef enum LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR
 } LEMURIAN_SHIP_DECK_METATILE_BEHAVIOR;
 
 // Frost froze the path's puddle.
-#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP_00
+#define FLAG_PUDDLE_FROZEN                    FLAG_SCENE_TEMP(0x00)
 // Piers opened the cabin door on this visit.
-#define FLAG_CABIN_DOOR_OPEN                  FLAG_SCENE_TEMP_01
+#define FLAG_CABIN_DOOR_OPEN                  FLAG_SCENE_TEMP(0x01)
 // Felix's first and second steps east of the cabin door, while Kraden waits.
-#define FLAG_FIRST_STEP_EAST_OF_DOOR          FLAG_SCENE_TEMP_10
-#define FLAG_SECOND_STEP_EAST_OF_DOOR         FLAG_SCENE_TEMP_11
+#define FLAG_FIRST_STEP_EAST_OF_DOOR          FLAG_SCENE_TEMP(0x10)
+#define FLAG_SECOND_STEP_EAST_OF_DOOR         FLAG_SCENE_TEMP(0x11)
 // Felix stands east of the cabin door; stepping beside it clears this.
-#define FLAG_STANDING_EAST_OF_DOOR            FLAG_SCENE_TEMP_12
+#define FLAG_STANDING_EAST_OF_DOOR            FLAG_SCENE_TEMP(0x12)
 
 // Draws the cabin door open, from spare metatiles of the map at (51, 38).
 #define scLemurianShipDeckDrawCabinDoorOpen() fdMapGridCopyMetatilesTo(51, 38, 70, 22, 1, 2)

@@ -53,7 +53,7 @@ void gmInventorySnapshotSave(void)
                 *save++ = unit->inventory[slot];
             for (slot = 0; slot < INVENTORY_SLOTS; slot++)
             {
-                ITEM_DEFINITION *item = gmItemGetDirect(unit->inventory[slot]);
+                ITEM_DEFINITION *item = gmItemGetDefinition(unit->inventory[slot]);
 
                 // ITEM_TYPE_WEAPON to ITEM_TYPE_HELM, as one unsigned test: boots, shirts, rings
                 // and the rest are kept.

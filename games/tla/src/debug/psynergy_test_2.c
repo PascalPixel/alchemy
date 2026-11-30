@@ -14,7 +14,7 @@
 #include "scene/falling_rocks.h"
 
 // Set once the step onto METATILE_BEHAVIOR_BATTLE_STEP has started its battle.
-#define FLAG_BATTLE_FOUGHT FLAG_SCENE_TEMP_20
+#define FLAG_BATTLE_FOUGHT FLAG_SCENE_TEMP(0x20)
 
 // The metatile behaviors the room's cues answer.
 typedef enum PSYNERGY_TEST2_METATILE_BEHAVIOR

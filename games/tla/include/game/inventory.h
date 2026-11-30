@@ -11,6 +11,6 @@
 #include "game/main_routine_state.h"
 
 ITEM_DEFINITION *gmInventoryGetEquippedDefinition(UNIT *unit, Sint32 type);
-Sint32           mnInventoryRemoveFirstUnflagged(Sint32 owner);
+Sint32           mnInventoryMakeRoom(Sint32 owner);
 
 #endif

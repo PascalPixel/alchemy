@@ -154,19 +154,19 @@ enum
 enum
 {
     // the Pipeworks' pipes, as water filled them
-    FLAG_PIPES_MOVED           = FLAG_AREA_TEMP_01,
-    FLAG_PIPEWORKS_PIPE_PUSHED = FLAG_AREA_TEMP_02,
+    FLAG_PIPES_MOVED           = FLAG_AREA_TEMP(0x01),
+    FLAG_PIPEWORKS_PIPE_PUSHED = FLAG_AREA_TEMP(0x02),
     // by Growth, before the Broken Bridge
-    FLAG_PLANT_GROWN           = FLAG_AREA_TEMP_03,
+    FLAG_PLANT_GROWN           = FLAG_AREA_TEMP(0x03),
     // The byte of flags that keeps the Rock Challenge's second rock's column.
-    FLAG_SECOND_ROCK_COLUMN    = FLAG_AREA_TEMP_10
+    FLAG_SECOND_ROCK_COLUMN    = FLAG_AREA_TEMP(0x10)
 };
 
 // The chests along the stages have been opened: a Nut, an Oil Drop and a second Nut, from west to
 // east.
-#define FLAG_COLOSSEUM_AZART_MATCH_FIRST_NUT_CHEST_OPENED  FLAG_AREA_TEMP_08
-#define FLAG_COLOSSEUM_AZART_MATCH_OIL_DROP_CHEST_OPENED   FLAG_AREA_TEMP_09
-#define FLAG_COLOSSEUM_AZART_MATCH_SECOND_NUT_CHEST_OPENED FLAG_AREA_TEMP_0A
+#define FLAG_COLOSSEUM_AZART_MATCH_FIRST_NUT_CHEST_OPENED  FLAG_AREA_TEMP(0x08)
+#define FLAG_COLOSSEUM_AZART_MATCH_OIL_DROP_CHEST_OPENED   FLAG_AREA_TEMP(0x09)
+#define FLAG_COLOSSEUM_AZART_MATCH_SECOND_NUT_CHEST_OPENED FLAG_AREA_TEMP(0x0a)
 
 // Metatile behaviors the stages' cues answer.
 typedef enum COLOSSEUM_AZART_MATCH_METATILE_BEHAVIOR
@@ -663,10 +663,10 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     fdMapGridCopyMetatileAttributes(43, 12, 1, 1, 41, 12);
 }
 
-// Unused: sets FLAG_AREA_TEMP_00. Nothing calls it.
+// Unused: sets FLAG_AREA_TEMP(0x00). Nothing calls it.
 UNUSED static void scColosseumAzartMatchSetCourseFlag(void)
 {
-    gmFlagSet(FLAG_AREA_TEMP_00);
+    gmFlagSet(FLAG_AREA_TEMP(0x00));
 }
 
 // The arena at the east end, where Isaac and Azart meet: the Iron Shield and the Padded Gloves are

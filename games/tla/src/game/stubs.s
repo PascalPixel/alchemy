@@ -4,7 +4,7 @@
 StubsGame:
 	export_stub gmDjinnGetRecoveryTable
 	export_stub gmUnitCalculate
-	export_stub gmItemGetDirect
+	export_stub gmItemGetDefinition
 	export_stub gmInventoryGetQuantity
 	export_stub gmInventoryAddItem
 	export_stub gmPartyInventoryAdd
@@ -17,7 +17,7 @@ StubsGame:
 	export_stub gmInventoryRepair
 	export_stub gmItemGetTargetMode
 	export_stub gmInventoryGetEquippedItem
-	export_stub gmAbilityGetDirect
+	export_stub gmAbilityGetDefinition
 	export_stub gmUnitLearnPsynergy
 	export_stub gmUnitKnowsPsynergy
 	export_stub gmMainRoutineStateInitDefaults
@@ -58,7 +58,7 @@ StubsGame:
 	export_stub gmDjinnRecoveryCountStandby
 	export_stub gmDjinnIsSet
 	export_stub gmDjinnCanSet
-	export_stub gmItemCanUnitEquipDirect
+	export_stub gmItemCanUnitEquip
 	export_stub gmItemIsCompatibleWithUnit
 	export_stub gmInventoryFindEquipped
 	export_stub gmPartyAdjustCoins

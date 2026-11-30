@@ -357,29 +357,29 @@ typedef enum VALE_ANIMATION
 
 // The roof of Isaac's house has just been mended. For the rest of the visit Dora frets about the
 // hole Garet left.
-#define FLAG_VALE_ROOF_JUST_MENDED              FLAG_SCENE_TEMP_02
+#define FLAG_VALE_ROOF_JUST_MENDED              FLAG_SCENE_TEMP(0x02)
 // The leader has climbed the ladder onto the roof of Isaac's house, whose metatiles are changed so
 // it can be walked.
-#define FLAG_VALE_ON_ROOF                       FLAG_SCENE_TEMP_04
+#define FLAG_VALE_ON_ROOF                       FLAG_SCENE_TEMP(0x04)
 // The man guarding Mt. Aleph is paused while a menu is open.
-#define FLAG_VALE_MT_ALEPH_GUARD_PAUSED         FLAG_SCENE_TEMP_41
+#define FLAG_VALE_MT_ALEPH_GUARD_PAUSED         FLAG_SCENE_TEMP(0x41)
 // Back from Kalay, Garet has met his sister.
-#define FLAG_VALE_GARET_MET_SISTER              FLAG_AREA_TEMP_03
+#define FLAG_VALE_GARET_MET_SISTER              FLAG_AREA_TEMP(0x03)
 // Back from Kalay, Garet has asked his brother to protect the family while he is gone.
-#define FLAG_VALE_GARET_ASKED_TO_PROTECT_FAMILY FLAG_AREA_TEMP_04
+#define FLAG_VALE_GARET_ASKED_TO_PROTECT_FAMILY FLAG_AREA_TEMP(0x04)
 // Unused: the water has burst up by the river and the strongman has remembered Felix
 // (scValeUnusedWaterBurstsByTheRiver, which nothing reaches).
-#define FLAG_VALE_UNUSED_WATER_BURST_SEEN       FLAG_AREA_TEMP_05
+#define FLAG_VALE_UNUSED_WATER_BURST_SEEN       FLAG_AREA_TEMP(0x05)
 // Back from Kalay, the burly man has asked about the lack of travellers since the eruption.
-#define FLAG_VALE_ASKED_ABOUT_TRAVELERS         FLAG_AREA_TEMP_07
+#define FLAG_VALE_ASKED_ABOUT_TRAVELERS         FLAG_AREA_TEMP(0x07)
 // scValeRoofMended has played, in which Dora praises the roof and sends the three off to Mt. Aleph.
-#define FLAG_VALE_ROOF_MENDED_SCRIPT_PLAYED     FLAG_AREA_TEMP_08
+#define FLAG_VALE_ROOF_MENDED_SCRIPT_PLAYED     FLAG_AREA_TEMP(0x08)
 // The stone pillar below the cliff stands in its west column.
-#define FLAG_VALE_PILLAR_IN_WEST_COLUMN         FLAG_AREA_TEMP_14
+#define FLAG_VALE_PILLAR_IN_WEST_COLUMN         FLAG_AREA_TEMP(0x14)
 // The stone pillar below the cliff stands in its middle column, where it starts.
-#define FLAG_VALE_PILLAR_IN_MIDDLE_COLUMN       FLAG_AREA_TEMP_15
+#define FLAG_VALE_PILLAR_IN_MIDDLE_COLUMN       FLAG_AREA_TEMP(0x15)
 // The stone pillar below the cliff stands in its east column.
-#define FLAG_VALE_PILLAR_IN_EAST_COLUMN         FLAG_AREA_TEMP_16
+#define FLAG_VALE_PILLAR_IN_EAST_COLUMN         FLAG_AREA_TEMP(0x16)
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -4168,24 +4168,24 @@ CUE ValeCuesAfterKalay[] = {
 // opens. The two of Jenna's grandparents' kind and the west house's show their one open picture
 // twice, where the stormy night's show two.
 Uint16 ValeSanctumDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ValeIsaacsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(0, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(2, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(0, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(2, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ValeGrandparentsDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(4, 98, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(4, 98, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 Uint16 ValeWestHouseDoorOpens[] = {
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEP(4, 96, 2, 2, 2),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEP_ROW(4, 96, 2, 2, 2),
+    MAP_EDIT_STEPS_END,
 };
 
 // The man guarding Mt. Aleph drives Isaac back down the path to the Sanctum's door: at the first

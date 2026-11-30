@@ -14,9 +14,9 @@
 
 // Set once the statue Felix moved onto the floor switch has sunk into it and holds it down; the
 // barrier no longer throws the leader back.
-#define FLAG_VENUS_LIGHTHOUSE_SWITCH_HELD            FLAG_SCENE_TEMP_00
+#define FLAG_VENUS_LIGHTHOUSE_SWITCH_HELD            FLAG_SCENE_TEMP(0x00)
 // Set while the leader stands on the floor switch, pressed down.
-#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH FLAG_SCENE_TEMP_01
+#define FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH FLAG_SCENE_TEMP(0x01)
 
 // The metatile behaviors the scene's scripts answer, as The Broken Seal numbers them on this floor.
 typedef enum VENUS_LIGHTHOUSE_METATILE_BEHAVIOR

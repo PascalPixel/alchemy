@@ -6,7 +6,7 @@
 // not broken.
 Sint32 mnShopRepairPrice(Sint32 inventoryEntry)
 {
-    Sint32 repairCost = gmItemGetDirectStub(inventoryEntry)->price / 4;
+    Sint32 repairCost = gmItemGetDefinitionStub(inventoryEntry)->price / 4;
 
     if ((inventoryEntry & INVENTORY_BROKEN) == 0)
     {
@@ -146,7 +146,7 @@ void mnShopRepairItem(Sint32 unitId, Sint32 slot)
     SHOP_STATE      *shop       = MenuState;
     UNIT            *unit       = gmUnitGetStub(unitId);
     Sint32           itemId     = unit->inventory[slot] & INVENTORY_ITEM_ID_MASK;
-    ITEM_DEFINITION *item       = gmItemGetDirectStub(itemId);
+    ITEM_DEFINITION *item       = gmItemGetDefinitionStub(itemId);
     Sint32           equipped   = gmInventoryFindEquippedStub(unitId, item->type);
     Uint32           repairCost = mnShopRepairPrice(unit->inventory[slot]);
     Sint32           msgBase;

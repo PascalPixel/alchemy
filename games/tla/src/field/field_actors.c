@@ -464,7 +464,7 @@ void fdActorSetFirstSpriteAnimation(ACTOR *actor, Sint32 animationId)
 }
 
 // Adds a sprite animation, by its id, to a one-sprite actor's sprite; a negative id adds none.
-void fdActorRegisterSpriteMetadata(ACTOR *actor, Sint32 animationId)
+void fdActorAddSpriteAnimation(ACTOR *actor, Sint32 animationId)
 {
     if (actor != 0 && (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
     {

@@ -572,7 +572,7 @@ retry:
 #if SHAMANS_ROD_SPARES_INDISPENSABLE_ITEMS
         for (i = 0; i <= INVENTORY_SLOTS - 1; i++)
         {
-            item = gmItemGetDirect(member->inventory[i]);
+            item = gmItemGetDefinition(member->inventory[i]);
             if (item->flags != ITEM_INDISPENSABLE)
             {
                 gmInventoryDiscard(IVAN, i);
@@ -587,7 +587,7 @@ retry:
     {
         for (i = 0; i <= INVENTORY_SLOTS - 1; i++)
         {
-            item = gmItemGetDirect(member->inventory[i]);
+            item = gmItemGetDefinition(member->inventory[i]);
             if (item->type == ITEM_TYPE_WEAPON)
             {
                 gmInventoryDiscard(IVAN, i);
@@ -596,7 +596,7 @@ retry:
         }
         for (i = 0; i <= INVENTORY_SLOTS - 1; i++)
         {
-            item = gmItemGetDirect(member->inventory[i]);
+            item = gmItemGetDefinition(member->inventory[i]);
             if (item->type == ITEM_TYPE_NONE && (item->flags & ITEM_INDISPENSABLE) == 0
                 && item->useType == ITEM_USE_CONSUMED)
             {

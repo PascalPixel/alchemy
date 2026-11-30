@@ -150,8 +150,8 @@ Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
 }
 
 // Loads `size` bytes from `src` into the sprite VRAM of cache entry `id`, reusing its blocks when
-// the size is unchanged (`src` 0 loads nothing, -1 clears); returns the first sprite tile number,
-// or 0 when it does not fit.
+// the size is unchanged (`src` 0 loads nothing, VRAM_CACHE_CLEAR clears); returns the first sprite
+// tile number, or 0 when it does not fit.
 Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
 {
     VRAM_CACHE_ENTRY *entry;
@@ -189,7 +189,7 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
         entry->offset = offset;
         if (src != 0)
         {
-            if (src == (const void *)-1)
+            if (src == VRAM_CACHE_CLEAR)
                 syWordsClearEntry(dest, size);
             else
                 syDMAXCopy(src, dest, DMA_COPY_WORDS(size >> 2), REG_DMA3);
@@ -246,9 +246,9 @@ Sint32 syVRAMCacheAllocateEntry(Sint32 size)
 
 // Copies `src` again into entry `id`'s VRAM, keeping its size. Returns the first sprite tile
 // number.
-Sint32 syVRAMCacheReload(Sint32 id, Sint32 src)
+Sint32 syVRAMCacheReload(Sint32 id, const void *src)
 {
-    return syVRAMCacheLoad(id, VramCacheEntries[id].size, (const void *)src);
+    return syVRAMCacheLoad(id, VramCacheEntries[id].size, src);
 }
 
 // Takes the next of the OBJ_AFFINE_MATRIX_COUNT sprite affine matrices and fills it with a rotation

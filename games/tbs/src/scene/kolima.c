@@ -1790,9 +1790,9 @@ Sint32 KolimaFaceLeaderScript[] = {
 
 // A door opening: two pictures of a metatile column two metatiles high.
 Uint16 KolimaDoorMetatiles[] = {
-    MAPGRID_ANIMATION_STEP(66, 32, 1, 2, 4),
-    MAPGRID_ANIMATION_STEP(67, 32, 1, 2, 4),
-    MAPGRID_ANIMATION_STEPS_END,
+    MAP_EDIT_STEP_ROW(66, 32, 1, 2, 4),
+    MAP_EDIT_STEP_ROW(67, 32, 1, 2, 4),
+    MAP_EDIT_STEPS_END,
 };
 
 // clang-format off

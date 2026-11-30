@@ -433,7 +433,7 @@ void fdActorStartApproachWatched(ACTOR *actor, Sint32 watchedActorHandle)
     actor->watchedActor = (union ACTOR_OR_EFFECT *)watchedActorHandle;
 }
 
-// Starts an actor on the script that runs SC_KEY_COUNT every tick.
+// Starts an actor on the script that runs SC_CHECK_KEYS every tick.
 void fdActorStartKeyCheck(ACTOR *actor)
 {
     fdActorStartScript(actor, ActorKeyCheckScript);

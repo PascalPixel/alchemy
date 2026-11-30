@@ -90,12 +90,12 @@ typedef struct TEXTURE
     void  *pixels;
 } TEXTURE;
 
-// A point or a velocity, 16.16 pixels.
-typedef struct POINT2_D
+// A two-coordinate vector, x and y: a position or a velocity, 16.16 pixels.
+typedef struct VECTOR2
 {
     FIXED x;
     FIXED y;
-} POINT2_D;
+} VECTOR2;
 
 // A sprite's scale across and down, 16.16, as an effect keeps it in a local (SPR_SCALE is the same
 // pair as a union with an array).

@@ -642,7 +642,7 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
             result = mnItemPickerRunToDrop(&member, &slot);
             if (result == -1)
             {
-                if (gmItemGetDirect(item)->flags & ITEM_INDISPENSABLE)
+                if (gmItemGetDefinition(item)->flags & ITEM_INDISPENSABLE)
                 {
                     mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
                     // "That ...'s valuable! You must get it!"
@@ -1009,11 +1009,11 @@ ACTOR_PLACE DailaRoomsSanctumPlacements[] = {
                     232, 0, 333, FACING_SOUTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     232, 0, 196, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, FLAG_SCENE_TEMP_23, MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, FLAG_SCENE_TEMP(0x23), MOVEMENT_TYPE_STAND,
                     184, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, FLAG_SCENE_TEMP_24, MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, FLAG_SCENE_TEMP(0x24), MOVEMENT_TYPE_STAND,
                     216, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_PUDDLE, FLAG_SCENE_TEMP_25, MOVEMENT_TYPE_STAND,
+    ACTOR_PLACEMENT(SPRITE_PUDDLE, FLAG_SCENE_TEMP(0x25), MOVEMENT_TYPE_STAND,
                     248, 0, 232, FACING_SOUTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_UNSEEN_MARKER, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     8, 0, 8, FACING_SOUTH, TALK_FACING_KEEP, 0),

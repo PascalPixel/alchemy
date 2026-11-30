@@ -17,7 +17,7 @@ struct UNIT                 *gmUnitGetStub(Uint32 unitId);
 // Works a unit's stats out again from its base stats, equipment, set Djinn, class and battle stat
 // levels, keeping its HP and PP at the same fraction.
 void                         gmUnitCalculateStub(Sint32 unitId);
-struct ITEM_DEFINITION      *gmItemGetDirectStub(Sint32 item);
+struct ITEM_DEFINITION      *gmItemGetDefinitionStub(Sint32 item);
 // Returns how many of the item in `slot` the unit carries, 0 for an empty slot
 // (gmInventoryGetQuantity); the sell screen reads a stack's size with it.
 Sint32                       gmInventoryGetQuantityStub(Sint32 unitId, Sint32 slot);
@@ -32,8 +32,8 @@ Sint32                       gmInventoryBreakStub(Sint32 unitId, Sint32 slot);
 Sint32                       gmInventoryRepairStub(Sint32 unitId, Sint32 slot);
 Sint32                       gmInventoryGetEquippedItemStub(struct UNIT *unit, Sint32 type);
 // Returns the definition of an ability by its low 14 bits, the first for an id past the table
-// (gmAbilityGetDirect); every module reads abilities so.
-struct ABILITY_DEFINITION   *gmAbilityGetDirectStub(Sint32 abilityId);
+// (gmAbilityGetDefinition); every module reads abilities so.
+struct ABILITY_DEFINITION   *gmAbilityGetDefinitionStub(Sint32 abilityId);
 Sint32                       gmUnitLearnPsynergyStub();
 Sint32                       gmUnitKnowsPsynergyStub(Sint32 unitId, Sint32 abilityId);
 void                         gmMainRoutineStateInitDefaultsStub(void);
@@ -86,8 +86,8 @@ Sint32                          gmUnitGetElementLevelStub(Sint32 unitId, Sint32 
 Uint32                          gmDjinnIsSetStub(Sint32 unitId, Sint32 element, Sint32 djinnIndex);
 Sint32                          gmDjinnCanSetStub(Sint32 unitId, Sint32 element, Sint32 djinnIndex);
 // Returns whether the character's class may equip the item, 0 for any unit past the eight
-// characters (gmItemCanUnitEquipDirect).
-Sint32                          gmItemCanUnitEquipDirectStub(Sint32 unitId, Sint32 itemId);
+// characters (gmItemCanUnitEquip).
+Sint32                          gmItemCanUnitEquipStub(Sint32 unitId, Sint32 itemId);
 Sint32                          gmItemIsCompatibleWithUnitStub(Sint32 unitId, Sint32 itemId);
 Sint32                          gmInventoryFindEquippedStub(Sint32 unitId, Sint32 type);
 Sint32                          gmPartyAdjustCoinsStub(Sint32 amount);

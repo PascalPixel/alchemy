@@ -1,10 +1,13 @@
 #ifndef ALCHEMY_GAME_FLAGS_H
 #define ALCHEMY_GAME_FLAGS_H
 
-// The byte and bit of GameFlagBytes that hold a flag.
+// The game flags' size, and the byte and bit of GameFlagBytes that hold a flag.
 
 #include "edition.h"
 #include "types.h"
+
+// How many game flags GameFlagBytes holds, eight to a byte.
+#define GAME_FLAG_COUNT      4096
 
 // The byte of GameFlagBytes that holds `flag`: bits 3 to 11 of its number, isolated by shifting up
 // and back down, which is how the game computes it.

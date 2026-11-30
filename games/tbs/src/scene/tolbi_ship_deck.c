@@ -334,9 +334,9 @@ typedef enum TOLBI_SHIP_DECK_METATILE_BEHAVIOR
 #include "shared/squash_and_stretch.c"
 
 // The door to the passengers' hold has been drawn open this visit.
-#define FLAG_TOLBI_SHIP_DECK_PASSENGER_HOLD_DOOR_OPEN    FLAG_SCENE_TEMP_71
+#define FLAG_TOLBI_SHIP_DECK_PASSENGER_HOLD_DOOR_OPEN    FLAG_SCENE_TEMP(0x71)
 // The door to the captain's quarters has been drawn open this visit.
-#define FLAG_TOLBI_SHIP_DECK_CAPTAINS_QUARTERS_DOOR_OPEN FLAG_SCENE_TEMP_72
+#define FLAG_TOLBI_SHIP_DECK_CAPTAINS_QUARTERS_DOOR_OPEN FLAG_SCENE_TEMP(0x72)
 
 // An actor script call that shows the actor's sprite.
 //

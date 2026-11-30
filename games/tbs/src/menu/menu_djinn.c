@@ -2050,7 +2050,7 @@ Sint32 mnDjinnMenuDrawStatPreview(WINDOW *window,
                                          window,
                                          x * 8 + 16,
                                          (y + line * 2) * 8 + 8);
-            mnTextDrawNumberAtOffsetStub(gmAbilityGetDirectStub(actions[first])->ppCost,
+            mnTextDrawNumberAtOffsetStub(gmAbilityGetDefinitionStub(actions[first])->ppCost,
                                          2,
                                          window,
                                          x * 8 + 88,

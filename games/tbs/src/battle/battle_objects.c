@@ -6,10 +6,10 @@
 // The order a battle unit's sprite animations are drawn into its picture (SPR_ANIMATION.priority),
 // the lowest first: the shadow under the body and its weapon, the status icon over them. Any order
 // above 3 is not drawn.
-#define ANIMATION_PRIORITY_SHADOW      0
-#define ANIMATION_PRIORITY_BODY        1
-#define ANIMATION_PRIORITY_STATUS_ICON 3
-#define ANIMATION_PRIORITY_HIDDEN      9
+#define ANIM_PRIORITY_SHADOW      0
+#define ANIM_PRIORITY_BODY        1
+#define ANIM_PRIORITY_STATUS_ICON 3
+#define ANIM_PRIORITY_HIDDEN      9
 
 // Runs each tick of a battle: advances the status icons, hides an airborne unit's shadow, and draws
 // whichever side is nearer the camera in front.
@@ -47,11 +47,11 @@ void btObjectUpdateSpritePriorities(void)
                     if (sprite != 0)
                     {
                         SPR_ANIMATION *shadow;
-                        Sint32         shadowPriority = ANIMATION_PRIORITY_SHADOW;
+                        Sint32         shadowPriority = ANIM_PRIORITY_SHADOW;
 
                         // Off the ground the shadow would rise with the picture.
                         if (actor->y.fixed != 0)
-                            shadowPriority = ANIMATION_PRIORITY_HIDDEN;
+                            shadowPriority = ANIM_PRIORITY_HIDDEN;
                         shadow = slot->shadowEntry;
                         if (shadow->priority != shadowPriority)
                         {
@@ -286,7 +286,7 @@ UNREAD_RESULT btStatusIconCycle(BATTLE_OBJECT *battleObject)
                 icon = battleObject->animationEntry;
                 if (icon != 0)
                 {
-                    icon->priority = ANIMATION_PRIORITY_STATUS_ICON;
+                    icon->priority = ANIM_PRIORITY_STATUS_ICON;
                     fdSpriteAnimationStartStub(icon, 0);
                 }
             }
@@ -437,19 +437,19 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
                 actor->sprite            = sprite;
                 sprite->scale            = syMulFX(sprite->scale, battleObject->scale);
                 entry                    = sprite->entries[0];
-                entry->priority          = ANIMATION_PRIORITY_BODY;
+                entry->priority          = ANIM_PRIORITY_BODY;
                 entry->colorMode         = battleObject->palette;
                 if ((spriteId = battleObject->overlay) != 0)
                 {
                     entry           = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
-                    entry->priority = ANIMATION_PRIORITY_BODY;
+                    entry->priority = ANIM_PRIORITY_BODY;
                 }
                 if ((spriteId = battleObject->animation) != 0)
                 {
                     entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
                     battleObject->animationEntry = entry;
                     fdSpriteAnimationStartStub(entry, 0);
-                    entry->priority = ANIMATION_PRIORITY_STATUS_ICON;
+                    entry->priority = ANIM_PRIORITY_STATUS_ICON;
                 }
                 if ((spriteId = battleObject->shadow) != 0)
                 {
@@ -457,7 +457,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
                         spriteId = SPRITE_BATTLE_SHADOW_NARROW;
                     entry = (SPR_ANIMATION *)fdSpriteAddAnimationStub(sprite, spriteId);
                     battleObject->shadowEntry = entry;
-                    entry->priority           = ANIMATION_PRIORITY_SHADOW;
+                    entry->priority           = ANIM_PRIORITY_SHADOW;
                     sprite->flags             = 0;
                 }
             }

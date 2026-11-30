@@ -178,6 +178,8 @@ void fdPsynergyCycloneOnTarget(void)
 #define CYCLONE_WHIRLWIND_RISE_TICKS 20
 #define CYCLONE_WHIRL_TICKS          60
 #define CYCLONE_SPIN_TICKS           16
+// The tick of the Cyclone's ending on which the scripts of the metatiles it touched run.
+#define CYCLONE_TOUCH_TICK           30
 // A whirlwind widens or narrows by WHIRLWIND_RESIZE_STEP of its width a tick, and an actor by the
 // same of its size: the ticks for the whole whirlwind and for half an actor.
 #define WHIRLWIND_RESIZE_STEP        (toFIXED(1) / 32)
@@ -318,7 +320,7 @@ void fdPsynergyCyclone(void)
         sySetEvent(fdCycloneLiftLeader, EVENT_PASS_TICK);
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
-            if (tick == 30)
+            if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             tick++;
             sySynch(1);
@@ -352,7 +354,7 @@ void fdPsynergyCyclone(void)
         tick = 0;
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
-            if (tick == 30)
+            if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             tick++;
             sySynch(1);
@@ -392,7 +394,7 @@ void fdPsynergyCyclone(void)
         tick           = 0;
         while (state->count != 0)
         {
-            if (tick == 30)
+            if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             sySynch(1);
             tick++;
@@ -711,6 +713,7 @@ void fdBlazeUpdateSpray(void)
 #undef CYCLONE_WHIRLWIND_RISE_TICKS
 #undef CYCLONE_WHIRL_TICKS
 #undef CYCLONE_SPIN_TICKS
+#undef CYCLONE_TOUCH_TICK
 #undef WHIRLWIND_RESIZE_STEP
 #undef WHIRLWIND_RESIZE_TICKS
 #undef ACTOR_RESIZE_TICKS

@@ -33,7 +33,7 @@ Sint32 mnMessageCopyExpanded(Sint32 msg, Uint16 *dest, Uint32 capacity)
 
     state             = WINDOW_STATE;
     state->textBufEnd = 0;
-    mnMessageDecode(msg, 1);
+    mnMessageDecode(msg, TRUE);
     for (count = 0; count < capacity - 1 && (dest[count] = state->textBuf[count]) != 0; count++)
     {
     }
@@ -116,8 +116,8 @@ done:
     *text = 0;
 }
 
-// Clears *p if nonzero and returns p.
-Sint32 *mnMemoryClearWordIfSet(Sint32 *p)
+// Unused: clears *p if nonzero and returns p.
+UNUSED Sint32 *mnMemoryClearWordIfSet(Sint32 *p)
 {
     if (*p != 0)
     {
@@ -146,7 +146,7 @@ void mnWindowCloseAll(void)
     {
         msgWindow = msg->window;
         if (msgWindow != 0 && msgWindow->flags != 0)
-            mnWindowClose(msgWindow, 0);
+            mnWindowClose(msgWindow, FALSE);
         i++;
         msg++;
     } while (i != ARRAY_COUNT(state->msgs));
@@ -187,17 +187,18 @@ void mnWindowCloseAll(void)
     for (i = 0; i != WINDOW_COUNT; i++)
     {
         if (window->flags != 0)
-            mnWindowClose(window, 0);
+            mnWindowClose(window, FALSE);
         window++;
     }
 }
 
-// The flash border's ticks: eight tiles each, shown in tiles 8 to 15.
-#define FLASH_FRAME_BYTES (8 * TILE_SIZE_4BPP)
-#define FLASH_FRAME_TILES (BG_CHAR_BLOCK(0) + 8 * TILE_SIZE_4BPP)
+// The flash border is a strip of pictures of eight tiles each, the one shown loaded over the window
+// tiles 8 to 15.
+#define FLASH_PICTURE_BYTES (8 * TILE_SIZE_4BPP)
+#define FLASH_PICTURE_VRAM  (BG_CHAR_BLOCK(0) + 8 * TILE_SIZE_4BPP)
 
-// Loads the flash border frame `offset` bytes into its picture (ResourceIdWindowBorderFlash) into
-// tiles 8 to 15 and draws the window's rectangle with it.
+// Loads the flash border's picture that starts `offset` bytes into its strip
+// (ResourceIdWindowBorderFlash) and draws the window's border in it.
 void mnWindowShowFlashFrame(WINDOW **window, Sint32 offset)
 {
     Uint8  *src    = (Uint8 *)syResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH) + offset;
@@ -207,27 +208,27 @@ void mnWindowShowFlashFrame(WINDOW **window, Sint32 offset)
     Sint32  width  = rect->width;
     Sint32  height = rect->height;
 
-    syDMAXCopy(src, (void *)FLASH_FRAME_TILES, DMA_COPY_WORDS(FLASH_FRAME_BYTES / 4), REG_DMA3);
+    syDMAXCopy(src, (void *)FLASH_PICTURE_VRAM, DMA_COPY_WORDS(FLASH_PICTURE_BYTES / 4), REG_DMA3);
     mnWindowDrawFlashBorder(x, y, width, height);
 }
 
-// Steps a message's window animation (WINDOW_ANIMATION_SWELL): the tick flashes through the flash
-// border's pictures as the countdown runs, the plain border returns two ticks before its end, and
-// the flash tiles are restored at the end.
+// Steps a message window's swell (WINDOW_ANIMATION_SWELL) by a tick. As the countdown runs down
+// from 10 the border flashes through the strip's fourth, third and second pictures and back, turns
+// plain again two ticks before the end, and the first picture is put back in tiles 8 to 15.
 void mnWindowStepSwellEffect(MESSAGE *msg)
 {
     if (msg->window->animation == WINDOW_ANIMATION_SWELL)
     {
         if (msg->countdown == 10)
-            mnWindowShowFlashFrame(&msg->window, 3 * FLASH_FRAME_BYTES);
+            mnWindowShowFlashFrame(&msg->window, 3 * FLASH_PICTURE_BYTES);
         else if (msg->countdown == 9)
-            mnWindowShowFlashFrame(&msg->window, 2 * FLASH_FRAME_BYTES);
+            mnWindowShowFlashFrame(&msg->window, 2 * FLASH_PICTURE_BYTES);
         else if (msg->countdown == 8)
-            mnWindowShowFlashFrame(&msg->window, 1 * FLASH_FRAME_BYTES);
+            mnWindowShowFlashFrame(&msg->window, 1 * FLASH_PICTURE_BYTES);
         else if (msg->countdown == 6)
-            mnWindowShowFlashFrame(&msg->window, 2 * FLASH_FRAME_BYTES);
+            mnWindowShowFlashFrame(&msg->window, 2 * FLASH_PICTURE_BYTES);
         else if (msg->countdown == 4)
-            mnWindowShowFlashFrame(&msg->window, 3 * FLASH_FRAME_BYTES);
+            mnWindowShowFlashFrame(&msg->window, 3 * FLASH_PICTURE_BYTES);
         if (msg->countdown == 2)
         {
             WINDOW *window = msg->window;
@@ -238,8 +239,8 @@ void mnWindowStepSwellEffect(MESSAGE *msg)
         if (msg->countdown == 0)
         {
             syDMAXCopy(syResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH),
-                       (void *)FLASH_FRAME_TILES,
-                       DMA_COPY_WORDS(FLASH_FRAME_BYTES / 4),
+                       (void *)FLASH_PICTURE_VRAM,
+                       DMA_COPY_WORDS(FLASH_PICTURE_BYTES / 4),
                        REG_DMA3);
             msg->window->animation = 0;
         }
@@ -386,7 +387,7 @@ void mnMessageCloseFinishedWindows(void)
 // Shows message `msg` centred across the screen and in its top 15 rows (`yOffset` tiles lower),
 // waits until it is typed out, then closes it: in a window, or with CENTERED_MESSAGE_BARE as bare
 // text in a window of no size.
-void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
+void mnFieldMessageShowCentered(Sint32 msg, Sint32 style, Sint32 yOffset)
 {
     WIN_STATE *state;
     WINDOW    *window;
@@ -400,13 +401,13 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
     x          = 8;
     y          = 8;
     window     = NULL;
-    entryIndex = mnMessageDecode(msg, 1);
+    entryIndex = mnMessageDecode(msg, TRUE);
     if (state->textBuf[entryIndex] != 0)
     {
         mnTextGetMessageSize(msg, &x, &y, (Uint32 *)&width, (Uint32 *)&height);
         x = (DISPLAY_TILE_WIDTH - width) >> 1;
         y = ((15 - height) >> 1) + yOffset;
-        if (mode != CENTERED_MESSAGE_BARE)
+        if (style != CENTERED_MESSAGE_BARE)
             window = mnWindowCreate(x, y, width, height, 0);
         else
         {
@@ -415,19 +416,19 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
             window->height = 0;
         }
         if (mnMessageStart(window, entryIndex, 0, 0, 0, 0) == 0)
-            mnWindowClose(window, 1);
+            mnWindowClose(window, TRUE);
         else
         {
             while (mnMessageAllTyped() == 0)
                 sySynch(1);
-            if (mode != CENTERED_MESSAGE_BARE)
+            if (style != CENTERED_MESSAGE_BARE)
             {
-                mnWindowClose(window, 0);
+                mnWindowClose(window, FALSE);
                 while (mnWindowIsClosed(window) == 0)
                     sySynch(1);
             }
             else
-                mnWindowClose(window, 1);
+                mnWindowClose(window, TRUE);
             state->speakerVoiceSound     = 0;
             state->speakerVoiceCountdown = 0;
         }
@@ -438,7 +439,7 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
 // and party join messages (screens_joined.c) use it.
 Sint32 mnMessageDecodeAndClearArguments(Sint32 msg)
 {
-    return mnMessageDecode(msg, 1);
+    return mnMessageDecode(msg, TRUE);
 }
 
 // Decodes message after the text decoded last, over its terminator.
@@ -449,7 +450,7 @@ void mnMessageDecodeAppend(Sint32 msg)
 
     count             = (Uint16)(count - 1) & TEXT_BUFFER_MASK;
     state->textBufEnd = (Uint16)(count - 1) & TEXT_BUFFER_MASK;
-    mnMessageDecode(msg, 1);
+    mnMessageDecode(msg, TRUE);
 }
 
 // The story crawl's canvas, one byte a pixel: a line of 24 tiles of the credits' tile ring.
@@ -766,27 +767,28 @@ void mnPortraitClearSlots(void)
 // found in PortraitSpriteMap.
 #define PORTRAIT_FIRST_SPRITE_SPEAKER 16
 
-// Returns the portrait of a character (ids below PORTRAIT_FIRST_SPRITE_SPEAKER) or another
-// speaker's sprite (from PORTRAIT_FIRST_SPRITE_PORTRAIT for those), or -1 when it has none.
-Sint32 mnPortraitGetForSpeaker(Uint32 value)
+// Returns the portrait a speaker's messages show, or -1 when it has none: a character's (speakers
+// below PORTRAIT_FIRST_SPRITE_SPEAKER) from PortraitCharacterMap, or a sprite's from
+// PortraitSpriteMap, numbered on from PORTRAIT_FIRST_SPRITE_PORTRAIT.
+Sint32 mnPortraitGetForSpeaker(Uint32 speaker)
 {
-    Sint32 result        = -1;
+    Sint32 portrait      = -1;
     Sint32 portraitIndex = 0;
 
     // The party members' small sprites speak as the party members.
-    switch (value)
+    switch (speaker)
     {
-        case SPRITE_FELIX_SMALL: value = FELIX; break;
-        case SPRITE_SHEBA_SMALL: value = SHEBA; break;
-        case SPRITE_JENNA_SMALL: value = JENNA; break;
-        case SPRITE_PIERS_SMALL: value = PIERS; break;
-        case SPRITE_ISAAC_SMALL: value = ISAAC; break;
-        case SPRITE_GARET_SMALL: value = GARET; break;
-        case SPRITE_IVAN_SMALL : value = IVAN; break;
-        case SPRITE_MIA_SMALL  : value = MIA; break;
+        case SPRITE_FELIX_SMALL: speaker = FELIX; break;
+        case SPRITE_SHEBA_SMALL: speaker = SHEBA; break;
+        case SPRITE_JENNA_SMALL: speaker = JENNA; break;
+        case SPRITE_PIERS_SMALL: speaker = PIERS; break;
+        case SPRITE_ISAAC_SMALL: speaker = ISAAC; break;
+        case SPRITE_GARET_SMALL: speaker = GARET; break;
+        case SPRITE_IVAN_SMALL : speaker = IVAN; break;
+        case SPRITE_MIA_SMALL  : speaker = MIA; break;
     }
     // Both maps are {speaker, portrait} pairs ending in -1.
-    if (value < PORTRAIT_FIRST_SPRITE_SPEAKER)
+    if (speaker < PORTRAIT_FIRST_SPRITE_SPEAKER)
     {
         for (;;)
         {
@@ -794,10 +796,10 @@ Sint32 mnPortraitGetForSpeaker(Uint32 value)
 
             if (speakerId == -1)
                 break;
-            if (speakerId == value)
+            if (speakerId == speaker)
             {
                 portraitIndex++;
-                result = PortraitCharacterMap[portraitIndex];
+                portrait = PortraitCharacterMap[portraitIndex];
                 break;
             }
             portraitIndex += 2;
@@ -811,17 +813,17 @@ Sint32 mnPortraitGetForSpeaker(Uint32 value)
 
             if (speakerId == -1)
                 break;
-            if (speakerId == value)
+            if (speakerId == speaker)
             {
                 portraitIndex++;
-                result  = PortraitSpriteMap[portraitIndex];
-                result += PORTRAIT_FIRST_SPRITE_PORTRAIT;
+                portrait  = PortraitSpriteMap[portraitIndex];
+                portrait += PORTRAIT_FIRST_SPRITE_PORTRAIT;
                 break;
             }
             portraitIndex += 2;
         }
     }
-    return result;
+    return portrait;
 }
 
 // Opens a portrait window at tile (x, y) showing the speaker's portrait. portraitOption is passed
@@ -864,22 +866,23 @@ void mnPortraitCloseWindow(Sint32 speaker)
 {
     WIN_STATE  *state;
     WINDOW     *window;
-    Sint32      resourceId;
+    Sint32      portrait;
+    Sint32      sprite;
     Sint32      portraitSlot;
     Sint32      windowIndex;
     WINDOW_SPR *portraitSprite;
 
-    state      = WINDOW_STATE;
-    window     = state->windows;
-    resourceId = mnPortraitGetForSpeaker(speaker);
-    if (resourceId == -1)
+    state    = WINDOW_STATE;
+    window   = state->windows;
+    portrait = mnPortraitGetForSpeaker(speaker);
+    if (portrait == -1)
         return;
 
-    if (state->portraitPictures[1] == resourceId)
+    if (state->portraitPictures[1] == portrait)
     {
         portraitSlot = 1;
     }
-    else if (state->portraitPictures[0] == resourceId)
+    else if (state->portraitPictures[0] == portrait)
     {
         portraitSlot = 0;
     }
@@ -888,7 +891,7 @@ void mnPortraitCloseWindow(Sint32 speaker)
         return;
     }
 
-    resourceId = state->portraitSprites[portraitSlot];
+    sprite = state->portraitSprites[portraitSlot];
 
     for (windowIndex = 0; windowIndex != WINDOW_COUNT; windowIndex++, window++)
     {
@@ -900,7 +903,7 @@ void mnPortraitCloseWindow(Sint32 speaker)
             continue;
 #endif
         if ((Uint8)portraitSprite->kind == WINDOW_SPRITE_PORTRAIT
-            && (Uint8)portraitSprite->index == resourceId)
+            && (Uint8)portraitSprite->index == sprite)
         {
             mnWindowClose(window, WINDOW_FLAG_INSTANT);
             return;

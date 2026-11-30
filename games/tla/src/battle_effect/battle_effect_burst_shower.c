@@ -1,19 +1,19 @@
 // The burst shower: a stream of shots from the user at the targets, which most monster breaths and
-// a few Djinn play, each with its own picture. And the two H-blank DMAs that wave a layer line by
+// a few Djinn play, each with its own picture. And the two HBlank DMAs that wave a layer line by
 // line from the effect's line table. Part of battle_effect.c.
 
 // The burst shower's styles, its mode argument (btEffectRunBurstShower): The Broken Seal's eight,
-// then this game's, each named for the effect that plays it.
+// named for how they look, then this game's, each named for the effect that plays it.
 typedef enum BURST_SHOWER_MODE
 {
-    BURST_SHOWER_MODE_FLASH,
-    BURST_SHOWER_MODE_ICE,
-    BURST_SHOWER_MODE_SPRAY,
-    BURST_SHOWER_MODE_PINK,
-    BURST_SHOWER_MODE_DJINNI,
-    BURST_SHOWER_MODE_LIGHTNING,
-    BURST_SHOWER_MODE_GREY,
-    BURST_SHOWER_MODE_FACES,
+    BURST_SHOWER_MODE_FLASH,     // flash bursts: the fire breaths
+    BURST_SHOWER_MODE_ICE,       // unused: in the ice block palette
+    BURST_SHOWER_MODE_SPRAY,     // in the water spray palette: Water Breath
+    BURST_SHOWER_MODE_PINK,      // pink, fired from 16 pixels higher: Acid Breath
+    BURST_SHOWER_MODE_DJINNI,    // in a Mars Djinni's palette, 28 pixels in front: Deadly Gas
+    BURST_SHOWER_MODE_LIGHTNING, // no bursts: a violet lightning bolt (Storm Breath)
+    BURST_SHOWER_MODE_GREY,      // grey; the targets flash black: Dark Breath
+    BURST_SHOWER_MODE_FACES,     // demon faces from 16 pixels in front: Evil Blessing
     BURST_SHOWER_MODE_PETRA,
     BURST_SHOWER_MODE_FUGUE,
     BURST_SHOWER_MODE_AGING_GAS,
@@ -281,7 +281,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
 {
     void                *canvas;
     BATTLE_EFFECT_STATE *state;
-    Sint32               frame;
+    Sint32               tick;
     Uint8               *sheet;
     Sint32               target;
     Sint32               i;
@@ -701,18 +701,18 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
         }
 
-        for (frame = 0; frame != showerTicks; frame++)
+        for (tick = 0; tick != showerTicks; tick++)
         {
-            target = frame % args->targetCount;
+            target = tick % args->targetCount;
 
             // Fade out over the last eight ticks.
-            if (frame >= showerTicks - 8)
-                REG_BLDALPHA = EFFECT_BLEND_CANVAS(-((frame - showerTicks) * 2));
-            if (mode == BURST_SHOWER_MODE_PETRA && frame > 15)
+            if (tick >= showerTicks - 8)
+                REG_BLDALPHA = EFFECT_BLEND_CANVAS(-((tick - showerTicks) * 2));
+            if (mode == BURST_SHOWER_MODE_PETRA && tick > 15)
                 btEffectStepPaletteToResource(RESOURCE_CYAN_PALETTE);
-            if (mode == BURST_SHOWER_MODE_AGING_GAS && frame > 31)
+            if (mode == BURST_SHOWER_MODE_AGING_GAS && tick > 31)
                 btEffectStepPaletteToResource(RESOURCE_BLAST_SHEET);
-            if (frame == 4)
+            if (tick == 4)
             {
                 if (mode == BURST_SHOWER_MODE_FUGUE || mode == BURST_SHOWER_MODE_DJINNFEST)
                     sySoundPlayStub(MUS_VERY_LUCKY);
@@ -727,15 +727,15 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             {
                 // Dark Breath's tick 60 is past its 56, so its damage shows only once the shower
                 // has ended.
-                if (frame == 60)
+                if (tick == 60)
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
             else if (mode == BURST_SHOWER_MODE_CHAR)
             {
-                if (frame == 48)
+                if (tick == 48)
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
-            else if (frame == 24)
+            else if (tick == 24)
             {
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
@@ -745,14 +745,14 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             // past tick 55, so the rise is never seen: only Gravel Blow's 64 ticks would reach it.
             if (args->prelude == 1)
             {
-                Sint32 x = (FIXEDtoINT(-sySin(frame * (TRIG_TURN / 32)) * 4)) + origin[0] / 2
+                Sint32 x = (FIXEDtoINT(-sySin(tick * (TRIG_TURN / 32)) * 4)) + origin[0] / 2
                          - SMALL_DJINNI_WIDTH / 2;
-                Sint32 y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 2)) + origin[1] - 24;
+                Sint32 y = (FIXEDtoINT(syCos(tick * (TRIG_TURN / 32)) * 2)) + origin[1] - 24;
 
-                if (frame > 56)
-                    y = y - frame * 2 + 112;
+                if (tick > 56)
+                    y = y - tick * 2 + 112;
                 // Drawn twice over its first four ticks, so that it appears brighter.
-                if (frame <= 3)
+                if (tick <= 3)
                     pair[1](canvas,
                             state->sheet + BURST_SHOWER_DJINNI,
                             x,
@@ -774,7 +774,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 if (args->side == EFFECT_SIDE_PARTY)
                     pair[0](canvas,
                             state->sheet + BURST_SHOWER_PICTURE
-                                + frame / 3 % 3 * VIOLET_LIGHTNING_BYTES,
+                                + tick / 3 % 3 * VIOLET_LIGHTNING_BYTES,
                             user->x - 2,
                             user->y - 32,
                             VIOLET_LIGHTNING_WIDTH,
@@ -782,7 +782,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 else
                     pair[0](canvas,
                             state->sheet + BURST_SHOWER_PICTURE
-                                + frame / 3 % 3 * VIOLET_LIGHTNING_BYTES,
+                                + tick / 3 % 3 * VIOLET_LIGHTNING_BYTES,
                             user->x - 70,
                             user->y - 32,
                             VIOLET_LIGHTNING_WIDTH,
@@ -808,17 +808,17 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 {
                     // The random height is thrown away; Fire Dance's shots weave.
                     aim.y = targets[target].y + (syRandom() & 255) - 192;
-                    aim.y = targets[target].y + (FIXEDtoINT(sySin(frame * (TRIG_TURN / 16)) << 8))
-                          - 128;
+                    aim.y =
+                        targets[target].y + (FIXEDtoINT(sySin(tick * (TRIG_TURN / 16)) << 8)) - 128;
                 }
                 else
                     aim.y = targets[target].y + (syRandom() & 63) - 16;
                 launchTicks = AGING_GAS_BURSTS;
                 if (mode != BURST_SHOWER_MODE_AGING_GAS)
                     launchTicks = BURST_SHOWER_BURSTS;
-                if (frame < launchTicks)
+                if (tick < launchTicks)
                 {
-                    PARTICLE *shot = &state->particles[frame];
+                    PARTICLE *shot = &state->particles[tick];
                     // the canvas is half as wide
                     Sint32    x    = user->x * (toFIXED(1) / 2);
                     Sint32    y;
@@ -890,7 +890,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     // Every other shot, wobbling up and down.
                     if (i & 1)
                     {
-                        Sint32 y = shot->y + (sySin((i * 2 + frame) * (TRIG_TURN / 32)) << 5);
+                        Sint32 y = shot->y + (sySin((i * 2 + tick) * (TRIG_TURN / 32)) << 5);
 
                         pair[1](canvas,
                                 state->sheet + picture * PICTURE_BYTES(MUSIC_NOTE),
@@ -922,7 +922,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 }
                 else if (mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
                 {
-                    FIXED  wobble = sySin((i * 2 + frame) * (TRIG_TURN / 32));
+                    FIXED  wobble = sySin((i * 2 + tick) * (TRIG_TURN / 32));
                     Sint32 y;
                     picture = age >> 2;
                     y       = FIXEDtoINT(shot->y + (wobble << 5));
@@ -998,7 +998,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             {
                 for (i = 0; i != args->targetCount; i++)
                 {
-                    if (frame >= i * 4 + 16 && frame < showerTicks - 8)
+                    if (tick >= i * 4 + 16 && tick < showerTicks - 8)
                     {
                         for (k = 0; k != 3; k++)
                         {
@@ -1046,7 +1046,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             {
                 for (i = 0; i != args->targetCount; i++)
                 {
-                    if (frame >= i * 4 + 2 && (frame & 7) == i)
+                    if (tick >= i * 4 + 2 && (tick & 7) == i)
                     {
                         state->shakeFrame = 8;
                         btEffectTintBattler(
@@ -1056,19 +1056,19 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             else if (mode == BURST_SHOWER_MODE_AGING_GAS)
             {
-                if (frame == 18)
+                if (tick == 18)
                 {
                     state->shakeFrame = 4;
                     btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
                 }
-                if (frame == 46)
+                if (tick == 46)
                     btEffectTintBattler(args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
-                if (frame == 54)
+                if (tick == 54)
                     btEffectTintBattler(args->user, SPRITE_COLOR_NORMAL, TINT_KEEP, TINT_KEEP, 0);
             }
             else if (mode == BURST_SHOWER_MODE_PETRA)
             {
-                if (frame == 20)
+                if (tick == 20)
                 {
                     for (i = 0; i != args->targetCount; i++)
                         btEffectTintBattler(
@@ -1079,7 +1079,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             {
                 for (i = 0; i != args->targetCount; i++)
                 {
-                    if (frame >= i * 4 + 16 && frame < showerTicks - 8 && (frame & 3) == i)
+                    if (tick >= i * 4 + 16 && tick < showerTicks - 8 && (tick & 3) == i)
                     {
                         state->shakeFrame = 8;
                         if (mode == BURST_SHOWER_MODE_GREY)
@@ -1095,13 +1095,13 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                                      toFIXED(1),
                                                      toFIXED(4),
                                                      toFIXED(2),
-                                                     frame + 100);
+                                                     tick + 100);
                     }
                 }
             }
 
             // Aging Gas: from tick 16 the motes are drawn into the user, and go out once past it.
-            if (mode == BURST_SHOWER_MODE_AGING_GAS && frame > 15)
+            if (mode == BURST_SHOWER_MODE_AGING_GAS && tick > 15)
             {
                 MOTION_OBJECT *object;
                 Sint32         half;
@@ -1128,7 +1128,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                 6,
                                 height);
                         btParticleAdvanceWithGravity3D(mote, 62, 0);
-                        if (frame > i + 16)
+                        if (tick > i + 16)
                         {
                             Sint32 dx        = (object->x - mote->x) >> 7;
                             Sint32 dy        = (object->y + half - mote->y) >> 8;

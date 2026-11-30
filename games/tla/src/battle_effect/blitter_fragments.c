@@ -39,3 +39,9 @@ FRAGMENT BattleEffectCopyReverse(void)
     pixel     = *picture--;
     *canvas++ = pixel;
 }
+
+FRAGMENT BattleEffectCopyForward(void)
+{
+    pixel     = *picture++;
+    *canvas++ = pixel;
+}

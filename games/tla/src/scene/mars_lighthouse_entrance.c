@@ -424,9 +424,9 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // BLAZE_SPRAY, and each cast clears it as it starts.
 UNUSED void scMarsLighthouseEntranceStartBlazeOnStatue(void)
 {
-    FIELD_STATE *fieldState    = RamHeapSlots->fieldState;
+    FIELD_STATE *state    = RamHeapSlots->fieldState;
 
-    fieldState->blazeLongSpray = 1;
+    state->blazeLongSpray = 1;
 }
 
 #include "shared/map_metatile_get.c"
@@ -1797,23 +1797,23 @@ void scMarsLighthouseEntranceKnockBackIfHit(void)
 // stops (FLAME_HIT_STATE.car), kept to a metatile's centre over rounded ground.
 Sint32 scMarsLighthouseEntranceRideFireball(void)
 {
-    FIELD_STATE     *fieldState = RamHeapSlots->fieldState;
+    FIELD_STATE     *state = RamHeapSlots->fieldState;
     FLAME_HIT_STATE *ride;
     ACTOR           *leader;
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     Sint32           frame[3];
 
-    if (fieldState->transitionActive == 0)
+    if (state->transitionActive == 0)
     {
-        fdScreenTransitionStart(fieldState->transition, fieldState->transitionFrame);
-        fieldState->transitionActive = 1;
+        fdScreenTransitionStart(state->transition, state->transitionFrame);
+        state->transitionActive = 1;
     }
     fdScriptClearFlag(FLAG_MENU_OPEN);
-    fieldState->psynergy  = 0;
-    fieldState->fieldMenu = 0;
-    fieldState->pauseMenu = 0;
-    fieldState->aButton   = 0;
-    fieldState->encounter = 0;
+    state->psynergy  = 0;
+    state->fieldMenu = 0;
+    state->pauseMenu = 0;
+    state->aButton   = 0;
+    state->encounter = 0;
 #if FIX_FUNCTION_SIGNATURES
     gmPartyTakeFallDamage();
 #else

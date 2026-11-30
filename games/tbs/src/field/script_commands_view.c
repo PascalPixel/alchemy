@@ -40,17 +40,17 @@ UNREAD_RESULT fdWorldMapStepZoom(void)
             ->camera->paused
         != 0)
         return;
-    if (perspective->zoomTransitionFrame == 0)
+    if (perspective->zoomTransitionTicks == 0)
         return;
     from  = &perspective->prevZoom;
     delta = perspective->zoom - *from;
     perspective->zoomTransitionStep++;
-    zoom = *from + delta * perspective->zoomTransitionStep / perspective->zoomTransitionFrame;
+    zoom = *from + delta * perspective->zoomTransitionStep / perspective->zoomTransitionTicks;
     perspective->distance = syMulFX(perspective->farPlane, zoom);
     ScanlinePitch         = perspective->pitch + 1;
-    if (perspective->zoomTransitionStep == perspective->zoomTransitionFrame)
+    if (perspective->zoomTransitionStep == perspective->zoomTransitionTicks)
     {
-        perspective->zoomTransitionFrame = 0;
+        perspective->zoomTransitionTicks = 0;
         syCloseEvent((EVENT_FUNC)fdWorldMapStepZoom);
     }
 }
@@ -69,7 +69,7 @@ void fdWorldMapStartZoom(FIXED zoom, Sint32 ticks)
     }
     perspective->prevZoom            = perspective->zoom;
     perspective->zoom                = inverse;
-    perspective->zoomTransitionFrame = ticks;
+    perspective->zoomTransitionTicks = ticks;
     perspective->zoomTransitionStep  = 0;
     sySetEvent((EVENT_FUNC)fdWorldMapStepZoom, EVENT_PASS_TICK + 20);
 }
@@ -84,9 +84,9 @@ void fdScriptWaitForZoomTransition(void)
         == ACTOR_SYSTEM_WORLD_MAP)
     {
         ticks = 0;
-        if (perspective->zoomTransitionFrame != 0)
+        if (perspective->zoomTransitionTicks != 0)
         {
-            for (; ticks < 300 && perspective->zoomTransitionFrame != 0; ticks++)
+            for (; ticks < 300 && perspective->zoomTransitionTicks != 0; ticks++)
             {
                 sySynch(1);
             }
@@ -95,8 +95,8 @@ void fdScriptWaitForZoomTransition(void)
 }
 
 // Per-tick update of an emote bubble or attached effect: keeps it on the actor it rides (its
-// watched actor, whose id is its userValue), raised by that actor's sprite height (its metadata's
-// spriteTop) and 8 pixels.
+// watched actor, whose id is its footprintSide), raised by that actor's sprite height (its
+// metadata's spriteTop) and 8 pixels.
 UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
 {
     ACTOR *host;
@@ -108,7 +108,7 @@ UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
         actor->x.fixed     = host->x.fixed;
         actor->y.fixed     = host->y.fixed
                        + toFIXED((Sint8)syResourceGetMetadataRecordStub(
-                                     (Sint16)fdFindActorPlacement(actor->userValue)->sprite)
+                                     (Sint16)fdFindActorPlacement(actor->footprintSide)->sprite)
                                      ->spriteTop)
                        + toFIXED(8);
         actor->groundHeight = host->groundHeight;
@@ -142,10 +142,10 @@ void fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
 
             fdActorStartScriptStub(bubble, EmoteBubbleScript);
             fdActorSelectAnimationStub(bubble, emote & EMOTE_ANIMATION_MASK);
-            bubble->motionFlags = 0;
-            bubble->timer       = 0;
-            bubble->userValue   = actorId;
-            sprite              = bubble->sprite;
+            bubble->motionFlags     = 0;
+            bubble->scriptParameter = 0;
+            bubble->footprintSide   = actorId;
+            sprite                  = bubble->sprite;
 #if FIX_FUNCTION_SIGNATURES
             bubble->update = fdEffectCopyWatchedActorPos;
 #else
@@ -227,22 +227,22 @@ void fdEffectSetAttached(Sint32 actorId, Sint32 flags)
     {
         case ATTACHED_EFFECT_ATTACH:
             fdActorSelectAnimationStub(effect, 1);
-            actor->watchedActor = (union ACTOR_OR_EFFECT *)effect;
-            effect->timer       = 1;
+            actor->watchedActor     = (union ACTOR_OR_EFFECT *)effect;
+            effect->scriptParameter = 1;
             break;
         case ATTACHED_EFFECT_ONCE:
             fdActorSelectAnimationStub(effect, 2);
             fdActorStartScriptStub(effect, (const Sint32 *)ActorWaitScript);
-            effect->timer = 1;
+            effect->scriptParameter = 1;
             break;
     }
 
-    effect->userValue    = actorId;
-    effect->motionFlags  = 0;
-    effect->update       = (void (*)(ACTOR *))fdEffectCopyWatchedActorPos;
-    visual               = effect->sprite;
-    visual->flags        = 0;
-    effect->watchedActor = (union ACTOR_OR_EFFECT *)actor;
+    effect->footprintSide = actorId;
+    effect->motionFlags   = 0;
+    effect->update        = (void (*)(ACTOR *))fdEffectCopyWatchedActorPos;
+    visual                = effect->sprite;
+    visual->flags         = 0;
+    effect->watchedActor  = (union ACTOR_OR_EFFECT *)actor;
 
     // The effect takes sprite priority 1, or the actor's, as an emote bubble does.
     if (flags & ATTACHED_EFFECT_IN_FRONT)

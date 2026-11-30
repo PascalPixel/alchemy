@@ -575,7 +575,7 @@ extern Sint32 TitanBladeDustGravity[];
 // Judgment: its burst's seven quarter pictures (height and offset), and the six shards thrown from
 // it.
 extern Uint8  JudgmentBurstHeights[];
-extern Uint16 JudgmentShieldSprites[];
+extern Uint16 JudgmentBurstPictures[];
 extern Uint16 JudgmentShardPictures[];
 extern Uint8  JudgmentShardWidths[];
 extern Uint8  JudgmentShardHeights[];

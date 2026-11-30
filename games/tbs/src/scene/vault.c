@@ -348,10 +348,10 @@ static void scVaultTalkToDog(void)
 // to look for the stolen rod.
 static void scVaultPityIvan(void)
 {
-    ACTOR *actor        = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
-    Sint16 savedFacing  = actor->facing;
+    ACTOR *actor            = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
+    Sint16 savedFacing      = actor->facing;
 
-    actor->timer       |= VILLAGER_TALKED_TO;
+    actor->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultPoorGuyLeft);
     fdActorSetAnimation(ACTOR_BOY_ROUND_THE_WELL, ANIM_STILL);
@@ -360,17 +360,17 @@ static void scVaultPityIvan(void)
     actor->facing = savedFacing;
     sySynch(1);
     fdScriptEnd();
-    actor->timer &= VILLAGER_IS_BOY;
+    actor->scriptParameter &= VILLAGER_IS_BOY;
 }
 
 // While the rod is missing, the girl walking round the well stops: Master Hammet's caravan left
 // town as soon as the eruption stopped.
 static void scVaultTalkOfHammetsCaravan(void)
 {
-    ACTOR *actor        = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
-    Sint16 savedFacing  = actor->facing;
+    ACTOR *actor            = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
+    Sint16 savedFacing      = actor->facing;
 
-    actor->timer       |= VILLAGER_TALKED_TO;
+    actor->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultMasterHammetsCaravan);
     fdActorSetAnimation(ACTOR_GIRL_ROUND_THE_WELL, ANIM_STILL);
@@ -379,7 +379,7 @@ static void scVaultTalkOfHammetsCaravan(void)
     actor->facing = savedFacing;
     sySynch(1);
     fdScriptEnd();
-    actor->timer &= VILLAGER_IS_BOY;
+    actor->scriptParameter &= VILLAGER_IS_BOY;
 }
 
 // Once the suspects' minds are read, the woman pacing in front of the inn turns to Isaac, cross,
@@ -459,10 +459,10 @@ static void scVaultTalkOfDamagedRoads(void)
 // Ivan joined up with Isaac.
 static void scVaultAskWhetherIvanWentToLunpa(void)
 {
-    ACTOR *actor        = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
-    Sint16 savedFacing  = actor->facing;
+    ACTOR *actor            = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
+    Sint16 savedFacing      = actor->facing;
 
-    actor->timer       |= VILLAGER_TALKED_TO;
+    actor->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultDidntGoLunpa);
     if (gmFlagGet(FLAG_IN_PARTY(IVAN)) != 0)
@@ -473,17 +473,17 @@ static void scVaultAskWhetherIvanWentToLunpa(void)
     actor->facing = savedFacing;
     sySynch(1);
     fdScriptEnd();
-    actor->timer &= VILLAGER_IS_BOY;
+    actor->scriptParameter &= VILLAGER_IS_BOY;
 }
 
 // Once the thieves are jailed, the girl walking round the well stops: everyone is grateful the
 // party captured the thieves.
 static void scVaultThankForCapturingThieves(void)
 {
-    ACTOR *actor        = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
-    Sint16 savedFacing  = actor->facing;
+    ACTOR *actor            = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
+    Sint16 savedFacing      = actor->facing;
 
-    actor->timer       |= VILLAGER_TALKED_TO;
+    actor->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     fdScriptSetMessageId(MsgVaultEveryoneGratefulCaptured);
     fdActorSetAnimation(ACTOR_GIRL_ROUND_THE_WELL, ANIM_STILL);
@@ -492,7 +492,7 @@ static void scVaultThankForCapturingThieves(void)
     actor->facing = savedFacing;
     sySynch(1);
     fdScriptEnd();
-    actor->timer &= VILLAGER_IS_BOY;
+    actor->scriptParameter &= VILLAGER_IS_BOY;
 }
 
 // Once the thieves are jailed, the strongman by the rope bridge asks about the prisoners. "Those
@@ -586,7 +586,7 @@ static void scVaultReadMindOnTravelers(void)
 // Ivan in the party, "But when did they join Ivan?"
 static void scVaultReadMindOnIvan(void)
 {
-    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->timer |= VILLAGER_TALKED_TO;
+    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) == 0)
     {
@@ -600,14 +600,14 @@ static void scVaultReadMindOnIvan(void)
     }
     scVaultShowThought(ACTOR_BOY_ROUND_THE_WELL);
     fdScriptEnd();
-    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->timer &= VILLAGER_IS_BOY;
+    fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->scriptParameter &= VILLAGER_IS_BOY;
 }
 
 // Mind Read on the girl walking round the well: it doesn't matter how rich you are if it can't save
 // you from a volcano. Once the thieves are jailed, the party must be stronger than they look.
 static void scVaultReadMindOnWealth(void)
 {
-    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->timer |= VILLAGER_TALKED_TO;
+    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->scriptParameter |= VILLAGER_TALKED_TO;
     fdScriptStart();
     if (gmFlagGet(FLAG_VAULT_THIEVES_JAILED) == 0)
         fdScriptSetMessageId(MsgVaultSupposeDoesntMatterHowRich);
@@ -615,7 +615,7 @@ static void scVaultReadMindOnWealth(void)
         fdScriptSetMessageId(MsgVaultMustStrongerThanLookHave);
     scVaultShowThought(ACTOR_GIRL_ROUND_THE_WELL);
     fdScriptEnd();
-    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->timer &= VILLAGER_IS_BOY;
+    fdActorGet(ACTOR_GIRL_ROUND_THE_WELL)->scriptParameter &= VILLAGER_IS_BOY;
 }
 
 // Mind Read on the strongman by the rope bridge: everyone knows the three at the inn stole the rod.
@@ -789,13 +789,13 @@ Sint32 scInit(void)
     }
     // A crate on the well, drawn hidden, which vault_revisit.c places too (and asks what it is
     // for).
-    fdActorCreateConfigured(128, 0, 420, SPRITE_CRATE);
-    actor         = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
-    actor->timer  = VILLAGER_IS_BOY;
-    actor->update = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
-    actor         = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
-    actor->timer  = 0;
-    actor->update = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
+    scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE);
+    actor                  = fdActorGet(ACTOR_BOY_ROUND_THE_WELL);
+    actor->scriptParameter = VILLAGER_IS_BOY;
+    actor->update          = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
+    actor                  = fdActorGet(ACTOR_GIRL_ROUND_THE_WELL);
+    actor->scriptParameter = 0;
+    actor->update          = (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
     if (gmFlagGet(FLAG_VAULT_DOG_SHOWN_PASSAGE) != 0)
     {
         fdActorSetPos(ACTOR_VAULT_DOG, 216, 392);
@@ -929,7 +929,7 @@ static void scVaultUpdateDriftingEffect(ACTOR *effect)
     effect->x.fixed += effect->speedLimit;
     effect->targetX  = effect->x.fixed;
 
-    if (effect->timer != 0)
+    if (effect->scriptParameter != 0)
     {
         effect->y.fixed += effect->acceleration;
         effect->targetY  = effect->y.fixed;
@@ -1014,7 +1014,7 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
         effect->acceleration = (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
         driftMultiplier      = (Uint32)syRandomNext() % 15 - 7;
         effect->speedLimit   = VAULT_DRIFT_RATE * driftMultiplier;
-        effect->timer        = 0;
+        effect->scriptParameter = 0;
     }
     else
     {
@@ -1024,7 +1024,7 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
         effect->speedLimit   = (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
         driftMultiplier      = (Uint32)syRandomNext() % 14 + 1;
         effect->acceleration = VAULT_DRIFT_RATE * driftMultiplier;
-        effect->timer        = 1;
+        effect->scriptParameter = 1;
     }
     effect->update         = scVaultUpdateDriftingEffect;
     sprite->flags          = 0;

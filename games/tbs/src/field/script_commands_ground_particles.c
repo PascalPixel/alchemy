@@ -80,10 +80,10 @@ void fdMotesUpdate(void)
             if (gmFlagGetStub(FLAG_WEATHER_HELD))
             {
                 mote->timer++;
-                mote->delay--;
+                mote->rise--;
             }
             // x jitters by -1 or 0, and y is the ticks left in pixels above the spot; a quarter of
-            // the delay, which builds up as it ages, lifts it further.
+            // the rise, which builds up as it ages, lifts it further.
             firstJitterDraw  = syRandom();
             secondJitterDraw = syRandom();
             x                = FIXEDtoINT(mote->posX - cameraX)
@@ -93,13 +93,13 @@ void fdMotesUpdate(void)
             {
                 if (mote->timer < 60)
                 {
-                    mote->tile   = state->tileBase + MOTE_SMALL * MOTE_PICTURE_TILES;
-                    mote->delay += 3;
+                    mote->tile  = state->tileBase + MOTE_SMALL * MOTE_PICTURE_TILES;
+                    mote->rise += 3;
                 }
                 else if (mote->timer < 90)
                 {
                     mote->tile = state->tileBase + MOTE_MEDIUM * MOTE_PICTURE_TILES;
-                    mote->delay++;
+                    mote->rise++;
                 }
                 else
                 {
@@ -108,7 +108,7 @@ void fdMotesUpdate(void)
                 if ((TickCount >> 3) & 1)
                     mote->tile += MOTE_PICTURE_TILES;
                 mote->x     = x;
-                mote->y     = y - (mote->delay >> 2);
+                mote->y     = y - (mote->rise >> 2);
                 mote->shape = 0;
                 mote->size  = 1;
                 syOAMAddSpriteAtDepth(mote, OAM_DEPTH_WINDOW);
@@ -128,7 +128,7 @@ void fdMotesUpdate(void)
             mote->posX     = x;
             mote->posY  = toFIXED(fdMapGridGetTerrainHeightStub(0, FIXEDtoINT(x), FIXEDtoINT(y)));
             mote->timer = 120;
-            mote->delay = 0;
+            mote->rise  = 0;
             spawned++;
         }
     }

@@ -37,10 +37,10 @@ WINDOW_SPR *mnTitleCreate(Sint32 picture, WINDOW *window, Sint32 x, Sint32 y)
 
     // Each half is 8 tiles. Neither sprite is checked for NULL.
     mnTitleLoad(picture, slot);
-    first                     = mnWindowSpriteCreate(slot, OUTPUT_SIZE_32X16, window, x, y);
-    first->depth              = OAM_DEPTH_FRONT - 2;
-    second                    = mnWindowSpriteCreate(slot, OUTPUT_SIZE_32X16, window, x + 32, y);
-    second->depth             = OAM_DEPTH_FRONT - 2;
+    first         = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_32X16, window, x, y);
+    first->depth  = OAM_DEPTH_FRONT - 2;
+    second        = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_32X16, window, x + 32, y);
+    second->depth = OAM_DEPTH_FRONT - 2;
     // The right half's tiles, after the left half's 8.
     second->sprite.oam.index += 8;
     return first;
@@ -90,7 +90,7 @@ WINDOW_SPR *mnCommandIconCreate(Sint32 icon, Sint32 remap, WINDOW *window, Sint3
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
         mnCommandIconLoad(icon, slot, remap);
-        sprite                       = mnWindowSpriteCreate(slot, OUTPUT_SIZE_32X32, window, x, y);
+        sprite = mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_32X32, window, x, y);
         sprite->sprite.oam.fullColor = 1;
         sprite->depth                = OAM_DEPTH_FRONT - 4;
     }

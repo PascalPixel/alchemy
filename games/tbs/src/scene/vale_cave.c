@@ -357,14 +357,16 @@ static void scValeCaveMoveWestCratesIntoWater(void)
         fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 360, 664);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 10);
         fdActorGet(ACTOR_WEST_CRATES)->x.fixed += toFIXED(2);
-        leftEffect  = scActorPrepareFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed,
-                                      0,
-                                      fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
-                                      SPRITE_CRATES);
-        rightEffect = scActorPrepareFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed + toFIXED(16),
-                                       0,
-                                       fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
-                                       SPRITE_CRATES);
+        leftEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed,
+                                           0,
+                                           fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
+        rightEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_WEST_CRATES)->x.fixed + toFIXED(16),
+                                           0,
+                                           fdActorGet(ACTOR_WEST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
         fdActorGet(ACTOR_WEST_CRATES)->motionFlags = 0;
         // Surround the sinking crates with one particle per tick.
         options.startScaleX                        = toFIXED(3) / 5;
@@ -396,14 +398,16 @@ static void scValeCaveMoveEastCratesIntoWater(void)
     fdScriptStart();
     if (FIELD_METATILE(fdActorGet(ACTOR_EAST_CRATES)->x.fixed) == EAST_CRATES_SINK_COLUMN)
     {
-        leftEffect  = scActorPrepareFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed - toFIXED(8),
-                                      0,
-                                      fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
-                                      SPRITE_CRATES);
-        rightEffect = scActorPrepareFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed + toFIXED(8),
-                                       0,
-                                       fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
-                                       SPRITE_CRATES);
+        leftEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed - toFIXED(8),
+                                           0,
+                                           fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
+        rightEffect =
+            scPlaceTranslucentBlackActorFX(fdActorGet(ACTOR_EAST_CRATES)->x.fixed + toFIXED(8),
+                                           0,
+                                           fdActorGet(ACTOR_EAST_CRATES)->z.fixed + toFIXED(52),
+                                           SPRITE_CRATES);
         // This clears the western crates' motion flags, not these crates', where
         // scValeCaveMoveWestCratesIntoWater clears its own. These sink all the same, since the
         // sinking writes their height directly and nothing pulls them back up, as the recording of
@@ -821,7 +825,7 @@ static void scValeCaveApplyEntryState(void)
                 // A still actor of sprite 223 (crate.png, a wooden crate) that shows nothing. XXX
                 // (no evidence): what it and the chest below were meant to show; the sprites alone
                 // hold neither, and neither actor is solid or a target.
-                fdActorCreateConfigured(120, 0, 232, SPRITE_CRATE);
+                scPlaceHiddenActor(120, 0, 232, SPRITE_CRATE);
                 break;
             case VALE_CAVE_KITE_EAST_FROM_WEST:
             case VALE_CAVE_KITE_EAST_FROM_SOUTH:
@@ -853,7 +857,7 @@ static void scValeCaveApplyEntryState(void)
             case VALE_CAVE_KITE_FROM_VALE_CAVE_LOGS_SOUTH:
                 // The riding log's part: a still chest actor that shows nothing, the riding log's
                 // passage, and the metatiles of crates already sunk.
-                fdActorCreateConfigured(642, 0, 552, SPRITE_CHEST);
+                scPlaceHiddenActor(642, 0, 552, SPRITE_CHEST);
                 fdMapGridCopyMetatileAttributes(23, 34, 13, 3, 0, 34);
                 scValeCaveUpdateRidingLogPassage();
                 // The metatiles scValeCaveMoveWestCratesIntoWater copies as it sets the flag,

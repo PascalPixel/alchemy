@@ -1,8 +1,8 @@
-#ifndef ALCHEMY_MERCURY_LIGHTHOUSE_PILLAR_H
-#define ALCHEMY_MERCURY_LIGHTHOUSE_PILLAR_H
+#ifndef ALCHEMY_MERCURY_LIGHTHOUSE_COLUMN_H
+#define ALCHEMY_MERCURY_LIGHTHOUSE_COLUMN_H
 
 // The scripts of the pool's metatiles in Mercury Lighthouse and its entrance
-// (shared/mercury_lighthouse_pillar.c).
+// (shared/mercury_lighthouse_column.c).
 
 #include "types.h"
 
@@ -17,11 +17,11 @@ void          scMercuryLighthouseHopAcrossPool(void);
 void          scMercuryLighthouseRippleAroundLeader(void);
 
 // The scripts the pool's lights and sparks run, which each scene defines or includes
-// (shared/mercury_lighthouse_pillar_tables.c), and the d-pad's headings.
+// (shared/mercury_lighthouse_column_tables.c), and the d-pad's headings.
 extern Sint32 MercuryLighthouseSparkScript[];
 extern Sint32 MercuryLighthouseGrowLightScript[];
 extern Sint32 MercuryLighthouseLightOutScript[];
-extern Sint32 MercuryLighthousePillarScript[];
+extern Sint32 MercuryLighthouseColumnScript[];
 extern Uint16 MercuryLighthouseMoveAngles[];
 
 #endif

@@ -1057,26 +1057,26 @@ static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
     FIELD_POS pos;
     Sint32    frame;
 
-    frame = spark->timer;
+    frame = spark->scriptParameter;
     if (frame <= SWIRL_SPARK_LAST_TICK)
     {
         pos.x = spark->targetX;
         pos.y = spark->targetY;
         pos.z = spark->targetZ;
         {
-            Sint32 initAngle = spark->userValue;
+            Sint32 initAngle = spark->footprintSide;
 
             syVectorAddPolarOffset(toFIXED(frame), ((frame * 3) << 8) + initAngle, (FIXED *)&pos);
         }
         spark->x.fixed = pos.x;
         spark->y.fixed = pos.y;
         spark->z.fixed = pos.z;
-        if (spark->timer <= SWIRL_SPARK_SHRINK_LAST_TICK)
+        if (spark->scriptParameter <= SWIRL_SPARK_SHRINK_LAST_TICK)
         {
             spark->scaleX -= toFIXED(1) / 50;
             spark->scaleY -= toFIXED(1) / 50;
         }
-        spark->timer++;
+        spark->scriptParameter++;
     }
     else
     {
@@ -1119,13 +1119,13 @@ static void scTreeRoomsSpawnSwirlSparks(void)
                     spark->sprite->image.priority = 0;
                     fdActorSetSpriteFlags(spark, 0);
                     fdActorSelectAnimation(spark, 1);
-                    spark->timer      = 0;
-                    spark->userValue  = DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
-                    spark->targetX    = SparkOrigin.x;
-                    spark->targetY    = SparkOrigin.y;
-                    spark->targetZ    = SparkOrigin.z;
-                    spark->speedLimit = toFIXED(8) / 5;
-                    spark->update     = scTreeRoomsUpdateSwirlSpark;
+                    spark->scriptParameter = 0;
+                    spark->footprintSide   = DEGtoANG(360 / (Uint32)(6 - wave) * sparkIndex);
+                    spark->targetX         = SparkOrigin.x;
+                    spark->targetY         = SparkOrigin.y;
+                    spark->targetZ         = SparkOrigin.z;
+                    spark->speedLimit      = toFIXED(8) / 5;
+                    spark->update          = scTreeRoomsUpdateSwirlSpark;
                 }
             }
             // fall through

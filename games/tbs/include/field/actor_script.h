@@ -180,11 +180,11 @@ typedef enum ACTOR_SCRIPT_VALUE
     SW_PAUSED        = 32,
     SW_REPEAT        = 33,
     SW_WAIT          = 34,
-    // ACTOR.timer, the parameter an actor script reads; a scene's own scripts set it to 1 as they
-    // end, for the code that waits on them.
+    // ACTOR.scriptParameter, which the actor script reads; a scene's own scripts set it to 1 as
+    // they end, for the code that waits on them.
     SW_TIMER         = 35,
-    // ACTOR.userValue, scene scratch: a script sets it for the scene code that reads or waits on
-    // it.
+    // ACTOR.footprintSide, scene scratch: a script sets it for the scene code that reads or waits
+    // on it.
     SW_USER_VALUE    = 36,
     // The actor it follows or faces.
     SW_WATCHED_ACTOR = 37,

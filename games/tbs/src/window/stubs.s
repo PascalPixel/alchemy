@@ -54,14 +54,14 @@ StubsWindow:
 	unnamed_stub mnSetupSelectionBothSides
 	unnamed_stub mnSelectionMenuRun
 	unnamed_stub mnSelectionMenuRunWithSounds
-	unnamed_stub mnArrowNoOperationCallbackBank
-	unnamed_stub mnArrowNoOperationCallbackA
+	unnamed_stub mnArrowNoOperation2
+	unnamed_stub mnArrowNoOperation3
 	unnamed_stub mnSelectionMenuBuildEntries
 	unnamed_stub mnSelectionMenuReservedNoOperation
 	export_stub mnBattleCollectPartyCommands
 	export_stub mnBattleMessageShowAndWait
 	export_stub mnBattleMessageOpen
-	unnamed_stub mnArrowNoOperationCallbackD
+	unnamed_stub mnArrowNoOperation6
 	export_stub mnPortraitGetForSpeaker
 	export_stub mnFieldMenuRun
 	export_stub mnFileListSelectAction

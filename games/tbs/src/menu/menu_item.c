@@ -2585,8 +2585,8 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity, Sint32 quantityRange, S
     if (block != VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(block, 256, 0);
-        mnWindowSpriteCreateStub(block, OUTPUT_SIZE_32X8, window, 48, 32);
-        rightDial = mnWindowSpriteCreateStub(block, OUTPUT_SIZE_32X8, window, 80, 32);
+        mnWindowSpriteCreateStub(block, WINDOW_SPRITE_SIZE_32X8, window, 48, 32);
+        rightDial = mnWindowSpriteCreateStub(block, WINDOW_SPRITE_SIZE_32X8, window, 80, 32);
         rightDial->sprite.oam.index += 4;
         mnCursorSlide(ITEM_GIVE_CURSOR_X, 40);
         while (!gmFlagGetStub(FLAG_MENU_START_PRESSED))

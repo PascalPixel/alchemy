@@ -170,7 +170,7 @@ extern Sint32           *LogRoomsAThiefRuns[];
 #define MAYOR_AFTER_THIEVES_Z WHEN(VAULT_MAYOR_STAYS_IN_PLACE_AFTER_THIEVES, 451, 464)
 
 // The spots the suspected leader runs between in the guests' room, as talking to him numbers them
-// in his timer: the three beds' heads, west to east, then their feet, east to west
+// in his scriptParameter: the three beds' heads, west to east, then their feet, east to west
 // (LogRoomsALeaderRunsOn runs him from each to the next, and on round).
 typedef enum LOG_ROOMS_A_LEADER_SPOT
 {
@@ -182,9 +182,9 @@ typedef enum LOG_ROOMS_A_LEADER_SPOT
     LEADER_SPOT_WEST_BED_FOOT
 } LOG_ROOMS_A_LEADER_SPOT;
 
-// The spots the suspected thief runs between, as talking to him numbers them in his timer: west and
-// east of the beds and the south corners, which LogRoomsAThiefRuns runs him between, and a spot on
-// the south wall, (120, 696), from which he runs to either corner.
+// The spots the suspected thief runs between, as talking to him numbers them in his
+// scriptParameter: west and east of the beds and the south corners, which LogRoomsAThiefRuns runs
+// him between, and a spot on the south wall, (120, 696), from which he runs to either corner.
 typedef enum LOG_ROOMS_A_THIEF_SPOT
 {
     THIEF_SPOT_WEST_OF_BEDS,
@@ -194,11 +194,11 @@ typedef enum LOG_ROOMS_A_THIEF_SPOT
     THIEF_SPOT_SOUTH_WALL
 } LOG_ROOMS_A_THIEF_SPOT;
 
-// The same spots as the party's steps round the beds number them in the suspects' timers
+// The same spots as the party's steps round the beds number them in the suspects' scriptParameter
 // (scLogRoomsASuspectsRunFromParty), from 1 and in an order of their own: the leader's heads and
 // then feet west to east, the thief's beside the beds and then the south corners, west first. The
-// two numberings share the timer, so a suspect talked to after a step has sent him on, or sent on
-// by a step after a talk, can run as from a spot he is not at.
+// two numberings share the scriptParameter, so a suspect talked to after a step has sent him on, or
+// sent on by a step after a talk, can run as from a spot he is not at.
 typedef enum LOG_ROOMS_A_ROUTE_SPOT
 {
     LEADER_ROUTE_WEST_BED_HEAD = 1,
@@ -776,49 +776,54 @@ static void scLogRoomsASuspectedLeaderDodges(void)
     facing = FACING_SIXTEENTH(suspect->facing);
     if (facing >= FACING_SOUTH_SOUTHWEST && facing <= FACING_NORTH_NORTHWEST)
     {
-        if (suspect->timer <= LEADER_SPOT_EAST_BED_HEAD)
+        if (suspect->scriptParameter <= LEADER_SPOT_EAST_BED_HEAD)
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsOn[suspect->timer]);
-            suspect->timer++;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsOn[suspect->scriptParameter]);
+            suspect->scriptParameter++;
         }
         else
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsBack[suspect->timer]);
-            suspect->timer--;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsBack[suspect->scriptParameter]);
+            suspect->scriptParameter--;
         }
     }
     else
     {
-        if (suspect->timer > LEADER_SPOT_EAST_BED_HEAD)
+        if (suspect->scriptParameter > LEADER_SPOT_EAST_BED_HEAD)
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsOn[suspect->timer]);
-            suspect->timer++;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsOn[suspect->scriptParameter]);
+            suspect->scriptParameter++;
         }
         else
         {
-            fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsALeaderRunsBack[suspect->timer]);
-            suspect->timer--;
+            fdActorSetScript(ACTOR_SUSPECTED_LEADER,
+                             LogRoomsALeaderRunsBack[suspect->scriptParameter]);
+            suspect->scriptParameter--;
         }
     }
-    if (suspect->timer > LEADER_SPOT_WEST_BED_FOOT)
+    if (suspect->scriptParameter > LEADER_SPOT_WEST_BED_FOOT)
     {
-        suspect->timer = LEADER_SPOT_WEST_BED_HEAD;
+        suspect->scriptParameter = LEADER_SPOT_WEST_BED_HEAD;
     }
-    if (suspect->timer < LEADER_SPOT_WEST_BED_HEAD)
+    if (suspect->scriptParameter < LEADER_SPOT_WEST_BED_HEAD)
     {
-        suspect->timer = LEADER_SPOT_WEST_BED_FOOT;
+        suspect->scriptParameter = LEADER_SPOT_WEST_BED_FOOT;
     }
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_LEADER);
     fdScriptEnd();
 }
 
-// Starts one of the suspected thief's runs (LogRoomsAThiefRuns) and moves his timer on to the spot
-// it ends at.
+// Starts one of the suspected thief's runs (LogRoomsAThiefRuns) and moves his scriptParameter on to
+// the spot it ends at.
 static inline void
 scLogRoomsAStartThiefRun(ACTOR *actor, Sint32 scriptRow, Sint32 routePair, Uint16 routeDelta)
 {
-    fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsAThiefRuns[scriptRow * 4 + actor->timer]);
-    actor->timer = actor->timer - routePair * 2 + routeDelta;
+    fdActorSetScript(ACTOR_SUSPECTED_THIEF,
+                     LogRoomsAThiefRuns[scriptRow * 4 + actor->scriptParameter]);
+    actor->scriptParameter = actor->scriptParameter - routePair * 2 + routeDelta;
 }
 
 // Talking to, or reading the mind of, the suspect in purple in the guests' room at Vault's inn
@@ -832,25 +837,25 @@ static void scLogRoomsASuspectedThiefDodges(void)
 
     actor     = fdActorGet(ACTOR_SUSPECTED_THIEF);
     facing    = FACING_SIXTEENTH(actor->facing);
-    routePair = actor->timer >> 1;
+    routePair = actor->scriptParameter >> 1;
     fdScriptStart();
     fdActorRunRepeatedMotion(ACTOR_SUSPECTED_THIEF, 2);
     fdScriptSetMessageId(MsgVaultNoLeaveAlone);
     // "No! Leave me alone!"
     fdScriptShowMessage(ACTOR_SUSPECTED_THIEF, 0);
     fdActorSetSpeed(ACTOR_SUSPECTED_THIEF, 3.5);
-    switch (actor->timer)
+    switch (actor->scriptParameter)
     {
         case THIEF_SPOT_SOUTH_WALL:
             if (facing > FACING_SOUTHEAST && facing < FACING_NORTHWEST)
             {
                 fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectAlongToSouthEastCorner);
-                actor->timer = THIEF_SPOT_SOUTH_EAST_CORNER;
+                actor->scriptParameter = THIEF_SPOT_SOUTH_EAST_CORNER;
             }
             else
             {
                 fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectAlongToSouthWestCorner);
-                actor->timer = THIEF_SPOT_SOUTH_WEST_CORNER;
+                actor->scriptParameter = THIEF_SPOT_SOUTH_WEST_CORNER;
             }
             break;
         case THIEF_SPOT_WEST_OF_BEDS:
@@ -876,7 +881,7 @@ static void scLogRoomsASuspectedThiefDodges(void)
             }
             break;
     }
-    actor->timer &= 3;
+    actor->scriptParameter &= 3;
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_THIEF);
     fdScriptEnd();
 }
@@ -1715,11 +1720,11 @@ static void scLogRoomsAApproachSuspects(void)
     gmFlagSet(FLAG_VAULT_SUSPECTS_APPROACHED);
     gmFlagSet(FLAG_SUSPECTS_FLEEING);
     sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
-    // Each timer names the spot he stands at as the party's steps number them. Talking to the
-    // leader reads his 1 as the middle bed's head instead, so a first dodge on runs him straight to
-    // the east bed's.
-    suspectedLeader->timer = LEADER_ROUTE_WEST_BED_HEAD;
-    suspectedThief->timer  = THIEF_ROUTE_SOUTH_WEST_CORNER;
+    // Each scriptParameter names the spot he stands at as the party's steps number them. Talking to
+    // the leader reads his 1 as the middle bed's head instead, so a first dodge on runs him
+    // straight to the east bed's.
+    suspectedLeader->scriptParameter = LEADER_ROUTE_WEST_BED_HEAD;
+    suspectedThief->scriptParameter  = THIEF_ROUTE_SOUTH_WEST_CORNER;
     fdScriptEnd();
 }
 
@@ -1737,7 +1742,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     fdScriptStart();
     syCloseEvent(scLogRoomsAFaceSuspectsTowardLeader);
     gmFlagClear(FLAG_SUSPECTS_FLEEING);
-    if (suspectedLeader->timer <= LEADER_ROUTE_EAST_BED_HEAD)
+    if (suspectedLeader->scriptParameter <= LEADER_ROUTE_EAST_BED_HEAD)
     {
         fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectRoundToWestBedFoot);
     }
@@ -1745,7 +1750,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     {
         fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectToWestBedFoot);
     }
-    if (suspectedThief->timer <= THIEF_ROUTE_EAST_OF_BEDS)
+    if (suspectedThief->scriptParameter <= THIEF_ROUTE_EAST_OF_BEDS)
     {
         fdActorSetScript(ACTOR_SUSPECTED_THIEF, LogRoomsASuspectAcrossToWestOfBeds);
     }
@@ -1860,8 +1865,8 @@ static void scLogRoomsAResetSuspectRoutes(void)
     fdActorSetScript(ACTOR_SUSPECTED_LEADER, LogRoomsASuspectRoundToWestBedHead);
     fdActorWaitForScriptEndById(ACTOR_SUSPECTED_LEADER);
     // As scLogRoomsAApproachSuspects leaves them.
-    fdActorGet(ACTOR_SUSPECTED_LEADER)->timer = LEADER_ROUTE_WEST_BED_HEAD;
-    fdActorGet(ACTOR_SUSPECTED_THIEF)->timer  = THIEF_ROUTE_SOUTH_WEST_CORNER;
+    fdActorGet(ACTOR_SUSPECTED_LEADER)->scriptParameter = LEADER_ROUTE_WEST_BED_HEAD;
+    fdActorGet(ACTOR_SUSPECTED_THIEF)->scriptParameter  = THIEF_ROUTE_SOUTH_WEST_CORNER;
     fdMapGridCopyMetatileAttributes(14, 48, 4, 1, 14, 44);
 }
 
@@ -1975,8 +1980,8 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
     // The suspects stay at their table, turned toward the leader from now on.
     fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
     gmFlagSet(FLAG_VAULT_SUSPECTS_MIND_READ);
-    fdActorGet(ACTOR_SUSPECTED_LEADER)->timer = LEADER_SPOT_WEST_BED_FOOT;
-    fdActorGet(ACTOR_SUSPECTED_THIEF)->timer  = THIEF_SPOT_SOUTH_WALL;
+    fdActorGet(ACTOR_SUSPECTED_LEADER)->scriptParameter = LEADER_SPOT_WEST_BED_FOOT;
+    fdActorGet(ACTOR_SUSPECTED_THIEF)->scriptParameter  = THIEF_SPOT_SOUTH_WALL;
     sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptEnd();
@@ -2235,10 +2240,10 @@ scLogRoomsAAdvanceSuspectRoute(Sint32 actorId, Sint32 expected, Sint32 next, con
 {
     ACTOR *suspect = fdActorGet(actorId);
 
-    if (suspect->timer == expected)
+    if (suspect->scriptParameter == expected)
     {
         fdActorSetScript(actorId, actions);
-        suspect->timer = next;
+        suspect->scriptParameter = next;
     }
 }
 
@@ -2322,8 +2327,8 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(14, 50, 3, 1, 14, 44);
                     break;
                 }
-                fdActorGet(ACTOR_SUSPECTED_LEADER)->timer = LEADER_SPOT_WEST_BED_FOOT;
-                fdActorGet(ACTOR_SUSPECTED_THIEF)->timer  = THIEF_SPOT_SOUTH_WALL;
+                fdActorGet(ACTOR_SUSPECTED_LEADER)->scriptParameter = LEADER_SPOT_WEST_BED_FOOT;
+                fdActorGet(ACTOR_SUSPECTED_THIEF)->scriptParameter  = THIEF_SPOT_SOUTH_WALL;
                 sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
             }
             break;
@@ -4418,8 +4423,8 @@ CUE LogRoomsACuesAfterThieves[] = {
 };
 // clang-format on
 
-// The suspected leader's runs when the party talks to him, by his timer: on round the beds, from
-// the heads' row eastward, or back the other way.
+// The suspected leader's runs when the party talks to him, by his scriptParameter: on round the
+// beds, from the heads' row eastward, or back the other way.
 Sint32 *LogRoomsALeaderRunsOn[] = {
     LogRoomsASuspectToMiddleBedHead,
     LogRoomsASuspectToEastBedHead,
@@ -4438,7 +4443,8 @@ Sint32 *LogRoomsALeaderRunsBack[] = {
 };
 
 // The suspected thief's runs when the party talks to him, four to a row:
-// scLogRoomsASuspectedThiefDodges picks the row by which way he is pushed and the run by his timer.
+// scLogRoomsASuspectedThiefDodges picks the row by which way he is pushed and the run by his
+// scriptParameter.
 Sint32 *LogRoomsAThiefRuns[] = {
     LogRoomsASuspectAcrossToEastOfBeds,
     LogRoomsASuspectToSouthEastCorner,

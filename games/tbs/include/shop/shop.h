@@ -78,7 +78,7 @@ typedef struct SHOP_STATE
     Sint8          partyMemberCount;
     // The ticks the hand cursor's next move takes (mnCursorPlace): SHOP_CURSOR_ENTER_TICKS into a
     // new list, then a few a step.
-    Uint8          cursorFrame;
+    Uint8          cursorMoveTicks;
     // The stock row's type (SHOP_TYPE), which picks the keeper's lines; an inn takes a weapon
     // shop's, whose lines are given as they are.
     Uint8          shopType;

@@ -2,9 +2,9 @@
 
 #include "script_commands_internal.h"
 
-// A following actor (MOVEMENT_TYPE_FOLLOW_WATCHED) stays its timer's distance in pixels from the
-// watched actor: from as far as that it walks toward a point this many pixels along the way for
-// each timer's distance it is off, and nearer it stands.
+// A following actor (MOVEMENT_TYPE_FOLLOW_WATCHED) stays its scriptParameter's distance in pixels
+// from the watched actor: from as far as that it walks toward a point this many pixels along the
+// way for each scriptParameter's distance it is off, and nearer it stands.
 #define FOLLOW_STRIDE        16
 // fdActorFindNearestFacingTarget's reach in pixels, across and in height, and the distance beyond
 // which an actor must be within FACING_TARGET_ANGLE of where it faces.
@@ -44,7 +44,7 @@ Sint32 fdActorMoveTowardTarget(ACTOR *actor)
         deltaZ   = target->z.fixed - actor->z.fixed;
         pixelsZ  = deltaZ / toFIXED(1);
         distance = sySquartIWRAM(pixelsX * pixelsX + pixelsZ * pixelsZ);
-        step     = actor->timer;
+        step     = actor->scriptParameter;
         if (distance >= step)
         {
             newX = actor->x.fixed + (Sint32)((Uint32)pixelsX * toFIXED(FOLLOW_STRIDE)) / step;

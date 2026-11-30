@@ -983,10 +983,10 @@ static void scColosseumEntranceFinalsStart(void)
             scColosseumEntranceFaceDirection(ACTOR_FINALS_SOLDIER, FACING_EAST);
             // Azart stops pacing before the procession.
             fdActorStop(ACTOR_AZART);
-            actor            = fdActorGet(ACTOR_AZART);
-            actor->update    = NULL;
-            actor->timer     = 0;
-            actor->userValue = 0;
+            actor                  = fdActorGet(ACTOR_AZART);
+            actor->update          = NULL;
+            actor->scriptParameter = 0;
+            actor->footprintSide   = 0;
             SET_VELOCITY(actor, 0, 0, 0);
             actor->targetX = ACTOR_NO_TARGET;
             actor->targetY = ACTOR_NO_TARGET;

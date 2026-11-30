@@ -454,7 +454,7 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
             x = maxX;
         if (z > maxZ)
             z = maxZ;
-        if (cameraActor->timer != 0)
+        if (cameraActor->scriptParameter != 0)
         {
             SET_ACTOR_POSITION(cameraActor, x, y, z);
         }
@@ -873,8 +873,8 @@ SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSteeringFlags, steeringFla
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrComparePaused, paused, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareRepeatCount, repeatCount, Uint8)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareWait, wait, Sint16)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, timer, Sint16)
-SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, userValue, Sint16)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareTimer, scriptParameter, Sint16)
+SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareUserValue, footprintSide, Sint16)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareWatchedActor, watchedActor)
 SCRIPT_DEFINE_OPERAND_WORD(fdActorScriptSetOrCompareUpdateAddress, update)
 SCRIPT_DEFINE_OPERAND_NARROW(fdActorScriptSetOrCompareSceneCounter, sceneCount, Uint8)

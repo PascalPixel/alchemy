@@ -42,7 +42,7 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
             memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
             unitId      = shop->partyMemberIds[memberIndex];
             mnCursorPlace(window, memberIndex * 24 - 12, 0);
-            shop->cursorFrame = 3;
+            shop->cursorMoveTicks = 3;
             mnShopDrawParty(window, memberIndex, shop->selectedItem);
             mnShopDrawCarriedItem(itemWindow, unitId, shop->selectedItem);
         }

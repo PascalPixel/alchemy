@@ -194,9 +194,9 @@ typedef struct ACTOR
         {
             // The parameter its actor script reads (a follow distance or an angle to face), the
             // player's ticks to its next footprint, or scene scratch.
-            Sint16 timer;
+            Sint16 scriptParameter;
             // The side of the player's next footprint (2 after a stop), or scene scratch.
-            Sint16 userValue;
+            Sint16 footprintSide;
         };
 
         // Where SC_WANDER_HOME wanders around, in pixels: where it was created or placed.
@@ -248,7 +248,7 @@ STATIC_ASSERT(sizeof(ACTOR) == 112);
 STATIC_ASSERT(offsetof(ACTOR, arrivalAxis) == 86);
 STATIC_ASSERT(offsetof(ACTOR, conditionResult) == 87);
 STATIC_ASSERT(offsetof(ACTOR, snapToTarget) == 88);
-STATIC_ASSERT(offsetof(ACTOR, userValue) == 102);
+STATIC_ASSERT(offsetof(ACTOR, footprintSide) == 102);
 STATIC_ASSERT(offsetof(ACTOR, facing) == 6);
 STATIC_ASSERT(offsetof(ACTOR, x) == 8);
 STATIC_ASSERT(offsetof(ACTOR, z) == 16);

@@ -52,7 +52,7 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
     {
         descriptionWindow           = mnWindowCreateStub(0, 5, 30, 3, WINDOW_FLAG_INSTANT);
         shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HOP_DOWN_LEFT;
-        shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
+        shop->cursorMoveTicks       = SHOP_CURSOR_ENTER_TICKS;
         redraw                      = TRUE;
 
         while (1)
@@ -68,8 +68,8 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
                 x      = slot % SHOP_INVENTORY_COLUMNS * 16;
                 y      = slot / SHOP_INVENTORY_COLUMNS * 16 + 8;
                 mnCursorPlace(window, x, y);
-                shop->cursorFrame = 3;
-                repairCost        = mnShopRepairPrice(unit->inventory[slot]);
+                shop->cursorMoveTicks = 3;
+                repairCost            = mnShopRepairPrice(unit->inventory[slot]);
                 mnShopDrawItemPrice(priceWindow, itemId, repairCost, SHOP_PRICE_KIND_REPAIR);
                 mnShopDrawMessage(descriptionWindow, itemId + MsgItemPlainName);
             }

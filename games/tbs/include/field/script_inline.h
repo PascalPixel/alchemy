@@ -6,7 +6,7 @@
 //
 // A script writes `fdActorFaceEachOther(ACTOR_GARET, ACTOR_PARTY_LEADER, 30);` and the inline makes
 // the call. Where an inline would have its function's name, the function keeps it and the inline
-// takes the scFieldActor prefix, as scFieldActorJumpDownLedge does.
+// takes a second name, as scFieldActorLaunchFromLeader passes on to fdActorLaunchFromLeader.
 
 #include "fixed_math.h"
 #include "field/script.h"

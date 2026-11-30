@@ -237,7 +237,7 @@ Sint32 mnSanctumRunPartyService(void)
     listWindow                  = mnWindowCreateStub(1, 12, 13, 3, WINDOW_FLAG_INSTANT);
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_WOBBLE;
     // redraw is 1 here: the hand's first move to a party member takes one tick
-    shop->cursorFrame           = redraw;
+    shop->cursorMoveTicks       = redraw;
     mnCreatePartyFiguresStub(listWindow, 2, 0, 8, 0);
     priceWindow = mnWindowCreateStub(
         SANCTUM_PRICE_WINDOW_X, 16, SANCTUM_PRICE_WINDOW_WIDTH, 3, WINDOW_FLAG_INSTANT);
@@ -274,7 +274,7 @@ Sint32 mnSanctumRunPartyService(void)
             memberIndex = (memberIndex + shop->partyMemberCount) % shop->partyMemberCount;
             unitId      = shop->partyMemberIds[memberIndex];
             mnCursorPlace(listWindow, memberIndex * 24 - 12, 0);
-            shop->cursorFrame = 3;
+            shop->cursorMoveTicks = 3;
             mnSanctumHighlightMembers(listWindow, memberIndex);
             mnSanctumDrawFee(priceWindow, unitId);
         }

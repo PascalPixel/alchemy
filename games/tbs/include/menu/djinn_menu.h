@@ -111,12 +111,13 @@ typedef struct DJINN_MENU_STATE
     Uint16               pending;
     // ITEM_MENU_STATE's; not named here.
     Sint16               completionFlag;
-    // ItemMenuFiguresView's animations, the figures the Djinn screen moves through that view.
+    // The row of four figures over the Djinn columns (menu_djinn_figures.c), each one's sprite and
+    // place in screen pixels: ITEM_MENU_STATE's figures, figureX and figureY.
     struct SPR          *figures[4];
     Uint16               slotX[4];
     Uint16               slotY[4];
-    // ItemMenuFiguresView's phases; not named here.
-    Sint32               figurePhases[4];
+    // ITEM_MENU_STATE's figureScales; not named here.
+    Sint32               figureScales[4];
     // The Djinn chosen in each side: index in their element, element, party member.
     Uint8                pairIndex[2];
     Uint8                pairElement[2];

@@ -1,5 +1,5 @@
 // Mercury Lighthouse and its entrance: the lights that carry the leader over the pools
-// (mercury_lighthouse_pillar.c), made again when the party comes back from a battle.
+// (mercury_lighthouse_column.c), made again when the party comes back from a battle.
 
 #include "system.h"
 
@@ -29,7 +29,7 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
     z        = actor->z.fixed;
     metatile = (MAP_GRID_METATILE *)RamMapGridMetatileBuffer + (z / toFIXED(16)) * MAPGRID_SIZE
              + actor->x.fixed / toFIXED(16);
-    if (lights->levels != 0 && lights->pillar != 0)
+    if (lights->levels != 0 && lights->column != 0)
     {
         light = scFieldActorCreate(
             SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed + toFIXED(24), z);
@@ -37,7 +37,7 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
         {
             light->groundHeight = actor->groundHeight;
             sprite              = light->sprite;
-            fdActorStartScript(light, MercuryLighthousePillarScript);
+            fdActorStartScript(light, MercuryLighthouseColumnScript);
             light->watchedActor  = (ACTOR_OR_EFFECT *)actor;
             light->motionFlags   = ACTOR_FLOATS;
             light->y.fixed      -= toFIXED(1) / 2;
@@ -47,14 +47,14 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
                 sprite->flags          = 0;
                 sprite->image.priority = 1;
             }
-            lights->pillar = light;
+            lights->column = light;
         }
     }
     else
     {
-        lights->pillar = 0;
+        lights->column = 0;
     }
-    if (metatile->behavior == poolBehavior && lights->stepEffect != 0)
+    if (metatile->behavior == poolBehavior && lights->poolLight != 0)
     {
         light =
             scFieldActorCreate(SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -63,19 +63,19 @@ void scMercuryLighthouseRestoreLights(Sint32 poolBehavior, MERCURY_LIGHTHOUSE_LI
         light->groundHeight = actor->groundHeight;
         sprite              = light->sprite;
         fdActorStartScript(light, MercuryLighthouseGrowLightScript);
-        light->motionFlags   = 0;
-        light->timer         = 0;
-        light->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
-        light->speedLimit    = toFIXED(4);
+        light->motionFlags     = 0;
+        light->scriptParameter = 0;
+        light->priorityFlags   = ACTOR_PRIORITY_UNDERFOOT;
+        light->speedLimit      = toFIXED(4);
         if (sprite != NULL)
         {
             fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_POOL_LIGHT);
             sprite->flags = 0;
         }
-        lights->stepEffect = light;
+        lights->poolLight = light;
     }
     else
     {
-        lights->stepEffect = 0;
+        lights->poolLight = 0;
     }
 }

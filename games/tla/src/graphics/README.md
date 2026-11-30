@@ -1,13 +1,14 @@
 # Graphics Assets (`games/tla/src/graphics/`)
 
-All 3,422 indexed PNG images and metadata tables that draw Golden Sun: The Lost
-Age live here.
+This page is a guide to the `games/tla/src/graphics/` folder of the Alchemy
+project, where all 3,422 indexed PNG images and metadata tables that draw Golden
+Sun: The Lost Age live.
 
 Every character sprite, monster sheet, map tileset, battle backdrop, font, and
-menu icon sits in this tree in plain, editable form. At build time,
-`tools/ags-graphics` compiles each PNG and its sibling `.tsv` table into native
-GBA formats, stretching 105 monster strips across 380 enemies and 126 tilesets
-across 301 maps.
+menu icon sits in this tree in plain form. At build time, `tools/ags-graphics`
+compiles each PNG and its sibling `.tsv` table into native GBA formats,
+stretching 105 monster strips across 380 enemies and 126 tilesets across 301
+maps.
 
 First up is how sprite strips, monster animations, and shared tilesets stretch
 across the game, followed by a layout of every asset subfolder. For GBA indexed

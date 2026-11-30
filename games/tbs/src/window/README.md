@@ -1,7 +1,8 @@
 # Windows & Text (`games/tbs/src/window/`)
 
-This folder draws every dialogue box, proportional text line, save menu, and
-shared battle or debug screen in Golden Sun: The Broken Seal.
+This page is a guide to the `games/tbs/src/window/` folder of the Alchemy
+project. Its code draws every dialogue box, proportional text line, save menu,
+and shared battle or debug screen in Golden Sun: The Broken Seal.
 
 At its core is the window system in `mnWindowSystemUpdate`, paired with a
 Huffman message decoder and a proportional text typer. It also builds the Pause

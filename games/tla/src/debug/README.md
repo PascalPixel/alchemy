@@ -1,7 +1,8 @@
 # Debug Mode & Test Rooms (`games/tla/src/debug/`)
 
-Five developer test overlays and twelve debug rooms still ship on the retail
-Golden Sun: The Lost Age cartridge.
+This page is a guide to the `games/tla/src/debug/` folder of the Alchemy
+project. Five developer test overlays and twelve debug rooms still ship on the
+retail Golden Sun: The Lost Age cartridge.
 
 Camelot's developers didn't sail from Idejima to Mars Lighthouse every time they
 wanted to test a room. Their scene selector, flag editor, palette editor, battle

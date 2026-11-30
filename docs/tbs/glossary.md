@@ -18,7 +18,7 @@ full.
 
 ### Matching decompilation
 
-Reconstructed C, assembly, and editable assets (PNG, WAV, MIDI, `.po`, and
+Reconstructed C, assembly, and readable assets (PNG, WAV, MIDI, `.po`, and
 `.tsv`) that compile and link into a ROM **byte-for-byte identical** to the
 original retail cartridge, with shipped bugs and quirks kept intact
 ([Documentation home](../../games/README.md)).

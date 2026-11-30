@@ -1,7 +1,8 @@
 # Game Logic & Tables (`games/tla/src/game/`)
 
-The RPG database, character stat calculations, and top-level engine switcher for
-Golden Sun: The Lost Age live here.
+This page is a guide to the `games/tla/src/game/` folder of the Alchemy project,
+where the RPG database, character stat calculations, and top-level engine
+switcher for Golden Sun: The Lost Age live.
 
 Whenever the game recalculates Felix's class after setting a Djinni, rolls a
 weapon unleash, tracks rare artifact stock, or switches between the field,

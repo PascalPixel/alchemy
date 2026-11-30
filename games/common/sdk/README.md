@@ -1,7 +1,8 @@
 # Reconstructed Flash & Audio Libraries (`games/common/sdk/`)
 
-This directory contains reconstructed flash and MusicPlayer2000 (`m4a`) routines
-matching the libraries linked into both Golden Sun cartridges.
+This page is a guide to the `games/common/sdk/` folder of the Alchemy project.
+It contains reconstructed flash and MusicPlayer2000 (`m4a`) routines matching
+the libraries linked into both Golden Sun cartridges.
 
 Both games compile these shared C and assembly reconstructions for chip
 identification, sector erases, timing waits, and byte programming on the 64 KB

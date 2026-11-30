@@ -1,7 +1,8 @@
 # Field Menus, Intro & Credits (`games/tbs/src/menu/`)
 
-This folder drives the field menu for Psynergy, Djinn, Items, and Status
-alongside the opening title sequence and ending credits.
+This page is a guide to the `games/tbs/src/menu/` folder of the Alchemy project.
+Its code drives the field menu for Psynergy, Djinn, Items, and Status alongside
+the opening title sequence and ending credits.
 
 When you press `Select` or `A` in an open spot on the field, this folder's
 call-stack menu opens right over the map. From there, you can cast healing
@@ -9,9 +10,9 @@ Psynergy, swap Djinn, manage gear, or inspect character stats. Two standalone
 resident modules also live alongside it here: one for the pre-Title opening
 sequence and one for the ending credits.
 
-Below, we cover how the menu unwinds nested prompts on a single `Start` press,
-previews live Djinn stat changes, and runs the self-playing Flint tutorial,
-followed by the full file map. For the conceptual architecture, see
+The sections below cover how the menu unwinds nested prompts on a single `Start`
+press, previews live Djinn stat changes, and runs the self-playing Flint
+tutorial, followed by the full file map. For the conceptual architecture, see
 [Dialogue, Menus & Shops](../../../../docs/tbs/ui.md#call-stack-field-menus).
 
 ## Implementation notes

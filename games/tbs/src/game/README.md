@@ -1,7 +1,8 @@
 # Game Logic & Tables (`games/tbs/src/game/`)
 
-This folder holds the core RPG rules, data tables, and top-level engine switcher
-that power Golden Sun: The Broken Seal.
+This page is a guide to the `games/tbs/src/game/` folder of the Alchemy project.
+It holds the core RPG rules, data tables, and top-level engine switcher that
+power Golden Sun: The Broken Seal.
 
 The seven master definition tables for items, abilities, enemies, classes,
 Djinn, summons, and characters all live here. Alongside them sit `UNIT` stat

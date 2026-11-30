@@ -1,7 +1,8 @@
 # Graphics Assets (`games/tbs/src/graphics/`)
 
-Every sprite, monster, tileset, battle backdrop, and UI graphic in Golden Sun:
-The Broken Seal lives here as an editable indexed PNG.
+This page is a guide to the `games/tbs/src/graphics/` folder of the Alchemy
+project, where every sprite, monster, tileset, battle backdrop, and UI graphic
+in Golden Sun: The Broken Seal lives as an indexed PNG.
 
 Alongside those 2,103 images sit plain-text `.tsv` metadata tables describing
 animation frames, sprite sizes, and palettes. At build time,
@@ -9,9 +10,9 @@ animation frames, sprite sizes, and palettes. At build time,
 formats. Anything you see on screen, from Isaac's walking frames to the Fusion
 Dragon boss sprite, starts out as a file in this tree.
 
-Below, we look at how the game packs character strips, palette-swaps monsters,
-and reuses tilesets across 182 maps, followed by a complete folder breakdown.
-For GBA indexed color, bit depths, and sprite animation concepts, see
+The sections below show how the game packs character strips, palette-swaps
+monsters, and reuses tilesets across 182 maps, followed by a complete folder
+breakdown. For GBA indexed color, bit depths, and sprite animation concepts, see
 [Graphics & Sound](../../../../docs/tbs/assets.md).
 
 ## Monsters, sprite sheets, and tileset sharing

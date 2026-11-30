@@ -1,7 +1,8 @@
 # Debug Mode & Test Rooms (`games/tbs/src/debug/`)
 
-Camelot's developer test rooms, debug menus, and testing shortcuts still ship
-inside Golden Sun: The Broken Seal behind a single global flag.
+This page is a guide to the `games/tbs/src/debug/` folder of the Alchemy
+project. Camelot's developer test rooms, debug menus, and testing shortcuts
+still ship inside Golden Sun: The Broken Seal behind a single global flag.
 
 The team didn't walk from Vale to Venus Lighthouse every time they wanted to
 test a room. Their scene selector, flag editor, palette editor, cheats, and 10

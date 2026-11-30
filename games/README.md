@@ -1,28 +1,26 @@
 # The Alchemy Project
 
-A clean matching decompilation of Golden Sun and Golden Sun: The Lost Age, built
-using nothing but the retail ROMs and done entirely by LLMs for study and
-preservation, with a companion wiki explaining both games from facts in the code
-and live recordings.
+A study of Golden Sun (2001) and Golden Sun: The Lost Age (2002) for the Game
+Boy Advance, written from their reconstructed source code. The source is a
+clean-room matching decompilation, reconstructed with LLMs from the retail
+cartridges alone, for study and preservation.
 
-Camelot's original source code was never released. In 2001 and 2002, Camelot
-Software Planning built two connected Game Boy Advance RPGs using inventive
-hand-crafted techniques on a 16.8 MHz handheld with no 3D graphics chip. Through
-a [matching decompilation](../docs/tbs/glossary.md#matching-decompilation),
-every C function, cutscene script, sprite, tileset, song, and line of dialogue
-in both cartridges has been reconstructed into clean, readable source files that
-compile back byte-for-byte into all twelve original retail releases across
-Japanese, English, German, Spanish, French, and Italian.
+Camelot's original source code was never released. Camelot Software Planning
+built two connected role-playing games with inventive hand-crafted techniques on
+a 16.8 MHz handheld with no 3D graphics chip. In the
+[matching decompilation](../docs/tbs/glossary.md#matching-decompilation), every
+C function, cutscene script, sprite, tileset, song, and line of dialogue is a
+readable source file, and each of the twelve retail editions (Japanese, English,
+German, Spanish, French, and Italian) is verified byte for byte against its
+cartridge.
 
-These pages are the companion guide to that reconstructed source code. Instead
-of guessing how the games behave from playtesting, every page explains them from
-facts in the code and illustrates towns, cutscenes, battles, and abilities with
-recordings captured straight from the games.
+These pages document that source. Every page explains the games from facts in
+the code, not from playtesting, and illustrates towns, cutscenes, battles, and
+abilities with recordings taken from the games.
 
-## How this site is organized
+## How these pages are organized
 
-There are three ways to wander through Alchemy, depending on what you feel like
-doing:
+The documentation has three parts:
 
 - **Guides:** Seven division guides per game that explain how the game works in
   plain English, illustrated with live recordings of the game and links into the
@@ -80,18 +78,9 @@ minigames so engines never tangle with each other. And a single blocking tick
 function (`sySynch`) lets cutscenes, menus, and spells read top to bottom as
 straightforward C while animations keep running behind the scenes.
 
-## Build it yourself
+## Verifying the source
 
-Five commands give you all twelve retail ROMs built from source and verified
-against their original checksums:
-
-```bash
-git clone https://github.com/PascalPixel/alchemy
-git clone https://github.com/PascalPixel/alchemy-gcc
-make -C alchemy-gcc install
-cd alchemy
-make
-```
-
-See the [repository README](../README.md#build) for the quick prerequisite
-packages on macOS, Linux, and Windows.
+Building the source checks it: each of the twelve editions must come out
+identical to its original cartridge, compared by checksum. The
+[repository README](../README.md#build) has the steps for macOS, Linux, and
+Windows.

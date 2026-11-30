@@ -1,7 +1,8 @@
 # Field Engine (`games/tla/src/field/`)
 
-Walking through towns, solving dungeon puzzles, sailing the Lemurian Ship, and
-playing minigames all run from this folder.
+This page is a guide to the `games/tla/src/field/` folder of the Alchemy
+project. Walking through towns, solving dungeon puzzles, sailing the Lemurian
+Ship, and playing minigames all run from its code.
 
 Every non-battle scene runs inside `fdEngineRun`, coordinating actors, map
 scrolling, dialogue cues, and encounters tick by tick. Over The Broken Seal,

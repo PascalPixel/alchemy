@@ -1,7 +1,8 @@
 # Codebase Map (`games/tbs/src/`)
 
-This map walks through the source tree of Golden Sun: The Broken Seal and points
-you straight to the code behind every part of the game.
+This page is a guide to the `games/tbs/src/` folder of the Alchemy project. It
+walks through the source tree of Golden Sun: The Broken Seal and points to the
+code behind every part of the game.
 
 Everything that makes up the game lives under `games/tbs/`. Inside it, `src/`
 holds the C source, assembly routines, maps, and graphics, while `include/`

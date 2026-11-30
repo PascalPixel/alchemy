@@ -1,7 +1,8 @@
 # System Library (`games/tbs/src/system/`)
 
-The system library is the low-level runtime kernel that boots Golden Sun: The
-Broken Seal and drives every frame on Game Boy Advance hardware.
+This page is a guide to the `games/tbs/src/system/` folder of the Alchemy
+project. The system library in it is the low-level runtime kernel that boots
+Golden Sun: The Broken Seal and drives every frame on Game Boy Advance hardware.
 
 Everything else in the game sits on top of this folder. It owns startup, the
 `sySynch()` tick loop, the 20-slot event table, IWRAM and EWRAM heaps, and

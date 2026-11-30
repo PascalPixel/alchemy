@@ -1540,6 +1540,7 @@ Sint32 scContigoSelectLuckyWheelsPrize(Sint32 icon)
     cursor  = state->wheelsPrizeCursors[icon];
     variant = (cursor + (Sint32)(syRandomBelow(2)) + 4) % WHEELS_PRIZES_PER_ICON;
     state->wheelsPrizeCursors[icon] = variant;
+    // The icon's three prizes start at icon * WHEELS_PRIZES_PER_ICON.
     index                           = icon * 2;
 
     return ContigoWheelsPrizes[index + icon + variant];

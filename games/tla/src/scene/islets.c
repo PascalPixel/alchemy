@@ -160,8 +160,8 @@ void          scIsletsJumpForward(void);
 extern Uint32 IsletsEastTundariaWalkScript[];
 extern Uint32 IsletsBirdCirclesScript[];
 extern Uint32 IsletsPacingSonScript[];
-extern Uint16 IsletsDoorFrames[];
-extern Uint16 IsletsNoDoorFrames[];
+extern Uint16 IsletsSnowHutDoorOpening[];
+extern Uint16 IsletsNoOpening[];
 
 void          scMapGridFillCollisionRectangle(
              Sint32 layer, Sint32 x, Sint32 z, Uint32 width, Uint32 height, Sint32 value);
@@ -288,20 +288,11 @@ extern CUE    IsletsSeaOfTimeCues[];
 // The scene's view of SceneStateWork (system/globals.h): its halfwords.
 #define SceneStateWork ((Uint16 *)SceneStateWork)
 
-void scIsletsInitWestIndra(void);
-void scIsletsInitEastTundaria(void);
-void scIsletsInitNorthOsenia(void);
-void scIsletsInitSoutheastAngara(void);
-void scIsletsInitSeaOfTime(void);
-
-// A door that swings open as Felix walks into it (scIsletsOpenDoorAndEnter): its metatile animation
-// and the metatile it plays at.
-typedef struct ISLETS_DOOR
-{
-    const Uint16 *ticks;
-    Uint16        x;
-    Uint16        z;
-} ISLETS_DOOR;
+void               scIsletsInitWestIndra(void);
+void               scIsletsInitEastTundaria(void);
+void               scIsletsInitNorthOsenia(void);
+void               scIsletsInitSoutheastAngara(void);
+void               scIsletsInitSeaOfTime(void);
 
 extern ACTOR_PLACE IsletsPlacements[];
 extern ACTOR_PLACE IsletsWestIndraActorPlacements[];
@@ -310,7 +301,7 @@ extern ACTOR_PLACE IsletsNorthOseniaActorPlacements[];
 extern ACTOR_PLACE IsletsSoutheastAngaraActorPlacements[];
 extern ACTOR_PLACE IsletsSeaOfTimeActorPlacements[];
 extern Sint32      LeaderWalkThroughDoorScript[];
-extern ISLETS_DOOR IsletsDoors[];
+extern MAP_EDIT    IsletsDoors[];
 extern Uint16      PushKinds[];
 
 void               scIsletsSetMetatileCollision(Sint32 x, Sint32 z, Sint32 layers, Sint32 value);
@@ -842,6 +833,7 @@ void scIsletsTradeWithCow(void)
             fdPsynergyRestoreMindReadPalette();
             if (scFieldScriptAskYesNoWithActorAnimation(MainRoutineStateWork.leaderActorId, 0) == 0)
             {
+                // From here item is the leader; the neckerchief stays tied in the tree.
                 item = fdActorGetById(MainRoutineStateWork.leaderActorId);
                 fdPsynergyGreyMindReadPalette();
                 fdActorShowEmoteById(ACTOR_COW, EMOTE_IN_FRONT | EMOTE_SMILE, 20);
@@ -1972,7 +1964,7 @@ void scIsletsOpenDoorAndEnter(void)
     index         = *exit;
     fdScriptPlaySound(SE_DOOR_OPEN);
     index--;
-    fdMapGridAnimateMetatiles(IsletsDoors[index].ticks, IsletsDoors[index].x, IsletsDoors[index].z);
+    fdMapGridAnimateMetatiles(IsletsDoors[index].steps, IsletsDoors[index].x, IsletsDoors[index].y);
     fdActorSetScript(party->leaderActorId, LeaderWalkThroughDoorScript);
     sySynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
@@ -2885,28 +2877,21 @@ Uint32 IsletsPacingSonScript[] = {
     SC_LOOP(SC_FOREVER, SC_TOP),
 };
 
-// The snow hut's door swinging open, as MAP_EDIT_STEP_ROW rows, and no opening at all.
-Uint16 IsletsDoorFrames[] = {
-    92,
-    10,
-    1,
-    2,
-    6,
-    92,
-    8,
-    1,
-    2,
-    6,
-    -1,
+// The snow hut's door swinging open, two steps of six ticks each, and no opening at all.
+Uint16 IsletsSnowHutDoorOpening[] = {
+    MAP_EDIT_STEP_ROW(92, 10, 1, 2, 6),
+    MAP_EDIT_STEP_ROW(92, 8, 1, 2, 6),
+    MAP_EDIT_STEPS_END,
 };
-Uint16 IsletsNoDoorFrames[] = {
-    -1,
+Uint16 IsletsNoOpening[] = {
+    MAP_EDIT_STEPS_END,
 };
 
-// The doors, a row for each exit from the first; only the snow hut's opens.
-ISLETS_DOOR IsletsDoors[] = {
-    {IsletsNoDoorFrames, 64, 64},
-    {IsletsDoorFrames,   82, 10},
+// The doors Felix opens by walking into them (scIsletsOpenDoorAndEnter), a row for each exit from
+// the first: the opening and the metatile it plays at; only the snow hut's opens.
+MAP_EDIT IsletsDoors[] = {
+    {IsletsNoOpening,          64, 64},
+    {IsletsSnowHutDoorOpening, 82, 10},
 };
 
 SCENE_ENTRANCE SceneEntrances[] = {

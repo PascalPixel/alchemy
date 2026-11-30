@@ -98,14 +98,10 @@ typedef enum DISPLAY_CONTROL
 #define REG_BG3Y                         (*(volatile Sint32 *)0x0400003c) // BG3: origin y
 
 // The two windows' edges, each a WIN_RANGE value in pixels.
-// window 0, left and right
-#define REG_WIN0H                        (*(volatile Uint16 *)0x04000040)
-// window 1, left and right
-#define REG_WIN1H                        (*(volatile Uint16 *)0x04000042)
-// window 0, top and bottom
-#define REG_WIN0V                        (*(volatile Uint16 *)0x04000044)
-// window 1, top and bottom
-#define REG_WIN1V                        (*(volatile Uint16 *)0x04000046)
+#define REG_WIN0H                       (*(volatile Uint16 *)0x04000040) // window 0, left and right
+#define REG_WIN1H                       (*(volatile Uint16 *)0x04000042) // window 1, left and right
+#define REG_WIN0V                       (*(volatile Uint16 *)0x04000044) // window 0, top and bottom
+#define REG_WIN1V                       (*(volatile Uint16 *)0x04000046) // window 1, top and bottom
 
 // A REG_WINxH or REG_WINxV value: the window covers start up to, but not including, end.
 #define WIN_RANGE(start, end)            (((start) << 8) | (end))

@@ -109,8 +109,8 @@ DEBUG_PARTY_ENTRY DebugParameterSets[] ALIGNED(4) = {
         .owner = SHEBA,
         .level = 90,
         .djinnCounts = {0, 0, 0, 9},
-        .items = {ITEM_LACHESIS_RULE, ITEM_COCKTAIL_DRESS, ITEM_SPIRIT_ARMLET,
-                  ITEM_GLITTERING_TIARA},
+        .items = {ITEM_LACHESIS_RULE, ITEM_COCKTAIL_DRESS,
+                  ITEM_SPIRIT_ARMLET, ITEM_GLITTERING_TIARA},
         .actions = {ABILITY_MIND_READ},
     },
     {

@@ -35,8 +35,8 @@ extern CUE            IncreaseItemAndLevelCues[];
 #define DEBUG_ABILITY_COUNT       270 // The ability browser's numbers, 0 to 269.
 
 // ACTOR_LEVEL_EDITOR's scale in 16.16, which the international editions changed (scInit).
-#define LEVEL_EDITOR_SCALE                                                                         \
-    WHEN(DEBUG_LEVEL_EDITOR_SMALLER, (toFIXED(8) / 5), (toFIXED(17) / 10))
+#define LEVEL_EDITOR_SCALE        WHEN(DEBUG_LEVEL_EDITOR_SMALLER,                                 \
+                                       (toFIXED(8) / 5), (toFIXED(17) / 10))
 
 // The scene's actors, numbering the rows of IncreaseItemAndLevelActorPlacements; the game names
 // none of them, so each is named for what talking to it opens (IncreaseItemAndLevelCues).

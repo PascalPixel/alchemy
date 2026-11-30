@@ -325,7 +325,7 @@ Sint32        fdRopeLayBowed(Sint32 index,
                              Sint32 toX,
                              Sint32 toY,
                              Sint32 toZ,
-                             FIXED height)
+                             FIXED  height)
 {
     ROPE_WORK *state    = ROPE_STATE;
     Sint32     dx       = toX - x;

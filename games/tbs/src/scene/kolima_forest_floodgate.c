@@ -776,9 +776,11 @@ SCENE_ENTRANCE KolimaForestFloodgateEntrances[] = {
 Uint32 KolimaForestFloodgateExits[] = {
     SCENE_EXITS(KolimaForestFloodgate),
     SCENE_EXIT(KOLIMA_FOREST_FLOODGATE_TO_KOLIMA_FOREST_CLIFF,
-        KolimaForestCliff, KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_FLOODGATE),
+               KolimaForestCliff,
+               KOLIMA_FOREST_CLIFF_FROM_KOLIMA_FOREST_FLOODGATE),
     SCENE_EXIT(KOLIMA_FOREST_FLOODGATE_TO_KOLIMA_FOREST_TREE,
-        KolimaForestTree, KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE),
+               KolimaForestTree,
+               KOLIMA_FOREST_TREE_FROM_KOLIMA_FOREST_FLOODGATE),
     SCENE_EXITS_END,
 };
 

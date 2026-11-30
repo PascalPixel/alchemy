@@ -35,36 +35,50 @@ const Uint8 AnimationFacingEightPicturesMirrored[8] = {
 const Uint8 AnimationFacingFourPictures[64] = {
     1,           1,           1,           1,
     1,           1,           1,           0,
+
     0,           0,           0,           0,
     0,           0,           0,           0,
+
     MIRRORED(0), MIRRORED(0), MIRRORED(0), MIRRORED(0),
     MIRRORED(0), MIRRORED(0), MIRRORED(0), MIRRORED(0),
+
     MIRRORED(0), MIRRORED(1), MIRRORED(1), MIRRORED(1),
     MIRRORED(1), MIRRORED(1), MIRRORED(1), MIRRORED(1),
+
     MIRRORED(1), MIRRORED(2), MIRRORED(2), MIRRORED(2),
     MIRRORED(2), MIRRORED(2), MIRRORED(2), MIRRORED(3),
+
     MIRRORED(3), MIRRORED(3), MIRRORED(3), MIRRORED(3),
     MIRRORED(3), MIRRORED(3), MIRRORED(3), MIRRORED(3),
+
     3,           3,           3,           3,
     3,           3,           3,           3,
+
     3,           2,           2,           2,
     2,           2,           2,           1,
 };
 const Uint8 AnimationFacingSixPictures[64] = {
     1,           1,           1,           1,
     1,           1,           1,           0,
+
     0,           0,           0,           0,
     0,           0,           0,           4,
+
     4,           MIRRORED(0), MIRRORED(0), MIRRORED(0),
     MIRRORED(0), MIRRORED(0), MIRRORED(0), MIRRORED(0),
+
     MIRRORED(0), MIRRORED(1), MIRRORED(1), MIRRORED(1),
     MIRRORED(1), MIRRORED(1), MIRRORED(1), MIRRORED(1),
+
     MIRRORED(1), MIRRORED(2), MIRRORED(2), MIRRORED(2),
     MIRRORED(2), MIRRORED(2), MIRRORED(2), MIRRORED(3),
+
     MIRRORED(3), MIRRORED(3), MIRRORED(3), MIRRORED(3),
     MIRRORED(3), MIRRORED(3), MIRRORED(3), 5,
+
     5,           3,           3,           3,
     3,           3,           3,           3,
+
     3,           2,           2,           2,
     2,           2,           2,           1,
 };

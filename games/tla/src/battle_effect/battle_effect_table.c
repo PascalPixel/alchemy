@@ -1180,12 +1180,12 @@ const Uint8  ProjectileVolleyModes[][PROJECTILE_VOLLEY_COLUMNS] = {
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
                                          [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // Sleet
+    // a casting impact's comets
     [PROJECTILE_VOLLEY_IMPACT_COMETS] = {[PROJECTILE_VOLLEY_SHOTS]   = 6,
                                          [PROJECTILE_VOLLEY_STEPS]   = 2,
                                          [PROJECTILE_VOLLEY_STAGGER] = 3,
                                          [PROJECTILE_VOLLEY_DELAY]   = 32,
-                                         [PROJECTILE_VOLLEY_SPARKS]  = 4 }, // a casting impact's
-                                                                            // comets
+                                         [PROJECTILE_VOLLEY_SPARKS]  = 4 },
     [PROJECTILE_VOLLEY_BLIZZARD]      = {[PROJECTILE_VOLLEY_SHOTS]   = 60,
                                          [PROJECTILE_VOLLEY_STEPS]   = 10,
                                          [PROJECTILE_VOLLEY_STAGGER] = 1,

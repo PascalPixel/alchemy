@@ -2773,6 +2773,9 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptWait(30);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_MIA, ACTOR_TOADONPA_DODONPA, 0);
+    // XXX: Dodonpa is turned to face himself, which syAtan(0, 0) makes FACING_EAST, while Ivan is
+    // left facing Garet; was ACTOR_IVAN meant, and does the prone Dodonpa visibly turn? A recording
+    // of this moment of scLunpaFortressDonpaJudgesDodonpa would settle it.
     fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_DODONPA, 0);
     fdScriptWait(80);
@@ -4918,8 +4921,11 @@ CUE LunpaFortressCuesOther[] = {
     { CUE_TABLE_END },
 };
 
-// The cell doors' map metatiles, (x, y) pairs: the cells' own (east cell first), the cave's, the
-// upper floor's and the ground floor's.
+// The cell doors, as (x, y) pairs: the cells' own (east cell first), the cave's, the upper floor's
+// and the ground floor's. Each is the top of the door's picture on the walls layer
+// (MAPGRID_LAYER_MIDDLE), whose cells begin at the map grid's row 48 in the cave and the cells and
+// row 64 on the two floors; the door routines name the metatile the party walks through, at the
+// door's foot.
 Uint32 LunpaFortressToadonpaDoorMetatiles[] = {
     13, 56, 8, 56, 3, 56, 28, 85,
     28, 65,

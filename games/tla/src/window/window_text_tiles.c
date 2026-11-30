@@ -95,6 +95,9 @@ UNUSED void mnWindowOverlayTilePattern(Uint16 *entry, Uint16 *mirror, Sint32 pat
                REG_DMA3);
 }
 
+// The window palette's color for each text color (TEXT_COL), in text_tables.c.
+extern const Uint8 FontColorPens[];
+
 // A new line in tile text advances by a space's width: tile text is one line.
 #define TILE_TEXT_NEWLINE_WIDTH JAPANESE_OR(8, FontGlyphWidths[0])
 
@@ -115,12 +118,10 @@ UNUSED void mnWindowOverlayTilePattern(Uint16 *entry, Uint16 *mirror, Sint32 pat
 #    define TEXT_IS_NARROW_TILE(code) ((code) == WINDOW_TILE_HP_LABEL_END)
 #endif
 
-extern const Uint8 FontColorPens[];
-
 // Draws a string of 16-bit character codes with the window font into text tiles of its own,
 // starting x pixels into the first tile, points the tilemap entries at tiles (and the same entries
 // in mirror, the tilemap in VRAM) at them, and returns how many tiles it covers.
-Sint32             mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
+Sint32 mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
 {
     // LEFTOVER(frame): an unused local the ROM's frame reserves and never touches.
     UNUSED Uint32 reserve[8];
@@ -329,10 +330,10 @@ Sint32             mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *
 // taken and shown bits are cleared.
 void mnWindowClearTextTilesInRect(Sint32 x, Sint32 y, Uint32 width, Uint32 height)
 {
-    Uint8  *base       = RamHeapSlots->windowState;
-    Uint16 *cursor     = &((WIN_STATE *)base)->tilemap[y][x];
-    Uint32  extraTiles = ((WIN_STATE *)base)->extraTextTiles;
-    Uint32  row;
+    WIN_STATE *state      = WINDOW_STATE;
+    Uint16    *cursor     = &state->tilemap[y][x];
+    Uint32     extraTiles = state->extraTextTiles;
+    Uint32     row;
 
     for (row = 0; row < height; row++)
     {
@@ -346,9 +347,9 @@ void mnWindowClearTextTilesInRect(Sint32 x, Sint32 y, Uint32 width, Uint32 heigh
                 || (extraTiles != 0 && tile > (TEXT_EXTRA_TILE_FIRST - 1)
                     && tile <= TEXT_EXTRA_TILE_FIRST + TEXT_TILES - 1))
             {
-                Uint32 index                               = TEXT_TILE_STATE_INDEX(tile);
+                Uint32 index                 = TEXT_TILE_STATE_INDEX(tile);
 
-                ((WIN_STATE *)base)->textTileState[index] &= ~(TEXT_TILE_TAKEN | TEXT_TILE_SHOWN);
+                state->textTileState[index] &= ~(TEXT_TILE_TAKEN | TEXT_TILE_SHOWN);
             }
         }
         cursor += BG_SCREEN_WIDTH - width;
@@ -359,12 +360,12 @@ void mnWindowClearTextTilesInRect(Sint32 x, Sint32 y, Uint32 width, Uint32 heigh
 // marked shown (its state exactly TEXT_TILE_TAKEN).
 void mnWindowMarkVisibleTextTiles(void)
 {
-    Uint8  *base       = RamHeapSlots->windowState;
-    Uint32  extraTiles = ((WIN_STATE *)base)->extraTextTiles;
-    Uint16 *cursor     = ((WIN_STATE *)base)->tilemap[0];
-    Sint32  width      = DISPLAY_TILE_WIDTH;
-    Sint32  row;
-    Sint32  x;
+    WIN_STATE *state      = WINDOW_STATE;
+    Uint32     extraTiles = state->extraTextTiles;
+    Uint16    *cursor     = state->tilemap[0];
+    Sint32     width      = DISPLAY_TILE_WIDTH;
+    Sint32     row;
+    Sint32     x;
 
     // BUG: the cursor never skips the two hidden columns that end each row of BG_SCREEN_WIDTH
     // entries, so the scan covers the tilemap's first DISPLAY_TILE_WIDTH * DISPLAY_TILE_HEIGHT
@@ -380,9 +381,9 @@ void mnWindowMarkVisibleTextTiles(void)
                 || (extraTiles != 0 && tile > (TEXT_EXTRA_TILE_FIRST - 1)
                     && tile <= TEXT_EXTRA_TILE_FIRST + TEXT_TILES - 1))
             {
-                Uint32 index                               = TEXT_TILE_STATE_INDEX(tile);
+                Uint32 index                 = TEXT_TILE_STATE_INDEX(tile);
 
-                ((WIN_STATE *)base)->textTileState[index] |= TEXT_TILE_SHOWN;
+                state->textTileState[index] |= TEXT_TILE_SHOWN;
             }
         }
 #if FIX_TEXT_TILE_SCAN_ROW_STRIDE
@@ -390,10 +391,10 @@ void mnWindowMarkVisibleTextTiles(void)
 #endif
     }
 
-    for (row = 0; row < 2 * TEXT_TILES; row++, base++)
+    for (row = 0; row < 2 * TEXT_TILES; row++)
     {
-        if (((WIN_STATE *)base)->textTileState[0] == TEXT_TILE_TAKEN)
-            ((WIN_STATE *)base)->textTileState[0] = 0;
+        if (state->textTileState[row] == TEXT_TILE_TAKEN)
+            state->textTileState[row] = 0;
     }
 }
 
@@ -404,7 +405,6 @@ void mnTextUseExtraTiles(Sint32 allowAlternateTiles)
 {
     WIN_STATE *state = WINDOW_STATE;
     Sint32     i;
-    Uint8     *p;
 
     if (allowAlternateTiles)
     {
@@ -415,10 +415,8 @@ void mnTextUseExtraTiles(Sint32 allowAlternateTiles)
     else
     {
         state->extraTextTiles = 0;
-        allowAlternateTiles   = 0;
-        p                     = state->textTileState + TEXT_TILES;
-        for (i = 0; i < TEXT_TILES; i++)
-            *p++ = allowAlternateTiles;
+        for (i = TEXT_TILES; i < 2 * TEXT_TILES; i++)
+            state->textTileState[i] = 0;
     }
 }
 
@@ -624,20 +622,26 @@ void mnTextDrawMessageAsTiles(Sint32 msg, WINDOW *window, Uint32 offsetX, Uint32
     }
 }
 
+// Copies a zero-terminated byte string into the halfwords the text drawers take. The destination
+// needs one halfword per input byte, including the terminator.
+static __inline__ void mnTextWidenByteString(const Uint8 *input, Uint16 *output)
+{
+    while (*input != 0)
+    {
+        *output = *input;
+        input++;
+        output++;
+    }
+    *output = 0;
+}
+
 // Draws a byte string into a text canvas window at pixel (x, y). The 256-halfword scratch requires
 // at most 255 input bytes before the terminator.
 void mnTextDrawString(Uint8 *text, Sint32 window, Sint32 x, Sint32 y)
 {
-    Uint16 *buf    = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
-    Uint16 *output = buf;
+    Uint16 *buf = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
 
-    while (*text != 0)
-    {
-        *output = *text;
-        text++;
-        output++;
-    }
-    *output = 0;
+    mnTextWidenByteString(text, buf);
     mnTextDrawWideStringAtOffset(buf, (WINDOW *)window, x, y);
     syHeapRelease(buf);
 }
@@ -646,7 +650,6 @@ void mnTextDrawString(Uint8 *text, Sint32 window, Sint32 x, Sint32 y)
 void mnTextDrawStringAtOffset(Uint8 *text, WINDOW *window, Sint32 offsetX, Sint32 offsetY)
 {
     Uint16    *buf;
-    Uint16    *output;
     WIN_STATE *state;
     Uint32     cell;
     Sint32     vram;
@@ -654,16 +657,9 @@ void mnTextDrawStringAtOffset(Uint8 *text, WINDOW *window, Sint32 offsetX, Sint3
     Sint32     dest;
     Sint32     phase;
 
-    buf    = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
-    state  = WINDOW_STATE;
-    output = buf;
-    while (*text != 0)
-    {
-        *output = *text;
-        text++;
-        output++;
-    }
-    *output = 0;
+    buf   = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
+    state = WINDOW_STATE;
+    mnTextWidenByteString(text, buf);
 
     cell =
         ((window->y + ((Uint32)offsetY >> 3) + 1) << 5) + (window->x + ((Uint32)offsetX >> 3)) + 1;
@@ -690,18 +686,11 @@ void mnTextDrawStringAtOffset(Uint8 *text, WINDOW *window, Sint32 offsetX, Sint3
 // tiles.
 void mnTextDrawStringInWindow(Uint8 *text, Sint32 window, Uint32 x, Uint32 y)
 {
-    Uint16 *buf    = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
-    Uint16 *output = buf;
+    Uint16 *buf = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
 
-    while (*text != 0)
-    {
-        *output = *text;
-        text++;
-        output++;
-    }
-    x       >>= 3;
-    *output   = 0;
-    y       >>= 3;
+    mnTextWidenByteString(text, buf);
+    x >>= 3;
+    y >>= 3;
     mnTextDrawWideStringInWindow((Sint16 *)buf, (WINDOW *)window, x, y);
     syHeapRelease(buf);
 }

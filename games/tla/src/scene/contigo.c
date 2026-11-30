@@ -1504,7 +1504,8 @@ void scContigoOfferLuckyWheels(Sint32 returning)
         fdScriptSetMessageId((Sint32)MsgContigoTooBadWouldYouLike);
         // "Too bad... Would you like to use your tickets to keep playing?"
         fdMessageShowAtActor(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-        if (fdScriptAskYesNoWithActorAnimation(0, 0) == NO)
+        // Isaac, not the leader as above, is to nod or shake his head, and he is not on stage.
+        if (fdScriptAskYesNoWithActorAnimation(ACTOR_ISAAC, 0) == NO)
         {
             fdScriptSetMessageId((Sint32)MsgContigoComeAgain);
             // "Come again!"
@@ -2394,7 +2395,7 @@ void          scContigoReturnToNewHome(void)
         fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
         fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
         fdActorFaceDirectionById(MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 40);
-        fdEffectSetAttached(0, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
+        fdEffectSetAttached(ACTOR_ISAAC, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(20);
         fdActorFaceDirectionAndWait(ACTOR_ISAAC, FACING_NORTHWEST);
         // "But what will happen if Mars Lighthouse isn't lit quickly enough?"

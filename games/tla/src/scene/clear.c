@@ -291,7 +291,7 @@ Sint32 scInit(void)
             msg = (Sint32)MsgSaveYourAdventure;
             // "Save your adventure?"
             mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
-            i = fdYesNoAsk(1);
+            i = fdYesNoAsk(TRUE);
             mnMessageCloseFinishedWindows();
             if (i != YES)
             {
@@ -324,7 +324,7 @@ top:
         MainRoutineStateWork.idleSleepEnabled = 1;
         IdleSleepEnabled                      = 1;
         // "Unable to detect backup memory."
-        mnFieldMessageShowCentered((Sint32)MsgNoBackupMemory, 1, 8);
+        mnFieldMessageShowCentered((Sint32)MsgNoBackupMemory, CENTERED_MESSAGE_WINDOW, 8);
     }
     if (result == 0 && !started)
     {
@@ -369,7 +369,7 @@ top:
     ask:
         // "Transfer data from Golden Sun?"
         mnFieldMessageShow((Sint32)MsgTransferDataFromGoldenSun, QUESTION_MESSAGE);
-        result = mnYesNoMenuRun(1, 0, 0, 0);
+        result = mnYesNoMenuRun(TRUE, 0, 0, 0);
         mnMessageCloseFinishedWindows();
         if (result == YES)
         {
@@ -393,6 +393,8 @@ top:
                     {
                         continue;
                     }
+                    // Applied by cable (0) or by password (1); the last argument, 1 from Update,
+                    // is one gmDataTransferApply does not take.
                     Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 0, 0);
                 }
                 else if (result == TRANSFER_METHOD_PASSWORD)
@@ -450,7 +452,7 @@ top:
             msg = (Sint32)MsgPlayOnEasyLevel;
             // "Play on EASY level? (Characters start at Lost Age Clear Data levels)"
             mnFieldMessageShow(msg, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i == YES)
             {
@@ -478,7 +480,7 @@ top:
             }
             // "Play on HARD level? (Monsters are stronger)"
             mnFieldMessageShow((Sint32)MsgPlayOnHardLevel, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i == YES)
             {
@@ -488,7 +490,7 @@ top:
             }
             // "Play on Normal level? (Default difficulty)"
             mnFieldMessageShow((Sint32)MsgPlayOnNormalLevel, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i != YES)
                 goto save;
@@ -530,7 +532,7 @@ top:
                 mnFieldMessageShow(recovery, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_LOWER);
                 // "Do you want to try to recover from a Sanctum?"
                 mnFieldMessageShow(recovery + 1, QUESTION_MESSAGE);
-                if (mnYesNoMenuRun(1, 0, 0, 0) != YES)
+                if (mnYesNoMenuRun(TRUE, 0, 0, 0) != YES)
                 {
                     mnMessageCloseFinishedWindows();
                     goto top;

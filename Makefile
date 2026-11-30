@@ -38,8 +38,8 @@ all:
 
 help:
 	@printf '%s\n' \
-	  'make                    build all twelve editions (the compilers first, once) and check each against rom.sha1' \
-	  'make bootstrap          build the pinned compilers and tools into tools/out' \
+	  'make                    build all twelve editions and check each against rom.sha1' \
+	  'make bootstrap          build the tools into tools/out; alchemy-gcc installs the compilers' \
 	  'make tbs-en             build one edition: tbs or tla, then ja en de es fr it' \
 	  'make compare-tbs-en     build one edition and check it against rom.sha1' \
 	  'make compare-tbs        the six ☀️ editions' \
@@ -51,7 +51,7 @@ help:
 	  'make SHIFT=4 tbs-en     the shift test: everything after the header moves 4 bytes'
 
 # Each edition builds in its own make, so its variables below are set once;
-# the tools and compilers are built first, once. GNU Make 3.81, macOS's make,
+# the tools are built first, once. GNU Make 3.81, macOS's make,
 # busy-waits when a parallel make waits for a job, so there each edition
 # builds serially while the editions still build side by side.
 SERIAL := $(if $(filter 3.%,$(MAKE_VERSION)),-j1)
@@ -85,11 +85,11 @@ clean:
 # --- Tools ---------------------------------------------------------------
 
 TOOLS    := tools/out
-COMPILER := tools/out/compilers
+COMPILER := tools/alchemy-gcc
 
 XGCC   := $(COMPILER)/xgcc -B$(COMPILER)/
 CPP    := $(COMPILER)/cpp0
-AGBCC  := $(COMPILER)/agbcc/old_agbcc
+AGBCC  := $(COMPILER)/old_agbcc
 ARMCC  := $(COMPILER)/gcc2952_arm
 CCAS   := $(COMPILER)/as
 CCASFLAGS := -marm7tdmi
@@ -98,7 +98,7 @@ AS      := $(PREFIX)as
 LD      := $(PREFIX)ld
 OBJCOPY := $(PREFIX)objcopy
 NM      := $(PREFIX)nm
-LIBGCC  := tools/out/compiler-runtime/libgcc.a
+LIBGCC  := $(COMPILER)/libgcc.a
 
 AGSGFX  := $(TOOLS)/ags-graphics
 WAV2AGS := $(TOOLS)/ags-audio
@@ -453,87 +453,17 @@ endif
 
 ifndef EDITION
 # --- Toolchain -------------------------------------------------------------
-# `make bootstrap` builds the pinned compilers from source into
-# tools/out/compilers, as pret installs agbcc: alchemy-gcc's three C generators,
-# GAS 2.10 from the GNU release vendored in alchemy-gcc (it assembles their
-# output), and the eight libgcc members the games link, from alchemy-gcc's
-# own sources.
-
-TOOLCHAIN := tools/out/toolchain
--include alchemy-gcc/config/host.mk
-GAS_CFLAGS := -O2 -std=gnu89 -D_POSIX_C_SOURCE=200809L -DNSIG=32 -Wno-implicit-int \
-              -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types -fcommon
+# The compilers, the assembler and libgcc are alchemy-gcc's, built beside this
+# folder and installed into tools/alchemy-gcc, as pret installs agbcc into a
+# decompilation's tools/agbcc (README.md, Build):
+#   git clone https://github.com/PascalPixel/alchemy-gcc ../alchemy-gcc
+#   make -C ../alchemy-gcc install
 
 .PHONY: bootstrap compilers tools test
-bootstrap: tools compilers $(CCAS) $(LIBGCC)
-compilers: $(COMPILER)/xgcc
-
-$(COMPILER)/xgcc:
-	@test -f alchemy-gcc/Makefile || { echo 'alchemy-gcc is empty: run git submodule update --init --recursive (see README.md).' >&2; exit 1; }
-	$(MAKE) -C alchemy-gcc
-	$(MAKE) -C alchemy-gcc generated-check
-	$(MAKE) -C alchemy-gcc/arm probe
-	@mkdir -p $(COMPILER)/agbcc
-	cp alchemy-gcc/build/gcc/xgcc alchemy-gcc/build/gcc/cpp0 alchemy-gcc/build/gcc/tradcpp0 alchemy-gcc/build/gcc/cc1 $(COMPILER)/
-	cp alchemy-gcc/arm/build/gcc/cc1 $(COMPILER)/gcc2952_arm
-	cp alchemy-gcc/agbcc/gcc/old_agbcc $(COMPILER)/agbcc/old_agbcc
-
-# tc-arm.c's rotate_left shifts a 32-bit value by 32 when n is 0, which is
-# undefined; Apple clang at -O2 then rejects every ARM immediate. Masking the
-# count gives the rotation the macro means and changes no output.
-# Git keeps no file times, so every file of the copy is given the release's
-# date: with no file newer than another, make regenerates nothing.
-# The arm-elf assembler builds no lexer, but its configure stops unless
-# running lex leaves a lex.yy.c: `touch` is the stand-in its own Makefile uses.
-$(CCAS):
-	$(MAKE) -C alchemy-gcc source-check
-	rm -rf $(TOOLCHAIN)/binutils-2.10 $(TOOLCHAIN)/gas
-	@mkdir -p $(TOOLCHAIN)
-	cp -R alchemy-gcc/binutils-2.10 $(TOOLCHAIN)/
-	find $(TOOLCHAIN)/binutils-2.10 -exec touch -t 200006130000 {} +
-	sed -i.orig 's/v >> (32 - n))/v >> ((32 - n) \& 31))/' $(TOOLCHAIN)/binutils-2.10/gas/config/tc-arm.c
-	grep -q 'v >> ((32 - n) & 31))' $(TOOLCHAIN)/binutils-2.10/gas/config/tc-arm.c
-	mkdir -p $(TOOLCHAIN)/gas
-	cd $(TOOLCHAIN)/gas && LEX='touch lex.yy.c' CC='$(CC) $(HOST_MODEL)' CFLAGS='$(GAS_CFLAGS)' \
-	    ../binutils-2.10/configure --target=arm-elf --build=i686-unknown-linux-gnu \
-	    --host=i686-unknown-linux-gnu --disable-nls --disable-shared
-	env -u MAKEFLAGS -u MFLAGS $(MAKE) -C $(TOOLCHAIN)/gas MAKEINFO=true all-gas
-	@mkdir -p $(@D)
-	cp $(TOOLCHAIN)/gas/gas/as-new $@
-
-# libgcc: Thumb, no interworking, each member from the source and the
-# -DL<member> switch GCC's own library rules (gcc/config/arm/t-arm-elf) give it.
-LIBGCC_WORK := $(TOOLCHAIN)/libgcc
-LIBGCC_MEMBERS := _call_via_rX _addsub_df _si_to_df _df_to_si _pack_df _unpack_df _thenan_df _lshrdi3
-LIBGCC_CFLAGS := -O2 -mthumb -mcpu=arm7tdmi -nostdinc -DCROSS_COMPILE -DIN_GCC -DIN_LIBGCC2 \
-                 -D__GCC_FLOAT_NOT_NEEDED -Dinhibit_libc -fno-inline -isystem $(CURDIR)/alchemy-gcc/gcc/ginclude
-LIBGCC_INCLUDES := -I$(CURDIR)/alchemy-gcc/gcc -I$(CURDIR)/alchemy-gcc/gcc/config -I$(CURDIR)/alchemy-gcc/include
-LIBGCC_CC := $(CURDIR)/$(COMPILER)/xgcc -B$(CURDIR)/$(COMPILER)/ $(LIBGCC_CFLAGS)
-LIBGCC_TOOLS := | $(COMPILER)/xgcc $(CCAS)
-
-$(LIBGCC): $(addprefix $(LIBGCC_WORK)/,$(addsuffix .o,$(LIBGCC_MEMBERS)))
-	@mkdir -p $(@D)
-	rm -f $@
-	cd $(LIBGCC_WORK) && $(PREFIX)ar crsD $(CURDIR)/$@ $(notdir $^)
-
-$(LIBGCC_WORK)/_call_via_rX.o: alchemy-gcc/gcc/config/arm/lib1funcs.asm $(LIBGCC_TOOLS)
-	@mkdir -p $(@D)
-	cp $< $(@D)/lib1funcs.asm
-	cd $(@D) && $(LIBGCC_CC) $(LIBGCC_INCLUDES) -DL_call_via_rX -xassembler-with-cpp lib1funcs.asm -c -o $(@F)
-
-$(LIBGCC_WORK)/dp-bit.c: alchemy-gcc/gcc/config/fp-bit.c
-	@mkdir -p $(@D)
-	printf '#ifndef __ARMEB__\n#define FLOAT_BIT_ORDER_MISMATCH\n#define FLOAT_WORD_ORDER_MISMATCH\n#endif\n' > $@
-	cat $< >> $@
-
-LIBGCC_DPBIT := _addsub_df _si_to_df _df_to_si _pack_df _unpack_df _thenan_df
-$(addprefix $(LIBGCC_WORK)/,$(addsuffix .o,$(LIBGCC_DPBIT))): $(LIBGCC_WORK)/%.o: $(LIBGCC_WORK)/dp-bit.c $(LIBGCC_TOOLS)
-	cd $(@D) && $(LIBGCC_CC) $(LIBGCC_INCLUDES) -DFINE_GRAINED_LIBRARIES -DL$* $(CURDIR)/$< -c -o $(@F)
-
-$(LIBGCC_WORK)/_lshrdi3.o: alchemy-gcc/gcc/libgcc2.c $(LIBGCC_TOOLS)
-	@mkdir -p $(@D)
-	cp alchemy-gcc/config/arm/tconfig.h alchemy-gcc/config/arm/tm.h $(@D)/
-	cd $(@D) && $(LIBGCC_CC) -I. $(LIBGCC_INCLUDES) -DL_lshrdi3 $(CURDIR)/$< -c -o $(@F)
+bootstrap: tools compilers
+compilers: $(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC)
+$(COMPILER)/xgcc $(CPP) $(AGBCC) $(ARMCC) $(CCAS) $(LIBGCC):
+	@printf '%s is missing: build alchemy-gcc beside this folder and install it with make -C ../alchemy-gcc install (README.md, Build)\n' '$@' >&2; exit 1
 
 # --- Lists -----------------------------------------------------------------
 # Packed files placed in order have a list.tsv or NAME.list.tsv beside them;

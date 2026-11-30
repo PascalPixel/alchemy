@@ -6,10 +6,19 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
+      # alchemy-gcc sits beside Alchemy and installs its compilers into it.
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
+          path: alchemy
+      - uses: actions/checkout@v4
+        with:
+          repository: PascalPixel/alchemy-gcc
+          path: alchemy-gcc
       - run: sudo apt-get update -q && sudo apt-get install -yq binutils-arm-none-eabi gcc-arm-none-eabi libpng-dev clang-format-20
+      - run: make -C alchemy-gcc -j"$(nproc)" install
       - run: make -j"$(nproc)" compare-editions
+        working-directory: alchemy
       - run: make test
+        working-directory: alchemy
       - run: make -j"$(nproc)" modern
+        working-directory: alchemy

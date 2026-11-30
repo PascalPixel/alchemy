@@ -82,11 +82,13 @@ straightforward C while animations keep running behind the scenes.
 
 ## Build it yourself
 
-Three commands give you all twelve retail ROMs built from source and verified
+Five commands give you all twelve retail ROMs built from source and verified
 against their original checksums:
 
 ```bash
-git clone --recurse-submodules https://github.com/PascalPixel/alchemy
+git clone https://github.com/PascalPixel/alchemy
+git clone https://github.com/PascalPixel/alchemy-gcc
+make -C alchemy-gcc install
 cd alchemy
 make
 ```

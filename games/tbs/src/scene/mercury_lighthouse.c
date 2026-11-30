@@ -2040,17 +2040,17 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
     // Two bursts spread sparks across the water before it begins to part.
     for (i = 0; i < WATERFALL_BURST_SPARKS; i++)
     {
-        Uint32 particleX, z;
+        Uint32 sparkX, sparkZ;
 
         if ((1 & i) != 0)
         {
             sySoundPlay(SE_GLITTER);
         }
-        particleX = toFIXED(syRandomBelow(48)) + toFIXED(768);
-        z         = toFIXED(syRandomBelow(56)) + toFIXED(136);
-        fdEffectSpawn(particleX,
+        sparkX = toFIXED(syRandomBelow(48)) + toFIXED(768);
+        sparkZ = toFIXED(syRandomBelow(56)) + toFIXED(136);
+        fdEffectSpawn(sparkX,
                       0,
-                      z,
+                      sparkZ,
                       0,
                       0,
                       0,
@@ -2062,19 +2062,19 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
     fdScriptWait(40);
     for (i = 0; i < WATERFALL_BURST_SPARKS; i++)
     {
-        Uint32 particleX, z;
+        Uint32 sparkX, sparkZ;
         Sint32 particleSpeed;
 
         if ((1 & i) != 0)
         {
             sySoundPlay(SE_GLITTER);
         }
-        particleX     = toFIXED(syRandomBelow(48)) + toFIXED(768);
-        z             = toFIXED(syRandomBelow(56)) + toFIXED(152);
+        sparkX        = toFIXED(syRandomBelow(48)) + toFIXED(768);
+        sparkZ        = toFIXED(syRandomBelow(56)) + toFIXED(152);
         particleSpeed = -(syRandomBelow(10) * (toFIXED(1) / 5)) - toFIXED(1) / 5;
-        fdEffectSpawn(particleX,
+        fdEffectSpawn(sparkX,
                       0,
-                      z,
+                      sparkZ,
                       0,
                       0,
                       particleSpeed,

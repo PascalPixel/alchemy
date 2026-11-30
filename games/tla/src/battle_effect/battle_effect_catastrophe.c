@@ -145,10 +145,16 @@ typedef struct MESH_VERTEX
 // 634.
 #define CATASTROPHE_FLASH_LEVEL           31
 // Act one's three strikes, each of up to CATASTROPHE_STRIKE_STEPS steps (their ticks' rows one
-// longer, for the 65535 that ends them), and the sparks each step throws.
+// longer, for the 65535 that ends them), and the sparks each step throws. The rows count ticks at
+// twice the act's pace from the first strike's first step, CATASTROPHE_STRIKE_TABLE_START.
 #define CATASTROPHE_STRIKES               3
 #define CATASTROPHE_STRIKE_STEPS          12
 #define CATASTROPHE_STRIKE_SPARKS         10
+#define CATASTROPHE_STRIKE_TABLE_START    492
+// The forks of lightning that flash in act one's sky.
+#define CATASTROPHE_FORKS                 7
+// The seal's three triangles, round its pentagon.
+#define CATASTROPHE_SEAL_TRIANGLES        3
 // The orb's disc is drawn this much brighter than full, its middle held at the brightest level.
 #define CATASTROPHE_ORB_BRIGHTNESS        (toFIXED(1) + 30000)
 // Act two's orb is centred at this x on the canvas, and at this y as it starts, before it rises and
@@ -192,7 +198,7 @@ typedef struct MESH_VERTEX
 #define CATASTROPHE_WASH_LEVEL            16
 // Act three's buffers in the map cell buffer: the smoke band's corners at its start, their
 // transformed vertices, its strip mesh, LightningBoltSheet's four bolts, and the particles: the
-// flash bursts thrown off the band, then the debris; and the ticks each lives.
+// flash bursts fragment off the band, then the debris; and the ticks each lives.
 #define CATASTROPHE_SWEEP_VERTICES        4096
 #define CATASTROPHE_SWEEP_STRIP           8192
 #define CATASTROPHE_BOLT_PICTURES         16384
@@ -203,6 +209,8 @@ typedef struct MESH_VERTEX
 #define CATASTROPHE_DEBRIS            100
 #define CATASTROPHE_BURST_LIFE        12
 #define CATASTROPHE_DEBRIS_LIFE       16
+// The bolts that strike as the smoke band sweeps in, one every eight ticks.
+#define CATASTROPHE_SWEEP_BOLTS       6
 // The debris each target throws when struck, and each bolt where it lands.
 #define CATASTROPHE_TARGET_DEBRIS     16
 #define CATASTROPHE_BOLT_DEBRIS       12
@@ -254,16 +262,16 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
     Sint32                   sway;
     Sint32                   flashTimer;
     Sint32                   flash;
-    void                    *verts;
+    void                    *vertices;
     Sint32                   shade;
     RENDER_MODEL            *model;
     RENDER_MODEL            *aerialModel;
     RENDER_MODEL            *sweepModel;
-    Sint32                   frame;
+    Sint32                   tick;
     Sint32                   i;
     Sint32                   j;
-    PARTICLE                *p;
-    PARTICLE                *q;
+    PARTICLE                *particle;
+    PARTICLE                *fragment;
     SPR                     *object;
     MODEL_TEXTURE            aerialTexture;
     Sint16                   list[UNIT_MAX];
@@ -278,7 +286,10 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
     Uint16                  *backdropColor;
     Uint8                   *resource;
     Uint8                   *cellBuffer = RamMapMetatileBuffer;
-    Sint32                   span       = toFIXED(8);
+    // The strikes, the seal and its swirl stand at swordX less the sword's drift, so they move with
+    // the blade.
+    Sint32                   swordX     = toFIXED(8);
+    // The bytes from one row of the smoke band's corners to the next.
     Sint32                   rowStep    = 8;
 
     canvas                              = RamHeapSlots->battleCanvas;
@@ -449,16 +460,16 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     blit[0] = RamHeapSlots->ramCode;
     // Act one: the demon breaks out of its chains and drives down its sword.
-    frame   = 0;
-    while (frame != CATASTROPHE_ACT_ONE_TICKS)
+    tick    = 0;
+    while (tick != CATASTROPHE_ACT_ONE_TICKS)
     {
         Sint32 level;
         Sint32 bobTick;
 
         // The backdrop fades in over the first 16 ticks; A or B skips the act.
-        if (frame <= 15)
+        if (tick <= 15)
         {
-            Sint32 fade = frame * 2 - 30;
+            Sint32 fade = tick * 2 - 30;
 
             btPaletteBrightenSavedBattleBg(fade, fade, fade);
         }
@@ -466,7 +477,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         {
             break;
         }
-        if (frame == 0)
+        if (tick == 0)
         {
             REG_BG2CNT =
                 BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
@@ -475,29 +486,29 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 state->particles[i].variant = -1;
             }
         }
-        if (frame == CATASTROPHE_CANVAS_FRONT_TICK)
+        if (tick == CATASTROPHE_CANVAS_FRONT_TICK)
         {
             REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
         }
-        if (frame <= 369)
+        if (tick <= 369)
         {
-            cameraZ = toFIXED(frame * 334 / 379) + -toFIXED(282);
+            cameraZ = toFIXED(tick * 334 / 379) + -toFIXED(282);
         }
-        else if ((Uint32)(bobTick = frame - CATASTROPHE_BOB_TICK) <= 19)
+        else if ((Uint32)(bobTick = tick - CATASTROPHE_BOB_TICK) <= 19)
         {
             cameraZ = sySin(bobTick * (TRIG_TURN / 40)) * 9 + toFIXED(43);
         }
-        else if ((Uint32)(frame - CATASTROPHE_SINK_TICK) <= 95)
+        else if ((Uint32)(tick - CATASTROPHE_SINK_TICK) <= 95)
         {
             cameraZ += -toFIXED(1) / 2;
         }
-        else if ((Uint32)(frame - CATASTROPHE_SWING_END_TICK) <= 19)
+        else if ((Uint32)(tick - CATASTROPHE_SWING_END_TICK) <= 19)
         {
             cameraZ += -toFIXED(1);
         }
-        else if ((Uint32)(frame - CATASTROPHE_DIVE_TICK) <= 47)
+        else if ((Uint32)(tick - CATASTROPHE_DIVE_TICK) <= 47)
         {
-            Sint32 speed = (frame - CATASTROPHE_DIVE_TICK) * CATASTROPHE_DIVE_ACCELERATION
+            Sint32 speed = (tick - CATASTROPHE_DIVE_TICK) * CATASTROPHE_DIVE_ACCELERATION
                          + CATASTROPHE_DIVE_SPEED_START;
 
             if (speed > CATASTROPHE_DIVE_SPEED_MAX)
@@ -506,53 +517,53 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             }
             cameraZ -= speed << 1;
         }
-        if (frame <= 379)
+        if (tick <= 379)
         {
-            BgScrollWork[1].y = 104 - frame * 104 / 379;
+            BgScrollWork[1].y = 104 - tick * 104 / 379;
         }
         else
         {
             Sint32 scroll;
 
-            BgScrollWork[1].y = scroll = (frame - 380) / 4;
+            BgScrollWork[1].y = scroll = (tick - 380) / 4;
             if ((Uint32)toFIXED(scroll) > toFIXED(104))
             {
                 BgScrollWork[1].y = 104;
             }
         }
         {
-            Sint32 swayFrame = frame - CATASTROPHE_BOB_TICK;
-            if ((Uint32)swayFrame <= 59)
+            Sint32 swayTick = tick - CATASTROPHE_BOB_TICK;
+            if ((Uint32)swayTick <= 59)
             {
-                sway = sySin(swayFrame * (TRIG_TURN / 240) / 2) << 4;
+                sway = sySin(swayTick * (TRIG_TURN / 240) / 2) << 4;
             }
         }
-        if ((Uint32)(frame - CATASTROPHE_DRAW_BACK_TICK) <= 51)
+        if ((Uint32)(tick - CATASTROPHE_DRAW_BACK_TICK) <= 51)
         {
-            drift  = (CATASTROPHE_DRAW_BACK_TICK - frame) * (toFIXED(1) / 16);
+            drift  = (CATASTROPHE_DRAW_BACK_TICK - tick) * (toFIXED(1) / 16);
             sway  += -toFIXED(1) / 4;
         }
-        else if ((Uint32)(frame - CATASTROPHE_SWING_TICK) <= 13)
+        else if ((Uint32)(tick - CATASTROPHE_SWING_TICK) <= 13)
         {
-            Sint32 swingFrame  = frame - CATASTROPHE_SWING_TICK;
+            Sint32 swingTick  = tick - CATASTROPHE_SWING_TICK;
 
-            drift              = drift - swingFrame * (toFIXED(1) / 16) + CATASTROPHE_SWING_DRIFT;
-            sway              += CATASTROPHE_SWING_SINK;
+            drift             = drift - swingTick * (toFIXED(1) / 16) + CATASTROPHE_SWING_DRIFT;
+            sway             += CATASTROPHE_SWING_SINK;
         }
-        else if ((Uint32)(frame - CATASTROPHE_SWING_END_TICK) <= 8)
+        else if ((Uint32)(tick - CATASTROPHE_SWING_END_TICK) <= 8)
         {
             drift += toFIXED(0.125);
-            sway  -= sySin((frame - CATASTROPHE_SWING_END_TICK) * (TRIG_TURN / 512));
+            sway  -= sySin((tick - CATASTROPHE_SWING_END_TICK) * (TRIG_TURN / 512));
         }
-        else if ((Uint32)(frame - CATASTROPHE_ORB_TICK) <= 29)
+        else if ((Uint32)(tick - CATASTROPHE_ORB_TICK) <= 29)
         {
             sway += -toFIXED(1);
         }
-        else if ((Uint32)(frame - CATASTROPHE_WITHDRAW_TICK) <= CATASTROPHE_WITHDRAW_TICKS - 1)
+        else if ((Uint32)(tick - CATASTROPHE_WITHDRAW_TICK) <= CATASTROPHE_WITHDRAW_TICKS - 1)
         {
             sway += -toFIXED(8);
         }
-        if (frame == 0)
+        if (tick == 0)
         {
             flashTimer = -1;
             flash      = 0;
@@ -561,7 +572,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         if (flash < CATASTROPHE_FLASHES)
         {
             level = -1;
-            if (frame == CatastropheFlashTicks[flash])
+            if (tick == CatastropheFlashTicks[flash])
             {
                 flashTimer = CatastropheFlashLengths[flash];
                 switch (flash & 3)
@@ -608,61 +619,61 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             fadeRed         = 0;
             fadeGreen       = 0;
             fadeBlue        = 0;
-            if (frame == 0)
+            if (tick == 0)
             {
                 fadeGreen = -RGB_LEVEL_MAX;
                 fadeRed   = fadeGreen;
                 fadeBlue  = fadeGreen;
                 apply[0]  = 1;
             }
-            else if (frame == CATASTROPHE_BLADE_TICK)
+            else if (tick == CATASTROPHE_BLADE_TICK)
             {
                 fadeGreen = -RGB_LEVEL_MAX;
                 fadeRed   = fadeGreen;
                 fadeBlue  = -15;
                 apply[0]  = 1;
             }
-            else if ((Uint32)(frame - CATASTROPHE_GLEAM_TICK) <= 59)
+            else if ((Uint32)(tick - CATASTROPHE_GLEAM_TICK) <= 59)
             {
-                Sint32 step = (frame - CATASTROPHE_GLEAM_TICK) / 2;
+                Sint32 step = (tick - CATASTROPHE_GLEAM_TICK) / 2;
 
                 fadeGreen   = 5 - step * 2;
                 fadeRed     = fadeGreen;
                 fadeBlue    = 5 - step;
                 apply[0]    = 1;
             }
-            else if ((Uint32)(frame - CATASTROPHE_EMERGE_TICK) <= 15)
+            else if ((Uint32)(tick - CATASTROPHE_EMERGE_TICK) <= 15)
             {
-                fadeGreen = (frame - CATASTROPHE_EMERGE_TICK) / 2 - RGB_LEVEL_MAX;
+                fadeGreen = (tick - CATASTROPHE_EMERGE_TICK) / 2 - RGB_LEVEL_MAX;
                 fadeRed   = fadeGreen;
-                fadeBlue  = frame - 257;
+                fadeBlue  = tick - 257;
                 apply[0]  = 1;
             }
-            else if (frame == CATASTROPHE_BLUE_TICK)
+            else if (tick == CATASTROPHE_BLUE_TICK)
             {
                 fadeRed   = -24;
                 fadeGreen = -RGB_LEVEL_MAX;
                 apply[0]  = 1;
             }
-            else if ((Uint32)(frame - CATASTROPHE_DARKEN_TICK) <= 21)
+            else if ((Uint32)(tick - CATASTROPHE_DARKEN_TICK) <= 21)
             {
-                Sint32 tick = frame - CATASTROPHE_DARKEN_TICK;
+                Sint32 darkenTick = tick - CATASTROPHE_DARKEN_TICK;
 
-                fadeRed     = -24 - tick * 2;
-                fadeGreen   = -RGB_LEVEL_MAX - tick * 2;
-                fadeBlue    = -tick;
-                apply[0]    = 1;
+                fadeRed           = -24 - darkenTick * 2;
+                fadeGreen         = -RGB_LEVEL_MAX - darkenTick * 2;
+                fadeBlue          = -darkenTick;
+                apply[0]          = 1;
             }
-            else if ((Uint32)(frame - CATASTROPHE_GLIMPSE_TICK) <= 40)
+            else if ((Uint32)(tick - CATASTROPHE_GLIMPSE_TICK) <= 40)
             {
-                Sint32 tick = frame - CATASTROPHE_GLIMPSE_TICK;
+                Sint32 glimpseTick = tick - CATASTROPHE_GLIMPSE_TICK;
 
-                fadeGreen   = -tick;
-                fadeRed     = fadeGreen;
-                fadeBlue    = 16 - tick;
-                apply[0]    = 1;
+                fadeGreen          = -glimpseTick;
+                fadeRed            = fadeGreen;
+                fadeBlue           = 16 - glimpseTick;
+                apply[0]           = 1;
             }
-            else if (frame == CATASTROPHE_REVEAL_TICK)
+            else if (tick == CATASTROPHE_REVEAL_TICK)
             {
                 fadeRed   = RGB_LEVEL_MAX;
                 fadeGreen = RGB_LEVEL_MAX;
@@ -670,22 +681,22 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 apply[0]  = 1;
                 apply[1]  = 1;
             }
-            else if ((Uint32)(frame - CATASTROPHE_REVEAL_FADE_TICK) <= 59)
+            else if ((Uint32)(tick - CATASTROPHE_REVEAL_FADE_TICK) <= 59)
             {
-                fadeGreen = 30 - (frame - CATASTROPHE_REVEAL_FADE_TICK) / 2;
+                fadeGreen = 30 - (tick - CATASTROPHE_REVEAL_FADE_TICK) / 2;
                 apply[0]  = 1;
                 fadeRed   = fadeGreen;
                 fadeBlue  = fadeGreen;
                 apply[1]  = 1;
             }
-            else if ((Uint32)(frame - CATASTROPHE_STRIKE_TICK) <= 42)
+            else if ((Uint32)(tick - CATASTROPHE_STRIKE_TICK) <= 42)
             {
-                Sint32 tick = frame - CATASTROPHE_STRIKE_TICK;
+                Sint32 strikeTick = tick - CATASTROPHE_STRIKE_TICK;
 
-                fadeRed     = tick / 4;
-                fadeGreen   = tick / 6;
-                fadeBlue    = tick / 16;
-                apply[0]    = 1;
+                fadeRed           = strikeTick / 4;
+                fadeGreen         = strikeTick / 6;
+                fadeBlue          = strikeTick / 16;
+                apply[0]          = 1;
             }
             for (j = 0; j != 2; j++)
             {
@@ -721,19 +732,19 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             }
         }
         // The red haze dims by a 64th every other tick, to about half.
-        if ((Uint32)(frame - CATASTROPHE_ORB_TICK) <= 31 && !((frame - CATASTROPHE_ORB_TICK) & 1))
+        if ((Uint32)(tick - CATASTROPHE_ORB_TICK) <= 31 && !((tick - CATASTROPHE_ORB_TICK) & 1))
         {
-            Sint32 dimFrame = frame - CATASTROPHE_ORB_TICK;
+            Sint32 dimTick = tick - CATASTROPHE_ORB_TICK;
 
             btColorBufferScaleStub(battle->palette,
                                    (void *)&BG_PLTT_COLOR(6, 0),
-                                   toFIXED(1) - dimFrame * (toFIXED(1) / 64),
+                                   toFIXED(1) - dimTick * (toFIXED(1) / 64),
                                    BATTLE_BACKGROUND_COLORS);
         }
         // The top row's pictures stand in for the lowest four's.
         if (swapped == 0)
         {
-            if (frame == CATASTROPHE_ROW_SWAP_TICK)
+            if (tick == CATASTROPHE_ROW_SWAP_TICK)
             {
                 swapped = 1;
                 for (i = 0; i != CATASTROPHE_DEMON_SWAPPED_COUNT; i++)
@@ -744,7 +755,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        else if (frame == CATASTROPHE_ROW_RESTORE_TICK)
+        else if (tick == CATASTROPHE_ROW_RESTORE_TICK)
         {
             Uint8 *cells;
 
@@ -757,7 +768,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                             OBJ_32X32_8BPP_BYTES);
             }
         }
-        if (frame < CATASTROPHE_WITHDRAW_TICK + CATASTROPHE_WITHDRAW_TICKS)
+        if (tick < CATASTROPHE_WITHDRAW_TICK + CATASTROPHE_WITHDRAW_TICKS)
         {
             spriteScale = CatastropheUnitScale;
             place[3]    = 0;
@@ -826,7 +837,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 }
             }
         }
-        verts             = syHeapAllocateEWRAM(512);
+        vertices          = syHeapAllocateEWRAM(512);
         model             = btRenderAllocateModelList(1);
         texture.logWidth  = 5;
         shade             = 0;
@@ -834,17 +845,17 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         model->mesh       = CatastropheForkMesh;
         model->texture    = &texture;
         model->kind       = MODEL_SHADED_MAX;
-        model->vertices   = verts;
+        model->vertices   = vertices;
         // Forks of lightning flash in the sky, each fading over eight ticks.
-        for (i = 0; i != 7; i++)
+        for (i = 0; i != CATASTROPHE_FORKS; i++)
         {
             Sint32 start = CatastropheForkStarts[i];
 
-            if (frame >= start && frame < start + 8)
+            if (tick >= start && tick < start + 8)
             {
                 Sint32 picture = CatastropheForkPictures[i];
 
-                shade          = (start - frame) << 3;
+                shade          = (start - tick) << 3;
                 model->shade   = shade;
                 texture.pixels = state->sheet + picture * PICTURE_BYTES(LIGHTNING_FORK);
                 syInitMatrix();
@@ -852,11 +863,11 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     INTtoFIXED(CatastropheForkX[i] - 48), INTtoFIXED(CatastropheForkY[i] - 44), 0);
                 syRotZ(0);
                 syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
-        if (frame == CATASTROPHE_STRIKE_TICK)
+        if (tick == CATASTROPHE_STRIKE_TICK)
         {
             for (i = 0; i != CATASTROPHE_STRIKES; i++)
             {
@@ -865,38 +876,38 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         }
         for (j = CATASTROPHE_STRIKES; j != ARRAY_COUNT(state->particles); j++)
         {
-            p = &state->particles[j];
-            if (p->variant >= 0)
+            particle = &state->particles[j];
+            if (particle->variant >= 0)
             {
-                Sint32 size = (p->variant >> 3) + 1;
+                Sint32 size = (particle->variant >> 3) + 1;
 
                 blit[0](canvas,
                         sprites + BattleEffectMotePictures[size - 1],
-                        FIXED_INTEGER_PART(p->x) - size / 2,
-                        FIXED_INTEGER_PART(p->y) - size,
+                        FIXED_INTEGER_PART(particle->x) - size / 2,
+                        FIXED_INTEGER_PART(particle->y) - size,
                         size,
                         size * 2);
-                btParticleAdvanceWithGravity2D(p, 63, 0);
-                p->variant--;
+                btParticleAdvanceWithGravity2D(particle, 63, 0);
+                particle->variant--;
             }
         }
         for (i = 0; i != CATASTROPHE_CANVAS_FLASHES; i++)
         {
             Uint16 flashTick = CatastropheCanvasFlashTicks[i];
 
-            if (frame == flashTick + CATASTROPHE_CANVAS_FLASH_START)
+            if (tick == flashTick + CATASTROPHE_CANVAS_FLASH_START)
             {
                 EFFECT_SET_TRANSFER(
                     state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(CATASTROPHE_FLASH_LEVEL));
             }
-            if (frame == flashTick + CATASTROPHE_CANVAS_FLASH_START + 1)
+            if (tick == flashTick + CATASTROPHE_CANVAS_FLASH_START + 1)
             {
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
             }
         }
-        if ((Uint32)(frame - CATASTROPHE_FLICKER_TICK) <= 55)
+        if ((Uint32)(tick - CATASTROPHE_FLICKER_TICK) <= 55)
         {
-            if (frame & 1)
+            if (tick & 1)
             {
                 EFFECT_SET_TRANSFER(
                     state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(CATASTROPHE_FLASH_LEVEL));
@@ -906,15 +917,15 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
             }
         }
-        if (frame == CATASTROPHE_REVEAL_TICK)
+        if (tick == CATASTROPHE_REVEAL_TICK)
         {
             sySoundPlayStub(SE_CURSE_FALL);
         }
-        if (frame == CATASTROPHE_SEAL_TICK + 8)
+        if (tick == CATASTROPHE_SEAL_TICK + 8)
         {
             sySoundPlayStub(SE_SHIMMER);
         }
-        if (frame == CATASTROPHE_LANDING_TICK)
+        if (tick == CATASTROPHE_LANDING_TICK)
         {
             sySoundPlayStub(SE_CRASH);
         }
@@ -924,23 +935,24 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         model->kind       = MODEL_SHADED_MAX;
         model->mesh       = BattleEffectColumnMesh;
         model->texture    = &texture;
-        model->vertices   = verts;
+        model->vertices   = vertices;
         // From CATASTROPHE_STRIKE_TICK three strikes step through their tables at half speed: each
         // step turns its jagged streak, plays its sound and throws sparks.
-        if ((Uint32)(frame - CATASTROPHE_STRIKE_TICK) <= 130)
+        if ((Uint32)(tick - CATASTROPHE_STRIKE_TICK) <= 130)
         {
             shade = 0;
-            for (i = 0; i != 3; i++)
+            for (i = 0; i != CATASTROPHE_STRIKES; i++)
             {
                 Sint32 firstStep;
                 Sint32 index;
 
-                p         = &state->particles[i];
+                particle  = &state->particles[i];
                 firstStep = i * CATASTROPHE_STRIKE_STEPS;
-                index     = p->variant;
+                index     = particle->variant;
 
-                if (frame
-                    == (CatastropheStrikeTicks[i * (CATASTROPHE_STRIKE_STEPS + 1) + index] - 492)
+                if (tick
+                    == (CatastropheStrikeTicks[i * (CATASTROPHE_STRIKE_STEPS + 1) + index]
+                        - CATASTROPHE_STRIKE_TABLE_START)
                                / 2
                            + CATASTROPHE_STRIKE_TICK)
                 {
@@ -955,33 +967,33 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     Sint32        height;
                     Sint32        width;
                     Sint32        x;
-                    Sint32        x0;
-                    Sint32        y0;
+                    Sint32        moteLeft;
+                    Sint32        moteTop;
                     Sint32        y;
 
                     if (roll != 0)
                     {
-                        SET_POSITION(p,
+                        SET_POSITION(particle,
                                      CatastropheStrikeX[step] << 3,
                                      CatastropheStrikeY[step] << 3,
                                      roll << 8);
                     }
-                    p->velocityY = CatastropheStrikeSpeedsY[p->variant + firstStep];
-                    p->velocityZ = CatastropheStrikeTurns[p->variant + firstStep];
-                    p->velocityX = CatastropheStrikePictures[p->variant + firstStep];
-                    p->variant++;
-                    if (p->velocityX == -1)
+                    particle->velocityY = CatastropheStrikeSpeedsY[particle->variant + firstStep];
+                    particle->velocityZ = CatastropheStrikeTurns[particle->variant + firstStep];
+                    particle->velocityX = CatastropheStrikePictures[particle->variant + firstStep];
+                    particle->variant++;
+                    if (particle->velocityX == -1)
                     {
                         continue;
                     }
-                    width  = 10;
-                    height = 20;
-                    src    = sprites + BattleEffectMotePictures[MOTE_PICTURES - 1];
-                    x0     = p->x / 8 - 5;
-                    shift  = span - drift;
-                    x      = x0 + (FIXEDtoINT(shift / 2));
-                    y0     = p->y / 8 - 10;
-                    y      = y0 + (FIXEDtoINT(cameraZ + sway));
+                    width    = 10;
+                    height   = 20;
+                    src      = sprites + BattleEffectMotePictures[MOTE_PICTURES - 1];
+                    moteLeft = particle->x / 8 - 5;
+                    shift    = swordX - drift;
+                    x        = moteLeft + (FIXEDtoINT(shift / 2));
+                    moteTop  = particle->y / 8 - 10;
+                    y        = moteTop + (FIXEDtoINT(cameraZ + sway));
                     blit[0](canvas, src, x, y, width, height);
                     switch (i)
                     {
@@ -991,25 +1003,25 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     }
                     {
                         Sint32 half;
-                        Sint32 j;
+                        Sint32 slot;
 
-                        j    = CATASTROPHE_STRIKES;
-                        q    = &state->particles[CATASTROPHE_STRIKES];
-                        half = (span - drift) / 2;
-                        for (; j != ARRAY_COUNT(state->particles); j++, q++)
+                        slot     = CATASTROPHE_STRIKES;
+                        fragment = &state->particles[CATASTROPHE_STRIKES];
+                        half     = (swordX - drift) / 2;
+                        for (; slot != ARRAY_COUNT(state->particles); slot++, fragment++)
                         {
-                            if (q->variant < 0)
+                            if (fragment->variant < 0)
                             {
                                 Sint32 angle;
                                 Sint32 speed;
 
-                                q->x         = p->x * (toFIXED(1) / 8) + half;
-                                q->y         = p->y * (toFIXED(1) / 8) + cameraZ + sway;
-                                angle        = syRandom();
-                                speed        = (syRandom() & 255) + 127;
-                                q->velocityX = sySin(angle) * speed >> 6;
-                                q->velocityY = syCos(angle) * speed >> 6;
-                                q->variant   = (syRandom() & 7) + 16;
+                                fragment->x = particle->x * (toFIXED(1) / 8) + half;
+                                fragment->y = particle->y * (toFIXED(1) / 8) + cameraZ + sway;
+                                angle       = syRandom();
+                                speed       = (syRandom() & 255) + 127;
+                                fragment->velocityX = sySin(angle) * speed >> 6;
+                                fragment->velocityY = syCos(angle) * speed >> 6;
+                                fragment->variant   = (syRandom() & 7) + 16;
                                 if (++count == CATASTROPHE_STRIKE_SPARKS)
                                 {
                                     break;
@@ -1018,75 +1030,76 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         }
                     }
                 }
-                if (p->velocityX != -1)
+                if (particle->velocityX != -1)
                 {
-                    Sint32 picture = p->velocityX;
+                    Sint32 picture = particle->velocityX;
 
                     model->shade   = shade;
                     texture.pixels = state->sheet + CATASTROPHE_JAGGED_STREAKS
                                    + picture * PICTURE_BYTES(JAGGED_STREAK);
                     syInitMatrix();
                     {
-                        Sint32 left  = p->x / 8;
-                        Sint32 shift = span - drift;
+                        Sint32 left  = particle->x / 8;
+                        Sint32 shift = swordX - drift;
 
                         syTranslate(INTtoFIXED(left - CANVAS_SIZE / 2) + shift / 2,
-                                    INTtoFIXED(p->y / 8 - CANVAS_SIZE / 2) + cameraZ + sway,
+                                    INTtoFIXED(particle->y / 8 - CANVAS_SIZE / 2) + cameraZ + sway,
                                     0);
                     }
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
-                    syRotZ(p->z);
+                    syRotZ(particle->z);
                     syScale(toFIXED(4), toFIXED(1) + 20000, toFIXED(1) / 2);
-                    btRenderTransformVertices(BattleEffectLongBeamCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectLongBeamCorners, vertices, 4);
                     btRenderDrawModelList(model);
-                    p->y += p->velocityY * 2;
-                    p->z += p->velocityZ * 2;
+                    particle->y += particle->velocityY * 2;
+                    particle->z += particle->velocityZ * 2;
                 }
             }
         }
-        if (frame == CATASTROPHE_LANDING_TICK)
+        if (tick == CATASTROPHE_LANDING_TICK)
         {
             syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
-        if (frame == CATASTROPHE_AFTERFLASH_TICK)
+        if (tick == CATASTROPHE_AFTERFLASH_TICK)
         {
             syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CATASTROPHE_FLASH_LEVEL));
         }
-        if (frame == CATASTROPHE_AFTERFLASH_TICK + 4)
+        if (tick == CATASTROPHE_AFTERFLASH_TICK + 4)
         {
             syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CATASTROPHE_FLASH_LEVEL));
         }
-        if ((Uint32)(frame - CATASTROPHE_SEAL_TICK) <= 43)
+        if ((Uint32)(tick - CATASTROPHE_SEAL_TICK) <= 43)
         {
-            p = state->particles;
-            if (!(frame & 1))
+            particle = state->particles;
+            if (!(tick & 1))
             {
-                p->y = (syRandom() & 0x3fff) + toFIXED(0.375);
-                p->z = syRandom() % 3 * PICTURE_BYTES(JAGGED_STREAK) + CATASTROPHE_JAGGED_STREAKS;
+                particle->y = (syRandom() & 0x3fff) + toFIXED(0.375);
+                particle->z =
+                    syRandom() % 3 * PICTURE_BYTES(JAGGED_STREAK) + CATASTROPHE_JAGGED_STREAKS;
             }
-            texture.pixels = state->sheet + p->z;
+            texture.pixels = state->sheet + particle->z;
             syInitMatrix();
             syTranslate(
-                (span - drift) / 2 + toFIXED(4), cameraZ + toFIXED(CATASTROPHE_SEAL_Y - 26), 0);
+                (swordX - drift) / 2 + toFIXED(4), cameraZ + toFIXED(CATASTROPHE_SEAL_Y - 26), 0);
             syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
-            syRotZ(p->y);
+            syRotZ(particle->y);
             syScale(toFIXED(4), toFIXED(1) + 20000, toFIXED(1) / 2);
-            btRenderTransformVertices(BattleEffectLongBeamCorners, verts, 4);
+            btRenderTransformVertices(BattleEffectLongBeamCorners, vertices, 4);
             btRenderDrawModelList(model);
         }
         // Jagged streaks burst where the orb lands, and at the afterflashes.
-        if ((Uint32)(frame - CATASTROPHE_LANDING_TICK) <= 15
-            || (Uint32)(frame - CATASTROPHE_AFTERFLASH_TICK) <= 3)
+        if ((Uint32)(tick - CATASTROPHE_LANDING_TICK) <= 15
+            || (Uint32)(tick - CATASTROPHE_AFTERFLASH_TICK) <= 3)
         {
             Sint32 streaks = 1;
             Sint32 stretch = toFIXED(5);
             Sint32 base    = syRandom() % 3;
             Sint32 spread  = 8;
 
-            if (frame > CATASTROPHE_LANDING_TICK + 9)
+            if (tick > CATASTROPHE_LANDING_TICK + 9)
             {
                 stretch -=
-                    (frame - (CATASTROPHE_LANDING_TICK + 10)) * CATASTROPHE_LANDING_BURST_SHRINK;
+                    (tick - (CATASTROPHE_LANDING_TICK + 10)) * CATASTROPHE_LANDING_BURST_SHRINK;
             }
             if (stretch < toFIXED(1))
             {
@@ -1094,13 +1107,13 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             }
             // One streak, two from two ticks after the landing and three from four, back to one
             // from twelve.
-            if (frame <= CATASTROPHE_LANDING_TICK + 11)
+            if (tick <= CATASTROPHE_LANDING_TICK + 11)
             {
-                if (frame > CATASTROPHE_LANDING_TICK + 3)
+                if (tick > CATASTROPHE_LANDING_TICK + 3)
                 {
                     streaks = 3;
                 }
-                else if (frame > CATASTROPHE_LANDING_TICK + 1)
+                else if (tick > CATASTROPHE_LANDING_TICK + 1)
                 {
                     streaks = 2;
                 }
@@ -1123,38 +1136,38 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 syTranslate(streak->x, 0, 0);
                 syScale(toFIXED(1) / 2, toFIXED(2), toFIXED(1));
                 syRotZ(DEGtoANG(180));
-                btRenderTransformVertices(BattleEffectLongBeamCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectLongBeamCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
-        if (frame == CATASTROPHE_SEAL_TICK)
+        if (tick == CATASTROPHE_SEAL_TICK)
         {
             btResourceLoadAndDecompress(
                 RESOURCE_SWIRL_TEXTURE, RamMapMetatileBuffer + CATASTROPHE_RING, 0, 0);
         }
-        if (frame == CATASTROPHE_SEAL_TICK - 1)
+        if (tick == CATASTROPHE_SEAL_TICK - 1)
         {
             btResourceLoadAndDecompress(RESOURCE_TRIANGLE_SEAL_TEXTURE, state->sheet, 0, 0);
             btResourceLoadAndDecompress(
                 RESOURCE_PENTAGON_SEAL_TEXTURE, state->sheet + CATASTROPHE_PENTAGON_SEAL, 0, 0);
         }
-        if (frame == CATASTROPHE_LANDING_TICK)
+        if (tick == CATASTROPHE_LANDING_TICK)
         {
             btResourceLoadAndDecompress(
                 RESOURCE_FIRE_RING_TEXTURE, RamMapMetatileBuffer + CATASTROPHE_RING, 0, 0);
         }
-        if ((Uint32)(frame - CATASTROPHE_LANDING_TICK) <= 6)
+        if ((Uint32)(tick - CATASTROPHE_LANDING_TICK) <= 6)
         {
             cameraZ += toFIXED(16);
         }
         // From CATASTROPHE_SEAL_TICK the seal: the pentagon spins as it swells, its triangles fold
         // up from its edges, and the swirl spins over it.
         {
-            Sint32 sealFrame = frame - CATASTROPHE_SEAL_TICK;
+            Sint32 sealTick = tick - CATASTROPHE_SEAL_TICK;
 
-            if ((Uint32)sealFrame <= 58)
+            if ((Uint32)sealTick <= 58)
             {
-                Sint32 scale = sealFrame * CATASTROPHE_SEAL_GROWTH;
+                Sint32 scale = sealTick * CATASTROPHE_SEAL_GROWTH;
                 Sint32 spin;
                 Sint32 shift;
 
@@ -1169,22 +1182,22 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 model->kind       = MODEL_SHADED_ADDITIVE;
                 model->texture    = &texture;
                 model->mesh       = BattleEffectSquareMesh;
-                model->vertices   = verts;
+                model->vertices   = vertices;
                 texture.pixels    = state->sheet + CATASTROPHE_PENTAGON_SEAL;
                 syInitMatrix();
-                shift = span - drift;
+                shift = swordX - drift;
                 syTranslate(shift / 2 + toFIXED(5), cameraZ + toFIXED(CATASTROPHE_SEAL_Y), 0);
                 syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 syRotX(CATASTROPHE_SEAL_TILT);
-                spin = -frame * (TRIG_TURN / 64);
+                spin = -tick * (TRIG_TURN / 64);
                 syRotZ(spin);
                 syMatrixScaleUniform(scale);
                 syTranslate(0, -toFIXED(15), 0);
-                btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                 syTranslate(0, toFIXED(15), 0);
                 btRenderDrawModelList(model);
                 texture.pixels = state->sheet;
-                for (i = 0; i != 3; i++)
+                for (i = 0; i != CATASTROPHE_SEAL_TRIANGLES; i++)
                 {
                     syPushMatrix();
                     syRotZ(i * (DEGtoANG(120)) + DEGtoANG(60));
@@ -1193,9 +1206,9 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         model->shade = -24 - (FIXEDtoINT(syCos(phase + spin) << 3));
                     }
                     syTranslate(0, -toFIXED(16), 0);
-                    if (frame >= CATASTROPHE_SEAL_FOLD_TICK)
+                    if (tick >= CATASTROPHE_SEAL_FOLD_TICK)
                     {
-                        Sint32 fold = (frame - CATASTROPHE_SEAL_FOLD_TICK) * CATASTROPHE_SEAL_FOLD;
+                        Sint32 fold = (tick - CATASTROPHE_SEAL_FOLD_TICK) * CATASTROPHE_SEAL_FOLD;
 
                         if (fold > CATASTROPHE_SEAL_SIDE_TILT)
                         {
@@ -1203,29 +1216,29 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         }
                         syRotX(-fold);
                     }
-                    btRenderTransformVertices(BattleEffectStandingSquareCorners, verts, 4);
+                    btRenderTransformVertices(BattleEffectStandingSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                     syPopMatrix();
                 }
-                if (frame >= CATASTROPHE_SWIRL_SWELL_TICK)
+                if (tick >= CATASTROPHE_SWIRL_SWELL_TICK)
                 {
-                    scale += (frame - CATASTROPHE_SWIRL_SWELL_TICK) * CATASTROPHE_SWIRL_GROWTH;
+                    scale += (tick - CATASTROPHE_SWIRL_SWELL_TICK) * CATASTROPHE_SWIRL_GROWTH;
                 }
-                if (scale > 0 && frame < CATASTROPHE_LANDING_TICK)
+                if (scale > 0 && tick < CATASTROPHE_LANDING_TICK)
                 {
                     shade = -16;
-                    if (frame >= CATASTROPHE_SWIRL_SWELL_TICK)
+                    if (tick >= CATASTROPHE_SWIRL_SWELL_TICK)
                     {
-                        shade -= (frame - CATASTROPHE_SWIRL_SWELL_TICK) * 2;
+                        shade -= (tick - CATASTROPHE_SWIRL_SWELL_TICK) * 2;
                     }
                     if (shade > MODEL_SHADE_INVISIBLE)
                     {
                         model->shade   = shade;
                         texture.pixels = RamMapMetatileBuffer + CATASTROPHE_RING;
                         syInitMatrix();
-                        if (frame > CATASTROPHE_ORB_TICK - 1)
+                        if (tick > CATASTROPHE_ORB_TICK - 1)
                         {
-                            Sint32 rise = (CATASTROPHE_ORB_TICK - frame) * CATASTROPHE_SWIRL_RISE;
+                            Sint32 rise = (CATASTROPHE_ORB_TICK - tick) * CATASTROPHE_SWIRL_RISE;
 
                             if (rise < -CATASTROPHE_SWIRL_RISE_TICKS * CATASTROPHE_SWIRL_RISE)
                             {
@@ -1233,28 +1246,28 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                             }
                             syTranslate(0, rise, 0);
                         }
-                        syTranslate((span - drift) / 2 + toFIXED(5),
+                        syTranslate((swordX - drift) / 2 + toFIXED(5),
                                     cameraZ + toFIXED(CATASTROPHE_SEAL_Y - 10),
                                     0);
                         syScale(toFIXED(1), CATASTROPHE_GROUND_FLATTEN, toFIXED(1));
-                        syRotZ(frame * (TRIG_TURN / 32));
+                        syRotZ(tick * (TRIG_TURN / 32));
                         syMatrixScaleUniform(scale);
-                        btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                        btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
             }
         }
         // From the landing a ring of fire spreads, fading ten ticks on.
-        if (frame >= CATASTROPHE_LANDING_TICK)
+        if (tick >= CATASTROPHE_LANDING_TICK)
         {
             Sint32 scale =
-                (frame - CATASTROPHE_LANDING_TICK) * CATASTROPHE_RING_GROWTH + toFIXED(0.125);
+                (tick - CATASTROPHE_LANDING_TICK) * CATASTROPHE_RING_GROWTH + toFIXED(0.125);
 
             shade = 0;
-            if (frame >= CATASTROPHE_LANDING_TICK + 10)
+            if (tick >= CATASTROPHE_LANDING_TICK + 10)
             {
-                shade -= (frame - (CATASTROPHE_LANDING_TICK + 10)) * 8;
+                shade -= (tick - (CATASTROPHE_LANDING_TICK + 10)) * 8;
             }
             if (shade > MODEL_SHADE_INVISIBLE)
             {
@@ -1267,23 +1280,23 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 syInitMatrix();
                 syTranslate(toFIXED(1), -toFIXED(16), 0);
                 syScale(toFIXED(1), CATASTROPHE_GROUND_FLATTEN, toFIXED(1));
-                syRotZ(frame * (TRIG_TURN / 64));
+                syRotZ(tick * (TRIG_TURN / 64));
                 syMatrixScaleUniform(scale);
-                btRenderTransformVertices(BattleEffectSquareCorners, verts, 4);
+                btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
         syHeapRelease(model);
-        syHeapRelease(verts);
+        syHeapRelease(vertices);
         // The orb swells, rising a little, and from the tick before the landing it falls.
-        if ((Uint32)(frame - CATASTROPHE_ORB_TICK) <= 51)
+        if ((Uint32)(tick - CATASTROPHE_ORB_TICK) <= 51)
         {
-            Sint32 radius = frame - (CATASTROPHE_ORB_TICK - 1);
-            Sint32 y      = 90 - (frame - CATASTROPHE_ORB_TICK) / 2;
+            Sint32 radius = tick - (CATASTROPHE_ORB_TICK - 1);
+            Sint32 y      = 90 - (tick - CATASTROPHE_ORB_TICK) / 2;
 
-            if (frame > 600)
+            if (tick > 600)
             {
-                y += (frame - 601) * 16;
+                y += (tick - 601) * 16;
             }
             if (y <= 63)
             {
@@ -1300,7 +1313,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             btCanvasBlitMirroredQuarters(cellBuffer, 62, y, radius);
         }
         EFFECT_PRESENT_CANVAS(state);
-        frame++;
+        tick++;
     }
     for (i = 0; i != CATASTROPHE_SPRITES; i++)
     {
@@ -1364,16 +1377,16 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         void  *aerialVertices;
         Sint32 aerialShade;
         Sint32 radius;
-        Sint32 ry;
+        Sint32 riseY;
 
         rise = 0;
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-        frame = 0;
+        tick = 0;
         if (!(PerWork.repeat & (KEY_A | KEY_B)))
         {
             do
             {
-                if (frame == 0)
+                if (tick == 0)
                 {
                     syWordsFillEntry(canvas, CANVAS_BYTES, 0);
                     rise = -toFIXED(64);
@@ -1388,18 +1401,18 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     rise += toFIXED(1);
                 }
                 {
-                    Sint32 launchFrame = frame - CATASTROPHE_AERIAL_LAUNCH_TICK;
+                    Sint32 launchTick = tick - CATASTROPHE_AERIAL_LAUNCH_TICK;
 
-                    if ((Uint32)launchFrame <= 23)
+                    if ((Uint32)launchTick <= 23)
                     {
-                        btPaletteBrightenSavedBattleBg(-launchFrame, -16, frame - 112);
+                        btPaletteBrightenSavedBattleBg(-launchTick, -16, tick - 112);
                         state->shakeFrame = 8;
                     }
                 }
-                if (frame >= CATASTROPHE_AERIAL_WASH_TICK)
+                if (tick >= CATASTROPHE_AERIAL_WASH_TICK)
                 {
                     state->transferMode = CANVAS_COPY_AND_CLEAR;
-                    if (frame >= CATASTROPHE_AERIAL_WASH_TICK + 14)
+                    if (tick >= CATASTROPHE_AERIAL_WASH_TICK + 14)
                     {
                         state->transferValue = CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST);
                     }
@@ -1409,8 +1422,8 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     }
                     btPaletteBrightenBgEntries(1, 1, 1);
                 }
-                if (frame == CATASTROPHE_AERIAL_FLASH_TICK
-                    || frame == CATASTROPHE_AERIAL_FLASH_TICK + 3)
+                if (tick == CATASTROPHE_AERIAL_FLASH_TICK
+                    || tick == CATASTROPHE_AERIAL_FLASH_TICK + 3)
                 {
                     Uint16 *color = (Uint16 *)&BG_PLTT_COLOR(6, 0);
 
@@ -1419,18 +1432,18 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         *color ^= RGB_WHITE;
                     }
                 }
-                if (frame == CATASTROPHE_AERIAL_FLASH_TICK + 2)
+                if (tick == CATASTROPHE_AERIAL_FLASH_TICK + 2)
                 {
                     state->shakeFrame = 8;
                     sySoundPlayStub(SE_BANE_ESCAPE);
                     IWRAM_FILL_WORDS(
                         canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 }
-                if (frame == CATASTROPHE_AERIAL_LAUNCH_TICK)
+                if (tick == CATASTROPHE_AERIAL_LAUNCH_TICK)
                 {
                     sySoundPlayStub(SE_LAUNCH);
                 }
-                if (frame == CATASTROPHE_AERIAL_BURST_TICK)
+                if (tick == CATASTROPHE_AERIAL_BURST_TICK)
                 {
                     Uint16 *color;
 
@@ -1441,21 +1454,21 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         *color ^= RGB_WHITE;
                     }
                 }
-                if (frame > CATASTROPHE_AERIAL_BURST_TICK)
+                if (tick > CATASTROPHE_AERIAL_BURST_TICK)
                 {
-                    Sint32 level = (frame - CATASTROPHE_AERIAL_BURST_TICK) << 1;
+                    Sint32 level = (tick - CATASTROPHE_AERIAL_BURST_TICK) << 1;
 
-                    btPaletteBrightenSavedBattleBg(level - 11, frame - 136, 3 - level);
+                    btPaletteBrightenSavedBattleBg(level - 11, tick - 136, 3 - level);
                 }
                 radius = 16;
-                ry     = FIXEDtoINT(rise);
-                if (frame > 92)
+                riseY  = FIXEDtoINT(rise);
+                if (tick > 92)
                 {
-                    radius = frame - 75;
+                    radius = tick - 75;
                 }
-                if (frame <= 79)
+                if (tick <= 79)
                 {
-                    radius += FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * 2);
+                    radius += FIXEDtoINT(sySin(tick * (TRIG_TURN / 32)) * 2);
                 }
                 if (radius <= 64)
                 {
@@ -1465,10 +1478,10 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 {
                     radius = 64;
                 }
-                top = ry - radius / 2 + CATASTROPHE_ORB_CENTER;
+                top = riseY - radius / 2 + CATASTROPHE_ORB_CENTER;
                 btCanvasBlitMirroredQuarters(state->sheet, CATASTROPHE_ORB_CENTER, top, radius);
                 // Glints sparkle around the orb.
-                if (frame >= CATASTROPHE_AERIAL_LAUNCH_TICK)
+                if (tick >= CATASTROPHE_AERIAL_LAUNCH_TICK)
                 {
                     {
                         for (i = 0; i != 4; i++)
@@ -1503,19 +1516,19 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 aerialModel    = btRenderAllocateModelList(1);
                 // Until tick 127 the seal turns under the orb, swelling from tick 72, its triangles
                 // folding down from tick 64.
-                if (frame <= 127)
+                if (tick <= 127)
                 {
                     Sint32 scale = CATASTROPHE_AERIAL_SEAL_SCALE;
                     Sint32 spin;
 
-                    if (frame > 71)
+                    if (tick > 71)
                     {
-                        scale = (frame - 72) * (toFIXED(1) / 32) + CATASTROPHE_AERIAL_SEAL_SCALE;
+                        scale = (tick - 72) * (toFIXED(1) / 32) + CATASTROPHE_AERIAL_SEAL_SCALE;
                     }
                     aerialShade = -16;
-                    if (frame > 119)
+                    if (tick > 119)
                     {
-                        aerialShade = 944 - frame * 8;
+                        aerialShade = 944 - tick * 8;
                     }
                     if (scale > CATASTROPHE_SEAL_SCALE_MAX)
                     {
@@ -1533,7 +1546,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     syTranslate(-toFIXED(2), rise, 0);
                     syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                     syRotX(CATASTROPHE_SEAL_TILT);
-                    spin = frame * (TRIG_TURN / 128);
+                    spin = tick * (TRIG_TURN / 128);
                     syRotZ(spin);
                     syMatrixScaleUniform(scale);
                     syTranslate(0, -toFIXED(15), 0);
@@ -1541,7 +1554,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     syTranslate(0, toFIXED(15), 0);
                     btRenderDrawModelList(aerialModel);
                     aerialTexture.pixels = cellBuffer;
-                    for (i = 0; i != 3; i++)
+                    for (i = 0; i != CATASTROPHE_SEAL_TRIANGLES; i++)
                     {
                         Sint32 sideAngle = i * (DEGtoANG(120)) + DEGtoANG(60);
                         Sint32 sideShade =
@@ -1553,9 +1566,9 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         aerialModel->shade = sideShade;
                         syTranslate(0, -toFIXED(16), 0);
                         tilt = CATASTROPHE_SEAL_SIDE_TILT;
-                        if (frame > 63)
+                        if (tick > 63)
                         {
-                            tilt -= (frame - 64) * (TRIG_TURN / 64);
+                            tilt -= (tick - 64) * (TRIG_TURN / 64);
                         }
                         if (tilt < 0)
                         {
@@ -1575,25 +1588,25 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     Sint32 start = delay + CATASTROPHE_AERIAL_FLASH_TICK;
                     Sint32 scale;
 
-                    if (frame < start)
+                    if (tick < start)
                     {
                         continue;
                     }
                     aerialShade = 0;
                     if (i == 0)
                     {
-                        scale = (frame - start) * CATASTROPHE_RING_GROWTH + toFIXED(0.125);
-                        if (frame >= delay + 96)
+                        scale = (tick - start) * CATASTROPHE_RING_GROWTH + toFIXED(0.125);
+                        if (tick >= delay + 96)
                         {
-                            aerialShade = (start - frame) * 8 + 128;
+                            aerialShade = (start - tick) * 8 + 128;
                         }
                     }
                     else
                     {
-                        scale = (frame - start) * (CATASTROPHE_RING_GROWTH / 2) + toFIXED(0.125);
-                        if (frame >= delay + 112)
+                        scale = (tick - start) * (CATASTROPHE_RING_GROWTH / 2) + toFIXED(0.125);
+                        if (tick >= delay + 112)
                         {
-                            aerialShade = (start - frame) * 8 + 256;
+                            aerialShade = (start - tick) * 8 + 256;
                         }
                     }
                     if (aerialShade > MODEL_SHADE_INVISIBLE)
@@ -1607,7 +1620,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         syInitMatrix();
                         syTranslate(0, toFIXED(16), 0);
                         syScale(toFIXED(1), CATASTROPHE_GROUND_FLATTEN, toFIXED(1));
-                        syRotZ(frame * (TRIG_TURN / 64));
+                        syRotZ(tick * (TRIG_TURN / 64));
                         syMatrixScaleUniform(scale);
                         btRenderTransformVertices(BattleEffectSquareCorners, aerialVertices, 4);
                         btRenderDrawModelList(aerialModel);
@@ -1619,46 +1632,47 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 aerialModel->mesh       = BattleEffectColumnMesh;
                 shade                   = 0;
                 aerialModel->shade      = shade;
-                if (frame == 0)
+                if (tick == 0)
                 {
-                    p = state->particles;
-                    for (i = 0; i != CATASTROPHE_BOLTS; p++, i++)
+                    particle = state->particles;
+                    for (i = 0; i != CATASTROPHE_BOLTS; particle++, i++)
                     {
-                        p->z         = CatastropheBoltRolls[i];
-                        p->velocityZ = (syRandom() & 255) + 128;
+                        particle->z         = CatastropheBoltRolls[i];
+                        particle->velocityZ = (syRandom() & 255) + 128;
                         if (syRandom() & 1)
                         {
-                            p->velocityZ = -p->velocityZ;
+                            particle->velocityZ = -particle->velocityZ;
                         }
-                        p->variant = syRandom() & 3;
+                        particle->variant = syRandom() & 3;
                     }
                 }
+                // A clatter every four ticks as the bolts shoot out, eight in all.
                 for (i = 0; i != 8; i++)
                 {
-                    if (frame == CATASTROPHE_AERIAL_BURST_TICK + i * 4)
+                    if (tick == CATASTROPHE_AERIAL_BURST_TICK + i * 4)
                     {
                         sySoundPlayStub(SE_CLATTER);
                     }
                 }
                 // The bolts shoot out from the middle, one a tick, each turning as it grows.
-                p = state->particles;
-                for (i = 0; i != CATASTROPHE_BOLTS; i++, p++)
+                particle = state->particles;
+                for (i = 0; i != CATASTROPHE_BOLTS; i++, particle++)
                 {
-                    Sint32 startFrame = i + CATASTROPHE_AERIAL_BURST_TICK;
+                    Sint32 startTick = i + CATASTROPHE_AERIAL_BURST_TICK;
 
-                    if (frame >= startFrame && frame < i + (CATASTROPHE_AERIAL_BURST_TICK + 16))
+                    if (tick >= startTick && tick < i + (CATASTROPHE_AERIAL_BURST_TICK + 16))
                     {
-                        Sint32 scale = (frame - startFrame) * (toFIXED(1) / 8);
+                        Sint32 scale = (tick - startTick) * (toFIXED(1) / 8);
 
                         if (scale > toFIXED(1))
                         {
                             scale = toFIXED(1);
                         }
                         aerialTexture.pixels = state->sheet + CATASTROPHE_BOLT_TEXTURES
-                                             + p->variant * PICTURE_BYTES(BOLT_TEXTURE);
+                                             + particle->variant * PICTURE_BYTES(BOLT_TEXTURE);
                         syInitMatrix();
-                        syRotZ(p->z);
-                        p->z += p->velocityZ;
+                        syRotZ(particle->z);
+                        particle->z += particle->velocityZ;
                         syScale(scale << 2, scale, toFIXED(1));
                         btRenderTransformVertices(
                             BattleEffectTaperedBeamCorners, aerialVertices, 4);
@@ -1668,26 +1682,26 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 syHeapRelease(aerialModel);
                 syHeapRelease(aerialVertices);
                 // At tick 134 sparks ring the orb and twinkle out.
-                if (frame > 133)
+                if (tick > 133)
                 {
-                    if (frame == 134)
+                    if (tick == 134)
                     {
-                        PARTICLE *p;
+                        PARTICLE *ringSpark;
 
-                        i = 0;
-                        p = &state->particles[CATASTROPHE_BOLTS];
-                        for (; i != CATASTROPHE_SPARKS; i++, p++)
+                        i         = 0;
+                        ringSpark = &state->particles[CATASTROPHE_BOLTS];
+                        for (; i != CATASTROPHE_SPARKS; i++, ringSpark++)
                         {
                             Sint32 random   = syRandom();
                             Sint32 angle    = i * (TRIG_TURN / CATASTROPHE_SPARKS);
                             Sint32 distance = (random & 31) + 32;
 
                             SET_POSITION(
-                                p,
+                                ringSpark,
                                 (FIXEDtoINT(sySin(angle) * distance)) + CATASTROPHE_ORB_CENTER,
                                 (FIXEDtoINT(syCos(angle) * distance)) + CATASTROPHE_ORB_CENTER,
                                 (syRandom() & 3) + 5);
-                            p->variant = -(syRandom() & 15);
+                            ringSpark->variant = -(syRandom() & 15);
                         }
                     }
                     i     = 0;
@@ -1730,8 +1744,8 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     BgScrollWork[1].y = state->savedBg1Y;
                 }
                 EFFECT_PRESENT_CANVAS(state);
-                frame++;
-            } while (frame != CATASTROPHE_AERIAL_TICKS && !(PerWork.repeat & (KEY_A | KEY_B)));
+                tick++;
+            } while (tick != CATASTROPHE_AERIAL_TICKS && !(PerWork.repeat & (KEY_A | KEY_B)));
         }
     }
     {
@@ -1761,15 +1775,15 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
         btResourceLoadAndDecompress(RESOURCE_LIGHTNING_BOLT_SHEET, bolts, 1, 0);
         btRenderBuildQuadStrip(strip, 4, 32, 11);
         REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
-        frame      = 0;
+        tick       = 0;
         do
         {
-            if ((PerWork.repeat & (KEY_A | KEY_B)) && frame > 2
-                && frame < CATASTROPHE_SWEEP_DAMAGE_TICK)
+            if ((PerWork.repeat & (KEY_A | KEY_B)) && tick > 2
+                && tick < CATASTROPHE_SWEEP_DAMAGE_TICK)
             {
-                frame = CATASTROPHE_SWEEP_DAMAGE_TICK;
+                tick = CATASTROPHE_SWEEP_DAMAGE_TICK;
             }
-            if (frame == CATASTROPHE_SWEEP_DAMAGE_TICK)
+            if (tick == CATASTROPHE_SWEEP_DAMAGE_TICK)
             {
                 syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(2));
@@ -1778,7 +1792,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 state->scrollStepX     = 0;
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
-            if (frame == 0)
+            if (tick == 0)
             {
                 IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 state->scrollStepX     = -CATASTROPHE_PAN_SPEED;
@@ -1794,16 +1808,16 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 slide     = toFIXED(128);
                 slideStep = 0;
             }
-            if (frame == CATASTROPHE_SWEEP_START_TICK)
+            if (tick == CATASTROPHE_SWEEP_START_TICK)
             {
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
             }
-            if ((Uint32)(frame - CATASTROPHE_SWEEP_START_TICK) <= 47)
+            if ((Uint32)(tick - CATASTROPHE_SWEEP_START_TICK) <= 47)
             {
                 btEffectStepPaletteToResource(RESOURCE_VIOLET_PALETTE_F);
             }
-            // The targets are struck: thrown back, flashing white, debris flying from each.
-            if (frame == CATASTROPHE_SWEEP_STRIKE_TICK)
+            // The targets are struck: fragment back, flashing white, debris flying from each.
+            if (tick == CATASTROPHE_SWEEP_STRIKE_TICK)
             {
                 for (i = 0; i != args->targetCount; i++)
                 {
@@ -1815,46 +1829,46 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                         // FAKEMATCH(temporary): stride, each target's run of debris in bytes.
                         Sint32 stride = CATASTROPHE_TARGET_DEBRIS * sizeof(PARTICLE);
                         btEffectPosProjectBattler(target, &pos);
-                        j = 0;
-                        q = (PARTICLE *)((Uint8 *)debris + i * stride);
+                        j        = 0;
+                        fragment = (PARTICLE *)((Uint8 *)debris + i * stride);
                     }
-                    for (; j != CATASTROPHE_TARGET_DEBRIS; j++, q++)
+                    for (; j != CATASTROPHE_TARGET_DEBRIS; j++, fragment++)
                     {
                         Sint32 angle;
                         Sint32 speed;
 
-                        q->x         = toFIXED(pos.x / 2);
-                        q->y         = toFIXED(80);
-                        angle        = (syRandom() & 0x7fff) + DEGtoANG(90);
-                        speed        = (syRandom() & 127) + 128;
-                        q->velocityX = sySin(angle) * speed >> 5;
-                        q->velocityY = syCos(angle) * speed >> 4;
-                        q->variant   = CATASTROPHE_DEBRIS_LIFE;
+                        fragment->x         = toFIXED(pos.x / 2);
+                        fragment->y         = toFIXED(80);
+                        angle               = (syRandom() & 0x7fff) + DEGtoANG(90);
+                        speed               = (syRandom() & 127) + 128;
+                        fragment->velocityX = sySin(angle) * speed >> 5;
+                        fragment->velocityY = syCos(angle) * speed >> 4;
+                        fragment->variant   = CATASTROPHE_DEBRIS_LIFE;
                     }
                 }
                 state->shakeFrame = 16;
                 sySoundPlayStub(SE_CRASH);
             }
-            if ((Uint32)(frame - CATASTROPHE_SWEEP_WHITEN_TICK)
+            if ((Uint32)(tick - CATASTROPHE_SWEEP_WHITEN_TICK)
                 <= CATASTROPHE_SWEEP_DAMAGE_TICK - CATASTROPHE_SWEEP_WHITEN_TICK - 1)
             {
                 EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_BRIGHTEN, CANVAS_FILL_WORD(1));
                 btPaletteBrightenBgEntries(1, 1, 1);
             }
-            if (frame >= 0)
+            if (tick >= 0)
             {
                 Sint32 edgeX = 0;
 
-                // Two flash bursts a tick are thrown from the canvas's right, from 8 pixels further
-                // left each tick as the screen whitens.
-                if (frame >= CATASTROPHE_SWEEP_WHITEN_TICK)
+                // Two flash bursts a tick are fragment from the canvas's right, from 8 pixels
+                // further left each tick as the screen whitens.
+                if (tick >= CATASTROPHE_SWEEP_WHITEN_TICK)
                 {
-                    edgeX -= (frame - CATASTROPHE_SWEEP_WHITEN_TICK) * 8;
+                    edgeX -= (tick - CATASTROPHE_SWEEP_WHITEN_TICK) * 8;
                 }
                 for (i = 0; i != 2; i++)
                 {
                     Sint32    startX = edgeX + 116;
-                    PARTICLE *base   = &bursts[(frame & 31) * 2];
+                    PARTICLE *base   = &bursts[(tick & 31) * 2];
                     PARTICLE *thrown = &base[i];
                     Sint32    angle;
                     Sint32    speed;
@@ -1884,7 +1898,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            if (frame < CATASTROPHE_SWEEP_DAMAGE_TICK)
+            if (tick < CATASTROPHE_SWEEP_DAMAGE_TICK)
             {
                 Sint32 rowOffset;
                 Sint32 jitter = 0;
@@ -1908,7 +1922,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                          i++, x += 10, corner++)
                     {
                         SET_POSITION(corner,
-                                     x + (FIXEDtoINT(sySin((frame + j * 2) * (TRIG_TURN / 64)) * 2))
+                                     x + (FIXEDtoINT(sySin((tick + j * 2) * (TRIG_TURN / 64)) * 2))
                                          + jitter - 5,
                                      y,
                                      z);
@@ -1922,19 +1936,19 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 sweepModel->shade    = 0;
                 sweepModel->scrollV  = 0;
                 sweepModel->vertices = quads;
-                if (frame == CATASTROPHE_SWEEP_START_TICK)
+                if (tick == CATASTROPHE_SWEEP_START_TICK)
                 {
                     slideStep = -toFIXED(8);
                 }
-                if ((Uint32)(frame - CATASTROPHE_SWEEP_PUSH_TICK) <= 5)
+                if ((Uint32)(tick - CATASTROPHE_SWEEP_PUSH_TICK) <= 5)
                 {
                     slideStep = toFIXED(8);
                 }
-                if (frame >= CATASTROPHE_SWEEP_RUSH_TICK)
+                if (tick >= CATASTROPHE_SWEEP_RUSH_TICK)
                 {
                     slideStep = -toFIXED(16);
                 }
-                if (frame > 31)
+                if (tick > 31)
                 {
                     slideStep = slideStep * 48 / DAMPING_SCALE;
                 }
@@ -1943,11 +1957,11 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 sweepTexture.logHeight  = 5;
                 sweepTexture.pixels     = state->sheet;
                 sweepModel->mesh        = strip;
-                sweepModel->scrollU     = (frame << 3) & TEXTURE_SCROLL_MASK;
+                sweepModel->scrollU     = (tick << 3) & TEXTURE_SCROLL_MASK;
                 syInitMatrix();
                 syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                wavePhase = frame * CATASTROPHE_SWEEP_WAVE;
-                swayPhase = frame * (TRIG_TURN / 8);
+                wavePhase = tick * CATASTROPHE_SWEEP_WAVE;
+                swayPhase = tick * (TRIG_TURN / 8);
                 wave      = sySin(wavePhase);
                 syTranslate(slide, (wave << 5) + syCos(swayPhase) * 24, 0);
                 syMatrixScaleUniform(CATASTROPHE_SWEEP_SCALE);
@@ -1962,7 +1976,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 sweepTexture.logHeight = 6;
                 sweepModel->scrollU    = 0;
                 sweepTexture.pixels    = state->sheet + CATASTROPHE_SWEEP_PICTURES;
-                syTranslate(-toFIXED(2), (sySin(frame * (TRIG_TURN / 64)) << 2) - toFIXED(6), 0);
+                syTranslate(-toFIXED(2), (sySin(tick * (TRIG_TURN / 64)) << 2) - toFIXED(6), 0);
                 syRotZ(-TRIG_TURN / 32);
                 // The claw slash leans with the band's wave, by the change in its height to the
                 // next tick.
@@ -1982,18 +1996,18 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                 btRenderTransformVertices(BattleEffectSquareCorners, quads, 4);
                 btRenderDrawModelList(sweepModel);
                 syHeapRelease(sweepModel);
-                if (frame < CATASTROPHE_SWEEP_DAMAGE_TICK)
+                if (tick < CATASTROPHE_SWEEP_DAMAGE_TICK)
                 {
                     // Six bolts strike, one every eight ticks, each with a clap, a shake and debris
-                    // thrown up where it lands.
+                    // fragment up where it lands.
                     i    = 0;
                     bolt = state->particles;
 
-                    for (; i != 6; bolt++, i++)
+                    for (; i != CATASTROPHE_SWEEP_BOLTS; bolt++, i++)
                     {
-                        Sint32 strikeFrame = i * 8 + CATASTROPHE_SWEEP_START_TICK;
+                        Sint32 boltTick = i * 8 + CATASTROPHE_SWEEP_START_TICK;
 
-                        if (frame == strikeFrame)
+                        if (tick == boltTick)
                         {
                             bolt->x           = (syRandom() & 31) + 64;
                             bolt->variant     = syRandom();
@@ -2005,23 +2019,23 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
                                 case 2: sySoundPlayStub(SE_BANE_ESCAPE); break;
                                 case 3: sySoundPlayStub(SE_THUNDER_LOUD); break;
                             }
-                            j = 0;
-                            q = &debris[(i & 7) * CATASTROPHE_BOLT_DEBRIS];
-                            for (; j != CATASTROPHE_BOLT_DEBRIS; j++, q++)
+                            j        = 0;
+                            fragment = &debris[(i & 7) * CATASTROPHE_BOLT_DEBRIS];
+                            for (; j != CATASTROPHE_BOLT_DEBRIS; j++, fragment++)
                             {
                                 Sint32 angle;
                                 Sint32 speed;
 
-                                q->x         = toFIXED(bolt->x);
-                                q->y         = toFIXED(104);
-                                angle        = (syRandom() & 0x7fff) + DEGtoANG(90);
-                                speed        = (syRandom() & 127) + 128;
-                                q->velocityX = sySin(angle) * speed >> 5;
-                                q->velocityY = syCos(angle) * speed >> 4;
-                                q->variant   = CATASTROPHE_DEBRIS_LIFE;
+                                fragment->x         = toFIXED(bolt->x);
+                                fragment->y         = toFIXED(104);
+                                angle               = (syRandom() & 0x7fff) + DEGtoANG(90);
+                                speed               = (syRandom() & 127) + 128;
+                                fragment->velocityX = sySin(angle) * speed >> 5;
+                                fragment->velocityY = syCos(angle) * speed >> 4;
+                                fragment->variant   = CATASTROPHE_DEBRIS_LIFE;
                             }
                         }
-                        if (frame >= strikeFrame && frame < strikeFrame + 8)
+                        if (tick >= boltTick && tick < boltTick + 8)
                         {
                             Uint8 *src = RamMapMetatileBuffer + CATASTROPHE_BOLT_PICTURES;
 
@@ -2063,7 +2077,7 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             BgScrollWork[1].x      += state->scrollStepX;
             for (i = 0; i != CATASTROPHE_PAN_SPEED; i++)
             {
-                if (frame == i + 62)
+                if (tick == i + 62)
                 {
                     state->scrollStepX++;
                 }
@@ -2073,11 +2087,11 @@ void btEffectRunCatastrophe(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 *pending = &state->transferPending;
 
-                frame++;
+                tick++;
                 *pending = 1;
             }
             sySynch(1);
-        } while (frame != CATASTROPHE_SWEEP_TICKS);
+        } while (tick != CATASTROPHE_SWEEP_TICKS);
         background->busy = 0;
         EFFECT_FINISH_CANVAS_ONE_BLITTER();
     }

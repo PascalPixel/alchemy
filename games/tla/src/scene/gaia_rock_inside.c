@@ -2397,8 +2397,8 @@ void          scGaiaRockInsideStartWallCues(void);
 Sint32        scInit(void)
 {
     MAIN_ROUTINE_STATE *state;
-    // FAKEMATCH(temporary): room, a second pointer to MainRoutineStateWork taken again before the
-    // lair's arrivals; as state, 180 of 2001 instructions differ in tla-en.
+    // FAKEMATCH(temporary): room, a second pointer to MainRoutineStateWork taken again before
+    // the lair's arrivals; as state.
     MAIN_ROUTINE_STATE *room;
 
     state = &MainRoutineStateWork;

@@ -293,8 +293,8 @@ const SPEAKER_DEFINITION SpeakerDefinitions[131] = {
 
 // An actor squashes and springs back as many times as fdActorStartRepeatedMotion asks, 1 to 3: the
 // motion is written three times, 32 words each, and a run of count motions starts (3 - count) * 32
-// words in and runs to the end. Each motion draws the actor in to three quarters of its width and an
-// eighth taller at once, eases it back to its size over six ticks, and rests four.
+// words in and runs to the end. Each motion draws the actor in to three quarters of its width and
+// an eighth taller at once, eases it back to its size over six ticks, and rests four.
 const Sint32 ActorVariantScripts[97] = {
     // The first of three.
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 4),

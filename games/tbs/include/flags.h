@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_FLAGS_H
 #define ALCHEMY_FLAGS_H
 
-// Game flags, named where their meaning is shown.
+// The game flags (GameFlagBytes), named where their meaning is shown: the party's and the Djinn's,
+// the system's, a scene's and an area's own, then the story's and the treasures', place by place.
 
 // Set while `character` (character_ids.h) is in the party (gmPartyAddMember).
 #define FLAG_IN_PARTY(character)                              (character)
@@ -52,8 +53,9 @@
 #define FLAG_KEEP_PARTY_POSITION                              0x109
 // The party is inside a lighthouse, where the Adepts of its element regain PP faster
 // (game_units.c). Each lighthouse's scenes set its flag on every arrival, and gmArrive clears all
-// four when the party enters another area, so a flag is set only while the party is inside. The
-// party is inside Venus Lighthouse.
+// four when the party enters another area, so a flag is set only while the party is inside.
+
+// The party is inside Venus Lighthouse.
 #define FLAG_IN_VENUS_LIGHTHOUSE                              0x110
 // The party is inside Mercury Lighthouse.
 #define FLAG_IN_MERCURY_LIGHTHOUSE                            0x111
@@ -81,9 +83,10 @@
 #define FLAG_IN_TOWN                                          0x123
 // The scene shows its area's name once it is on screen; entering a new area sets it.
 #define FLAG_SHOW_AREA_NAME                                   0x12f
-// Set as a file continues from its last Sanctum by the player's choice (the file screen's scInit);
-// nothing in the game reads either, by name, by number or as part of a byte. The file was loaded
-// with L and Start held, which restarts it at its last Sanctum.
+// Two flags the file screen's scInit sets as a file continues from its last Sanctum by the player's
+// choice; nothing in the game reads either, by name, by number or as part of a byte.
+
+// The file was loaded with L and Start held, which restarts it at its last Sanctum.
 #define FLAG_SAVE_RESTARTED_AT_SANCTUM                        0x13e
 // The file's two play times differed and the player answered Yes to "Do you wish to try to recover
 // from a Sanctum?".
@@ -193,9 +196,13 @@
 #define FLAG_AREA_TEMP_FIRST                                  0x300
 // Area flag n, from 0x00 to 0xff: a scene says beside its uses what each one holds there.
 #define FLAG_AREA_TEMP(n)                                     (FLAG_AREA_TEMP_FIRST + (n))
-// The last of the area's 256 flags; the next two are the Battle Arena's.
+// The last of the area's 256 flags.
 #define FLAG_AREA_TEMP_LAST                                   0x3ff
-// Byte flags, read and written eight at a time. The party members the linked opponent sent.
+
+// The Battle Arena keeps two counts in the last sixteen area flags, each read and written as a
+// byte, eight flags at a time.
+
+// The party members the linked opponent sent.
 #define FLAG_LINK_PARTY_COUNT                                 0x3f0
 // Monster Battles won in a row, added to the monsters' level; -1 after the series ends.
 #define FLAG_MONSTER_BATTLE_WINS                              0x3f8
@@ -203,10 +210,11 @@
 // Artifacts list.
 #define FLAG_SHOP_ARTIFACTS_STOCKED                           0x400
 
-// The story's flags, from 0x800, and the treasures', from 0xec0. Kraden has talked Isaac, Garet and
-// Jenna into a secret look at Sol Sanctum and come out of his cottage ready to go
-// (scValeKradensCottageKradenSetsOff). Until then Jenna stops Isaac on the path to Mt. Aleph;
-// afterwards Kraden, Saturos and Menardi are gone from outside the cottage.
+// The story's flags, from 0x800, and the treasures', from 0xec0.
+
+// Kraden has talked Isaac, Garet and Jenna into a secret look at Sol Sanctum and come out of his
+// cottage ready to go (scValeKradensCottageKradenSetsOff). Until then Jenna stops Isaac on the path
+// to Mt. Aleph; afterwards Kraden, Saturos and Menardi are gone from outside the cottage.
 #define FLAG_SANCTUM_VISIT_PLANNED                            0x801
 // The party has come in through Sol Sanctum's door the first time, and Kraden has welcomed everyone
 // to it; until then that welcome plays at SOL_SANCTUM_RELIEFS_FROM_SOL_ENTRANCE.
@@ -233,9 +241,7 @@
 #define FLAG_SOL_SANCTUM_SECOND_SMALL_JEWEL_SET               0x821
 // The party has beaten the evil within Tret in Tret Tree and he has spoken with it since, too weak
 // to free Kolima. Set only once that talk ends; from then on his room's passage stays open, and in
-// Kolima Forest
-
-// Hermes' Water heals him instead of being thrown back.
+// Kolima Forest Hermes' Water heals him instead of being thrown back.
 #define FLAG_TRET_DEFEATED                                    0x844
 // Hermes' Water has healed Tret in Kolima Forest, and he has freed Kolima's people from being
 // trees. The forest loses its cursed colors, and the people of Kolima and Bilibin switch to their
@@ -310,9 +316,7 @@
 #define FLAG_DODONPA_LOCKED_UP                                0x941
 // In West Lunpa Cave, Hammet has found Bunza, the Kalay merchant hiding behind a rock, and Bunza
 // has offered his wagon. It plays once; until then Garet keeps the leader from going back up to
-// Lunpa
-
-// Fortress.
+// Lunpa Fortress.
 #define FLAG_LUNPA_CAVE_REUNION_SEEN                          0x94d
 // Bunza's wagon has left West Lunpa Cave, with the party aboard or without.
 #define FLAG_BUNZAS_WAGON_LEFT                                0x94f
@@ -360,11 +364,10 @@
 // A bed in the houses.
 #define FLAG_ALTIN_SLEEP_BOMB                                 0xf75
 
-// Altin
+// Altin Peak (SceneIdAltinPeakFirstWaterBeast to SceneIdAltinPeakWestExit)
 
-// Peak (SceneIdAltinPeakFirstWaterBeast to SceneIdAltinPeakWestExit) AltinPeakFirstWaterBeast's
-// water beast has frozen the puddle in the gap between the cave's two ledges and hopped across it
-// to the west ledge.
+// AltinPeakFirstWaterBeast's water beast has frozen the puddle in the gap between the cave's two
+// ledges and hopped across it to the west ledge.
 #define FLAG_ALTIN_PEAK_FIRST_BEAST_CROSSED_GAP               0x904
 // The same beast, once Isaac reached the east ledge by the gap, has hopped away to the west end of
 // its ledge, where it spits water until its battle.
@@ -465,6 +468,7 @@
 #define FLAG_BABI_PALACE_LUCKY_MEDAL                          0xf9f
 // A jar in the scholars' room, which is drawn on Vale's layout (cottage_rooms_b.c).
 #define FLAG_BABI_PALACE_HARD_NUT                             0xf9e
+
 // Bilibin
 
 // Move has pulled Jill, a tree in the river by Bilibin, ashore; she stays on the bank, and once the
@@ -502,8 +506,8 @@
 // The soldiers have taken the party into the colosseum on the finals day. Nothing reads it, so it
 // changes nothing.
 #define FLAG_COLOSSEUM_FINALS_ENTERED                         0x93f
-// Also FLAG_COLOSSO_OVER: the colosseum is closed until next year. Also FLAG_BABI_SAVED: the trials
-// are over, the finals day.
+// The colosseum also reads FLAG_COLOSSO_OVER as closed until next year, and FLAG_BABI_SAVED as the
+// trials over and the finals day.
 
 // Kalay
 
@@ -601,9 +605,11 @@
 // The first time the party walked onto Kalay Docks from the world map, Garet ran to the water and
 // was told the Karagol is no real ocean.
 #define FLAG_KALAY_DOCKS_GARET_SAW_KARAGOL                    0x8ac
+// The chest on Tolbi Docks.
 #define FLAG_TOLBI_DOCKS_POTION_CHEST                         0xf96
 // The wooden box on Tolbi Docks.
 #define FLAG_TOLBI_DOCKS_COINS_BOX                            0xf95
+
 // Kolima
 
 // The party has seen the curse fall on Kolima, in Kolima or in SceneIdKolimaForestEntrance,
@@ -681,6 +687,7 @@
 #define FLAG_TIMBER_ROOMS_B_ANTIDOTE                          0xfba
 // A barrel in TimberRoomsC.
 #define FLAG_TIMBER_ROOMS_C_LUCKY_MEDAL                       0xfbb
+
 // Lunpa
 
 // Set on the world map as Hammet's caravan leaves Vault for Lunpa; from then on Lunpa's east guard
@@ -702,12 +709,13 @@
 // Catch has taken the Nut floating over the town.
 #define FLAG_LUNPA_NUT_CAUGHT                                 0xfd1
 
-// Lunpa
+// Lunpa Fortress
 
-// Fortress. From FLAG_LUNPA_FORTRESS_CRATES_MOVED to
-// FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN, the fortress's state is cleared whenever the
-// party comes back to the gate below it. The party has seen Hammet's rescue up to Dodonpa's trap; a
-// retry after losing the battle skips to the trap.
+// From FLAG_LUNPA_FORTRESS_CRATES_MOVED to FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN, the
+// fortress's state is cleared whenever the party comes back to the gate below it.
+
+// The party has seen Hammet's rescue up to Dodonpa's trap; a retry after losing the battle skips to
+// the trap.
 #define FLAG_LUNPA_FORTRESS_TRAP_SEEN                         0x942
 // Move has pushed the stack of crates in LunpaFortressCave onto its hole, where it sinks.
 #define FLAG_LUNPA_FORTRESS_CRATES_MOVED                      0x943
@@ -732,6 +740,7 @@
 #define FLAG_LUNPA_FORTRESS_CELL_KEY_ROOM_GUARD_BEATEN        0x94c
 // Donpa's reward, the Djinni in his room, has joined the party.
 #define FLAG_LUNPA_FORTRESS_REWARD_TAKEN                      0x94e
+// The fortress's chests and barrel, set once each is searched.
 #define FLAG_LUNPA_FORTRESS_CHEST_ELIXIR                      0xfa2
 #define FLAG_LUNPA_FORTRESS_CHEST_LUCKY_MEDAL                 0xfa3
 #define FLAG_LUNPA_FORTRESS_CHEST_MYTHRIL_CIRCLET             0xfa4
@@ -747,10 +756,11 @@
 #define FLAG_LUNPA_FORTRESS_SILVER_BLADE                      0xf2c
 #define FLAG_LUNPA_FORTRESS_SHAMSHIR                          0xf2d
 
-// McCoy's Palace in Bilibin (McCoyPalace and McCoyPalaceGrounds) McCoy's gate guards have agreed to
-// let the party in to see their lord, and the gate stands open; from then on the east guard only
-// warns that McCoy is a difficult man. The palace also sets it when the captain lets slip that the
-// barricade may not need a key.
+// McCoy's Palace in Bilibin (McCoyPalace and McCoyPalaceGrounds)
+
+// McCoy's gate guards have agreed to let the party in to see their lord, and the gate stands open;
+// from then on the east guard only warns that McCoy is a difficult man. The palace also sets it
+// when the captain lets slip that the barricade may not need a key.
 #define FLAG_MCCOY_PALACE_ADMITTED                            0x84a
 // The party has been inside McCoy's Palace: its setup sets this on every entry. Bilibin tests it
 // with FLAG_MCCOY_PALACE_ADMITTED, so that a party let in that never went in is scolded at the gate
@@ -762,10 +772,12 @@
 #define FLAG_MCCOY_PALACE_PARTY_REWARDED                      0x85e
 // The party refused McCoy's job at the first audience.
 #define FLAG_MCCOY_PALACE_JOB_REFUSED                         0x85f
+// The palace's barrels.
 #define FLAG_MCCOY_PALACE_BARREL_ELIXIR                       0xf55
 #define FLAG_MCCOY_PALACE_BARREL_SMOKE_BOMB                   0xf56
 // Catch has taken the Nut floating outside.
 #define FLAG_MCCOY_PALACE_GROUNDS_NUT_CAUGHT                  0xfd2
+
 // Mercury Lighthouse
 
 // Mia, waiting at the statue that blocks Mercury Lighthouse's door, has told the party she senses
@@ -830,6 +842,7 @@
 #define FLAG_MOGALL_FOREST_APPLE_CHEST                        0xf1b
 // The chest in Mogall Forest's third area.
 #define FLAG_MOGALL_FOREST_ELVEN_SHIRT_CHEST                  0xf1a
+
 // Suhalla
 
 // Iodem has questioned the two wounded soldiers in a house in Suhalla, who lost Sheba in a
@@ -844,9 +857,9 @@
 // The Smoke Bomb in one of the houses' ovens is found.
 #define FLAG_TIMBER_ROOMS_A_OVEN_SMOKE_BOMB                   0xfb0
 
-// Suhalla
+// Suhalla Gate
 
-// Gate The soldier east of Suhalla Gate's passage has gasped that Venus Lighthouse was attacked by
+// The soldier east of Suhalla Gate's passage has gasped that Venus Lighthouse was attacked by
 // strange wanderers, then flickered and vanished for good.
 #define FLAG_SUHALLA_GATE_SOLDIER_VANISHED                    0x897
 // Iodem has questioned the wounded guards at Suhalla Gate about the strange group that beat them,
@@ -874,6 +887,7 @@
 #define FLAG_SUHALLA_DESERT_LUCKY_MEDAL                       0xfb2
 #define FLAG_SUHALLA_DESERT_COOKIE                            0xfb3
 #define FLAG_SUHALLA_DESERT_MIMIC_BEATEN                      0xef6
+
 // Tolbi
 
 // The snack vendor has given away her leftover corn.
@@ -960,6 +974,7 @@
 #define FLAG_TOLBI_SHIP_CRATE_HOLD_LUCKY_MEDAL                0xf92
 #define FLAG_TOLBI_SHIP_HOLD_COINS                            0xf93
 #define FLAG_TOLBI_SHIP_QUARTERS_NUT                          0xf94
+
 // Tunnel Ruins
 
 // Whirlwind has blown away the third patch of ivy in TunnelRuinsGreatStatue, for good.
@@ -987,6 +1002,7 @@
 #define FLAG_TUNNEL_RUINS_ORACLES_ROBE                        0xf32
 // A chest in the second scene.
 #define FLAG_TUNNEL_RUINS_ASURAS_ARMOR                        0xf33
+
 // Vale
 
 // The prologue's stormy night: lightning over Vale, the rockslide and the monsters loose in the
@@ -1117,7 +1133,7 @@
 // Back from Kalay, Garet has surprised his family at home on the party's first visit to his house,
 // and Ivan and Mia have introduced themselves.
 #define FLAG_GARET_CAME_HOME                                  0x81d
-// The houses' containers, set once each is searched (not on the stormy night)
+// The houses' containers, set once each is searched (not on the stormy night).
 #define FLAG_COTTAGE_ROOMS_A_BARREL_ANTIDOTE                  0xf42
 #define FLAG_COTTAGE_ROOMS_A_JAR_6_COINS                      0xf43
 #define FLAG_COTTAGE_ROOMS_A_JAR_2_COINS                      0xf44
@@ -1131,14 +1147,16 @@
 // cells before its door.
 #define FLAG_VALE_RETURNED_FROM_MT_ALEPH                      0x879
 
-// Vale
+// Vale Cave, where Kite hides
 
-// Cave, where Kite hides The second room's chest.
+// The second room's chest.
 #define FLAG_VALE_CAVE_HALT_GEM                               0xfc2
 // The second room's other chest.
 #define FLAG_VALE_CAVE_NUT                                    0xfc3
-// Vault: the stolen Shaman's Rod, and its containers, set once each is searched Set when Ivan first
-// shows the party his strange powers at the mayor's.
+
+// Vault: the stolen Shaman's Rod, and its containers
+
+// Set when Ivan first shows the party his strange powers at the mayor's.
 #define FLAG_VAULT_MET_IVAN                                   0x850
 // Set once the mayor has thanked the party for helping Ivan.
 #define FLAG_VAULT_MAYOR_THANKED_PARTY                        0x851
@@ -1186,7 +1204,10 @@
 #define FLAG_LUNPA_HIDDEN_ROOM_CHEST_ANTIDOTE                 0xf8f
 #define FLAG_LUNPA_HIDDEN_ROOM_CHEST_COINS                    0xf90
 #define FLAG_LUNPA_HIDDEN_ROOM_CHEST_ELIXIR                   0xf91
-// Xian: set once the jar's Lucky Medal is taken.
+
+// Xian
+
+// The town's jar, set once its Lucky Medal is taken.
 #define FLAG_XIAN_LUCKY_MEDAL_JAR                             0xf6e
 
 // Xian rooms: set once each find is taken.
@@ -1232,6 +1253,7 @@
 // is set. The palace's passage door and the tunnel's way through are drawn open, and its guard
 // turns away.
 #define FLAG_KALAY_TUNNEL_OPEN                                0x915
+// The palace's chest and barrel.
 #define FLAG_HAMMET_PALACE_WATER_JACKET_CHEST                 0xf86
 #define FLAG_HAMMET_PALACE_NUT_BARREL                         0xf87
 

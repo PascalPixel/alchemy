@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_GAME_H
 #define ALCHEMY_GAME_H
 
-// The item and summon tables and the game module's functions.
+// The game's rules and the tables they read: items, summons, abilities, Djinn, classes, elements,
+// enemies, the game flags and the shops' rare item stock.
 
 #include "types.h"
 #include "edition.h"

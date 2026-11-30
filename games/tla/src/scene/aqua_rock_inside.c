@@ -900,9 +900,8 @@ Sint32 scAquaRockInsideBlockMetatileUnder(Sint32 id, Sint32 value)
     }
 }
 
-// Nothing visible happens when the Moai of the lower exit's puzzle has filled: the square under the
-// water pillar Felix can Move takes MAP_METATILE_JUMP and MAP_METATILE_WATER, a square to hop
-// across in the water.
+// Once the Moai of the lower exit's puzzle has filled, the square under the water pillar Felix can
+// Move becomes one he hops across in the water (MAP_METATILE_JUMP and MAP_METATILE_WATER).
 void scAquaRockInsideSetPillarMetatileJumpableInWater(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
@@ -911,8 +910,8 @@ void scAquaRockInsideSetPillarMetatileJumpableInWater(void)
         64, 43, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
 }
 
-// Nothing visible happens when the water pillar Felix can Move in the lower exit's puzzle comes to
-// rest: its new square becomes one he hops across (MAP_METATILE_JUMP).
+// Where the water pillar Felix can Move in the lower exit's puzzle comes to rest, its square
+// becomes one he hops across (MAP_METATILE_JUMP).
 void scAquaRockInsideSetPillarMetatileJumpable(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
@@ -921,9 +920,8 @@ void scAquaRockInsideSetPillarMetatileJumpable(void)
         64, 42, 1, 1, FIELD_METATILE(actor->x.fixed), FIELD_METATILE(actor->z.fixed));
 }
 
-// Nothing visible happens as Felix starts to Move or push the water pillar of the lower exit's
-// puzzle: the square it leaves takes MAP_METATILE_PUSH, as the ground a pushed thing slides over
-// does.
+// Lets the lower exit's movable water pillar slide: as Felix starts to Move or push it, the square
+// it leaves takes MAP_METATILE_PUSH, as the ground a pushed thing slides over does.
 void scAquaRockInsideSetPillarMetatilePushable(void)
 {
     ACTOR *actor = fdActorGet(ACTOR_LOWER_EXIT_WATER_PILLAR_A);
@@ -1177,17 +1175,16 @@ void scAquaRockInsideFreezeRoomPuddle(Sint32 unused, Sint32 id)
     }
 }
 
-// Nothing visible happens as Felix starts to Move or push one of the stone pillars beside the vents
-// of the entrance: the ground along their row (row 34) takes MAP_METATILE_PUSH, keeping the vents'
-// gusts, so the pillar can slide in front of a vent.
+// Lets the stone pillars beside the entrance's vents slide: as Felix starts to Move or push one,
+// the ground along their row (row 34) takes MAP_METATILE_PUSH, keeping the vents' gusts, so the
+// pillar can go in front of a vent.
 void scAquaRockInsideFreeVentPillars(void)
 {
     fdMapGridCopyMetatileAttributes(8, 63, 7, 1, 8, 34);
 }
 
-// When either stone pillar beside the vents of the entrance comes to rest, nothing visible happens:
-// both stop, and the square under each loses the gust and becomes one Felix hops across
-// (MAP_METATILE_JUMP).
+// When either stone pillar beside the entrance's vents comes to rest, both stop, and the square
+// under each loses its gust and becomes one Felix hops across (MAP_METATILE_JUMP).
 void scAquaRockInsideSettleVentPillars(Sint32 unused, Sint32 id)
 {
     if ((Uint32)(id - ACTOR_ENTRANCE_WEST_VENT_PILLAR) <= 1)

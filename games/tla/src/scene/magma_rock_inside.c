@@ -418,8 +418,8 @@ void scMagmaRockInsideWaitForLanding(ACTOR *actor)
 // Clears the object's mark and the metatiles ahead of and behind it that the mark blocked.
 #include "shared/block_clear_metatiles.c"
 
-// A lava platform's update: holds it still while a menu, Psynergy, an item or a transition is in
-// progress.
+// A lava platform's update: holds it still while a menu, Psynergy or an item is in use, and before
+// the room's opening transition has started.
 void scMagmaRockInsidePausePlatform(ACTOR *actor)
 {
     FIELD_STATE *fieldState = RamHeapSlots->fieldState;

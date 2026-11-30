@@ -2434,9 +2434,9 @@ void scYampiDesertSetUpKingScorpion(void)
         fdActorSetPos(STAKE(10), 312, 360);
         fdActorSetPos(STAKE(11), 280, 376);
         fdActorSetPos(STAKE(12), 328, 392);
-        // The ring of rocks at metatile (13, 9) keeps the hole the King Scorpion's Scoop left,
-        // drawn on the middle layer, whose cells the room's map keeps 64 columns east, from (77,
-        // 9).
+        // The ring of rocks at metatile (13, 9) keeps the hole the King Scorpion's Scoop left, on
+        // the middle layer, whose cells the room's map keeps 64 columns east; once the geyser is
+        // dug, it shows sand.
         if (syGameFlagGet(FLAG_KING_SCORPION_BEATEN))
         {
             if (syGameFlagGet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP))

@@ -514,7 +514,7 @@ void *btEffectSpriteCreateWithTiles(Sint32 width, Sint32 height, Sint32 attribut
     Sint32              vramEntry = syVRAMCacheFindFreeEntry();
     SPR_WORDS          *sprite    = RamHeapSlots->sprites;
     Sint32              i         = 0;
-    ACTOR_SYSTEM_STATE *actorSystem;
+    ACTOR_SYSTEM_STATE *system;
     Sint32              size;
     Sint32              tile;
     VRAM_CACHE_ENTRY   *entries;
@@ -562,12 +562,12 @@ void *btEffectSpriteCreateWithTiles(Sint32 width, Sint32 height, Sint32 attribut
     sprite->flags   = 0;
     fdSpriteStartAnimationStub(sprite, 0);
 
-    actorSystem = RamHeapSlots->actorSystem;
-    size        = sprite->width * sprite->height;
+    system = RamHeapSlots->actorSystem;
+    size   = sprite->width * sprite->height;
     if (!(attributes & OBJ_256_COLORS))
         size = (Uint32)size >> 1;
     syVRAMCacheLoad(sprite->slot, size, 0);
-    actorSystem->used     += size;
+    system->used          += size;
     sprite->oam.bits.tile  = entries[sprite->slot].offset >> 5;
     return found;
 }

@@ -111,6 +111,40 @@
 // The battle sprites' colours, OBJ palettes 0 to 13, which the foes' silhouettes take.
 #define CRUEL_RUIN_SPRITE_COLORS         (14 * PALETTE_COLORS)
 
+// A colour's three levels held at RGB_LEVEL_MAX at most; CLAMP also holds them at 0 at least.
+// Charon and Catastrophe, later in battle_effect.c, use them too.
+#define COLOR_LEVELS_CAP(red, green, blue)                                                         \
+    {                                                                                              \
+        if ((red) > RGB_LEVEL_MAX)                                                                 \
+        {                                                                                          \
+            (red) = RGB_LEVEL_MAX;                                                                 \
+        }                                                                                          \
+        if ((green) > RGB_LEVEL_MAX)                                                               \
+        {                                                                                          \
+            (green) = RGB_LEVEL_MAX;                                                               \
+        }                                                                                          \
+        if ((blue) > RGB_LEVEL_MAX)                                                                \
+        {                                                                                          \
+            (blue) = RGB_LEVEL_MAX;                                                                \
+        }                                                                                          \
+    }
+#define COLOR_LEVELS_CLAMP(red, green, blue)                                                       \
+    {                                                                                              \
+        COLOR_LEVELS_CAP(red, green, blue);                                                        \
+        if ((red) < 0)                                                                             \
+        {                                                                                          \
+            (red) = 0;                                                                             \
+        }                                                                                          \
+        if ((green) < 0)                                                                           \
+        {                                                                                          \
+            (green) = 0;                                                                           \
+        }                                                                                          \
+        if ((blue) < 0)                                                                            \
+        {                                                                                          \
+            (blue) = 0;                                                                            \
+        }                                                                                          \
+    }
+
 // Cruel Ruin: light swells at the caster's feet as the caster rises out of sight; under a sky of
 // sunbeams a glow gathers into an orb amid a turning circle of runes, rings of fire fly out from
 // it, rays burst and a ball of light falls; then in a sky clearing to gold over a forest rushing
@@ -779,18 +813,7 @@ void btEffectRunCruelRuin(BATTLE_EFFECT_PARM *args)
                         Sint32 cg = (Uint16)RGB_GREEN(*canopy) + add;
                         Sint32 cb = (Uint16)RGB_BLUE(*canopy) + add;
 
-                        if (cr > RGB_LEVEL_MAX)
-                        {
-                            cr = RGB_LEVEL_MAX;
-                        }
-                        if (cg > RGB_LEVEL_MAX)
-                        {
-                            cg = RGB_LEVEL_MAX;
-                        }
-                        if (cb > RGB_LEVEL_MAX)
-                        {
-                            cb = RGB_LEVEL_MAX;
-                        }
+                        COLOR_LEVELS_CAP(cr, cg, cb);
                         *dest = RGB(cr, cg, cb);
                     }
                 }

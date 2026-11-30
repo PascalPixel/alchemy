@@ -1,6 +1,7 @@
-// The colour tables of SpriteColorModes 1 to 9: five that swap a sprite's colour channels (also
-// used by fdSpritePictureCacheLoad for variants 1 to 5), followed by four remapping tables (grey
-// and blue, red, green tints), 256 bytes each.
+// The colour tables of the sprite colour modes (SPR_COL_MODE) that remap a pixel's colour, 256
+// bytes each: five that swap a sprite's colour channels, SPRITE_COLOR_GRB to SPRITE_COLOR_BRG (also
+// used by fdSpritePictureCacheLoad for variants 1 to 5), then the grey one and the blue, red and
+// green tints.
 
 #include "field/field.h"
 
@@ -103,7 +104,7 @@ const Uint8 SpriteColorTables[][256] = {
     },
 };
 
-// The colour tables of four more SpriteColorModes, 256 bytes each, a pixel's colour number to the
+// The colour tables of four more colour modes, 256 bytes each, a pixel's colour number to the
 // one it is drawn in; they follow SpriteColorTables' five, and fdRenderDecodePicture reads them as
 // its tables 6 to 9. The grey one also recolours the top of a command icon
 // (fdSpriteColorRemapPixels).

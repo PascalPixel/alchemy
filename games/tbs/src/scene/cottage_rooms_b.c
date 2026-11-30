@@ -185,8 +185,8 @@ typedef enum COTTAGE_ROOMS_B_ACTOR_ID
     // A woman with fair hair at the inn. "Two of those three guests staying with us have gone out."
     // Mind Read later hears "I found his wallet when I was cleaning the room..."
     ACTOR_INN_WORKER,
-    // Masked Felix (SPRITE_FELIX_MASKED, sol_sanctum_eruption.h), in a room of the inn before the
-    // party leaves Vale. "Hey... Boy... Do you have business with me?"
+    // Masked Felix (SPRITE_FELIX_MASKED, as at Sol Sanctum's eruption), in a room of the inn before
+    // the party leaves Vale. "Hey... Boy... Do you have business with me?"
     ACTOR_MASKED_MAN,
     // SPRITE_TUNIC, set beside Isaac's bed on the stormy night. Catch reaches it and Isaac puts it
     // on (FLAG_ISAAC_WEARS_TUNIC). Dora says "Don't go out without your tunic!"

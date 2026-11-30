@@ -15,7 +15,8 @@
 //   hop across their tops past a wall. Beyond, a room of stone columns in a
 //   pit gets one more column for each route opened. One route goes by a
 //   second pair of pillars and a room where Whirlwind blows ivy off a small
-//   pillar (the small pillars' room, WHIRLWIND_ROOM in its entrances' names),
+//   pillar (the small pillars' room, the whirlwind room of its entrances,
+//   TUNNEL_RUINS_GREAT_STATUE_WHIRLWIND_ROOM_FROM_SECOND_PILLARS and its kin),
 //   then by the balance and its carved stones to the Oracle's Robe.
 //   The other goes by a room of two pillars that sink onto water crests,
 //   raising stepping stones from a pit, to the Asura's Armor.

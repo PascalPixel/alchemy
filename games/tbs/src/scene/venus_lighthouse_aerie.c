@@ -3432,8 +3432,8 @@ static void scVenusLighthouseAerieAdvanceActorRise(ACTOR *actor)
 // own.
 //
 // The orb shows only while the view's top is at most 129 pixels down the map, on the aerie. Below
-// that the view is down the tower's side, on Felix holding on to Sheba as she slips (render guide
-// moment, MOMENT_PLACE=187,4), and the orb waits at (0, 0) until the view comes back up.
+// that the view is down the tower's side, on Felix holding on to Sheba as she slips (Sheba's fall,
+// VENUS_LIGHTHOUSE_AERIE_FROM_WORLD_MAP), and the orb waits at (0, 0) until the view comes back up.
 static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
 {
     ACTOR                 *center;

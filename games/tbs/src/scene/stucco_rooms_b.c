@@ -154,11 +154,10 @@ typedef enum STUCCO_ROOMS_B_METATILE_BEHAVIOR
 // party enters another area, so the argument plays again on a later visit to Tolbi.
 #define FLAG_STUCCO_ROOMS_B_PASSENGERS_SEEN    FLAG_AREA_TEMP_00
 
-// In every edition but the Japanese, the camera goes 8 pixels further in the inn's basement passage
-// (INN) and its guest rooms, the southern pair lying east of it on the map (EAST_ROOM) and the
-// northern pair south of it (SOUTH_ROOM). In the Japanese edition those last 8 pixels stay off
-// screen, cutting off the passage's south doorways, the southern rooms' east walls and the northern
-// rooms' doors.
+// How far the camera goes in the inn's basement passage and its guest rooms: the southern pair lie
+// east of the passage on the map, the northern pair south of it. In every edition but the Japanese
+// it goes 8 pixels further; in the Japanese edition those last 8 pixels stay off screen, cutting
+// off the passage's south doorways, the southern rooms' east walls and the northern rooms' doors.
 #define STUCCO_ROOMS_B_INN_CAMERA_MAX_Z        WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 744, 736)
 #define STUCCO_ROOMS_B_EAST_ROOM_CAMERA_MAX_X  WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 952, 944)
 #define STUCCO_ROOMS_B_SOUTH_ROOM_CAMERA_MAX_Z WHEN(TOLBI_INN_CAMERA_SHOWS_WHOLE_ROOMS, 936, 928)

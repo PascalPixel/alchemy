@@ -957,7 +957,7 @@ prompt:
         window = mnWindowCreate(0, 0, TOLBI_SPRING_COUNT_WIDTH, 4, 2);
         mnTextDrawMessageAsTiles(text, window, 0, 0);
         mnTextDrawNumberInWindow(coins, 6, window, TOLBI_SPRING_COUNT_NUMBER_X, 0);
-        // The marker after each count, MsgTolbiCounterMarker, follows the medal label.
+        // The "=" after each count, MsgTolbiCounterMarker, follows the medal label.
         mnTextDrawMessageAsTiles(text + 2, window, 104, 0);
         mnTextDrawMessageAsTiles(text + 1, window, 0, 8);
         mnTextDrawNumberInWindow(medals, 6, window, TOLBI_SPRING_COUNT_NUMBER_X, 8);

@@ -365,6 +365,18 @@ static void scMogallForestSpawnPuffRing(Sint32 id)
     }
 }
 
+// A puff of dust at an ape's feet as it lands from its first hop out of the stump, `ahead` pixels
+// in front of it (to the south).
+#define scMogallForestPuffAtFeet(ape, ahead)                                                       \
+    fdEffectSpawn((ape)->x.fixed,                                                                  \
+                  (ape)->y.fixed,                                                                  \
+                  (ape)->z.fixed + toFIXED(ahead),                                                 \
+                  0,                                                                               \
+                  0,                                                                               \
+                  0,                                                                               \
+                  EFFECT_SCRIPT_MEDIUM,                                                            \
+                  0)
+
 // Pans the camera to an ape's stump and, half a second later, brings the ape out in a puff of dust,
 // drawn in the colour mode given.
 static void scMogallForestApeComesOut(Sint32 actorId, Sint32 color)
@@ -566,8 +578,7 @@ static void scMogallForestFirstAreaNorthApeShowsWay(void)
     scMogallForestApeComesOut(ACTOR_FIRST_AREA_NORTH_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_NORTH_APE, 88, 120, 6);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(24), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 24);
 
     scMogallForestApePointsTheWay(ACTOR_FIRST_AREA_NORTH_APE);
 
@@ -603,8 +614,7 @@ static void scMogallForestFirstAreaApeAttacks(void)
     scMogallForestApeComesOut(ACTOR_FIRST_AREA_ATTACKING_APE, SPRITE_COLOR_NORMAL);
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_ATTACKING_APE, 408, 456, 6);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(24), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 24);
 
     fdCameraFollowActor(ACTOR_FIRST_AREA_ATTACKING_APE, 1);
     fdActorTurnToFaceEachOther(ACTOR_FIRST_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
@@ -643,8 +653,7 @@ static void scMogallForestFirstAreaEastApeShowsWay(void)
     scMogallForestApeComesOut(ACTOR_FIRST_AREA_EAST_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_EAST_APE, 536, 344, 7);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(16), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 16);
 
     scMogallForestApePointsTheWay(ACTOR_FIRST_AREA_EAST_APE);
 
@@ -714,7 +723,8 @@ static void scMogallForestSecondAreaPushLog(void)
             destColumn                                             = 34;
             destRow                                                = 30;
             fdMapGridCopyMetatileAttributes(44, 30, 2, 4, destColumn, destRow);
-            scMapGridFillCollisionRectangle(2, 35, 30, 1, 4, 0);
+            scMapGridFillCollisionRectangle(
+                MAPGRID_LAYER_OVERHEAD, 35, 30, 1, 4, METATILE_BEHAVIOR_NORMAL);
         }
     }
 
@@ -722,14 +732,19 @@ static void scMogallForestSecondAreaPushLog(void)
 }
 
 // Makes the rock's new metatile solid and clears the four metatiles round it, one of which it came
-// from.
+// from. Walls are read from the overhead layer's metatiles (fdMapGridIsWallAt).
 static inline void scMogallForestUpdateRockMetatiles(Sint32 column, Sint32 row)
 {
-    scMapGridFillCollisionRectangle(2, column, row, 1, 1, METATILE_BEHAVIOR_WALL);
-    scMapGridFillCollisionRectangle(2, column + 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(2, column - 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(2, column, row + 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
-    scMapGridFillCollisionRectangle(2, column, row - 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column, row, 1, 1, METATILE_BEHAVIOR_WALL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column + 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column - 1, row, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column, row + 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
+    scMapGridFillCollisionRectangle(
+        MAPGRID_LAYER_OVERHEAD, column, row - 1, 1, 1, METATILE_BEHAVIOR_NORMAL);
 }
 
 // Move on the small grey rock below the upper log in the second area's river clearing pushes it a
@@ -770,8 +785,7 @@ static void scMogallForestSecondAreaWestApeShowsWay(void)
     scMogallForestApeComesOut(ACTOR_SECOND_AREA_WEST_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_WEST_APE, 392, 104, 7);
     fdScriptWait(10);
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, (ape->z.fixed + toFIXED(4)), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
     scMogallForestApePointsTheWay(ACTOR_SECOND_AREA_WEST_APE);
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_WEST_APE, 424, 120, 3);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_SECOND_AREA_WEST_APE, 0);
@@ -805,8 +819,7 @@ static void scMogallForestSecondAreaEastApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_EAST_APE, 456, 104, 7);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_SECOND_AREA_EAST_APE);
 
@@ -864,8 +877,7 @@ static void scMogallForestSecondAreaSouthApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_SECOND_AREA_SOUTH_APE, 392, 504, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_SECOND_AREA_SOUTH_APE);
 
@@ -1045,7 +1057,8 @@ static void scMogallForestThirdAreaUpdateSouthRock(void)
         rock->groundHeight = -toFIXED(2);
         rock->y.fixed      = -toFIXED(2);
         gmFlagSet(FLAG_MOGALL_FOREST_SOUTH_ROCK_SETTLED);
-        scMapGridFillCollisionRectangle(2, 43, 23, 1, 1, METATILE_BEHAVIOR_WALL);
+        scMapGridFillCollisionRectangle(
+            MAPGRID_LAYER_OVERHEAD, 43, 23, 1, 1, METATILE_BEHAVIOR_WALL);
     }
     fdScriptEnd();
 }
@@ -1063,8 +1076,7 @@ static void scMogallForestThirdAreaApeAttacks(void)
     scMogallForestApeComesOut(ACTOR_THIRD_AREA_ATTACKING_APE, SPRITE_COLOR_NORMAL);
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE, 472, 104, 8);
     fdScriptWait(10);
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, (ape->z.fixed + toFIXED(8)), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 8);
     fdCameraFollowActor(ACTOR_THIRD_AREA_ATTACKING_APE, 1);
     fdActorTurnToFaceEachOther(ACTOR_THIRD_AREA_ATTACKING_APE, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(30);
@@ -1097,8 +1109,7 @@ static void scMogallForestThirdAreaMiddleApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_MIDDLE_APE, 456, 152, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_THIRD_AREA_MIDDLE_APE);
 
@@ -1137,8 +1148,7 @@ static void scMogallForestThirdAreaWestApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_WEST_APE, 392, 104, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_THIRD_AREA_WEST_APE);
 
@@ -1194,8 +1204,7 @@ static void scMogallForestThirdAreaEastApeShowsWay(void)
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE, 712, 536, 6);
     fdScriptWait(10);
 
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, ape->z.fixed + toFIXED(4), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
 
     scMogallForestApePointsTheWay(ACTOR_THIRD_AREA_EAST_APE);
 
@@ -1236,8 +1245,7 @@ static void scMogallForestApeLeadsToKillerApe(void)
     scMogallForestApeComesOut(ACTOR_THIRD_AREA_EAST_APE, SPRITE_COLOR_GRB);
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE, 136, 408, 8);
     fdScriptWait(10);
-    fdEffectSpawn(
-        ape->x.fixed, ape->y.fixed, (ape->z.fixed + toFIXED(4)), 0, 0, 0, EFFECT_SCRIPT_MEDIUM, 0);
+    scMogallForestPuffAtFeet(ape, 4);
     fdActorFaceDirection(ACTOR_THIRD_AREA_EAST_APE, FACING_NORTH, 40);
     fdActorSetAttachedEffect(ACTOR_THIRD_AREA_EAST_APE,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1487,13 +1495,14 @@ Sint32 scInit(void)
                         ACTOR_PRIORITY_UNDERFOOT;
                     fdMapGridCopyMetatileAttributes(44, 30, 2, 4, 34, 30);
 #if MOGALL_SECOND_AREA_LOG_PUSH_CELL_CLEARED_ON_RETURN
-                    scMapGridFillCollisionRectangle(0, 35, 29, 1, 4, 0);
+                    scMapGridFillCollisionRectangle(
+                        MAPGRID_LAYER_GROUND, 35, 29, 1, 4, METATILE_BEHAVIOR_NORMAL);
 #endif
                 }
                 scPushedActorBlockFootprint(ACTOR_SECOND_AREA_LOG);
                 scPushedActorBlockFootprint(ACTOR_SECOND_AREA_SOUTH_LOG);
                 scMapGridFillCollisionRectangle(
-                    2,
+                    MAPGRID_LAYER_OVERHEAD,
                     FIELD_METATILE(fdActorGet(ACTOR_SECOND_AREA_ROCK)->x.fixed),
                     FIELD_METATILE(fdActorGet(ACTOR_SECOND_AREA_ROCK)->z.fixed),
                     1,
@@ -1550,7 +1559,7 @@ Sint32 scInit(void)
 
             case MOGALL_FOREST_KILLER_APE_CHEST_FROM_STUMPS:
                 scMapGridFillCollisionRectangle(
-                    2,
+                    MAPGRID_LAYER_OVERHEAD,
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->x.fixed),
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_NORTH_ROCK)->z.fixed),
                     1,
@@ -1604,7 +1613,7 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(26, 20, 2, 4, 40, 32);
                 }
                 scMapGridFillCollisionRectangle(
-                    2,
+                    MAPGRID_LAYER_OVERHEAD,
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->x.fixed),
                     FIELD_METATILE(fdActorGet(ACTOR_THIRD_AREA_SOUTH_ROCK)->z.fixed),
                     1,

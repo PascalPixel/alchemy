@@ -626,8 +626,9 @@ void scMarsLighthouseTowersCoverFlameThrower(Sint32 unused, Sint32 id)
 
     x            = actor->x.fixed;
     flameThrower = MarsLighthouseTowersStatueFlameThrowers[id - ACTOR_TRAP_STATUE_A];
-    // XXX: what the statue's timer holds as Move ends (its home x in pixels?); watching a trap
-    // statue's timer through a Move and back would settle it.
+    // The timer shares its halfword with homeX, which nothing changes as a standing statue is
+    // Moved, so it still holds where the statue was placed, in pixels: back in its own metatile
+    // column, the statue hides its dragon head again.
     if (FIELD_METATILE(x) == actor->timer >> 4)
         fdActorSetPos(flameThrower, 0, 0);
 }

@@ -3283,9 +3283,9 @@ LATE_DATA CUE SceneCues[] = {
     {CUE_EXIT, STEP_CUE_AREA(55), CONDITION_ALWAYS, WORLD_MAP_TO_TREASURE_ISLE_ENTRANCE},
     {CUE_EXIT, STEP_CUE_AREA(56), CONDITION_ALWAYS, WORLD_MAP_TO_ATTEKA_CAVERN},
     {CUE_EXIT, STEP_CUE_AREA(57), CONDITION_ALWAYS, WORLD_MAP_TO_ANGARA_CAVERN},
-    // XXX: no block of the World Map (games/tla/src/map/world/blocks.tsv) has place 1, so no
-    // metatile seems to answer this row; logging the step cue codes as the leader walks the shores
-    // round Daila would settle it.
+    // Never taken: no metatile of the World Map (games/tla/src/map/world/blocks.tsv) has place 1,
+    // and the places' markers raise STEP_CUE_AREA_BASE and above, so nothing on the World Map
+    // raises step cue 1. Daila is entered by its marker (scWorldMapEnterDaila).
     {CUE_EXIT, 1, CONDITION_ALWAYS, WORLD_MAP_TO_DAILA_NORTH},
     {CUE_EXIT, WORLD_MAP_TO_DEHKAN_PLATEAU_TIGHTROPES, CONDITION_ALWAYS,
         WORLD_MAP_TO_DEHKAN_PLATEAU_TIGHTROPES},

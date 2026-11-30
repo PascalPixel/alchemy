@@ -302,10 +302,10 @@ typedef enum TEXT_COL
 // The OAM shape and size a window sprite is created with (mnWindowSpriteCreate): attribute 0's
 // shape in the low half, attribute 1's size in the high half.
 #define WINDOW_SPRITE_SIZE_16X16 0x40000000
-#define OUTPUT_SIZE_32X32        0x80000000
-#define OUTPUT_SIZE_32X8         0x40004000
-#define OUTPUT_SIZE_32X16        0x80004000
-#define OUTPUT_SIZE_16X32        0x80008000
+#define WINDOW_SPRITE_SIZE_32X32 0x80000000
+#define WINDOW_SPRITE_SIZE_32X8  0x40004000
+#define WINDOW_SPRITE_SIZE_32X16 0x80004000
+#define WINDOW_SPRITE_SIZE_16X32 0x80008000
 
 // A tilemap entry of WINDOW_PALETTE.
 #define WINDOW_TILE(tile)        (0xf000 | (tile))

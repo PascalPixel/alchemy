@@ -94,7 +94,8 @@ WINDOW_SPR *mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint
     if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
     {
         syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
-        priceSprite = mnWindowSpriteCreateStub(resourceSlot, OUTPUT_SIZE_16X32, window, x, y);
+        priceSprite =
+            mnWindowSpriteCreateStub(resourceSlot, WINDOW_SPRITE_SIZE_16X32, window, x, y);
     }
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     return priceSprite;

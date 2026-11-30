@@ -640,9 +640,9 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
             // The bar is one 8-tile entry shown as two 32x8 sprites (OBJ_SIZE_32X8); the second
             // starts at the entry's tile 4.
             syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, 0);
-            mnWindowSpriteCreateStub(resourceSlot, OUTPUT_SIZE_32X8, window, 0, 0);
+            mnWindowSpriteCreateStub(resourceSlot, WINDOW_SPRITE_SIZE_32X8, window, 0, 0);
             quantitySprite =
-                mnWindowSpriteCreateStub(resourceSlot, OUTPUT_SIZE_32X8, window, 32, 0);
+                mnWindowSpriteCreateStub(resourceSlot, WINDOW_SPRITE_SIZE_32X8, window, 32, 0);
             quantitySprite->sprite.oam.index += 4;
             for (;;)
             {

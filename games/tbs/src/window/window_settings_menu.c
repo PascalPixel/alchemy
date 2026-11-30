@@ -413,8 +413,8 @@ WINDOW *mnSettingsMenuOpen(void)
         mnCursorSetPosImmediateStub(&state->cursor.cursor, x, y);
     }
 
-    // The ends of both sliders: OUTPUT_SIZE_32X8 sprites, the right end 4 tiles into the picture,
-    // each slider in its own palette.
+    // The ends of both sliders: WINDOW_SPRITE_SIZE_32X8 sprites, the right end 4 tiles into the
+    // picture, each slider in its own palette.
     cacheSlot = syVRAMCacheFindFreeEntry();
     if (cacheSlot < VRAM_CACHE_ENTRY_COUNT)
     {
@@ -424,15 +424,19 @@ WINDOW *mnSettingsMenuOpen(void)
                    REG_DMA3);
         syVRAMCacheLoad(cacheSlot, 256, SettingsMenuSliderTiles);
         y      = 0;
-        marker = mnWindowSpriteCreate(cacheSlot, OUTPUT_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
+        marker = mnWindowSpriteCreate(
+            cacheSlot, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
         marker->sprite.oam.palette = WINDOW_COLOR_SLIDER_PALETTE;
-        marker = mnWindowSpriteCreate(cacheSlot, OUTPUT_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
+        marker                     = mnWindowSpriteCreate(
+            cacheSlot, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
         marker->sprite.oam.index   += 4;
         marker->sprite.oam.palette  = WINDOW_COLOR_SLIDER_PALETTE;
         y                           = 16;
-        marker = mnWindowSpriteCreate(cacheSlot, OUTPUT_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
+        marker                      = mnWindowSpriteCreate(
+            cacheSlot, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
         marker->sprite.oam.palette = WINDOW_BRIGHTNESS_SLIDER_PALETTE;
-        marker = mnWindowSpriteCreate(cacheSlot, OUTPUT_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
+        marker                     = mnWindowSpriteCreate(
+            cacheSlot, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X + 26, y);
         marker->sprite.oam.index   += 4;
         marker->sprite.oam.palette  = WINDOW_BRIGHTNESS_SLIDER_PALETTE;
     }

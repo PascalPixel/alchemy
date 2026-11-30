@@ -55,7 +55,7 @@
 // Abilities: Dragon Cloud.
 void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
 {
-    POINT2_D             trail[DRAGON_CLOUD_TRAIL_LENGTH];
+    VECTOR2              trail[DRAGON_CLOUD_TRAIL_LENGTH];
     SCREEN_POINT         pos;
     DRAW_RECTANGLE       draw[2];
     BATTLE_EFFECT_STATE *state;

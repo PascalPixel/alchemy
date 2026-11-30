@@ -65,7 +65,7 @@
 // Abilities: Dragon Cloud, Epicenter.
 void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
 {
-    POINT2_D             trail[DRAGON_CLOUD_TRAIL_LENGTH];
+    VECTOR2              trail[DRAGON_CLOUD_TRAIL_LENGTH];
     SCREEN_POINT         target;
     SCREEN_POINT         pos;
     DRAW_RECTANGLE       draw[2];

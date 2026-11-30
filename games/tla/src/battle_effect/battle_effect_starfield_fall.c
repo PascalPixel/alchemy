@@ -68,8 +68,8 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
     syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET), graphics);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     {
-        POINT2_D  focus;
-        POINT2_D  velocity;
+        VECTOR2   focus;
+        VECTOR2   velocity;
         Sint32    rise;
         Sint32    tick;
         Sint32    k;

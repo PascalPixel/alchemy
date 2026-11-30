@@ -35,8 +35,8 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
     BATTLE_EFFECT_STATE *state;
     Sint32               frame;
     Uint8               *motes;
-    POINT2_D             statue;
-    POINT2_D             fist;
+    VECTOR2              statue;
+    VECTOR2              fist;
     Sint32               i;
     Sint32               k;
 

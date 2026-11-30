@@ -180,8 +180,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     Sint32                   frame;
     Uint8                   *sprites;
     BATTLE_BACKGROUND_STATE *background;
-    POINT2_D                 pos;
-    POINT2_D                 velocity;
+    VECTOR2                  pos;
+    VECTOR2                  velocity;
     Sint32                   morph;
     Sint32                   morphStep;
     Sint32                   dived;

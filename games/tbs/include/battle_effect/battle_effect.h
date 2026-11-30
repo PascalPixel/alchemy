@@ -77,11 +77,11 @@ typedef struct
 
 // An {x, y} position or velocity in 16.16 pixels, kept by the summons Nereid, Procne, Tiamat and
 // Ramses and by Dragon Cloud's trail.
-typedef struct POINT2_D
+typedef struct VECTOR2
 {
     FIXED x; // 16.16 pixels in every effect that uses it
     FIXED y; // 16.16 pixels
-} POINT2_D;
+} VECTOR2;
 
 // A blitter pair: [0] built in HEAP_SLOT_RAM_CODE and [1] in HEAP_SLOT_RAM_CODE_PAIRED
 // (btEffectBuildCanvasBlitters fills one). Many effects keep this pair in their stack frame.

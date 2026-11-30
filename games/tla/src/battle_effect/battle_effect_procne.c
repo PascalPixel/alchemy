@@ -94,7 +94,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     Sint32               heading[8];
     Sint32               radius[8];
     Sint32               spin[8];
-    POINT2_D             home[8];
+    VECTOR2              home[8];
     Sint32               baseAngle[8];
     FIXED                world[3];
     SCREEN_POINT         screen;
@@ -110,8 +110,8 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(0);
     btEffectBuildCanvasBlitters(0, draw);
     {
-        POINT2_D wave;
-        POINT2_D drift;
+        VECTOR2 wave;
+        VECTOR2 drift;
         btResourceLoadAndDecompress(RESOURCE_WHIRLWIND_SHEET, state->sheet, 1, 1);
         btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
         EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);

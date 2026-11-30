@@ -93,7 +93,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
     BLITTER_PAIR         draw;
     Sint32               frame;
     Uint8               *motes;
-    POINT2_D             tiamat;
+    VECTOR2              tiamat;
     Sint32               direction;
     Uint8               *resource;
     Sint32               i;

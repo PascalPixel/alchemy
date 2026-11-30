@@ -303,8 +303,8 @@ void btEffectRunZagan(BATTLE_EFFECT_PARM *args)
     BATTLE_BACKGROUND_STATE *backdrop;
     Sint32                   savedScroll;
     DRAW_RECTANGLE          *blit;
-    POINT2_D                 pos;
-    POINT2_D                 velocity;
+    VECTOR2                  pos;
+    VECTOR2                  velocity;
     Sint32                   skip;
     DRAW_RECTANGLE           blitters[2];
     SCALE                    zaganScale;

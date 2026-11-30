@@ -692,8 +692,6 @@ static void scMogallForestCatchNut(void)
 static void scMogallForestSecondAreaPushLog(void)
 {
     PUSHED_ACTOR_PROBE probe;
-    Sint32             destColumn;
-    Sint32             destRow;
 
     fdScriptStart();
 
@@ -704,9 +702,7 @@ static void scMogallForestSecondAreaPushLog(void)
         if (probe.actorSlot == ACTOR_SECOND_AREA_LOG
             && (FIELD_METATILE(probe.pos.z)) == SECOND_AREA_LOG_OPENS_WAY_ROW)
         {
-            destColumn = 35;
-            destRow    = 68;
-            fdMapGridCopyMetatileAttributes(35, 67, 4, 1, destColumn, destRow);
+            fdMapGridCopyMetatileAttributes(35, 67, 4, 1, 35, 68);
         }
         else if (probe.actorSlot == ACTOR_SECOND_AREA_RIVER_LOG
                  && (FIELD_METATILE(probe.pos.x)) == SECOND_AREA_RIVER_BANK_COLUMN)
@@ -720,9 +716,7 @@ static void scMogallForestSecondAreaPushLog(void)
 
             fdActorGet(ACTOR_SECOND_AREA_RIVER_LOG)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
 
-            destColumn                                             = 34;
-            destRow                                                = 30;
-            fdMapGridCopyMetatileAttributes(44, 30, 2, 4, destColumn, destRow);
+            fdMapGridCopyMetatileAttributes(44, 30, 2, 4, 34, 30);
             scMapGridFillCollisionRectangle(
                 MAPGRID_LAYER_OVERHEAD, 35, 30, 1, 4, METATILE_BEHAVIOR_NORMAL);
         }
@@ -1068,8 +1062,6 @@ static void scMogallForestThirdAreaUpdateSouthRock(void)
 static void scMogallForestThirdAreaApeAttacks(void)
 {
     ACTOR *ape;
-    Sint32 leaderX;
-    ACTOR *leader;
 
     ape = fdActorGet(ACTOR_THIRD_AREA_ATTACKING_APE);
     fdScriptStart();
@@ -1084,9 +1076,10 @@ static void scMogallForestThirdAreaApeAttacks(void)
     fdActorShowEmote(ACTOR_THIRD_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
     sySoundPlay(SE_BEAST_CRY);
     fdScriptWait(60);
-    leaderX = fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer;
-    leader  = fdActorGet(ACTOR_PARTY_LEADER);
-    scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE, leaderX, leader->z.part[0].integer, 6);
+    scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE,
+                             fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
+                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer,
+                             6);
     fdScriptWait(10);
     gmFlagSet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
@@ -1327,14 +1320,10 @@ static void scMogallForestKillerApeAttacks(void)
     fdActorRunRepeatedMotion(ACTOR_THIRD_AREA_EAST_APE, 2);
     fdScriptWait(20);
     // It leaps at Isaac, and the battle begins.
-    {
-        Sint32 leaderX = fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer;
-
-        scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE,
-                                 leaderX,
-                                 fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer - 16,
-                                 8);
-    }
+    scMogallForestHopActorTo(ACTOR_THIRD_AREA_EAST_APE,
+                             fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
+                             fdActorGet(ACTOR_PARTY_LEADER)->z.part[0].integer - 16,
+                             8);
     fdScriptWait(10);
     SET_BATTLE_TYPE(BATTLE_TYPE_SCRIPTED);
     fdScriptSetAfterBattleDestination(SCENE_MOGALL_FOREST_KILLER_APE,

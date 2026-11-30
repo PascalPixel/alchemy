@@ -101,9 +101,9 @@ typedef enum ABILITY_FORMULA
 // ABILITY_EFFECT_RESTORE_PP. A stat change whose name ends in `_SHARPLY` moves its stat two stages,
 // one without moves it one.
 //
-// ABILITY_EFFECT_CRITICAL_A..E are a ladder of chances of an ability's critical hit, rolled by
-// btActionRunBuild: A is 1 in 64, then each rung doubles the odds, to E's 1 in 4. Only an attack
-// (ABILITY_FORMULA_ATTACK or ABILITY_FORMULA_ATTACK_MULTIPLIED) applies it, and no ability has one.
+// ABILITY_EFFECT_CRITICAL_1_IN_* are chances of an ability's critical hit, rolled by
+// btActionRunBuild at the odds each name gives. Only an attack (ABILITY_FORMULA_ATTACK or
+// ABILITY_FORMULA_ATTACK_MULTIPLIED) applies it, and no ability has one.
 //
 // ABILITY_EFFECT_DOUBLE_BLOW_* and ABILITY_EFFECT_TRIPLE_BLOW_* are chances of a double or triple
 // blow, rolled by btActionRunBuild: the plain one 1 in 4, the rare one (which no ability has) 1 in
@@ -146,11 +146,11 @@ typedef enum ABILITY_EFFECT
     ABILITY_EFFECT_BREAK                   = 33, // Break: raised stats undone
     ABILITY_EFFECT_LEAVE_ONE_HP            = 34, // Severe Blow, Thrash
     ABILITY_EFFECT_HALVE_DEFENSE           = 35, // Torch
-    ABILITY_EFFECT_CRITICAL_A              = 36,
-    ABILITY_EFFECT_CRITICAL_B              = 37,
-    ABILITY_EFFECT_CRITICAL_C              = 38,
-    ABILITY_EFFECT_CRITICAL_D              = 39,
-    ABILITY_EFFECT_CRITICAL_E              = 40,
+    ABILITY_EFFECT_CRITICAL_1_IN_64        = 36,
+    ABILITY_EFFECT_CRITICAL_1_IN_32        = 37,
+    ABILITY_EFFECT_CRITICAL_1_IN_16        = 38,
+    ABILITY_EFFECT_CRITICAL_1_IN_8         = 39,
+    ABILITY_EFFECT_CRITICAL_1_IN_4         = 40,
     ABILITY_EFFECT_DOUBLE_BLOW_RARE        = 41,
     ABILITY_EFFECT_DOUBLE_BLOW             = 42, // Double Fang, Twin Beaks, Flying Attack
     ABILITY_EFFECT_TRIPLE_BLOW_RARE        = 43,

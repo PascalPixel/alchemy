@@ -659,20 +659,20 @@ Sint32 btActionRunBuild(BATTLE_ACTION *request, BATTLE_ACTION_RUN *plan)
                     plan->targetMultiplier[index] += amount;
             }
         }
-        else if (ability->effect >= ABILITY_EFFECT_CRITICAL_A
-                 && ability->effect <= ABILITY_EFFECT_CRITICAL_E)
+        else if (ability->effect >= ABILITY_EFFECT_CRITICAL_1_IN_64
+                 && ability->effect <= ABILITY_EFFECT_CRITICAL_1_IN_4)
         {
             // An ability's critical hit on every target, 1 in 64 to 1 in 4.
             Sint32 mask;
 
             switch (ability->effect)
             {
-                case ABILITY_EFFECT_CRITICAL_A: mask = 64 - 1; break;
-                case ABILITY_EFFECT_CRITICAL_B: mask = 32 - 1; break;
-                case ABILITY_EFFECT_CRITICAL_C: mask = 16 - 1; break;
-                case ABILITY_EFFECT_CRITICAL_D: mask = 8 - 1; break;
-                case ABILITY_EFFECT_CRITICAL_E:
-                default                       : mask = 4 - 1; break;
+                case ABILITY_EFFECT_CRITICAL_1_IN_64: mask = 64 - 1; break;
+                case ABILITY_EFFECT_CRITICAL_1_IN_32: mask = 32 - 1; break;
+                case ABILITY_EFFECT_CRITICAL_1_IN_16: mask = 16 - 1; break;
+                case ABILITY_EFFECT_CRITICAL_1_IN_8 : mask = 8 - 1; break;
+                case ABILITY_EFFECT_CRITICAL_1_IN_4 :
+                default                             : mask = 4 - 1; break;
             }
             if ((gmBattleRandomStub() & mask) == 0)
             {

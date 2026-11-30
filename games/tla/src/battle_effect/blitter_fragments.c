@@ -93,3 +93,11 @@ FRAGMENT BattleEffectTransparentForward(void)
         *canvas = pixel;
     canvas++;
 }
+
+FRAGMENT BattleEffectTransparentReverse(void)
+{
+    pixel = *picture--;
+    if (pixel != 0)
+        *canvas = pixel;
+    canvas++;
+}

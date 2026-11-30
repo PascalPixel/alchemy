@@ -15,11 +15,11 @@
 // semi-transparent 16-pixel-wide sprite of colour 1 at the height of that ground.
 void fdFadeOverlayDrawMarks(void)
 {
-    FADE_OVERLAY_STATE *state   = RamHeapSlots->fadeOverlay;
+    GROUND_MASK_STATE  *state   = RamHeapSlots->groundMask;
     Sint32              cameraX = (Sint16)FIXEDtoINT(fdMapStateView(RamHeapSlots->mapGrid)[0]);
     Sint32              cameraZ = (Sint16)FIXEDtoINT(fdMapStateView(RamHeapSlots->mapGrid)[1]);
     ANIMATION_SPR_PART *mark    = state->marks;
-    FADE_ACTOR         *actor   = state->actor;
+    GROUND_MASK_ACTOR  *actor   = state->actor;
     FIXED               x;
     FIXED               z;
     Sint32              terrainFloor;
@@ -39,7 +39,7 @@ void fdFadeOverlayDrawMarks(void)
     terrainFloor  = actor->floor;
     terrainLayer  = actor->terrainId;
     // The first tile of the solid block fdEffectStartFadeOverlay loaded.
-    tile          = VramCacheEntries[VRAM_CACHE_ENTRY_FADE_OVERLAY].offset / TILE_SIZE_4BPP;
+    tile          = VramCacheEntries[VRAM_CACHE_ENTRY_GROUND_MASK].offset / TILE_SIZE_4BPP;
     // The left metatile, 8 pixels left of the actor.
     x            -= toFIXED(8);
     height        = FIXEDtoINT(fdMapGridGetTerrainHeightStub(terrainLayer, x, z + toFIXED(16)));
@@ -87,14 +87,14 @@ void fdFadeOverlayDrawMarks(void)
 // exports for it.
 void fdEffectStartFadeOverlay(void *actor)
 {
-    FADE_OVERLAY_STATE *state;
-    Uint8              *tiles;
-    volatile Uint32     fill;
+    GROUND_MASK_STATE *state;
+    Uint8             *tiles;
+    volatile Uint32    fill;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FADE_OVERLAY, sizeof(*state));
+    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
     tiles = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
     DMA_FILL32_CELL(fill, PIXELS_4BPP(1), tiles, 512);
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_FADE_OVERLAY, 512, tiles);
+    syVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, tiles);
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     sySetEvent(fdFadeOverlayDrawMarks, EVENT_PASS_TICK);
     IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3 | BLDCNT_TGT1_OBJ
@@ -126,11 +126,11 @@ void fdFadeOverlayResume(void)
 // the actor), and another for the row one up.
 void fdBlankOverlayDrawMarks(void)
 {
-    ANIMATION_SPR_PART *mark    = RamHeapSlots->fadeOverlay;
+    ANIMATION_SPR_PART *mark    = RamHeapSlots->groundMask;
     MAP_STATE          *map     = RamHeapSlots->mapGrid;
     Sint16              cameraX = FIXEDtoINT(fdMapStateView(map)[0]);
     Sint16              cameraZ = FIXEDtoINT(fdMapStateView(map)[1]);
-    FADE_ACTOR         *actor   = ((FADE_OVERLAY_STATE *)mark)->actor;
+    GROUND_MASK_ACTOR  *actor   = ((GROUND_MASK_STATE *)mark)->actor;
     Sint32              x;
     Sint32              row;
     Uint32              tile;
@@ -143,7 +143,7 @@ void fdBlankOverlayDrawMarks(void)
         return;
     x         = ((Sint16 *)&actor->x)[1];
     row       = FIXEDtoINT(actor->z - actor->y);
-    tile      = VramCacheEntries[VRAM_CACHE_ENTRY_FADE_OVERLAY].offset / TILE_SIZE_4BPP;
+    tile      = VramCacheEntries[VRAM_CACHE_ENTRY_GROUND_MASK].offset / TILE_SIZE_4BPP;
     metatiles = map->layers[2].metatiles;
     right     = metatiles + (x + 8) / MAPGRID_METATILE_PIXELS
           + (row / MAPGRID_METATILE_PIXELS - 2) * MAPGRID_SIZE;
@@ -177,20 +177,20 @@ void fdBlankOverlayDrawMarks(void)
 }
 
 // Like fdEffectStartFadeOverlay with blank tiles and no blending: loads 512 bytes of blank tiles
-// into VRAM_CACHE_ENTRY_FADE_OVERLAY and starts fdBlankOverlayDrawMarks on an actor (the party
+// into VRAM_CACHE_ENTRY_GROUND_MASK and starts fdBlankOverlayDrawMarks on an actor (the party
 // leader when 0). Aqua Rock's rooms start it; its marks are all colour 0, so nothing shows.
 void fdEffectStartBlankOverlay(Sint32 actor)
 {
-    FADE_OVERLAY_STATE *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FADE_OVERLAY, sizeof(*state));
-    void               *buf   = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
+    GROUND_MASK_STATE *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
+    void              *buf   = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
 
     DMA_FILL32(0, buf, 512);
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_FADE_OVERLAY, 512, buf);
+    syVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, buf);
     sySetEvent(fdBlankOverlayDrawMarks, EVENT_PASS_TICK);
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     if (actor == 0)
         actor = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    state->actor = (FADE_ACTOR *)actor;
+    state->actor = (GROUND_MASK_ACTOR *)actor;
 }
 
 // Suspends the fdBlankOverlayDrawMarks overlay event.
@@ -205,7 +205,7 @@ void fdBlankOverlayResume(void)
     syResumeEvent(fdBlankOverlayDrawMarks);
 }
 
-// Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_FADE_OVERLAY) with PIXELS_8BPP(1)
+// Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_GROUND_MASK) with PIXELS_8BPP(1)
 // when solid is set, which in these 16-colour tiles is colour 1 in every other column (no caller
 // sets it), else clears them.
 void fdFadeOverlayFillTiles(Sint32 solid)
@@ -220,12 +220,12 @@ void fdFadeOverlayFillTiles(Sint32 solid)
     {
         DMA_FILL32(PIXELS_8BPP(1), buf, 512);
     }
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_FADE_OVERLAY, 512, buf);
+    syVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, buf);
     syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
 }
 
 // Sets up sprite through fdEffectSpriteInit with the overlay's tiles
-// (VRAM_CACHE_ENTRY_FADE_OVERLAY), at priority 1 in palette 0.
+// (VRAM_CACHE_ENTRY_GROUND_MASK), at priority 1 in palette 0.
 void fdEffectSpriteInitWithFadeOverlay(EFFECT_SPR *sprite,
                                        Sint32      pivotX,
                                        Sint32      pivotY,
@@ -235,7 +235,7 @@ void fdEffectSpriteInitWithFadeOverlay(EFFECT_SPR *sprite,
                        pivotX,
                        pivotY,
                        attributes,
-                       VramCacheEntries[VRAM_CACHE_ENTRY_FADE_OVERLAY].offset / TILE_SIZE_4BPP);
+                       VramCacheEntries[VRAM_CACHE_ENTRY_GROUND_MASK].offset / TILE_SIZE_4BPP);
     sprite->depth         = 0;
     sprite->oam.priority  = 1;
     sprite->oam.fullColor = 0;
@@ -265,7 +265,7 @@ void fdEffectSpriteInitWithFadeOverlayBlended(EFFECT_SPR *sprite,
                        pivotX,
                        pivotY,
                        attributes,
-                       VramCacheEntries[VRAM_CACHE_ENTRY_FADE_OVERLAY].offset / TILE_SIZE_4BPP);
+                       VramCacheEntries[VRAM_CACHE_ENTRY_GROUND_MASK].offset / TILE_SIZE_4BPP);
     sprite->depth          = 0;
     sprite->oam.priority   = 0;
     sprite->oam.fullColor  = 0;

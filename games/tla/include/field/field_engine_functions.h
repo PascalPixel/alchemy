@@ -489,7 +489,7 @@ void          fdFadeOverlaySuspend(void);
 // Draws the fade overlay again after fdFadeOverlaySuspend.
 void          fdFadeOverlayResume(void);
 // Like fdEffectStartFadeOverlay with blank tiles and no blending: loads 512 bytes of blank tiles
-// into VRAM_CACHE_ENTRY_FADE_OVERLAY and starts fdBlankOverlayDrawMarks on an actor (the party
+// into VRAM_CACHE_ENTRY_GROUND_MASK and starts fdBlankOverlayDrawMarks on an actor (the party
 // leader when 0). Aqua Rock's rooms start it; its marks are all colour 0, so nothing shows.
 void          fdEffectStartBlankOverlay(Sint32 actor);
 // Suspends the fdBlankOverlayDrawMarks overlay event.
@@ -906,12 +906,12 @@ void fdScoopDropFromHand(Sint32 id);
 // Shows message in a script and clears FLAG_NOTHING_HAPPENS; when someone in the party has Scoop,
 // the field menu then opens.
 void fdScriptShowMessageAndOfferScoop(Sint32 msg);
-// Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_FADE_OVERLAY) with PIXELS_8BPP(1)
+// Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_GROUND_MASK) with PIXELS_8BPP(1)
 // when solid is set, which in these 16-colour tiles is colour 1 in every other column (no caller
 // sets it), else clears them.
 void fdFadeOverlayFillTiles(Sint32 solid);
 // Sets up sprite through fdEffectSpriteInit with the overlay's tiles
-// (VRAM_CACHE_ENTRY_FADE_OVERLAY), at priority 1 in palette 0.
+// (VRAM_CACHE_ENTRY_GROUND_MASK), at priority 1 in palette 0.
 void fdEffectSpriteInitWithFadeOverlay(struct EFFECT_SPR *sprite,
                                        Sint32             pivotX,
                                        Sint32             pivotY,

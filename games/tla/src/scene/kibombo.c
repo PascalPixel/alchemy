@@ -1976,18 +1976,18 @@ void scKibomboOverlayFollowsLeader(void)
 {
     // Behind the pole on the ring's north side the masks hide Felix as he passes, and further east
     // the hut's thatched roof hides all of him but the top of his head.
-    FADE_OVERLAY_STATE *state = RamHeapSlots->fadeOverlay;
+    GROUND_MASK_STATE *state = RamHeapSlots->groundMask;
 
-    state->actor              = (FADE_ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId);
+    state->actor = (GROUND_MASK_ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId);
 }
 
 // Felix steps onto metatile (20, 8) or (20, 9), in the middle of that ring among the painted poles:
 // the masks that hide him behind raised metatiles stop following him.
 void scKibomboOverlayStopsFollowing(void)
 {
-    FADE_OVERLAY_STATE *state = RamHeapSlots->fadeOverlay;
+    GROUND_MASK_STATE *state = RamHeapSlots->groundMask;
 
-    state->actor              = 0;
+    state->actor             = 0;
 }
 
 // Clamps a colour channel to 0 to RGB_LEVEL_MAX.

@@ -808,8 +808,8 @@ typedef struct HEAP_SLOTS
     void                           *lineScroll;
     // No code allocates or reads this slot.
     void                           *unusedAfterLineScroll;
-    // The fade overlay's state.
-    void                           *fadeOverlay;
+    // The ground mask's state (GROUND_MASK_STATE).
+    void                           *groundMask;
     // The battle message window.
     struct BATTLE_MESSAGE_STATE    *battleMsg;
     // No code allocates or reads this slot.
@@ -908,7 +908,7 @@ typedef enum HEAP_SLOT
     HEAP_SLOT_SCREEN_TRANSITION  = offsetof(HEAP_SLOTS, screenTransition),
     HEAP_SLOT_PALETTE_FADE       = offsetof(HEAP_SLOTS, paletteFade),
     HEAP_SLOT_LINE_SCROLL        = offsetof(HEAP_SLOTS, lineScroll),
-    HEAP_SLOT_FADE_OVERLAY       = offsetof(HEAP_SLOTS, fadeOverlay),
+    HEAP_SLOT_GROUND_MASK        = offsetof(HEAP_SLOTS, groundMask),
     HEAP_SLOT_BATTLE_MESSAGE     = offsetof(HEAP_SLOTS, battleMsg),
     HEAP_SLOT_ROPE               = offsetof(HEAP_SLOTS, rope),
     HEAP_SLOT_TIGHTROPE          = offsetof(HEAP_SLOTS, tightrope),

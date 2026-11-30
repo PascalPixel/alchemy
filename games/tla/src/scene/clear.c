@@ -42,7 +42,7 @@ extern Uint16      ClearBlendTick[];
 
 Sint32             scClearReceiveByLink(void);
 Sint32             scClearEnterPassword(void);
-void               scClearApplyImportedData(Sint32 mode, Uint8 *data);
+void               scClearApplyImportedData(Sint32 level, Uint8 *in);
 // Decodes length symbols of an entered password (src) into dest, undoing The Broken Seal's
 // scFileScreenEncodePassword: each symbol less its place, the checksum symbols skipped, six bits a
 // symbol, then every byte but the last XORed with the last. Returns the bytes written.
@@ -230,7 +230,7 @@ Sint32 scClearIsRetreatBlocked(void)
 
 #include "text/msg_ids.h"
 
-// The play time the save kept in the scene's own state, which a sound save matches.
+// The play time the save kept in the scene's own state, which an intact save's matches.
 #define SAVED_PLAY_TIME           (*(Uint32 *)SceneLocalState)
 
 // The game's state as a file holds it, from BupBuffer (system/definitions.h's save image): a save
@@ -291,7 +291,7 @@ Sint32 scInit(void)
             msg = (Sint32)MsgSaveYourAdventure;
             // "Save your adventure?"
             mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN);
-            i = fdYesNoAsk(1);
+            i = fdYesNoAsk(TRUE);
             mnMessageCloseFinishedWindows();
             if (i != YES)
             {
@@ -324,7 +324,7 @@ top:
         MainRoutineStateWork.idleSleepEnabled = 1;
         IdleSleepEnabled                      = 1;
         // "Unable to detect backup memory."
-        mnFieldMessageShowCentered((Sint32)MsgNoBackupMemory, 1, 8);
+        mnFieldMessageShowCentered((Sint32)MsgNoBackupMemory, CENTERED_MESSAGE_WINDOW, 8);
     }
     if (result == 0 && !started)
     {
@@ -369,7 +369,7 @@ top:
     ask:
         // "Transfer data from Golden Sun?"
         mnFieldMessageShow((Sint32)MsgTransferDataFromGoldenSun, QUESTION_MESSAGE);
-        result = mnYesNoMenuRun(1, 0, 0, 0);
+        result = mnYesNoMenuRun(TRUE, 0, 0, 0);
         mnMessageCloseFinishedWindows();
         if (result == YES)
         {
@@ -393,6 +393,8 @@ top:
                     {
                         continue;
                     }
+                    // Applied by cable (0) or by password (1); the last argument, 1 from Update,
+                    // is one gmDataTransferApply does not take.
                     Call3((void (*)())gmDataTransferApply, (Sint32)TRANSFERRED_SAVE, 0, 0);
                 }
                 else if (result == TRANSFER_METHOD_PASSWORD)
@@ -450,7 +452,7 @@ top:
             msg = (Sint32)MsgPlayOnEasyLevel;
             // "Play on EASY level? (Characters start at Lost Age Clear Data levels)"
             mnFieldMessageShow(msg, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i == YES)
             {
@@ -478,7 +480,7 @@ top:
             }
             // "Play on HARD level? (Monsters are stronger)"
             mnFieldMessageShow((Sint32)MsgPlayOnHardLevel, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i == YES)
             {
@@ -488,7 +490,7 @@ top:
             }
             // "Play on Normal level? (Default difficulty)"
             mnFieldMessageShow((Sint32)MsgPlayOnNormalLevel, QUESTION_MESSAGE);
-            i = mnYesNoMenuRun(1, (Sint32)MsgYeah, YEAH_WIDTH, 0);
+            i = mnYesNoMenuRun(TRUE, (Sint32)MsgYeah, YEAH_WIDTH, 0);
             mnMessageCloseFinishedWindows();
             if (i != YES)
                 goto save;
@@ -530,7 +532,7 @@ top:
                 mnFieldMessageShow(recovery, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_LOWER);
                 // "Do you want to try to recover from a Sanctum?"
                 mnFieldMessageShow(recovery + 1, QUESTION_MESSAGE);
-                if (mnYesNoMenuRun(1, 0, 0, 0) != YES)
+                if (mnYesNoMenuRun(TRUE, 0, 0, 0) != YES)
                 {
                     mnMessageCloseFinishedWindows();
                     goto top;
@@ -588,7 +590,8 @@ link:
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     for (;;)
     {
-        // The menu reads only its mode's lowest bit: the transfer method.
+        // The menu keeps only the lowest bit of what it is asked to offer, so 2 offers the transfer
+        // method as SEND_OPTION_TRANSFER_METHOD does.
         result = mnIconMenuChooseSendOption(2);
         if (result == -1)
         {
@@ -1120,10 +1123,9 @@ Sint32 scClearEnterPassword(void)
     MENU_CURSOR     handCursor;
     MENU_CURSOR     caretCursor;
     // A symbol's character as scClearGetPasswordCharacter writes it: its code and two zero
-    // halfwords. Only the code is drawn; the frame keeps room for twelve, and a smaller array
-    // moves the routine's stack offsets.
+    // halfwords, of which only the code is drawn. The rest of the twelve are never written.
     Uint16          symbolText[12];
-    Sint32          mode;
+    Sint32          level;
     Sint32          place;
     WINDOW         *grid;
     Sint32          column;
@@ -1158,8 +1160,8 @@ Sint32 scClearEnterPassword(void)
     syDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
-    mode                             = mnIconMenuChooseSendOption(SEND_OPTION_PASSWORD_LEVEL);
-    if (mode == -1)
+    level                            = mnIconMenuChooseSendOption(SEND_OPTION_PASSWORD_LEVEL);
+    if (level == -1)
         return -1;
     sySoundPlay(MUS_PASSWORD_ENTRY);
     place         = 0;
@@ -1168,14 +1170,14 @@ Sint32 scClearEnterPassword(void)
     passwordState = syHeapAllocateEWRAM(sizeof(PASSWORD_STATE));
     advance       = 0;
     mnGraphicsExpandVRAMTilesByColorTable(BG_CHAR_BLOCK(0) + PAGE_DIGITS_TILE * TILE_SIZE_4BPP);
-    if (mode == PASSWORD_LEVEL_GOLD)
+    if (level == PASSWORD_LEVEL_GOLD)
     {
         length = PASSWORD_GOLD_LENGTH;
     }
     else
     {
         length = PASSWORD_SILVER_LENGTH;
-        if (mode != PASSWORD_LEVEL_SILVER)
+        if (level != PASSWORD_LEVEL_SILVER)
             length = PASSWORD_BRONZE_LENGTH;
     }
     pages  = length / PASSWORD_SYMBOLS_PER_PAGE + 1;
@@ -1413,7 +1415,7 @@ Sint32 scClearEnterPassword(void)
                         gmPartyAddMember(GARET);
                         gmPartyAddMember(IVAN);
                         gmPartyAddMember(MIA);
-                        scClearApplyImportedData(mode, ClearDecodedPassword);
+                        scClearApplyImportedData(level, ClearDecodedPassword);
                         mnWindowClose(box, 2);
                         mnWindowClose(grid, 2);
                         mnWindowClose(window, 2);
@@ -1600,9 +1602,9 @@ extern Sint32 ClearImportedMembers[];
 extern Uint16 ClearImportedKeyItems[];
 extern Uint16 ClearImportedStackItems[];
 
-// Applies a decoded password of level mode (PASSWORD_LEVEL) to Isaac's party: the unpacking of The
-// Broken Seal's scFileScreenPackPasswordData.
-void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
+// Applies a decoded password of the given level (PASSWORD_LEVEL) to Isaac's party: the unpacking of
+// The Broken Seal's scFileScreenPackPasswordData.
+void          scClearApplyImportedData(Sint32 level, Uint8 *in)
 {
     Uint32 levelBits;
     Uint32 djinnBits;
@@ -1626,9 +1628,9 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
     // Silver and Gold carry the stats rows. Each packs two party members in
     // PASSWORD_STATS_ROW_BYTES: each one's first word and the top 28 bits of its second, whose low
     // four bits are always 0.
-    if (mode != PASSWORD_LEVEL_BRONZE)
+    if (level != PASSWORD_LEVEL_BRONZE)
     {
-        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (mode != PASSWORD_LEVEL_GOLD);
+        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (level != PASSWORD_LEVEL_GOLD);
 
         for (i = 0; i != 2; i++)
         {
@@ -1705,7 +1707,7 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
                                i % TRANSFERRED_DJINN_PER_ELEMENT);
     }
 
-    if (mode != PASSWORD_LEVEL_GOLD)
+    if (level != PASSWORD_LEVEL_GOLD)
     {
         gmUnitGet(ClearImportedMembers[0]);
         for (i = 0; i != 8; i++)
@@ -1715,7 +1717,7 @@ void          scClearApplyImportedData(Sint32 mode, Uint8 *in)
         }
     }
 
-    if (mode == PASSWORD_LEVEL_GOLD)
+    if (level == PASSWORD_LEVEL_GOLD)
     {
         pos = PASSWORD_ITEMS_BYTE;
         bit = 0;
@@ -1785,9 +1787,9 @@ extern Sint32 ClearPasswordMembers[];
 extern Uint16 ClearPasswordKeyItems[];
 extern Uint16 ClearPasswordStackItems[];
 
-// Unused: packs Isaac's party for a password of level mode (PASSWORD_LEVEL) as The Broken Seal's
-// scFileScreenPackPasswordData does, and returns the byte count.
-UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
+// Unused: packs Isaac's party for a password of the given level (PASSWORD_LEVEL) as The Broken
+// Seal's scFileScreenPackPasswordData does, and returns the byte count.
+UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
 {
     Sint32 length;
     Uint32 levelBits;
@@ -1804,7 +1806,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
     Sint32 m;
 
     length = PASSWORD_BRONZE_BYTES;
-    switch (mode)
+    switch (level)
     {
         case PASSWORD_LEVEL_GOLD  : length = PASSWORD_GOLD_BYTES - PASSWORD_CRC_BYTES; break;
         case PASSWORD_LEVEL_SILVER: length = PASSWORD_SILVER_BYTES - PASSWORD_CRC_BYTES; break;
@@ -1892,7 +1894,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
         outputIndex += 8;
     }
     // The largest password also carries inventories, stack counts and coins.
-    if (mode == PASSWORD_LEVEL_GOLD)
+    if (level == PASSWORD_LEVEL_GOLD)
     {
         outputIndex = PASSWORD_ITEMS_BYTE;
         bitOffset   = 0;
@@ -1955,9 +1957,9 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
     // Silver and Gold carry the stats rows. Each packs two party members in
     // PASSWORD_STATS_ROW_BYTES: each one's first word and the top 28 bits of its second, whose low
     // four bits are always 0.
-    if (mode != PASSWORD_LEVEL_BRONZE)
+    if (level != PASSWORD_LEVEL_BRONZE)
     {
-        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (mode != PASSWORD_LEVEL_GOLD);
+        Sint32 statsOffset = PASSWORD_KEY_ITEMS_BYTE + (level != PASSWORD_LEVEL_GOLD);
 
         for (i = 0; i != 2; i++)
         {
@@ -1989,7 +1991,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 mode, Uint8 *out)
     out[5]                   = djinnBits >> 12;
     out[6]                   = djinnBits >> 20;
     out[PASSWORD_FLAGS_BYTE] = flagBits;
-    if (mode != PASSWORD_LEVEL_GOLD)
+    if (level != PASSWORD_LEVEL_GOLD)
         out[PASSWORD_KEY_ITEMS_BYTE] = keyItemBits;
     return length;
 }
@@ -2183,12 +2185,10 @@ Sint16 ClearExtraCodeHeld     = 0;
 #undef TILE_GRID_COLUMNS
 #undef TILE_GRID_ROWS
 #undef TILE_GRID_FIRST_TILE
-#undef WORD
-// The password screen's grid of cell numbers, placed in .rodata after ClearGridTilemap
-// (graphics/clear/tilemap.list.tsv).
+// The symbol each key of the password grid enters, a row of SIDE_COLUMN keys at a time, and 99
+// (PASSWORD_SYMBOL_EMPTY) on a key with none.
 const Uint8 ClearPasswordGrid[] = {
 #if LANGUAGE == LANGUAGE_JAPANESE
-    // 20 cells a row; 99 is an empty cell
     0,  1,  2,  3,  4,  20, 21, 22, 23, 24, 38, 39, 40, 41, 42, 56, 99, 99, 57, 58,
     5,  6,  7,  8,  9,  25, 26, 27, 28, 29, 43, 99, 45, 99, 44, 59, 60, 61, 62, 63,
     10, 11, 12, 13, 14, 30, 31, 32, 33, 34, 46, 47, 48, 49, 50, 99, 99, 99, 99, 99,

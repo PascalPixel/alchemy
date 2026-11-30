@@ -77,7 +77,7 @@ const Uint32 *scGetExits(void)
 }
 
 // The lobby's people, by the rows of ActorPlacements, as The Broken Seal's Battle Arena keeps them
-// where it has the same ones; the party's rows go to their party slots. The fumbling visitor, the
+// where it has the same ones; the party's rows go to their party slots. The practicing visitor, the
 // debug helper, the visitor who wins and loses, the one who tells the Monster Battle rules and the
 // song request taker stand at z 376 to 384, below the hall's south wall and past the camera's box,
 // where the player can neither walk nor see them.
@@ -141,8 +141,8 @@ typedef enum LOBBY_SLOT
     LOBBY_SLOT_SIGNATURE = 0,
     LOBBY_SLOT_ASKED     = 1, // has asked for a battle
     LOBBY_SLOT_IN_CIRCLE = 2, // stands in the circle
-    LOBBY_SLOT_UNUSED    = 3,
-    LOBBY_SLOT_IDLE      = 4,
+    LOBBY_SLOT_UNUSED    = 3, // never published
+    LOBBY_SLOT_IDLE      = 4, // has neither asked nor stepped into the circle
     LOBBY_SLOT_ALONE     = 5  // replaces signature when no partner answers, or in a monster series
 } LOBBY_SLOT;
 
@@ -308,6 +308,7 @@ Sint32                      scLinkLobbyPollPeerReady(void)
         {
             if (++LinkLobbyWaitTicks > LOBBY_PEER_WAIT_TICKS)
             {
+                // Forget the rows of all four consoles a link can join.
                 for (i = 0; i < 4; i++)
                     syWordsClearEntry(LinkPeerSignatures[i], sizeof(SerialTransfer.payload));
                 LinkLobbyWaitTicks = 0;
@@ -421,8 +422,11 @@ Sint32 scLinkLobbyReportLinkDisconnected(void)
 // Ticks, about fifteen seconds, for all four records received.
 #define LOBBY_RECEIVE_TIMEOUT_TICKS 900
 
-// Takes the other player's party records over the link, as The Broken Seal's
-// scBattleArenaReceivePartyRecords does.
+// Takes the other player's party over the link, as The Broken Seal's
+// scBattleArenaReceivePartyRecords does: three member records into the enemy units from
+// FIRST_ENEMY_UNIT, each name headed by "Enemy" (MsgEnemyLabel), then their Djinn recovery table.
+// Returns how many members came, not counting records marked absent, or a negative result when a
+// record fails.
 Sint32 scLinkLobbyReceivePartyRecords(void)
 {
     Uint16 namePrefix[24];
@@ -560,13 +564,15 @@ Sint32 scLinkLobbyCopyPartyOwnerIds(Uint16 *out)
     return count;
 }
 
-// Sends the party's records to the other player, as The Broken Seal's
-// scBattleArenaSendPartyRecords does.
+// Sends the party to the other player, as The Broken Seal's scBattleArenaSendPartyRecords does: the
+// first three members' records, padded to three with absent ones, then the Djinn recovery table
+// with each Djinni's owner renumbered as the partner will hold it. Returns 0, or a negative result
+// when a record fails.
 Sint32 scLinkLobbySendPartyRecords(void)
 {
     Sint32               result;
     Uint16               memberIds[8];
-    Uint8                peerSlots[8];
+    Uint8                peerSlots[PARTY_UNIT_COUNT];
     Sint32               transferResult;
     Uint8               *heap;
     Sint32               memberCount;
@@ -583,7 +589,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
     result      = 0;
     timeout     = LOBBY_SEND_TIMEOUT_TICKS;
     memberCount = scLinkLobbyCopyPartyOwnerIds(memberIds);
-    for (i = 0; i <= 7; i++)
+    for (i = 0; i <= ALLY_MAX; i++)
         peerSlots[i] = 0;
     // Each send waits a tick at a time to finish. Once the timeout has run out, or while the link
     // is not ready, every tick is a try, and past LOBBY_TRANSFER_RETRY_LIMIT tries the exchange
@@ -839,7 +845,8 @@ Sint32 scLinkLobbyEnterBattle(void)
     {
         // The exchange below receives the opponent's party members and Djinn into units
         // FIRST_ENEMY_UNIT on; what those units held is kept here meanwhile.
-        savedUnits = syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, 6 * BATTLE_UNIT_SIZE);
+        savedUnits =
+            syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE);
         syCloseEvent(scLinkLobbyPollPeerReady);
         fdTilesetAnimationResume(BATTLE_ARENA_GATE_ANIMATION);
         sySynch(8);
@@ -911,7 +918,7 @@ Sint32 scLinkLobbyEnterBattle(void)
         // The six units go to the battle's actor sprite slots (ActorSpriteSlots, 32 KB into the
         // map's metatile buffer), which btRun copies into the enemy units when a link battle
         // starts.
-        for (i = 0; i < 6 * BATTLE_UNIT_SIZE; i++)
+        for (i = 0; i < ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE; i++)
             (RamMapMetatileBuffer + 32 * 1024)[i] = savedUnits[i];
         syHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
     }
@@ -1189,11 +1196,11 @@ void scLinkLobbyOpenSanctum(Sint32 actor)
 Bool scLinkLobbyPartyContains(Sint32 owner)
 {
     Sint32 count = gmPartyCountMembers();
-    Sint32 limit = 3;
+    Sint32 limit = LOBBY_UNIT_RECORD_COUNT;
     Sint32 i;
 
     if (!fdScriptGetFlag(FLAG_LINK_BATTLE_ARRANGED))
-        limit = 4;
+        limit = PARTY_BATTLE_SIZE;
     if (count > limit)
         count = limit;
     for (i = 0; i < count; i++)
@@ -1432,9 +1439,9 @@ Sint32 scLinkLobbyExplainPartyOrder(Sint32 actor)
         // "Up to three allies can join you in a Link Mode battle. Your party has eight allies
         // total...", "...So all of you can fight!", or "...There are four in your party, so the
         // rightmost ally will have to pass."
-        if (gmPartyCountMembers() == 8)
+        if (gmPartyCountMembers() == PARTY_UNIT_COUNT)
             msg = (Sint32)MsgLobbyUpToThreeAlliesCan;
-        else if (gmPartyCountMembers() <= 3)
+        else if (gmPartyCountMembers() <= LOBBY_UNIT_RECORD_COUNT)
             msg = (Sint32)MsgLobbyUpToThreeAlliesCanFight;
         else
             msg = (Sint32)MsgLobbyUpToThreeAlliesCanFightInLinked;
@@ -1482,14 +1489,14 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// Saves and reports the link battle's results.
+// Saves the Battle Arena's tallies: "Battle results were saved."
 Sint32 scLinkLobbySaveBattleResults(void)
 {
     mnSaveWriteLinkTallies();
     mnFieldMessageShow(MsgLobbyBattleResultsWereSaved, 1);
 }
 
-// Saves and reports the monster battle's results.
+// Saves the Battle Arena's tallies: "Monster Battle results were saved."
 Sint32 scLinkLobbySaveMonsterBattleResults(void)
 {
     mnSaveWriteLinkTallies();
@@ -1545,7 +1552,7 @@ Sint32 scInit(void)
         name[6]      = 'L';
         name[7]      = 'K';
     }
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < PARTY_UNIT_COUNT; i++)
     {
         fdScriptClearFlag(FLAG_LINK_LOBBY_IN_PARTY_FIRST + i);
         if (scLinkLobbyPartyContains(i))
@@ -1935,7 +1942,7 @@ ACTOR_PLACE ActorPlacements[] = {
                     56, 0, 136, FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_STRONGMAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
                     72, 0, 376, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
-    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, 8,
+    ACTOR_PLACEMENT(SPRITE_YOUNG_MAN_WITH_BROWN_HAIR, CONDITION_ALWAYS, MOVEMENT_TYPE_SQUASH,
                     360, 0, 296, FACING_EAST, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_ISAAC, IF_FLAG_SET(FLAG_IN_PARTY(ACTOR_ISAAC)), MOVEMENT_TYPE_STAND,
                     324, 0, 216, FACING_SOUTHWEST, TALK_FACING_PARTY_AND_BACK, 0),

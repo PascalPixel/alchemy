@@ -42,7 +42,7 @@ Sint32 btFormationAverageLevel(Sint32 formationId)
             continue;
         enemyId = formation->memberIds[memberIndex];
         enemy   = gmEnemyGetDefinitionStub(enemyId + ENEMY_ID_FIRST);
-        if (enemy == 0)
+        if (enemy == NULL)
             continue;
         if (!syGameFlagGet(FLAG_MONSTER_BATTLE_ANY_ENEMY)
             && !syGameFlagGet(ENEMY_DEFEATED_FLAG(enemyId + ENEMY_ID_FIRST)))
@@ -276,7 +276,8 @@ void btUnitStrengthen(Sint32 unitId)
 #define NAME_SUFFIX_MASK_BITS 32
 
 // Gives an enemy its name suffix, which tells it from others of its kind: digits abroad and the
-// alphabet in Japanese. Returns -1 when five kinds are already listed.
+// alphabet in Japanese. The first of a kind goes without one (NAME_SUFFIX_COUNT) until a second
+// arrives. Returns -1 when five kinds are already listed.
 Sint32 btEnemyClaimNameLetter(Sint32 enemyId, Sint32 unused)
 {
     BATTLE_STATE *battle;
@@ -418,7 +419,7 @@ Sint32 btFormationGetRandomMember(Sint32 formationId)
     Sint32    *choiceCursor;
     Uint8     *maximumCount;
     Uint16    *memberId;
-    Sint32     remaining;
+    Sint32     memberIndex;
     Uint32     count;
 
     count = 0;
@@ -430,7 +431,7 @@ Sint32 btFormationGetRandomMember(Sint32 formationId)
     memberId     = formation->memberIds;
     maximumCount = formation->maxCounts;
     choiceCursor = choicesBase;
-    for (remaining = 0; remaining < FORMATION_MEMBERS; remaining++)
+    for (memberIndex = 0; memberIndex < FORMATION_MEMBERS; memberIndex++)
     {
         if (*maximumCount++ != 0)
         {
@@ -622,6 +623,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 btEnemyAdjustLevel(i + FIRST_ENEMY_UNIT, levelAdjustment);
             else if (!syGameFlagGet(FLAG_MONSTER_BATTLE) && syGameFlagGet(FLAG_HARD_LEVEL))
                 btUnitStrengthen(i + FIRST_ENEMY_UNIT);
+            // Poseidon fights behind his force field, but not in the monster battles.
             battle->forceField = 0;
             enemyId            = unit->enemyId;
             switch (enemyId)

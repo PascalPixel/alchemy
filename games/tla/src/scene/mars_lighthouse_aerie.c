@@ -328,7 +328,10 @@ extern Uint16 TeleportCircleColors[];
 extern Uint16 TeleportCircleShimmerColors[];
 extern Uint16 TeleportCircleShimmerSlots[];
 
-void          scPaletteSetColorsFade(Uint16 *slots, Uint16 *colours, Uint16 *a, Uint16 *b);
+void          scPaletteSetColorsFade(Uint16 *slots,
+                                     Uint16 *colours,
+                                     Uint16 *cycleColors,
+                                     Uint16 *cycleSlots);
 void          scMarsLighthouseAerieSpawnBeaconFlames(void);
 
 // The beacon's colours and its fire, burning once the beacon is lit.
@@ -464,7 +467,6 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
         offset = INTtoFIXED(offset / toFIXED(6));
         if (actor != NULL)
         {
-
             sprite = actor->sprite;
             fdActorStartScript(actor, MarsLighthouseAerieBeaconFlameScript);
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
@@ -524,7 +526,7 @@ extern Sint32 MarsLighthouseAerieShebaApproachScript[];
 extern Sint32 MarsLighthouseAeriePiersApproachScript[];
 extern Sint32 MarsLighthouseAerieIvanApproachScript[];
 extern Sint32 MarsLighthouseAerieKradenApproachScript[];
-extern Sint32 MarsLighthouseAerieVoiceFadeScript[];
+extern Sint32 MarsLighthouseAerieWiseOneShrinkScript[];
 extern Sint32 MarsLighthouseAerieDoomDragonRiseScript[];
 extern Sint32 MarsLighthouseAerieLeaderReadyScript[];
 extern Sint32 MarsLighthouseAerieIsaacReadyScript[];
@@ -1122,7 +1124,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     scFieldActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     actor->update = (OBJECT_UPDATE)scMarsLighthouseAerieFlicker;
-    fdActorSetScript(ACTOR_WISE_ONE, MarsLighthouseAerieVoiceFadeScript);
+    fdActorSetScript(ACTOR_WISE_ONE, MarsLighthouseAerieWiseOneShrinkScript);
     fdPaletteFadeApplyTarget(PALETTE_TINT_GRAYSCALE, PALETTES_BG);
     fdPaletteFadeInterpolate(20);
     sySynch(20);
@@ -1846,6 +1848,9 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     scMarsLighthouseAerieStandAside(ACTOR_GARET);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdScriptSetFlag(FLAG_ASKED_FOR_MARS_STAR);
+    // The platform takes its behaviours from the map's spare block: the stairway heads where Kraden
+    // holds Felix back, and the beacon and the ring round it where the voice asks for the Mars
+    // Star.
     fdMapGridCopyMetatileAttributes(39, 40, 18, 16, 23, 10);
     gmPartyRestoreHpPp(1);
     fdPartyRemoveMemberRestored(PIERS);
@@ -1877,15 +1882,15 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
 // An orb circles the beacon's beam as it rises.
 void scOrbUpdateRising(ACTOR *self)
 {
-    ACTOR *centre = fdActorGet(ACTOR_BEAM_BOTTOM);
+    ACTOR *center = fdActorGet(ACTOR_BEAM_BOTTOM);
     Uint16 angle  = self->timer;
     FIXED  sine;
     FIXED  x;
     FIXED  z;
 
-    self->x.fixed  = centre->x.fixed + syCos(angle) * (self->speedLimit + 3);
+    self->x.fixed  = center->x.fixed + syCos(angle) * (self->speedLimit + 3);
     sine           = sySin(angle);
-    z              = centre->z.fixed;
+    z              = center->z.fixed;
     x              = self->x.fixed;
     z             += sine * 2;
     self->z.fixed  = z;
@@ -2036,6 +2041,7 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
             phase                           = syRandom() >> 13;
             actor->sceneCount               = phase;
             actor->update                   = scMarsLighthouseAerieOrbitBeaconFire;
+            // A random spread, which the fire's own at once replaces.
             actor->speedLimit               = sySin(syRandom() * 0xffff >> 20) * 24;
             actor->speedLimit               = FIXEDtoINT(anchor->speedLimit);
             sprite->flags                   = 0;
@@ -2072,8 +2078,6 @@ void scMarsLighthouseAerieHoldStill(Sint32 id)
     fdActorGetById(id)->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
 }
 
-void          scMarsLighthouseAerieStartLookingAround(Sint32 id);
-void          scMarsLighthouseAerieStopLookingAround(Sint32 id);
 extern Sint32 MarsLighthouseAerieBeamNarrowScript[];
 
 // The Mars Star is cast into the beacon: the beam rises, the fire climbs up into it and the beacon
@@ -2363,8 +2367,6 @@ void          scMarsLighthouseAerieLightBeacon(void)
     scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A);
     return;
 }
-
-void scMarsLighthouseAerieSpawnBeaconFlames(void);
 
 // All look up as the beam widens and the Golden Sun begins to rise.
 void scMarsLighthouseAerieWatchGoldenSunRise(void)
@@ -2736,9 +2738,10 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
 
 // Before the beacon is lit, Felix walks away south from the three as they lie dying and reaches the
 // head of the broad stairway down from the beacon's platform on its west half (metatiles (29, 23)
-// and (30, 23), map.txt's copy of them at (45, 53) and (46, 53)). Kraden turns to him: "Do not let
-// your sadness overwhelm you, Felix! Go! Once the beacon has been ignited, you can mourn as much as
-// you need." and Felix walks back up onto the platform, to (480, 348), south-west of them.
+// and (30, 23), whose behaviour scMarsLighthouseAerieUrgeOnToBeacon copies there from the map's
+// spare block at (45, 53) and (46, 53)). Kraden turns to him: "Do not let your sadness overwhelm
+// you, Felix! Go! Once the beacon has been ignited, you can mourn as much as you need." and Felix
+// walks back up onto the platform, to (480, 348), south-west of them.
 void scMarsLighthouseAerieHoldBackFromParents(void)
 {
     fdScriptStart();
@@ -2753,8 +2756,8 @@ void scMarsLighthouseAerieHoldBackFromParents(void)
     fdScriptEnd();
 }
 
-// The same at the head of the stairway's east half (metatiles (33, 23) and (34, 23), map.txt's copy
-// of them at (49, 53) and (50, 53)): Kraden turns to him, "Do not let your sadness overwhelm you,
+// The same at the head of the stairway's east half (metatiles (33, 23) and (34, 23), from the spare
+// block's (49, 53) and (50, 53)): Kraden turns to him, "Do not let your sadness overwhelm you,
 // Felix! Go! Once the beacon has been ignited, you can mourn as much as you need. I will protect
 // you.", and Felix walks back up onto the platform, to (544, 348), south-east of them.
 void scMarsLighthouseAerieHoldBackFromParentsAgain(void)
@@ -2794,8 +2797,8 @@ void scMarsLighthouseAerieOfferToCastMarsStar(void)
     fdScriptEnd();
 }
 
-// Nothing visible happens as Felix steps back from the beacon without casting in the Mars Star; the
-// game lets the voice ask again when he steps up.
+// Felix has stepped back from the beacon without casting in the Mars Star: the voice will ask again
+// when he steps up to it.
 void scMarsLighthouseAerieClearCastOffer(void)
 {
     syGameFlagClear(FLAG_ASKED_FOR_MARS_STAR);
@@ -2814,7 +2817,6 @@ void scMarsLighthouseAerieStartTalkWhileHalted(Sint32 id)
 #endif
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
-
 // In every edition but the Japanese: the talk over, Halt's hold on its speaker ends, and with it
 // the halting speech.
 void scMarsLighthouseAerieEndTalkWhileHalted(Sint32 id)
@@ -2830,7 +2832,6 @@ void scMarsLighthouseAerieEndTalkWhileHalted(Sint32 id)
         scFieldActorSetSpriteColor(fdActorGet(held), SPRITE_COLOR_NORMAL);
     }
 }
-
 #endif
 
 // Felix talks to Ivan, who stands by the three: "Felix, I understand your loss..." In every edition
@@ -2910,17 +2911,16 @@ void scMarsLighthouseAerieTalkToJennasFather(void)
 }
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
-
 // In every edition but the Japanese: Halt on one of the three holds the speaker beside them.
 void scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker)
 {
-    ACTOR              *found = fdActorGet(spot);
+    ACTOR              *talkSpot = fdActorGet(spot);
     ACTOR              *actor;
     ACTOR              *target;
     MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
     party->pausedColorMode    = 0;
-    actor                     = found;
+    actor                     = talkSpot;
     party->haltedActor        = speaker;
     target                    = fdActorGet(speaker);
     target->update            = actor->update;
@@ -2929,7 +2929,6 @@ void scMarsLighthouseAerieHaltSpeaker(Sint32 spot, Sint32 speaker)
 #endif
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
-
 // In every edition but the Japanese: Ivan is held where he stands while he talks.
 void scMarsLighthouseAerieHaltIvan(void)
 {
@@ -3003,7 +3002,6 @@ void scMarsLighthouseAerieUpdateRisingRings(ACTOR *actor)
         {
             if (state->heights[i] < RING_CLIMB)
             {
-
                 SET_POSITION(&pos,
                              actor->x.fixed,
                              actor->y.fixed + toFIXED(state->heights[i]),
@@ -3188,7 +3186,7 @@ Sint32 MarsLighthouseAerieKradenApproachScript[] = {
     SC_END,
 };
 
-Sint32 MarsLighthouseAerieVoiceFadeScript[] = {
+Sint32 MarsLighthouseAerieWiseOneShrinkScript[] = {
     SC_ADD(SW_SCALE_X, -toFIXED(1) / 64),
     SC_ADD(SW_SCALE_Y, -toFIXED(1) / 64),
     SC_WAIT(1),
@@ -3372,14 +3370,15 @@ Sint32 MarsLighthouseAerieBeamWidenScript[] = {
     SC_WAIT(1),
     SC_LOOP(32, SC_TOP),
     SC_END,
-    SC_ADD(SW_SCALE_X, -896),
+    // Unused: past its end, a narrowing like MarsLighthouseAerieBeamNarrowScript's.
+    SC_ADD(SW_SCALE_X, -(toFIXED(7) / 512)),
     SC_WAIT(1),
     SC_LOOP(140, SC_TOP),
     SC_END,
 };
 
 Sint32 MarsLighthouseAerieBeamNarrowScript[] = {
-    SC_ADD(SW_SCALE_X, -896),
+    SC_ADD(SW_SCALE_X, -(toFIXED(7) / 512)),
     SC_WAIT(1),
     SC_LOOP(160, SC_TOP),
     SC_END,

@@ -65,6 +65,19 @@ typedef enum FIELD_SHORTCUT_KIND
 // The world map camera turns toward the pad's yaw by at most about 2.8 degrees a tick.
 #define WORLD_MAP_YAW_STEP_MAX       (TRIG_TURN / 128)
 
+// Turns a blocked actor toward angle, the heading the pad asks for, by at most
+// FIELD_BLOCKED_TURN_MAX.
+static inline void fdTurnToward(ACTOR *actor, Uint16 angle)
+{
+    Sint16 delta = angle - actor->facing;
+
+    if (delta > FIELD_BLOCKED_TURN_MAX)
+        delta = FIELD_BLOCKED_TURN_MAX;
+    if (delta < -FIELD_BLOCKED_TURN_MAX)
+        delta = -FIELD_BLOCKED_TURN_MAX;
+    actor->facing += delta;
+}
+
 // SC_WALK (LEADER_MOVEMENT_WALKING): the leader's control at one pace, a pixel a tick whatever the
 // keys. Unused: nothing sets LEADER_MOVEMENT_WALKING. It is SC_PLAYER (fdActorUpdatePlayerControl)
 // without the run, the wading, the footprints or the steered velocity, a script command of its own,
@@ -106,7 +119,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
     if (angle == WORLD_MAP_KEY_HEADING_NONE)
     {
         collision |= PLAYER_STEP_STOPPED;
-        goto counted;
+        goto record_step;
     }
     // DEAD: collision is already 0 here; the ROM keeps its clearing.
     collision = 0;
@@ -140,7 +153,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
         {
             // DEAD: collision is already 0 here; the ROM keeps its clearing.
             collision = 0;
-            goto counted;
+            goto record_step;
         }
     }
     if (DebugMode != 0 && (PerWork.data & KEY_L))
@@ -148,13 +161,13 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
         // DEAD: collision is already 0 here; the ROM keeps its clearing, which cross-jumping shares
         // with clear's.
         collision = 0;
-        goto counted;
+        goto record_step;
     }
     if (!fdMapGridCheckCollision(actor, &pos)
         && SIDE_PROBES_CLEAR(fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, angle, &testPos))
     {
         heading = angle;
-        goto push_objects;
+        goto push_actors;
     }
     headingsToTry[headingCount++] = angle + FIELD_PROBE_ANGLE;
     headingsToTry[headingCount++] = angle - FIELD_PROBE_ANGLE;
@@ -168,7 +181,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
         if (PROBE_CLEAR(fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &pos)
             && SIDE_PROBES_CLEAR(
                 fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &testPos))
-            goto push_objects;
+            goto push_actors;
     }
 
     goto blocked;
@@ -176,13 +189,13 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
 clear:
     // DEAD: collision is already 0 here; the ROM keeps its clearing.
     collision = 0;
-    goto counted;
+    goto record_step;
 
 blocked:
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     collision |= PLAYER_STEP_BLOCKED_BY_MAP;
 
-push_objects:
+push_actors:
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     syVectorAddPolarOffset(toFIXED(FIELD_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
@@ -244,7 +257,7 @@ push_objects:
         actor->acceleration = toFIXED(1) / 8;
     }
 
-counted:
+record_step:
     state = RamHeapSlots->fieldState;
     if (state != NULL)
     {
@@ -259,12 +272,12 @@ counted:
     }
     else if (collision != 0)
     {
-        Sint32 action;
+        Sint32 animation;
 
-        action = ANIM_LEADER_LOOK_AROUND;
+        animation = ANIM_LEADER_LOOK_AROUND;
         if (gmUnitGet(MainRoutineStateWork.leaderActorId)->hp == 0)
-            action = ANIM_LEADER_LEAN_BACK;
-        fdActorSelectAnimation(actor, action);
+            animation = ANIM_LEADER_LEAN_BACK;
+        fdActorSelectAnimation(actor, animation);
     }
     else
     {
@@ -277,16 +290,7 @@ counted:
         actor->targetY = ACTOR_NO_TARGET;
         actor->targetZ = ACTOR_NO_TARGET;
         if (collision & PLAYER_STEP_BLOCKED)
-        {
-            Sint32 difference;
-
-            difference = (Sint16)(angle - actor->facing);
-            if (difference > FIELD_BLOCKED_TURN_MAX)
-                difference = FIELD_BLOCKED_TURN_MAX;
-            if (difference < -FIELD_BLOCKED_TURN_MAX)
-                difference = -FIELD_BLOCKED_TURN_MAX;
-            actor->facing += difference;
-        }
+            fdTurnToward(actor, angle);
         actor->timer     = 0;
         actor->userValue = FOOTPRINT_BOTH_FEET;
     }
@@ -407,10 +411,10 @@ Sint32 fdCheckSpheresOverlap(FIXED *posA, Sint32 radiusA, FIXED *posB, Sint32 ra
 }
 
 // A splash at the feet of an actor wading through water (MAP_METATILE_WATER): SPRITE_WADING_SPLASH
-// started on its splash script, its sound every other step; mode is the map's kind of wading
+// started on its splash script, its sound every other step; wading is the map's kind of wading
 // (GROUND_EFFECTS_WADING). In Taopo Swamp's mud the splash is drawn in the mud's colour, at half
 // speed.
-void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 mode)
+void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 wading)
 {
     ACTOR          *created;
     SPR_LAYER_VIEW *sprite;
@@ -432,7 +436,7 @@ void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 mode)
             fdSpriteStartAnimation((SPR *)child, WADING_SPLASH_ANIMATION);
             child->flags = 0;
             child->layer = sprite->layer;
-            if (mode == MAP_WADING_MUD)
+            if (wading == MAP_WADING_MUD)
             {
                 fdSpriteSetAnimationColorModes((SPR *)child, SPRITE_COLOR_FILL);
                 fdSpriteSetAnimationSpeed((SPR *)child, ANIM_STEP_NORMAL / 2);
@@ -489,7 +493,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
     if ((Uint16)angle == WORLD_MAP_KEY_HEADING_NONE)
     {
         collision |= PLAYER_STEP_STOPPED;
-        goto counted;
+        goto record_step;
     }
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -540,21 +544,21 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         {
             collision = 0;
             heading   = angle;
-            goto push_objects;
+            goto push_actors;
         }
     }
     if (DebugMode != 0 && (PerWork.data & KEY_L))
     {
         collision = 0;
         heading   = angle;
-        goto counted;
+        goto record_step;
     }
     if (!fdMapGridCheckCollision(actor, &pos)
         && SIDE_PROBES_CLEAR(
             fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)angle, &testPos))
     {
         heading = angle;
-        goto push_objects;
+        goto push_actors;
     }
     direction                     = angle;
     headingCount                  = 0;
@@ -570,17 +574,17 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         if (PROBE_CLEAR(fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &pos)
             && SIDE_PROBES_CLEAR(
                 fdMapGridCheckCollision, actor, FIELD_PROBE_RADIUS, (Uint16)heading, &testPos))
-            goto push_objects;
+            goto push_actors;
     }
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     collision |= PLAYER_STEP_BLOCKED_BY_MAP;
-    goto push_objects;
+    goto push_actors;
 
 clear:
     collision = 0;
     heading   = angle;
 
-push_objects:
+push_actors:
     // Push the movable actors just ahead a quarter pixel further, when they have room; any other
     // solid actor there blocks the step.
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -643,7 +647,7 @@ push_objects:
         actor->acceleration = toFIXED(1) / 8;
     }
 
-counted:
+record_step:
     if (state != NULL)
     {
         if (collision & PLAYER_STEP_BLOCKED)
@@ -658,12 +662,12 @@ counted:
     }
     else if (collision != 0)
     {
-        Sint32 action;
+        Sint32 animation;
 
-        action = ANIM_LEADER_LOOK_AROUND;
+        animation = ANIM_LEADER_LOOK_AROUND;
         if (gmUnitGet(MainRoutineStateWork.leaderActorId)->hp == 0)
-            action = ANIM_LEADER_LEAN_BACK;
-        fdActorSelectAnimation(actor, action);
+            animation = ANIM_LEADER_LEAN_BACK;
+        fdActorSelectAnimation(actor, animation);
     }
     else
     {
@@ -678,16 +682,7 @@ counted:
         actor->velocityX = 0;
         actor->velocityZ = 0;
         if (collision & PLAYER_STEP_BLOCKED)
-        {
-            Sint32 difference;
-
-            difference = (Sint16)((Uint16)angle - actor->facing);
-            if (difference > FIELD_BLOCKED_TURN_MAX)
-                difference = FIELD_BLOCKED_TURN_MAX;
-            if (difference < -FIELD_BLOCKED_TURN_MAX)
-                difference = -FIELD_BLOCKED_TURN_MAX;
-            actor->facing += difference;
-        }
+            fdTurnToward(actor, angle);
         actor->timer     = 0;
         actor->userValue = FOOTPRINT_BOTH_FEET;
     }
@@ -705,8 +700,8 @@ counted:
             actor->timer--;
     }
 
-    // Ground that wades: hide the lower half of the sprite while on it, and leave the wading effect
-    // as the leader moves.
+    // On a map with water to wade, the leader's bottom 4 rows are shaded and his shadow dropped
+    // while he stands in it, unless he is sinking in mud, and he splashes as he moves.
     if (map->groundEffects & GROUND_EFFECTS_WADING_MASK)
     {
         MAP_METATILE *metatiles;

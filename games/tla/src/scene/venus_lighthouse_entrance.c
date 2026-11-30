@@ -4,8 +4,7 @@
 // - Two birds land below the door (scVenusLighthouseEntranceBirdsLand) and fly off as the party
 //   walks past (scVenusLighthouseEntranceBirdsFlyOff).
 // - Tolbi's soldiers and the workmen of Lalivero close in. Alex arrives, sends Jenna and Kraden
-// west
-//   to Idejima, throws two soldiers skyward on columns of water and drives the rest off
+//   west to Idejima, throws two soldiers skyward on columns of water and drives the rest off
 //   (scVenusLighthouseEntranceSoldiersAmbushParty).
 // - On the road west a Ruffian left to wait for backup fights the two
 //   (scVenusLighthouseEntranceRuffianWaitsForBackup). A lost battle in the prologue wakes them by
@@ -125,6 +124,9 @@ enum
 {
     // Shaking his head quickly, over and over, as he grumbles at being left to wait.
     ANIM_RUFFIAN_FRET           = 5,
+    // As he begs to be let go: past the last of ruffian.tsv (6), so he holds still in his standing
+    // picture.
+    ANIM_RUFFIAN_BEG            = 12,
     // The walk at twice the pace.
     ANIM_WORKMAN_RUN            = 10,
     // A person's head shake, fast and eight times over, as he picks himself up dazed.
@@ -174,7 +176,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // metatiles below the door, (21, 15) to (25, 15), span from side to side; stepping there starts the
 // ambush, after which they are gone. Walking Jenna down either side stair from the lighthouse door
 // reaches the plaza without starting it, and the bushes stop her there.
-void scVenusLighthouseEntranceBlastActorWithPsynergy(void *soldierId)
+void scVenusLighthouseEntranceBlastActorWithPsynergy(Sint32 soldierId)
 {
     fdStartColorTransition(8, RGB(4, 4, 16));
     fdBattleEffectStartArcEffect();
@@ -187,7 +189,8 @@ void scVenusLighthouseEntranceBlastActorWithPsynergy(void *soldierId)
     fdStartPaletteTransition(8);
 }
 
-// A running soldier's update: it kicks up dust where it is, with a scuff every eighth tick.
+// The update of a soldier or workman running off: dust kicks up at his feet, with a scuff every
+// eighth tick.
 void scVenusLighthouseEntranceKickUpDust(ACTOR *actor)
 {
     scVenusLighthouseEntranceEmitDust(actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -267,7 +270,7 @@ Sint32 scInit(void)
     {
         MainRoutineStateWork.returnEntrance = ENTRANCE_LIGHTHOUSE_DOOR;
         MainRoutineStateWork.entrance       = ENTRANCE_LIGHTHOUSE_DOOR;
-        gmPartyRestoreHpPp(1);
+        gmPartyRestoreHpPp(TRUE);
         scVenusLighthouseEntranceWakeUp();
     }
     if (MainRoutineStateWork.entrance == ENTRANCE_AFTER_RUFFIAN_BATTLE)
@@ -277,9 +280,9 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.entrance == ENTRANCE_JENNA_TAKES_OVER)
     {
         MainRoutineStateWork.leaderActorId = ACTOR_JENNA;
-        gmPartyRemoveMember(ACTOR_FELIX);
-        gmPartyRemoveMember(ACTOR_SHEBA);
-        gmPartyRemoveMember(ACTOR_PIERS);
+        gmPartyRemoveMember(FELIX);
+        gmPartyRemoveMember(SHEBA);
+        gmPartyRemoveMember(PIERS);
         fdScriptSetDestination(SCENE_VENUS_LIGHTHOUSE_ENTRANCE, ENTRANCE_LIGHTHOUSE_DOOR);
     }
     if (!fdScriptGetFlag(FLAG_VENUS_LIGHTHOUSE_RUFFIAN_BEATEN))
@@ -1077,9 +1080,8 @@ void scVenusLighthouseEntranceRuffianWaitsForBackup(void)
     scFieldActorJump(ACTOR_WAITING_RUFFIAN, 6, 35);
     fdActorFaceDirection(ACTOR_WAITING_RUFFIAN, FACING_NORTH_NORTHWEST, 0);
     scFieldScriptWait(20);
-    // He begs with his back turned. Animation 12 is past the last of ruffian.tsv (6): he holds
-    // still in his standing picture.
-    fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, 12);
+    // He begs with his back turned.
+    fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, ANIM_RUFFIAN_BEG);
     // "Yaaah! P-P-Please! Just let me go, and... Hey!"
     scFieldScriptShowMessageThenWait(ACTOR_WAITING_RUFFIAN, 0, 0);
     fdActorSetAnimation(ACTOR_WAITING_RUFFIAN, ANIM_STAND);
@@ -1177,7 +1179,7 @@ void scVenusLighthouseEntranceWakeUp(void)
     scFieldScriptWait(30);
     fdActorSetPos(ACTOR_JENNA, 376, 164);
     fdActorSetSpriteRotationById(ACTOR_JENNA, 0);
-    fdActorSetSpriteFlags(fdActorGet(ACTOR_JENNA), 1);
+    fdActorSetSpriteFlags(fdActorGet(ACTOR_JENNA), SPRITE_FLAG_SHADOW);
     scFieldActorJump(ACTOR_JENNA, 6, 50);
     fdActorSetAnimationAndWait(ACTOR_JENNA, ANIM_SHAKE_HEAD);
     scFieldScriptWait(20);
@@ -1259,14 +1261,33 @@ void scVenusLighthouseEntranceWakeUp(void)
     fdScriptEnd();
 }
 
-// The blast column's stage once it has burnt out.
-#define BLAST_FINISHED      999
+// The column of water's stages, each run by scVenusLighthouseEntranceUpdateBlastColumn for the
+// ticks it takes.
+typedef enum BLAST_STAGE
+{
+    BLAST_START,
+    // It rises under the soldier, 4 pixels a tick.
+    BLAST_RISE,
+    // It holds him up for a second and a half.
+    BLAST_HOLD,
+    // It shoots up and hurls him off the top of the screen.
+    BLAST_HURL,
+    // Out of sight, he is taken off the stage.
+    BLAST_SOLDIER_GONE,
+    BLAST_SINK,
+    // The puddle dries away, with the sound of a fall.
+    BLAST_PUDDLE_DRIES,
+    // A clatter, and the ground shakes for half a second.
+    BLAST_GROUND_SHAKES,
+    // All over: scVenusLighthouseEntranceBlastActorSkyward waits for this.
+    BLAST_FINISHED = 999
+} BLAST_STAGE;
 
-// The blast column: its pieces, 16 pixels each, and its 16x16 pictures in 256 colours, four ticks
-// for its top and then four for the column below.
-#define BLAST_COLUMN_PIECES 16
-#define BLAST_COLUMN_TICKS  4
-#define BLAST_PICTURE_TILES SPRITE_TILES_8BPP(16, 16)
+// The column: its pieces, 16 pixels each, and its 16x16 pictures in 256 colours, four for its top
+// and then four for the column below, each shown for four ticks in turn.
+#define BLAST_COLUMN_PIECES      16
+#define BLAST_ANIMATION_PICTURES 4
+#define BLAST_PICTURE_TILES      SPRITE_TILES_8BPP(16, 16)
 
 // The rising column's state, kept in RamHeapSlots' menu runtime while it plays: its pictures, its
 // pieces of water, the soldier it lifts and the puddle left under him.
@@ -1282,7 +1303,7 @@ typedef struct BLAST_COLUMN_STATE
     FIXED       x;
     FIXED       y;
     FIXED       z;
-    // BLAST_FINISHED once the column has burnt out.
+    // A BLAST_STAGE.
     Sint16      stage;
     // Ticks into the stage.
     Sint16      timer;
@@ -1299,25 +1320,25 @@ typedef struct BLAST_COLUMN_STATE
 void scVenusLighthouseEntranceUpdateBlastColumn(void)
 {
     BLAST_COLUMN_STATE *blastColumnState = RamHeapSlots->menuState;
-    ACTOR              *actor            = blastColumnState->soldier;
+    ACTOR              *soldier          = blastColumnState->soldier;
     ACTOR              *puddle           = blastColumnState->puddle;
     Sint32              i, y;
     FIXED               scale;
-    Sint32              frameStep;
+    Sint32              picture;
     Sint32              mask;
     SPARK_STATE        *state;
     EFFECT_SPR         *sprite;
 
     switch (blastColumnState->stage)
     {
-        case 0: // the first tick
+        case BLAST_START:
             if (blastColumnState->timer == 0)
             {
                 blastColumnState->stage++;
                 blastColumnState->timer = -1;
             }
             break;
-        case 1: // the column rises under the soldier, 4 pixels a tick
+        case BLAST_RISE:
             blastColumnState->height += 4;
             if (blastColumnState->height > 31)
             {
@@ -1325,18 +1346,18 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
                 blastColumnState->timer = -1;
             }
             break;
-        case 2: // it holds him up for a second and a half
+        case BLAST_HOLD:
             if (blastColumnState->timer == 90)
             {
                 blastColumnState->stage++;
                 blastColumnState->timer = -1;
             }
             break;
-        case 3: // it shoots up and hurls him off the top of the screen
+        case BLAST_HURL:
             if (blastColumnState->timer == 0)
             {
-                actor->motionFlags         = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                actor->velocityY           = toFIXED(24);
+                soldier->motionFlags       = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
+                soldier->velocityY         = toFIXED(24);
                 blastColumnState->carrying = 0;
                 sySoundPlay(SE_HEAVY_IMPACT);
             }
@@ -1347,14 +1368,14 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
                 blastColumnState->timer = -1;
             }
             break;
-        case 4:
-        { // out of sight, he is taken off the stage
+        case BLAST_SOLDIER_GONE:
+        {
             Sint16 *timer = &blastColumnState->timer;
 
             if (blastColumnState->timer == 10)
             {
-                actor->z.fixed = 0;
-                actor->x.fixed = 0;
+                soldier->z.fixed = 0;
+                soldier->x.fixed = 0;
             }
             if (*timer == 30)
             {
@@ -1363,7 +1384,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             }
             break;
         }
-        case 5: // the column sinks
+        case BLAST_SINK:
             blastColumnState->height -= 8;
             if (blastColumnState->height <= 0)
             {
@@ -1371,8 +1392,8 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
                 blastColumnState->timer = -1;
             }
             break;
-        case 6:
-        { // the puddle dries away, with the sound of a fall
+        case BLAST_PUDDLE_DRIES:
+        {
             Sint16 *timer;
 
             scale = puddle->scaleX;
@@ -1397,8 +1418,8 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             }
             break;
         }
-        case 7:
-        { // a clatter, and the ground shakes for half a second
+        case BLAST_GROUND_SHAKES:
+        {
             Sint16 *timer = &blastColumnState->timer;
 
             if (blastColumnState->timer == 0)
@@ -1418,7 +1439,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             break;
         }
     }
-    actor->facing += TRIG_TURN / 16;
+    soldier->facing += TRIG_TURN / 16;
     if (blastColumnState->height > 0)
     {
         for (i = 0, y  = 0; i < BLAST_COLUMN_PIECES && y < blastColumnState->height - 8;
@@ -1430,10 +1451,10 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             state->z = blastColumnState->z;
             sprite   = &blastColumnState->sprites[i];
             state->frame++;
-            frameStep = state->frame >> 2;
-            mask      = 3;
+            picture = state->frame >> 2;
+            mask    = BLAST_ANIMATION_PICTURES - 1;
             sprite->oam.index =
-                blastColumnState->columnTile + (frameStep & mask) * BLAST_PICTURE_TILES;
+                blastColumnState->columnTile + (picture & mask) * BLAST_PICTURE_TILES;
             fdEffectSpriteDrawAtWorldPos(sprite, &state->x);
         }
         if (i < BLAST_COLUMN_PIECES)
@@ -1447,10 +1468,11 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
                 syMathMulFX(-toFIXED(2), sySin(state->frame * (TRIG_TURN / 16))) - toFIXED(2);
             sprite = &blastColumnState->sprites[i];
             sprite->oam.index =
-                blastColumnState->topTile + ((state->frame >> 2) & 3) * BLAST_PICTURE_TILES;
+                blastColumnState->topTile
+                + ((state->frame >> 2) & (BLAST_ANIMATION_PICTURES - 1)) * BLAST_PICTURE_TILES;
             fdEffectSpriteDrawAtWorldPos(sprite, &state->x);
             if (blastColumnState->carrying != 0)
-                actor->y.fixed = state->y;
+                soldier->y.fixed = state->y;
         }
     }
     blastColumnState->timer++;
@@ -1478,7 +1500,7 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
     resource                     = syVRAMCacheFindFreeEntry();
     tile                         = mnVRAMLoad(resource, 2048, blastColumnState);
     blastColumnState->topTile    = tile;
-    blastColumnState->columnTile = tile + BLAST_COLUMN_TICKS * BLAST_PICTURE_TILES;
+    blastColumnState->columnTile = tile + BLAST_ANIMATION_PICTURES * BLAST_PICTURE_TILES;
     state                        = blastColumnState->states;
     sprite                       = blastColumnState->sprites;
     for (i = BLAST_COLUMN_PIECES - 1; i >= 0;)
@@ -1502,7 +1524,7 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
     ((SPR *)actor->sprite)->rotation  = DEGtoANG(90);
     actor->x.fixed                   += -toFIXED(12);
     actor->motionFlags                = 0;
-    blastColumnState->stage           = 0;
+    blastColumnState->stage           = BLAST_START;
     blastColumnState->timer           = 0;
     blastColumnState->height          = 0;
     blastColumnState->carrying        = 1;
@@ -1540,7 +1562,7 @@ void scVenusLighthouseEntranceUpdateDust(void)
 }
 
 // Starts the next dust puff at a random place near the given point, rising and drifting outwards.
-void scVenusLighthouseEntranceEmitDust(ACTOR *src, Sint32 x, Sint32 y, Sint32 z)
+void scVenusLighthouseEntranceEmitDust(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
 {
     DUST_PUFF_STATE *dustPuffState = RamHeapSlots->menuState;
     Sint32           angle         = syRandom();
@@ -1548,8 +1570,8 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *src, Sint32 x, Sint32 y, Sint32 z)
     EFFECT_SPR      *sprite        = &dustPuffState->sprites[*next];
     SPARK_STATE     *state         = &dustPuffState->states[*next];
 
-    sprite->oam.priority           = fdActorGetSpritePriority(src);
-    sprite->depth                  = fdActorGetSpriteDepth(src);
+    sprite->oam.priority           = fdActorGetSpritePriority(actor);
+    sprite->depth                  = fdActorGetSpriteDepth(actor);
     state->frame                   = 0;
     state->x                       = x;
     state->y                       = y;

@@ -335,8 +335,13 @@ typedef enum SINKING_PILLAR_ANIMATION
 
 // The lift in the room of six jellies, its 3 by 3 metatiles at (50, 64) drawn lowered from spare
 // metatiles at (68, 68) or raised from (72, 68).
-#define scLemurianShipDrawLiftLowered() fdMapGridCopyMetatilesTo(68, 68, 50, 64, 3, 3)
-#define scLemurianShipDrawLiftRaised()  fdMapGridCopyMetatilesTo(72, 68, 50, 64, 3, 3)
+#define scLemurianShipDrawLiftLowered()   fdMapGridCopyMetatilesTo(68, 68, 50, 64, 3, 3)
+#define scLemurianShipDrawLiftRaised()    fdMapGridCopyMetatilesTo(72, 68, 50, 64, 3, 3)
+
+// The arched doorway at the top of the room of two pillars, its 3 by 2 metatiles at (31, 64) drawn
+// open from spare metatiles at (4, 124) or closed from (7, 124).
+#define scLemurianShipDrawDoorwayOpen()   fdMapGridCopyMetatilesTo(4, 124, 31, 64, 3, 2)
+#define scLemurianShipDrawDoorwayClosed() fdMapGridCopyMetatilesTo(7, 124, 31, 64, 3, 2)
 
 void               scLemurianShipLeapIntoHydra(Sint32 id);
 void               scLemurianShipCheckPillarsOnDropTiles(void);
@@ -502,9 +507,10 @@ void scLemurianShipOpenLowerDoor(void)
     syImportScriptSetExitRequest(state->stepCue);
 }
 
-// Once both pillars have sunk, Felix walks north into the arched doorway at the top of the room of
-// two pillars, metatile (32, 6), and shrinks away into the passage as the screen closes. Before
-// that, walking into it does nothing.
+// Once both pillars have sunk, Felix walks north into an arched doorway of the lower deck and
+// shrinks away into the passage as the screen closes: the one at the top of the room of two
+// pillars, metatile (32, 6), or the corridor's doorway into the engine room. Before the pillars
+// sink, walking into the first does nothing.
 void scLemurianShipWalkIntoPassage(void)
 {
     if (fdScriptGetFlag(FLAG_PILLAR_WAY_OPEN))
@@ -1014,7 +1020,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdScriptPlaySound(SE_THUMP);
-        fdMapGridCopyMetatilesTo(4, 124, 31, 64, 3, 2);
+        scLemurianShipDrawDoorwayOpen();
         fdScriptWait(20);
         fdScriptSetFlag(FLAG_PILLAR_WAY_OPEN);
         fdScriptEnd();
@@ -1096,7 +1102,7 @@ void scLemurianShipShowLeftPillarPuddle(void)
         fdMapGridCopyMetatileTilesIndicesRect(4, 123, column, 69, 1, 1);                           \
         fdMapGridCopyMetatileAttributes(36, 0, 1, 1, column, 9);                                   \
         sySoundPlay(SE_THUMP);                                                                     \
-        fdMapGridCopyMetatilesTo(7, 124, 31, 64, 3, 2);                                            \
+        scLemurianShipDrawDoorwayClosed();                                                         \
         syGameFlagClear(FLAG_PILLAR_WAY_OPEN);                                                     \
         fdScriptWait(20);                                                                          \
         fdScriptEnd();                                                                             \
@@ -1541,6 +1547,8 @@ Sint32 scInit(void)
     return 0;
 }
 
+// Back from a battle below deck: a jelly whose battle was won (its one enemy defeated) is marked
+// beaten and melts into its puddle as the room appears. Every jelly's battle flag is cleared.
 Sint32 scPrepareMap(void)
 {
     Uint32 i;
@@ -2038,7 +2046,7 @@ void scLemurianShipSetUpPillarRoom(void)
     fdActorPlaceBlocks(LemurianShipPillars);
     if (fdScriptGetFlag(FLAG_PILLAR_WAY_OPEN))
     {
-        fdMapGridCopyMetatilesTo(4, 124, 31, 64, 3, 2);
+        scLemurianShipDrawDoorwayOpen();
         fdScriptSetFlag(FLAG_RIGHT_PILLAR_SUNK);
         fdScriptSetFlag(FLAG_LEFT_PILLAR_SUNK);
     }
@@ -2166,7 +2174,8 @@ Uint32 LemurianShipKradenStepsUp[] = {
     SC_WAIT(10), SC_END,
 };
 
-// The crate Move and a push take up, by actor id.
+// The tall crate Move and a push take up, by actor id: the first placed actor of each room that
+// has one.
 Sint16 LemurianShipCrate[] = {
     ACTOR_FIRST_PLACED, -1,
 };
@@ -2582,7 +2591,9 @@ LEMURIAN_SHIP_WARP LemurianShipDoors[CABIN_DOOR_COUNT] = {
 };
 
 // The lower deck's doors, by the step cue that opens each, then the hold's two doors while it is
-// flooded, which scLemurianShipOpenLowerDoor finds by the dry hold's.
+// flooded, which scLemurianShipOpenLowerDoor finds by the dry hold's. Only the hold's cues open a
+// door of this table: the pillar room's and the corridor's rows are never matched, as their arched
+// doorways are walked through by scLemurianShipWalkIntoPassage.
 LEMURIAN_SHIP_WARP LemurianShipLowerDoors[LOWER_DOOR_COUNT + 2] = {
     {LEMURIAN_SHIP_AQUA_HYDRA_TO_LEMURIAN_SHIP_CABINS_NORTHWEST_A, (Sint32)LemurianShipDoorOpening,
      4, 2},

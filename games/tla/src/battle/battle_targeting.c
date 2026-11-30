@@ -1,5 +1,6 @@
-// Picking a unit on one side: a random living target, or the living unit with the highest Attack.
-// Part of battle.c.
+// How an enemy, or a confused unit, picks whom to aim at: a random living target, the strongest
+// ally, or one its ability would affect, the enemies with a strategy favouring those with the most
+// HP. Part of battle.c.
 
 // Picks a random living target on one side: the party (PLACE_PARTY | slot) when party is set,
 // otherwise the enemies (PLACE_ENEMY | slot); 0 when none lives.
@@ -137,7 +138,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
 
 // How worthwhile an enemy's ability is against unit, 0 for pointless: a stat change that can still
 // move, a cure or heal it needs, a status it lacks, a downed unit to revive.
-#define CHECK_EFFECT_TARGET(unit, action, applies, kindIndex)                                      \
+#define CHECK_EFFECT_TARGET(unit, action, applies, formula)                                        \
     {                                                                                              \
         (applies) = 0;                                                                             \
         switch ((action)->effect)                                                                  \
@@ -207,7 +208,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
                     (applies) = 1;                                                                 \
                 break;                                                                             \
             case ABILITY_EFFECT_VENOM:                                                             \
-                if ((unit)->poison <= 1)                                                           \
+                if ((unit)->poison <= POISON_NORMAL)                                               \
                     (applies) = 1;                                                                 \
                 break;                                                                             \
             case ABILITY_EFFECT_STUN:                                                              \
@@ -232,7 +233,7 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
                 break;                                                                             \
             case ABILITY_EFFECT_TOTAL_DEFENSE:                                                     \
             case ABILITY_EFFECT_GUARD_AURA:                                                        \
-                if ((unit)->defendLevel <= 1)                                                      \
+                if ((unit)->defendLevel <= DEFEND_NORMAL)                                          \
                     (applies) = 1;                                                                 \
                 break;                                                                             \
             case ABILITY_EFFECT_NONE:                                                              \
@@ -244,50 +245,51 @@ Sint32 btUnitFindStrongestAlly(Uint32 unitId)
             (applies) = 0;                                                                         \
         if ((applies) == 0)                                                                        \
         {                                                                                          \
-            (kindIndex) = ((action)->flags & ABILITY_FORMULA_MASK) - 1;                            \
-            switch (kindIndex)                                                                     \
+            (formula) = (action)->flags & ABILITY_FORMULA_MASK;                                    \
+            switch (formula)                                                                       \
             {                                                                                      \
-                case ABILITY_FORMULA_ATTACK - 1:                                                   \
-                case ABILITY_FORMULA_ATTACK_MULTIPLIED - 1:                                        \
+                case ABILITY_FORMULA_ATTACK:                                                       \
+                case ABILITY_FORMULA_ATTACK_MULTIPLIED:                                            \
                     if ((unit)->hp != 0)                                                           \
                         (applies)++;                                                               \
                     break;                                                                         \
-                case ABILITY_FORMULA_DAMAGE - 1:                                                   \
-                case ABILITY_FORMULA_ENEMY_DAMAGE - 1:                                             \
-                case ABILITY_FORMULA_SUMMON - 1:                                                   \
+                case ABILITY_FORMULA_DAMAGE:                                                       \
+                case ABILITY_FORMULA_ENEMY_DAMAGE:                                                 \
+                case ABILITY_FORMULA_SUMMON:                                                       \
                     if ((action)->power != 0 && (unit)->hp != 0)                                   \
                         (applies)++;                                                               \
                     break;                                                                         \
-                case ABILITY_FORMULA_PP_DAMAGE - 1:                                                \
+                case ABILITY_FORMULA_PP_DAMAGE:                                                    \
                     if ((unit)->pp != 0)                                                           \
                         (applies)++;                                                               \
                     break;                                                                         \
-                case ABILITY_FORMULA_HEAL_HP - 1:                                                  \
+                case ABILITY_FORMULA_HEAL_HP:                                                      \
                     if ((unit)->hp != 0 && (unit)->hp < (unit)->hpMax)                             \
                         (applies)++;                                                               \
                     break;                                                                         \
-                case ABILITY_FORMULA_HEAL_PP - 1:                                                  \
+                case ABILITY_FORMULA_HEAL_PP:                                                      \
                     if ((unit)->pp < (unit)->ppMax)                                                \
                         (applies)++;                                                               \
                     break;                                                                         \
-                case ABILITY_FORMULA_EFFECT - 1:                                                   \
-                case ABILITY_FORMULA_NO_POWER - 1:                                                 \
+                case ABILITY_FORMULA_EFFECT:                                                       \
+                case ABILITY_FORMULA_NO_POWER:                                                     \
                     if ((action)->power != 0 && (unit)->hp != 0)                                   \
                         (applies)++;                                                               \
                     break;                                                                         \
-                case ABILITY_FORMULA_EFFECT_ONLY - 1: (applies)++; break;                          \
+                case ABILITY_FORMULA_EFFECT_ONLY: (applies)++; break;                              \
             }                                                                                      \
         }                                                                                          \
     }
 
 // Picks the target of an enemy's ability, or a confused unit's, at random among those it would
-// affect; a single-target attack by an enemy with a strategy favours the strongest.
+// affect. A single-target attack by an enemy with a strategy favours the targets with the most HP
+// (TARGET_STRATEGY_MOST_HP), or with the highest maximum HP.
 Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
 {
     Uint16        orderPositions[6];
     Sint32        unitIds[6];
     Sint32        targetPositions[6];
-    BATTLE_STATE *turnOrder;
+    BATTLE_STATE *battle;
     UNIT         *unit;
     UNIT         *nextUnit;
     UNIT         *thisUnit;
@@ -301,13 +303,13 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
     Sint32        nextValue;
     Sint32        swap;
     Sint32        ownSide;
-    Sint32        kindIndex;
+    Sint32        formula;
     Sint32        applies;
     Uint32        roll;
     Sint16       *slot;
 
     candidateCount = 0;
-    turnOrder      = RamHeapSlots->battleState;
+    battle         = RamHeapSlots->battleState;
     targetCount    = 0;
 
     // The candidates: every unit on the side the ability may target.
@@ -321,10 +323,10 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         if (((userId < 0 || userId > ALLY_MAX) && ownSide == 0)
             || (userId >= 0 && userId <= ALLY_MAX && ownSide != 0))
         {
-            for (targetIndex = 0; turnOrder->partyUnits[targetIndex] != BATTLE_UNIT_LIST_END;
+            for (targetIndex = 0; battle->partyUnits[targetIndex] != BATTLE_UNIT_LIST_END;
                  targetIndex++)
             {
-                slot   = &turnOrder->partyUnits[targetIndex];
+                slot   = &battle->partyUnits[targetIndex];
                 unitId = *slot;
                 if (unitId != BATTLE_UNIT_REMOVED)
                 {
@@ -340,10 +342,10 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         }
         else
         {
-            for (targetIndex = 0; turnOrder->enemyIds[targetIndex] != BATTLE_UNIT_LIST_END;
+            for (targetIndex = 0; battle->enemyIds[targetIndex] != BATTLE_UNIT_LIST_END;
                  targetIndex++)
             {
-                unitId = turnOrder->enemyIds[targetIndex];
+                unitId = battle->enemyIds[targetIndex];
                 if (unitId != BATTLE_UNIT_REMOVED)
                 {
                     if (action->targetMode != ABILITY_TARGET_SELF || unitId == userId)
@@ -365,7 +367,7 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
     for (targetIndex = 0; targetIndex < candidateCount; targetIndex++)
     {
         unit = gmUnitGet(unitIds[targetIndex]);
-        CHECK_EFFECT_TARGET(unit, action, applies, kindIndex);
+        CHECK_EFFECT_TARGET(unit, action, applies, formula);
         if (applies != 0)
         {
             unitIds[targetCount]         = unitIds[targetIndex];

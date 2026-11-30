@@ -21,6 +21,8 @@
 #include "field/call.h"
 #include "field/actor_script.h"
 #include "scene/cycle_pictures.h"
+#include "text/msg_ids.h"
+#include "scene/lighthouse_palettes.h"
 
 // Set while the leader stands in the center of the hall, so the voice speaks once each time he
 // steps in.
@@ -83,8 +85,6 @@ typedef enum JUPITER_LIGHTHOUSE_UPPER_HALL_WAY
 #define RING_PULSES             20
 // The sparks of the activation's ring, from the leader to the beam.
 #define ACTIVATION_SPARKS       96
-#include "text/msg_ids.h"
-#include "scene/lighthouse_palettes.h"
 
 struct ACTOR;
 struct METATILE_TARGET;
@@ -161,7 +161,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 extern Sint16 JupiterLighthousePushedBlocks[];
 
-// As Move lifts one of the hall's blocks: lifts it off its metatiles.
+// As one of the hall's blocks is pushed or Moved: lifts it off its metatiles.
 void          scJupiterLighthouseLiftPushedBlock(void)
 {
     fdActorLiftTargetBlock(JupiterLighthousePushedBlocks);
@@ -204,10 +204,10 @@ void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
 // color modes.
 void scJupiterLighthouseFlashColors(ACTOR *actor)
 {
-    Uint32 frameCount = TickCount;
+    Uint32 tick = TickCount;
 
-    if (frameCount & 1)
-        fdActorSetSpriteColorMode(actor, (frameCount >> 1) % 6);
+    if (tick & 1)
+        fdActorSetSpriteColorMode(actor, (tick >> 1) % 6);
 }
 
 // A rising orb's update: it circles the beam of light.
@@ -525,12 +525,12 @@ void scJupiterLighthouseAlexAppears(void)
 
 // The healer raises arcs of light over the target, which spins and flashes for two seconds to the
 // revival jingle and then stands facing north.
-void scJupiterLighthouseHealTarget(Sint32 actorId, Sint32 target)
+void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
 {
     Sint32 frame;
 
     fdBattleEffectStartArcEffect();
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(actorId), CASTER_LOOK_CYCLING_COLORS);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(healer), CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
     sySynch(50);
     fdScriptPlaySound(MUS_RECOVERING_AFTER_COMBAT);
@@ -548,7 +548,7 @@ void scJupiterLighthouseHealTarget(Sint32 actorId, Sint32 target)
     }
     fdActorGet(target)->facing = FACING_NORTH;
     scFieldActorSetSpriteColor(fdActorGet(target), SPRITE_COLOR_NORMAL);
-    fdBattleEffectSetObjectUpdateMode(fdActorGet(actorId), CASTER_LOOK_NORMAL);
+    fdBattleEffectSetObjectUpdateMode(fdActorGet(healer), CASTER_LOOK_NORMAL);
     fdBattleEffectWaitForArcGroups();
     fdBattleEffectEndArcEffect();
     fdActorSetAnimation(target, ANIM_STAND);
@@ -683,7 +683,9 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Raises the grey blocks once the lighthouse is activated, the Moved one once it is in its gap.
+// Sets the scene's arrival flags and loads the lighthouse's palettes. Once the lighthouse is
+// activated, metatile (13, 42) takes Hover and the grey blocks hover, the Moved one once it is on
+// its socket.
 Sint32 scPrepareMap(void)
 {
     scSetArrivalFlags(0);

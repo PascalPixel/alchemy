@@ -405,54 +405,40 @@ typedef struct UNIT
     Uint8                name[UNIT_NAME_SIZE];
     // 1 to 99 for a character.
     Uint8                level;
-    // Before equipment, Djinn and class (gmUnitCalculate).
+    // The base stats, from here to baseElement: the unit's own, before its equipment, Djinn, class
+    // and battle stages, which gmUnitCalculate adds to make the stats in play below.
     Sint16               baseHp;
-    // Before equipment, Djinn and class (gmUnitCalculate).
     Sint16               basePp;
     // hp / hpMax in 0..UNIT_GAUGE_FULL; 1 while any HP remains
     Sint16               hpGauge;
     // pp / ppMax in 0..UNIT_GAUGE_FULL; 1 while any PP remains
     Sint16               ppGauge;
-    // Before equipment, Djinn, class and stages.
     Uint16               baseAttack;
-    // Before equipment, Djinn, class and stages.
     Uint16               baseDefense;
-    // Before equipment, Djinn, class and stages.
     Uint16               baseAgility;
-    // Before equipment, Djinn and class.
     Uint8                baseLuck;
-    // Actions a turn before equipment.
+    // Actions a turn.
     Uint8                baseActionCount;
-    // HP regained each turn before equipment.
+    // HP and PP regained at each turn's end.
     Uint8                baseHpRegen;
-    // PP regained each turn before equipment.
     Uint8                basePpRegen;
     // No code names it.
     Uint8                baseUnused[2];
-    // Power and resistance before equipment and stages: an enemy's from its element preset, a
-    // character's from its element levels (gmUnitCalculateBaseElements).
+    // Power and resistance: an enemy's from its element preset, a character's from its element
+    // levels (gmUnitCalculateBaseElements).
     BATTLE_ELEMENT_STATS baseElement[ELEMENT_COUNT];
-    // Maximum HP (gmUnitCalculate).
+    // The stats in play (gmUnitCalculate), with the HP and PP the unit has left; hp is 0 when it is
+    // downed.
     Sint16               hpMax;
-    // Maximum PP (gmUnitCalculate).
     Sint16               ppMax;
-    // Current HP, 0 when downed.
     Sint16               hp;
-    // Current PP.
     Sint16               pp;
-    // Attack (gmUnitCalculate).
     Uint16               attack;
-    // Defense (gmUnitCalculate).
     Uint16               defense;
-    // Agility (gmUnitCalculate).
     Uint16               agility;
-    // Luck (gmUnitCalculate).
     Uint8                luck;
-    // Actions each turn (gmUnitCalculate).
     Uint8                actionsPerTurn;
-    // HP regained at each turn's end.
     Uint8                hpRegen;
-    // PP regained at each turn's end.
     Uint8                ppRegen;
     // No code names it, as baseUnused.
     Uint8                unused[2];
@@ -491,7 +477,9 @@ typedef struct UNIT
     Uint8                side;
     // 0 to 4: each guard effect raises it to its own level and no lower; Defend's is 1.
     Uint8                defendLevel;
-    // cleared by btPartyClearBattleStatuses
+    // A summon's boost to the user's power in each element: how many of the element's Djinn its
+    // summons have used, four at most (btUnitProcessActionEnd). Break and the battle's end clear
+    // it.
     Sint8                summonBoost[ELEMENT_COUNT];
     // The curse: nonzero shows it in the menus and lets the sanctum remove it.
     Sint8                curse;
@@ -598,26 +586,21 @@ static __inline__ Sint32 gmUnitClampGauge(Sint32 ratio)
 // The eight characters' units, ISAAC to PIERS, kept in the save.
 extern UNIT CharacterUnits[PARTY_UNIT_COUNT];
 
-// A unit's base stats from UNIT.baseHp on: the formations copy the block before a level or strength
-// change, and the Clear Data writes the imported and password members' stats through it.
+// A unit's base stats from UNIT.baseHp on, as one block: an enemy's level or strength change keeps
+// a copy to hold each new stat to 70 percent of the old (btEnemyAdjustLevel, btUnitStrengthen), and
+// the Clear Data password writes its members' stats through it.
 typedef struct BATTLE_BASE_STATS
 {
     Sint16               baseHp;
     Sint16               basePp;
-    // Copied, not read.
     Sint16               hpGauge;
-    // Copied, not read.
     Sint16               ppGauge;
     Uint16               baseAttack;
     Uint16               baseDefense;
     Uint16               baseAgility;
-    // Copied, not read.
     Uint8                baseLuck;
-    // Copied, not read.
     Uint8                actionCount;
-    // Copied, not read.
     Uint8                hpRegen;
-    // Copied, not read.
     Uint8                ppRegen;
     // UNIT.baseUnused.
     Uint8                unused[2];

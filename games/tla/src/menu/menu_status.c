@@ -1015,9 +1015,9 @@ void               mnPanelDrawEntryList(WINDOW *panel, Sint32 x, Sint32 y, const
 Sint32             gmUnitGetElementLevelStub(Sint32 ownerId, Sint32 element);
 
 // Draws party member memberId's status page into window: the top rows (mnStatusScreenDrawTopRows),
-// the status list or "Normal", and except on the chooser page the Djinn counts by element and, in
-// mode 1, the elemental levels, Power and Resist. With STATUS_PAGE_NO_CLEAR in mode the window is
-// not cleared first.
+// the status list or "Normal", and except on the chooser page the Djinn counts by element and, on
+// the full page (STATUS_PAGE_FULL), the elemental levels, Power and Resist. With
+// STATUS_PAGE_NO_CLEAR in mode the window is not cleared first.
 void               mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, Sint32 mode)
 {
     STATUS_SCREEN_STATE *menu = RamHeapSlots->menuState;
@@ -1033,8 +1033,7 @@ void               mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, S
     else
         hasDjinn = 0;
     unit = gmUnitGet(ownerId);
-    // The Djinn row, in tiles: higher on the full page (mode 1), which has the elemental rows below
-    // it.
+    // The Djinn row, in tiles: higher on the full page, which has the elemental rows below it.
     if ((mode & STATUS_PAGE_MODE_MASK) == STATUS_PAGE_FULL)
         djinnRow = 7;
     else
@@ -1053,8 +1052,8 @@ void               mnStatusScreenDrawStatusPage(Sint32 window, Sint32 ownerId, S
         sySynch(1);
         mnWindowClearInteriorTilesStub(window, 64, 56, 224, 96);
     }
-    // The four element icons, then the Djinn counts and, in mode 1, the elemental levels, Power and
-    // Resist.
+    // The four element icons, then the Djinn counts and, on the full page, the elemental levels,
+    // Power and Resist.
     mnTextSetColorStub(TEXT_COLOR_NORMAL);
     if (mode == STATUS_PAGE_FULL || hasDjinn == 1)
     {
@@ -1174,10 +1173,10 @@ void mnStatusScreenDrawTopRows(Sint32 window, Sint32 owner, Sint32 flags)
 #undef STATUS_STAT_X
 #undef STAT_LABEL
 
-// Fills result with the item list of the party member in side for the equipment pages: their
+// Fills list with the item list of the party member in side for the equipment pages: their
 // unit, the menu's item count, and the page and row of the item chosen last for them,
 // STATUS_LIST_PAGE_ROWS items to a page. Returns 1.
-Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 side)
+Sint32 mnPagedListBuild(PAGED_LIST *list, Sint32 side)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     void            *owner;
@@ -1200,12 +1199,12 @@ Sint32 mnPagedListBuild(PAGED_LIST *result, Sint32 side)
     pages = count / STATUS_LIST_PAGE_ROWS;
     if (count % STATUS_LIST_PAGE_ROWS != 0)
         pages++;
-    result->memberState   = (Sint32)owner;
-    result->page          = page;
-    result->pageCount     = pages;
-    result->row           = row;
-    result->entryCount    = count;
-    result->selectedIndex = selected;
+    list->memberState   = (Sint32)owner;
+    list->page          = page;
+    list->pageCount     = pages;
+    list->row           = row;
+    list->entryCount    = count;
+    list->selectedIndex = selected;
     return 1;
 }
 
@@ -1292,35 +1291,38 @@ void mnPsynergyMenuDrawRange(Sint32 window, Sint32 x, Sint32 y, Sint32 range, Si
 // でつかえます ("can be used"), the message before MsgDjinnListHelp.
 #    define CAN_BE_USED_MESSAGE      ((Sint32)MsgDjinnListHelp - 1)
 #else
-#    define FIRST_TILE_ROW 2
-#    define USABLE_TOP     96
-#    define USABLE_RIGHT   224
-#    define USABLE_BOTTOM  104
+#    define FIRST_TILE_ROW  2
+#    define USABLE_TOP      96
+#    define USABLE_RIGHT    224
+#    define USABLE_BOTTOM   104
+// Where an ability works, as bits: the sentence says the field, battle, or anywhere.
+#    define WORKS_IN_BATTLE 1
+#    define WORKS_IN_FIELD  2
 #endif
 
 // Updates the Psynergy page for the row under the cursor: the Psynergy's description in the info
 // window, where it can be used (in the field, in battle, or anywhere), and the row highlights with
 // the range icons.
-Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *state)
+Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *list)
 {
     PSYNERGY_MENU_STATE *menu;
     ABILITY_DEFINITION  *ability;
     Sint32               row;
     Sint32               base;
 
-    menu                 = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
-    state->selectedIndex = state->page * STATUS_LIST_PAGE_ROWS + state->row;
+    menu                = (PSYNERGY_MENU_STATE *)RamHeapSlots->menuState;
+    list->selectedIndex = list->page * STATUS_LIST_PAGE_ROWS + list->row;
     mnStatusScreenClearInfo(menu->infoWindow);
     sySynch(1);
-    if (menu->psynergies[state->selectedIndex] != 0)
+    if (menu->psynergies[list->selectedIndex] != 0)
     {
-        mnStatusScreenDrawInfo((menu->psynergies[state->selectedIndex] & ACTION_ID_MASK)
+        mnStatusScreenDrawInfo((menu->psynergies[list->selectedIndex] & ACTION_ID_MASK)
                                    + (Sint32)MsgAbilityDescription,
                                (Sint32)menu->infoWindow,
                                0,
                                0);
         ability =
-            gmAbilityGetDefinitionStub(menu->psynergies[state->selectedIndex] & ACTION_ID_MASK);
+            gmAbilityGetDefinitionStub(menu->psynergies[list->selectedIndex] & ACTION_ID_MASK);
         mnWindowClearInteriorTilesStub(window, 0, USABLE_TOP, USABLE_RIGHT, USABLE_BOTTOM);
         row = 0;
 #if LANGUAGE == LANGUAGE_JAPANESE
@@ -1338,34 +1340,34 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
         }
         mnTextDrawMessageAsTilesStub(CAN_BE_USED_MESSAGE, window, 0, row * 8 + USABLE_TOP);
 #else
-        // row holds where it works for now: 2 in the field, 1 in battle.
+        // row holds where it works for now.
         if (ability->fieldPsynergy != 0 || (ability->flags & ABILITY_USABLE_IN_FIELD) != 0)
         {
-            row = 2;
+            row = WORKS_IN_FIELD;
         }
         if ((ability->flags & ABILITY_USABLE_IN_BATTLE) != 0)
         {
-            row |= 1;
+            row |= WORKS_IN_BATTLE;
         }
-        if (row == 3)
+        if (row == (WORKS_IN_FIELD | WORKS_IN_BATTLE))
         {
             mnTextDrawMessageAsTilesStub((Sint32)MsgUsableAnywhere, window, 0, USABLE_TOP);
         }
-        else if (row == 2)
+        else if (row == WORKS_IN_FIELD)
         {
             mnTextDrawMessageAsTilesStub((Sint32)MsgUsableInField, window, 0, USABLE_TOP);
         }
-        else if (row == 1)
+        else if (row == WORKS_IN_BATTLE)
         {
             mnTextDrawMessageAsTilesStub((Sint32)MsgUsableInBattle, window, 0, USABLE_TOP);
         }
 #endif
     }
 
-    base = state->page * STATUS_LIST_PAGE_ROWS;
+    base = list->page * STATUS_LIST_PAGE_ROWS;
     for (row = 0; row <= STATUS_LIST_PAGE_ROWS - 1; row++)
     {
-        if (row == state->row)
+        if (row == list->row)
         {
             ability = gmAbilityGetDefinitionStub(menu->psynergies[base + row] & ACTION_ID_MASK);
             if (ability->element != ELEMENT_NONE)
@@ -1408,6 +1410,8 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
 
 #undef USABLE_RIGHT
 #undef USABLE_BOTTOM
+#undef WORKS_IN_BATTLE
+#undef WORKS_IN_FIELD
 
 // The Japanese page lists six abilities rather than five, a row higher, and lays its heading,
 // names, costs, page icons and "no Psynergy" message out on its own columns.
@@ -1420,8 +1424,8 @@ Sint32 mnStatusScreenShowPsynergyRow(Sint32 window, Sint32 unused, PAGED_LIST *s
 #define FIRST_RANGE_ROW              JAPANESE_OR(1, 2)
 #define EMPTY_MESSAGE_Y              JAPANESE_OR(8, 17)
 
-// The Psynergy menu's list page: each ability's name, PP cost and range, "no Psynergy" when empty,
-// then the owner's name, class and level.
+// Draws one page of the Status menu's Psynergy page into window: each ability's name, PP cost and
+// range, "You have no Psynergy." when there is none, then the party member's name, class and level.
 Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_LIST *list)
 {
     PSYNERGY_MENU_STATE *menu = RamHeapSlots->menuState;
@@ -1430,8 +1434,6 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
     Uint32               rows;
     Uint8                row;
     Sint32               entryIndex;
-
-    (void)unused;
 
     member = gmUnitGet(menu->memberIds[0]);
 
@@ -1517,6 +1519,15 @@ Sint32 mnStatusScreenDrawPsynergyPage(Sint32 window, Sint32 unused, const PAGED_
 #define STATUS_PSYNERGY_CURSOR_X JAPANESE_OR(58, 55)
 #define CURSOR_Y                 JAPANESE_OR(52, 60)
 
+// What the Psynergy and equipment pages redraw on their next pass: nothing, the rows for the
+// cursor's new place, or everything for a new party member.
+typedef enum STATUS_PAGE_REFRESH
+{
+    STATUS_PAGE_REFRESH_NONE   = 0,
+    STATUS_PAGE_REFRESH_ROWS   = 1,
+    STATUS_PAGE_REFRESH_MEMBER = 2
+} STATUS_PAGE_REFRESH;
+
 // The Status menu's Psynergy page: the party member's Psynergy, STATUS_LIST_PAGE_ROWS to a page,
 // each with its PP cost and range icon; the cursor's Psynergy is described in the info window with
 // where it can be used.
@@ -1529,12 +1540,12 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     Bool                 listNeedsRedraw;
     Sint32               navigation;
     Sint32               ownerIndex;
-    PAGED_LIST           state;
+    PAGED_LIST           list;
 
     menu            = RamHeapSlots->menuState;
     window          = menu->statusWindow;
     result          = 0;
-    refresh         = 2;
+    refresh         = STATUS_PAGE_REFRESH_MEMBER;
     listNeedsRedraw = TRUE;
     mnWindowUpdateOrCreate(&menu->infoWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
     mnSpawnIconEntries(menu, menu->msgWindow);
@@ -1546,11 +1557,11 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
     {
         if (refresh)
         {
-            if (refresh == 2)
+            if (refresh == STATUS_PAGE_REFRESH_MEMBER)
             {
                 menu->psynergyCount = mnPsynergyMenuCollectActions(
                     gmUnitGet(menu->memberIds[0]), menu->psynergies, PSYNERGY_LIST_ALL);
-                mnPagedListBuild(&state, 0);
+                mnPagedListBuild(&list, 0);
                 mnItemMenuHideAllIcons();
                 mnPsynergyMenuDrawPsynergyIcons(menu->psynergies);
                 listNeedsRedraw = TRUE;
@@ -1559,29 +1570,29 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
             if (listNeedsRedraw)
             {
                 listNeedsRedraw = FALSE;
-                mnStatusScreenDrawPsynergyPage(window, 0, &state);
+                mnStatusScreenDrawPsynergyPage(window, 0, &list);
             }
-            mnStatusScreenShowPsynergyRow(window, 0, &state);
+            mnStatusScreenShowPsynergyRow(window, 0, &list);
 #if PSYNERGY_PAGE_REDRAWS_HELP
             // German, Spanish, French and Italian draw the help again after each page.
             mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp + 2, window, 0, -24);
             mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp, window, 64, -24);
 #endif
-            refresh = 0;
+            refresh = STATUS_PAGE_REFRESH_NONE;
         }
         sySynch(1);
         navigation = mnPagedListHandleInput(
-            0, state.entryCount, STATUS_LIST_PAGE_ROWS, &state.row, &state.page);
-        mnCursorPos(STATUS_PSYNERGY_CURSOR_X, state.row * 16 + CURSOR_Y);
-        if (navigation == 1)
+            0, list.entryCount, STATUS_LIST_PAGE_ROWS, &list.row, &list.page);
+        mnCursorPos(STATUS_PSYNERGY_CURSOR_X, list.row * 16 + CURSOR_Y);
+        if (navigation == PAGED_LIST_PAGE_TURNED)
         {
-            refresh         = 1;
+            refresh         = STATUS_PAGE_REFRESH_ROWS;
             listNeedsRedraw = TRUE;
         }
-        if (navigation == 0)
-            refresh = 1;
-        if (navigation == -1)
-            refresh = 0;
+        if (navigation == PAGED_LIST_ROW_MOVED)
+            refresh = STATUS_PAGE_REFRESH_ROWS;
+        if (navigation == PAGED_LIST_UNMOVED)
+            refresh = STATUS_PAGE_REFRESH_NONE;
         if (PerWork.push & KEY_A)
         {
             sySoundPlayStub(SE_MENU_CONFIRM);
@@ -1598,7 +1609,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             ownerIndex                                                 = menu->tabIndex[0];
-            menu->selectedIndexByMember[menu->memberTable[ownerIndex]] = state.selectedIndex;
+            menu->selectedIndexByMember[menu->memberTable[ownerIndex]] = list.selectedIndex;
             if (PerWork.repeat & KEY_R)
                 ownerIndex++;
             else
@@ -1608,7 +1619,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
             menu->memberIds[0]   = menu->memberTable[ownerIndex];
             menu->tabIndex[0]    = ownerIndex;
             mnReloadMemberPortrait(menu, menu->memberTable[ownerIndex]);
-            refresh = 2;
+            refresh = STATUS_PAGE_REFRESH_MEMBER;
         }
     }
     mnWindowSpritePrepareForRedrawStub(menu->infoWindow);
@@ -1628,7 +1639,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
 // Updates the Status menu's equipment page for the row under the cursor: the item's description in
 // the info window, the row highlights, and in the equipment window the highlight of the slot the
 // item is worn in, if it is.
-Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *state)
+Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *list)
 {
     ITEM_MENU_STATE *menu;
     ITEM_DEFINITION *item;
@@ -1637,14 +1648,14 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
     Uint32           entry;
     Uint32           mask;
 
-    menu                 = RamHeapSlots->menuState;
-    base                 = state->page * STATUS_LIST_PAGE_ROWS;
-    state->selectedIndex = base + state->row;
+    menu                = RamHeapSlots->menuState;
+    base                = list->page * STATUS_LIST_PAGE_ROWS;
+    list->selectedIndex = base + list->row;
     mnStatusScreenClearInfo(menu->infoWindow);
     sySynch(1);
-    if (menu->items[state->selectedIndex] != 0)
+    if (menu->items[list->selectedIndex] != 0)
     {
-        mnStatusScreenDrawInfo((menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK)
+        mnStatusScreenDrawInfo((menu->items[list->selectedIndex] & INVENTORY_ITEM_ID_MASK)
                                    + (Sint32)MsgItemDescription,
                                menu->infoWindow,
                                0,
@@ -1653,9 +1664,9 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
 
     for (row = 0; row < STATUS_LIST_PAGE_ROWS; row++)
     {
-        if (row == state->row)
+        if (row == list->row)
         {
-            entry  = menu->items[state->selectedIndex];
+            entry  = menu->items[list->selectedIndex];
             mask   = INVENTORY_ITEM_ID_MASK;
             mask  &= entry;
             item   = gmItemGetDefinitionStub(mask);
@@ -1692,9 +1703,9 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
         mnWindowSetHighlightRect(
             menu->equipWindow, EQUIP_SLOT_X, row * 2 + 1, EQUIP_SLOT_WIDTH, 1, WINDOW_PALETTE);
 
-    if (menu->items[state->selectedIndex] & INVENTORY_EQUIPPED)
+    if (menu->items[list->selectedIndex] & INVENTORY_EQUIPPED)
     {
-        item = gmItemGetDefinitionStub(menu->items[state->selectedIndex] & INVENTORY_ITEM_ID_MASK);
+        item = gmItemGetDefinitionStub(menu->items[list->selectedIndex] & INVENTORY_ITEM_ID_MASK);
         switch (item->type)
         {
             case ITEM_TYPE_WEAPON:
@@ -1730,7 +1741,7 @@ Sint32 mnStatusScreenShowEquipmentRow(Sint32 window, Sint32 unused, PAGED_LIST *
 
 // Draws one page of the member's items into window: STATUS_LIST_PAGE_ROWS names, or "no items",
 // then the member's name, Attack and Defense.
-Sint32 mnStatusScreenDrawEquipmentPage(Sint32 window, Sint32 unused, PAGED_LIST *state)
+Sint32 mnStatusScreenDrawEquipmentPage(Sint32 window, Sint32 unused, PAGED_LIST *list)
 {
     ITEM_MENU_STATE *menu = RamHeapSlots->menuState;
     UNIT            *unit;
@@ -1742,12 +1753,12 @@ Sint32 mnStatusScreenDrawEquipmentPage(Sint32 window, Sint32 unused, PAGED_LIST 
 
     unit = gmUnitGet(menu->sideMember[0]);
     mnWindowClearInteriorTilesStub(window, 128, 8, 224, 96);
-    firstEntry = state->page * STATUS_LIST_PAGE_ROWS;
-    rowCount   = (Uint8)(state->entryCount - firstEntry);
+    firstEntry = list->page * STATUS_LIST_PAGE_ROWS;
+    rowCount   = (Uint8)(list->entryCount - firstEntry);
     if (rowCount > STATUS_LIST_PAGE_ROWS)
         rowCount = STATUS_LIST_PAGE_ROWS;
     mnSetPageIcons(STATUS_LIST_PAGE_ROWS, firstEntry, window, PAGE_ICONS_X, 52);
-    mnPagedListDrawPageNumbers(window, state->entryCount, STATUS_LIST_PAGE_ROWS, state->page, 28);
+    mnPagedListDrawPageNumbers(window, list->entryCount, STATUS_LIST_PAGE_ROWS, list->page, 28);
     if (menu->itemCount == 0)
     {
         mnTextDrawMessageAsTilesStub(MsgItemMenuEmpty, window, EMPTY_MESSAGE_X, 8);
@@ -1801,13 +1812,13 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     Sint32           navigation;
     Sint32           ownerIndex;
     Sint32           i;
-    PAGED_LIST       state;
+    PAGED_LIST       list;
     Uint16           savedInventory[INVENTORY_SLOTS];
 
     menu            = RamHeapSlots->menuState;
     window          = menu->statusWindow;
     result          = 0;
-    refresh         = 2;
+    refresh         = STATUS_PAGE_REFRESH_MEMBER;
     listNeedsRedraw = TRUE;
     owner           = gmUnitGet(menu->sideMember[0]);
     mnWindowUpdateOrCreate(&menu->equipWindow, 0, 10, EQUIP_WINDOW_WIDTH, 10, WINDOW_FLAG_INSTANT);
@@ -1819,7 +1830,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     {
         if (refresh)
         {
-            if (refresh == 2)
+            if (refresh == STATUS_PAGE_REFRESH_MEMBER)
             {
                 owner           = gmUnitGet(menu->sideMember[0]);
                 menu->itemCount = mnItemMenuCollectItems(owner, menu->items, 0);
@@ -1827,7 +1838,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
                 for (i = 0; i < INVENTORY_SLOTS; i++)
                     savedInventory[i] = owner->inventory[i];
                 mnItemMenuSort(menu->items, 0);
-                mnPagedListBuild(&state, 0);
+                mnPagedListBuild(&list, 0);
                 mnItemMenuDrawIcons(menu->items, 0);
                 mnWindowSpriteRedrawSavedRectStub(menu->equipWindow);
                 mnItemMenuDrawEquipment(menu->equipWindow, menu->sideMember[0], 1);
@@ -1837,28 +1848,28 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
             if (listNeedsRedraw)
             {
                 listNeedsRedraw = FALSE;
-                mnStatusScreenDrawEquipmentPage(window, 0, &state);
+                mnStatusScreenDrawEquipmentPage(window, 0, &list);
             }
-            mnStatusScreenShowEquipmentRow(window, 0, &state);
+            mnStatusScreenShowEquipmentRow(window, 0, &list);
 #if EQUIPMENT_PAGE_REDRAWS_HELP
             mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp + 3, window, 0, -24);
             mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp, window, 64, -24);
 #endif
-            refresh = 0;
+            refresh = STATUS_PAGE_REFRESH_NONE;
         }
         sySynch(1);
         navigation = mnPagedListHandleInput(
-            0, state.entryCount, STATUS_LIST_PAGE_ROWS, &state.row, &state.page);
-        mnCursorPos(STATUS_EQUIPMENT_CURSOR_X, state.row * 16 + 52);
-        if (navigation == 1)
+            0, list.entryCount, STATUS_LIST_PAGE_ROWS, &list.row, &list.page);
+        mnCursorPos(STATUS_EQUIPMENT_CURSOR_X, list.row * 16 + 52);
+        if (navigation == PAGED_LIST_PAGE_TURNED)
         {
-            refresh         = 1;
+            refresh         = STATUS_PAGE_REFRESH_ROWS;
             listNeedsRedraw = TRUE;
         }
-        if (navigation == 0)
-            refresh = 1;
-        if (navigation == -1)
-            refresh = 0;
+        if (navigation == PAGED_LIST_ROW_MOVED)
+            refresh = STATUS_PAGE_REFRESH_ROWS;
+        if (navigation == PAGED_LIST_UNMOVED)
+            refresh = STATUS_PAGE_REFRESH_NONE;
         if (PerWork.push & KEY_A)
         {
             sySoundPlayStub(SE_MENU_CONFIRM);
@@ -1875,7 +1886,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
             ownerIndex                                                       = menu->sideIndex[0];
-            menu->selectedIndexByMember[(Uint16)menu->memberIds[ownerIndex]] = state.selectedIndex;
+            menu->selectedIndexByMember[(Uint16)menu->memberIds[ownerIndex]] = list.selectedIndex;
             if (PerWork.repeat & KEY_R)
                 ownerIndex++;
             else
@@ -1887,7 +1898,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
             menu->sideMember[0]  = (Uint16)menu->memberIds[ownerIndex];
             menu->sideIndex[0]   = ownerIndex;
             mnReloadMemberPortrait(menu, (Uint16)menu->memberIds[ownerIndex]);
-            refresh = 2;
+            refresh = STATUS_PAGE_REFRESH_MEMBER;
         }
     }
     mnWindowSpritePrepareForRedrawStub(menu->infoWindow);

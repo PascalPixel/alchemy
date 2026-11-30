@@ -944,13 +944,20 @@ void mnCopyListOrder(Sint32 mode, Uint8 *order)
     }
 }
 
+// What mnPagedListHandleInput did with the keys this tick.
+typedef enum PAGED_LIST_MOVE
+{
+    PAGED_LIST_UNMOVED     = -1, // nothing moved, or the list is empty
+    PAGED_LIST_ROW_MOVED   = 0,  // the cursor moved on the page
+    PAGED_LIST_PAGE_TURNED = 1
+} PAGED_LIST_MOVE;
+
 // Moves a paged list's cursor and page with the d-pad's repeating keys.
 //
 // count entries are shown pageSize at a time; *cursor is the row on the page and *page the page.
 // Vertical lists (horizontal 0) move the cursor with Up and Down and turn pages with Left and
 // Right; horizontal lists the other way round. Moving past either end wraps round; turning to a
-// shorter page pulls the cursor up to its last entry. Returns 1 after a page turn, 0 after a cursor
-// move and -1 when nothing moved or the list is empty.
+// shorter page pulls the cursor up to its last entry. Returns a PAGED_LIST_MOVE.
 Sint32 mnPagedListHandleInput(
     Sint32 horizontal, Sint32 count, Sint32 pageSize, Sint32 *cursor, Sint32 *page)
 {
@@ -960,7 +967,7 @@ Sint32 mnPagedListHandleInput(
     Sint32 pageForward;
     Sint32 result;
 
-    result = -1;
+    result = PAGED_LIST_UNMOVED;
     if (count == 0)
         return result;
     // Animate the page arrows.
@@ -995,7 +1002,7 @@ Sint32 mnPagedListHandleInput(
                 *cursor = pageSize - 1;
         }
         syInputResetKeyRepeat();
-        result = 1;
+        result = PAGED_LIST_PAGE_TURNED;
         return result;
     }
     if (pageForward)
@@ -1010,7 +1017,7 @@ Sint32 mnPagedListHandleInput(
                 *cursor = pageSize - 1;
         }
         syInputResetKeyRepeat();
-        result = 1;
+        result = PAGED_LIST_PAGE_TURNED;
         return result;
     }
     if (prev)
@@ -1024,9 +1031,9 @@ Sint32 mnPagedListHandleInput(
             if (*cursor > pageSize - 1)
                 *cursor = pageSize - 1;
         }
-        return 0;
+        return PAGED_LIST_ROW_MOVED;
     }
-    result = -1;
+    result = PAGED_LIST_UNMOVED;
     if (next == 0)
         return result;
     sySoundPlayStub(SE_MENU_CURSOR_MOVE);
@@ -1035,7 +1042,7 @@ Sint32 mnPagedListHandleInput(
         *cursor = result;
     if (*cursor > pageSize - 1)
         *cursor = result;
-    return 0;
+    return PAGED_LIST_ROW_MOVED;
 }
 
 // Copies WINDOW_PALETTE into background palette paletteNumber and lightens its
@@ -1307,6 +1314,3 @@ UNUSED void mnTextSetYellowColor(void)
 {
     mnTextSetColorStub(TEXT_COLOR_YELLOW);
 }
-
-#undef STATUS_PANEL_LEARN_NOTE_Y
-#undef DIGIT_COUNT_LIMIT

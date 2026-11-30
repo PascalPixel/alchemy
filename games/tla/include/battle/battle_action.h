@@ -1,7 +1,8 @@
 #ifndef ALCHEMY_BATTLE_ACTION_H
 #define ALCHEMY_BATTLE_ACTION_H
 
-// A battle's battle objects, each unit's command and action, and the spoils.
+// What a battle keeps for each unit (its battle object on the field, its command and action for the
+// turn) and the spoils it has won so far.
 
 #include "fixed_math.h"
 #include "types.h"
@@ -11,8 +12,7 @@ struct MOTION_OBJECT;
 struct SPR_ANIMATION;
 
 // A unit's place on the battlefield: its sprite object, resources and animations, its anchor spot
-// and scale, and the conditions it shows. The Broken Seal's last halfword (fading) is two bytes
-// here (fading and borrowed): the battle code reads and writes each on its own.
+// and scale, and the conditions it shows.
 typedef struct BATTLE_OBJECT
 {
     struct MOTION_OBJECT *object;            // NULL once released

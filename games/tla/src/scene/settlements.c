@@ -197,17 +197,17 @@ typedef enum ATTEKA_ISLET_ACTOR_ID
     ACTOR_FALLS_CRATE,
     // The stone posts standing in the river, alike, bobbing in the current; the last is kept out of
     // sight until the pillar sinks in its place.
-    ACTOR_RIVER_STONE_A,
-    ACTOR_RIVER_STONE_B,
-    ACTOR_RIVER_STONE_C,
-    ACTOR_RIVER_STONE_D,
-    ACTOR_RIVER_STONE_E,
-    ACTOR_RIVER_STONE_F,
-    ACTOR_RIVER_STONE_G,
-    ACTOR_RIVER_STONE_H,
-    ACTOR_RIVER_STONE_I,
-    ACTOR_RIVER_STONE_J,
-    ACTOR_RIVER_STONE_K,
+    ACTOR_RIVER_POST_A,
+    ACTOR_RIVER_POST_B,
+    ACTOR_RIVER_POST_C,
+    ACTOR_RIVER_POST_D,
+    ACTOR_RIVER_POST_E,
+    ACTOR_RIVER_POST_F,
+    ACTOR_RIVER_POST_G,
+    ACTOR_RIVER_POST_H,
+    ACTOR_RIVER_POST_I,
+    ACTOR_RIVER_POST_J,
+    ACTOR_RIVER_POST_K,
     // On the grass above the river's posts, raised by Lift.
     ACTOR_BOULDER,
     // The Jupiter Djinni among the posts in the river, standing for whichever of The Broken Seal's
@@ -247,44 +247,29 @@ extern SCENE_REGION SettlementsGondowanSettlementCaveRegions[];
 extern Sint16 SlideOnIceAnglesByKey[];
 
 void          scSettlementsStepOntoWall(void);
-
 void          fdLeaderStopIfPending(void);
-
 void          scSettlementsMeetTinder(void);
-
 void          scSettlementsCatchApple(void);
 void          scSettlementsCutBushes(void);
-
 void          scSettlementsCutLadderBush(void);
-
 void          scSettlementsStepOntoLadderFromEast(void);
-
 void          scSettlementsTurnAndClimbDownLadder(void);
-
 void          scSettlementsStopIceSlides(void);
-
 void          scSettlementsResumeIceSlides(void);
 void          scSettlementsStepOnIceSlide(void);
 void          scSettlementsLashRope(void);
-
 void          scSettlementsUnblockFallsObjects(void);
-
 void          scSettlementsStartPushingFallsObject(void);
-
 void          scSettlementsMoveCrate(void);
-
 void          scSettlementsStepOffWall(void);
-
 void          scSettlementsUnblockCrate(void);
-
 void          scSettlementsBlockCrate(void);
-
 void          scSettlementsLiftBoulder(void);
 
 extern Uint32 FieldEffectShortScript[];
 extern Uint32 FieldEffectMediumScript[];
 extern Sint32 SettlementsRiverPostScript[];
-extern Sint32 SettlementsCrateBobScript[];
+extern Sint32 SettlementsWallCrateScript[];
 
 // Three 16.16 fixed-point components.
 typedef struct SETTLEMENTS_VECTOR
@@ -293,8 +278,6 @@ typedef struct SETTLEMENTS_VECTOR
     Sint32 y;
     Sint32 z;
 } SETTLEMENTS_VECTOR;
-
-void                                   scSettlementsStepOntoWall(void);
 
 // The falls' palette as the map loads it, and as it is shown with its water colours turned.
 Uint16                                 SettlementsLoadedWaterColors[16] BSS_DATA;
@@ -350,14 +333,14 @@ const SCENE_ENTRANCE *scGetEntrances(void)
 const SCENE_REGION *scGetExitRegions(void)
 {
     Sint32        scene = MainRoutineStateWork.next;
-    SCENE_REGION *placements;
+    SCENE_REGION *regions;
 
     if (scene == SCENE_HESPERIA_SETTLEMENT_HOUSES)
         return SettlementsHesperiaSettlementHousesRegions;
-    placements = 0;
+    regions = 0;
     if (scene == SCENE_GONDOWAN_SETTLEMENT_CAVE)
-        placements = SettlementsGondowanSettlementCaveRegions;
-    return placements;
+        regions = SettlementsGondowanSettlementCaveRegions;
+    return regions;
 }
 
 const Uint32 *scGetExits(void)
@@ -402,15 +385,15 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // the hand brings it to him, he holds it up, and "Felix got an Apple."
 void scSettlementsCatchApple(void)
 {
-    Sint32 mode;
+    Sint32 flags;
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_APPLE, 0, 0);
     fdScriptSetFlag(FLAG_KALT_ISLAND_APPLE_TAKEN);
     fdItemDisplayShowItem(ITEM_APPLE, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
-    mode = 0;
-    gmPartyGiveItem(ITEM_APPLE, mode);
+    flags = 0;
+    gmPartyGiveItem(ITEM_APPLE, flags);
     fdScriptEnd();
 }
 
@@ -656,9 +639,12 @@ Sint32        scInit(void)
         if (fdScriptGetFlag(FLAG_FALLS_CRATE_LOST))
             fdActorSetPos(ACTOR_FALLS_CRATE, 0, 0);
         fdActorGetById(ACTOR_FALLS_CRATE)->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-        fdActorSetAnimation(ACTOR_RIVER_STONE_H, 2);
-        fdActorSetAnimation(ACTOR_RIVER_STONE_I, 2);
-        fdActorSetAnimation(ACTOR_RIVER_STONE_K, 2);
+        // The posts in the pool at the foot of the falls, the one that stands for the sunk pillar
+        // among them, and the crate once it rests there take their sheet's animation 2; the posts
+        // in the running river above keep SettlementsRiverPostScript's 3.
+        fdActorSetAnimation(ACTOR_RIVER_POST_H, 2);
+        fdActorSetAnimation(ACTOR_RIVER_POST_I, 2);
+        fdActorSetAnimation(ACTOR_RIVER_POST_K, 2);
         if (fdScriptGetFlag(FLAG_FALLS_CRATE_AT_REST))
             fdActorSetAnimation(ACTOR_FALLS_CRATE, 2);
         scSettlementsStartWaterfall();
@@ -666,8 +652,8 @@ Sint32        scInit(void)
         if (fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
             fdActorSetPos(ACTOR_PILLAR, 0, 0);
-            fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-            fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags = 0;
+            fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+            fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags = 0;
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         }
 #endif
@@ -710,8 +696,8 @@ Sint32 scPrepareMap(void)
         if (fdScriptGetFlag(FLAG_PILLAR_SUNK))
         {
             fdActorSetPos(ACTOR_PILLAR, 0, 0);
-            fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-            fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags = 0;
+            fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+            fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags = 0;
             fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         }
 #endif
@@ -867,8 +853,8 @@ void scScrollHBlank(void)
     }
 }
 
-// Each tick: where scScrollHBlank's line falls on screen, from the third map layer's scroll, and
-// how far BG1 is scrolled above and below it.
+// The falls' tick event: where scScrollHBlank's line falls on screen, from the third map layer's
+// scroll, and how far BG1 is scrolled above and below it.
 void scLayerTrackScroll(void)
 {
     MAP_LAYER *layer                = fdMapGridGetLayer(2);
@@ -920,9 +906,9 @@ void scSettlementsSinkPillar(void)
         }
         scSettlementsSplashIntoRiver(ACTOR_PILLAR);
         fdActorSetPos(ACTOR_PILLAR, 0, 0);
-        fdActorSetPos(ACTOR_RIVER_STONE_K, 184, 184);
-        fdActorGetById(ACTOR_RIVER_STONE_K)->motionFlags  = 0;
-        fdActorGetById(ACTOR_RIVER_STONE_K)->y.fixed     -= toFIXED(64);
+        fdActorSetPos(ACTOR_RIVER_POST_K, 184, 184);
+        fdActorGetById(ACTOR_RIVER_POST_K)->motionFlags  = 0;
+        fdActorGetById(ACTOR_RIVER_POST_K)->y.fixed     -= toFIXED(64);
         fdMapGridCopyMetatileAttributes(9, 11, 1, 1, 11, 12);
         fdScriptSetFlag(FLAG_PILLAR_SUNK);
     }
@@ -1105,13 +1091,14 @@ void scSettlementsUnblockCrate(void)
     }
 }
 
-extern Sint32 SettlementsCrateDropScript[];
+extern Sint32 SettlementsCrateOnTinderScript[];
 
 // Hesperia Settlement's crate pushed off the south edge of the wall drops with the camera following
 // it and lands in a ring of dust: through the leftmost gap onto the step at metatile (12, 15), from
 // there east to the ground at metatile (13, 15) (the way to Tinder, leaving a step up the wall), at
 // metatile (16, 15) the wall's whole height to the ground, or onto Tinder's ledge at metatile (19,
-// 15), where Tinder, not yet met, is gone for this visit.
+// 15). Tinder, if not yet met, is gone from the ledge for this visit, and the crate where he stood
+// hops and rocks from then on (scActorBob).
 void          scSettlementsDropCrate(void)
 {
     ACTOR *actor;
@@ -1152,7 +1139,7 @@ void          scSettlementsDropCrate(void)
         if (!fdScriptGetFlag(FLAG_DJINNI(DJINNI_TINDER)))
         {
             fdActorSetPos(ACTOR_TINDER, 0, 0);
-            fdActorSetScript(ACTOR_WALL_CRATE, SettlementsCrateDropScript);
+            fdActorSetScript(ACTOR_WALL_CRATE, SettlementsCrateOnTinderScript);
             scFieldScriptWait(20);
         }
         scFieldScriptWait(20);
@@ -1216,14 +1203,6 @@ void          scSettlementsSplashIntoRiver(Sint32 id)
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 #undef SINK
-void scFieldEffectSpawn(Sint32                x,
-                        Sint32                y,
-                        Sint32                z,
-                        Sint32                velocityX,
-                        Sint32                velocityY,
-                        Sint32                velocityZ,
-                        Uint32                flags,
-                        const EFFECT_OPTIONS *options);
 
 // Puffs a ring of dust out from the crate as it lands.
 void scSettlementsSpawnDustRing(Sint32 actorId)
@@ -1270,14 +1249,10 @@ extern Sint16 SlideOnIceSteerAngles[];
 
 #include "shared/actor_steer_by_pad.c"
 #include "shared/leader_stop_if_pending.c"
-
-extern Sint16 SlideOnIceAnglesByKey[];
-
 #include "shared/leader_slide_on_ice.c"
 
 volatile Sint16 SlideOnIceStopped BSS_DATA;
 
-extern Sint16                     SlideOnIceAnglesByKey[];
 void                              fdActorSteerByPad(ACTOR *actor);
 void                              fdLeaderStopIfPending(void);
 Sint32                            fdMapGetTerrainHeight(Sint32 layer, Sint32 x, Sint32 z);
@@ -1334,16 +1309,20 @@ Sint32 SettlementsSmokeScript[] = {
     SC_END,
 };
 
-Sint32 SettlementsCrateBobScript[] = {
+// The crate on Hesperia Settlement's wall stands still until it is pushed.
+Sint32 SettlementsWallCrateScript[] = {
     SC_SET(SW_MOTION, 0),
     SC_END,
 };
 
-Sint32 SettlementsCrateDropScript[] = {
+// The crate dropped onto Tinder's ledge before he is met: it hops and rocks where he stood.
+Sint32 SettlementsCrateOnTinderScript[] = {
     SC_CALL((Sint32)scActorBob),
     SC_END,
 };
 
+// The overlay's own entrances. The maps' entrances place the party; no exit leads to entrance 99,
+// out in the black below the caves' rooms, by SettlementsPlacements' Kraden.
 SCENE_ENTRANCE SceneEntrances[] = {
     {0, CONDITION_ALWAYS, 216, 0, 216, FACING_SOUTH, 0, -1, -1, -1, -1, 0},
     {99, CONDITION_ALWAYS, 320, 0, 830, FACING_NORTH, 0, -1, -1, -1, -1, 0},
@@ -1432,6 +1411,8 @@ Uint32 SceneExits[] = {
     SCENE_EXITS_END,
 };
 
+// The two caves' actors, scGetActorPlacements' last resort: Kraden alone, standing in the black by
+// entrance 99, where the party never comes.
 ACTOR_PLACE SettlementsPlacements[] = {
     ACTOR_PLACEMENT(SPRITE_KRADEN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND, 312, 0, 808, FACING_NORTH,
                     TALK_FACING_PARTY, 0),
@@ -1457,7 +1438,7 @@ ACTOR_PLACE SettlementsHesperiaSettlementPlacements[] = {
                     FACING_NORTH, TALK_FACING_PARTY_AND_BACK, 0),
     ACTOR_PLACEMENT(SPRITE_SPROUT, CONDITION_ALWAYS, MOVEMENT_TYPE_CLEAR_COLLISION, 56, 0, 240,
                     FACING_NORTH, TALK_FACING_KEEP, 0),
-    ACTOR_PLACEMENT(SPRITE_TALL_CRATE, CONDITION_ALWAYS, SettlementsCrateBobScript, 280, 0, 184,
+    ACTOR_PLACEMENT(SPRITE_TALL_CRATE, CONDITION_ALWAYS, SettlementsWallCrateScript, 280, 0, 184,
                     FACING_NORTH, TALK_FACING_KEEP, 0),
     ACTOR_PLACEMENT(SPRITE_MARS_DJINNI, FLAG_DJINNI(DJINNI_TINDER), MOVEMENT_TYPE_STAND, 312, 0,
                     248, FACING_WEST, TALK_FACING_PARTY, 0),
@@ -1541,6 +1522,8 @@ ACTOR_PLACE SettlementsKaltIslandHousesPlacements[] = {
     {SCENE_TABLE_END},
 };
 
+// The two caves' cues: their exits 1 and 2, and an exit 9 by metatiles 11 to 14, which neither
+// cave's exit table holds.
 CUE SettlementsCues[] = {
     {CUE_EXIT, 1, CONDITION_ALWAYS, 1},
     {CUE_EXIT, 2, CONDITION_ALWAYS, 2},

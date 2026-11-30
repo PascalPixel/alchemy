@@ -1,4 +1,4 @@
-// Cyclone and the whirlwinds: the 96-particle burst, the leader carried or lifted to a Cyclone
+// Cyclone and the whirlwinds: Cyclone's 96 leaves, the leader carried or lifted to a Cyclone
 // metatile, Cyclone itself, an actor arriving in a whirlwind, spinning down from above
 // (fdActorDescendInWhirlwind) or appearing in it (fdActorAppearInWhirlwind), then Blaze's jet of
 // flame and the smoke it leaves. Part of field_psynergy.c.
@@ -8,11 +8,9 @@
 #define WHIRLWIND_ANIMATION_SPIN   2
 #define WHIRLWIND_ANIMATION_VANISH 6
 
-// The 96-particle burst's event (PARTICLE_BURST_STATE in HEAP_SLOT_BATTLE_EFFECT, started by
-// fdParticleBurstStart). Each particle whose delay counter is between 0 and 63 shows the picture
-// (delay / 8) % 6 of the burst's tiles 48 pixels out along its heading, then turns by its spin,
-// rises by its speed and spins eight units faster; every counter advances. The state's flash flag
-// is set on tick 30 only, and the burst stops being active on tick 112.
+// Each tick of Cyclone's 96 leaves (fdParticleBurstStart): once its delay has run out a leaf shows
+// for 64 ticks, 48 pixels out along its heading, whirling round ever faster as it rises. The burst
+// flashes on tick 30 and ends on tick 112.
 void fdParticleBurstUpdate(void)
 {
     PARTICLE_BURST_STATE *state;
@@ -163,7 +161,7 @@ void fdCycloneLiftLeader(void)
     state->follower->z.fixed = caster->z.fixed;
 }
 
-// Per-tick update: turns an actor 1/16 turn a tick.
+// An actor's update while it is in a whirlwind: it spins on the spot, a sixteenth of a turn a tick.
 void fdActorUpdateSpin(MOTION_OBJECT *actor)
 {
     actor->angle += TRIG_TURN / 16;
@@ -175,11 +173,13 @@ void fdPsynergyCycloneOnTarget(void)
     fdPsynergyCyclone();
 }
 
-// The ticks the Cyclone's whirlwind takes to rise to full height, and the ticks its whirl of wind
-// is drawn for, then whirls on as the Cyclone acts.
+// The ticks the Cyclone's whirlwind takes to rise to full height, the ticks its whirl of wind
+// spreads round the caster, and the ticks it whirls on before the Cyclone acts.
 #define CYCLONE_WHIRLWIND_RISE_TICKS 20
 #define CYCLONE_WHIRL_TICKS          60
 #define CYCLONE_SPIN_TICKS           16
+// The tick of the Cyclone's ending on which the scripts of the metatiles it touched run.
+#define CYCLONE_TOUCH_TICK           30
 // A whirlwind widens or narrows by WHIRLWIND_RESIZE_STEP of its width a tick, and an actor by the
 // same of its size: the ticks for the whole whirlwind and for half an actor.
 #define WHIRLWIND_RESIZE_STEP        (toFIXED(1) / 32)
@@ -284,6 +284,7 @@ void fdPsynergyCyclone(void)
     state->angle    = 0;
     state->state    = CYCLONE_RIDE_CARRIED;
     state->timer    = 0;
+    // DEAD: the stage is already set; the ROM keeps both stores.
     state->state    = CYCLONE_RIDE_CARRIED;
     if (field->cycloneLiftX != -1)
         mode = CYCLONE_METATILE_LIFT;
@@ -319,7 +320,7 @@ void fdPsynergyCyclone(void)
         sySetEvent(fdCycloneLiftLeader, EVENT_PASS_TICK);
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
-            if (tick == 30)
+            if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             tick++;
             sySynch(1);
@@ -353,7 +354,7 @@ void fdPsynergyCyclone(void)
         tick = 0;
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
-            if (tick == 30)
+            if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             tick++;
             sySynch(1);
@@ -393,7 +394,7 @@ void fdPsynergyCyclone(void)
         tick           = 0;
         while (state->count != 0)
         {
-            if (tick == 30)
+            if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             sySynch(1);
             tick++;
@@ -427,10 +428,11 @@ void fdPsynergyCyclone(void)
 #define DESCEND_HEIGHT 96
 #define DESCEND_RADIUS 32
 
-// The actor arrives in a whirlwind (SPRITE_WHIRLWIND) that spins down from above, as Felix does on
-// a Jupiter Lighthouse teleporter after Cyclone: as the screen transition starts it circles inside
-// it for DESCEND_TICKS, from DESCEND_HEIGHT up and DESCEND_RADIUS out down to where it stands, then
-// the whirlwind vanishes with a whoosh and the camera follows the actor again.
+// The actor arrives in a whirlwind (SPRITE_WHIRLWIND) that spins down from above, as the leader
+// does at a teleporter's end in Jupiter Lighthouse and Mars Lighthouse: as the screen transition
+// starts it circles inside it for DESCEND_TICKS, from DESCEND_HEIGHT up and DESCEND_RADIUS out down
+// to where it stands, then the whirlwind vanishes with a whoosh and the camera follows the actor
+// again.
 void fdActorDescendInWhirlwind(Sint32 actorId)
 {
     ACTOR *actor       = fdActorGetById(actorId);
@@ -480,10 +482,10 @@ void fdActorDescendInWhirlwind(Sint32 actorId)
     fdCameraFollowActor(actorId, 1);
 }
 
-// The actor appears in a whirlwind, as Felix does on the Jupiter Lighthouse teleporter he arrives
-// at: once the screen transition is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen,
-// spinning actor for WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back
-// from half its size and shows again.
+// The actor appears in a whirlwind, as the leader does at a teleporter's end in Jupiter Lighthouse:
+// once the screen transition is done, a whirlwind (SPRITE_WHIRLWIND) widens on the unseen, spinning
+// actor for WHIRLWIND_RESIZE_TICKS, then vanishes with a whoosh as the actor grows back from half
+// its size and shows again.
 void fdActorAppearInWhirlwind(Sint32 actorId)
 {
     ACTOR *actor = fdActorGetById(actorId);
@@ -531,7 +533,7 @@ typedef enum BLAZE_MODE
     BLAZE_FLICKER     = 0, // cast at nothing with no torch in reach: a flicker
     BLAZE_LIGHT_TORCH = 1, // cast at nothing: lights the nearest torch in reach
     BLAZE_SPRAY       = 2, // cast at a target: the jet of flame
-    BLAZE_LONG_SPRAY  = 3  // The jet, faster and longer (FIELD_STATE.blazeLongSpray)
+    BLAZE_LONG_SPRAY  = 3  // the jet, faster and longer (FIELD_STATE.blazeLongSpray)
 } BLAZE_MODE;
 
 // The flames of Blaze's jet, and the smoke puffs they leave.
@@ -565,13 +567,10 @@ typedef struct BLAZE_STATE
     Sint8                   mode;
 } BLAZE_STATE;
 
-// The tick callback of fdPsynergyBlaze's spray. Every fourth tick while it is emitting, a free one
-// of sixteen flames starts at the origin with the mode's speed (BLAZE_LONG_SPRAY faster, longer and
-// lighter) along the spray's angle. Each live flame grows, cycles its four tiles, is drawn at its
-// position, and dies after the mode's lifetime, on reaching a solid actor of the field state's list
-// (whose index is kept and which stops the spray for the tick) or on something solid; an odd flame
-// that dies leaves one of sixteen puffs of smoke that rise for 32 ticks. The angle then turns
-// toward the scene's facing by at most 1/64 turn a tick.
+// Each tick of Blaze's jet of flame (fdPsynergyBlaze): while it flows a flame leaves the caster
+// every fourth tick, growing and falling as it flies, and burns out at the end of its life or on
+// meeting a wall or a solid actor, every other flame leaving a puff of smoke that rises for 32
+// ticks. The jet swings toward its aim (targetAngle) by at most 1/64 turn a tick.
 void fdBlazeUpdateSpray(void)
 {
     BLAZE_STATE             *state = (BLAZE_STATE *)RamHeapSlots->battleEffect;
@@ -672,7 +671,7 @@ void fdBlazeUpdateSpray(void)
         }
         if (state->hit != 0)
             break;
-        fdAdvanceWithGravity3D(&particle->x, 64, state->gravity);
+        fdAdvanceWithGravity3D(&particle->x, DAMPING_SCALE, state->gravity);
     }
 
     particle = state->puffMotion;
@@ -714,6 +713,7 @@ void fdBlazeUpdateSpray(void)
 #undef CYCLONE_WHIRLWIND_RISE_TICKS
 #undef CYCLONE_WHIRL_TICKS
 #undef CYCLONE_SPIN_TICKS
+#undef CYCLONE_TOUCH_TICK
 #undef WHIRLWIND_RESIZE_STEP
 #undef WHIRLWIND_RESIZE_TICKS
 #undef ACTOR_RESIZE_TICKS

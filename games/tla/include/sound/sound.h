@@ -64,15 +64,17 @@ void   sySoundSuspendDirectSound(void);
 // clamping each ramp when it crosses its target, as The Broken Seal's without the DMA restart count
 // (sySoundVSync here).
 void   sySoundUpdateBGMRamps(void);
-// Returns sound `sound`'s bit in SoundFlags, one bit for each of the SOUND_FLAG_COUNT sound ids.
+// Returns whether `sound` has been heard: its bit in SoundFlags, one for each of the
+// SOUND_FLAG_COUNT sound ids.
 Bool   sySoundFlagTest(Sint32 sound);
-// Sets sound `sound`'s bit in SoundFlags.
+// Marks `sound` as heard.
 void   sySoundFlagSet(Sint32 sound);
-// Clears sound `sound`'s bit in SoundFlags.
+// Marks `sound` as not yet heard.
 void   sySoundFlagClear(Sint32 sound);
 // Unused: does nothing; the stub table exports it.
 void   sySoundNoOperation(void);
 
+// Returns the reverb code sySoundPlay gives music `sound`: SOUND_REVERB_LONG for every one.
 Sint32 sySoundGetReverbCode(Sint32 sound);
 
 // The three sounds the sound test's selectors start on.
@@ -97,6 +99,8 @@ enum
     BGM_WAIT_TIMEOUT_TICKS   = 300
 };
 
+// Sets direct sound to its fixed output rate, keeping `mode`'s rate nibble, clears the PCM buffers
+// and restarts the sound DMAs and timer 0 on them (sound_test.c).
 void sySoundSetFixedSampleFrequency(Uint32 mode);
 
 // The byte `member` of the sound driver's state `info` (struct SoundInfo), read through

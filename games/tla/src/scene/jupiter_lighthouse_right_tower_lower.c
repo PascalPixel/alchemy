@@ -382,6 +382,9 @@ void scJupiterLighthouseDrawBlocksInGaps(void)
     if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_NORTH_GAP))
         || fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_NORTH_GAP)))
         fdMapGridSetMetatileHeight(toFIXED(528), toFIXED(160), MAPGRID_LAYER_GROUND, 0);
+    // The straight block in the east gap carries the light from the hall's east side west along
+    // its south end: the corner block in the west gap turns it north to a Hover pad at metatile
+    // (31, 14), and in the north gap it only shows filled.
     if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_EAST_GAP)))
     {
         fdMapGridCopyMetatilesLayered(96, 56, 7, 2, 96, 15);
@@ -395,6 +398,9 @@ void scJupiterLighthouseDrawBlocksInGaps(void)
         if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_NORTH_GAP)))
             fdMapGridCopyMetatilesLayered(111, 53, 1, 1, 97, 10);
     }
+    // The corner block in the east gap turns the light north to a Hover pad at metatile (38, 10),
+    // and the straight block in the north gap carries it on west to a second pad at (31, 10); in
+    // the west gap it only shows filled.
     else if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_EAST_GAP)))
     {
         fdMapGridCopyMetatilesLayered(98, 51, 5, 1, 98, 10);
@@ -410,6 +416,7 @@ void scJupiterLighthouseDrawBlocksInGaps(void)
                 toFIXED(496), toFIXED(160), MAPGRID_LAYER_OVERHEAD, METATILE_BEHAVIOR_HOVER);
         }
     }
+    // With the east gap empty no light reaches the others: a block there only shows filled.
     else
     {
         if (fdScriptGetFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_WEST_GAP)))
@@ -637,9 +644,9 @@ void scJupiterLighthouseStartPound(void)
 }
 
 // Pound hammers the cone-shaped stake in the east or the west hall down into the floor.
-void scJupiterLighthouseSinkPoundTarget(Sint32 mode, Sint32 frame)
+void scJupiterLighthouseSinkPoundTarget(Sint32 stage, Sint32 tick)
 {
-    fdPoundSinkTarget(JupiterLighthouseRightTowerLowerPoundTargets, mode, frame);
+    fdPoundSinkTarget(JupiterLighthouseRightTowerLowerPoundTargets, stage, tick);
 }
 
 // Throws a block up out of its gap at metatile (x, z) to land beside it.

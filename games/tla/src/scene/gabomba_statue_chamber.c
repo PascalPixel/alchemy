@@ -17,10 +17,6 @@
 // orb (scGabombaStatueChamberGabombaNamesWitchDoctor). On a later visit that hole's ladder leads
 // down to the Gabomba Catacombs.
 #include "item_ids.h"
-
-// Set once Akafubu, in the final chamber, has said "I do not know..."
-#define FLAG_AKAFUBU_REACHED_CHAMBER 0x8fe
-
 #include "field/field_engine.h"
 #include "game/game.h"
 #include "graphics/palette_buffers.h"
@@ -29,49 +25,39 @@
 #include "text/msg_ids.h"
 #include "field/field_sprite.h"
 #include "field/script_inline.h"
-
 #include "field/field_engine_script.h"
-
-void                scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z);
-
-extern ACTOR_PLACE  GabombaStatueChamberIdolActorPlacements[];
-extern ACTOR_PLACE  GabombaStatueChamberWitchDoctorActorPlacements[];
-extern ACTOR_PLACE  GabombaStatueChamberPlacements[];
-extern CUE          GabombaStatueChamberIdolCues[];
-extern CUE          GabombaStatueChamberLiftCues[];
-extern CUE          GabombaStatueChamberWitchDoctorCues[];
-extern CUE          GabombaStatueChamberCues[];
-extern SCENE_REGION GabombaStatueChamberIdolExitRegions[];
-
 #include "edition.h"
 #include "field/actor_script.h"
 #include "window/window.h"
 
+// Set once Akafubu, in the final chamber, has said "I do not know..."
+#define FLAG_AKAFUBU_REACHED_CHAMBER 0x8fe
+
 // How far, in pixels, the lift goes down the shaft, a pixel a tick. The lift stays on screen and
 // the map's layers move up past it.
-#define LIFT_TRAVEL              352
+#define LIFT_TRAVEL                  352
 // The ticks over which the corridor around the lift fades into the shaft's brick walls, or back, a
 // step every four ticks.
-#define LIFT_BLEND_TICKS         63
+#define LIFT_BLEND_TICKS             63
 // The lift's blend weight for its second target at the given step, rising one every four steps; the
 // first target keeps the rest of BLEND_WEIGHT_MAX (BLEND_ALPHA's bottom and top).
-#define LIFT_BLEND_BOTTOM(step)  (((step) + 1) / 4)
+#define LIFT_BLEND_BOTTOM(step)      (((step) + 1) / 4)
 // Going down, the corridor starts fading this many pixels into the ride.
-#define LIFT_DESCENT_BLEND_START 17
+#define LIFT_DESCENT_BLEND_START     17
 // Coming back up, it has faded back in this many pixels before the top.
-#define LIFT_ASCENT_BLEND_END    33
+#define LIFT_ASCENT_BLEND_END        33
 // The ticks the Black Crystal rises over the idol, half a pixel a tick, as the Great Gabomba
 // begins, and the tick Akafubu startles at it.
-#define CRYSTAL_RISE_TICKS       80
-#define AKAFUBU_STARTLED_TICK    20
+#define CRYSTAL_RISE_TICKS           80
+#define AKAFUBU_STARTLED_TICK        20
 // The stone door halves in the final chamber's six alcoves, three to each, along the path up to the
 // idol.
-#define STONE_DOOR_HALVES        18
+#define STONE_DOOR_HALVES            18
 // Set once the lift has carried Felix, while he stays on it, so that it does not set off again
 // until he steps off its south edge at the top.
-#define FLAG_LEADER_ON_LIFT      FLAG_SCENE_TEMP(0x06)
+#define FLAG_LEADER_ON_LIFT          FLAG_SCENE_TEMP(0x06)
 // Set once Felix has ridden the lift down to the foot of the shaft.
-#define FLAG_LIFT_DOWN           FLAG_SCENE_TEMP(0x07)
+#define FLAG_LIFT_DOWN               FLAG_SCENE_TEMP(0x07)
 
 // The small idol's chamber (SceneIdGabombaStatueChamberIdol): the seated idol, and Kraden ("It
 // vanished into that hole!") and Akafubu ("Who... Who are you!?"); Piers's, Sheba's and Jenna's
@@ -146,15 +132,34 @@ typedef enum GABOMBA_STATUE_CHAMBER_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_IDOL
 } GABOMBA_STATUE_CHAMBER_METATILE_BEHAVIOR;
 
-void                  scGabombaStatueChamberOpenSecondHole(void);
+extern ACTOR_PLACE    GabombaStatueChamberIdolActorPlacements[];
+extern ACTOR_PLACE    GabombaStatueChamberWitchDoctorActorPlacements[];
+extern ACTOR_PLACE    GabombaStatueChamberPlacements[];
+extern CUE            GabombaStatueChamberIdolCues[];
+extern CUE            GabombaStatueChamberLiftCues[];
+extern CUE            GabombaStatueChamberWitchDoctorCues[];
+extern CUE            GabombaStatueChamberCues[];
+extern SCENE_REGION   GabombaStatueChamberIdolExitRegions[];
+extern Sint32         GabombaStatueChamberMirroredScript[];
+extern Uint32         GabombaStatueChamberSpinScript[];
+extern Sint32         GabombaStatueChamberChestDescendsScript[];
+extern Uint32         GabombaStatueChamberChestRisesScript[];
+extern Uint32         GabombaStatueChamberPartyLeavesScript[];
+extern Uint32         GabombaStatueChamberWalkOffScript[];
+extern Uint32         GabombaStatueChamberRejoinLeaderScript[];
 
+// The item shown on the idol, while it is there: the Dragon's Eye in the small idol's chamber, the
+// black orb in the final chamber.
+extern ACTOR         *GabombaStatueChamberShownItem;
+
+void                  scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z);
+void                  scGabombaStatueChamberOpenSecondHole(void);
 void                  scGabombaStatueChamberKeepItemWithIdol();
 void                  scGabombaStatueChamberInitIdol(void);
 void                  scGabombaStatueChamberInitLift(void);
-
 void                  scGabombaStatueChamberInitWitchDoctor(void);
-
-extern Sint32         GabombaStatueChamberMirroredScript[];
+// Counts one more weird answer Felix gives (fdScriptCountAnswer, through the overlay's stub).
+void                  scGabombaStatueChamberCountAnswer();
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -221,14 +226,6 @@ void scGabombaStatueChamberStatueSpeaks(void)
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
 }
 
-// The item shown on the idol, while it is there: the Dragon's Eye in the small idol's chamber, the
-// black orb in the final chamber.
-extern ACTOR *GabombaStatueChamberShownItem;
-extern Uint32 GabombaStatueChamberSpinScript[];
-extern Sint32 GabombaStatueChamberChestDescendsScript[];
-extern Uint32 GabombaStatueChamberChestRisesScript[];
-extern Uint32 GabombaStatueChamberPartyLeavesScript[];
-
 // Felix examines the seated idol in the final chamber (metatile (24, 5)), the black orb in its
 // hands, and the Great Gabomba speaks: the room darkens, the orb rises over the idol, and the voice
 // names Akafubu witch doctor. He changes into feathers and gown and hurries off south, too soon for
@@ -239,9 +236,9 @@ extern Uint32 GabombaStatueChamberPartyLeavesScript[];
 // The Black Crystal is the item the party calls the black orb. The chest is the Gabomba's magic,
 // kept back until Akafubu earns it; it rises away again as the voice says it will pass the magic on
 // to no one yet. The second hole is scGabombaStatueChamberOpenSecondHole, drawn while
-// `ACTOR_HOLE_COVER` whitens its metatile. Kraden's two yes-or-no questions only choose his
+// ACTOR_HOLE_COVER whitens its metatile. Kraden's two yes-or-no questions only choose his
 // replies.
-void          scGabombaStatueChamberGabombaNamesWitchDoctor(void)
+void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
 {
     ACTOR *actor, *leader;
     Uint32 i;
@@ -631,7 +628,7 @@ void scGabombaStatueChamberStepIntoSecondHole(void)
 // corridor fades back in around him. It stops at the north end of the corridor (metatile (20, 11))
 // that leads south to the small idol's chamber.
 //
-// The ride is the descent played backwards: the map's layers start `LIFT_TRAVEL` pixels on and come
+// The ride is the descent played backwards: the map's layers start LIFT_TRAVEL pixels on and come
 // back a pixel a tick.
 void scGabombaStatueChamberRideLiftBackUp(void)
 {
@@ -694,7 +691,7 @@ void scGabombaStatueChamberRideLiftBackUp(void)
 // corridor fades into brick walls that slide up past him until the lift stops at the foot, where
 // the way on leads north to the final chamber.
 //
-// The lift never moves on screen; both map layers scroll `LIFT_TRAVEL` pixels, and Felix is put on
+// The lift never moves on screen; both map layers scroll LIFT_TRAVEL pixels, and Felix is put on
 // the lower floor's layer at the end.
 void scGabombaStatueChamberRideLiftDown(void)
 {
@@ -852,8 +849,6 @@ void scGabombaStatueChamberOpenSecondHole(void)
     fdMapGridCopyMetatileAttributes(0, 2, 3, 3, 25, 5);
 }
 
-extern Uint32 GabombaStatueChamberWalkOffScript[];
-
 // The party comes into the small idol's chamber after the statue has swallowed the black orb, and
 // Piers asks where it is. In sepia, the view follows the orb as they remember it rolling up the
 // groove between the pink drums and vanishing into the hole under the idol. Sheba sees light beyond
@@ -861,9 +856,9 @@ extern Uint32 GabombaStatueChamberWalkOffScript[];
 // the party to the room of the arrow panels.
 //
 // It plays on arriving from the ceremony by
-// `GABOMBA_STATUE_CHAMBER_IDOL_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH`. The question "Are you
+// GABOMBA_STATUE_CHAMBER_IDOL_FROM_KIBOMBO_STATUE_GROUNDS_CEREMONY_NORTH. The question "Are you
 // Kibombo!?" only chooses Akafubu's reply.
-void          scGabombaStatueChamberWhereIsTheOrb(void)
+void scGabombaStatueChamberWhereIsTheOrb(void)
 {
     ACTOR     *crystal = fdActorGetById(ACTOR_BLACK_CRYSTAL);
     FIELD_SPR *sprite;
@@ -1061,17 +1056,15 @@ void          scGabombaStatueChamberWhereIsTheOrb(void)
     syImportScriptSetExitRequest(GABOMBA_STATUE_CHAMBER_IDOL_TO_GABOMBA_STATUE_EYES_EAST);
 }
 
-extern Uint32 GabombaStatueChamberRejoinLeaderScript[];
-
 // Back in the small idol's chamber with the party, Akafubu walks up to the idol and sets the
 // Dragon's Eye in it, and the idol slides east, opening a passage north behind it. He says he might
 // be able to retrieve the orb and goes in, and the party talks over whether to trust him before
 // following.
 //
 // It plays on arriving from the room of the arrow panels by
-// `GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_EYES_WEST`. Answering No to Jenna's question
-// is counted by scGabombaStatueChamberCountAnswer.
-void          scGabombaStatueChamberAkafubuOffersToHelp(void)
+// GABOMBA_STATUE_CHAMBER_IDOL_FROM_GABOMBA_STATUE_EYES_WEST. Answering No to Jenna's question
+// counts as one of Felix's weird answers.
+void scGabombaStatueChamberAkafubuOffersToHelp(void)
 {
     HEAP_SLOTS *heap;
     fdScriptStart();
@@ -1291,7 +1284,7 @@ void scGabombaStatueChamberInitLift(void)
 
 // Sets up the final chamber: once the Gabomba's message is carried, its hole is open and Akafubu
 // gone; before that, the black orb rests in the idol's hands. Climbing up from the Gabomba
-// Catacombs, Retreat leads back to where the party came into the statue: the hall of pinions, or
+// Catacombs, Retreat leads back to where the party came into the statue: the room of pinions, or
 // the tongue.
 void scGabombaStatueChamberInitWitchDoctor(void)
 {

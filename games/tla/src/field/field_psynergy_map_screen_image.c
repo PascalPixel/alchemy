@@ -66,9 +66,9 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
     for (count = 0; count < MAP_SCREEN_PLACE_COUNT; count++)
     {
         place = &places[count];
-        if (place->flags == 0)
+        if (place->place == 0)
             break;
-        flag   = FLAG_PLACE_VISITED(place->flags);
+        flag   = FLAG_PLACE_VISITED(place->place);
         marker = fdWorldMapPlaceGetMarker(place);
 
         if (marker != WORLD_MAP_MARKER_NONE && marker != WORLD_MAP_MARKER_SHIP
@@ -107,14 +107,14 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
             else
             {
                 next = &places[best];
-                if (next->flags == 0)
+                if (next->place == 0)
                 {
                     best = 0;
                     wraps++;
                 }
                 else
                 {
-                    flag   = FLAG_PLACE_VISITED(next->flags);
+                    flag   = FLAG_PLACE_VISITED(next->place);
                     marker = fdWorldMapPlaceGetMarker(next);
 
                     if (marker != WORLD_MAP_MARKER_NONE && marker != WORLD_MAP_MARKER_SHIP
@@ -293,7 +293,7 @@ void fdMapScreenUpdateMarkers(void)
     i       = 0;
     do
     {
-        if (place->flags == 0)
+        if (place->place == 0)
         {
             if (MapScreenFirstListOnly != 0)
                 break;
@@ -308,7 +308,7 @@ void fdMapScreenUpdateMarkers(void)
         {
             name     = place->visitScene;
             entrance = place->visitEntrance;
-            flags    = FLAG_PLACE_VISITED(place->flags);
+            flags    = FLAG_PLACE_VISITED(place->place);
             tile     = fdWorldMapPlaceGetMarker(place);
             if (tile == WORLD_MAP_MARKER_NONE)
                 continue;
@@ -981,7 +981,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
                 place                   = fdWorldMapPlacesGetTable();
                 place                  += state->shown;
                 routine->teleportScene  = SCENE_WORLD_MAP;
-                choice->flags           = place->flags;
+                choice->flags           = place->place;
                 fdWorldMapSetReturnForScene(place->scene, place->entrance);
                 goto done;
             }

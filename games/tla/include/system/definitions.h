@@ -1516,7 +1516,7 @@ STATIC_ASSERT(offsetof(WORLD_MAP_STATE, searchZ) == 1608);
 // last chosen on the map screen. Written through the member, fdMapScreenShow compiles otherwise.
 typedef struct WORLD_MAP_CHOICE
 {
-    Sint16 flags; // the chosen WORLD_MAP_PLACE's flag; -1 when cancelled
+    Sint16 flags; // the chosen WORLD_MAP_PLACE's place; -1 when cancelled
 } WORLD_MAP_CHOICE;
 
 // The save group. The save in flash: its sectors, parts and summaries, and the save's state. The

@@ -198,11 +198,11 @@ void fdMapScreenGetLeaderPoint(Sint32 *screenX, Sint32 *screenY)
     }
 }
 
-// Returns a World Map place's marker: the high nibble of its value when MapScreenFirstListOnly is
-// set, else the low nibble (0 and 15 show none).
+// Returns a World Map place's marker: the high nibble of its markers when MapScreenFirstListOnly
+// is set, else the low nibble (0 and 15 show none).
 Uint32 fdWorldMapPlaceGetMarker(const WORLD_MAP_PLACE *place)
 {
     if (MapScreenFirstListOnly != 0)
-        return place->value >> 4;
-    return place->value & 0xf;
+        return place->markers >> 4;
+    return place->markers & 0xf;
 }

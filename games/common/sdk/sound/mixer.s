@@ -2,6 +2,7 @@
 @ #4; bx r1), a mode switch inside a function; the ARM blocks use fp (r11) as
 @ a channel volume, the multiplier in mul, not a frame pointer, and
 @ push {r4, ip} saves without lr.
+	.include "games/common/sdk/sound/sound_info.inc"
 .syntax unified
 	.thumb
 	.global SoundMainRAM
@@ -375,4 +376,4 @@ MixerCallViaR3:
 	bx	r3
 	.align 2
 .Lsignature:
-	.4byte 0x68736d53
+	.4byte ID_NUMBER

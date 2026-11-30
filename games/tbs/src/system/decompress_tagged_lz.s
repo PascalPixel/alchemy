@@ -12,33 +12,9 @@
 @ - `syResourcePatchThumbBranch` saves r5/r6 without lr and patches Thumb BL
 @   instructions in place.
 .syntax unified
+	.include "games/tbs/src/system/move_to_front.inc"
 .text
 	.arm
-
-@ Pull nibble pos (1..6) of fp to nibble 0 of fp (32-byte dispatch slot).
-.macro mtf_take_low pos
-	lsr	r9, fp, #((\pos + 1) * 4)
-	orr	r9, r9, fp, lsl #(32 - \pos * 4)
-	and	r8, ip, fp, lsr #(\pos * 4)
-	orr	fp, r8, r9, ror #(28 - \pos * 4)
-	bx	lr
-	.rept	3
-	nop
-	.endr
-.endm
-
-@ Pull nibble pos-8 (pos in 9..14) of sl to the front of fp via `.Lpush_front`
-@ (32-byte dispatch slot).
-.macro mtf_take_high pos
-	and	r8, ip, sl, lsr #((\pos - 8) * 4)
-	lsr	r9, sl, #((\pos - 7) * 4)
-	orr	r9, r9, sl, lsl #(32 - (\pos - 8) * 4)
-	ror	r9, r9, #(28 - (\pos - 8) * 4)
-	b	.Lpush_front
-	.rept	3
-	nop
-	.endr
-.endm
 
 	.global syDecompressTaggedLZArm
 syDecompressTaggedLZArm:
@@ -423,17 +399,17 @@ syDecompressMoveToFrontLZCommands:
 	nop
 	.endr
 .Ltake_1:
-	mtf_take_low 1
+	mtf_take_low 1, fp, r8, r9, ip, pad=3
 .Ltake_2:
-	mtf_take_low 2
+	mtf_take_low 2, fp, r8, r9, ip, pad=3
 .Ltake_3:
-	mtf_take_low 3
+	mtf_take_low 3, fp, r8, r9, ip, pad=3
 .Ltake_4:
-	mtf_take_low 4
+	mtf_take_low 4, fp, r8, r9, ip, pad=3
 .Ltake_5:
-	mtf_take_low 5
+	mtf_take_low 5, fp, r8, r9, ip, pad=3
 .Ltake_6:
-	mtf_take_low 6
+	mtf_take_low 6, fp, r8, r9, ip, pad=3
 .Ltake_7:
 	ror	fp, fp, #28
 	and	r8, ip, fp
@@ -452,17 +428,17 @@ syDecompressMoveToFrontLZCommands:
 	nop
 	.endr
 .Ltake_9:
-	mtf_take_high 9
+	mtf_take_high 9, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_10:
-	mtf_take_high 10
+	mtf_take_high 10, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_11:
-	mtf_take_high 11
+	mtf_take_high 11, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_12:
-	mtf_take_high 12
+	mtf_take_high 12, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_13:
-	mtf_take_high 13
+	mtf_take_high 13, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_14:
-	mtf_take_high 14
+	mtf_take_high 14, sl, r8, r9, ip, .Lpush_front, pad=3
 .Ltake_15:
 	and	r8, ip, sl, lsr #28
 	lsl	r9, sl, #4

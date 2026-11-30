@@ -2,13 +2,31 @@
 @ copied into IWRAM (`syDecompressByteLZArm`, `syOAMBuildBufferKernel`,
 @ `syColorBuffer*Arm`, `syDecompressHalfwordLZ`).
 @
-@ Why assembly:
-@ - `syDecompressByteLZArm` branches on `lsls lr` carry, dispatches 8-byte
-@   code slots via computed `add pc`, and pops saved r1 into r0 on return.
-@ - `syOAMBuildBufferKernel` uses unshifted `movs` copy-and-test and `ldmdb`.
-@ - `syColorBuffer*Arm` save callee-saved registers without lr and write back
-@   arithmetic-modified words with `stmia` or post-indexed `ldm`/`stmia`.
-@ - `syDecompressHalfwordLZ` consumes `lsls r3` carry across `ldrh`.
+@ Why syDecompressByteLZArm is assembly:
+@ bcs/bcc consume lsls lr's carry. The decoder dispatch also enters
+@ eight-byte code slots through add pc, pc, ip, lsl #3, unlike the compiler's
+@ four-byte switch entries. Its return pops the r1 saved at entry into r0.
+@ Why syOAMBuildBufferKernel is assembly:
+@ unshifted movs r6, r6/r5/r4/r3 copy and test; ldmdb r2! also loads a
+@ four-register list outside the block-copy patterns.
+@ Why syColorBufferScaleThreeQuartersArm and syColorBufferHalveArm are assembly:
+@ both push callee-saved r5/r6 without lr, and write modified words back with
+@ stmia r0!, {r3-r6}, beyond their initial block copy.
+@ Why syColorBufferDarkenArm is assembly:
+@ stmia r0!, {r4-r7} writes arithmetic-modified words, not a block copy.
+@ Why syColorBufferBrightenArm is assembly:
+@ push {r5-r9} saves callee-saved registers without lr, and
+@ stmia r0!, {r4-r7} writes arithmetic-modified words back.
+@ Why syColorBufferScaleNonzeroThreeQuartersArm and syColorBufferHalveNonzeroArm are assembly:
+@ both push callee-saved r5/r6 without lr.
+@ Why syColorBufferDarkenPartialArm is assembly:
+@ ldm r0!, {r4-r7} and stmia r2!, {r4-r7} write back through a four-register
+@ list starting at r4. GCC 2.95.2's block-copy expander fixes that list at
+@ r0-r3; its general ldm/stm peepholes never write back.
+@ Why syColorBufferBrightenPartialArm is assembly:
+@ push {r5-r9} saves callee-saved registers without lr.
+@ Why syDecompressHalfwordLZ is assembly:
+@ bcc and adc consume lsls r3's carry; the intervening ldrh keeps flags.
 .syntax unified
 .text
 	.arm
@@ -145,7 +163,7 @@ syDecompressByteLZArm:
 	.global syOAMBuildBufferKernel
 syOAMBuildBufferKernel:
 	push	{r5, r6, r7, r8, r9, lr}
-	ldr	r2, .Loam_int_count
+	ldr	r2, .Loam_depth_lists_end
 	mov	ip, #64
 	mov	r1, #128
 	mov	r9, r0
@@ -201,8 +219,8 @@ syOAMBuildBufferKernel:
 .Loam_done:
 	pop	{r5, r6, r7, r8, r9, lr}
 	bx	lr
-.Loam_int_count:
-	.4byte	FrameCount
+.Loam_depth_lists_end:
+	.4byte	OamDepthLists + 1024
 .Loam_words_fill:
 	.4byte	syIWRAMWordsFill
 .Loam_matrix_count:

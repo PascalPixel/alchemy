@@ -73,6 +73,14 @@ static const char *const INCLUDES[] = {
     "src/system/stub.inc",
     // The import list the build cuts down for each overlay.
     "src/system/overlay/imports.inc",
+    // The ram macro that lays out iwram.s, iwram_high.s and ewram.s.
+    "src/system/ram.inc",
+    // The queue steps the two move-to-front decoders share.
+    "src/system/move_to_front.inc",
+    // The bit-command decoder of the battle backgrounds and the credits pictures.
+    "src/battle/background_decode.inc",
+    // The sound driver's SoundInfo pointer and ident, for the SDK's and both games' assembly.
+    "sdk/sound/sound_info.inc",
 };
 // The numbered names that stay though no series, as paths inside a game.
 static const char *const NUMBERED[] = {

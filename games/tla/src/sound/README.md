@@ -35,12 +35,13 @@ file map. For sound ID ranges, player fallback, and VBlank ducking concepts, see
   ([SDK notes](../../../common/sdk/README.md)). Camelot's 528-sample-per-frame
   IWRAM mixer (`31,536 Hz`) places
   [`../system/resident_mixer.s`](../system/resident_mixer.s) in `system/` to
-  share the `-fcall-used-r4` ABI. [`sdk/`](sdk) adds five TLA-specific files:
+  share the `-fcall-used-r4` ABI. [`sdk/`](sdk) adds six TLA-specific files:
   - **`mplay_main.s`:** TLA's `MPlayMain`, `ply_note`, stereo volume
     calculation, channel unlink, and unreferenced `m4aSoundInitWorkCopy` ROM
     copies.
-  - **`leftover_driver.s`:** Unreferenced older fragments of `MPlayMain`,
-    `ply_note`, and `MidiKeyToFreq` preserved in ROM.
+  - **`leftover_driver.s`, `leftover_modulation_helpers.c`:** Unreferenced
+    older fragments of `MPlayMain`, `ply_note`, the modulation commands'
+    helpers, and `MidiKeyToFreq` preserved in ROM.
   - **`player_work_copy.c`, `dummy_func_work_copy.c`, and
     `bios_sound_driver_mode.s`:** TLA-specific `m4a` work copies and BIOS
     wrappers (`BiosSoundDriverMode`, `BiosSwi23`).

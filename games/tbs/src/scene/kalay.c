@@ -2144,11 +2144,12 @@ static void scKalayUpdateTunnelPassages(void)
     {
         puddle = fdActorGet(ACTOR_PUDDLE);
         fdScriptStart();
-        // Metatile (0, 1), outside every camera box of the map, takes the metatile behavior of the
-        // Spirit Gloves chest's metatile (7, 44), which is put back once the pool has drained.
-        // Nothing on screen changes, and no function reads a metatile by that number. XXX: whether
-        // anything answers it there; a probe that searches metatile (0, 1) after the draining,
-        // which the recorder cannot stage outside every camera box, would settle it.
+        // Metatile (0, 1) keeps the Spirit Gloves chest's metatile (7, 44), which lies in the
+        // pool's bed, while the drained floor's ground is copied over the bed, and gives it back
+        // once the pool has drained; the copy stays at (0, 1) too. That corner of the map lies in
+        // the dark outside every room, where no walk from the rooms leads. Only ENTRANCE_DEFAULT,
+        // the debug scene selector's way in, stands Isaac out there: walking to (0, 2) and
+        // searching north then opens the Spirit Gloves chest from there.
         fdMapGridCopyMetatileAttributes(7, 44, 1, 1, 0, 1);
         for (i = WATERFALL_FIRST_FRAME_COLUMN; i <= WATERFALL_LAST_FRAME_COLUMN; i++)
         {

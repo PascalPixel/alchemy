@@ -286,7 +286,8 @@ extern Uint8 ScriptedBattleSnapshot[];
 // and the first two enemies.
 extern Uint8        ScriptedBattleUnits[];
 
-// A knocked-back unit's motion by variant (BattleMotionKnockback), as The Broken Seal's.
+// A knocked-back unit's motion by variant, which btMotionApplyKnockback reads, as The Broken
+// Seal's.
 extern const Sint32 BattleKnockbackAcceleration[]; // acceleration
 
 extern const Sint32 BattleKnockbackSpeedLimit[];   // speed limit

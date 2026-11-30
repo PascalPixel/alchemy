@@ -446,7 +446,7 @@ void btEffectRunUlysses(BATTLE_EFFECT_PARM *args)
             if (!loaded)
             {
                 sySetEvent(btEffectProcessPendingBlock2Transfer, EVENT_PASS_VBLANK + 15);
-                sySetEvent(btDisplayApplyBg2Affine, EVENT_PASS_VBLANK + 127);
+                sySetEvent(btDisplayApplyBg2Affine, EVENT_PASS_VBLANK_FIRST);
                 btResourceLoadAndDecompress(
                     RESOURCE_RUNE_CIRCLE_SHEET, state->sheet + ULYSSES_RUNE_CIRCLE_PICTURES, 1, 0);
                 loaded = 1;

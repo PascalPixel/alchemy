@@ -63,7 +63,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 backgroundId, Sint32 fade)
     BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
 
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK + 127);
+        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
 
     if (mode == BATTLE_BACKGROUND_FIXED)
@@ -179,7 +179,7 @@ void btBackgroundLoad(Sint32 mode, Sint32 resource, Sint32 level)
         (void *)(BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK) + BG_SCREEN_SIZE - BG_SCREEN_WIDTH * 2),
         BG_SCREEN_WIDTH * 2);
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK + 127);
+        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
     if (mode == BATTLE_BACKGROUND_FIXED)
         REG_BG1CNT = BATTLE_BG1CNT;

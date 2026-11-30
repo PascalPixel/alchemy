@@ -633,6 +633,8 @@ STATIC_ASSERT(offsetof(EVENT, flags) == 6);
 // EVENT_PASS_TICK + 10 runs before those added at EVENT_PASS_TICK.
 #define EVENT_PASS_TICK         0x480
 #define EVENT_PASS_VBLANK       0xc80
+// The highest rank in the VBlank pass: an event added here runs first of the VBlank events.
+#define EVENT_PASS_VBLANK_FIRST (EVENT_PASS_VBLANK + 127)
 // An empty slot's priority, sorted last: the sort reads priorities signed.
 #define EVENT_PRIORITY_EMPTY    -1
 // A removed event's priority: its odd high byte matches no pass, and as the highest priority it

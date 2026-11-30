@@ -9,14 +9,14 @@
 // Using the Black Orb at the gangway's north end raises the ship (scLemurianShipRaiseTheShip): the
 // sea glows, spray rises, the screen shakes, and the ship comes up out of the water beside the
 // gangway and rides the swell with a glow along its hull. The party then talks the journey over,
-// with three yes-or-no questions, climbs aboard and sails away west as black bars close in from
-// above and below (scLemurianShipSetSail). The game then fades to the staff credits and the clear
-// screen (TITLE_FROM_LEMURIAN_SHIP), keeping the music (FLAG_KEEP_MUSIC_ONCE).
+// with three yes-or-no questions, climbs aboard and sails away west as black bars, the curtains,
+// close in from above and below (scLemurianShipSetSail). The game then fades to the staff credits
+// and the clear screen (TITLE_FROM_LEMURIAN_SHIP), keeping the music (FLAG_KEEP_MUSIC_ONCE).
 //
 // The sunk ship is the map's two upper layers drawn 90 pixels low, under the sea's layer, which
-// ripples by a line scroll (scRippleStart). Reveal stops the ripple while it shows. Arriving by
-// LEMURIAN_SHIP_WITH_BLACK_ORB, which only the debug scene selector reaches, first gives the leader
-// the Black Orb.
+// ripples by a line scroll (scLemurianShipStartRipple). Reveal stops the ripple while it shows.
+// Arriving by LEMURIAN_SHIP_WITH_BLACK_ORB, which only the debug scene selector reaches, first
+// gives the leader the Black Orb.
 
 #include "ability_ids.h"
 #include "flags.h"
@@ -30,41 +30,41 @@
 #include "text/msg_ids.h"
 
 Sint32                scInit(void);
-extern Uint16         ShipGlowPalettes[];
-extern Sint32         SprayFallScript[];
-extern Sint16         RippleSine[LINE_SCROLL_WAVE_ENTRIES];
+extern Uint16         LemurianShipGlowColors[];
+extern Sint32         LemurianShipSprayReleaseScript[];
+extern Sint16         LemurianShipRippleSine[LINE_SCROLL_WAVE_ENTRIES];
 extern SCENE_ENTRANCE LemurianShipEntrances[];
 extern Uint32         LemurianShipExits[];
 extern ACTOR_PLACE    LemurianShipActorPlacements[];
 extern CUE            LemurianShipCues[];
-extern Sint32         OrbGlowActive;
-extern Sint32         OrbGlowPhase;
-extern Sint32         OrbGlowStrength;
-extern Sint32         OrbGlowFadeTicks;
-extern Sint32         SprayActive;
-extern Sint32         SwellActive;
-extern Sint32         SwellPhase;
-extern Sint32         ShipHullY;
-extern Sint32         ShipDeckY;
-extern Sint32         LeaderDeckY;
-extern Sint32         GaretDeckY;
-extern Sint32         MiaDeckY;
-extern Sint32         IvanDeckY;
-extern Uint16         ShipGlowStep;
-extern Sint32         LeaderBoardsShip[];
-extern Sint32         GaretBoardsShip[];
-extern Sint32         IvanBoardsShip[];
-extern Sint32         MiaBoardsShip[];
+extern Sint32         LemurianShipOrbGlowActive;
+extern Sint32         LemurianShipOrbGlowPhase;
+extern Sint32         LemurianShipOrbGlowStrength;
+extern Sint32         LemurianShipOrbGlowFadeTicks;
+extern Sint32         LemurianShipSprayActive;
+extern Sint32         LemurianShipSwellActive;
+extern Sint32         LemurianShipSwellPhase;
+extern Sint32         LemurianShipHullY;
+extern Sint32         LemurianShipDeckY;
+extern Sint32         LemurianShipLeaderDeckY;
+extern Sint32         LemurianShipGaretDeckY;
+extern Sint32         LemurianShipMiaDeckY;
+extern Sint32         LemurianShipIvanDeckY;
+extern Uint16         LemurianShipGlowStep;
+extern Sint32         LemurianShipLeaderBoards[];
+extern Sint32         LemurianShipGaretBoards[];
+extern Sint32         LemurianShipIvanBoards[];
+extern Sint32         LemurianShipMiaBoards[];
 
-// The ship's glow (scShipGlowCyclePalette): SHIP_GLOW_COLORS of ShipGlowPalettes at a time, from a
-// start that moves one colour every SHIP_GLOW_STEP_TICKS ticks, through as many starts as colours
-// shown.
+// The glow along the risen ship's hull (scLemurianShipCycleGlow): SHIP_GLOW_COLORS of
+// LemurianShipGlowColors at a time, from a start that moves one colour every SHIP_GLOW_STEP_TICKS
+// ticks, through as many starts as colours shown.
 #define SHIP_GLOW_COLORS                    6
 #define SHIP_GLOW_STEP_TICKS                6
 
-// The curtains (scCurtainClose): three rows of CURTAIN_ROW_PARTS sprites, 32 by 16, one row sliding
-// down from above the screen and two up from below, CURTAIN_START_GAP pixels in all, until they
-// rest at the top and at CURTAIN_BOTTOM_Y.
+// The curtains, the black bars of the ending (scLemurianShipCloseCurtains): three rows of
+// CURTAIN_ROW_PARTS sprites, 32 by 16, one row sliding down from above the screen and two up from
+// below, CURTAIN_START_GAP pixels in all, until they rest at the top and at CURTAIN_BOTTOM_Y.
 #define CURTAIN_PART_WIDTH                  32
 #define CURTAIN_PART_HEIGHT                 16
 #define CURTAIN_ROW_PARTS                   8
@@ -75,8 +75,8 @@ extern Sint32         MiaBoardsShip[];
 // and Italian editions, 80 before.
 #define LEMURIAN_SHIP_DEPARTURE_DELAY_TICKS WHEN(SHORTER_ENDING_SHIP_DEPARTURE_DELAY, 30, 80)
 
-static void scRippleStop(void);
-static void scCurtainStart(void);
+static void scLemurianShipStopRipple(void);
+static void scLemurianShipStartCurtains(void);
 
 // The gangway, in two pieces (SPRITE_GANGWAY), north and south.
 enum
@@ -93,8 +93,8 @@ typedef enum LEMURIAN_SHIP_METATILE_BEHAVIOR
     METATILE_BEHAVIOR_LEMURIAN_SHIP_GANGWAY_END = 10
 } LEMURIAN_SHIP_METATILE_BEHAVIOR;
 
-// The deck height of a party member who has not yet boarded. The swell (scShipUpdateSwell) moves
-// only those who have.
+// The deck height of a party member who has not yet boarded. The swell
+// (scLemurianShipUpdateGlowSwellAndSpray) moves only those who have.
 #define SHIP_NOT_ON_DECK                  (-toFIXED(1))
 
 // The sprite priority of an actor's picture and of its shadow.
@@ -132,15 +132,15 @@ static void scLemurianShipWalkBackToShack(void)
 
 // Casting Reveal on the gangway to the Lemurian ship stops the sea rippling while the grey circle
 // of Reveal shows; there is nothing hidden here.
-static void scRippleStopForReveal(void)
+static void scLemurianShipStopRippleForReveal(void)
 {
-    scRippleStop();
+    scLemurianShipStopRipple();
 }
 
 // The sea around the gangway to the Lemurian ship ripples, from the moment the party arrives and
 // again as Reveal ends. The ripple sways the sea's layer across and up and down at once
 // (scLineScrollInitWave).
-static void scRippleStart(void)
+static void scLemurianShipStartRipple(void)
 {
     scLineScrollInitWave(
         0, toFIXED(4), toFIXED(1), toFIXED(1) / 8, toFIXED(1), toFIXED(1) / 2, toFIXED(1) / 4);
@@ -153,18 +153,18 @@ const CUE *scGetCues(void)
 }
 
 // Runs the glow along the risen ship's hull, a colour at a time.
-static void scShipGlowCyclePalette(void)
+static void scLemurianShipCycleGlow(void)
 {
     Uint16 paletteIndex;
 
-    paletteIndex = syMathDivideUnsigned(ShipGlowStep, SHIP_GLOW_STEP_TICKS);
-    syDMAXCopy(&ShipGlowPalettes[paletteIndex],
+    paletteIndex = syMathDivideUnsigned(LemurianShipGlowStep, SHIP_GLOW_STEP_TICKS);
+    syDMAXCopy(&LemurianShipGlowColors[paletteIndex],
                (void *)&BG_PLTT_COLOR(7, 4),
                DMA_COPY_HALFWORDS(SHIP_GLOW_COLORS),
                REG_DMA3);
-    ShipGlowStep++;
-    if (ShipGlowStep > SHIP_GLOW_COLORS * SHIP_GLOW_STEP_TICKS - 1)
-        ShipGlowStep = 0;
+    LemurianShipGlowStep++;
+    if (LemurianShipGlowStep > SHIP_GLOW_COLORS * SHIP_GLOW_STEP_TICKS - 1)
+        LemurianShipGlowStep = 0;
 }
 
 // The water drop's burst into a ring of spray (water_drop.png), beyond enum ACTOR_ANIMATION.
@@ -173,8 +173,9 @@ enum
     ANIM_DROP_BURST = 1
 };
 
-// A drop of spray rises and wobbles for its scriptParameter, then bursts into a ring of spray and
-// is released 20 ticks later by SprayFallScript.
+// A drop of spray rises and wobbles for its scriptParameter in ticks, then bursts into a ring of
+// spray (footprintSide, set while it rises, is cleared as it bursts) and is released 20 ticks
+// later by LemurianShipSprayReleaseScript.
 static void scLemurianShipSprayUpdate(ACTOR *drop)
 {
     if (drop->scriptParameter != 0)
@@ -191,28 +192,30 @@ static void scLemurianShipSprayUpdate(ACTOR *drop)
         drop->footprintSide = 0;
         fdActorSelectAnimation(drop, ANIM_DROP_BURST);
         drop->wait = 20;
-        fdActorStartScript(drop, SprayFallScript);
+        fdActorStartScript(drop, LemurianShipSprayReleaseScript);
     }
 }
 
 // Every 40 ticks, the Black Orb's glow fades a step, down to 4.
-static void scOrbGlowFade(void)
+static void scLemurianShipFadeOrbGlow(void)
 {
-    Sint32 tick      = OrbGlowFadeTicks + 1;
+    Sint32 tick                  = LemurianShipOrbGlowFadeTicks + 1;
 
-    OrbGlowFadeTicks = tick;
+    LemurianShipOrbGlowFadeTicks = tick;
     if (tick == 40)
     {
-        if (OrbGlowStrength > 4)
+        if (LemurianShipOrbGlowStrength > 4)
         {
-            OrbGlowStrength  -= 1;
-            OrbGlowFadeTicks  = 0;
+            LemurianShipOrbGlowStrength  -= 1;
+            LemurianShipOrbGlowFadeTicks  = 0;
         }
     }
 }
 
-// Keeps the raised ship alive with a glow, a swell and spray.
-static void scShipUpdateSwell(void)
+// Each tick while the ship rises and after: the Black Orb's glow pulses over the sea, the risen
+// ship rocks on the swell with those aboard, and every other tick a drop of spray rises from a
+// random place on screen.
+static void scLemurianShipUpdateGlowSwellAndSpray(void)
 {
     MAP_GRID_SCROLL_STATE *grid;
     ACTOR                 *actor;
@@ -220,55 +223,55 @@ static void scShipUpdateSwell(void)
     Sint32                 x, z;
 
     grid = MapGridState[0];
-    if (OrbGlowActive != 0)
+    if (LemurianShipOrbGlowActive != 0)
     {
         // The orb's glow pulses: BLDALPHA's first weight is its strength, the second swells
         // between 5 and 11.
         Uint16 blend;
 
-        swell   = syMulFX(sySin(OrbGlowPhase << 9), 3);
-        *&blend = OrbGlowStrength + ((swell + 8) << 8);
+        swell   = syMulFX(sySin(LemurianShipOrbGlowPhase << 9), 3);
+        *&blend = LemurianShipOrbGlowStrength + ((swell + 8) << 8);
         IO_WRITE16(blend, &REG_BLDALPHA);
-        OrbGlowPhase++;
+        LemurianShipOrbGlowPhase++;
     }
-    if (SwellActive != 0)
+    if (LemurianShipSwellActive != 0)
     {
         // The hull and deck rock 2 pixels up and down, and those aboard with them; the
         // companions' ground follows the leader's deck height.
-        swell                                        = toFIXED(syMulFX(sySin(SwellPhase << 9), 2));
-        grid->layers[MAPGRID_LAYER_MIDDLE].offsetY   = ShipHullY + swell;
-        grid->layers[MAPGRID_LAYER_OVERHEAD].offsetY = ShipDeckY + swell;
-        if (LeaderDeckY != SHIP_NOT_ON_DECK)
+        swell = toFIXED(syMulFX(sySin(LemurianShipSwellPhase << 9), 2));
+        grid->layers[MAPGRID_LAYER_MIDDLE].offsetY   = LemurianShipHullY + swell;
+        grid->layers[MAPGRID_LAYER_OVERHEAD].offsetY = LemurianShipDeckY + swell;
+        if (LemurianShipLeaderDeckY != SHIP_NOT_ON_DECK)
         {
             actor               = fdActorGet(ACTOR_PARTY_LEADER);
-            actor->y.fixed      = LeaderDeckY + swell;
-            actor->groundHeight = LeaderDeckY + swell;
+            actor->y.fixed      = LemurianShipLeaderDeckY + swell;
+            actor->groundHeight = LemurianShipLeaderDeckY + swell;
             actor->motionFlags  = 0;
         }
-        if (GaretDeckY != SHIP_NOT_ON_DECK)
+        if (LemurianShipGaretDeckY != SHIP_NOT_ON_DECK)
         {
             actor               = fdActorGet(ACTOR_GARET);
-            actor->y.fixed      = GaretDeckY + swell;
-            actor->groundHeight = LeaderDeckY + swell;
+            actor->y.fixed      = LemurianShipGaretDeckY + swell;
+            actor->groundHeight = LemurianShipLeaderDeckY + swell;
             actor->motionFlags  = 0;
         }
-        if (MiaDeckY != SHIP_NOT_ON_DECK)
+        if (LemurianShipMiaDeckY != SHIP_NOT_ON_DECK)
         {
             actor               = fdActorGet(ACTOR_MIA);
-            actor->y.fixed      = MiaDeckY + swell;
-            actor->groundHeight = LeaderDeckY + swell;
+            actor->y.fixed      = LemurianShipMiaDeckY + swell;
+            actor->groundHeight = LemurianShipLeaderDeckY + swell;
             actor->motionFlags  = 0;
         }
-        if (IvanDeckY != SHIP_NOT_ON_DECK)
+        if (LemurianShipIvanDeckY != SHIP_NOT_ON_DECK)
         {
             actor               = fdActorGet(ACTOR_IVAN);
-            actor->y.fixed      = IvanDeckY + swell;
-            actor->groundHeight = LeaderDeckY + swell;
+            actor->y.fixed      = LemurianShipIvanDeckY + swell;
+            actor->groundHeight = LemurianShipLeaderDeckY + swell;
             actor->motionFlags  = 0;
         }
-        SwellPhase++;
+        LemurianShipSwellPhase++;
     }
-    if (SprayActive != 0 && (TickCount & 1) != 0)
+    if (LemurianShipSprayActive != 0 && (TickCount & 1) != 0)
     {
         POS sprayPosition;
 
@@ -300,25 +303,25 @@ static void scShipUpdateSwell(void)
 // there is kept, so that from then on the swell rocks him or her with the ship.
 static Sint32 scLemurianShipLeaderStepOnDeck(ACTOR *interpreter)
 {
-    LeaderDeckY = fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
+    LemurianShipLeaderDeckY = fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
     return 0;
 }
 
 static Sint32 scLemurianShipGaretStepOnDeck(ACTOR *interpreter)
 {
-    GaretDeckY = fdActorGet(ACTOR_GARET)->y.fixed;
+    LemurianShipGaretDeckY = fdActorGet(ACTOR_GARET)->y.fixed;
     return 0;
 }
 
 static Sint32 scLemurianShipMiaStepOnDeck(ACTOR *interpreter)
 {
-    MiaDeckY = fdActorGet(ACTOR_MIA)->y.fixed;
+    LemurianShipMiaDeckY = fdActorGet(ACTOR_MIA)->y.fixed;
     return 0;
 }
 
 static Sint32 scLemurianShipIvanStepOnDeck(ACTOR *interpreter)
 {
-    IvanDeckY = fdActorGet(ACTOR_IVAN)->y.fixed;
+    LemurianShipIvanDeckY = fdActorGet(ACTOR_IVAN)->y.fixed;
     return 0;
 }
 
@@ -495,8 +498,8 @@ static void scLemurianShipSetSail(void)
         fdScriptShowMessage(ACTOR_MIA, 0);
     }
     fdScriptWait(10);
-    // Garet: "Well... Shall we, then?" Ivan: "To sea..." Mia: Jenna is waiting for them. The
-    // departure theme starts.
+    // Garet: "Well... Shall we, then?" Ivan: "To sea..." Mia: Jenna is waiting for them. The music
+    // fades out.
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdScriptWait(30);
     // "Well... Shall we, then?"
@@ -528,12 +531,12 @@ static void scLemurianShipSetSail(void)
     fdActorSetSpeed(ACTOR_GARET, 1.2);
     fdActorSetSpeed(ACTOR_IVAN, 1.2);
     fdActorSetSpeed(ACTOR_MIA, 1.2);
-    fdActorSetScript(ACTOR_PARTY_LEADER, LeaderBoardsShip);
+    fdActorSetScript(ACTOR_PARTY_LEADER, LemurianShipLeaderBoards);
     fdScriptWait(50);
     fdCameraMoveTo(264, CAMERA_KEEP, 200, 1);
-    fdActorSetScript(ACTOR_GARET, GaretBoardsShip);
+    fdActorSetScript(ACTOR_GARET, LemurianShipGaretBoards);
     fdScriptWait(50);
-    fdActorSetScript(ACTOR_IVAN, IvanBoardsShip);
+    fdActorSetScript(ACTOR_IVAN, LemurianShipIvanBoards);
     fdActorWaitForScriptEndById(ACTOR_IVAN);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
@@ -545,7 +548,7 @@ static void scLemurianShipSetSail(void)
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_MIA, FACING_WEST, 0);
     fdScriptWait(20);
-    fdActorSetScript(ACTOR_MIA, MiaBoardsShip);
+    fdActorSetScript(ACTOR_MIA, LemurianShipMiaBoards);
     fdActorWaitForScriptEndById(ACTOR_MIA);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdScriptWait(20);
@@ -567,7 +570,7 @@ static void scLemurianShipSetSail(void)
     // slide away east past it, ever faster, and the camera pans along the deck to the stern.
     sySoundPlay(MUS_THE_BROKEN_SEAL_ENDING);
     sySoundSetBGMTempo(SOUND_TEMPO_SCALE_NORMAL * 15 / 16);
-    scCurtainStart();
+    scLemurianShipStartCurtains();
     fdScriptWait(LEMURIAN_SHIP_DEPARTURE_DELAY_TICKS);
     grid                                      = MapGridState[0];
     gangway                                   = fdActorGet(ACTOR_GANGWAY_NORTH);
@@ -594,6 +597,8 @@ static void scLemurianShipSetSail(void)
 }
 
 // The water's ripple, this scene's view of the line scroll's state (LineScroll, LINE_SCROLL_STATE).
+// The overlay keeps its own copies of the field's fdLineScrollArmDMA and fdLineScrollBuildPage
+// (script_commands_line_scroll.c), which scLineScrollInitWave starts.
 //
 // It holds two pages of per-line scroll offsets, swapped each tick and built from a sine table.
 // Here a line is one word, BG3's x and y, where LINE_SCROLL_STATE has three.
@@ -612,8 +617,9 @@ typedef struct RIPPLE_SCROLL_STATE
 // One line's ripple offset.
 static inline Sint32 scLemurianShipWaveOffset(Sint32 angle, FIXED amplitude, Uint16 base)
 {
-    return (Uint16)(syMulFX(RippleSine[FIXEDtoINT(angle) & (LINE_SCROLL_WAVE_ENTRIES - 1)],
-                            amplitude)
+    return (Uint16)(syMulFX(
+                        LemurianShipRippleSine[FIXEDtoINT(angle) & (LINE_SCROLL_WAVE_ENTRIES - 1)],
+                        amplitude)
                     / LINE_SCROLL_WAVE_SCALE)
          + base;
 }
@@ -661,20 +667,20 @@ static void scLemurianShipRaiseTheShip(void)
         }
     }
     // The orb's glow and the spray begin, and the water lightens in three steps.
-    OrbGlowActive = 1;
-    OrbGlowPhase  = 0;
-    sySetTickEvent(scShipUpdateSwell, EVENT_PASS_TICK);
-    SprayActive = 1;
+    LemurianShipOrbGlowActive = 1;
+    LemurianShipOrbGlowPhase  = 0;
+    sySetTickEvent(scLemurianShipUpdateGlowSwellAndSpray, EVENT_PASS_TICK);
+    LemurianShipSprayActive = 1;
     fdScriptWait(20);
     sySoundPlay(SE_RUSH);
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(60);
-    SprayActive = 1;
+    LemurianShipSprayActive = 1;
     fdMapGridSetShake(2, 2, 1);
     fdScriptWait(60);
     fdMapGridSetShake(3, 3, 1);
-    OrbGlowFadeTicks = 0;
-    sySetTickEvent(scOrbGlowFade, EVENT_PASS_TICK);
+    LemurianShipOrbGlowFadeTicks = 0;
+    sySetTickEvent(scLemurianShipFadeOrbGlow, EVENT_PASS_TICK);
     // The ship rises 90 pixels, 0.2 pixels a tick.
     risen = 0;
     do
@@ -684,8 +690,8 @@ static void scLemurianShipRaiseTheShip(void)
         risen                                        += toFIXED(1) / 5;
         sySynch(1);
     } while (risen < toFIXED(90));
-    syCloseEvent(scOrbGlowFade);
-    SprayActive = 0;
+    syCloseEvent(scLemurianShipFadeOrbGlow);
+    LemurianShipSprayActive = 0;
     // The risen ship is drawn in front of the sea now.
     syIORead16(&REG_BG3CNT, &bgControl);
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
@@ -694,9 +700,9 @@ static void scLemurianShipRaiseTheShip(void)
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
     REG_BG2CNT = bgControl;
     syIORead16(&REG_BG1CNT, &bgControl);
-    bgControl     = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
-    REG_BG1CNT    = bgControl;
-    OrbGlowActive = 0;
+    bgControl                 = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
+    REG_BG1CNT                = bgControl;
+    LemurianShipOrbGlowActive = 0;
     sySoundPlay(SE_STOP_ACTION_SE);
     sySynch(1);
     // A flash of white; the swell starts as it clears.
@@ -709,15 +715,15 @@ static void scLemurianShipRaiseTheShip(void)
     }
     fdScriptWait(40);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    ShipHullY   = grid->layers[MAPGRID_LAYER_MIDDLE].offsetY;
-    ShipDeckY   = grid->layers[MAPGRID_LAYER_OVERHEAD].offsetY;
-    SwellActive = 1;
+    LemurianShipHullY       = grid->layers[MAPGRID_LAYER_MIDDLE].offsetY;
+    LemurianShipDeckY       = grid->layers[MAPGRID_LAYER_OVERHEAD].offsetY;
+    LemurianShipSwellActive = 1;
     for (dark = BLEND_FADE_MAX; dark >= 0; dark--)
     {
         REG_BLDY = dark;
         fdScriptWait(8);
     }
-    sySetTickEvent(scShipGlowCyclePalette, EVENT_PASS_TICK);
+    sySetTickEvent(scLemurianShipCycleGlow, EVENT_PASS_TICK);
     sySoundPlay(MUS_PUZZLE_SOLVED);
     mnSoundWaitForJingle();
     fdScriptWait(20);
@@ -798,7 +804,7 @@ Sint32 scInit(void)
         layer->offsetY               -= toFIXED(90);
     }
     fdMapGridCenterOnFollowedPoint();
-    scRippleStart();
+    scLemurianShipStartRipple();
     return 0;
 }
 
@@ -865,7 +871,7 @@ void fdLineScrollBuildPage(void)
 #include "shared/lemurian_ship_ripple.c"
 
 // Takes the ripple's events off and stops DMA 0.
-static void scRippleStop(void)
+static void scLemurianShipStopRipple(void)
 {
     volatile Uint16 *reg;
 
@@ -894,9 +900,9 @@ static Sint16   CurtainVramSlot;
 #    define CURTAIN_PART(attributes, tile) (*word++ = 0, *word++ = (attributes), *word++ = (tile))
 #endif
 
-// Each tick from scCurtainStart to the end of the game: closes the curtains a pixel more, until
-// they rest, and queues their 24 sprites.
-static void scCurtainClose(void)
+// Each tick from scLemurianShipStartCurtains to the end of the game: closes the curtains a pixel
+// more, until they rest, and queues their 24 sprites.
+static void scLemurianShipCloseCurtains(void)
 {
 #if FIX_TYPE_PUNNING
     MENU_SPR *part;
@@ -939,7 +945,7 @@ static void scCurtainClose(void)
 
 // Fills a curtain sprite's tiles with colour 1 and starts the curtains CURTAIN_START_GAP pixels
 // apart from where they rest.
-static void scCurtainStart(void)
+static void scLemurianShipStartCurtains(void)
 {
     Uint8 *tiles;
 
@@ -950,14 +956,14 @@ static void scCurtainStart(void)
     syVRAMCacheLoad(CurtainVramSlot, CURTAIN_PART_WIDTH * CURTAIN_PART_HEIGHT / 2, tiles);
 
     CurtainGap = CURTAIN_START_GAP;
-    sySetTickEvent(scCurtainClose, EVENT_PASS_TICK);
+    sySetTickEvent(scLemurianShipCloseCurtains, EVENT_PASS_TICK);
 }
 
 // The ship's glow.
 //
-// scShipGlowCyclePalette shows six of these colours at a time, from a start that moves one colour
+// scLemurianShipCycleGlow shows six of these colours at a time, from a start that moves one colour
 // every 6 ticks.
-Uint16 ShipGlowPalettes[] = {
+Uint16 LemurianShipGlowColors[] = {
     RGB(0, 3, 22),
     RGB(0, 14, 26),
     RGB(0, 25, 31),
@@ -972,81 +978,44 @@ Uint16 ShipGlowPalettes[] = {
     RGB(0, 0, 0),
 };
 
-// A drop of spray, at the end of its rise: released.
-Sint32 SprayFallScript[] = {
+// A drop of spray, 20 ticks after it bursts: released.
+Sint32 LemurianShipSprayReleaseScript[] = {
     SC_RELEASE,
 };
 
 // The ripple's sine, the line scroll's LineScrollWaveSine kept again in this overlay.
-Sint16         RippleSine[LINE_SCROLL_WAVE_ENTRIES] = {LINE_SCROLL_WAVE_SINE};
+Sint16 LemurianShipRippleSine[LINE_SCROLL_WAVE_ENTRIES] = {LINE_SCROLL_WAVE_SINE};
 
-SCENE_ENTRANCE LemurianShipEntrances[]              = {
+// clang-format off
+SCENE_ENTRANCE LemurianShipEntrances[] = {
     {ENTRANCE_DEFAULT, CONDITION_ALWAYS, 408, 0, 200, FACING_NORTH, 0, -1, -1, -1, -1, 0},
-    {LEMURIAN_SHIP_FROM_TIMBER_ROOMS_C,
-     CONDITION_ALWAYS, 312,
-     0, 296,
-     FACING_NORTH, 0,
-     -1,
-     -1,
-     -1,
-     328, 0},
+    {LEMURIAN_SHIP_FROM_TIMBER_ROOMS_C, CONDITION_ALWAYS,
+     312, 0, 296, FACING_NORTH, 0, -1, -1, -1, 328, 0},
     {SCENE_TABLE_END},
 };
+// clang-format on
 
-Uint32 LemurianShipExits[] = {
+Uint32 LemurianShipExits[]                              = {
     SCENE_EXITS(LemurianShip),
     SCENE_EXIT(LEMURIAN_SHIP_TO_TIMBER_ROOMS_C, TimberRoomsC, TIMBER_ROOMS_C_FROM_LEMURIAN_SHIP),
     SCENE_EXITS_END,
 };
 
+// clang-format off
 ACTOR_PLACE LemurianShipActorPlacements[] = {
-    ACTOR_PLACEMENT(ACTOR_GARET,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_EAST,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(ACTOR_IVAN,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_EAST,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(ACTOR_MIA,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    0,
-                    0,
-                    0,
-                    FACING_EAST,
-                    TALK_FACING_PARTY,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_GANGWAY,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    312,
-                    0,
-                    248,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
-    ACTOR_PLACEMENT(SPRITE_GANGWAY,
-                    CONDITION_ALWAYS,
-                    MOVEMENT_TYPE_STAND,
-                    312,
-                    0,
-                    312,
-                    FACING_SOUTH,
-                    TALK_FACING_KEEP,
-                    0),
+    ACTOR_PLACEMENT(ACTOR_GARET, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(ACTOR_IVAN, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(ACTOR_MIA, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        0, 0, 0, FACING_EAST, TALK_FACING_PARTY, 0),
+    ACTOR_PLACEMENT(SPRITE_GANGWAY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 248, FACING_SOUTH, TALK_FACING_KEEP, 0),
+    ACTOR_PLACEMENT(SPRITE_GANGWAY, CONDITION_ALWAYS, MOVEMENT_TYPE_STAND,
+        312, 0, 312, FACING_SOUTH, TALK_FACING_KEEP, 0),
     {SCENE_TABLE_END},
 };
+// clang-format on
 
 CUE LemurianShipCues[] = {
     {CUE_STEP,
@@ -1054,10 +1023,10 @@ CUE LemurianShipCues[] = {
      SCRIPT_REF(scLemurianShipWalkBackToShack)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_ACTS),
      0, CONDITION_ALWAYS,
-     SCRIPT_REF(scRippleStopForReveal)},
+     SCRIPT_REF(scLemurianShipStopRippleForReveal)},
     {PSYNERGY_ANYWHERE(ABILITY_REVEAL, PSYNERGY_PHASE_FADES),
      0, CONDITION_ALWAYS,
-     SCRIPT_REF(scRippleStart)},
+     SCRIPT_REF(scLemurianShipStartRipple)},
     {USE_ITEM(ITEM_BLACK_ORB),
      METATILE_BEHAVIOR_LEMURIAN_SHIP_GANGWAY_END, CONDITION_ALWAYS,
      SCRIPT_REF(scLemurianShipRaiseTheShip)},
@@ -1066,34 +1035,34 @@ CUE LemurianShipCues[] = {
 
 // The Black Orb's glow: whether it shows, its phase in ticks, its strength (BLDALPHA's first
 // weight, a step weaker every 40 ticks down to 4) and the ticks into that step.
-Sint32 OrbGlowActive      = 0;
-Sint32 OrbGlowPhase       = 0;
-Sint32 OrbGlowStrength    = 16;
-Sint32 OrbGlowFadeTicks   = 0;
+Sint32 LemurianShipOrbGlowActive    = 0;
+Sint32 LemurianShipOrbGlowPhase     = 0;
+Sint32 LemurianShipOrbGlowStrength  = 16;
+Sint32 LemurianShipOrbGlowFadeTicks = 0;
 
 // Set while spray flies about the rising ship.
-Sint32 SprayActive        = 0;
+Sint32 LemurianShipSprayActive      = 0;
 
 // The raised ship's swell: whether it runs, its phase in ticks, the hull's and deck's layer heights
 // it rocks about, and the height on the deck of each of the party (16.16 pixels), SHIP_NOT_ON_DECK
 // for one not on it.
-Sint32 SwellActive        = 0;
-Sint32 SwellPhase         = 0;
-Sint32 ShipHullY          = 0;
-Sint32 ShipDeckY          = 0;
-Sint32 LeaderDeckY        = SHIP_NOT_ON_DECK;
-Sint32 GaretDeckY         = SHIP_NOT_ON_DECK;
-Sint32 MiaDeckY           = SHIP_NOT_ON_DECK;
-Sint32 IvanDeckY          = SHIP_NOT_ON_DECK;
+Sint32 LemurianShipSwellActive      = 0;
+Sint32 LemurianShipSwellPhase       = 0;
+Sint32 LemurianShipHullY            = 0;
+Sint32 LemurianShipDeckY            = 0;
+Sint32 LemurianShipLeaderDeckY      = SHIP_NOT_ON_DECK;
+Sint32 LemurianShipGaretDeckY       = SHIP_NOT_ON_DECK;
+Sint32 LemurianShipMiaDeckY         = SHIP_NOT_ON_DECK;
+Sint32 LemurianShipIvanDeckY        = SHIP_NOT_ON_DECK;
 
 // The ticks into the glow's run along the risen ship's hull, SHIP_GLOW_STEP_TICKS for each of its
 // SHIP_GLOW_COLORS colours.
-Uint16 ShipGlowStep       = 0;
+Uint16 LemurianShipGlowStep         = 0;
 
 // How each of the party boards: a few steps north along the gangway, a high jump up onto the deck,
 // a pause, and on to a place on it.
-Sint32 LeaderBoardsShip[] = {
-    SC_ANIMATION(2),
+Sint32 LemurianShipLeaderBoards[]   = {
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(0, 0, -16),
@@ -1102,44 +1071,44 @@ Sint32 LeaderBoardsShip[] = {
     SC_SE(SE_HIGH_JUMP),
     SC_MOVE_BY(0, 0, -24),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(20),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(0, 0, -56),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(1),
     SC_CALL(scLemurianShipLeaderStepOnDeck),
     SC_END,
 };
 
-Sint32 GaretBoardsShip[] = {
-    SC_ANIMATION(2),
+Sint32 LemurianShipGaretBoards[] = {
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(0, 0, -32),
     SC_SYNC,
     SC_SET(SW_VELOCITY_Y, toFIXED(8)),
     SC_SE(SE_HIGH_JUMP),
     SC_MOVE_BY(0, 0, -24),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(20),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(0, 0, -40),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(1),
     SC_CALL(scLemurianShipGaretStepOnDeck),
     SC_END,
 };
 
-Sint32 IvanBoardsShip[] = {
-    SC_ANIMATION(2),
+Sint32 LemurianShipIvanBoards[] = {
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-20, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(0, 0, -32),
@@ -1148,22 +1117,22 @@ Sint32 IvanBoardsShip[] = {
     SC_SE(SE_HIGH_JUMP),
     SC_MOVE_BY(0, 0, -24),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(20),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(0, 0, -24),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_SET(SW_FACING, FACING_SOUTH),
     SC_WAIT(1),
     SC_CALL(scLemurianShipIvanStepOnDeck),
     SC_END,
 };
 
-Sint32 MiaBoardsShip[] = {
-    SC_ANIMATION(2),
+Sint32 LemurianShipMiaBoards[] = {
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(0, 0, -8),
@@ -1172,14 +1141,14 @@ Sint32 MiaBoardsShip[] = {
     SC_SE(SE_HIGH_JUMP),
     SC_MOVE_BY(0, 0, -24),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_WAIT(20),
-    SC_ANIMATION(2),
+    SC_ANIMATION(ANIM_WALK),
     SC_MOVE_BY(-8, 0, 0),
     SC_SYNC,
     SC_MOVE_BY(0, 0, -8),
     SC_SYNC,
-    SC_ANIMATION(1),
+    SC_ANIMATION(ANIM_STAND),
     SC_CALL(scLemurianShipMiaStepOnDeck),
     SC_END,
 };

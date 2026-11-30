@@ -822,6 +822,7 @@ void scIsletsTradeWithCow(void)
             fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId, FACING_SOUTH);
             // "Felix tied the neckerchief to the tree."
             mnFieldMessageShow(noticed + 2, 1);
+            // Moot: the cow's question below is set by its own number.
             (FieldStateWork->msg)++;
             fdPsynergyGreyMindReadPalette();
             fdActorJump(ACTOR_COW, 6, 10);

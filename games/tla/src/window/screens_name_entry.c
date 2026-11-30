@@ -229,18 +229,41 @@ extern const Uint8 NameEntryEndKeyLabel[];
 
 #endif
 
+// How the name being entered is drawn: in Japanese as it is, in the other editions with a red
+// underscore for each place still free (mnNameEntryDrawName); and where the caret under it stands,
+// in pixels: 10 a letter from 72 in Japanese, 70 past the name's width elsewhere.
+#if LANGUAGE == LANGUAGE_JAPANESE
+#    define NAME_ENTRY_DRAW(window, name) mnTextDrawString(name, (Sint32)(window), 0, 0)
+#    define NAME_CARET_X(name)            (72 + mnNameEntryCountLetters(name) * 10)
+#else
+#    define NAME_ENTRY_DRAW(window, name) mnNameEntryDrawName((Sint32)(window), name)
+#    define NAME_CARET_X(name)            (mnTextMeasureString(name) + 70)
+#endif
+
+// The rows of the command keys: Remove and Finish, and in Japanese the page key above them.
+#if LANGUAGE == LANGUAGE_JAPANESE
+#    define NAME_IS_COMMAND_ROW(row)                                                               \
+        ((row) == NAME_PAGE_ROW || (row) == NAME_REMOVE_ROW || (row) == NAME_FINISH_ROW)
+#else
+#    define NAME_IS_COMMAND_ROW(row) ((row) >= NAME_REMOVE_ROW && (row) <= NAME_FINISH_ROW)
+#endif
+
+// The name entry screen for party member `member`: the player types a name of up to
+// NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start, which jumps there). B with
+// no letters left cancels and returns -1.
+//
 // The Japanese form enters kana: a dakuten or handakuten joins the kana before it
 // (mnNameEntryAcceptsMark refuses a mark that cannot), takes a byte but is no letter, and goes with
-// it when that kana is removed; Select or the top command key turns to the other kana page. It also
-// returns without waiting for every button to be released, which the later editions added.
-#if LANGUAGE == LANGUAGE_JAPANESE
-// The name entry screen for party member `member`: the player types a name of up to
-// NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start, which jumps there).
+// it when that kana is removed; Select or the top command key turns to the other kana page, and the
+// cursor steps over the keyboard's blank row. It also returns without waiting for every button to
+// be released, which the later editions added.
 Sint32 mnNameEntryEditMemberName(Sint32 member)
 {
-    WINDOW         *nameWindow;
-    Sint32          result      = 0;
-    Sint32          page        = 0;
+    WINDOW *nameWindow;
+    Sint32  result = 0;
+#if LANGUAGE == LANGUAGE_JAPANESE
+    Sint32 page = 0; // the kana page the keyboard shows
+#endif
     Sint32          byteCount   = 0;
     Sint32          letterCount = 0;
     Uint8           text[NAME_MAX_BYTES + 2];
@@ -256,15 +279,20 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     WINDOW_SPR     *output;
     MENU_CURSOR    *keyMotion;
     Uint32          letter;
+    // The name's last byte in Japanese; elsewhere the end code after it.
     Uint8          *end;
     Uint16         *palette;
 
     syWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
     keyboardWindow = mnWindowCreate(3, 6, 24, NAME_KEYBOARD_HEIGHT, WINDOW_FLAG_INSTANT);
-    nameWindow     = mnWindowCreate(8, 3, 8, 3, WINDOW_FLAG_INSTANT);
+    nameWindow     = mnWindowCreate(8, 3, NAME_LABEL_WIDTH, 3, WINDOW_FLAG_INSTANT);
     mnPortraitOpenWindow(member, 0, 3, 1);
     mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
+#if NAME_KEY_LABELS
+    mnTextDrawStringInWindow(NameEntryDeleteKeyLabel, keyboardWindow, 144, 32);
+    mnTextDrawStringInWindow(NameEntryEndKeyLabel, keyboardWindow, 144, 40);
+#endif
     mnWindowDrawDividerLine(
         keyboardWindow, NAME_COMMAND_COLUMN, 0, NAME_COMMAND_COLUMN, NAME_DIVIDER_BOTTOM);
     render->dirty = 1;
@@ -281,16 +309,25 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             {
                 byteCount++;
                 letterCount++;
+#if LANGUAGE == LANGUAGE_JAPANESE
                 if (IS_KANA_MARK(letter))
                     letterCount--;
+#endif
             }
         }
     }
     editedName[NAME_MAX_BYTES] = 0;
-    mnTextDrawString(originalName, (Sint32)nameWindow, 0, 0);
+    NAME_ENTRY_DRAW(nameWindow, originalName);
+    // The cursor starts on Finish (the editions set it in their own orders, which the bytes keep).
+#if LANGUAGE == LANGUAGE_JAPANESE
     keyColumn = NAME_COMMAND_COLUMN;
     vramSlot  = syVRAMCacheFindFreeEntry();
     keyRow    = NAME_FINISH_ROW;
+#else
+    keyRow    = NAME_FINISH_ROW;
+    vramSlot  = syVRAMCacheFindFreeEntry();
+    keyColumn = NAME_COMMAND_COLUMN;
+#endif
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
         mnVRAMBlockLoadResourceStub(vramSlot, ICON_TILE_BYTES, RESOURCE_UI_ICON_TILES);
@@ -314,26 +351,28 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         nameCaret.sprite            = output;
         output->depth               = OAM_DEPTH_FRONT;
         output->sprite.oam.priority = 0;
-        x                           = 72 + mnNameEntryCountLetters(editedName) * 10;
+        x                           = NAME_CARET_X(editedName);
         mnCursorSetPosImmediateStub(&nameCaret.cursor, x, 22);
     }
     // The key under the cursor is lit in the window's colours on light grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
     syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
     palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
-    end                              = (Uint8 *)(byteCount + (Sint32)editedName) - 1;
+    end = (Uint8 *)(byteCount + (Sint32)editedName) - JAPANESE_OR(1, 0);
     while (1)
     {
         Sint32 width = 1;
 
         if (keyColumn == NAME_COMMAND_COLUMN)
         {
+#if LANGUAGE == LANGUAGE_JAPANESE
             if (keyRow == NAME_PAGE_ROW)
                 width = 4;
+#endif
             if (keyRow == NAME_REMOVE_ROW)
                 width = 3;
             if (keyRow == NAME_FINISH_ROW)
-                width = 3;
+                width = NAME_FINISH_WIDTH;
         }
         mnWindowSetTextTileRect(keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
         sySynch(1);
@@ -349,7 +388,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         if (textDirty)
         {
             textDirty = FALSE;
-            x         = 72 + mnNameEntryCountLetters(editedName) * 10;
+            x         = NAME_CARET_X(editedName);
             mnCursorSetStub(&nameCaret.cursor, x, 22, 3);
         }
         mnCursorAdvanceStub(keyMotion);
@@ -370,9 +409,12 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             {
                 if (keyRow == -1)
                     keyRow = NAME_LAST_ROW;
+#if LANGUAGE == LANGUAGE_JAPANESE
                 else if (keyRow == NAME_BLANK_ROW)
                     keyRow = NAME_BLANK_ROW - 1;
+#endif
             }
+#if LANGUAGE == LANGUAGE_JAPANESE
             else if (keyRow == -1)
             {
                 keyRow = NAME_FINISH_ROW;
@@ -383,6 +425,14 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 keyRow  = (keyRow != NAME_REMOVE_ROW - 1);
                 keyRow *= NAME_REMOVE_ROW;
             }
+#else
+            else
+            {
+                // The two command keys take turns, up or down.
+                keyRow = (keyRow != NAME_REMOVE_ROW - 1);
+                keyRow = NAME_FINISH_ROW - keyRow;
+            }
+#endif
         }
         if (PerWork.repeat & KEY_DOWN)
         {
@@ -393,9 +443,12 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             {
                 if (keyRow == NAME_LAST_ROW + 1)
                     keyRow = 0;
+#if LANGUAGE == LANGUAGE_JAPANESE
                 if (keyRow == NAME_BLANK_ROW)
                     keyRow = NAME_BLANK_ROW + 1;
+#endif
             }
+#if LANGUAGE == LANGUAGE_JAPANESE
             else if (keyRow == NAME_PAGE_ROW + 1)
             {
                 keyRow = NAME_REMOVE_ROW;
@@ -408,6 +461,13 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             {
                 keyRow = NAME_PAGE_ROW;
             }
+#else
+            else
+            {
+                keyRow  = (keyRow != NAME_FINISH_ROW + 1);
+                keyRow += NAME_REMOVE_ROW;
+            }
+#endif
         }
         if (PerWork.repeat & KEY_LEFT)
         {
@@ -416,8 +476,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             keyColumn--;
             if (keyColumn == -1)
             {
-                if (keyRow == NAME_PAGE_ROW || keyRow == NAME_REMOVE_ROW
-                    || keyRow == NAME_FINISH_ROW)
+                if (NAME_IS_COMMAND_ROW(keyRow))
                     keyColumn = NAME_COMMAND_COLUMN;
                 else
                     keyColumn = NAME_LAST_LETTER_COLUMN;
@@ -436,14 +495,18 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 keyColumn = 0;
             else if (NAME_IS_GAP_COLUMN(keyColumn))
                 keyColumn++;
+#if LANGUAGE == LANGUAGE_JAPANESE
             if (keyColumn == NAME_COMMAND_COLUMN)
             {
-                if (keyRow == NAME_PAGE_ROW || keyRow == NAME_REMOVE_ROW
-                    || keyRow == NAME_FINISH_ROW)
+                if (NAME_IS_COMMAND_ROW(keyRow))
                     keyColumn = NAME_COMMAND_COLUMN;
                 else
                     keyColumn = 0;
             }
+#else
+            if (keyColumn == NAME_COMMAND_COLUMN && !NAME_IS_COMMAND_ROW(keyRow))
+                keyColumn = 0;
+#endif
         }
         if (PerWork.push & KEY_START)
         {
@@ -452,6 +515,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             keyColumn   = NAME_COMMAND_COLUMN;
             keyRow      = NAME_FINISH_ROW;
         }
+#if LANGUAGE == LANGUAGE_JAPANESE
         if (PerWork.push & KEY_SELECT)
         {
             sySoundPlayStub(SE_MENU_CURSOR_MOVE);
@@ -466,6 +530,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             render->dirty = 1;
             continue;
         }
+#endif
         if (PerWork.repeat & KEY_B)
         {
             sySoundPlayStub(SE_MENU_CANCEL);
@@ -473,6 +538,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             if (letterCount != 0)
             {
                 letterCount--;
+#if LANGUAGE == LANGUAGE_JAPANESE
                 end--;
                 byteCount--;
                 letter = end[1];
@@ -483,6 +549,9 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                     byteCount--;
                     end[1] = 0;
                 }
+#else
+                *--end = 0;
+#endif
             }
             else
             {
@@ -490,7 +559,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 break;
             }
             mnWindowSpritePrepareForRedraw(nameWindow);
-            mnTextDrawString(editedName, (Sint32)nameWindow, 0, 0);
+            NAME_ENTRY_DRAW(nameWindow, editedName);
             textDirty = TRUE;
             continue;
         }
@@ -505,7 +574,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 {
                     nameCaret.sprite->motion = WINDOW_SPRITE_MOTION_HIDDEN;
                     mnWindowSpritePrepareForRedraw(nameWindow);
-                    mnTextDrawString(originalName, (Sint32)nameWindow, 0, 0);
+                    NAME_ENTRY_DRAW(nameWindow, originalName);
                     sySynch(10);
                 }
                 else
@@ -521,16 +590,21 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             }
             if (keyRow == NAME_REMOVE_ROW)
                 goto remove_character;
+#if LANGUAGE == LANGUAGE_JAPANESE
             if (keyRow == NAME_PAGE_ROW)
                 goto turn_page;
+#endif
             continue;
         }
         {
             Uint32 tx = keyboardWindow->x + keyColumn + 1;
+#if LANGUAGE == LANGUAGE_JAPANESE
             Uint8 *slot;
+#endif
 
             // A key's letter is the low byte of its tilemap entry.
             letter = ((Uint8 *)render->tilemap + ((keyboardWindow->y + keyRow + 1) << 6))[tx + tx];
+#if LANGUAGE == LANGUAGE_JAPANESE
             if (letter == NAME_VOICED_KEY)
                 letter = TEXT_MARK_VOICED;
             if (letter == NAME_SEMIVOICED_KEY)
@@ -550,274 +624,13 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             letterCount++;
             if (IS_KANA_MARK(letter))
                 letterCount--;
-            if (letterCount == NAME_MAX_LETTERS)
-            {
-                keyColumn   = NAME_COMMAND_COLUMN;
-                keyRow      = NAME_FINISH_ROW;
-                cursorDirty = TRUE;
-            }
-            mnWindowSpritePrepareForRedraw(nameWindow);
-            mnTextDrawString(editedName, (Sint32)nameWindow, 0, 0);
-            textDirty = TRUE;
-        }
-    }
-    mnWindowClose(keyboardWindow, 2);
-    mnWindowClose(nameWindow, 2);
-    mnPortraitCloseWindow(member);
-    sySynch(1);
-    return result;
-}
 #else
-// The name entry screen for party member `member`: the player types a name of up to
-// NAME_MAX_LETTERS letters on the keyboard and ends with End (or Start, which jumps there). B with
-// no letters left cancels and returns -1.
-Sint32 mnNameEntryEditMemberName(Sint32 member)
-{
-    WINDOW         *nameWindow;
-    Sint32          result         = 0;
-    Sint32          originalLength = 0;
-    Sint32          letterCount    = 0;
-    Uint8           text[NAME_MAX_BYTES + 2];
-    Uint8          *editedName   = text + 1;
-    Uint8          *originalName = gmUnitGet(member);
-    WIN_STATE      *render       = (WIN_STATE *)RamHeapSlots->windowState;
-    Bool            textDirty    = TRUE;
-    Bool            cursorDirty  = TRUE;
-    WINDOW         *keyboardWindow;
-    MENU_CURSOR_REF keyCursor;
-    MENU_CURSOR_REF nameCaret;
-    Sint32          keyColumn, keyRow, vramSlot;
-    WINDOW_SPR     *output;
-    MENU_CURSOR    *keyMotion;
-    Uint8          *end;
-    Uint16         *palette;
-
-    syWindowLoadGraphics();
-    mnWindowColorApply(MainRoutineStateWork.windowHue, MainRoutineStateWork.windowBrightness);
-    keyboardWindow = mnWindowCreate(3, 6, 24, NAME_KEYBOARD_HEIGHT, WINDOW_FLAG_INSTANT);
-    nameWindow     = mnWindowCreate(8, 3, NAME_LABEL_WIDTH, 3, WINDOW_FLAG_INSTANT);
-    mnPortraitOpenWindow(member, 0, 3, 1);
-    mnWindowCopyTilemapRegion(keyboardWindow, NameEntryKeyboardTilemap);
-#    if NAME_KEY_LABELS
-    mnTextDrawStringInWindow(NameEntryDeleteKeyLabel, keyboardWindow, 144, 32);
-    mnTextDrawStringInWindow(NameEntryEndKeyLabel, keyboardWindow, 144, 40);
-#    endif
-    mnWindowDrawDividerLine(
-        keyboardWindow, NAME_COMMAND_COLUMN, 0, NAME_COMMAND_COLUMN, NAME_DIVIDER_BOTTOM);
-    render->dirty = 1;
-    text[0]       = 0;
-    {
-        Sint32 i;
-
-        for (i = 0; i < NAME_MAX_BYTES; i++)
-        {
-            Uint32 c      = originalName[i];
-
-            editedName[i] = c;
-            if (c != 0)
-            {
-                originalLength++;
-                letterCount++;
-            }
-        }
-    }
-    editedName[NAME_MAX_BYTES] = 0;
-    mnNameEntryDrawName((Sint32)nameWindow, originalName);
-    keyRow    = NAME_FINISH_ROW;
-    vramSlot  = syVRAMCacheFindFreeEntry();
-    keyColumn = NAME_COMMAND_COLUMN;
-    if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
-    {
-        mnVRAMBlockLoadResourceStub(vramSlot, ICON_TILE_BYTES, RESOURCE_UI_ICON_TILES);
-        output = mnWindowSpriteCreate(
-            vramSlot, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)keyboardWindow, 0, 0);
-        keyMotion        = &keyCursor.cursor;
-        keyCursor.sprite = output;
-        mnCursorSetPosImmediateStub(
-            keyMotion, keyboardWindow->x * 8 + 140, keyboardWindow->y * 8 + NAME_KEY_CURSOR_Y);
-    }
-    else
-    {
-        keyMotion = &keyCursor.cursor;
-    }
-    vramSlot = syVRAMCacheFindFreeEntry();
-    if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
-    {
-        mnVRAMBlockLoadResourceStub(vramSlot, ICON_TILE_BYTES, RESOURCE_NAME_CARET_TILES);
-        output = mnWindowSpriteCreate(
-            vramSlot, WINDOW_SPRITE_SIZE_16X16, (WINDOW *)keyboardWindow, 0, 0);
-        nameCaret.sprite            = output;
-        output->depth               = OAM_DEPTH_FRONT;
-        output->sprite.oam.priority = 0;
-        mnCursorSetPosImmediateStub(&nameCaret.cursor, mnTextMeasureString(editedName) + 70, 22);
-    }
-    // The key under the cursor is lit in the window's colours on light grey.
-    palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0), palette, DMA_COPY_WORDS(8), REG_DMA3);
-    palette[WINDOW_BACKGROUND_COLOR] = RGB(24, 24, 24);
-    end                              = (Uint8 *)(originalLength + (Sint32)editedName);
-    while (1)
-    {
-        Sint32 width = 1;
-
-        if (keyColumn == NAME_COMMAND_COLUMN)
-        {
-            if (keyRow == NAME_REMOVE_ROW)
-                width = 3;
-            if (keyRow == NAME_FINISH_ROW)
-                width = NAME_FINISH_WIDTH;
-        }
-        mnWindowSetTextTileRect(keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
-        sySynch(1);
-        mnWindowSetTextTileRect(keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
-        if (cursorDirty)
-        {
-            cursorDirty = FALSE;
-            mnCursorSetStub(keyMotion,
-                            (keyboardWindow->x + keyColumn) * 8 - 7,
-                            (keyboardWindow->y + keyRow) * 8 + 15,
-                            3);
-        }
-        if (textDirty)
-        {
-            textDirty = FALSE;
-            mnCursorSetStub(&nameCaret.cursor, mnTextMeasureString(editedName) + 70, 22, 3);
-        }
-        mnCursorAdvanceStub(keyMotion);
-        mnCursorMoveTowardTargetStub(&nameCaret.cursor);
-        {
-            Uint32 frame         = (FrameCount >> 1) & 7;
-
-            output               = nameCaret.sprite;
-            output->sprite.oam.x = output->x + NameEntryCaretWave[frame];
-            output->sprite.oam.y = output->y + NameEntryCaretWave[(frame + 5) & 7];
-        }
-        if (PerWork.repeat & KEY_UP)
-        {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            cursorDirty = TRUE;
-            keyRow--;
-            if (keyColumn != NAME_COMMAND_COLUMN)
-            {
-                if (keyRow == -1)
-                    keyRow = NAME_LAST_ROW;
-            }
-            else
-            {
-                // The two command keys take turns, up or down.
-                keyRow = (keyRow != NAME_REMOVE_ROW - 1);
-                keyRow = NAME_FINISH_ROW - keyRow;
-            }
-        }
-        if (PerWork.repeat & KEY_DOWN)
-        {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            cursorDirty = TRUE;
-            keyRow++;
-            if (keyColumn != NAME_COMMAND_COLUMN)
-            {
-                if (keyRow == NAME_LAST_ROW + 1)
-                    keyRow = 0;
-            }
-            else
-            {
-                keyRow  = (keyRow != NAME_FINISH_ROW + 1);
-                keyRow += NAME_REMOVE_ROW;
-            }
-        }
-        if (PerWork.repeat & KEY_LEFT)
-        {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            cursorDirty = TRUE;
-            keyColumn--;
-            if (keyColumn == -1)
-            {
-                if (keyRow >= NAME_REMOVE_ROW && keyRow <= NAME_FINISH_ROW)
-                    keyColumn = NAME_COMMAND_COLUMN;
-                else
-                    keyColumn = NAME_LAST_LETTER_COLUMN;
-            }
-            else if (NAME_IS_GAP_COLUMN(keyColumn))
-            {
-                keyColumn--;
-            }
-        }
-        if (PerWork.repeat & KEY_RIGHT)
-        {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            cursorDirty = TRUE;
-            keyColumn++;
-            if (keyColumn == NAME_COMMAND_COLUMN + 1)
-                keyColumn = 0;
-            else if (NAME_IS_GAP_COLUMN(keyColumn))
-                keyColumn++;
-            if (keyColumn == NAME_COMMAND_COLUMN
-                && (keyRow < NAME_REMOVE_ROW || keyRow > NAME_FINISH_ROW))
-                keyColumn = 0;
-        }
-        if (PerWork.push & KEY_START)
-        {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            cursorDirty = TRUE;
-            keyColumn   = NAME_COMMAND_COLUMN;
-            keyRow      = NAME_FINISH_ROW;
-        }
-        if (PerWork.repeat & KEY_B)
-        {
-            sySoundPlayStub(SE_MENU_CANCEL);
-        remove_character:
-            if (letterCount != 0)
-            {
-                letterCount--;
-                *--end = 0;
-                mnWindowSpritePrepareForRedraw(nameWindow);
-                mnNameEntryDrawName((Sint32)nameWindow, editedName);
-                textDirty = TRUE;
-                continue;
-            }
-            result = -1;
-            break;
-        }
-        if (!(PerWork.repeat & KEY_A))
-            continue;
-        sySoundPlayStub(SE_MENU_CONFIRM);
-        if (keyColumn == NAME_COMMAND_COLUMN)
-        {
-            if (keyRow == NAME_FINISH_ROW)
-            {
-                if (letterCount == 0)
-                {
-                    nameCaret.sprite->motion = WINDOW_SPRITE_MOTION_HIDDEN;
-                    mnWindowSpritePrepareForRedraw(nameWindow);
-                    mnNameEntryDrawName((Sint32)nameWindow, originalName);
-                    sySynch(10);
-                }
-                else
-                {
-                    Uint8 *dest = originalName;
-                    Uint8 *src  = editedName;
-                    Sint32 i;
-
-                    for (i = 0; i < UNIT_NAME_SIZE; i++)
-                        *dest++ = *src++;
-                }
-                break;
-            }
-            if (keyRow == NAME_REMOVE_ROW)
-                goto remove_character;
-            continue;
-        }
-        {
-            // A key's letter is the low byte of its tilemap entry.
-            Uint32 tx = keyboardWindow->x + keyColumn + 1;
-            Uint32 letter =
-                ((Uint8 *)render->tilemap + ((keyboardWindow->y + keyRow + 1) << 6))[tx << 1];
-
             if (letterCount == NAME_MAX_LETTERS)
                 continue;
             *end++ = letter;
             *end   = 0;
             letterCount++;
+#endif
             if (letterCount == NAME_MAX_LETTERS)
             {
                 keyColumn   = NAME_COMMAND_COLUMN;
@@ -825,7 +638,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                 cursorDirty = TRUE;
             }
             mnWindowSpritePrepareForRedraw(nameWindow);
-            mnNameEntryDrawName((Sint32)nameWindow, editedName);
+            NAME_ENTRY_DRAW(nameWindow, editedName);
             textDirty = TRUE;
         }
     }
@@ -833,11 +646,12 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnWindowClose(nameWindow, 2);
     mnPortraitCloseWindow(member);
     sySynch(1);
+#if LANGUAGE != LANGUAGE_JAPANESE
     while (PerWork.data != 0)
         sySynch(1);
+#endif
     return result;
 }
-#endif
 
 #undef NAME_MAX_BYTES
 #undef NAME_MAX_LETTERS
@@ -856,3 +670,6 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #undef NAME_KEY_LABELS
 #undef NAME_FINISH_WIDTH
 #undef IS_KANA_MARK
+#undef NAME_ENTRY_DRAW
+#undef NAME_CARET_X
+#undef NAME_IS_COMMAND_ROW

@@ -2571,16 +2571,14 @@ const Uint16 CatastropheCanvasFlashTicks[] = {
     246, 249, 254, 258, 260, 264, 266, 269, 272, 275, 278, 280, 282, 284, 287, 290, 292};
 
 // Each step's x, in pixels, a row of twelve for each strike.
-const Uint8  CatastropheStrikeX[]       = {
-    71, 71, 71, 70, 70, 70, 70, 70, 70, 69, 69, 0,
-    67, 67, 67, 70, 67, 68, 70, 69, 70, 69, 67, 0,
-    69, 69, 69, 68, 67, 68, 70, 69, 69, 69, 0,  0};
+const Uint8  CatastropheStrikeX[]       = {71, 71, 71, 70, 70, 70, 70, 70, 70, 69, 69, 0,
+                                           67, 67, 67, 70, 67, 68, 70, 69, 70, 69, 67, 0,
+                                           69, 69, 69, 68, 67, 68, 70, 69, 69, 69, 0,  0};
 
 // Each step's y, in pixels, a row of twelve for each strike.
-const Uint8  CatastropheStrikeY[]       = {
-    92,  92,  92,  120, 120, 120, 154, 154, 154, 220, 200, 0,
-    100, 100, 100, 120, 120, 154, 154, 154, 154, 220, 240, 0,
-    120, 100, 100, 140, 120, 154, 154, 154, 184, 220, 0,   0};
+const Uint8  CatastropheStrikeY[]       = {92,  92,  92,  120, 120, 120, 154, 154, 154, 220, 200, 0,
+                                           100, 100, 100, 120, 120, 154, 154, 154, 154, 220, 240, 0,
+                                           120, 100, 100, 140, 120, 154, 154, 154, 184, 220, 0,   0};
 
 // The strike ticks, a row of steps for each of the three strikes; 65535 ends a row, a tick that
 // never comes.

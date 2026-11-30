@@ -323,9 +323,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         switch (MainRoutineStateWork.entrance)
         {
             case COLOSSEUM_STANDS_FROM_STONE_PASSAGE_WEST:
-            case COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS:
-                table = ColosseumStandsActorPlacements;
-                break;
+            case COLOSSEUM_STANDS_FROM_TRIAL_GROUNDS     : table = ColosseumStandsActorPlacements; break;
             case COLOSSEUM_FAILED_TRIAL_FROM_STANDS:
             case COLOSSEUM_CLEARED_TRIAL_FROM_STANDS:
                 table = ColosseumTrialGroundsActorPlacements;

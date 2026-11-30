@@ -614,19 +614,18 @@ const ACTOR_PLACE *scGetActorPlacements(void)
             }
             break;
         case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_FIRST_ATTACK:
-        case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI:
-            return WorldMapActorPlacementsCrossingEnds;
+        case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI    : return WorldMapActorPlacementsCrossingEnds;
         case WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH:
             return WorldMapActorPlacementsFromKalayTunnelEntranceSouth;
-        case WORLD_MAP_FROM_FILE_SCREEN       : return WorldMapActorPlacementsFromClear;
-        case WORLD_MAP_BEFORE_SHEBAS_FALL     : return WorldMapActorPlacementsBeforeShebasFall;
+        case WORLD_MAP_FROM_FILE_SCREEN                     : return WorldMapActorPlacementsFromClear;
+        case WORLD_MAP_BEFORE_SHEBAS_FALL                   : return WorldMapActorPlacementsBeforeShebasFall;
         case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_SECOND_ATTACK:
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_THIRD_ATTACK:
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN:
-        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND:
-        case WORLD_MAP_FROM_SHIP_ROOMS        : return WorldMapActorPlacementsCrossing;
-        case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT: return WorldMapActorPlacementsJennaAndKradenAdrift;
-        default                               : break;
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_THIRD_ATTACK :
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN       :
+        case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND         :
+        case WORLD_MAP_FROM_SHIP_ROOMS                      : return WorldMapActorPlacementsCrossing;
+        case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT              : return WorldMapActorPlacementsJennaAndKradenAdrift;
+        default                                             : break;
     }
 
     gmFlagSet(FLAG_WORLD_MAP_ORDINARY_ACTORS);
@@ -912,16 +911,14 @@ Sint32 scInit(void)
             case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_THIRD_ATTACK:
                 scWorldMapSailToThirdMonsterAttack();
                 break;
-            case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN: scWorldMapSailToKraken(); break;
-            case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND  : scWorldMapSailUntilLandSighted(); break;
-            case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI:
-                scWorldMapSailIntoTolbi();
-                break;
+            case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_KRAKEN  : scWorldMapSailToKraken(); break;
+            case WORLD_MAP_FROM_SHIP_ROOMS_SAIL_TO_LAND    : scWorldMapSailUntilLandSighted(); break;
+            case WORLD_MAP_FROM_TOLBI_SHIP_DECK_REACH_TOLBI: scWorldMapSailIntoTolbi(); break;
             case WORLD_MAP_FROM_KALAY_TUNNEL_ENTRANCE_SOUTH:
                 scWorldMapStepDownFromBunzasWagon();
                 break;
-            case WORLD_MAP_FROM_FILE_SCREEN              : scWorldMapShowIslandDrifting(); break;
-            case WORLD_MAP_BEFORE_SHEBAS_FALL            : scWorldMapShakeVenusLighthouse(); break;
+            case WORLD_MAP_FROM_FILE_SCREEN  : scWorldMapShowIslandDrifting(); break;
+            case WORLD_MAP_BEFORE_SHEBAS_FALL: scWorldMapShakeVenusLighthouse(); break;
             case WORLD_MAP_FROM_TOLBI_SHIP_DECK_CROSSBONE_ISLE:
             case WORLD_MAP_FROM_CROSSBONE_ISLE:
             case WORLD_MAP_FROM_SUHALLA_DESERT_SANDSTORM:
@@ -932,8 +929,8 @@ Sint32 scInit(void)
                     sySetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
                 }
                 break;
-            case WORLD_MAP_FROM_SHIP_ROOMS               : scWorldMapSailTolbiShipToIsland(); break;
-            case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT       : scWorldMapShowEndingScript(); break;
+            case WORLD_MAP_FROM_SHIP_ROOMS        : scWorldMapSailTolbiShipToIsland(); break;
+            case WORLD_MAP_JENNA_AND_KRADEN_ADRIFT: scWorldMapShowEndingScript(); break;
             default:
                 fdActorGet(ACTOR_TOLBI_SHIP)->scaleX = toFIXED(5) / 4;
                 fdActorGet(ACTOR_TOLBI_SHIP)->scaleY = toFIXED(5) / 4;

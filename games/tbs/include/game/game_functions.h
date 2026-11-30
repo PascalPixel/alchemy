@@ -66,11 +66,8 @@ Sint32                        gmPartyListMembers(Sint16 *unitIds);
 Sint32                        gmEquipmentRollUnleash(struct UNIT *unit);
 Sint32                        gmPartyRemoveMember(Sint32 unitId);
 Sint32                        gmUnitGetAttackElement(Sint32 unitId);
-Sint32                        gmBattleRollEffectSuccess(Sint32 caster,
-                                                        Sint32 target,
-                                                        Sint32 element,
-                                                        Sint32 effectId,
-                                                        Sint32 successScale);
+Sint32                        gmBattleRollEffectSuccess(
+                           Sint32 caster, Sint32 target, Sint32 element, Sint32 effectId, Sint32 successScale);
 Sint32 gmBattleCalculateAttackDamage(Sint32 attack,
                                      Sint32 defense,
                                      Sint32 addedPower,

@@ -64,8 +64,7 @@ extern char MsgSlotsControls[];
 // stopped.
 #define LUCKY_WHEELS_LEVER_PULL_TICKS   48
 #define LUCKY_WHEELS_LEVER_SETTLE_TICKS 8
-#define LUCKY_WHEELS_LEVER_TICKS                                                                   \
-    (LUCKY_WHEELS_LEVER_PULL_TICKS + LUCKY_WHEELS_LEVER_SETTLE_TICKS)
+#define LUCKY_WHEELS_LEVER_TICKS        (LUCKY_WHEELS_LEVER_PULL_TICKS + LUCKY_WHEELS_LEVER_SETTLE_TICKS)
 // The lever sprite's place at rest, in screen pixels, and how far it is pulled down.
 #define LUCKY_WHEELS_LEVER_X            208
 #define LUCKY_WHEELS_LEVER_Y            40

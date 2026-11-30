@@ -13,8 +13,7 @@
 #define TRANSITION_CURTAIN_LAST_ROW   20
 #define TRANSITION_OPEN_TICKS         80
 // The curtain's tile n in BG character block 1.
-#define CURTAIN_TILE(n)                                                                            \
-    (BG_CHAR_BLOCK(1) + (TRANSITION_CURTAIN_FIRST_TILE + (n)) * TILE_SIZE_4BPP)
+#define CURTAIN_TILE(n)               (BG_CHAR_BLOCK(1) + (TRANSITION_CURTAIN_FIRST_TILE + (n)) * TILE_SIZE_4BPP)
 // The closed curtain's colour, which fills its first tile.
 #define TRANSITION_CURTAIN_COLOR      3
 // Eight variants of the curtain's first tile, a new one every four ticks

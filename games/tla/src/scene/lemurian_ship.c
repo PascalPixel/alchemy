@@ -377,11 +377,9 @@ ACTOR_PLACE       *scGetActorPlacements(void)
             case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST:
-            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM:
-                return LemurianShipLedgeRoomPlacements;
-            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL:
-            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM:
-                return LemurianShipPipeRoomPlacements;
+            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM                            : return LemurianShipLedgeRoomPlacements;
+            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL              :
+            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM                            : return LemurianShipPipeRoomPlacements;
         }
     }
     else if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
@@ -553,18 +551,14 @@ const CUE *scGetCues(void)
             case ENTRANCE_SIX_JELLY_ROOM_FROM_WEST_HALL:
             case ENTRANCE_SIX_JELLY_ROOM_FROM_EAST_HALL:
             case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_WEST:
-            case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_EAST:
-                return LemurianShipSixJellyRoomCues;
+            case ENTRANCE_SIX_JELLY_ROOM_FROM_LEDGE_ROOM_EAST                  : return LemurianShipSixJellyRoomCues;
             case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
-            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST:
-            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST:
-            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM:
-                return LemurianShipLedgeRoomCues;
-            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL:
-            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM:
-                return LemurianShipPipeRoomCues;
-            default:
-                return LemurianShipCabinCues;
+            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST                  :
+            case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST                  :
+            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM                            : return LemurianShipLedgeRoomCues;
+            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL              :
+            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM                            : return LemurianShipPipeRoomCues;
+            default                                                            : return LemurianShipCabinCues;
         }
     }
     else if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)
@@ -1506,13 +1500,9 @@ Sint32 scInit(void)
             case LEMURIAN_SHIP_CABINS_FROM_LEMURIAN_SHIP_AQUA_HYDRA_NORTHEAST_A:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_WEST:
             case ENTRANCE_LEDGE_ROOM_FROM_SIX_JELLY_ROOM_EAST:
-            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM:
-                scLemurianShipSetUpLedgeRoom();
-                break;
-            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL:
-            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM:
-                scLemurianShipSetUpPipeRoom();
-                break;
+            case ENTRANCE_LEDGE_ROOM_FROM_PIPE_ROOM                            : scLemurianShipSetUpLedgeRoom(); break;
+            case ENTRANCE_PIPE_ROOM_FROM_SIX_JELLY_ROOM_EAST_HALL              :
+            case ENTRANCE_PIPE_ROOM_FROM_LEDGE_ROOM                            : scLemurianShipSetUpPipeRoom(); break;
         }
     }
     else if (MainRoutineStateWork.next == SCENE_LEMURIAN_SHIP_AQUA_HYDRA)

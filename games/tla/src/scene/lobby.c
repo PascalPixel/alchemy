@@ -1383,9 +1383,7 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
             // "I'll be rooting for you! Do your best!"
             case ACTOR_ROOTING_VISITOR     : msg = (Sint32)MsgLobbyIllBeRooting; break;
             case ACTOR_MACHO_LOVING_VISITOR: msg = (Sint32)MsgLobbyILikeMyMenMacho; break;
-            default:
-                msg = (Sint32)MsgLobbySometimesYourClassChangesWhen;
-                break;
+            default                        : msg = (Sint32)MsgLobbySometimesYourClassChangesWhen; break;
         }
     }
     else
@@ -1395,9 +1393,7 @@ Sint32 scLinkLobbyTalkToVisitor(Sint32 actor)
             // "You look a little scrawny, but guys like you are often surprisingly strong..."
             case ACTOR_ROOTING_VISITOR     : msg = (Sint32)MsgLobbyYouLookLittleScrawny; break;
             case ACTOR_MACHO_LOVING_VISITOR: msg = (Sint32)MsgLobbyILikeMyMenMacho; break;
-            default:
-                msg = (Sint32)MsgLobbySometimesYourClassChangesWhen;
-                break;
+            default                        : msg = (Sint32)MsgLobbySometimesYourClassChangesWhen; break;
         }
         fdScriptSetFlag(FLAG_LINK_LOBBY_VISITOR_SPOKE);
     }

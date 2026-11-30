@@ -1478,9 +1478,7 @@ static void scKalayPrepareTunnelTreasureRoom(void)
         switch (MainRoutineStateWork.entrance)
         {
             case KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY_TUNNEL_PASSAGE_EAST:
-            case KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY:
-                fdQueueMusic(SE_AMBIENT_WATER);
-                break;
+            case KALAY_TUNNEL_TREASURE_ROOM_FROM_KALAY                    : fdQueueMusic(SE_AMBIENT_WATER); break;
         }
     }
 }

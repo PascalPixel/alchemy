@@ -71,12 +71,8 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION *request, Sint32 delay)
                 btStagingRunFullScreen(&battle->actionRun, STAGING_HIDE_ACTOR);
                 break;
             case STAGING_FULL_SCREEN: btStagingRunFullScreen(&battle->actionRun, 0); break;
-            case STAGING_CAST:
-                btStagingRunPsynergyCast(&battle->actionRun, CAST_PSYNERGY);
-                break;
-            case STAGING_DJINNI:
-                btStagingRunPsynergyCast(&battle->actionRun, CAST_DJINNI);
-                break;
+            case STAGING_CAST       : btStagingRunPsynergyCast(&battle->actionRun, CAST_PSYNERGY); break;
+            case STAGING_DJINNI     : btStagingRunPsynergyCast(&battle->actionRun, CAST_DJINNI); break;
             case STAGING_ENEMY_CAST:
                 btStagingRunPsynergyCast(&battle->actionRun, CAST_ENEMY);
                 break;

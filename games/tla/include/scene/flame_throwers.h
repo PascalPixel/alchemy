@@ -94,8 +94,7 @@ enum
 };
 
 // The flame-hit state, in the inventory snapshot's spare space.
-#define FLAME_THROWERS_STATE                                                                       \
-    ((FLAME_HIT_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
+#define FLAME_THROWERS_STATE          ((FLAME_HIT_STATE *)(InventorySnapshot + INVENTORY_SNAPSHOT_SPARE))
 
 // The knock-back (shared/leader_knock_back.c) as the four Mars Lighthouse rooms that keep a copy
 // name it, and what it calls: the fall damage the leader takes, the update hook that blinks him

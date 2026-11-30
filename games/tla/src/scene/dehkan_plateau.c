@@ -165,8 +165,7 @@ enum
 #define FLAG_FELL_THROUGH_LAST           FLAG_AREA_TEMP_5F
 #define FIRST_LANDING_ENTRANCE           11
 #define LAST_LANDING_ENTRANCE            39
-#define FLAG_FELL_THROUGH(entrance)                                                                \
-    (FLAG_FELL_THROUGH_FIRST + (entrance) - FIRST_LANDING_ENTRANCE)
+#define FLAG_FELL_THROUGH(entrance)      (FLAG_FELL_THROUGH_FIRST + (entrance) - FIRST_LANDING_ENTRANCE)
 // Entrances from these up land a fall: the Pound Cube room's 36 and 37, and Cannon's room's 8
 // to 23.
 #define POUND_CUBE_LANDINGS_FROM         17

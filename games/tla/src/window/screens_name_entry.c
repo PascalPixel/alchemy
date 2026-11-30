@@ -6,8 +6,7 @@
 #define TEXT_COLOR_COMMAND 8
 
 // A dakuten or handakuten, which joins the kana before it and is no letter of its own.
-#define IS_KANA_MARK(c)                                                                            \
-    ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
+#define IS_KANA_MARK(c)    ((Uint8)((c) - TEXT_MARK_VOICED) <= TEXT_MARK_SEMIVOICED - TEXT_MARK_VOICED)
 
 // The Japanese name entry screen enters kana, whose voicing marks (dakuten and handakuten) are
 // characters of their own that join the kana before them. The other editions have no marks: in the

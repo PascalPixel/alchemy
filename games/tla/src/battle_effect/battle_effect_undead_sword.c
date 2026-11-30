@@ -434,8 +434,7 @@ typedef struct WATER_TRIANGLE
 // Where the water's mesh is built in the map cell buffer.
 #define WATER_MESH_OFFSET               16384
 // The water's mesh as triangles, two to a quad.
-#define WATER_MESH                                                                                 \
-    ((WATER_TRIANGLE *)(RamMapMetatileBuffer + WATER_MESH_OFFSET))
+#define WATER_MESH                      ((WATER_TRIANGLE *)(RamMapMetatileBuffer + WATER_MESH_OFFSET))
 
 // Where SwirlTexture is decoded in the effect's pictures.
 #define WATER_SHEET_SWIRL               8192
@@ -893,10 +892,8 @@ void btEffectRunAroma(BATTLE_EFFECT_PARM *args)
 #define WIND_FUNNEL_BAND                         24
 // The funnel's head goes round a circle of this radius.
 #define WIND_FUNNEL_RADIUS                       32
-#define WIND_FUNNEL_VERTICES                                                                       \
-    (RamMapMetatileBuffer + WIND_FUNNEL_CORNERS * sizeof(MODEL_VERTEX))
-#define WIND_FUNNEL_MESH                                                                           \
-    (WIND_FUNNEL_VERTICES + WIND_FUNNEL_CORNERS * sizeof(PROJECTED_VERTEX))
+#define WIND_FUNNEL_VERTICES                     (RamMapMetatileBuffer + WIND_FUNNEL_CORNERS * sizeof(MODEL_VERTEX))
+#define WIND_FUNNEL_MESH                         (WIND_FUNNEL_VERTICES + WIND_FUNNEL_CORNERS * sizeof(PROJECTED_VERTEX))
 // The band's quads, each 4 texels of StreakTexture across and its 32 down.
 #define WIND_FUNNEL_QUADS                        (WIND_FUNNEL_SEGMENTS - 1)
 

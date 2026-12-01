@@ -399,18 +399,16 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
             // With no break the recovery sound is started twice, both times on music player 2
             // (SongTable's row for it), which sySoundPlay never swaps for another: the second start
             // restarts the first before the sound driver mixes a tick, so it is heard once.
-            mnSoundPlayReturnOne(SE_RECOVERY);
+            mnUseSoundPlay(SE_RECOVERY);
             // Fall through.
-        case ABILITY_FORMULA_HEAL_PP: mnSoundPlayReturnOne(SE_RECOVERY); return;
+        case ABILITY_FORMULA_HEAL_PP: mnUseSoundPlay(SE_RECOVERY); return;
         default:
             effect = ability->effect;
             switch (effect)
             {
-                case ABILITY_EFFECT_REVIVE:
-                    mnSoundPlayReturnOne(MUS_RECOVERING_AFTER_COMBAT);
-                    return;
-                case ABILITY_EFFECT_CURE_POISON: mnSoundPlayReturnOne(MUS_POISON_CURED); return;
-                default                        : mnSoundPlayReturnOne(MUS_LUCKY);
+                case ABILITY_EFFECT_REVIVE     : mnUseSoundPlay(MUS_RECOVERING_AFTER_COMBAT); return;
+                case ABILITY_EFFECT_CURE_POISON: mnUseSoundPlay(MUS_POISON_CURED); return;
+                default                        : mnUseSoundPlay(MUS_LUCKY);
 
                 // The HP and PP restores no ability has (ability_table.c).
                 case ABILITY_EFFECT_RESTORE_HP :

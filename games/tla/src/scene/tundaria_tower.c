@@ -139,7 +139,8 @@ typedef enum TUNDARIA_TOWER_WAY
 // How far a standing ice column's top rises over the ground under it, in height steps of 8 pixels.
 #define ICE_COLUMN_HEIGHT_STEPS      4
 
-// A pillar's starting metatile, kept in its timer while it slides: its column over its row's byte.
+// A pillar's starting metatile, kept in its startMetatile while it slides: its column over its
+// row's byte.
 #define START_METATILE_ROW_MASK      0xff
 
 // The tower's own metatile behaviors, the metatiles its step and Psynergy cues name; a metatile's
@@ -639,9 +640,9 @@ void scTundariaTowerStartPillarMove(void)
         ACTOR *actor;
 
         fdActorLiftTargetBlock(TundariaTowerPillarsBlocks);
-        actor        = state->movedBlock;
-        actor->timer = ((FIELD_METATILE(actor->x.fixed)) << 8)
-                     | ((FIELD_METATILE(actor->z.fixed)) & START_METATILE_ROW_MASK);
+        actor                = state->movedBlock;
+        actor->startMetatile = ((FIELD_METATILE(actor->x.fixed)) << 8)
+                             | ((FIELD_METATILE(actor->z.fixed)) & START_METATILE_ROW_MASK);
     }
     else if (party->next == SCENE_TUNDARIA_TOWER_BURST_BROOCH)
     {
@@ -663,8 +664,8 @@ void scTundariaTowerSlidePillar(Sint32 casterId, Sint32 targetId)
     actor   = state->movedBlock;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    dx                = (FIELD_METATILE(actor->x.fixed)) - (actor->timer >> 8);
-    dz                = (FIELD_METATILE(actor->z.fixed)) - (actor->timer & START_METATILE_ROW_MASK);
+    dx = (FIELD_METATILE(actor->x.fixed)) - (actor->startMetatile >> 8);
+    dz = (FIELD_METATILE(actor->z.fixed)) - (actor->startMetatile & START_METATILE_ROW_MASK);
     actor->speedLimit = toFIXED(1) / 2;
     while ((scMapMetatileGetAttributes(MAPGRID_LAYER_MIDDLE,
                                        (FIELD_METATILE(actor->x.fixed)) + dx,

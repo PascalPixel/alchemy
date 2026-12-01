@@ -1,16 +1,16 @@
 
 
-// Per-tick update: spins by FACING_STEP + timer * 80 a tick, speeding up (timer counts up) until
-// timer * 80 reaches FACING_STEP: from 1/16 turn a tick to just over 1/8 in 52 ticks, as
-// fdEffectAdvanceAngleWithRamp.
+// Per-tick update: spins by FACING_STEP + spinRampTicks * 80 a tick, speeding up (spinRampTicks
+// counts up) until spinRampTicks * 80 reaches FACING_STEP: from 1/16 turn a tick to just over 1/8
+// in 52 ticks, as fdEffectAdvanceAngleWithRamp.
 void fdEffectUpdateSpinAngle(ACTOR *actor)
 {
     Uint32 step;
 
-    step          = actor->timer * 80;
+    step          = actor->spinRampTicks * 80;
     actor->facing = actor->facing + step + FACING_STEP;
     if (step < FACING_STEP)
-        actor->timer = actor->timer + 1;
+        actor->spinRampTicks = actor->spinRampTicks + 1;
 }
 
 // Per-tick update: spins 1/8 turn a tick as it shrinks, rising a pixel a tick; its sprite is hidden

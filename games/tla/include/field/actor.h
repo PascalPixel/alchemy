@@ -507,6 +507,19 @@ typedef struct ACTOR
             Sint16 launchFacing;
         };
 
+        // A pillar sliding across Tundaria Tower's floor: the metatile it started from, its column
+        // over its row's byte (START_METATILE_ROW_MASK).
+        struct
+        {
+            Sint16 startMetatile;
+        };
+
+        // A child at chase in Prox (CHASE_QUARRY): the child it runs after.
+        struct
+        {
+            Sint16 chaseQuarry;
+        };
+
         // The player's footprints, and the splashes that take their place in shallow water.
         struct
         {

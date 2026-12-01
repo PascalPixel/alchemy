@@ -117,9 +117,9 @@ void fdEffectUpdateDescendingOrbitActor(ACTOR *mote)
     FIXED   y;
 
     leader           = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    timer            = mote->orbitFrame - 1;
-    mote->orbitFrame = timer;
-    ticks            = mote->orbitFrame;
+    timer            = mote->orbitTicks - 1;
+    mote->orbitTicks = timer;
+    ticks            = mote->orbitTicks;
     pos.x            = leader->x.fixed;
     pos.z            = leader->z.fixed;
     syVectorAddPolarOffset(

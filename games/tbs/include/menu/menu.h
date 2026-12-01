@@ -236,7 +236,7 @@ void   mnDrawCoins(struct WINDOW *window);
 void   mnWindowSetBounds(struct WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 height);
 void   mnWindowHoldTilemapUpload(void);
 void   mnWindowReleaseTilemapUpload(void);
-Sint32 mnSoundPlayReturnOne(Sint32 sound);
+Sint32 mnUseSoundPlay(Sint32 sound);
 void   mnWatchStart(void);
 void   mnStartWatchingStart(void);
 void   mnStopWatchingStart(void);

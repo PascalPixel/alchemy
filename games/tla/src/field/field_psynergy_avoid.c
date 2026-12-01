@@ -119,7 +119,7 @@ void fdEffectUpdateAvoidCaster(ACTOR *caster)
     Sint32 elapsedTicks;
 
     phase        = caster->arcPhase;
-    elapsedTicks = caster->arcFrame++;
+    elapsedTicks = caster->arcTicks++;
 
     if (MainRoutineStateWork.mapId == SCENE_CLEAR)
     {
@@ -194,7 +194,7 @@ void fdPsynergyAvoid(void)
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
     actor->update   = (OBJECT_UPDATE)fdEffectUpdateAvoidCaster;
     actor->arcPhase = 0;
-    actor->arcFrame = 0;
+    actor->arcTicks = 0;
     sySoundPlayStub(SE_SPIN);
     sySynch(15);
     actor->arcPhase = 1;

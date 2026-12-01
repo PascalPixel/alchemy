@@ -1253,7 +1253,7 @@ void mnWindowReleaseTilemapUpload(void)
 
 // Plays the sound of an item's or Psynergy's use (mnItemPlayUseSound). Returns 1, which nothing
 // reads.
-Sint32 mnSoundPlayReturnOne(Sint32 sound)
+Sint32 mnUseSoundPlay(Sint32 sound)
 {
     sySoundPlayStub(sound);
     return 1;

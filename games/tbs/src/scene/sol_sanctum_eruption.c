@@ -14,10 +14,10 @@
 //   (SceneIdSolSanctumLunaSolRooms).
 //
 // Sixteen blue crystals are thrown out in a ring (scSolSanctumEruptionThrowEruptionRing). They
-// become embers launched from a pool at a varying rate. Two events do that,
-// scSolSanctumEruptionStepEmbers and scSolSanctumEruptionUpdateEmberFrequency, which the first part
+// become shards launched from a pool at a varying rate. Two events do that,
+// scSolSanctumEruptionStepShards and scSolSanctumEruptionUpdateShardFrequency, which the first part
 // adds and the second removes. Once Saturos's group starts to leave
-// (FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING), the embers fall silently.
+// (FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING), the shards fall silently.
 //
 // The breaking floor's metatiles flicker by event until the Wise One holds them. Ten lights rise at
 // each of the chamber's four corners as the Wise One tells of the stars
@@ -42,11 +42,11 @@
 #include "scene/script_psynergy.h"
 #include "text/msg_ids.h"
 
-// The embers the eruption throws, one for each of the crystal actors they reuse once the crystals
+// The shards the eruption throws, one for each of the crystal actors they reuse once the crystals
 // are gone.
 enum
 {
-    EMBER_COUNT = 16
+    SHARD_COUNT = 16
 };
 
 // The lights that rise at a corner of the chamber, one after another.
@@ -55,32 +55,32 @@ enum
     RISING_LIGHT_COUNT = 10
 };
 
-// Unused: eight bytes before the embers' states that nothing reads.
-Uint8                  SolSanctumEruptionUnusedBeforeEmberState[8] BSS_DATA;
-// Each ember's state (EMBER_FREE and on).
-Sint32                 EmberState[EMBER_COUNT] BSS_DATA;
-// The shake the last ember's launch set going, in tenths of a pixel, three less each tick.
-Sint32 EmberShake      BSS_DATA;
-// Unused: twelve bytes after the ember shake that nothing reads.
-Uint8                  SolSanctumEruptionUnusedAfterEmberShake[12] BSS_DATA;
+// Unused: eight bytes before the shards' states that nothing reads.
+Uint8                  SolSanctumEruptionUnusedBeforeShardState[8] BSS_DATA;
+// Each shard's state (SHARD_FREE and on).
+Sint32                 ShardState[SHARD_COUNT] BSS_DATA;
+// The shake the last shard's launch set going, in tenths of a pixel, three less each tick.
+Sint32 ShardShake      BSS_DATA;
+// Unused: twelve bytes after the shard shake that nothing reads.
+Uint8                  SolSanctumEruptionUnusedAfterShardShake[12] BSS_DATA;
 // The lights rising at a corner of the chamber, one actor each.
 ACTOR                 *RisingLights[RISING_LIGHT_COUNT] BSS_DATA;
 // Unused: eight bytes after the lights' actors that nothing reads.
 Uint8                  SolSanctumEruptionUnusedAfterRisingLights[8] BSS_DATA;
 // Each light's age in ticks since it began to rise, 0 for one not yet rising or done.
 Sint32                 RisingLightTimers[RISING_LIGHT_COUNT] BSS_DATA;
-// An ember is launched on a tick with none of these bits set (EMBER_EVERY).
-Sint32 EmberMask       BSS_DATA;
-// How thick the embers fall, from 0 (one every 128 ticks) to 3 (one every 4).
-Sint32 EmberLevel      BSS_DATA;
-// Ticks until the embers next change pace.
-Sint32 EmberLevelTimer BSS_DATA;
+// A shard is launched on a tick with none of these bits set (SHARD_EVERY).
+Sint32 ShardMask       BSS_DATA;
+// How thick the shards fall, from 0 (one every 128 ticks) to 3 (one every 4).
+Sint32 ShardLevel      BSS_DATA;
+// Ticks until the shards next change pace.
+Sint32 ShardLevelTimer BSS_DATA;
 
 extern Sint32          EruptionRisingLightOrigins[];
 extern Uint32          SolSanctumEruptionExits[];
 extern ACTOR_PLACE     SolSanctumEruptionActorPlacements[];
 extern CUE             SolSanctumEruptionCues[];
-extern Sint32          EruptionEmberScript[];
+extern Sint32          EruptionShardScript[];
 
 // The eruption's actors, numbered in the order of SolSanctumEruptionActorPlacements.
 typedef enum COLLAPSE_ACTOR_ID
@@ -98,14 +98,14 @@ typedef enum COLLAPSE_ACTOR_ID
     ACTOR_ALEX
 } COLLAPSE_ACTOR_ID;
 
-// Saturos's group has started to leave, and the embers fall without their sound.
+// Saturos's group has started to leave, and the shards fall without their sound.
 #define FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING FLAG_SCENE_TEMP(0x46)
 
 static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId);
 static void scSolSanctumEruptionThrowEruptionRing(void);
-static void scSolSanctumEruptionResetEmberEmission(void);
-static void scSolSanctumEruptionStepEmbers(void);
-static void scSolSanctumEruptionUpdateEmberFrequency(void);
+static void scSolSanctumEruptionResetShardEmission(void);
+static void scSolSanctumEruptionStepShards(void);
+static void scSolSanctumEruptionUpdateShardFrequency(void);
 static void scSolSanctumEruptionPlayWiseOneRescue(void);
 static void scSolSanctumEruptionPlaceBeforeStar(Sint32 actorId);
 static void scSolSanctumEruptionDrawFirstCollapseTiles(Sint32 broken);
@@ -131,15 +131,15 @@ typedef enum SOL_SANCTUM_ERUPTION_CORNER
     CHAMBER_SOUTHEAST = 3
 } SOL_SANCTUM_ERUPTION_CORNER;
 
-// The Wise One, and the crystals, which become the embers.
+// The Wise One, and the crystals, which become the shards.
 enum
 {
     ACTOR_WISE_ONE      = ACTOR_ALEX + 1,
     // The sixteen crystals thrown out in a ring.
     ACTOR_FIRST_CRYSTAL = ACTOR_WISE_ONE + 1,
-    CRYSTAL_COUNT       = EMBER_COUNT,
-    // The same actors, reused as the embers once the crystals are gone.
-    ACTOR_FIRST_EMBER   = ACTOR_FIRST_CRYSTAL
+    CRYSTAL_COUNT       = SHARD_COUNT,
+    // The same actors, reused as the shards once the crystals are gone.
+    ACTOR_FIRST_SHARD   = ACTOR_FIRST_CRYSTAL
 };
 
 // SPRITE_BLUE_CRYSTAL's animations (blue_crystal.tsv): the crystal glinting, and shattering into
@@ -164,22 +164,22 @@ enum
 #define ELEMENTAL_LIGHT_TICKS            14
 #define ELEMENTAL_LIGHT_SCALE_X_DECREASE (toFIXED(9) / 10 / ELEMENTAL_LIGHT_STRETCH_TICKS)
 
-// EmberState: free, in flight, then counting ticks from its landing, when it bursts, until it is
+// ShardState: free, in flight, then counting ticks from its landing, when it bursts, until it is
 // put away and then freed.
 enum
 {
-    EMBER_FREE     = 0,
-    EMBER_FLYING   = 1,
-    EMBER_LANDED   = 2,
-    EMBER_PUT_AWAY = 19,
-    EMBER_DONE     = 20
+    SHARD_FREE     = 0,
+    SHARD_FLYING   = 1,
+    SHARD_LANDED   = 2,
+    SHARD_PUT_AWAY = 19,
+    SHARD_DONE     = 20
 };
 
-// EmberMask for an ember every `ticks` ticks, a power of two: one is launched when the tick count
+// ShardMask for a shard every `ticks` ticks, a power of two: one is launched when the tick count
 // has none of the mask's bits.
-#define EMBER_EVERY(ticks)      ((ticks) - 1)
-// EmberMask for no more embers. Nothing sets it: the embers stop only when their event is removed.
-#define EMBER_EMISSION_DISABLED 999
+#define SHARD_EVERY(ticks)      ((ticks) - 1)
+// ShardMask for no more shards. Nothing sets it: the shards stop only when their event is removed.
+#define SHARD_EMISSION_DISABLED 999
 // Marks, in the scan of RisingLightTimers, that a light is still rising.
 #define LIGHT_SCAN_STILL_ACTIVE 888
 
@@ -366,10 +366,10 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     scSolSanctumEruptionSetPaleTint(0, 20, 20);
     // "Wow..."
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 30);
-    // Embers start to rain from the Wise One.
-    scSolSanctumEruptionResetEmberEmission();
-    sySetTickEvent(scSolSanctumEruptionStepEmbers, EVENT_PASS_TICK);
-    sySetTickEvent(scSolSanctumEruptionUpdateEmberFrequency, EVENT_PASS_TICK);
+    // Shards start to rain from the Wise One.
+    scSolSanctumEruptionResetShardEmission();
+    sySetTickEvent(scSolSanctumEruptionStepShards, EVENT_PASS_TICK);
+    sySetTickEvent(scSolSanctumEruptionUpdateShardFrequency, EVENT_PASS_TICK);
     fdScriptWait(240);
     // "It must be the guardian of the Elemental Stars!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 30);
@@ -682,15 +682,15 @@ Sint32 scInit(void)
     return 0;
 }
 
-// Keeps a flying ember sprite rotated a quarter-turn from its facing.
-static Sint32 scSolSanctumEruptionAlignEmberToHeading(ACTOR *actor)
+// Keeps a flying shard sprite rotated a quarter-turn from its facing.
+static Sint32 scSolSanctumEruptionAlignShardToHeading(ACTOR *actor)
 {
     actor->sprite->rotation = actor->facing + DEGtoANG(90);
     return 1;
 }
 
 // Sixteen blue crystals burst out of the Mars statue in a ring and fly 256 pixels outward; their
-// actors are then put away, to be thrown again as embers.
+// actors are then put away, to be thrown again as shards.
 static void scSolSanctumEruptionThrowEruptionRing(void)
 {
     ACTOR *actor;
@@ -749,37 +749,37 @@ static void scSolSanctumEruptionThrowEruptionRing(void)
     }
 }
 
-// Frees all sixteen embers and starts them at one every 64 ticks, for 120 ticks.
-static void scSolSanctumEruptionResetEmberEmission(void)
+// Frees all sixteen shards and starts them at one every 64 ticks, for 120 ticks.
+static void scSolSanctumEruptionResetShardEmission(void)
 {
-    Uint32 emberIndex;
+    Uint32 shardIndex;
 
-    EmberMask       = EMBER_EVERY(64);
-    EmberShake      = 0;
-    EmberLevel      = 0;
-    EmberLevelTimer = 120;
-    for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
+    ShardMask       = SHARD_EVERY(64);
+    ShardShake      = 0;
+    ShardLevel      = 0;
+    ShardLevelTimer = 120;
+    for (shardIndex = 0; shardIndex < SHARD_COUNT; shardIndex++)
     {
-        EmberState[emberIndex] = EMBER_FREE;
+        ShardState[shardIndex] = SHARD_FREE;
     }
 }
 
-// An event: each ember flies in from far across the room to land near the Wise One, shatters, and
-// is put away; a new one is thrown in whenever the tick count allows (EmberMask), each launch
+// An event: each shard flies in from far across the room to land near the Wise One, shatters, and
+// is put away; a new one is thrown in whenever the tick count allows (ShardMask), each launch
 // shaking the room for a moment.
-static void scSolSanctumEruptionStepEmbers(void)
+static void scSolSanctumEruptionStepShards(void)
 {
     WEATHER_STATE *sparkles;
     Sint32         shakePixels;
-    Uint8          emberIndex;
-    ACTOR         *landedEmber;
-    ACTOR         *ember;
+    Uint8          shardIndex;
+    ACTOR         *landedShard;
+    ACTOR         *shard;
     Sint16         angle;
     FIXED          x;
     FIXED          z;
 
     sparkles    = WeatherStateWork;
-    shakePixels = (Uint32)EmberShake / 10;
+    shakePixels = (Uint32)ShardShake / 10;
     if (shakePixels != 0)
     {
         sparkles->stopped = 0;
@@ -790,113 +790,113 @@ static void scSolSanctumEruptionStepEmbers(void)
         sparkles->stopped = 1;
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
-    if (EmberShake != 0)
-        EmberShake -= 3;
+    if (ShardShake != 0)
+        ShardShake -= 3;
 
-    for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
+    for (shardIndex = 0; shardIndex < SHARD_COUNT; shardIndex++)
     {
-        if (EmberState[emberIndex] != EMBER_FREE)
+        if (ShardState[shardIndex] != SHARD_FREE)
         {
-            landedEmber = fdActorGet(emberIndex + ACTOR_FIRST_EMBER);
-            if (landedEmber->targetX == ACTOR_NO_TARGET && landedEmber->targetZ == ACTOR_NO_TARGET)
+            landedShard = fdActorGet(shardIndex + ACTOR_FIRST_SHARD);
+            if (landedShard->targetX == ACTOR_NO_TARGET && landedShard->targetZ == ACTOR_NO_TARGET)
             {
-                EmberState[emberIndex]++;
-                if (EmberState[emberIndex] == EMBER_LANDED)
-                    fdActorSelectAnimation(landedEmber, BLUE_CRYSTAL_ANIMATION_SHATTER);
-                if (EmberState[emberIndex] == EMBER_PUT_AWAY)
+                ShardState[shardIndex]++;
+                if (ShardState[shardIndex] == SHARD_LANDED)
+                    fdActorSelectAnimation(landedShard, BLUE_CRYSTAL_ANIMATION_SHATTER);
+                if (ShardState[shardIndex] == SHARD_PUT_AWAY)
                 {
-                    landedEmber->x.fixed = 0;
-                    landedEmber->y.fixed = 0;
-                    landedEmber->z.fixed = 0;
-                    SET_VELOCITY(landedEmber, 0, 0, 0);
-                    landedEmber->targetX = ACTOR_NO_TARGET;
-                    landedEmber->targetY = ACTOR_NO_TARGET;
-                    landedEmber->targetZ = ACTOR_NO_TARGET;
-                    fdActorSetSpriteColor(landedEmber, SPRITE_COLOR_HIDDEN);
+                    landedShard->x.fixed = 0;
+                    landedShard->y.fixed = 0;
+                    landedShard->z.fixed = 0;
+                    SET_VELOCITY(landedShard, 0, 0, 0);
+                    landedShard->targetX = ACTOR_NO_TARGET;
+                    landedShard->targetY = ACTOR_NO_TARGET;
+                    landedShard->targetZ = ACTOR_NO_TARGET;
+                    fdActorSetSpriteColor(landedShard, SPRITE_COLOR_HIDDEN);
                 }
-                else if (EmberState[emberIndex] == EMBER_DONE)
+                else if (ShardState[shardIndex] == SHARD_DONE)
                 {
-                    EmberState[emberIndex] = EMBER_FREE;
+                    ShardState[shardIndex] = SHARD_FREE;
                 }
             }
         }
     }
 
-    if (EmberMask == EMBER_EMISSION_DISABLED)
+    if (ShardMask == SHARD_EMISSION_DISABLED)
         return;
-    if (EmberMask & TickCount)
+    if (ShardMask & TickCount)
         return;
-    for (emberIndex = 0; emberIndex < EMBER_COUNT; emberIndex++)
+    for (shardIndex = 0; shardIndex < SHARD_COUNT; shardIndex++)
     {
         angle = syMathRemainderUnsigned(syRandomNext(), TRIG_TURN - 1);
-        ember = fdActorGet(emberIndex + ACTOR_FIRST_EMBER);
-        if (EmberState[emberIndex] == EMBER_FREE)
+        shard = fdActorGet(shardIndex + ACTOR_FIRST_SHARD);
+        if (ShardState[shardIndex] == SHARD_FREE)
         {
             if (gmFlagGet(FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING) == 0)
                 sySoundPlay(SE_GLITTER);
-            EmberState[emberIndex] = EMBER_FLYING;
-            ember->motionFlags     = 0;
-            ember->speedLimit      = toFIXED(8);
-            ember->acceleration    = toFIXED(1);
-            fdActorSetSpriteFlags(ember, 0);
-            ember->sprite->image.priority = 1;
-            fdActorSelectAnimation(ember, BLUE_CRYSTAL_ANIMATION_GLINT);
-            fdActorStartScript(ember, EruptionEmberScript);
-            ember->x.fixed =
+            ShardState[shardIndex] = SHARD_FLYING;
+            shard->motionFlags     = 0;
+            shard->speedLimit      = toFIXED(8);
+            shard->acceleration    = toFIXED(1);
+            fdActorSetSpriteFlags(shard, 0);
+            shard->sprite->image.priority = 1;
+            fdActorSelectAnimation(shard, BLUE_CRYSTAL_ANIMATION_GLINT);
+            fdActorStartScript(shard, EruptionShardScript);
+            shard->x.fixed =
                 syMulFX(syCos((Uint16)angle), toFIXED(syRandomBelow(256)) + toFIXED(256))
                 + toFIXED(325);
-            ember->y.fixed = 0;
-            ember->z.fixed =
+            shard->y.fixed = 0;
+            shard->z.fixed =
                 syMulFX(sySin((Uint16)angle), toFIXED(syRandomBelow(256)) + toFIXED(256))
                 + toFIXED(302);
             x = syMulFX(syCos((Uint16)angle), toFIXED(syRandomNext() & 63) + toFIXED(8));
             z = syMulFX(sySin((Uint16)angle), toFIXED(syRandomNext() & 63) + toFIXED(8));
-            scFieldActorSetMoveTargetFX(ember, x + toFIXED(325), 0, z + toFIXED(286));
-            fdActorSetSpriteColor(ember, SPRITE_COLOR_NORMAL);
-            EmberShake = 30;
+            scFieldActorSetMoveTargetFX(shard, x + toFIXED(325), 0, z + toFIXED(286));
+            fdActorSetSpriteColor(shard, SPRITE_COLOR_NORMAL);
+            ShardShake = 30;
             return;
         }
     }
 }
 
-// An event: every so often the embers change pace, from one every 4 ticks for a short burst to one
+// An event: every so often the shards change pace, from one every 4 ticks for a short burst to one
 // every 128 ticks for a long lull, the level falling by one each time until it is drawn again at
 // random.
-static void scSolSanctumEruptionUpdateEmberFrequency(void)
+static void scSolSanctumEruptionUpdateShardFrequency(void)
 {
     Uint32 emissionLevel;
 
-    if (EmberLevelTimer != 0)
+    if (ShardLevelTimer != 0)
     {
-        EmberLevelTimer--;
+        ShardLevelTimer--;
         return;
     }
-    if (EmberLevel != 0)
+    if (ShardLevel != 0)
     {
-        EmberLevel--;
+        ShardLevel--;
     }
     else
     {
-        EmberLevel = syRandomBelow(4);
+        ShardLevel = syRandomBelow(4);
     }
-    emissionLevel = EmberLevel;
+    emissionLevel = ShardLevel;
     switch (emissionLevel)
     {
         case 3:
-            EmberMask       = EMBER_EVERY(4);
-            EmberLevelTimer = (syRandomBelow(20)) + 40;
+            ShardMask       = SHARD_EVERY(4);
+            ShardLevelTimer = (syRandomBelow(20)) + 40;
             break;
         case 2:
-            EmberMask       = EMBER_EVERY(16);
-            EmberLevelTimer = (syRandomBelow(40)) + 80;
+            ShardMask       = SHARD_EVERY(16);
+            ShardLevelTimer = (syRandomBelow(40)) + 80;
             break;
         case 1:
-            EmberMask       = EMBER_EVERY(64);
-            EmberLevelTimer = (syRandomBelow(80)) + 160;
+            ShardMask       = SHARD_EVERY(64);
+            ShardLevelTimer = (syRandomBelow(80)) + 160;
             break;
         default:
-            EmberMask       = EMBER_EVERY(128);
-            EmberLevelTimer = (syRandomBelow(160)) + 320;
+            ShardMask       = SHARD_EVERY(128);
+            ShardLevelTimer = (syRandomBelow(160)) + 320;
             break;
     }
 }
@@ -930,14 +930,14 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
 
     sparkles = WeatherStateWork;
     wiseOne  = fdActorGet(ACTOR_WISE_ONE);
-    syCloseEvent(scSolSanctumEruptionUpdateEmberFrequency);
-    EmberMask = EMBER_EVERY(4);
+    syCloseEvent(scSolSanctumEruptionUpdateShardFrequency);
+    ShardMask = SHARD_EVERY(4);
     fdScriptWait(80);
     sySoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(40);
     fdScriptWait(40);
-    syCloseEvent(scSolSanctumEruptionStepEmbers);
+    syCloseEvent(scSolSanctumEruptionStepShards);
     for (crystalIndex = 0; crystalIndex < CRYSTAL_COUNT; crystalIndex++)
     {
         fdActorSetPos(ACTOR_FIRST_CRYSTAL + crystalIndex, 0, 0);
@@ -2088,8 +2088,8 @@ CUE SolSanctumEruptionCues[] = {
 
 #include "shared/sol_sanctum_star_metatiles.c"
 
-Sint32 EruptionEmberScript[] = {
-    SC_CALL(scSolSanctumEruptionAlignEmberToHeading),
+Sint32 EruptionShardScript[] = {
+    SC_CALL(scSolSanctumEruptionAlignShardToHeading),
     SC_END,
 };
 

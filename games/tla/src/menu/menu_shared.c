@@ -1238,8 +1238,8 @@ void mnWindowSetBounds(WINDOW *window, Sint32 x, Sint32 y, Sint32 width, Sint32 
     }
 }
 
-// Plays sound and returns 1: the item menu's use sounds (mnItemPlayUseSound) go through it.
-Sint32 mnSoundPlayReturnOne(Sint32 sound)
+// Plays one of the menus' use sounds for mnAbilityPlayUseSound, and returns 1, which nothing reads.
+Sint32 mnUseSoundPlay(Sint32 sound)
 {
     sySoundPlayStub(sound);
     return 1;

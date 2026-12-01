@@ -384,19 +384,17 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
         case ABILITY_FORMULA_HEAL_HP:
             // Started twice on the same music player, the second start restarts the first in the
             // same tick, so it is heard once.
-            mnSoundPlayReturnOne(SE_RECOVERY);
+            mnUseSoundPlay(SE_RECOVERY);
             // Fall through.
-        case ABILITY_FORMULA_HEAL_PP: mnSoundPlayReturnOne(SE_RECOVERY); return;
+        case ABILITY_FORMULA_HEAL_PP: mnUseSoundPlay(SE_RECOVERY); return;
         default:
             effect = ability->effect;
             switch (effect)
             {
-                case ABILITY_EFFECT_REVIVE:
-                    mnSoundPlayReturnOne(MUS_RECOVERING_AFTER_COMBAT);
-                    return;
-                case ABILITY_EFFECT_CURE_POISON: mnSoundPlayReturnOne(MUS_POISON_CURED); return;
+                case ABILITY_EFFECT_REVIVE     : mnUseSoundPlay(MUS_RECOVERING_AFTER_COMBAT); return;
+                case ABILITY_EFFECT_CURE_POISON: mnUseSoundPlay(MUS_POISON_CURED); return;
                 default:
-                    mnSoundPlayReturnOne(MUS_LUCKY);
+                    mnUseSoundPlay(MUS_LUCKY);
                     // Fall through.
 
                 // Silent: no ability restores HP or PP this way (ability_table.c), and the drains

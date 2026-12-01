@@ -101,7 +101,7 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
             scale               = syRandom() / 3 + toFIXED(1);
             djinni->scaleY      = scale;
             djinni->scaleX      = scale;
-            djinni->orbitFrame  = 100;
+            djinni->orbitTicks  = 100;
             djinni->orbitAngle  = i * TRIG_TURN / VENUS_DESCENDING_MOTES;
             djinni->update      = fdEffectUpdateDescendingOrbitActor;
             djinni->motionFlags = 0;

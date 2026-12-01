@@ -372,27 +372,27 @@ typedef struct ACTOR
         struct
         {
             Sint16 arcPhase; // 1 spins the caster 3/64 turn a tick
-            Sint16 arcFrame; // ticks since the arcs started
+            Sint16 arcTicks; // ticks since the arcs started
         };
 
         // A Venus Djinni's falling motes (fdEffectUpdateDescendingOrbitActor).
         struct
         {
-            Uint16 orbitFrame; // ticks left of the spiral, 100 at the start
+            Uint16 orbitTicks; // ticks left of the spiral, 100 at the start
             Sint16 orbitAngle; // its start on the circle, 1/65536 turns
         };
 
         // A Whirlwind particle (fdEffectCircleAnchor, fdEffectWanderAroundAnchor).
         struct
         {
-            Uint16 swirlFrame; // ticks it has circled or wandered so far
-            Sint16 turnFrame;  // ticks left of a sharp turn
+            Uint16 swirlTicks; // ticks it has circled or wandered so far
+            Sint16 turnTicks;  // ticks left of a sharp turn
         };
 
         // A spin that speeds up (fdEffectAdvanceAngleWithRamp).
         struct
         {
-            Sint16 spinRampFrame; // ticks the spin has been speeding up for
+            Sint16 spinRampTicks; // ticks the spin has been speeding up for
         };
 
         // The two headings a member of the party looking about turns between

@@ -612,16 +612,16 @@ void scContigoWhirlLeaf(ACTOR *effect)
     effect->z.fixed += dz;
     // A small backwards drift, a 4096th of a turn a tick.
     effect->facing  += -(TRIG_TURN / 4096);
-    if (effect->turnFrame != 0)
+    if (effect->turnTicks != 0)
     {
-        effect->turnFrame--;
+        effect->turnTicks--;
         effect->facing += TRIG_TURN / 32;
     }
     else if (syRandomBelow(32) == 0)
     {                                              // one chance in 32
-        effect->turnFrame = syRandomBelow(16) + 8; // 8 to 23 ticks
+        effect->turnTicks = syRandomBelow(16) + 8; // 8 to 23 ticks
     }
-    if (++effect->swirlFrame == 101)
+    if (++effect->swirlTicks == 101)
         fdActorRelease(effect);
 }
 
@@ -638,8 +638,8 @@ void scContigoRaiseLeaves(void)
             fdActorSetSpriteFlags(actor, 0);
             actor->update      = scContigoWhirlLeaf;
             actor->motionFlags = 0;
-            actor->swirlFrame  = -(Sint32)(syRandomBelow(16)) * 2 + 20;
-            actor->turnFrame   = 0;
+            actor->swirlTicks  = -(Sint32)(syRandomBelow(16)) * 2 + 20;
+            actor->turnTicks   = 0;
             actor->gravity     = toFIXED(1) / 10;
             actor->velocityY   = toFIXED(3);
             actor->facing      = syRandom();

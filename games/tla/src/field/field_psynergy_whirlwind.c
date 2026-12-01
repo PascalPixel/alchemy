@@ -67,16 +67,16 @@ void fdEffectWanderAroundAnchor(ACTOR *effect)
     effect->z.fixed += dz;
     // A small backwards drift, a 4096th of a turn a tick.
     effect->facing  += -(TRIG_TURN / 4096);
-    if (effect->turnFrame != 0)
+    if (effect->turnTicks != 0)
     {
-        effect->turnFrame--;
+        effect->turnTicks--;
         effect->facing += TRIG_TURN / 32;
     }
     else if (syRandomBelow(32) == 0)
     {                                              // one chance in 32
-        effect->turnFrame = syRandomBelow(16) + 8; // 8 to 23 ticks
+        effect->turnTicks = syRandomBelow(16) + 8; // 8 to 23 ticks
     }
-    if (++effect->swirlFrame == WHIRLWIND_WANDER_TICKS)
+    if (++effect->swirlTicks == WHIRLWIND_WANDER_TICKS)
         fdActorStartScriptStub(effect, FieldEffectReleaseScript);
 }
 
@@ -99,11 +99,11 @@ void fdEffectCircleAnchor(ACTOR *effect)
     effect->x.fixed  = anchor->x.fixed + dx;
     effect->z.fixed  = anchor->z.fixed + dz;
     effect->facing  += WHIRLWIND_ORBIT_ANGLE_STEP;
-    if (++effect->swirlFrame == WHIRLWIND_ORBIT_TICKS)
+    if (++effect->swirlTicks == WHIRLWIND_ORBIT_TICKS)
     {
         effect->update     = (OBJECT_UPDATE)fdEffectWanderAroundAnchor;
-        effect->swirlFrame = 0;
-        effect->turnFrame  = 0;
+        effect->swirlTicks = 0;
+        effect->turnTicks  = 0;
         effect->gravity    = toFIXED(1) / 10;
         effect->velocityY  = toFIXED(3);
         effect->facing     = syRandom();
@@ -224,8 +224,8 @@ void fdPsynergyWhirlwind(void)
             {
                 leaf->update       = (OBJECT_UPDATE)fdEffectCircleAnchor;
                 leaf->watchedActor = (FIELD_OBJECT *)orb;
-                leaf->swirlFrame   = 0;
-                leaf->turnFrame    = 0;
+                leaf->swirlTicks   = 0;
+                leaf->turnTicks    = 0;
                 leaf->facing       = syRandom();
             }
             sySynch(6);
@@ -261,8 +261,8 @@ void fdPsynergyWhirlwind(void)
                 if (leaf != 0)
                 {
                     leaf->update     = (OBJECT_UPDATE)fdEffectWanderAroundAnchor;
-                    leaf->swirlFrame = 20 + i * -2;
-                    leaf->turnFrame  = 0;
+                    leaf->swirlTicks = 20 + i * -2;
+                    leaf->turnTicks  = 0;
                     leaf->gravity    = toFIXED(1) / 10;
                     leaf->velocityY  = toFIXED(3);
                     leaf->facing     = syRandom();

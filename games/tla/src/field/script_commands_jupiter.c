@@ -88,11 +88,11 @@ void fdEffectAdvanceAngleWithRamp(ACTOR *actor)
 {
     Uint32 step;
 
-    step          = actor->spinRampFrame * 80;
+    step          = actor->spinRampTicks * 80;
     actor->facing = actor->facing + step + FACING_STEP;
     if (step < FACING_STEP)
     {
-        actor->spinRampFrame = actor->spinRampFrame + 1;
+        actor->spinRampTicks = actor->spinRampTicks + 1;
     }
 }
 

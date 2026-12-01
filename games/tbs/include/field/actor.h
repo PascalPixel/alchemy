@@ -226,6 +226,64 @@ typedef struct ACTOR
                                    // stop
         };
 
+        // A child running after another (Tolbi's children: KID_CHASES_YOUNGER, KID_TALKING).
+        struct
+        {
+            Sint16 runningChildFlags;
+        };
+
+        // Something circling a centre (a spark round an Adept, an orb, a flame round a beacon): its
+        // angle round it and, where it turns by its own speed, its turn each tick, in 1/65536
+        // turns.
+        struct
+        {
+            Sint16 circleAngle;
+            Sint16 circleTurn;
+        };
+
+        // A child round Vault's well: VILLAGER_IS_BOY, VILLAGER_TALKED_TO.
+        struct
+        {
+            Sint16 villagerFlags;
+        };
+
+        // A suspect in the inn's rooms (Log Rooms A): the spot he stands at, by the party's or his
+        // own numbering (LEADER_SPOT_, THIEF_SPOT_, LEADER_ROUTE_, THIEF_ROUTE_).
+        struct
+        {
+            Sint16 routeSpot;
+        };
+
+        // A balance platform: its weight, which sets its height (BalancePlatformHeights).
+        struct
+        {
+            Sint16 balanceWeight;
+        };
+
+        // A stone or pillar set on a balance: the platform or stone it rests on, which it rides.
+        struct
+        {
+            Sint16 restsOnActorId;
+        };
+
+        // An actor that keeps turned toward another (scSanctumKeepFacingActor).
+        struct
+        {
+            Sint16 faceActorId;
+        };
+
+        // A Colosso warrior at his finish: the prize he raises.
+        struct
+        {
+            Sint16 prizeActorId;
+        };
+
+        // An actor Venus Lighthouse draws in a colour again after a battle: VENUS_COLOR_MARK.
+        struct
+        {
+            Sint16 colorMark;
+        };
+
         // Where SC_WANDER_HOME wanders around, in pixels: where it was created or placed.
         struct
         {

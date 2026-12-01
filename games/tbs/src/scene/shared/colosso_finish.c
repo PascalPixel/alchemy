@@ -78,19 +78,18 @@ static void scColossoSparkleAroundPrize(ACTOR *prize)
 }
 
 // Called from a warrior's finish script once he stands at his prize: the prize (the actor id in his
-// timer) rises to 36 pixels above him with the treasure jingle, and the cleared
-// timer lets
-// scColossoTakePrize go on.
+// prizeActorId) rises to 36 pixels above him with the treasure jingle, and the cleared prizeActorId
+// lets scColossoTakePrize go on.
 static Sint32 scColossoRaisePrize(ACTOR *warrior)
 {
-    ACTOR *prize = fdActorGet(warrior->timer);
+    ACTOR *prize = fdActorGet(warrior->prizeActorId);
 
     scFieldActorSetMoveTargetFX(
         prize, warrior->x.fixed, warrior->y.fixed + toFIXED(36), warrior->z.fixed);
     prize->motionFlags = 0;
     fdActorStartScript(prize, ColossoPrizeScript);
     sySoundPlay(MUS_TREASURE_FOUND);
-    warrior->timer = 0;
+    warrior->prizeActorId = 0;
     return 0;
 }
 
@@ -127,7 +126,7 @@ static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem)
         z            = gauge->finishZ - toFIXED(16);
         prizeActorId = &gauge->finishItemActorIdA;
     }
-    raisedPrizeActorId   = &leader->timer;
+    raisedPrizeActorId   = &leader->prizeActorId;
     *raisedPrizeActorId  = *prizeActorId;
     leader->acceleration = toFIXED(1) / 4;
     leader->speedLimit   = toFIXED(1);

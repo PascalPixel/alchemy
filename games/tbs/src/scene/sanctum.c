@@ -152,12 +152,12 @@ static void          scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fix
 static void          scSanctumSpawnActorSpark(Sint32 id);
 static void          scSanctumRemoveCounter(void);
 
-// An update function: the actor keeps turned towards the actor whose id its timer holds.
-static UNREAD_RESULT scSanctumFaceActorNamedByTimer(ACTOR *actor)
+// An update function: the actor keeps turned towards the actor whose id its faceActorId holds.
+static UNREAD_RESULT scSanctumKeepFacingActor(ACTOR *actor)
 {
     ACTOR *target;
 
-    target        = fdActorGet(actor->timer);
+    target        = fdActorGet(actor->faceActorId);
     actor->facing = syAtan(target->z.fixed - actor->z.fixed, target->x.fixed - actor->x.fixed);
     RETURN_UNREAD(0);
 }
@@ -1630,21 +1630,21 @@ static void scSanctumUpdateHealerAfterimage(ACTOR *actor)
 static void scSanctumUpdateOrbitingEffect(ACTOR *effect)
 {
     ACTOR *anchor     = (ACTOR *)effect->watchedActor;
-    Uint16 orbitAngle = effect->timer;
+    Uint16 orbitAngle = effect->circleAngle;
     FIXED  x;
     FIXED  z;
     FIXED  currentX;
 
-    x                = anchor->x.fixed + syCos(orbitAngle) * 14;
-    effect->x.fixed  = x;
+    x                    = anchor->x.fixed + syCos(orbitAngle) * 14;
+    effect->x.fixed      = x;
 
-    z                = anchor->z.fixed + sySin(orbitAngle) * 10;
-    currentX         = effect->x.fixed;
-    effect->z.fixed  = z;
-    effect->targetZ  = z;
-    effect->targetX  = currentX;
+    z                    = anchor->z.fixed + sySin(orbitAngle) * 10;
+    currentX             = effect->x.fixed;
+    effect->z.fixed      = z;
+    effect->targetZ      = z;
+    effect->targetX      = currentX;
 
-    effect->timer   += effect->userValue;
+    effect->circleAngle += effect->circleTurn;
 }
 
 // Starts a sparkle circling the actor, high above his feet, going around by the given angle each
@@ -1666,8 +1666,8 @@ static void scSanctumSpawnOrbitingEffect(Sint32 actorId, Sint32 angleStep)
             sprite = effect->sprite;
             fdActorStartScript(effect, SanctumOrbitingSparkleScript);
             effect->motionFlags    = 0;
-            effect->timer          = 0;
-            effect->userValue      = angleStep;
+            effect->circleAngle    = 0;
+            effect->circleTurn     = angleStep;
             effect->update         = scSanctumUpdateOrbitingEffect;
             sprite->flags          = 0;
             sourceSprite           = center->sprite;
@@ -1837,11 +1837,10 @@ static void scSanctumActOutSolSanctum(void)
     fdScriptWait(10);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
     fdScriptWait(10);
-    fdActorGet(ACTOR_HEALER)->timer             = ACTOR_GARET;
-    fdActorGet(ACTOR_HEALER)->update            = (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
-    fdActorGet(ACTOR_GARETS_GRANDFATHER)->timer = ACTOR_GARET;
-    fdActorGet(ACTOR_GARETS_GRANDFATHER)->update =
-        (void (*)(ACTOR *))scSanctumFaceActorNamedByTimer;
+    fdActorGet(ACTOR_HEALER)->faceActorId             = ACTOR_GARET;
+    fdActorGet(ACTOR_HEALER)->update                  = (void (*)(ACTOR *))scSanctumKeepFacingActor;
+    fdActorGet(ACTOR_GARETS_GRANDFATHER)->faceActorId = ACTOR_GARET;
+    fdActorGet(ACTOR_GARETS_GRANDFATHER)->update      = (void (*)(ACTOR *))scSanctumKeepFacingActor;
     fdActorWalkToAndWait(ACTOR_GARET, 196, 180);
     fdActorWalkToAndWait(ACTOR_GARET, 184, 184);
     fdActorWalkToAndWait(ACTOR_GARET, 180, 180);

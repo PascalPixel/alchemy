@@ -107,8 +107,8 @@ typedef struct ACTOR_ARM_VIEW
     // watched actor; not named here.
     Uint8                  sceneCount;
     Uint8                  sceneByte;
-    Sint16                 scriptParameter;
-    Sint16                 footprintSide;
+    Sint16                 timer;
+    Sint16                 userValue;
     struct ACTOR_ARM_VIEW *watchedActor;
     // Called each tick before its script.
     void                   (*update)(struct ACTOR *actor);

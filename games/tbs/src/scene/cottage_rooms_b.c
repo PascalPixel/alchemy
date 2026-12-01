@@ -1260,11 +1260,11 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
         pair[effectIndex] = child;
         if (child != NULL)
         {
-            child->groundHeight    = parent->groundHeight;
-            part                   = child->sprite;
-            child->motionFlags     = 0;
-            child->scriptParameter = 0;
-            child->watchedActor    = (ACTOR_OR_EFFECT *)parent;
+            child->groundHeight = parent->groundHeight;
+            part                = child->sprite;
+            child->motionFlags  = 0;
+            child->timer        = 0;
+            child->watchedActor = (ACTOR_OR_EFFECT *)parent;
             if (part != NULL)
             {
                 sprite = part;

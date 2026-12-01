@@ -1003,7 +1003,7 @@ static void scValeCatchSneakingOnThePath(void)
     ACTOR *guard = fdActorGet(ACTOR_MAN_GUARDING_MT_ALEPH);
     if (gmFlagGet(FLAG_VALE_WARNED_AGAINST_MT_ALEPH) != 0)
     {
-        if (guard->scriptParameter == GUARD_ON_THE_PATH)
+        if (guard->timer == GUARD_ON_THE_PATH)
         {
             scValeAskAboutSneakingToAleph(ValeLeaderRunsBackFromThePath, ValeGuardComesDownThePath);
         }
@@ -1058,7 +1058,7 @@ static void scValeCatchSneakingBesideTheSanctum(void)
     ACTOR *guard = fdActorGet(ACTOR_MAN_GUARDING_MT_ALEPH);
     if (gmFlagGet(FLAG_VALE_WARNED_AGAINST_MT_ALEPH) != 0)
     {
-        if (guard->scriptParameter == GUARD_BEFORE_THE_SANCTUM)
+        if (guard->timer == GUARD_BEFORE_THE_SANCTUM)
         {
             scValeAskAboutSneakingToAleph(ValeLeaderRunsBackBeforeTheDoor,
                                           ValeGuardStepsBeforeTheDoor);
@@ -1076,7 +1076,7 @@ static void scValeCatchSneakingAtThePathsFoot(void)
     if (gmFlagGet(FLAG_VALE_WARNED_AGAINST_MT_ALEPH) != 0)
     {
         Sint32 stretch;
-        stretch = guard->scriptParameter;
+        stretch = guard->timer;
         if (stretch == GUARD_ON_THE_PATH)
         {
             scValeAskAboutSneakingToAleph(ValeLeaderRunsBackBeforeTheDoor,

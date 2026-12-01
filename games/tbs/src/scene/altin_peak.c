@@ -1188,7 +1188,7 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 0);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2.5);
-    leader->scriptParameter = 0;
+    leader->timer = 0;
     fdActorSetScript(ACTOR_PARTY_LEADER, AltinPeakLeaderFleePath);
     if (gmFlagGet(FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS) != 0)
     {
@@ -1200,17 +1200,17 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdScriptWait(boulderDelay);
     fdActorSetSpritePriority(ACTOR_FALLING_BOULDER, 1);
     fdActorSetSpeed(ACTOR_FALLING_BOULDER, 1.585);
-    boulder->scriptParameter = 0;
+    boulder->timer = 0;
     fdActorSetScript(ACTOR_FALLING_BOULDER, AltinPeakBoulderPath);
     do
     {
         sySynch(1);
-    } while (leader->scriptParameter == 0);
+    } while (leader->timer == 0);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, 0);
     do
     {
         sySynch(1);
-    } while (boulder->scriptParameter == 0);
+    } while (boulder->timer == 0);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
@@ -1442,12 +1442,12 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
 {
     ACTOR *beast = updated;
 
-    // footprintSide holds the ticks left of the landing's shake, scriptParameter counts the ticks
+    // userValue holds the ticks left of the landing's shake, timer counts the ticks
     // of the hop, and the effect's countdown is set while the beast is in the air, so that it lands
     // with one splash.
-    if (beast->footprintSide != 0)
+    if (beast->userValue != 0)
     {
-        if (--beast->footprintSide == 1)
+        if (--beast->userValue == 1)
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
     if (beast->velocityY == 0)
@@ -1461,7 +1461,7 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
                 sySoundPlay(SE_SPLASH);
                 ((FIELD_EFFECT *)updated)->countdown = 0;
                 // Four ticks of shake.
-                beast->footprintSide                 = 4;
+                beast->userValue                     = 4;
                 fdMapGridSetShake(1, 0, 1);
             }
             beast->y.fixed = beast->groundHeight;
@@ -1472,15 +1472,15 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
     {
         beast->paused = 0;
     }
-    if (beast->scriptParameter == 0)
+    if (beast->timer == 0)
     {
         sySoundPlay(SE_JUMP);
         ((FIELD_EFFECT *)updated)->countdown = 1;
         fdActorSelectAnimation(updated, WATER_BEAST_ANIMATION_LEAP);
         beast->velocityY = toFIXED(3);
     }
-    if (++beast->scriptParameter == WATER_BEAST_HOP_PERIOD)
-        beast->scriptParameter = 0;
+    if (++beast->timer == WATER_BEAST_HOP_PERIOD)
+        beast->timer = 0;
 }
 
 // The beast lands with a splash, shaking the screen by amplitude pixels for holdTicks.
@@ -1516,8 +1516,8 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(295, 32, 212, 1);
     ((FIELD_EFFECT *)beast)->countdown = 0;
-    beast->scriptParameter             = 0;
-    beast->footprintSide               = 0;
+    beast->timer                       = 0;
+    beast->userValue                   = 0;
     beast->gravity                     = toFIXED(2) / 5;
     beast->update                      = scAltinPeakUpdateBeastHops;
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.2);
@@ -1538,8 +1538,8 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_SOUTH_SOUTHEAST, 40);
     fdCameraMoveTo(334, CAMERA_KEEP, 244, 1);
     ((FIELD_EFFECT *)beast)->countdown = 0;
-    beast->scriptParameter             = 0;
-    beast->footprintSide               = 0;
+    beast->timer                       = 0;
+    beast->userValue                   = 0;
     beast->update                      = scAltinPeakUpdateBeastHops;
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 320, 232);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 340, 262);
@@ -1564,8 +1564,8 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_WEST, 40);
     fdCameraMoveTo(304, CAMERA_KEEP, 215, 1);
     ((FIELD_EFFECT *)beast)->countdown = 0;
-    beast->scriptParameter             = 0;
-    beast->footprintSide               = 0;
+    beast->timer                       = 0;
+    beast->userValue                   = 0;
     beast->update                      = scAltinPeakUpdateBeastHops;
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 329, 219);
     beast->update = 0;
@@ -1642,8 +1642,8 @@ static void scAltinPeakFirstBeastHopsAway(void)
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(128, 64, 202, 1);
     ((FIELD_EFFECT *)actor)->countdown = 0;
-    actor->scriptParameter             = 0;
-    actor->footprintSide               = 0;
+    actor->timer                       = 0;
+    actor->userValue                   = 0;
     actor->gravity                     = toFIXED(2) / 5;
     actor->update                      = scAltinPeakUpdateBeastHops;
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.2);
@@ -1672,8 +1672,8 @@ static void scAltinPeakFirstBeastHopsAway(void)
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_SOUTH_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_EAST, 40);
     ((FIELD_EFFECT *)actor)->countdown = 0;
-    actor->scriptParameter             = 0;
-    actor->footprintSide               = 0;
+    actor->timer                       = 0;
+    actor->userValue                   = 0;
     actor->update                      = scAltinPeakUpdateBeastHops;
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.2);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 120, 215);
@@ -2155,15 +2155,15 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
     switch (AltinPeakSpitDirection)
     {
         case FACING_EAST:
-            spit->x.fixed += spit->scriptParameter * (toFIXED(1) / 16)
-                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+            spit->x.fixed +=
+                spit->timer * (toFIXED(1) / 16) + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
             break;
         case FACING_WEST:
-            spit->x.fixed -= spit->scriptParameter * (toFIXED(1) / 16)
-                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+            spit->x.fixed -=
+                spit->timer * (toFIXED(1) / 16) + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
             break;
     }
-    if (spit->scriptParameter <= 3)
+    if (spit->timer <= 3)
     {
         switch (AltinPeakSpitDirection)
         {
@@ -2179,12 +2179,12 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
         spit->scaleX  += toFIXED(3) / 100;
         spit->scaleY  += toFIXED(3) / 100;
     }
-    if (syRandomBelow(spit->scriptParameter) == 0)
+    if (syRandomBelow(spit->timer) == 0)
         fdActorSetSpriteColor(spit, SPRITE_COLOR_WHITE);
-    if (spit->scriptParameter != 0)
-        spit->scriptParameter -= 2;
+    if (spit->timer != 0)
+        spit->timer -= 2;
     else
-        spit->scriptParameter = (syRandomBelow(5)) * 2 + 2;
+        spit->timer = (syRandomBelow(5)) * 2 + 2;
     if (--((FIELD_EFFECT *)spit)->countdown == 0)
         fdActorRelease(spit);
 }
@@ -2202,9 +2202,9 @@ static void scAltinPeakSpawnSpit(void)
         return;
     // The drop's first drift, in sixteenths of a pixel a tick; scAltinPeakDriftSpit slows it by
     // two each tick.
-    spit->scriptParameter             = 30;
-    // DEAD: nothing reads a drop's footprintSide; the ROM keeps the store.
-    spit->footprintSide               = 1;
+    spit->timer                       = 30;
+    // DEAD: nothing reads a drop's userValue; the ROM keeps the store.
+    spit->userValue                   = 1;
     ((FIELD_EFFECT *)spit)->countdown = 20;
     scAltinPeakInitSpit(spit);
     ((FIELD_EFFECT *)spit)->update = scAltinPeakDriftSpit;
@@ -2708,7 +2708,7 @@ enum
 // SE_CART_ROLL follow as its countdown runs out.
 static void scAltinPeakStartCartCountdown(ACTOR *actor)
 {
-    actor->footprintSide = CART_COUNTDOWN_TICKS;
+    actor->userValue = CART_COUNTDOWN_TICKS;
     sySoundPlay(SE_STOP_ACTION_SE);
 }
 
@@ -2724,14 +2724,14 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
 
     angle &= actor->facing;
     speed  = actor->y.fixed / toFIXED(1);
-    speed  = AltinPeakCartSpeeds[actor->scriptParameter - speed + 16];
-    if (actor->footprintSide != 0)
+    speed  = AltinPeakCartSpeeds[actor->timer - speed + 16];
+    if (actor->userValue != 0)
     {
-        if (--actor->footprintSide == CART_COUNTDOWN_TURN)
+        if (--actor->userValue == CART_COUNTDOWN_TURN)
         {
             sySoundPlay(SE_CART_TURN);
         }
-        if (actor->footprintSide == 0)
+        if (actor->userValue == 0)
         {
             sySoundPlay(SE_CART_ROLL);
         }
@@ -2743,7 +2743,7 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
     ahead          = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
     scFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &pos);
     behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
-    if (actor->footprintSide <= CART_COUNTDOWN_TURN)
+    if (actor->userValue <= CART_COUNTDOWN_TURN)
     {
         if (ahead == behind)
         {
@@ -2813,15 +2813,15 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     fdCameraFollowActor(id, 1);
     fdCameraWaitForMove();
     fdCameraSetSpeed(16);
-    actor->facing          = heading;
-    actor->speedLimit      = toFIXED(2);
-    actor->acceleration    = toFIXED(1) / 20;
-    actor->paused          = 0;
-    actor->scriptParameter = actor->y.fixed / toFIXED(1);
-    actor->footprintSide   = 0;
-    pos.x                  = actor->x.fixed;
-    pos.y                  = actor->y.fixed;
-    pos.z                  = actor->z.fixed;
+    actor->facing       = heading;
+    actor->speedLimit   = toFIXED(2);
+    actor->acceleration = toFIXED(1) / 20;
+    actor->paused       = 0;
+    actor->timer        = actor->y.fixed / toFIXED(1);
+    actor->userValue    = 0;
+    pos.x               = actor->x.fixed;
+    pos.y               = actor->y.fixed;
+    pos.z               = actor->z.fixed;
     scFieldVectorAddPolarOffset(24, heading, &pos);
     scFieldActorSetMoveTargetFX(actor, pos.x, actor->y.fixed, pos.z);
     fdActorWaitForMove(actor);

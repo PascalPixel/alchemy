@@ -733,10 +733,10 @@ static void scCrossboneIsleSteppingStonesUpdateDampedParticle(ACTOR *actor)
 }
 
 // Sets the actor's sprite to the colour mode (SPR_COL_MODE) in the low four bits of its
-// scriptParameter.
+// timer.
 static Sint32 scCrossboneIsleSteppingStonesSetSpriteColorFromTimer(ACTOR *actor)
 {
-    fdActorSetSpriteColor(actor, actor->scriptParameter & 15);
+    fdActorSetSpriteColor(actor, actor->timer & 15);
     return 0;
 }
 
@@ -1924,7 +1924,7 @@ const Sint32 *FieldEffectDurationScripts[] = {
 
 // The shine on a pillar of ice Frost has made of a puddle in the dragon statue's room.
 //
-// The scriptParameter carries a colour mode to
+// The timer carries a colour mode to
 // scCrossboneIsleSteppingStonesSetSpriteColorFromTimer, with green and blue swapped for two ticks
 // in every eight.
 Sint32 CrossboneIsleSteppingStonesIceShineScript[] = {

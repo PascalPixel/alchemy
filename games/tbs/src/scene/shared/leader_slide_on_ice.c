@@ -12,9 +12,9 @@ static void scActorSteerByPad(ACTOR *actor)
     Uint16 facing;
     Sint32 turn;
 
-    if (actor->scriptParameter != 0)
+    if (actor->timer != 0)
     {
-        actor->scriptParameter--;
+        actor->timer--;
         return;
     }
     actor->steeringFlags = 0;
@@ -76,11 +76,11 @@ static void scLeaderSlideOnIce(void)
             goto tail;
         }
 
-        probe.x                = x;
-        probe.z                = z;
-        actor->speedLimit      = toFIXED(2);
-        actor->acceleration    = toFIXED(1) / 10;
-        actor->scriptParameter = 0;
+        probe.x             = x;
+        probe.z             = z;
+        actor->speedLimit   = toFIXED(2);
+        actor->acceleration = toFIXED(1) / 10;
+        actor->timer        = 0;
         scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
 
         fdActorSelectAnimation(actor, ANIM_WALK);

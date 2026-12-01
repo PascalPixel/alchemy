@@ -350,7 +350,7 @@ static Sint32 scTolbiShipDeckShowShadow(ACTOR *actor)
 
 // The diving scripts own the actor's scratch fields: sceneWord is sideways drift in 16.16 pixels
 // per tick, sceneCount the dive step (TOLBI_SHIP_DECK_DIVE_STEP), sceneByte the return side,
-// scriptParameter the drift direction and footprintSide the bob direction.
+// timer the drift direction and userValue the bob direction.
 
 // The steps of a hovering monster's dive (TOLBI_SHIP_DECK_HOVER_AND_DIVE), in sceneCount. After
 // each move is started one tick passes before the arrival is tested.
@@ -424,10 +424,10 @@ typedef enum TOLBI_SHIP_DECK_DIVE_STEP
                     if (actor->targetX == ACTOR_NO_TARGET && actor->targetY == actor->targetX      \
                         && actor->targetZ == actor->targetY)                                       \
                     {                                                                              \
-                        actor->speedLimit      = toFIXED(2);                                       \
-                        actor->acceleration    = toFIXED(1);                                       \
-                        actor->scriptParameter = 0;                                                \
-                        actor->footprintSide   = 0;                                                \
+                        actor->speedLimit   = toFIXED(2);                                          \
+                        actor->acceleration = toFIXED(1);                                          \
+                        actor->timer        = 0;                                                   \
+                        actor->userValue    = 0;                                                   \
                         actor->sceneCount++;                                                       \
                         actor->sceneWord = 0;                                                      \
                     }                                                                              \
@@ -437,31 +437,31 @@ typedef enum TOLBI_SHIP_DECK_DIVE_STEP
         }                                                                                          \
         else                                                                                       \
         {                                                                                          \
-            if (actor->scriptParameter != 0)                                                       \
+            if (actor->timer != 0)                                                                 \
             {                                                                                      \
                 actor->sceneWord -= syRandomBelow(4096);                                           \
                 if (actor->sceneWord < -toFIXED(1) / 4)                                            \
-                    actor->scriptParameter = 0;                                                    \
+                    actor->timer = 0;                                                              \
             }                                                                                      \
             else                                                                                   \
             {                                                                                      \
                 actor->sceneWord += syRandomBelow(4096);                                           \
                 if (actor->sceneWord > toFIXED(1) / 4)                                             \
-                    actor->scriptParameter = 1;                                                    \
+                    actor->timer = 1;                                                              \
             }                                                                                      \
             if (actor->x.fixed > toFIXED(minX) && actor->x.fixed < toFIXED(maxX))                  \
                 actor->x.fixed += actor->sceneWord;                                                \
-            if (actor->footprintSide != 0)                                                         \
+            if (actor->userValue != 0)                                                             \
             {                                                                                      \
                 actor->y.fixed = actor->y.fixed - (syRandomBelow(32768)) - toFIXED(1) / 2;         \
                 if (actor->y.fixed < 0)                                                            \
-                    actor->footprintSide = 0;                                                      \
+                    actor->userValue = 0;                                                          \
             }                                                                                      \
             else                                                                                   \
             {                                                                                      \
                 actor->y.fixed = actor->y.fixed + (syRandomBelow(32768)) + toFIXED(1) / 2;         \
                 if (actor->y.fixed > toFIXED(8))                                                   \
-                    actor->footprintSide = 1;                                                      \
+                    actor->userValue = 1;                                                          \
             }                                                                                      \
         }                                                                                          \
         if (syRandomBelow(100) == 0)                                                               \
@@ -506,12 +506,12 @@ static Sint32        OarDepth[8];
 // Bobs the actor between 4 and 12 pixels high by a random amount each tick.
 static Sint32        scTolbiShipDeckBob(ACTOR *actor)
 {
-    if (actor->footprintSide != 0)
+    if (actor->userValue != 0)
     {
         actor->y.fixed -= (syRandomBelow(32768)) + toFIXED(1) / 2;
         if (actor->y.fixed < toFIXED(4))
         {
-            actor->footprintSide = 0;
+            actor->userValue = 0;
         }
     }
     else
@@ -519,7 +519,7 @@ static Sint32        scTolbiShipDeckBob(ACTOR *actor)
         actor->y.fixed += (syRandomBelow(32768)) + toFIXED(1) / 2;
         if (actor->y.fixed > toFIXED(12))
         {
-            actor->footprintSide = 1;
+            actor->userValue = 1;
         }
     }
     return 1;
@@ -539,7 +539,7 @@ static Sint32 scTolbiShipDeckLookAround(ACTOR *actor)
     return 1;
 }
 
-// The steps of a monster's leap on deck (TOLBI_SHIP_DECK_LEAP_AT), in scriptParameter. After each
+// The steps of a monster's leap on deck (TOLBI_SHIP_DECK_LEAP_AT), in timer. After each
 // jump is started one tick passes before the landing is tested.
 typedef enum TOLBI_SHIP_DECK_LEAP_STEP
 {
@@ -561,33 +561,33 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
 // While sceneByte is set he turns to setFacing and it lands on (setX, setZ), else clearFacing and
 // (clearX, clearZ).
 //
-// The actor's scriptParameter holds the step (TOLBI_SHIP_DECK_LEAP_STEP). Returns 1.
+// The actor's timer holds the step (TOLBI_SHIP_DECK_LEAP_STEP). Returns 1.
 #define TOLBI_SHIP_DECK_LEAP_AT(                                                                   \
     name, warrior, atX, atZ, setFacing, clearFacing, setX, setZ, clearX, clearZ)                   \
     static Sint32 name(ACTOR *actor)                                                               \
     {                                                                                              \
-        switch (actor->scriptParameter)                                                            \
+        switch (actor->timer)                                                                      \
         {                                                                                          \
             case LEAP_STEP_WAITING:                                                                \
                 if ((syRandomBelow(40)) == 0)                                                      \
                 {                                                                                  \
-                    actor->scriptParameter++;                                                      \
+                    actor->timer++;                                                                \
                 }                                                                                  \
                 break;                                                                             \
-            case LEAP_STEP_READY: actor->scriptParameter++; break;                                 \
+            case LEAP_STEP_READY: actor->timer++; break;                                           \
             case LEAP_STEP_LEAP:                                                                   \
                 actor->velocityY    = toFIXED(4);                                                  \
                 actor->speedLimit   = toFIXED(4);                                                  \
                 actor->acceleration = toFIXED(2);                                                  \
                 scFieldActorSetMoveTarget(actor, atX, 0, atZ);                                     \
-                actor->scriptParameter++;                                                          \
+                actor->timer++;                                                                    \
                 break;                                                                             \
-            case LEAP_STEP_LEAP_STARTED: actor->scriptParameter++; break;                          \
+            case LEAP_STEP_LEAP_STARTED: actor->timer++; break;                                    \
             case LEAP_STEP_LEAPING:                                                                \
                 if (actor->targetX == ACTOR_NO_TARGET && actor->targetY == actor->targetX          \
                     && actor->targetZ == actor->targetY)                                           \
                 {                                                                                  \
-                    actor->scriptParameter++;                                                      \
+                    actor->timer++;                                                                \
                     sySoundPlay(SE_JUMP);                                                          \
                     if (actor->sceneByte != 0)                                                     \
                     {                                                                              \
@@ -608,9 +608,9 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
                     }                                                                              \
                 }                                                                                  \
                 break;                                                                             \
-            case LEAP_STEP_WARRIOR_JUMPED: actor->scriptParameter++; break;                        \
+            case LEAP_STEP_WARRIOR_JUMPED: actor->timer++; break;                                  \
             case LEAP_STEP_HOP_AWAY:                                                               \
-                actor->scriptParameter++;                                                          \
+                actor->timer++;                                                                    \
                 actor->velocityY    = toFIXED(4);                                                  \
                 actor->speedLimit   = toFIXED(2);                                                  \
                 actor->acceleration = toFIXED(1);                                                  \
@@ -623,15 +623,15 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
                     scFieldActorSetMoveTarget(actor, clearX, 0, clearZ);                           \
                 }                                                                                  \
                 break;                                                                             \
-            case LEAP_STEP_HOP_STARTED: actor->scriptParameter++; break;                           \
+            case LEAP_STEP_HOP_STARTED: actor->timer++; break;                                     \
             case LEAP_STEP_HOPPING:                                                                \
                 if (actor->targetX == ACTOR_NO_TARGET && actor->targetY == actor->targetX          \
                     && actor->targetZ == actor->targetY)                                           \
                 {                                                                                  \
-                    actor->scriptParameter++;                                                      \
+                    actor->timer++;                                                                \
                 }                                                                                  \
                 break;                                                                             \
-            case LEAP_STEP_LANDED: actor->scriptParameter = LEAP_STEP_WAITING; break;              \
+            case LEAP_STEP_LANDED: actor->timer = LEAP_STEP_WAITING; break;                        \
         }                                                                                          \
         return 1;                                                                                  \
     }
@@ -792,9 +792,9 @@ static void scTolbiShipDeckTalkToCrewMember(void)
             fdScriptSetMessageId(MsgTolbiShipSomebodyStopThem);
             // "Somebody stop them..."
             fdScriptShowMessage(ACTOR_KALAY_CREW_MEMBER, 0);
-            crewMember                  = fdActorGet(ACTOR_KALAY_CREW_MEMBER);
-            ticks                       = syRandomBelow(90) + 60;
-            crewMember->scriptParameter = ticks;
+            crewMember        = fdActorGet(ACTOR_KALAY_CREW_MEMBER);
+            ticks             = syRandomBelow(90) + 60;
+            crewMember->timer = ticks;
             fdActorSetScript(ACTOR_KALAY_CREW_MEMBER, TolbiShipDeckSquashAndStretchActions);
         }
         else
@@ -834,9 +834,9 @@ static void scTolbiShipDeckTalkToTourGuide(void)
             fdScriptSetMessageId(MsgTolbiShipTheyCantPlanningMutiny);
             // "They can't be planning a mutiny..."
             fdScriptShowMessage(ACTOR_KALAY_TOUR_GUIDE, 0);
-            guide                  = fdActorGet(ACTOR_KALAY_TOUR_GUIDE);
-            ticks                  = syRandomBelow(90) + 60;
-            guide->scriptParameter = ticks;
+            guide        = fdActorGet(ACTOR_KALAY_TOUR_GUIDE);
+            ticks        = syRandomBelow(90) + 60;
+            guide->timer = ticks;
             fdActorSetScript(ACTOR_KALAY_TOUR_GUIDE, TolbiShipDeckSquashAndStretchActions);
         }
         else
@@ -1343,11 +1343,11 @@ static void scTolbiShipDeckPlaceCrewWhileWaiting(void)
     if (gmFlagGet(FLAG_TOLBI_SHIP_WARRIORS_SEEK_CAPTAIN) != 0)
     {
         fdActorSetPos(ACTOR_KALAY_CREW_MEMBER, 264, 702);
-        fdActorGet(ACTOR_KALAY_CREW_MEMBER)->facing          = FACING_SOUTH_SOUTHWEST;
-        fdActorGet(ACTOR_KALAY_CREW_MEMBER)->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+        fdActorGet(ACTOR_KALAY_CREW_MEMBER)->facing = FACING_SOUTH_SOUTHWEST;
+        fdActorGet(ACTOR_KALAY_CREW_MEMBER)->timer  = SQUASH_AND_STRETCH_PAUSE();
         fdActorSetScript(ACTOR_KALAY_CREW_MEMBER, TolbiShipDeckSquashAndStretchActions);
         fdActorSetPos(ACTOR_KALAY_TOUR_GUIDE, 248, 680);
-        fdActorGet(ACTOR_KALAY_TOUR_GUIDE)->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+        fdActorGet(ACTOR_KALAY_TOUR_GUIDE)->timer = SQUASH_AND_STRETCH_PAUSE();
         fdActorSetScript(ACTOR_KALAY_TOUR_GUIDE, TolbiShipDeckSquashAndStretchActions);
         fdActorSetPos(ACTOR_KALAY_CAPTAIN, 0, 0);
     }
@@ -1595,9 +1595,9 @@ static void scTolbiShipDeckMonstersBoard(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2.4);
     fdActorSetDestination(ACTOR_PARTY_LEADER, 154, 609);
     sySoundPlay(SE_ENEMY_CRY);
-    fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER)->scriptParameter     = 0;
-    fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1)->scriptParameter = 0;
-    fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2)->scriptParameter = 0;
+    fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER)->timer     = 0;
+    fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1)->timer = 0;
+    fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2)->timer = 0;
     fdActorSetPos(ACTOR_SEA_FIRST_ATTACK_MONSTER, 32, 484);
     fdActorSetPos(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1, 84, 496);
     fdActorSetPos(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2, 16, 596);
@@ -1615,7 +1615,7 @@ static void scTolbiShipDeckMonstersBoard(void)
     for (;;)
     {
         sySynch(1);
-        if (fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER)->scriptParameter != 0)
+        if (fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER)->timer != 0)
         {
             scTolbiShipDeckOpenPassengerHoldDoor();
             break;
@@ -2922,7 +2922,7 @@ const Sint32 TolbiShipDeckCaptainStepsAsideActions[] = {
 
 // The crew member's and the tour guide's impatience at Kalay.
 //
-// They squash and stretch on the spot, the wait between in their scriptParameter.
+// They squash and stretch on the spot, the wait between in their timer.
 const Sint32 TolbiShipDeckSquashAndStretchActions[] = {
     SC_CALL(scSquashAndStretch),
     SC_LOOP(SC_FOREVER, SC_TOP),
@@ -3071,7 +3071,7 @@ const Sint32 TolbiShipDeckMonsterGoesBelowActions[] = {
 
 // The third attack's leaping monsters (ACTOR_SEA_FIRST_LEAPING_MONSTER).
 //
-// Their scriptParameter is cleared, then TolbiShipDeckLeapAtOuranos or TolbiShipDeckLeapAtSean runs
+// Their timer is cleared, then TolbiShipDeckLeapAtOuranos or TolbiShipDeckLeapAtSean runs
 // each tick.
 const Sint32 TolbiShipDeckLeapAtOuranosActions[] = {
     SC_SET(SW_TIMER, 0),

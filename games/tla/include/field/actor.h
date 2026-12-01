@@ -398,6 +398,14 @@ typedef struct ACTOR
             Sint16 sparkTurn;
         };
 
+        // A fireball flying between a pair of Magma Rock's statues (scMagmaRockMoveFireball): the
+        // first statue's actor of its pair, rollSide picking the one it flies toward.
+        struct
+        {
+            Sint16 unusedBeforeFireballPair;
+            Sint16 fireballPairFirst;
+        };
+
         // The player as sand (fdActorMoveAsSand).
         struct
         {

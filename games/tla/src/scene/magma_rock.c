@@ -695,7 +695,7 @@ void scMagmaRockMoveFireball(ACTOR *actor)
     ACTOR *leader;
 
     step            = syCos(actor->facing);
-    partner         = fdActorGet(actor->userValue + actor->rollSide);
+    partner         = fdActorGet(actor->fireballPairFirst + actor->rollSide);
     leader          = fdActorGet(MainRoutineStateWork.leaderActorId);
     actor->x.fixed += step * 2;
     scMagmaRockLeaveEmbers(actor);
@@ -753,7 +753,7 @@ void scMagmaRockPlaceFireball(Uint16 id, Sint16 first, Sint16 side)
     actor->y.fixed = fdActorGet(startId)->y.fixed;
     actor->z.fixed = fdActorGet(startId)->z.fixed;
     scSetActorSpritePriority(actor, 2);
-    pairFirst       = &actor->userValue;
+    pairFirst       = &actor->fireballPairFirst;
     *pairFirst      = first;
     rollSide        = side ^ 1;
     actor->rollSide = rollSide;

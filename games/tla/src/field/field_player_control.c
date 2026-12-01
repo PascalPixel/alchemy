@@ -291,14 +291,14 @@ record_step:
         actor->targetZ = ACTOR_NO_TARGET;
         if (collision & PLAYER_STEP_BLOCKED)
             fdTurnToward(actor, angle);
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
     }
     fdCheckConfiguredKeys();
     actor->scriptCursor++;
@@ -422,7 +422,7 @@ void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 wading)
     created = fdActorCreate(
         SPRITE_WADING_SPLASH, actor->x.fixed, actor->y.fixed + toFIXED(4), actor->z.fixed);
     sprite = actor->sprite;
-    if (!(actor->userValue & 1))
+    if (!(actor->footprintSide & 1))
         sySoundPlayStub(SE_WADE);
     if (created != NULL)
     {
@@ -683,8 +683,8 @@ record_step:
         actor->velocityZ = 0;
         if (collision & PLAYER_STEP_BLOCKED)
             fdTurnToward(actor, angle);
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -696,8 +696,8 @@ record_step:
         actor->velocityX = collision;
         actor->velocityZ = collision;
         syVectorAddPolarOffset(speed, (Uint16)heading, (POS *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
     }
 
     // On a map with water to wade, the leader's bottom 4 rows are shaded and his shadow dropped
@@ -720,14 +720,14 @@ record_step:
                 sprite->sunkRows = 4;
                 sprite->flags    = ((Uint8)oldFlags | SPRITE_FLAG_SHADED) & ~SPRITE_FLAG_SHADOW;
             }
-            if (actor->timer == 0 && collision == 0 && !onPlatform)
+            if (actor->footprintTicks == 0 && collision == 0 && !onPlatform)
             {
                 fdActorSpawnWaterSplash(actor, GROUND_EFFECTS_WADING(map->groundEffects));
                 if (movementAnimation == ANIM_LEADER_RUN)
-                    actor->timer = WADING_SPLASH_INTERVAL_RUN;
+                    actor->footprintTicks = WADING_SPLASH_INTERVAL_RUN;
                 else
-                    actor->timer = WADING_SPLASH_INTERVAL_WALK;
-                actor->userValue ^= 1;
+                    actor->footprintTicks = WADING_SPLASH_INTERVAL_WALK;
+                actor->footprintSide ^= 1;
             }
         }
         else if (!(oldFlags & SPRITE_FLAG_SUNK))
@@ -740,7 +740,7 @@ record_step:
 
     // Footprints on maps that show them, alternating left and right.
     footprintAngle = (Uint16)angle;
-    if ((map->groundEffects & GROUND_EFFECTS_FOOTPRINTS_MASK) && actor->timer == 0
+    if ((map->groundEffects & GROUND_EFFECTS_FOOTPRINTS_MASK) && actor->footprintTicks == 0
         && collision == 0)
     {
         ACTOR *effect;
@@ -762,18 +762,18 @@ record_step:
                 effectSprite->rotation = footprintAngle + DEGtoANG(90);
                 effectSprite->priority = 3;
             }
-            if (actor->userValue == FOOTPRINT_BOTH_FEET)
+            if (actor->footprintSide == FOOTPRINT_BOTH_FEET)
             {
                 fdSpriteStartAnimation(effectSprite, FOOTPRINT_BOTH_FEET);
-                actor->userValue = collision;
+                actor->footprintSide = collision;
             }
-            if (actor->userValue != 0)
+            if (actor->footprintSide != 0)
                 effect->facing = DEGtoANG(180);
             if (movementAnimation == ANIM_LEADER_RUN)
-                actor->timer = FOOTPRINT_INTERVAL_RUN;
+                actor->footprintTicks = FOOTPRINT_INTERVAL_RUN;
             else
-                actor->timer = FOOTPRINT_INTERVAL_WALK;
-            actor->userValue ^= 1;
+                actor->footprintTicks = FOOTPRINT_INTERVAL_WALK;
+            actor->footprintSide ^= 1;
         }
     }
     fdCheckConfiguredKeys();

@@ -357,8 +357,16 @@ typedef struct ACTOR
         {
             // The parameter its actor script reads (a follow distance or an angle to face).
             Sint16 timer;
-            // The side of the player's next footprint, or scene scratch.
+            // A value a script or scene keeps for itself (SW_USER_VALUE).
             Sint16 userValue;
+        };
+
+        // The player's footprints, and the splashes that take their place in shallow water.
+        struct
+        {
+            Sint16 footprintTicks; // ticks until the next footprint or splash may be left
+            Sint16 footprintSide;  // the foot that leaves the next one, FOOTPRINT_BOTH_FEET after a
+                                   // stop
         };
 
         // Where SC_WANDER_HOME wanders around, in pixels: where it was created or placed.

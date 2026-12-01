@@ -880,7 +880,7 @@ record_step:
         if ((collision & PLAYER_STEP_BLOCKED) != 0)
             fdTurnToward(actor, angle);
         actor->sandPuffTimer = 0;
-        actor->userValue     = FOOTPRINT_BOTH_FEET;
+        actor->footprintSide = FOOTPRINT_BOTH_FEET;
     }
     else
     {

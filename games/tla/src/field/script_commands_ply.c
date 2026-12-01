@@ -21,9 +21,9 @@ void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
 
     if (particle != NULL)
     {
-        decrementedTimer = (Uint16)particle->orbitTicks - 1;
-        particle->orbitTicks  = decrementedTimer;
-        remainingTicks   = decrementedTimer;
+        decrementedTimer     = (Uint16)particle->orbitTicks - 1;
+        particle->orbitTicks = decrementedTimer;
+        remainingTicks       = decrementedTimer;
         if (remainingTicks != 0)
         {
             // The angle is 1/32 turn further round for each tick left.
@@ -123,8 +123,8 @@ void fdPsynergyPly(void)
             actor->scaleY      = toFIXED(7) / 10;
             actor->scaleX      = toFIXED(7) / 10;
             actor->update      = (OBJECT_UPDATE)fdEffectUpdateShrinkingOrbitActor;
-            actor->orbitTicks       = 120;
-            actor->orbitAngle   = i * (TRIG_TURN / 8);
+            actor->orbitTicks  = 120;
+            actor->orbitAngle  = i * (TRIG_TURN / 8);
             actor->motionFlags = ACTOR_FLOATS;
             last               = fdSpriteShareVRAMCacheEntry(actor->sprite, last);
         }

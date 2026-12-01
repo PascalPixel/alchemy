@@ -42,9 +42,9 @@ void fdEffectUpdateOrbitingParticleLeft(ACTOR *particle)
 
     if (particle != NULL)
     {
-        count           = (Uint16)particle->orbitTicks - 1;
+        count                = (Uint16)particle->orbitTicks - 1;
         particle->orbitTicks = count;
-        life            = count;
+        life                 = count;
         if (life != 0)
         {
             SET_POSITION(&pos, particle->targetX, particle->targetY, particle->targetZ);
@@ -68,9 +68,9 @@ void fdEffectUpdateOrbitingParticleRight(ACTOR *particle)
 
     if (particle != NULL)
     {
-        count           = (Uint16)particle->orbitTicks - 1;
+        count                = (Uint16)particle->orbitTicks - 1;
         particle->orbitTicks = count;
-        life            = count;
+        life                 = count;
         if (life != 0)
         {
             SET_POSITION(&pos, particle->targetX, particle->targetY, particle->targetZ);
@@ -137,8 +137,8 @@ void fdPsynergyFrost(void)
             else
                 particle->update = (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleRight;
 
-            particle->facing    = syRandom();
-            particle->orbitTicks     = 60;
+            particle->facing     = syRandom();
+            particle->orbitTicks = 60;
             particle->orbitAngle = syRandom();
             fdActorSetSpriteColorModeStub((ACTOR *)particle, SPRITE_COLOR_BLUE_TINT);
 

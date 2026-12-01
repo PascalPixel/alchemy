@@ -361,6 +361,20 @@ typedef struct ACTOR
             Sint16 userValue;
         };
 
+        // The player as sand (fdActorMoveAsSand).
+        struct
+        {
+            Sint16 sandMoving;   // 1 while it moves to the target set onto a ledge or down a face
+            Sint16 sandClimbing; // 1 while it clings to a climbable face
+        };
+
+        // The leader's motion and sprite flags, kept while it crosses a rope or tightrope.
+        struct
+        {
+            Sint16 ropeSavedMotionFlags;
+            Sint16 ropeSavedSpriteFlags;
+        };
+
         // The player's footprints, and the splashes that take their place in shallow water.
         struct
         {

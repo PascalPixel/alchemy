@@ -2526,14 +2526,14 @@ void scKibomboAkafubuChants(void)
             ((FIELD_SPR *)spark->sprite)->priority = 1;
             fdActorSetSpriteFlags(spark, 0);
             fdActorSelectAnimation(spark, 1);
-            spark->sparkAngle = 0;
-            spark->sceneWord  = 0;
-            spark->sparkTurn  = angle / 360;
-            spark->sceneCount = SPARK_SWELLING;
-            spark->targetX    = center->x.fixed;
-            spark->targetY    = center->y.fixed + toFIXED(24);
-            spark->targetZ    = center->z.fixed;
-            spark->update     = (OBJECT_UPDATE)scKibomboSpinSpark;
+            spark->circleAngle = 0;
+            spark->sceneWord   = 0;
+            spark->circleTurn  = angle / 360;
+            spark->sceneCount  = SPARK_SWELLING;
+            spark->targetX     = center->x.fixed;
+            spark->targetY     = center->y.fixed + toFIXED(24);
+            spark->targetZ     = center->z.fixed;
+            spark->update      = (OBJECT_UPDATE)scKibomboSpinSpark;
         }
         angle += toFIXED(22);
     }

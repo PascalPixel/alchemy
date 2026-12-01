@@ -260,7 +260,7 @@ void scMarsLighthouseAerieThrob(ACTOR *actor)
 void scMarsLighthouseAerieOrbitBeaconFire(ACTOR *actor)
 {
     ACTOR  *anchor     = fdActorGetById(ACTOR_BEACON_FIRE);
-    Uint16 *orbitAngle = (Uint16 *)&actor->timer;
+    Uint16 *orbitAngle = (Uint16 *)&actor->circleAngle;
     Sint32  angle      = *orbitAngle;
     FIXED   cosine;
     FIXED   sine;
@@ -472,7 +472,7 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
             actor->motionFlags  = phase;
             angle               = syRandom() & 0xffff000;
-            actor->timer        = angle;
+            actor->circleAngle  = angle;
             actor->userValue    = phase;
             actor->update       = scMarsLighthouseAerieSwingBeaconFlame;
             actor->watchedActor = (union FIELD_OBJECT *)anchor;
@@ -488,7 +488,7 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
 // A flame swings round the beacon's fire, behind it and then in front.
 void scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor)
 {
-    Uint16 *orbitAngle = (Uint16 *)&actor->timer;
+    Uint16 *orbitAngle = (Uint16 *)&actor->circleAngle;
     Uint16  angle      = *orbitAngle;
     ACTOR  *parent     = (ACTOR *)actor->watchedActor;
 
@@ -1883,7 +1883,7 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
 void scOrbUpdateRising(ACTOR *self)
 {
     ACTOR *center = fdActorGet(ACTOR_BEAM_BOTTOM);
-    Uint16 angle  = self->timer;
+    Uint16 angle  = self->circleAngle;
     FIXED  sine;
     FIXED  x;
     FIXED  z;
@@ -1940,7 +1940,7 @@ void scOrbSpawnRising(void)
         scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
         effect->motionFlags = 0;
         angle               = syRandom() & 0xffff000;
-        effect->timer       = angle;
+        effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = (OBJECT_UPDATE)scOrbUpdateRising;
         effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
@@ -2036,7 +2036,7 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_GRB);
             actor->motionFlags              = 0;
             angle                           = syRandom() & 0xffff000;
-            actor->timer                    = angle;
+            actor->circleAngle              = angle;
             actor->userValue                = 0;
             phase                           = syRandom() >> 13;
             actor->sceneCount               = phase;

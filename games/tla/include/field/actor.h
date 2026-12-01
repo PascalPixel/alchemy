@@ -397,12 +397,13 @@ typedef struct ACTOR
             Sint16 lightFrame;
         };
 
-        // A spark circling or seeking an Adept: its angle around them and its turn each tick, in
-        // 1/65536 turns.
+        // Something circling a centre (a spark round an Adept, an orb, a flame round a beacon): its
+        // angle round it and, where it turns by its own speed, its turn each tick, in 1/65536
+        // turns.
         struct
         {
-            Sint16 sparkAngle;
-            Sint16 sparkTurn;
+            Sint16 circleAngle;
+            Sint16 circleTurn;
         };
 
         // A fireball flying between a pair of Magma Rock's statues (scMagmaRockMoveFireball): the
@@ -448,6 +449,14 @@ typedef struct ACTOR
         {
             Sint16 emoteTicks;
             Sint16 emoteActorId;
+        };
+
+        // A light circling up a beam of Jupiter Lighthouse (scJupiterLighthouseCircleTheBeam): its
+        // angle round the beam, in 1/65536 turns, and the steps it has climbed, three pixels each.
+        struct
+        {
+            Sint16 beamAngle;
+            Sint16 beamClimb;
         };
 
         // The player as sand (fdActorMoveAsSand).

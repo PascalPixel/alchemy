@@ -214,7 +214,7 @@ void scJupiterLighthouseFlashColors(ACTOR *actor)
 void scOrbUpdate(ACTOR *self)
 {
     ACTOR *center = fdActorGet(ACTOR_LOWER_BEAM);
-    Uint16 angle  = self->timer;
+    Uint16 angle  = self->circleAngle;
     FIXED  sine;
     FIXED  x;
     FIXED  z;
@@ -272,7 +272,7 @@ void scOrbSpawnRising(void)
         scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
         effect->motionFlags = 0;
         angle               = syRandom() & 0xffff000;
-        effect->timer       = angle;
+        effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = (OBJECT_UPDATE)scOrbUpdate;
         effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;

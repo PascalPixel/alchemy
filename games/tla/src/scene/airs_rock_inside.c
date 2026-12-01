@@ -2791,8 +2791,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         ACTOR *spark =
             scFieldActorCreate(SPRITE_PARTICLE, sheba->x.fixed, sheba->y.fixed, sheba->z.fixed);
         sySoundPlay(SE_SPARKS);
-        spark->sparkAngle   = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->sparkTurn    = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
+        spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
+        spark->circleTurn   = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
         spark->motionFlags  = 0;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)sheba;
@@ -2803,7 +2803,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
-        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->sparkAngle, (Sint32)&spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(
+            spark->sceneWord, spark->circleAngle, (Sint32)&spark->x.fixed);
         fdActorStartScript(spark, AirsRockInsideOrbitingSparkScript);
         if (i == 3)
         {
@@ -2823,8 +2824,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
                                           sheba->x.fixed,
                                           sheba->y.fixed + toFIXED(i) - toFIXED(8),
                                           sheba->z.fixed);
-        spark->sparkAngle    = syRandom();
-        spark->sparkTurn     = TRIG_TURN / 32;
+        spark->circleAngle   = syRandom();
+        spark->circleTurn    = TRIG_TURN / 32;
         spark->sceneCount    = i;
         spark->sceneByte     = 1;
         spark->bounce        = spark->x.fixed;

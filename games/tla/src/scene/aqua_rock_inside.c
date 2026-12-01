@@ -1417,8 +1417,8 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         sySoundPlay(SE_SPARKS);
         // It sets off from the north half of a circle 122 pixels round Piers, at one of four
         // speeds, every other spark turning the other way.
-        spark->sparkAngle   = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->sparkTurn    = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
+        spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
+        spark->circleTurn   = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
         noMotion            = 0;
         spark->motionFlags  = noMotion;
         spark->sceneWord    = toFIXED(122);
@@ -1429,7 +1429,7 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, OBJ_MODE_SEMI_TRANSPARENT);
-        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->sparkAngle, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->circleAngle, &spark->x.fixed);
         fdActorStartScript(spark, AquaRockInsideSpiralSparkScript);
         if (i == 3)
         {
@@ -1449,8 +1449,8 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
                                    adept->x.fixed,
                                    adept->y.fixed + i * toFIXED(1) - toFIXED(8),
                                    adept->z.fixed);
-        swirl->sparkAngle    = syRandom();
-        swirl->sparkTurn     = TRIG_TURN / 32;
+        swirl->circleAngle   = syRandom();
+        swirl->circleTurn    = TRIG_TURN / 32;
         swirl->sceneCount    = i;
         swirl->sceneByte     = 1;
         swirl->bounce        = swirl->x.fixed;

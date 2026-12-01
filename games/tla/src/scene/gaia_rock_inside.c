@@ -1296,9 +1296,9 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
         ACTOR *spark =
             scFieldActorCreate(SPRITE_PARTICLE, adept->x.fixed, adept->y.fixed, adept->z.fixed);
         sySoundPlay(SE_SPARKS);
-        angle               = &spark->sparkAngle;
+        angle               = &spark->circleAngle;
         *angle              = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->sparkTurn    = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
+        spark->circleTurn   = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
         spark->motionFlags  = 0;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)adept;
@@ -1328,8 +1328,8 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
                                           adept->x.fixed,
                                           adept->y.fixed + toFIXED(i) - toFIXED(8),
                                           adept->z.fixed);
-        spark->sparkAngle    = syRandom();
-        spark->sparkTurn     = TRIG_TURN / 32;
+        spark->circleAngle   = syRandom();
+        spark->circleTurn    = TRIG_TURN / 32;
         spark->sceneCount    = i;
         spark->sceneByte     = 1;
         spark->bounce        = spark->x.fixed;

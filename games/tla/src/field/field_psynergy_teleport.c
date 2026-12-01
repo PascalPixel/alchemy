@@ -111,12 +111,12 @@ void fdTeleportPlayWhirl(void)
             {
                 if ((Uint32)spark->age < TELEPORT_SPARK_TICKS)
                 {
-                    Sint32 sparkAngle  = spark->angle;
+                    Sint32 circleAngle = spark->angle;
                     Sint32 sparkRadius = spark->radius;
                     pos[0]             = spark->x;
                     pos[1]             = spark->y;
                     pos[2]             = spark->z;
-                    syVectorAddPolarOffset(sparkRadius, sparkAngle, pos);
+                    syVectorAddPolarOffset(sparkRadius, circleAngle, pos);
                     fdCameraWorldToScreen(pos);
                     sprite->x = pos[0];
                     sprite->y = pos[2];

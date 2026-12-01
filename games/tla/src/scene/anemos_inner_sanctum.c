@@ -479,9 +479,9 @@ Bool scAnemosInnerSanctumCircleOrb(ACTOR *actor)
 {
     FIXED radius;
 
-    actor->timer += actor->userValue;
+    actor->circleAngle += actor->circleTurn;
     SET_ACTOR_POSITION(actor, actor->bounce, actor->gravity, toFIXED(TORCH_ROW_Z));
-    scFieldVectorAddPolarOffsetFX(actor->sceneWord, actor->timer, &actor->x.fixed);
+    scFieldVectorAddPolarOffsetFX(actor->sceneWord, actor->circleAngle, &actor->x.fixed);
     radius           = actor->sceneWord - toFIXED(1);
     actor->sceneWord = radius;
     if (radius)
@@ -627,7 +627,7 @@ Sint16        palette;
 
 // Rings a torch at x, y (16.16) with eight orbs of the given palette that circle in on it at the
 // given speed. Each orb keeps its circle in its actor's fields: its centre in bounce (x) and
-// gravity (y), its radius in sceneWord, its angle in timer and its speed in userValue.
+// gravity (y), its radius in sceneWord, its angle in circleAngle and its speed in circleTurn.
 void   scAnemosInnerSanctumSparkRing(x, y, palette, speed) Sint32 x;
 Sint32 y;
 Sint16 palette;
@@ -641,8 +641,8 @@ Sint16 speed;
         Sint32 angle = i * (TRIG_TURN / SPARK_RING_STEPS);
 
         scFieldVectorAddPolarOffset(32, angle, &orb->x.fixed);
-        orb->timer       = angle;
-        orb->userValue   = speed;
+        orb->circleAngle = angle;
+        orb->circleTurn  = speed;
         orb->sceneCount  = i;
         orb->sceneByte   = palette;
         orb->bounce      = x;

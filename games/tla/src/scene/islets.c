@@ -2220,8 +2220,8 @@ void scIsletsStartIceberg(Sint32 id)
 void scIsletsMoveIceberg(Sint32 id, Sint32 column, Sint32 row)
 {
     ACTOR *actor = fdActorGet(id);
-    FIXED  x     = toFIXED(column * 32 + actor->timer);
-    FIXED  z     = toFIXED(row * 32 + actor->userValue);
+    FIXED  x     = toFIXED(column * 32 + actor->homeX);
+    FIXED  z     = toFIXED(row * 32 + actor->homeZ);
 
     scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
 }

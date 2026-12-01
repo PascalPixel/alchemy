@@ -462,7 +462,7 @@ Sint32                            fdMapGetTerrainHeight(Sint32 layer, Sint32 x, 
 void                              scSetActorSpritePriority(ACTOR *actor, Sint32 priority);
 
 // Sets the metatiles under an ice cone: standing, it blocks the way, the ground there is raised and
-// it is drawn in front; flattened (its flag, kept in its timer, set), the metatiles are clear and
+// it is drawn in front; flattened (its flag, ACTOR.flag, set), the metatiles are clear and
 // the ground is lowered again.
 void                              scMarsLighthouseEntranceSetIceConeMetatiles(ACTOR *actor)
 {
@@ -478,7 +478,7 @@ void                              scMarsLighthouseEntranceSetIceConeMetatiles(AC
     layer          = &cone->layer;
     height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(cone->layer, cone->x.fixed, cone->z.fixed));
-    if (fdScriptGetFlag(cone->timer))
+    if (fdScriptGetFlag(cone->flag))
     {
         upperMetatile  &= ~METATILE_CODE_BITS;
         groundMetatile &= ~MAP_METATILE_JUMP;
@@ -557,7 +557,7 @@ void scMarsLighthouseEntrancePoundIceCone(Sint32 stage, Sint32 tick)
     if (stage == POUND_STAGE_LANDED)
     {
         actor->scaleY = toFIXED(1);
-        fdScriptSetFlag(actor->timer);
+        fdScriptSetFlag(actor->flag);
         scMarsLighthouseEntranceSetIceConeMetatiles(fdActorGet(effectState->targetId));
         actor->x.fixed = actor->y.fixed = actor->z.fixed = 0;
     }
@@ -1511,7 +1511,7 @@ Sint32        scInit(void)
             fdScriptStartScreenTransition();
             fdScriptWaitTransitionTicks();
             actor = fdActorGet(ACTOR_ICE_SHEET);
-            fdActorSetPos(ACTOR_ICE_SHEET, actor->timer, actor->userValue);
+            fdActorSetPos(ACTOR_ICE_SHEET, actor->homeX, actor->homeZ);
             fdScriptPlaySound(SE_ICE_CRACK);
             for (i = 0; i < 3; i++)
             {

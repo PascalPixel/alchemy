@@ -486,7 +486,7 @@ void scAirsRockInsideTakeOverWhirlwind(void)
 #include "shared/actor_wait_until_landed.c"
 #include "shared/map_metatile_get.c"
 
-// Sets a stake's metatiles by its flag (its timer), set once it has sunk: a sunk stake's metatile
+// Sets a stake's metatiles by its flag, set once it has sunk: a sunk stake's metatile
 // is open ground and its height drops 32 pixels unless it stands on its ground, drawn under the
 // leader; a raised one is a wall on the overhead layer with its top
 // (METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP) on the ground layer, 32 pixels higher.
@@ -498,7 +498,7 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
     Sint32 metatile = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
-    Sint32 set   = syGameFlagGet(actor->stakeFlag);
+    Sint32 set   = syGameFlagGet(actor->flag);
     Uint8 *flags = &actor->priorityFlags;
     Sint32 px    = FIELD_METATILE_ORIGIN(x);
     Sint32 pz    = FIELD_METATILE_ORIGIN(z);
@@ -591,8 +591,8 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
     {
         first->scaleY   = toFIXED(1);
         second->y.fixed = second->groundHeight;
-        syGameFlagSet(first->stakeFlag);
-        syGameFlagClear(second->stakeFlag);
+        syGameFlagSet(first->flag);
+        syGameFlagClear(second->flag);
         fdActorSelectAnimation(first, ((FIELD_SPR *)first->sprite)->lastNo + 1);
         fdActorSelectAnimation(second, ((FIELD_SPR *)second->sprite)->lastNo - 1);
         scAirsRockInsideSetStakeMetatiles(first);
@@ -602,7 +602,7 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
 
 // Places the stakes of a list ended by ACTOR_LIST_END, each entry three halfwords: the stake, the
 // first of its poses and the flag that says whether it has sunk, which picks between them. The
-// stake stands still, no longer solid, and keeps its flag in its timer
+// stake stands still, no longer solid, and keeps its flag in ACTOR.flag
 // (scAirsRockInsideSetStakeMetatiles).
 void scAirsRockInsidePlaceStakes(Uint16 *list)
 {
@@ -629,7 +629,7 @@ void scAirsRockInsidePlaceStakes(Uint16 *list)
         fdActorSelectAnimation(actor, base);
         actor->motionFlags     = 0;
         actor->collisionFlags &= ~ACTOR_SOLID;
-        actor->stakeFlag       = flag;
+        actor->flag            = flag;
         scAirsRockInsideSetStakeMetatiles(actor);
     }
 }
@@ -3088,8 +3088,8 @@ void          scAirsRockInsideStepOntoStake(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     first->scaleY       = toFIXED(1);
     second->y.fixed     = second->groundHeight;
-    syGameFlagSet(first->stakeFlag);
-    syGameFlagClear(second->stakeFlag);
+    syGameFlagSet(first->flag);
+    syGameFlagClear(second->flag);
     fdActorSelectAnimation(first, ((FIELD_SPR *)first->sprite)->lastNo + 1);
     fdActorSelectAnimation(second, ((FIELD_SPR *)second->sprite)->lastNo - 1);
     scAirsRockInsideSetStakeMetatiles(first);

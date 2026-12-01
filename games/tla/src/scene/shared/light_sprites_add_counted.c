@@ -5,7 +5,7 @@ void scLightSpritesAddCounted(Sint32 id, Sint32 frame)
 
     if (actor != NULL)
     {
-        actor->timer                        = frame;
+        actor->lightFrame                   = frame;
         LightSpriteActors[LightSpriteCount] = actor;
         LightSpriteCount++;
     }

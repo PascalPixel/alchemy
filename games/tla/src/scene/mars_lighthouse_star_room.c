@@ -1240,7 +1240,7 @@ void scFlameThrowerSendSpark(Sint32 *pos, Sint32 speed, Sint32 offScreen)
         actor->gravity   = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() << 1) + speed;
         spin             = (Uint16)syRandom() - DEGtoANG(180);
-        actor->timer     = spin;
+        actor->spin      = spin;
         scActorSetupScriptedFor(actor, 2);
         actor->update = scFlameThrowerUpdateSpark;
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);

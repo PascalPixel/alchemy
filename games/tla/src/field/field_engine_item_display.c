@@ -337,8 +337,8 @@ void fdEffectSpawnRevealMarkers(void)
         // A tile script's actor holds its map metatile, marked by this value.
         if (actor->sceneWord == TREASURE_SPOT_ON_METATILE)
         {
-            x = toFIXED(actor->timer);
-            z = toFIXED(actor->userValue);
+            x = toFIXED(actor->homeX);
+            z = toFIXED(actor->homeZ);
             y = fdMapGridGetTerrainHeightStub(0, x, z);
         }
         else

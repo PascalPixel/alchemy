@@ -1138,8 +1138,8 @@ void scAquaRockInsideBlockMoaiWithPillar(Sint32 unused, Sint32 id)
         for (i = ACTOR_ENTRANCE_PUDDLE_A; i <= ACTOR_ENTRANCE_PUDDLE_C; i++)
         {
             actor               = fdActorGetById(i);
-            actor->x.fixed      = toFIXED(actor->timer);
-            actor->z.fixed      = toFIXED(actor->userValue);
+            actor->x.fixed      = toFIXED(actor->homeX);
+            actor->z.fixed      = toFIXED(actor->homeZ);
             actor->motionFlags  = 0;
             actor->groundHeight = -toFIXED(WATER_LEVEL_STEP);
             actor->y.fixed      = -toFIXED(WATER_LEVEL_STEP);
@@ -1417,8 +1417,8 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         sySoundPlay(SE_SPARKS);
         // It sets off from the north half of a circle 122 pixels round Piers, at one of four
         // speeds, every other spark turning the other way.
-        spark->timer        = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->userValue    = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
+        spark->sparkAngle   = (syRandom() & 0x7fff) + DEGtoANG(180);
+        spark->sparkTurn    = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
         noMotion            = 0;
         spark->motionFlags  = noMotion;
         spark->sceneWord    = toFIXED(122);
@@ -1429,7 +1429,7 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, OBJ_MODE_SEMI_TRANSPARENT);
-        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->sparkAngle, &spark->x.fixed);
         fdActorStartScript(spark, AquaRockInsideSpiralSparkScript);
         if (i == 3)
         {
@@ -1449,8 +1449,8 @@ void scAquaRockInsidePiersLearnsParch(Sint32 tabletId, Sint32 adeptId)
                                    adept->x.fixed,
                                    adept->y.fixed + i * toFIXED(1) - toFIXED(8),
                                    adept->z.fixed);
-        swirl->timer         = syRandom();
-        swirl->userValue     = TRIG_TURN / 32;
+        swirl->sparkAngle    = syRandom();
+        swirl->sparkTurn     = TRIG_TURN / 32;
         swirl->sceneCount    = i;
         swirl->sceneByte     = 1;
         swirl->bounce        = swirl->x.fixed;

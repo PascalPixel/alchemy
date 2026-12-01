@@ -703,7 +703,7 @@ Sint32 scGaiaRockInsideCaskBursts(void)
                 dust->bounce                          = syCos(syRandomBelow(8) << 14) >> 1;
                 dust->sceneWord                       = sySin(syRandomBelow(8) << 14) >> 1;
                 dust->gravity                         = 0;
-                dust->timer                           = syRandomBelow(512) - 256;
+                dust->spin                            = syRandomBelow(512) - 256;
                 dust->speedLimit                      = 0;
                 dust->acceleration                    = 0;
                 dust->update                          = scEffectAdvanceMotionAtLeaderPriority;
@@ -1296,9 +1296,9 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
         ACTOR *spark =
             scFieldActorCreate(SPRITE_PARTICLE, adept->x.fixed, adept->y.fixed, adept->z.fixed);
         sySoundPlay(SE_SPARKS);
-        angle               = &spark->timer;
+        angle               = &spark->sparkAngle;
         *angle              = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->userValue    = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
+        spark->sparkTurn    = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
         spark->motionFlags  = 0;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)adept;
@@ -1328,8 +1328,8 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
                                           adept->x.fixed,
                                           adept->y.fixed + toFIXED(i) - toFIXED(8),
                                           adept->z.fixed);
-        spark->timer         = syRandom();
-        spark->userValue     = TRIG_TURN / 32;
+        spark->sparkAngle    = syRandom();
+        spark->sparkTurn     = TRIG_TURN / 32;
         spark->sceneCount    = i;
         spark->sceneByte     = 1;
         spark->bounce        = spark->x.fixed;
@@ -2194,8 +2194,8 @@ void scGaiaRockInsideReadyPlatform(Uint32 id, Sint8 animation)
     actor->acceleration   = toFIXED(1) / 16;
     actor->speedLimit     = toFIXED(1);
     actor->y.fixed        = toFIXED(16);
-    actor->timer          = FIXEDtoINT(actor->x.fixed);
-    actor->userValue      = FIXEDtoINT(actor->z.fixed);
+    actor->homeX          = FIXEDtoINT(actor->x.fixed);
+    actor->homeZ          = FIXEDtoINT(actor->z.fixed);
     fdActorSetAnimation(id, animation);
 }
 
@@ -2205,9 +2205,9 @@ void scGaiaRockInsidePlacePlatform(Sint32 id, Sint32 dx, Sint32 dz)
     ACTOR *platform = fdActorGetById(id);
 
     scFieldActorSetMoveTargetFX(platform,
-                                toFIXED((dx << 4) + platform->timer),
+                                toFIXED((dx << 4) + platform->homeX),
                                 platform->y.fixed,
-                                toFIXED((dz << 4) + platform->userValue));
+                                toFIXED((dz << 4) + platform->homeZ));
 }
 
 // The scene's view of SceneStateWork (system/globals.h).

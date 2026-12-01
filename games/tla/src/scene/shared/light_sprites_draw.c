@@ -37,7 +37,7 @@ void scLightSpritesDraw(void)
             if (large == 0)
             {
                 Sint32 actorX, actorY;
-                frame   = actor->timer;
+                frame   = actor->lightFrame;
                 actorX  = FIXEDtoINT(screenX);
                 actorY  = FIXEDtoINT(screenY);
                 screenX = actorX - LIGHT_LEFT;
@@ -60,7 +60,7 @@ void scLightSpritesDraw(void)
             else
             {
                 Sint32 actorX, actorY;
-                frame   = actor->timer;
+                frame   = actor->lightFrame;
                 actorX  = FIXEDtoINT(screenX);
                 actorY  = FIXEDtoINT(screenY);
                 screenX = actorX - LIGHT_LEFT;

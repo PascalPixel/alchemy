@@ -1539,8 +1539,8 @@ void scTrialRoadUncoverVent(Sint32 id, Sint32 phase, Sint32 frame)
         ACTOR *actor = fdActorGetById(id);
         Sint32 height;
 
-        actor->x.fixed      = toFIXED(actor->timer);
-        actor->z.fixed      = toFIXED(actor->userValue);
+        actor->x.fixed      = toFIXED(actor->homeX);
+        actor->z.fixed      = toFIXED(actor->homeZ);
         height              = fdMapGetTerrainHeight(0, actor->x.fixed, actor->z.fixed);
         actor->groundHeight = height;
         actor->y.fixed      = height;

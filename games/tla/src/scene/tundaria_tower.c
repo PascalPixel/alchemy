@@ -200,7 +200,7 @@ void          scTundariaTowerFightReflux(void)
 #include "shared/map_metatile_get.c"
 #include "shared/map_metatile_set.c"
 
-// Makes the ground under an ice column match it, by its Pound flag (kept in its timer): a standing
+// Makes the ground under an ice column match it, by its Pound flag (ACTOR.flag): a standing
 // column blocks the way and Felix can jump onto its top, ICE_COLUMN_HEIGHT_STEPS up; one pounded
 // flat is walked over and drawn beneath him.
 void scTundariaTowerSetColumnMetatile(ACTOR *actor)
@@ -212,7 +212,7 @@ void scTundariaTowerSetColumnMetatile(ACTOR *actor)
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
-    if (syGameFlagGet(actor->timer))
+    if (syGameFlagGet(actor->flag))
     {
         overheadAttributes &= ~METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0);
         groundAttributes   &= ~MAP_METATILE_JUMP;
@@ -580,7 +580,7 @@ void scTundariaTowerShrinkIceColumn(Sint32 stage, Sint32 tick)
     if (stage == POUND_STAGE_LANDED)
     {
         actor->scaleY = toFIXED(1);
-        syGameFlagSet(actor->timer);
+        syGameFlagSet(actor->flag);
         scTundariaTowerSetColumnMetatile(fdActorGetById(effectState->targetId));
         fdMapGridCopyMetatileTilesIndicesRect(
             67, 23, (FIELD_METATILE(actor->x.fixed)) + 64, FIELD_METATILE(actor->z.fixed), 1, 1);

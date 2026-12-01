@@ -384,10 +384,17 @@ typedef struct ACTOR
             Sint16 moteTicksLeft;
         };
 
-        // A stake Pound drives in (Air's Rock), with the flag it sets when driven.
+        // The game flag it stands for: a stake Pound drives in, a switch or a cone that sets or
+        // reads it.
         struct
         {
-            Sint16 stakeFlag;
+            Sint16 flag;
+        };
+
+        // An actor on the glow list (scLightSpritesAdd): the picture its glow shows.
+        struct
+        {
+            Sint16 lightFrame;
         };
 
         // A spark circling or seeking an Adept: its angle around them and its turn each tick, in
@@ -465,7 +472,8 @@ typedef struct ACTOR
                                    // stop
         };
 
-        // Where SC_WANDER_HOME wanders around, in pixels: where it was created or placed.
+        // Where it was created or placed, in pixels: what SC_WANDER_HOME wanders around, and the
+        // spot a scene measures from or puts it back on.
         struct
         {
             Sint16 homeX;

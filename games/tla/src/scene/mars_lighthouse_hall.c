@@ -744,7 +744,7 @@ Sint32        scInit(void)
                 actor->y.fixed         = toFIXED(16);
                 actor->groundHeight    = toFIXED(16);
                 actor->launchedActorId = ACTOR_FIREBALL;
-                actor->userValue       = FACING_SOUTH;
+                actor->launchFacing    = FACING_SOUTH;
                 actor->watchedActor    = (union FIELD_OBJECT *)unset;
                 fdActorLaunchAhead(actor);
                 sySynch(40);

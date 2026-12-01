@@ -952,9 +952,9 @@ Sint32 scInit(void)
                 ACTOR_MINER_PUZZLED_BY_THE_CANNON, toFIXED(442), toFIXED(203), FACING_WEST);
             scLohoPlaceFacing(
                 ACTOR_MAN_KEEPING_THE_CANNON, toFIXED(490), toFIXED(188), FACING_SOUTHEAST);
-            fdActorGetById(ACTOR_MAN_KEEPING_THE_CANNON)->timer =
+            fdActorGetById(ACTOR_MAN_KEEPING_THE_CANNON)->homeX =
                 FIXEDtoINT(fdActorGetById(ACTOR_MAN_KEEPING_THE_CANNON)->x.fixed);
-            fdActorGetById(ACTOR_MAN_KEEPING_THE_CANNON)->userValue =
+            fdActorGetById(ACTOR_MAN_KEEPING_THE_CANNON)->homeZ =
                 FIXEDtoINT(fdActorGetById(ACTOR_MAN_KEEPING_THE_CANNON)->z.fixed);
             // He wanders about the place he now stands, by the wall.
             fdActorSetScript(ACTOR_MAN_KEEPING_THE_CANNON, MOVEMENT_TYPE_WANDER);

@@ -1905,7 +1905,7 @@ scActorAttach(Sint32 torchId, Sint32 sparkleId, Sint32 fireballId, Sint32 facing
     fdActorSelectAnimation(actor, 1);
     actor->watchedActor    = (FIELD_OBJECT *)src;
     actor->timer           = 0;
-    actor->userValue       = facing;
+    actor->launchFacing    = facing;
     actor->launchedActorId = fireballId;
     actor->update          = (OBJECT_UPDATE)scActorHoldDuringScript;
     // UB: no value is returned, though the callers take one.

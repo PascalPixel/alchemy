@@ -361,6 +361,20 @@ typedef struct ACTOR
             Sint16 userValue;
         };
 
+        // A runner of Yallam's song game (scYallamRunSongPath): how far along its path it is,
+        // and the song leader's command to every runner, SONG_GAME_GO to SONG_GAME_HALT_AND_STAND.
+        struct
+        {
+            Sint16 songStep;
+            Sint16 songCommand;
+        };
+
+        // A child running round Yallam's big tree (scYallamUpdateRunningChild).
+        struct
+        {
+            Sint16 runningChildFlags; // CHILD_CHASES_GAME_CHILD, CHILD_TALKING
+        };
+
         // The player as sand (fdActorMoveAsSand).
         struct
         {

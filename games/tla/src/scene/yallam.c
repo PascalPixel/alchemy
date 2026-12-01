@@ -79,7 +79,7 @@ typedef enum YALLAM_TREASURE_ACTOR_ID
 // pixels.
 #define LEADER_WALK_ON_RANGE 11
 
-// The running children keep these flags in ACTOR.timer.
+// The running children keep these flags in ACTOR.songStep.
 enum
 {
     // Set on the circles child, who runs after ACTOR_GAME_CHILD.
@@ -158,13 +158,13 @@ void scYallamShowSongGame(void);
 // A song game runner's ACTOR fields of the same names, kept while the game waits between songs.
 typedef struct SONG_RUNNER_STATE
 {
-    Sint32 timer;
-    Sint32 userValue;
+    Sint32 songStep;
+    Sint32 songCommand;
     Sint32 sceneCount;
     Sint32 sceneByte;
 } SONG_RUNNER_STATE;
 
-// The song leader's userValue in the song game: a command to every runner, which
+// The song leader's songCommand in the song game: a command to every runner, which
 // scYallamUpdateSongGame passes on and clears.
 enum
 {
@@ -250,7 +250,7 @@ Sint32 scYallamUpdateRunningChild(ACTOR *actor)
         fdActorSelectAnimation(actor, ANIM_WALK);
         return 0;
     }
-    flags = (Uint16 *)&actor->timer;
+    flags = (Uint16 *)&actor->runningChildFlags;
     if (*flags & CHILD_CHASES_GAME_CHILD)
         target = fdActorGet(ACTOR_GAME_CHILD);
     else
@@ -271,7 +271,7 @@ Sint32 scYallamUpdateRunningChild(ACTOR *actor)
     FIELD_STATE *event = RamHeapSlots->fieldState;
     Bool         force = FALSE;
     ACTOR       *target;
-    Uint16      *flags = (Uint16 *)&actor->timer;
+    Uint16      *flags = (Uint16 *)&actor->runningChildFlags;
 
     if (*flags & CHILD_CHASES_GAME_CHILD)
         target = fdActorGet(ACTOR_GAME_CHILD);
@@ -585,17 +585,17 @@ enum
     SONG_STEP_END         = 324  // the sun reached: the game is over
 };
 
-// A step of a song game runner's path, kept in its timer: sends it toward a point in the meadow, in
-// pixels, and the step after waits for it to arrive there.
+// A step of a song game runner's path, kept in its songStep: sends it toward a point in the meadow,
+// in pixels, and the step after waits for it to arrive there.
 #define RUN_TO(step, x, z)                                                                         \
     case step:                                                                                     \
         fdActorSetDestination(actorId, x, z);                                                      \
-        (*timer)++;                                                                                \
+        (*songStep)++;                                                                             \
         return;                                                                                    \
     case step + 1:                                                                                 \
         if (scYallamHasArrived(actor) == 0)                                                        \
             return;                                                                                \
-        (*timer)++;                                                                                \
+        (*songStep)++;                                                                             \
         return
 
 // As RUN_TO, at a new speed in pixels a tick: faster on the straight runs between the rings.
@@ -603,12 +603,12 @@ enum
     case step:                                                                                     \
         fdActorSetSpeedAndAcceleration(actorId, speed, speed);                                     \
         fdActorSetDestination(actorId, x, z);                                                      \
-        (*timer)++;                                                                                \
+        (*songStep)++;                                                                             \
         return;                                                                                    \
     case step + 1:                                                                                 \
         if (scYallamHasArrived(actor) == 0)                                                        \
             return;                                                                                \
-        (*timer)++;                                                                                \
+        (*songStep)++;                                                                             \
         return
 
 // As RUN_TO to (x, z) and then to (nextX, nextZ), but the wait at the first point falls into the
@@ -617,19 +617,19 @@ enum
 #define RUN_PAST(step, x, z, nextX, nextZ)                                                         \
     case step:                                                                                     \
         fdActorSetDestination(actorId, x, z);                                                      \
-        (*timer)++;                                                                                \
+        (*songStep)++;                                                                             \
         return;                                                                                    \
     case step + 1:                                                                                 \
         if (scYallamHasArrived(actor) != 0)                                                        \
-            actor->timer++;                                                                        \
+            actor->songStep++;                                                                     \
     case step + 2:                                                                                 \
         fdActorSetDestination(actorId, nextX, nextZ);                                              \
-        actor->timer++;                                                                            \
+        actor->songStep++;                                                                         \
         return;                                                                                    \
     case step + 3:                                                                                 \
         if (scYallamHasArrived(actor) == 0)                                                        \
             return;                                                                                \
-        (*timer)++;                                                                                \
+        (*songStep)++;                                                                             \
         return
 
 // One step of a runner's path round the meadow's rings in the song game, by its step counter,
@@ -639,11 +639,11 @@ void scYallamRunSongPath(Sint32 actorId)
 {
     ACTOR  *actor = fdActorGetById(actorId);
     Uint8   state = actor->sceneCount;
-    Sint16 *timer;
+    Sint16 *songStep;
 
     if (state == RUNNER_HALTED)
         return;
-    timer = &actor->timer;
+    songStep = &actor->songStep;
     switch (state)
     {
         case RUNNER_GOING           : fdActorSelectAnimation(actor, ANIM_WALK); break;
@@ -653,11 +653,11 @@ void scYallamRunSongPath(Sint32 actorId)
             // Back to the step that sets out for the point, so the runner heads for it again on
             // going on.
             fdActorSetMoveTarget(actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            *timer            &= ~1;
+            *songStep         &= ~1;
             actor->sceneCount  = RUNNER_HALTED;
             return;
     }
-    switch (*timer)
+    switch (*songStep)
     {
         // The stars song: north past the twins and two swirls, then twice round the trunk.
         RUN_TO(0, 344, 824);
@@ -847,7 +847,7 @@ void scYallamUpdateSongGame(void)
     ACTOR *circlesChild = fdActorGet(ACTOR_CIRCLES_CHILD);
     ACTOR *storyChild   = fdActorGet(ACTOR_STORY_CHILD);
     ACTOR *leader       = fdActorGet(MainRoutineStateWork.leaderActorId);
-    Sint32 command      = songLeader->userValue;
+    Sint32 command      = songLeader->songCommand;
 
     switch (command)
     {
@@ -873,7 +873,7 @@ void scYallamUpdateSongGame(void)
             leader->sceneCount       = RUNNER_HALTING_TO_STAND;
             break;
     }
-    songLeader->userValue = 0;
+    songLeader->songCommand = 0;
     scYallamRunSongPath(ACTOR_SONG_LEADER);
     scYallamRunSongPath(ACTOR_GAME_CHILD);
     scYallamRunSongPath(ACTOR_CIRCLES_CHILD);
@@ -886,31 +886,31 @@ void scYallamPauseSongGame(void)
 {
     ACTOR *actor;
 
-    actor                             = fdActorGet(ACTOR_SONG_LEADER);
-    YallamSavedSongGame[0].timer      = actor->timer;
-    YallamSavedSongGame[0].userValue  = actor->userValue;
-    YallamSavedSongGame[0].sceneCount = actor->sceneCount;
-    YallamSavedSongGame[0].sceneByte  = actor->sceneByte;
-    actor                             = fdActorGet(ACTOR_GAME_CHILD);
-    YallamSavedSongGame[1].timer      = actor->timer;
-    YallamSavedSongGame[1].userValue  = actor->userValue;
-    YallamSavedSongGame[1].sceneCount = actor->sceneCount;
-    YallamSavedSongGame[1].sceneByte  = actor->sceneByte;
-    actor                             = fdActorGet(ACTOR_CIRCLES_CHILD);
-    YallamSavedSongGame[2].timer      = actor->timer;
-    YallamSavedSongGame[2].userValue  = actor->userValue;
-    YallamSavedSongGame[2].sceneCount = actor->sceneCount;
-    YallamSavedSongGame[2].sceneByte  = actor->sceneByte;
-    actor                             = fdActorGet(ACTOR_STORY_CHILD);
-    YallamSavedSongGame[3].timer      = actor->timer;
-    YallamSavedSongGame[3].userValue  = actor->userValue;
-    YallamSavedSongGame[3].sceneCount = actor->sceneCount;
-    YallamSavedSongGame[3].sceneByte  = actor->sceneByte;
-    actor                             = fdActorGet(MainRoutineStateWork.leaderActorId);
-    YallamSavedSongGame[4].timer      = actor->timer;
-    YallamSavedSongGame[4].userValue  = actor->userValue;
-    YallamSavedSongGame[4].sceneCount = actor->sceneCount;
-    YallamSavedSongGame[4].sceneByte  = actor->sceneByte;
+    actor                              = fdActorGet(ACTOR_SONG_LEADER);
+    YallamSavedSongGame[0].songStep    = actor->songStep;
+    YallamSavedSongGame[0].songCommand = actor->songCommand;
+    YallamSavedSongGame[0].sceneCount  = actor->sceneCount;
+    YallamSavedSongGame[0].sceneByte   = actor->sceneByte;
+    actor                              = fdActorGet(ACTOR_GAME_CHILD);
+    YallamSavedSongGame[1].songStep    = actor->songStep;
+    YallamSavedSongGame[1].songCommand = actor->songCommand;
+    YallamSavedSongGame[1].sceneCount  = actor->sceneCount;
+    YallamSavedSongGame[1].sceneByte   = actor->sceneByte;
+    actor                              = fdActorGet(ACTOR_CIRCLES_CHILD);
+    YallamSavedSongGame[2].songStep    = actor->songStep;
+    YallamSavedSongGame[2].songCommand = actor->songCommand;
+    YallamSavedSongGame[2].sceneCount  = actor->sceneCount;
+    YallamSavedSongGame[2].sceneByte   = actor->sceneByte;
+    actor                              = fdActorGet(ACTOR_STORY_CHILD);
+    YallamSavedSongGame[3].songStep    = actor->songStep;
+    YallamSavedSongGame[3].songCommand = actor->songCommand;
+    YallamSavedSongGame[3].sceneCount  = actor->sceneCount;
+    YallamSavedSongGame[3].sceneByte   = actor->sceneByte;
+    actor                              = fdActorGet(MainRoutineStateWork.leaderActorId);
+    YallamSavedSongGame[4].songStep    = actor->songStep;
+    YallamSavedSongGame[4].songCommand = actor->songCommand;
+    YallamSavedSongGame[4].sceneCount  = actor->sceneCount;
+    YallamSavedSongGame[4].sceneByte   = actor->sceneByte;
     scFieldCloseEvent(scYallamUpdateSongGame);
 }
 
@@ -919,31 +919,31 @@ void scYallamResumeSongGame(void)
 {
     ACTOR *actor;
 
-    actor             = fdActorGet(ACTOR_SONG_LEADER);
-    actor->timer      = YallamSavedSongGame[0].timer;
-    actor->userValue  = YallamSavedSongGame[0].userValue;
-    actor->sceneCount = YallamSavedSongGame[0].sceneCount;
-    actor->sceneByte  = YallamSavedSongGame[0].sceneByte;
-    actor             = fdActorGet(ACTOR_GAME_CHILD);
-    actor->timer      = YallamSavedSongGame[1].timer;
-    actor->userValue  = YallamSavedSongGame[1].userValue;
-    actor->sceneCount = YallamSavedSongGame[1].sceneCount;
-    actor->sceneByte  = YallamSavedSongGame[1].sceneByte;
-    actor             = fdActorGet(ACTOR_CIRCLES_CHILD);
-    actor->timer      = YallamSavedSongGame[2].timer;
-    actor->userValue  = YallamSavedSongGame[2].userValue;
-    actor->sceneCount = YallamSavedSongGame[2].sceneCount;
-    actor->sceneByte  = YallamSavedSongGame[2].sceneByte;
-    actor             = fdActorGet(ACTOR_STORY_CHILD);
-    actor->timer      = YallamSavedSongGame[3].timer;
-    actor->userValue  = YallamSavedSongGame[3].userValue;
-    actor->sceneCount = YallamSavedSongGame[3].sceneCount;
-    actor->sceneByte  = YallamSavedSongGame[3].sceneByte;
-    actor             = fdActorGet(MainRoutineStateWork.leaderActorId);
-    actor->timer      = YallamSavedSongGame[4].timer;
-    actor->userValue  = YallamSavedSongGame[4].userValue;
-    actor->sceneCount = YallamSavedSongGame[4].sceneCount;
-    actor->sceneByte  = YallamSavedSongGame[4].sceneByte;
+    actor              = fdActorGet(ACTOR_SONG_LEADER);
+    actor->songStep    = YallamSavedSongGame[0].songStep;
+    actor->songCommand = YallamSavedSongGame[0].songCommand;
+    actor->sceneCount  = YallamSavedSongGame[0].sceneCount;
+    actor->sceneByte   = YallamSavedSongGame[0].sceneByte;
+    actor              = fdActorGet(ACTOR_GAME_CHILD);
+    actor->songStep    = YallamSavedSongGame[1].songStep;
+    actor->songCommand = YallamSavedSongGame[1].songCommand;
+    actor->sceneCount  = YallamSavedSongGame[1].sceneCount;
+    actor->sceneByte   = YallamSavedSongGame[1].sceneByte;
+    actor              = fdActorGet(ACTOR_CIRCLES_CHILD);
+    actor->songStep    = YallamSavedSongGame[2].songStep;
+    actor->songCommand = YallamSavedSongGame[2].songCommand;
+    actor->sceneCount  = YallamSavedSongGame[2].sceneCount;
+    actor->sceneByte   = YallamSavedSongGame[2].sceneByte;
+    actor              = fdActorGet(ACTOR_STORY_CHILD);
+    actor->songStep    = YallamSavedSongGame[3].songStep;
+    actor->songCommand = YallamSavedSongGame[3].songCommand;
+    actor->sceneCount  = YallamSavedSongGame[3].sceneCount;
+    actor->sceneByte   = YallamSavedSongGame[3].sceneByte;
+    actor              = fdActorGet(MainRoutineStateWork.leaderActorId);
+    actor->songStep    = YallamSavedSongGame[4].songStep;
+    actor->songCommand = YallamSavedSongGame[4].songCommand;
+    actor->sceneCount  = YallamSavedSongGame[4].sceneCount;
+    actor->sceneByte   = YallamSavedSongGame[4].sceneByte;
     sySetTickEvent(scYallamUpdateSongGame, EVENT_PASS_TICK);
 }
 
@@ -954,10 +954,10 @@ void scYallamStartRunner(Sint32 id)
 
     fdActorSetSpeedAndAcceleration(id, 1.2, 1.2);
     fdActorSetAnimation(id, ANIM_WALK);
-    actor->timer      = 0;
-    actor->userValue  = 0;
-    actor->sceneCount = RUNNER_HALTED;
-    actor->sceneByte  = 0;
+    actor->songStep    = 0;
+    actor->songCommand = 0;
+    actor->sceneCount  = RUNNER_HALTED;
+    actor->sceneByte   = 0;
 }
 
 extern Uint32 YallamCirclesChildGathers[];
@@ -1045,28 +1045,28 @@ void          scYallamShowSongGame(void)
     sySetTickEvent(scYallamUpdateSongGame, EVENT_PASS_TICK);
     // "Go north past the twins, passing two swirls, run deasil twice 'round the trunk."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_STARS_EAST);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_STARS_EAST);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "Haste without waste, and head to the east, past three to the north."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_STARS_RINGS);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_STARS_RINGS);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run north and go to the
     // stars."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_MOON);
-    actor->userValue = SONG_GAME_HALT_AND_STAND;
+    while (actor->songStep != SONG_STEP_MOON);
+    actor->songCommand = SONG_GAME_HALT_AND_STAND;
     sySynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1116,36 +1116,36 @@ void         scYallamSingMoonSong(void)
     // "If you want to go to the moon, if you want to go to the moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamResumeSongGame();
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_MOON_WEST);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_MOON_WEST);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "Face west from the stars and run straight past three swirls, then circle 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_MOON_SOUTH);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_MOON_SOUTH);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "Haste without waste, and head to the south, then one swirl west."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_MOON_RINGS);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_MOON_RINGS);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run south and go for the
     // moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_SUN);
-    actor->userValue = SONG_GAME_HALT_AND_STAND;
+    while (actor->songStep != SONG_STEP_SUN);
+    actor->songCommand = SONG_GAME_HALT_AND_STAND;
     sySynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1197,36 +1197,36 @@ void         scYallamSingSunSong(void)
     // "If you want to go to the sun, if you want to go to the sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     scYallamResumeSongGame();
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_SUN_SOUTH);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_SUN_SOUTH);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "Face south from the moon and run straight through two swirls, then circle 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_SUN_WEST);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_SUN_WEST);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "Haste without waste, and head to the west, then six to the north."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_SUN_RINGS);
-    actor->userValue = SONG_GAME_HALT;
+    while (actor->songStep != SONG_STEP_SUN_RINGS);
+    actor->songCommand = SONG_GAME_HALT;
     sySynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run north and go for the
     // sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
-    actor->userValue = SONG_GAME_GO;
+    actor->songCommand = SONG_GAME_GO;
     do
         sySynch(1);
-    while (actor->timer != SONG_STEP_END);
-    actor->userValue = SONG_GAME_HALT_AND_STAND;
+    while (actor->songStep != SONG_STEP_END);
+    actor->songCommand = SONG_GAME_HALT_AND_STAND;
     sySynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1384,13 +1384,13 @@ void scYallamStartRunningChildren(void)
     ACTOR *actor = fdActorGet(ACTOR_CIRCLES_CHILD);
     ACTOR *other;
 
-    actor->timer     = CHILD_CHASES_GAME_CHILD;
-    actor->sceneByte = 0;
-    actor->update    = scYallamUpdateRunningChild;
-    other            = fdActorGet(ACTOR_GAME_CHILD);
-    other->timer     = 0;
-    other->sceneByte = 0;
-    other->update    = scYallamUpdateRunningChild;
+    actor->runningChildFlags = CHILD_CHASES_GAME_CHILD;
+    actor->sceneByte         = 0;
+    actor->update            = scYallamUpdateRunningChild;
+    other                    = fdActorGet(ACTOR_GAME_CHILD);
+    other->runningChildFlags = 0;
+    other->sceneByte         = 0;
+    other->update            = scYallamUpdateRunningChild;
 }
 
 void          scYallamEnterDoor(void);

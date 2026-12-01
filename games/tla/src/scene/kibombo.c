@@ -2191,16 +2191,16 @@ void scKibomboRaiseEmbers(void)
             actor->bounce      = syCos(syRandomBelow(TRIG_TURN / 8) + TRIG_TURN * 3 / 16);
             actor->gravity     = toFIXED(1);
             actor->sceneWord   = toFIXED(4) - (Uint16)syRandom();
-            // DEAD: a random spin, which the timer = 0 below takes back (an effect's spin shares
-            // the timer's halfword), so each ember starts unturned; the ROM keeps the store.
+            // DEAD: a random spin, which the spin = 0 below takes back, so each ember starts
+            // unturned; the ROM keeps the store.
             spin               = (Uint16)syRandom() - 32768;
-            actor->timer       = spin;
+            actor->spin        = spin;
             actor->motionFlags = 0;
             fdActorSetSpriteFlags(actor, 0);
             fdActorSelectAnimation(actor, 2);
             fdActorStartScript(actor, KibomboEmberScript);
             ((FIELD_SPR *)actor->sprite)->priority = 1;
-            actor->timer                           = 0;
+            actor->spin                            = 0;
             actor->speedLimit                      = 0;
             actor->acceleration                    = 0;
             actor->update                          = (OBJECT_UPDATE)fdEffectAdvanceMotion;
@@ -2222,7 +2222,7 @@ void scKibomboRaiseSmoke(void)
         {
             actor->retainSpriteCache                = ACTOR_COMPOSE_OFF_SCREEN;
             actor->motionFlags                      = 0;
-            actor->timer                            = 0;
+            actor->smokeDrift                       = 0;
             actor->priorityFlags                   &= ~ACTOR_PRIORITY_AUTOMATIC;
             ((FIELD_SPR *)actor->sprite)->priority  = 2;
             fdActorSetSpriteFlags(actor, 0);
@@ -2240,22 +2240,22 @@ void scKibomboRaiseSmoke(void)
 // times its width.
 void scKibomboFlickerFlame(ACTOR *actor)
 {
-    if (actor->timer != 0)
+    if (actor->flickerTicks != 0)
     {
-        actor->timer--;
+        actor->flickerTicks--;
     }
     else
     {
-        actor->timer = (syRandomBelow(10)) + 10;
-        if (actor->userValue != 0)
+        actor->flickerTicks = (syRandomBelow(10)) + 10;
+        if (actor->flickerFlipped != 0)
         {
-            actor->scaleX    = toFIXED(3) / 2;
-            actor->userValue = 0;
+            actor->scaleX         = toFIXED(3) / 2;
+            actor->flickerFlipped = 0;
         }
         else
         {
-            actor->scaleX    = -toFIXED(3) / 2;
-            actor->userValue = 1;
+            actor->scaleX         = -toFIXED(3) / 2;
+            actor->flickerFlipped = 1;
         }
     }
 }
@@ -2268,14 +2268,14 @@ void scKibomboSpawnFlame(Sint32 x, Sint32 y, Sint32 z)
 
     if (actor != 0)
     {
-        actor->motionFlags    = 0;
-        actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
-        actor->scaleY         = toFIXED(2);
-        actor->timer          = (syRandomBelow(10)) + 10;
-        actor->userValue      = 0;
-        actor->update         = (OBJECT_UPDATE)scKibomboFlickerFlame;
-        sprite                = actor->sprite;
-        sprite->priority      = 1;
+        actor->motionFlags     = 0;
+        actor->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
+        actor->scaleY          = toFIXED(2);
+        actor->flickerTicks    = (syRandomBelow(10)) + 10;
+        actor->flickerFlipped  = 0;
+        actor->update          = (OBJECT_UPDATE)scKibomboFlickerFlame;
+        sprite                 = actor->sprite;
+        sprite->priority       = 1;
         fdActorSetSpriteFlags(actor, 0);
         fdActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, 1);
@@ -2526,9 +2526,9 @@ void scKibomboAkafubuChants(void)
             ((FIELD_SPR *)spark->sprite)->priority = 1;
             fdActorSetSpriteFlags(spark, 0);
             fdActorSelectAnimation(spark, 1);
-            spark->timer      = 0;
+            spark->sparkAngle = 0;
             spark->sceneWord  = 0;
-            spark->userValue  = angle / 360;
+            spark->sparkTurn  = angle / 360;
             spark->sceneCount = SPARK_SWELLING;
             spark->targetX    = center->x.fixed;
             spark->targetY    = center->y.fixed + toFIXED(24);

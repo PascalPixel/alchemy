@@ -406,6 +406,43 @@ typedef struct ACTOR
             Sint16 fireballPairFirst;
         };
 
+        // A field effect's spin, added to its sprite's rotation each tick in 1/65536 turns, as
+        // FIELD_EFFECT.spin is.
+        struct
+        {
+            Sint16 spin;
+        };
+
+        // A puff of smoke (scSmokeDrift): how fast it drifts sideways, in 1/256 pixels a tick.
+        struct
+        {
+            Sint16 smokeDrift;
+        };
+
+        // A Moai shaking or rocking (scAquaRockShakeMoai): where it is in the shake, in 1/65536
+        // turns, and how far the shake tips it.
+        struct
+        {
+            Sint16 shakeAngle;
+            Sint16 shakeAmount;
+        };
+
+        // A flame that turns about now and then (scKibomboFlickerFlame): ticks until it next turns,
+        // and 1 while it faces west.
+        struct
+        {
+            Sint16 flickerTicks;
+            Sint16 flickerFlipped;
+        };
+
+        // A figure that shows an emote now and then (scKandoreanTempleMeditate): ticks until the
+        // next, and the actor it shows over.
+        struct
+        {
+            Sint16 emoteTicks;
+            Sint16 emoteActorId;
+        };
+
         // The player as sand (fdActorMoveAsSand).
         struct
         {

@@ -530,10 +530,11 @@ typedef struct ACTOR
             Sint16 arcTicks; // ticks since the arcs started
         };
 
-        // A Venus Djinni's falling motes (fdEffectUpdateDescendingOrbitActor).
+        // A particle on a spiral that shrinks as its ticks run out: a Venus Djinni's falling motes
+        // (fdEffectUpdateDescendingOrbitActor), Frost's and Ply's particles.
         struct
         {
-            Uint16 orbitTicks; // ticks left of the spiral, 100 at the start
+            Uint16 orbitTicks; // ticks left of the spiral
             Sint16 orbitAngle; // its start on the circle, 1/65536 turns
         };
 

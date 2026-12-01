@@ -42,14 +42,14 @@ void fdEffectUpdateOrbitingParticleLeft(ACTOR *particle)
 
     if (particle != NULL)
     {
-        count           = (Uint16)particle->timer - 1;
-        particle->timer = count;
+        count           = (Uint16)particle->orbitTicks - 1;
+        particle->orbitTicks = count;
         life            = count;
         if (life != 0)
         {
             SET_POSITION(&pos, particle->targetX, particle->targetY, particle->targetZ);
             syVectorAddPolarOffset(
-                life * toFIXED(2), particle->userValue + life * (TRIG_TURN / 32), &pos);
+                life * toFIXED(2), particle->orbitAngle + life * (TRIG_TURN / 32), &pos);
             SET_ACTOR_POSITION(particle, pos.x, pos.y, pos.z);
         }
         else
@@ -68,14 +68,14 @@ void fdEffectUpdateOrbitingParticleRight(ACTOR *particle)
 
     if (particle != NULL)
     {
-        count           = (Uint16)particle->timer - 1;
-        particle->timer = count;
+        count           = (Uint16)particle->orbitTicks - 1;
+        particle->orbitTicks = count;
         life            = count;
         if (life != 0)
         {
             SET_POSITION(&pos, particle->targetX, particle->targetY, particle->targetZ);
             syVectorAddPolarOffset(
-                life * toFIXED(2), particle->userValue - life * (TRIG_TURN / 32), &pos);
+                life * toFIXED(2), particle->orbitAngle - life * (TRIG_TURN / 32), &pos);
             SET_ACTOR_POSITION(particle, pos.x, pos.y, pos.z);
         }
         else
@@ -138,8 +138,8 @@ void fdPsynergyFrost(void)
                 particle->update = (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleRight;
 
             particle->facing    = syRandom();
-            particle->timer     = 60;
-            particle->userValue = syRandom();
+            particle->orbitTicks     = 60;
+            particle->orbitAngle = syRandom();
             fdActorSetSpriteColorModeStub((ACTOR *)particle, SPRITE_COLOR_BLUE_TINT);
 
             SET_POSITION(&pos, scene->x, scene->y, scene->z);

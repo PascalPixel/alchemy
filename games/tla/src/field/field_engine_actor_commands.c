@@ -787,7 +787,7 @@ void fdActorWatchAndStartScript(Uint32 actorId, Sint32 targetId, const void *scr
         follower->watchedActor = (FIELD_OBJECT *)target;
         if (!(targetId & ACTOR_WATCH_KEEP_MOTION))
         {
-            follower->timer          = FOLLOW_DISTANCE;
+            follower->followDistance = FOLLOW_DISTANCE;
             follower->acceleration   = target->acceleration * 2;
             follower->speedLimit     = target->speedLimit;
             follower->collisionFlags = 0;

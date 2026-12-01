@@ -2,7 +2,7 @@
 
 #include "field/actor.h"
 
-// SC_CALL function that turns an actor toward the angle kept in its timer: the whole way when
+// SC_CALL function that turns an actor toward the angle kept in its faceAngle: the whole way when
 // within 1/16 turn, otherwise 1/32 turn.
 Sint32 fdActorStepAngle(ACTOR *actor)
 {
@@ -10,7 +10,7 @@ Sint32 fdActorStepAngle(ACTOR *actor)
 
     if (actor != NULL)
     {
-        Sint32 targetAngle  = (Uint16)actor->timer;
+        Sint32 targetAngle  = (Uint16)actor->faceAngle;
         Sint32 currentAngle = actor->facing;
         delta               = (Sint16)(targetAngle - currentAngle);
         if (delta != 0)

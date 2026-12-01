@@ -54,7 +54,7 @@ void               fdEffectSetAttached(Sint32 actorId, Sint32 flags)
             break;
     }
 
-    effect->userValue    = actorId;
+    effect->hostActorId  = actorId;
     effect->motionFlags  = 0;
     effect->update       = (OBJECT_UPDATE)fdEffectCopyWatchedActorPos;
     visual               = effect->sprite;
@@ -114,7 +114,7 @@ Sint32 fdActorMoveTowardTarget(ACTOR *actor)
         deltaZ   = target->z.fixed - actor->z.fixed;
         pixelsZ  = deltaZ / toFIXED(1);
         distance = sySquartIWRAM(pixelsX * pixelsX + pixelsZ * pixelsZ);
-        step     = actor->timer;
+        step     = actor->followDistance;
         if (distance >= step)
         {
             // A target 16 pixels on for each pixel of distance, over the step.

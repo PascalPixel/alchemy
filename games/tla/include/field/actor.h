@@ -355,7 +355,7 @@ typedef struct ACTOR
     {
         struct
         {
-            // The parameter its actor script reads (a follow distance or an angle to face).
+            // A tick count its update or script keeps (SW_TIMER).
             Sint16 timer;
             // A value a script or scene keeps for itself (SW_USER_VALUE).
             Sint16 userValue;
@@ -471,6 +471,40 @@ typedef struct ACTOR
         {
             Sint16 ropeSavedMotionFlags;
             Sint16 ropeSavedSpriteFlags;
+        };
+
+        // What an actor script steers by: the angle fdActorStepAngle turns it to, in 1/65536 turns,
+        // or the distance in pixels it keeps behind the actor it follows.
+        struct
+        {
+            Sint16 faceAngle;
+        };
+
+        struct
+        {
+            Sint16 followDistance;
+        };
+
+        // The caster's facing, kept while Cyclone spins it (fdActorUpdateSpin).
+        struct
+        {
+            Sint16 savedFacing;
+        };
+
+        // An emote bubble or attached effect riding an actor (fdEffectCopyWatchedActorPos): the id
+        // of the actor it rides.
+        struct
+        {
+            Sint16 unusedBeforeHostActorId;
+            Sint16 hostActorId;
+        };
+
+        // An actor carrying another to launch (scActorAttach): the way it launches it, in 1/65536
+        // turns.
+        struct
+        {
+            Sint16 unusedBeforeLaunchFacing;
+            Sint16 launchFacing;
         };
 
         // The player's footprints, and the splashes that take their place in shallow water.

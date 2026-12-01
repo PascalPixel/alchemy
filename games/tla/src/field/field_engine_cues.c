@@ -519,7 +519,7 @@ Sint32 fdTalkToActor(Sint32 id)
                 }
                 else if ((Sint8)placement->talkFacing == TALK_FACING_PARTY_AND_BACK)
                 {
-                    talker->timer = savedAngle;
+                    talker->faceAngle = savedAngle;
                     fdActorStartScriptStub(talker, ActorStepAngleScript);
                 }
             }

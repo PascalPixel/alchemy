@@ -449,18 +449,18 @@ void fdActorAppearInSparks(Sint32 actorId)
         {
             for (i = spawning; i != 0; i--)
             {
-                Sint32 sparkAngle = syRandom();
-                Sint32 radius     = syRandom() * 6 + toFIXED(12);
+                Sint32 circleAngle = syRandom();
+                Sint32 radius      = syRandom() * 6 + toFIXED(12);
 
-                spark             = &state->sparks[next];
+                spark              = &state->sparks[next];
 
-                spark->age        = 0;
-                spark->x          = actor->x.fixed;
-                spark->y          = actor->y.fixed + toFIXED(20);
-                spark->z          = actor->z.fixed;
-                syVectorAddPolarOffset(syRandom(), sparkAngle, &spark->x);
+                spark->age         = 0;
+                spark->x           = actor->x.fixed;
+                spark->y           = actor->y.fixed + toFIXED(20);
+                spark->z           = actor->z.fixed;
+                syVectorAddPolarOffset(syRandom(), circleAngle, &spark->x);
                 next++;
-                spark->angle   = sparkAngle;
+                spark->angle   = circleAngle;
                 spark->radius  = radius;
                 next          %= APPEAR_SPARK_COUNT;
             }
@@ -473,13 +473,13 @@ void fdActorAppearInSparks(Sint32 actorId)
                 sprite = &state->sprites[i];
                 if ((Uint32)spark->age < SPARK_LIFE)
                 {
-                    Sint32 sparkAngle = spark->angle;
-                    FIXED  radius     = spark->radius;
+                    Sint32 circleAngle = spark->angle;
+                    FIXED  radius      = spark->radius;
 
-                    pos[0]            = spark->x;
-                    pos[1]            = spark->y;
-                    pos[2]            = spark->z;
-                    syVectorAddPolarOffset(radius, sparkAngle, pos);
+                    pos[0]             = spark->x;
+                    pos[1]             = spark->y;
+                    pos[2]             = spark->z;
+                    syVectorAddPolarOffset(radius, circleAngle, pos);
                     if (pos[2] > actor->z.fixed)
                         sprite->depth = depth + 2;
                     else

@@ -478,14 +478,14 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
     y           = actor->y.fixed;
     groundHere  = fdMapGridGetTerrainHeight(actor->layer, metatileX, metatileZ);
     groundAhead = fdMapGridGetTerrainHeight(actor->layer, metatileX, metatileZ - toFIXED(16));
-    if (actor->timer != 0)
+    if (actor->sandMoving != 0)
     {
         if (actor->targetX != ACTOR_NO_TARGET)
             goto done;
-        actor->timer        = 0;
+        actor->sandMoving   = 0;
         actor->groundHeight = groundHere;
     }
-    if (actor->userValue != 0)
+    if (actor->sandClimbing != 0)
     {
         if (groundAhead < y)
         {
@@ -499,14 +499,14 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             else
             {
                 fdActorSetMoveTarget(actor, actor->x.fixed, groundAhead, topZ);
-                actor->timer     = 1;
-                actor->userValue = 0;
+                actor->sandMoving   = 1;
+                actor->sandClimbing = 0;
                 goto done;
             }
         }
         if (groundHere > y)
         {
-            actor->userValue    = 0;
+            actor->sandClimbing = 0;
             actor->groundHeight = groundHere;
             actor->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             goto done;
@@ -655,12 +655,12 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                     if (fdMapGridIsClimbableMetatileStub(
                             metatileX, metatileZ, MAPGRID_LAYER_OVERHEAD))
                     {
-                        actor->motionFlags  = 0;
-                        actor->y.fixed     += toFIXED(1);
-                        actor->userValue    = 1;
-                        actor->velocityX    = 0;
-                        actor->velocityY    = 0;
-                        actor->velocityZ    = 0;
+                        actor->motionFlags   = 0;
+                        actor->y.fixed      += toFIXED(1);
+                        actor->sandClimbing  = 1;
+                        actor->velocityX     = 0;
+                        actor->velocityY     = 0;
+                        actor->velocityZ     = 0;
                         fdActorSelectAnimation(actor, SAND_ANIMATION_CLIMB);
                         goto done;
                     }
@@ -678,11 +678,11 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                         actor->motionFlags = 0;
                         fdActorSetMoveTarget(
                             actor, actor->x.fixed, groundHere - toFIXED(2), metatileZ);
-                        actor->timer     = 1;
-                        actor->userValue = 1;
-                        actor->velocityX = 0;
-                        actor->velocityY = 0;
-                        actor->velocityZ = 0;
+                        actor->sandMoving   = 1;
+                        actor->sandClimbing = 1;
+                        actor->velocityX    = 0;
+                        actor->velocityY    = 0;
+                        actor->velocityZ    = 0;
                         fdActorSelectAnimation(actor, SAND_ANIMATION_CLIMB);
                         goto done;
                     }
@@ -794,8 +794,8 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
 
     collision           = 0;
     count               = 0;
-    actor->userValue    = 0;
-    actor->timer        = 1;
+    actor->sandClimbing = 0;
+    actor->sandMoving   = 1;
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 4;
     if (PerWork.repeat & KEY_L)
@@ -880,7 +880,7 @@ record_step:
         if ((collision & PLAYER_STEP_BLOCKED) != 0)
             fdTurnToward(actor, angle);
         actor->sandPuffTimer = 0;
-        actor->userValue     = FOOTPRINT_BOTH_FEET;
+        actor->footprintSide = FOOTPRINT_BOTH_FEET;
     }
     else
     {

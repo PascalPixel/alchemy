@@ -20,7 +20,7 @@ void scFlameThrowerUpdateSpark(ACTOR *actor)
     sprite            = actor->sprite;
     actor->scaleX     = scale + rate;
     actor->scaleY    += actor->acceleration;
-    sprite->rotation += actor->timer;
+    sprite->rotation += actor->spin;
     if (leader->y.fixed == leader->groundHeight && scActorIsAbove(actor, leader))
     {
         actor->z.fixed   -= actor->sceneWord;

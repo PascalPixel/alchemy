@@ -475,10 +475,10 @@ void fdActorStartCamera(ACTOR *actor, Sint32 watchedActorHandle)
     fdActorStartScript(actor, ActorCameraScript);
     if (watchedActorHandle != 0)
     {
-        actor->acceleration    = toFIXED(1) / 2;
-        actor->speedLimit      = toFIXED(4);
-        actor->watchedActor    = (union ACTOR_OR_EFFECT *)watchedActorHandle;
-        actor->scriptParameter = 0;
+        actor->acceleration = toFIXED(1) / 2;
+        actor->speedLimit   = toFIXED(4);
+        actor->watchedActor = (union ACTOR_OR_EFFECT *)watchedActorHandle;
+        actor->timer        = 0;
     }
 }
 

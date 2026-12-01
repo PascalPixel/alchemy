@@ -28,7 +28,7 @@ void fdActorFaceDirectionById(Sint32 actorId, Sint32 angle, Sint32 ticks)
 
     if (actor != NULL)
     {
-        actor->timer = angle;
+        actor->faceAngle = angle;
         fdActorStartScriptStub(actor, (const Sint32 *)ActorStepAngleScript);
         fdScriptWait(ticks);
     }
@@ -41,7 +41,7 @@ void fdActorFaceDirectionAndRefreshById(Sint32 actorId, Sint32 angle)
 
     if (actor != NULL)
     {
-        actor->timer = angle;
+        actor->faceAngle = angle;
         fdActorStartScriptStub(actor, (const Sint32 *)ActorStepAngleScript);
         fdActorWaitForScriptEndById(actorId);
     }

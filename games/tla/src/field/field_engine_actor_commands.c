@@ -240,9 +240,9 @@ void fdActorWalkByAndWaitById(Uint32 actorId, Sint32 xOffset, Sint32 zOffset)
 }
 
 // Places an actor on the leader, a pixel nearer the back, and sends it walking (xOffset, zOffset)
-// pixels away at speed 0.8 and acceleration 0.4, through the launch script; the actor then takes
-// movement type action.
-void fdActorLaunchFromLeader(Sint32 actorId, Sint32 xOffset, Sint32 zOffset, Sint32 action)
+// pixels away at speed 0.8 and acceleration 0.4, through the launch script, which ends by
+// turning it to facing (fdActorStepAngle).
+void fdActorLaunchFromLeader(Sint32 actorId, Sint32 xOffset, Sint32 zOffset, Sint32 facing)
 {
     ACTOR *actor = fdActorLookup(actorId);
 
@@ -256,7 +256,7 @@ void fdActorLaunchFromLeader(Sint32 actorId, Sint32 xOffset, Sint32 zOffset, Sin
         fdActorSelectAnimationStub(actor, ANIM_WALK);
         fdActorSetDestinationOffsetById(actorId, xOffset, zOffset);
         fdActorStartScriptStub(actor, ActorLaunchScript);
-        actor->timer = action;
+        actor->faceAngle = facing;
     }
 }
 
@@ -787,7 +787,7 @@ void fdActorWatchAndStartScript(Uint32 actorId, Sint32 targetId, const void *scr
         follower->watchedActor = (FIELD_OBJECT *)target;
         if (!(targetId & ACTOR_WATCH_KEEP_MOTION))
         {
-            follower->timer          = FOLLOW_DISTANCE;
+            follower->followDistance = FOLLOW_DISTANCE;
             follower->acceleration   = target->acceleration * 2;
             follower->speedLimit     = target->speedLimit;
             follower->collisionFlags = 0;

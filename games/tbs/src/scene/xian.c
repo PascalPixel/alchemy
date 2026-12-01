@@ -219,14 +219,14 @@ static void scXianSpawnTrainingParticles(void)
 // and no more than a sixteenth of a turn off her heading, or whenever `alwaysStop` is set, and sets
 // her walking on otherwise. Returns whether she is stopped.
 //
-// `paused` holds her still, and `scriptParameter` is 1 while this function holds her; paused with
-// `scriptParameter` 0, she stays put whatever the leader does.
+// `paused` holds her still, and `timer` is 1 while this function holds her; paused with
+// `timer` 0, she stays put whatever the leader does.
 static Sint32
 scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit, Sint32 alwaysStop)
 {
     Sint32 stopped = 0;
 
-    if (actor->paused == 1 && actor->scriptParameter == 0)
+    if (actor->paused == 1 && actor->timer == 0)
     {
         fdActorSelectAnimation(actor, ANIM_STAND);
         return 1;
@@ -245,21 +245,21 @@ scXianStopCarrierBeforeLeader(ACTOR *actor, ACTOR *target, Sint32 distanceLimit,
         {
             actor->paused = 1;
             fdActorSelectAnimation(actor, ANIM_STAND);
-            stopped                = 1;
-            actor->scriptParameter = stopped;
+            stopped      = 1;
+            actor->timer = stopped;
         }
         else
         {
             actor->paused = 0;
             fdActorSelectAnimation(actor, ANIM_WALK);
-            actor->scriptParameter = 0;
+            actor->timer = 0;
         }
     }
     else
     {
         actor->paused = 0;
         fdActorSelectAnimation(actor, ANIM_WALK);
-        actor->scriptParameter = 0;
+        actor->timer = 0;
     }
 
     return stopped;
@@ -381,8 +381,8 @@ static void scXianTalkToWaterCarrier(void)
             FieldStateWork->msg++;
             // "Do not speak to me. I might spill my water."
             fdScriptShowMessage(ACTOR_WOMAN_CARRYING_WATER, 0);
-            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->scriptParameter = 0;
-            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->facing          = savedFacing;
+            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->timer  = 0;
+            fdActorGet(ACTOR_WOMAN_CARRYING_WATER)->facing = savedFacing;
         }
         else
         {

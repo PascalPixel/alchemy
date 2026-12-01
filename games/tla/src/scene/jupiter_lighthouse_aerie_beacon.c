@@ -137,12 +137,12 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 #include "shared/actor_stop_where_it_stands.c"
 
-// Turns a particle round the column of light's bottom (ACTOR_BEAM_BOTTOM) by its timer, a
+// Turns a particle round the column of light's bottom (ACTOR_BEAM_BOTTOM) by its circleAngle, a
 // thirty-second of a turn a tick, as far across as its speed and two pixels deep.
 void scJupiterLighthouseCircleBeacon(ACTOR *self)
 {
     ACTOR *center = fdActorGet(ACTOR_BEAM_BOTTOM);
-    Uint16 angle  = self->timer;
+    Uint16 angle  = self->circleAngle;
     FIXED  sine;
     FIXED  x;
     FIXED  z;
@@ -163,7 +163,7 @@ void scJupiterLighthouseCircleBeacon(ACTOR *self)
 void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
 {
     ACTOR *center  = fdActorGet(ACTOR_BEACON_ORB);
-    Uint16 angle   = self->timer;
+    Uint16 angle   = self->circleAngle;
     FIXED  cosine  = syCos(angle);
     Sint32 radius  = self->speedLimit + self->sceneCount;
     self->x.fixed  = center->x.fixed + cosine * (radius + 6);
@@ -336,7 +336,7 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
             scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
             effect->motionFlags = 0;
             angle               = syRandom() & 0xffff000;
-            effect->timer       = angle;
+            effect->circleAngle = angle;
             effect->userValue   = 0;
             {
                 Uint32 depth       = syRandom() >> 13;
@@ -422,7 +422,7 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
         scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
         effect->motionFlags = 0;
         angle               = syRandom() & 0xffff000;
-        effect->timer       = angle;
+        effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = scJupiterLighthouseCircleBeacon;
         effect->speedLimit  = sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;

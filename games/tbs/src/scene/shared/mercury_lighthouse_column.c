@@ -18,7 +18,7 @@
 static Bool scMercuryLighthouseRiseSpark(ACTOR *effect)
 {
     ACTOR *anchor = (ACTOR *)effect->watchedActor;
-    Sint16 step   = ++effect->scriptParameter;
+    Sint16 step   = ++effect->timer;
     FIXED  scale;
 
     if (step >= SPARK_RISE_TICKS)
@@ -41,7 +41,7 @@ static Bool scMercuryLighthouseGrowLight(ACTOR *actor)
 {
     Sint16 tick;
 
-    tick = ++actor->scriptParameter;
+    tick = ++actor->timer;
     if (tick > 16)
     {
         return FALSE;
@@ -57,7 +57,7 @@ static Bool scMercuryLighthouseSwellLightOut(ACTOR *actor)
 {
     Sint16 tick;
 
-    tick = ++actor->scriptParameter;
+    tick = ++actor->timer;
     if (tick > 16)
     {
         return FALSE;
@@ -143,9 +143,9 @@ static void scMercuryLighthouseSpawnSparkPair(void)
         spark->groundHeight = leader->groundHeight;
         sprite              = spark->sprite;
         fdActorStartScript(spark, MercuryLighthouseSparkScript);
-        spark->motionFlags     = 0;
-        spark->scriptParameter = 0;
-        spark->watchedActor    = (ACTOR_OR_EFFECT *)leader;
+        spark->motionFlags  = 0;
+        spark->timer        = 0;
+        spark->watchedActor = (ACTOR_OR_EFFECT *)leader;
         if (sprite != NULL)
         {
             fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_FRONT_ARC);
@@ -160,10 +160,10 @@ static void scMercuryLighthouseSpawnSparkPair(void)
         spark->groundHeight = leader->groundHeight;
         sprite              = spark->sprite;
         fdActorStartScript(spark, MercuryLighthouseSparkScript);
-        spark->motionFlags     = 0;
-        spark->scriptParameter = 0;
-        spark->watchedActor    = (ACTOR_OR_EFFECT *)leader;
-        spark->priorityFlags   = ACTOR_PRIORITY_UNDERFOOT;
+        spark->motionFlags   = 0;
+        spark->timer         = 0;
+        spark->watchedActor  = (ACTOR_OR_EFFECT *)leader;
+        spark->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
         if (sprite != NULL)
         {
             fdSpriteStartAnimation(sprite, GOLDEN_RINGS_ANIMATION_BACK_ARC);
@@ -252,7 +252,7 @@ void scMercuryLighthouseLoseLights(void)
     column = state->column;
     if (column != NULL)
     {
-        column->scriptParameter = 0;
+        column->timer = 0;
         fdActorStartScript(column, MercuryLighthouseLightOutScript);
         fdActorSelectAnimation(column, GOLDEN_RINGS_ANIMATION_LIGHT_OUT);
         state->column = NULL;
@@ -311,7 +311,7 @@ void scMercuryLighthouseHopAcrossPool(void)
     light = state->poolLight;
     if (light != NULL)
     {
-        light->scriptParameter = 0;
+        light->timer = 0;
         fdActorStartScript(light, MercuryLighthouseLightOutScript);
         fdActorSelectAnimation(light, GOLDEN_RINGS_ANIMATION_LIGHT_OUT);
         state->poolLight = NULL;
@@ -326,11 +326,11 @@ void scMercuryLighthouseHopAcrossPool(void)
             sprite              = light->sprite;
             light->groundHeight = column->groundHeight;
             fdActorStartScript(light, MercuryLighthouseGrowLightScript);
-            light->motionFlags     = 0;
-            light->scriptParameter = 0;
-            light->priorityFlags   = ACTOR_PRIORITY_UNDERFOOT;
-            light->speedLimit      = toFIXED(4);
-            light->acceleration    = toFIXED(2);
+            light->motionFlags   = 0;
+            light->timer         = 0;
+            light->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
+            light->speedLimit    = toFIXED(4);
+            light->acceleration  = toFIXED(2);
             scFieldActorSetMoveTargetFX(light, pos[0].fixed, pos[1].fixed, pos[2].fixed);
             if (sprite != NULL)
             {

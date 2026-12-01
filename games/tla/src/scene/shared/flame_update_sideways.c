@@ -18,7 +18,7 @@ void scFlameUpdateSideways(ACTOR *actor)
     actor->sceneWord                        = dz - dz / 16;
     actor->scaleX                          += actor->speedLimit;
     actor->scaleY                          += actor->acceleration;
-    ((FIELD_SPR *)actor->sprite)->rotation += actor->timer;
+    ((FIELD_SPR *)actor->sprite)->rotation += actor->spin;
     if (other->y.fixed == other->groundHeight && fdActorIsTouching(actor, other)
         && MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WALK)
     {

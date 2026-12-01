@@ -2301,8 +2301,8 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
         spark = scFieldActorCreate(
             SPRITE_PARTICLE, learner->x.fixed, learner->y.fixed, learner->z.fixed);
         fdScriptPlaySound(SE_SPARKS);
-        spark->timer        = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->userValue    = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
+        spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
+        spark->circleTurn   = (((i & 1) << 1) - 1) << ((syRandom() & 3) + 9);
         noMotion            = 0;
         spark->motionFlags  = noMotion;
         spark->sceneWord    = toFIXED(122);
@@ -2313,7 +2313,7 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, OBJ_MODE_SEMI_TRANSPARENT);
-        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, &spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->circleAngle, &spark->x.fixed);
         fdActorStartScript(spark, MagmaRockInsideCirclingSparkScript);
         if (i == 3)
         {
@@ -2334,8 +2334,8 @@ void          scMagmaRockInsideLearnBlaze(Sint32 tabletId, Sint32 learnerId)
                                    learner->x.fixed,
                                    learner->y.fixed + i * toFIXED(1) - toFIXED(8),
                                    learner->z.fixed);
-        riser->timer             = syRandom();
-        riser->userValue         = TRIG_TURN / 32;
+        riser->circleAngle       = syRandom();
+        riser->circleTurn        = TRIG_TURN / 32;
         ((ORBIT *)riser)->phase  = i;
         ((ORBIT *)riser)->growth = 1;
         riser->bounce            = riser->x.fixed;

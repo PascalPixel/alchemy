@@ -192,11 +192,96 @@ typedef struct ACTOR
     {
         struct
         {
-            // The parameter its actor script reads (a follow distance or an angle to face), the
-            // player's ticks to its next footprint, or scene scratch.
-            Sint16 scriptParameter;
-            // The side of the player's next footprint (2 after a stop), or scene scratch.
-            Sint16 footprintSide;
+            // A tick count its update or script keeps (SW_TIMER).
+            Sint16 timer;
+            // A value a script or scene keeps for itself (SW_USER_VALUE).
+            Sint16 userValue;
+        };
+
+        // What an actor script steers by: the angle fdActorStepAngle turns it to, in 1/65536 turns,
+        // or the distance in pixels it keeps behind the actor it follows.
+        struct
+        {
+            Sint16 faceAngle;
+        };
+
+        struct
+        {
+            Sint16 followDistance;
+        };
+
+        // An emote bubble or attached effect riding an actor (fdEffectCopyWatchedActorPos): the id
+        // of the actor it rides.
+        struct
+        {
+            Sint16 unusedBeforeHostActorId;
+            Sint16 hostActorId;
+        };
+
+        // The player's footprints, and the splashes that take their place in shallow water.
+        struct
+        {
+            Sint16 footprintTicks; // ticks until the next footprint or splash may be left
+            Sint16 footprintSide;  // the foot that leaves the next one, FOOTPRINT_BOTH_FEET after a
+                                   // stop
+        };
+
+        // A child running after another (Tolbi's children: KID_CHASES_YOUNGER, KID_TALKING).
+        struct
+        {
+            Sint16 runningChildFlags;
+        };
+
+        // Something circling a centre (a spark round an Adept, an orb, a flame round a beacon): its
+        // angle round it and, where it turns by its own speed, its turn each tick, in 1/65536
+        // turns.
+        struct
+        {
+            Sint16 circleAngle;
+            Sint16 circleTurn;
+        };
+
+        // A child round Vault's well: VILLAGER_IS_BOY, VILLAGER_TALKED_TO.
+        struct
+        {
+            Sint16 villagerFlags;
+        };
+
+        // A suspect in the inn's rooms (Log Rooms A): the spot he stands at, by the party's or his
+        // own numbering (LEADER_SPOT_, THIEF_SPOT_, LEADER_ROUTE_, THIEF_ROUTE_).
+        struct
+        {
+            Sint16 routeSpot;
+        };
+
+        // A balance platform: its weight, which sets its height (BalancePlatformHeights).
+        struct
+        {
+            Sint16 balanceWeight;
+        };
+
+        // A stone or pillar set on a balance: the platform or stone it rests on, which it rides.
+        struct
+        {
+            Sint16 restsOnActorId;
+        };
+
+        // An actor that keeps turned toward another (scSanctumKeepFacingActor).
+        struct
+        {
+            Sint16 faceActorId;
+        };
+
+        // A Colosso warrior at his finish: the prize he raises.
+        struct
+        {
+            Sint16 prizeActorId;
+        };
+
+        // An actor Venus Lighthouse draws in a colour again after a battle: VENUS_COLOR_MARK.
+        struct
+        {
+            Sint16 colorMark;
         };
 
         // Where SC_WANDER_HOME wanders around, in pixels: where it was created or placed.
@@ -213,10 +298,11 @@ typedef struct ACTOR
             Sint16 arcTicks; // ticks since the arcs started
         };
 
-        // A Venus Djinni's falling motes (fdEffectUpdateDescendingOrbitActor).
+        // A particle on a spiral that shrinks as its ticks run out: a Venus Djinni's falling motes
+        // (fdEffectUpdateDescendingOrbitActor), Frost's and Ply's particles.
         struct
         {
-            Uint16 orbitTicks; // ticks left of the spiral, 100 at the start
+            Uint16 orbitTicks; // ticks left of the spiral
             Sint16 orbitAngle; // its start on the circle, 1/65536 turns
         };
 
@@ -248,7 +334,7 @@ STATIC_ASSERT(sizeof(ACTOR) == 112);
 STATIC_ASSERT(offsetof(ACTOR, arrivalAxis) == 86);
 STATIC_ASSERT(offsetof(ACTOR, conditionResult) == 87);
 STATIC_ASSERT(offsetof(ACTOR, snapToTarget) == 88);
-STATIC_ASSERT(offsetof(ACTOR, footprintSide) == 102);
+STATIC_ASSERT(offsetof(ACTOR, userValue) == 102);
 STATIC_ASSERT(offsetof(ACTOR, facing) == 6);
 STATIC_ASSERT(offsetof(ACTOR, x) == 8);
 STATIC_ASSERT(offsetof(ACTOR, z) == 16);

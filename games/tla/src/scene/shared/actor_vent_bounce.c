@@ -21,7 +21,7 @@ Bool VentIsTouching(ACTOR *a, ACTOR *b)
 // drift in z when it reaches the leader, or one of the actors the vent state lists, standing on the
 // ground. scVentPuff keeps the puff's motion in fields it borrows for the purpose: bounce is its x
 // velocity, gravity its y velocity and sceneWord its z velocity, all 16.16 pixels a tick;
-// speedLimit and acceleration are what its x and y scale grow by each tick, and timer its spin.
+// speedLimit and acceleration are what its x and y scale grow by each tick, and spin turns it.
 void scVentBounce(ACTOR *actor)
 {
     VENT_WORK *state     = VENT_STATE;
@@ -40,7 +40,7 @@ void scVentBounce(ACTOR *actor)
     actor->scaleX    += actor->speedLimit;
     sprite            = actor->sprite;
     actor->scaleY    += actor->acceleration;
-    sprite->rotation += actor->timer;
+    sprite->rotation += actor->spin;
     // Reaching an actor stops the drift, and a quarter of it lifts the puff instead.
     if (other->y.fixed == other->groundHeight && VentIsTouching(actor, other))
     {

@@ -203,8 +203,8 @@ again:
         }
         result = 0;
     }
-    leader->timer     = 8;
-    leader->userValue = 0;
+    leader->footprintTicks = 8;
+    leader->footprintSide  = 0;
     return result;
 }
 
@@ -300,8 +300,8 @@ Sint32 fdClimbDown(void)
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
         leader->steeringFlags             = ACTOR_FACES_MOTION;
         leader->facing                    = TRIG_TURN * 3 / 4;
-        leader->timer                     = 0;
-        leader->userValue                 = 0;
+        leader->footprintTicks            = 0;
+        leader->footprintSide             = 0;
     }
     fdScriptEnd();
     return 0;
@@ -409,8 +409,8 @@ Sint32 fdClimbUp(void)
         fdScriptWait(4);
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
         leader->steeringFlags             = ACTOR_FACES_MOTION;
-        leader->timer                     = 0;
-        leader->userValue                 = 0;
+        leader->footprintTicks            = 0;
+        leader->footprintSide             = 0;
     }
     fdScriptEnd();
     return 0;
@@ -485,9 +485,9 @@ Bool fdLeaderStepOntoRope(void)
     fdActorSelectAnimationStub(leader, ANIM_WALK);
     fdActorSetMoveTargetStub(leader, node->x, node->y, node->z);
     fdActorWaitForMoveStub(leader);
-    leader->timer                     = leader->motionFlags;
+    leader->ropeSavedMotionFlags      = leader->motionFlags;
     flags                             = &leader->priorityFlags;
-    leader->userValue                 = sprite->flags;
+    leader->ropeSavedSpriteFlags      = sprite->flags;
     leader->savedSpritePriority       = sprite->image.priority;
     leader->priorityFlags             = *flags & ~ACTOR_PRIORITY_AUTOMATIC;
     sprite->flags                     = 0;
@@ -521,9 +521,9 @@ Bool fdLeaderStepOffRope(void)
         return FALSE;
     leader->facing         = angle;
     leader->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
-    leader->motionFlags    = leader->timer;
+    leader->motionFlags    = leader->ropeSavedMotionFlags;
     leader->scaleX         = toFIXED(1);
-    sprite->flags          = leader->userValue;
+    sprite->flags          = leader->ropeSavedSpriteFlags;
     sprite->rotation       = 0;
     sySoundPlayStub(SE_JUMP);
     leader->speedLimit   = toFIXED(2);
@@ -600,14 +600,14 @@ Bool fdLeaderStepOntoTightrope(void)
     fdActorSelectAnimationStub(leader, ANIM_WALK);
     fdActorSetMoveTargetStub(leader, node->x, node->y, node->z);
     fdActorWaitForMoveStub(leader);
-    leader->timer               = leader->motionFlags;
-    leader->userValue           = sprite->flags;
-    leader->savedSpritePriority = sprite->image.priority;
-    flags                       = &leader->priorityFlags;
-    leader->priorityFlags       = *flags & ~ACTOR_PRIORITY_AUTOMATIC;
-    sprite->flags               = 0;
-    sprite->image.priority      = 1;
-    state->movementMode         = LEADER_MOVEMENT_TIGHTROPE;
+    leader->ropeSavedMotionFlags = leader->motionFlags;
+    leader->ropeSavedSpriteFlags = sprite->flags;
+    leader->savedSpritePriority  = sprite->image.priority;
+    flags                        = &leader->priorityFlags;
+    leader->priorityFlags        = *flags & ~ACTOR_PRIORITY_AUTOMATIC;
+    sprite->flags                = 0;
+    sprite->image.priority       = 1;
+    state->movementMode          = LEADER_MOVEMENT_TIGHTROPE;
     return TRUE;
 }
 
@@ -636,8 +636,8 @@ Bool fdLeaderStepOffTightrope(void)
         return FALSE;
     leader->facing         = angle;
     leader->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
-    leader->motionFlags    = leader->timer;
-    sprite->flags          = leader->userValue;
+    leader->motionFlags    = leader->ropeSavedMotionFlags;
+    sprite->flags          = leader->ropeSavedSpriteFlags;
     sprite->rotation       = 0;
     sySoundPlayStub(SE_JUMP);
     leader->acceleration = toFIXED(1);

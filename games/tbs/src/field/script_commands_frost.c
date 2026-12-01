@@ -26,7 +26,7 @@ void fdEffectUpdateOrbitingParticleFade(ACTOR *particle)
     }
 }
 
-// Both winding directions share the countdown and position update. scriptParameter starts at
+// Both winding directions share the countdown and position update. timer starts at
 // FROST_SPIRAL_TICKS (fdPsynergyFrost).
 static inline void fdEffectUpdateSpiralParticle(ACTOR *actor, Sint32 clockwise)
 {
@@ -37,20 +37,20 @@ static inline void fdEffectUpdateSpiralParticle(ACTOR *actor, Sint32 clockwise)
 
     if (particle != NULL)
     {
-        // scriptParameter counts the spiral's ticks down; the radius shrinks with it.
-        decrementedTimer          = (Uint16)particle->scriptParameter - 1;
-        particle->scriptParameter = decrementedTimer;
-        remainingTicks            = decrementedTimer;
+        // timer counts the spiral's ticks down; the radius shrinks with it.
+        decrementedTimer     = (Uint16)particle->orbitTicks - 1;
+        particle->orbitTicks = decrementedTimer;
+        remainingTicks       = decrementedTimer;
         if (remainingTicks != 0)
         {
             pos.x = particle->targetX;
             pos.y = particle->targetY;
             pos.z = particle->targetZ;
-            syVectorAddPolarOffset(
-                remainingTicks * toFIXED(2),
-                clockwise ? particle->footprintSide - remainingTicks * (TRIG_TURN / 32)
-                          : particle->footprintSide + remainingTicks * (TRIG_TURN / 32),
-                (FIXED *)&pos);
+            syVectorAddPolarOffset(remainingTicks * toFIXED(2),
+                                   clockwise
+                                       ? particle->orbitAngle - remainingTicks * (TRIG_TURN / 32)
+                                       : particle->orbitAngle + remainingTicks * (TRIG_TURN / 32),
+                                   (FIXED *)&pos);
             particle->x.fixed = pos.x;
             particle->y.fixed = pos.y;
             particle->z.fixed = pos.z;
@@ -128,9 +128,9 @@ void fdPsynergyFrost(void)
             else
                 particle->update = fdEffectUpdateOrbitingParticleRight;
 
-            particle->facing          = syRandom();
-            particle->scriptParameter = FROST_SPIRAL_TICKS;
-            particle->footprintSide   = syRandom();
+            particle->facing     = syRandom();
+            particle->orbitTicks = FROST_SPIRAL_TICKS;
+            particle->orbitAngle = syRandom();
             fdActorSetSpriteColorModeStub(particle, SPRITE_COLOR_BLUE_TINT);
 
             SET_POSITION(&pos, effectState->x, effectState->y, effectState->z);

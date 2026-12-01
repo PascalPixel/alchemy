@@ -193,8 +193,8 @@ void scJupiterLighthouseRestartSpark(ACTOR *actor)
         scFieldVectorAddPolarOffsetFX((radius << 5) + toFIXED(8), angle, pos);
         SET_ACTOR_POSITION(actor, pos[0], pos[1], pos[2]);
     }
-    actor->userValue = actor->timer;
-    if (actor->timer == PARTICLE_SLOW_LIFETIME)
+    actor->moteTicksLeft = actor->moteLifetime;
+    if (actor->moteLifetime == PARTICLE_SLOW_LIFETIME)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_SLOW_SWELL);
     else
         fdActorSelectAnimation(actor, ANIM_PARTICLE_QUICK_SWELL);
@@ -221,9 +221,9 @@ void scJupiterLighthouseUpdateSpark(ACTOR *actor)
             actor->sceneByte--;
         return;
     }
-    if (actor->userValue == 0)
+    if (actor->moteTicksLeft == 0)
         scJupiterLighthouseRestartSpark(actor);
-    actor->userValue--;
+    actor->moteTicksLeft--;
     actor->x.fixed +=
         syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed) + FIXEDtoINT_TWICE(actor->y.fixed))
               * (TRIG_TURN / 256))
@@ -253,13 +253,13 @@ void scJupiterLighthouseSpawnSparks(void)
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
         if (i & 1)
         {
-            actor->timer     = PARTICLE_SLOW_LIFETIME;
-            actor->userValue = 0;
+            actor->moteLifetime  = PARTICLE_SLOW_LIFETIME;
+            actor->moteTicksLeft = 0;
         }
         else
         {
-            actor->timer     = PARTICLE_QUICK_LIFETIME;
-            actor->userValue = 0;
+            actor->moteLifetime  = PARTICLE_QUICK_LIFETIME;
+            actor->moteTicksLeft = 0;
         }
     }
 }

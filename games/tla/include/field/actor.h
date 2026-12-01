@@ -355,13 +355,181 @@ typedef struct ACTOR
     {
         struct
         {
-            // The parameter its actor script reads (a follow distance or an angle to face).
+            // A tick count its update or script keeps (SW_TIMER).
             Sint16 timer;
-            // The side of the player's next footprint, or scene scratch.
+            // A value a script or scene keeps for itself (SW_USER_VALUE).
             Sint16 userValue;
         };
 
-        // Where SC_WANDER_HOME wanders around, in pixels: where it was created or placed.
+        // A runner of Yallam's song game (scYallamRunSongPath): how far along its path it is,
+        // and the song leader's command to every runner, SONG_GAME_GO to SONG_GAME_HALT_AND_STAND.
+        struct
+        {
+            Sint16 songStep;
+            Sint16 songCommand;
+        };
+
+        // A child running round Yallam's big tree (scYallamUpdateRunningChild).
+        struct
+        {
+            Sint16 runningChildFlags; // CHILD_CHASES_GAME_CHILD, CHILD_TALKING
+        };
+
+        // A mote of light drifting up through a room (scAirsRockInsideDriftMote): its lifetime,
+        // PARTICLE_SLOW_LIFETIME or PARTICLE_QUICK_LIFETIME ticks, and the ticks left of this
+        // drift.
+        struct
+        {
+            Sint16 moteLifetime;
+            Sint16 moteTicksLeft;
+        };
+
+        // The game flag it stands for: a stake Pound drives in, a switch or a cone that sets or
+        // reads it.
+        struct
+        {
+            Sint16 flag;
+        };
+
+        // An actor on the glow list (scLightSpritesAdd): the picture its glow shows.
+        struct
+        {
+            Sint16 lightFrame;
+        };
+
+        // Something circling a centre (a spark round an Adept, an orb, a flame round a beacon): its
+        // angle round it and, where it turns by its own speed, its turn each tick, in 1/65536
+        // turns.
+        struct
+        {
+            Sint16 circleAngle;
+            Sint16 circleTurn;
+        };
+
+        // A fireball flying between a pair of Magma Rock's statues (scMagmaRockMoveFireball): the
+        // first statue's actor of its pair, rollSide picking the one it flies toward.
+        struct
+        {
+            Sint16 unusedBeforeFireballPair;
+            Sint16 fireballPairFirst;
+        };
+
+        // A field effect's spin, added to its sprite's rotation each tick in 1/65536 turns, as
+        // FIELD_EFFECT.spin is.
+        struct
+        {
+            Sint16 spin;
+        };
+
+        // A puff of smoke (scSmokeDrift): how fast it drifts sideways, in 1/256 pixels a tick.
+        struct
+        {
+            Sint16 smokeDrift;
+        };
+
+        // A Moai shaking or rocking (scAquaRockShakeMoai): where it is in the shake, in 1/65536
+        // turns, and how far the shake tips it.
+        struct
+        {
+            Sint16 shakeAngle;
+            Sint16 shakeAmount;
+        };
+
+        // A flame that turns about now and then (scKibomboFlickerFlame): ticks until it next turns,
+        // and 1 while it faces west.
+        struct
+        {
+            Sint16 flickerTicks;
+            Sint16 flickerFlipped;
+        };
+
+        // A figure that shows an emote now and then (scKandoreanTempleMeditate): ticks until the
+        // next, and the actor it shows over.
+        struct
+        {
+            Sint16 emoteTicks;
+            Sint16 emoteActorId;
+        };
+
+        // A light circling up a beam of Jupiter Lighthouse (scJupiterLighthouseCircleTheBeam): its
+        // angle round the beam, in 1/65536 turns, and the steps it has climbed, three pixels each.
+        struct
+        {
+            Sint16 beamAngle;
+            Sint16 beamClimb;
+        };
+
+        // The player as sand (fdActorMoveAsSand).
+        struct
+        {
+            Sint16 sandMoving;   // 1 while it moves to the target set onto a ledge or down a face
+            Sint16 sandClimbing; // 1 while it clings to a climbable face
+        };
+
+        // The leader's motion and sprite flags, kept while it crosses a rope or tightrope.
+        struct
+        {
+            Sint16 ropeSavedMotionFlags;
+            Sint16 ropeSavedSpriteFlags;
+        };
+
+        // What an actor script steers by: the angle fdActorStepAngle turns it to, in 1/65536 turns,
+        // or the distance in pixels it keeps behind the actor it follows.
+        struct
+        {
+            Sint16 faceAngle;
+        };
+
+        struct
+        {
+            Sint16 followDistance;
+        };
+
+        // The caster's facing, kept while Cyclone spins it (fdActorUpdateSpin).
+        struct
+        {
+            Sint16 savedFacing;
+        };
+
+        // An emote bubble or attached effect riding an actor (fdEffectCopyWatchedActorPos): the id
+        // of the actor it rides.
+        struct
+        {
+            Sint16 unusedBeforeHostActorId;
+            Sint16 hostActorId;
+        };
+
+        // An actor carrying another to launch (scActorAttach): the way it launches it, in 1/65536
+        // turns.
+        struct
+        {
+            Sint16 unusedBeforeLaunchFacing;
+            Sint16 launchFacing;
+        };
+
+        // A pillar sliding across Tundaria Tower's floor: the metatile it started from, its column
+        // over its row's byte (START_METATILE_ROW_MASK).
+        struct
+        {
+            Sint16 startMetatile;
+        };
+
+        // A child at chase in Prox (CHASE_QUARRY): the child it runs after.
+        struct
+        {
+            Sint16 chaseQuarry;
+        };
+
+        // The player's footprints, and the splashes that take their place in shallow water.
+        struct
+        {
+            Sint16 footprintTicks; // ticks until the next footprint or splash may be left
+            Sint16 footprintSide;  // the foot that leaves the next one, FOOTPRINT_BOTH_FEET after a
+                                   // stop
+        };
+
+        // Where it was created or placed, in pixels: what SC_WANDER_HOME wanders around, and the
+        // spot a scene measures from or puts it back on.
         struct
         {
             Sint16 homeX;
@@ -375,10 +543,11 @@ typedef struct ACTOR
             Sint16 arcTicks; // ticks since the arcs started
         };
 
-        // A Venus Djinni's falling motes (fdEffectUpdateDescendingOrbitActor).
+        // A particle on a spiral that shrinks as its ticks run out: a Venus Djinni's falling motes
+        // (fdEffectUpdateDescendingOrbitActor), Frost's and Ply's particles.
         struct
         {
-            Uint16 orbitTicks; // ticks left of the spiral, 100 at the start
+            Uint16 orbitTicks; // ticks left of the spiral
             Sint16 orbitAngle; // its start on the circle, 1/65536 turns
         };
 

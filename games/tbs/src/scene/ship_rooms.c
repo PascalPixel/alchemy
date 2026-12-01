@@ -355,7 +355,7 @@ typedef enum SHIP_ROOMS_METATILE_BEHAVIOR
 } SHIP_ROOMS_METATILE_BEHAVIOR;
 
 // Kaja's pacing in the captain's quarters off the island (scShipRoomsPaceCaptainsQuarters), one
-// step to each value of his footprintSide. He looks about where he stands, then walks
+// step to each value of his userValue. He looks about where he stands, then walks
 // south-southwest and back.
 typedef enum KAJA_PACE_STEP
 {
@@ -461,16 +461,16 @@ static Sint32 scShipRoomsResetActor(ACTOR *actor)
 }
 
 // Floats the actor up and down between the floor and 8 pixels up, by a random half pixel to a pixel
-// each tick. The actor's footprintSide says which way it is going, 1 down and 0 up. It runs every
+// each tick. The actor's userValue says which way it is going, 1 down and 0 up. It runs every
 // tick for as long as its script does.
 static Sint32 scShipRoomsFloat(ACTOR *actor)
 {
-    if (actor->footprintSide != 0)
+    if (actor->userValue != 0)
     {
         actor->y.fixed -= syRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
         if (actor->y.fixed < 0)
         {
-            actor->footprintSide = 0;
+            actor->userValue = 0;
         }
     }
     else
@@ -478,7 +478,7 @@ static Sint32 scShipRoomsFloat(ACTOR *actor)
         actor->y.fixed += syRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
         if (actor->y.fixed > toFIXED(8))
         {
-            actor->footprintSide = 1;
+            actor->userValue = 1;
         }
     }
     return 1;
@@ -507,7 +507,7 @@ static void scShipRoomsWaitThenAdvance(ACTOR *actor)
 {
     if (++actor->sceneCount > KAJA_PACE_PAUSE_TICKS)
     {
-        actor->footprintSide += 1;
+        actor->userValue += 1;
     }
 }
 
@@ -539,23 +539,23 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
     ACTOR *captain;
 
     captain = fdActorGet(ACTOR_QUARTERS_CAPTAIN);
-    switch (actor->footprintSide)
+    switch (actor->userValue)
     {
         case KAJA_PACE_FACE_NORTH_NORTHWEST:
             actor->facing = FACING_NORTH_NORTHWEST;
-            actor->footprintSide++;
+            actor->userValue++;
             actor->sceneCount = 0;
             break;
         case KAJA_PACE_FACE_EAST:
             actor->facing = FACING_EAST;
-            actor->footprintSide++;
+            actor->userValue++;
             actor->sceneCount = 0;
             break;
         case KAJA_PACE_WALK_SOUTH:
             fdActorSelectAnimation(actor, ANIM_WALK);
             scFieldActorSetMoveTarget(actor, 468, 32, 632);
             actor->sceneWord = 60;
-            actor->footprintSide++;
+            actor->userValue++;
             break;
         case KAJA_PACE_ARRIVE_SOUTH:
             if (scShipRoomsHasArrived(actor) != 0)
@@ -566,7 +566,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
                 {
                     actor->sceneByte = KAJA_BEAT_LOOK;
                 }
-                actor->footprintSide++;
+                actor->userValue++;
             }
             break;
         case KAJA_PACE_NOD:
@@ -575,14 +575,14 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
                 fdActorSelectAnimation(actor, ANIM_NOD);
                 actor->sceneByte = KAJA_BEAT_NOD;
             }
-            actor->footprintSide++;
+            actor->userValue++;
             actor->sceneCount = 0;
             break;
         case KAJA_PACE_WALK_BACK:
             fdActorSelectAnimation(actor, ANIM_WALK);
             scFieldActorSetMoveTarget(actor, 480, 32, 600);
             actor->sceneWord = 60;
-            actor->footprintSide++;
+            actor->userValue++;
             if (captain->paused == 0)
             {
                 actor->sceneByte = KAJA_BEAT_FACE_EAST;
@@ -593,7 +593,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
             {
                 fdActorSelectAnimation(actor, ANIM_STAND);
                 actor->sceneCount = 0;
-                actor->footprintSide++;
+                actor->userValue++;
             }
             break;
         case KAJA_PACE_FIRST_PAUSE:
@@ -601,7 +601,7 @@ static void scShipRoomsPaceCaptainsQuarters(ACTOR *actor)
         case KAJA_PACE_THIRD_PAUSE:
         case KAJA_PACE_FOURTH_PAUSE:
         case KAJA_PACE_LAST_PAUSE  : scShipRoomsWaitThenAdvance(actor); break;
-        case KAJA_PACE_REPEAT      : actor->footprintSide = KAJA_PACE_FACE_NORTH_NORTHWEST; break;
+        case KAJA_PACE_REPEAT      : actor->userValue = KAJA_PACE_FACE_NORTH_NORTHWEST; break;
     }
 }
 
@@ -2804,7 +2804,7 @@ static void scShipRoomsSetUpCaptainsQuarters(void)
         scShipRoomsPlaceActor(ACTOR_QUARTERS_CAPTAIN, 456, 652, FACING_EAST);
         scShipRoomsPlaceActor(ACTOR_QUARTERS_KAJA, 480, 600, FACING_NORTH_NORTHWEST);
         fdActorSetSpeed(ACTOR_QUARTERS_KAJA, 0.8);
-        actor->footprintSide   = KAJA_PACE_FACE_NORTH_NORTHWEST;
+        actor->userValue       = KAJA_PACE_FACE_NORTH_NORTHWEST;
         actor->sceneByte       = KAJA_BEAT_NONE;
         actor->collisionFlags |= ACTOR_BLOCKED_BY_SOLID;
         actor->update          = scShipRoomsPaceCaptainsQuarters;

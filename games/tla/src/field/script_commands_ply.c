@@ -21,8 +21,8 @@ void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
 
     if (particle != NULL)
     {
-        decrementedTimer = (Uint16)particle->timer - 1;
-        particle->timer  = decrementedTimer;
+        decrementedTimer = (Uint16)particle->orbitTicks - 1;
+        particle->orbitTicks  = decrementedTimer;
         remainingTicks   = decrementedTimer;
         if (remainingTicks != 0)
         {
@@ -31,7 +31,7 @@ void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
             pos.y = effectState->y + toFIXED(10);
             pos.z = effectState->z;
             syVectorAddPolarOffset(toFIXED(remainingTicks),
-                                   particle->userValue + remainingTicks * (TRIG_TURN / 32),
+                                   particle->orbitAngle + remainingTicks * (TRIG_TURN / 32),
                                    &pos);
             particle->x.fixed = pos.x;
             particle->y.fixed = pos.y;
@@ -123,8 +123,8 @@ void fdPsynergyPly(void)
             actor->scaleY      = toFIXED(7) / 10;
             actor->scaleX      = toFIXED(7) / 10;
             actor->update      = (OBJECT_UPDATE)fdEffectUpdateShrinkingOrbitActor;
-            actor->timer       = 120;
-            actor->userValue   = i * (TRIG_TURN / 8);
+            actor->orbitTicks       = 120;
+            actor->orbitAngle   = i * (TRIG_TURN / 8);
             actor->motionFlags = ACTOR_FLOATS;
             last               = fdSpriteShareVRAMCacheEntry(actor->sprite, last);
         }

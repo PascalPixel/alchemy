@@ -136,8 +136,8 @@ record_step:
         actor->velocityZ = 0;
         if ((collision & PLAYER_STEP_BLOCKED) != 0)
             fdTurnToward(actor, angle);
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -147,8 +147,8 @@ record_step:
         actor->velocityX = collision;
         actor->velocityZ = collision;
         syVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
     }
 
     camera          = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
@@ -176,7 +176,7 @@ record_step:
             playerSprite->secondLayer->priority = SPRITE_LAYER_NOT_DRAWN;
             playerSprite->flags                 = SPRITE_FLAG_SHADOW;
         }
-        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->timer == 0
+        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->footprintTicks == 0
             && collision == 0)
         {
             ripple =
@@ -194,7 +194,7 @@ record_step:
                     rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                     rippleSprite->priority   = 2;
                 }
-                actor->timer = SPLASH_RING_INTERVAL;
+                actor->footprintTicks = SPLASH_RING_INTERVAL;
             }
         }
     }
@@ -458,8 +458,8 @@ record_step:
                 difference = -SHIP_TURN_STEP;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -471,8 +471,8 @@ record_step:
         actor->velocityX = collision;
         actor->velocityZ = collision;
         syVectorAddPolarOffset(speed, (Uint16)heading, (POS *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
         difference            = (Sint16)((Uint16)angle - actor->facing);
         if (difference > FIELD_BLOCKED_TURN_MAX)
@@ -615,8 +615,8 @@ record_step:
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -627,8 +627,8 @@ record_step:
         actor->velocityZ = collision;
         direction        = angle;
         syVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
         difference            = (Sint16)(direction - actor->facing);
         if (difference > FIELD_BLOCKED_TURN_MAX)
@@ -654,7 +654,7 @@ record_step:
     if (kind == ACTOR_SPRITE_ONE)
     {
         fdWorldMapGetCollision((WORLD_POS *)&actor->x.fixed);
-        if (actor->timer == 0 && collision == 0)
+        if (actor->footprintTicks == 0 && collision == 0)
         {
             ripple =
                 fdActorCreate(SPRITE_SPLASH_RING, actor->x.fixed, actor->y.fixed, actor->z.fixed);
@@ -671,7 +671,7 @@ record_step:
                     rippleSprite->objectMode = OBJ_MODE_NORMAL;
                     rippleSprite->priority   = 2;
                 }
-                actor->timer = SPLASH_RING_INTERVAL;
+                actor->footprintTicks = SPLASH_RING_INTERVAL;
             }
         }
     }
@@ -809,8 +809,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -821,8 +821,8 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
         actor->velocityZ = collision;
         direction        = angle;
         syVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
         difference            = (Sint16)(direction - actor->facing);
         if (difference > FIELD_BLOCKED_TURN_MAX)
@@ -852,7 +852,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     {
         if (actor->y.fixed < toFIXED(FLYING_SHIP_HIGH))
         {
-            if (actor->timer == 0 && collision == 0)
+            if (actor->footprintTicks == 0 && collision == 0)
             {
                 ripple = fdActorCreate(SPRITE_SPLASH_RING, actor->x.fixed, 0, actor->z.fixed);
                 if (ripple != 0)
@@ -868,7 +868,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
                         rippleSprite->objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                         rippleSprite->priority   = 2;
                     }
-                    actor->timer = SPLASH_RING_INTERVAL;
+                    actor->footprintTicks = SPLASH_RING_INTERVAL;
                 }
             }
         }

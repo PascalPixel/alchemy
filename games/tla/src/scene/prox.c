@@ -328,8 +328,8 @@ void               fdLeaderSlideOnIce(void);
 #define CHASE_LEADER_RANGE   32
 #define CHASE_STOP_RANGE     11
 
-// The child each child at chase runs after, kept in its timer.
-#define CHASE_QUARRY(actor)  ((actor)->timer)
+// The child each child at chase runs after, kept in its chaseQuarry.
+#define CHASE_QUARRY(actor)  ((actor)->chaseQuarry)
 
 enum
 {

@@ -1450,14 +1450,14 @@ Bool fdActorUpdateHoverControl(ACTOR *actor)
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
     }
 
     pressed = FALSE;

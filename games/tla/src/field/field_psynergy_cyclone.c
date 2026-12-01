@@ -217,11 +217,11 @@ void fdPsynergyCyclone(void)
     fdPsynergyFadeToCastColor();
     fdPsynergyGatherNearbyMetatiles();
     fdBattleEffectSetObjectUpdateMode(effect->caster, CASTER_LOOK_NORMAL);
-    caster->update = fdActorUpdateSpin;
-    caster->timer  = caster->facing;
+    caster->update      = fdActorUpdateSpin;
+    caster->savedFacing = caster->facing;
     // The whirl's colours: blue full, red and green rising from half to full.
-    palette        = (Uint16 *)&OBJ_PLTT_COLOR(CANVAS_PALETTE, 0);
-    blue           = RGB(0, 0, RGB_LEVEL_MAX);
+    palette             = (Uint16 *)&OBJ_PLTT_COLOR(CANVAS_PALETTE, 0);
+    blue                = RGB(0, 0, RGB_LEVEL_MAX);
     for (j = 0; j < PALETTE_COLORS; j++)
     {
         shade = j + (RGB_LEVEL_MAX + 1) / 2;
@@ -390,7 +390,7 @@ void fdPsynergyCyclone(void)
             sySynch(1);
         }
         caster->update = NULL;
-        caster->facing = caster->timer;
+        caster->facing = caster->savedFacing;
         tick           = 0;
         while (state->count != 0)
         {
@@ -417,7 +417,7 @@ void fdPsynergyCyclone(void)
     sySoundPlayStub(SE_WHOOSH);
     fdActorReleaseStub(whirlwind);
     caster->update = NULL;
-    caster->facing = caster->timer;
+    caster->facing = caster->savedFacing;
     fdBattleEffectEndCanvasSprite();
     syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }

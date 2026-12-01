@@ -409,14 +409,14 @@ Uint32 scKandoreanTempleCountDownSteam(ACTOR *actor)
 // head.
 Sint32 scKandoreanTempleMeditate(ACTOR *actor)
 {
-    if (actor->timer != 0)
+    if (actor->emoteTicks != 0)
     {
-        actor->timer--;
+        actor->emoteTicks--;
     }
     else
     {
-        fdActorShowEmoteById(actor->userValue, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-        actor->timer = (syRandomBelow(240)) + 240;
+        fdActorShowEmoteById(actor->emoteActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
+        actor->emoteTicks = (syRandomBelow(240)) + 240;
     }
     return 1;
 }
@@ -743,7 +743,7 @@ void scKandoreanTempleUpdateVentSteam(ACTOR *actor)
     sprite            = actor->sprite;
     actor->scaleX     = scale + rate;
     actor->scaleY    += actor->acceleration;
-    sprite->rotation += actor->timer;
+    sprite->rotation += actor->spin;
     if (leader->y.fixed == 0)
     {
         if (scKandoreanTempleIsOverActor(actor, leader))
@@ -775,7 +775,7 @@ void scKandoreanTempleInitSteam(ACTOR *actor, Sint32 priority)
     fdActorSelectAnimation(actor, 2);
     fdActorStartScript(actor, KandoreanTempleSteamScript);
     fdActorSetSpriteColor(actor, SPRITE_COLOR_BLUE_TINT);
-    actor->timer        = 0;
+    actor->spin         = 0;
     actor->speedLimit   = 0;
     actor->acceleration = 0;
 }
@@ -794,7 +794,7 @@ void scKandoreanTempleBlowSteam(Sint32 *position, Sint32 strength)
         actor->gravity   = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() * 2) + strength;
         timer            = (Uint16)syRandom() - 32768;
-        actor->timer     = timer;
+        actor->spin      = timer;
         scKandoreanTempleInitSteam(actor, 3);
         actor->update = (OBJECT_UPDATE)scKandoreanTempleUpdateVentSteam;
         fdActorSetBlendMode(actor, 1);
@@ -824,7 +824,7 @@ void scKandoreanTempleUpdateStreamSteam(ACTOR *actor)
     sprite            = actor->sprite;
     actor->scaleX     = scale + rate;
     actor->scaleY    += actor->acceleration;
-    sprite->rotation += actor->timer;
+    sprite->rotation += actor->spin;
     if (scKandoreanTempleIsOverActor(actor, leader))
     {
         ((FIELD_SPR *)actor->sprite)->priority  = 3;
@@ -854,7 +854,7 @@ void scKandoreanTempleBlowStreamSteam(void)
         actor->gravity   = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() * 2) + toFIXED(11) / 2;
         timer            = (Uint16)syRandom() - 32768;
-        actor->timer     = timer;
+        actor->spin      = timer;
         scKandoreanTempleInitSteam(actor, 1);
         actor->update = (OBJECT_UPDATE)scKandoreanTempleUpdateStreamSteam;
         fdActorSetBlendMode(actor, 1);
@@ -2732,8 +2732,8 @@ void scKandoreanTempleStartMeditating(Sint32 id, Sint32 delay)
     ACTOR *actor = fdActorGetById(id);
 
     fdActorSetAnimationById(id, 5);
-    actor->timer     = delay + (syRandomBelow(400));
-    actor->userValue = id;
+    actor->emoteTicks   = delay + (syRandomBelow(400));
+    actor->emoteActorId = id;
     fdActorSetMovementTypeById(id, KandoreanTempleMeditateScript);
 }
 

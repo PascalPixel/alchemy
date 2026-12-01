@@ -61,7 +61,8 @@ void fdPsynergyWatchSandGround(void)
         reason = SAND_END_UPPER_LEVEL;
     if (fdMapGridIsSandMetatile(actor->x.fixed, actor->z.fixed, actor->layer) == 0)
         reason = SAND_END_OFF_SAND;
-    if (party->movementMode == LEADER_MOVEMENT_SAND && actor->userValue != 0 && actor->timer == 0)
+    if (party->movementMode == LEADER_MOVEMENT_SAND && actor->sandClimbing != 0
+        && actor->sandMoving == 0)
     {
         FIXED x;
         FIXED z;
@@ -548,8 +549,8 @@ void fdPsynergySand(void)
             MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WORLD_SAND;
         else
             MainRoutineStateWork.movementMode = LEADER_MOVEMENT_SAND;
-        owner->timer                    = 0;
-        owner->userValue                = 0;
+        owner->sandMoving               = 0;
+        owner->sandClimbing             = 0;
         field->sandTrailPriority        = 3;
         MainRoutineStateWork.sandActive = 1;
         if (field->standing == 0)

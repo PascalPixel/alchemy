@@ -7,7 +7,7 @@ void scLightSpritesAdd(Sint32 id, Sint32 frame)
     {
         Sint16 *count;
 
-        actor->timer              = frame;
+        actor->lightFrame         = frame;
         count                     = &LightSpriteCount;
         LightSpriteActors[*count] = actor;
         (*count)++;

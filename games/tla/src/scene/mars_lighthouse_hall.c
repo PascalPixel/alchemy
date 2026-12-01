@@ -744,7 +744,7 @@ Sint32        scInit(void)
                 actor->y.fixed         = toFIXED(16);
                 actor->groundHeight    = toFIXED(16);
                 actor->launchedActorId = ACTOR_FIREBALL;
-                actor->userValue       = FACING_SOUTH;
+                actor->launchFacing    = FACING_SOUTH;
                 actor->watchedActor    = (union FIELD_OBJECT *)unset;
                 fdActorLaunchAhead(actor);
                 sySynch(40);
@@ -1199,7 +1199,7 @@ void scFlameThrowerSendSpark(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
         actor->gravity   = (Uint16)syRandom();
         actor->sceneWord = (Uint16)(syRandom() * 2) + speed;
         spin             = (Uint16)syRandom() - DEGtoANG(180);
-        actor->timer     = spin;
+        actor->spin      = spin;
         ((void (*)())scActorSetupScripted)(actor, 2);
         actor->update = scFlameThrowerUpdateSpark;
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);

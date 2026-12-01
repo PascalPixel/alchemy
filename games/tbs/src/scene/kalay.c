@@ -293,7 +293,7 @@ static void        scKalayUpdateNutOrbit(void);
 // Clears the flag a guide's script sets when it is done.
 static inline void scKalayClearScriptDone(ACTOR *actor)
 {
-    actor->scriptParameter = 0;
+    actor->timer = 0;
 }
 
 // Talking to Scorch, a Mars Djinni on the ledge beyond the east hall's pool in the Kalay Tunnel,
@@ -305,13 +305,13 @@ static void scKalayScorchJoins(void)
 
 // An actor script call, each tick: in Kalay, while the tour waits, a tourist now and then nods,
 // shakes his head or turns up to half a turn, and then waits a random 0 to 79 ticks, counted down
-// in footprintSide.
+// in userValue.
 static Sint32 scKalayUpdateWaitingTourist(ACTOR *actor)
 {
     Uint32 action;
     Uint32 nextTimer;
 
-    if (actor->footprintSide == 0)
+    if (actor->userValue == 0)
     {
         action = syRandomBelow(8);
         switch (action)
@@ -321,12 +321,12 @@ static Sint32 scKalayUpdateWaitingTourist(ACTOR *actor)
             case 3:
             case 4: actor->facing += syRandomBelow(32768); break;
         }
-        nextTimer            = syRandomBelow(80);
-        actor->footprintSide = nextTimer;
+        nextTimer        = syRandomBelow(80);
+        actor->userValue = nextTimer;
     }
-    if (actor->footprintSide != 0)
+    if (actor->userValue != 0)
     {
-        actor->footprintSide--;
+        actor->userValue--;
     }
     return 1;
 }
@@ -702,8 +702,8 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetScript(ACTOR_TOURIST_WITH_SWORD, KalayTourGroupWalkScript);
         fdActorSetScript(ACTOR_BLUE_HAIRED_TOURIST, KalayTourGroupWalkScript);
         fdActorSetScript(ACTOR_OURANOS, KalayTourGroupWalkScript);
-        last                  = fdActorGet(ACTOR_SECOND_GUIDE);
-        last->scriptParameter = 0;
+        last        = fdActorGet(ACTOR_SECOND_GUIDE);
+        last->timer = 0;
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalayTourGroupWalkScript);
         fdCameraMoveTo(186, CAMERA_KEEP, 272, 1);
         fdActorWaitForScriptEndById(ACTOR_HEAD_GUIDE);
@@ -711,7 +711,7 @@ static void scKalayWatchTourGroupDeparture(void)
         do
         {
             sySynch(1);
-        } while (last->scriptParameter == 0);
+        } while (last->timer == 0);
         fdScriptWait(40);
         fdActorRunRepeatedMotion(ACTOR_CHEF_TOURIST, 2);
         fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_SOUTH_SOUTHWEST, 20);
@@ -876,8 +876,8 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
         sySynch(1);
-        fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter   = 0;
-        fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter = 0;
+        fdActorGet(ACTOR_HEAD_GUIDE)->timer   = 0;
+        fdActorGet(ACTOR_SECOND_GUIDE)->timer = 0;
         fdActorSetSpeed(ACTOR_HEAD_GUIDE, 0.8);
         fdActorSetSpeed(ACTOR_SECOND_GUIDE, 0.8);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideStopScript);
@@ -895,8 +895,8 @@ static void scKalayWatchTourGroupDeparture(void)
         do
         {
             sySynch(1);
-        } while (fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter == 0
-                 || fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 1);
+        } while (fdActorGet(ACTOR_HEAD_GUIDE)->timer == 0
+                 || fdActorGet(ACTOR_SECOND_GUIDE)->timer != 1);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideReturnScript);
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalaySecondGuideReturnScript);
         fdActorStop(ACTOR_TOURIST_WITH_SWORD);
@@ -1053,13 +1053,13 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetScript(ACTOR_TOURIST_WITH_SWORD, KalayTourGroupLeaveScript);
         fdActorSetScript(ACTOR_BLUE_HAIRED_TOURIST, KalayTourGroupLeaveScript);
         fdActorSetScript(ACTOR_OURANOS, KalayTourGroupLeaveScript);
-        closing                  = fdActorGet(ACTOR_SECOND_GUIDE);
-        closing->scriptParameter = 0;
+        closing        = fdActorGet(ACTOR_SECOND_GUIDE);
+        closing->timer = 0;
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalayTourGroupLeaveScript);
         do
         {
             sySynch(1);
-        } while (fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 1);
+        } while (fdActorGet(ACTOR_SECOND_GUIDE)->timer != 1);
         fdScriptWait(80);
         // The late tourist finds that the rest of the group has already left.
         fdActorSetPos(ACTOR_LATE_TOURIST, 340, 274);
@@ -1086,13 +1086,13 @@ static void scKalayWatchTourGroupDeparture(void)
         fdScriptShowMessageThenWait(ACTOR_LATE_TOURIST, 0, 10);
         fdActorJump(ACTOR_LATE_TOURIST, 4, 40);
         fdActorSetSpeed(ACTOR_LATE_TOURIST, 1.2);
-        closing                  = fdActorGet(ACTOR_LATE_TOURIST);
-        closing->scriptParameter = 0;
+        closing        = fdActorGet(ACTOR_LATE_TOURIST);
+        closing->timer = 0;
         fdActorSetScript(ACTOR_LATE_TOURIST, KalayTourGroupLeaveScript);
         do
         {
             sySynch(1);
-        } while (fdActorGet(ACTOR_LATE_TOURIST)->scriptParameter != 1);
+        } while (fdActorGet(ACTOR_LATE_TOURIST)->timer != 1);
         fdActorSetPos(ACTOR_LATE_TOURIST, 359, 314);
         fdActorGet(ACTOR_LATE_TOURIST)->facing = FACING_NORTH_NORTHEAST;
         fdActorSetPos(ACTOR_HEAD_GUIDE, 455, 434);
@@ -1511,10 +1511,10 @@ static void scKalayStartTouristWaiting(Sint32 actorId)
     ACTOR *actor;
     Uint32 random;
 
-    actor                  = fdActorGet(actorId);
-    actor->scriptParameter = actorId;
-    random                 = syRandomNext();
-    actor->footprintSide   = (random * 5) >> 12;
+    actor            = fdActorGet(actorId);
+    actor->timer     = actorId;
+    random           = syRandomNext();
+    actor->userValue = (random * 5) >> 12;
     fdActorStartScript(actor, KalayWaitingTouristScript);
 }
 
@@ -1539,7 +1539,7 @@ static void scKalayUpdatePacingGuides(void)
             KalayPacingStep++;
             break;
         case 1:
-            if (fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 0)
+            if (fdActorGet(ACTOR_SECOND_GUIDE)->timer != 0)
             {
                 scKalayClearScriptDone(fdActorGet(ACTOR_HEAD_GUIDE));
                 fdActorSetScript(ACTOR_HEAD_GUIDE, KalayGuidePaceScript);
@@ -1547,7 +1547,7 @@ static void scKalayUpdatePacingGuides(void)
             }
             break;
         case 2:
-            if (fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter != 0)
+            if (fdActorGet(ACTOR_HEAD_GUIDE)->timer != 0)
             {
                 scKalayClearScriptDone(fdActorGet(ACTOR_HEAD_GUIDE));
                 fdActorSetScript(ACTOR_HEAD_GUIDE, KalayGuideCountScript);
@@ -1555,7 +1555,7 @@ static void scKalayUpdatePacingGuides(void)
             }
             break;
         case 3:
-            if (fdActorGet(ACTOR_HEAD_GUIDE)->scriptParameter != 0)
+            if (fdActorGet(ACTOR_HEAD_GUIDE)->timer != 0)
             {
                 scKalayClearScriptDone(fdActorGet(ACTOR_SECOND_GUIDE));
                 fdActorSetScript(ACTOR_SECOND_GUIDE, KalayGuidePaceScript);
@@ -1563,7 +1563,7 @@ static void scKalayUpdatePacingGuides(void)
             }
             break;
         case 4:
-            if (fdActorGet(ACTOR_SECOND_GUIDE)->scriptParameter != 0)
+            if (fdActorGet(ACTOR_SECOND_GUIDE)->timer != 0)
             {
                 KalayPacingStep = 0;
             }
@@ -1831,7 +1831,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 40);
     // Each of the party looks about on its own while they talk, the first time after a random 0 to
     // 79 ticks.
-    fdActorGet(ACTOR_PARTY_LEADER)->footprintSide = syRandomBelow(80);
+    fdActorGet(ACTOR_PARTY_LEADER)->userValue = syRandomBelow(80);
     fdActorSetScript(ACTOR_PARTY_LEADER, KalayPartyLookAboutScript);
     fdActorJump(ACTOR_BUNZA, 2, 20);
     fdActorSetAnimationAndWait(ACTOR_BUNZA, ANIM_NOD);
@@ -1865,9 +1865,9 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 40);
-    fdActorGet(ACTOR_GARET)->footprintSide = syRandomBelow(80);
-    fdActorGet(ACTOR_IVAN)->footprintSide  = syRandomBelow(80);
-    fdActorGet(ACTOR_MIA)->footprintSide   = syRandomBelow(80);
+    fdActorGet(ACTOR_GARET)->userValue = syRandomBelow(80);
+    fdActorGet(ACTOR_IVAN)->userValue  = syRandomBelow(80);
+    fdActorGet(ACTOR_MIA)->userValue   = syRandomBelow(80);
     fdActorSetScript(ACTOR_GARET, KalayPartyLookAboutScript);
     fdActorSetScript(ACTOR_IVAN, KalayPartyLookAboutScript);
     fdActorSetScript(ACTOR_MIA, KalayPartyLookAboutScript);
@@ -2274,11 +2274,11 @@ static void scKalayUpdateTunnelParticle(ACTOR *particle)
     Sint32 velocityX;
     Sint32 velocityY;
 
-    if (particle->scriptParameter == 0)
+    if (particle->timer == 0)
     {
         fdActorRelease(particle);
     }
-    else if (particle->scriptParameter == 1)
+    else if (particle->timer == 1)
     {
         particle->velocityX = 0;
         particle->velocityY = 0;
@@ -2296,7 +2296,7 @@ static void scKalayUpdateTunnelParticle(ACTOR *particle)
     velocityY            = particle->velocityY;
     particle->velocityX  = velocityX - velocityX / TUNNEL_PARTICLE_DRAG_X;
     particle->velocityY  = velocityY - velocityY / TUNNEL_PARTICLE_DRAG_Y;
-    particle->scriptParameter--;
+    particle->timer--;
 #if FIX_FUNCTION_SIGNATURES
     return 1;
 #endif
@@ -2374,10 +2374,10 @@ static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
         fdActorSetSpriteColor(particle, SPRITE_COLOR_BLUE_TINT);
         fdActorSetSpriteFlags(particle, 0);
         // It drifts up to a pixel left and up to three up or down each tick.
-        particle->velocityX       = toFIXED((syRandomBelow(2)) - 1);
-        particle->velocityY       = toFIXED((syRandomBelow(6)) - 3);
-        particle->scriptParameter = 20;
-        particle->frozen          = 1;
+        particle->velocityX = toFIXED((syRandomBelow(2)) - 1);
+        particle->velocityY = toFIXED((syRandomBelow(6)) - 3);
+        particle->timer     = 20;
+        particle->frozen    = 1;
         fdActorSelectAnimation(particle, DUST_PUFF_ANIMATION_QUICK);
         fdActorStartScript(particle, KalayTunnelParticleScript);
     }

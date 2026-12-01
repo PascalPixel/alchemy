@@ -268,31 +268,31 @@ const CUE *scGetCues(void)
     return SceneCues;
 }
 
-// A light's step up the beam: it circles the beam at its angle (timer) and radius and rises 3
-// pixels with each step (userValue), twinkling from its first step and fading near the floor, and
+// A light's step up the beam: it circles the beam at its angle (beamAngle) and radius and rises 3
+// pixels with each step (beamClimb), twinkling from its first step and fading near the floor, and
 // starts over once above it; drawn in front of the beam while the sine is negative and behind it
 // otherwise.
 void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
 {
-    Sint16 angle  = actor->timer;
-    Sint16 height = actor->userValue;
+    Sint16 angle  = actor->beamAngle;
+    Sint16 height = actor->beamClimb;
 
     SET_ACTOR_POSITION(actor,
                        syMulFX(syCos(angle), actor->speedLimit) + toFIXED(BEAM_X),
                        (height * toFIXED(3)) - toFIXED(BEAM_DEPTH),
                        toFIXED(BEAM_Z));
-    if (actor->userValue == 1)
+    if (actor->beamClimb == 1)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_TWINKLE);
-    if (actor->userValue == BEAM_LIGHT_FADE_STEP)
+    if (actor->beamClimb == BEAM_LIGHT_FADE_STEP)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_FADE);
     if (actor->y.fixed > 0)
-        actor->userValue = -1;
+        actor->beamClimb = -1;
     if (sySin(angle) < 0)
         ((FIELD_SPR *)actor->sprite)->priority = 1;
     else
         ((FIELD_SPR *)actor->sprite)->priority = 3;
     actor->timer += actor->acceleration;
-    actor->userValue++;
+    actor->beamClimb++;
 }
 
 // Sends seven lights circling up the beam, each at its own radius, speed and angle and five steps
@@ -312,8 +312,8 @@ void scJupiterLighthouseSendUpBeamLights(void)
         actor->speedLimit    = (syRandom() << 2) + toFIXED(6);
         actor->acceleration  = syRandomBelow(2048) + DEGtoANG(45) / 4;
         actor->update        = (OBJECT_UPDATE)scJupiterLighthouseCircleUpTheBeam;
-        actor->timer         = syRandom();
-        actor->userValue     = phase;
+        actor->beamAngle     = syRandom();
+        actor->beamClimb     = phase;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
         ((FIELD_SPR *)actor->sprite)->priority  = 1;

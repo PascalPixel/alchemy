@@ -2944,7 +2944,7 @@ void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
     {
         actor->retainSpriteCache  = ACTOR_COMPOSE_OFF_SCREEN;
         actor->motionFlags        = 0;
-        actor->timer              = 0;
+        actor->smokeDrift         = 0;
         actor->priorityFlags     &= ~ACTOR_PRIORITY_AUTOMATIC;
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
         ((FIELD_SPR *)actor->sprite)->priority  = 1;

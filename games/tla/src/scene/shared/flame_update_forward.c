@@ -20,7 +20,7 @@ void scFlameUpdateForward(ACTOR *flame)
     flame->sceneWord                        = dz - dz / 16;
     flame->scaleX                          += flame->speedLimit;
     flame->scaleY                          += flame->acceleration;
-    ((FIELD_SPR *)flame->sprite)->rotation += flame->timer;
+    ((FIELD_SPR *)flame->sprite)->rotation += flame->spin;
     if (actor->y.fixed == actor->groundHeight && fdActorIsTouching(flame, actor)
         && MainRoutineStateWork.movementMode == LEADER_MOVEMENT_WALK)
     {

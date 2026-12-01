@@ -545,24 +545,24 @@ const CUE *scGetCues(void)
 // the far half.
 void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
 {
-    Sint16 angle  = actor->timer;
-    Sint16 height = actor->userValue;
+    Sint16 angle  = actor->beamAngle;
+    Sint16 height = actor->beamClimb;
 
     SET_ACTOR_POSITION(actor,
                        syMulFX(syCos(angle), actor->speedLimit) + toFIXED(214),
                        (height * toFIXED(3)) + toFIXED(8),
                        toFIXED(680));
     // Back at the floor, the spark's animation starts over; past 340 pixels up it goes back down.
-    if (actor->userValue == 0)
+    if (actor->beamClimb == 0)
         fdActorSelectAnimation(actor, 7);
     if (actor->y.fixed > toFIXED(340))
-        actor->userValue = -1;
+        actor->beamClimb = -1;
     if (sySin(angle) < 0)
         ((FIELD_SPR *)actor->sprite)->priority = 1;
     else
         ((FIELD_SPR *)actor->sprite)->priority = 2;
     actor->timer += actor->acceleration;
-    actor->userValue++;
+    actor->beamClimb++;
 }
 
 // Places the pink sparks round the beam, each circling it at a random speed and radius, each risen
@@ -581,8 +581,8 @@ void scJupiterLighthouseSpawnBeamParticles(void)
         actor->speedLimit    = (syRandom() << 2) + toFIXED(6);
         actor->acceleration  = syRandomBelow(2048) + DEGtoANG(45) / 4;
         actor->update        = scJupiterLighthouseCircleTheBeam;
-        actor->timer         = syRandom();
-        actor->userValue     = phase;
+        actor->beamAngle     = syRandom();
+        actor->beamClimb     = phase;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
         ((FIELD_SPR *)actor->sprite)->priority = 1;

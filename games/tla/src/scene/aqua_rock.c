@@ -310,13 +310,13 @@ again:
         x = spot.x;
         if (x < 0)
             x += toFIXED(1) - 1;
-        dx         = FIXEDtoINT(x) - actor->timer;
+        dx         = FIXEDtoINT(x) - actor->homeX;
         // FAKEMATCH(temporary): coordinate, a copy of spot.z on which the division by toFIXED(1)
         // is written out by hand; as spot.z / toFIXED(1).
         coordinate = spot.z;
         if (coordinate < 0)
             coordinate += toFIXED(1) - 1;
-        dz = FIXEDtoINT(coordinate) - actor->userValue;
+        dz = FIXEDtoINT(coordinate) - actor->homeZ;
         if (dx * dx + dz * dz > maxDistanceSquared)
             goto again;
         goto found;
@@ -1122,29 +1122,29 @@ void scAquaRockArriveUpStream(void)
 // MOAI_SHAKE.
 void scAquaRockShakeMoai(ACTOR *actor)
 {
-    FIELD_SPR *sprite  = actor->sprite;
+    FIELD_SPR *sprite   = actor->sprite;
 
     // timer is the phase of the shake and userValue its swing.
-    actor->timer      += DEGtoANG(45);
-    actor->userValue  += MOAI_SHAKE / 16;
-    if (actor->userValue > MOAI_SHAKE)
-        actor->userValue = MOAI_SHAKE;
-    sprite->rotation = syMulFX(sySin(actor->timer), actor->userValue);
+    actor->shakeAngle  += DEGtoANG(45);
+    actor->shakeAmount += MOAI_SHAKE / 16;
+    if (actor->shakeAmount > MOAI_SHAKE)
+        actor->shakeAmount = MOAI_SHAKE;
+    sprite->rotation = syMulFX(sySin(actor->shakeAngle), actor->shakeAmount);
 }
 
 // A guardian moai's update once it has moved: the swing dies away over 32 ticks.
 void scAquaRockStopShakingMoai(ACTOR *actor)
 {
-    FIELD_SPR *sprite  = actor->sprite;
+    FIELD_SPR *sprite   = actor->sprite;
 
     // timer is the phase of the shake and userValue its swing.
-    actor->timer      += DEGtoANG(45);
-    actor->userValue  -= MOAI_SHAKE / 32;
-    if (actor->userValue < 0)
+    actor->shakeAngle  += DEGtoANG(45);
+    actor->shakeAmount -= MOAI_SHAKE / 32;
+    if (actor->shakeAmount < 0)
     {
-        actor->userValue = 0;
+        actor->shakeAmount = 0;
     }
-    sprite->rotation = syMulFX(sySin(actor->timer), actor->userValue);
+    sprite->rotation = syMulFX(sySin(actor->shakeAngle), actor->shakeAmount);
 }
 
 // The last guardian moai rocks up to a sixty-fourth of a turn either way: the sine of its phase,
@@ -1158,8 +1158,8 @@ void scAquaRockRockMoai(ACTOR *actor)
 {
     FIELD_SPR *sprite  = actor->sprite;
 
-    actor->timer      += TRIG_TURN / 256;
-    sprite->rotation   = sySin(actor->timer) / MOAI_ROCK_DIVISOR + MOAI_LEAN;
+    actor->shakeAngle += TRIG_TURN / 256;
+    sprite->rotation   = sySin(actor->shakeAngle) / MOAI_ROCK_DIVISOR + MOAI_LEAN;
 }
 
 // Arriving by the north way, as Douse wakes the Apojii Islands' Aqua Stone: the five guardian moai
@@ -1184,8 +1184,8 @@ void scAquaRockMoaiStepAside(void)
             actor->speedLimit   = toFIXED(1) / 4;
             actor->acceleration = toFIXED(1) / 64;
             actor->update       = (OBJECT_UPDATE)scAquaRockShakeMoai;
-            actor->timer        = syRandom();
-            actor->userValue    = 0;
+            actor->shakeAngle   = syRandom();
+            actor->shakeAmount  = 0;
         }
     }
     fdScriptWait(60);
@@ -1204,10 +1204,10 @@ void scAquaRockMoaiStepAside(void)
     sySoundPlay(SE_STOP_EXIT_SE);
     fdScriptWait(60);
     {
-        ACTOR *actor  = fdActorGetById(ACTOR_FIRST_GUARDIAN_MOAI + 4);
+        ACTOR *actor      = fdActorGetById(ACTOR_FIRST_GUARDIAN_MOAI + 4);
 
-        actor->update = (OBJECT_UPDATE)scAquaRockRockMoai;
-        actor->timer  = 0;
+        actor->update     = (OBJECT_UPDATE)scAquaRockRockMoai;
+        actor->shakeAngle = 0;
     }
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();

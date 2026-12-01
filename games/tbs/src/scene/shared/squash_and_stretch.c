@@ -4,7 +4,7 @@
 // its own shape over six ticks.
 static Sint32 scSquashAndStretch(ACTOR *state)
 {
-    switch (state->scriptParameter)
+    switch (state->timer)
     {
         case 6:
             state->scaleX -= toFIXED(1) / 4;
@@ -19,11 +19,11 @@ static Sint32 scSquashAndStretch(ACTOR *state)
             state->scaleY -= toFIXED(1) / 32;
             break;
         case 0:
-            state->scaleX          = toFIXED(1);
-            state->scaleY          = toFIXED(1);
-            state->scriptParameter = SQUASH_AND_STRETCH_PAUSE();
+            state->scaleX = toFIXED(1);
+            state->scaleY = toFIXED(1);
+            state->timer  = SQUASH_AND_STRETCH_PAUSE();
             break;
     }
-    state->scriptParameter--;
+    state->timer--;
     return 1;
 }

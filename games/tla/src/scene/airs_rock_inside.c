@@ -416,8 +416,8 @@ extern ACTOR_PLACE AirsRockInsideFaceVentsPlacements[];
 extern ACTOR_PLACE AirsRockInsideWindStonePlacements[];
 
 // A mote of light moves on to a random spot, x 176 to 431 pixels and y and z up to 31 and 127
-// pixels past the leader's, to drift there for its timer's ticks, swelling slowly or quickly by its
-// lifetime.
+// pixels past the leader's, to drift there for its lifetime in ticks, swelling slowly or quickly by
+// it.
 void               scAirsRockInsideScatterMote(ACTOR *actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -428,8 +428,8 @@ void               scAirsRockInsideScatterMote(ACTOR *actor)
         actor->y.fixed = leader->y.fixed + toFIXED(syRandom() & 31);
         actor->z.fixed = leader->z.fixed + toFIXED(syRandom() & 127);
     }
-    actor->userValue = actor->timer;
-    if (actor->timer == PARTICLE_SLOW_LIFETIME)
+    actor->moteTicksLeft = actor->moteLifetime;
+    if (actor->moteLifetime == PARTICLE_SLOW_LIFETIME)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_SLOW_SWELL);
     else
         fdActorSelectAnimation(actor, ANIM_PARTICLE_QUICK_SWELL);
@@ -456,9 +456,9 @@ void scAirsRockInsideDriftMote(ACTOR *actor)
             actor->sceneByte--;
         return;
     }
-    if (actor->userValue == 0)
+    if (actor->moteTicksLeft == 0)
         scAirsRockInsideScatterMote(actor);
-    actor->userValue--;
+    actor->moteTicksLeft--;
     actor->x.fixed +=
         syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed) + FIXEDtoINT_TWICE(actor->y.fixed)) << 8) / 2;
     actor->y.fixed += actor->speedLimit;
@@ -486,7 +486,7 @@ void scAirsRockInsideTakeOverWhirlwind(void)
 #include "shared/actor_wait_until_landed.c"
 #include "shared/map_metatile_get.c"
 
-// Sets a stake's metatiles by its flag (its timer), set once it has sunk: a sunk stake's metatile
+// Sets a stake's metatiles by its flag, set once it has sunk: a sunk stake's metatile
 // is open ground and its height drops 32 pixels unless it stands on its ground, drawn under the
 // leader; a raised one is a wall on the overhead layer with its top
 // (METATILE_BEHAVIOR_AIRS_ROCK_INSIDE_STAKE_TOP) on the ground layer, 32 pixels higher.
@@ -498,7 +498,7 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
     Sint32 metatile = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
-    Sint32 set   = syGameFlagGet(actor->timer);
+    Sint32 set   = syGameFlagGet(actor->flag);
     Uint8 *flags = &actor->priorityFlags;
     Sint32 px    = FIELD_METATILE_ORIGIN(x);
     Sint32 pz    = FIELD_METATILE_ORIGIN(z);
@@ -591,8 +591,8 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
     {
         first->scaleY   = toFIXED(1);
         second->y.fixed = second->groundHeight;
-        syGameFlagSet(first->timer);
-        syGameFlagClear(second->timer);
+        syGameFlagSet(first->flag);
+        syGameFlagClear(second->flag);
         fdActorSelectAnimation(first, ((FIELD_SPR *)first->sprite)->lastNo + 1);
         fdActorSelectAnimation(second, ((FIELD_SPR *)second->sprite)->lastNo - 1);
         scAirsRockInsideSetStakeMetatiles(first);
@@ -602,7 +602,7 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
 
 // Places the stakes of a list ended by ACTOR_LIST_END, each entry three halfwords: the stake, the
 // first of its poses and the flag that says whether it has sunk, which picks between them. The
-// stake stands still, no longer solid, and keeps its flag in its timer
+// stake stands still, no longer solid, and keeps its flag in ACTOR.flag
 // (scAirsRockInsideSetStakeMetatiles).
 void scAirsRockInsidePlaceStakes(Uint16 *list)
 {
@@ -629,7 +629,7 @@ void scAirsRockInsidePlaceStakes(Uint16 *list)
         fdActorSelectAnimation(actor, base);
         actor->motionFlags     = 0;
         actor->collisionFlags &= ~ACTOR_SOLID;
-        actor->timer           = flag;
+        actor->flag            = flag;
         scAirsRockInsideSetStakeMetatiles(actor);
     }
 }
@@ -2791,8 +2791,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         ACTOR *spark =
             scFieldActorCreate(SPRITE_PARTICLE, sheba->x.fixed, sheba->y.fixed, sheba->z.fixed);
         sySoundPlay(SE_SPARKS);
-        spark->timer        = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->userValue    = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
+        spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
+        spark->circleTurn   = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
         spark->motionFlags  = 0;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)sheba;
@@ -2803,7 +2803,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         fdActorSelectAnimation(spark, 7);
         fdActorSetSpriteFlags(spark, 0);
         fdActorSetBlendMode(spark, 1);
-        scFieldVectorAddPolarOffsetFX(spark->sceneWord, spark->timer, (Sint32)&spark->x.fixed);
+        scFieldVectorAddPolarOffsetFX(
+            spark->sceneWord, spark->circleAngle, (Sint32)&spark->x.fixed);
         fdActorStartScript(spark, AirsRockInsideOrbitingSparkScript);
         if (i == 3)
         {
@@ -2823,8 +2824,8 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
                                           sheba->x.fixed,
                                           sheba->y.fixed + toFIXED(i) - toFIXED(8),
                                           sheba->z.fixed);
-        spark->timer         = syRandom();
-        spark->userValue     = TRIG_TURN / 32;
+        spark->circleAngle   = syRandom();
+        spark->circleTurn    = TRIG_TURN / 32;
         spark->sceneCount    = i;
         spark->sceneByte     = 1;
         spark->bounce        = spark->x.fixed;
@@ -3088,8 +3089,8 @@ void          scAirsRockInsideStepOntoStake(void)
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     first->scaleY       = toFIXED(1);
     second->y.fixed     = second->groundHeight;
-    syGameFlagSet(first->timer);
-    syGameFlagClear(second->timer);
+    syGameFlagSet(first->flag);
+    syGameFlagClear(second->flag);
     fdActorSelectAnimation(first, ((FIELD_SPR *)first->sprite)->lastNo + 1);
     fdActorSelectAnimation(second, ((FIELD_SPR *)second->sprite)->lastNo - 1);
     scAirsRockInsideSetStakeMetatiles(first);
@@ -3291,13 +3292,13 @@ void scAirsRockInsideSpawnMotes(void)
         fdActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
         if (i & 1)
         {
-            actor->timer     = PARTICLE_SLOW_LIFETIME;
-            actor->userValue = 0;
+            actor->moteLifetime  = PARTICLE_SLOW_LIFETIME;
+            actor->moteTicksLeft = 0;
         }
         else
         {
-            actor->timer     = PARTICLE_QUICK_LIFETIME;
-            actor->userValue = 0;
+            actor->moteLifetime  = PARTICLE_QUICK_LIFETIME;
+            actor->moteTicksLeft = 0;
         }
         fdActorSetBlendMode(actor, 1);
     }

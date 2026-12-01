@@ -127,9 +127,9 @@ enum
     (fdMapGridCopyMetatileAttributes(7, 2, 8, 7, 7, 12),                                           \
      fdMapGridCopyMetatilesTo(7, 66, 7, 76, 8, 9))
 
-// Fits the metatile under a stake to whether it stands or is driven down (its flag, kept in its
-// timer). Standing, its top is a step STAKE_HEIGHT_STEPS above the floor that Felix jumps onto and
-// across, and under Sand it blocks the way unless the floor round it is sand. Driven down, the
+// Fits the metatile under a stake to whether it stands or is driven down (its flag, kept in
+// ACTOR.flag). Standing, its top is a step STAKE_HEIGHT_STEPS above the floor that Felix jumps onto
+// and across, and under Sand it blocks the way unless the floor round it is sand. Driven down, the
 // metatile is floor again, closed to Felix under the sand. A driven stake is drawn behind whoever
 // walks over it.
 void scIzumoRuinsShowStakeState(ACTOR *actor)
@@ -141,7 +141,7 @@ void scIzumoRuinsShowStakeState(ACTOR *actor)
     Sint32 height =
         METATILE_HEIGHT_STEPS(fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
-    if (fdScriptGetFlag(actor->timer))
+    if (fdScriptGetFlag(actor->flag))
     {
         upper |= METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0);
         lower &= ~MAP_METATILE_JUMP;
@@ -180,7 +180,7 @@ void scIzumoRuinsPlaceStakes(Uint16 *list)
         fdActorSelectAnimation(actor, fdScriptGetFlag((Uint16)flag) + 1);
         actor->motionFlags     = 0;
         actor->collisionFlags &= ~ACTOR_SOLID;
-        actor->timer           = flag;
+        actor->flag            = flag;
         scIzumoRuinsShowStakeState(actor);
     }
 }

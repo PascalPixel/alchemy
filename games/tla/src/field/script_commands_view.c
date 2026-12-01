@@ -99,7 +99,7 @@ Sint32 fdEffectCopyWatchedActorPos(ACTOR *actor)
         actor->y.fixed =
             host->y.fixed
             + toFIXED((Sint8)fdResourceGetMetadataRecordStubStub(
-                          ((ACTOR_PLACE *)fdFindActorPlacement(actor->userValue))->sprite)
+                          ((ACTOR_PLACE *)fdFindActorPlacement(actor->hostActorId))->sprite)
                           ->spriteTop)
             + toFIXED(8);
         actor->groundHeight = host->groundHeight;
@@ -134,7 +134,7 @@ ACTOR             *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 tic
             fdActorSelectAnimationStub(bubble, emote & EMOTE_ANIMATION_MASK);
             bubble->motionFlags  = 0;
             bubble->timer        = 0;
-            bubble->userValue    = actorId;
+            bubble->hostActorId  = actorId;
             bubble->update       = (void (*)(ACTOR *))fdEffectCopyWatchedActorPos;
             bubble->watchedActor = (union FIELD_OBJECT *)target;
             sprite               = bubble->sprite;

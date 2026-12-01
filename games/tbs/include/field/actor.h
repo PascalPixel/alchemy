@@ -198,6 +198,34 @@ typedef struct ACTOR
             Sint16 userValue;
         };
 
+        // What an actor script steers by: the angle fdActorStepAngle turns it to, in 1/65536 turns,
+        // or the distance in pixels it keeps behind the actor it follows.
+        struct
+        {
+            Sint16 faceAngle;
+        };
+
+        struct
+        {
+            Sint16 followDistance;
+        };
+
+        // An emote bubble or attached effect riding an actor (fdEffectCopyWatchedActorPos): the id
+        // of the actor it rides.
+        struct
+        {
+            Sint16 unusedBeforeHostActorId;
+            Sint16 hostActorId;
+        };
+
+        // The player's footprints, and the splashes that take their place in shallow water.
+        struct
+        {
+            Sint16 footprintTicks; // ticks until the next footprint or splash may be left
+            Sint16 footprintSide;  // the foot that leaves the next one, FOOTPRINT_BOTH_FEET after a
+                                   // stop
+        };
+
         // Where SC_WANDER_HOME wanders around, in pixels: where it was created or placed.
         struct
         {
@@ -212,10 +240,11 @@ typedef struct ACTOR
             Sint16 arcTicks; // ticks since the arcs started
         };
 
-        // A Venus Djinni's falling motes (fdEffectUpdateDescendingOrbitActor).
+        // A particle on a spiral that shrinks as its ticks run out: a Venus Djinni's falling motes
+        // (fdEffectUpdateDescendingOrbitActor), Frost's and Ply's particles.
         struct
         {
-            Uint16 orbitTicks; // ticks left of the spiral, 100 at the start
+            Uint16 orbitTicks; // ticks left of the spiral
             Sint16 orbitAngle; // its start on the circle, 1/65536 turns
         };
 

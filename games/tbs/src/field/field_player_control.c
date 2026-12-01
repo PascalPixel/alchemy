@@ -447,8 +447,8 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -460,14 +460,14 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         actor->velocityX = 0;
         actor->velocityZ = 0;
         syVectorAddPolarOffset(speed, (Uint16)heading, (FIXED *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
     }
 
     // Leave a footprint every 18 walking or 12 running ticks on maps that show them, alternating
     // left and right; timer counts down the ticks to the next.
     footprintAngle = (Uint16)angle;
-    if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints != 0 && actor->timer == 0
+    if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints != 0 && actor->footprintTicks == 0
         && collision == 0)
     {
         ACTOR *effect;
@@ -494,18 +494,18 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
             }
             // The first footprint after a stop is the pair and restarts the sides; each second one
             // faces a half turn round.
-            if (actor->userValue == FOOTPRINT_BOTH_FEET)
+            if (actor->footprintSide == FOOTPRINT_BOTH_FEET)
             {
                 fdSpriteStartAnimation(animation, FOOTPRINT_BOTH_FEET);
-                actor->userValue = collision;
+                actor->footprintSide = collision;
             }
-            if (actor->userValue != 0)
+            if (actor->footprintSide != 0)
                 effect->facing = DEGtoANG(180);
             if (movementAnimation == ANIM_LEADER_RUN)
-                actor->timer = FOOTPRINT_RUN_INTERVAL;
+                actor->footprintTicks = FOOTPRINT_RUN_INTERVAL;
             else
-                actor->timer = FOOTPRINT_WALK_INTERVAL;
-            actor->userValue ^= 1;
+                actor->footprintTicks = FOOTPRINT_WALK_INTERVAL;
+            actor->footprintSide ^= 1;
         }
     }
     fdCheckConfiguredKeys();
@@ -701,8 +701,8 @@ update_actor:
                 difference = -FIELD_BLOCKED_TURN_MAX;
             actor->facing += difference;
         }
-        actor->timer     = 0;
-        actor->userValue = FOOTPRINT_BOTH_FEET;
+        actor->footprintTicks = 0;
+        actor->footprintSide  = FOOTPRINT_BOTH_FEET;
     }
     else
     {
@@ -713,8 +713,8 @@ update_actor:
         actor->velocityX = collision;
         actor->velocityZ = collision;
         syVectorAddPolarOffset(speed, (Uint16)angle, (FIXED *)&actor->velocityX);
-        if (actor->timer != 0)
-            actor->timer--;
+        if (actor->footprintTicks != 0)
+            actor->footprintTicks--;
     }
 
     // Turn the camera towards the pad's yaw by an eighth of the difference a tick, at most
@@ -749,7 +749,7 @@ update_actor:
         }
         // In shallow water a ripple follows every 10 ticks of walking: it lasts 30 ticks, takes no
         // motion flags, and its sprite, with no shadow, is drawn semi-transparent at priority 2.
-        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->timer == 0
+        if (terrainCollision == WORLD_MAP_COLLISION_SHALLOW_WATER && actor->footprintTicks == 0
             && collision == 0)
         {
             ripple =
@@ -767,7 +767,7 @@ update_actor:
                     rippleSprite->image.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
                     rippleSprite->image.priority   = 2;
                 }
-                actor->timer = 10;
+                actor->footprintTicks = 10;
             }
         }
     }

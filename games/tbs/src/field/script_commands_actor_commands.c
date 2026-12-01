@@ -236,7 +236,7 @@ void fdActorLaunchFromLeader(Uint32 actorId, Sint32 xOffset, Sint32 zOffset, Sin
         fdActorSelectAnimationStub(actor, ANIM_WALK);
         fdActorSetDestinationOffsetById(actorId, xOffset, zOffset);
         fdActorStartScriptStub(actor, (const Sint32 *)&ActorLaunchScript);
-        actor->timer = facing;
+        actor->faceAngle = facing;
     }
 }
 
@@ -776,7 +776,7 @@ void fdActorWatchAndStartScript(Uint32 actorId, Sint32 targetId, const void *scr
         follower->watchedActor = (union ACTOR_OR_EFFECT *)target;
         if (!(targetId & ACTOR_WATCH_KEEP_MOTION))
         {
-            follower->timer          = FOLLOW_DISTANCE;
+            follower->followDistance = FOLLOW_DISTANCE;
             follower->acceleration   = target->acceleration * 2;
             follower->speedLimit     = target->speedLimit;
             follower->collisionFlags = 0;
@@ -793,7 +793,7 @@ Sint32 fdActorStepAngle(ACTOR *actor)
 
     if (actor != NULL)
     {
-        Sint32 targetAngle  = (Uint16)actor->timer;
+        Sint32 targetAngle  = (Uint16)actor->faceAngle;
         Sint32 currentAngle = actor->facing;
         delta               = (Sint16)(targetAngle - currentAngle);
         if (delta != 0)
@@ -831,7 +831,7 @@ void fdActorFaceDirectionById(Sint32 actorId, Sint32 angle, Sint32 ticks)
 
     if (actor != NULL)
     {
-        actor->timer = angle;
+        actor->faceAngle = angle;
         fdActorStartScriptStub(actor, (const Sint32 *)ActorStepAngleScript);
         fdScriptWait(ticks);
     }

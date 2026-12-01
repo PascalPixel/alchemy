@@ -10,10 +10,10 @@ void fdEffectUpdateSpinAngle(ACTOR *actor)
 {
     Uint32 step;
 
-    step          = actor->timer * 80;
+    step          = actor->spinRampTicks * 80;
     actor->facing = actor->facing + step + FACING_STEP;
     if (step < FACING_STEP)
-        actor->timer = actor->timer + 1;
+        actor->spinRampTicks = actor->spinRampTicks + 1;
 }
 
 // Per-tick update: spins 1/8 turn a tick as it shrinks by 5/512 of its full size, rising a pixel a
@@ -120,8 +120,8 @@ void fdPsynergyRetreat(void)
     sySoundPlayStub(SE_SHIMMER);
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
     fdActorSelectAnimationStub(actor, ANIM_NOD);
-    actor->update = fdEffectUpdateSpinAngle;
-    actor->timer  = 0;
+    actor->update        = fdEffectUpdateSpinAngle;
+    actor->spinRampTicks = 0;
     sySynch(70);
 
     // Start shrinking, and send particles from where it is on screen.

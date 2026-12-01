@@ -95,7 +95,7 @@ void fdScriptWaitForZoomTransition(void)
 }
 
 // Per-tick update of an emote bubble or attached effect: keeps it on the actor it rides (its
-// watched actor, whose id is its userValue), raised by that actor's sprite height (its
+// watched actor, whose id is its hostActorId), raised by that actor's sprite height (its
 // metadata's spriteTop) and 8 pixels.
 UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
 {
@@ -108,7 +108,7 @@ UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
         actor->x.fixed     = host->x.fixed;
         actor->y.fixed     = host->y.fixed
                        + toFIXED((Sint8)syResourceGetMetadataRecordStub(
-                                     (Sint16)fdFindActorPlacement(actor->userValue)->sprite)
+                                     (Sint16)fdFindActorPlacement(actor->hostActorId)->sprite)
                                      ->spriteTop)
                        + toFIXED(8);
         actor->groundHeight = host->groundHeight;
@@ -144,7 +144,7 @@ void fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
             fdActorSelectAnimationStub(bubble, emote & EMOTE_ANIMATION_MASK);
             bubble->motionFlags = 0;
             bubble->timer       = 0;
-            bubble->userValue   = actorId;
+            bubble->hostActorId = actorId;
             sprite              = bubble->sprite;
 #if FIX_FUNCTION_SIGNATURES
             bubble->update = fdEffectCopyWatchedActorPos;
@@ -237,7 +237,7 @@ void fdEffectSetAttached(Sint32 actorId, Sint32 flags)
             break;
     }
 
-    effect->userValue    = actorId;
+    effect->hostActorId  = actorId;
     effect->motionFlags  = 0;
     effect->update       = (void (*)(ACTOR *))fdEffectCopyWatchedActorPos;
     visual               = effect->sprite;

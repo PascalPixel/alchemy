@@ -44,7 +44,7 @@ Sint32 fdActorMoveTowardTarget(ACTOR *actor)
         deltaZ   = target->z.fixed - actor->z.fixed;
         pixelsZ  = deltaZ / toFIXED(1);
         distance = sySquartIWRAM(pixelsX * pixelsX + pixelsZ * pixelsZ);
-        step     = actor->timer;
+        step     = actor->followDistance;
         if (distance >= step)
         {
             newX = actor->x.fixed + (Sint32)((Uint32)pixelsX * toFIXED(FOLLOW_STRIDE)) / step;

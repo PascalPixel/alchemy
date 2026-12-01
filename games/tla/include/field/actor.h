@@ -375,6 +375,29 @@ typedef struct ACTOR
             Sint16 runningChildFlags; // CHILD_CHASES_GAME_CHILD, CHILD_TALKING
         };
 
+        // A mote of light drifting up through a room (scAirsRockInsideDriftMote): its lifetime,
+        // PARTICLE_SLOW_LIFETIME or PARTICLE_QUICK_LIFETIME ticks, and the ticks left of this
+        // drift.
+        struct
+        {
+            Sint16 moteLifetime;
+            Sint16 moteTicksLeft;
+        };
+
+        // A stake Pound drives in (Air's Rock), with the flag it sets when driven.
+        struct
+        {
+            Sint16 stakeFlag;
+        };
+
+        // A spark circling or seeking an Adept: its angle around them and its turn each tick, in
+        // 1/65536 turns.
+        struct
+        {
+            Sint16 sparkAngle;
+            Sint16 sparkTurn;
+        };
+
         // The player as sand (fdActorMoveAsSand).
         struct
         {

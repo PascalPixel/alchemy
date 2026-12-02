@@ -7,8 +7,8 @@ ACTOR *scWhirlwindSpawn(ACTOR *src)
     ACTOR         *actor;
 
     fdScriptPlaySound(SE_WHIRLWIND);
-    pos.x = src->x.fixed + syMathMulFX(toFIXED(8), syCos(src->facing));
-    pos.z = src->z.fixed + syMathMulFX(toFIXED(8), sySin(src->facing));
+    pos.x = src->x.fixed + slMathMulFX(toFIXED(8), slCos(src->facing));
+    pos.z = src->z.fixed + slMathMulFX(toFIXED(8), slSin(src->facing));
     actor = scFieldActorCreate(SPRITE_WHIRLWIND, pos.x, src->y.fixed, pos.z);
     fdActorSelectAnimation(actor, 2);
     fdActorSetSpriteFlags(actor, 0);

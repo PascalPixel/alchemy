@@ -933,7 +933,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
         entry[writePos]   = 0;
         nextPos           = (writePos + 1) & TEXT_BUFFER_MASK;
         state->textBufEnd = (Uint16)nextPos;
-        syHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
+        slHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
         state->lastMsgStart = (Uint16)start;
     }
 
@@ -1263,7 +1263,7 @@ Sint32 mnMessageDecode(Sint32 script, Sint32 clear)
         entry[writePos]   = 0;
         nextPos           = (writePos + 1) & TEXT_BUFFER_MASK;
         state->textBufEnd = (Uint16)nextPos;
-        syHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
+        slHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
         state->lastMsgStart = (Uint16)start;
     }
     if (clear != 0)

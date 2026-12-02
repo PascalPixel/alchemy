@@ -22,7 +22,7 @@ void btEffectWipeCanvas(Sint32 direction, Sint32 fill)
     canvas = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
     state  = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
     for (x = 0; x != CANVAS_SIZE; x++)
-        delay[x] = syRandom() & WIPE_LAG_MAX;
+        delay[x] = slRandom() & WIPE_LAG_MAX;
 
     if (direction == CANVAS_WIPE_ACROSS)
     {

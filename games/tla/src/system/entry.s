@@ -1,5 +1,5 @@
 @ The resampler records below are unused and chain through bare branches with no return.
-@ Why syEntry is assembly:
+@ Why slEntry is assembly:
 @ Line 13, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
 @ Why the resampler records are assembly:
 @ Line 90, ldrsb ip, [sl], #2: GCC 2.95.2 post-increments an ldrsb only by 1.
@@ -7,8 +7,8 @@
 	.section .text,"ax",%progbits
 	.balign 4
 	.arm
-	.global syEntry
-syEntry:
+	.global slEntry
+slEntry:
 	mov	r0, #18
 	msr	CPSR_fc, r0
 	ldr	sp, .L_irq_stack
@@ -21,7 +21,7 @@ syEntry:
 	ldr	r1, .L_sy_init
 	mov	lr, pc
 	bx	r1
-	b	syEntry
+	b	slEntry
 .L_sys_stack:
 	.4byte	0x03007f00
 .L_irq_stack:
@@ -29,7 +29,7 @@ syEntry:
 .L_irq_handler_ptr:
 	.4byte	0x03007ffc
 .L_sy_init:
-	.4byte	syInit
+	.4byte	slInit
 
 .L_resampler_records:
 	mov	r2, #0

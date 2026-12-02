@@ -37,7 +37,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
     if (running == 0)
     {
         effectState =
-            syHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof *effectState);
+            slHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof *effectState);
         DMA_FILL32(running, effectState, sizeof *effectState);
     }
     else
@@ -69,9 +69,9 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
     // is 0 here) until fdPsynergyEnd lets it run again.
     if (effectState->fieldPsynergy != FIELD_PSYNERGY_REVEAL)
         state->effectTimerRunning = running;
-    effectState->tileSlot = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(effectState->tileSlot, 256, FieldEffectSparkTiles);
-    sySetEvent(fdEffectUpdateAllEffectSlots, EVENT_PASS_TICK);
+    effectState->tileSlot = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(effectState->tileSlot, 256, FieldEffectSparkTiles);
+    slSetEvent(fdEffectUpdateAllEffectSlots, EVENT_PASS_TICK);
 }
 
 // Records the caster and the target of a field Psynergy, and where it takes
@@ -111,7 +111,7 @@ void fdPsynergySetupActorPair(Sint32 userId, Sint32 targetId)
     effectState->x = user->x.fixed;
     effectState->z = user->z.fixed;
     effectState->y = user->y.fixed;
-    syVectorAddPolarOffset(toFIXED(16), facing, &effectState->x);
+    slVectorAddPolarOffset(toFIXED(16), facing, &effectState->x);
 }
 
 // Stops the caster's update function and restores its colours, then waits a
@@ -123,7 +123,7 @@ void fdPsynergyStopCasterUpdate(void)
 
     user->update                    = NULL;
     fdActorSetSpriteColorModeStub(user, SPRITE_COLOR_NORMAL);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Ends a field Psynergy: frees the field effect sprites still in use and,
@@ -179,20 +179,20 @@ void fdPsynergyEnd(void)
             if (active != 0)
             {
                 waited++;
-                sySynch(1);
+                slSynch(1);
             }
         } while (active != 0 && waited < END_ARC_WAIT_TICKS);
 
         state->castStarted = 0;
-        syCloseEvent(fdEffectUpdateAllEffectSlots);
-        syVRAMCacheFreeEntry(effectState->tileSlot);
+        slCloseEvent(fdEffectUpdateAllEffectSlots);
+        slVRAMCacheFreeEntry(effectState->tileSlot);
         grid->shakeX     = effectState->savedShakeX;
         grid->shakeY     = effectState->savedShakeY;
         grid->shakeDecay = effectState->savedShakeDecay;
         if (effectState->fieldPsynergy != FIELD_PSYNERGY_REVEAL)
             state->effectTimerRunning = 1;
         fdPlayQueuedMusic();
-        syHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
+        slHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
     }
 }
 
@@ -216,7 +216,7 @@ void fdPsynergyStartCast(void)
     SET_VELOCITY(caster, 0, 0, 0);
     if (effectState->flashCaster != 0)
     {
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
         caster->update = fdEffectFlickerActorAndSpawnArcs;
     }
     if (effectState->announceName != 0)
@@ -262,16 +262,16 @@ void fdPsynergyFadeToCastColor(void)
     // half and, unless Reveal is active, the BG half.
     state = FieldStateWork;
     fade  = PaletteFadeState;
-    syDMAXCopy(&fade->target[FADE_HALF_CHANNELS],
+    slDMAXCopy(&fade->target[FADE_HALF_CHANNELS],
                &state->savedFadeTarget[FADE_HALF_CHANNELS],
                DMA_COPY_WORDS(FADE_HALF_CHANNELS / 2),
                REG_DMA3);
     if (state->revealActive == 0)
-        syDMAXCopy(fade->target,
+        slDMAXCopy(fade->target,
                    state->savedFadeTarget,
                    DMA_COPY_WORDS(FADE_HALF_CHANNELS / 2),
                    REG_DMA3);
-    syDMAXCopy(fade->target,
+    slDMAXCopy(fade->target,
                fade->current,
                DMA_COPY_WORDS(sizeof fade->current / 4),
                REG_DMA3);
@@ -335,7 +335,7 @@ void fdCameraWorldToScreen(VECTOR3 *pos)
 #endif
         Sint32 result[3];
 
-        syConvert3Dto2D((const FIXED *)pos, result);
+        slConvert3Dto2D((const FIXED *)pos, result);
         pos->x = toFIXED(result[0]);
         pos->z = toFIXED(result[1]);
         pos->y = 0;

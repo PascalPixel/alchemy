@@ -134,7 +134,7 @@ STATIC_ASSERT(sizeof(ACTOR_SYSTEM_STATE) == 92);
 typedef struct ANIMATION_SPR_PART
 {
     struct SPR *link;             // next part in same depth slot this tick
-                                  // (syOAMAddSpriteAtDepth)
+                                  // (slOAMAddSpriteAtDepth)
     Uint16      y           : 8;  // screen pixels
     Uint16      affine      : 2;  // 0 plain, 1 affine, 3 affine at double size
     Uint16      objectMode  : 2;  // an SPR_MODE
@@ -198,7 +198,7 @@ STATIC_ASSERT(offsetof(SPR, width) == 32);
 STATIC_ASSERT(sizeof(SPR) == 56);
 STATIC_ASSERT(offsetof(SPR, entries) == 40);
 
-// Animation numbers of an actor's sprite, for syImportActorSetAnimation and
+// Animation numbers of an actor's sprite, for slImportActorSetAnimation and
 // fdSpriteStartAnimation.
 typedef enum ACTOR_ANIMATION
 {

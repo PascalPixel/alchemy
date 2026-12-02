@@ -17,8 +17,8 @@ fdFixedDivStubArm:
 	ldr	r4, .L_IwramDivFX
 	bx	r4
 .L_Trig_Atan:
-	.4byte	syAtan
+	.4byte	slAtan
 .L_IwramSqrt:
-	.4byte	syIWRAMSquart
+	.4byte	slIWRAMSquart
 .L_IwramDivFX:
-	.4byte	syIWRAMDivFX
+	.4byte	slIWRAMDivFX

@@ -94,13 +94,13 @@ Sint32 fdFindNearbyTalkTarget(Sint32 id)
             squaredY        = dy * dy;
             squaredZ        = dz * dz;
             squaredDistance = squaredX + squaredY + squaredZ;
-            distance        = sySquartIWRAM(squaredDistance);
+            distance        = slSquartIWRAM(squaredDistance);
             if ((candidate->collisionFlags & ACTOR_NEAR_TALK) != 0)
                 distance = distance * 10 / 13;
             if (distance >= nearestDistance)
                 continue;
 
-            angle = (Uint16)syAtan(candidate->z.fixed - src->z.fixed,
+            angle = (Uint16)slAtan(candidate->z.fixed - src->z.fixed,
                                    candidate->x.fixed - src->x.fixed);
             if (distance > 11)
             {
@@ -192,13 +192,13 @@ Sint32 fdFindNearbyPsynergyTarget(Sint32 id, Sint32 kind)
         dz       = candidate->z.fixed - src->z.fixed;
         pixelZ   = dz / toFIXED(1);
 
-        distance = sySquartIWRAM(dx * dx + pixelZ * pixelZ);
+        distance = slSquartIWRAM(dx * dx + pixelZ * pixelZ);
         if ((candidate->collisionFlags & ACTOR_NEAR_PSYNERGY) != 0)
             distance = distance * 2 / 3;
         if (distance >= nearestDistance)
             continue;
 
-        angle         = (Uint16)syAtan(candidate->z.fixed - src->z.fixed,
+        angle         = (Uint16)slAtan(candidate->z.fixed - src->z.fixed,
                                candidate->x.fixed - src->x.fixed);
         coneHalfAngle = DEGtoANG(33.75);
         if (distance > 19)
@@ -234,10 +234,10 @@ Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
     itemActor   = 0;
     if (targetActor != 0)
     {
-        sySoundPlayStub(SE_CHEST_OPEN);
+        slSoundPlayStub(SE_CHEST_OPEN);
         fdActorSelectAnimationStub(targetActor,
                                    CHEST_ANIMATION_OPEN_ON_TREASURE);
-        sySynch(12);
+        slSynch(12);
         itemActor = (Sint32)fdItemDisplayShowItemInFront(actorId, itemId);
     }
     return itemActor;

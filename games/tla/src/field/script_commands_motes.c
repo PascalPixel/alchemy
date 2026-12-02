@@ -5,7 +5,7 @@
 // The ticks the first motes and sparkles are spread over as they start.
 #define FIRST_SPAWN_TICKS  16
 
-#define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
+#define slDecompressByteLZ ((void (*)(const void *, void *))slDecompressByteLZ)
 
 // Unused: nothing calls it, nor its stub call in engine_stubs.s. Starts the 64
 // floating motes (fdMotesUpdate): loads their tiles and puts each under the
@@ -20,16 +20,16 @@ void fdMotesStart(void)
     HEAP_SLOTS       *heap;
 
     size  = sizeof(WEATHER_STATE);
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, size);
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, size);
     mote  = state->particles;
     size  = 0;
     DMA_FILL32(size, state, sizeof(*state));
-    tiles = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
-    syDecompressByteLZ(FieldEffectMoteTiles, tiles);
-    state->entry = syVRAMCacheFindFreeEntry();
+    tiles = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    slDecompressByteLZ(FieldEffectMoteTiles, tiles);
+    state->entry = slVRAMCacheFindFreeEntry();
     state->tileBase =
-        syVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+        slVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     i    = 0;
     heap = RamHeapSlots;
     for (; i < WEATHER_PARTICLE_COUNT; i++)
@@ -59,10 +59,10 @@ void fdMotesStart(void)
     IO_WRITE16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(8, 16), &REG_BLDALPHA);
     IO_WRITE16(0, &REG_BLDY);
-    sySetEvent(fdMotesUpdate, EVENT_PASS_TICK);
+    slSetEvent(fdMotesUpdate, EVENT_PASS_TICK);
 }
 
-#undef syDecompressByteLZ
+#undef slDecompressByteLZ
 
 // Starts fdWeatherUpdateRain's raindrops: allocates and clears
 // HEAP_SLOT_WEATHER, decodes the streak tiles into VRAM, sets each of the 64
@@ -79,17 +79,17 @@ void fdWeatherStartRain(Sint32 withSound)
     HEAP_SLOTS       *heap;
 
     size     = sizeof(WEATHER_STATE);
-    state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, size);
+    state    = slHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, size);
     particle = state->particles;
     size     = 0;
     DMA_FILL32(size, state, sizeof(*state));
-    tiles = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
-    syDecompressByteLZ(FieldEffectStreakTiles, tiles);
-    state->entry = syVRAMCacheFindFreeEntry();
+    tiles = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    slDecompressByteLZ(FieldEffectStreakTiles, tiles);
+    state->entry = slVRAMCacheFindFreeEntry();
     // As many bytes as the motes' six pictures, though streak.png has two.
     state->tileBase =
-        syVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+        slVRAMCacheLoad(state->entry, 6 * WEATHER_PICTURE_BYTES, tiles);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     i    = 0;
     heap = RamHeapSlots;
     for (; i < WEATHER_PARTICLE_COUNT; i++, particle++)
@@ -119,7 +119,7 @@ void fdWeatherStartRain(Sint32 withSound)
     IO_WRITE16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
     IO_WRITE16(0, &REG_BLDY);
-    sySetEvent(fdWeatherUpdateRain, EVENT_PASS_TICK);
+    slSetEvent(fdWeatherUpdateRain, EVENT_PASS_TICK);
     if (withSound != 0)
         fdQueueMusic(SE_KIRIN);
 }
@@ -128,7 +128,7 @@ void fdWeatherStartRain(Sint32 withSound)
 // call in engine_stubs.s.
 void fdWeatherStopRain(void)
 {
-    syCloseEvent(fdWeatherUpdateRain);
+    slCloseEvent(fdWeatherUpdateRain);
 }
 
 // The sparkles each tick: now and then a burst of four rises from a random spot
@@ -174,12 +174,12 @@ void fdEffectUpdateSparkles(void)
         {
             cameraX = camera[0];
             cameraZ = camera[1];
-            if (syGameFlagGet(FLAG_WEATHER_HELD) != 0)
+            if (slGameFlagGet(FLAG_WEATHER_HELD) != 0)
                 sparkle->timer++;
             frame = (const Uint16 *)&FieldEffectSparklePictures[sparkle->timer
                                                                 >> 1];
-            a     = syRandom();
-            b     = syRandom();
+            a     = slRandom();
+            b     = slRandom();
             x     = FIXEDtoINT(sparkle->posX - cameraX)
               + (((a & 1) + (b & 1)) >> 1);
             screenX = x - 1;
@@ -202,7 +202,7 @@ void fdEffectUpdateSparkles(void)
 #endif
                 sparkle->y           = screenY;
                 sparkle->affineIndex = ((ticks >> 1) & 1) << 3;
-                syOAMAddSpriteAtDepthClamped(sparkle, OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepthClamped(sparkle, OAM_DEPTH_WINDOW);
             }
             sparkle->timer--;
         }
@@ -228,12 +228,12 @@ void fdEffectUpdateSparkles(void)
                 spawned++;
                 delay += 4;
             }
-            else if ((syRandom() & 255) == 0)
+            else if ((slRandom() & 255) == 0)
             {
                 // A burst starts at a random spot.
                 leader        = map->origin;
-                spawnX        = leader[0] + (syRandom() << 8) - toFIXED(128);
-                spawnZ        = leader[2] + (syRandom() << 8) - toFIXED(128);
+                spawnX        = leader[0] + (slRandom() << 8) - toFIXED(128);
+                spawnZ        = leader[2] + (slRandom() << 8) - toFIXED(128);
                 sparkle->posX = spawnX;
                 sparkle->posZ = spawnZ;
 #if FIX_SPARKLE_GROUND_HEIGHT
@@ -254,7 +254,7 @@ void fdEffectUpdateSparkles(void)
     } while (i < WEATHER_PARTICLE_COUNT);
 }
 
-#define syDecompressByteLZ ((void (*)(const void *, void *))syDecompressByteLZ)
+#define slDecompressByteLZ ((void (*)(const void *, void *))slDecompressByteLZ)
 
 // Unused: nothing calls it or its stub; Aqua Rock and the Apojii Islands keep
 // their own copy (shared/ground_particles_start.c). Starts the sparkles
@@ -263,7 +263,7 @@ void fdEffectUpdateSparkles(void)
 void fdEffectInitSparkles(void)
 {
     Uint32            size  = sizeof(WEATHER_STATE);
-    WEATHER_STATE    *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, size);
+    WEATHER_STATE    *state = slHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, size);
     WEATHER_PARTICLE *p     = state->particles;
     Uint8            *buf;
     Uint32            i;
@@ -273,12 +273,12 @@ void fdEffectInitSparkles(void)
 
     size = 0;
     DMA_FILL32_CELL(zero, size, state, sizeof(WEATHER_STATE));
-    buf = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
-    syDecompressByteLZ(FieldEffectSparkleTiles, buf);
-    state->entry = syVRAMCacheFindFreeEntry();
+    buf = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    slDecompressByteLZ(FieldEffectSparkleTiles, buf);
+    state->entry = slVRAMCacheFindFreeEntry();
     state->tileBase =
-        syVRAMCacheLoad(state->entry, 4 * WEATHER_PICTURE_BYTES, buf);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+        slVRAMCacheLoad(state->entry, 4 * WEATHER_PICTURE_BYTES, buf);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
 
     i     = 0;
     heap  = RamHeapSlots;
@@ -308,7 +308,7 @@ void fdEffectInitSparkles(void)
         i++;
         p++;
     } while (i < WEATHER_PARTICLE_COUNT);
-    sySetEvent(fdEffectUpdateSparkles, EVENT_PASS_TICK);
+    slSetEvent(fdEffectUpdateSparkles, EVENT_PASS_TICK);
 }
 
 // Starts the storm's lightning (fdWeatherUpdateLightning): builds the dark
@@ -320,7 +320,7 @@ void fdWeatherStartLightning(void)
     PALETTE_FADE      *buffers;
     volatile Uint32    zero;
 
-    state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
+    state   = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
                                     sizeof(FIELD_BLEND_STATE));
     buffers = RamHeapSlots->paletteFade;
     DMA_FILL32_CELL(zero, 0, state, sizeof(*state));
@@ -332,13 +332,13 @@ void fdWeatherStartLightning(void)
     fdPaletteFadeBuild((Sint32)state, 0, buffers->target, 1);
     state->timer   = 600;
     state->enabled = 1;
-    sySetEvent(fdWeatherUpdateLightning, EVENT_PASS_TICK);
+    slSetEvent(fdWeatherUpdateLightning, EVENT_PASS_TICK);
 }
 
 // Stops the lightning: no flash for 32767 ticks, and none after.
 void fdWeatherStopLightning(void)
 {
-    FIELD_BLEND_STATE *state = syHeapSlotAllocateEWRAM(
+    FIELD_BLEND_STATE *state = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
     state->timer   = 32767;
     state->enabled = 0;
@@ -348,7 +348,7 @@ void fdWeatherStopLightning(void)
 // fdWeatherUpdateLightning flashes at 11), then no more.
 void fdWeatherLastLightning(void)
 {
-    FIELD_BLEND_STATE *state = syHeapSlotAllocateEWRAM(
+    FIELD_BLEND_STATE *state = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
     state->timer   = 12;
     state->enabled = 0;
@@ -357,7 +357,7 @@ void fdWeatherLastLightning(void)
 // Restarts the lightning: the next burst ends in 128 ticks, and bursts repeat.
 void fdWeatherResumeLightning(void)
 {
-    FIELD_BLEND_STATE *state = syHeapSlotAllocateEWRAM(
+    FIELD_BLEND_STATE *state = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_FIELD_BLEND, sizeof(FIELD_BLEND_STATE));
     state->timer   = 128;
     state->enabled = 1;
@@ -373,7 +373,7 @@ void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
     volatile Uint32    zero;
     Sint16            *target;
 
-    state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
+    state   = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD_BLEND,
                                     sizeof(FIELD_BLEND_STATE));
     buffers = RamHeapSlots->paletteFade;
     DMA_FILL32_CELL(zero, 0, state, sizeof(*state));
@@ -384,7 +384,7 @@ void fdWeatherStartLightningFlash(Sint32 from, Sint32 to)
     fdPaletteFadeBuild((Sint32)state, 0, buffers->target, 1);
     state->timer   = 120;
     state->enabled = 0;
-    sySetEvent(fdWeatherUpdateLightning, EVENT_PASS_TICK);
+    slSetEvent(fdWeatherUpdateLightning, EVENT_PASS_TICK);
 }
 
 #undef FIRST_SPAWN_TICKS

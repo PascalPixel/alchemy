@@ -30,7 +30,7 @@ UNUSED Sint32 fdPaletteCycleAdd(Sint16 paletteNumber,
     cycle->count = count;
     cycle->src   = colors;
     cycle->delay = delay;
-    syDMAXCopy(colors, cycle->colors, DMA_COPY_HALFWORDS(count), REG_DMA3);
+    slDMAXCopy(colors, cycle->colors, DMA_COPY_HALFWORDS(count), REG_DMA3);
     queue->count++;
     return 0;
 }

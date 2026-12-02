@@ -53,7 +53,7 @@ Sint32 mnDjinnMenuPlacePartyFigures(Sint32 yOffset)
 // FLAG_ALREADY_KNOWS_DJINN is set.
 Sint32 mnGetDjinnGiveMessage(void)
 {
-    if (syGameFlagGet(FLAG_ALREADY_KNOWS_DJINN))
+    if (slGameFlagGet(FLAG_ALREADY_KNOWS_DJINN))
         return (Sint32)MsgDjinnGiveTutorialB;
     return (Sint32)MsgDjinnGiveTutorialA;
 }
@@ -76,30 +76,30 @@ Sint32 mnDjinnMenuRun(void)
     Uint32               savedMsgSpeed;
     DJINN_MENU_BACKDROP *backdrop;
 
-    menu          = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    menu          = slHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     savedMsgSpeed = MainRoutineStateWork.msgSpeed;
     MainRoutineStateWork.msgSpeed        = MESSAGE_SPEED_FAST;
     RamHeapSlots->actorSystem->suspended = 1;
     mnWindowDrawBorderStub(0, 0, 30, 20);
-    sySynch(1);
+    slSynch(1);
     mnInitState(0);
-    backdrop                = syHeapAllocateEWRAM(sizeof(*backdrop));
+    backdrop                = slHeapAllocateEWRAM(sizeof(*backdrop));
     menu->backdrop          = backdrop;
     backdrop->tutorialTimer = 0;
     backdrop->tutorialStep  = DJINN_TUTORIAL_OFF;
     // The tutorial's lesson, from the flags the world map sets for each.
-    if (syGameFlagGet(FLAG_DJINN_LESSON))
+    if (slGameFlagGet(FLAG_DJINN_LESSON))
     {
-        if (!syGameFlagGet(FLAG_DJINN_LESSON_PART_A))
+        if (!slGameFlagGet(FLAG_DJINN_LESSON_PART_A))
         {
-            if (!syGameFlagGet(FLAG_DJINN_LESSON_PART_B))
+            if (!slGameFlagGet(FLAG_DJINN_LESSON_PART_B))
                 backdrop->tutorialStep = DJINN_TUTORIAL_GIVE;
             else
                 backdrop->tutorialStep = DJINN_TUTORIAL_POWERS;
         }
         else
         {
-            if (!syGameFlagGet(FLAG_DJINN_LESSON_PART_B))
+            if (!slGameFlagGet(FLAG_DJINN_LESSON_PART_B))
                 backdrop->tutorialStep = DJINN_TUTORIAL_RECOVERY;
             else
                 backdrop->tutorialStep = DJINN_TUTORIAL_CLOSE;
@@ -123,22 +123,22 @@ Sint32 mnDjinnMenuRun(void)
     mnDjinnMenuRunScreen();
     mnDjinnFiguresReleaseTopRow();
     mnFreeArrows();
-    sySynch(1);
+    slSynch(1);
     mnItemMenuClose();
     mnWindowDrawBorderStub(0, 0, 30, 20);
     RamHeapSlots->actorSystem->suspended = 0;
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    syWordsCopy(
+    slWordsCopy(
         (void *)BG_CHAR_BLOCK(1), backdrop->tiles, sizeof(backdrop->tiles));
-    syWordsCopy((void *)&BG_PLTT_COLOR(4, 0),
+    slWordsCopy((void *)&BG_PLTT_COLOR(4, 0),
                 backdrop->palette,
                 sizeof(backdrop->palette));
-    sySynch(1);
+    slSynch(1);
     mnResumeFieldEvents();
     mnWindowEraseBorderRectStub(0, 0, 30, 20);
-    syHeapRelease(menu->backdrop);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slHeapRelease(menu->backdrop);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
     fdPartyClearUnusableShortcutsStub();
     MainRoutineStateWork.msgSpeed = savedMsgSpeed;
     return 1;
@@ -228,7 +228,7 @@ Sint32 mnDjinnMenuRunScreen(void)
     icon->motion        = ICON_HIDDEN;
     icon->animationStep = 0;
     mnOpenBackdropScreen();
-    sySynch(1);
+    slSynch(1);
     step = DJINN_STEP_SELECT_DJINN;
     do
     {
@@ -345,7 +345,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                     break;
                 // Confirmed: apply it at once. Fall through.
             case DJINN_STEP_APPLY_GIVE:
-                sySoundPlayStub(SE_RECOVERY);
+                slSoundPlayStub(SE_RECOVERY);
                 result = gmDjinnTransferStub(menu->shownMember[0],
                                              menu->pairElement[0],
                                              menu->pairIndex[0],
@@ -372,7 +372,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                     break;
                 // Confirmed: apply it at once. Fall through.
             case DJINN_STEP_APPLY_STANDBY:
-                sySoundPlayStub(SE_NOTE_HIGH);
+                slSoundPlayStub(SE_NOTE_HIGH);
                 gmDjinnPutOnStandbyStub(menu->shownMember[0],
                                         menu->pairElement[0],
                                         menu->pairIndex[0]);
@@ -398,7 +398,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                     break;
                 // Confirmed: apply it at once. Fall through.
             case DJINN_STEP_APPLY_TRADE:
-                sySoundPlayStub(SE_RECOVERY);
+                slSoundPlayStub(SE_RECOVERY);
                 gmDjinnTransferStub(menu->shownMember[0],
                                     menu->pairElement[0],
                                     menu->pairIndex[0],
@@ -427,7 +427,7 @@ Sint32 mnDjinnMenuRunScreen(void)
                     break;
                 // Confirmed: apply it at once. Fall through.
             case DJINN_STEP_APPLY_SET:
-                sySoundPlayStub(SE_DJINNI_SET);
+                slSoundPlayStub(SE_DJINNI_SET);
                 gmDjinnSetStub(menu->shownMember[0],
                                menu->pairElement[0],
                                menu->pairIndex[0]);
@@ -534,26 +534,26 @@ void mnOpenBackdropScreen(void)
 
     mnWindowUpdateOrCreate(
         &menu->listWindow, 0, 5, 30, 15, WINDOW_FLAG_INSTANT);
-    sySynch(1);
-    syWordsCopy(backdrop->tiles, BG_CHAR_BLOCK(1), sizeof(backdrop->tiles));
-    syWordsCopy(backdrop->palette,
+    slSynch(1);
+    slWordsCopy(backdrop->tiles, BG_CHAR_BLOCK(1), sizeof(backdrop->tiles));
+    slWordsCopy(backdrop->palette,
                 (void *)&BG_PLTT_COLOR(4, 0),
                 sizeof(backdrop->palette));
-    syWordsFill(BG_CHAR_BLOCK(1), sizeof(backdrop->tiles), PIXELS_4BPP(3));
-    syWordsFill((void *)&BG_PLTT_COLOR(4, 0),
+    slWordsFill(BG_CHAR_BLOCK(1), sizeof(backdrop->tiles), PIXELS_4BPP(3));
+    slWordsFill((void *)&BG_PLTT_COLOR(4, 0),
                 sizeof(backdrop->palette),
                 PIXELS_4BPP(5));
     mnGraphicsExpandVRAMTilesByColorTableStub(
         BG_CHAR_BLOCK(1) + DJINN_BACKDROP_DIGIT_TILE * TILE_SIZE_4BPP);
-    syWordsCopy(
+    slWordsCopy(
         DJINN_BACKDROP_BORDER_VRAM, MenuBackdropBorderTile, TILE_SIZE_4BPP);
-    syDMAXCopy(syPaletteGetBasicSpriteColors(),
+    slDMAXCopy(slPaletteGetBasicSpriteColors(),
                (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                (void *)&BG_PLTT_COLOR(DJINN_WINDOW_COPY_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
@@ -569,7 +569,7 @@ void mnOpenBackdropScreen(void)
     icon         = mnIconCreateHandCursor(window, -8, 11);
     icon->motion = ICON_HIDDEN;
     menu->cursor = icon;
-    entry        = syVRAMCacheFindFreeEntry();
+    entry        = slVRAMCacheFindFreeEntry();
     if (entry < VRAM_CACHE_ENTRY_COUNT)
     {
         mnVRAMBlockLoadResourceStub(
@@ -795,7 +795,7 @@ void mnDjinnMenuDrawPage(DJINN_MENU_BACKDROP *backdrop, Sint32 page)
             // In the Spanish and Italian editions each column waits a tick
             // after it is drawn.
 #if DJINN_COLUMN_WAIT_AFTER_DRAW
-            sySynch(1);
+            slSynch(1);
 #endif
         }
     }
@@ -803,7 +803,7 @@ void mnDjinnMenuDrawPage(DJINN_MENU_BACKDROP *backdrop, Sint32 page)
 #if DJINN_PAGE_WAIT_AFTER_DRAW
     state->dirty             = 1;
     state->holdTilemapUpload = 0;
-    sySynch(3);
+    slSynch(3);
 #else
     ((WIN_STATE *)RamHeapSlots->windowState)->dirty = 1;
     state->holdTilemapUpload                        = 0;
@@ -960,7 +960,7 @@ Sint32 mnDjinnMenuShowHelp(void)
     result    = 0;
     prev      = 0;
     mnWindowSpriteClearListStub(menu->listWindow);
-    sySynch(1);
+    slSynch(1);
     mnWindowSpritePrepareForRedrawStub(menu->helpWindow);
     msg = (Sint32)MsgDjinnInfoPrompt;
     mnTextDrawMessageAsTilesStub(msg, menu->helpWindow, 0, 0);
@@ -996,30 +996,30 @@ Sint32 mnDjinnMenuShowHelp(void)
         for (;;)
         {
             mnCursorPos(-12, (list->y + selection) * 8 + 8);
-            sySynch(1);
+            slSynch(1);
             if (PerWork.repeat & (KEY_RIGHT | KEY_DOWN))
             {
                 selection++;
                 selection = mnWrapIndex(selection, DJINN_HELP_TOPICS);
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 break;
             }
             if (PerWork.repeat & (KEY_LEFT | KEY_UP))
             {
                 selection--;
                 selection = mnWrapIndex(selection, DJINN_HELP_TOPICS);
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 break;
             }
             else if (PerWork.push & KEY_START)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = DJINN_RESULT_START;
                 break;
             }
             else if (PerWork.push & (KEY_B | KEY_SELECT))
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = DJINN_RESULT_BACK;
                 break;
             }
@@ -1029,15 +1029,15 @@ Sint32 mnDjinnMenuShowHelp(void)
                 {
                     selection++;
                     selection = mnWrapIndex(selection, DJINN_HELP_TOPICS);
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     break;
                 }
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
         }
         if (render->glyphResource != NO_GLYPH_RESOURCE)
         {
-            syVRAMCacheFreeEntry(render->glyphResource);
+            slVRAMCacheFreeEntry(render->glyphResource);
             render->glyphResource = NO_GLYPH_RESOURCE;
         }
         ((WIN_STATE *)RamHeapSlots->windowState)->pageArrowShown = 0;
@@ -1054,7 +1054,7 @@ Sint32 mnDjinnMenuShowHelp(void)
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 1;
     mnWindowSpriteClearListStub(statusWindow);
     mnWindowSpriteClearListStub(helpWindow);
-    sySynch(1);
+    slSynch(1);
     mnWindowCloseStub(statusWindow, 1);
     mnWindowCloseStub(list, 1);
     mnWindowCloseStub(helpWindow, 1);
@@ -1066,7 +1066,7 @@ Sint32 mnDjinnMenuShowHelp(void)
         mnWindowSpritePrepareForRedrawStub(menu->statusWindow);
         ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 0;
     }
-    sySetEvent(mnUpdatePartyFigures, EVENT_PASS_TICK);
+    slSetEvent(mnUpdatePartyFigures, EVENT_PASS_TICK);
     return result;
 }
 
@@ -1097,7 +1097,7 @@ Sint32       mnWrapIndex(Sint32 value, Sint32 modulus) __attribute__((const));
             mnGetDjinnGiveMessage() + (offset), 9, 9, 1);                      \
         MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;                  \
         while (mnMessageAllTypedStub() == 0)                                   \
-            sySynch(1);                                                        \
+            slSynch(1);                                                        \
     } while (0)
 
 // The flags mnDjinnMenuSelectDjinn keeps for each party member's column.
@@ -1276,7 +1276,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 }
                 mnSetPageArrowsLeftRight(memberColumn, menu->memberCount);
 #if !DJINN_MENU_WAITS_ON_EVERY_REDRAW
-                sySynch(1);
+                slSynch(1);
 #endif
             }
             if (!(columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER))
@@ -1368,7 +1368,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 }
             }
 #if DJINN_MENU_WAITS_ON_EVERY_REDRAW
-            sySynch(1);
+            slSynch(1);
 #endif
             if (mode == DJINN_SELECT_ACTION)
             {
@@ -1416,7 +1416,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     (Sint32)MsgDjinnOwnerLabel + 2, helpWindow, 0, 8);
             }
 #if DJINN_MENU_WAITS_ON_EVERY_REDRAW
-            sySynch(1);
+            slSynch(1);
 #endif
             mnWindowSpriteClearListStub(listWindow);
             if (selectedRow != -1)
@@ -1449,7 +1449,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             ((WIN_STATE *)RamHeapSlots->windowState)->dirty = 1;
             redraw                                          = 0;
         }
-        sySynch(1);
+        slSynch(1);
         if (!(PerWork.data & KEY_R) || (PerWork.pendingPush & KEY_R))
         {
             if (groupMode)
@@ -1470,7 +1470,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                     while (!(PerWork.push & KEY_A))
                     {
                         mnCursorPos(150, 26);
-                        sySynch(1);
+                        slSynch(1);
                     }
                     pressed = KEY_B;
                     repeat  = KEY_B;
@@ -1482,7 +1482,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                                                DJINN_TUTORIAL_LINE_RECOVERY);
                         mnWindowCloseStub(msgWindow, 1);
                         mnDjinnMenuDrawFirstPage(backdrop);
-                        sySynch(1);
+                        slSynch(1);
                         DJINN_TUTORIAL_MESSAGE(msgWindow,
                                                DJINN_TUTORIAL_LINE_SET_AGAIN);
                         mnWindowCloseStub(msgWindow, 1);
@@ -1575,15 +1575,15 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                             1);
                         mnCursorSlide(2, 146);
                         while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
+                            slSynch(1);
                         while (!(PerWork.push & KEY_A))
                         {
                             mnCursorPos(2, 146);
-                            sySynch(1);
+                            slSynch(1);
                         }
                         mnWindowCloseStub(msgWindow, 1);
                         mnDjinnMenuDrawFirstPage(backdrop);
-                        sySynch(1);
+                        slSynch(1);
                         msgWindow = mnMessageOpenWindowStub(
                             mnGetDjinnGiveMessage()
                                 + DJINN_TUTORIAL_LINE_UNLEASH,
@@ -1591,15 +1591,15 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                             9,
                             1);
                         while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
+                            slSynch(1);
                         while (!(PerWork.push & KEY_A))
                         {
                             mnCursorPos(2, 146);
-                            sySynch(1);
+                            slSynch(1);
                         }
                         mnWindowCloseStub(msgWindow, 1);
                         mnDjinnMenuDrawFirstPage(backdrop);
-                        sySynch(1);
+                        slSynch(1);
                         msgWindow = mnMessageOpenWindowStub(
                             mnGetDjinnGiveMessage()
                                 + DJINN_TUTORIAL_LINE_DEMONSTRATE,
@@ -1607,15 +1607,15 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                             9,
                             1);
                         while (mnMessageAllTypedStub() == 0)
-                            sySynch(1);
+                            slSynch(1);
                         while (!(PerWork.push & KEY_A))
                         {
                             mnCursorPos(2, 146);
-                            sySynch(1);
+                            slSynch(1);
                         }
                         mnWindowCloseStub(msgWindow, 1);
                         mnDjinnMenuDrawFirstPage(backdrop);
-                        sySynch(1);
+                        slSynch(1);
                         backdrop->tutorialTimer = 0;
                         backdrop->tutorialStep  = DJINN_TUTORIAL_POWERS_WAIT;
                     }
@@ -1655,7 +1655,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         {
             if (selectedRow == -1)
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
                 continue;
             }
             groupMode           = TRUE;
@@ -1663,17 +1663,17 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             switch (state)
             {
                 case DJINNI_STATE_STANDBY:
-                    sySoundPlayStub(SE_DJINNI_SET);
+                    slSoundPlayStub(SE_DJINNI_SET);
                     gmDjinnSetStub(member, element, number);
                     gmDjinnRecoveryRemoveStub(member, element, number);
                     break;
                 case DJINNI_STATE_SET:
-                    sySoundPlayStub(SE_NOTE_HIGH);
+                    slSoundPlayStub(SE_NOTE_HIGH);
                     gmDjinnPutOnStandbyStub(member, element, number);
                     gmDjinnRecoveryAddStandbyStub(member, element, number);
                     break;
                 default:
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                     redraw = DJINN_REDRAW_CURSOR;
                     continue;
             }
@@ -1684,7 +1684,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         if (mode == DJINN_SELECT_DJINNI && (pressed & KEY_L))
         {
             result = DJINN_RESULT_STATUS;
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
         if ((pressed & KEY_A)
@@ -1692,7 +1692,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         {
             if (selectedRow != -1 && state == DJINNI_STATE_RECOVERING)
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
                 mnWindowSpriteClearListStub(listWindow);
 #if LANGUAGE != LANGUAGE_JAPANESE
                 mnWindowClearInteriorTilesStub(listWindow, 0, 96, 224, 104);
@@ -1728,18 +1728,18 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             {
                 result = DJINN_RESULT_CHOSEN;
             }
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
         if (pressed & KEY_START)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = DJINN_RESULT_START;
             break;
         }
         if (pressed & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = DJINN_RESULT_BACK;
             break;
         }
@@ -1751,9 +1751,9 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             {
                 setAll ^= 1;
                 if (setAll)
-                    sySoundPlayStub(SE_DJINNI_SET);
+                    slSoundPlayStub(SE_DJINNI_SET);
                 else
-                    sySoundPlayStub(SE_NOTE_HIGH);
+                    slSoundPlayStub(SE_NOTE_HIGH);
                 for (i = 0; i < menu->memberCount; i++)
                 {
                     for (j = 0; j < backdrop->counts[i]; j++)
@@ -1796,7 +1796,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
                 mnUiPanelHighlightGridCell(
                     listWindow, memberColumn, djinnRow, 0);
                 result = DJINN_RESULT_HELP;
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 break;
             }
         }
@@ -1807,7 +1807,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             if (backdrop->counts[memberColumn] == 0)
                 continue;
             mnUiPanelHighlightGridCell(listWindow, memberColumn, djinnRow, 0);
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             if (columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER)
             {
                 columnFlags[memberColumn] &= ~DJINN_COLUMN_ON_HEADER;
@@ -1834,7 +1834,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
             if (backdrop->counts[memberColumn] == 0)
                 continue;
             mnUiPanelHighlightGridCell(listWindow, memberColumn, djinnRow, 0);
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             djinnRow++;
             djinnRow = mnWrapIndex(djinnRow, backdrop->counts[memberColumn]);
             if (columnFlags[memberColumn] & DJINN_COLUMN_ON_HEADER)
@@ -1856,7 +1856,7 @@ Sint32 mnDjinnMenuSelectDjinn(Sint32 mode)
         {
             Sint32 oldColumn;
 
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             oldColumn = memberColumn;
             if (!(columnFlags[memberColumn] & DJINN_COLUMN_EMPTY))
                 mnUiPanelHighlightGridCell(
@@ -2146,8 +2146,8 @@ Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
     takeElement  = menu->pairElement[addPairSlot];
     takeIndex    = menu->pairIndex[addPairSlot];
     takeSet      = menu->pairEntries[addPairSlot] & DJINN_ENTRY_IS_SET;
-    originalUnit = syHeapAllocate(sizeof(UNIT));
-    syWordsCopyEntry(originalUnit, unit, sizeof(UNIT));
+    originalUnit = slHeapAllocate(sizeof(UNIT));
+    slWordsCopyEntry(originalUnit, unit, sizeof(UNIT));
 
     if (page == 0)
     {
@@ -2429,8 +2429,8 @@ Sint32 mnDjinnMenuDrawStatPreview(Sint32 window,
     size = sizeof(UNIT);
     if (page == 0)
         mnPortraitCreateStub(memberId, 0, side, window, 0, 0);
-    syWordsCopyEntry(unit, originalUnit, size);
-    syHeapRelease(originalUnit);
+    slWordsCopyEntry(unit, originalUnit, size);
+    slHeapRelease(originalUnit);
     return 1;
 }
 

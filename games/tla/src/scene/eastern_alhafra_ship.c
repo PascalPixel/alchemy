@@ -148,9 +148,9 @@ void scEasternAlhafraShipFinishMovingCrate(Sint32 unused, Sint32 id)
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
 
     if (x == 24 && z == 40)
-        syGameFlagSet(FLAG_CRATE_MOVED);
+        slGameFlagSet(FLAG_CRATE_MOVED);
     if (x == 23 && z == 40)
-        syGameFlagClear(FLAG_CRATE_MOVED);
+        slGameFlagClear(FLAG_CRATE_MOVED);
 }
 
 // Felix casts Tremor on the stacked crates in the back room: he hops back as
@@ -158,7 +158,7 @@ void scEasternAlhafraShipFinishMovingCrate(Sint32 unused, Sint32 id)
 // to the floor, where he can pick it up.
 void scEasternAlhafraShipKnockDownTheBread(void)
 {
-    syGameFlagSet(FLAG_BREAD_KNOCKED_DOWN);
+    slGameFlagSet(FLAG_BREAD_KNOCKED_DOWN);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->velocityY = toFIXED(6);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 2);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 136, 488);
@@ -166,14 +166,14 @@ void scEasternAlhafraShipKnockDownTheBread(void)
     fdActorSetDestination(ACTOR_LARGE_BREAD, 120, 472);
     fdActorMoveToAndWaitById(ACTOR_STACKED_CRATES, 136, 475);
     fdActorGetById(ACTOR_LARGE_BREAD)->velocityY = toFIXED(6);
-    sySoundPlay(SE_POUND);
+    slSoundPlay(SE_POUND);
     fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdScriptWait(20);
     fdActorWaitForMoveById(ACTOR_LARGE_BREAD);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     return;
 }
 
@@ -206,7 +206,7 @@ void scEasternAlhafraShipEoleoLifts(Sint32 id)
     // Eoleo cycles through colours with swelling arcs, as a caster does.
     fdBattleEffectSetObjectUpdateMode((Sint32)fdActorGetById(id),
                                       CASTER_LOOK_CYCLING_COLORS);
-    sySoundPlay(SE_ASCEND);
+    slSoundPlay(SE_ASCEND);
     fdScriptWait(30);
     flags  = &actor->motionFlags;
     *flags = ACTOR_FLOATS;
@@ -224,10 +224,10 @@ void scEasternAlhafraShipEoleoLifts(Sint32 id)
     *flags         = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     actor->gravity = toFIXED(1) / 2;
     fdScriptWait(5);
-    sySoundPlay(SE_WATER);
+    slSoundPlay(SE_WATER);
     if (fdScriptGetFlag(FLAG_EOLEO_LIFTED) == 0)
     {
-        syGameFlagSet(FLAG_EOLEO_LIFTED);
+        slGameFlagSet(FLAG_EOLEO_LIFTED);
         fdScriptWait(30);
         fdActorFaceDirectionById(ACTOR_CHAUCHA, FACING_SOUTH_SOUTHEAST, 0);
         fdScriptWait(30);
@@ -257,24 +257,24 @@ Sint32 scInit(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (MainRoutineStateWork.entrance == ENTRANCE_AFTER_BRIGGS_BATTLE)
     {
-        syGameFlagSet(FLAG_MAYOR_ARRIVED_AT_THE_SHIP);
-        syGameFlagSet(FLAG_BRIGGS_CAUGHT);
+        slGameFlagSet(FLAG_MAYOR_ARRIVED_AT_THE_SHIP);
+        slGameFlagSet(FLAG_BRIGGS_CAUGHT);
         MainRoutineStateWork.returnEntrance = ENTRANCE_FOOT_OF_STAIRS;
         MainRoutineStateWork.entrance       = ENTRANCE_FOOT_OF_STAIRS;
         scEasternAlhafraShipBriggsIsCaught();
     }
-    if (syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
+    if (slGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
     {
         fdActorSetPos(ACTOR_CHAUCHA, 0, 0);
         fdActorSetPos(ACTOR_EOLEO, 0, 0);
         fdActorSetPos(ACTOR_BRIGGS, 0, 0);
         fdActorSetPos(ACTOR_BRIGGS_MATE, 0, 0);
     }
-    else if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+    else if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
     {
         fdActorSetPos(ACTOR_BRIGGS, 0, 0);
         fdActorSetPos(ACTOR_BRIGGS_MATE, 0, 0);
-        if (!syGameFlagGet(FLAG_FAMILY_VISITED_BRIGGS))
+        if (!slGameFlagGet(FLAG_FAMILY_VISITED_BRIGGS))
         {
             fdActorSetPos(ACTOR_CHAUCHA, 0, 0);
             fdActorSetPos(ACTOR_EOLEO, 0, 0);
@@ -285,14 +285,14 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_CHAUCHA, 0, 0);
         fdActorSetPos(ACTOR_EOLEO, 0, 0);
     }
-    if (syGameFlagGet(FLAG_CRATE_MOVED))
+    if (slGameFlagGet(FLAG_CRATE_MOVED))
         fdActorSetPos(ACTOR_TALL_CRATE, 392, 648);
     fdActorGetById(ACTOR_TALL_CRATE)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     fdActorShowItemIconById(ACTOR_LARGE_BREAD, ITEM_LARGE_BREAD);
-    if (!syGameFlagGet(FLAG_BREAD_KNOCKED_DOWN))
+    if (!slGameFlagGet(FLAG_BREAD_KNOCKED_DOWN))
     {
-        if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             fdActorGetById(ACTOR_STACKED_CRATES)->priorityFlags |=
                 ACTOR_PRIORITY_PLATFORM;
@@ -305,7 +305,7 @@ Sint32 scInit(void)
     else
     {
         fdActorSetPos(ACTOR_STACKED_CRATES, 136, 475);
-        if (!syGameFlagGet(FLAG_BREAD_TAKEN))
+        if (!slGameFlagGet(FLAG_BREAD_TAKEN))
             fdActorSetPos(ACTOR_LARGE_BREAD, 120, 472);
         else
             fdActorSetPos(ACTOR_LARGE_BREAD, 0, 0);
@@ -432,7 +432,7 @@ void scEasternAlhafraShipMayorArrives(void)
     fdActorFaceDirectionById(ACTOR_BRIGGS_MATE, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(30);
     scActorPopQuestionMarks(ACTOR_BRIGGS_MATE);
-    sySoundPlay(SE_LIGHT_APPEAR);
+    slSoundPlay(SE_LIGHT_APPEAR);
     fdActorShowEmote(ACTOR_BRIGGS_MATE, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
     fdActorFaceDirectionById(ACTOR_BRIGGS_MATE, FACING_NORTH_NORTHEAST, 0);
     fdScriptWait(30);

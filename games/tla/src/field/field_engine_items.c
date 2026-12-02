@@ -194,8 +194,8 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
     if (cue != NULL && cue->value != 0)
     {
         // The scene's script: a message, or a function.
-        syGameFlagClear(FLAG_ITEM_USED_UP);
-        syGameFlagClear(FLAG_NOTHING_HAPPENS);
+        slGameFlagClear(FLAG_ITEM_USED_UP);
+        slGameFlagClear(FLAG_NOTHING_HAPPENS);
         if (!(cue->subject & CUE_SUBJECT_OWN_EFFECT))
         {
             mnMessageArgumentPushStub(actorId, MESSAGE_ARGUMENT_ACTOR);
@@ -225,18 +225,18 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
         // names plays as if cast.
         Sint32 abilityId;
 
-        syGameFlagClear(FLAG_ITEM_USED_UP);
-        syGameFlagSet(FLAG_NOTHING_HAPPENS);
+        slGameFlagClear(FLAG_ITEM_USED_UP);
+        slGameFlagSet(FLAG_NOTHING_HAPPENS);
         abilityId = gmItemGetDefinitionStub(itemId)->abilityId;
         state     = RamHeapSlots->fieldState;
 
         if (abilityId != 0)
         {
-            syGameFlagSet(FLAG_PSYNERGY_FROM_ITEM);
-            syGameFlagClear(FLAG_NOTHING_HAPPENS);
+            slGameFlagSet(FLAG_PSYNERGY_FROM_ITEM);
+            slGameFlagClear(FLAG_NOTHING_HAPPENS);
 
             if (abilityId == ABILITY_RETREAT
-                && !syGameFlagGet(FLAG_RETREAT_BLOCKED))
+                && !slGameFlagGet(FLAG_RETREAT_BLOCKED))
             {
                 mnMessageArgumentPushStub(itemId, MESSAGE_ARGUMENT_ITEM);
                 mnFieldMessageShowStub((Sint32)&MsgUseItemQuestion,
@@ -268,14 +268,14 @@ Sint32 fdUseItem(Sint32 packedItem, Sint32 slot)
             // ITEM_USE_TEACHES has ITEM_USE_CONSUMED's bit too: both are used
             // up.
             if (gmItemGetDefinitionStub(itemId)->useType & ITEM_USE_CONSUMED)
-                syGameFlagSet(FLAG_ITEM_USED_UP);
+                slGameFlagSet(FLAG_ITEM_USED_UP);
         }
     }
 
-    if (syGameFlagGet(FLAG_NOTHING_HAPPENS))
+    if (slGameFlagGet(FLAG_NOTHING_HAPPENS))
         // "But nothing happens."
         mnFieldMessageShowStub((Sint32)&MsgNothingHappens, FIELD_MESSAGE_ZOOM);
-    if (syGameFlagGet(FLAG_ITEM_USED_UP))
+    if (slGameFlagGet(FLAG_ITEM_USED_UP))
         gmInventoryRemoveStub(actorId, slot);
     return result;
 }

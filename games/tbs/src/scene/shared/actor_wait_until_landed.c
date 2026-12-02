@@ -9,7 +9,7 @@ static void scActorWaitUntilLanded(ACTOR *actor)
     ticks = TICKS_PER_SECOND;
     while (ticks != 0)
     {
-        sySynch(1);
+        slSynch(1);
         busy = actor->velocityY;
         ticks--;
         if (busy == 0)

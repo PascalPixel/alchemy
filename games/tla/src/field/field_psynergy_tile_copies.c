@@ -315,7 +315,7 @@ void fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z)
     actor->scaleY = actor->scaleX = toFIXED(2) / 5;
     do
     {
-        sySynch(1);
+        slSynch(1);
         actor->scaleY = actor->scaleX  = actor->scaleX + toFIXED(3) / 200;
         actor->facing                 += FACING_STEP;
     } while (actor->scaleX < toFIXED(1));
@@ -330,12 +330,12 @@ void fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z)
     fdScriptWait(32);
     actor->gravity   = toFIXED(1);
     actor->velocityY = toFIXED(6);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdScriptWait(15);
     actor->velocityY = toFIXED(6);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdScriptWait(23);
-    sySoundPlayStub(SE_ENEMY_CRY);
+    slSoundPlayStub(SE_ENEMY_CRY);
 
     from[0] = actor->x.fixed;
     from[1] = actor->y.fixed;
@@ -349,9 +349,9 @@ void fdMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z)
     {
         actor->x.fixed = from[0] + i * (to[0] - from[0]) / MAD_PLANT_LEAP_TICKS;
         actor->y.fixed = from[1] + i * (to[1] - from[1]) / MAD_PLANT_LEAP_TICKS
-                       + sySin(i * (TRIG_TURN / 2) / MAD_PLANT_LEAP_TICKS) * 40;
+                       + slSin(i * (TRIG_TURN / 2) / MAD_PLANT_LEAP_TICKS) * 40;
         actor->z.fixed = from[2] + i * (to[2] - from[2]) / MAD_PLANT_LEAP_TICKS;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -370,8 +370,8 @@ void fdCyclonePlotArc(Sint32  radius,
         radius = CANVAS_WIDTH / 2 - 1;
     for (i = 0; i < CYCLONE_ARC_PIXELS; i++)
     {
-        Sint32 x     = FIXEDtoINT(radius * syCos(angle)) + CANVAS_WIDTH / 2;
-        Sint32 y     = FIXEDtoINT(radius * sySin(angle)) + CANVAS_WIDTH / 2;
+        Sint32 x     = FIXEDtoINT(radius * slCos(angle)) + CANVAS_WIDTH / 2;
+        Sint32 y     = FIXEDtoINT(radius * slSin(angle)) + CANVAS_WIDTH / 2;
         Sint32 value = i / 2 + CANVAS_PALETTE * PALETTE_COLORS + 1;
 
         pixels[offsets[y * CANVAS_WIDTH + x]]  = value;
@@ -392,7 +392,7 @@ void fdParticleBurstStart(void)
     BURST_METATILE     *metatile = (BURST_METATILE *)field->psynergyMetatiles;
     FIXED dx = FIELD_METATILE_ORIGIN(metatile->x) - owner->x.fixed + toFIXED(8);
     FIXED dz = FIELD_METATILE_ORIGIN(metatile->z) - owner->z.fixed + toFIXED(8);
-    Sint32          heading = (Uint16)syAtan(dz, dx);
+    Sint32          heading = (Uint16)slAtan(dz, dx);
     EFFECT_SPR     *sprite;
     BURST_PARTICLE *particle;
     Sint32          resource;
@@ -401,9 +401,9 @@ void fdParticleBurstStart(void)
 
     state->frame  = 0;
     state->active = 1;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LEAVES), state);
-    resource          = syVRAMCacheFindFreeEntry();
-    vram              = syVRAMCacheLoad(resource, 384, state);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LEAVES), state);
+    resource          = slVRAMCacheFindFreeEntry();
+    vram              = slVRAMCacheLoad(resource, 384, state);
     state->cacheEntry = resource;
     state->tile       = vram;
 
@@ -417,17 +417,17 @@ void fdParticleBurstStart(void)
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         SET_POSITION(particle, owner->x.fixed, owner->y.fixed, owner->z.fixed);
-        syVectorAddPolarOffset(
-            syRandom() * 8 + toFIXED(8), syRandom(), &particle->x);
+        slVectorAddPolarOffset(
+            slRandom() * 8 + toFIXED(8), slRandom(), &particle->x);
         particle->heading = heading;
-        particle->speed   = syRandom() + toFIXED(1);
-        particle->spin    = (syRandom() >> 6) + 384;
+        particle->speed   = slRandom() + toFIXED(1);
+        particle->spin    = (slRandom() >> 6) + 384;
         if (i & 1)
             particle->spin = -particle->spin;
         particle->delay = -i / 2;
     }
-    sySoundPlayStub(SE_SHIMMER);
-    sySetEvent(fdParticleBurstUpdate, EVENT_PASS_TICK);
+    slSoundPlayStub(SE_SHIMMER);
+    slSetEvent(fdParticleBurstUpdate, EVENT_PASS_TICK);
 }
 
 #undef MAD_PLANT_LEAP_TICKS

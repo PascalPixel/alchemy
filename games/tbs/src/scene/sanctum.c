@@ -173,7 +173,7 @@ static UNREAD_RESULT scSanctumKeepFacingActor(ACTOR *actor)
     ACTOR *target;
 
     target        = fdActorGet(actor->faceActorId);
-    actor->facing = syAtan(target->z.fixed - actor->z.fixed,
+    actor->facing = slAtan(target->z.fixed - actor->z.fixed,
                            target->x.fixed - actor->x.fixed);
     RETURN_UNREAD(0);
 }
@@ -373,10 +373,10 @@ static void scSanctumAskQuestAgain(void)
                 fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
                 fdPaletteFadeStartInterpolation(120);
                 fdScriptWait(120);
-                sySoundPlay(MUS_OVERNIGHT_AT_THE_INN);
-                sySoundWaitForBGMRestore();
+                slSoundPlay(MUS_OVERNIGHT_AT_THE_INN);
+                slSoundWaitForBGMRestore();
                 gmFlagSet(FLAG_SANCTUM_QUEST_ACCEPTED);
-                syImportScriptSetExitRequest(SANCTUM_TO_VALE_PLAZA);
+                slImportScriptSetExitRequest(SANCTUM_TO_VALE_PLAZA);
             }
         }
     }
@@ -400,7 +400,7 @@ static void scSanctumAskAboutNewAdepts(void)
     fdScriptStart();
 #if IVAN_REACTS_TO_NEW_FRIENDS_QUESTION
     fdScriptAppendActorPlacements(SanctumIvanActorPlacement);
-    sySynch(1);
+    slSynch(1);
 #endif
     fdScriptSetMessageId(MsgSanctumIsaacYourNewFriendsAdepts);
     // "Isaac, are your new friends Adepts by any chance?"
@@ -570,12 +570,12 @@ static void scSanctumLeaveAfterRefusing(void)
     if (scSanctumChooseRestartOption() == 0)
     {
         fdScriptEnd();
-        syImportScriptSetExitRequest(SANCTUM_TO_QUEST_RESTART);
+        slImportScriptSetExitRequest(SANCTUM_TO_QUEST_RESTART);
     }
     else
     {
         fdScriptEnd();
-        syImportScriptSetExitRequest(SANCTUM_TO_FILE_SCREEN);
+        slImportScriptSetExitRequest(SANCTUM_TO_FILE_SCREEN);
     }
 }
 
@@ -881,7 +881,7 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorSetAnimation(ACTOR_HEALER, ANIM_STILL);
         fdActorSetSpriteColorById(ACTOR_HEALER, SPRITE_COLOR_BLINK);
         scSanctumShowHealerAfterimage();
-        sySoundPlay(SE_WISE_ONE_QUEST);
+        slSoundPlay(SE_WISE_ONE_QUEST);
         scSanctumSpawnOrbitingEffect(ACTOR_HEALER, SANCTUM_SPARKLE_ORBIT_STEP);
         fdScriptWait(32);
         scSanctumSpawnOrbitingEffect(ACTOR_HEALER, SANCTUM_SPARKLE_ORBIT_STEP);
@@ -961,7 +961,7 @@ static void scSanctumAskToAcceptQuest(void)
         fdActorSetAnimation(ACTOR_HEALER, ANIM_STILL);
         fdActorSetSpriteColorById(ACTOR_HEALER, SPRITE_COLOR_BLINK);
         scSanctumShowHealerAfterimage();
-        sySoundPlay(SE_WISE_ONE_QUEST);
+        slSoundPlay(SE_WISE_ONE_QUEST);
         scSanctumSpawnOrbitingEffect(ACTOR_HEALER, SANCTUM_SPARKLE_ORBIT_STEP);
         fdScriptWait(32);
         scSanctumSpawnOrbitingEffect(ACTOR_HEALER, SANCTUM_SPARKLE_ORBIT_STEP);
@@ -1230,10 +1230,10 @@ static void scSanctumAskToAcceptQuest(void)
         fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
         fdPaletteFadeStartInterpolation(120);
         fdScriptWait(120);
-        sySoundPlay(MUS_OVERNIGHT_AT_THE_INN);
-        sySoundWaitForBGMRestore();
+        slSoundPlay(MUS_OVERNIGHT_AT_THE_INN);
+        slSoundWaitForBGMRestore();
         gmFlagSet(FLAG_SANCTUM_QUEST_ACCEPTED);
-        syImportScriptSetExitRequest(SANCTUM_TO_VALE_PLAZA);
+        slImportScriptSetExitRequest(SANCTUM_TO_VALE_PLAZA);
     }
     else
     {
@@ -1326,20 +1326,20 @@ static void scSanctumReceiveWiseOnesMission(void)
     // "O, Wise One, these two have accepted your quest. Give us..."
     fdScriptShowMessage(ACTOR_HEALER, 0);
     fdScriptWait(80);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(PALETTE_TINT_PALE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(40);
     fdCameraSetSpeed(0.4);
     fdCameraMoveTo(192, CAMERA_KEEP, 104, 1);
     fdScriptWait(120);
-    sySoundPlay(MUS_FOREST_THEME);
+    slSoundPlay(MUS_FOREST_THEME);
     fdScriptPlaySound(SE_MATERIALIZE);
     // The Wise One enters while the healer's afterimages appear.
     fdActorSetPos(ACTOR_WISE_ONE, 200, 8);
     fdActorSetSpeed(ACTOR_WISE_ONE, 0.4);
     fdActorMoveToAndWait(ACTOR_WISE_ONE, 200, 72);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_HEALER, 2);
     fdActorSetAnimation(ACTOR_HEALER, ANIM_STILL);
@@ -1365,8 +1365,8 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdScriptWait(60);
     fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_BLINK);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
-    sySoundPlay(SE_MATERIALIZE);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SE_MATERIALIZE);
     for (sparkIndex = 0; sparkIndex < WISE_ONE_VANISH_SPARKS; sparkIndex++)
     {
         scSanctumSpawnActorSpark(ACTOR_WISE_ONE);
@@ -1374,7 +1374,7 @@ static void scSanctumReceiveWiseOnesMission(void)
         fdActorGet(ACTOR_WISE_ONE)->scaleX -= toFIXED(1) / 100;
         fdActorGet(ACTOR_WISE_ONE)->scaleY -= toFIXED(1) / 100;
     }
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_NORMAL);
     fdActorSetPos(ACTOR_WISE_ONE, 0, 0);
     fdScriptWait(40);
@@ -1385,7 +1385,7 @@ static void scSanctumReceiveWiseOnesMission(void)
     fdScriptWait(120);
     scSanctumHideHealerAfterimage();
     fdActorSetAnimation(ACTOR_HEALER, ANIM_STAND);
-    sySoundPlay(MUS_AN_UNSETTLING_FEELING);
+    slSoundPlay(MUS_AN_UNSETTLING_FEELING);
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_HEALER, 2);
     fdScriptWait(20);
@@ -1740,10 +1740,10 @@ static void scSanctumUpdateOrbitingEffect(ACTOR *effect)
     FIXED  z;
     FIXED  currentX;
 
-    x                    = anchor->x.fixed + syCos(orbitAngle) * 14;
+    x                    = anchor->x.fixed + slCos(orbitAngle) * 14;
     effect->x.fixed      = x;
 
-    z                    = anchor->z.fixed + sySin(orbitAngle) * 10;
+    z                    = anchor->z.fixed + slSin(orbitAngle) * 10;
     currentX             = effect->x.fixed;
     effect->z.fixed      = z;
     effect->targetZ      = z;
@@ -2097,17 +2097,17 @@ scSanctumRaiseItemIcon(Sint32 item, FIXED fixedX, FIXED fixedY, FIXED fixedZ)
             sprite->image.palette   = 0;
             icon->velocityY         = toFIXED(2);
             icon->gravity           = toFIXED(1) / 4;
-            glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+            glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                        sizeof(ICON_TRANSFER));
             mnIconDrawItem(item);
-            syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-            syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+            slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+            slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
             for (frame = 0; frame < 60; frame++)
             {
                 if (icon->velocityY > -toFIXED(1) / 256
                     && icon->velocityY < toFIXED(1) / 256)
                     icon->motionFlags = 0;
-                sySynch(1);
+                slSynch(1);
             }
             fdActorStartScript(icon, SanctumItemIconEndScript);
         }
@@ -2150,20 +2150,20 @@ static void scSanctumSpawnActorSpark(Sint32 id)
     actor = fdActorGet(id);
     if (actor == NULL)
         return;
-    randomOffset  = syMathRemainderUnsigned(syRandomNext(), 20);
+    randomOffset  = slMathRemainderUnsigned(slRandomNext(), 20);
     x             = actor->x.fixed + toFIXED(randomOffset);
     x            -= toFIXED(10);
     spark         = scFieldActorCreate(SPRITE_GLINT,
                                x,
-                               actor->y.fixed + INTtoFIXED(syRandomNext() & 15)
+                               actor->y.fixed + INTtoFIXED(slRandomNext() & 15)
                                    - toFIXED(8),
                                actor->z.fixed);
     if (spark == NULL)
         return;
     sprite                 = spark->sprite;
     spark->motionFlags     = 0;
-    spark->timer           = syMathRemainderUnsigned(syRandomNext(), 10) + 5;
-    spark->userValue       = syMathRemainderUnsigned(syRandomNext(), 60) + 30;
+    spark->timer           = slMathRemainderUnsigned(slRandomNext(), 10) + 5;
+    spark->userValue       = slMathRemainderUnsigned(slRandomNext(), 60) + 30;
     spark->update          = scSanctumUpdateRisingSpark;
     sprite->flags          = 0;
     sprite->image.priority = actor->sprite->image.priority;
@@ -2175,7 +2175,7 @@ static void scSanctumRemoveCounter(void)
 {
     fdMapGridCopyMetatilesTo(0, 64, 11, 68, 3, 2);
     fdMapGridCopyMetatileAttributes(11, 10, 3, 2, 11, 8);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Whether the leader faces north, across the counter toward the Healer.

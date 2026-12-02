@@ -118,8 +118,8 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     0,
                                     0);
     }
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                      SHEET_PALETTE_BYTES);
     // The blitter faces the caster's side.
     if (args->side == EFFECT_SIDE_ENEMIES)
@@ -135,7 +135,7 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         state->transferValue = CANVAS_FADE_THREE_QUARTERS;
     else
         state->transferValue = CANVAS_FADE_HALF;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     for (i = 0; i != LEAPING_STRIKE_SPARK_COUNT; i++)
         LEAPING_STRIKE_SPARKS[i].variant = 0;
 
@@ -178,11 +178,11 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 x = pos.x
                          + (FIXEDtoINT(
                              frame
-                             * sySin(i * (TRIG_TURN / LEAPING_STRIKE_FLAMES))));
+                             * slSin(i * (TRIG_TURN / LEAPING_STRIKE_FLAMES))));
                 Sint32 y =
                     pos.y
                     + (FIXEDtoINT(
-                        frame * syCos(i * (TRIG_TURN / LEAPING_STRIKE_FLAMES))))
+                        frame * slCos(i * (TRIG_TURN / LEAPING_STRIKE_FLAMES))))
                     - frame;
                 draw[0](canvas,
                         state->sheet
@@ -208,7 +208,7 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 caster->velocityX = -caster->velocityX;
             fdActorSelectAnimationStub(caster, POSE_LEAP);
             state->shakeFrame = 4;
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         }
         // Down at the target's depth, then sliding to it.
         if (frame == LEAPING_STRIKE_LAND_TICK)
@@ -252,15 +252,15 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         Sint32 speed = 1023;
                         Sint32 angle;
 
-                        speed            &= syRandom();
-                        angle             = syRandom() & TRIG_ANGLE_MASK;
+                        speed            &= slRandom();
+                        angle             = slRandom() & TRIG_ANGLE_MASK;
 
                         speed            += LEAPING_STRIKE_SPARK_MIN_SPEED;
                         spark->x          = toFIXED(pos.x);
                         spark->y          = INTtoFIXED(pos.y - 24);
-                        spark->velocityX  = (sySin(angle) * speed) >> 6;
-                        spark->velocityY  = -((syCos(angle) * speed) << 1) >> 6;
-                        spark->variant    = (syRandom() & 7) + 32;
+                        spark->velocityX  = (slSin(angle) * speed) >> 6;
+                        spark->velocityY  = -((slCos(angle) * speed) << 1) >> 6;
+                        spark->variant    = (slRandom() & 7) + 32;
                         spark++;
                     }
                     state->shakeFrame = 4;
@@ -277,7 +277,7 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                     else
                     {
-                        sySoundPlayStub(SE_CRASH);
+                        slSoundPlayStub(SE_CRASH);
                         for (i = 0; i != args->targetCount; i++)
                         {
                             btMotionApplyKnockbackStub(args->targets[i],
@@ -309,7 +309,7 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 void         *projected;
                 Sint32        shade;
 
-                projected = syHeapAllocateEWRAM(1024);
+                projected = slHeapAllocateEWRAM(1024);
                 model     = btRenderAllocateModelList(1);
                 shade     = 0;
                 if (frame == LEAPING_STRIKE_WAVE_TICK)
@@ -326,20 +326,20 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 model->shade      = shade;
                 if (frame <= 45)
                 {
-                    syInitMatrix();
-                    syTranslate(
+                    slInitMatrix();
+                    slTranslate(
                         INTtoFIXED(pos.x - 60), INTtoFIXED(pos.y - 80), 0);
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                     if (args->side == EFFECT_SIDE_ENEMIES)
                     {
-                        syRotZ(-LEAPING_STRIKE_CLAW_TILT);
+                        slRotZ(-LEAPING_STRIKE_CLAW_TILT);
                     }
                     else
                     {
-                        syRotY(DEGtoANG(180));
-                        syRotZ(-LEAPING_STRIKE_CLAW_TILT);
+                        slRotY(DEGtoANG(180));
+                        slRotZ(-LEAPING_STRIKE_CLAW_TILT);
                     }
-                    syMatrixScaleUniform(LEAPING_STRIKE_CLAW_SCALE);
+                    slMatrixScaleUniform(LEAPING_STRIKE_CLAW_SCALE);
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, projected, 4);
                     btRenderDrawModelList(model);
@@ -372,17 +372,17 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                   + toFIXED(1) / 2;
 
                             model->shade = shade;
-                            syInitMatrix();
+                            slInitMatrix();
                             model->scrollV = (frame * 8 + i * 16) & 63;
-                            syTranslate(INTtoFIXED(pos.x - 60),
+                            slTranslate(INTtoFIXED(pos.x - 60),
                                         toFIXED(LeapingStrikeWaveHeights[i]),
                                         0);
-                            syScale(scale >> 1, scale << 2, scale / 4);
-                            syRotX(LEAPING_STRIKE_WAVE_TILT);
+                            slScale(scale >> 1, scale << 2, scale / 4);
+                            slRotX(LEAPING_STRIKE_WAVE_TILT);
                             if (i & 1)
-                                syRotY((i * 4 + frame) * (TRIG_TURN / 32));
+                                slRotY((i * 4 + frame) * (TRIG_TURN / 32));
                             else
-                                syRotY((i * 4 - frame) * (TRIG_TURN / 32));
+                                slRotY((i * 4 - frame) * (TRIG_TURN / 32));
                             btRenderTransformVertices(
                                 BattleEffectRingCorners, projected, 32);
                             btRenderDrawModelList(model);
@@ -428,20 +428,20 @@ void btEffectRunLeapingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             scroll          = 7;
                             scroll         &= frame + i * 5;
                             model->scrollU  = scroll << 4;
-                            syInitMatrix();
-                            syTranslate(INTtoFIXED(base->x - 60),
+                            slInitMatrix();
+                            slTranslate(INTtoFIXED(base->x - 60),
                                         toFIXED(LeapingStrikeRingHeights[i]),
                                         0);
-                            syScale(scale, scale * 2, scale);
-                            syRotX(LEAPING_STRIKE_PILLAR_TILT);
+                            slScale(scale, scale * 2, scale);
+                            slRotX(LEAPING_STRIKE_PILLAR_TILT);
                             btRenderTransformVertices(
                                 BattleEffectCylinderCorners, projected, 32);
                             btRenderDrawModelList(model);
                         }
                     }
                 }
-                syHeapRelease(model);
-                syHeapRelease(projected);
+                slHeapRelease(model);
+                slHeapRelease(projected);
             }
         }
 

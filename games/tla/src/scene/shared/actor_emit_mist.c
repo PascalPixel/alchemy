@@ -18,7 +18,7 @@ Sint32 scActorEmitMist(ACTOR *actor)
         mist.startScaleX = toFIXED(4) / 5;
         mist.startScaleY = toFIXED(4) / 5;
         mist.priority    = 0;
-        drift            = syRandomBelow(8) * toFIXED(0.2);
+        drift            = slRandomBelow(8) * toFIXED(0.2);
         x                = actor->x.fixed;
         y                = actor->y.fixed;
         scFieldEffectSpawn(x + toFIXED(8 - (TickCount & 15)),

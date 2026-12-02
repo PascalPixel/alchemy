@@ -28,14 +28,14 @@ again:
     pos[0].fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1].fixed = leader->y.fixed;
     pos[2].fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syVectorAddPolarOffset(toFIXED(16), angle, &pos[0].fixed);
+    slVectorAddPolarOffset(toFIXED(16), angle, &pos[0].fixed);
     if (fdMapGridCheckCollisionStub(leader, (FIELD_POS *)pos)
         == COLLISION_TOO_HIGH)
         return -1;
     pos[0].fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1].fixed = leader->y.fixed;
     pos[2].fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syVectorAddPolarOffset(toFIXED(32), angle, &pos[0].fixed);
+    slVectorAddPolarOffset(toFIXED(32), angle, &pos[0].fixed);
     if (fdMapGridCheckCollisionStub(leader, (FIELD_POS *)pos) == COLLISION_NONE)
     {
         // Suspend ground following and the shadow while airborne: 4 pixels a
@@ -44,8 +44,8 @@ again:
             spriteFlags = leader->sprite->flags;
         fdScriptStart();
         fdActorSelectAnimationStub(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlayStub(SE_JUMP);
+        slSynch(6);
+        slSoundPlayStub(SE_JUMP);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_LEAP);
         leader->speedLimit    = toFIXED(3);
         leader->acceleration  = toFIXED(2);
@@ -70,25 +70,25 @@ again:
             fdActorSelectAnimationStub(platform, 7);
             leader->y.fixed      -= toFIXED(1);
             leader->groundHeight -= toFIXED(1);
-            sySynch(2);
+            slSynch(2);
             leader->y.fixed      -= toFIXED(1);
             leader->groundHeight -= toFIXED(1);
-            sySynch(10);
+            slSynch(10);
             leader->y.fixed      += toFIXED(1);
             leader->groundHeight += toFIXED(1);
-            sySynch(4);
+            slSynch(4);
             leader->y.fixed      += toFIXED(1);
             leader->groundHeight += toFIXED(1);
         }
         else
         {
-            sySynch(6);
+            slSynch(6);
         }
         leader->motionFlags = savedMotionFlags;
         fdScriptEnd();
         if (state != NULL)
             state->walkingDistance +=
-                syMulFX(state->walkingDistanceScale, toFIXED(32));
+                slMulFX(state->walkingDistanceScale, toFIXED(32));
         // Landed on another jump spot: stand, then jump again, testing the gap
         // and the landing afresh.
         if (fdMapGridGetMetatileBehaviorAtStub(
@@ -96,7 +96,7 @@ again:
             == METATILE_BEHAVIOR_JUMP_FORWARD_UNREACHED)
         {
             fdActorSelectAnimationStub(leader, ANIM_STAND);
-            sySynch(6);
+            slSynch(6);
             goto again;
         }
         result = 0;
@@ -234,20 +234,20 @@ Sint32 fdClimbUp(void)
             fdActorMoveToAndWaitById(
                 MainRoutineStateWork.leaderActorId, gridX, gridZ);
             fdActorSelectAnimationStub(leader, ANIM_LEADER_SPRING);
-            sySynch(4);
+            slSynch(4);
             fdActorSelectAnimationStub(leader, ANIM_LEADER_LEAP);
             leader->velocityY = toFIXED(4);
-            sySynch(4);
+            slSynch(4);
             leader->motionFlags  = 0;
             spriteFlags         &= (Uint8)~SPRITE_FLAG_SHADOW;
             fdActorSetSpriteFlagsStub(leader, spriteFlags);
             leader->speedLimit = toFIXED(1);
             leader->velocityY  = 0;
             fdActorSelectAnimationStub(leader, ANIM_LEADER_CLING);
-            sySynch(4);
+            slSynch(4);
             MainRoutineStateWork.movementMode = LEADER_MOVEMENT_CLIMB;
             leader->steeringFlags             = ACTOR_FACES_MOTION;
-            sySynch(8);
+            slSynch(8);
         }
         else
         {

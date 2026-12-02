@@ -92,8 +92,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
             start = i * PLASMA_SPACING;
             if (frame == start)
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
-                syWordsFillEntry(
+                slSoundPlayStub(SE_HEAVY_IMPACT);
+                slWordsFillEntry(
                     canvas, CANVAS_BYTES, CANVAS_FILL_WORD(PLASMA_FLASH_LEVEL));
             }
             if (frame >= start && frame < start + 9)
@@ -128,15 +128,15 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
                             Sint32 speed;
                             Sint32 angle;
 
-                            speed    = (syRandom() & 0x3ff) + 32;
-                            angle    = (syRandom() & 0x7fff) - DEGtoANG(90);
+                            speed    = (slRandom() & 0x3ff) + 32;
+                            angle    = (slRandom() & 0x7fff) - DEGtoANG(90);
 
                             spark->x = toFIXED(PLASMA_COLUMN_X(args->side, i));
                             spark->y = toFIXED(PLASMA_GROUND_Y);
-                            spark->velocityX = (sySin(angle) * speed) >> 7;
+                            spark->velocityX = (slSin(angle) * speed) >> 7;
                             spark->velocityY =
-                                -((syCos(angle) * speed) << 1) >> 7;
-                            spark->variant = (syRandom() & 7) + 32;
+                                -((slCos(angle) * speed) << 1) >> 7;
+                            spark->variant = (slRandom() & 7) + 32;
                             spawned++;
                             if (spawned
                                 == PlasmaSparks[args->variant * 2
@@ -303,9 +303,9 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             point          = &state->particles[i * SPARK_GROUPS_FLASHES + j];
             radius         = j * 2;
-            angle          = syRandom() & TRIG_ANGLE_MASK;
-            point->x       = sySin(angle) * radius;
-            point->y       = -(syCos(angle) * radius);
+            angle          = slRandom() & TRIG_ANGLE_MASK;
+            point->x       = slSin(angle) * radius;
+            point->y       = -(slCos(angle) * radius);
             point->variant = j / 2 + SPARK_GROUPS_FLASH_LIFE;
         }
         for (j = 0; j != SparkGroupsShapes[args->variant][SPARK_GROUPS_SPARKS];
@@ -318,8 +318,8 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
             spark = sparks
                   + i * SparkGroupsShapes[args->variant][SPARK_GROUPS_SPARKS]
                   + j;
-            speed = (syRandom() & 0x3ff) + 32;
-            angle = syRandom() & TRIG_ANGLE_MASK;
+            speed = (slRandom() & 0x3ff) + 32;
+            angle = slRandom() & TRIG_ANGLE_MASK;
             if (args->side == EFFECT_SIDE_PARTY)
                 spark->x = INTtoFIXED(
                     originX
@@ -331,9 +331,9 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     + SparkGroupsShapes[args->variant][SPARK_GROUPS_OFFSET + i]
                     - SPARK_GROUPS_CENTRE_SHIFT);
             spark->y         = toFIXED(originY);
-            spark->velocityX = (sySin(angle) * speed) >> 6;
-            spark->velocityY = -((syCos(angle) * speed) << 1) >> 6;
-            spark->variant   = (syRandom() & 7) + 32;
+            spark->velocityX = (slSin(angle) * speed) >> 6;
+            spark->velocityY = -((slCos(angle) * speed) << 1) >> 6;
+            spark->variant   = (slRandom() & 7) + 32;
         }
     }
     EFFECT_START_TRANSFER(
@@ -357,21 +357,21 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         // Severe Blow's flash.
         if (args->variant == SPARK_GROUPS_SEVERE_BLOW && frame == 4)
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
 
         if (mode == SPARK_GROUPS_DYNAMITE || mode == SPARK_GROUPS_RISING)
         {
             if (frame == 2)
             {
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
                 EFFECT_SHOW_DAMAGE(SE_CRASH);
             }
         }
         else
         {
             if (frame == 2)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             if (frame == 24)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }

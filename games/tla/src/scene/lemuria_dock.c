@@ -141,7 +141,7 @@ void scLemuriaDockAskSettingOff(void)
 
         // From here the player steers the ship.
         MainRoutineStateWork.ownerOverride = 1;
-        syImportScriptSetExitRequest(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH);
+        slImportScriptSetExitRequest(LEMURIA_DOCK_TO_LEMURIA_ENTRANCE_NORTH);
     }
     else
     {
@@ -172,7 +172,7 @@ void scLemuriaDockEnterDoor(const MAP_EDIT *door, Sint32 exit, Sint32 mode)
     else
         fdActorSetDestinationOffset(id, 0, -8);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -220,7 +220,7 @@ Sint32 scInit(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
-    sySetEvent(scLemuriaDockCyclePalette, EVENT_PASS_TICK);
+    slSetEvent(scLemuriaDockCyclePalette, EVENT_PASS_TICK);
     fdScriptClearFlag(FLAG_SHOW_AREA_NAME);
 #if LEMURIA_DOCK_CANNON_ON_DECK
     if (fdScriptGetFlag(FLAG_SHIP_CARRIES_CANNON))

@@ -1,5 +1,5 @@
 @ The IRQ dispatcher, which restores SPSR and the CPU modes.
-@ Why syIWRAMIRQMain is assembly:
+@ Why slIWRAMIRQMain is assembly:
 @ Line 25, mrs r0, SPSR: GCC 2.95.2 has no msr or mrs pattern; its .L_irq_return also has
 @ mrs r3, CPSR (line 55).
 @ Why IwramIrqModeWord is assembly:
@@ -17,8 +17,8 @@
 	bne	.L_irq_dispatch
 .endm
 
-	.global syIWRAMIRQMain
-syIWRAMIRQMain:
+	.global slIWRAMIRQMain
+slIWRAMIRQMain:
 	mov	r3, #0x04000000
 	ldr	r2, [r3, #0x200]!
 	ldrh	r1, [r3, #8]

@@ -15,7 +15,7 @@
         if (actor != NULL)                                                     \
         {                                                                      \
             SET_VECTOR(pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);   \
-            syVectorAddPolarOffset(magnitude, angle, pos);                     \
+            slVectorAddPolarOffset(magnitude, angle, pos);                     \
             setMoveTarget(actor, pos[0], pos[1], pos[2]);                      \
         }                                                                      \
     }

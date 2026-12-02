@@ -220,17 +220,17 @@ static void scFileScreenLoadBackground(void)
     Sint32     offscreenTile = OFFSCREEN_TILE;
 
     resourceId               = RESOURCE_GOLDEN_SUN_LOGO;
-    syScreenFadeToBlack(0);
+    slScreenFadeToBlack(0);
     REG_BG2CNT        = LOGO_BGCNT;
     BgScrollWork[2].y = 0;
-    resource          = syResourceGetTableEntry(resourceId);
-    syDMAXCopy(resource,
+    resource          = slResourceGetTableEntry(resourceId);
+    slDMAXCopy(resource,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2),
                REG_DMA3);
     resource += LOGO_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ(resource, RamMapGridMetatileBuffer);
-    syDMAXCopy((void *)RamMapGridMetatileBuffer,
+    slDMAXCopy((void *)RamMapGridMetatileBuffer,
                LOGO_TILES,
                DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4),
                REG_DMA3);
@@ -252,7 +252,7 @@ static void scFileScreenLoadBackground(void)
         scroll->x = 0;
         scroll++;
     }
-    syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+    slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
     ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->flags =
         DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
@@ -274,7 +274,7 @@ static void scFileScreenFadeInBlend(void)
                         BLEND_ALPHA(level, BLEND_WEIGHT_MAX - level),
                         IO_WRITE_HALFWORD);
     if (level >= BLEND_WEIGHT_MAX)
-        syCloseEvent(scFileScreenFadeInBlend);
+        slCloseEvent(scFileScreenFadeInBlend);
 }
 
 // clang-format off
@@ -315,7 +315,7 @@ static void scFileScreenCheckButtonCodes(void)
                 if (FileScreenButtonCode[FileScreenCodeProgress] == 0)
                 {
                     FileScreenCodeUnlocked = 1;
-                    sySoundPlay(SE_CHIME);
+                    slSoundPlay(SE_CHIME);
                 }
             }
             else
@@ -341,7 +341,7 @@ static void scFileScreenCheckButtonCodes(void)
                 if (FileScreenExtraButtonCode[FileScreenExtraCodeProgress] == 0)
                 {
                     FileScreenExtraCodeUnlocked = 1;
-                    sySoundPlay(SE_CHIME);
+                    slSoundPlay(SE_CHIME);
                 }
             }
             else
@@ -488,7 +488,7 @@ Sint32 scInit(void)
 
     blendStarted = FALSE;
     scFileScreenLoadBackground();
-    sySetTickEvent(scFileScreenCheckButtonCodes, EVENT_PASS_TICK);
+    slSetTickEvent(scFileScreenCheckButtonCodes, EVENT_PASS_TICK);
     FieldStateWork->transition = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -519,7 +519,7 @@ Sint32 scInit(void)
         }
         fdScriptWait(60);
         fdScriptFinishScreenTransition();
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
         fdScriptWait(300);
         fdScriptSetDestination(SCENE_WORLD_MAP, WORLD_MAP_FROM_FILE_SCREEN);
         return 0;
@@ -544,9 +544,9 @@ menu_top:;
     {
         if (blendStarted == 0)
         {
-            sySynch(30);
-            sySetTickEvent(scFileScreenFadeInBlend, EVENT_PASS_TICK);
-            sySynch(1);
+            slSynch(30);
+            slSetTickEvent(scFileScreenFadeInBlend, EVENT_PASS_TICK);
+            slSynch(1);
             blendStarted = TRUE;
         }
     }
@@ -571,7 +571,7 @@ menu_top:;
         index = ISAAC;
         for (;;)
         {
-            sySynch(6);
+            slSynch(6);
             result = mnNameEntryEditMemberName(index);
             if (result == -1)
             {
@@ -743,8 +743,8 @@ menu_top:;
             mnTextDrawMessage(linkMsg, linkWindow, 0, 4);
             mnTextDrawMessage(linkMsg + 1, linkWindow, 0, 16);
             mnTextDrawMessage(linkMsg + 3, linkWindow, 0, 36);
-            sySerialInit();
-            sySynch(10);
+            slSerialInit();
+            slSynch(10);
             {
                 Uint16 *sync = (Uint16 *)SerialTransfer.payload;
 
@@ -771,7 +771,7 @@ menu_top:;
             {
                 if ((PerPush & KEY_B) != 0)
                 {
-                    sySoundPlay(SE_MENU_CANCEL);
+                    slSoundPlay(SE_MENU_CANCEL);
                     break;
                 }
                 if ((limit & LinkStatusWork) == limit)
@@ -797,7 +797,7 @@ menu_top:;
                         }
                     }
                 }
-                sySynch(1);
+                slSynch(1);
             }
             mnWindowClose(linkWindow, 2);
             if (index == 0)
@@ -812,9 +812,9 @@ menu_top:;
 
             // "Sending data"
             mnTextDrawMessage(MsgClearSendingData, linkWindow, 0, 4);
-            sySynch(10);
-            sySerialStartSend(BupBuffer, FILE_SCREEN_LINK_SEND_BYTES);
-            sySynch(10);
+            slSynch(10);
+            slSerialStartSend(BupBuffer, FILE_SCREEN_LINK_SEND_BYTES);
+            slSynch(10);
             limit = 0;
             {
                 Sint32 requiredLinkMask = LINK_STATUS_HEARD_BOTH;
@@ -836,7 +836,7 @@ menu_top:;
                     {
                         break;
                     }
-                    sySynch(1);
+                    slSynch(1);
                 }
                 if (linkConnectionOk == 0)
                 {
@@ -846,16 +846,16 @@ menu_top:;
                         MsgClearCommunicationError, linkWindow, 0, 4);
                     do
                     {
-                        sySynch(1);
+                        slSynch(1);
                     } while ((PerPush & KEY_A) == 0);
                 }
-                sySynch(10);
-                sySerialRemoveIRQHandlers();
-                sySynch(10);
+                slSynch(10);
+                slSerialRemoveIRQHandlers();
+                slSynch(10);
             }
 #if SENDING_WINDOW_WAITS_A_TICK_AFTER_CLOSING
             mnWindowClose(linkWindow, 2);
-            sySynch(1);
+            slSynch(1);
 #else
             mnWindowSpritePrepareForRedraw(linkWindow);
             mnWindowClose(linkWindow, 2);
@@ -886,7 +886,7 @@ menu_top:;
                 encodedSize =
                     scFileScreenEncodePassword(saveData, encodedSize, password);
             }
-            syWindowLoadGraphics();
+            slWindowLoadGraphics();
             pageWindow    = mnWindowCreate(5, 4, 20, 12, WINDOW_FLAG_INSTANT);
             pageIndex     = 0;
             pageCount     = encodedSize / PASSWORD_SYMBOLS_PER_PAGE + 1;
@@ -931,7 +931,7 @@ menu_top:;
                 mnPageArrowsDraw(PAGE_ARROW_VRAM);
                 if ((PerPush & KEY_B) != 0)
                 {
-                    sySoundPlay(SE_MENU_CANCEL);
+                    slSoundPlay(SE_MENU_CANCEL);
                     mnWindowSpritePrepareForRedraw(pageWindow);
                     mnWindowClose(pageWindow, 2);
                     mnWindowClose(helpWindow, 2);
@@ -944,26 +944,26 @@ menu_top:;
                     index = 1;
                     if (pageIndex == pageCount)
                     {
-                        sySoundPlay(SE_MENU_CONFIRM);
+                        slSoundPlay(SE_MENU_CONFIRM);
                         mnWindowSpritePrepareForRedraw(pageWindow);
                         mnWindowClose(pageWindow, 2);
                         mnWindowClose(helpWindow, 2);
                         mnWindowClose(headingWindow, 2);
-                        sySynch(1);
+                        slSynch(1);
                         goto menu_top;
                     }
-                    sySoundPlay(SE_MENU_CURSOR_MOVE);
+                    slSoundPlay(SE_MENU_CURSOR_MOVE);
                 }
                 else if ((PerPush & KEY_LEFT) != 0 && pageCount > 1)
                 {
                     // Left and Right turn the page, wrapping round.
-                    sySoundPlay(SE_MENU_CURSOR_MOVE);
+                    slSoundPlay(SE_MENU_CURSOR_MOVE);
                     pageIndex = (pageIndex + pageCount - 1) % pageCount;
                     index     = 1;
                 }
                 else if ((PerPush & KEY_RIGHT) != 0 && pageCount > 1)
                 {
-                    sySoundPlay(SE_MENU_CURSOR_MOVE);
+                    slSoundPlay(SE_MENU_CURSOR_MOVE);
                     pageIndex = (pageIndex + pageCount + 1) % pageCount;
                     index     = 1;
                 }
@@ -1065,16 +1065,16 @@ menu_top:;
                     }
                     index = 0;
                 }
-                sySynch(1);
+                slSynch(1);
             }
         }
-        sySynch(300);
+        slSynch(300);
         goto menu_top;
     }
 leave:;
     FieldStateWork->exit = EXIT_KEEP_DESTINATION;
     fdScriptWait(30);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(60);
@@ -1102,7 +1102,7 @@ scFileScreenFillTileGridByWindowWidth(WINDOW     *window,
     Sint32  corner;
 
     shadow       = ((WIN_STATE *)WindowStateWork[0])->tilemap;
-    decodedTiles = syHeapAllocateEWRAM(768);
+    decodedTiles = slHeapAllocateEWRAM(768);
     scFieldDecompressTaggedLZ(compressedTiles, decodedTiles);
     corner  = window->y * BG_SCREEN_WIDTH + window->x;
     vram    = (Uint16 *)WINDOW_TILEMAP_VRAM + corner;
@@ -1119,7 +1119,7 @@ scFileScreenFillTileGridByWindowWidth(WINDOW     *window,
         vram   += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
         shadow += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
     }
-    syHeapRelease(decodedTiles);
+    slHeapRelease(decodedTiles);
 }
 
 // Unused: fills a grid of the window tilemap with the tiles from
@@ -1127,7 +1127,7 @@ scFileScreenFillTileGridByWindowWidth(WINDOW     *window,
 UNUSED static void scFileScreenFillTileGridByGridWidth(const WINDOW *window)
 {
     Sint16 *shadow = ((WIN_STATE *)WindowStateWork[0])->tilemap;
-    Sint16 *buf    = syHeapAllocateEWRAM(768);
+    Sint16 *buf    = slHeapAllocateEWRAM(768);
     Sint16 *vram;
     Sint32  corner;
     Sint32  row;
@@ -1158,7 +1158,7 @@ UNUSED static void scFileScreenFillTileGridByGridWidth(const WINDOW *window)
         shadow       += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
         rowFirstTile += TILE_GRID_COLUMNS;
     } while (row < TILE_GRID_ROWS);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // A party member's base stats, which the password clamps and packs.

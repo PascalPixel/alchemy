@@ -14,11 +14,11 @@
 #define HEX_DIGITS              8
 // The number buffer's decimal: a sign place and up to ten digits.
 #define DECIMAL_DIGITS_MAX      10
-// The most characters syPrint writes of a string.
+// The most characters slPrint writes of a string.
 #define DEBUG_TEXT_MAX_LENGTH   32
 
 // Writes `value` as HEX_DIGITS hexadecimal digits to the number buffer.
-void syStringFormatHex(Uint32 value)
+void slStringFormatHex(Uint32 value)
 {
     Uint8       *buf    = NumberTextBuffer;
     const Uint8 *digits = StringHexDigits;
@@ -34,7 +34,7 @@ void syStringFormatHex(Uint32 value)
 
 // Writes `value` to the number buffer as DECIMAL_DIGITS_MAX + 1 characters:
 // spaces, a sign (a space or '-') and its decimal digits, right-aligned.
-void syStringFormatDecimal(Sint32 value)
+void slStringFormatDecimal(Sint32 value)
 {
     Sint32 negative;
     Sint32 i;
@@ -49,7 +49,7 @@ void syStringFormatDecimal(Sint32 value)
     NumberTextBuffer[DECIMAL_DIGITS_MAX + 1] = 0;
     for (i = DECIMAL_DIGITS_MAX; value != 0; i--)
     {
-        quotient  = syMathUnsignedMultiplyHigh(value, RECIPROCAL_OF(10));
+        quotient  = slMathUnsignedMultiplyHigh(value, RECIPROCAL_OF(10));
         value    -= quotient * 10;
         NumberTextBuffer[i] = value + '0';
         value               = quotient;
@@ -70,7 +70,7 @@ void syStringFormatDecimal(Sint32 value)
 
 // Writes `count` blank characters (WINDOW_TILE_BLANK) at the debug text cursor
 // and moves it on, when debug text is on.
-void syPrintBlanks(Uint32 count)
+void slPrintBlanks(Uint32 count)
 {
     Uint16 *dest = DebugTextCursor;
     Uint32  i;
@@ -86,7 +86,7 @@ void syPrintBlanks(Uint32 count)
 // Prints the string `text` (at most DEBUG_TEXT_MAX_LENGTH characters) at the
 // debug text cursor, wrapping from the end of the screen to its start, when
 // debug text is on; the cursor moves past it.
-void syPrint(const Uint8 *text)
+void slPrint(const Uint8 *text)
 {
     if (DebugTextEnabled != 0)
     {
@@ -118,27 +118,27 @@ void syPrint(const Uint8 *text)
 
 // Prints the last `digits` hexadecimal digits of `value` (1 to HEX_DIGITS;
 // anything else prints all of them). Reached through the stub table.
-void syPrintHex(Uint32 value, Sint32 digits)
+void slPrintHex(Uint32 value, Sint32 digits)
 {
     if (digits < 1 || digits > HEX_DIGITS)
         digits = HEX_DIGITS;
-    syStringFormatHex(value);
-    syPrint(NumberTextHexEnd - digits);
+    slStringFormatHex(value);
+    slPrint(NumberTextHexEnd - digits);
 }
 
 // Prints the last `digits` characters of `value` in signed decimal (1 to
 // DECIMAL_DIGITS_MAX; anything else prints DECIMAL_DIGITS_MAX). Reached through
 // the stub table.
-void syPrintDecimal(Sint32 value, Sint32 digits)
+void slPrintDecimal(Sint32 value, Sint32 digits)
 {
     if (digits < 1 || digits > DECIMAL_DIGITS_MAX)
         digits = DECIMAL_DIGITS_MAX;
-    syStringFormatDecimal(value);
-    syPrint(NumberTextDecimalEnd - digits);
+    slStringFormatDecimal(value);
+    slPrint(NumberTextDecimalEnd - digits);
 }
 
 // Blanks the debug text screen, homes the cursor and points BG0 at it.
-void syPrintClear(void)
+void slPrintClear(void)
 {
     DMA_FILL32(WINDOW_TILE_PAIR(WINDOW_TILE_BLANK),
                BG_SCREEN_BLOCK(DEBUG_TEXT_SCREEN_BLOCK),
@@ -150,14 +150,14 @@ void syPrintClear(void)
 // Loads the window font and border tiles into BG character block 0, the window
 // palette into WINDOW_PALETTE with its gradient colours, and the basic sprite
 // palettes.
-void syWindowLoadGraphics(void)
+void slWindowLoadGraphics(void)
 {
     // The window font and borders: 256 tiles of 16 colours.
-    syDMAXCopy(syResourceGetTableEntry(RESOURCE_WINDOW_TILES),
+    slDMAXCopy(slResourceGetTableEntry(RESOURCE_WINDOW_TILES),
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(256 * TILE_SIZE_4BPP / 4),
                REG_DMA3);
-    syDMAXCopy((const void *)WindowPalette,
+    slDMAXCopy((const void *)WindowPalette,
                (void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
@@ -177,16 +177,16 @@ void syWindowLoadGraphics(void)
                &BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR + 5));
     IO_WRITE16(RGB(0, 15, 22),
                &BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR + 6));
-    syDMAXCopy((const void *)SystemBasicColorPalette,
+    slDMAXCopy((const void *)SystemBasicColorPalette,
                (void *)OBJ_PLTT,
                DMA_COPY_HALFWORDS(BASIC_SPRITE_PALETTES * PALETTE_COLORS),
                REG_DMA3);
 }
 
 // Loads the basic sprite palettes.
-void syPaletteLoadBasicSpriteColors(void)
+void slPaletteLoadBasicSpriteColors(void)
 {
-    syDMAXCopy((const void *)SystemBasicColorPalette,
+    slDMAXCopy((const void *)SystemBasicColorPalette,
                (void *)OBJ_PLTT,
                DMA_COPY_HALFWORDS(BASIC_SPRITE_PALETTES * PALETTE_COLORS),
                REG_DMA3);

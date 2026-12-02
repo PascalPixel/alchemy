@@ -3,24 +3,24 @@
 	.global StubsSound
 StubsSound:
 	export_stub m4aSoundMain
-	export_stub sySoundInit
-	export_stub sySoundPlay
-	export_stub sySoundVSync
-	export_stub sySoundSetBGMTempo
-	export_stub sySoundSetBGMPitch
-	export_stub sySoundSetBGMTempoPitchTarget
-	export_stub sySoundSetBGMVolume
-	export_stub sySoundSetBGMVolumeTarget
-	export_stub sySoundGetBGMRestoreDelay
-	export_stub sySoundTestRun
-	export_stub sySoundStopAllMusicPlayers
-	export_stub sySoundResumeAllMusicPlayers
-	export_stub sySoundUpdateCommandMask
-	export_stub sySoundGetCurrentBGM
-	export_stub sySoundWaitForBGMRestore
-	export_stub sySoundSuspendDirectSound
-	export_stub sySoundUpdateBGMRamps
-	export_stub sySoundFlagTest
-	export_stub sySoundFlagSet
-	export_stub sySoundFlagClear
-	export_stub sySoundNoOperation
+	export_stub slSoundInit
+	export_stub slSoundPlay
+	export_stub slSoundVSync
+	export_stub slSoundSetBGMTempo
+	export_stub slSoundSetBGMPitch
+	export_stub slSoundSetBGMTempoPitchTarget
+	export_stub slSoundSetBGMVolume
+	export_stub slSoundSetBGMVolumeTarget
+	export_stub slSoundGetBGMRestoreDelay
+	export_stub slSoundTestRun
+	export_stub slSoundStopAllMusicPlayers
+	export_stub slSoundResumeAllMusicPlayers
+	export_stub slSoundUpdateCommandMask
+	export_stub slSoundGetCurrentBGM
+	export_stub slSoundWaitForBGMRestore
+	export_stub slSoundSuspendDirectSound
+	export_stub slSoundUpdateBGMRamps
+	export_stub slSoundFlagTest
+	export_stub slSoundFlagSet
+	export_stub slSoundFlagClear
+	export_stub slSoundNoOperation

@@ -51,8 +51,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     if (state->args->variant != EFFECT_VARIANT_STRONGEST)
     {
-        void *palette = syResourceGetTableEntry(RESOURCE_PLASMA_VIOLET_PALETTE);
-        syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+        void *palette = slResourceGetTableEntry(RESOURCE_PLASMA_VIOLET_PALETTE);
+        slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     }
 
     for (k = 0; k != PLASMA_SPARK_COUNT; k++)
@@ -90,8 +90,8 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
             start = i * PLASMA_SPACING;
             if (frame == start)
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
-                syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(16));
+                slSoundPlayStub(SE_HEAVY_IMPACT);
+                slWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(16));
             }
             if (frame >= start && frame < start + 9)
             {
@@ -125,16 +125,16 @@ void btEffectRunPlasma(BATTLE_EFFECT_PARM *args)
                             Sint32 speed;
                             Sint32 angle;
 
-                            speed = (syRandom() & 0x3ff) + 32;
-                            angle = (syRandom() & 0x7fff) - DEGtoANG(90);
+                            speed = (slRandom() & 0x3ff) + 32;
+                            angle = (slRandom() & 0x7fff) - DEGtoANG(90);
 
                             spark->x =
                                 toFIXED(PLASMA_COLUMN_X(state->args->side, i));
                             spark->y         = toFIXED(104);
-                            spark->velocityX = (sySin(angle) * speed) >> 7;
+                            spark->velocityX = (slSin(angle) * speed) >> 7;
                             spark->velocityY =
-                                -((syCos(angle) * speed) << 1) >> 7;
-                            spark->variant = (syRandom() & 7) + 32;
+                                -((slCos(angle) * speed) << 1) >> 7;
+                            spark->variant = (slRandom() & 7) + 32;
                             spawned++;
                             if (spawned
                                 == PlasmaSparks[state->args->variant]
@@ -283,14 +283,14 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     if (mode == SPARK_GROUPS_DYNAMITE)
     {
-        syWordsCopy(BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_VOLCANO_ORANGE_PALETTE),
+        slWordsCopy(BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_VOLCANO_ORANGE_PALETTE),
                     SHEET_PALETTE_BYTES);
     }
     else if (mode == SPARK_GROUPS_RISING)
     {
-        syWordsCopy(BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
+        slWordsCopy(BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
                     SHEET_PALETTE_BYTES);
     }
     sparks = PARTICLES;
@@ -306,9 +306,9 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             point          = &state->particles[i * SPARK_GROUPS_FLASHES + j];
             radius         = j * 2;
-            angle          = syRandom() & TRIG_ANGLE_MASK;
-            point->x       = sySin(angle) * radius;
-            point->y       = -(syCos(angle) * radius);
+            angle          = slRandom() & TRIG_ANGLE_MASK;
+            point->x       = slSin(angle) * radius;
+            point->y       = -(slCos(angle) * radius);
             point->variant = j / 2 + SPARK_GROUPS_FLASH_LIFE;
         }
         for (j = 0;
@@ -322,8 +322,8 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             * SparkGroupsShapes[state->args->variant]
                                                [SPARK_GROUPS_SPARKS]]
                   + j;
-            speed = (syRandom() & 0x3ff) + 32;
-            angle = syRandom() & TRIG_ANGLE_MASK;
+            speed = (slRandom() & 0x3ff) + 32;
+            angle = slRandom() & TRIG_ANGLE_MASK;
             if (state->args->side == EFFECT_SIDE_PARTY)
                 spark->x =
                     INTtoFIXED(originX
@@ -337,9 +337,9 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                                   [SPARK_GROUPS_OFFSET + i]
                                - SPARK_GROUPS_BURST_REACH);
             spark->y         = toFIXED(originY);
-            spark->velocityX = (sySin(angle) * speed) >> 6;
-            spark->velocityY = -((syCos(angle) * speed) << 1) >> 6;
-            spark->variant   = (syRandom() & 7) + 32;
+            spark->velocityX = (slSin(angle) * speed) >> 6;
+            spark->velocityY = -((slCos(angle) * speed) << 1) >> 6;
+            spark->variant   = (slRandom() & 7) + 32;
         }
     }
     EFFECT_START_TRANSFER(
@@ -364,7 +364,7 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         // Severe Blow's flash over the whole canvas.
         if (state->args->variant == SPARK_GROUPS_SEVERE_BLOW && frame == 4)
-            syWordsFill(
+            slWordsFill(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         if (mode == SPARK_GROUPS_DYNAMITE || mode == SPARK_GROUPS_RISING)
         {
@@ -374,7 +374,7 @@ void btEffectRunSparkGroups(BATTLE_EFFECT_PARM *args, Sint32 mode)
         else
         {
             if (frame == 2)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             if (frame == 24)
                 EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }

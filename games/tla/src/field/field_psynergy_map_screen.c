@@ -36,13 +36,13 @@ void fdMapScreenInit(void)
     FIXED            bottom;
     Sint32           left;
 
-    markerTiles = syHeapAllocateEWRAM(WORLD_MAP_MARKER_ALLOCATION_SIZE);
+    markerTiles = slHeapAllocateEWRAM(WORLD_MAP_MARKER_ALLOCATION_SIZE);
     oam         = (Uint32 *)state->markers;
     // DEAD: the leader looked up and never used; the ROM keeps the calls.
     fdActorGetById(fdPartyGetLeaderActor());
     screenX          = 0;
     screenY          = 0;
-    state->vramBlock = syVRAMCacheFindFreeEntry();
+    state->vramBlock = slVRAMCacheFindFreeEntry();
     state->searchX   = 0;
     state->searchZ   = 0;
     DMA_FILL32(0, markerTiles, WORLD_MAP_MARKER_TILE_BYTES);
@@ -75,7 +75,7 @@ void fdMapScreenInit(void)
         MAP_SCREEN_MARKER_ROW(15, 15, 15, 15, 1);
     markerTiles[MARKER_ROW_WORD(3, 3)] = MAP_SCREEN_MARKER_ROW(0, 15, 15, 1, 1);
     markerTiles[MARKER_ROW_WORD(3, 4)] = MAP_SCREEN_MARKER_ROW(0, 0, 1, 1, 0);
-    tileAttributes                     = syVRAMCacheLoad(state->vramBlock,
+    tileAttributes                     = slVRAMCacheLoad(state->vramBlock,
                                      WORLD_MAP_MARKER_TILE_BYTES,
                                      markerTiles)
                    | OBJ_PRIORITY(1);
@@ -85,8 +85,8 @@ void fdMapScreenInit(void)
         *oam++ = 0;
         *oam++ = tileAttributes;
     }
-    syHeapRelease(markerTiles);
-    if (syGameFlagGet(FLAG_WORLD_MAP_LEFT))
+    slHeapRelease(markerTiles);
+    if (slGameFlagGet(FLAG_WORLD_MAP_LEFT))
     {
         state->x = toFIXED(264);
         state->z = toFIXED(16);
@@ -131,8 +131,8 @@ void fdMapScreenInit(void)
 // Closes the map screen: returns its VRAM blocks and removes the name window.
 void fdMapScreenRelease(void)
 {
-    syVRAMCacheFreeEntry(WorldMapStateWork.vramBlock);
-    syVRAMCacheFreeEntry(WorldMapStateWork.windowSlot);
+    slVRAMCacheFreeEntry(WorldMapStateWork.vramBlock);
+    slVRAMCacheFreeEntry(WorldMapStateWork.windowSlot);
     mnWindowCloseStub((Uint32)WorldMapStateWork.window, 2);
 }
 
@@ -169,7 +169,7 @@ void fdMapScreenGetLeaderPoint(Sint32 *screenX, Sint32 *screenY)
     Sint32       x;
     Sint32       z;
 
-    syGameFlagClear(FLAG_LEADER_OFF_MAP_SCREEN);
+    slGameFlagClear(FLAG_LEADER_OFF_MAP_SCREEN);
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         actor = fdActorLookup(leader);
@@ -181,7 +181,7 @@ void fdMapScreenGetLeaderPoint(Sint32 *screenX, Sint32 *screenY)
         {
             if (x < 12000)
             {
-                syGameFlagSet(FLAG_LEADER_OFF_MAP_SCREEN);
+                slGameFlagSet(FLAG_LEADER_OFF_MAP_SCREEN);
                 // In every edition but the Japanese this case is offset from
                 // the leader's position; the Japanese release puts it at one
                 // fixed point.

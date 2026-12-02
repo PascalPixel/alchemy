@@ -48,10 +48,10 @@ Sint32               scPosFlatDistance(FIXED *a, FIXED *b);
 void                 scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor);
 void                 scSeaOfTimePlaceRock(Sint32 x, Sint32 z, Sint32 actor);
 
-// syCos, through an inline as the swirl's turn calls it.
+// slCos, through an inline as the swirl's turn calls it.
 static inline Sint32 scSeaOfTimeCos(Sint32 angle)
 {
-    return syCos(angle);
+    return slCos(angle);
 }
 
 #include "shared/scene_create_imported_actor.c"
@@ -297,17 +297,17 @@ void scSeaOfTimeCircleSwirl(void)
             == METATILE_BEHAVIOR_SWIRL_COUNTERCLOCKWISE)
         {
             cosine = scSeaOfTimeCos(-TRIG_TURN / 128);
-            sine   = sySin(-TRIG_TURN / 128);
+            sine   = slSin(-TRIG_TURN / 128);
         }
         else
         {
             cosine = scSeaOfTimeCos(TRIG_TURN / 128);
-            sine   = sySin(TRIG_TURN / 128);
+            sine   = slSin(TRIG_TURN / 128);
         }
         dx              = actor->x.fixed - center[0];
         dz              = actor->z.fixed - center[2];
-        x               = syMulFX(dx, cosine) - syMulFX(dz, sine);
-        z               = syMulFX(dx, sine) + syMulFX(dz, cosine);
+        x               = slMulFX(dx, cosine) - slMulFX(dz, sine);
+        z               = slMulFX(dx, sine) + slMulFX(dz, cosine);
         x              += center[0];
         z              += center[2];
         actor->x.fixed  = x;
@@ -404,19 +404,19 @@ void scSeaOfTimeRideCurrent(void)
         == METATILE_BEHAVIOR_SWIRL_COUNTERCLOCKWISE)
     {
         turnCosine = scSeaOfTimeCos(-TRIG_TURN / 128);
-        turnSine   = sySin(-TRIG_TURN / 128);
+        turnSine   = slSin(-TRIG_TURN / 128);
     }
     else
     {
         turnCosine = scSeaOfTimeCos(TRIG_TURN / 128);
-        turnSine   = sySin(TRIG_TURN / 128);
+        turnSine   = slSin(TRIG_TURN / 128);
     }
     dx              = actor->x.fixed - center[0];
     dz              = actor->z.fixed - center[2];
-    x               = syMulFX(dx, turnCosine);
-    x              -= syMulFX(dz, turnSine);
-    z               = syMulFX(dx, turnSine);
-    z              += syMulFX(dz, turnCosine);
+    x               = slMulFX(dx, turnCosine);
+    x              -= slMulFX(dz, turnSine);
+    z               = slMulFX(dx, turnSine);
+    z              += slMulFX(dz, turnCosine);
     x              += center[0];
     z              += center[2];
     actor->x.fixed  = x;
@@ -436,9 +436,9 @@ void scSeaOfTimeRideCurrent(void)
         spray.palette     = SPRITE_COLOR_WHITE;
         spray.startScaleX = toFIXED(4) / 5;
         spray.startScaleY = toFIXED(4) / 5;
-        cosine            = syCos(actor->facing);
+        cosine            = slCos(actor->facing);
         {
-            FIXED sine = sySin(actor->facing);
+            FIXED sine = slSin(actor->facing);
             sides[0]   = cosine * CURRENT_SPRAY_REACH;
             sides[1]   = sine * CURRENT_SPRAY_REACH;
             sides[2]   = -(cosine * CURRENT_SPRAY_REACH);
@@ -527,8 +527,8 @@ void scSeaOfTimeFollowChannel(void)
     fdScriptEndLastingPsynergy(0);
     x                   = FIELD_METATILE(actor->x.fixed);
     z                   = FIELD_METATILE(actor->z.fixed);
-    dx                  = FIXEDtoINT(syCos(angle));
-    dz                  = FIXEDtoINT(sySin(angle));
+    dx                  = FIXEDtoINT(slCos(angle));
+    dz                  = FIXEDtoINT(slSin(angle));
     actor->speedLimit   = toFIXED(4);
     actor->acceleration = toFIXED(4);
     targetZ             = 0;
@@ -561,7 +561,7 @@ void scSeaOfTimeFollowChannel(void)
                 // The current's rush, as over a swirl's ring.
                 if ((TickCount & 10) == 0)
                 {
-                    sySoundPlay(SE_CURRENT);
+                    slSoundPlay(SE_CURRENT);
                 }
                 // Spray as over a swirl's ring (scSeaOfTimeRideCurrent), but
                 // larger, from further out and thrown 4 pixels wide.
@@ -569,8 +569,8 @@ void scSeaOfTimeFollowChannel(void)
                 spray.palette      = SPRITE_COLOR_WHITE;
                 spray.startScaleX  = toFIXED(7) / 5;
                 spray.startScaleY  = toFIXED(6) / 5;
-                cosine             = syCos(actor->facing);
-                sine               = sySin(actor->facing);
+                cosine             = slCos(actor->facing);
+                sine               = slSin(actor->facing);
                 sides[0]           = cosine * CHANNEL_SPRAY_REACH;
                 sides[1]           = sine * CHANNEL_SPRAY_REACH;
                 sides[2]           = -(cosine * CHANNEL_SPRAY_REACH);
@@ -635,7 +635,7 @@ void scSeaOfTimeFollowChannel(void)
                                        &spray);
                 }
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
     fdScriptEnd();
@@ -743,8 +743,8 @@ void scSeaOfTimeCountLaps(void)
 
             params.type     = SPRITE_SPARKLE;
             params.priority = 2;
-            x               = syRandom() & (SPARKLE_SPREAD - 1);
-            z               = syRandom() & (SPARKLE_SPREAD - 1);
+            x               = slRandom() & (SPARKLE_SPREAD - 1);
+            z               = slRandom() & (SPARKLE_SPREAD - 1);
             fdScriptPlaySound(SE_GLITTER);
             x <<= 16;
             z <<= 16;
@@ -860,7 +860,7 @@ void scSeaOfTimeStartWaves(void)
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
     do
     {
-        sySynch(10);
+        slSynch(10);
         changed = 0;
         STEP_SEA_TOWARD_WAVES(palette, i, changed);
         tick                     = TickCount;
@@ -868,7 +868,7 @@ void scSeaOfTimeStartWaves(void)
     } while (changed);
     SeaOfTimeSwirlStepTicks    = WAVE_COLOR_STEP_TICKS;
     SeaOfTimeLastSwirlStepTick = tick;
-    sySetEvent(scSeaOfTimeTimeWaves, EVENT_PASS_TICK);
+    slSetEvent(scSeaOfTimeTimeWaves, EVENT_PASS_TICK);
     fdScriptEnd();
 }
 
@@ -886,16 +886,16 @@ void                           scSeaOfTimeStopWaves(void)
     Uint32           i;
     Uint32           j;
 
-    syCloseEvent(scSeaOfTimeTimeWaves);
+    slCloseEvent(scSeaOfTimeTimeWaves);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_RISE_WITH_SPARKS_HIGH);
+    slSoundPlay(SE_RISE_WITH_SPARKS_HIGH);
     SeaOfTimeSwirlStepTicks = 1;
     // Each of the sea's colours steps one unit per channel toward its saved
     // colour every 10 ticks, until none changes.
     do
     {
-        sySynch(10);
+        slSynch(10);
         changed = 0;
         STEP_SEA_TOWARD_SAVED_COLORS(palette, saved, i, j, changed);
     } while (changed);
@@ -933,8 +933,8 @@ void scSeaOfTimePushBackInRoughWater(void)
             spray.palette      = SPRITE_COLOR_WHITE;
             spray.startScaleX  = toFIXED(7) / 5;
             spray.startScaleY  = toFIXED(6) / 5;
-            cosine             = syCos(actor->facing);
-            sine               = sySin(actor->facing);
+            cosine             = slCos(actor->facing);
+            sine               = slSin(actor->facing);
             sides[0]           = cosine * CHANNEL_SPRAY_REACH;
             sides[1]           = sine * CHANNEL_SPRAY_REACH;
             sides[2]           = -(cosine * CHANNEL_SPRAY_REACH);
@@ -997,7 +997,7 @@ void scSeaOfTimePushBackInRoughWater(void)
                                    &spray);
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptEnd();
 }
@@ -1013,13 +1013,13 @@ void scSeaOfTimeSweptBack(void)
     fdScriptEndLastingPsynergy(0);
     if (!fdScriptGetFlag(FLAG_SWEPT_BACK_ONCE))
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SEA_OF_TIME_SWIRLS_TO_LEMURIAN_SHIP_TILLER);
         fdScriptSetFlag(FLAG_SWEPT_BACK_ONCE);
     }
     else
     {
-        syImportScriptSetExitRequest(SEA_OF_TIME_SWIRLS_WORLD_MAP);
+        slImportScriptSetExitRequest(SEA_OF_TIME_SWIRLS_WORLD_MAP);
     }
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1035,7 +1035,7 @@ void scSeaOfTimeUpdateWater(ACTOR *actor)
 
     if (even == 0)
     {
-        FIXED dx           = toFIXED(syRandom() & 31) - toFIXED(14);
+        FIXED dx           = toFIXED(slRandom() & 31) - toFIXED(14);
 
         splash.startScaleX = toFIXED(7) / 10;
         splash.startScaleY = toFIXED(7) / 10;
@@ -1079,7 +1079,7 @@ void scSeaOfTimeFacePoseidon(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    syGameFlagSet(FLAG_SWEPT_BACK_ONCE);
+    slGameFlagSet(FLAG_SWEPT_BACK_ONCE);
     fdActorSetSpeed(ACTOR_SHIP, 1);
     fdActorGetById(ACTOR_SHIP)->facing = FACING_NORTH;
     fdActorWalkTo(ACTOR_SHIP, 352, 264);
@@ -1087,11 +1087,11 @@ void scSeaOfTimeFacePoseidon(void)
     fdCameraMoveTo(352, CAMERA_KEEP, 196, 1);
     fdCameraWaitForArrival();
     fdActorWaitForMoveById(ACTOR_SHIP);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
-    sySoundPlay(SE_RISE_WITH_SPARKS_HIGH);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SE_RISE_WITH_SPARKS_HIGH);
     // The sea's colours all take the waves' colour at once.
     fill = RGB(WAVE_RED, WAVE_GREEN, WAVE_BLUE);
-    syDMAXCopy((const void *)&fill,
+    slDMAXCopy((const void *)&fill,
                (void *)&BG_PLTT_COLOR(SEA_PALETTE, 1),
                DMA_FILL_HALFWORDS(SEA_COLORS),
                REG_DMA3);
@@ -1102,7 +1102,7 @@ void scSeaOfTimeFacePoseidon(void)
     // every 10 ticks until none changes.
     do
     {
-        sySynch(10);
+        slSynch(10);
         changed = 0;
         STEP_SEA_TOWARD_SAVED_COLORS(palette, saved, i, j, changed);
     } while (changed);
@@ -1111,7 +1111,7 @@ void scSeaOfTimeFacePoseidon(void)
     for (i = 0; i != PUFF_SHOWER_TICKS; i++)
     {
         if (i % 64 == 0)
-            sySoundPlay(SE_SCATTER);
+            slSoundPlay(SE_SCATTER);
         if (i < PUFF_SHOWER_FASTER)
         {
             if (i % 16)
@@ -1125,9 +1125,9 @@ void scSeaOfTimeFacePoseidon(void)
         else if (i % 2)
             continue;
         {
-            Sint32 x     = syRandom();
+            Sint32 x     = slRandom();
             Sint32 mask  = PUFF_SPREAD - 1;
-            Sint32 z     = syRandom();
+            Sint32 z     = slRandom();
 
             puff.palette = SPRITE_COLOR_WHITE;
             scFieldEffectSpawn(toFIXED(x & mask) + toFIXED(336),
@@ -1138,16 +1138,16 @@ void scSeaOfTimeFacePoseidon(void)
                                0,
                                EFFECT_USE_PALETTE,
                                &puff);
-            sySynch(1);
+            slSynch(1);
         }
     }
     // Then the larger puffs, one a tick.
     for (i = 0; i != BIG_PUFFS; i++)
     {
         {
-            Sint32 x            = syRandom();
+            Sint32 x            = slRandom();
             Sint32 mask         = PUFF_SPREAD - 1;
-            Sint32 z            = syRandom();
+            Sint32 z            = slRandom();
             FIXED  offsetZ      = toFIXED(z & mask);
             FIXED  offsetX      = toFIXED(x & mask);
 
@@ -1164,10 +1164,10 @@ void scSeaOfTimeFacePoseidon(void)
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                    | EFFECT_USE_PALETTE,
                                &bigPuff);
-            sySynch(1);
+            slSynch(1);
         }
     }
-    actor = syImportActorCreate(SPRITE_POSEIDON, toFIXED(348), 0, toFIXED(184));
+    actor = slImportActorCreate(SPRITE_POSEIDON, toFIXED(348), 0, toFIXED(184));
     actor->update = (OBJECT_UPDATE)scSeaOfTimeUpdateWater;
     fdScriptWait(60);
     fdActorSelectAnimation(actor, POSEIDON_ANIMATION_POINT_TRIDENT);
@@ -1205,7 +1205,7 @@ void scSeaOfTimeRemoveRock(Sint32 x, Sint32 z, Sint32 actor)
         actor = fdActorGetById(rock);                                          \
         scSeaOfTimeRemoveRock(                                                 \
             actor->x.fixed, fdActorGetById(rock)->z.fixed, rock);              \
-        syGameFlagSet(flag);                                                   \
+        slGameFlagSet(flag);                                                   \
         fdScriptEnd();                                                         \
     }
 
@@ -1240,7 +1240,7 @@ DEFINE_GRIND_ROCK(scSeaOfTimeGrindSouthRock,
     {                                                                          \
         fdScriptStart();                                                       \
         fdScriptEndLastingPsynergy(0);                                         \
-        syImportScriptSetExitRequest(exit);                                    \
+        slImportScriptSetExitRequest(exit);                                    \
         fdScriptFinishScreenTransition();                                      \
         fdScriptWaitTransitionTicks();                                         \
         fdScriptEnd();                                                         \
@@ -1326,7 +1326,7 @@ void scSeaOfTimeAnimateSea(void)
             Uint16 green = RGB_GREEN(color);
             Uint16 blue  = RGB_BLUE(color);
 
-            if (syGameFlagGet(FLAG_WAVES_RUNNING) == 0)
+            if (slGameFlagGet(FLAG_WAVES_RUNNING) == 0)
             {
                 red += SeaOfTimeRedPulseStep[0];
                 if (red < PULSE_RED_MIN)
@@ -1354,7 +1354,7 @@ void scSeaOfTimeAnimateSea(void)
         }
     }
 
-    syDMAXCopy((const void *)BG_PLTT,
+    slDMAXCopy((const void *)BG_PLTT,
                RamHeapSlots->paletteFade,
                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
                REG_DMA3);
@@ -1363,12 +1363,12 @@ void scSeaOfTimeAnimateSea(void)
     for (i = 0; i != DISPLAY_HEIGHT; i++)
         *line++ =
             (Sint16)FIXEDtoINT(layer->x)
-            + (sySin((i + *(Uint8 *)&TickCount + (Sint16)FIXEDtoINT(layer->y))
+            + (slSin((i + *(Uint8 *)&TickCount + (Sint16)FIXEDtoINT(layer->y))
                      << 9)
                >> RIPPLE_SHIFT);
     line        = SeaOfTimeRippleLines;
     REG_BG1HOFS = *line;
-    syDMAXCopy(line + 1,
+    slDMAXCopy(line + 1,
                (void *)&REG_BG1HOFS,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)REG_DMA0);
@@ -1461,8 +1461,8 @@ void scSeaOfTimeOpen(void)
     actor->update = (OBJECT_UPDATE)scSeaOfTimeUpdateWater;
     fdCameraMoveTo(352, CAMERA_KEEP, 196, 0);
     fdScriptStartScreenTransition();
-    sySynch(1);
-    sySetEvent(scSeaOfTimeAnimateSea, EVENT_PASS_VBLANK);
+    slSynch(1);
+    slSetEvent(scSeaOfTimeAnimateSea, EVENT_PASS_VBLANK);
     fdScriptWaitTransitionTicks();
     fdScriptWait(60);
     scSeaOfTimeRaiseRock(21, 23, ACTOR_ROCK_A);
@@ -1496,8 +1496,8 @@ void scSeaOfTimeOpen(void)
             continue;
         {
             Sint32 mask        = PUFF_SPREAD - 1;
-            Sint32 x           = syRandom();
-            Sint32 y           = syRandom();
+            Sint32 x           = slRandom();
+            Sint32 y           = slRandom();
 
             puff.startScaleX   = toFIXED(4) / 5;
             puff.startScaleY   = toFIXED(4) / 5;
@@ -1515,14 +1515,14 @@ void scSeaOfTimeOpen(void)
                                EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                    | EFFECT_USE_PALETTE,
                                &puff);
-            sySynch(1);
+            slSynch(1);
         }
     }
     for (i = 0; i != BIG_PUFFS; i++)
     {
         Sint32 mask           = PUFF_SPREAD - 1;
-        Sint32 x              = syRandom();
-        Sint32 y              = syRandom();
+        Sint32 x              = slRandom();
+        Sint32 y              = slRandom();
 
         bigPuff.startScaleX   = toFIXED(3) / 2;
         bigPuff.startScaleY   = toFIXED(3) / 2;
@@ -1540,18 +1540,18 @@ void scSeaOfTimeOpen(void)
                            EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                | EFFECT_USE_PALETTE,
                            &bigPuff);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorRelease(actor);
     fdScriptPlaySound(SE_RISE_WITH_SPARKS_LOW);
     do
     {
-        sySynch(10);
+        slSynch(10);
         changed = 0;
         STEP_SEA_TOWARD_WAVES(palette, i, changed);
         SeaOfTimeSwirlStepTicks += TickCount & 1;
     } while (changed);
-    syCloseEvent(scSeaOfTimeAnimateSea);
+    slCloseEvent(scSeaOfTimeAnimateSea);
     gmPlayMusic();
     fdScriptSetFlag(FLAG_SEA_OF_TIME_OPENED);
     fdScriptEnd();
@@ -1570,11 +1570,11 @@ Sint32 scInit(void)
     {
         SeaOfTimeLastSwirlStepTick = TickCount;
         SeaOfTimeSwirlStepTicks    = 1;
-        syDMAXCopy((const void *)&BG_PLTT_COLOR(SEA_PALETTE, 1),
+        slDMAXCopy((const void *)&BG_PLTT_COLOR(SEA_PALETTE, 1),
                    SeaOfTimeSavedColors.colors,
                    DMA_COPY_HALFWORDS(SEA_COLORS),
                    REG_DMA3);
-        if (syGameFlagGet(FLAG_WAVES_RUNNING))
+        if (slGameFlagGet(FLAG_WAVES_RUNNING))
         {
             Uint32 *state = SceneStateWork;
             Uint32  offset, i;
@@ -1592,7 +1592,7 @@ Sint32 scInit(void)
                 i++;
                 offset += 2;
             } while (i != SEA_COLORS);
-            sySetEvent(scSeaOfTimeTimeWaves, EVENT_PASS_TICK);
+            slSetEvent(scSeaOfTimeTimeWaves, EVENT_PASS_TICK);
         }
     }
     else if (MainRoutineStateWork.next == SCENE_SEA_OF_TIME_POSEIDON)
@@ -1601,28 +1601,28 @@ Sint32 scInit(void)
         SeaOfTimeSwirlStepTicks    = 0;
         if (MainRoutineStateWork.entrance <= NORTH_PART_LAST_ENTRANCE)
         {
-            if (!syGameFlagGet(FLAG_SEA_OF_TIME_OPENED))
+            if (!slGameFlagGet(FLAG_SEA_OF_TIME_OPENED))
             {
-                syDMAXCopy((const void *)&BG_PLTT_COLOR(SEA_PALETTE, 1),
+                slDMAXCopy((const void *)&BG_PLTT_COLOR(SEA_PALETTE, 1),
                            SeaOfTimeSavedColors.colors,
                            DMA_COPY_HALFWORDS(SEA_COLORS),
                            REG_DMA3);
             }
             else
             {
-                if (!syGameFlagGet(FLAG_ROCK_A_CLEARED))
+                if (!slGameFlagGet(FLAG_ROCK_A_CLEARED))
                     scSeaOfTimePlaceRock(21, 23, ACTOR_ROCK_A);
-                if (!syGameFlagGet(FLAG_ROCK_B_CLEARED))
+                if (!slGameFlagGet(FLAG_ROCK_B_CLEARED))
                     scSeaOfTimePlaceRock(37, 17, ACTOR_ROCK_B);
-                if (!syGameFlagGet(FLAG_ROCK_D_CLEARED))
+                if (!slGameFlagGet(FLAG_ROCK_D_CLEARED))
                     scSeaOfTimePlaceRock(47, 27, ACTOR_ROCK_D);
-                if (!syGameFlagGet(FLAG_ROCK_E_CLEARED))
+                if (!slGameFlagGet(FLAG_ROCK_E_CLEARED))
                     scSeaOfTimePlaceRock(59, 19, ACTOR_ROCK_E);
                 {
                     void *block  = RamHeapSlots->paletteFade;
 
                     PULSE_COLOR &= ~RGB(RGB_LEVEL_MAX, 0, 0);
-                    syDMAXCopy((const void *)BG_PLTT,
+                    slDMAXCopy((const void *)BG_PLTT,
                                block,
                                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
                                REG_DMA3);
@@ -1630,19 +1630,19 @@ Sint32 scInit(void)
                 fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
             }
             if (MainRoutineStateWork.entrance == ENTRANCE_AFTER_POSEIDON
-                && !syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+                && !slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                 scSeaOfTimeOpen();
         }
         else
         {
-            if (!syGameFlagGet(FLAG_ROCK_SOUTH_CLEARED))
+            if (!slGameFlagGet(FLAG_ROCK_SOUTH_CLEARED))
                 scSeaOfTimePlaceRock(89, 85, ACTOR_ROCK_A);
         }
     }
     {
         Sint32 priority = EVENT_PASS_VBLANK;
 
-        sySetEvent(scSeaOfTimeAnimateSea, priority);
+        slSetEvent(scSeaOfTimeAnimateSea, priority);
     }
     return 0;
 }

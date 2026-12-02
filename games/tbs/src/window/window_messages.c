@@ -116,7 +116,7 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
     }
 done:
     if (original == NULL)
-        syHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
+        slHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
     *text = 0;
 }
 
@@ -190,7 +190,7 @@ void mnWindowCloseAll(Sint32 unused)
         i = 0;
         if (done)
             break;
-        sySynch(1);
+        slSynch(1);
     }
 
     // Then the windows opened directly.
@@ -296,7 +296,7 @@ Bool mnTextCheckPauseSkipped(MESSAGE *msg)
     WIN_STATE *state      = WINDOW_STATE;
     Bool       cancelKeys = FALSE;
 
-    if (state->waitingForSound != 0 && sySoundGetBGMRestoreDelayStub() == 0)
+    if (state->waitingForSound != 0 && slSoundGetBGMRestoreDelayStub() == 0)
         cancelKeys = TRUE;
     if (PerData & (KEY_A | KEY_B | KEYS_SHOULDERS))
         cancelKeys = TRUE;
@@ -316,7 +316,7 @@ Bool mnTextCheckTextDismissed(MESSAGE *msg)
     Sint32     pressedKeys;
     Bool       cancelKeys = FALSE;
 
-    if (state->waitingForSound != 0 && sySoundGetBGMRestoreDelayStub() == 0)
+    if (state->waitingForSound != 0 && slSoundGetBGMRestoreDelayStub() == 0)
         cancelKeys = TRUE;
     pressedKeys = PerPush;
     if (state->mindRead != 0)
@@ -351,7 +351,7 @@ void mnMessageCloseFinishedWindows(void)
         i++;
         msg++;
     } while (i != ARRAY_COUNT(WINDOW_STATE->msgs));
-    sySynch(10);
+    slSynch(10);
 }
 
 // Shows a message centred across the screen and in its top 15 rows (yOffset
@@ -391,12 +391,12 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 mode, Sint32 yOffset)
         else
         {
             while (mnMessageAllTyped() == 0)
-                sySynch(1);
+                slSynch(1);
             if (mode != CENTERED_MESSAGE_BARE)
             {
                 mnWindowClose(msgWindow, 0);
                 while (mnWindowIsClosed(msgWindow) == 0)
-                    sySynch(1);
+                    slSynch(1);
             }
             else
                 mnWindowClose(msgWindow, 1);
@@ -422,7 +422,7 @@ void mnMessageFind(MESSAGE_READER *reader, Sint32 msg)
 
     RAM_CODE_LOAD(routine, mnMessageFindArm, mnMessageFindCodeSize);
     routine(reader, msg);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
 }
 
 // Unused: decodes the next symbol of a message, as TextDecodeSymbol, the copy

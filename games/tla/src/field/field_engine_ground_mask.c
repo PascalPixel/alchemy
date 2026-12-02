@@ -69,7 +69,7 @@ void fdFadeOverlayDrawMarks(void)
             ((Uint32)FIXEDtoINT(x) & MAPGRID_METATILE_PIXEL_MASK) - cameraX;
         screenRow = FIXEDtoINT(z) & METATILE_GRID_ROW_MASK;
         mark->y   = screenRow - cameraZ - height + 16;
-        syOAMAddSpriteAtDepthClamped(mark, 0);
+        slOAMAddSpriteAtDepthClamped(mark, 0);
     }
     // The right metatile, 8 pixels right of the actor, read the same way.
     x      += toFIXED(16);
@@ -92,7 +92,7 @@ void fdFadeOverlayDrawMarks(void)
             ((Uint32)FIXEDtoINT(x) & MAPGRID_METATILE_PIXEL_MASK) - cameraX;
         screenRow = FIXEDtoINT(z) & METATILE_GRID_ROW_MASK;
         mark->y   = screenRow - cameraZ - height + 16;
-        syOAMAddSpriteAtDepthClamped(mark, 0);
+        slOAMAddSpriteAtDepthClamped(mark, 0);
     }
 }
 
@@ -105,12 +105,12 @@ void fdEffectStartFadeOverlay(void *actor)
     Uint8             *tiles;
     volatile Uint32    fill;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
-    tiles = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
+    tiles = slHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
     DMA_FILL32_CELL(fill, PIXELS_4BPP(1), tiles, 512);
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, tiles);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
-    sySetEvent(fdFadeOverlayDrawMarks, EVENT_PASS_TICK);
+    slVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, tiles);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slSetEvent(fdFadeOverlayDrawMarks, EVENT_PASS_TICK);
     IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
                    | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
                &REG_BLDCNT);
@@ -127,13 +127,13 @@ void fdEffectStartFadeOverlay(void *actor)
 // Stops drawing the fade overlay, keeping its state.
 void fdFadeOverlaySuspend(void)
 {
-    sySuspendEvent(fdFadeOverlayDrawMarks);
+    slSuspendEvent(fdFadeOverlayDrawMarks);
 }
 
 // Draws the fade overlay again after fdFadeOverlaySuspend.
 void fdFadeOverlayResume(void)
 {
-    syResumeEvent(fdFadeOverlayDrawMarks);
+    slResumeEvent(fdFadeOverlayDrawMarks);
 }
 
 // The blank overlay's event, which fdEffectStartBlankOverlay starts: each tick
@@ -176,7 +176,7 @@ void fdBlankOverlayDrawMarks(void)
         m->x             = (Uint16)(x - cameraX) - 8;
         m->y = (Uint16)(((Uint16)row & METATILE_GRID_ROW_MASK) - cameraZ) - 32;
         mark = m + 1;
-        syOAMAddSpriteAtDepthClamped(m, 1);
+        slOAMAddSpriteAtDepthClamped(m, 1);
     }
     right = metatiles + (x + 8) / MAPGRID_METATILE_PIXELS
           + (row / MAPGRID_METATILE_PIXELS - 1) * MAPGRID_SIZE;
@@ -191,7 +191,7 @@ void fdBlankOverlayDrawMarks(void)
         m->tile          = tile;
         m->x             = (Uint16)(x - cameraX) - 8;
         m->y = (Uint16)(((Uint16)row & METATILE_GRID_ROW_MASK) - cameraZ) - 16;
-        syOAMAddSpriteAtDepthClamped(m, 1);
+        slOAMAddSpriteAtDepthClamped(m, 1);
     }
 }
 
@@ -202,13 +202,13 @@ void fdBlankOverlayDrawMarks(void)
 void fdEffectStartBlankOverlay(Sint32 actor)
 {
     GROUND_MASK_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
-    void *buf = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
+    void *buf = slHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
 
     DMA_FILL32(0, buf, 512);
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, buf);
-    sySetEvent(fdBlankOverlayDrawMarks, EVENT_PASS_TICK);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, buf);
+    slSetEvent(fdBlankOverlayDrawMarks, EVENT_PASS_TICK);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     if (actor == 0)
         actor = fdActorLookup(MainRoutineStateWork.leaderActorId);
     state->actor = (GROUND_MASK_ACTOR *)actor;
@@ -217,13 +217,13 @@ void fdEffectStartBlankOverlay(Sint32 actor)
 // Suspends the fdBlankOverlayDrawMarks overlay event.
 void fdBlankOverlaySuspend(void)
 {
-    sySuspendEvent(fdBlankOverlayDrawMarks);
+    slSuspendEvent(fdBlankOverlayDrawMarks);
 }
 
 // Resumes the fdBlankOverlayDrawMarks overlay event.
 void fdBlankOverlayResume(void)
 {
-    syResumeEvent(fdBlankOverlayDrawMarks);
+    slResumeEvent(fdBlankOverlayDrawMarks);
 }
 
 // Fills the overlay's 512 bytes of sprite tiles (VRAM_CACHE_ENTRY_GROUND_MASK)
@@ -231,7 +231,7 @@ void fdBlankOverlayResume(void)
 // colour 1 in every other column (no caller sets it), else clears them.
 void fdFadeOverlayFillTiles(Sint32 solid)
 {
-    void *buf = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
+    void *buf = slHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
 
     if (solid == 0)
     {
@@ -241,8 +241,8 @@ void fdFadeOverlayFillTiles(Sint32 solid)
     {
         DMA_FILL32(PIXELS_8BPP(1), buf, 512);
     }
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, buf);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, buf);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
 }
 
 // Sets up sprite through fdEffectSpriteInit with the overlay's tiles

@@ -220,7 +220,7 @@ void mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate)
         mnCreditsClearBuffer(alternate);
         return;
     }
-    resourceData = syResourceGetTableEntry(resourceId);
+    resourceData = slResourceGetTableEntry(resourceId);
     if (alternate == 0)
     {
         paletteOffset = 0;
@@ -237,7 +237,7 @@ void mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate)
                   mnCreditsDecodeBackgroundCode,
                   CreditsDecodeBackgroundCodeSize);
     decoder(resourceData + BACKDROP_PALETTE_BYTES, tileDest, paletteOffset);
-    syHeapRelease(decoder);
+    slHeapRelease(decoder);
 
     for (i = 0; i < BACKDROP_COLORS; i++)
     {
@@ -310,8 +310,8 @@ Sint32 mnCreditsRun(Sint32 mode)
     DebugTextEnabled      = 0;
     CreditsPendingSlides  = 0;
     IdleSleepEnabled      = 0;
-    syInitEvent();
-    sySetEvent(mnCreditsScrollBackgrounds, EVENT_PASS_VBLANK);
+    slInitEvent();
+    slSetEvent(mnCreditsScrollBackgrounds, EVENT_PASS_VBLANK);
     IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     mnCreditsBuildBackgroundTilemap(
         (Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
@@ -335,7 +335,7 @@ Sint32 mnCreditsRun(Sint32 mode)
     if (mode == CREDITS_MODE_STORY_CRAWL)
     {
         mnCreditsInitCrawlSprites();
-        sySynch(60);
+        slSynch(60);
         for (slide = 0;; slide++)
         {
             Sint16 *count = &CreditsPendingSlides;
@@ -357,7 +357,7 @@ Sint32 mnCreditsRun(Sint32 mode)
                 {
                     if (PerWork.data & KEY_START)
                         goto done;
-                    sySynch(1);
+                    slSynch(1);
                 }
             }
             if (*count == 0)
@@ -371,7 +371,7 @@ Sint32 mnCreditsRun(Sint32 mode)
                         goto done;
                     if (DisplayScrollBusy == CRAWL_STOP_END)
                         goto done;
-                    sySynch(1);
+                    slSynch(1);
                 } while (CreditsPendingSlides == 0);
             }
             CreditsPendingSlides--;
@@ -381,15 +381,15 @@ Sint32 mnCreditsRun(Sint32 mode)
     {
         mnCreditsInitTextSpritesAtPage(mode - CREDITS_MODE_FIRST_PAGE);
         while (DisplayScrollBusy <= CREDITS_TICKS_AFTER_END)
-            sySynch(1);
+            slSynch(1);
         mnCreditsStopTextSprites();
     }
 
 done:
     IO_WRITE16(0, &REG_BLDCNT);
     IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     OamCopyEnabled = 1;
     return 0;
 }
@@ -422,7 +422,7 @@ void mnCreditsUpdateCrawlSprites(void)
                 tile = 0;
         }
     }
-    syDMAXCopy(DisplayScrollObjects,
+    slDMAXCopy(DisplayScrollObjects,
                (void *)OAM,
                DMA_COPY_WORDS(OAM_SIZE / 4),
                REG_DMA3);
@@ -483,17 +483,17 @@ void mnCreditsInitCrawlSprites(void)
     Uint32          i;
     Uint32          j;
 
-    void           *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
+    void           *objects = slHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
                                         * sizeof(DISPLAY_SCROLL_OBJECT));
     void          **cell    = (void **)&DisplayScrollObjects;
     *cell                   = objects;
     fill                    = 0;
-    syDMAXCopy((void *)&fill,
+    slDMAXCopy((void *)&fill,
                (void *)OBJ_VRAM0,
                DMA_FILL_WORDS(CREDITS_RING_BYTES / 4),
                REG_DMA3);
     fill = PIXELS_4BPP(1);
-    syDMAXCopy((void *)&fill,
+    slDMAXCopy((void *)&fill,
                (void *)(OBJ_VRAM0 + CREDITS_RING_BYTES),
                DMA_FILL_WORDS(CREDITS_BORDER_TILE_BYTES / 4),
                REG_DMA3);
@@ -556,8 +556,8 @@ void mnCreditsInitCrawlSprites(void)
     DisplayScrollPosition     = 0;
     DisplayScrollLastPosition = 0;
     DisplayScrollBusy         = 0;
-    sySetEvent(mnCreditsUpdateCrawlSprites, EVENT_PASS_VBLANK);
-    sySetEvent(mnCreditsDrawEnteringCrawlLine, EVENT_PASS_TICK);
+    slSetEvent(mnCreditsUpdateCrawlSprites, EVENT_PASS_VBLANK);
+    slSetEvent(mnCreditsDrawEnteringCrawlLine, EVENT_PASS_TICK);
     for (i = 0; i < CREDITS_RING_ROWS; i++)
         mnCreditsDrawLine(DisplayScrollLineTable[0],
                           i * CREDITS_LINE_TILES,
@@ -583,10 +583,10 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
     Sint32  row;
     Sint32  offset;
 
-    canvas = syHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
+    canvas = slHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
     // BUG: the clear, and the packing loop's reads below, cover 3,072 bytes of
     // a 2,304-byte allocation.
-    syWordsClear(canvas, 3072);
+    slWordsClear(canvas, 3072);
     busy = mnTextDrawMessageToCanvasStub(msg, canvas, align);
     dest = canvas;
     src  = canvas;
@@ -617,7 +617,7 @@ Sint32 mnDisplayScrollDrawMessageLine(Sint32 msg, Sint32 slot, Sint32 align)
             *tiles++ = top[row * CREDITS_LINE_TILES];
         }
     }
-    syHeapRelease(canvas);
+    slHeapRelease(canvas);
     return busy;
 }
 
@@ -649,7 +649,7 @@ void mnCreditsUpdateTextSprites(void)
                 tile = 0;
         }
     }
-    syDMAXCopy(
+    slDMAXCopy(
         DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
     if (FrameCount % 3 == 0)
         DisplayScrollPosition++;
@@ -725,18 +725,18 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
     DisplayScrollPosition = i * 8;
 
     {
-        void  *objects = syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
+        void  *objects = slHeapAllocateEWRAM(CREDITS_OAM_ENTRIES
                                             * sizeof(DISPLAY_SCROLL_OBJECT));
         void **cell    = (void **)&DisplayScrollObjects;
 
         *cell          = objects;
         fill           = 0;
-        syDMAXCopy((void *)&fill,
+        slDMAXCopy((void *)&fill,
                    (void *)OBJ_VRAM0,
                    DMA_FILL_WORDS(CREDITS_RING_BYTES / 4),
                    REG_DMA3);
         fill = PIXELS_4BPP(1);
-        syDMAXCopy((void *)&fill,
+        slDMAXCopy((void *)&fill,
                    (void *)(OBJ_VRAM0 + CREDITS_RING_BYTES),
                    DMA_FILL_WORDS(CREDITS_BORDER_TILE_BYTES / 4),
                    REG_DMA3);
@@ -801,8 +801,8 @@ void mnCreditsInitTextSpritesAtPage(Sint32 page)
     }
     DisplayScrollLastPosition = 0;
     DisplayScrollBusy         = 0;
-    sySetEvent(mnCreditsUpdateTextSprites, EVENT_PASS_VBLANK);
-    sySetEvent(mnCreditsDrawEnteringLine, EVENT_PASS_TICK);
+    slSetEvent(mnCreditsUpdateTextSprites, EVENT_PASS_VBLANK);
+    slSetEvent(mnCreditsDrawEnteringLine, EVENT_PASS_TICK);
     for (i = 0; i < CREDITS_RING_ROWS; i++)
         mnCreditsDrawLine(DisplayScrollLineTable[0],
                           i * CREDITS_LINE_TILES,
@@ -820,12 +820,12 @@ void mnCreditsStopTextSprites(void)
         mnCreditsDrawLine(DisplayScrollLineTable[0],
                           i * CREDITS_LINE_TILES,
                           CREDITS_ALIGN_CENTER);
-    syCloseEvent(mnCreditsUpdateTextSprites);
-    syCloseEvent(mnCreditsDrawEnteringLine);
+    slCloseEvent(mnCreditsUpdateTextSprites);
+    slCloseEvent(mnCreditsDrawEnteringLine);
     objects = (Uint32 *)DisplayScrollObjects;
     for (i = 0; i != CREDITS_OAM_ENTRIES * 2; i++)
         *objects++ = 0;
-    syDMAXCopy(
+    slDMAXCopy(
         DisplayScrollObjects, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
 }
 
@@ -838,7 +838,7 @@ void mnCreditsStopTextSprites(void)
 // end of the text.
 Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
 {
-    Uint8 *linePixels  = (Uint8 *)syHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
+    Uint8 *linePixels  = (Uint8 *)slHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
     Sint32 startX      = 0;
     Sint32 lineWidth   = CREDITS_LINE_PIXELS;
     const Uint8  *font = DisplayScrollFont;
@@ -860,26 +860,26 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
     if (text == NULL)
     {
         // BUG: the end marker is checked after allocation, leaking one line
-        // buffer. syHeapRelease rewinds this bump pool to the allocation's
+        // buffer. slHeapRelease rewinds this bump pool to the allocation's
         // start.
 #if FIX_CREDITS_LINE_LEAK
         if (linePixels != NULL)
-            syHeapRelease(linePixels);
+            slHeapRelease(linePixels);
 #endif
         return -1;
     }
     // The ninth raster row holds the shadow below this line.
-    if (!syGameFlagGet(FLAG_CREDITS_LINE_DRAWN))
+    if (!slGameFlagGet(FLAG_CREDITS_LINE_DRAWN))
     {
-        syWordsFillEntry(linePixels, CREDITS_BUFFER_BYTES, 0);
-        syGameFlagSet(FLAG_CREDITS_LINE_DRAWN);
+        slWordsFillEntry(linePixels, CREDITS_BUFFER_BYTES, 0);
+        slGameFlagSet(FLAG_CREDITS_LINE_DRAWN);
     }
     else
     {
-        syWordsCopy(linePixels,
+        slWordsCopy(linePixels,
                     linePixels + 8 * CREDITS_RASTER_STRIDE,
                     CREDITS_RASTER_STRIDE);
-        syWordsFillEntry(
+        slWordsFillEntry(
             linePixels + CREDITS_RASTER_STRIDE, 8 * CREDITS_RASTER_STRIDE, 0);
     }
 
@@ -964,7 +964,7 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
         OBJ_TILE_ROW(tileIndex, 6) = words[6 * (CREDITS_RASTER_STRIDE / 4)];
         OBJ_TILE_ROW(tileIndex, 7) = words[7 * (CREDITS_RASTER_STRIDE / 4)];
     }
-    syHeapRelease(linePixels);
+    slHeapRelease(linePixels);
     return 0;
 }
 
@@ -1002,7 +1002,7 @@ void mnEndingImageCopyMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
         offset = ENDING_IMAGE_WRAP(start);
         for (row = 0; row < ENDING_IMAGE_ROWS; row++)
         {
-            syDMAXCopy(src + from,
+            slDMAXCopy(src + from,
                        dest + offset,
                        DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4),
                        REG_DMA3);
@@ -1095,7 +1095,7 @@ void mnEndingImageScroll(void)
                 start + (ENDING_IMAGE_ROWS - 1) * ENDING_IMAGE_ROW_BYTES);
             for (i = 0; i < ENDING_IMAGE_COLUMNS; i++)
             {
-                syDMAXCopy(src + from,
+                slDMAXCopy(src + from,
                            dest + offset,
                            DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4),
                            REG_DMA3);
@@ -1109,7 +1109,7 @@ void mnEndingImageScroll(void)
             offset = ENDING_IMAGE_WRAP(start);
             for (i = 0; i < ENDING_IMAGE_COLUMNS; i++)
             {
-                syDMAXCopy(src + from,
+                slDMAXCopy(src + from,
                            dest + offset,
                            DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4),
                            REG_DMA3);
@@ -1132,13 +1132,13 @@ void mnEndingImageStart(void)
     CpuLoadDisplayEnabled = 0;
     DebugTextEnabled      = 0;
     IdleSleepEnabled      = 0;
-    syInitEvent();
+    slInitEvent();
     EndingImageMapScroll = 0;
     EndingImageTargetRow = EndingImageRow = EndingImageScroll = 0;
     EndingImageMap                                            = NULL;
     EndingImageSpeed                                          = 1;
     EndingImageBlock                                          = 0;
-    sySetEvent(mnEndingImageScroll, EVENT_PASS_TICK);
+    slSetEvent(mnEndingImageScroll, EVENT_PASS_TICK);
     IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     mnCreditsBuildBackgroundTilemap(
         (Uint32 *)BG_SCREEN_BLOCK(CREDITS_BG3_SCREEN_BLOCK));
@@ -1183,7 +1183,7 @@ static inline void CopyScrollMap(const Uint8 *src, Uint8 *dest, Sint32 pos)
         offset             = ENDING_IMAGE_WRAP(start);
         for (row = 0; row < ENDING_IMAGE_ROWS; row++)
         {
-            syDMAXCopy(strip + from,
+            slDMAXCopy(strip + from,
                        to + offset,
                        DMA_COPY_WORDS(ENDING_IMAGE_ROW_BYTES / 4),
                        REG_DMA3);
@@ -1241,10 +1241,10 @@ void mnEndingImageShow(Sint32 resource, Uint8 *map, Sint32 pos)
             palette = (Uint16 *)&BG_PLTT_COLOR(8, 0);
         }
         DMA_FILL32_CELL(cell, 0, tiles, ENDING_IMAGE_SCREEN_BYTES);
-        data = syResourceGetTableEntry(resource);
+        data = slResourceGetTableEntry(resource);
         RAM_CODE_LOAD(code, EndingImageDecodeCode, EndingImageDecodeCodeSize);
         code(data + BACKDROP_PALETTE_BYTES, map, fill);
-        syHeapRelease(code);
+        slHeapRelease(code);
         IO_WRITE_QUEUE_PUSH((Uint32)palette,
                             (Uint32)data,
                             DMA_COPY_WORDS(BACKDROP_PALETTE_BYTES / 4));
@@ -1264,7 +1264,7 @@ void mnEndingImageWaitForScroll(void)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             ticks++;
             if (ticks >= ENDING_IMAGE_SCROLL_TIMEOUT)
                 break;
@@ -1280,7 +1280,7 @@ void mnEndingImageDrawStrips(void)
     Sint32      i;
 
     for (i = 0; i < ENDING_IMAGE_STRIP_SPRITES; i++)
-        syOAMAddSpriteAtDepthClamped(entry++, 0);
+        slOAMAddSpriteAtDepthClamped(entry++, 0);
 }
 
 // Allocates the 24 sprite entries of the scrolling image's border strips, fills
@@ -1289,14 +1289,14 @@ void mnEndingImageDrawStrips(void)
 // writes its strips.
 void mnEndingImageInitStrips(void)
 {
-    Sint32  slot = syVRAMCacheFindFreeEntry();
+    Sint32  slot = slVRAMCacheFindFreeEntry();
     Uint32 *words;
     Sint32  tile;
     Uint32  i;
 
     EndingImageStrips =
-        syHeapAllocateEWRAM(ENDING_IMAGE_STRIP_SPRITES * sizeof(QUEUED_SPR));
-    tile = syVRAMCacheLoad(slot, 512, 0);
+        slHeapAllocateEWRAM(ENDING_IMAGE_STRIP_SPRITES * sizeof(QUEUED_SPR));
+    tile = slVRAMCacheLoad(slot, 512, 0);
     DMA_FILL32(
         PIXELS_4BPP(1), (void *)(OBJ_VRAM0 + tile * TILE_SIZE_4BPP), 512);
     words = (Uint32 *)EndingImageStrips;
@@ -1318,7 +1318,7 @@ void mnEndingImageInitStrips(void)
         *words++ = OBJ_X(i * 32) | OBJ_SIZE_32X8 | 152;
         *words++ = tile | OBJ_PRIORITY(2);
     }
-    sySetEvent(mnEndingImageDrawStrips, EVENT_PASS_TICK);
+    slSetEvent(mnEndingImageDrawStrips, EVENT_PASS_TICK);
 }
 
 // Moves the top strip's eight sprites to y 120 when enable is set, and to y 0

@@ -8,7 +8,7 @@ void scWorldMapJitterTransitionCamera(void)
 
     if (TickCount % 3 == 0)
     {
-        switch (syRandomBelow(4))
+        switch (slRandomBelow(4))
         {
             case 0:
                 fdCameraMoveToFX(toFIXED(x) - toFIXED(1),

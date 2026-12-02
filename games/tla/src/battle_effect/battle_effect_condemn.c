@@ -54,7 +54,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                         BLITTER_TRANSPARENT);
     draw[1] = RamHeapSlots->ramCodePaired;
-    sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, transferValue);
 
     // The reaper starts off to the side, above the field.
@@ -78,9 +78,9 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
 
         spin    = frame * (TRIG_TURN / 128);
         screenX = FIXEDtoINT(swayCenter[0])
-                + FIXEDtoINT(sySin(spin) * CONDEMN_SWAY_X) + 48;
+                + FIXEDtoINT(slSin(spin) * CONDEMN_SWAY_X) + 48;
         screenY = FIXEDtoINT(swayCenter[1])
-                + FIXEDtoINT(syCos(spin) * CONDEMN_SWAY_Y) + 16;
+                + FIXEDtoINT(slCos(spin) * CONDEMN_SWAY_Y) + 16;
 
         // The second pass, lower and further across, hidden for the tick of the
         // jump.
@@ -145,7 +145,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         angle      = frame * (TRIG_TURN / 32);
         for (; i != DISPLAY_HEIGHT; i++)
         {
-            *scanline++  = lineOffset - CANVAS_WAVE_BG2X(sySin(angle) * ripple);
+            *scanline++  = lineOffset - CANVAS_WAVE_BG2X(slSin(angle) * ripple);
             angle       += TRIG_TURN / 32;
         }
 
@@ -196,7 +196,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
                                     CONDEMN_PICTURE_Y(pictureRow, 1) + screenY);
                 if (frame >= CONDEMN_SWING_TICK
                     && frame <= CONDEMN_SWING_TICK + 1)
-                    syWordsFillEntry(canvas,
+                    slWordsFillEntry(canvas,
                                      CANVAS_BYTES,
                                      CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 if (frame >= CONDEMN_SWING_TICK + 2
@@ -250,7 +250,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         // A sound as the scythe rises; on the swing the target is knocked back,
         // the screen shakes and the results begin.
         if (frame == CONDEMN_SWING_TICK - 4)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (frame == CONDEMN_SWING_TICK)
         {
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_NUDGE);
@@ -261,8 +261,8 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+    slCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED,
                          RamHeapSlots->battleState->bg,
                          BACKGROUND_DARKENED_LEVEL);

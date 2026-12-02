@@ -566,11 +566,11 @@ void scMarsLighthouseEntrancePoundIceCone(Sint32 stage, Sint32 tick)
         options.type        = SPRITE_BLUE_CRYSTAL;
         options.startScaleX = options.startScaleY = toFIXED(1);
         options.targetScaleX = options.targetScaleY = toFIXED(1) / 2;
-        options.rotation                            = (syRandom() & 15) << 12;
+        options.rotation                            = (slRandom() & 15) << 12;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed - tick * 3 * toFIXED(1) + toFIXED(16),
                            actor->z.fixed,
-                           ((syRandom() & 15) - 8) << 13,
+                           ((slRandom() & 15) - 8) << 13,
                            0,
                            0,
                            EFFECT_USE_ROTATION | EFFECT_USE_TYPE
@@ -611,12 +611,12 @@ void          scMarsLighthouseEntranceScatterIceChips(Sint32 id)
 
     for (i = 0; i < 6; i++)
     {
-        FIXED  x     = source->x.fixed + (syRandom() << 4) - (syRandom() << 4);
+        FIXED  x     = source->x.fixed + (slRandom() << 4) - (slRandom() << 4);
         ACTOR *actor = scFieldActorCreate(
             SPRITE_WIND_STONE,
             x,
-            (syRandom() << 3) + source->y.fixed + toFIXED(4),
-            source->z.fixed + (syRandom() << 4) - (syRandom() << 4));
+            (slRandom() << 3) + source->y.fixed + toFIXED(4),
+            source->z.fixed + (slRandom() << 4) - (slRandom() << 4));
 
         if (actor != NULL)
         {
@@ -624,14 +624,14 @@ void          scMarsLighthouseEntranceScatterIceChips(Sint32 id)
             Sint32 speed;
             Sint32 scale;
 
-            heading = syRandom();
-            speed   = syRandom();
-            scale   = (syRandom() >> 1) + toFIXED(1) / 4;
+            heading = slRandom();
+            speed   = slRandom();
+            scale   = (slRandom() >> 1) + toFIXED(1) / 4;
             fdActorStartScript(actor, DebrisScript);
             fdActorSetSpriteFlags(actor, 0);
             actor->velocityY    = heading * 4 + toFIXED(2);
-            actor->velocityZ    = syMulFX(speed * 8, syCos(heading));
-            actor->velocityX    = syMulFX(speed * 8, sySin(heading));
+            actor->velocityZ    = slMulFX(speed * 8, slCos(heading));
+            actor->velocityX    = slMulFX(speed * 8, slSin(heading));
             actor->acceleration = 0;
             actor->gravity      = toFIXED(33) / 100;
             actor->scaleX       = scale;
@@ -658,7 +658,7 @@ void scMarsLighthouseEntranceGrindIce(void)
     {
         fdMapGridCopyMetatilesLayered(x, 125, 3, 3, 39, 85);
         scMarsLighthouseEntranceScatterIceChips(ACTOR_ICE_SHAFT);
-        sySynch(10);
+        slSynch(10);
         x += 3;
     }
     fdActorTableSnapshot();
@@ -705,7 +705,7 @@ void scMarsLighthouseEntranceTeleportFromNorthCircle(void)
         scFieldScriptWait(40);
         scTeleportStopShimmer();
         fdPsynergyFadeFromCastColor();
-        sySynch(10);
+        slSynch(10);
         fdScriptEnd();
         fdScriptSetFlag(FLAG_TELEPORTED_ONCE);
     }
@@ -779,7 +779,7 @@ void scMarsLighthouseEntranceWatchFireballCrackIce(void)
     fdCameraSetSpeed(1);
     fdCameraMoveToFX(toFIXED(168), 0, toFIXED(664), 1);
     fdCameraWaitForArrival();
-    sySynch(10);
+    slSynch(10);
     fdCameraSetSpeed(4);
     fdCameraMoveToFX(toFIXED(472), 0, toFIXED(664), 1);
     fdCameraWaitForArrival();
@@ -896,7 +896,7 @@ void scMarsLighthouseEntrancePushStatueIntoFlames(Sint32 unused, Sint32 id)
 // walking on within this scene does not.
 void scMarsLighthouseEntranceBlockRetreatAtChest(void)
 {
-    syGameFlagSet(FLAG_RETREAT_BLOCKED);
+    slGameFlagSet(FLAG_RETREAT_BLOCKED);
 }
 
 // Felix casts Teleport on the circle in the room of the Orihalcon chest: in a
@@ -1141,7 +1141,7 @@ void scMarsLighthouseEntranceDrawHoleMask(void)
     *word++ =
         screenY | OBJ_X(screenX) | OBJ_SIZE_16X32 | OBJ_MODE(OBJ_MODE_WINDOW);
     *word = tile | OBJ_PRIORITY(1);
-    syOAMAddSpriteAtDepthClamped(MarsLighthouseEntranceHoleMaskSprite, depth);
+    slOAMAddSpriteAtDepthClamped(MarsLighthouseEntranceHoleMaskSprite, depth);
 }
 
 // Hides Felix's sprite below the floor as he drops through it: a sprite of
@@ -1149,7 +1149,7 @@ void scMarsLighthouseEntranceDrawHoleMask(void)
 // his metatile (scMarsLighthouseEntranceDrawHoleMask).
 void scMarsLighthouseEntranceStartHoleMask(void)
 {
-    Uint32 *buf  = syHeapAllocate(HOLE_MASK_BYTES);
+    Uint32 *buf  = slHeapAllocate(HOLE_MASK_BYTES);
     Uint32 *word = buf;
     Sint32  count;
 
@@ -1157,10 +1157,10 @@ void scMarsLighthouseEntranceStartHoleMask(void)
     {
         *word++ = PIXELS_4BPP(1);
     }
-    MarsLighthouseEntranceHoleMaskVram = syVRAMCacheFindFreeEntry();
+    MarsLighthouseEntranceHoleMaskVram = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(MarsLighthouseEntranceHoleMaskVram, HOLE_MASK_BYTES, buf);
-    syHeapRelease(buf);
-    sySetTickEvent(scMarsLighthouseEntranceDrawHoleMask, EVENT_PASS_TICK);
+    slHeapRelease(buf);
+    slSetTickEvent(scMarsLighthouseEntranceDrawHoleMask, EVENT_PASS_TICK);
 }
 
 // Shows every layer and the sprites outside the windows, and every layer inside
@@ -1202,7 +1202,7 @@ void scMarsLighthouseEntranceFallIntoHole(Sint32 exitId)
     }
     fdActorSelectAnimation(actor, ANIM_LEADER_WALK_BACKWARDS);
     fdActorSetAnimationSpeed(actor, ANIM_STEP_NORMAL * 3);
-    sySynch(30);
+    slSynch(30);
     actor->facing      = FACING_SOUTH;
     actor->motionFlags = 0;
     buf                = (MAP_METATILE *)MapGridMetatileBuffer;
@@ -1232,7 +1232,7 @@ void scMarsLighthouseEntranceFallIntoHole(Sint32 exitId)
         actor->scaleX  -= toFIXED(1) / 64;
         actor->scaleY  -= toFIXED(3) / 256;
         actor->y.fixed -= toFIXED(6) / 10;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     FieldStateWork->transition =
@@ -1278,7 +1278,7 @@ void scMarsLighthouseEntranceSlideFromEdge(void)
     scMarsLighthouseEntranceRideFireballIfHit();
 }
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // Felix drops through a cracked tile of the cracked ice room: startled, he
 // raises his arms and sinks out of sight, and lands in the room below. The
@@ -1291,8 +1291,8 @@ void scMarsLighthouseEntranceFallThroughCrack(const MAP_METATILE *metatile)
     FIXED  z      = leader->z.fixed;
     Sint32 i      = FIELD_METATILE(leader->x.fixed);
 
-    syGameFlagSetByte(FLAG_BYTE_FALL_COLUMN, i);
-    syGameFlagSetByte(FLAG_BYTE_FALL_ROW, FIELD_METATILE(z));
+    slGameFlagSetByte(FLAG_BYTE_FALL_COLUMN, i);
+    slGameFlagSetByte(FLAG_BYTE_FALL_ROW, FIELD_METATILE(z));
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
@@ -1302,7 +1302,7 @@ void scMarsLighthouseEntranceFallThroughCrack(const MAP_METATILE *metatile)
                           0);
     fdActorSelectAnimation(leader, ANIM_LEADER_WALK_BACKWARDS);
     fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL * 3);
-    sySynch(30);
+    slSynch(30);
     leader->facing      = FACING_SOUTH;
     leader->motionFlags = 0;
     if ((metatile->attributeB & MAP_METATILE_FLOOR_HOLE) == 0)
@@ -1328,7 +1328,7 @@ void scMarsLighthouseEntranceFallThroughCrack(const MAP_METATILE *metatile)
         leader->scaleX  -= toFIXED(1) / 64;
         leader->scaleY  -= toFIXED(3) / 256;
         leader->y.fixed -= toFIXED(6) / 10;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     FieldStateWork->transition =
@@ -1607,7 +1607,7 @@ Sint32        scInit(void)
             for (i = 0; i < 3; i++)
             {
                 scMarsLighthouseEntranceScatterIceChips(ACTOR_ICE_SHEET);
-                sySynch(1);
+                slSynch(1);
             }
             fdScriptSetFlag(FLAG_ICE_SHAFT_GROUND);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1689,11 +1689,11 @@ Sint32        scInit(void)
                 fdActorSetScript(ACTOR_DRAGON_FACE,
                                  MarsLighthouseEntranceDragonFaceAtWestEnd);
                 scFlameThrowerSet(0, FLAME_FORWARD | 3);
-                sySetTickEvent(scMarsLighthouseEntrancePulseDragonFire,
+                slSetTickEvent(scMarsLighthouseEntrancePulseDragonFire,
                                EVENT_PASS_TICK);
                 fdScriptSetFlag(FLAG_NO_PLACE_TO_SAVE);
             }
-            sySetTickEvent(scMarsLighthouseEntranceStopSlideWhileRiding,
+            slSetTickEvent(scMarsLighthouseEntranceStopSlideWhileRiding,
                            EVENT_PASS_TICK);
             fdActorGet(ACTOR_DRAGON_FACE)->update =
                 (OBJECT_UPDATE)scMarsLighthouseEntranceFlickerDragonFace;
@@ -1964,7 +1964,7 @@ Sint32 scMarsLighthouseEntranceRideFireball(void)
                     (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
-        sySynch(1);
+        slSynch(1);
     }
     scFieldScriptWait(30);
     leader->update = NULL;
@@ -2086,10 +2086,10 @@ void          scFieldEffectSpawn(Sint32                x,
     const Sint32 *script;
 
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
-        effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
+        effect = (FIELD_EFFECT *)slImportActorCreate(options->type, x, y, z);
     else
         effect =
-            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+            (FIELD_EFFECT *)slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
@@ -2156,7 +2156,7 @@ void          scFieldEffectSpawn(Sint32                x,
         effect->update = options->update;
 }
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -2202,7 +2202,7 @@ void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry)
         actor->scaleX  -= toFIXED(1) / 64;
         actor->scaleY  -= toFIXED(3) / 256;
         actor->y.fixed -= toFIXED(6) / 10;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     table->shown                                                      = 0;
@@ -2219,7 +2219,7 @@ void fdTeleportPlayWhirl(void);
 
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 #include "shared/teleport_shimmer.c"

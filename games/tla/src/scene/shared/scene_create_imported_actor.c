@@ -1,7 +1,7 @@
 // scCreateActor through the overlay's import of the actor creator.
 ACTOR *scCreateImportedActor(Sint32 x, Sint32 y, Sint32 z, Sint32 type)
 {
-    ACTOR *actor = syImportActorCreate(type, x, y, z);
+    ACTOR *actor = slImportActorCreate(type, x, y, z);
 
     if (actor != NULL)
     {

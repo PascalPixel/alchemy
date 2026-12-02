@@ -105,8 +105,8 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
                                 0,
                                 0);
     // The ghost takes the Mercury Djinn's blues.
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SHEET),
                      SHEET_PALETTE_BYTES);
     REG_BG2PA = Q_8_8(0.5);
     btRenderBuildQuadStrip(mesh, 4, 32, PUPPET_QUADS);
@@ -121,7 +121,7 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 8)
         {
-            sySoundPlayStub(SE_CURSE);
+            slSoundPlayStub(SE_CURSE);
         }
         // The caster takes its own colours and its first animation, a party
         // member's stance between turns: it stands again.
@@ -132,9 +132,9 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
         }
         if (frame == PUPPET_STRIKE_TICK)
         {
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
             EFFECT_SHOW_DAMAGE(SE_POWER_UP);
             state->shakeFrame = 8;
             for (i = 0; i != args->targetCount; i++)
@@ -174,10 +174,10 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             for (j = 0; j != PUPPET_SEGMENTS; j++)
             {
                 Sint32 width = PUPPET_WIDTH
-                             - (FIXEDtoINT(sySin(j * PUPPET_PINCH_STEP
+                             - (FIXEDtoINT(slSin(j * PUPPET_PINCH_STEP
                                                  + PUPPET_PINCH_START)
                                            * PUPPET_PINCH));
-                Sint32 sway = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 32))
+                Sint32 sway = (FIXEDtoINT(slSin((frame + j) * (TRIG_TURN / 32))
                                           * PUPPET_SWAY))
                             * j / (PUPPET_SEGMENTS - 1);
                 Sint32 outer;
@@ -187,19 +187,19 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
                 for (; i != 2; i++)
                 {
                     corners[j][i].x =
-                        (FIXEDtoINT(syCos(j * curl) * (i * width + sway + 16)))
+                        (FIXEDtoINT(slCos(j * curl) * (i * width + sway + 16)))
                         - outer / 2 - 16;
                     corners[j][i].y = -(FIXEDtoINT(
-                        sySin(j * curl) * (i * width + j + sway + 32)));
+                        slSin(j * curl) * (i * width + j + sway + 32)));
                     corners[j][i].z = 0;
                 }
                 // The skull's place, the middle of the last segment.
                 if (j == PUPPET_SEGMENTS - 1)
                 {
-                    endX = (FIXEDtoINT(syCos(curl * (PUPPET_SEGMENTS - 1))
+                    endX = (FIXEDtoINT(slCos(curl * (PUPPET_SEGMENTS - 1))
                                        * (width / 2 + sway + 16)))
                          - (width + sway) / 2 - 16;
-                    endY = -(FIXEDtoINT(sySin(curl * (PUPPET_SEGMENTS - 1))
+                    endY = -(FIXEDtoINT(slSin(curl * (PUPPET_SEGMENTS - 1))
                                         * (width / 2 + j + sway + 32)));
                 }
             }
@@ -218,19 +218,19 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             btEffectPosProjectScaledBattler(args->user, &caster);
             model->scrollV = 0;
             model->scrollU = TEXTURE_SCROLL_MASK & ~(frame << 2);
-            syInitMatrix();
-            syTranslate(INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2),
+            slInitMatrix();
+            slTranslate(INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2),
                         toFIXED(caster.y) - toFIXED(42),
                         0);
-            syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+            slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
             if (args->side == EFFECT_SIDE_PARTY)
             {
-                syRotY(DEGtoANG(180));
+                slRotY(DEGtoANG(180));
             }
-            syRotZ(DEGtoANG(90));
+            slRotZ(DEGtoANG(90));
             if (frame >= PUPPET_RETURN_TICK)
             {
-                syMatrixScaleUniform(
+                slMatrixScaleUniform(
                     toFIXED(1)
                     - (frame - PUPPET_RETURN_TICK)
                           * (toFIXED(1) / PUPPET_RETURN_TICKS));
@@ -249,19 +249,19 @@ void btEffectRunFirePuppet(BATTLE_EFFECT_PARM *args)
             model->scrollV    = 0;
             texture.pixels    = state->sheet + FIRE_PUPPET_GHOST_SKULL;
             model->shade      = 0;
-            syTranslate(toFIXED(endX), toFIXED(endY), 0);
-            syRotZ(PUPPET_SKULL_TURN - curl * (PUPPET_SEGMENTS - 1));
-            syMatrixScaleUniform(curl * PUPPET_SKULL_GROWTH + toFIXED(1) / 2);
+            slTranslate(toFIXED(endX), toFIXED(endY), 0);
+            slRotZ(PUPPET_SKULL_TURN - curl * (PUPPET_SEGMENTS - 1));
+            slMatrixScaleUniform(curl * PUPPET_SKULL_GROWTH + toFIXED(1) / 2);
             btRenderTransformVertices(BattleEffectSquareCorners, projected, 4);
             btRenderDrawModelList(model);
-            syHeapRelease(model);
+            slHeapRelease(model);
         }
         btEffectCountDownBattlerTints();
         btCameraShake(4, 4);
         EFFECT_PRESENT_CANVAS(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -329,8 +329,8 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
     }
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_SLASH_FLAME_SHEET, state->sheet, 0, 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
                      SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
@@ -450,17 +450,17 @@ void btEffectRunWhiplash(BATTLE_EFFECT_PARM *args)
                     mote->x = INTtoFIXED(caster.x / 2 - 48);
                 else
                     mote->x = INTtoFIXED(caster.x / 2 + 48);
-                mote->y = toFIXED(caster.y - (syRandom() & 7));
-                angle   = (syRandom() & 0x7fff) + DEGtoANG(90);
-                speed   = syRandom() & 255;
+                mote->y = toFIXED(caster.y - (slRandom() & 7));
+                angle   = (slRandom() & 0x7fff) + DEGtoANG(90);
+                speed   = slRandom() & 255;
                 if (args->side == EFFECT_SIDE_ENEMIES)
                     mote->velocityX =
-                        ((sySin(angle) * speed) >> 4) - toFIXED(8);
+                        ((slSin(angle) * speed) >> 4) - toFIXED(8);
                 else
                     mote->velocityX =
-                        ((sySin(angle) * speed) >> 4) + toFIXED(8);
-                mote->velocityY = (syCos(angle) * (speed + 64)) >> 5;
-                mote->variant   = (syRandom() & 15) + 16;
+                        ((slSin(angle) * speed) >> 4) + toFIXED(8);
+                mote->velocityY = (slCos(angle) * (speed + 64)) >> 5;
+                mote->variant   = (slRandom() & 15) + 16;
             }
         }
         if (frame >= WHIPLASH_HIT_TICK)

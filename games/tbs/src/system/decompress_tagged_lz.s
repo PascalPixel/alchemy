@@ -1,25 +1,25 @@
 @ Relocatable ARM decompressors and resource transfer/patch helpers copied into
-@ IWRAM (`syDecompressTaggedLZArm`, `syDecompressMoveToFrontLZCommands`,
-@ `syResourceExecuteTransfer`, `syResourcePatchThumbBranch`).
+@ IWRAM (`slDecompressTaggedLZArm`, `slDecompressMoveToFrontLZCommands`,
+@ `slResourceExecuteTransfer`, `slResourcePatchThumbBranch`).
 @
-@ Why syDecompressTaggedLZArm is assembly:
+@ Why slDecompressTaggedLZArm is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: movs r2, r2, with bcs and bcc on
 @ a shift's carry.
-@ Why syDecompressMoveToFrontLZCommands is assembly:
+@ Why slDecompressMoveToFrontLZCommands is assembly:
 @ Line 231, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
 @ it enters are part of it.
-@ Why syResourceExecuteTransfer is assembly:
+@ Why slResourceExecuteTransfer is assembly:
 @ Line 454, ldm r0!, {r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
-@ Why syResourcePatchThumbBranch is assembly:
+@ Why slResourcePatchThumbBranch is assembly:
 @ Line 486, push {r5, r6}: GCC 2.95.2 always pushes lr with saved registers.
 .syntax unified
 	.include "games/tbs/src/system/move_to_front.inc"
 .text
 	.arm
 
-	.global syDecompressTaggedLZArm
-syDecompressTaggedLZArm:
+	.global slDecompressTaggedLZArm
+slDecompressTaggedLZArm:
 	push	{r5, r6, r7, r9, lr}
 	ldrb	r2, [r0], #1
 	cmp	r2, #0
@@ -199,11 +199,11 @@ syDecompressTaggedLZArm:
 	ldrb	r3, [r0], #1
 	add	r3, r3, #16
 	b	.Ltype1_copy
-	.global syDecompressTaggedLZCodeSize
-	.set syDecompressTaggedLZCodeSize, . - syDecompressTaggedLZArm
+	.global slDecompressTaggedLZCodeSize
+	.set slDecompressTaggedLZCodeSize, . - slDecompressTaggedLZArm
 
-	.global syDecompressMoveToFrontLZCommands
-syDecompressMoveToFrontLZCommands:
+	.global slDecompressMoveToFrontLZCommands
+slDecompressMoveToFrontLZCommands:
 	ldrb	r2, [r0], #1
 	cmp	r2, #2
 	movne	r0, #4
@@ -446,8 +446,8 @@ syDecompressMoveToFrontLZCommands:
 	lsl	r9, sl, #4
 	b	.Lpush_front
 
-	.global syResourceExecuteTransfer
-syResourceExecuteTransfer:
+	.global slResourceExecuteTransfer
+slResourceExecuteTransfer:
 	stmfd	sp!, {r5}
 	add	r0, r0, #4
 .Ltransfer_next:
@@ -478,11 +478,11 @@ syResourceExecuteTransfer:
 	add	ip, ip, #212
 	stm	ip, {r2, r3, r4}
 	b	.Ltransfer_count
-	.global syResourceExecuteTransferCodeSize
-	.set syResourceExecuteTransferCodeSize, . - syResourceExecuteTransfer
+	.global slResourceExecuteTransferCodeSize
+	.set slResourceExecuteTransferCodeSize, . - slResourceExecuteTransfer
 
-	.global syResourcePatchThumbBranch
-syResourcePatchThumbBranch:
+	.global slResourcePatchThumbBranch
+slResourcePatchThumbBranch:
 	push	{r5, r6}
 	add	r1, r1, r1
 	add	r2, r0, r1
@@ -516,5 +516,5 @@ syResourcePatchThumbBranch:
 .Lpatch_done:
 	pop	{r5, r6}
 	bx	lr
-	.global syResourcePatchThumbBranchCodeSize
-	.set syResourcePatchThumbBranchCodeSize, . - syResourcePatchThumbBranch
+	.global slResourcePatchThumbBranchCodeSize
+	.set slResourcePatchThumbBranchCodeSize, . - slResourcePatchThumbBranch

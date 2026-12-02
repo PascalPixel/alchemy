@@ -83,7 +83,7 @@ void fdSpriteDissolveRun(Uint8 *sprite)
         fdSpriteDissolveStep(sprite, step + 2);
         fdSpriteDissolveStep(sprite, step + 3);
         step += 4;
-        sySynch(1);
+        slSynch(1);
     } while (step <= DISSOLVE_STEPS - 1);
 }
 
@@ -117,7 +117,7 @@ void fdSpriteDissolveRunMany(Uint8 **sprites, Sint32 count)
                 fdSpriteDissolveStep(*spriteCursor++, fourthDissolveStep);
             } while (spritesRemaining != 0);
         }
-        sySynch(1U);
+        slSynch(1U);
     }
 }
 
@@ -162,26 +162,26 @@ void fdActorSystemInit(Sint32 controlMode)
     ACTOR              *pool;
     volatile Uint32     fill;
 
-    system = syHeapSlotAllocateEWRAM(HEAP_SLOT_ACTOR_SYSTEM, sizeof(*system));
+    system = slHeapSlotAllocateEWRAM(HEAP_SLOT_ACTOR_SYSTEM, sizeof(*system));
     pool =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_ACTORS, ACTOR_COUNT * sizeof(*pool));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_ACTORS, ACTOR_COUNT * sizeof(*pool));
     fdActorSystemConfigure(controlMode);
     DMA_FILL32_CELL(fill, 0, pool, ACTOR_COUNT * sizeof(*pool));
     DMA_FILL32_CELL(fill, 0, system, sizeof(*system));
     // The event runner runs higher priorities first: the actors move before the
     // camera follows them.
     if (controlMode == ACTOR_SYSTEM_BATTLE)
-        sySetEvent(fdActorUpdateAllMotion, EVENT_PASS_TICK + 10);
+        slSetEvent(fdActorUpdateAllMotion, EVENT_PASS_TICK + 10);
     else
-        sySetEvent(fdActorUpdateAllOnField, EVENT_PASS_TICK + 10);
+        slSetEvent(fdActorUpdateAllOnField, EVENT_PASS_TICK + 10);
     if (controlMode >= ACTOR_SYSTEM_WORLD_MAP
         && controlMode <= ACTOR_SYSTEM_BATTLE)
     {
-        sySetEvent(fdActorSystemProjectSprites, EVENT_PASS_TICK);
+        slSetEvent(fdActorSystemProjectSprites, EVENT_PASS_TICK);
     }
     else
     {
-        sySetEvent(fdActorSystemPlaceSprites, EVENT_PASS_TICK);
+        slSetEvent(fdActorSystemPlaceSprites, EVENT_PASS_TICK);
         CameraUnreadWordB = 0;
         CameraUnreadWordA = 0;
     }
@@ -271,7 +271,7 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                     actor->spriteStorageKind = ACTOR_SPRITE_ONE;
                     actor->sprite            = sprite;
                     actor->radius =
-                        syResourceGetMetadataRecordStub(encodedSprite)
+                        slResourceGetMetadataRecordStub(encodedSprite)
                             ->footprint
                         >> 1;
                 }
@@ -292,7 +292,7 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 if (sprite != NULL)
                 {
                     actor->radius =
-                        syResourceGetMetadataRecordStub(encodedSprite)
+                        slResourceGetMetadataRecordStub(encodedSprite)
                             ->footprint
                         >> 1;
                     *spriteSlots++ = sprite;
@@ -520,7 +520,7 @@ void fdActorWaitForScriptEnd(void *rawActor)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             waitedTicks++;
             if (waitedTicks > 299)
                 break;
@@ -575,11 +575,11 @@ void fdActorSetSpriteColorMode(ACTOR *actor, Uint32 colorMode)
 // monster attack, and fdActorSystemResumeProjectionAndHideLayers after.
 void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
-    sySuspendEvent(fdActorSystemPlaceSprites);
-    sySuspendEvent(fdActorSystemProjectSprites);
+    slSuspendEvent(fdActorSystemPlaceSprites);
+    slSuspendEvent(fdActorSystemProjectSprites);
     fdPaletteFadeSetTargetStub(PALETTE_TINT_NONE, 1);
     fdPaletteFadeStartInterpolationStub(1);
-    sySynch(1);
+    slSynch(1);
     REG_DISPCNT =
         (REG_DISPCNT & ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON))
         | DISPCNT_OBJ_ON;
@@ -588,8 +588,8 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
 // Places the actors' sprites each tick again, and hides BG1-3 and the sprites.
 void fdActorSystemResumeProjectionAndHideLayers(void)
 {
-    syResumeEvent(fdActorSystemPlaceSprites);
-    syResumeEvent(fdActorSystemProjectSprites);
+    slResumeEvent(fdActorSystemPlaceSprites);
+    slResumeEvent(fdActorSystemProjectSprites);
     REG_DISPCNT &=
         ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON);
 }

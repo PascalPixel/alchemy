@@ -50,7 +50,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(
         RESOURCE_YELLOW_GLOW_SHEET, particleSheet, 0, 0);
     btMotionApproachTargetStub(args->user, args->targets[0], 4, 0);
-    sySynch(1);
+    slSynch(1);
     targetActor = btObjectGetStub(args->targets[0])->object;
 
     // Shards burst from the target.
@@ -59,16 +59,16 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
         PARTICLE *seed = &state->particles[i];
 
         SET_POSITION(seed, targetActor->x, targetActor->y, targetActor->z);
-        seed->velocityX = (syRandom() & 255) << 11;
-        seed->velocityY = ((syRandom() & 255) - 127) << 12;
-        seed->velocityZ = ((syRandom() & 255) - 127) << 12;
+        seed->velocityX = (slRandom() & 255) << 11;
+        seed->velocityY = ((slRandom() & 255) - 127) << 12;
+        seed->velocityZ = ((slRandom() & 255) - 127) << 12;
         if (seed->x > 0)
             seed->velocityX = -seed->velocityX;
         seed->variant = i / 4 * 2 + SHARD_LIFE;
     }
 
     btEffectPosProjectScaledBattler(args->targets[0], &origin);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
@@ -77,7 +77,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
         if (frame == HIT_TICK)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         if (args->variant != EFFECT_VARIANT_BASIC && frame == HIT_TICK)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         btEffectPosProjectScaledBattler(args->user, &pos);
         // The fire streak in front of the user.
         if (frame >= STREAK_TICK && frame <= STREAK_TICK + 5)
@@ -108,7 +108,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
                             pos.y - 24,
                             FIRE_STREAK_WIDTH,
                             FIRE_STREAK_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         }
         // The fire burst over the target grows.
         if (frame >= BURST_TICK && frame <= BURST_LAST_TICK)
@@ -136,11 +136,11 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
             // it waits; the delay changes nothing the game draws or computes,
             // so only the author's intent would say.
             btEffectCallNoOperation(10000);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         }
         // The strike flashes the canvas.
         if (frame == HIT_TICK)
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         EFFECT_VIEW_FROM_CAMERA(camera);
         // Shards shrink and fall.
@@ -193,7 +193,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

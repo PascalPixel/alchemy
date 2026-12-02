@@ -86,7 +86,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
         focus.x = toFIXED(128);
         focus.y = toFIXED(64);
         btEffectShowLivingTargets(state->args);
-        sySynch(1);
+        slSynch(1);
         btEffectCreateSprites(MOLOCH_SPRITES, SPRITE_MOLOCH, 2);
 
         tick = 0;
@@ -95,7 +95,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
             if ((PerWork.repeat & (KEY_A | KEY_B)) && tick < MOLOCH_SKIP_TO
                 && tick > 15)
             {
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
                 tick = MOLOCH_SKIP_TO;
             }
 
@@ -108,9 +108,9 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != MOLOCH_SNOWFLAKES; i++)
                 {
                     flake = &flakes[i];
-                    syRandom(); // a number drawn and not used
+                    slRandom(); // a number drawn and not used
                     flake->variant   = i;
-                    flake->x         = toFIXED((syRandom() & 255) - 64);
+                    flake->x         = toFIXED((slRandom() & 255) - 64);
                     flake->y         = 0;
                     flake->velocityX = 0;
                     flake->velocityY = 0;
@@ -123,9 +123,9 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                     puff->x = INTtoFIXED(i * 3 + i + MOLOCH_BILLOW_LEFT);
                     puff->y = toFIXED(72);
                     puff->velocityX = 0;
-                    puff->velocityY = INTtoFIXED(-((syRandom() & 3) + 2));
+                    puff->velocityY = INTtoFIXED(-((slRandom() & 3) + 2));
                     puff->velocityZ = MOLOCH_BILLOW_BRIGHTER;
-                    puff->variant   = -i - (syRandom() & 15);
+                    puff->variant   = -i - (slRandom() & 15);
                 }
 
                 // Moloch's breath leaves its mouth at (54, 56).
@@ -135,8 +135,8 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                     puff->x = toFIXED(54);
                     puff->y = toFIXED(56);
                     puff->variant   = i * -2;
-                    puff->velocityX = -(toFIXED(syRandom() & 3) + toFIXED(2));
-                    puff->velocityY = -(syRandom() & 3) << 15;
+                    puff->velocityX = -(toFIXED(slRandom() & 3) + toFIXED(2));
+                    puff->velocityY = -(slRandom() & 3) << 15;
                 }
             }
 
@@ -166,7 +166,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                             Sint32 dx;
 
                             flake->velocityX =
-                                toFIXED(syRandom() & 63) + toFIXED(56);
+                                toFIXED(slRandom() & 63) + toFIXED(56);
                             dx = flake->velocityX - flake->x;
                             flake->velocityX =
                                 dx
@@ -183,7 +183,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                             if (distance < 0)
                                 distance = -distance;
                             pull = (flake->y / 2 - distance
-                                    + (Sint32)toFIXED(syRandom() & 31)
+                                    + (Sint32)toFIXED(slRandom() & 31)
                                     + toFIXED(96))
                                  / 32;
                             if (flake->x < toFIXED(96) && pull > 0)
@@ -193,7 +193,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                             flake->velocityX += pull / 8;
                         }
 
-                        flake->x += flake->velocityX + sySin(flake->y >> 5) / 5;
+                        flake->x += flake->velocityX + slSin(flake->y >> 5) / 5;
                         flake->y += flake->velocityY + size * (toFIXED(1) / 4);
                         if (flake->y > toFIXED(MOLOCH_GROUND_Y))
                         {
@@ -202,15 +202,15 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                                 // Late flakes blow back in from the right.
                                 flake->variant = 0;
                                 flake->x       = toFIXED(120);
-                                flake->y = toFIXED((syRandom() & 127) - 32);
+                                flake->y = toFIXED((slRandom() & 127) - 32);
                                 flake->velocityX =
-                                    toFIXED((syRandom() & 3) - 8);
+                                    toFIXED((slRandom() & 3) - 8);
                                 flake->velocityY = 0;
                             }
                             else
                             {
-                                flake->variant = syRandom() & 255;
-                                flake->x = toFIXED((syRandom() & 255) - 64);
+                                flake->variant = slRandom() & 255;
+                                flake->x = toFIXED((slRandom() & 255) - 64);
                                 flake->y = -toFIXED(8);
                                 flake->velocityX = 0;
                                 flake->velocityY = 0;
@@ -262,7 +262,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                             puff->y       = toFIXED(72);
                             puff->variant = 0;
                             puff->velocityY =
-                                INTtoFIXED(-((syRandom() & 3) + 2));
+                                INTtoFIXED(-((slRandom() & 3) + 2));
                             puff->velocityZ = MOLOCH_BILLOW_BRIGHTER;
                             if ((Uint32)(tick - 97) <= 42)
                                 puff->velocityZ = MOLOCH_BILLOW_ADDED;
@@ -306,7 +306,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                             puff->x = toFIXED(54);
                             puff->y = toFIXED(56);
                             puff->velocityX =
-                                -(toFIXED(syRandom() & 3) + toFIXED(2));
+                                -(toFIXED(slRandom() & 3) + toFIXED(2));
                             puff->variant = 0;
                         }
                     }
@@ -318,7 +318,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
             if (tick >= MOLOCH_SPREAD_TICK)
             {
                 // Room for 128 projected corners; a ring has 32.
-                projected = syHeapAllocateEWRAM(128 * sizeof(PROJECTED_VERTEX));
+                projected = slHeapAllocateEWRAM(128 * sizeof(PROJECTED_VERTEX));
                 model     = btRenderAllocateModelList(1);
                 texture.logWidth  = 7;
                 texture.logHeight = 5;
@@ -345,17 +345,17 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                     if (shade <= MODEL_SHADE_INVISIBLE)
                         continue;
                     model->shade = shade;
-                    syInitMatrix();
-                    syTranslate(toFIXED(16), toFIXED(MolochRingHeights[i]), 0);
-                    syScale(scale, scale, scale);
-                    syRotX(MOLOCH_RING_TILT);
+                    slInitMatrix();
+                    slTranslate(toFIXED(16), toFIXED(MolochRingHeights[i]), 0);
+                    slScale(scale, scale, scale);
+                    slRotX(MOLOCH_RING_TILT);
                     model->scrollU = ((tick + i * 5) & 7) << 4;
                     btRenderTransformVertices(
                         BattleEffectCylinderCorners, projected, 32);
                     btRenderDrawModelList(model);
                 }
-                syHeapRelease(model);
-                syHeapRelease(projected);
+                slHeapRelease(model);
+                slHeapRelease(projected);
             }
 
             if (tick > 139)
@@ -388,15 +388,15 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
                 state->shakeFrame = 2;
 
             if (tick == 32)
-                sySoundPlayStub(SE_GLITTER);
+                slSoundPlayStub(SE_GLITTER);
             if (tick == 90)
-                sySoundPlayStub(SE_CLOUD_BILLOWS);
+                slSoundPlayStub(SE_CLOUD_BILLOWS);
             if (tick == 140)
-                sySoundPlayStub(SE_CAST);
+                slSoundPlayStub(SE_CAST);
             if (tick == 200)
-                sySoundPlayStub(SE_BANE_ESCAPE);
+                slSoundPlayStub(SE_BANE_ESCAPE);
             if (tick == 232)
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
 
             // Ticks 256-271 brighten the whole screen to white; at 272 the
             // damage shows and the canvas fades back.
@@ -424,7 +424,7 @@ void btEffectRunMoloch(BATTLE_EFFECT_PARM *args)
             EFFECT_PRESENT_CANVAS(state);
         } while (tick != MOLOCH_TICKS);
 
-        syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectTransferCanvas);
         EFFECT_RELEASE_BLITTERS();
         btEffectRunImpactBurst(SUMMON_FORMATION_MOLOCH, focus.x, focus.y);
         for (i = 0; i != MOLOCH_SPRITES; i++)
@@ -456,7 +456,7 @@ void btIrisChangeBackdrop(void)
             btObjectGetStub(state->args->targets[i])->object;
 
         object->x                       = 0;
-        object->y                       = toFIXED(16 - (syRandom() & 15));
+        object->y                       = toFIXED(16 - (slRandom() & 15));
         object->z                      /= 2;
         object->verticalMotionStrength  = 0;
     }
@@ -625,7 +625,7 @@ void btIrisDrawPillar(Sint32 halfWidth, Sint32 x, Sint32 height)
     MODEL_TEXTURE        texture;
     VECTOR3              pos;
 
-    projected = syHeapAllocateEWRAM(48);
+    projected = slHeapAllocateEWRAM(48);
     model     = btRenderAllocateModelList(1);
     memcpy(vertices, IrisPillarVertices, sizeof(vertices));
 
@@ -643,9 +643,9 @@ void btIrisDrawPillar(Sint32 halfWidth, Sint32 x, Sint32 height)
     vertices[5].y     = height;
     vertices[4].y     = height;
 
-    syInitMatrix();
+    slInitMatrix();
     SET_POSITION(&pos, toFIXED(x) - toFIXED(63), toFIXED(63 - height), 0);
-    syMatrixTranslateVector(&pos);
+    slMatrixTranslateVector(&pos);
 
     model->kind     = MODEL_TEXTURED_MAX;
     model->texture  = &texture;
@@ -653,8 +653,8 @@ void btIrisDrawPillar(Sint32 halfWidth, Sint32 x, Sint32 height)
     model->vertices = projected;
     btRenderTransformVertices(vertices, projected, 6);
     btRenderDrawModelList(model);
-    syHeapRelease(model);
-    syHeapRelease(projected);
+    slHeapRelease(model);
+    slHeapRelease(projected);
 }
 
 #define DIAGONAL_LINE_MAX 48 // the most pixels a diagonal line runs
@@ -986,8 +986,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
             Sint32 a;
             Sint32 py;
             a  = IRIS_TURN_64THS(point);
-            px = (FIXEDtoINT(r * sySin(a) / 2)) + x;
-            py = (FIXEDtoINT(r * syCos(a))) + y;
+            px = (FIXEDtoINT(r * slSin(a) / 2)) + x;
+            py = (FIXEDtoINT(r * slCos(a))) + y;
             draw(canvas,
                  sprites + dotPicture + IRIS_DOTS,
                  px,
@@ -1019,8 +1019,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                 Sint32 a;
                 Sint32 py;
                 a  = spoke * (TRIG_TURN / IRIS_SPLASH_SPOKES) + (t * 5 << 9);
-                px = (FIXEDtoINT(r * sySin(a))) + x;
-                py = (FIXEDtoINT(r * syCos(a) * 2)) + y;
+                px = (FIXEDtoINT(r * slSin(a))) + x;
+                py = (FIXEDtoINT(r * slCos(a) * 2)) + y;
                 blit(canvas,
                      ring,
                      px - 3,
@@ -1029,8 +1029,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                      IRIS_LARGE_RING_HEIGHT);
                 a += a >> 1;
                 px =
-                    (FIXEDtoINT(syMulFX(toFIXED(5) / 2, r * sySin(a) / 2))) + x;
-                py = (FIXEDtoINT(syMulFX(toFIXED(5), r * syCos(a) / 2))) + y;
+                    (FIXEDtoINT(slMulFX(toFIXED(5) / 2, r * slSin(a) / 2))) + x;
+                py = (FIXEDtoINT(slMulFX(toFIXED(5), r * slCos(a) / 2))) + y;
                 blit(canvas,
                      ring,
                      px - 3,
@@ -1070,8 +1070,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                 Sint32 a;
                 Sint32 py;
                 a  = spoke * (TRIG_TURN / IRIS_SPLASH_SPOKES) + (t * 5 << 9);
-                px = (FIXEDtoINT(r * sySin(a))) + x;
-                py = (FIXEDtoINT(r * syCos(a) * 2)) + y;
+                px = (FIXEDtoINT(r * slSin(a))) + x;
+                py = (FIXEDtoINT(r * slCos(a) * 2)) + y;
                 blit(canvas,
                      ring,
                      px - 2,
@@ -1080,8 +1080,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                      IRIS_SMALL_RING_HEIGHT);
                 a += a >> 1;
                 px =
-                    (FIXEDtoINT(syMulFX(toFIXED(5) / 2, r * sySin(a) / 2))) + x;
-                py = (FIXEDtoINT(syMulFX(toFIXED(5), r * syCos(a) / 2))) + y;
+                    (FIXEDtoINT(slMulFX(toFIXED(5) / 2, r * slSin(a) / 2))) + x;
+                py = (FIXEDtoINT(slMulFX(toFIXED(5), r * slCos(a) / 2))) + y;
                 blit(canvas,
                      ring,
                      px - 2,
@@ -1114,8 +1114,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                 Sint32 a;
                 Sint32 py;
                 a  = IRIS_TURN_64THS(point);
-                px = (FIXEDtoINT(r * sySin(a))) + x;
-                py = (FIXEDtoINT(r * syCos(a) * 2)) + y;
+                px = (FIXEDtoINT(r * slSin(a))) + x;
+                py = (FIXEDtoINT(r * slCos(a) * 2)) + y;
                 draw(canvas,
                      sprites + dots,
                      px - 1,
@@ -1129,8 +1129,8 @@ static inline void btIrisDrawSplash(Sint32 t, Sint32 x, Sint32 y, Sint32 small)
                 Sint32 a;
                 Sint32 py;
                 a  = IRIS_TURN_64THS(point);
-                px = (FIXEDtoINT(r * sySin(a) * 2)) + x;
-                py = (FIXEDtoINT(r * syCos(a))) + y
+                px = (FIXEDtoINT(r * slSin(a) * 2)) + x;
+                py = (FIXEDtoINT(r * slCos(a))) + y
                    + IrisSplashOffsetsY[small] * 2;
                 draw(canvas,
                      sprites + dots,
@@ -1324,7 +1324,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 }
                 if (state->particles[i].variant & IRIS_MOTE_GLOWING)
                 {
-                    void         *vertices = syHeapAllocateEWRAM(32);
+                    void         *vertices = slHeapAllocateEWRAM(32);
                     RENDER_MODEL *model    = btRenderAllocateModelList(1);
                     Sint32        age;
 
@@ -1336,14 +1336,14 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     texture.logWidth  = 5;
                     texture.logHeight = 6;
                     texture.pixels    = state->sheet + IRIS_TEXTURES + offset;
-                    syUnitMatrixCurrent();
+                    slUnitMatrixCurrent();
                     place[0] = state->particles[i].x - toFIXED(64);
                     place[1] = state->particles[i].y - toFIXED(64);
                     place[2] = 0;
-                    syMatrixTranslateVector(place);
+                    slMatrixTranslateVector(place);
                     place[1] = place[0] = state->particles[i].velocityZ;
                     place[2]            = 0;
-                    syMatrixScaleVector(place);
+                    slMatrixScaleVector(place);
                     state->particles[i].velocityZ += toFIXED(1) / 8;
                     model->kind                    = MODEL_TEXTURED_MAX;
                     model->texture                 = &texture;
@@ -1351,8 +1351,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     model->vertices                = vertices;
                     btRenderTransformVertices(IrisParticleCorners, vertices, 4);
                     btRenderDrawModelList(model);
-                    syHeapRelease(model);
-                    syHeapRelease(vertices);
+                    slHeapRelease(model);
+                    slHeapRelease(vertices);
                     if (offset == (IRIS_GLOW_TEXTURES - 1) * IRIS_TEXTURE_BYTES)
                         state->particles[i].variant = 0;
                 }
@@ -1464,8 +1464,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     btEffectDrawShadedDiscQuarter(state->sheet, 32, toFIXED(1));
     btGraphicsLoadGreyRamp();
     tick = 0;
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    syInitMatrix();
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slInitMatrix();
 
     for (;;)
     {
@@ -1490,7 +1490,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     for (i = 0; i != IRIS_GODDESS_SPRITES; i++)
                         fdSpriteDestroyStub(state->sprites[i]);
                     btEffectShowLivingTargets(state->args);
-                    syPaletteLoadBasicSpriteColors();
+                    slPaletteLoadBasicSpriteColors();
                     for (i = 0; i != state->args->targetCount; i++)
                         btEffectTintBattler(state->args->targets[i],
                                             TINT_KEEP,
@@ -1502,7 +1502,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             }
             else
             {
-                syWordsFillEntry(canvas,
+                slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 EFFECT_PRESENT_CANVAS(state);
@@ -1513,30 +1513,30 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             break;
 
         if (tick == 0)
-            sySoundPlayStub(SE_CURSE_FALL);
+            slSoundPlayStub(SE_CURSE_FALL);
         for (i = 0; i != IRIS_PSYNERGY_SOUNDS; i++)
             if (tick == IrisPsynergySoundTicks[i])
-                sySoundPlayStub(SE_PSYNERGY_START);
+                slSoundPlayStub(SE_PSYNERGY_START);
         if (tick == IRIS_APPEAR_TICK - 1)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         for (i = 0; i != IRIS_DOOR_SOUNDS; i++)
             if (tick == IrisDoorSoundTicks[i])
-                sySoundPlayStub(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
+                slSoundPlayStub(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
         for (i = 0; i != IRIS_POWER_UP_SOUNDS; i++)
             if (tick == IrisPowerUpSoundTicks[i])
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
         if (tick == IRIS_PILLARS_TICK - 1)
-            sySoundPlayStub(SE_CURSE_FALL);
+            slSoundPlayStub(SE_CURSE_FALL);
         for (i = 0; i != IRIS_LAUNCH_SOUNDS; i++)
             if (tick == IRIS_LAUNCH_SOUND_TICK + i * IRIS_LAUNCH_SOUND_GAP)
-                sySoundPlayStub(SE_LAUNCH);
+                slSoundPlayStub(SE_LAUNCH);
         if (tick == IRIS_GLOW_TICK + 1)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         for (i = 0; i != 6; i++)
             if (tick == IRIS_CONE_TICK + i * 9)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
         if (tick == IRIS_WHITE_OUT_TICK + 3)
-            sySoundPlayStub(SE_BANE_ESCAPE);
+            slSoundPlayStub(SE_BANE_ESCAPE);
 
         // The opening: the circle and the streaks.
         if (tick == 0)
@@ -1584,8 +1584,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     {
                         Sint32 size;
 
-                        s->x     += sySin(s->angle) * 3 / 2;
-                        s->y     -= syCos(s->angle) * 3 / 2;
+                        s->x     += slSin(s->angle) * 3 / 2;
+                        s->y     -= slCos(s->angle) * 3 / 2;
                         s->angle += s->speed * 2 / 3;
                         size      = (i & 3) + 5;
                         for (j = 0; j != IRIS_STREAK_LENGTH; j++)
@@ -1662,7 +1662,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             {
                 Sint32 size = circle->radiusPixels * 2;
 
@@ -1687,19 +1687,19 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             Uint8            *colors;
             VRAM_CACHE_ENTRY *table;
 
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             EFFECT_PRESENT_CANVAS(state);
             battle->keepBackdropPalette = TRUE;
             btBackgroundLoadStub(
                 BATTLE_BACKGROUND_FIXED, RESOURCE_SUNSET_BACKDROP, 0);
-            colors = syResourceGetTableEntry(RESOURCE_ROBED_GODDESS_TILES);
-            syDMAXCopy(colors,
+            colors = slResourceGetTableEntry(RESOURCE_ROBED_GODDESS_TILES);
+            slDMAXCopy(colors,
                        (void *)OBJ_PLTT,
                        DMA_COPY_WORDS(OBJ_PLTT_SIZE / 4),
                        REG_DMA3);
             colors += OBJ_PLTT_SIZE;
-            syDecompressTaggedLZ(colors, tileBuf);
+            slDecompressTaggedLZ(colors, tileBuf);
             tiles = IrisTileBuffer;
             for (i = 0; i != IRIS_GODDESS_SPRITES; i++)
             {
@@ -1711,18 +1711,18 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
                 state->sprites[i]      = object;
                 object->image.priority = 1;
-                syDMAXCopy(tiles + i * IRIS_GODDESS_SPRITE_BYTES,
+                slDMAXCopy(tiles + i * IRIS_GODDESS_SPRITE_BYTES,
                            (void *)OBJ_TILES(object),
                            DMA_COPY_WORDS(IRIS_GODDESS_SPRITE_BYTES / 4),
                            REG_DMA3);
             }
-            colors = syResourceGetTableEntry(RESOURCE_PINK_PETALS_TILES);
+            colors = slResourceGetTableEntry(RESOURCE_PINK_PETALS_TILES);
             // The petals are white: their palette is filled, not loaded.
             IWRAM_FILL_WORDS((void *)&OBJ_PLTT_COLOR(IRIS_PETAL_PALETTE, 0),
                              PALETTE_BANK_BYTES,
                              -1);
             colors += PALETTE_BANK_BYTES;
-            syDecompressTaggedLZ(colors, state->sheet);
+            slDecompressTaggedLZ(colors, state->sheet);
             table = VramCacheEntries;
             for (i = 0; i != IRIS_PETAL_PICTURES; i++)
             {
@@ -1736,7 +1736,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 object->image.priority = 1;
                 petals->tiles[i]       = object->image.tile;
                 petals->picture[i]     = i;
-                syDMAXCopy(state->sheet + i * IRIS_PETAL_BYTES,
+                slDMAXCopy(state->sheet + i * IRIS_PETAL_BYTES,
                            (void *)(OBJ_VRAM0 + table[object->slot].offset),
                            DMA_COPY_WORDS(IRIS_PETAL_BYTES / 4),
                            REG_DMA3);
@@ -1750,41 +1750,41 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                                           OBJ_PALETTE(IRIS_PETAL_PALETTE));
 
                 objects[i] = object;
-                syDMAXCopy(objects[0], object, DMA_COPY_WORDS(6), REG_DMA3);
-                petals->picture[i]     = syRandom() % IRIS_PETAL_PICTURES;
+                slDMAXCopy(objects[0], object, DMA_COPY_WORDS(6), REG_DMA3);
+                petals->picture[i]     = slRandom() % IRIS_PETAL_PICTURES;
                 objects[i]->image.tile = petals->tiles[petals->picture[i]];
             }
             for (i = 0; i != IRIS_PETALS / 2; i++)
             {
-                petals->x[i]  = INTtoFIXED(syRandom() % 15) + toFIXED(57);
-                petals->y[i]  = INTtoFIXED(syRandom() % 15) + toFIXED(79);
-                petals->vx[i] = ((syRandom() & 63) - 32) << 12;
-                petals->vy[i] = ((syRandom() & 63) - 32) << 12;
+                petals->x[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(57);
+                petals->y[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(79);
+                petals->vx[i] = ((slRandom() & 63) - 32) << 12;
+                petals->vy[i] = ((slRandom() & 63) - 32) << 12;
             }
             for (; i != IRIS_PETALS; i++)
             {
-                petals->x[i]  = INTtoFIXED(syRandom() % 15) + toFIXED(169);
-                petals->y[i]  = INTtoFIXED(syRandom() % 15) + toFIXED(79);
-                petals->vx[i] = ((syRandom() & 63) - 32) << 12;
-                petals->vy[i] = ((syRandom() & 63) - 32) << 12;
+                petals->x[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(169);
+                petals->y[i]  = INTtoFIXED(slRandom() % 15) + toFIXED(79);
+                petals->vx[i] = ((slRandom() & 63) - 32) << 12;
+                petals->vy[i] = ((slRandom() & 63) - 32) << 12;
             }
             btResourceLoadAndDecompress(
                 RESOURCE_YELLOW_GLOW_SHEET, state->sheet, 0, 0);
             for (i = 0; i != IRIS_FIRST_MOTES / 2; i++)
             {
                 state->particles[i].x =
-                    INTtoFIXED(syRandom() % 15) + toFIXED(33);
+                    INTtoFIXED(slRandom() % 15) + toFIXED(33);
                 state->particles[i].y =
-                    INTtoFIXED(syRandom() % 15) + toFIXED(57);
-                state->particles[i].velocityX = -(syRandom() & motesMask) << 12;
+                    INTtoFIXED(slRandom() % 15) + toFIXED(57);
+                state->particles[i].velocityX = -(slRandom() & motesMask) << 12;
             }
             for (; i != IRIS_FIRST_MOTES; i++)
             {
                 state->particles[i].x =
-                    INTtoFIXED(syRandom() % 15) + toFIXED(81);
+                    INTtoFIXED(slRandom() % 15) + toFIXED(81);
                 state->particles[i].y =
-                    INTtoFIXED(syRandom() % 15) + toFIXED(57);
-                state->particles[i].velocityX = (syRandom() & motesMask) << 12;
+                    INTtoFIXED(slRandom() % 15) + toFIXED(57);
+                state->particles[i].velocityX = (slRandom() & motesMask) << 12;
             }
             EFFECT_SET_TRANSFER(
                 state, CANVAS_COPY_AND_FADE, IRIS_CANVAS_FADE_SHARE);
@@ -1826,12 +1826,12 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             if (tick < IRIS_GONE_TICK)
             {
                 if (IRIS_DURING(tick, IRIS_LEAVE_TICK, IRIS_RISE_TICK - 1))
-                    lift = sySin(IRIS_TURN_64THS(tick - (IRIS_LEAVE_TICK - 1)))
+                    lift = slSin(IRIS_TURN_64THS(tick - (IRIS_LEAVE_TICK - 1)))
                         << 6;
                 else if (tick >= IRIS_RISE_TICK)
                     lift = (IRIS_RISE_TICK - tick) * toFIXED(10) + toFIXED(64);
                 if (tick <= IRIS_ARRIVAL_TICK)
-                    lift = (sySin((tick << 6) - (IRIS_APPEAR_TICK << 6)) << 6)
+                    lift = (slSin((tick << 6) - (IRIS_APPEAR_TICK << 6)) << 6)
                          - IRIS_ARRIVAL_DROP;
                 for (j = 0; j != IRIS_GODDESS_ROWS; j++)
                 {
@@ -1855,7 +1855,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != IRIS_GODDESS_SPRITES; i++)
                     fdSpriteDestroyStub(state->sprites[i]);
                 btEffectShowLivingTargets(state->args);
-                syPaletteLoadBasicSpriteColors();
+                slPaletteLoadBasicSpriteColors();
                 for (i = 0; i != state->args->targetCount; i++)
                     btEffectTintBattler(state->args->targets[i],
                                         TINT_KEEP,
@@ -1921,8 +1921,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != IRIS_APPEAR_RING_POINTS; i++)
             {
                 Sint32 a  = i << 8;
-                Sint32 px = sySin(a) * radius;
-                Sint32 py = syCos(a) * radius;
+                Sint32 px = slSin(a) * radius;
+                Sint32 py = slCos(a) * radius;
 
                 draw[0](
                     canvas,
@@ -2072,8 +2072,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                             petals->x[slot] = IRIS_SCREEN_X_FX(IrisSplashX[j]);
                             petals->y[slot] =
                                 INTtoFIXED(IrisSplashY[j]) + toFIXED(32);
-                            petals->vx[slot] = ((syRandom() & 31) - 16) << 12;
-                            petals->vy[slot] = -(syRandom() & 31) << 12;
+                            petals->vx[slot] = ((slRandom() & 31) - 16) << 12;
+                            petals->vy[slot] = -(slRandom() & 31) << 12;
                         }
                     }
                 }
@@ -2092,7 +2092,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                 tick, IRIS_SPLASH_PETALS_TICK, IRIS_SPLASH_PETALS_END_TICK)
             || tick > IRIS_FOUNTAIN_TICK)
             UpdatePetals();
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 
         // The pillars of light.
         if (tick == IRIS_PILLARS_TICK)
@@ -2102,7 +2102,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                                           toFIXED(1));
             for (i = 0; i != IRIS_PILLAR_TEXTURE_SIZE; i++)
             {
-                syDMAXCopy(state->sheet + IRIS_PILLAR_CIRCLE + (i << 3),
+                slDMAXCopy(state->sheet + IRIS_PILLAR_CIRCLE + (i << 3),
                            state->sheet + IRIS_PILLAR_TEXTURE + (i << 4),
                            DMA_COPY_HALFWORDS(8),
                            REG_DMA3);
@@ -2230,7 +2230,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         {
             // DEAD: the violet sky's entry is looked up and not used; the ROM
             // keeps the call.
-            syResourceGetTableEntry(RESOURCE_VIOLET_SKY_BACKDROP);
+            slResourceGetTableEntry(RESOURCE_VIOLET_SKY_BACKDROP);
             {
                 Uint16 *fade = FADE_PLTT;
 
@@ -2259,9 +2259,9 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // The fountain: the second backdrop, the motes and the light shafts.
         if (tick == IRIS_FOUNTAIN_TICK)
         {
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-            syInitMatrix();
+            slInitMatrix();
             btBackgroundLoadStub(
                 BATTLE_BACKGROUND_FIXED, RESOURCE_STARFIELD_FLARE_BACKDROP, 0);
             offset = MOTE_SET_BYTES;
@@ -2387,7 +2387,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             DrawMotes();
         if (IRIS_DURING(tick, IRIS_FOUNTAIN_TICK + 1, IRIS_FOUNTAIN_TICK + 195))
         {
-            void         *vertices = syHeapAllocateEWRAM(80);
+            void         *vertices = slHeapAllocateEWRAM(80);
             RENDER_MODEL *model    = btRenderAllocateModelList(1);
             Sint32        scroll;
             FOUR_SPANS    leftSpans;
@@ -2395,7 +2395,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
             texture.logWidth  = 5;
             texture.logHeight = 6;
-            syUnitMatrixCurrent();
+            slUnitMatrixCurrent();
             model->kind     = MODEL_TEXTURED_MAX;
             model->mesh     = IrisStripMesh;
             model->vertices = vertices;
@@ -2420,17 +2420,17 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
                     if (slot != -1)
                     {
-                        Sint32 r           = syRandom() & 127;
+                        Sint32 r           = slRandom() & 127;
 
                         petals->life[slot] = -124 * IRIS_PETAL_TICK;
                         petals->x[slot] =
                             (leftSpans.spans[(r + 1) >> 5].left
-                             + syRandom() % leftSpans.spans[(r + 1) >> 5].width)
+                             + slRandom() % leftSpans.spans[(r + 1) >> 5].width)
                             << 16;
                         petals->y[slot]  = INTtoFIXED(r) + toFIXED(16);
-                        petals->vx[slot] = (syRandom() & 15) * 3 << 11;
+                        petals->vx[slot] = (slRandom() & 15) * 3 << 11;
                         petals->vy[slot] =
-                            -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
+                            -toFIXED(0.5) - ((slRandom() & 31) * 3 << 11);
                     }
                 }
                 model->texture = &texture;
@@ -2458,18 +2458,18 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
                     if (slot != -1)
                     {
-                        Sint32 r           = syRandom() & 127;
+                        Sint32 r           = slRandom() & 127;
 
                         petals->life[slot] = -124 * IRIS_PETAL_TICK;
                         petals->x[slot] =
                             (rightSpans.spans[(r + 1) >> 5].left
-                             + syRandom()
+                             + slRandom()
                                    % rightSpans.spans[(r + 1) >> 5].width)
                             << 16;
                         petals->y[slot]  = INTtoFIXED(r) + toFIXED(16);
-                        petals->vx[slot] = (syRandom() & 15) * 3 << 11;
+                        petals->vx[slot] = (slRandom() & 15) * 3 << 11;
                         petals->vy[slot] =
-                            -toFIXED(0.5) - ((syRandom() & 31) * 3 << 11);
+                            -toFIXED(0.5) - ((slRandom() & 31) * 3 << 11);
                     }
                 }
                 if (!(tick & 3))
@@ -2481,24 +2481,24 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                         state->particles[slot].x = toFIXED(32);
                         if (tick <= IRIS_WIDE_MOTES_END_TICK)
                             state->particles[slot].x +=
-                                INTtoFIXED(syRandom() & 63);
+                                INTtoFIXED(slRandom() & 63);
                         else
                             state->particles[slot].x +=
-                                INTtoFIXED(syRandom() & motesMask);
+                                INTtoFIXED(slRandom() & motesMask);
                         state->particles[slot].y         = toFIXED(127);
-                        state->particles[slot].velocityX = (syRandom() & 15)
+                        state->particles[slot].velocityX = (slRandom() & 15)
                                                         << 12;
                         state->particles[slot].velocityY =
-                            -toFIXED(1) / 2 - ((syRandom() & 31) * 7 << 11);
-                        state->particles[slot].variant = (syRandom() & 3) + 1;
+                            -toFIXED(1) / 2 - ((slRandom() & 31) * 7 << 11);
+                        state->particles[slot].variant = (slRandom() & 3) + 1;
                     }
                 }
                 model->texture = &texture;
                 btRenderTransformVertices(IrisRightStripCorners, vertices, 10);
                 btRenderDrawModelList(model);
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
 
         // The five light bars, each from its own tick: the corner's, then an
@@ -2523,7 +2523,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             btEffectDrawDiagonalCanvasLine(
                 0,
                 FIXEDtoINT(
-                    syMulFX(IRIS_BAR_LENGTH(tick, IRIS_INNER_LEFT_BAR_TICK)
+                    slMulFX(IRIS_BAR_LENGTH(tick, IRIS_INNER_LEFT_BAR_TICK)
                                 * toFIXED(1),
                             toFIXED(1) / 64)
                     + toFIXED(123)),
@@ -2537,7 +2537,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
             if (shade < 0 || shade > CANVAS_LEVEL_BRIGHTEST)
                 shade = CANVAS_LEVEL_BRIGHTEST;
-            x -= syMulFX(IRIS_BAR_LENGTH(tick, IRIS_INNER_LOWER_BAR_TICK)
+            x -= slMulFX(IRIS_BAR_LENGTH(tick, IRIS_INNER_LOWER_BAR_TICK)
                              * toFIXED(1),
                          toFIXED(1) / 64);
             btEffectDrawDiagonalCanvasLine(
@@ -2555,7 +2555,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             btEffectDrawDiagonalCanvasLine(
                 0,
                 FIXEDtoINT(
-                    syMulFX(IRIS_BAR_LENGTH(tick, IRIS_OUTER_LEFT_BAR_TICK)
+                    slMulFX(IRIS_BAR_LENGTH(tick, IRIS_OUTER_LEFT_BAR_TICK)
                                 * toFIXED(1),
                             toFIXED(3) / 128)
                     + toFIXED(120)),
@@ -2569,7 +2569,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
             if (shade < 0 || shade > CANVAS_LEVEL_BRIGHTEST)
                 shade = CANVAS_LEVEL_BRIGHTEST;
-            x -= syMulFX(IRIS_BAR_LENGTH(tick, IRIS_OUTER_LOWER_BAR_TICK)
+            x -= slMulFX(IRIS_BAR_LENGTH(tick, IRIS_OUTER_LOWER_BAR_TICK)
                              * toFIXED(1),
                          toFIXED(3) / 128);
             btEffectDrawDiagonalCanvasLine(
@@ -2582,8 +2582,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // The healing: rings turning about the centre, then the great glow.
         if (IRIS_DURING(tick, IRIS_HEAL_TICK, IRIS_HEAL_TICK + 110))
         {
-            Sint32 sinT = sySin(TRIG_TURN * 15 / 32);
-            Sint32 cosT = syCos(TRIG_TURN * 15 / 32);
+            Sint32 sinT = slSin(TRIG_TURN * 15 / 32);
+            Sint32 cosT = slCos(TRIG_TURN * 15 / 32);
 
             for (j  = 0; j != IRIS_HEAL_RINGS * IRIS_HEAL_RING_GAP;
                  j += IRIS_HEAL_RING_GAP)
@@ -2599,10 +2599,10 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                     for (i = 0; i != IRIS_HEAL_RING_POINTS; i++)
                     {
                         Sint32 a  = i << 9;
-                        Sint32 sx = sySin(a) * (ry >> 1);
-                        Sint32 sy = syCos(a) * ry;
-                        Sint32 px = syMulFX(sx, cosT) - syMulFX(sy * 2, sinT);
-                        Sint32 py = syMulFX(sx, sinT) + syMulFX(sy * 2, cosT);
+                        Sint32 sx = slSin(a) * (ry >> 1);
+                        Sint32 sy = slCos(a) * ry;
+                        Sint32 px = slMulFX(sx, cosT) - slMulFX(sy * 2, sinT);
+                        Sint32 py = slMulFX(sx, sinT) + slMulFX(sy * 2, cosT);
                         Sint32 rowY;
 
                         px   = (FIXEDtoINT(px)) + (j >> 1) + CANVAS_SIZE / 2;
@@ -2634,7 +2634,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             // later texture is the same capped eight levels dimmer.
             for (i = 0; i != IRIS_TEXTURE_HEIGHT / 2; i++)
             {
-                syDMAXCopy(state->sheet + (i << 4) + IRIS_TEXTURES
+                slDMAXCopy(state->sheet + (i << 4) + IRIS_TEXTURES
                                + IRIS_TEXTURE_BYTES / 2,
                            state->sheet + (i << 5) + IRIS_TEXTURES,
                            DMA_COPY_WORDS(8),
@@ -2646,7 +2646,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
                                      + i * IRIS_TEXTURE_WIDTH - j];
             }
             for (i = 0; i != IRIS_TEXTURE_HEIGHT / 2; i++)
-                syDMAXCopy(state->sheet + IRIS_TEXTURES + IRIS_TEXTURE_BYTES / 2
+                slDMAXCopy(state->sheet + IRIS_TEXTURES + IRIS_TEXTURE_BYTES / 2
                                - IRIS_TEXTURE_WIDTH - (i << 5),
                            state->sheet + IRIS_TEXTURES + IRIS_TEXTURE_BYTES / 2
                                + (i << 5),
@@ -2676,8 +2676,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // The wide arc of motes, spreading with the cone.
         if (IRIS_DURING(tick, IRIS_CONE_TICK, IRIS_CONE_TICK + 30))
         {
-            Sint32 sinT = sySin(TRIG_TURN * 11 / 32);
-            Sint32 cosT = syCos(TRIG_TURN * 11 / 32);
+            Sint32 sinT = slSin(TRIG_TURN * 11 / 32);
+            Sint32 cosT = slCos(TRIG_TURN * 11 / 32);
             Sint32 t    = tick - (IRIS_CONE_TICK - 1);
             Sint32 tile = BattleEffectMotePictures[IRIS_SWEEP_MOTE - 1]
                         + t / 4 * MOTE_SET_BYTES;
@@ -2685,10 +2685,10 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != IRIS_WIDE_ARC_MOTES; i++)
             {
                 Sint32 a  = i * IRIS_SWEEP_STEP;
-                Sint32 sx = sySin(a) * (t << 1);
-                Sint32 sy = syCos(a) * t;
-                Sint32 px = FIXEDtoINT(syMulFX(sx, cosT) - syMulFX(sy, sinT));
-                Sint32 py = FIXEDtoINT(syMulFX(sx, sinT) + syMulFX(sy, cosT));
+                Sint32 sx = slSin(a) * (t << 1);
+                Sint32 sy = slCos(a) * t;
+                Sint32 px = FIXEDtoINT(slMulFX(sx, cosT) - slMulFX(sy, sinT));
+                Sint32 py = FIXEDtoINT(slMulFX(sx, sinT) + slMulFX(sy, cosT));
 
                 draw[0](canvas,
                         state->sheet + tile,
@@ -2701,8 +2701,8 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // The tall ring of motes.
         if (IRIS_DURING(tick, IRIS_TALL_RING_TICK, IRIS_TALL_RING_TICK + 46))
         {
-            FIXED  sinT = sySin(TRIG_TURN * 29 / 32);
-            FIXED  cosT = syCos(TRIG_TURN * 7 / 8);
+            FIXED  sinT = slSin(TRIG_TURN * 29 / 32);
+            FIXED  cosT = slCos(TRIG_TURN * 7 / 8);
             Sint32 t    = tick - (IRIS_TALL_RING_TICK - 1);
             Sint32 tile = BattleEffectMotePictures[IRIS_SWEEP_MOTE - 1]
                         + t / 6 * MOTE_SET_BYTES;
@@ -2710,10 +2710,10 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != IRIS_TALL_RING_MOTES; i++)
             {
                 Sint32 a  = i * IRIS_SWEEP_STEP;
-                FIXED  sx = sySin(a) * (t >> 1);
-                FIXED  sy = syCos(a) * (t << 1);
-                Sint32 px = FIXEDtoINT(syMulFX(sx, cosT) - syMulFX(sy, sinT));
-                Sint32 py = FIXEDtoINT(syMulFX(sx, sinT) + syMulFX(sy, cosT));
+                FIXED  sx = slSin(a) * (t >> 1);
+                FIXED  sy = slCos(a) * (t << 1);
+                Sint32 px = FIXEDtoINT(slMulFX(sx, cosT) - slMulFX(sy, sinT));
+                Sint32 py = FIXEDtoINT(slMulFX(sx, sinT) + slMulFX(sy, cosT));
 
                 draw[0](canvas,
                         state->sheet + tile,
@@ -2726,7 +2726,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
         // The cone of light, stretching out to its full length over 64 ticks.
         if (tick >= IRIS_CONE_TICK)
         {
-            void         *vertices = syHeapAllocateEWRAM(64);
+            void         *vertices = slHeapAllocateEWRAM(64);
             RENDER_MODEL *model    = btRenderAllocateModelList(1);
             FIXED         place[3];
             Sint32        grow[3];
@@ -2735,34 +2735,34 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
             coneTexture.logWidth  = 5;
             coneTexture.logHeight = 5;
             coneTexture.pixels    = state->sheet + IRIS_CONE_TEXTURE;
-            syUnitMatrixCurrent();
+            slUnitMatrixCurrent();
             place[0] = toFIXED(32);
             place[1] = -toFIXED(24);
             place[2] = 0;
-            syMatrixTranslateVector(place);
-            syRotZ(TRIG_TURN * 19 / 32);
+            slMatrixTranslateVector(place);
+            slRotZ(TRIG_TURN * 19 / 32);
             grow[0] = toFIXED(1);
             grow[1] = IRIS_CONE_GROWTH(tick - (IRIS_CONE_TICK - 1));
             if (grow[1] > toFIXED(1))
                 grow[1] = toFIXED(1);
             grow[2] = 0;
-            syMatrixScaleVector(grow);
+            slMatrixScaleVector(grow);
             model->kind     = MODEL_TEXTURED_MAX;
             model->mesh     = IrisConeMesh;
             model->texture  = &coneTexture;
             model->vertices = vertices;
             btRenderTransformVertices(IrisConeCorners, vertices, 8);
             btRenderDrawModelList(model);
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
             slot = FindFreePetal();
             if (slot != -1)
             {
-                petals->life[slot] = (syRandom() & 15) << 15;
+                petals->life[slot] = (slRandom() & 15) << 15;
                 petals->x[slot]    = toFIXED(239);
-                petals->y[slot]    = toFIXED(syRandom() & 255);
-                petals->vx[slot]   = -(syRandom() & 31) << 12;
-                petals->vy[slot]   = ((syRandom() & 31) - 16) << 12;
+                petals->y[slot]    = toFIXED(slRandom() & 255);
+                petals->vx[slot]   = -(slRandom() & 31) << 12;
+                petals->vy[slot]   = ((slRandom() & 31) - 16) << 12;
             }
             // Every four ticks a mote flies out along the cone, one to two and
             // a half pixels a tick, and a glow drifts down and to the left.
@@ -2772,33 +2772,33 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
 
                 if (slot != -1)
                 {
-                    Sint32 speed             = syRandom() & 3;
+                    Sint32 speed             = slRandom() & 3;
 
                     state->particles[slot].x = toFIXED(96);
                     state->particles[slot].y =
-                        toFIXED(syRandom() & 7) + toFIXED(36);
+                        toFIXED(slRandom() & 7) + toFIXED(36);
                     state->particles[slot].z = tick;
                     state->particles[slot].velocityX =
-                        syMulFX(IRIS_HALF_PIXELS_FX(speed + 2),
-                                sySin(TRIG_TURN * 19 / 32));
+                        slMulFX(IRIS_HALF_PIXELS_FX(speed + 2),
+                                slSin(TRIG_TURN * 19 / 32));
                     state->particles[slot].velocityY =
-                        -syMulFX(IRIS_HALF_PIXELS_FX(speed + 2),
-                                 syCos(TRIG_TURN * 19 / 32));
+                        -slMulFX(IRIS_HALF_PIXELS_FX(speed + 2),
+                                 slCos(TRIG_TURN * 19 / 32));
                     state->particles[slot].variant =
-                        (syRandom() & 3) | IRIS_MOTE_FADING;
+                        (slRandom() & 3) | IRIS_MOTE_FADING;
                 }
                 slot = FindFreeMote();
                 if (slot != -1)
                 {
                     state->particles[slot].x =
-                        toFIXED(syRandom() & 31) + toFIXED(96);
-                    state->particles[slot].y = toFIXED(syRandom() & 31);
+                        toFIXED(slRandom() & 31) + toFIXED(96);
+                    state->particles[slot].y = toFIXED(slRandom() & 31);
                     state->particles[slot].z = tick;
                     state->particles[slot].velocityX =
-                        -((syRandom() & 15) << 13);
-                    state->particles[slot].velocityY = (syRandom() & 15) << 14;
+                        -((slRandom() & 15) << 13);
+                    state->particles[slot].velocityY = (slRandom() & 15) << 14;
                     state->particles[slot].velocityZ = toFIXED(1) / 2;
-                    state->particles[slot].variant   = ((syRandom() & 3) + 1)
+                    state->particles[slot].variant   = ((slRandom() & 3) + 1)
                                                    | IRIS_MOTE_GLOWING
                                                    | IRIS_MOTE_FADING;
                 }
@@ -2844,7 +2844,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     }
 
     camera[IRIS_CAMERA_YAW] = savedYaw;
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btIrisRestoreBattle();
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
     while (((volatile DMA_REGISTERS *)REG_DMA3)->control & DMA_BUSY)
@@ -2856,7 +2856,7 @@ void btEffectRunIris(BATTLE_EFFECT_PARM *args)
     BgScrollWork[1].x = savedScroll;
     for (i = 0; i != IRIS_PETALS; i++)
         fdSpriteDestroyStub(objects[i]);
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

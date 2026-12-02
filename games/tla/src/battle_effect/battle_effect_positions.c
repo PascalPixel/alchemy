@@ -40,10 +40,10 @@ UNUSED void btEffectPosAdvanceWithGravity2D(PARTICLE *particle,
 }
 
 // Projects a 16.16 point onto the screen through the current transform, 16
-// pixels higher; returns syConvert3Dto2D's result.
+// pixels higher; returns slConvert3Dto2D's result.
 Sint32 btEffectPosProjectPoint(const void *point, SCREEN_POINT *pos)
 {
-    Sint32 result  = syConvert3Dto2D(point, fdScreenPointCoordinates(pos));
+    Sint32 result  = slConvert3Dto2D(point, fdScreenPointCoordinates(pos));
     pos->y        -= 16;
     return result;
 }
@@ -99,9 +99,9 @@ Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen)
     object = btObjectGetStub(unit)->object;
     sprite = btActorGetSpriteStub(object, 0);
     EFFECT_VIEW_FROM_CAMERA(camera);
-    scale = syMulFX(syConvert3Dto2D(&object->x, screen), sprite->scale);
+    scale = slMulFX(slConvert3Dto2D(&object->x, screen), sprite->scale);
     screen[1] -=
-        syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
+        slMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
     return 0;
 }
 
@@ -136,9 +136,9 @@ void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
     Sint32               kind;
     Sint32               impact;
 
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SHEET, BATTLE_SHEET_BYTES);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SHEET, BATTLE_SHEET_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     state                      = RamHeapSlots->battleEffect;
     state->args                = args;
     state->framesSinceTransfer = 1;
@@ -161,9 +161,9 @@ void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
     {
         btEffectRunAttackSlash(args);
     }
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
 #undef EFFECT_RANGE_CASTING_IMPACT

@@ -338,11 +338,11 @@ static Sint32 scImilUpdateTremble(ACTOR *actor)
             actor->scaleY -= toFIXED(1) / 32;
             if (actor->userValue != 0)
             {
-                actor->timer = (Uint32)syRandomNext() % 40 + 40;
+                actor->timer = (Uint32)slRandomNext() % 40 + 40;
             }
             else
             {
-                actor->timer = (Uint32)syRandomNext() % 20 + 20;
+                actor->timer = (Uint32)slRandomNext() % 20 + 20;
             }
             break;
     }
@@ -597,7 +597,7 @@ static void scImilTalkToOldMan(void)
             // "Get Mia... Please, get Mia!"
             fdScriptShowMessage(ACTOR_OLD_WOMAN, 0);
             fdActorGet(ACTOR_OLD_WOMAN)->collisionFlags ^= ACTOR_PUSHABLE;
-            syImportGameFlagSet(FLAG_IMIL_MIA_SENT_FOR);
+            slImportGameFlagSet(FLAG_IMIL_MIA_SENT_FOR);
             fdScriptEnd();
         }
     }
@@ -650,8 +650,8 @@ static void scImilTalkToMegan(void)
         // "Oh. That's too bad. That's where Mia was headed. You..." No: "Mia
         // went to their house. You might have seen her if you..."
         fdScriptAskYesNo(ACTOR_MEGAN, 0);
-        syImportGameFlagSet(FLAG_IMIL_HEARD_MIA_WENT_TO_COUPLE);
-        syImportGameFlagSet(FLAG_IMIL_MIA_SENT_FOR);
+        slImportGameFlagSet(FLAG_IMIL_HEARD_MIA_WENT_TO_COUPLE);
+        slImportGameFlagSet(FLAG_IMIL_MIA_SENT_FOR);
     }
     fdScriptEnd();
 }
@@ -774,11 +774,11 @@ static void scImilOpenDoorAndExit(void)
     exit = (Sint16)(state->stepCue - EXIT_METATILE_BEHAVIOR_OFFSET);
     if (exit == IMIL_ICE_ROOMS_NORTHEAST)
     {
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
     }
     else
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
     }
     {
         Sint32 x = ImilDoorMetatilePoints[exit - 1][0];
@@ -801,7 +801,7 @@ static void scImilOpenDoorAndExit(void)
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -16);
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
     fdScriptEnd();
 }
 
@@ -1001,7 +1001,7 @@ static void scImilTalkToJustin(void)
             // "I may only be a student, but I can act as your healer."
             fdScriptSetMessageId(MSGNO(MsgImilMayOnlyStudentButCan));
             fdScriptShowMessage(ACTOR_JUSTIN, 0);
-            syImportGameFlagSet(FLAG_IMIL_JUSTIN_OFFERED_HEALING);
+            slImportGameFlagSet(FLAG_IMIL_JUSTIN_OFFERED_HEALING);
         }
         fdScriptEnd();
         mnSanctumRun(ACTOR_JUSTIN);
@@ -1057,8 +1057,8 @@ Sint32 scInit(void)
         }
         leader->timer     = 0;
         leader->userValue = 0;
-        sySetTickEvent(scImilSpawnChimneySmoke, EVENT_PASS_TICK);
-        sySetTickEvent(scImilUpdateFootprints, EVENT_PASS_TICK);
+        slSetTickEvent(scImilSpawnChimneySmoke, EVENT_PASS_TICK);
+        slSetTickEvent(scImilUpdateFootprints, EVENT_PASS_TICK);
         fdActorSetSpritePriority(ACTOR_SNOWMAN, 1);
         if (gmFlagGet(FLAG_IMIL_SNOWMAN_MOVED))
         {
@@ -1091,7 +1091,7 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatileAttributes(10, 7, 1, 1, 10, 8);
                 fdMapGridCopyMetatilesTo(3, 125, 9, 69, 3, 3);
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
                 fdActorSetMovementTypeById(ACTOR_OLD_WOMAN,
                                            MOVEMENT_TYPE_WANDER);
                 fdActorSetPos(ACTOR_OLD_MANS_BED, 0, 0);
@@ -1116,7 +1116,7 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatileAttributes(10, 7, 1, 1, 10, 8);
                 fdMapGridCopyMetatilesTo(3, 125, 9, 69, 3, 3);
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
                 if (gmFlagGet(FLAG_IMIL_MIA_SENT_FOR))
                 {
                     fdActorSetPos(ACTOR_OLD_WOMAN, 149, 116);
@@ -1222,7 +1222,7 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdScriptStart();
     fdActorSetPos(ACTOR_MIA, 182, 150);
     fdCameraMoveTo(141, CAMERA_KEEP, 221, 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(0.3);
     fdCameraMoveTo(140, CAMERA_KEEP, 164, 1);
     state                  = FieldStateWork;
@@ -1313,7 +1313,7 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorSetScript(ACTOR_MIA, ImilMiaCheckRoomScript);
     while (fdActorGet(ACTOR_MIA)->timer == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     fdCameraMoveTo(140, CAMERA_KEEP, 198, 1);
     fdActorWaitForScriptEndById(ACTOR_MIA);
@@ -1324,18 +1324,18 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdScriptWait(10);
     // "Can I help you?"
     fdScriptShowMessage(ACTOR_MIA, 0);
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     // The lighthouse interrupts the visit; Mia leaves and the party follows.
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(31, 20, 31),
                              PALETTES_ALL);
     fdPaletteFadeStartInterpolation(10);
-    sySynch(1);
-    sySoundPlay(SE_SHIMMER);
-    sySynch(40);
+    slSynch(1);
+    slSoundPlay(SE_SHIMMER);
+    slSynch(40);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     fdActorSetAttachedEffect(ACTOR_MIA,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(20);
@@ -1365,7 +1365,7 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorSetScript(ACTOR_MIA, ImilMiaRunOutScript);
     while (fdActorGet(ACTOR_MIA)->timer == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
@@ -1373,7 +1373,7 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 4);
     fdActorSetSpeed(ACTOR_GARET, 4);
     fdActorSetSpeed(ACTOR_IVAN, 4);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_GARET)->steeringFlags        &= ~ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_IVAN)->steeringFlags         &= ~ACTOR_FACES_MOTION;
@@ -1396,7 +1396,7 @@ static void scImilMeetMiaAtOldCouplesHouse(void)
     state->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     state->transitionFrame = 24;
-    syImportGameFlagSet(FLAG_IMIL_MET_MIA);
+    slImportGameFlagSet(FLAG_IMIL_MET_MIA);
     fdScriptEnd();
 }
 
@@ -1421,7 +1421,7 @@ UNUSED static void scImilUpdateSpiralIn(ACTOR *actor)
             point[0] = ImilEffectCenter[0];
             point[1] = ImilEffectCenter[1] + toFIXED(8);
             point[2] = ImilEffectCenter[2];
-            syVectorAddPolarOffset(toFIXED(ticksLeft),
+            slVectorAddPolarOffset(toFIXED(ticksLeft),
                                    ticksLeft * (TRIG_TURN / 32)
                                        + actor->userValue,
                                    point);
@@ -1447,15 +1447,15 @@ UNUSED static void scImilSwayAndSpark(ACTOR *actor)
 
     actor->x.fixed =
         ImilEffectCenter[0]
-        + syMulFX(toFIXED(6), sySin(actor->timer * (TRIG_TURN / 64)));
+        + slMulFX(toFIXED(6), slSin(actor->timer * (TRIG_TURN / 64)));
     actor->timer++;
     actor->timer = (actor->timer + 64) % 64;
     if (TickCount % 3 == 0)
     {
         SET_VECTOR(
             pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
-        radius = syRandomNext();
-        syVectorAddPolarOffset(radius * 6, syRandomNext(), pos);
+        radius = slRandomNext();
+        slVectorAddPolarOffset(radius * 6, slRandomNext(), pos);
         spark = scFieldActorCreate(SPRITE_SPARKLE, pos[0], pos[1], pos[2]);
         if (spark != NULL)
         {
@@ -1602,7 +1602,7 @@ static void scImilUpdateFootprints(void)
         if (isSet != 0)
             return;
         ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->footprints = isSet;
-        syImportGameFlagSet(noFootprintsFlag);
+        slImportGameFlagSet(noFootprintsFlag);
         gmFlagClear(footprintsFlag);
         return;
     }
@@ -1612,7 +1612,7 @@ static void scImilUpdateFootprints(void)
     {
         grid             = MapGridState[0];
         grid->footprints = 0;
-        syImportGameFlagSet(noFootprintsFlag);
+        slImportGameFlagSet(noFootprintsFlag);
         gmFlagClear(footprintsFlag);
         return;
     }
@@ -1621,7 +1621,7 @@ static void scImilUpdateFootprints(void)
         return;
     grid             = MapGridState[0];
     grid->footprints = 1;
-    syImportGameFlagSet(footprintsFlag);
+    slImportGameFlagSet(footprintsFlag);
     gmFlagClear(noFootprintsFlag);
     return;
 }
@@ -1640,10 +1640,10 @@ static void scImilPlaceMovedSnowman(void)
     row = FIELD_METATILE(actor->z.fixed);
     if (row != SNOWMAN_MOVED_ROW)
         return;
-    syImportGameFlagSet(FLAG_IMIL_SNOWMAN_MOVED);
+    slImportGameFlagSet(FLAG_IMIL_SNOWMAN_MOVED);
     fdActorSetSpritePriority(ACTOR_SNOWMAN, 3);
 #else
-    syImportGameFlagSet(FLAG_IMIL_SNOWMAN_MOVED);
+    slImportGameFlagSet(FLAG_IMIL_SNOWMAN_MOVED);
     fdActorSetSpritePriority(ACTOR_SNOWMAN, 3);
     column = SNOWMAN_MOVED_COLUMN;
     row    = SNOWMAN_MOVED_ROW;
@@ -1658,10 +1658,10 @@ static void scImilLeaveNorth(void)
 {
     fdScriptStart();
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTH;
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(IMIL_TO_IMIL_FALLS_CAVE);
+    slImportScriptSetExitRequest(IMIL_TO_IMIL_FALLS_CAVE);
 }
 
 static void scImilArriveFromFallsCave(void)
@@ -1838,7 +1838,7 @@ static void scImilMiaSaysFarewellToApprentices(void)
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     } while (0);
-    syImportGameFlagSet(FLAG_IMIL_MIA_SAID_FAREWELL);
+    slImportGameFlagSet(FLAG_IMIL_MIA_SAID_FAREWELL);
     gmFlagClear(FLAG_IMIL_JUSTIN_OFFERED_HEALING);
     fdScriptEnd();
 }

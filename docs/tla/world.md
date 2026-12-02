@@ -25,14 +25,14 @@ load the map and tilesets, run TLA's new **`scPrepareMap`** hook immediately
 after map load (before camera setup) to adjust tiles or palettes from story
 flags, select encounter zones, spawn up to 64 actors, run `scInit`, and fade in.
 
-Once the scene is running, `fdEngineRun` loops on `sySynch(1)` and services
+Once the scene is running, `fdEngineRun` loops on `slSynch(1)` and services
 prioritised **[field requests](glossary.md#field-request)** recorded in
 `FIELD_STATE` (`RamHeapSlots->fieldState`):
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  setup(["Load map, run scPrepareMap, spawn actors, scInit, fade in"]) --> tick(["sySynch(1): tick events step actors, carriers, camera, windows"])
+  setup(["Load map, run scPrepareMap, spawn actors, scInit, fade in"]) --> tick(["slSynch(1): tick events step actors, carriers, camera, windows"])
   tick --> probe(["Inspect leader position (steps, pushes, random encounters)"])
   probe --> req{"Any field request set?"}
   req -- "No" --> tick

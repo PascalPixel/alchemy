@@ -245,7 +245,7 @@ Sint32 fdLuckyWheelsStart(void)
 {
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP;
     RandWork    = MainRoutineStateWork.playTime;
-    sySoundPlayStub(MUS_TRY_YOUR_LUCK);
+    slSoundPlayStub(MUS_TRY_YOUR_LUCK);
     fdLuckyWheelsRun();
     return 0;
 }
@@ -305,22 +305,22 @@ void fdLuckyWheelsTransferCanvas(void)
         switch (state->transferMode)
         {
             case CANVAS_COPY_AND_CLEAR:
-                syDMAXCopy(buf,
+                slDMAXCopy(buf,
                            (void *)LUCKY_WHEELS_CANVAS_TILES,
                            DMA_COPY_WORDS(LUCKY_WHEELS_CANVAS_SIZE / 4),
                            REG_DMA3);
-                syWordsFill(
+                slWordsFill(
                     buf, LUCKY_WHEELS_CANVAS_SIZE, state->transferValue);
                 break;
             case CANVAS_COPY_AND_FADE:
                 // Trails: nonzero colour numbers drop to 1/2 or 3/4.
                 if (state->transferValue == CANVAS_FADE_HALF)
-                    syColorBufferHalveNonzero(
+                    slColorBufferHalveNonzero(
                         buf,
                         (Uint8 *)LUCKY_WHEELS_CANVAS_TILES,
                         LUCKY_WHEELS_CANVAS_SIZE);
                 else
-                    syColorBufferScaleNonzeroThreeQuarters(
+                    slColorBufferScaleNonzeroThreeQuarters(
                         buf,
                         LUCKY_WHEELS_CANVAS_TILES,
                         LUCKY_WHEELS_CANVAS_SIZE);
@@ -390,7 +390,7 @@ void fdLuckyWheelsStepSparkColors(Sint32 resource)
     Uint16 *color = (Uint16 *)BG_PLTT;
     Sint32  i;
 
-    syDMAXCopy(syResourceGetTableEntry(resource),
+    slDMAXCopy(slResourceGetTableEntry(resource),
                dest,
                DMA_COPY_WORDS(sizeof dest / 4),
                REG_DMA3);
@@ -417,7 +417,7 @@ void fdLuckyWheelsStepSparkColors(Sint32 resource)
             b--;
         dest[i] = RGB(r, g, b);
     }
-    syDMAXCopy(dest + 1,
+    slDMAXCopy(dest + 1,
                (void *)&BG_PLTT[1],
                DMA_COPY_HALFWORDS(LUCKY_WHEELS_SPARK_COLORS - 1),
                REG_DMA3);
@@ -639,7 +639,7 @@ void fdLuckyWheelsUpdate(void)
     objectMode         = OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
     state->spriteCount = 0;
 
-    syRandom();
+    slRandom();
 
     keys             = PerWork.data;
     dpad             = PerWork.data & KEYS_DPAD;
@@ -694,11 +694,11 @@ void fdLuckyWheelsUpdate(void)
                         && tickets > state->bet)
                     {
                         state->bet++;
-                        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     }
                     else
                     {
-                        sySoundPlayStub(SE_MENU_CANCEL);
+                        slSoundPlayStub(SE_MENU_CANCEL);
                     }
                 }
                 if (state->pressed & KEY_DOWN)
@@ -706,11 +706,11 @@ void fdLuckyWheelsUpdate(void)
                     if (state->bet > 1)
                     {
                         state->bet--;
-                        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     }
                     else
                     {
-                        sySoundPlayStub(SE_MENU_CANCEL);
+                        slSoundPlayStub(SE_MENU_CANCEL);
                     }
                 }
                 REG_BLDCNT =
@@ -724,7 +724,7 @@ void fdLuckyWheelsUpdate(void)
                     for (k = 0; k != state->bet; k++)
                         gmPartyInventoryRemoveStub(ITEM_GAME_TICKET);
                     mnWindowCloseStub(state->subWindow, 1);
-                    sySoundPlayStub(SE_LUCKY_WHEELS_SPIN);
+                    slSoundPlayStub(SE_LUCKY_WHEELS_SPIN);
                 }
             }
         }
@@ -755,12 +755,12 @@ void fdLuckyWheelsUpdate(void)
                 }
                 else if (state->cursor < LUCKY_WHEELS_LEVER)
                 {
-                    sySoundPlayStub(SE_LUCKY_WHEELS_HOLD);
+                    slSoundPlayStub(SE_LUCKY_WHEELS_HOLD);
                     state->reels[state->cursor].held ^= 1;
                 }
                 else if (allLocked == 0)
                 {
-                    sySoundPlayStub(SE_LUCKY_WHEELS_SPIN);
+                    slSoundPlayStub(SE_LUCKY_WHEELS_SPIN);
                     state->stage  = LUCKY_WHEELS_SPINNING;
                     state->cursor = 0;
                     for (i = 0; i != LUCKY_WHEELS_REEL_COUNT; i++)
@@ -769,7 +769,7 @@ void fdLuckyWheelsUpdate(void)
                 }
                 else
                 {
-                    sySoundPlayStub(SE_MENU_CANCEL);
+                    slSoundPlayStub(SE_MENU_CANCEL);
                 }
             }
             else
@@ -778,13 +778,13 @@ void fdLuckyWheelsUpdate(void)
                 {
                     state->cursor =
                         (state->cursor + 1) % (LUCKY_WHEELS_LEVER + 1);
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
                 if (state->direction & KEY_LEFT)
                 {
                     state->cursor = (state->cursor + LUCKY_WHEELS_LEVER)
                                   % (LUCKY_WHEELS_LEVER + 1);
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
             }
 
@@ -923,7 +923,7 @@ void fdLuckyWheelsUpdate(void)
             if (state->timer == LUCKY_WHEELS_WIN_PAUSE)
             {
                 state->stage = LUCKY_WHEELS_SHOWING_WIN;
-                sySoundPlayStub(MUS_SUPER_LUCKY);
+                slSoundPlayStub(MUS_SUPER_LUCKY);
                 state->timer = 0;
                 REG_BLDCNT =
                     BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -939,7 +939,7 @@ void fdLuckyWheelsUpdate(void)
             if (state->pressed & KEY_A)
             {
                 state->stage = LUCKY_WHEELS_DONE;
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
             }
         }
         else if (state->stage == LUCKY_WHEELS_NO_WIN)
@@ -958,7 +958,7 @@ void fdLuckyWheelsUpdate(void)
 #if LUCKY_WHEELS_PROMPT_DRAWN_ONCE
                 state->prompt = LUCKY_WHEELS_PROMPT_NONE;
 #endif
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 mnWindowCloseStub(state->window, 1);
             }
         }
@@ -977,7 +977,7 @@ void fdLuckyWheelsUpdate(void)
                 mnTextDrawMessageAsTilesStub(MsgSlotsStop, state->window, 0, 0);
             }
             if (state->timer == LUCKY_WHEELS_STOP_PROMPT_TICK)
-                sySoundPlayStub(SE_LUCKY_WHEELS_STOP_PROMPT);
+                slSoundPlayStub(SE_LUCKY_WHEELS_STOP_PROMPT);
             if (state->timer > LUCKY_WHEELS_LEVER_TICKS)
             {
                 if (reelEffect->frame >= LUCKY_WHEELS_AUTO_STOP_TICKS
@@ -991,8 +991,8 @@ void fdLuckyWheelsUpdate(void)
                         {
                             // It stops 4 to 7 ticks on, at the next symbol
                             // centred on a line.
-                            state->reels[i].stop = (syRandom() & 3) + 4;
-                            sySoundPlayStub(SE_LUCKY_WHEELS_STOP);
+                            state->reels[i].stop = (slRandom() & 3) + 4;
+                            slSoundPlayStub(SE_LUCKY_WHEELS_STOP);
                             break;
                         }
                     }
@@ -1088,7 +1088,7 @@ void fdLuckyWheelsUpdate(void)
                 {
                     save->wonPrizes[hits] = WHEELS_PRIZES_END;
                     state->stage          = LUCKY_WHEELS_WON;
-                    sySoundPlayStub(SE_THUNDER);
+                    slSoundPlayStub(SE_THUNDER);
                     reelEffect->transferMode  = CANVAS_COPY_AND_CLEAR;
                     reelEffect->transferValue = 0;
                     REG_BLDCNT                = 0;
@@ -1347,14 +1347,14 @@ void fdLuckyWheelsUpdate(void)
     {
         if (state->timer < LUCKY_WHEELS_LEVER_PULL_TICKS)
             lever = FIXEDtoINT(
-                        sySin(state->timer
+                        slSin(state->timer
                               * (DEGtoANG(180) / LUCKY_WHEELS_LEVER_PULL_TICKS))
                         * LUCKY_WHEELS_LEVER_PULL)
                   + LUCKY_WHEELS_LEVER_Y;
         else if (state->timer < LUCKY_WHEELS_LEVER_TICKS)
             lever =
                 FIXEDtoINT(
-                    sySin(state->timer * (TRIG_TURN / 16) - TRIG_TURN * 3) * 4)
+                    slSin(state->timer * (TRIG_TURN / 16) - TRIG_TURN * 3) * 4)
                 + LUCKY_WHEELS_LEVER_Y;
     }
     state->oam[state->spriteCount].attr01 = lever | objectMode
@@ -1454,12 +1454,12 @@ void fdLuckyWheelsFinishTick(void)
     dma[5] &= ~DMA_ENABLE;
     (void)dma[5];
     // One halfword at each HBlank (repeating, destination reloaded).
-    syDMAXCopy(state->scanlineOffsets,
+    slDMAXCopy(state->scanlineOffsets,
                (void *)&REG_BLDY,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)dma);
     if (state->spriteCount > 0)
-        syDMAXCopy(
+        slDMAXCopy(
             state->oam, OAM, DMA_COPY_WORDS(state->spriteCount * 2), REG_DMA3);
 }
 
@@ -1518,9 +1518,9 @@ void fdLuckyWheelsSetUpBetting(void)
     {
         angle = i * (DEGtoANG(90) / LUCKY_WHEELS_SHADE_LINES);
         state->scanlineOffsets[LUCKY_WHEELS_WHEELS_TOP + i] =
-            FIXEDtoINT((Uint32)(syCos(angle) * LUCKY_WHEELS_SHADE_LEVEL));
+            FIXEDtoINT((Uint32)(slCos(angle) * LUCKY_WHEELS_SHADE_LEVEL));
         state->scanlineOffsets[LUCKY_WHEELS_WHEELS_BOTTOM - i] =
-            FIXEDtoINT((Uint32)(syCos(angle) * LUCKY_WHEELS_SHADE_LEVEL));
+            FIXEDtoINT((Uint32)(slCos(angle) * LUCKY_WHEELS_SHADE_LEVEL));
     }
 
     state->spins                   = 0;
@@ -1570,19 +1570,19 @@ void fdLuckyWheelsRun(void)
     Sint32              j;
     Sint32              k;
 
-    sheet = syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, 1550);
+    sheet = slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, 1550);
     canvas =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, LUCKY_WHEELS_CANVAS_SIZE);
-    reelEffectState = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, 31612);
-    state           = syHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP,
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, LUCKY_WHEELS_CANVAS_SIZE);
+    reelEffectState = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, 31612);
+    state           = slHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP,
                                     sizeof(LUCKY_WHEELS_STATE));
     tiles           = RamMapMetatileBuffer;
     save            = (REEL_SAVE *)PartyDjinnRecovery;
-    syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
+    slResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
     save->wonPrizes[0] = WHEELS_PRIZES_END;
     state->repeat      = 0;
     state->bet         = 1;
-    syInitEvent();
+    slInitEvent();
     OamCopyEnabled = 0;
 
     // BG1 is the machine, its tiles in order but for the opening's.
@@ -1612,15 +1612,15 @@ void fdLuckyWheelsRun(void)
             }
         }
     }
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET),
                          sheet);
-    entry = syResourceGetTableEntry(RESOURCE_SLOTS_MACHINE_PICTURE);
-    syDMAXCopy(entry,
+    entry = slResourceGetTableEntry(RESOURCE_SLOTS_MACHINE_PICTURE);
+    slDMAXCopy(entry,
                (void *)&BG_PLTT_COLOR(LUCKY_WHEELS_MACHINE_PALETTE, 0),
                DMA_COPY_WORDS(8),
                REG_DMA3);
     entry += PALETTE_BYTES;
-    syDecompressTaggedLZ(entry, tiles);
+    slDecompressTaggedLZ(entry, tiles);
     j = 0;
     for (k = 0; k != DISPLAY_TILE_HEIGHT; k++)
     {
@@ -1628,7 +1628,7 @@ void fdLuckyWheelsRun(void)
         {
             if (!LUCKY_WHEELS_IN_OPENING(i, k))
             {
-                syDMAXCopy(
+                slDMAXCopy(
                     tiles + (k * DISPLAY_TILE_WIDTH + i) * TILE_SIZE_4BPP,
                     (void *)(BG_CHAR_BLOCK(2)
                              + LUCKY_WHEELS_MACHINE_TILE * TILE_SIZE_4BPP + j),
@@ -1639,7 +1639,7 @@ void fdLuckyWheelsRun(void)
         }
     }
     // Clear BG1's map below the screen, then show the canvas on BG2.
-    syWordsClear(BG_SCREEN_BLOCK(5)
+    slWordsClear(BG_SCREEN_BLOCK(5)
                      + DISPLAY_TILE_HEIGHT * BG_SCREEN_WIDTH * sizeof(Uint16),
                  BG_SCREEN_SIZE
                      - DISPLAY_TILE_HEIGHT * BG_SCREEN_WIDTH * sizeof(Uint16));
@@ -1698,28 +1698,28 @@ void fdLuckyWheelsRun(void)
         state->spins           = 0;
         reelEffectState->frame = 0;
         state->timer           = 0;
-        syDMAXCopy(syResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET),
+        slDMAXCopy(slResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET),
                    (void *)BG_PLTT,
                    DMA_COPY_WORDS(LUCKY_WHEELS_SPARK_COLORS / 2),
                    REG_DMA3);
         *(Uint16 *)&BG_PLTT[LUCKY_WHEELS_LINE_COLOR] = RGB(11, 28, 11);
         *(Uint16 *)&BG_PLTT[LUCKY_WHEELS_LINE_LIGHT] = RGB(22, 31, 22);
-        entry = syResourceGetTableEntry(RESOURCE_SLOTS_ICONS);
-        syDMAXCopy(entry,
+        entry = slResourceGetTableEntry(RESOURCE_SLOTS_ICONS);
+        slDMAXCopy(entry,
                    (void *)OBJ_PLTT,
                    DMA_COPY_WORDS(LUCKY_WHEELS_ICON_COLORS / 2),
                    REG_DMA3);
         entry += LUCKY_WHEELS_ICON_COLORS * 2;
-        syDecompressTaggedLZ(entry, tiles);
-        syDMAXCopy(tiles, (void *)OBJ_VRAM0, DMA_COPY_WORDS(6960), REG_DMA3);
-        entry = syResourceGetTableEntry(RESOURCE_SLOTS_JACKPOT_BANNER);
-        syDMAXCopy(entry,
+        slDecompressTaggedLZ(entry, tiles);
+        slDMAXCopy(tiles, (void *)OBJ_VRAM0, DMA_COPY_WORDS(6960), REG_DMA3);
+        entry = slResourceGetTableEntry(RESOURCE_SLOTS_JACKPOT_BANNER);
+        slDMAXCopy(entry,
                    (void *)&OBJ_PLTT_COLOR(LUCKY_WHEELS_JACKPOT_PALETTE, 0),
                    DMA_COPY_WORDS(8),
                    REG_DMA3);
         entry += PALETTE_BYTES;
-        syDecompressTaggedLZ(entry, tiles);
-        syDMAXCopy(tiles,
+        slDecompressTaggedLZ(entry, tiles);
+        slDMAXCopy(tiles,
                    (void *)LUCKY_WHEELS_JACKPOT_TILES,
                    LUCKY_WHEELS_JACKPOT_COPY,
                    REG_DMA3);
@@ -1735,7 +1735,7 @@ void fdLuckyWheelsRun(void)
             reel->stop = -1;
             for (k = 0; k != LUCKY_WHEELS_REEL_SYMBOLS; k++)
                 // One of the plain symbols, all numbered below the wild one.
-                reel->symbols[k] = syRandom() % LUCKY_WHEELS_WILD_SYMBOL;
+                reel->symbols[k] = slRandom() % LUCKY_WHEELS_WILD_SYMBOL;
         }
         // Then eight different places on each wheel take symbols 0 to 4 and
         // three wilds, so every symbol is on every wheel.
@@ -1745,7 +1745,7 @@ void fdLuckyWheelsRun(void)
 
             for (j = 0; j != LUCKY_WHEELS_PLACED_SYMBOLS; j++)
             {
-                picks[j] = syRandom() % LUCKY_WHEELS_REEL_SYMBOLS;
+                picks[j] = slRandom() % LUCKY_WHEELS_REEL_SYMBOLS;
                 for (k = 0; k != j; k++)
                 {
                     if (picks[j] == picks[k])
@@ -1780,16 +1780,16 @@ void fdLuckyWheelsRun(void)
                                  COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y,
                                  BLITTER_ADDITIVE);
         draw[1] = RamHeapSlots->ramCodePaired;
-        syWordsFillEntry(canvas, size, 0);
-        syDMAXCopy(canvas,
+        slWordsFillEntry(canvas, size, 0);
+        slDMAXCopy(canvas,
                    (void *)LUCKY_WHEELS_CANVAS_TILES,
                    DMA_COPY_WORDS(LUCKY_WHEELS_CANVAS_SIZE / 4),
                    REG_DMA3);
-        syDMAXCopy((void *)BG_PLTT,
+        slDMAXCopy((void *)BG_PLTT,
                    bgShade,
                    DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
                    REG_DMA3);
-        syDMAXCopy((void *)OBJ_PLTT,
+        slDMAXCopy((void *)OBJ_PLTT,
                    shade,
                    DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
                    REG_DMA3);
@@ -1825,9 +1825,9 @@ void fdLuckyWheelsRun(void)
             mnTextDrawMessageAsTilesStub(msg + 1, state->window, 0, 8);
         }
         reelEffectState->transferPending = 0;
-        sySetEvent(fdLuckyWheelsUpdate, EVENT_PASS_TICK);
-        sySetEvent(fdLuckyWheelsFinishTick, EVENT_PASS_VBLANK);
-        sySetEvent(fdLuckyWheelsTransferCanvas, EVENT_PASS_VBLANK);
+        slSetEvent(fdLuckyWheelsUpdate, EVENT_PASS_TICK);
+        slSetEvent(fdLuckyWheelsFinishTick, EVENT_PASS_VBLANK);
+        slSetEvent(fdLuckyWheelsTransferCanvas, EVENT_PASS_VBLANK);
 
         for (frame = 0; state->stage != LUCKY_WHEELS_DONE; frame++)
         {
@@ -1864,8 +1864,8 @@ void fdLuckyWheelsRun(void)
                     fdLuckyWheelsDarkenStep();
                 if (state->timer > LUCKY_WHEELS_FADE_TICKS && (frame & 7) == 0)
                 {
-                    Sint32    x = (syRandom() & 127) + 56;
-                    Sint32    y = (syRandom() & 31) + 48;
+                    Sint32    x = (slRandom() & 127) + 56;
+                    Sint32    y = (slRandom() & 31) + 48;
                     PARTICLE *spark =
                         &LUCKY_WHEELS_SPARKS[(frame / 8 & 3)
                                              * LUCKY_WHEELS_BURST_SPARKS];
@@ -1875,13 +1875,13 @@ void fdLuckyWheelsRun(void)
                         Sint32 speed;
                         Sint32 angle;
 
-                        speed            = (syRandom() & 255) + 64;
-                        angle            = syRandom() & TRIG_ANGLE_MASK;
+                        speed            = (slRandom() & 255) + 64;
+                        angle            = slRandom() & TRIG_ANGLE_MASK;
                         spark->x         = toFIXED(x);
                         spark->y         = toFIXED(y);
-                        spark->velocityX = sySin(angle) * speed >> 6;
-                        spark->velocityY = -(syCos(angle) * speed) >> 6;
-                        spark->variant   = (syRandom() & 15) + 16;
+                        spark->velocityX = slSin(angle) * speed >> 6;
+                        spark->velocityY = -(slCos(angle) * speed) >> 6;
+                        spark->variant   = (slRandom() & 15) + 16;
                         spark++;
                     }
                 }
@@ -1991,7 +1991,7 @@ void fdLuckyWheelsRun(void)
                 }
             }
             reelEffectState->transferPending = 1;
-            sySynch(1);
+            slSynch(1);
         }
 
         for (j = 0; j != LUCKY_WHEELS_FADE_TICKS + 1; j++)
@@ -2006,17 +2006,17 @@ void fdLuckyWheelsRun(void)
                 (Uint16 *)BG_PLTT,
                 toFIXED(1) - j * (toFIXED(1) / LUCKY_WHEELS_FADE_TICKS),
                 BG_PLTT_COLORS);
-            sySynch(1);
+            slSynch(1);
         }
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-        syCloseEvent(fdLuckyWheelsTransferCanvas);
-        syCloseEvent(fdLuckyWheelsUpdate);
-        syCloseEvent(fdLuckyWheelsFinishTick);
-        syHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
-        syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-        syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-        syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slCloseEvent(fdLuckyWheelsTransferCanvas);
+        slCloseEvent(fdLuckyWheelsUpdate);
+        slCloseEvent(fdLuckyWheelsFinishTick);
+        slHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
+        slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+        slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+        slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
     }
 }
 

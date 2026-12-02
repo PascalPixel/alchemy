@@ -380,7 +380,7 @@ void scIsletsPushLogIntoWater(void)
     if (scPushTargetFindStop(&target))
     {
         scPushTargetPush(target);
-        sySynch(5);
+        slSynch(5);
         actor->gravity = toFIXED(1) / 2;
         fdActorSetAnimation(ACTOR_LOG, LOG_ANIM_ROLL);
         fdActorSetDestinationOffset(ACTOR_LOG, 0, 8);
@@ -443,7 +443,7 @@ void scIsletsTalkToPengus(void)
     else
     {
         scFieldActorStop(ACTOR_PENGUS);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceActor(ACTOR_PENGUS, MainRoutineStateWork.leaderActorId, 0);
         scFieldScriptSetMessageId((Sint32)MsgPenPenExclaimed);
         // "Pen pen!"
@@ -689,11 +689,11 @@ void scIsletsTradeWithBird(void)
                                          leader->y.fixed,
                                          (leader->z.fixed + actor->z.fixed)
                                              / 2);
-        sySynch(20);
+        slSynch(20);
         scFieldActorSetPosAndResetMotion(
             actor, toFIXED(120), toFIXED(128), toFIXED(312));
         fdActorSetAnimation(ACTOR_BIRD, BIRD_ANIM_PERCH);
-        sySynch(10);
+        slSynch(10);
         fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
                                     FACING_SOUTH);
         spawned = scFieldActorCreate(SPRITE_UNSEEN_MARKER,
@@ -767,7 +767,7 @@ void scIsletsTradeWithBird(void)
                                     ANIM_STAND);                               \
         }                                                                      \
         fdPsynergyGreyMindReadPalette();                                       \
-        syGameFlagSet(FLAG_COW_TRADED);                                        \
+        slGameFlagSet(FLAG_COW_TRADED);                                        \
     }
 
 // Mind Read on the cow in the yard beside N Osenia Islet's house, with the Red
@@ -1090,7 +1090,7 @@ void scIsletsTradeWithDog(void)
                 STEP(MainRoutineStateWork.leaderActorId, 296, 840);
                 leader->update = 0;
                 scFieldActorStop(MainRoutineStateWork.leaderActorId);
-                sySynch(1);
+                slSynch(1);
                 dog->update = splash;
                 STEP(ACTOR_DOG, 292, 844);
             }
@@ -1109,7 +1109,7 @@ void scIsletsTradeWithDog(void)
                 STEP(MainRoutineStateWork.leaderActorId, 264, 840);
                 leader->update = 0;
                 scFieldActorStop(MainRoutineStateWork.leaderActorId);
-                sySynch(1);
+                slSynch(1);
                 dog->update = splash;
                 STEP(ACTOR_DOG, 268, 844);
             }
@@ -1221,7 +1221,7 @@ void                 scIsletsLonesomeGeorgeThanks(ACTOR *gift)
     gmPartyInventoryRemove(ITEM_LIL_TURTLE);
     // "Hop on my back!"
     fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
-    ((MIND_READ_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ,
+    ((MIND_READ_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ,
                                                 sizeof(MIND_READ_STATE)))
         ->count = MIND_READ_QUIET;
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
@@ -1297,7 +1297,7 @@ void scIsletsGiveTurtle(void)
     if (gmPartyInventoryFindMember(ITEM_LIL_TURTLE) != -1)
     {
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-        if (syGameFlagGet(FLAG_TURTLE_REFUSED) != 0)
+        if (slGameFlagGet(FLAG_TURTLE_REFUSED) != 0)
         {
             ACTOR *turtle, *splash;
 
@@ -1414,7 +1414,7 @@ void scIsletsGiveTurtle(void)
             }
         }
     }
-    else if (syGameFlagGet(FLAG_GEORGE_HAS_THE_TURTLE))
+    else if (slGameFlagGet(FLAG_GEORGE_HAS_THE_TURTLE))
     {
         fdActorFaceActor(
             ACTOR_LONESOME_GEORGE, MainRoutineStateWork.leaderActorId, 0);
@@ -1432,7 +1432,7 @@ void scIsletsGiveTurtle(void)
             (FieldStateWork->msg)++;
             // "Then hop on my back!"
             fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
-            ((MIND_READ_STATE *)syHeapSlotAllocateEWRAM(
+            ((MIND_READ_STATE *)slHeapSlotAllocateEWRAM(
                  HEAP_SLOT_MIND_READ, sizeof(MIND_READ_STATE)))
                 ->count = MIND_READ_QUIET;
             scFieldActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
@@ -1518,7 +1518,7 @@ void          scIsletsRideBackToIsland(void)
         fdPsynergyGreyMindReadPalette();
         // "Then back we go!"
         fdScriptShowMessage(ACTOR_LONESOME_GEORGE, 0);
-        ((MIND_READ_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ,
+        ((MIND_READ_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ,
                                                     sizeof(MIND_READ_STATE)))
             ->count = MIND_READ_QUIET;
         scFieldActorJump(MainRoutineStateWork.leaderActorId, 6, 0);
@@ -1543,10 +1543,10 @@ void          scIsletsRideBackToIsland(void)
         fdActorSetScript(ACTOR_LIL_TURTLE, IsletsLilTurtleSwimsBackScript);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (*done == 0);
         scPaletteCycleStop();
-        sySynch(1);
+        slSynch(1);
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
         fdScriptFinishScreenTransition();
@@ -1634,7 +1634,7 @@ void                      scIsletsStartWaveDMA(void)
     dma[5] &= ~(DMA_START_SPECIAL | DMA_DREQ_ON | DMA_REPEAT);
     dma[5] &= ~DMA_ENABLE;
     (void)dma[5];
-    syDMAXCopy(lines + 1,
+    slDMAXCopy(lines + 1,
                (void *)&REG_BG1HOFS,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)dma);
@@ -1653,7 +1653,7 @@ void scIsletsFillWaveLines(void)
 
     for (*count = 0; *count != DISPLAY_HEIGHT; (*count)++)
     {
-        sine = sySin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
+        sine = slSin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
         sineAndLine[0] = sine;
         *lines++ =
             FIXEDtoINT(layer->x) + FIXEDtoINT_TWICE(sine) + *count % 3 - 1;
@@ -1665,8 +1665,8 @@ void scIsletsFillWaveLines(void)
 // Lemuria's water does.
 UNUSED void scIsletsStartWave(void)
 {
-    sySetTickEvent(scIsletsFillWaveLines, EVENT_PASS_TICK);
-    sySetTickEvent(scIsletsStartWaveDMA, EVENT_PASS_VBLANK);
+    slSetTickEvent(scIsletsFillWaveLines, EVENT_PASS_TICK);
+    slSetTickEvent(scIsletsStartWaveDMA, EVENT_PASS_VBLANK);
 }
 
 // Once Felix has pushed Pengulina over the log to Pengus's shore and steps up
@@ -1747,16 +1747,16 @@ void scIsletsBirdReturnsToNest(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     scFieldActorStop(ACTOR_BIRD);
-    sySynch(1);
+    slSynch(1);
     actor->motionFlags = 0;
     fdActorSetSpeed(ACTOR_BIRD, 1.6);
     scFieldActorSetPosAndResetMotion(
         actor, toFIXED(268), toFIXED(64), toFIXED(390));
-    sySynch(1);
+    slSynch(1);
     actor->groundHeight = toFIXED(128);
-    sySynch(1);
+    slSynch(1);
     actor->y.fixed = toFIXED(160);
-    sySynch(1);
+    slSynch(1);
     scFieldSetTickEvent(scIsletsPlayFootsteps, EVENT_PASS_TICK);
     scFieldActorSetMoveTarget(actor, 132, 128, 320);
     scFieldActorWaitForMove(actor);
@@ -1772,7 +1772,7 @@ void scIsletsBirdReturnsToNest(void)
     actor->motionFlags = 0;
     fdActorFaceDirectionAndWait(ACTOR_BIRD, FACING_EAST);
     fdScriptSetFlag(FLAG_BIRD_ON_NEST);
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
 }
 
@@ -1935,9 +1935,9 @@ void scIsletsFinishPushingCrate(void)
             both = 1;
         }
         first->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        sySynch(10);
+        slSynch(10);
         fdScriptPlaySound(SE_RATTLE);
-        sySynch(10);
+        slSynch(10);
         first->motionFlags = 0;
         fdScriptSetFlag(FLAG_CRATE_A_DROPPED);
         if (both)
@@ -1966,9 +1966,9 @@ void scIsletsFinishPushingCrate(void)
             both = 1;
         }
         second->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        sySynch(10);
+        slSynch(10);
         fdScriptPlaySound(SE_RATTLE);
-        sySynch(10);
+        slSynch(10);
         second->motionFlags = 0;
         fdScriptSetFlag(FLAG_CRATE_B_DROPPED);
         if (both)
@@ -2173,7 +2173,7 @@ void scIsletsOpenDoorAndEnter(void)
     fdMapGridAnimateMetatiles(
         IsletsDoors[index].steps, IsletsDoors[index].x, IsletsDoors[index].y);
     fdActorSetScript(party->leaderActorId, LeaderWalkThroughDoorScript);
-    sySynch(12);
+    slSynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2222,7 +2222,7 @@ void scIsletsEnterDoor(void)
     scFieldActorWaitForMove(actor);
     actor->facing = FACING_NORTH;
     fdActorSetScript(party->leaderActorId, LeaderWalkThroughDoorScript);
-    sySynch(12);
+    slSynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2242,13 +2242,13 @@ void scIsletsArriveBackAtIsland(void)
     fdActorPlaceOnActor(ACTOR_LONESOME_GEORGE,
                         MainRoutineStateWork.leaderActorId);
     fdActorSetPos(ACTOR_LIL_TURTLE, 273, 520);
-    sySynch(1);
+    slSynch(1);
     george->facing = FACING_NORTH;
     leader->update = (OBJECT_UPDATE)scIsletsRideOnLonesomeGeorge;
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
                                SPRITE_COLOR_HIDDEN);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
-    sySynch(1);
+    slSynch(1);
     state = RamHeapSlots->fieldState;
     state->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -2303,13 +2303,13 @@ void          scIsletsArriveAtSecretSpot(void)
     fdActorPlaceOnActor(ACTOR_LONESOME_GEORGE,
                         MainRoutineStateWork.leaderActorId);
     fdActorSetPos(ACTOR_LIL_TURTLE, 240, 540);
-    sySynch(1);
+    slSynch(1);
     george->facing = FACING_SOUTH;
     leader->update = scIsletsRideOnLonesomeGeorge;
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
                                SPRITE_COLOR_HIDDEN);
     fdActorSetAnimation(ACTOR_LONESOME_GEORGE, ANIM_NOD);
-    sySynch(1);
+    slSynch(1);
 #if LONESOME_GEORGE_RIDES_SHAPE_TRANSITION
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -2325,7 +2325,7 @@ void          scIsletsArriveAtSecretSpot(void)
     fdActorStartScript(george, IsletsGeorgeSwimsToSecretSpotScript);
     fdActorSetScript(ACTOR_LIL_TURTLE, IsletsLilTurtleSwimsToSecretSpotScript);
     do
-        sySynch(1);
+        slSynch(1);
     while (*done == 0);
     leader->update                       = 0;
     george->update                       = 0;
@@ -2427,7 +2427,7 @@ void scIsletsInitWestIndra(void)
     {
         fdActorSetAnimation(ACTOR_DOG, DOG_ANIM_SIT_AND_LOOK_UP);
     }
-    sySetTickEvent(scIsletsSetSonsTargetedByHeight, EVENT_PASS_TICK);
+    slSetTickEvent(scIsletsSetSonsTargetedByHeight, EVENT_PASS_TICK);
 }
 
 // Readies an iceberg to drift: a platform that moves at 0.3 pixels a tick.
@@ -2469,7 +2469,7 @@ void scIsletsDriftIcebergs(void)
     Sint32       i;
     Sint32       count;
 
-    if (state->psynergy != 0 || syGameFlagGet(FLAG_REVEAL_SHOWN))
+    if (state->psynergy != 0 || slGameFlagGet(FLAG_REVEAL_SHOWN))
     {
         for (i = ACTOR_FIRST_ICEBERG; i <= ACTOR_LAST_ICEBERG; i++)
             fdActorGetById(i)->paused = 1;
@@ -2750,7 +2750,7 @@ void scIsletsInitSeaOfTime(void)
                                        FACING_SOUTH);
             }
             fdActorSetPos(ACTOR_LIL_TURTLE, 176, 777);
-            sySynch(1);
+            slSynch(1);
         }
     }
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
@@ -2801,7 +2801,7 @@ Sint32 scPrepareMap(void)
 // Sea of Time Islet.
 void fdPaletteCycleStart(void)
 {
-    sySetTickEvent(&fdPaletteCycleStep, EVENT_PASS_TICK);
+    slSetTickEvent(&fdPaletteCycleStep, EVENT_PASS_TICK);
 }
 
 // Stops the palette cycles' event; their queue stays for the next start.
@@ -2836,7 +2836,7 @@ void fdPaletteCycleStep(void)
                     buf[j] = *src++;
                 for (j = 0; j < len - start; j++)
                     buf[j] = *src++;
-                syDMAXCopy(buf, dest, DMA_COPY_HALFWORDS(len), REG_DMA3);
+                slDMAXCopy(buf, dest, DMA_COPY_HALFWORDS(len), REG_DMA3);
                 start++;
                 if (start >= len)
                     start = 0;

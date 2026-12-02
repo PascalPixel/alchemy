@@ -350,7 +350,7 @@ static void scMcCoyPalaceGroundsEnterPalace(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -16);
     fdScriptWait(16);
-    syImportScriptSetExitRequest(MCCOY_PALACE_GROUNDS_MCCOY_PALACE);
+    slImportScriptSetExitRequest(MCCOY_PALACE_GROUNDS_MCCOY_PALACE);
     fdScriptEnd();
 }
 
@@ -432,7 +432,7 @@ static void scMcCoyPalaceGroundsGuardsArrestParty(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraMoveTo(320, CAMERA_KEEP, 320, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 320, 372);
     fdScriptStartScreenTransition();
     fdCameraSetSpeed(0.2);
@@ -516,14 +516,14 @@ static void scMcCoyPalaceGroundsGuardsArrestParty(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE_EAST);
+    slImportScriptSetExitRequest(MCCOY_PALACE_GROUNDS_TO_MCCOY_PALACE_EAST);
     fdScriptEnd();
 }
 
 // The palace door swings open with a thump.
 static void scMcCoyPalaceGroundsOpenDoor(void)
 {
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridPlayMapEdit(McCoyPalaceGroundsDoorOpenSteps, 52, 11);
     gmFlagSet(FLAG_DOOR_OPEN);
 }

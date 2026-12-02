@@ -18,8 +18,8 @@ static Bool scKolimaForestHopTo(FIELD_POS *request)
     {
         fdScriptStart();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         actor->speedLimit    = toFIXED(3);
         actor->acceleration  = toFIXED(2);
@@ -36,13 +36,13 @@ static Bool scKolimaForestHopTo(FIELD_POS *request)
         fdActorSetAnimation(ACTOR_RIVER_LOG, RIVER_LOG_LANDING_ANIMATION);
         actor->y.fixed      -= toFIXED(1);
         actor->groundHeight -= toFIXED(1);
-        sySynch(2);
+        slSynch(2);
         actor->y.fixed      -= toFIXED(1);
         actor->groundHeight -= toFIXED(1);
-        sySynch(10);
+        slSynch(10);
         actor->y.fixed      += toFIXED(1);
         actor->groundHeight += toFIXED(1);
-        sySynch(4);
+        slSynch(4);
         actor->y.fixed      += toFIXED(1);
         actor->groundHeight += toFIXED(1);
         actor->motionFlags   = saved;

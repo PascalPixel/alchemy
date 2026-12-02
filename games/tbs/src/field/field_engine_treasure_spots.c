@@ -196,8 +196,8 @@ fdSetMarkerAnimationAndPlaySound(Sint32 id, Sint32 animation, Sint32 sound)
         actor  = marker->actor;
         if (actor != NULL)
             fdActorSelectAnimationStub(actor, animation);
-        sySoundPlayStub(sound);
-        sySynch(12);
+        slSoundPlayStub(sound);
+        slSynch(12);
     }
 }
 
@@ -223,10 +223,10 @@ void fdTreasureSpotLaunchMimic(Sint32 id)
     {
         marker = &FieldStateWork->treasureSpots[slotIndex];
         actor  = marker->actor;
-        sySynch(18);
+        slSynch(18);
         if (actor != NULL)
             fdActorSelectAnimationStub(actor, TREASURE_SPOT_CHEST_MIMIC);
-        sySoundPlayStub(SE_ENEMY_CRY);
+        slSoundPlayStub(SE_ENEMY_CRY);
         if (actor != NULL)
         {
             actor->velocityY = toFIXED(8);

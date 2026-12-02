@@ -137,29 +137,29 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 
-    resource     = syResourceGetTableEntry(RESOURCE_GOLD_SHELL_SHEET);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    resource     = slResourceGetTableEntry(RESOURCE_GOLD_SHELL_SHEET);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, state->sheet);
-    resource = syResourceGetTableEntry(RESOURCE_SMOKE_SHEET);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    slDecompressTaggedLZ(resource, state->sheet);
+    resource = slResourceGetTableEntry(RESOURCE_SMOKE_SHEET);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, state->sheet + LOBBED_SHELLS_SMOKE_PICTURES);
+    slDecompressTaggedLZ(resource, state->sheet + LOBBED_SHELLS_SMOKE_PICTURES);
     if (mode == LOBBED_SHELLS_BONE_CHILLER)
-        resource = syResourceGetTableEntry(RESOURCE_BLUE_PALETTE);
+        resource = slResourceGetTableEntry(RESOURCE_BLUE_PALETTE);
     else if (mode == LOBBED_SHELLS_STICKY_GOO)
-        resource = syResourceGetTableEntry(RESOURCE_SPIDER_WEB_SHEET);
+        resource = slResourceGetTableEntry(RESOURCE_SPIDER_WEB_SHEET);
     else if (mode == LOBBED_SHELLS_STICKY_POISON)
-        resource = syResourceGetTableEntry(RESOURCE_LIME_PALETTE);
+        resource = slResourceGetTableEntry(RESOURCE_LIME_PALETTE);
     else if (mode == LOBBED_SHELLS_ROTTEN_BLOOD)
-        resource = syResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
+        resource = slResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
     else if (mode == LOBBED_SHELLS_MAD_SPATTER)
-        resource = syResourceGetTableEntry(RESOURCE_GOLD_SHELL_SHEET);
+        resource = slResourceGetTableEntry(RESOURCE_GOLD_SHELL_SHEET);
     else if (mode == LOBBED_SHELLS_POISON_INK)
-        resource = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+        resource = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
     else
-        resource = syResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+        resource = slResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
 
     // Each target's shell starts at the user.
     EFFECT_FREE_PARTICLES(i, PARTICLES, PARTICLE_POOL_COUNT);
@@ -232,7 +232,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
     else
         total = state->args->targetCount * LOBBED_SHELLS_TARGET_TICKS
               + LOBBED_SHELLS_SHARDS_END_TICKS;
-    sySoundPlayStub(SE_CURSE);
+    slSoundPlayStub(SE_CURSE);
 
     for (frame = 0; frame != total; frame++)
     {
@@ -322,17 +322,17 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 if (LOBBED_SHELLS_SHATTER(mode) == 0)
                                 {
                                     SET_VELOCITY(burst,
-                                                 ((syRandom() & 63) - 32) << 11,
+                                                 ((slRandom() & 63) - 32) << 11,
                                                  0,
-                                                 ((syRandom() & 63) - 32)
+                                                 ((slRandom() & 63) - 32)
                                                      << 11);
                                 }
                                 else
                                 {
                                     SET_VELOCITY(burst,
-                                                 ((syRandom() & 63) - 32) << 13,
-                                                 ((syRandom() & 31) + 32) << 12,
-                                                 ((syRandom() & 63) - 32)
+                                                 ((slRandom() & 63) - 32) << 13,
+                                                 ((slRandom() & 31) + 32) << 12,
+                                                 ((slRandom() & 63) - 32)
                                                      << 13);
                                 }
                                 burst->variant = 0;

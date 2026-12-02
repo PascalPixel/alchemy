@@ -184,24 +184,24 @@ enum
 };
 
 // Each runs a minigame's engine, preserving BG palettes 14 and 15 in a 64-byte
-// syHeapAllocate copy freed afterwards, and returns its start function's
+// slHeapAllocate copy freed afterwards, and returns its start function's
 // result, 0, for gmReturnFromEngine.
 #define MAIN_ROUTINE_DEFINE_RUN_MINIGAME(name, start)                          \
     static __inline__ Sint32 name(Sint32 entrance)                             \
     {                                                                          \
         void  *palette = (void *)&BG_PLTT_COLOR(MINIGAME_PALETTE_FIRST, 0);    \
-        void  *saved   = syHeapAllocate(MINIGAME_PALETTE_BYTES);               \
+        void  *saved   = slHeapAllocate(MINIGAME_PALETTE_BYTES);               \
         Sint32 result;                                                         \
-        syDMAXCopy(palette,                                                    \
+        slDMAXCopy(palette,                                                    \
                    saved,                                                      \
                    DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4),                 \
                    REG_DMA3);                                                  \
         result = start(entrance);                                              \
-        syDMAXCopy(saved,                                                      \
+        slDMAXCopy(saved,                                                      \
                    palette,                                                    \
                    DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4),                 \
                    REG_DMA3);                                                  \
-        syHeapRelease(saved);                                                  \
+        slHeapRelease(saved);                                                  \
         return result;                                                         \
     }
 
@@ -243,10 +243,10 @@ void gmMainRoutineRun(Sint32 start)
     // The window colours from the options: hue, then brightness.
     mnWindowColorApplyStub(MainRoutineStateWork.windowHue,
                            MainRoutineStateWork.windowBrightness);
-    syVRAMCacheReset();
-    syInitEvent();
+    slVRAMCacheReset();
+    slInitEvent();
     // DEAD: a second reset of the empty event table; the ROM keeps its call.
-    syInitEvent();
+    slInitEvent();
     for (;;)
     {
         // FLAG_SKIP_SCENE_CHANGE_SOUND skips SE_STOP_ACTION_SE for one scene
@@ -254,19 +254,19 @@ void gmMainRoutineRun(Sint32 start)
         if (gmFlagGetStub(FLAG_SKIP_SCENE_CHANGE_SOUND))
             gmFlagClearStub(FLAG_SKIP_SCENE_CHANGE_SOUND);
         else
-            sySoundPlayStub(SE_STOP_ACTION_SE);
+            slSoundPlayStub(SE_STOP_ACTION_SE);
         record   = &table[MainRoutineStateWork.next];
         entrance = MainRoutineStateWork.entrance;
 
         DMA0_STOP();
         // Drop the events, the HBlank and VCount handlers (IRQs 1 and 2) and
         // every heap block the last scene, battle or minigame left.
-        syInitEvent();
-        syIntFunction(IRQ_HBLANK, 0, 0);
-        syIntFunction(IRQ_VCOUNT, 0, 0);
-        syHeapInit();
-        syPrintClear();
-        syVRAMCacheReset();
+        slInitEvent();
+        slIntFunction(IRQ_HBLANK, 0, 0);
+        slIntFunction(IRQ_VCOUNT, 0, 0);
+        slHeapInit();
+        slPrintClear();
+        slVRAMCacheReset();
         // The battle, Lucky Dice and Lucky Wheels engines return a result, not
         // an exit: the return scene is chosen from the main routine's state,
         // and no overlay is loaded.
@@ -306,7 +306,7 @@ void gmMainRoutineRun(Sint32 start)
         {
             // Back where the party was: resume the music saved when the Pause
             // menu last opened (field_engine.c).
-            sySoundPlayStub(MainRoutineStateWork.returnMusic);
+            slSoundPlayStub(MainRoutineStateWork.returnMusic);
         }
         else
         {
@@ -324,7 +324,7 @@ void gmLoadOverlay(Sint32 unused)
     const SCENE *table;
 
     table = ScenesWork;
-    syOverlayLoad(table[MainRoutineStateWork.next].resourceId, &OverlayArea);
+    slOverlayLoad(table[MainRoutineStateWork.next].resourceId, &OverlayArea);
 }
 
 // The scene id's row of ScenesWork.
@@ -389,7 +389,7 @@ void gmArrive(Sint32 unused, Sint32 keep)
 // Starts the current scene's field music, chosen by fdChooseMusic.
 void gmPlayMusic(void)
 {
-    sySoundPlayStub(MainRoutineStateWork.sceneMusic);
+    slSoundPlayStub(MainRoutineStateWork.sceneMusic);
 }
 
 #undef EXIT_DEFAULT_SCENE_MASK

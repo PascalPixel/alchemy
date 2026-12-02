@@ -57,11 +57,11 @@ UNREAD_RESULT btMessageWaitForAdvance(void)
     BATTLE_MESSAGE_OFFSET *offset;
 
     while (!mnMessageAllTypedStub())
-        sySynch(1);
+        slSynch(1);
     // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's
     // members at its uses.
     prompt   = &promptStorage;
-    tileSlot = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+    tileSlot = slVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
     for (tick = 0;; tick++)
     {
         // Cycle the eight pictures, one every four ticks.
@@ -70,28 +70,28 @@ UNREAD_RESULT btMessageWaitForAdvance(void)
         window = BattleMessageStateWork->window;
         offset = BattleMessageStateWork->offset;
         // Outside the windows, sprites show and BG2 does not.
-        syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
-        syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
+        slIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
+        slIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
         IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
         // Both attribute words are set whole, as PLAY_ADVANCE sets them: an 8
         // by 16 arrow of 256 colours, blended with what is behind it.
         prompt->oam.word.attr01 = OBJ_SIZE_8X16 | OBJ_256_COLORS
                                 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
         prompt->oam.word.attr23 = 0;
-        prompt->oam.f.tile      = syVRAMCacheReload(tileSlot, pictureTiles);
+        prompt->oam.f.tile      = slVRAMCacheReload(tileSlot, pictureTiles);
         prompt->oam.f.x         = window->x * 8 + (offset->x >> 8) + 4;
         prompt->oam.f.y = CURSOR_BOB_Y() + window->y * 8 + (offset->y >> 8) + 6;
-        syOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
+        slOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
         // A held advance key counts only after 16 ticks, so one still held from
         // the previous message does not skip this one; B held goes on at once.
         if ((PerData & KEY_B) || (PerPush & KEY_ADVANCE)
             || (tick > 15 && (PerData & KEY_ADVANCE)))
             break;
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-    syVRAMCacheFreeEntry(tileSlot);
-    sySynch(1);
+    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+    slVRAMCacheFreeEntry(tileSlot);
+    slSynch(1);
 }
 
 // Shows the cursor bobbing at (x, y) and waits for the player to go on.
@@ -107,30 +107,30 @@ UNREAD_RESULT btMessageWaitForAdvanceAt(Sint32 x, Sint32 y)
     pos.x       = x;
     pos.y       = y;
     while (!mnMessageAllTypedStub())
-        sySynch(1);
+        slSynch(1);
     // FAKEMATCH(temporary): prompt holds &promptStorage; as promptStorage's
     // members at its uses.
     prompt   = &promptStorage;
-    tileSlot = syVRAMCacheAllocateEntry(16 * 16 / 2); // the 16 by 16 cursor, 16
+    tileSlot = slVRAMCacheAllocateEntry(16 * 16 / 2); // the 16 by 16 cursor, 16
                                                       // colours
     while (1)
     {
-        syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
-        syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
+        slIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
+        slIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
         IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
         prompt->oam.word.attr01 = OBJ_SIZE_16X16;
         prompt->oam.word.attr23 = 0;
-        prompt->oam.f.tile      = syVRAMCacheReload(tileSlot, cursorTiles);
+        prompt->oam.f.tile      = slVRAMCacheReload(tileSlot, cursorTiles);
         // Nudge it up and right every four ticks.
         prompt->oam.f.x         = pos.x + ((TickCount & 4) >> 1) - 4;
         prompt->oam.f.y         = pos.y - ((TickCount & 4) >> 2) - 8;
-        syOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
+        slOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
         if (PerPush & KEY_ADVANCE)
             break;
-        sySynch(1);
+        slSynch(1);
     }
-    syVRAMCacheFreeEntry(tileSlot);
-    sySynch(1);
+    slVRAMCacheFreeEntry(tileSlot);
+    slSynch(1);
 }
 
 // Marks the next message, as PLAYBACK_MARK does.
@@ -233,7 +233,7 @@ Uint32 btPlaybackRunAll(void)
                     break;
                 case PLAYBACK_HIT:
                     if (runtime->pendingSound > 0)
-                        sySoundPlayStub(runtime->pendingSound);
+                        slSoundPlayStub(runtime->pendingSound);
                     btMotionFlashHit(queue->operands[eventIndex], 0, 0);
                     break;
                 case PLAYBACK_DEFEAT:

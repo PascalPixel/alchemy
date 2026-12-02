@@ -185,13 +185,13 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     draw[0] = (DRAW_RECTANGLE)HEAP_SLOT_FROM(
         heap, HEAP_SLOT_BATTLE_CANVAS, HEAP_SLOT_RAM_CODE);
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     // Wipe the battle away, change the battle background behind it, wipe back.
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_FILL);
     btEffectShowLivingTargets(state->args);
     btEffectCreateSprites(JUDGMENT_FORMATION_OBJECTS, SPRITE_JUDGMENT, 1);
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
-    sySynch(1);
+    slSynch(1);
     btBackgroundLoadStub(
         BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
     view->busy        = 1;
@@ -222,8 +222,8 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         }
     }
 
-    syWordsCopy(BG_PLTT,
-                syResourceGetTableEntry(RESOURCE_BLUE_CRESCENT_SHEET),
+    slWordsCopy(BG_PLTT,
+                slResourceGetTableEntry(RESOURCE_BLUE_CRESCENT_SHEET),
                 SHEET_PALETTE_BYTES);
 
     // Each mote starts 72 to 87 pixels from the shield, its two velocities
@@ -231,20 +231,20 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     // away.
     for (i = 0; i != JUDGMENT_MOTES; i++)
     {
-        PARTICLES[i].x         = (syRandom() & 15) + 72;
-        PARTICLES[i].velocityX = syRandom() & TRIG_ANGLE_MASK;
-        PARTICLES[i].velocityY = syRandom() & 0xffff;
-        PARTICLES[i].velocityY = syRandom() & TRIG_ANGLE_MASK;
+        PARTICLES[i].x         = (slRandom() & 15) + 72;
+        PARTICLES[i].velocityX = slRandom() & TRIG_ANGLE_MASK;
+        PARTICLES[i].velocityY = slRandom() & 0xffff;
+        PARTICLES[i].velocityY = slRandom() & TRIG_ANGLE_MASK;
     }
 
     for (i = 0; i != JUDGMENT_SPARK_COUNT; i++)
     {
-        Sint32 angle                 = syRandom() & TRIG_ANGLE_MASK;
+        Sint32 angle                 = slRandom() & TRIG_ANGLE_MASK;
         Sint32 amplitude             = JUDGMENT_SPARK_AMPLITUDE;
         Sint32 speed                 = 0;
-        JUDGMENT_SPARKS[i].x         = (sySin(angle) * amplitude) >> 2;
-        JUDGMENT_SPARKS[i].z         = (syCos(angle) * amplitude) >> 2;
-        JUDGMENT_SPARKS[i].y         = INTtoFIXED((syRandom() & 63) + 32);
+        JUDGMENT_SPARKS[i].x         = (slSin(angle) * amplitude) >> 2;
+        JUDGMENT_SPARKS[i].z         = (slCos(angle) * amplitude) >> 2;
+        JUDGMENT_SPARKS[i].y         = INTtoFIXED((slRandom() & 63) + 32);
         JUDGMENT_SPARKS[i].velocityX = speed;
         JUDGMENT_SPARKS[i].velocityY = speed;
         JUDGMENT_SPARKS[i].variant   = angle;
@@ -262,13 +262,13 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         blitters = EFFECT_BLITTERS;
         if (frame == JUDGMENT_BEAM_TICK - 1)
         {
-            syWordsFill(
+            slWordsFill(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(JUDGMENT_CRASH_LEVEL));
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         }
         if (frame == 80)
         {
-            sySoundPlayStub(SE_SWIRL);
+            slSoundPlayStub(SE_SWIRL);
         }
 
         // DEAD: the sparks stage never runs, as tick starts at 0 and only
@@ -309,11 +309,11 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 if (frame == 64)
                 {
                     JUDGMENT_SPARKS[i].velocityX +=
-                        (sySin(JUDGMENT_SPARKS[i].variant)
+                        (slSin(JUDGMENT_SPARKS[i].variant)
                          * JUDGMENT_SPARK_AMPLITUDE)
                         >> 3;
                     JUDGMENT_SPARKS[i].velocityY +=
-                        (syCos(JUDGMENT_SPARKS[i].variant)
+                        (slCos(JUDGMENT_SPARKS[i].variant)
                          * JUDGMENT_SPARK_AMPLITUDE)
                         >> 3;
                 }
@@ -336,10 +336,10 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 size;
 
-                syInitMatrix();
-                syRotZ(PARTICLES[i].velocityY);
-                syRotX(PARTICLES[i].velocityX);
-                syRotY(PARTICLES[i].velocityY + frame * (TRIG_TURN / 128));
+                slInitMatrix();
+                slRotZ(PARTICLES[i].velocityY);
+                slRotX(PARTICLES[i].velocityX);
+                slRotY(PARTICLES[i].velocityY + frame * (TRIG_TURN / 128));
                 anchor[0]       = PARTICLES[i].x;
                 PARTICLES[i].x -= 2;
                 if (PARTICLES[i].x < 0)
@@ -436,7 +436,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                                            - high * 2,
                                                        high,
                                                        high * 2);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                                 COMPOSITE_LIGHTEN);
@@ -447,7 +447,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                                            - high * 2,
                                                        high,
                                                        high * 2);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                                 COMPOSITE_LIGHTEN);
@@ -457,7 +457,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                                        JUDGMENT_BURST_Y,
                                                        high,
                                                        high * 2);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X
                                     | COMPOSITE_FLIP_Y,
@@ -468,15 +468,15 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                                        JUDGMENT_BURST_Y,
                                                        high,
                                                        high * 2);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 
             for (i = 0; i != 6; i++)
             {
                 Sint32 k     = i & 3;
-                Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
-                Sint32 x     = FIXEDtoINT(sySin(angle) * JUDGMENT_SHARD_RADIUS)
+                Sint32 angle = slRandom() & TRIG_ANGLE_MASK;
+                Sint32 x     = FIXEDtoINT(slSin(angle) * JUDGMENT_SHARD_RADIUS)
                          - JudgmentShardWidths[k] / 2;
-                Sint32 y = FIXEDtoINT(syCos(angle) * JUDGMENT_SHARD_RADIUS)
+                Sint32 y = FIXEDtoINT(slCos(angle) * JUDGMENT_SHARD_RADIUS)
                          - JudgmentShardHeights[k] / 2;
                 draw[0](canvas,
                         state->sheet + JudgmentShardPictures[k],
@@ -504,7 +504,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                                 top,
                                                 JUDGMENT_BEAM_WIDTH,
                                                 JUDGMENT_BEAM_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                                 COMPOSITE_ADDITIVE);
@@ -514,7 +514,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                                 top,
                                                 JUDGMENT_BEAM_WIDTH,
                                                 JUDGMENT_BEAM_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 
             n                    = (frame - JUDGMENT_BEAM_TICK) / 2;
             r                    = frame * 10 - 1424;
@@ -533,8 +533,8 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 angle = i * (TRIG_TURN / JUDGMENT_RING_MOTES);
                     // The ring lies flat, half as tall as it is wide.
-                    Sint32 x     = FIXEDtoINT(r * sySin(angle)) - high / 2;
-                    Sint32 y     = FIXEDtoINT(r * syCos(angle)) >> 1;
+                    Sint32 x     = FIXEDtoINT(r * slSin(angle)) - high / 2;
+                    Sint32 y     = FIXEDtoINT(r * slCos(angle)) >> 1;
                     blit(canvas,
                          state->sheet + picture,
                          x + JUDGMENT_BURST_X,
@@ -542,7 +542,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                          high,
                          high * 2);
                 }
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
 
@@ -550,7 +550,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     }
 
     // The sweep's setup.
-    syWordsFill(canvas, CANVAS_BYTES, 0);
+    slWordsFill(canvas, CANVAS_BYTES, 0);
 
     for (i = 0; i != JUDGMENT_FORMATION_OBJECTS; i++)
     {
@@ -569,7 +569,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
         }
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
@@ -621,20 +621,20 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
     {
         if (frame == 66)
         {
-            sySoundPlayStub(SE_CRASH);
-            sySoundPlayStub(SE_RUMBLE);
+            slSoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_RUMBLE);
         }
         if (frame == 155)
         {
-            sySoundPlayStub(SE_WAVE);
+            slSoundPlayStub(SE_WAVE);
         }
         if (frame == 217)
         {
-            sySoundPlayStub(SE_SWITCH_MECHANISM);
+            slSoundPlayStub(SE_SWITCH_MECHANISM);
         }
         if (frame == JUDGMENT_SWEEP_RETURN)
         {
-            sySoundPlayStub(SE_GATE_MOVE);
+            slSoundPlayStub(SE_GATE_MOVE);
         }
         if (frame == 300)
         {
@@ -744,9 +744,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != JUDGMENT_DEBRIS_OBJECTS; i++)
             {
                 particle            = &state->particles[i];
-                particle->x         = INTtoFIXED((syRandom() & 63) + 32);
-                particle->y         = INTtoFIXED((syRandom() & 31) + 96);
-                particle->velocityY = ((syRandom() & 15) + 16) << 15;
+                particle->x         = INTtoFIXED((slRandom() & 63) + 32);
+                particle->y         = INTtoFIXED((slRandom() & 31) + 96);
+                particle->velocityY = ((slRandom() & 15) + 16) << 15;
                 particle->z         = toFIXED(1) / 2 - (particle->x >> 7);
                 particle->variant   = 1;
             }
@@ -764,9 +764,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != JUDGMENT_DEBRIS_OBJECTS; i++)
             {
                 particle            = &state->particles[i];
-                particle->x         = INTtoFIXED((syRandom() & 63) + 256);
-                particle->y         = INTtoFIXED((syRandom() & 31) + 96);
-                particle->velocityY = ((syRandom() & 15) + 16) << 15;
+                particle->x         = INTtoFIXED((slRandom() & 63) + 256);
+                particle->y         = INTtoFIXED((slRandom() & 31) + 96);
+                particle->velocityY = ((slRandom() & 15) + 16) << 15;
                 particle->z         = 0;
             }
             shift = JUDGMENT_RETURN_BLAST_X;
@@ -834,7 +834,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 top - JUDGMENT_FLARE_HEIGHT,
                 JUDGMENT_FLARE_WIDTH,
                 JUDGMENT_FLARE_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                                 COMPOSITE_LIGHTEN);
@@ -845,7 +845,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 top - JUDGMENT_FLARE_HEIGHT,
                 JUDGMENT_FLARE_WIDTH,
                 JUDGMENT_FLARE_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                                 COMPOSITE_LIGHTEN);
@@ -856,7 +856,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                 top - 1,
                 JUDGMENT_FLARE_WIDTH,
                 JUDGMENT_FLARE_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X
                                     | COMPOSITE_FLIP_Y,
@@ -867,7 +867,7 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                                                        top - 1,
                                                        JUDGMENT_FLARE_WIDTH,
                                                        JUDGMENT_FLARE_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
         }
 
         if (frame >= 64 && frame < 66)
@@ -970,8 +970,8 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != JUDGMENT_FLASH_RING_MOTES; i++)
             {
                 Sint32 angle = i * (TRIG_TURN / JUDGMENT_FLASH_RING_MOTES);
-                Sint32 x     = FIXEDtoINT(sySin(angle) * radius) - (size >> 1);
-                Sint32 y     = FIXEDtoINT(syCos(angle) * radius) >> 1;
+                Sint32 x     = FIXEDtoINT(slSin(angle) * radius) - (size >> 1);
+                Sint32 y     = FIXEDtoINT(slCos(angle) * radius) >> 1;
                 draw[0](canvas,
                         motes + BattleEffectMotePictures[size - 1],
                         x + 60,
@@ -1073,8 +1073,8 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             Sint32 angle = -DEGtoANG(90);
             for (i = 0; i != 9; i++, angle += TRIG_TURN / 16)
             {
-                Sint32 x = FIXEDtoINT((frame - 86) * sySin(angle));
-                Sint32 y = FIXEDtoINT((frame - 70) * syCos(angle));
+                Sint32 x = FIXEDtoINT((frame - 86) * slSin(angle));
+                Sint32 y = FIXEDtoINT((frame - 70) * slCos(angle));
                 draw[0](canvas,
                         state->sheet
                             + ((frame / 2 + i) % 4)
@@ -1165,12 +1165,12 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
                         if (frame < JUDGMENT_SWEEP_RETURN)
                         {
                             particle->x =
-                                INTtoFIXED((syRandom() & 63) + shift + 32);
+                                INTtoFIXED((slRandom() & 63) + shift + 32);
                         }
                         else
                         {
                             particle->x =
-                                toFIXED((syRandom() & 63) + shift - 32);
+                                toFIXED((slRandom() & 63) + shift - 32);
                         }
                         if (frame > 301)
                         {
@@ -1192,9 +1192,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             {
                 for (i = 0; i != 8; i++)
                 {
-                    Sint32 x = (i & 1) * 20 - (syRandom() & 15) + (i / 2) * 4
+                    Sint32 x = (i & 1) * 20 - (slRandom() & 15) + (i / 2) * 4
                              + shift / 2 - 16;
-                    Sint32 y = (i / 2) * 32 - (syRandom() & 15);
+                    Sint32 y = (i / 2) * 32 - (slRandom() & 15);
                     draw[1](canvas,
                             state->sheet
                                 + ((frame / 2 + i) % 4)
@@ -1210,9 +1210,9 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             {
                 for (i = 0; i != 8; i++)
                 {
-                    Sint32 x = (i & 1) * 20 + (syRandom() & 15) - (i / 2) * 4
+                    Sint32 x = (i & 1) * 20 + (slRandom() & 15) - (i / 2) * 4
                              + shift / 2 - 16;
-                    Sint32 y = (i / 2) * 32 - (syRandom() & 15);
+                    Sint32 y = (i / 2) * 32 - (slRandom() & 15);
                     draw[1](canvas,
                             state->sheet
                                 + ((frame / 2 + i) % 4)
@@ -1226,12 +1226,12 @@ void btEffectRunJudgment(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 
         // The battle background shakes up and down.
         if (frame >= JUDGMENT_SWEEP_EXPLOSION)
         {
-            Sint32 shake      = (syRandom() & 3) + 30;
+            Sint32 shake      = (slRandom() & 3) + 30;
 
             BgScrollWork[1].y = shake;
         }

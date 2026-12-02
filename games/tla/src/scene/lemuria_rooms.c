@@ -331,7 +331,7 @@ Sint32 scInit(void)
     {
         fdActorWalkToAndWait(ACTOR_PIERS_UNCLE, 100, 112);
         fdActorGetById(ACTOR_PIERS_UNCLE)->facing = FACING_SOUTH_SOUTHEAST;
-        sySynch(1);
+        slSynch(1);
     }
     if (fdScriptGetFlag(FLAG_MET_LUNPA))
         fdActorSetPos(ACTOR_LUNPA, 0, 0);
@@ -783,15 +783,15 @@ void scLemuriaRoomsLeavePiersToMourn(void)
     for (tick = 0; tick < BIRD_FLIGHT_TICKS; tick++)
     {
         phase   = tick * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS;
-        radius  = sySin(phase) * 32;
+        radius  = slSin(phase) * 32;
         angle  += TRIG_TURN / 128;
         pos     = posBuf;
         pos[0]  = start[0] + (target[0] - start[0]) * tick / BIRD_FLIGHT_TICKS;
-        sine    = sySin(phase);
+        sine    = slSin(phase);
         pos[1]  = start[1] + (target[1] - start[1]) * tick / BIRD_FLIGHT_TICKS
                + sine * 56;
         pos[2] = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
-        syVectorAddPolarOffset(radius, angle, pos);
+        slVectorAddPolarOffset(radius, angle, pos);
         actor->x.fixed = pos[0];
         actor->y.fixed = pos[1];
         actor->z.fixed = pos[2];
@@ -800,7 +800,7 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         {
             fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_SOUTH_SOUTHEAST, 0);
         }
-        sySynch(1);
+        slSynch(1);
     }
     actor->facing = FACING_WEST;
     scFieldScriptWait(30);
@@ -849,14 +849,14 @@ void scLemuriaRoomsLeavePiersToMourn(void)
     // With the letter, it climbs in a wider loop over the room...
     for (tick = 0; tick < BIRD_FLIGHT_TICKS; tick++)
     {
-        radius  = sySin(tick * (DEGtoANG(90)) / BIRD_FLIGHT_TICKS) * 40;
+        radius  = slSin(tick * (DEGtoANG(90)) / BIRD_FLIGHT_TICKS) * 40;
         angle  += TRIG_TURN * 3 / 256;
         pos[0]  = start[0] + (target[0] - start[0]) * tick / BIRD_FLIGHT_TICKS;
-        sine    = sySin(tick * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS);
+        sine    = slSin(tick * (DEGtoANG(180)) / BIRD_FLIGHT_TICKS);
         pos[1]  = start[1] + (target[1] - start[1]) * tick / BIRD_FLIGHT_TICKS
                + (sine <<= 5);
         pos[2] = start[2] + (target[2] - start[2]) * tick / BIRD_FLIGHT_TICKS;
-        syVectorAddPolarOffset(radius, angle, pos);
+        slVectorAddPolarOffset(radius, angle, pos);
         actor->x.fixed = pos[0];
         actor->y.fixed = pos[1];
         actor->z.fixed = pos[2];
@@ -865,7 +865,7 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         {
             fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_WEST_SOUTHWEST, 0);
         }
-        sySynch(1);
+        slSynch(1);
     }
     fdActorFaceDirection(ACTOR_PIERS_UNCLE, FACING_NORTH_NORTHWEST, 0);
     actor->facing = FACING_NORTH_NORTHEAST;
@@ -881,7 +881,7 @@ void scLemuriaRoomsLeavePiersToMourn(void)
         actor->x.fixed = start[0] + (target[0] - start[0]) * tick / 16;
         actor->y.fixed = start[1] + (target[1] - start[1]) * tick / 16;
         actor->z.fixed = start[2] + (target[2] - start[2]) * tick / 16;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetPos(ACTOR_BIRD, 0, 0);
     scFieldScriptWait(30);
@@ -1504,7 +1504,7 @@ void scLemuriaRoomsMeetLunpa(void)
     fdActorGetById(ACTOR_LUNPA)->steeringFlags |= ACTOR_FACES_MOTION;
     // One more flash, back to his own colours, and the flashing stops.
     lunpa->timer                                = 3;
-    sySynch(1);
+    slSynch(1);
     lunpa->update = NULL;
     fdActorSetSpriteFlags((Sint32)fdActorGetById(ACTOR_LUNPA), 1);
     fdScriptWait(40);

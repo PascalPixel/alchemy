@@ -401,8 +401,8 @@ static void scSuhallaDesertCatchInStorm(Sint32 stormId)
                 leaderId, storm->x.part[0].integer, storm->z.part[0].integer);
         }
         fdActorWaitForMoveById(leaderId);
-        sySoundPlay(SE_SANDSTORM);
-        sySetTickEvent(scSuhallaDesertUpdateCaptureTimer, EVENT_PASS_TICK);
+        slSoundPlay(SE_SANDSTORM);
+        slSetTickEvent(scSuhallaDesertUpdateCaptureTimer, EVENT_PASS_TICK);
         leader->motionFlags = 0;
         scFieldActorSetMoveTargetFX(leader,
                                     leader->x.fixed,
@@ -489,7 +489,7 @@ static void scSuhallaDesertRaiseStorm(Sint32 stormId)
     leaderX   = leader->x.part[0].integer;
     leaderZ   = leader->z.part[0].integer;
     fdScriptStart();
-    sySoundPlay(SE_SANDSTORM);
+    slSoundPlay(SE_SANDSTORM);
     for (frame = 0; frame < 16; frame++)
     {
         storm->scaleX = frame * (toFIXED(1) / 32) + toFIXED(1) / 32;
@@ -501,7 +501,7 @@ static void scSuhallaDesertRaiseStorm(Sint32 stormId)
                                 BLEND_ALPHA(weight, BLEND_WEIGHT_MAX - weight),
                                 IO_WRITE_HALFWORD);
         }
-        sySynch(1);
+        slSynch(1);
     }
     gmFlagSet(FLAG_SUHALLA_DESERT_FIRST_SANDSTORM_RISEN - ACTOR_FIRST_SANDSTORM
               + stormId);
@@ -831,7 +831,7 @@ static void scSuhallaDesertStormCarriesPartyAway(void)
     storm   = fdActorGet(stormId);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySoundPlay(SE_GUSH);
+    slSoundPlay(SE_GUSH);
     // BUG: this passes an actor id where the sprite helper needs a pointer.
 #if FIX_SANDSTORM_LEADER_SHADOW
     fdActorSetSpriteFlags(leader, 0);
@@ -848,7 +848,7 @@ static void scSuhallaDesertStormCarriesPartyAway(void)
     {
         leader->velocityY += toFIXED(1) / 5;
         storm->velocityY  += toFIXED(1) / 5;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -915,9 +915,9 @@ static Sint32 scSuhallaDesertRevealEnds(void)
         fdMapGridCopyMetatileAttributes(12, 71, 1, 1, 127, 127);
         fdMapGridCopyMetatileAttributes(11, 71, 1, 1, 12, 71);
 #if FIX_FUNCTION_SIGNATURES
-        syCloseEvent(scSuhallaDesertPulseRevealPalette);
+        slCloseEvent(scSuhallaDesertPulseRevealPalette);
 #else
-        removalResult = syCloseEvent(scSuhallaDesertPulseRevealPalette);
+        removalResult = slCloseEvent(scSuhallaDesertPulseRevealPalette);
 #endif
         IO_WRITE16(SuhallaDesertSavedColor, &SUHALLA_REVEAL_PALETTE_COLOR);
 #if !FIX_FUNCTION_SIGNATURES
@@ -945,9 +945,9 @@ static UNREAD_RESULT scSuhallaDesertRevealStarts(void)
         fdTreasureSpotMoveLeaderAway();
         fdMapGridCopyMetatileAttributes(127, 127, 1, 1, 12, 71);
 #if FIX_FUNCTION_SIGNATURES
-        sySetTickEvent(scSuhallaDesertPulseRevealPalette, EVENT_PASS_TICK);
+        slSetTickEvent(scSuhallaDesertPulseRevealPalette, EVENT_PASS_TICK);
 #else
-        return sySetTickEvent(scSuhallaDesertPulseRevealPalette,
+        return slSetTickEvent(scSuhallaDesertPulseRevealPalette,
                               EVENT_PASS_TICK);
 #endif
     }
@@ -978,7 +978,7 @@ Sint32 scInit(void)
     if (scFieldGameFlagGetByte(FLAG_SUHALLA_DESERT_CAPTURE_TICKS_LEFT) != 0)
     {
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_AIRBORNE;
-        sySetTickEvent(scSuhallaDesertUpdateCaptureTimer, EVENT_PASS_TICK);
+        slSetTickEvent(scSuhallaDesertUpdateCaptureTimer, EVENT_PASS_TICK);
     }
     if (MainRoutineStateWork.next == SCENE_SUHALLA_DESERT_NORTH
         || MainRoutineStateWork.next == SCENE_SUHALLA_DESERT_SOUTH)
@@ -996,7 +996,7 @@ Sint32 scInit(void)
     }
     else
     {
-        sySoundPlay(SE_STOP_ACTION_SE);
+        slSoundPlay(SE_STOP_ACTION_SE);
     }
     if (MainRoutineStateWork.entrance == ENTRANCE_DEFAULT)
     {

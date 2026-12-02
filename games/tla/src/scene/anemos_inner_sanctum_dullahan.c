@@ -161,7 +161,7 @@ void scAnemosInnerSanctumDullahanShadowChallenges(void)
     SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
     fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_HIDDEN_BOSSES,
                                       HIDDEN_BOSS_ANEMOS);
-    syGameFlagSet(FLAG_DULLAHAN_FOUGHT);
+    slGameFlagSet(FLAG_DULLAHAN_FOUGHT);
 }
 
 // Back from beating the Dullahan, the shadow and his light flash white, and the
@@ -175,13 +175,13 @@ void scAnemosInnerSanctumDullahanLightRises(void)
     actor->scaleY      = toFIXED(1) / 4;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_LIGHT_APPEAR);
+    slSoundPlay(SE_LIGHT_APPEAR);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_SHADOW), SPRITE_COLOR_WHITE);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_LIGHT), SPRITE_COLOR_WHITE);
     fdScriptWait(20);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorPlaceOnActor(ACTOR_LIGHT, ACTOR_SHADOW);
-    sySynch(1);
+    slSynch(1);
     fdActorSetMovementTypeById(ACTOR_SHADOW,
                                AnemosInnerSanctumDullahanShadowScript);
     fdActorSetMovementTypeAndWaitById(
@@ -249,8 +249,8 @@ void         scAnemosInnerSanctumDullahanMoveBlock(Sint32 unused, Sint32 block)
                 return;
         }
     }
-    syGameFlagSet(FLAG_SYMBOLS_LIT);
-    sySoundPlay(SE_ASCEND);
+    slGameFlagSet(FLAG_SYMBOLS_LIT);
+    slSoundPlay(SE_ASCEND);
     scAnemosInnerSanctumDullahanSetLightPicture(1);
     scAnemosInnerSanctumDullahanPlaceBlocks();
 }
@@ -299,7 +299,7 @@ void scAnemosInnerSanctumDullahanOpenTheWay(void)
     if (FIELD_METATILE(actor->z.fixed) <= 9)
         shift = -shift;
     fdScriptEndLastingPsynergy(0);
-    if (!syGameFlagGet(FLAG_SYMBOLS_LIT))
+    if (!slGameFlagGet(FLAG_SYMBOLS_LIT))
         return;
     if (fdMapGridGetMetatileBehaviorAt(
             actor->layer, actor->x.fixed, actor->z.fixed)
@@ -321,7 +321,7 @@ void scAnemosInnerSanctumDullahanOpenTheWay(void)
         else
             fdActorFaceDirectionById(id, FACING_SOUTH, 0);
     }
-    sySynch(10);
+    slSynch(10);
     i = 0;
     // BUG: the loop runs seven times, reading one byte past the six blocks of
     // AnemosInnerSanctumDullahanBlockOrder; BUGFIX stops at the sixth.
@@ -336,15 +336,15 @@ void scAnemosInnerSanctumDullahanOpenTheWay(void)
         fdActorSetMoveTarget(
             actor, actor->x.fixed, -toFIXED(8), actor->z.fixed);
         actor->update = scAnemosInnerSanctumDullahanShadowByHeight;
-        sySoundPlay(SE_JUMP);
-        sySynch((syRandomBelow(4)) + 3);
+        slSoundPlay(SE_JUMP);
+        slSynch((slRandomBelow(4)) + 3);
 #if FIX_ANEMOS_BLOCK_HOP_OVERRUN
     } while (++i < 6);
 #else
     } while (++i <= 6);
 #endif
-    sySynch(40);
-    sySoundPlay(SE_KOLIMA_BRIDGE_POST);
+    slSynch(40);
+    slSoundPlay(SE_KOLIMA_BRIDGE_POST);
     for (i = ACTOR_SYMBOL_BLOCK_A; i <= ACTOR_SYMBOL_BLOCK_F; i++)
     {
         actor = fdActorGetById(i);
@@ -355,7 +355,7 @@ void scAnemosInnerSanctumDullahanOpenTheWay(void)
         }
     }
     fdActorWaitForMove(fdActorGetById(ACTOR_SYMBOL_BLOCK_A));
-    sySynch(40);
+    slSynch(40);
     for (i = ACTOR_SYMBOL_BLOCK_A; i <= ACTOR_SYMBOL_BLOCK_F; i++)
     {
         actor          = fdActorGetById(i);
@@ -363,10 +363,10 @@ void scAnemosInnerSanctumDullahanOpenTheWay(void)
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->update      = 0;
     }
-    sySynch(3);
-    sySoundPlay(SE_THUMP);
-    sySynch(10);
-    if (!syGameFlagGet(FLAG_DULLAHAN_BEATEN) && shift > 0)
+    slSynch(3);
+    slSoundPlay(SE_THUMP);
+    slSynch(10);
+    if (!slGameFlagGet(FLAG_DULLAHAN_BEATEN) && shift > 0)
         scAnemosInnerSanctumDullahanShadowChallenges();
 }
 
@@ -419,7 +419,7 @@ Sint32 scInit(void)
             ACTOR_PRIORITY_PLATFORM;
         fdActorGetById(ACTOR_SYMBOL_BLOCK_F)->priorityFlags |=
             ACTOR_PRIORITY_PLATFORM;
-        if (syGameFlagGet(FLAG_SYMBOLS_LIT))
+        if (slGameFlagGet(FLAG_SYMBOLS_LIT))
         {
             scAnemosInnerSanctumDullahanSetLightPicture(1);
             scAnemosInnerSanctumDullahanPlaceBlocks();
@@ -430,7 +430,7 @@ Sint32 scInit(void)
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         scAnemosInnerSanctumDullahanLightRises();
-        syGameFlagClear(FLAG_DULLAHAN_FOUGHT);
+        slGameFlagClear(FLAG_DULLAHAN_FOUGHT);
     }
     return 0;
 }
@@ -494,7 +494,7 @@ void scLightSpritesDraw(void)
                     oam->priority = fdActorGetSpritePriority(actor);
                 else
                     oam->priority = LightSpritePriority;
-                syOAMAddSpriteAtDepthClamped(oam, depth);
+                slOAMAddSpriteAtDepthClamped(oam, depth);
                 oam++;
             }
             else
@@ -518,7 +518,7 @@ void scLightSpritesDraw(void)
                     oam->priority = fdActorGetSpritePriority(actor);
                 else
                     oam->priority = LightSpritePriority;
-                syOAMAddSpriteAtDepthClamped(oam, depth);
+                slOAMAddSpriteAtDepthClamped(oam, depth);
                 oam++;
             }
         }
@@ -531,14 +531,14 @@ void scLightSpritesDraw(void)
 // picture row chosen yet.
 void scAnemosInnerSanctumDullahanStartLightSprites(void)
 {
-    Uint8 *buf = syHeapCallAlternatePool(syHeapAllocate, 6144);
+    Uint8 *buf = slHeapCallAlternatePool(slHeapAllocate, 6144);
 
-    syWordsClearEntry(LightSpriteActors, sizeof(LightSpriteActors));
-    syDecompressTaggedLZ(FieldCachedTilesD, buf);
-    LightSpriteTile = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(LightSpriteTile, 6144, buf);
-    syHeapRelease(buf);
-    sySetEvent(scLightSpritesDraw, EVENT_PASS_TICK);
+    slWordsClearEntry(LightSpriteActors, sizeof(LightSpriteActors));
+    slDecompressTaggedLZ(FieldCachedTilesD, buf);
+    LightSpriteTile = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(LightSpriteTile, 6144, buf);
+    slHeapRelease(buf);
+    slSetEvent(scLightSpritesDraw, EVENT_PASS_TICK);
     LightSpriteCount                       = 0;
     LightSpritesLarge                      = 0;
     LightSpritePriority                    = -1;

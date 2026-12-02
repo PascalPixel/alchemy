@@ -233,7 +233,7 @@ static Sint32 scVenusLighthouseAeriePulseActorScale(ACTOR *actor)
         case 0:
             actor->scaleX += toFIXED(1) / 32;
             actor->scaleY -= toFIXED(1) / 64;
-            actor->timer   = syMathRemainderUnsigned(syRandomNext(), 80) + 80;
+            actor->timer   = slMathRemainderUnsigned(slRandomNext(), 80) + 80;
             break;
     }
     {
@@ -349,17 +349,17 @@ static void scVenusLighthouseAerieJumpToNextPlatform(void)
                (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8),
                actor->y.fixed,
                (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
-    syVectorAddPolarOffset(toFIXED(32), angle, dest.coordinates);
+    slVectorAddPolarOffset(toFIXED(32), angle, dest.coordinates);
     if (scFieldActorCheckMovementCollision(actor, &dest.pos) == 0)
     {
         gmFlagClear(FLAG_VENUS_AERIE_ON_PLATFORM);
         scVenusLighthouseAerieFloatPlatforms();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(6);
+        slSynch(6);
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         actor->speedLimit   = toFIXED(3);
         actor->acceleration = toFIXED(2);
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         actor->velocityY    = toFIXED(4);
         actor->motionFlags &= ACTOR_JUMP_KEEPS_MOTION;
         fdActorSetSpriteFlags(actor, 0);
@@ -393,20 +393,20 @@ static void scVenusLighthouseAerieLandOnPlatform(void)
         platform->y.fixed     -= toFIXED(3);
         leader->y.fixed       -= toFIXED(3);
         leader->groundHeight  -= toFIXED(3);
-        sySynch(2);
+        slSynch(2);
         platform->y.fixed    -= toFIXED(2);
         leader->y.fixed      -= toFIXED(2);
         leader->groundHeight -= toFIXED(2);
-        sySynch(10);
+        slSynch(10);
         reboundStep           = toFIXED(2);
         platform->y.fixed    += reboundStep;
         leader->y.fixed      += reboundStep;
         leader->groundHeight += reboundStep;
-        sySynch(4);
+        slSynch(4);
         platform->y.fixed    += reboundStep;
         leader->y.fixed      += reboundStep;
         leader->groundHeight += reboundStep;
-        sySynch(4);
+        slSynch(4);
         platform->y.fixed    += toFIXED(1);
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
@@ -446,7 +446,7 @@ Sint32 scInit(void)
     ACTOR *platform;
 
     gmFlagSet(FLAG_RETREAT_BLOCKED);
-    sySynch(1);
+    slSynch(1);
     gmFlagSet(FLAG_IN_VENUS_LIGHTHOUSE);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_STATUE_SOUTHWEST), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_STATUE_NORTHWEST), 0);
@@ -506,7 +506,7 @@ Sint32 scInit(void)
             {
                 gmInventoryAddItem(MIA, ITEM_SHAMANS_ROD);
             }
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_B);
             break;
     }
@@ -555,7 +555,7 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     scVenusLighthouseAerieShowPartyMember(ACTOR_IVAN, 0);
     scVenusLighthouseAerieShowPartyMember(ACTOR_MIA, 0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     arrivalPlatform->motionFlags    = 0;
     arrivalPlatform->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
     fdActorSetSpriteFlags(fdActorGet(ACTOR_RISING_PLATFORM), 0);
@@ -565,7 +565,7 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     leader->motionFlags = 0;
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 581, 288);
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -582,7 +582,7 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
                           SPRITE_FLAG_SHADOW);
     fdActorSetDestination(ACTOR_RISING_PLATFORM, 515, 171);
     fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 516, 121);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdScriptWait(20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_SPRING);
     fdActorWaitForAnimationChange(ACTOR_PARTY_LEADER);
@@ -591,9 +591,9 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     leader->z.fixed     = toFIXED(148);
     leader->facing      = FACING_WEST;
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     leader->velocityY = toFIXED(4);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_FLAG_SHADOW);
     fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 504, 148);
     fdScriptWait(10);
@@ -601,7 +601,7 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     leader->facing                                 = FACING_SOUTH;
     leader->y.fixed                                = -toFIXED(32);
     fdScriptWait(20);
-    sySoundPlay(SE_MATERIALIZE);
+    slSoundPlay(SE_MATERIALIZE);
     fdActorMoveToAndWait(ACTOR_RISING_PLATFORM, 524, 191);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_RISING_PLATFORM), 0);
     fdActorMoveToAndWait(ACTOR_RISING_PLATFORM, 530, 211);
@@ -625,7 +625,7 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTH, 0);
     fdActorWaitForMoveById(ACTOR_RISING_PLATFORM);
     fdActorSetPos(ACTOR_RISING_PLATFORM, 0, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptSetMessageId(MsgVenusLongLastTime);
     // "At long last, the time has come to light Venus Lighthouse's beacon."
     scVenusLighthouseAerieShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_MENARDI);
@@ -640,7 +640,7 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     fdScriptWait(20);
     scVenusLighthouseAerieFaceActor(ACTOR_SATUROS, FACING_NORTH_NORTHEAST);
     fdActorRunRepeatedMotion(ACTOR_SATUROS, 1);
-    sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
+    slSoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
     // "With the second beacon lit, only two will remain."
     scVenusLighthouseAerieShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_SATUROS);
     fdActorSetAnimation(ACTOR_MENARDI, ANIM_SHAKE_HEAD);
@@ -838,9 +838,9 @@ static void scVenusLighthouseAerieOverhearSaturosAndMenardi(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(504, -24, 168, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -1032,7 +1032,7 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorWalkToAndWait(ACTOR_SHEBA, 276, 192);
     fdActorGet(ACTOR_MENARDI)->facing = FACING_SOUTH_SOUTHWEST;
-    sySynch(1);
+    slSynch(1);
     fdActorStartRepeatedMotion(ACTOR_MENARDI, 2);
     // "Sheba! Stay where you are! You can do it from there!"
     scVenusLighthouseAerieShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MENARDI);
@@ -1047,13 +1047,13 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     fdActorSetAnimationAndWait(ACTOR_SHEBA, ANIM_NOD);
     fdScriptWait(40);
     scStartScriptPsynergy();
-    sySynch(1);
+    slSynch(1);
     for (tick = 0; tick <= 39; tick++)
     {
         scVenusLighthouseAerieFlashActorPalette(fdActorGet(ACTOR_SHEBA));
-        sySynch(1);
+        slSynch(1);
     }
-    sySetTickEvent(scVenusLighthouseAerieUpdateShebaPalette, EVENT_PASS_TICK);
+    slSetTickEvent(scVenusLighthouseAerieUpdateShebaPalette, EVENT_PASS_TICK);
     fdScriptWait(80);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHEAST, 0);
@@ -1073,10 +1073,10 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     fdActorStartRepeatedMotion(ACTOR_MENARDI, 2);
     // "Well, Sheba?"
     scVenusLighthouseAerieShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_MENARDI);
-    syCloseEvent(scVenusLighthouseAerieUpdateShebaPalette);
-    sySynch(1);
+    slCloseEvent(scVenusLighthouseAerieUpdateShebaPalette);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_SHEBA, SPRITE_COLOR_NORMAL);
-    sySynch(10);
+    slSynch(10);
     scEndScriptPsynergy();
     fdActorJump(ACTOR_SHEBA, 2, 40);
     // "...Perhaps..."
@@ -1259,9 +1259,9 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     fdActorWalkToAndWait(ACTOR_SHEBA, 260, 186);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
     fdActorWalkToAndWait(ACTOR_SHEBA, 276, 192);
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     fdActorGet(ACTOR_MENARDI)->facing = FACING_SOUTH_SOUTHWEST;
-    sySynch(1);
+    slSynch(1);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 1);
     // "Where do you think you're going, Sheba?"
     scVenusLighthouseAerieShowMessage(ACTOR_MENARDI);
@@ -1279,7 +1279,7 @@ static void scVenusLighthouseAerieConfrontSaturosAndMenardi(void)
     fdActorFaceDirection(ACTOR_SATUROS, FACING_NORTH_NORTHWEST, 80);
     fdActorFaceDirection(ACTOR_MENARDI, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_SATUROS, FACING_EAST, 40);
-    sySoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
+    slSoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
     // "Whatever do you mean?"
     scVenusLighthouseAerieShowMessage(ACTOR_SATUROS);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
@@ -1410,7 +1410,7 @@ static void scVenusLighthouseAerieFlashActorPalette(ACTOR *actor)
     {
         fdActorSetColorMode(actor, SPRITE_COLOR_NORMAL);
     }
-    if (syMathRemainderUnsigned(TickCount, PSYNERGY_RINGS_INTERVAL) == 0)
+    if (slMathRemainderUnsigned(TickCount, PSYNERGY_RINGS_INTERVAL) == 0)
     {
         scSpawnPsynergyRings(actor);
     }
@@ -1422,9 +1422,9 @@ static void scVenusLighthouseAerieCycleActorPalette(ACTOR *actor)
 {
     if (TickCount & 1)
     {
-        fdActorSetColorMode(actor, syMathRemainderUnsigned(TickCount >> 1, 6));
+        fdActorSetColorMode(actor, slMathRemainderUnsigned(TickCount >> 1, 6));
     }
-    if (syMathRemainderUnsigned(TickCount, PSYNERGY_RINGS_INTERVAL) == 0)
+    if (slMathRemainderUnsigned(TickCount, PSYNERGY_RINGS_INTERVAL) == 0)
     {
         scSpawnPsynergyRings(actor);
     }
@@ -1459,9 +1459,9 @@ static inline void scVenusLighthouseAerieAimBurst(Sint32 velocity[3],
     Sint32 sine;
     Sint32 cosine;
 
-    velocity[0]  = syCos(angle);
+    velocity[0]  = slCos(angle);
     velocity[1]  = 0;
-    sine         = sySin(angle);
+    sine         = slSin(angle);
     cosine       = velocity[0];
     cosine      += cosine * 2;
     sine        *= 2;
@@ -1529,9 +1529,9 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_MENARDI), 0);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(304, 32, 180, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridRedraw();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(80);
@@ -1599,7 +1599,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
         FieldStateWork->msg++;
         answeredYes = FALSE;
     }
-    sySynch(20);
+    slSynch(20);
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTHWEST, 0);
     scVenusLighthouseAerieFaceActor(ACTOR_MIA, FACING_NORTHWEST);
@@ -1607,7 +1607,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     // Yes: "Do what you will, Isaac, but if you try to stop me, I'll fight
     // you." No: "Friend or enemy, you won't stop me from taking Sheba with me!"
     fdScriptShowMessage(ACTOR_FELIX, 0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptWait(40);
     if (answeredYes)
     {
@@ -1618,14 +1618,14 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     // Star.
     fdActorStop(ACTOR_SATUROS);
     fdActorStop(ACTOR_MENARDI);
-    sySynch(1);
+    slSynch(1);
     actor         = fdActorGet(ACTOR_SATUROS);
     actor->scaleX = toFIXED(1);
     actor->scaleY = toFIXED(1);
     actor         = fdActorGet(ACTOR_MENARDI);
     actor->scaleX = toFIXED(1);
     actor->scaleY = toFIXED(1);
-    sySynch(1);
+    slSynch(1);
     // "I hope you don't think you've finished us off."
     scVenusLighthouseAerieShowMessage(ACTOR_SATUROS);
     fdActorFaceDirection(ACTOR_FELIX, FACING_SOUTH_SOUTHEAST, 0);
@@ -1642,7 +1642,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorRunRepeatedMotion(ACTOR_SATUROS, 2);
     fdScriptWait(20);
     fdActorGet(ACTOR_SATUROS)->scaleX = -toFIXED(1);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     fdActorSetAnimation(ACTOR_SATUROS, SATUROS_ANIMATION_BREATHE);
     fdScriptWait(20);
     fdActorSetAnimation(ACTOR_MENARDI, ANIM_STAND);
@@ -1655,7 +1655,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorWalkToAndWait(ACTOR_MENARDI, 292, 186);
     fdActorGet(ACTOR_MENARDI)->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_MENARDI)->scaleX         = -toFIXED(1);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     fdActorSetAnimation(ACTOR_MENARDI, MENARDI_ANIMATION_STAND_WINDSWEPT);
     fdScriptWait(20);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 2);
@@ -1710,11 +1710,11 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
         star->speedLimit         = toFIXED(8) / 5;
         star->acceleration       = toFIXED(4) / 5;
         transfer =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         // The star is drawn with the Venus Star's item icon.
         gmItemLoadIcon(ITEM_VENUS_STAR);
         mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, transfer->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
     fdActorSetSpritePriority(ACTOR_VENUS_STAR_SHADOW, 1);
     starShadow               = fdActorGet(ACTOR_VENUS_STAR_SHADOW);
@@ -1749,11 +1749,11 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
         star->velocityY              = toFIXED(6);
         scFieldActorSetMoveTarget(star, 285, 32, 146);
         fdActorWaitForMove(star);
-        sySoundPlay(SE_STAR_BOUNCE);
+        slSoundPlay(SE_STAR_BOUNCE);
         star->velocityY = toFIXED(5);
         scFieldActorSetMoveTarget(star, 300, 32, 154);
         fdActorWaitForMove(star);
-        sySynch(6);
+        slSynch(6);
         star->x.fixed = 0;
         star->y.fixed = 0;
         star->z.fixed = 0;
@@ -1834,35 +1834,35 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorFaceDirection(ACTOR_SHEBA, FACING_EAST, 0);
     fdActorSetScript(ACTOR_BEAM_BOTTOM, VenusLighthouseAerieBeamOpenScript);
     fdActorSetScript(ACTOR_BEAM_LOWER, VenusLighthouseAerieBeamOpenScript);
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdMapGridSetShake(6, 6, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
                              PALETTES_ALL);
     fdPaletteFadeInterpolate(16);
-    sySynch(20);
+    slSynch(20);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeInterpolate(24);
-    sySynch(60);
-    sySetTickEvent(scVenusLighthouseAerieSpawnUpperOrbitParticles,
+    slSynch(60);
+    slSetTickEvent(scVenusLighthouseAerieSpawnUpperOrbitParticles,
                    EVENT_PASS_TICK);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(4, 4, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
                              PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
     fdActorSetScript(ACTOR_BEAM_BOTTOM, VenusLighthouseAerieBeamNarrowScript);
     fdActorSetScript(ACTOR_BEAM_LOWER, VenusLighthouseAerieBeamNarrowScript);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(3, 3, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12),
                              PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
-    sySynch(120);
-    sySoundPlay(MUS_MOUNT_ALEPH_ERUPTS);
+    slSynch(120);
+    slSoundPlay(MUS_MOUNT_ALEPH_ERUPTS);
     fdMapGridSetShake(2, 2, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(1, 1, 1);
 
     fdActorSetAnimation(ACTOR_MENARDI, ANIM_STAND);
@@ -2009,7 +2009,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     // "Wait, Felix! I won't let you go!"
     scVenusLighthouseAerieShowMessage(ACTOR_GARET);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(13, 8, 9), PALETTES_BG);
     fdPaletteFadeInterpolate(40);
     scVenusLighthouseAerieFaceActor(ACTOR_SATUROS, FACING_NORTH_NORTHEAST);
@@ -2055,8 +2055,8 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
                           | EFFECT_USE_PALETTE,
                       &menardiBurst);
     }
-    sySoundPlay(SE_POWER_UP);
-    sySynch(6);
+    slSoundPlay(SE_POWER_UP);
+    slSynch(6);
     scVenusLighthouseAerieFlashScreen();
     saturos                  = fdActorGet(ACTOR_SATUROS);
     saturosBurst.palette     = 7;
@@ -2077,9 +2077,9 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
                           | EFFECT_USE_PALETTE,
                       &saturosBurst);
     }
-    sySoundPlay(SE_POWER_UP);
+    slSoundPlay(SE_POWER_UP);
     fdActorJump(ACTOR_IVAN, 6, 20);
-    sySoundPlay(MUS_BATTLE_WITH_THE_FUSION_DRAGON);
+    slSoundPlay(MUS_BATTLE_WITH_THE_FUSION_DRAGON);
     // "Their Psynergy is overflowing!"
     scVenusLighthouseAerieShowMessage(ACTOR_IVAN);
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_SHAKE_HEAD);
@@ -2092,7 +2092,7 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
     fdActorGet(ACTOR_MENARDI)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetDestination(ACTOR_SATUROS, 294, 196);
     fdActorSetDestination(ACTOR_MENARDI, 294, 196);
-    sySetTickEvent(scVenusLighthouseAerieUpdateFusion, EVENT_PASS_TICK);
+    slSetTickEvent(scVenusLighthouseAerieUpdateFusion, EVENT_PASS_TICK);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     // "Uh-oh... They're fusing!"
     fdScriptShowMessage(ACTOR_GARET, 0);
@@ -2120,13 +2120,13 @@ static void scVenusLighthouseAerieCombineSaturosAndMenardi(void)
 // power.
 static void scVenusLighthouseAerieFlashScreen(void)
 {
-    sySoundPlay(SE_FALLING_LIGHT);
+    slSoundPlay(SE_FALLING_LIGHT);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(4);
+    slSynch(4);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(13, 8, 9), PALETTES_BG);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
 }
 
 // A sparkle circling the beam of light over the beacon, a thirty-second of a
@@ -2136,8 +2136,8 @@ static void scVenusLighthouseAerieUpdateUpperOrbit(ACTOR *effect)
     ACTOR *center   = fdActorGet(ACTOR_BEAM_BOTTOM);
     Uint16 angle    = effect->timer;
 
-    effect->x.fixed = center->x.fixed + syCos(angle) * (effect->speedLimit + 3);
-    effect->z.fixed = center->z.fixed + sySin(angle) * 2;
+    effect->x.fixed = center->x.fixed + slCos(angle) * (effect->speedLimit + 3);
+    effect->z.fixed = center->z.fixed + slSin(angle) * 2;
     effect->targetX = effect->x.fixed;
     effect->targetZ = effect->z.fixed;
     effect->timer -= TRIG_TURN / 32;
@@ -2154,12 +2154,12 @@ static void scVenusLighthouseAerieUpdateRisingOrbit(ACTOR *actor)
     FIXED  along;
     FIXED  across;
 
-    cosine = syCos(angle);
+    cosine = slCos(angle);
     along =
         anchor->x.fixed + cosine * (actor->speedLimit + actor->sceneCount + 6);
     actor->x.fixed = along;
 
-    sine           = sySin(angle);
+    sine           = slSin(angle);
     across         = anchor->z.fixed + sine * (actor->sceneCount + 4);
     actor->z.fixed = across;
 
@@ -2183,7 +2183,7 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
     Sint32 angle;
 
     if (fdScriptGetFlag(FLAG_VENUS_AERIE_BEACON_ERUPTED) == 0
-        && syMathRemainderUnsigned(TickCount, 3) != 0)
+        && slMathRemainderUnsigned(TickCount, 3) != 0)
     {
         return;
     }
@@ -2192,7 +2192,7 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
     {
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
-                                    (Sint32)toFIXED(syRandomBelow(256))
+                                    (Sint32)toFIXED(slRandomBelow(256))
                                         + center->y.fixed - toFIXED(28),
                                     center->z.fixed);
     }
@@ -2200,7 +2200,7 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
     {
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
-                                    (Sint32)toFIXED(syRandomBelow(64))
+                                    (Sint32)toFIXED(slRandomBelow(64))
                                         + center->y.fixed - toFIXED(28),
                                     center->z.fixed);
     }
@@ -2212,13 +2212,13 @@ static void scVenusLighthouseAerieSpawnUpperOrbitParticles(void)
         effect->motionFlags = 0;
         // It starts at a random sixteenth of a turn: its update reads the low
         // 16 bits as the angle.
-        angle               = syRandomNext() & 0xffff000;
+        angle               = slRandomNext() & 0xffff000;
         effect->timer       = angle;
         effect->userValue   = 0;
         effect->update      = scVenusLighthouseAerieUpdateUpperOrbit;
         // Its orbit's radius beyond 3 pixels, at random.
         effect->speedLimit =
-            sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24 >> 16;
+            slSin(slRandomBelow(TRIG_TURN - 1) >> 4) * 24 >> 16;
         sprite->flags          = 0;
         sprite->image.priority = 1;
     }
@@ -2330,7 +2330,7 @@ static void scVenusLighthouseAerieShowShebaInDanger(void)
 
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP);
+    slImportScriptSetExitRequest(VENUS_LIGHTHOUSE_AERIE_TO_WORLD_MAP);
     fdScriptEnd();
 }
 
@@ -2351,11 +2351,11 @@ static void scVenusLighthouseAerieStageShebasFall(void)
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 13, 6);
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 22, 13);
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 13, 13);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(192, -64, 238, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorReleaseById(ACTOR_SATUROS);
     fdActorReleaseById(ACTOR_MENARDI);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_KNOCKED_DOWN);
@@ -2411,7 +2411,7 @@ static void scVenusLighthouseAerieStageShebasFall(void)
     fdActorGet(ACTOR_BEACON_ORB)->motionFlags = ACTOR_FLOATS;
     fdActorSetSpriteColorById(ACTOR_BEACON_ORB, SPRITE_COLOR_GBR);
     fdActorGet(ACTOR_BEACON_ORB)->y.fixed = toFIXED(40);
-    sySetTickEvent(scVenusLighthouseAerieSpawnSideOrbitParticles,
+    slSetTickEvent(scVenusLighthouseAerieSpawnSideOrbitParticles,
                    EVENT_PASS_TICK);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
@@ -2421,7 +2421,7 @@ static void scVenusLighthouseAerieStageShebasFall(void)
     fdScriptWait(40);
     scVenusLighthouseAeriePlayShebasFall();
     gmFlagSet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED);
-    syImportScriptSetExitRequest(VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C);
+    slImportScriptSetExitRequest(VENUS_LIGHTHOUSE_AERIE_TO_TIMBER_ROOMS_C);
 }
 
 // Shows Saturos and Menardi falling into the beacon after their final defeat.
@@ -2429,7 +2429,7 @@ static void scVenusLighthouseAerieShowSaturosAndMenardiFall(void)
 {
     ACTOR *actor;
 
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     // The beacon's well walks as floor again, as after the first battle.
     fdMapGridCopyMetatileAttributes(17, 10, 4, 2, 17, 8);
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTHWEST;
@@ -2470,13 +2470,13 @@ static void scVenusLighthouseAerieShowSaturosAndMenardiFall(void)
     actor->y.fixed     = toFIXED(34);
     actor->z.fixed     = toFIXED(96);
 
-    sySetTickEvent(scVenusLighthouseAerieSpawnUpperOrbitParticles,
+    slSetTickEvent(scVenusLighthouseAerieSpawnUpperOrbitParticles,
                    EVENT_PASS_TICK);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(304, 32, 180, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdMapGridSetShake(1, 1, 1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2490,7 +2490,7 @@ static void scVenusLighthouseAerieShowSaturosAndMenardiFall(void)
     fdScriptWait(20);
     // "We are superior in every way, but still we were defeated..."
     fdScriptShowMessageThenWait(ACTOR_MENARDI, 0, 40);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
 
     actor          = fdActorGet(ACTOR_SATUROS);
     actor->x.fixed = toFIXED(308);
@@ -2591,7 +2591,7 @@ static void scVenusLighthouseAerieDiscussSaturosAndMenardiDefeat(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHEAST, 20);
     // "So we don't have to worry about any more beacons being lit!"
     scVenusLighthouseAerieShowMessage(garetSpeaker);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetAnimation(ACTOR_MIA, ANIM_SHAKE_HEAD);
     // "But Felix is gone, and he's taken Sheba..."
     scVenusLighthouseAerieShowMessage(ACTOR_MIA);
@@ -2620,7 +2620,7 @@ static void scVenusLighthouseAerieDiscussSaturosAndMenardiDefeat(void)
     fdCameraMoveTo(252, 0, 190, 1);
     fdCameraWaitForMove();
     fdScriptWait(40);
-    sySoundPlay(MUS_DUNGEON_THEME);
+    slSoundPlay(MUS_DUNGEON_THEME);
     fdActorSetAttachedEffect(ACTOR_FELIX,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     // "Did you finish them?"
@@ -2699,8 +2699,8 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     ACTOR *actor;
     Uint16 white;
 
-    sySoundPlay(MUS_SILENCE);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(MUS_SILENCE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdMapGridSetShake(3, 3, 1);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -2723,16 +2723,16 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     fdActorGet(ACTOR_BEAM_LOWER)->scaleX  = toFIXED(1) / 10;
     fdActorSetScript(ACTOR_BEAM_BOTTOM, VenusLighthouseAerieBeamOpenScript);
     fdActorSetScript(ACTOR_BEAM_LOWER, VenusLighthouseAerieBeamOpenScript);
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdMapGridSetShake(6, 6, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
                              PALETTES_ALL);
     fdPaletteFadeStartInterpolation(16);
-    sySynch(20);
+    slSynch(20);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(24);
-    sySynch(60);
-    sySoundPlay(SE_RUMBLE);
+    slSynch(60);
+    slSoundPlay(SE_RUMBLE);
     gmFlagSet(FLAG_VENUS_AERIE_BEACON_ERUPTED);
     fdActorGet(ACTOR_BEAM_BOTTOM)->y.fixed = -toFIXED(96);
     fdActorGet(ACTOR_BEAM_LOWER)->y.fixed  = -toFIXED(64);
@@ -2774,7 +2774,7 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 13, 6);
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 22, 13);
     fdMapGridCopyMetatileAttributes(19, 6, 3, 7, 13, 13);
-    sySynch(1);
+    slSynch(1);
     actor           = fdActorGet(ACTOR_BEACON_STATUE_SOUTHWEST);
     actor->x.fixed -= toFIXED(16);
     scVenusLighthouseAerieStopActorMotion(actor);
@@ -2817,16 +2817,16 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     fdActorSetScript(ACTOR_BEAM_MIDDLE, VenusLighthouseAerieBeamRiseScript);
     fdActorSetScript(ACTOR_BEAM_UPPER, VenusLighthouseAerieBeamRiseScript);
     fdActorSetScript(ACTOR_BEAM_TOP, VenusLighthouseAerieBeamRiseScript);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(3, 3, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12),
                              PALETTES_ALL);
     fdPaletteFadeStartInterpolation(120);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(2, 2, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(120);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(1, 1, 1);
     fdActorGet(ACTOR_BEAM_BOTTOM)->scaleY = toFIXED(1) / 50;
     fdActorSetScript(ACTOR_BEAM_LOWER, VenusLighthouseAerieBeamCloseScript);
@@ -2834,12 +2834,12 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     fdActorSetScript(ACTOR_BEAM_UPPER, VenusLighthouseAerieBeamCloseScript);
     fdActorRunScriptAndWait(ACTOR_BEAM_TOP,
                             VenusLighthouseAerieBeamCloseScript);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorSetSpriteColorById(ACTOR_BEAM_BOTTOM, SPRITE_COLOR_HIDDEN);
     fdScriptWait(20);
     fdActorRunScriptAndWait(ACTOR_BEAM_BOTTOM,
                             VenusLighthouseAerieBeamEndScript);
-    syCloseEvent(scVenusLighthouseAerieSpawnUpperOrbitParticles);
+    slCloseEvent(scVenusLighthouseAerieSpawnUpperOrbitParticles);
     fdActorJump(ACTOR_IVAN, 2, 20);
     // "The lighthouse...!"
     scVenusLighthouseAerieShowMessage(ACTOR_IVAN);
@@ -2892,10 +2892,10 @@ static void scVenusLighthouseAerieEruptBeacon(void)
     BeaconRiseStep  = 0;
     // DEAD: nothing reads BeaconRiseTimer; the ROM keeps its store.
     BeaconRiseTimer = 240;
-    sySetTickEvent(scVenusLighthouseAerieUpdateBeaconRise, EVENT_PASS_TICK);
+    slSetTickEvent(scVenusLighthouseAerieUpdateBeaconRise, EVENT_PASS_TICK);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (gmFlagGet(FLAG_VENUS_AERIE_PARTY_LIFTED) == 0);
     gmFlagSet(FLAG_SKIP_SCENE_CHANGE_SOUND);
     fdScriptWait(30);
@@ -2920,7 +2920,7 @@ static void scVenusLighthouseAerieRestorePartyOnBrokenAerie(void)
 
     fdActorReleaseById(ACTOR_SATUROS);
     fdActorReleaseById(ACTOR_MENARDI);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     // The beacon's well filled and the aerie split, as before the World Map.
     fdMapGridCopyMetatileAttributes(17, 10, 4, 2, 17, 8);
     fdMapGridCopyMetatilesTo(102, 4, 74, 4, 18, 23);
@@ -2933,8 +2933,8 @@ static void scVenusLighthouseAerieRestorePartyOnBrokenAerie(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorRestore();
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
-    sySoundPlay(SE_ITEM_BREAK);
+    slSynch(1);
+    slSoundPlay(SE_ITEM_BREAK);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_KNOCKED_DOWN);
     fdActorSetAnimation(ACTOR_GARET, ANIM_PARTY_KNOCKED_DOWN);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_PARTY_KNOCKED_DOWN);
@@ -2980,14 +2980,14 @@ static void scVenusLighthouseAerieRestorePartyOnBrokenAerie(void)
     fdActorGet(ACTOR_SHEBA)->sceneCount        = 0;
     fdActorGet(ACTOR_BEACON_ORB)->motionFlags |= ACTOR_FLOATS;
     fdActorSetSpriteColorById(ACTOR_BEACON_ORB, SPRITE_COLOR_GBR);
-    sySetTickEvent(scVenusLighthouseAerieSpawnSideOrbitParticles,
+    slSetTickEvent(scVenusLighthouseAerieSpawnSideOrbitParticles,
                    EVENT_PASS_TICK);
     FieldStateWork->transitionFrame = 1;
     fdScriptStartScreenTransition();
     fdPaletteFadeApplySource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(60);
+    slSynch(60);
 }
 
 // Shows Felix urging Sheba, hanging from the broken aerie's edge, to hold on.
@@ -2996,7 +2996,7 @@ static void scVenusLighthouseAerieTryToPreventFall(void)
     fdScriptSetMessageId(MsgVenusNoooo);
     // "Noooo! Sheba!"
     scVenusLighthouseAerieShowMessage(ACTOR_FELIX);
-    sySoundPlay(MUS_SHEBA_HANGS_ON);
+    slSoundPlay(MUS_SHEBA_HANGS_ON);
     fdMapGridSetShake(1, 1, 1);
     // The second speed replaces the first before the camera moves.
     fdCameraSetSpeed(4.8);
@@ -3050,7 +3050,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdActorSetAnimation(ACTOR_SHEBA, SHEBA_ANIMATION_SLIP);
     // "Good-bye, Felix, and thank you."
     fdScriptShowMessageThenWait(ACTOR_SHEBA, 0, 20);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorRunRepeatedMotion(ACTOR_SHEBA, 2);
     fdActorSetScript(ACTOR_SHEBA, VenusLighthouseAerieShebaFallScript);
     fdScriptWait(20);
@@ -3084,7 +3084,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdScriptWait(120);
     // "!!!"
     scVenusLighthouseAerieShowMessage(ACTOR_PARTY_LEADER);
-    sySoundPlay(MUS_FELIXS_RESOLVE);
+    slSoundPlay(MUS_FELIXS_RESOLVE);
     fdCameraSetSpeed(4);
     fdCameraMoveTo(342, 32, 212, 1);
     fdCameraWaitForMove();
@@ -3158,7 +3158,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     // "Isaac! Listen up! We've got to find Jenna!"
     fdScriptShowMessageThenWait(ACTOR_GARET, 0, 80);
     fdActorStop(ACTOR_PARTY_LEADER);
-    sySynch(1);
+    slSynch(1);
     // actor is still Felix, from his dive, so this sets Felix's scale and not
     // Isaac's. Isaac's heavy breathing leaves his scale whole between breaths,
     // so it shows only if the stop falls within a breath's six ticks.
@@ -3209,7 +3209,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(80);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHWEST, 20);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 40);
@@ -3231,10 +3231,10 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdScriptWait(60);
     // "Good point. This is going to make leaving very difficult..."
     scVenusLighthouseAerieShowMessage(ACTOR_MIA);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(6, 6, 1);
     fdScriptWait(40);
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     // The quake changes the aerie's pictures again, from more copies the map
     // keeps off the room, and throws the party 32 pixels north.
     fdMapGridCopyMetatilesTo(110, 105, 74, 4, 18, 23);
@@ -3264,7 +3264,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdActorGet(ACTOR_BEACON_ORB)->y.fixed = toFIXED(56);
     fdCameraMoveTo(338, 32, 180, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -3281,7 +3281,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdScriptWait(80);
     fdMapGridSetShake(6, 6, 1);
     fdScriptWait(40);
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     // The second quake closes the aerie up ("It's back to normal!"): its floor
     // and pictures are copied in whole, and the party and the statues come 16
     // pixels back toward the middle.
@@ -3314,7 +3314,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     scVenusLighthouseAerieStopActorMotion(actor);
     fdCameraMoveTo(322, 32, 180, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorSetAttachedEffect(ACTOR_GARET,
@@ -3329,7 +3329,7 @@ static void scVenusLighthouseAeriePlayShebasFall(void)
     fdActorJump(ACTOR_MIA, 6, 0);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(80);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(40);
     fdActorStop(ACTOR_PARTY_LEADER);
     fdActorStop(ACTOR_GARET);
@@ -3420,7 +3420,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
     switch (BeaconRiseStep)
     {
         case 0:
-            sySoundPlay(SE_SHIMMER);
+            slSoundPlay(SE_SHIMMER);
             fdMapGridSetShake(6, 6, 1);
             fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(31, 31, 24),
                                      PALETTES_BG);
@@ -3460,7 +3460,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
             else
             {
                 if ((TickCount & 7) == 0)
-                    sySoundPlay(SE_GLITTER);
+                    slSoundPlay(SE_GLITTER);
                 spawnParticles   = 1;
                 center->y.fixed += toFIXED(9) / 4;
             }
@@ -3476,7 +3476,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
             else
             {
                 if ((TickCount & 7) == 0)
-                    sySoundPlay(SE_GLITTER);
+                    slSoundPlay(SE_GLITTER);
                 spawnParticles   = 1;
                 center->y.fixed += toFIXED(9) / 4;
             }
@@ -3490,7 +3490,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
         case 33:
         case 34: spawnParticles = 1; break;
         case 36:
-            sySoundPlay(SE_FALLING_LIGHT);
+            slSoundPlay(SE_FALLING_LIGHT);
             fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
             fdPaletteFadeStartInterpolation(12);
             break;
@@ -3501,7 +3501,7 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
     }
     if (spawnParticles)
     {
-        randomHeight = toFIXED(syRandomBelow(80));
+        randomHeight = toFIXED(slRandomBelow(80));
         effect       = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
                                     center->y.fixed - randomHeight - toFIXED(8),
@@ -3514,14 +3514,14 @@ static void scVenusLighthouseAerieUpdateBeaconRise(void)
             effect->motionFlags = 0;
             // It starts at a random sixteenth of a turn: its update reads the
             // low 16 bits as the angle.
-            angle               = syRandomNext() & 0xffff000;
+            angle               = slRandomNext() & 0xffff000;
             effect->timer       = angle;
             effect->userValue   = 0;
-            effect->sceneCount  = syRandomBelow(8);
+            effect->sceneCount  = slRandomBelow(8);
             effect->update      = scVenusLighthouseAerieUpdateRisingOrbit;
             // The random width is overwritten at once: every sparkle takes the
             // orb's own.
-            effect->speedLimit  = sySin(syRandomBelow(TRIG_TURN - 1) >> 4) * 24;
+            effect->speedLimit  = slSin(slRandomBelow(TRIG_TURN - 1) >> 4) * 24;
             effect->speedLimit  = FIXEDtoINT(center->speedLimit);
             sprite->flags       = 0;
             sprite->image.priority = 1;
@@ -3585,7 +3585,7 @@ static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
 
     center = fdActorGet(ACTOR_BEACON_ORB);
     grid   = MapGridState[0];
-    drift  = toFIXED(syRandomBelow(48));
+    drift  = toFIXED(slRandomBelow(48));
     if ((Sint16)(FIXEDtoINT(grid->view[1])) <= 129)
     {
         if (TickCount & 1)
@@ -3625,12 +3625,12 @@ static void scVenusLighthouseAerieSpawnSideOrbitParticles(void)
     // It starts at a random sixteenth of a turn: the timer is the same halfword
     // as the effect's spin, which its update reads as the angle, so only the
     // mask's low 0xf000 is kept.
-    angle                  = syRandomNext() & 0xffff000;
+    angle                  = slRandomNext() & 0xffff000;
     effect->timer          = angle;
     effect->userValue      = phase;
     effect->watchedActor   = (ACTOR_OR_EFFECT *)center;
     effect->update         = scVenusLighthouseAerieUpdateOrbitingEffect;
-    effect->speedLimit     = FIXEDtoINT(sySin((drift & 0xfffff) >> 4) * 24);
+    effect->speedLimit     = FIXEDtoINT(slSin((drift & 0xfffff) >> 4) * 24);
     sprite->flags          = 0;
     sprite->image.priority = center->sprite->image.priority;
 }
@@ -3644,8 +3644,8 @@ static void scVenusLighthouseAerieUpdateOrbitingEffect(ACTOR *actor)
 
     anchor          = (ACTOR *)actor->watchedActor;
     spin            = effect->spin;
-    effect->x       = anchor->x.fixed + syCos(spin) * (actor->speedLimit + 28);
-    effect->z       = sySin(spin) * 16 + toFIXED(164);
+    effect->x       = anchor->x.fixed + slCos(spin) * (actor->speedLimit + 28);
+    effect->z       = slSin(spin) * 16 + toFIXED(164);
     actor->targetX  = effect->x;
     actor->targetZ  = effect->z;
     effect->spin   -= TRIG_TURN / 128;

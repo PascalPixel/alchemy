@@ -178,7 +178,7 @@ static void scColossoTakePlaceForMatch(void)
     friendId++;
     if (friendId > MIA)
     {
-        syImportScriptSetExitRequest(COLOSSO_SOLO_TO_RACE);
+        slImportScriptSetExitRequest(COLOSSO_SOLO_TO_RACE);
         gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
     }
     else
@@ -234,7 +234,7 @@ void scColossoAskDoneCheering(Sint32 guideId)
         friendId++;
         if (friendId > MIA)
         {
-            syImportScriptSetExitRequest(COLOSSO_SOLO_TO_RACE);
+            slImportScriptSetExitRequest(COLOSSO_SOLO_TO_RACE);
             gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
         }
         else
@@ -283,7 +283,7 @@ static void scColossoAskDoneLookingAround(Sint32 actorId)
             fdActorWalkToAndWaitById(ACTOR_PARTY_LEADER, x, z + 32);
             fdScriptFinishScreenTransition();
             fdScriptWaitTransitionTicks();
-            syImportScriptSetExitRequest(COLOSSO_SOLO_TO_COLOSSEUM);
+            slImportScriptSetExitRequest(COLOSSO_SOLO_TO_COLOSSEUM);
         }
     }
     else
@@ -439,7 +439,7 @@ void scColossoOfferCheeringSpot(Sint32 reply, Sint32 guide, Sint32 stage)
     if (reply == COLOSSO_GUIDE_CHEER)
     {
         answer = 0;
-        sySynch(6);
+        slSynch(6);
     }
     else
     {

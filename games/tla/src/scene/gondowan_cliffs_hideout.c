@@ -45,7 +45,7 @@ const Uint32 *scGetExits(void)
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+    if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
         return GondowanCliffsHideoutPlacementsAfterBriggsCaught;
     return GondowanCliffsHideoutPlacements;
 }
@@ -59,7 +59,7 @@ const CUE *scGetCues(void)
 // another, once.
 void scGondowanCliffsHideoutWarriorsAreFound(void)
 {
-    if (!syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+    if (!slGameFlagGet(FLAG_BRIGGS_CAUGHT))
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -96,7 +96,7 @@ void scGondowanCliffsHideoutWarriorsAreFound(void)
         fdScriptShowMessageAndWait(ACTOR_WARRIOR_AWAITING_FRIENDS, 0);
         fdScriptEnd();
     }
-    syGameFlagSet(FLAG_KIBOMBO_WARRIORS_FOUND);
+    slGameFlagSet(FLAG_KIBOMBO_WARRIORS_FOUND);
 }
 
 // Entering the hideout: the fire and its marker cast no shadow.

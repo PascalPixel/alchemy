@@ -134,7 +134,7 @@ void dbPsynergyTest2ScatterRocks(Sint32 id)
     dbPsynergyTest2StartRocks();
     dbPsynergyTest2SpawnRocks(
         actor->x.fixed, actor->y.fixed, actor->z.fixed, 20);
-    sySynch(20);
+    slSynch(20);
     dbPsynergyTest2EndRocks();
 }
 
@@ -279,19 +279,19 @@ void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
         i = count;
         do
         {
-            angle         = syRandom();
+            angle         = slRandom();
             rock          = &state->rocks[state->next];
             rock->variant = 0;
             rock->x       = x;
             rock->y       = y;
             rock->z       = z;
             scFieldVectorAddPolarOffsetFX(
-                (syRandom() << 3) + toFIXED(8), angle, &rock->x);
+                (slRandom() << 3) + toFIXED(8), angle, &rock->x);
             rock->velocityX = 0;
             rock->velocityY = toFIXED(5);
             rock->velocityZ = 0;
             scFieldVectorAddPolarOffsetFX(
-                (syRandom() << 1) + toFIXED(2), angle, &rock->velocityX);
+                (slRandom() << 1) + toFIXED(2), angle, &rock->velocityX);
             state->next++;
             state->next &= ROCK_COUNT - 1;
             i--;
@@ -304,15 +304,15 @@ void dbPsynergyTest2SpawnRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
 void dbPsynergyTest2StartRocks(void)
 {
     ROCK_PARTICLE_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_PARTICLE_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_PARTICLE_STATE));
     Sint32      entry;
     Sint32      tile;
     Sint32      i;
     PARTICLE   *rock;
     EFFECT_SPR *sprite;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
-    entry           = syVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
+    entry           = slVRAMCacheFindFreeEntry();
     tile            = mnVRAMLoad(entry, ROCK_SHEET_BYTES, state);
     state->tileBase = tile;
     state->resource = entry;
@@ -338,8 +338,8 @@ void dbPsynergyTest2EndRocks(void)
     ROCK_PARTICLE_STATE *state = RamHeapSlots->menuState;
 
     scFieldCloseEvent(dbPsynergyTest2UpdateRocks);
-    syVRAMCacheFreeEntry(state->resource);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(state->resource);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // Unused: the Psynergy test's dbPsynergyTestDigMetatiles again.
@@ -373,7 +373,7 @@ dbPsynergyTest2GrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
     {
         while (actor->scaleX < toFIXED(1))
         {
-            sySynch(1);
+            slSynch(1);
             scale          = actor->scaleX;
             scale         += toFIXED(0.02);
             actor->scaleX  = scale;
@@ -397,7 +397,7 @@ dbPsynergyTest2DropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
         actor->y.fixed     = toFIXED(32);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->gravity     = toFIXED(0.09);
-        sySynch(50);
+        slSynch(50);
     }
 }
 
@@ -431,7 +431,7 @@ UNUSED void dbPsynergyTest2RaiseStatue(
             actor->scaleY    = toFIXED(2) / 5;
             while (actor->scaleX < toFIXED(1))
             {
-                sySynch(1);
+                slSynch(1);
                 scale          = actor->scaleX + toFIXED(0.02);
                 actor->facing += FACING_STEP;
                 actor->scaleX  = scale;

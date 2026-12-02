@@ -116,7 +116,7 @@ void dbShopTestBrowseMessageRange(Sint32 msg, Sint32 count)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 ticks++;
                 if (ticks > 59)
                     break;
@@ -130,7 +130,7 @@ void dbShopTestBrowseMessageRange(Sint32 msg, Sint32 count)
             PerWork.data   = KEY_A;
             PerWork.push   = KEY_A;
             PerWork.repeat = KEY_A;
-            sySynch(1);
+            slSynch(1);
         }
         ticks = 0;
         if (PerWork.data & KEY_B)
@@ -139,7 +139,7 @@ void dbShopTestBrowseMessageRange(Sint32 msg, Sint32 count)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 ticks++;
                 if (ticks > 9)
                     break;
@@ -831,7 +831,7 @@ void dbShopTestGiveDjinni(Sint32 owner,
                           Sint32 djinn,
                           Sint32 activate)
 {
-    syGameFlagSet(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinn));
+    slGameFlagSet(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinn));
     gmDjinnGive(owner, element, djinn);
     if (activate == 1)
         gmDjinnSet(owner, element, djinn);
@@ -971,23 +971,23 @@ void dbShopTestRunLevelEditor(void)
             redraw = 0;
             mnTextDrawNumberInWindow(unit->level, 0, window, 72, 48);
         }
-        sySynch(1);
+        slSynch(1);
         if ((PerWork.push & KEY_START) || (PerWork.push & KEY_SELECT))
         {
             dbShopTestRaisePartyLevels(5);
-            sySoundPlay(MUS_SUPER_LUCKY);
+            slSoundPlay(MUS_SUPER_LUCKY);
             redraw = 1;
         }
         if (PerWork.push & KEY_A)
         {
             dbShopTestRaisePartyLevels(1);
-            sySoundPlay(MUS_LUCKY);
+            slSoundPlay(MUS_LUCKY);
             redraw = 1;
         }
         if (PerWork.push & KEY_B)
             break;
     }
-    sySoundPlay(SE_MENU_CANCEL);
+    slSoundPlay(SE_MENU_CANCEL);
     mnWindowClose(window, 2);
 }
 
@@ -1013,17 +1013,17 @@ void dbShopTestSelectItem(void)
     redraw     = 1;
     window     = mnWindowCreate(0, 0, 30, 7, WINDOW_FLAG_INSTANT);
     details    = mnWindowCreate(0, 8, 13, 10, WINDOW_FLAG_INSTANT);
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
         REG_DMA3);
-    sySoundPlay(SE_MENU_CONFIRM);
-    sySynch(1);
+    slSoundPlay(SE_MENU_CONFIRM);
+    slSynch(1);
     while (1)
     {
         if (redraw)
@@ -1047,19 +1047,19 @@ void dbShopTestSelectItem(void)
                 mnTextDrawStringInWindow(ShopTestItemFull, window, 0, 32);
             }
         }
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_A)
         {
             if (gmPartyInventoryAdd(item) == -1)
             {
-                sySoundPlay(SE_MENU_CANCEL);
+                slSoundPlay(SE_MENU_CANCEL);
                 break;
             }
-            sySoundPlay(SE_NOTE_HIGH);
+            slSoundPlay(SE_NOTE_HIGH);
         }
         if (PerWork.push & KEY_B)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             break;
         }
         if (PerWork.repeat & KEY_DOWN)
@@ -1067,42 +1067,42 @@ void dbShopTestSelectItem(void)
             step = 1;
             item++;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_UP)
         {
             step = -1;
             item--;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_RIGHT)
         {
             step    = 1;
             item   += DEBUG_BROWSER_ROW_STEP;
             redraw  = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_LEFT)
         {
             step    = -1;
             item   -= DEBUG_BROWSER_ROW_STEP;
             redraw  = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_R)
         {
             step    = 1;
             item   += DEBUG_BROWSER_PAGE_STEP;
             redraw  = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_L)
         {
             step    = -1;
             item   -= DEBUG_BROWSER_PAGE_STEP;
             redraw  = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (step == -1)
         {
@@ -1166,7 +1166,7 @@ UNUSED void dbShopTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
     {
         while (actor->scaleX < toFIXED(1))
         {
-            sySynch(1);
+            slSynch(1);
             scale          = actor->scaleX;
             scale         += toFIXED(0.02);
             actor->scaleX  = scale;
@@ -1189,7 +1189,7 @@ UNUSED void dbShopTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
         actor->y.fixed     = toFIXED(32);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->gravity     = toFIXED(0.09);
-        sySynch(50);
+        slSynch(50);
     }
 }
 
@@ -1212,7 +1212,7 @@ UNUSED void dbShopTestRaiseStatue(
     }
     if (stage == SCOOP_STAGE_DUG_UP)
     {
-        actor = ((ACTOR *)syImportActorCreate(
+        actor = ((ACTOR *)slImportActorCreate(
             SPRITE_WINGED_STATUE, toFIXED(x), 0, toFIXED(z)));
         if (actor != NULL)
         {
@@ -1224,7 +1224,7 @@ UNUSED void dbShopTestRaiseStatue(
             actor->scaleY    = toFIXED(2) / 5;
             while (actor->scaleX < toFIXED(1))
             {
-                sySynch(1);
+                slSynch(1);
                 scale          = actor->scaleX + toFIXED(0.02);
                 actor->facing += FACING_STEP;
                 actor->scaleX  = scale;

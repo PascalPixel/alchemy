@@ -258,7 +258,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
         }
     }
     if (EventsRunning == 0)
-        sySynch(1);
+        slSynch(1);
 
     for (unitIndex = 0;
          unitIndex < UNIT_MAX
@@ -299,11 +299,11 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
             spriteId                  = battleObject->resource;
             object->recordStorageKind = ACTOR_SPRITE_GROUP;
             object->records           = records;
-            syWordsClearEntry(records, ACTOR_SPRITE_GROUP_SIZE * sizeof(SPR *));
+            slWordsClearEntry(records, ACTOR_SPRITE_GROUP_SIZE * sizeof(SPR *));
             record = (SPR *)fdSpriteCreateStub(spriteId);
             if (record != 0)
             {
-                record->scale = syMulFX(record->scale, battleObject->scale);
+                record->scale = slMulFX(record->scale, battleObject->scale);
                 footprint =
                     fdResourceGetMetadataRecordStubStub(spriteId)->footprint;
                 object->height = footprint >> 1;
@@ -314,7 +314,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
             record = (SPR *)fdSpriteCreateStub(spriteId + SPRITE_SECOND_PART);
             if (record != 0)
             {
-                record->scale = syMulFX(record->scale, battleObject->scale);
+                record->scale = slMulFX(record->scale, battleObject->scale);
                 *records      = record;
             }
             record->flags = 0;
@@ -326,7 +326,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds,
             {
                 object->recordStorageKind = ACTOR_SPRITE_ONE;
                 object->records           = record;
-                record->scale    = syMulFX(record->scale, battleObject->scale);
+                record->scale    = slMulFX(record->scale, battleObject->scale);
                 entry            = record->entries[0];
                 entry->colorMode = battleObject->palette;
                 entry->priority  = LAYER_ORDER_BODY;
@@ -654,15 +654,15 @@ UNREAD_RESULT btCameraApplyTransform(void)
 {
     BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
-    syInitMatrix();
-    if (syGameFlagGet(FLAG_CHOOSING_COMMANDS) != 0)
+    slInitMatrix();
+    if (slGameFlagGet(FLAG_CHOOSING_COMMANDS) != 0)
     {
-        syMultiMatrix(BattleCameraCommandMatrix);
-        syLookAt(camera->eye, camera->focus);
+        slMultiMatrix(BattleCameraCommandMatrix);
+        slLookAt(camera->eye, camera->focus);
     }
     else
     {
-        syLookAtLoad(camera->eye, camera->focus);
+        slLookAtLoad(camera->eye, camera->focus);
     }
 }
 
@@ -682,9 +682,9 @@ Sint32 btMotionProjectPos(Sint32 id, Sint32 *projected)
         out    = projected;
         pos[1] = object->y;
         pos[2] = object->z;
-        scaled = syConvert3Dto2D(pos, out);
+        scaled = slConvert3Dto2D(pos, out);
     }
-    (void)syMulFX(scaled, record->scale);
+    (void)slMulFX(scaled, record->scale);
     return 0;
 }
 
@@ -726,13 +726,13 @@ void btCameraSetDefaultView(void)
     camera->followPos = 0;
     camera->followEye = 0;
 
-    syInitMatrix();
-    syMatrixTranslateVector(&camera->focus[0]);
-    syRotY(camera->yaw);
-    syRotX(camera->pitch);
+    slInitMatrix();
+    slMatrixTranslateVector(&camera->focus[0]);
+    slRotY(camera->yaw);
+    slRotX(camera->pitch);
 
     SET_VECTOR(eyeOffset, 0, 0, camera->distance);
-    syCalcPoint(eyeOffset, (Sint32 *)camera);
+    slCalcPoint(eyeOffset, (Sint32 *)camera);
 }
 
 // Returns a unit's battle object, through its place in BATTLE_STATE.placement,

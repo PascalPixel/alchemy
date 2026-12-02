@@ -15,9 +15,9 @@ void btEffectCallNoOperation(Sint32 count)
 // state and canvas, runs it and frees them again.
 void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
 {
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
 
     if (args->kind == SUMMON_EFFECT_NONE)
     {
@@ -42,9 +42,9 @@ void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
         }
     }
 
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
 // Runs an ordinary battle effect from BattleEffectHandlers, with the sprite
@@ -54,9 +54,9 @@ void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
     Sint32               kind;
     BATTLE_EFFECT_STATE *state;
 
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
 
     state       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
     state->args = args;
@@ -66,9 +66,9 @@ void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
     else
         BattleEffectHandlers[kind - 1](args);
 
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
 // The first screen line of window 0's ragged edge.
@@ -108,7 +108,7 @@ void btEffectBuildWindowEdgeTable(void)
         volatile Uint16 *channel = REG_DMA0;
 
         btDMAStop(channel);
-        syDMAXCopy(WINDOW_EDGE_LINES,
+        slDMAXCopy(WINDOW_EDGE_LINES,
                    &REG_WIN0H,
                    DMA_HBLANK_HALFWORD_PER_LINE,
                    (volatile Uint32 *)channel);
@@ -161,7 +161,7 @@ void btEffectSetupBlendedDisplay(void)
         BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKENED_LEVEL);
     DMA_FILL32_CELL(fill, 0, canvas, CANVAS_BYTES);
     DMA_FILL32_CELL(fill, 0, BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    sySynch(1);
+    slSynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
                | BLDCNT_TGT2_ALL;

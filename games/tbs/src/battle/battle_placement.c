@@ -185,7 +185,7 @@ void btObjectMake(BATTLE_OBJECT *battleObject,
 
     // Face the centre of the battlefield; enemies are drawn at 1.3 times their
     // size.
-    facingAngle           = syAtan(y / 8, x) + DEGtoANG(180);
+    facingAngle           = slAtan(y / 8, x) + DEGtoANG(180);
     actor->facing         = facingAngle;
     actor->collisionFlags = ACTOR_SOLID | ACTOR_PUSHABLE;
     actor->motionFlags    = ACTOR_FALLS;

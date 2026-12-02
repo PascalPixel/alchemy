@@ -591,7 +591,7 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
         // Kraden opens his door and goes in to prepare; the screen closes and
         // the party follows him through
         // VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_MYTHRIL_BAG.
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridAnimateMetatiles(ValeKradensCottageDoorOpens, 43, 8);
         fdActorSetSpeed(ACTOR_KRADEN, 1);
         fdActorWalkToAndWait(ACTOR_KRADEN, 232, 218);
@@ -604,7 +604,7 @@ static void scValeKradensCottageKradenPlansSanctumVisit(void)
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             VALE_KRADENS_COTTAGE_TO_COTTAGE_ROOMS_B_MYTHRIL_BAG);
         fdScriptEnd();
     }
@@ -682,11 +682,11 @@ static void scValeKradensCottageEnterCottage(void)
 {
     if (gmFlagGet(FLAG_VALE_KRADENS_DOOR_OPEN) == 0)
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridPlayMapEdit(ValeKradensCottageDoorOpens, 43, 8);
     }
     fdActorWalkTo(ACTOR_PARTY_LEADER, 229, 217);
-    syImportScriptSetExitRequest(VALE_KRADENS_COTTAGE_COTTAGE_ROOMS_B_NORTH);
+    slImportScriptSetExitRequest(VALE_KRADENS_COTTAGE_COTTAGE_ROOMS_B_NORTH);
 }
 
 // In Vale on the way to Kraden's cottage, Isaac, Garet and Jenna walk past two
@@ -702,7 +702,7 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     }
 
     fdScriptStart();
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     gmFlagSet(FLAG_MET_SATUROS_AND_MENARDI);
 
     // Saturos is overheard: the villagers know little of Sol Sanctum.
@@ -741,7 +741,7 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdCameraMoveTo(215, CAMERA_KEEP, 345, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
+    slSoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
 
     // Saturos and Menardi talk of the elders and of using Kraden, stubborn and
     // cunning as he is.
@@ -927,7 +927,7 @@ static void scValeKradensCottageMeetSaturosAndMenardi(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST + 1, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_GARET, ANIM_NOD);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
 
     scValeKradensCottageWalkTowardLeader(ACTOR_GARET);
     fdActorWaitForMoveById(ACTOR_GARET);

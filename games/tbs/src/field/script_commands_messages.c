@@ -64,7 +64,7 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         {
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
             {
-                syConvert3Dto2D(&actor->x.fixed, pos);
+                slConvert3Dto2D(&actor->x.fixed, pos);
                 x      = pos[0] >> 3;
                 y      = pos[1] >> 3;
                 found  = 1;
@@ -86,7 +86,7 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
             actor  = fdActorLookup(MainRoutineStateWork.leaderActorId);
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
             {
-                syConvert3Dto2D(&actor->x.fixed, pos);
+                slConvert3Dto2D(&actor->x.fixed, pos);
                 x     = pos[0] >> 3;
                 y     = pos[1] >> 3;
                 found = 1;
@@ -232,7 +232,7 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
         // out.
         if (windowState->mindRead != 0)
         {
-            sySynch(8);
+            slSynch(8);
             if (extraRows != 0)
                 window = mnMessageOpenWindowStub(msg,
                                                  left,
@@ -270,7 +270,7 @@ WINDOW *fdMessageShowAtActor(Sint32 speaker, Sint32 unusedFlags)
             portrait = (Sint32)mnPortraitOpenWindowStub(
                 sprite, 0, column, portraitTop);
         while (!mnMessageAllTypedStub())
-            sySynch(1);
+            slSynch(1);
     }
     state->msgWindow  = (Sint32)window;
     state->sideWindow = portrait;
@@ -290,7 +290,7 @@ void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
     Uint32       ticks;
 
     ticks = 0;
-    sySynch(1);
+    slSynch(1);
     // A party member the scene does not place has its portrait under its
     // character id, as fdMessageShowAtActor opened it.
     sprite = fdActorGetSpriteById(actorId);
@@ -309,7 +309,7 @@ void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
     {
         while (mnWindowIsClosedStub(window) == 0)
         {
-            sySynch(1);
+            slSynch(1);
             ticks++;
             // After 600 ticks, or at once with Select, L, R and A held, the
             // windows whose text is typed out close.
@@ -322,7 +322,7 @@ void fdScriptShowMessageAndWait(Sint32 actorId, Sint32 flags)
         }
     }
 
-    sySynch(1);
+    slSynch(1);
 }
 
 // Shows the message, then waits the given number of ticks.
@@ -416,7 +416,7 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
         {
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
                 positionFound =
-                    syConvert3Dto2D((const Uint8 *)actor + offsetof(ACTOR, x),
+                    slConvert3Dto2D((const Uint8 *)actor + offsetof(ACTOR, x),
                                     pos)
                     != 0;
             else
@@ -452,7 +452,7 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
                 state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
             state->msgWindow = window;
             while (mnWindowIsClosedStub((WINDOW *)window) == 0)
-                sySynch(1);
+                slSynch(1);
         }
     }
     state->msg++;
@@ -498,7 +498,7 @@ void fdScriptShowMessageAtPos(Sint32 unusedA,
     window = (Sint32)mnMessageOpenWindowStub(
         state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
     while (mnWindowIsClosedStub((WINDOW *)window) == 0)
-        sySynch(1);
+        slSynch(1);
     state->msg++;
 }
 
@@ -547,24 +547,24 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     mnPortraitOpenWindowStub(secondSprite, 0, secondPortraitX, secondPortraitY);
 
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch(1);
+    slSynch(1);
     while ((PerPush & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch(1);
+    slSynch(1);
     mnPortraitCloseWindowStub(firstSprite);
     mnPortraitCloseWindowStub(secondSprite);
     mnMessageCloseFinishedWindowsStub();
-    sySynch(1);
+    slSynch(1);
 
     while (mnWindowIsClosedStub((WINDOW *)firstWindow) == 0)
-        sySynch(1);
+        slSynch(1);
     while (mnWindowIsClosedStub((WINDOW *)secondWindow) == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch(1);
+    slSynch(1);
 }
 
 // Sets the voice of the messages that follow to that of actorId's sprite, at

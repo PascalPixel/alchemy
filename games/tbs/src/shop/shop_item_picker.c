@@ -44,16 +44,16 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
             mnShopDrawMemberItems(shop->itemWindow, unitId);
         }
 
-        sySynch(1);
+        slSynch(1);
         if ((PerPush & KEY_A) != 0)
         {
             if (gmInventoryCountStub(unitId) == 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 continue;
             }
 
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             itemSlot = mnItemPickerSelectItem(unitId);
             if (itemSlot == -1)
             {
@@ -70,7 +70,7 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
 
         if ((PerPush & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             *selectedUnit = -1;
             *selectedSlot = -1;
             result        = -1;
@@ -79,13 +79,13 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
 
         if ((PerRepeat & KEY_LEFT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             memberIndex--;
             redraw = TRUE;
         }
         if ((PerRepeat & KEY_RIGHT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             memberIndex++;
             redraw = TRUE;
         }
@@ -94,7 +94,7 @@ Sint32 mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot)
     mnReleasePartyFiguresStub();
     mnWindowCloseStub(partyWindow, 2);
     mnWindowCloseStub(shop->itemWindow, 2);
-    sySynch(1);
+    slSynch(1);
     mnShopReleaseState();
     return result;
 }
@@ -160,14 +160,14 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
             mnShopDrawMessage(descriptionWindow, itemId + MsgItemPlainName);
         }
 
-        sySynch(1);
+        slSynch(1);
 
         if ((PerPush & KEY_A) != 0)
         {
             discardStatus = gmInventoryCheckDiscardStub(unitId, slot);
             if (discardStatus == INVENTORY_DISCARD_ALLOWED)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 selectionResult = slot;
                 break;
             }
@@ -186,30 +186,30 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
                 mnMessageOpenWindowStub(
                     MsgCannotRemoveIt, 8, 1, MESSAGE_WINDOW_UNREAD);
             }
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             while (mnMessageAllTypedStub() == 0)
-                sySynch(1);
+                slSynch(1);
             mnMessageCloseFinishedWindowsStub();
             continue;
         }
 
         if ((PerPush & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             selectionResult = -1;
             break;
         }
 
         if ((PerRepeat & KEY_LEFT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             slot--;
             slot   = (slot + inventoryCount) % inventoryCount;
             redraw = TRUE;
         }
         if ((PerRepeat & KEY_RIGHT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             slot++;
             slot   = (slot + inventoryCount) % inventoryCount;
             redraw = TRUE;
@@ -221,7 +221,7 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
                 slot += INVENTORY_SLOTS;
             while (slot >= inventoryCount)
                 slot -= SHOP_INVENTORY_COLUMNS;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             redraw = TRUE;
         }
         if ((PerRepeat & KEY_DOWN) != 0)
@@ -231,14 +231,14 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
                 slot -= INVENTORY_SLOTS;
             while (slot < 0)
                 slot += SHOP_INVENTORY_COLUMNS;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             redraw = TRUE;
         }
     }
 
     mnWindowCloseStub(descriptionWindow, 2);
     mnWindowCloseStub(priceWindow, 2);
-    sySynch(1);
+    slSynch(1);
     return selectionResult;
 }
 

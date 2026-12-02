@@ -52,7 +52,7 @@ typedef struct SOL_SANCTUM_LIGHT_LIST
 // of its drift speed on each axis it drifts on.
 static void scSolSanctumUpdateFloatingLights(void)
 {
-    SOL_SANCTUM_LIGHT_LIST *list = syHeapSlotAllocateEWRAM(
+    SOL_SANCTUM_LIGHT_LIST *list = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_SOL_SANCTUM_LIGHTS, sizeof(SOL_SANCTUM_LIGHT_LIST));
     SOL_SANCTUM_LIGHT_ENTRY *entry = list->entries;
     Uint32                   i;
@@ -114,9 +114,9 @@ static void scSolSanctumUpdateFloatingLights(void)
                 actor->scaleX = scale;
                 actor->scaleY = scale;
             }
-            rx = syRandomBelow(SolSanctumLightDrift[i][0]);
-            ry = syRandomBelow(SolSanctumLightDrift[i][1]);
-            rz = syRandomBelow(SolSanctumLightDrift[i][2]);
+            rx = slRandomBelow(SolSanctumLightDrift[i][0]);
+            ry = slRandomBelow(SolSanctumLightDrift[i][1]);
+            rz = slRandomBelow(SolSanctumLightDrift[i][2]);
             rx = rx != 0 ? INTtoFIXED(rx) / 1000 : 0;
             ry = ry != 0 ? INTtoFIXED(ry) / 1000 : 0;
             rz = rz != 0 ? INTtoFIXED(rz) / 1000 : 0;
@@ -138,10 +138,10 @@ static void scSolSanctumUpdateFloatingLights(void)
                 speedZ -= rz;
             else
                 speedZ = 0;
-            dx = sySin(speedX * SolSanctumLightSwing[i][0]) * 2;
-            dy = sySin(speedY * SolSanctumLightSwing[i][1]) * 2;
+            dx = slSin(speedX * SolSanctumLightSwing[i][0]) * 2;
+            dy = slSin(speedY * SolSanctumLightSwing[i][1]) * 2;
             {
-                FIXED dz = syCos(speedZ * SolSanctumLightSwing[i][2]) * 2;
+                FIXED dz = slCos(speedZ * SolSanctumLightSwing[i][2]) * 2;
 
                 if (hold != 0)
                 {
@@ -202,7 +202,7 @@ void scSolSanctumStartFloatingLights(Sint32 first, Uint32 count)
     Uint32                   i;
     Sint32                   cleared;
 
-    list  = syHeapSlotAllocateEWRAM(HEAP_SLOT_SOL_SANCTUM_LIGHTS,
+    list  = slHeapSlotAllocateEWRAM(HEAP_SLOT_SOL_SANCTUM_LIGHTS,
                                    sizeof(SOL_SANCTUM_LIGHT_LIST));
     entry = list->entries;
     DMA_FILL32(0, list, sizeof(SOL_SANCTUM_LIGHT_LIST));
@@ -232,5 +232,5 @@ void scSolSanctumStartFloatingLights(Sint32 first, Uint32 count)
         } while (i != count);
     }
     list->count = count;
-    sySetTickEvent(scSolSanctumUpdateFloatingLights, EVENT_PASS_TICK);
+    slSetTickEvent(scSolSanctumUpdateFloatingLights, EVENT_PASS_TICK);
 }

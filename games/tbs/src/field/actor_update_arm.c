@@ -14,10 +14,10 @@
 
 // Calls a resident IWRAM function at its absolute address, which this code
 // still reaches when it runs from its copy in RAM.
-#define IWRAM_ENTRY(type, offset) ((type)(syIWRAMIRQMain + (offset)))
-#define syIWRAMSquart             IWRAM_ENTRY(Sint32 (*)(Sint32 value), sySquartOffset)
-#define syIWRAMDivFX                                                           \
-    IWRAM_ENTRY(Sint32 (*)(Sint32 divisor, Sint32 value), syDivFXOffset)
+#define IWRAM_ENTRY(type, offset) ((type)(slIWRAMIRQMain + (offset)))
+#define slIWRAMSquart             IWRAM_ENTRY(Sint32 (*)(Sint32 value), slSquartOffset)
+#define slIWRAMDivFX                                                           \
+    IWRAM_ENTRY(Sint32 (*)(Sint32 divisor, Sint32 value), slDivFXOffset)
 
 // stub copied to RAM together with this code (actor_update_far.s).
 ANGLE  fdTrigAtanStubArm(FIXED z, FIXED x);
@@ -107,13 +107,13 @@ void   fdActorUpdateAll(void)
                 deltaX = (actor->targetX - x) / toFIXED(1);
                 deltaZ = (actor->targetZ - z) / toFIXED(1);
                 distance =
-                    toFIXED(syIWRAMSquart(deltaX * deltaX + deltaZ * deltaZ));
+                    toFIXED(slIWRAMSquart(deltaX * deltaX + deltaZ * deltaZ));
                 if (distance <= toFIXED(256) - 1)
                 {
                     deltaX   = actor->targetX - x;
                     deltaZ   = actor->targetZ - z;
-                    distance = syIWRAMSquart(syMulFXArm(deltaX, deltaX)
-                                             + syMulFXArm(deltaZ, deltaZ))
+                    distance = slIWRAMSquart(slMulFXArm(deltaX, deltaX)
+                                             + slMulFXArm(deltaZ, deltaZ))
                             << 8;
                 }
                 if (distance == 0)
@@ -124,24 +124,24 @@ void   fdActorUpdateAll(void)
                 else
                 {
                     // speedRatio is acceleration / distance in 16.16.
-                    speedRatio = syIWRAMDivFX(distance, actor->acceleration);
+                    speedRatio = slIWRAMDivFX(distance, actor->acceleration);
                     velocityX =
-                        actor->velocityX + syMulFXArm(deltaX, speedRatio);
+                        actor->velocityX + slMulFXArm(deltaX, speedRatio);
                     actor->velocityX = velocityX;
                     // Limit the combined horizontal velocity after accelerating
                     // both axes.
                     velocityZ =
-                        actor->velocityZ + syMulFXArm(deltaZ, speedRatio);
+                        actor->velocityZ + slMulFXArm(deltaZ, speedRatio);
                     actor->velocityZ = velocityZ;
-                    distance = syIWRAMSquart(syMulFXArm(velocityX, velocityX)
-                                             + syMulFXArm(velocityZ, velocityZ))
+                    distance = slIWRAMSquart(slMulFXArm(velocityX, velocityX)
+                                             + slMulFXArm(velocityZ, velocityZ))
                             << 8;
                     if (distance > actor->speedLimit)
                     {
                         // Too fast: scale the velocity back to the speed limit.
-                        speedRatio = syIWRAMDivFX(distance, actor->speedLimit);
-                        actor->velocityX = syMulFXArm(velocityX, speedRatio);
-                        actor->velocityZ = syMulFXArm(velocityZ, speedRatio);
+                        speedRatio = slIWRAMDivFX(distance, actor->speedLimit);
+                        actor->velocityX = slMulFXArm(velocityX, speedRatio);
+                        actor->velocityZ = slMulFXArm(velocityZ, speedRatio);
                     }
                 }
             }
@@ -150,8 +150,8 @@ void   fdActorUpdateAll(void)
                 // No target: brake by the acceleration until the actor stops.
                 deltaX   = actor->velocityX;
                 deltaZ   = actor->velocityZ;
-                distance = fdMathSqrtStubArm(syMulFXArm(deltaX, deltaX)
-                                             + syMulFXArm(deltaZ, deltaZ))
+                distance = fdMathSqrtStubArm(slMulFXArm(deltaX, deltaX)
+                                             + slMulFXArm(deltaZ, deltaZ))
                         << 8;
                 if (distance != 0)
                 {
@@ -164,8 +164,8 @@ void   fdActorUpdateAll(void)
                     {
                         speedRatio = fdFixedDivStubArm(
                             distance, distance - actor->acceleration);
-                        actor->velocityX = syMulFXArm(deltaX, speedRatio);
-                        actor->velocityZ = syMulFXArm(deltaZ, speedRatio);
+                        actor->velocityX = slMulFXArm(deltaX, speedRatio);
+                        actor->velocityZ = slMulFXArm(deltaZ, speedRatio);
                     }
                 }
                 else
@@ -186,7 +186,7 @@ void   fdActorUpdateAll(void)
                 {
                     y = groundY;
                     actor->velocityY =
-                        -syMulFXArm(actor->velocityY, actor->vertical.bounce);
+                        -slMulFXArm(actor->velocityY, actor->vertical.bounce);
                     if ((actor->velocityY < 0 ? -actor->velocityY
                                               : actor->velocityY)
                         <= actor->gravity)

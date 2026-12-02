@@ -15,7 +15,7 @@ typedef struct MODEL_VERTEX
     Sint8 unused; // no code names it
 } MODEL_VERTEX;
 
-// One projected vertex, as syConvert3Dto2D leaves it.
+// One projected vertex, as slConvert3Dto2D leaves it.
 typedef struct PROJECTED_VERTEX
 {
     Sint16 x;      // screen pixels
@@ -59,7 +59,7 @@ typedef struct RENDER_MODEL
 // copied into IWRAM for a run of its kind, and its texture with it where there
 // is room.
 void btRenderDrawModelList(RENDER_MODEL *model);
-// Projects count model vertices through syConvert3Dto2D into screen
+// Projects count model vertices through slConvert3Dto2D into screen
 // coordinates.
 void btRenderProjectVertices(MODEL_VERTEX     *vertices,
                              PROJECTED_VERTEX *screen,

@@ -104,7 +104,7 @@ static Sint32 scKolimaForestEntranceFlashHitPsynergyFields(ACTOR *actor)
 // Each tick, a ground sparkle's timer runs on at random.
 static Sint32 scKolimaForestEntranceTwinkleGroundSparkle(ACTOR *actor)
 {
-    actor->timer = (actor->timer + (syRandomBelow(100)));
+    actor->timer = (actor->timer + (slRandomBelow(100)));
     if (actor->timer > 1000)
         fdActorSetSpriteColor(actor, SPRITE_COLOR_WHITE);
     else
@@ -158,7 +158,7 @@ static void scKolimaForestEntrancePushLog(void)
             fdActorSetAnimation(ACTOR_RIVER_LOG, LOG_ANIMATION_ROLL_WEST);
             fdActorSetDestinationOffset(ACTOR_RIVER_LOG, -18, 6);
             fdScriptWait(30);
-            sySoundPlay(SE_LOG_FALL);
+            slSoundPlay(SE_LOG_FALL);
             fdActorSetAnimation(ACTOR_RIVER_LOG, LOG_ANIMATION_DROP_IN);
             // It floats under the party's feet, and the river's metatiles under
             // it become ground to cross on.
@@ -232,7 +232,7 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(246, CAMERA_KEEP, 604, 0);
     party  = &KolimaForestEntranceMiaInParty;
     *party = gmFlagGet(FLAG_IN_PARTY(MIA));
@@ -252,9 +252,9 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     fdActorSetScript(ACTOR_FIRST_GROUND_SPARKLE + 3, sparkleAction);
     fdActorSetScript(ACTOR_LAST_GROUND_SPARKLE, sparkleAction);
     fdActorSetPos(ACTOR_PARTY_LEADER, 116, 602);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -336,18 +336,18 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     scKolimaForestEntranceFaceActorAndWait(
         ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 20);
     scKolimaForestEntranceFaceActorAndWait(ACTOR_IVAN, FACING_NORTH, 10);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
-    sySoundPlay(SE_CURSE_FALL);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SE_CURSE_FALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     KolimaForestEntranceSparkleSoundOn = 1;
-    sySetTickEvent(scKolimaForestEntranceSpawnCurseSparkle, EVENT_PASS_TICK);
-    sySynch(20);
+    slSetTickEvent(scKolimaForestEntranceSpawnCurseSparkle, EVENT_PASS_TICK);
+    slSynch(20);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(16, 16, 20), PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(120);
-    sySynch(60);
+    slSynch(60);
     squashAction = KolimaPartySquashScript;
     fdActorSetScript(ACTOR_PARTY_LEADER, squashAction);
     fdActorSetScript(ACTOR_GARET, squashAction);
@@ -404,17 +404,17 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_COLLAPSE);
     KolimaForestEntranceSparkleSoundOn = 0;
     fdScriptWait(160);
-    syCloseEvent(scKolimaForestEntranceSpawnCurseSparkle);
+    slCloseEvent(scKolimaForestEntranceSpawnCurseSparkle);
     fdScriptWait(120);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     KolimaCurseDustWidth  = 0;
     KolimaCurseDustOffset = toFIXED(128);
     KolimaCurseDustState  = KOLIMA_DUST_CLOSING;
-    sySetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
+    slSetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
     fdScriptWait(180);
-    sySoundPlay(MUS_FOREST_THEME);
+    slSoundPlay(MUS_FOREST_THEME);
     // "What is that? Something's falling from the sky!"
     scKolimaForestEntranceShowMessageAndWait(ACTOR_GARET, 80);
     // "It's sparkling! Could this be what turned those people into..."
@@ -464,9 +464,9 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     fdActorSetSpritePriority(ACTOR_IVAN, 3);
     fdActorSetSpritePriority(ACTOR_MIA, 3);
     KolimaForestEntrancePsynergyFieldHit = 0;
-    sySetTickEvent(scKolimaForestEntranceFlickerPsynergyFields,
+    slSetTickEvent(scKolimaForestEntranceFlickerPsynergyFields,
                    EVENT_PASS_TICK);
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(SE_SHIMMER);
     fdActorGet(ACTOR_LEADER_PSYNERGY_FIELD)->priorityFlags &=
         ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_LEADER_PSYNERGY_FIELD, 2);
@@ -493,15 +493,15 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     fdActorSetScript(ACTOR_GARET_PSYNERGY_FIELD, growFieldAction);
     while (KolimaCurseDustState != KOLIMA_DUST_CENTRED)
     {
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptWait(300);
-    syCloseEvent(scKolimaUpdateCurseDust);
+    slCloseEvent(scKolimaUpdateCurseDust);
     fdScriptWait(120);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     fdActorStop(ACTOR_LEADER_PSYNERGY_FIELD);
     fdActorStop(ACTOR_IVAN_PSYNERGY_FIELD);
     if (KolimaForestEntranceMiaInParty != 0)
@@ -509,7 +509,7 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
         fdActorStop(ACTOR_MIA_PSYNERGY_FIELD);
     }
     fdActorStop(ACTOR_GARET_PSYNERGY_FIELD);
-    sySynch(1);
+    slSynch(1);
     shrinkFieldAction = KolimaForestEntrancePsynergyFieldShrinkAction;
     fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, shrinkFieldAction);
     fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, shrinkFieldAction);
@@ -525,7 +525,7 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     fdScriptOpenMessage(ACTOR_GARET, 0);
     fdActorSetPos(ACTOR_TRET, 220, 494);
     fdActorSetPos(ACTOR_LAUREL, 220, 494);
-    sySynch(1);
+    slSynch(1);
     // Tret, unseen, takes the nod or the shake of the head.
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_TRET, 0) == 1)
     {
@@ -752,14 +752,14 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     // Yes: "Yeah! Let's start trying to master this power!" No: "You... You're
     // not really into this, are you?"
     fdScriptShowMessage(ACTOR_GARET, 0);
-    sySoundPlay(MUS_FOREST_THEME);
+    slSoundPlay(MUS_FOREST_THEME);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     KolimaCurseDustWidth  = 0;
     KolimaCurseDustOffset = toFIXED(128);
     KolimaCurseDustState  = KOLIMA_DUST_CLOSING;
-    sySetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
+    slSetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
     fdScriptWait(80);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
@@ -786,7 +786,7 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     fdActorSetSpritePriority(ACTOR_IVAN, 3);
     fdActorSetSpritePriority(ACTOR_MIA, 3);
     KolimaCurseDustState = KOLIMA_DUST_CLOSING_WIDE;
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(SE_SHIMMER);
     fdActorSetPos(ACTOR_LEADER_PSYNERGY_FIELD, 253, 603);
     growFieldAction = KolimaForestEntrancePsynergyFieldGrowAction;
     fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, growFieldAction);
@@ -803,7 +803,7 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     KolimaCurseDustState = KOLIMA_DUST_DRIFTING;
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (KolimaCurseDustState != KOLIMA_DUST_CENTRED);
     // "Hroom! Why? Why don't they turn into trees...?"
     scKolimaForestEntranceShowMessageAndWait(ACTOR_TRET, 80);
@@ -918,17 +918,17 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
     fdScriptShowMessage(ACTOR_LAUREL, 0);
     // "It's no use, Laurel. Humans cannot be trusted! I shall die..."
     fdScriptShowMessage(ACTOR_TRET, 0);
-    syCloseEvent(scKolimaUpdateCurseDust);
+    slCloseEvent(scKolimaUpdateCurseDust);
     fdScriptWait(80);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(80);
+    slSynch(80);
     fdActorStop(ACTOR_LEADER_PSYNERGY_FIELD);
     fdActorStop(ACTOR_IVAN_PSYNERGY_FIELD);
     miaInParty = &KolimaForestEntranceMiaInParty;
     fdActorStop(ACTOR_MIA_PSYNERGY_FIELD);
     fdActorStop(ACTOR_GARET_PSYNERGY_FIELD);
-    sySynch(1);
+    slSynch(1);
     shrinkFieldAction = KolimaForestEntrancePsynergyFieldShrinkAction;
     fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, shrinkFieldAction);
     fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, shrinkFieldAction);
@@ -1136,7 +1136,7 @@ static void scKolimaForestEntranceWitnessForestCurse(void)
             scKolimaForestEntranceShowMessageAndWait(ACTOR_IVAN, 20);
         }
     }
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(ACTOR_GARET, 1.2);
     fdActorSetSpeed(ACTOR_IVAN, 1.2);
     fdActorSetSpeed(ACTOR_MIA, 1.2);
@@ -1220,7 +1220,7 @@ static void scKolimaForestEntranceSpawnCurseSparkle(void)
     if (framePhase != 0)
         return;
     if (KolimaForestEntranceSparkleSoundOn != 0)
-        sySoundPlay(SE_SPARKLE_FALL);
+        slSoundPlay(SE_SPARKLE_FALL);
     sparkle =
         scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(231), 0, toFIXED(460));
     if (sparkle == NULL)
@@ -1268,7 +1268,7 @@ static Sint32 scKolimaForestEntranceBurstOnPsynergyField(ACTOR *sparkle)
     {
         return 0;
     }
-    sySoundPlay(SE_DRIP);
+    slSoundPlay(SE_DRIP);
     // UB: this function returns void; call it through its declared type.
 #if FIX_FUNCTION_SIGNATURES
     fdActorStartScript(sparkle, KolimaSparkleBurstScript);

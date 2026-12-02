@@ -19,7 +19,7 @@ static void scColossoStartLettering(Uint32 shape, Uint32 secondHalf)
     ColossoLetteringMode      = shape;
     ColossoLetteringParameter = (secondHalf << 4);
 
-    sySetTickEvent(scColossoUpdateLettering, EVENT_PASS_TICK);
+    slSetTickEvent(scColossoUpdateLettering, EVENT_PASS_TICK);
 
     script = ColossoLetteringTitle;
     if (shape == COLOSSO_SHAPE_DIGIT)
@@ -61,7 +61,7 @@ static void scColossoShowOpeningLettering(Sint32 match)
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptWait(30);
-        sySoundPlay(MUS_LEVEL_UP);
+        slSoundPlay(MUS_LEVEL_UP);
         scColossoLoadLettering(COLOSSO_PICTURE_LEND_A_HAND);
         scColossoStartLettering(COLOSSO_SHAPE_TITLE, 0);
         fdScriptWait(120);
@@ -69,36 +69,36 @@ static void scColossoShowOpeningLettering(Sint32 match)
         return;
     }
 
-    sySoundPlay(SE_COLOSSO_LETTERING);
+    slSoundPlay(SE_COLOSSO_LETTERING);
     fdScriptStart();
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     ColossoLetteringTitle[LETTERING_TITLE_HOLD] = match * TICKS_PER_SECOND;
     fdScriptWait(30);
     // The 1st to 3rd Match play MUS_LUCKY, MUS_VERY_LUCKY and MUS_SUPER_LUCKY.
-    sySoundPlay(match + (MUS_LUCKY - COLOSSO_PICTURE_MATCH_TITLE_FIRST));
+    slSoundPlay(match + (MUS_LUCKY - COLOSSO_PICTURE_MATCH_TITLE_FIRST));
     scColossoLoadLettering(match);
     scColossoStartLettering(COLOSSO_SHAPE_TITLE, 0);
     fdScriptWait(120);
-    while (sySoundGetBGMRestoreDelay() != 0)
+    while (slSoundGetBGMRestoreDelay() != 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     scColossoLoadLettering(COLOSSO_PICTURE_COUNTDOWN_START);
     scColossoStartLettering(COLOSSO_SHAPE_DIGIT, 0);
-    sySoundPlay(SE_COLOSSO_COUNTDOWN);
+    slSoundPlay(SE_COLOSSO_COUNTDOWN);
     fdScriptWait(60);
     scColossoStartLettering(COLOSSO_SHAPE_DIGIT, 1);
-    sySoundPlay(SE_COLOSSO_COUNTDOWN);
+    slSoundPlay(SE_COLOSSO_COUNTDOWN);
     fdScriptWait(60);
     scColossoLoadLettering(COLOSSO_PICTURE_COUNTDOWN_END);
     scColossoStartLettering(COLOSSO_SHAPE_DIGIT, 0);
-    sySoundPlay(SE_COLOSSO_COUNTDOWN);
+    slSoundPlay(SE_COLOSSO_COUNTDOWN);
     fdScriptWait(60);
     scColossoLoadLettering(COLOSSO_PICTURE_GO);
     scColossoStartLettering(COLOSSO_SHAPE_GO, 0);
-    sySoundPlay(SE_COLOSSO_GO);
+    slSoundPlay(SE_COLOSSO_GO);
     gmPlayMusic();
     fdScriptEnd();
     gmFlagSet(FLAG_IN_TOWN);
@@ -119,7 +119,7 @@ static void scColossoShowMatchResult(Sint32 result)
 {
     Sint32 loser;
 
-    sySoundPlay(SE_COLOSSO_LETTERING);
+    slSoundPlay(SE_COLOSSO_LETTERING);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     ColossoLetteringWin[LETTERING_RESULT_HOLD] = result * TICKS_PER_SECOND;
@@ -128,7 +128,7 @@ static void scColossoShowMatchResult(Sint32 result)
     if (result < 0)
     {
         fdScriptWait(30);
-        sySoundPlay(MUS_OVERNIGHT_AT_THE_INN);
+        slSoundPlay(MUS_OVERNIGHT_AT_THE_INN);
         scColossoLoadLettering(COLOSSO_PICTURE_WIN_LOSE_FOR_LOSS);
         COLOSSO_START_LETTERING(COLOSSO_SHAPE_RESULT, 1);
         fdScriptWait(-result * TICKS_PER_SECOND + TICKS_PER_SECOND);
@@ -139,20 +139,20 @@ static void scColossoShowMatchResult(Sint32 result)
         fdScriptWait(30);
         // The 1st to 3rd match play MUS_LUCKY, MUS_VERY_LUCKY and
         // MUS_SUPER_LUCKY.
-        sySoundPlay(result + (MUS_LUCKY - 1));
+        slSoundPlay(result + (MUS_LUCKY - 1));
         scColossoLoadLettering(COLOSSO_PICTURE_WIN_LOSE);
         COLOSSO_START_LETTERING(COLOSSO_SHAPE_RESULT, 0);
         fdScriptWait(result * TICKS_PER_SECOND + TICKS_PER_SECOND);
         loser = ACTOR_OPPONENT;
     }
     fdActorShowEmote(loser, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-    while (sySoundGetBGMRestoreDelay() != 0)
+    while (slSoundGetBGMRestoreDelay() != 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     fdScriptWait(30);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
 }

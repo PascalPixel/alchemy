@@ -103,7 +103,7 @@ HP or PP changes.
 ![In Mikasalla, Felix collects the Mars Djinni Spark; watch the room reload afterward with Spark gone because its game flag is now set](https://alchemy.pascalpixel.com/tla/guides/game/djinni-flag.gif)
 
 World persistence is held in **4,096 boolean flags** (`GameFlags`). In TLA,
-`syGameFlag*` moved from `game/` into `system/system_flags.c`, wrapping flag
+`slGameFlag*` moved from `game/` into `system/system_flags.c`, wrapping flag
 indices modulo 4,096 and adding 8-bit byte and 4-bit nibble counter helpers. As
 in TBS, two 256-bit temporary ranges clear themselves automatically:
 

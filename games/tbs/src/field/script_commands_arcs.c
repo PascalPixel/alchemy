@@ -7,7 +7,7 @@
 // A ring's life in ticks, over which its scale runs through half a sine wave:
 // it swells from nothing and shrinks again.
 #define CAST_RING_TICKS       32
-#define CAST_RING_SCALE(tick) sySin((tick) * (TRIG_TURN / 2 / CAST_RING_TICKS))
+#define CAST_RING_SCALE(tick) slSin((tick) * (TRIG_TURN / 2 / CAST_RING_TICKS))
 // The ring is set off every this many ticks while the caster flashes.
 #define CAST_RING_INTERVAL    16
 
@@ -91,7 +91,7 @@ void fdEffectSpawnScaledArcActors(ACTOR *watched)
         // tiles.
         fdSpriteStartAnimationStub(sprite, 0);
         sprite->flags = 0;
-        syVRAMCacheFreeEntry(sprite->slot);
+        slVRAMCacheFreeEntry(sprite->slot);
         sprite->slot             = effectState->tileSlot;
         sprite->retainCacheEntry = 1;
         sprite->image.tile =

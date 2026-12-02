@@ -66,7 +66,7 @@ void fdGroundMaskDrawMarks(void)
             ((Uint32)FIXEDtoINT(x) & MAPGRID_METATILE_PIXEL_MASK) - cameraX;
         screenRow = FIXEDtoINT(z) & METATILE_GRID_ROW_MASK;
         mark->y   = screenRow - cameraZ - height + 16;
-        syOAMAddSpriteAtDepth(mark, 0);
+        slOAMAddSpriteAtDepth(mark, 0);
     }
     // The right metatile, 8 pixels right of the actor, read the same way.
     x      += toFIXED(16);
@@ -89,7 +89,7 @@ void fdGroundMaskDrawMarks(void)
             ((Uint32)FIXEDtoINT(x) & MAPGRID_METATILE_PIXEL_MASK) - cameraX;
         screenRow = FIXEDtoINT(z) & METATILE_GRID_ROW_MASK;
         mark->y   = screenRow - cameraZ - height + 16;
-        syOAMAddSpriteAtDepth(mark, 0);
+        slOAMAddSpriteAtDepth(mark, 0);
     }
 }
 
@@ -103,13 +103,13 @@ void fdEffectStartGroundMask(void *object)
     Uint8             *tiles;
     volatile Uint32    fill;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_GROUND_MASK, sizeof(*state));
     // Upload the solid sprite tiles before enabling the drawing event.
-    tiles = syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
+    tiles = slHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH, 1024);
     DMA_FILL32_CELL(fill, PIXELS_4BPP(1), tiles, 512);
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, tiles);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
-    sySetEvent(fdGroundMaskDrawMarks, EVENT_PASS_TICK);
+    slVRAMCacheLoad(VRAM_CACHE_ENTRY_GROUND_MASK, 512, tiles);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slSetEvent(fdGroundMaskDrawMarks, EVENT_PASS_TICK);
     IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
                    | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
                &REG_BLDCNT);
@@ -125,13 +125,13 @@ void fdEffectStartGroundMask(void *object)
 // Stops drawing the ground mask, keeping its state.
 void fdGroundMaskSuspend(void)
 {
-    sySuspendEvent(fdGroundMaskDrawMarks);
+    slSuspendEvent(fdGroundMaskDrawMarks);
 }
 
 // Draws the ground mask again after fdGroundMaskSuspend.
 void fdGroundMaskResume(void)
 {
-    syResumeEvent(fdGroundMaskDrawMarks);
+    slResumeEvent(fdGroundMaskDrawMarks);
 }
 
 #undef METATILE_GRID_ROW_MASK

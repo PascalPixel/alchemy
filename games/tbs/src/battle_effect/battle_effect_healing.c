@@ -176,37 +176,37 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         || mode == HEALING_MODE_RESTORE || mode == HEALING_MODE_TONIC)
     {
         if (state->args->variant == EFFECT_VARIANT_BASIC)
-            resource = syResourceGetTableEntry(RESOURCE_ICE_SHARD_SHEET);
+            resource = slResourceGetTableEntry(RESOURCE_ICE_SHARD_SHEET);
         else
-            resource = syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
+            resource = slResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
     }
     else if (mode == HEALING_MODE_PSY_CRYSTAL)
     {
-        resource = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+        resource = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
     }
     else
     {
-        resource = syResourceGetTableEntry(RESOURCE_BLAST_SHEET);
+        resource = slResourceGetTableEntry(RESOURCE_BLAST_SHEET);
     }
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
 
     if (doubleWidth == 0)
     {
         if (mode == HEALING_MODE_PSY_CRYSTAL)
-            resource = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+            resource = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
         else
-            resource = syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SHEET);
+            resource = slResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SHEET);
     }
     else
     {
         if (mode == HEALING_MODE_PSY_CRYSTAL)
-            resource = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET);
+            resource = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET);
         else
             resource =
-                syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SMALL_SHEET);
+                slResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SMALL_SHEET);
     }
     resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, state->sheet + HEALING_DJINNI_PICTURE);
+    slDecompressTaggedLZ(resource, state->sheet + HEALING_DJINNI_PICTURE);
     btEffectBuildCanvasBlitters(state->args->side, blit);
 
     // Scatter the motes around each target's centre.
@@ -217,9 +217,9 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             PARTICLE *spark = &PARTICLES[i];
 
             SET_POSITION(spark,
-                         ((syRandom() & 0xff) - 127) << 15,
-                         ((syRandom() & 0x7f) + 64) << 15,
-                         ((syRandom() & 0xff) - 127) << 15);
+                         ((slRandom() & 0xff) - 127) << 15,
+                         ((slRandom() & 0x7f) + 64) << 15,
+                         ((slRandom() & 0xff) - 127) << 15);
             spark->variant = 0;
         }
         frameCount = state->args->targetCount * 8 + 88;
@@ -231,9 +231,9 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             PARTICLE *spark = &PARTICLES[i];
 
             SET_POSITION(spark,
-                         ((syRandom() & 0xff) - 127) << 15,
-                         ((syRandom() & 0xff) - 127) << 15,
-                         ((syRandom() & 0xff) - 127) << 15);
+                         ((slRandom() & 0xff) - 127) << 15,
+                         ((slRandom() & 0xff) - 127) << 15,
+                         ((slRandom() & 0xff) - 127) << 15);
             spark->variant = 0;
         }
         frameCount = state->args->targetCount * 8 + 88;
@@ -243,14 +243,14 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         for (i = 0; i != HEALING_SPARKS; i++)
         {
             PARTICLE *spark   = &PARTICLES[i];
-            Sint32    heading = syRandom() & TRIG_ANGLE_MASK;
-            Sint32    radius  = (syRandom() & 63) + 32;
+            Sint32    heading = slRandom() & TRIG_ANGLE_MASK;
+            Sint32    radius  = (slRandom() & 63) + 32;
 
             SET_POSITION(spark,
-                         sySin(heading) * radius,
+                         slSin(heading) * radius,
                          -toFIXED(50),
-                         syCos(heading) * radius);
-            spark->velocityY = ((syRandom() & 31) + 32) << 13;
+                         slCos(heading) * radius);
+            spark->velocityY = ((slRandom() & 31) + 32) << 13;
             spark->variant   = 0;
         }
         frameCount = state->args->targetCount * 8 + 88;
@@ -262,9 +262,9 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             PARTICLE *spark = &PARTICLES[i];
 
             SET_POSITION(spark,
-                         ((syRandom() & 0xff) - 127) << 15,
-                         ((syRandom() & 0xff) - 127) << 14,
-                         ((syRandom() & 0xff) - 127) << 15);
+                         ((slRandom() & 0xff) - 127) << 15,
+                         ((slRandom() & 0xff) - 127) << 14,
+                         ((slRandom() & 0xff) - 127) << 15);
             spark->variant = 0;
         }
         frameCount = state->args->targetCount * 8 + 72;
@@ -276,9 +276,9 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             PARTICLE *spark = &PARTICLES[i];
 
             SET_POSITION(spark,
-                         ((syRandom() & 0xff) - 127) << 15,
-                         ((syRandom() & 0xff) - 127) << 15,
-                         ((syRandom() & 0xff) - 127) << 15);
+                         ((slRandom() & 0xff) - 127) << 15,
+                         ((slRandom() & 0xff) - 127) << 15,
+                         ((slRandom() & 0xff) - 127) << 15);
             spark->variant = 0;
         }
         frameCount = state->args->targetCount * 8 + 72;
@@ -291,7 +291,7 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         motesPerTarget = HEALING_MOTES * 2;
     state->transferMode  = CANVAS_COPY_AND_FADE;
     state->transferValue = CANVAS_FADE_THREE_QUARTERS;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     for (frame = 0; frame != frameCount; frame++)
     {
@@ -305,10 +305,10 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         {
             if (doubleWidth == 0)
             {
-                Sint32 x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32))
+                Sint32 x = FIXEDtoINT(slSin(frame * (TRIG_TURN / 32))
                                       * HEALING_DJINNI_SWAY)
                          + originX + canvasShiftX - DJINNI_WIDTH / 2;
-                Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)
+                Sint32 y = FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 4)
                          + originY - 24;
 
                 if (frame > 32)
@@ -329,10 +329,10 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
             else
             {
-                Sint32 x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32))
+                Sint32 x = FIXEDtoINT(slSin(frame * (TRIG_TURN / 32))
                                       * (HEALING_DJINNI_SWAY / 2))
                          + originX / 2 - SMALL_DJINNI_WIDTH / 2;
-                Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)
+                Sint32 y = FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 4)
                          + originY - 24;
 
                 if (frame > 32)
@@ -360,9 +360,9 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, actor->x.fixed, toFIXED(40), actor->z.fixed);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (frame == start + 20)
-                sySoundPlayStub(SE_RECOVERY);
+                slSoundPlayStub(SE_RECOVERY);
             if (frame == start + 36)
                 btEffectTintBattler(state->args->targets[member],
                                     SPRITE_COLOR_WHITE,
@@ -376,26 +376,26 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 if (mode == HEALING_MODE_PLY
                     || mode == HEALING_MODE_PSY_CRYSTAL)
                 {
-                    syRotY((frame - start) * (TRIG_TURN / 128));
+                    slRotY((frame - start) * (TRIG_TURN / 128));
                 }
                 else if (mode == HEALING_MODE_WISH)
                 {
-                    syRotX(frame * (TRIG_TURN / 128));
-                    syRotZ(frame * (TRIG_TURN / 128));
+                    slRotX(frame * (TRIG_TURN / 128));
+                    slRotZ(frame * (TRIG_TURN / 128));
                 }
                 else if (mode == HEALING_MODE_CURE)
                 {
-                    syRotY((frame - member * HEALING_CURE_RING_LAG)
+                    slRotY((frame - member * HEALING_CURE_RING_LAG)
                            * (TRIG_TURN / 128));
                 }
                 else if (mode == HEALING_MODE_CURE_POISON)
                 {
-                    syRotY((frame - start) * (TRIG_TURN / 128));
+                    slRotY((frame - start) * (TRIG_TURN / 128));
                 }
                 else
                 {
-                    syRotY((frame - start) * (TRIG_TURN / 128));
-                    syRotX((frame - start) * (TRIG_TURN / 128));
+                    slRotY((frame - start) * (TRIG_TURN / 128));
+                    slRotX((frame - start) * (TRIG_TURN / 128));
                 }
 
                 // Four motes appear each tick.
@@ -415,7 +415,7 @@ void btEffectRunHealingMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         Sint32 xx       = (spark->x >> 8) * (spark->x >> 8);
                         Sint32 yy       = (spark->y >> 8) * (spark->y >> 8);
                         Sint32 zz       = (spark->z >> 8) * (spark->z >> 8);
-                        Sint32 distance = sySquartIWRAM(xx + yy + zz) >> 9;
+                        Sint32 distance = slSquartIWRAM(xx + yy + zz) >> 9;
 
                         if (distance != 0)
                         {

@@ -29,46 +29,46 @@ void scLeaderCheckCrumblingStep(const Uint16 *table)
         }
         flag = table[1];
         fdScriptStart();
-        if (!syGameFlagGet(flag))
+        if (!slGameFlagGet(flag))
         {
-            sySoundPlay(SE_CHEST_CLOSE);
+            slSoundPlay(SE_CHEST_CLOSE);
             fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-            sySynch(2);
+            slSynch(2);
             fdActorSelectAnimation(trap, 0);
             fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
-            sySynch(2);
+            slSynch(2);
             fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-            sySynch(4);
+            slSynch(4);
             fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
             scDustScatter(0);
-            syGameFlagSet(flag);
+            slGameFlagSet(flag);
         }
         else
         {
             second = flag + 1;
-            if (!syGameFlagGet(second))
+            if (!slGameFlagGet(second))
             {
                 leader->motionFlags = 0;
-                sySoundPlay(SE_PUSH);
+                slSoundPlay(SE_PUSH);
                 fdMapGridSetShake(1, 4, 1);
                 scDustScatter(0);
-                sySynch(8);
+                slSynch(8);
                 fdActorSelectAnimation(trap, 2);
                 fdLeaderSetMetatileShapeAt(-2, trap->layer);
                 scDustScatter(1);
-                sySynch(16);
+                slSynch(16);
                 fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                sySynch(4);
+                slSynch(4);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
+                slSynch(8);
                 leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySynch(5);
+                slSynch(5);
                 fdActorSetPosAndResetMotion(trap, 0, 0, 0);
-                sySynch(2);
-                sySoundPlay(SE_THUMP);
+                slSynch(2);
+                slSoundPlay(SE_THUMP);
                 scMagmaRockInsideSpawnDustRing();
-                sySynch(20);
-                syGameFlagSet(second);
+                slSynch(20);
+                slGameFlagSet(second);
             }
         }
         fdScriptEnd();

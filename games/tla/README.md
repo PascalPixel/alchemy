@@ -26,7 +26,7 @@ together:
 1. **Cold-start engines:** Field scenes, battles, and Contigo's three minigames
    never share a heap. Each engine starts from a clean state and hands its exit
    or outcome back to the main routine.
-2. **One blocking tick function (`sySynch`):** Foreground C calls `sySynch(1)`
+2. **One blocking tick function (`slSynch`):** Foreground C calls `slSynch(1)`
    in a loop while per-tick callbacks move actors and riding platforms, scroll
    maps, and type dialogue in the background.
 

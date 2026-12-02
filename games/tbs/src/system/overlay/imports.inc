@@ -11,52 +11,52 @@
 @ (games/tbs/include/field/script.h says how).
 	.include "games/tbs/src/system/stub.inc"
 @ divide functions in IWRAM
-	stub __divsi3, syIWRAMSignedDivide
-	stub __modsi3, syIWRAMSignedRemainder
-	stub syMathDivideUnsigned, syIWRAMUnsignedDivide
-	stub __udivsi3, syIWRAMUnsignedDivide
-	stub syMathRemainderUnsigned, syIWRAMUnsignedRemainder
-	stub __umodsi3, syIWRAMUnsignedRemainder
+	stub __divsi3, slIWRAMSignedDivide
+	stub __modsi3, slIWRAMSignedRemainder
+	stub slMathDivideUnsigned, slIWRAMUnsignedDivide
+	stub __udivsi3, slIWRAMUnsignedDivide
+	stub slMathRemainderUnsigned, slIWRAMUnsignedRemainder
+	stub __umodsi3, slIWRAMUnsignedRemainder
 @ System library module (system/stubs.s)
-	stub sySynch
-	stub sySetEvent
-	stub syCloseEvent
-	stub syImportRandomNext, syRandomStub
-	stub syAtan
-	stub sySquartFX
-	stub sySin
-	stub syCos
-	stub syVectorAddPolarOffset
-	stub syIntFunction
-	stub syHeapSlotAllocate
-	stub syHeapSlotAllocateEWRAM
-	stub syHeapSlotRelease
-	stub syHeapAllocate
-	stub syHeapAllocateEWRAM
-	stub syHeapRelease
-	stub syDecompressByteLZ
-	stub syDecompressTaggedLZ
-	stub syVRAMCacheFreeEntry
-	stub syVRAMCacheReleaseVRAM
-	stub syVRAMCacheLoad
-	stub syVRAMCacheFindFreeEntry
-	stub syOAMMatrixAllocateFromTransform
-	stub syOAMAddSpriteAtDepth
-	stub syWindowLoadGraphics
-	stub syResourceGetTableEntry
-	stub syResourceReservedNoOperation
-	stub syScreenFadeToBlack
-	stub syScreenFadeWait
-	stub sySerialInit
-	stub sySerialPollAndTransfer
-	stub syIOWriteQueueStore16
-	stub syIOWriteQueueStore32
-	stub sySerialRemoveIRQHandlers
-	stub sySoundLoadReverbCode
-	stub sySerialStartSend
-	stub sySerialStartReceive
-	stub sySerialGetActiveTransfers
-	stub sySetEventFlags
+	stub slSynch
+	stub slSetEvent
+	stub slCloseEvent
+	stub slImportRandomNext, slRandomStub
+	stub slAtan
+	stub slSquartFX
+	stub slSin
+	stub slCos
+	stub slVectorAddPolarOffset
+	stub slIntFunction
+	stub slHeapSlotAllocate
+	stub slHeapSlotAllocateEWRAM
+	stub slHeapSlotRelease
+	stub slHeapAllocate
+	stub slHeapAllocateEWRAM
+	stub slHeapRelease
+	stub slDecompressByteLZ
+	stub slDecompressTaggedLZ
+	stub slVRAMCacheFreeEntry
+	stub slVRAMCacheReleaseVRAM
+	stub slVRAMCacheLoad
+	stub slVRAMCacheFindFreeEntry
+	stub slOAMMatrixAllocateFromTransform
+	stub slOAMAddSpriteAtDepth
+	stub slWindowLoadGraphics
+	stub slResourceGetTableEntry
+	stub slResourceReservedNoOperation
+	stub slScreenFadeToBlack
+	stub slScreenFadeWait
+	stub slSerialInit
+	stub slSerialPollAndTransfer
+	stub slIOWriteQueueStore16
+	stub slIOWriteQueueStore32
+	stub slSerialRemoveIRQHandlers
+	stub slSoundLoadReverbCode
+	stub slSerialStartSend
+	stub slSerialStartReceive
+	stub slSerialGetActiveTransfers
+	stub slSetEventFlags
 @ Field module (field/stubs.s)
 	stub fdSpriteStartAnimation
 	stub fdSpriteAddAnimation
@@ -163,7 +163,7 @@
 	stub gmMainRoutineStateInitDefaults
 	stub gmFlagGet
 	stub gmFlagSet
-	stub syImportGameFlagSet, gmFlagSetStub
+	stub slImportGameFlagSet, gmFlagSetStub
 	stub gmFlagClear
 	stub gmFlagGetByte
 	stub gmFlagSetByte
@@ -222,8 +222,8 @@
 	stub fdActorCenterOnColumn
 	stub fdActorSetDestinationOffsetById
 	stub fdActorWaitForMoveById
-	stub syImportActorSetPos, fdActorSetHorizontalPosWithTerrainStub
-	stub syImportActorSetAnimation, fdActorSetAnimationByIdStub
+	stub slImportActorSetPos, fdActorSetHorizontalPosWithTerrainStub
+	stub slImportActorSetAnimation, fdActorSetAnimationByIdStub
 	stub fdActorSetAnimationSpeedById
 	stub fdActorSetAnimationAndWait
 	stub fdActorWaitForAnimationChange
@@ -242,7 +242,7 @@
 	stub fdScriptShowMessageThenWait
 	stub fdScriptAskYesNoAndShowResponse
 	stub fdActorFaceDirectionById
-	stub syImportScriptShowTwoMessagesAndWait, fdScriptShowTwoMessagesAndWaitStub
+	stub slImportScriptShowTwoMessagesAndWait, fdScriptShowTwoMessagesAndWaitStub
 	stub fdMessageSetVoiceFromActor
 	stub fdActorSetSpritePriority
 	stub fdActorShowEmoteById
@@ -256,7 +256,7 @@
 	stub fdCameraGetActor
 	stub fdMapGridSetCameraBounds
 	stub fdScriptSetDestination
-	stub syImportScriptSetExitRequest, fdScriptSetExitRequestStub
+	stub slImportScriptSetExitRequest, fdScriptSetExitRequestStub
 	stub fdRequestBattleFromEncounterTable
 	stub fdRequestDjinnBattle
 	stub fdScriptSetAfterBattleDestination
@@ -345,13 +345,13 @@
 	stub btDjinnRecoverAll
 	stub btDebugParamSetLoad
 @ Credits module (menu/credits_stubs.s)
-	stub syImportCreditsRun, mnCreditsRunStub
+	stub slImportCreditsRun, mnCreditsRunStub
 @ Title module (menu/title_stubs.s)
 	stub mnTitleShowTitleScreen
 	stub mnTitleShowPublisherLogo
-	stub syImportTitleShowCamelotLogo, mnTitleShowCamelotLogoStub
+	stub slImportTitleShowCamelotLogo, mnTitleShowCamelotLogoStub
 @ Sound module (sound/stubs.s)
-	stub sySoundPlay
-	stub sySoundSetBGMTempo
-	stub sySoundGetBGMRestoreDelay
-	stub sySoundWaitForBGMRestore
+	stub slSoundPlay
+	stub slSoundSetBGMTempo
+	stub slSoundGetBGMRestoreDelay
+	stub slSoundWaitForBGMRestore

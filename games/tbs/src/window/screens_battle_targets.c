@@ -41,7 +41,7 @@
         {                                                                      \
             Sint32 anchor = selectedPos.x / 8;                                 \
             helpColumn    = anchor - 7;                                        \
-            if (syGetLanguage() == CARTRIDGE_LANGUAGE_SPANISH)                 \
+            if (slGetLanguage() == CARTRIDGE_LANGUAGE_SPANISH)                 \
             {                                                                  \
                 if (anchor + TARGET_CONDITION_LIST_WIDTH_SPANISH - 7           \
                     > DISPLAY_TILE_WIDTH - 1)                                  \
@@ -178,7 +178,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
     battle          = BattleStateWork;
     targetCount     = 0;
     redraw          = TARGET_REDRAW_ALL;
-    cursorSlot      = syVRAMCacheAllocateEntry(256);
+    cursorSlot      = slVRAMCacheAllocateEntry(256);
     conditionWindow = NULL;
     if (spread == 0)
         spread = 1;
@@ -315,7 +315,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         // bobbing 2 pixels each way every 16 ticks.
         ((Sint32 *)firstSprite)[1] = OBJ_SIZE_16X16 | OBJ_256_COLORS;
         ((Sint32 *)firstSprite)[2] = 0;
-        firstSprite->tile          = syVRAMCacheReload(
+        firstSprite->tile          = slVRAMCacheReload(
             cursorSlot,
             (((TickCount >> 2) & 31) << 8) + (Sint32)MenuAnimatedCursorTiles);
         selectedPos.y += CURSOR_BOB_Y();
@@ -352,7 +352,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         }
         firstSprite->x = selectedPos.x - 8;
         firstSprite->y = selectedPos.y - 16;
-        syOAMAddSpriteAtDepth(firstSprite, OAM_DEPTH_WINDOW);
+        slOAMAddSpriteAtDepth(firstSprite, OAM_DEPTH_WINDOW);
         // The other markers' scale: 11/16 beside an aimed one, full size when
         // the action takes every unit.
         if (spread == ABILITY_RANGE_ALL)
@@ -388,7 +388,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         effect.angle = 0;
         effect.angle = 0;
 #endif
-        matrix = syOAMMatrixAllocateFromTransform(&effect);
+        matrix = slOAMMatrixAllocateFromTransform(&effect);
         // The aim moved: list the units the range covers, the aimed one first,
         // mark them, and redraw the window for the aimed one.
         if (redraw & TARGET_REDRAW_SPREAD)
@@ -460,7 +460,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                             Sint32 anchor = selectedPos.x / 8;
 
                             helpColumn    = anchor - 4;
-                            if (syGetLanguage() == CARTRIDGE_LANGUAGE_ITALIAN)
+                            if (slGetLanguage() == CARTRIDGE_LANGUAGE_ITALIAN)
                             {
                                 if (anchor + TARGET_SET_DJINNI_WIDTH_ITALIAN - 4
                                     > DISPLAY_TILE_WIDTH - 1)
@@ -474,7 +474,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                                     3,
                                     MENU_WINDOW_FLAGS);
                             }
-                            else if (syGetLanguage()
+                            else if (slGetLanguage()
                                      == CARTRIDGE_LANGUAGE_SPANISH)
                             {
                                 if (anchor + TARGET_SET_DJINNI_WIDTH_SPANISH - 4
@@ -532,7 +532,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                                                              3,
                                                              MENU_WINDOW_FLAGS);
 #if BATTLE_LABELS_BY_HEADER_LANGUAGE
-                            switch (syGetLanguage())
+                            switch (slGetLanguage())
                             {
                                 case CARTRIDGE_LANGUAGE_GERMAN:
                                     mnTextDrawStringAtOffset(
@@ -859,7 +859,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
                 else
                     marker->affine = 1;
                 marker->matrix = matrix;
-                syOAMAddSpriteAtDepth(marker, OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepth(marker, OAM_DEPTH_WINDOW);
             }
         }
         pressed  = PerPush;
@@ -916,7 +916,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         {
             if (repeated & (KEY_DOWN | KEY_RIGHT))
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 do
                 {
                     targetIndex++;
@@ -926,7 +926,7 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
             }
             if (repeated & (KEY_UP | KEY_LEFT))
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 do
                 {
                     targetIndex  = targetIndex + candidateCount - 1;
@@ -937,20 +937,20 @@ Sint32 mnBattleTargetRunSelection(Sint32 selection,
         }
         if (BattleMenuStateWork->timer == 0 || (pressed & KEY_B))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             targetIndex = -1;
             break;
         }
-        sySynch(1);
+        slSynch(1);
     } while (redraw != 0);
-    sySynch(1);
-    syVRAMCacheFreeEntry(cursorSlot);
+    slSynch(1);
+    slVRAMCacheFreeEntry(cursorSlot);
     if (conditionWindow != 0)
         mnWindowClose(conditionWindow, 1);
     mnWindowClose(window, 1);
     btHighlightSetModesStub(candidateIds, HIGHLIGHT_OFF);
     BattleMenuStateWork->targetViewOffset = 0;
-    sySynch(1);
+    slSynch(1);
     return targetIndex;
 }
 

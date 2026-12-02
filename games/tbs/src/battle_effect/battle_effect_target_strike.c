@@ -209,8 +209,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         case STRIKE_COLOR_LIGHTNING:
         default                    : resource = RESOURCE_LIGHTNING_BOLT_SHEET; break;
     }
-    syWordsCopy(
-        BG_PLTT, syResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
+    slWordsCopy(
+        BG_PLTT, slResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET,
                                 state->sheet + TARGET_STRIKE_SMOKE_PICTURES,
                                 1,
@@ -229,8 +229,8 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btProjectionUnit(state->args->targets[k], &ground);
             SET_POSITION(puff, toFIXED(ground.x / 2), toFIXED(80), 0);
             SET_VELOCITY(puff,
-                         ((syRandom() & 255) - 128) << 9,
-                         ((syRandom() & 255) - 128) << 9,
+                         ((slRandom() & 255) - 128) << 9,
+                         ((slRandom() & 255) - 128) << 9,
                          0);
             puff->variant = -1;
         }
@@ -240,9 +240,9 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             SET_POSITION(mote, target->x.fixed, toFIXED(20), target->z.fixed);
             SET_VELOCITY(mote,
-                         ((syRandom() & 255) - 128) << 11,
-                         ((syRandom() & 255) - 128) << 11,
-                         ((syRandom() & 255) - 128) << 11);
+                         ((slRandom() & 255) - 128) << 11,
+                         ((slRandom() & 255) - 128) << 11,
+                         ((slRandom() & 255) - 128) << 11);
             mote->variant = -1;
         }
         for (i = 0; i != TARGET_STRIKE_SPARK_COUNT; i++)
@@ -253,11 +253,11 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_KIND)
                 == STRIKE_KIND_BITE)
             {
-                TARGET_STRIKE_SPARKS[i].velocityX = ((syRandom() & 255) - 128)
+                TARGET_STRIKE_SPARKS[i].velocityX = ((slRandom() & 255) - 128)
                                                  << 11;
-                TARGET_STRIKE_SPARKS[i].velocityY = ((syRandom() & 255) - 128)
+                TARGET_STRIKE_SPARKS[i].velocityY = ((slRandom() & 255) - 128)
                                                  << 11;
-                TARGET_STRIKE_SPARKS[i].velocityZ = ((syRandom() & 255) - 128)
+                TARGET_STRIKE_SPARKS[i].velocityZ = ((slRandom() & 255) - 128)
                                                  << 11;
             }
             else
@@ -265,21 +265,21 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_FLAGS)
                     & STRIKE_HEAVY)
                 {
-                    TARGET_STRIKE_SPARKS[i].velocityX = (syRandom() & 0x1ff)
+                    TARGET_STRIKE_SPARKS[i].velocityX = (slRandom() & 0x1ff)
                                                      << 11;
                     TARGET_STRIKE_SPARKS[i].velocityY =
-                        ((syRandom() & 0x1ff) - 256) << 11;
+                        ((slRandom() & 0x1ff) - 256) << 11;
                     TARGET_STRIKE_SPARKS[i].velocityZ =
-                        ((syRandom() & 0x1ff) - 256) << 11;
+                        ((slRandom() & 0x1ff) - 256) << 11;
                 }
                 else
                 {
-                    TARGET_STRIKE_SPARKS[i].velocityX = (syRandom() & 255)
+                    TARGET_STRIKE_SPARKS[i].velocityX = (slRandom() & 255)
                                                      << 11;
                     TARGET_STRIKE_SPARKS[i].velocityY =
-                        ((syRandom() & 255) - 128) << 11;
+                        ((slRandom() & 255) - 128) << 11;
                     TARGET_STRIKE_SPARKS[i].velocityZ =
-                        ((syRandom() & 255) - 128) << 11;
+                        ((slRandom() & 255) - 128) << 11;
                 }
                 if (TARGET_STRIKE_SPARKS[i].x > 0)
                     TARGET_STRIKE_SPARKS[i].velocityX =
@@ -343,7 +343,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         TargetStrikeWidths[picture],
                         TargetStrikeHeights[picture]);
                 }
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                 if (frame
                         % (TARGET_STRIKE_VALUE(mode,
                                                TARGET_STRIKE_PICTURE_TICKS)
@@ -357,7 +357,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                     else
                     {
-                        sySoundPlayStub(SE_IMPACT);
+                        slSoundPlayStub(SE_IMPACT);
                         EFFECT_SHOW_DAMAGE(SE_IMPACT);
                     }
                     if (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_FLAGS)
@@ -368,7 +368,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             state->args, 0, 12, KNOCKBACK_HURL);
                         for (i = 0; i != TARGET_STRIKE_SPARK_COUNT; i++)
                             TARGET_STRIKE_SPARKS[i].variant =
-                                (syRandom() & 15) + 15;
+                                (slRandom() & 15) + 15;
                     }
                     else
                     {
@@ -386,7 +386,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                          * TARGET_STRIKE_SPARKS_PER_SLASH
                                      + i];
 
-                            spark->variant = (syRandom() & 15) + 7;
+                            spark->variant = (slRandom() & 15) + 7;
                         }
                     }
                     for (i = 0; i != TARGET_STRIKE_PUFFS_PER_HIT; i++)
@@ -435,7 +435,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 TARGET_STRIKE_BITE_Y,
                 TARGET_STRIKE_BITE_WIDTH,
                 TARGET_STRIKE_BITE_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
             EFFECT_LOAD_BLITTER(
                 HEAP_SLOT_RAM_CODE,
                 EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
@@ -448,7 +448,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 TARGET_STRIKE_BITE_Y,
                 TARGET_STRIKE_BITE_WIDTH,
                 TARGET_STRIKE_BITE_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
             if (frame
                     % (TARGET_STRIKE_VALUE(mode, TARGET_STRIKE_PICTURE_TICKS)
                        * 4)
@@ -470,7 +470,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                                 TARGET_STRIKE_PICTURE_TICKS))
                     EFFECT_SHOW_DAMAGE(SE_IMPACT);
                 else
-                    sySoundPlayStub(SE_IMPACT);
+                    slSoundPlayStub(SE_IMPACT);
                 for (i = 0; i != TARGET_STRIKE_SPARKS_PER_BITE; i++)
                 {
                     PARTICLE *spark = &TARGET_STRIKE_SPARKS
@@ -478,7 +478,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                                * TARGET_STRIKE_SPARKS_PER_BITE
                                            + i];
 
-                    spark->variant = (syRandom() & 15) + 7;
+                    spark->variant = (slRandom() & 15) + 7;
                 }
                 for (i = 0; i != TARGET_STRIKE_PUFFS_PER_HIT; i++)
                 {
@@ -507,17 +507,17 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             for (i = 0; i != 3; i++)
             {
                 Sint32 picture = frame & 3;
-                Sint32 angle   = syRandom() & TRIG_ANGLE_MASK;
-                Sint32 radius  = (syRandom() & 31) + 4;
+                Sint32 angle   = slRandom() & TRIG_ANGLE_MASK;
+                Sint32 radius  = (slRandom() & 31) + 4;
                 Sint32 x;
                 Sint32 y;
 
-                x = targetPos.x / 2 + (FIXEDtoINT(sySin(angle) * radius) >> 1)
+                x = targetPos.x / 2 + (FIXEDtoINT(slSin(angle) * radius) >> 1)
                   - (BattleEffectGlintPictureWidths[picture] / 2);
-                y = targetPos.y - (FIXEDtoINT(syCos(angle) * radius) >> 1)
+                y = targetPos.y - (FIXEDtoINT(slCos(angle) * radius) >> 1)
                   - (BattleEffectGlintPictureHeights[picture] / 2);
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
-                                    TargetStrikeGlintDrawFlags[syRandom() & 3]
+                                    TargetStrikeGlintDrawFlags[slRandom() & 3]
                                         | EFFECT_CLIP_BOUNDS,
                                     COMPOSITE_ADDITIVE);
                 (*pairedBlitter)(canvas,
@@ -527,7 +527,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                  y,
                                  BattleEffectGlintPictureWidths[picture],
                                  BattleEffectGlintPictureHeights[picture]);
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
 
@@ -651,7 +651,7 @@ void btEffectRunTargetStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

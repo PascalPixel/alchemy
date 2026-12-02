@@ -27,7 +27,7 @@ static void scFieldEffectRiseRingBackHalf(ACTOR *actor)
         return;
     }
 
-    scale           = sySin(tick * (DEGtoANG(180) / RING_RISE_TICKS));
+    scale           = slSin(tick * (DEGtoANG(180) / RING_RISE_TICKS));
     actor->scaleX   = scale;
     actor->scaleY   = scale;
     actor->x.fixed  = anchor->x.fixed;
@@ -54,7 +54,7 @@ static void scFieldEffectRiseRingFrontHalf(ACTOR *actor)
         return;
     }
 
-    scale           = sySin(tick * (DEGtoANG(180) / RING_RISE_TICKS));
+    scale           = slSin(tick * (DEGtoANG(180) / RING_RISE_TICKS));
     actor->scaleX   = scale;
     actor->scaleY   = -scale;
     actor->x.fixed  = anchor->x.fixed;

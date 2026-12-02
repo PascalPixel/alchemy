@@ -69,7 +69,7 @@ static void scColossoPushActorAhead(void)
     }
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
-    sySynch(15);
+    slSynch(15);
 
     pushed->speedLimit   = toFIXED(1) / 5;
     pushed->acceleration = toFIXED(1) / 5;
@@ -79,9 +79,9 @@ static void scColossoPushActorAhead(void)
     leader->acceleration = toFIXED(1) / 5;
     scFieldActorSetMoveTargetFX(leader, pos.x, pos.y, pos.z);
 
-    sySoundPlay(SE_PUSH_STEP);
+    slSoundPlay(SE_PUSH_STEP);
     fdActorWaitForMove(pushed);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
 
     pushed->x.fixed   = pos.x;
     pushed->z.fixed   = pos.z;
@@ -108,7 +108,7 @@ void *scColossoFindActorAhead(void)
     pos.x  = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos.y  = leader->y.fixed;
     pos.z  = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syVectorAddPolarOffset(toFIXED(16), facing, (FIXED *)&pos);
+    slVectorAddPolarOffset(toFIXED(16), facing, (FIXED *)&pos);
 
     occupant = scActorFindAtPos(&pos, leader);
     if (occupant == NULL)
@@ -116,7 +116,7 @@ void *scColossoFindActorAhead(void)
         pos.x = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         pos.y = leader->y.fixed;
         pos.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        syVectorAddPolarOffset(toFIXED(32), facing, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(32), facing, (FIXED *)&pos);
 
         occupant = scActorFindAtPos(&pos, leader);
     }

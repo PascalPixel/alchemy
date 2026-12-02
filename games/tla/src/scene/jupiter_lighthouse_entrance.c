@@ -164,7 +164,7 @@ void scJupiterLighthouseScatterWeedsOverMint(void)
 // teleporter in the cave beneath the lighthouse.
 void scJupiterLighthouseTeleportToBasement(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_ENTRANCE_JUPITER_LIGHTHOUSE_BASEMENT);
 }
 
@@ -206,7 +206,7 @@ extern Sint32 PaletteCyclePausesInScripts;
 
 #include "shared/palette_cycle_set_pauses_in_scripts.c"
 
-void               syGameFlagSetByte(Sint32 flag, Sint32 value);
+void               slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32      PaletteCycleTick;
 
@@ -331,7 +331,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"

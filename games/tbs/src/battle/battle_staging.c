@@ -46,15 +46,15 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION *request, Sint32 delay)
     view->keepRange    = 0;
     battle->brightness = toFIXED(1);
     camera             = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
-    syInitMatrix();
-    syLookAtLoad(camera->eye, camera->focus);
-    sySetScreenDist(BATTLE_CAMERA_DISTANCE,
-                    syDivFX(BATTLE_CAMERA_DISTANCE, toFIXED(3) / 4),
+    slInitMatrix();
+    slLookAtLoad(camera->eye, camera->focus);
+    slSetScreenDist(BATTLE_CAMERA_DISTANCE,
+                    slDivFX(BATTLE_CAMERA_DISTANCE, toFIXED(3) / 4),
                     PROJECTION_FAR_DEPTH_MAX);
     if (delay != 0)
     {
         view->targetYaw = YAW_PARTY_ACTION;
-        sySynch(delay);
+        slSynch(delay);
     }
     // Build the action, with the acting unit highlighted, and stage it.
     actingUnit[0] = request->unitId;
@@ -102,7 +102,7 @@ Sint32 btStagingDispatchAction(BATTLE_ACTION *request, Sint32 delay)
         if (result == ACTION_REPORTED)
         {
             btMessageWaitForAdvance();
-            sySynch(3);
+            slSynch(3);
         }
         btHighlightSetModes(0, HIGHLIGHT_OFF);
     }
@@ -196,15 +196,15 @@ Sint32 btStagingRunFlee(BATTLE_ACTION_RUN *plan)
                 if (unit->stun == 0 && unit->sleep == 0)
                 {
                     btMotionSetupEscapeObject(unitIds[index]);
-                    sySynch(8);
+                    slSynch(8);
                 }
                 index--;
             }
-            sySynch(22);
+            slSynch(22);
             completed = TRUE;
         }
     }
-    else if (syRandom16Below(10) <= 6)
+    else if (slRandom16Below(10) <= 6)
     {
         // An enemy: a roll of 0 to 9, 7 in 10 away.
         Sint16 fleeing[2];
@@ -212,7 +212,7 @@ Sint32 btStagingRunFlee(BATTLE_ACTION_RUN *plan)
         fleeing[0] = plan->unitId;
         fleeing[1] = BATTLE_UNIT_LIST_END;
         btMotionSetupEscapeObject(fleeing[0]);
-        sySynch(8);
+        slSynch(8);
         btObjectRemoveFromLists(plan->unitId);
         btObjectMarkForRelease(plan->unitId);
     }
@@ -302,14 +302,14 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
         }
     }
     // The sound of a cast, as the caster raises its hand.
-    sySoundPlayStub(SE_CAST);
+    slSoundPlayStub(SE_CAST);
     btElementGlowPlay(state.effect.user, plan->element, GLOW_STAR_FIELD, 0);
     if (mode & STAGING_HIDE_ACTOR)
         btHighlightSetSpriteMode(userId, SPRITE_SEMI_TRANSPARENT);
     for (i = 0; i != BLEND_WEIGHT_MAX; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - i, BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     // A failed cast: "blocked" (sealed) or too little PP, shown at once.
     if (plan->failure != ACTION_FAILURE_NONE)
@@ -380,7 +380,7 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
             state.effect.side ^= 1;
         // The battle effect runs to its end while playback, an event, plays
         // each target's outcome from the tick the blow lands.
-        sySetEvent(btPlaybackRun, EVENT_PASS_TICK);
+        slSetEvent(btPlaybackRun, EVENT_PASS_TICK);
         if (plan->battleEffect & EFFECT_SUMMON)
             btEffectRunSummonStub(&state.effect);
         else
@@ -403,12 +403,12 @@ Sint32 btStagingRunFullScreen(BATTLE_ACTION_RUN *plan, Sint32 mode)
     for (i = 0; i != BLEND_WEIGHT_MAX; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(i, BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     for (i = 0; i != count; i++)
         btHighlightSetSpriteMode(units[i], SPRITE_OPAQUE);
     btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL);
-    sySynch(1);
+    slSynch(1);
     return 0;
 }
 
@@ -431,7 +431,7 @@ UNREAD_RESULT btStagingRunMessages(BATTLE_ACTION_RUN *plan, Sint32 unused)
             btPlaybackRunAll();
         }
     }
-    sySynch(1);
+    slSynch(1);
 }
 
 // Plays an attack: the attacker runs up to its first target and the blow lands.
@@ -472,7 +472,7 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     actor    = btObjectGet(plan->unitId)->actor;
     z        = actor->z.fixed;
     x        = actor->x.fixed;
-    angle    = (Uint16)syAtan(x, z);
+    angle    = (Uint16)slAtan(x, z);
     adjusted = angle - DEGtoANG(45);
     if (plan->unitId > ALLY_MAX)
         adjusted = angle + TRIG_TURN * 3 / 8;
@@ -482,12 +482,12 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     if (view->targetYaw == facingAngle)
     {
         view->targetYaw = facingAngle;
-        sySynch(5);
+        slSynch(5);
     }
     else
     {
         view->targetYaw = facingAngle;
-        sySynch(10);
+        slSynch(10);
     }
 
     btHighlightSetModes(0, HIGHLIGHT_OFF);
@@ -534,11 +534,11 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
     // shown at once.
     if (missed != 0)
     {
-        sySynch(10);
+        slSynch(10);
         btMotionHopBack(state.effect.targets[0]);
-        sySynch(2);
-        sySynch(4);
-        sySynch(10);
+        slSynch(2);
+        slSynch(4);
+        slSynch(10);
         btPlaybackPush(PLAYBACK_UNIT_NAME, plan->targetIds[0]);
         btPlaybackPush(PLAYBACK_MESSAGE, MsgNimblyDodgesBlow);
         btPlaybackRunAll();
@@ -585,11 +585,11 @@ Sint32 btStagingRunAttack(BATTLE_ACTION_RUN *plan, Sint32 mode)
                                                           / ticks
                                                       + CRITICAL_ZOOM_START);
                 }
-                sySynch(1);
+                slSynch(1);
             }
         }
 
-        sySetEvent(btPlaybackRun, EVENT_PASS_TICK);
+        slSetEvent(btPlaybackRun, EVENT_PASS_TICK);
         if (state.effect.kind != 0)
         {
             BATTLE_EFFECT_RUN(&state.effect, plan->battleEffect);
@@ -630,7 +630,7 @@ UNUSED Sint32 btStagingRunPlainAttack(BATTLE_ACTION_RUN *input, Sint32 flags)
     actor      = btObjectGet(savedInput->unitId)->actor;
     z          = actor->z.fixed;
     x          = actor->x.fixed;
-    angle      = (Uint16)syAtan(x, z);
+    angle      = (Uint16)slAtan(x, z);
     adjusted   = angle - DEGtoANG(45);
     if (savedInput->unitId > ALLY_MAX)
         adjusted = angle + TRIG_TURN * 3 / 8;
@@ -640,12 +640,12 @@ UNUSED Sint32 btStagingRunPlainAttack(BATTLE_ACTION_RUN *input, Sint32 flags)
     if (view->targetYaw == facingAngle)
     {
         view->targetYaw = facingAngle;
-        sySynch(5);
+        slSynch(5);
     }
     else
     {
         view->targetYaw = facingAngle;
-        sySynch(20);
+        slSynch(20);
     }
 
     btHighlightSetModes(0, HIGHLIGHT_OFF);
@@ -669,11 +669,11 @@ UNUSED Sint32 btStagingRunPlainAttack(BATTLE_ACTION_RUN *input, Sint32 flags)
         state.effect.side = EFFECT_SIDE_ENEMIES;
     if (missed != 0)
     {
-        sySynch(10);
+        slSynch(10);
         btMotionHopBack(savedInput->targetIds[0]);
-        sySynch(2);
-        sySynch(4);
-        sySynch(10);
+        slSynch(2);
+        slSynch(4);
+        slSynch(10);
         btMotionReturnToSpot(savedInput->targetIds[0]);
     }
     else
@@ -736,7 +736,7 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan,
 
     // An item with a battle effect dims the background, then plays it; one with
     // none waits a second.
-    sySetEvent(btPlaybackRun, EVENT_PASS_TICK);
+    slSetEvent(btPlaybackRun, EVENT_PASS_TICK);
     if (state.effect.kind != 0)
     {
         FIXED fade;
@@ -758,7 +758,7 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan,
                                              value,
                                              BATTLE_BACKGROUND_COLORS);
             }
-            sySynch(1);
+            slSynch(1);
             i++;
             fade += toFIXED(1) / 60;
         } while (i < 20);
@@ -766,7 +766,7 @@ Sint32 btStagingRunItem(BATTLE_ACTION_RUN *plan,
     }
     else
     {
-        sySynch(60);
+        slSynch(60);
     }
     btPlaybackWaitForReady();
     fdActorSelectAnimationStub(actor, POSE_STANDING);
@@ -875,7 +875,7 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
     else
     {
         ACTOR *actor = btObjectGet(plan->unitId)->actor;
-        Sint32 angle = (Uint16)syAtan(actor->x.fixed, actor->z.fixed);
+        Sint32 angle = (Uint16)slAtan(actor->x.fixed, actor->z.fixed);
         Sint32 targetYaw;
 
         if (plan->unitId <= ALLY_MAX)
@@ -911,7 +911,7 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
     caster = btObjectGet(state.effect.user)->actor;
     fdActorSelectAnimationStub(caster, POSE_CAST);
     fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL);
-    sySoundPlayStub(SE_CAST);
+    slSoundPlayStub(SE_CAST);
     if (mode & CAST_ENEMY)
         btElementGlowPlay(state.effect.user, plan->element, GLOW_STREAKS, 0);
     else if (!isDjinni)
@@ -951,7 +951,7 @@ Sint32 btStagingRunPsynergyCast(BATTLE_ACTION_RUN *plan, Sint32 mode)
     }
     else
     {
-        sySetEvent(btPlaybackRun, EVENT_PASS_TICK);
+        slSetEvent(btPlaybackRun, EVENT_PASS_TICK);
         if (state.effect.kind)
         {
             BATTLE_EFFECT_RUN(&state.effect, plan->battleEffect);
@@ -984,13 +984,13 @@ void btMotionFlashHit(Sint32 unitId, Sint32 unusedA, Sint32 unusedB)
         selection[1] = BATTLE_UNIT_LIST_END;
         mnPartyStatusHighlightMembersStub(selection);
         btObjectSetColorMode(btObjectGet(unitId)->actor, SPRITE_COLOR_WHITE);
-        sySynch(2);
+        slSynch(2);
 
         selection[0] = unitId;
         mnPartyStatusHighlightMembersStub(selection);
         btObjectSetColorMode(btObjectGet(unitId)->actor,
                              btObjectGetPalette(unitId));
-        sySynch(2);
+        slSynch(2);
     }
     mnPartyStatusDrawStub(BattleStateWork->partyStatus);
 }
@@ -1076,7 +1076,7 @@ void btMotionShowDowned(Sint32 unitId)
             entry->colorMode     = SPRITE_COLOR_GREY;
             entry->picture       = SPRITE_PICTURE_NONE;
         }
-        sySynch(4);
+        slSynch(4);
         btObjectRemoveFromLists(unitId);
         // The whole dissolve, over 32 ticks.
         fdSpriteDissolveRunManyStub((Uint8 **)sprites, spriteCount);

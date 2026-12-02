@@ -5,8 +5,8 @@
 // functions below that the scene, menu and debug overlays import, which every
 // overlay call of them goes through.
 //
-// An overlay writes `sySetTickEvent(callback, EVENT_PASS_TICK)`, and the inline
-// calls sySetEvent through the overlay's import stub. Main-image code calls the
+// An overlay writes `slSetTickEvent(callback, EVENT_PASS_TICK)`, and the inline
+// calls slSetEvent through the overlay's import stub. Main-image code calls the
 // functions by their own names, except in scene/shared/lemurian_ship_ripple.c,
 // which field/script_commands_line_scroll.c includes as lemurian_ship.c does.
 // script_inline.h includes this layer; a room without the script commands
@@ -25,9 +25,9 @@ struct MENU_SPR;
 
 // Adds `callback` as an event of priority `priority` (EVENT_PASS_TICK runs it
 // once a tick), or gives the event already running it that priority.
-static inline Sint32 sySetTickEvent(EVENT_FUNC callback, Sint32 priority)
+static inline Sint32 slSetTickEvent(EVENT_FUNC callback, Sint32 priority)
 {
-    return sySetEvent(callback, priority);
+    return slSetEvent(callback, priority);
 }
 
 // The overlays' names for the functions they import, each the function itself.
@@ -87,7 +87,7 @@ static inline Sint32 scFieldUnitAddHp(Sint32 owner, Sint32 delta)
 // Decodes a tagged LZ stream (a first byte of 0 or 1) from `src` into `dest`.
 static inline Sint32 scFieldDecompressTaggedLZ(const void *src, void *dest)
 {
-    return syDecompressTaggedLZ(src, dest);
+    return slDecompressTaggedLZ(src, dest);
 }
 
 static inline void fdLineScrollStartWave(Sint32 mode,

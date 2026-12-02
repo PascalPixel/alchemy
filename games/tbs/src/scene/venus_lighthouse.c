@@ -615,8 +615,8 @@ static void scVenusLighthousePushPillarAhead(void)
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
     moveRate = toFIXED(1) / 5;
-    sySynch(15);
-    sySoundPlay(SE_PUSH);
+    slSynch(15);
+    slSoundPlay(SE_PUSH);
     pillar->speedLimit   = moveRate;
     pillar->acceleration = moveRate;
     scFieldActorSetMoveTargetFX(pillar, targetPos.x, targetPos.y, targetPos.z);
@@ -677,7 +677,7 @@ static UNREAD_RESULT scVenusLighthouseFlashStruckLeader(ACTOR *actor)
         fdActorSetSpriteColor(actor, SPRITE_COLOR_NORMAL);
 
     if ((TickCount & 7) == 0)
-        sySoundPlay(SE_ITEM_BREAK);
+        slSoundPlay(SE_ITEM_BREAK);
     RETURN_UNREAD(0);
 }
 
@@ -692,13 +692,13 @@ static UNREAD_RESULT scVenusLighthouseEmitRisingParticles(ACTOR *actor)
     tickPhase = TickCount & 7;
     if (tickPhase == 0)
     {
-        options.priority    = 3 - (syRandomBelow(2));
+        options.priority    = 3 - (slRandomBelow(2));
         options.startScaleX = toFIXED(2) / 5;
         options.startScaleY = toFIXED(2) / 5;
         options.palette     = SPRITE_COLOR_BLACK;
-        particleX           = actor->x.fixed + toFIXED(syRandomBelow(9) - 4);
-        particleY           = actor->y.fixed + toFIXED(32 - syRandomBelow(32));
-        riseSpeed = syMathDivide(toFIXED(syRandomBelow(5)) + toFIXED(5), 10);
+        particleX           = actor->x.fixed + toFIXED(slRandomBelow(9) - 4);
+        particleY           = actor->y.fixed + toFIXED(32 - slRandomBelow(32));
+        riseSpeed = slMathDivide(toFIXED(slRandomBelow(5)) + toFIXED(5), 10);
         fdEffectSpawn(particleX,
                       particleY,
                       actor->z.fixed,
@@ -731,7 +731,7 @@ static UNREAD_RESULT scVenusLighthouseEmitPassageSparkTrail(ACTOR *actor)
     options.startScaleY = toFIXED(4) / 5;
     options.priority    = 0;
 
-    fallSpeed           = (syRandomBelow(8)) * (toFIXED(1) / 5);
+    fallSpeed           = (slRandomBelow(8)) * (toFIXED(1) / 5);
     tickPhase           = TickCount & 15;
 
     fdEffectSpawn(actor->x.fixed
@@ -749,7 +749,7 @@ static UNREAD_RESULT scVenusLighthouseEmitPassageSparkTrail(ACTOR *actor)
     {
         options.startScaleX = toFIXED(1) / 2;
         options.startScaleY = toFIXED(1) / 2;
-        fdEffectSpawn(actor->x.fixed + toFIXED(syRandomBelow(9) - 4),
+        fdEffectSpawn(actor->x.fixed + toFIXED(slRandomBelow(9) - 4),
                       actor->y.fixed,
                       actor->z.fixed,
                       0,
@@ -777,7 +777,7 @@ static void scVenusLighthouseEnterSparklingPassage(void)
     state  = FieldStateWork;
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     fdScriptStart();
-    sySoundPlay(SE_SPARKLING_PASSAGE);
+    slSoundPlay(SE_SPARKLING_PASSAGE);
     leader->update = (void (*)(ACTOR *))scVenusLighthouseEmitPassageSparkTrail;
     leader->speedLimit = toFIXED(1) / 5;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
@@ -789,7 +789,7 @@ static void scVenusLighthouseEnterSparklingPassage(void)
     fdScriptWait(30);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptEnd();
 }
 
@@ -811,7 +811,7 @@ static void scVenusLighthouseArriveThroughSparkPassage(void)
         fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
-        sySoundPlay(SE_SPARKLING_PASSAGE);
+        slSoundPlay(SE_SPARKLING_PASSAGE);
         leader->update =
             (void (*)(ACTOR *))scVenusLighthouseEmitPassageSparkTrail;
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.4);
@@ -862,7 +862,7 @@ static void scVenusLighthouseLandWithRadialDust(void)
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed     = toFIXED(130);
     leader->gravity     = toFIXED(1) / 2;
     leader->bounce      = 0;
@@ -870,7 +870,7 @@ static void scVenusLighthouseLandWithRadialDust(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(30);
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
@@ -885,7 +885,7 @@ static void scVenusLighthouseLandWithRadialDust(void)
         Sint32 velocity[3];
 
         angle = particleIndex * FACING_STEP;
-        SET_VECTOR(velocity, syCos(angle), 0, sySin(angle));
+        SET_VECTOR(velocity, slCos(angle), 0, slSin(angle));
         velocity[0] += velocity[0] / 2;
         fdEffectSpawn(leader->x.fixed,
                       leader->y.fixed,
@@ -897,7 +897,7 @@ static void scVenusLighthouseLandWithRadialDust(void)
                           | EFFECT_USE_UPDATE | EFFECT_SCRIPT_MEDIUM,
                       &options);
     }
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAN_BACK);
@@ -926,12 +926,12 @@ static UNREAD_RESULT scVenusLighthouseTrailLight(ACTOR *actor)
     {
         RETURN_UNREAD(0);
     }
-    if (syRandomBelow(6) == 0)
+    if (slRandomBelow(6) == 0)
     {
         if (actor->targetX != ACTOR_NO_TARGET
             || actor->targetZ != ACTOR_NO_TARGET)
         {
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
         }
     }
     options.type         = SPRITE_GLINT;
@@ -939,8 +939,8 @@ static UNREAD_RESULT scVenusLighthouseTrailLight(ACTOR *actor)
     options.startScaleY  = toFIXED(1);
     options.targetScaleX = -toFIXED(1) / 200;
     options.targetScaleY = -toFIXED(1) / 200;
-    velocityX            = syMathDivide(toFIXED(syRandomBelow(9) - 4), 10);
-    velocityZ            = syMathDivide(toFIXED(syRandomBelow(9) - 4), 10);
+    velocityX            = slMathDivide(toFIXED(slRandomBelow(9) - 4), 10);
+    velocityZ            = slMathDivide(toFIXED(slRandomBelow(9) - 4), 10);
     fdEffectSpawn(actor->x.fixed,
                   actor->y.fixed,
                   actor->z.fixed - toFIXED(1),
@@ -1007,7 +1007,7 @@ static Bool scVenusLighthouseJumpAcrossGap(void)
     landing.y = leader->y.fixed;
     landing.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     direction = FACING_NEAREST_CARDINAL(leader->facing);
-    syVectorAddPolarOffset(toFIXED(16), direction, (FIXED *)&landing);
+    slVectorAddPolarOffset(toFIXED(16), direction, (FIXED *)&landing);
 #else
     direction = FACING_INDEX(leader->facing);
     fdActorStepFrom(&landing, leader, PushedActorDirectionSteps[direction]);
@@ -1019,7 +1019,7 @@ static Bool scVenusLighthouseJumpAcrossGap(void)
         landing.x = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         landing.y = leader->y.fixed;
         landing.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        syVectorAddPolarOffset(toFIXED(32),
+        slVectorAddPolarOffset(toFIXED(32),
                                FACING_NEAREST_CARDINAL(leader->facing),
                                (FIXED *)&landing);
 #else
@@ -1035,8 +1035,8 @@ static Bool scVenusLighthouseJumpAcrossGap(void)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-            sySynch(6);
-            sySoundPlay(SE_JUMP);
+            slSynch(6);
+            slSoundPlay(SE_JUMP);
             fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
             leader->speedLimit    = toFIXED(3);
             leader->acceleration  = toFIXED(2);
@@ -1177,10 +1177,10 @@ static void scVenusLighthouseHearOfTheAttack(void)
     {
         fdActorSetSpriteColorById(ACTOR_SOLDIER_TELLING_OF_THE_ATTACK,
                                   SPRITE_COLOR_HIDDEN);
-        sySynch(2);
+        slSynch(2);
         fdActorSetSpriteColorById(ACTOR_SOLDIER_TELLING_OF_THE_ATTACK,
                                   SPRITE_COLOR_NORMAL);
-        sySynch(flickerDelay);
+        slSynch(flickerDelay);
         if (flickerDelay > 3)
         {
             flickerDelay--;
@@ -1412,7 +1412,7 @@ static void scVenusLighthouseSearchStatue(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_PALE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(120);
     fdScriptWait(100);
-    sySoundPlay(SE_SWIRL);
+    slSoundPlay(SE_SWIRL);
     fdScriptWait(30);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
@@ -1535,7 +1535,7 @@ static void scVenusLighthouseMoveStatueOntoSwitch(void)
     if (FIELD_METATILE(statue->x.fixed) == 42)
     {
         fdScriptWait(30);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         statue->motionFlags  = 0;
         switchHeight         = -toFIXED(2);
         statue->groundHeight = switchHeight;
@@ -1574,7 +1574,7 @@ static void scVenusLighthouseStepOnFloorSwitch(void)
         fdMapGridCopyMetatilesTo(52, 50, 42, 49, 1, 1);
         fdMapGridCopyMetatilesTo(52, 117, 41, 117, 3, 5);
         gmFlagSet(FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH);
-        sySoundPlay(SE_RATTLE);
+        slSoundPlay(SE_RATTLE);
         leader->motionFlags  &= ~ACTOR_FOLLOWS_TERRAIN;
         leader->groundHeight  = -toFIXED(2);
         leader->y.fixed       = -toFIXED(2);
@@ -1658,7 +1658,7 @@ static void scVenusLighthouseFallThroughFloor(void)
     scActorWaitUntilLanded(0);
 #endif
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_FIRST_FLOOR_DRIFTING_FLOOR_TO_LOWER_ROOM_HOLE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1873,11 +1873,11 @@ static void scVenusLighthouseStepOnWallSwitch(void)
         if (!fdScriptGetFlag(FLAG_VENUS_LIGHTHOUSE_WALL_MOVED))
         {
             fdScriptStart();
-            sySoundPlay(SE_RATTLE);
+            slSoundPlay(SE_RATTLE);
             gmFlagSet(FLAG_VENUS_LIGHTHOUSE_WALL_MOVED);
             fdMapGridCopyMetatilesTo(26, 33, 19, 33, 1, 1);
             fdScriptWait(30);
-            sySoundPlay(SE_HEAVY_MOVE);
+            slSoundPlay(SE_HEAVY_MOVE);
             fdMapGridSetShake(1, 1, 1);
             fdScriptWait(20);
             dustX     = toFIXED(288);
@@ -1889,9 +1889,9 @@ static void scVenusLighthouseStepOnWallSwitch(void)
                 dustX            -= toFIXED(1) / 5;
                 options.priority  = 2;
                 options.startScaleX =
-                    (syRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
+                    (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
                 options.startScaleY =
-                    (syRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
+                    (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
                 options.spin = FIELD_EFFECT_RANDOM_SPIN();
                 fdEffectSpawn(dustX,
                               0,
@@ -1920,19 +1920,19 @@ static void scVenusLighthouseStepOnWallSwitch(void)
                         fdMapGridCopyMetatilesTo(column, 45, 9, 32, 3, 4);
                     }
                 }
-                sySynch(1);
+                slSynch(1);
             }
             layer->offsetX += toFIXED(1) / 2;
             layer->offsetX  = toFIXED(layer->offsetX / toFIXED(1));
             fdMapGridCopyMetatileAttributes(15, 32, 3, 1, 9, 32);
             fdMapGridCopyMetatileAttributes(12, 32, 3, 1, 15, 32);
-            sySoundPlay(SE_STOP_ACTION_SE);
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_STOP_ACTION_SE);
+            slSoundPlay(SE_THUMP);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             fdMapGridWaitForShakeToSettle();
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 VENUS_LIGHTHOUSE_SECOND_FLOOR_TO_VENUS_LIGHTHOUSE_FIRST_FLOOR_EAST);
             fdScriptEnd();
         }
@@ -1998,7 +1998,7 @@ static void scVenusLighthouseMoveGatePillar(void)
                 pillar->bounce      = 0;
                 fdMapGridCopyMetatileAttributes(43, 45, 1, 1, column, row);
                 scActorWaitUntilLanded(pillar);
-                sySoundPlay(SE_THUMP);
+                slSoundPlay(SE_THUMP);
                 pillar->motionFlags = 0;
                 pillar->y.fixed     = -toFIXED(16);
                 fdActorSetSpritePriority(ACTOR_GATE_PILLAR, 3);
@@ -2017,7 +2017,7 @@ static void scVenusLighthouseMoveGatePillar(void)
                                  VenusSecondFloorLightToGate);
                 fdActorWaitForScriptEndById(ACTOR_GATE_SPARKLE);
                 fdScriptWait(30);
-                sySoundPlay(SE_DOOR_OPEN);
+                slSoundPlay(SE_DOOR_OPEN);
                 fdMapGridPlayMapEdit(VenusSecondFloorGateMetatiles, 110, 41);
                 fdMapGridCopyMetatileAttributes(46, 41, 1, 1, column, 42);
                 gmFlagSet(FLAG_VENUS_LIGHTHOUSE_GATE_OPEN);
@@ -2148,7 +2148,7 @@ static void scVenusLighthouseMoveSwitchPillar(void)
                                         VenusThirdFloorSockets[socketIndex].x,
                                         VenusThirdFloorSockets[socketIndex].z);
         scActorWaitUntilLanded(pillar);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         pillar->collisionFlags = 0;
         pillar->motionFlags    = 0;
         pillar->y.fixed        = -toFIXED(16);
@@ -2192,7 +2192,7 @@ static void scVenusLighthouseMoveSwitchPillar(void)
             if (firstLight->sceneByte != 0 || secondLight->sceneByte != 0)
             {
                 fdScriptWait(30);
-                sySoundPlay(SE_DOOR_OPEN);
+                slSoundPlay(SE_DOOR_OPEN);
                 fdMapGridPlayMapEdit(VenusThirdFloorGateMetatiles, 109, 37);
                 fdMapGridCopyMetatileAttributes(45, 37, 1, 1, 45, 38);
                 if (FIELD_METATILE(
@@ -2211,7 +2211,7 @@ static void scVenusLighthouseMoveSwitchPillar(void)
                 gmFlagSet(FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN);
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
     fdScriptEnd();
@@ -2254,7 +2254,7 @@ static void scVenusLighthouseMoveBalancePlatforms(Sint32 waitTicks)
     fdActorSetSpeed(ACTOR_BALANCE_EAST, 0.5);
     if (waitTicks != 0)
     {
-        sySoundPlay(SE_SETTLE);
+        slSoundPlay(SE_SETTLE);
     }
     scFieldActorSetMoveTargetFX(
         westPlatform,
@@ -2272,7 +2272,7 @@ static void scVenusLighthouseMoveBalancePlatforms(Sint32 waitTicks)
     eastPlatform->y.fixed = BalancePlatformHeights[eastPlatform->balanceWeight];
     if (waitTicks != 0)
     {
-        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     }
     // The two platforms and the first three floating pillars: the fourth,
     // ACTOR_FIRST_FLOATING_PILLAR + 3, is left out. It is always the last
@@ -2341,7 +2341,7 @@ static void scVenusLighthouseStackFloatingPillar(Sint32 pillarId)
     scFieldActorSetMoveTargetFX(
         pillar, pillar->x.fixed, supportHeight, pillar->z.fixed);
     fdActorWaitForMoveById(pillarId);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     scFieldEffectSpawnNineRadialEffects(pillarId);
     fdScriptWait(30);
 }
@@ -2535,11 +2535,11 @@ static void scVenusLighthouseStepOnWestWallSwitch(void)
         {
             fdScriptStart();
             fdMapGridCopyMetatilesTo(63, 29, 33, 20, 1, 1);
-            sySoundPlay(SE_RATTLE);
+            slSoundPlay(SE_RATTLE);
             fdMapGridCopyMetatilesTo(44, 83, 44, 80, 3, 3);
             fdScriptWait(30);
             fdMapGridSetShake(1, 1, 1);
-            sySoundPlay(SE_HEAVY_MOVE);
+            slSoundPlay(SE_HEAVY_MOVE);
             fdScriptWait(20);
             dustX     = toFIXED(616);
             column    = 0;
@@ -2552,9 +2552,9 @@ static void scVenusLighthouseStepOnWestWallSwitch(void)
                     dustX            -= toFIXED(1) / 5;
                     options.priority  = 2;
                     options.startScaleX =
-                        (syRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
+                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
                     options.startScaleY =
-                        (syRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
+                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
                     options.spin = FIELD_EFFECT_RANDOM_SPIN();
                     fdEffectSpawn(dustX,
                                   0,
@@ -2572,17 +2572,17 @@ static void scVenusLighthouseStepOnWestWallSwitch(void)
                         fdMapGridCopyMetatilesTo(column, 56, 36, 17, 3, 4);
                     }
                 }
-                sySynch(1);
+                slSynch(1);
             }
             layer->offsetX += toFIXED(1) / 2;
             layer->offsetX  = toFIXED(layer->offsetX / toFIXED(1));
-            sySoundPlay(SE_STOP_ACTION_SE);
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_STOP_ACTION_SE);
+            slSoundPlay(SE_THUMP);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             fdMapGridWaitForShakeToSettle();
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 VENUS_LIGHTHOUSE_FOURTH_FLOOR_VENUS_LIGHTHOUSE_THIRD_FLOOR_NORTHWEST);
             fdScriptEnd();
         }
@@ -2617,10 +2617,10 @@ static void scVenusLighthouseStepOnEastWallSwitch(void)
         {
             fdScriptStart();
             fdMapGridCopyMetatilesTo(63, 29, 49, 20, 1, 1);
-            sySoundPlay(SE_RATTLE);
+            slSoundPlay(SE_RATTLE);
             fdScriptWait(30);
             fdMapGridSetShake(1, 1, 1);
-            sySoundPlay(SE_HEAVY_MOVE);
+            slSoundPlay(SE_HEAVY_MOVE);
             fdScriptWait(20);
             dustX     = toFIXED(704);
             column    = 61;
@@ -2633,9 +2633,9 @@ static void scVenusLighthouseStepOnEastWallSwitch(void)
                 {
                     options.priority = 2;
                     options.startScaleX =
-                        (syRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
+                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
                     options.startScaleY =
-                        (syRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
+                        (slRandomBelow(3)) * (toFIXED(1) / 5) + toFIXED(4) / 5;
                     options.spin = FIELD_EFFECT_RANDOM_SPIN();
                     fdEffectSpawn(dustX,
                                   0,
@@ -2653,17 +2653,17 @@ static void scVenusLighthouseStepOnEastWallSwitch(void)
                         fdMapGridCopyMetatilesTo(column, 56, 44, 17, 3, 4);
                     }
                 }
-                sySynch(1);
+                slSynch(1);
             }
             layer->offsetX += toFIXED(1) / 2;
             layer->offsetX  = toFIXED(layer->offsetX / toFIXED(1));
-            sySoundPlay(SE_STOP_ACTION_SE);
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_STOP_ACTION_SE);
+            slSoundPlay(SE_THUMP);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             fdMapGridWaitForShakeToSettle();
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 VENUS_LIGHTHOUSE_FOURTH_FLOOR_VENUS_LIGHTHOUSE_THIRD_FLOOR_EAST_NORTHEAST);
             fdScriptEnd();
         }
@@ -2787,7 +2787,7 @@ static void scVenusLighthouseMoveSocketPillar(void)
                                         VenusFourthFloorSockets[socketIndex].x,
                                         VenusFourthFloorSockets[socketIndex].z);
         scActorWaitUntilLanded(pillar);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         pillar->collisionFlags = 0;
         pillar->motionFlags    = 0;
         pillar->y.fixed        = -toFIXED(16);
@@ -2859,7 +2859,7 @@ static void scVenusLighthouseMoveSocketPillar(void)
                     gmFlagSet(FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN);
                     break;
                 }
-                sySynch(1);
+                slSynch(1);
             }
         }
     }
@@ -2896,7 +2896,7 @@ static void scVenusLighthouseEnterRisingPassage(void)
         toFIXED(520), 0, toFIXED(784), SPRITE_CRATE);
     scFieldActorJumpDownLedge(ACTOR_PARTY_LEADER, 6, 0);
     fdScriptWait(60);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_FOURTH_FLOOR_PSYNERGY_STONE_TO_WALL_SWITCHES_RISING);
     fdScriptEnd();
 }
@@ -3089,7 +3089,7 @@ Sint32 scInit(void)
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_PILLARS_LADDERS:
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_FROM_VENUS_LIGHTHOUSE_SECOND_FLOOR_WEST:
                 fdEffectStartGroundMask(0);
-                sySynch(2);
+                slSynch(2);
                 actor              = fdActorGet(ACTOR_FIRST_CAPPED_PILLAR);
                 actor->motionFlags = 0;
                 actor->update      = scActorUpdateBlockDrawOrder;
@@ -3108,7 +3108,7 @@ Sint32 scInit(void)
             case VENUS_LIGHTHOUSE_FIRST_FLOOR_LADDERS_PSYNERGY_STONE:
                 fdQueueMusic(SE_AMBIENT_WATER);
                 fdEffectStartGroundMask(0);
-                sySynch(2);
+                slSynch(2);
                 // With the wall on the floor above moved, the sand that poured
                 // down the middle of this room has stopped: the fall is drawn
                 // as the dry stone chute it ran down, and the metatiles under
@@ -3159,7 +3159,7 @@ Sint32 scInit(void)
                 // where its run ended, at the end of the track before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_GATE_OPEN))
                 {
-                    sySynch(1);
+                    slSynch(1);
                     fdMapGridCopyMetatilesTo(124, 41, 110, 41, 1, 2);
                     fdMapGridCopyMetatileAttributes(46, 41, 1, 1, 46, 42);
                     fdActorSetPos(ACTOR_GATE_PILLAR, 744, 728);
@@ -3238,16 +3238,16 @@ Sint32 scInit(void)
                 {
                     fdMapGridCopyMetatiles(53, 12, 3, 13, 26, 12);
                     fdMapGridCopyMetatilesTo(81, 41, 89, 14, 9, 2);
-                    sySynch(1);
-                    sySetTickEvent(scVenusLighthousePuffWestSlideHead,
+                    slSynch(1);
+                    slSetTickEvent(scVenusLighthousePuffWestSlideHead,
                                    EVENT_PASS_TICK);
                 }
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_EAST_WALL_MOVED))
                 {
                     fdMapGridCopyMetatiles(58, 12, 3, 13, 34, 12);
                     fdMapGridCopyMetatilesTo(81, 41, 97, 14, 5, 2);
-                    sySynch(1);
-                    sySetTickEvent(scVenusLighthousePuffEastSlideHead,
+                    slSynch(1);
+                    slSetTickEvent(scVenusLighthousePuffEastSlideHead,
                                    EVENT_PASS_TICK);
                 }
                 if (MainRoutineStateWork.entrance
@@ -3278,7 +3278,7 @@ Sint32 scInit(void)
                 // light glimmering before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_THREE_PILLAR_GATE_OPEN))
                 {
-                    sySynch(1);
+                    slSynch(1);
                     fdMapGridCopyMetatilesTo(111, 59, 109, 37, 1, 2);
                     fdMapGridCopyMetatileAttributes(45, 37, 1, 1, 45, 38);
                     if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_SOUTHEAST_SOCKET_EMPTY))
@@ -3465,8 +3465,8 @@ Sint32 scInit(void)
                 break;
             case VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_WALL_SWITCHES_SOUTH:
             case VENUS_LIGHTHOUSE_FOURTH_FLOOR_PILLAR_SOCKETS_WALL_SWITCHES_EAST:
-                sySynch(1);
-                sySetTickEvent(scVenusLighthouseVisitPillarActors,
+                slSynch(1);
+                slSetTickEvent(scVenusLighthouseVisitPillarActors,
                                EVENT_PASS_TICK);
                 actor              = fdActorGet(ACTOR_SOCKET_STATUE);
                 actor->motionFlags = 0;
@@ -3482,7 +3482,7 @@ Sint32 scInit(void)
                 // before the gate.
                 if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PILLAR_GATE_OPEN))
                 {
-                    sySynch(1);
+                    slSynch(1);
                     fdMapGridCopyMetatilesTo(95, 56, 77, 35, 1, 2);
                     fdMapGridCopyMetatileAttributes(13, 35, 1, 1, 13, 36);
                     fdActorSetPos(ACTOR_FIRST_SOCKET_PILLAR, 264, 744);
@@ -3609,16 +3609,16 @@ static void scVenusLighthouseDriftLeader(VECTOR3 *direction)
     if (tickPhase == 0)
     {
         options.spin = FIELD_EFFECT_RANDOM_SPIN();
-        particleX    = actor->x.fixed + toFIXED(syRandomBelow(12)) - toFIXED(6);
+        particleX    = actor->x.fixed + toFIXED(slRandomBelow(12)) - toFIXED(6);
         fdEffectSpawn(
             particleX,
             actor->y.fixed,
             actor->z.fixed,
-            ((syRandomBelow(5)) * (toFIXED(1) / 10) + 5 * (toFIXED(1) / 10))
+            ((slRandomBelow(5)) * (toFIXED(1) / 10) + 5 * (toFIXED(1) / 10))
                 * direction->x,
             tickPhase,
             direction->z
-                * ((syRandomBelow(5)) * (toFIXED(1) / 10)
+                * ((slRandomBelow(5)) * (toFIXED(1) / 10)
                    + 5 * (toFIXED(1) / 10)),
             EFFECT_USE_SPIN,
             &options);
@@ -3634,10 +3634,10 @@ static void scVenusLighthouseDriftLeader(VECTOR3 *direction)
         fdActorWaitForMove(actor);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (actor->y.fixed != actor->groundHeight);
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(3);
+        slSynch(3);
         return;
     }
     nextPos.x =
@@ -3688,9 +3688,9 @@ static inline void
 scVenusLighthouseSetSandParticleScaleAndSpin(EFFECT_OPTIONS *options)
 {
     options->startScaleX =
-        (syRandomBelow(2)) * (toFIXED(3) / 10) + 5 * (toFIXED(3) / 10);
+        (slRandomBelow(2)) * (toFIXED(3) / 10) + 5 * (toFIXED(3) / 10);
     options->startScaleY =
-        (syRandomBelow(2)) * (toFIXED(3) / 10) + 5 * (toFIXED(3) / 10);
+        (slRandomBelow(2)) * (toFIXED(3) / 10) + 5 * (toFIXED(3) / 10);
     options->spin = FIELD_EFFECT_RANDOM_SPIN();
 }
 
@@ -3718,7 +3718,7 @@ static void scVenusLighthouseMoveFirstFloorSandFall(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
-    sySoundPlay(SE_WAVE);
+    slSoundPlay(SE_WAVE);
     extraBursts = 0;
     for (row = 0; row < 10; row++)
     {
@@ -3728,7 +3728,7 @@ static void scVenusLighthouseMoveFirstFloorSandFall(void)
             for (particleIndex = 0; particleIndex < 4 && row < 8;
                  particleIndex++)
             {
-                fdEffectSpawn(((syRandomBelow(7)) << 19) + toFIXED(864),
+                fdEffectSpawn(((slRandomBelow(7)) << 19) + toFIXED(864),
                               0,
                               toFIXED(48) + row * toFIXED(16)
                                   + particleIndex * toFIXED(4),
@@ -3738,7 +3738,7 @@ static void scVenusLighthouseMoveFirstFloorSandFall(void)
                               EFFECT_USE_START_SCALE | EFFECT_USE_SPIN,
                               &options);
             }
-            sySynch(3);
+            slSynch(3);
             if (row != 3 || extraBursts >= 3)
             {
                 break;
@@ -3756,7 +3756,7 @@ static void scVenusLighthouseMoveFirstFloorSandFall(void)
         scVenusLighthouseSetSandParticleScaleAndSpin(&options);
         for (particleIndex = 0; particleIndex < 4 && row < 8; particleIndex++)
         {
-            fdEffectSpawn(((syRandomBelow(7)) << 19) + toFIXED(768),
+            fdEffectSpawn(((slRandomBelow(7)) << 19) + toFIXED(768),
                           0,
                           toFIXED(48) + row * toFIXED(16)
                               + particleIndex * toFIXED(4),
@@ -3766,12 +3766,12 @@ static void scVenusLighthouseMoveFirstFloorSandFall(void)
                           EFFECT_USE_START_SCALE | EFFECT_USE_SPIN,
                           &options);
         }
-        sySynch(3);
+        slSynch(3);
         fdMapGridCopyMetatilesTo(55, row + 26, 48, row + 3, 3, 1);
     }
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(60);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_FIRST_FLOOR_TO_VENUS_LIGHTHOUSE_SECOND_FLOOR_SOUTH);
     fdScriptEnd();
 }
@@ -3787,21 +3787,21 @@ static void scVenusLighthousePuffSandAtSlideHead(Sint32 x, Sint32 z)
     options.spin        = FIELD_EFFECT_RANDOM_SPIN();
     if ((TickCount & 3) == 0)
     {
-        if ((syRandomBelow(2)) != 0)
+        if ((slRandomBelow(2)) != 0)
         {
-            fdEffectSpawn(toFIXED(x + (syRandomBelow(2) << 4)),
+            fdEffectSpawn(toFIXED(x + (slRandomBelow(2) << 4)),
                           0,
                           FIELD_HALF_METATILE_ORIGIN(z),
                           0,
                           0,
-                          (Sint32)(toFIXED(syRandomBelow(5)) + toFIXED(7)) / 10,
+                          (Sint32)(toFIXED(slRandomBelow(5)) + toFIXED(7)) / 10,
                           EFFECT_USE_START_SCALE | EFFECT_USE_SPIN,
                           &options);
         }
         else
         {
 #if FIX_SAND_PUFF_ROW
-            fdEffectSpawn(toFIXED(x + syRandomBelow(17)),
+            fdEffectSpawn(toFIXED(x + slRandomBelow(17)),
                           0,
                           FIELD_HALF_METATILE_ORIGIN(z) - toFIXED(4),
                           0,
@@ -3813,7 +3813,7 @@ static void scVenusLighthousePuffSandAtSlideHead(Sint32 x, Sint32 z)
             // BUG: takes x for the half-metatile row, so these particles start
             // far to the south of the passage instead of just north of the
             // others.
-            fdEffectSpawn(toFIXED(x + syRandomBelow(17)),
+            fdEffectSpawn(toFIXED(x + slRandomBelow(17)),
                           0,
                           FIELD_HALF_METATILE_ORIGIN(x) - toFIXED(4),
                           0,
@@ -3861,7 +3861,7 @@ static void scVenusLighthousePourWestSandSlide(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
-    sySoundPlay(SE_WAVE);
+    slSoundPlay(SE_WAVE);
     fdCameraSetSpeed(0.5);
     fdCameraMoveTo(440, CAMERA_KEEP, 360, 1);
     // The wave holds on its fourth row for three more bursts, and the slide's
@@ -3875,7 +3875,7 @@ static void scVenusLighthousePourWestSandSlide(void)
     burst:
         for (particleIndex = 0; particleIndex <= 3; particleIndex++)
         {
-            fdEffectSpawn(((syRandomBelow(7)) << 19) + toFIXED(416),
+            fdEffectSpawn(((slRandomBelow(7)) << 19) + toFIXED(416),
                           0,
                           toFIXED(192) + row * toFIXED(16)
                               + particleIndex * toFIXED(4),
@@ -3885,7 +3885,7 @@ static void scVenusLighthousePourWestSandSlide(void)
                           EFFECT_USE_START_SCALE | EFFECT_USE_SPIN,
                           &options);
         }
-        sySynch(3);
+        slSynch(3);
         if (row == 3)
         {
             if (extraBursts <= 2)
@@ -3894,7 +3894,7 @@ static void scVenusLighthousePourWestSandSlide(void)
                 goto burst;
             }
             if (extraBursts == 3)
-                sySetTickEvent(scVenusLighthousePuffWestSlideHead,
+                slSetTickEvent(scVenusLighthousePuffWestSlideHead,
                                EVENT_PASS_TICK);
         }
         fdMapGridCopyMetatilesTo(53, row + 12, 26, row + 12, 3, 1);
@@ -3904,7 +3904,7 @@ static void scVenusLighthousePourWestSandSlide(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptWait(60);
     gmFlagSet(FLAG_VENUS_LIGHTHOUSE_WEST_WALL_MOVED);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_THIRD_FLOOR_VENUS_LIGHTHOUSE_FOURTH_FLOOR_NORTHWEST);
     fdScriptEnd();
 }
@@ -3930,7 +3930,7 @@ static void scVenusLighthousePourEastSandSlide(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
-    sySoundPlay(SE_WAVE);
+    slSoundPlay(SE_WAVE);
     fdCameraSetSpeed(0.5);
     fdCameraMoveTo(568, CAMERA_KEEP, 360, 1);
     // As the western wave, but its puffing event is added again on every row.
@@ -3941,7 +3941,7 @@ static void scVenusLighthousePourEastSandSlide(void)
     burst:
         for (particleIndex = 0; particleIndex <= 3; particleIndex++)
         {
-            fdEffectSpawn(((syRandomBelow(7)) << 19) + toFIXED(544),
+            fdEffectSpawn(((slRandomBelow(7)) << 19) + toFIXED(544),
                           0,
                           toFIXED(192) + row * toFIXED(16)
                               + particleIndex * toFIXED(4),
@@ -3951,13 +3951,13 @@ static void scVenusLighthousePourEastSandSlide(void)
                           EFFECT_USE_START_SCALE | EFFECT_USE_SPIN,
                           &options);
         }
-        sySynch(3);
+        slSynch(3);
         if (row == 3 && extraBursts <= 2)
         {
             extraBursts++;
             goto burst;
         }
-        sySetTickEvent(scVenusLighthousePuffEastSlideHead, EVENT_PASS_TICK);
+        slSetTickEvent(scVenusLighthousePuffEastSlideHead, EVENT_PASS_TICK);
         fdMapGridCopyMetatilesTo(58, row + 12, 34, row + 12, 3, 1);
     }
     fdMapGridCopyMetatilesTo(86, 41, 97, 14, 5, 2);
@@ -3965,7 +3965,7 @@ static void scVenusLighthousePourEastSandSlide(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdScriptWait(60);
     gmFlagSet(FLAG_VENUS_LIGHTHOUSE_EAST_WALL_MOVED);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_THIRD_FLOOR_VENUS_LIGHTHOUSE_FOURTH_FLOOR_EAST_NORTHEAST);
     fdScriptEnd();
 }
@@ -3987,12 +3987,12 @@ static UNREAD_RESULT scVenusLighthouseEmitRisingSparkles(ACTOR *actor)
     {
         if ((TickCount & 7) == 0)
         {
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
         }
-        particleX = actor->x.fixed + toFIXED(syRandomBelow(49) - 24);
-        particleY = actor->y.fixed + toFIXED(syRandomBelow(49) - 24);
-        particleZ = actor->z.fixed + toFIXED(syRandomBelow(49) - 24);
-        riseSpeed = ((syRandomBelow(4)) << 15) + toFIXED(1) / 2;
+        particleX = actor->x.fixed + toFIXED(slRandomBelow(49) - 24);
+        particleY = actor->y.fixed + toFIXED(slRandomBelow(49) - 24);
+        particleZ = actor->z.fixed + toFIXED(slRandomBelow(49) - 24);
+        riseSpeed = ((slRandomBelow(4)) << 15) + toFIXED(1) / 2;
         fdEffectSpawn(particleX,
                       particleY,
                       particleZ,
@@ -4020,7 +4020,7 @@ static void scVenusLighthouseRaiseLeaderInSparkles(void)
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     // He lands on the platform, which dips under him and settles, carrying him
     // with it.
     leader->y.fixed     = toFIXED(130);
@@ -4029,7 +4029,7 @@ static void scVenusLighthouseRaiseLeaderInSparkles(void)
     leader->motionFlags = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     fdScriptWait(30);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
@@ -4040,19 +4040,19 @@ static void scVenusLighthouseRaiseLeaderInSparkles(void)
     platform->y.fixed    += VENUS_LIGHTHOUSE_FIXED_OFFSET(-3, 16);
     leader->y.fixed      += VENUS_LIGHTHOUSE_FIXED_OFFSET(-3, 16);
     leader->groundHeight += VENUS_LIGHTHOUSE_FIXED_OFFSET(-3, 16);
-    sySynch(2);
+    slSynch(2);
     platform->y.fixed    += VENUS_LIGHTHOUSE_FIXED_OFFSET(-2, 16);
     leader->y.fixed      += VENUS_LIGHTHOUSE_FIXED_OFFSET(-2, 16);
     leader->groundHeight += VENUS_LIGHTHOUSE_FIXED_OFFSET(-2, 16);
-    sySynch(10);
+    slSynch(10);
     platform->y.fixed    += toFIXED(2);
     leader->y.fixed      += toFIXED(2);
     leader->groundHeight += toFIXED(2);
-    sySynch(4);
+    slSynch(4);
     platform->y.fixed    += toFIXED(2);
     leader->y.fixed      += toFIXED(2);
     leader->groundHeight += toFIXED(2);
-    sySynch(4);
+    slSynch(4);
     platform->y.fixed     += toFIXED(1);
     leader->y.fixed       += toFIXED(1);
     leader->groundHeight  += toFIXED(1);
@@ -4070,17 +4070,17 @@ static void scVenusLighthouseRaiseLeaderInSparkles(void)
     fdScriptWait(60);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
     fdActorSetSpritePriority(ACTOR_RISING_PLATFORM, 1);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
-    sySoundPlay(SE_MATERIALIZE);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SE_MATERIALIZE);
     gmFlagSet(FLAG_SKIP_SCENE_CHANGE_SOUND);
     for (riseTick = 0; riseTick < 128; riseTick++)
     {
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
         platform->y.fixed    += toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         VENUS_LIGHTHOUSE_FOURTH_FLOOR_TO_VENUS_LIGHTHOUSE_AERIE);
 }
 

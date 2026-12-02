@@ -28,23 +28,23 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
     effectState = FieldEffectStateWork;
     // Tint the screen red.
     mnShopSaveAndTintFieldPaletteStub(PALETTE_TINT_CUSTOM | RGB(16, 4, 4));
-    sySynch(30);
+    slSynch(30);
     // Turn to face the camera (FACING_SOUTH), then bounce three times, a rising
     // note on each.
     fdActorFaceDirectionById(djinniId, FACING_SOUTH, 0);
-    sySynch(20);
-    sySoundPlayStub(SE_NOTE_LOW);
+    slSynch(20);
+    slSoundPlayStub(SE_NOTE_LOW);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySoundPlayStub(SE_NOTE_MID);
+    slSoundPlayStub(SE_NOTE_MID);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySoundPlayStub(SE_NOTE_HIGH);
+    slSoundPlayStub(SE_NOTE_HIGH);
     fdActorRunRepeatedMotion(djinniId, 1);
     // Spin up for 80 ticks, then spin and shrink away.
-    sySynch(20);
-    sySoundPlayStub(SE_SPIN);
+    slSynch(20);
+    slSoundPlayStub(SE_SPIN);
     djinni->update = fdEffectAdvanceAngleWithRamp;
     djinni->timer  = 0;
-    sySynch(80);
+    slSynch(80);
     djinni->update = fdEffectShrinkActorAndDestroySlow;
     fdActorSelectAnimationStub(djinni, 3);
 
@@ -63,22 +63,22 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
         fdParticleSetAnimation(effect, PARTICLE_ANIMATION_FLICKER);
         fdSpriteSetAnimationColorModesStub(effect->sprite,
                                            SPRITE_COLOR_RED_TINT);
-        scale          = syRandom() / 3 + toFIXED(1); // 1.0 to 1.33
+        scale          = slRandom() / 3 + toFIXED(1); // 1.0 to 1.33
         effect->scaleY = scale;
         effect->scaleX = scale;
-        sySynch(1);
+        slSynch(1);
     }
 
-    sySynch(60);
+    slSynch(60);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
-    sySynch(20);
+    slSynch(20);
     fdActorSelectAnimationStub(
         fdActorGetById(MainRoutineStateWork.leaderActorId),
         ANIM_LEADER_ARMS_RAISED);
 
     // Every spark still in use stops its fountain.
-    sySynch(20);
+    slSynch(20);
     for (i = 0; i < PSYNERGY_EFFECT_SLOT_COUNT; i++)
     {
         if (effectState->particles[i].active)
@@ -86,9 +86,9 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
     }
 
     // The leader pulses while the sparks swarm it.
-    sySynch(60);
+    slSynch(60);
     leader->update = fdEffectPulseActorScale;
-    sySynch(100);
+    slSynch(100);
 
     // Every spark still in use goes.
     for (i = 0; i < PSYNERGY_EFFECT_SLOT_COUNT; i++)
@@ -98,12 +98,12 @@ void fdDjinnRunMarsJoinEffect(Sint32 djinniId)
     }
 
     // The leader stops pulsing.
-    sySynch(10);
+    slSynch(10);
     leader->update = NULL;
     leader->scaleX = toFIXED(1);
     leader->scaleY = toFIXED(1);
     // Fade the palette back from the tint and free the field effect sprites.
-    sySynch(30);
+    slSynch(30);
     mnShopRestoreFieldPaletteStub();
     fdEffectReleaseSlots();
 }
@@ -131,7 +131,7 @@ void fdEffectUpdateDescendingOrbitActor(ACTOR *mote)
     ticks            = mote->orbitTicks;
     pos.x            = leader->x.fixed;
     pos.z            = leader->z.fixed;
-    syVectorAddPolarOffset(ticks * (toFIXED(2) / 5),
+    slVectorAddPolarOffset(ticks * (toFIXED(2) / 5),
                            ticks * (TRIG_TURN / 32) + mote->orbitAngle,
                            (FIXED *)&pos);
     mote->x.fixed = pos.x;
@@ -162,8 +162,8 @@ void fdEffectUpdateRadialSpread(FIELD_PARTICLE *effect)
         pos.y  = leader->y.fixed;
         pos.z  = leader->z.fixed;
 
-        random = syRandom() * 10 + toFIXED(10);
-        syVectorAddPolarOffset(random, syRandom(), (FIXED *)&pos);
+        random = slRandom() * 10 + toFIXED(10);
+        slVectorAddPolarOffset(random, slRandom(), (FIXED *)&pos);
         fdCameraWorldToScreen(&pos);
 
         effect->originX = pos.x;
@@ -173,7 +173,7 @@ void fdEffectUpdateRadialSpread(FIELD_PARTICLE *effect)
         pos.x           = effect->x;
         pos.z           = effect->z;
 
-        syVectorAddPolarOffset(toFIXED(120), FACING_NORTH, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(120), FACING_NORTH, (FIXED *)&pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->acceleration    = toFIXED(1);
@@ -182,7 +182,7 @@ void fdEffectUpdateRadialSpread(FIELD_PARTICLE *effect)
         effect->state++;
 
         if ((FrameCount & 1) != 0)
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
     }
     else if (state == VENUS_PARTICLE_RISING)
     {

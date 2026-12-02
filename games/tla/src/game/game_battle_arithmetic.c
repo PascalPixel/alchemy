@@ -48,7 +48,7 @@ Sint32 gmBattleGetElementMultiplier(Sint32 difference, Sint32 halve)
     return multiplier + BATTLE_MULTIPLIER_ONE;
 }
 
-// The battle's random number generator, the same as syRandom with its own seed:
+// The battle's random number generator, the same as slRandom with its own seed:
 // returns bits 8 to 23 of the new seed.
 Uint32 gmBattleRandom(void)
 {

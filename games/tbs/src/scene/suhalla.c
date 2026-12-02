@@ -230,11 +230,11 @@ static void scSuhallaEnterDoor(void)
     Uint16       metatileX = SuhallaDoorMetatiles[exitCue][0];
     Uint16       metatileZ = SuhallaDoorMetatiles[exitCue][1];
 
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(SuhallaDoorOpenSteps, metatileX, metatileZ);
     fdActorWalkBy(ACTOR_PARTY_LEADER, 0, -16);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-    syImportScriptSetExitRequest(exitCue);
+    slImportScriptSetExitRequest(exitCue);
 }
 
 // Walking north into the Sanctum's arched double door, in the north of Suhalla
@@ -249,11 +249,11 @@ static void scSuhallaEnterSanctumDoor(void)
     Uint16       metatileX = SuhallaDoorMetatiles[exitCue][0];
     Uint16       metatileZ = SuhallaDoorMetatiles[exitCue][1];
 
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(SuhallaWideDoorOpenSteps, metatileX, metatileZ);
     fdActorWalkBy(ACTOR_PARTY_LEADER, 0, -16);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-    syImportScriptSetExitRequest(exitCue);
+    slImportScriptSetExitRequest(exitCue);
 }
 
 // Suhalla's doors, people, treasure and sprout, before or after Babi's

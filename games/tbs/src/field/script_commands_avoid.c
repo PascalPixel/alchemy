@@ -92,39 +92,39 @@ void fdPsynergyAvoid(void)
     sprite                   = actor->sprite;
     entry                    = sprite->entries[0];
     angle                    = actor->facing;
-    slot                     = syVRAMCacheFindFreeEntry();
+    slot                     = slVRAMCacheFindFreeEntry();
     // The arcs' tiles (256 bytes) stay loaded until the Psynergy's end; the
     // distance is 2,400 pixels in 16.16.
     effectState->arcTileSlot = slot;
-    syVRAMCacheLoad((Sint16)slot, 256, FieldEffectArcSparkTiles);
+    slVRAMCacheLoad((Sint16)slot, 256, FieldEffectArcSparkTiles);
     MainRoutineStateWork.avoidDistance = toFIXED(2400);
     MainRoutineStateWork.avoidByItem   = gmFlagGetStub(FLAG_PSYNERGY_FROM_ITEM);
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
     actor->update   = fdEffectUpdateAvoidCaster;
     actor->arcPhase = 0;
     actor->arcTicks = 0;
-    sySoundPlayStub(SE_SPIN);
-    sySynch(15);
+    slSoundPlayStub(SE_SPIN);
+    slSynch(15);
     actor->arcPhase = 1;
-    sySynch(10);
+    slSynch(10);
     // Flash white for 2 ticks in every 5.
     for (count = 0; count < AVOID_FLASHES; count++)
     {
         entry->colorMode = SPRITE_COLOR_WHITE;
         sprite->dirty    = 1;
-        sySynch(2);
+        slSynch(2);
         sprite->dirty    = 1;
         entry->colorMode = SPRITE_COLOR_NORMAL;
         sprite->flags    = SPRITE_FLAG_SHADOW;
-        sySynch(3);
+        slSynch(3);
     }
     actor->update = NULL;
     actor->facing = angle;
-    sySetEvent(fdEffectBlinkAvoidCaster, EVENT_PASS_TICK);
-    sySynch(AVOID_NOTE_TICK);
-    sySoundPlayStub(SE_NOTE_MID);
-    sySynch(AVOID_BLINK_TICKS - AVOID_NOTE_TICK);
-    syCloseEvent(fdEffectBlinkAvoidCaster);
+    slSetEvent(fdEffectBlinkAvoidCaster, EVENT_PASS_TICK);
+    slSynch(AVOID_NOTE_TICK);
+    slSoundPlayStub(SE_NOTE_MID);
+    slSynch(AVOID_BLINK_TICKS - AVOID_NOTE_TICK);
+    slCloseEvent(fdEffectBlinkAvoidCaster);
     // Back to the caster's own look: outlined while Cloak is on, else with its
     // shadow.
     if (MainRoutineStateWork.cloaked != 0)
@@ -132,7 +132,7 @@ void fdPsynergyAvoid(void)
     else
         fdActorSetSpriteFlagsStub(actor, SPRITE_FLAG_SHADOW);
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
-    syVRAMCacheFreeEntry(effectState->arcTileSlot);
+    slVRAMCacheFreeEntry(effectState->arcTileSlot);
     // "Monsters won't attack so often now."
     mnFieldMessageShowStub(MsgMonstersAttackLess, FIELD_MESSAGE_ZOOM);
 }

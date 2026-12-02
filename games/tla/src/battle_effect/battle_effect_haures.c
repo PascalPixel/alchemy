@@ -235,7 +235,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_FILL);
     REG_BLDCNT             = BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BG2X               = Q_8_8(4);
@@ -244,7 +244,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
     background->busy  = 1;
     BgScrollWork[1].x = 0;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
-    sySetEvent(btEffectProcessPendingStampTransfer, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectProcessPendingStampTransfer, EVENT_PASS_VBLANK);
     morph     = 0;
     morphStep = 0;
     dived     = 0;
@@ -409,7 +409,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 pos.y                = toFIXED(120);
                 velocity.x           = 0;
                 velocity.y           = 0;
-                syWordsCopyEntry((void *)&BG_PLTT_COLOR(6, 0),
+                slWordsCopyEntry((void *)&BG_PLTT_COLOR(6, 0),
                                  battle->palette,
                                  sizeof(battle->palette));
                 {
@@ -437,8 +437,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != HAURES_PUFFS; i++)
                 {
                     PARTICLE *p  = &state->particles[i + HAURES_DROPS];
-                    p->x         = (syRandom() & 15) + 24;
-                    p->y         = syRandom() & 7;
+                    p->x         = (slRandom() & 15) + 24;
+                    p->y         = slRandom() & 7;
                     p->variant   = i * 3;
                     p->velocityX = 0;
                     p->velocityY = 0;
@@ -456,17 +456,17 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != HAURES_MOUND_POINTS; i++)
                 {
                     HauresMoundCorners[i].upper.x = FIXEDtoINT(-(
-                        syCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
+                        slCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
                     HauresMoundCorners[i].upper.y = FIXEDtoINT(
-                        -(sySin(i * HAURES_POOL_STEP) * HAURES_POOL_DEPTH));
+                        -(slSin(i * HAURES_POOL_STEP) * HAURES_POOL_DEPTH));
                     // DEAD: lower.x is set again two lines on; the ROM keeps
                     // this store.
                     HauresMoundCorners[i].lower.x = i * 4 - 64;
                     HauresMoundCorners[i].upper.z = 0;
                     HauresMoundCorners[i].lower.x = FIXEDtoINT(-(
-                        syCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
+                        slCos(i * HAURES_POOL_STEP) * (HAURES_POOL_WIDTH / 2)));
                     HauresMoundCorners[i].lower.y =
-                        (Uint32)(sySin(i * HAURES_POOL_STEP)
+                        (Uint32)(slSin(i * HAURES_POOL_STEP)
                                  * (HAURES_POOL_DEPTH / 2))
                         / (toFIXED(1) / 2);
                     HauresMoundCorners[i].lower.z = 0;
@@ -501,23 +501,23 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             // A whoosh as each drop lands.
             if (tick == HAURES_FIRST_LANDING)
             {
-                sySoundPlayStub(SE_WHOOSH);
+                slSoundPlayStub(SE_WHOOSH);
             }
             if (tick == HAURES_FIRST_LANDING + HAURES_DROP_INTERVAL)
             {
-                sySoundPlayStub(SE_WHOOSH);
+                slSoundPlayStub(SE_WHOOSH);
             }
             if (tick == HAURES_FIRST_LANDING + HAURES_DROP_INTERVAL * 2)
             {
-                sySoundPlayStub(SE_WHOOSH);
+                slSoundPlayStub(SE_WHOOSH);
             }
             if (tick == HAURES_FIRST_LANDING + HAURES_DROP_INTERVAL * 3)
             {
-                sySoundPlayStub(SE_WHOOSH);
+                slSoundPlayStub(SE_WHOOSH);
             }
             if (tick == HAURES_RUMBLE_TICK)
             {
-                sySoundPlayStub(SE_RUMBLE);
+                slSoundPlayStub(SE_RUMBLE);
             }
             if (tick < HAURES_SLASH_TICK)
             {
@@ -585,7 +585,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     Sint32        scale;
                     Uint8        *strip = HauresMoundStrip;
 
-                    vertices            = syHeapAllocateEWRAM(32);
+                    vertices            = slHeapAllocateEWRAM(32);
                     model               = btRenderAllocateModelList(1);
                     texture.logWidth    = 6;
                     age                 = tick - HAURES_SWIRL_TICK;
@@ -601,16 +601,16 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     model->texture  = &texture;
                     model->mesh     = BattleEffectSquareMesh;
                     model->vertices = vertices;
-                    syInitMatrix();
-                    syTranslate(0, toFIXED(36), 0);
-                    syRotX(HAURES_SWIRL_TILT);
-                    syRotY(-age << 8);
+                    slInitMatrix();
+                    slTranslate(0, toFIXED(36), 0);
+                    slRotX(HAURES_SWIRL_TILT);
+                    slRotY(-age << 8);
                     scale = age * (toFIXED(1) / 64);
                     if (scale > HAURES_SWIRL_SCALE_MAX)
                     {
                         scale = HAURES_SWIRL_SCALE_MAX;
                     }
-                    syMatrixScaleUniform(scale);
+                    slMatrixScaleUniform(scale);
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
@@ -626,14 +626,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     model->mesh    = BattleEffectSmallSquareMeshReversed;
                     model->vertices = vertices;
                     model->shade    = shade;
-                    syInitMatrix();
-                    syTranslate(0, toFIXED(36), 0);
+                    slInitMatrix();
+                    slTranslate(0, toFIXED(36), 0);
                     scale = age * 3 * (toFIXED(1) / 256) + toFIXED(1) / 64;
                     if (scale > HAURES_MOUND_SCALE_MAX)
                     {
                         scale = HAURES_MOUND_SCALE_MAX;
                     }
-                    syMatrixScaleUniform(scale);
+                    slMatrixScaleUniform(scale);
                     if (tick >= HAURES_MOUND_TICK)
                     {
                         Sint32        shape;
@@ -695,8 +695,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     btRenderTransformVertices(
                         HauresMoundCorners, buf, HAURES_MOUND_POINTS * 2);
                     btRenderDrawModelList(model);
-                    syHeapRelease(model);
-                    syHeapRelease(vertices);
+                    slHeapRelease(model);
+                    slHeapRelease(vertices);
                 }
                 riseScale    = HauresChargeScale;
                 bodyPlace[3] = 0;
@@ -769,11 +769,11 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                             if (++p->variant == HAURES_PUFF_TICKS)
                             {
                                 p->variant = 0;
-                                p->x       = (syRandom() & 15) + 24;
-                                p->y       = syRandom() & 7;
+                                p->x       = (slRandom() & 15) + 24;
+                                p->y       = slRandom() & 7;
                             }
                         }
-                        syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                        slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                     }
                     riseScale.x = (tick - HAURES_CLAW_RISE_TICK)
                                     * (HAURES_STAMP_GROWTH * 2)
@@ -801,11 +801,11 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             }
             if (tick == HAURES_SLASH_TICK)
             {
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             }
             if (tick == HAURES_CLATTER_TICK)
             {
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
             }
             // The rune flashes and grows behind the dark, and for six ticks the
             // claw slashes across it, one of BlueArcSheetB's arcs a tick.
@@ -837,14 +837,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     }
                     btResourceLoadAndDecompress(
                         RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 0);
-                    syWordsCopyEntry(
+                    slWordsCopyEntry(
                         (void *)BG_PLTT,
-                        syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
+                        slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
                         SHEET_PALETTE_BYTES);
                     EFFECT_SET_TRANSFER(
                         state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(1));
                 }
-                vertices               = syHeapAllocateEWRAM(32);
+                vertices               = slHeapAllocateEWRAM(32);
                 model                  = btRenderAllocateModelList(1);
                 burstTexture.logWidth  = 7;
                 burstTexture.logHeight = 7;
@@ -854,14 +854,14 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 model->texture         = &burstTexture;
                 model->mesh            = BattleEffectLargeSquareMesh;
                 model->vertices        = vertices;
-                syInitMatrix();
-                syTranslate(0, -toFIXED(4), 0);
+                slInitMatrix();
+                slTranslate(0, -toFIXED(4), 0);
                 scale = HAURES_RUNE_HELD_SCALE;
                 if (tick >= HAURES_RUNE_GROW_TICK)
                 {
                     scale = HAURES_RUNE_SCALE(tick);
                 }
-                syScale(scale >> 1, scale, scale >> 1);
+                slScale(scale >> 1, scale, scale >> 1);
                 btRenderTransformVertices(
                     BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
@@ -869,7 +869,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 j;
 
-                    syWordsClear(buf, PICTURE_BYTES(BLUE_ARC));
+                    slWordsClear(buf, PICTURE_BYTES(BLUE_ARC));
                     for (j = 0; j != BLUE_ARC_HEIGHT; j++)
                     {
                         Sint32 m;
@@ -887,16 +887,16 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         burstTexture.logHeight = 7;
                         burstTexture.pixels    = buf;
                         model->mesh            = HauresBurstMesh;
-                        syInitMatrix();
-                        syTranslate(0, -toFIXED(4), 0);
-                        syScale(toFIXED(1.69483), toFIXED(2.61036), toFIXED(2));
+                        slInitMatrix();
+                        slTranslate(0, -toFIXED(4), 0);
+                        slScale(toFIXED(1.69483), toFIXED(2.61036), toFIXED(2));
                         btRenderTransformVertices(
                             BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
-                syHeapRelease(model);
-                syHeapRelease(vertices);
+                slHeapRelease(model);
+                slHeapRelease(vertices);
             }
             // Haures rears: the dark breaks into shards that fly apart, and he
             // circles in the reddened cave until, from HAURES_DIVE_TICK, he
@@ -949,10 +949,10 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                                 p->velocityY = velocityY;
                             }
                             p->z          = 0;
-                            p->velocityX += ((syRandom() & 31) - 16) << 13;
-                            p->velocityY += ((syRandom() & 31) - 16) << 13;
-                            p->velocityZ  = (syRandom() & 127) * 5 + 640;
-                            if (syRandom() & 1)
+                            p->velocityX += ((slRandom() & 31) - 16) << 13;
+                            p->velocityY += ((slRandom() & 31) - 16) << 13;
+                            p->velocityZ  = (slRandom() & 127) * 5 + 640;
+                            if (slRandom() & 1)
                             {
                                 p->velocityZ = -p->velocityZ;
                             }
@@ -963,8 +963,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 BgScrollWork[1].x -= 12;
                 orbitScale         = HauresOrbitScale;
                 bodyPlace[3]       = 0;
-                pos.x              = (sySin(tick << 9) << 3) + toFIXED(108);
-                pos.y              = toFIXED(56) - (syCos(tick << 9) << 3);
+                pos.x              = (slSin(tick << 9) << 3) + toFIXED(108);
+                pos.y              = toFIXED(56) - (slCos(tick << 9) << 3);
                 if (tick >= HAURES_DIVE_TICK)
                 {
                     velocity.x -= (tick - HAURES_DIVE_TICK)
@@ -990,7 +990,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     fdRenderApplyProjectedPlacementStub(
                         state->sprites[i], bodyPlace, (Sint32 *)&orbitScale, 0);
                 }
-                vertices = syHeapAllocateEWRAM(32);
+                vertices = slHeapAllocateEWRAM(32);
                 model    = btRenderAllocateModelList(1);
                 cells    = state->sheet;
                 mesh     = state->sheet + HAURES_SHARD_MESHES;
@@ -1058,26 +1058,26 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                         && FIXEDtoINT(p->y)
                                <= BATTLE_VIEW_HEIGHT + HAURES_SHARD_REACH)
                     {
-                        syInitMatrix();
-                        syTranslate(p->x - toFIXED(64), p->y - toFIXED(64), 0);
-                        syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                        slInitMatrix();
+                        slTranslate(p->x - toFIXED(64), p->y - toFIXED(64), 0);
+                        slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                         switch (i & 3)
                         {
                             case 0:
-                                syRotX(p->z);
-                                syRotZ(p->z);
+                                slRotX(p->z);
+                                slRotZ(p->z);
                                 break;
                             case 1:
-                                syRotX(p->z);
-                                syRotZ(-p->z);
+                                slRotX(p->z);
+                                slRotZ(-p->z);
                                 break;
                             case 2:
-                                syRotX(p->z);
-                                syRotY(p->z);
+                                slRotX(p->z);
+                                slRotY(p->z);
                                 break;
                             case 3:
-                                syRotZ(p->z);
-                                syRotY(-p->z);
+                                slRotZ(p->z);
+                                slRotY(-p->z);
                                 break;
                         }
                         btRenderTransformVertices(
@@ -1089,8 +1089,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                     btParticleAdvanceWithGravity3D(p, 62, 0);
                     p->x += toFIXED(4);
                 }
-                syHeapRelease(model);
-                syHeapRelease(vertices);
+                slHeapRelease(model);
+                slHeapRelease(vertices);
             }
             btEffectCountDownBattlerTints();
             state->transferPending = 1;
@@ -1098,7 +1098,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             {
                 state->stampPending = 1;
             }
-            sySynch(1);
+            slSynch(1);
             tick++;
         } while (tick != HAURES_COMING_TICKS
                  && !(PerWork.repeat & (KEY_A | KEY_B)));
@@ -1125,17 +1125,17 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         }
     }
     background->busy = 0;
-    syCloseEvent(btEffectProcessPendingStampTransfer);
+    slCloseEvent(btEffectProcessPendingStampTransfer);
     btEffectSetupBlendedDisplay();
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     btEffectCreateSprites(HAURES_BODY_PIECES, SPRITE_HAURES, 2);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                      SHEET_PALETTE_BYTES);
     // DEAD: the claw's six slashes are laid out as textures the charge never
     // draws; the ROM keeps the loading and the copy.
     btResourceLoadAndDecompress(RESOURCE_BLUE_ARC_SHEET_B, state->sheet, 1, 0);
-    syWordsClear(buf, HAURES_ARCS * HAURES_ARC_TEXTURE_BYTES);
+    slWordsClear(buf, HAURES_ARCS * HAURES_ARC_TEXTURE_BYTES);
     for (i = 0; i != HAURES_ARCS; i++)
     {
         Sint32 j;
@@ -1225,12 +1225,12 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 Sint32 angle;
                 Sint32 speed;
 
-                p->x         = toFIXED((syRandom() & 63) - 16) + pos.x / 2;
-                p->y         = toFIXED(syRandom() & 31) + pos.y;
-                angle        = syRandom();
-                speed        = (syRandom() & 127) + 128;
-                p->velocityX = sySin(angle) * speed >> 7;
-                p->velocityY = syCos(angle) * speed >> 6;
+                p->x         = toFIXED((slRandom() & 63) - 16) + pos.x / 2;
+                p->y         = toFIXED(slRandom() & 31) + pos.y;
+                angle        = slRandom();
+                speed        = (slRandom() & 127) + 128;
+                p->velocityX = slSin(angle) * speed >> 7;
+                p->velocityY = slCos(angle) * speed >> 6;
                 p->variant   = HAURES_SPARK_LIFE;
             }
         }
@@ -1296,12 +1296,12 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         // crash.
         if (tick == 10)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         // Each pass strikes the foes, the last hardest.
         if (tick == 14)
         {
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
             for (i = 0; i != args->targetCount; i++)
             {
                 btEffectStartActorMotion(args->targets[i],
@@ -1317,11 +1317,11 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         }
         if (tick == 30)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         if (tick == 34)
         {
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
             for (i = 0; i != args->targetCount; i++)
             {
                 btEffectStartActorMotion(args->targets[i],
@@ -1337,7 +1337,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         }
         if (tick == 58)
         {
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
             for (i = 0; i != args->targetCount; i++)
             {
                 btEffectStartActorMotion(args->targets[i],
@@ -1353,7 +1353,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
         }
         // Three streaks of fire across each of the first two passes, then from
         // tick 56 a band of light that opens over the whole view.
-        vertices              = syHeapAllocateEWRAM(32);
+        vertices              = slHeapAllocateEWRAM(32);
         model                 = btRenderAllocateModelList(1);
         model->shade          = -8;
         model->kind           = MODEL_SHADED_ADDITIVE;
@@ -1370,7 +1370,7 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
 
             if (tick >= start && tick < start + HAURES_STREAK_TICKS)
             {
-                FIXED swell = sySin((tick - start)
+                FIXED swell = slSin((tick - start)
                                     * (DEGtoANG(180) / HAURES_STREAK_TICKS))
                             / 8;
                 Sint32 x;
@@ -1380,18 +1380,18 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 y = -4;
                     x        = m * 20 - 16;
-                    syInitMatrix();
+                    slInitMatrix();
                     if (i == 0)
                     {
-                        syTranslate(toFIXED(x), toFIXED(y), 0);
-                        syRotZ(-DEGtoANG(45));
+                        slTranslate(toFIXED(x), toFIXED(y), 0);
+                        slRotZ(-DEGtoANG(45));
                     }
                     else
                     {
-                        syTranslate(INTtoFIXED(x - 16), toFIXED(y), 0);
-                        syRotZ(HAURES_SECOND_BAND_ROLL);
+                        slTranslate(INTtoFIXED(x - 16), toFIXED(y), 0);
+                        slRotZ(HAURES_SECOND_BAND_ROLL);
                     }
-                    syScale(toFIXED(3), swell, toFIXED(2));
+                    slScale(toFIXED(3), swell, toFIXED(2));
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
@@ -1420,12 +1420,12 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             if (tick <= 71)
             {
                 reach =
-                    FIXEDtoINT(sySin(tick * (TRIG_TURN / 64) - DEGtoANG(315))
+                    FIXEDtoINT(slSin(tick * (TRIG_TURN / 64) - DEGtoANG(315))
                                * HAURES_BAND_REACH);
             }
             else if (tick > 79)
             {
-                reach = FIXEDtoINT(sySin(tick * (TRIG_TURN / 64) + -TRIG_TURN)
+                reach = FIXEDtoINT(slSin(tick * (TRIG_TURN / 64) + -TRIG_TURN)
                                    * HAURES_BAND_REACH);
             }
             else
@@ -1444,8 +1444,8 @@ void btEffectRunHaures(BATTLE_EFFECT_PARM *args)
             corner[3].y = reach + HAURES_BAND_MIDDLE;
             btRenderDrawModelList(model);
         }
-        syHeapRelease(model);
-        syHeapRelease(vertices);
+        slHeapRelease(model);
+        slHeapRelease(vertices);
         btCameraShake(8, 8);
         EFFECT_END_TICK(state);
     }
@@ -1485,13 +1485,13 @@ void btMeshBuildCylinderBand(MESH_VERTEX   *vertices,
         {
             // The vertex: a point on the ring, CYLINDER_RADIUS out.
             vertices[ring * segments + i].x =
-                (Uint32)(sySin(i * (TRIG_TURN / segments))
+                (Uint32)(slSin(i * (TRIG_TURN / segments))
                          * (CYLINDER_RADIUS / 32))
                 / (toFIXED(1) / 32);
             vertices[ring * segments + i].y =
                 ring * RING_SPACING + FIRST_RING_Y;
             vertices[ring * segments + i].z =
-                (Uint32)(syCos(i * (TRIG_TURN / segments))
+                (Uint32)(slCos(i * (TRIG_TURN / segments))
                          * (CYLINDER_RADIUS / 32))
                 / (toFIXED(1) / 32);
 

@@ -225,8 +225,8 @@ void         scMarsLighthouseAerieLookAround(ACTOR *actor)
     }
     else
     {
-        *timer        = (syRandomBelow(80)) + 60;
-        actor->facing = syRandom();
+        *timer        = (slRandomBelow(80)) + 60;
+        actor->facing = slRandom();
     }
 }
 
@@ -257,7 +257,7 @@ void scMarsLighthouseAerieThrob(ACTOR *actor)
     }
     else
     {
-        *timer        = *timer + syRandomBelow(80) + 40;
+        *timer        = *timer + slRandomBelow(80) + 40;
         actor->scaleX = toFIXED(9) / 8;
         actor->scaleY = toFIXED(17) / 16;
     }
@@ -275,11 +275,11 @@ void scMarsLighthouseAerieOrbitBeaconFire(ACTOR *actor)
     FIXED   across;
     Uint8  *counter;
 
-    cosine  = syCos(angle);
+    cosine  = slCos(angle);
     counter = &actor->sceneCount;
     along   = anchor->x.fixed + cosine * (actor->speedLimit + *counter + 6);
     actor->x.fixed  = along;
-    sine            = sySin(angle);
+    sine            = slSin(angle);
     across          = anchor->z.fixed + sine * (*counter + 4);
     actor->z.fixed  = across;
     actor->targetX  = actor->x.fixed;
@@ -366,7 +366,7 @@ void          scMarsLighthouseAerieSetUpBeacon(void)
         return;
     fdActorSetPos(ACTOR_BEACON_FIRE, 512, 264);
     fdActorSetPos(ACTOR_BEACON_GLOW, 512, 271);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetSpritePriority(ACTOR_BEACON_FIRE, 1);
     actor              = fdActorGet(ACTOR_BEACON_FIRE);
     actor->motionFlags = ACTOR_FLOATS;
@@ -415,12 +415,12 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_KRADEN, 498, 320);
         fdActorSetPos(ACTOR_GARET, 538, 320);
         fdActorSetPos(MainRoutineStateWork.leaderActorId, 506, 280);
-        sySynch(1);
+        slSynch(1);
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
         scScriptCameraGetActor()->motionFlags = 0;
         fdCameraMoveTo(512, 96, 312, 1);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         scFieldScriptWait(40);
@@ -467,7 +467,7 @@ void          scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor);
 void scMarsLighthouseAerieSpawnBeaconFlames(void)
 {
     ACTOR     *anchor = fdActorGet(ACTOR_BEACON_FIRE);
-    FIXED      offset = toFIXED(syRandomBelow(48));
+    FIXED      offset = toFIXED(slRandomBelow(48));
     ACTOR     *actor;
     FIELD_SPR *sprite;
     Uint32     phase;
@@ -487,12 +487,12 @@ void scMarsLighthouseAerieSpawnBeaconFlames(void)
             fdActorStartScript(actor, MarsLighthouseAerieBeaconFlameScript);
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RED_TINT);
             actor->motionFlags  = phase;
-            angle               = syRandom() & 0xffff000;
+            angle               = slRandom() & 0xffff000;
             actor->circleAngle  = angle;
             actor->userValue    = phase;
             actor->update       = scMarsLighthouseAerieSwingBeaconFlame;
             actor->watchedActor = (union FIELD_OBJECT *)anchor;
-            actor->speedLimit   = FIXEDtoINT(sySin((offset & 0xfffff) >> 4)
+            actor->speedLimit   = FIXEDtoINT(slSin((offset & 0xfffff) >> 4)
                                            * BEACON_FLAME_SWING_SPREAD);
             sprite->flags       = 0;
             sprite->priority    = ((FIELD_SPR *)anchor->sprite)->priority;
@@ -510,8 +510,8 @@ void scMarsLighthouseAerieSwingBeaconFlame(ACTOR *actor)
 
     actor->x.fixed =
         parent->x.fixed
-        + syCos(angle) * (actor->speedLimit + BEACON_FLAME_SWING_RADIUS);
-    actor->z.fixed = (sySin(angle) << 4) + toFIXED(264);
+        + slCos(angle) * (actor->speedLimit + BEACON_FLAME_SWING_RADIUS);
+    actor->z.fixed = (slSin(angle) << 4) + toFIXED(264);
     actor->targetX = actor->x.fixed;
     actor->targetZ = actor->z.fixed;
     if (actor->z.fixed < toFIXED(264))
@@ -527,7 +527,7 @@ void scMarsLighthouseAerieStartLookingAround(Sint32 id)
     ACTOR *actor = fdActorGet(id);
 
     scFieldActorStop(id);
-    actor->sceneCount = (syRandomBelow(40)) + 20;
+    actor->sceneCount = (slRandomBelow(40)) + 20;
     actor->update     = (OBJECT_UPDATE)scMarsLighthouseAerieLookAround;
 }
 
@@ -569,7 +569,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     scFieldScriptEndLastingPsynergy(0);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_WISE_ONE), SPRITE_COLOR_HIDDEN);
     fdActorSetPos(ACTOR_WISE_ONE, 512, 276);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetSpritePriority(ACTOR_SHEBA, 1);
     scFieldActorSetSpritePriority(ACTOR_JENNA, 1);
     scFieldActorSetSpritePriority(ACTOR_KRADEN, 1);
@@ -590,12 +590,12 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 504, 320);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdActorPlaceOnActor(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_ISAAC, 1.6);
     fdActorWalkToAndWait(ACTOR_ISAAC, 520, 320);
     fdActorFaceDirection(ACTOR_ISAAC, FACING_NORTH, 0);
     fdActorPlaceOnActor(ACTOR_GARET, ACTOR_ISAAC);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_GARET, 1.6);
     fdActorWalkToAndWait(ACTOR_GARET, 536, 320);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHWEST, 20);
@@ -604,7 +604,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     // "Who said that!?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorPlaceOnActor(ACTOR_MIA, ACTOR_GARET);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_MIA, 1.6);
     fdActorWalkToAndWait(ACTOR_MIA, 544, 328);
     fdActorFaceDirectionAndWait(ACTOR_MIA, FACING_NORTHWEST);
@@ -612,7 +612,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     // "The wind's too strong! I can't see anything!"
     fdScriptShowMessage(ACTOR_MIA, 0);
     scFieldActorStop(MainRoutineStateWork.leaderActorId);
-    actor->sceneCount = (syRandomBelow(20)) + 20;
+    actor->sceneCount = (slRandomBelow(20)) + 20;
     actor->update     = (OBJECT_UPDATE)scMarsLighthouseAerieLookAround;
     scMarsLighthouseAerieStartLookingAround(ACTOR_GARET);
     scMarsLighthouseAerieStartLookingAround(ACTOR_MIA);
@@ -621,7 +621,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_IVAN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_JENNA, 1.6);
     fdActorSetSpeed(ACTOR_SHEBA, 1.6);
     fdActorSetSpeed(ACTOR_PIERS, 1.6);
@@ -690,7 +690,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->steeringFlags |=
         ACTOR_FACES_MOTION;
     *textColor = RGB_WHITE;
-    sySynch(1);
+    slSynch(1);
     // "So, you are still intent on lighting the beacon of Mars Lighthouse?"
     fdScriptShowMessage(ACTOR_WISE_ONE, 0);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
@@ -1175,10 +1175,10 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorSetScript(ACTOR_WISE_ONE, MarsLighthouseAerieWiseOneShrinkScript);
     fdPaletteFadeApplyTarget(PALETTE_TINT_GRAYSCALE, PALETTES_BG);
     fdPaletteFadeInterpolate(20);
-    sySynch(20);
+    slSynch(20);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeInterpolate(40);
-    sySynch(40);
+    slSynch(40);
     fdActorSetPos(ACTOR_PIERS, 0, 0);
     fdActorSetPos(state->leaderActorId, 0, 0);
     fdActorSetPos(ACTOR_ISAAC, 0, 0);
@@ -1188,16 +1188,16 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorSetPos(ACTOR_IVAN, 0, 0);
     fdActorSetPos(ACTOR_MIA, 0, 0);
-    sySynch(1);
+    slSynch(1);
     actor         = fdActorGet(ACTOR_DOOM_DRAGON);
     actor->scaleX = toFIXED(1) / 16;
     actor->scaleY = toFIXED(1) / 16;
     fdActorSetPos(ACTOR_DOOM_DRAGON, 512, 280);
-    sySynch(1);
+    slSynch(1);
     actor->motionFlags = 0;
     scFieldActorSetPosAndResetMotion(
         actor, toFIXED(512), toFIXED(48), toFIXED(280));
-    sySynch(1);
+    slSynch(1);
     actor->motionFlags = 0;
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeInterpolate(20);
@@ -1211,7 +1211,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetMoveTarget(actor, 544, 88, 280);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
@@ -1220,7 +1220,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetMoveTarget(actor, 464, 88, 280);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
@@ -1229,7 +1229,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetMoveTarget(actor, 576, 88, 280);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
@@ -1239,7 +1239,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetMoveTarget(actor, 508, 208, 288);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
@@ -1248,7 +1248,7 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    sySynch(1);
+    slSynch(1);
     REG_DISPCNT |= DISPCNT_BG1_ON | DISPCNT_BG2_ON;
     fdActorSetPos(ACTOR_PIERS, 488, 320);
     fdActorSetPos(state->leaderActorId, 504, 320);
@@ -1259,19 +1259,19 @@ void          scMarsLighthouseAerieFaceDoomDragon(void)
     fdActorSetPos(ACTOR_KRADEN, 512, 328);
     fdActorSetPos(ACTOR_IVAN, 528, 328);
     fdActorSetPos(ACTOR_MIA, 544, 328);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeInterpolate(10);
-    sySynch(20);
+    slSynch(20);
     fdScriptPlaySound(SE_ITEM_BREAK);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeInterpolate(40);
-    sySynch(40);
+    slSynch(40);
     actor->gravity     = toFIXED(1) / 4;
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     scFieldScriptWait(30);
@@ -1387,14 +1387,14 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdActorSetAnimation(ACTOR_DRAGON_HEAD_B, 2);
     fdActorSetAnimation(ACTOR_DRAGON_HEAD_C, 3);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimation(ACTOR_FREED_JENNAS_MOTHER, PARENT_ANIMATION_FACE_DOWN);
     fdActorSetAnimation(ACTOR_FREED_JENNAS_FATHER, PARENT_ANIMATION_FACE_DOWN);
     fdActorSetAnimation(ACTOR_FREED_KYLE, KYLE_ANIMATION_FACE_DOWN);
     leaderId = MainRoutineStateWork.leaderActorId;
     facing   = FACING_NORTH;
     fdActorSetPosAndFacing(leaderId, toFIXED(504), toFIXED(320), facing);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplySource(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeInterpolate(1);
@@ -1404,7 +1404,7 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
                                SPRITE_COLOR_HIDDEN);
     scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)),
                                SPRITE_COLOR_HIDDEN);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetSpritePriority(ACTOR_SHEBA_STAND_IN, 1);
     scFieldActorSetSpritePriority(ACTOR_JENNA_STAND_IN, 1);
     scFieldActorSetSpritePriority(ACTOR_KRADEN, 1);
@@ -1419,7 +1419,7 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_OBJECTS);
     fdPaletteFadeInterpolate(16);
-    sySynch(16);
+    slSynch(16);
     scFieldScriptWait(80);
     MarsLighthouseAerieFlickerTick = 0;
     MarsLighthouseAerieFlickerRate = 4;
@@ -1435,19 +1435,19 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     father->update = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
     kyle->update   = (OBJECT_UPDATE)scMarsLighthouseAerieFlickerParent;
     fdScriptPlaySound(SE_DRAGON_FLICKER);
-    sySynch(10);
+    slSynch(10);
     fdScriptPlaySound(SE_DRAGON_FLICKER);
-    sySynch(10);
+    slSynch(10);
     fdScriptPlaySound(SE_DRAGON_FLICKER);
-    sySynch(10);
+    slSynch(10);
     fdScriptPlaySound(SE_DRAGON_FLICKER);
-    sySynch(10);
+    slSynch(10);
     fdScriptPlaySound(SE_DRAGON_FLICKER);
-    sySynch(40);
+    slSynch(40);
     MarsLighthouseAerieFlickerRate = 3;
-    sySynch(30);
+    slSynch(30);
     MarsLighthouseAerieFlickerRate = 2;
-    sySynch(20);
+    slSynch(20);
     fdActorSetPos(ACTOR_DOOM_DRAGON, 0, 0);
     fdActorSetPos(ACTOR_DRAGON_HEAD_A, 0, 0);
     fdActorSetPos(ACTOR_DRAGON_HEAD_B, 0, 0);
@@ -1459,7 +1459,7 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     mother->update                          = NULL;
     father->update                          = NULL;
     kyle->update                            = NULL;
-    sySynch(1);
+    slSynch(1);
     fdScriptPlaySound(SE_CURSE);
     scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_JENNAS_MOTHER)),
                                SPRITE_COLOR_BLUE_TINT);
@@ -1475,16 +1475,16 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     scFieldActorSetSpriteColor((fdActorGet(ACTOR_FREED_KYLE)),
                                SPRITE_COLOR_NORMAL);
     scFieldScriptWait(20);
-    mother->sceneCount = (syRandomBelow(80)) + 40;
-    father->sceneCount = (syRandomBelow(80)) + 40;
-    kyle->sceneCount   = (syRandomBelow(80)) + 40;
+    mother->sceneCount = (slRandomBelow(80)) + 40;
+    father->sceneCount = (slRandomBelow(80)) + 40;
+    kyle->sceneCount   = (slRandomBelow(80)) + 40;
     mother->update     = (OBJECT_UPDATE)scMarsLighthouseAerieThrob;
     father->update     = (OBJECT_UPDATE)scMarsLighthouseAerieThrob;
     kyle->update       = (OBJECT_UPDATE)scMarsLighthouseAerieThrob;
     scFieldScriptWait(20);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeInterpolate(40);
-    sySynch(80);
+    slSynch(80);
     scFieldScriptSetMessageId((Sint32)MsgMarsLighthouseAerieWhoAreThey);
     fdActorFaceDirectionAndWait(ACTOR_IVAN_STAND_IN, FACING_WEST);
     // "...Who are they?"
@@ -1555,7 +1555,7 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     actor = fdActorGet(ACTOR_SHEBA_STAND_IN);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (actor->sceneCount == 0);
     fdActorFaceDirection(ACTOR_JENNA_STAND_IN, FACING_SOUTHEAST, 0);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA_STAND_IN, FACING_SOUTHEAST);
@@ -1600,7 +1600,7 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdScriptShowMessage(SPEAKER_WINDOW_BELOW | ACTOR_JENNA_STAND_IN, 0);
     actor         = fdActorGet(ACTOR_FREED_KYLE);
     actor->update = NULL;
-    sySynch(1);
+    slSynch(1);
     actor->scaleX = toFIXED(1);
     actor->scaleY = toFIXED(1);
     fdActorRunRepeatedMotion(ACTOR_FREED_KYLE, 2);
@@ -1633,12 +1633,12 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdActorFaceDirection(ACTOR_MIA_STAND_IN, FACING_NORTH, 0);
     actor         = fdActorGet(ACTOR_FREED_JENNAS_MOTHER);
     actor->update = NULL;
-    sySynch(1);
+    slSynch(1);
     actor->scaleX = toFIXED(1);
     actor->scaleY = toFIXED(1);
     actor         = fdActorGet(ACTOR_FREED_JENNAS_FATHER);
     actor->update = NULL;
-    sySynch(1);
+    slSynch(1);
     actor->scaleX = toFIXED(1);
     actor->scaleY = toFIXED(1);
     scFieldScriptWait(10);
@@ -1694,7 +1694,7 @@ void          scMarsLighthouseAerieFindWhoTheDragonWas(void)
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
-    sySynch(120);
+    slSynch(120);
     scMarsLighthouseAerieEndRisingRings(fdActorGet(ACTOR_PIERS_STAND_IN));
     scMarsLighthouseAerieEndRisingRings(fdActorGet(ACTOR_MIA_STAND_IN));
     scFieldScriptWait(80);
@@ -1720,9 +1720,9 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 506, 280);
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldActorSetSpritePriority(ACTOR_MIA, 1);
@@ -1978,7 +1978,7 @@ void scMarsLighthouseAerieUrgeOnToBeacon(void)
                                      toFIXED(540),
                                      toFIXED(96),
                                      toFIXED(300));
-    sySynch(1);
+    slSynch(1);
     fdScriptSetFlag(FLAG_CANNOT_SAVE_HERE);
     fdScriptSetFlag(FLAG_RETREAT_BLOCKED);
     fdScriptEnd();
@@ -1993,8 +1993,8 @@ void scOrbUpdateRising(ACTOR *self)
     FIXED  x;
     FIXED  z;
 
-    self->x.fixed  = center->x.fixed + syCos(angle) * (self->speedLimit + 3);
-    sine           = sySin(angle);
+    self->x.fixed  = center->x.fixed + slCos(angle) * (self->speedLimit + 3);
+    sine           = slSin(angle);
     z              = center->z.fixed;
     x              = self->x.fixed;
     z             += sine * 2;
@@ -2020,7 +2020,7 @@ void scOrbSpawnRising(void)
     {
         Uint32 random;
 
-        random = syRandom();
+        random = slRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
                                     (Sint32)((Uint32)(random << 8) >> 16 << 16)
@@ -2031,7 +2031,7 @@ void scOrbSpawnRising(void)
     {
         Uint32 random;
 
-        random = syRandom();
+        random = slRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
                                     (Sint32)((Uint32)(random << 6) >> 16 << 16)
@@ -2044,12 +2044,12 @@ void scOrbSpawnRising(void)
         fdActorStartScript(effect, OrbRisingScript);
         scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
         effect->motionFlags = 0;
-        angle               = syRandom() & 0xffff000;
+        angle               = slRandom() & 0xffff000;
         effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = (OBJECT_UPDATE)scOrbUpdateRising;
         effect->speedLimit =
-            sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+            slSin((Uint32)(slRandom() * 65535) >> 20) * 24 >> 16;
         sprite->flags    = 0;
         sprite->priority = 2;
     }
@@ -2137,7 +2137,7 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
     {
         actor = scFieldActorCreate(SPRITE_PARTICLE,
                                    anchor->x.fixed,
-                                   anchor->y.fixed - ((syRandomBelow(80)) << 16)
+                                   anchor->y.fixed - ((slRandomBelow(80)) << 16)
                                        - toFIXED(8),
                                    anchor->z.fixed);
         if (actor != NULL)
@@ -2146,14 +2146,14 @@ void          scMarsLighthouseAerieRaiseBeaconFire(void)
             fdActorStartScript(actor, MarsLighthouseAerieBeaconSparkScript);
             scFieldActorSetSpriteColor(actor, SPRITE_COLOR_GRB);
             actor->motionFlags = 0;
-            angle              = syRandom() & 0xffff000;
+            angle              = slRandom() & 0xffff000;
             actor->circleAngle = angle;
             actor->userValue   = 0;
-            phase              = syRandom() >> 13;
+            phase              = slRandom() >> 13;
             actor->sceneCount  = phase;
             actor->update      = scMarsLighthouseAerieOrbitBeaconFire;
             // A random spread, which the fire's own at once replaces.
-            actor->speedLimit  = sySin(syRandom() * 0xffff >> 20) * 24;
+            actor->speedLimit  = slSin(slRandom() * 0xffff >> 20) * 24;
             actor->speedLimit  = FIXEDtoINT(anchor->speedLimit);
             sprite->flags      = 0;
             ((FIELD_SPR *)sprite)->priority = 1;
@@ -2209,7 +2209,7 @@ void          scMarsLighthouseAerieLightBeacon(void)
     ACTOR                     *actor;
 
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_HAMMA, 0, 0);
     fdActorSetPos(ACTOR_JENNAS_FATHER_TALK_SPOT, 0, 0);
     fdActorSetPos(ACTOR_KYLE_TALK_SPOT, 0, 0);
@@ -2217,7 +2217,7 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(512, 96, 312, 1);
     fdCameraWaitForArrival();
-    sySynch(1);
+    slSynch(1);
     REG_BLDALPHA = BLEND_ALPHA(8, 12);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     fdMapGridCopyMetatileAttributes(18, 40, 18, 16, 23, 10);
@@ -2258,10 +2258,10 @@ void          scMarsLighthouseAerieLightBeacon(void)
         star->acceleration = toFIXED(1) / 20;
         star->gravity      = toFIXED(1) / 2;
         icon =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         gmItemLoadIcon(ITEM_MARS_STAR);
         mnVRAMLoad(sprite->vramBlock, ICON_TILE_BYTES, icon->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         star->motionFlags = 0;
         scFieldActorSetMoveTarget(star, 512, 128, 280);
         scFieldActorWaitForMove(star);
@@ -2300,7 +2300,7 @@ void          scMarsLighthouseAerieLightBeacon(void)
     lowerBeam->motionFlags = 0;
     scFieldActorSetPosAndResetMotion(
         lowerBeam, toFIXED(512), toFIXED(96), toFIXED(204));
-    sySetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
+    slSetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
     fdActorFaceDirection(ACTOR_PIERS, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTHEAST, 0);
@@ -2316,10 +2316,10 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
                              PALETTES_ALL);
     fdPaletteFadeInterpolate(16);
-    sySynch(20);
+    slSynch(20);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(24);
-    sySynch(60);
+    slSynch(60);
     fdScriptPlaySound(SE_RUMBLE);
     fdScriptSetFlag(FLAG_BEACON_BROKE_THROUGH);
     fdActorGet(ACTOR_BEAM_BOTTOM)->y.fixed = -toFIXED(56);
@@ -2366,7 +2366,7 @@ void          scMarsLighthouseAerieLightBeacon(void)
                            toFIXED(312),
                            FACING_NORTHEAST);
     scFieldActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
-    sySynch(1);
+    slSynch(1);
     fdMapGridSetShake(4, 4, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
                              PALETTES_ALL);
@@ -2376,16 +2376,16 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdActorSetScript(ACTOR_BEAM_MIDDLE, MarsLighthouseAerieBeamNarrowScript);
     fdActorSetScript(ACTOR_BEAM_UPPER, MarsLighthouseAerieBeamNarrowScript);
     fdActorSetScript(ACTOR_BEAM_TOP, MarsLighthouseAerieBeamNarrowScript);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(3, 3, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 16, 12),
                              PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(2, 2, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
-    sySynch(120);
+    slSynch(120);
     fdMapGridSetShake(1, 1, 1);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdActorGet(ACTOR_BEAM_BOTTOM)->scaleY = toFIXED(1) / 50;
@@ -2409,10 +2409,10 @@ void          scMarsLighthouseAerieLightBeacon(void)
     scFieldActorSetSpritePriority(ACTOR_BEACON_FIRE, 2);
     MarsLighthouseAerieBeaconFireTick  = 0;
     MarsLighthouseAerieBeaconFireTicks = 240;
-    sySetTickEvent(scMarsLighthouseAerieRaiseBeaconFire, EVENT_PASS_TICK);
+    slSetTickEvent(scMarsLighthouseAerieRaiseBeaconFire, EVENT_PASS_TICK);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (MarsLighthouseAerieBeaconFireTick <= 100);
     fdScriptPlaySound(MUS_MERCURY_LIGHTHOUSE);
     scFieldScriptWait(120);
@@ -2502,7 +2502,7 @@ void          scMarsLighthouseAerieLightBeacon(void)
     fdScriptPlaySound(SE_ASCEND);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(20);
-    sySynch(20);
+    slSynch(20);
     scFieldScriptSetExitRequest(
         MARS_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EAST_A);
     return;
@@ -2524,19 +2524,19 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdActorGet(ACTOR_ISAAC)->facing  = FACING_SOUTH;
     fdActorGet(ACTOR_GARET)->facing  = FACING_SOUTH;
     fdActorGet(ACTOR_IVAN)->facing   = FACING_SOUTH;
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimation(ACTOR_JENNAS_MOTHER, PARENT_ANIMATION_ON_BACK);
     fdActorSetAnimation(ACTOR_JENNAS_FATHER, PARENT_ANIMATION_ON_BACK);
     fdActorSetAnimation(ACTOR_KYLE, KYLE_ANIMATION_ON_BACK);
     fdActorSetPos(ACTOR_KRADEN, 498, 320);
     fdActorSetPos(ACTOR_GARET, 538, 320);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 506, 280);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(512, 96, 288, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
@@ -2595,7 +2595,7 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdScriptShowMessage(ACTOR_GARET, 0);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_HAMMA), SPRITE_COLOR_HIDDEN);
     fdActorSetPos(ACTOR_HAMMA, 512, 360);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPsynergyStartMindReadWave(ACTOR_BEAM_BOTTOM, ACTOR_BEAM_LOWER);
     // "Have you not learned? One's actions do not always reveal one's true..."
@@ -2765,7 +2765,7 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
             scMarsLighthouseAerieStopLookingAround(ACTOR_MIA);
         }
         actor->scaleX += toFIXED(1) / 64;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptPlaySound(MUS_ALCHEMY_UNLEASHED);
     fdActorSetScript(ACTOR_BEAM_BOTTOM,
@@ -2884,15 +2884,15 @@ void scMarsLighthouseAerieWatchGoldenSunRise(void)
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdScriptPlaySound(SE_STOP_EXIT_SE);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    sySynch(1);
+    slSynch(1);
     fdScriptPlaySound(SE_SPIN);
     fdPaletteFadeApplyTarget(RGB(31, 31, 31), PALETTES_ALL);
     fdPaletteFadeInterpolate(20);
-    sySynch(240);
+    slSynch(240);
     REG_DISPCNT = 0;
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeInterpolate(8);
-    sySynch(8);
+    slSynch(8);
     scFieldScriptSetExitRequest(MARS_LIGHTHOUSE_AERIE_TO_PROX_HOUSES);
     return;
 }
@@ -2946,7 +2946,7 @@ void scMarsLighthouseAerieOfferToCastMarsStar(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_VOICE, 512, 232);
-    sySynch(1);
+    slSynch(1);
     scFieldScriptSetMessageId(MsgMarsLighthouseAerieWillYouCastInMars);
     // "Will you cast in the Mars Star?"
     fdScriptOpenMessage(ACTOR_VOICE, 0);
@@ -2955,11 +2955,11 @@ void scMarsLighthouseAerieOfferToCastMarsStar(void)
         == 0)
     {
         fdActorSetPos(ACTOR_VOICE, 0, 0);
-        sySynch(1);
+        slSynch(1);
         scMarsLighthouseAerieLightBeacon();
     }
     fdActorSetPos(ACTOR_VOICE, 0, 0);
-    sySynch(1);
+    slSynch(1);
     fdScriptSetFlag(FLAG_ASKED_FOR_MARS_STAR);
     fdScriptEnd();
 }
@@ -2968,7 +2968,7 @@ void scMarsLighthouseAerieOfferToCastMarsStar(void)
 // voice will ask again when he steps up to it.
 void scMarsLighthouseAerieClearCastOffer(void)
 {
-    syGameFlagClear(FLAG_ASKED_FOR_MARS_STAR);
+    slGameFlagClear(FLAG_ASKED_FOR_MARS_STAR);
 }
 
 #if HALT_ON_MARS_AERIE_SPEAKERS
@@ -3164,7 +3164,7 @@ void scMarsLighthouseAerieUpdateRisingRings(ACTOR *actor)
         if (state->heights[0] >= RING_CLIMB && state->heights[1] >= RING_CLIMB)
         {
             fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
-            syVRAMCacheFreeEntry(state->vramEntry);
+            slVRAMCacheFreeEntry(state->vramEntry);
             actor->update = NULL;
             return;
         }
@@ -3173,7 +3173,7 @@ void scMarsLighthouseAerieUpdateRisingRings(ACTOR *actor)
     for (i = 0; i < 2; i++)
     {
         // Its size: half a turn of sine over the climb.
-        sine = sySin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
+        sine = slSin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
         if (state->heights[i] >= 0)
         {
             if (state->heights[i] < RING_CLIMB)
@@ -3221,7 +3221,7 @@ void scMarsLighthouseAerieStartRisingRings(ACTOR *actor, SPARKLE_STATE *state)
     Sint32      column;
     Sint32      offset;
 
-    state->vramEntry = syVRAMCacheFindFreeEntry();
+    state->vramEntry = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(state->vramEntry,
                8 * TILE_SIZE_4BPP,
                MarsLighthouseAerieRisingRingTiles);

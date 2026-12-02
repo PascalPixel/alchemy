@@ -475,7 +475,7 @@ Sint32 scKandoreanTempleMeditate(ACTOR *actor)
     {
         fdActorShowEmoteById(
             actor->emoteActorId, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
-        actor->emoteTicks = (syRandomBelow(240)) + 240;
+        actor->emoteTicks = (slRandomBelow(240)) + 240;
     }
     return 1;
 }
@@ -501,7 +501,7 @@ Sint32 scKandoreanTempleSquashAndStretch(ACTOR *actor)
         case 0:
             actor->scaleX = toFIXED(1);
             actor->scaleY = toFIXED(1);
-            actor->timer  = syRandom() % 90 + 60;
+            actor->timer  = slRandom() % 90 + 60;
             break;
     }
     actor->timer--;
@@ -561,7 +561,7 @@ void *scGetActorPlacements(void)
         return KandoreanTempleFogRoomPlacements;
     if (scene == SCENE_KANDOREAN_TEMPLE_GATE)
     {
-        if (syGameFlagGet(FLAG_MET_POI))
+        if (slGameFlagGet(FLAG_MET_POI))
         {
             KandoreanTempleGatePlacements[ACTOR_STUDENT_WARY_OF_OUTSIDERS
                                           - ACTOR_FIRST_PLACED]
@@ -577,7 +577,7 @@ void *scGetActorPlacements(void)
     }
     if (scene == SCENE_KANDOREAN_TEMPLE_POI)
     {
-        if (syGameFlagGet(FLAG_MET_POI))
+        if (slGameFlagGet(FLAG_MET_POI))
         {
             KandoreanTemplePoisRoomPlacements[ACTOR_FIRST_TESTED_STUDENT
                                               - ACTOR_FIRST_PLACED]
@@ -604,9 +604,9 @@ void scKandoreanTempleKradenSuspectsTheWall(void)
 {
     ACTOR *actor;
 
-    if (syGameFlagGet(FLAG_HIDDEN_PASSAGE_FOUND) == 0)
+    if (slGameFlagGet(FLAG_HIDDEN_PASSAGE_FOUND) == 0)
     {
-        syGameFlagSet(FLAG_KRADEN_SAW_THE_WALL);
+        slGameFlagSet(FLAG_KRADEN_SAW_THE_WALL);
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdActorWalkToAndWaitById(ACTOR_FELIX, 104, 252);
@@ -869,10 +869,10 @@ void scKandoreanTempleBlowSteam(Sint32 *position, Sint32 strength)
         Sint32 timer;
 
         actor->bounce =
-            syCos((syRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
-        actor->gravity   = (Uint16)syRandom();
-        actor->sceneWord = (Uint16)(syRandom() * 2) + strength;
-        timer            = (Uint16)syRandom() - 32768;
+            slCos((slRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
+        actor->gravity   = (Uint16)slRandom();
+        actor->sceneWord = (Uint16)(slRandom() * 2) + strength;
+        timer            = (Uint16)slRandom() - 32768;
         actor->spin      = timer;
         scKandoreanTempleInitSteam(actor, 3);
         actor->update = (OBJECT_UPDATE)scKandoreanTempleUpdateVentSteam;
@@ -931,10 +931,10 @@ void scKandoreanTempleBlowStreamSteam(void)
         Sint32 timer;
 
         actor->bounce =
-            syCos((syRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
-        actor->gravity   = (Uint16)syRandom();
-        actor->sceneWord = (Uint16)(syRandom() * 2) + toFIXED(11) / 2;
-        timer            = (Uint16)syRandom() - 32768;
+            slCos((slRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
+        actor->gravity   = (Uint16)slRandom();
+        actor->sceneWord = (Uint16)(slRandom() * 2) + toFIXED(11) / 2;
+        timer            = (Uint16)slRandom() - 32768;
         actor->spin      = timer;
         scKandoreanTempleInitSteam(actor, 1);
         actor->update = (OBJECT_UPDATE)scKandoreanTempleUpdateStreamSteam;
@@ -1057,8 +1057,8 @@ void scKandoreanTempleShrinkColumn(Sint32 id, FIXED dy, Sint32 scale)
 // or while the pillar weighs the west cover down.
 Bool scKandoreanTempleIsWestVentBlocked(void)
 {
-    if (syGameFlagGet(FLAG_PILLAR_LIFTED_OFF_VENT)
-        || syGameFlagGet(FLAG_PILLAR_ON_WEST_VENT))
+    if (slGameFlagGet(FLAG_PILLAR_LIFTED_OFF_VENT)
+        || slGameFlagGet(FLAG_PILLAR_ON_WEST_VENT))
         return TRUE;
     return FALSE;
 }
@@ -1067,8 +1067,8 @@ Bool scKandoreanTempleIsWestVentBlocked(void)
 // or while the pillar weighs the east cover down.
 Bool scKandoreanTempleIsEastVentBlocked(void)
 {
-    if (syGameFlagGet(FLAG_PILLAR_LIFTED_OFF_VENT)
-        || syGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
+    if (slGameFlagGet(FLAG_PILLAR_LIFTED_OFF_VENT)
+        || slGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
         return TRUE;
     return FALSE;
 }
@@ -1105,7 +1105,7 @@ Bool scKandoreanTempleIsEastVentBlocked(void)
                                          toFIXED(coverX),                      \
                                          toFIXED(8),                           \
                                          toFIXED(coverZ));                     \
-        if (syGameFlagGet(onLift))                                             \
+        if (slGameFlagGet(onLift))                                             \
         {                                                                      \
             fdActorSetAnimationById(coverId, 4);                               \
             scFieldActorSetPosAndResetMotion(                                  \
@@ -1121,7 +1121,7 @@ Bool scKandoreanTempleIsEastVentBlocked(void)
             fdActorGetById(top), toFIXED(coverX), 0, toFIXED(coverZ));         \
         lowerColumn(upper);                                                    \
         lowerColumn(middle);                                                   \
-        if (syGameFlagGet(pillarOnOther))                                      \
+        if (slGameFlagGet(pillarOnOther))                                      \
         {                                                                      \
             lowerColumn(lower);                                                \
             lowerColumn(foot);                                                 \
@@ -1235,7 +1235,7 @@ typedef enum VENT_TICK
             if (t <= last)                                                     \
             {                                                                  \
                 cover  = fdActorGetById(coverId);                              \
-                raised = syGameFlagGet(pillarOnOther);                         \
+                raised = slGameFlagGet(pillarOnOther);                         \
                 t      = *timer;                                               \
                 if (raised)                                                    \
                 {                                                              \
@@ -1254,15 +1254,15 @@ typedef enum VENT_TICK
                     }                                                          \
                     else if (t < VENT_FLOAT_END)                               \
                     {                                                          \
-                        if (syGameFlagGet(onLift)                              \
+                        if (slGameFlagGet(onLift)                              \
                             && *timer == VENT_CARRY_LEADER)                    \
                         {                                                      \
                             fdMapGridCopyMetatileAttributes(                   \
                                 carryMetatile, 0, 1, 1, metatileX, metatileZ); \
-                            syCloseEvent(name);                                \
+                            slCloseEvent(name);                                \
                         }                                                      \
                         phase           = &phaseVar;                           \
-                        cover->y.fixed += sySin(*phase) >> 1;                  \
+                        cover->y.fixed += slSin(*phase) >> 1;                  \
                         *phase         += TRIG_TURN / 16;                      \
                     }                                                          \
                     else if (t < VENT_SINK)                                    \
@@ -1272,9 +1272,9 @@ typedef enum VENT_TICK
                         {                                                      \
                             blowingVar = 0;                                    \
                             *timer     = VENT_SINK - 1;                        \
-                            syGameFlagClear(blowingFlag);                      \
+                            slGameFlagClear(blowingFlag);                      \
                         }                                                      \
-                        cover->y.fixed += sySin(*phase) >> 1;                  \
+                        cover->y.fixed += slSin(*phase) >> 1;                  \
                         *phase         += TRIG_TURN / 16;                      \
                     }                                                          \
                     else                                                       \
@@ -1307,7 +1307,7 @@ typedef enum VENT_TICK
                     else if (t < VENT_FLOAT_END)                               \
                     {                                                          \
                         phase           = &phaseVar;                           \
-                        cover->y.fixed += sySin(*phase) >> 1;                  \
+                        cover->y.fixed += slSin(*phase) >> 1;                  \
                         *phase         += TRIG_TURN / 16;                      \
                     }                                                          \
                     else if (t < VENT_SINK)                                    \
@@ -1317,9 +1317,9 @@ typedef enum VENT_TICK
                         {                                                      \
                             blowingVar = 0;                                    \
                             *timer     = VENT_SINK - 1;                        \
-                            syGameFlagClear(blowingFlag);                      \
+                            slGameFlagClear(blowingFlag);                      \
                         }                                                      \
-                        cover->y.fixed += sySin(*phase) >> 1;                  \
+                        cover->y.fixed += slSin(*phase) >> 1;                  \
                         *phase         += TRIG_TURN / 16;                      \
                     }                                                          \
                     else                                                       \
@@ -1335,7 +1335,7 @@ typedef enum VENT_TICK
                             *timer = last;                                     \
                     }                                                          \
                 }                                                              \
-                if (syGameFlagGet(onLift))                                     \
+                if (slGameFlagGet(onLift))                                     \
                 {                                                              \
                     leader =                                                   \
                         fdActorGetById(MainRoutineStateWork.leaderActorId);    \
@@ -1363,7 +1363,7 @@ typedef enum VENT_TICK
                 fdActorGetById(coverId)->priorityFlags |=                      \
                     ACTOR_PRIORITY_UNDERFOOT;                                  \
                 fdActorSetSpritePriority(coverId, 3);                          \
-                if (syGameFlagGet(onLift))                                     \
+                if (slGameFlagGet(onLift))                                     \
                 {                                                              \
                     leader =                                                   \
                         fdActorGetById(MainRoutineStateWork.leaderActorId);    \
@@ -1378,8 +1378,8 @@ typedef enum VENT_TICK
             {                                                                  \
                 if (isBlocked() != 0)                                          \
                     return;                                                    \
-                *timer += syRandomBelow(128);                                  \
-                if ((Uint32)*timer > (syRandomBelow(10000)) + 10000)           \
+                *timer += slRandomBelow(128);                                  \
+                if ((Uint32)*timer > (slRandomBelow(10000)) + 10000)           \
                     *timer = 0;                                                \
             }                                                                  \
         }                                                                      \
@@ -1503,18 +1503,18 @@ typedef enum LIFT_TICK
         else if (*timer < LIFT_SINK)                                           \
         {                                                                      \
             Uint16 *phase  = &phaseVar;                                        \
-            lift->y.fixed += sySin(*phase) >> 1;                               \
+            lift->y.fixed += slSin(*phase) >> 1;                               \
             *phase        += TRIG_TURN / 16;                                   \
             if (*timer == LIFT_WALL_OFF)                                       \
                 fdMapGridCopyMetatileAttributes(                               \
                     metatileX, (metatileZ) - 2, 1, 1, metatileX, metatileZ);   \
             if (*timer > LIFT_FLOAT_END && *phase == 0)                        \
             {                                                                  \
-                if (syGameFlagGet(onLift))                                     \
+                if (slGameFlagGet(onLift))                                     \
                 {                                                              \
                     fdMapGridCopyMetatileAttributes(                           \
                         carryMetatile, 0, 1, 1, metatileX, metatileZ);         \
-                    syCloseEvent(name);                                        \
+                    slCloseEvent(name);                                        \
                 }                                                              \
                 else                                                           \
                 {                                                              \
@@ -1655,7 +1655,7 @@ void scKandoreanTempleWatchLifts(void)
         fdActorSetAnimationById(ACTOR_WEST_LIFT, 4);
         leader->motionFlags = 0;
         leader->y.fixed     = lift->y.fixed;
-        syGameFlagSet(FLAG_ON_WEST_LIFT);
+        slGameFlagSet(FLAG_ON_WEST_LIFT);
         riding = 1;
     }
     if (metatileX == EAST_LIFT_METATILE_X && metatileZ == EAST_LIFT_METATILE_Z)
@@ -1666,12 +1666,12 @@ void scKandoreanTempleWatchLifts(void)
         fdActorSetAnimationById(ACTOR_EAST_LIFT, 4);
         leader->motionFlags = 0;
         leader->y.fixed     = lift->y.fixed;
-        syGameFlagSet(FLAG_ON_EAST_LIFT);
+        slGameFlagSet(FLAG_ON_EAST_LIFT);
         riding = 1;
     }
     if (riding)
     {
-        syGameFlagSet(FLAG_NO_PLACE_TO_SAVE);
+        slGameFlagSet(FLAG_NO_PLACE_TO_SAVE);
         return;
     }
     fdActorSetAnimationById(ACTOR_WEST_LIFT, 0);
@@ -1679,9 +1679,9 @@ void scKandoreanTempleWatchLifts(void)
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           SPRITE_FLAG_SHADOW);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    syGameFlagClear(FLAG_ON_WEST_LIFT);
-    syGameFlagClear(FLAG_ON_EAST_LIFT);
-    syGameFlagClear(FLAG_NO_PLACE_TO_SAVE);
+    slGameFlagClear(FLAG_ON_WEST_LIFT);
+    slGameFlagClear(FLAG_ON_EAST_LIFT);
+    slGameFlagClear(FLAG_NO_PLACE_TO_SAVE);
 }
 
 // Poi's room's event: draws the three tested students at the leader's sprite
@@ -1739,7 +1739,7 @@ void scKandoreanTempleAskAboutPoi(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorStop(ACTOR_STUDENT_ASKING_ABOUT_POI);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceActorById(
         ACTOR_STUDENT_ASKING_ABOUT_POI, MainRoutineStateWork.leaderActorId, 0);
     fdScriptSetMessageId((Sint32)&MsgKandoreanTempleComeToSeePoi);
@@ -1747,12 +1747,12 @@ void scKandoreanTempleAskAboutPoi(void)
     fdScriptAskYesNoAndShowResponse(ACTOR_STUDENT_ASKING_ABOUT_POI, 0);
     fdActorGetById(ACTOR_STUDENT_ASKING_ABOUT_POI)->facing =
         FACING_SOUTH_SOUTHEAST;
-    sySynch(1);
+    slSynch(1);
     fdActorSetMovementTypeById(ACTOR_STUDENT_ASKING_ABOUT_POI,
                                KandoreanTempleLookAroundScript);
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
-    syGameFlagSet(FLAG_ASKED_ABOUT_POI);
+    slGameFlagSet(FLAG_ASKED_ABOUT_POI);
 }
 
 // The student on guard tells the party that none may enter during the
@@ -1768,9 +1768,9 @@ void scKandoreanTempleTellOfTheMeditation(void)
     fdScriptShowMessageAndWait(ACTOR_STUDENT_ON_GUARD_DUTY, 0);
     fdActorGetById(ACTOR_STUDENT_ON_GUARD_DUTY)->facing =
         FACING_SOUTH_SOUTHWEST;
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
-    syGameFlagSet(FLAG_TOLD_OF_THE_MEDITATION);
+    slGameFlagSet(FLAG_TOLD_OF_THE_MEDITATION);
 }
 
 // The first tested student asks whether the party passed the test.
@@ -1836,10 +1836,10 @@ void scKandoreanTempleClimbDownTheLadder(void)
     fdActorWaitForMove(leader);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
                             ANIM_LEADER_CLIMB);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_CHESTBEATERS);
 }
 
@@ -1847,10 +1847,10 @@ void scKandoreanTempleClimbDownTheLadder(void)
 void scKandoreanTempleOpenTheCaveDoor(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(39, 39, 24, 38, 2, 2);
-    sySynch(10);
+    slSynch(10);
     fdMapGridCopyMetatileTilesIndicesRect(39, 41, 24, 38, 2, 2);
-    sySynch(20);
-    syGameFlagSet(FLAG_CAVE_DOOR_OPEN);
+    slSynch(20);
+    slGameFlagSet(FLAG_CAVE_DOOR_OPEN);
 }
 
 // Felix walks north into the door below Poi's statue, metatiles (24, 40) and
@@ -1864,19 +1864,19 @@ void scKandoreanTempleEnterTheCave(void)
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 400, 648);
     fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
                                        FACING_NORTH);
-    if (syGameFlagGet(FLAG_CAVE_DOOR_OPEN) == 0)
+    if (slGameFlagGet(FLAG_CAVE_DOOR_OPEN) == 0)
     {
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         scKandoreanTempleOpenTheCaveDoor();
     }
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
     fdActorWalkToById(MainRoutineStateWork.leaderActorId, 400, 640);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_MIMIC);
+    slImportScriptSetExitRequest(KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_MIMIC);
 }
 
 // Felix walks south into the stone well in the courtyard's east side, metatiles
@@ -1902,18 +1902,18 @@ void scKandoreanTempleClimbDownTheWell(void)
     for (frame = 0; frame < 8; frame++)
     {
         leader->z.fixed += toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
                             ANIM_LEADER_CLIMB_DOWN_FROM_TOP);
     for (frame = 0; frame < 8; frame++)
     {
         leader->y.fixed -= toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KANDOREAN_TEMPLE_GATE_KANDOREAN_TEMPLE_STREAM_EAST);
 }
 
@@ -1934,9 +1934,9 @@ void scKandoreanTempleFinishMovingBlock(void)
 
     fdActorPlaceMovedBlock();
     if (x == 43)
-        syGameFlagSet(FLAG_PILLAR_BLOCKS_SHAFT);
+        slGameFlagSet(FLAG_PILLAR_BLOCKS_SHAFT);
     else
-        syGameFlagClear(FLAG_PILLAR_BLOCKS_SHAFT);
+        slGameFlagClear(FLAG_PILLAR_BLOCKS_SHAFT);
     if (x != 39)
         fdMapGridCopyMetatileAttributes(39, 0, 1, 1, 39, 10);
 }
@@ -1949,8 +1949,8 @@ void scKandoreanTempleStartMovingPillar(void)
     if ((Uint32)(FIELD_METATILE(fdActorGetById(ACTOR_VENT_ROOM_PILLAR)->x.fixed)
                  - 15)
         > 6)
-        syGameFlagSet(FLAG_PILLAR_LIFTED_OFF_VENT);
-    syGameFlagSet(FLAG_PILLAR_MOVING);
+        slGameFlagSet(FLAG_PILLAR_LIFTED_OFF_VENT);
+    slGameFlagSet(FLAG_PILLAR_MOVING);
     fdActorLiftTargetBlock(KandoreanTemplePillarOrPotActors);
 }
 
@@ -1965,23 +1965,23 @@ void scKandoreanTempleFinishMovingPillar(void)
 
     fdActorPlaceMovedBlock();
     if (x == WEST_COVER_METATILE_X && z == WEST_COVER_METATILE_Z)
-        syGameFlagSet(FLAG_PILLAR_ON_WEST_VENT);
+        slGameFlagSet(FLAG_PILLAR_ON_WEST_VENT);
     else
-        syGameFlagClear(FLAG_PILLAR_ON_WEST_VENT);
+        slGameFlagClear(FLAG_PILLAR_ON_WEST_VENT);
     if (x == EAST_COVER_METATILE_X && z == EAST_COVER_METATILE_Z)
-        syGameFlagSet(FLAG_PILLAR_ON_EAST_VENT);
+        slGameFlagSet(FLAG_PILLAR_ON_EAST_VENT);
     else
-        syGameFlagClear(FLAG_PILLAR_ON_EAST_VENT);
-    syGameFlagClear(FLAG_PILLAR_LIFTED_OFF_VENT);
-    syGameFlagClear(FLAG_PILLAR_MOVING);
+        slGameFlagClear(FLAG_PILLAR_ON_EAST_VENT);
+    slGameFlagClear(FLAG_PILLAR_LIFTED_OFF_VENT);
+    slGameFlagClear(FLAG_PILLAR_MOVING);
 }
 
 // Move takes hold of the pot boiling over the hot floor in the Chestbeaters'
 // room.
 void scKandoreanTempleStartMovingPot(void)
 {
-    syGameFlagClear(FLAG_POT_PUSHED_WEST);
-    syGameFlagClear(FLAG_POT_PUSHED_EAST);
+    slGameFlagClear(FLAG_POT_PUSHED_WEST);
+    slGameFlagClear(FLAG_POT_PUSHED_EAST);
     fdActorLiftTargetBlock(KandoreanTemplePillarOrPotActors);
 }
 
@@ -1995,14 +1995,14 @@ void scKandoreanTempleFinishMovingPot(void)
     fdActorPlaceMovedBlock();
     if (x == 19)
     {
-        syGameFlagSet(FLAG_POT_PUSHED_WEST);
-        syGameFlagSet(FLAG_POT_MOVED);
+        slGameFlagSet(FLAG_POT_PUSHED_WEST);
+        slGameFlagSet(FLAG_POT_MOVED);
         fdMapCopyMetatileAttributeRect(0, 0, 3, 3, x, 28);
     }
     else if (x == 21)
     {
-        syGameFlagSet(FLAG_POT_PUSHED_EAST);
-        syGameFlagSet(FLAG_POT_MOVED);
+        slGameFlagSet(FLAG_POT_PUSHED_EAST);
+        slGameFlagSet(FLAG_POT_MOVED);
         fdMapGridCopyMetatileAttributes(0, 4, 3, 3, 19, 28);
     }
 }
@@ -2018,13 +2018,13 @@ void scKandoreanTempleTouchTheHotFloor(void)
     fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
                          EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                          20);
-    sySoundPlay(SE_WATER);
+    slSoundPlay(SE_WATER);
     fdActorSetSpriteColor(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           SPRITE_COLOR_RED_TINT);
     leader->velocityY = toFIXED(6);
-    sySynch(20);
+    slSynch(20);
     while (leader->velocityY != 0)
-        sySynch(1);
+        slSynch(1);
     fdActorSetSpriteColor(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           SPRITE_COLOR_NORMAL);
     fdScriptEnd();
@@ -2039,11 +2039,11 @@ void scKandoreanTempleOpenTheTempleDoor(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridCopyMetatileTilesIndicesRect(77, 33, 77, 24, 2, 2);
     fdMapGridCopyMetatileAttributes(32, 30, 2, 1, 17, 25);
-    sySynch(10);
-    syGameFlagSet(FLAG_TEMPLE_DOOR_OPEN);
+    slSynch(10);
+    slGameFlagSet(FLAG_TEMPLE_DOOR_OPEN);
     fdScriptEnd();
 }
 
@@ -2054,7 +2054,7 @@ void scKandoreanTempleFindTheHiddenPassage(void)
     ACTOR *actor;
 
     fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 5, 13);
-    syGameFlagSet(FLAG_HIDDEN_PASSAGE_FOUND);
+    slGameFlagSet(FLAG_HIDDEN_PASSAGE_FOUND);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorWalkToAndWaitById(ACTOR_FELIX, 89, 237);
@@ -2191,11 +2191,11 @@ void scKandoreanTempleFightChestbeaters(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 1.6);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 328, 174);
     fdActorRunRepeatedMotion(ACTOR_MIDDLE_CHESTBEATER, 2);
-    sySoundPlay(SE_ENEMY_CRY);
+    slSoundPlay(SE_ENEMY_CRY);
     fdActorSetAnimationById(ACTOR_MIDDLE_CHESTBEATER, 2);
     fdActorGetById(ACTOR_MIDDLE_CHESTBEATER)->velocityY = toFIXED(4);
     fdScriptWait(10);
-    sySoundPlay(SE_ENEMY_CRY);
+    slSoundPlay(SE_ENEMY_CRY);
     fdActorSetAnimationById(ACTOR_WEST_CHESTBEATER, 2);
     fdActorSetAnimationById(ACTOR_EAST_CHESTBEATER, 2);
     fdActorGetById(ACTOR_WEST_CHESTBEATER)->velocityY = toFIXED(6);
@@ -2288,7 +2288,7 @@ void scKandoreanTempleStartLiftRoom(void)
     REG_BLDALPHA = BLEND_ALPHA(8, 12);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     fdQueueMusic(SE_AMBIENT_STREAM);
-    sySetEvent(scKandoreanTempleBlowStream, EVENT_PASS_TICK);
+    slSetEvent(scKandoreanTempleBlowStream, EVENT_PASS_TICK);
     fdActorSetPos(ACTOR_WEST_LIFT, 0, 0);
     fdActorSetPos(ACTOR_EAST_LIFT, 0, 0);
     fdActorSetPos(ACTOR_WEST_LIFT_COLUMN, 0, 0);
@@ -2301,7 +2301,7 @@ void scKandoreanTempleStartLiftRoom(void)
     KandoreanTempleEastTimer      = 0;
     KandoreanTempleWestFloatPhase = 0;
     KandoreanTempleEastFloatPhase = 0;
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         if (MainRoutineStateWork.entrance
             == KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_WEST_LIFT)
@@ -2311,11 +2311,11 @@ void scKandoreanTempleStartLiftRoom(void)
             == KANDOREAN_TEMPLE_LIFTS_FROM_KANDOREAN_TEMPLE_VENTS_EAST_LIFT)
             scKandoreanTempleArriveOnEastLift();
     }
-    if (syGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
-        sySetEvent(KandoreanTempleRunWestLift, EVENT_PASS_TICK);
-    else if (syGameFlagGet(FLAG_PILLAR_ON_WEST_VENT))
-        sySetEvent(KandoreanTempleRunEastLift, EVENT_PASS_TICK);
-    sySetEvent(scKandoreanTempleWatchLifts, EVENT_PASS_TICK);
+    if (slGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
+        slSetEvent(KandoreanTempleRunWestLift, EVENT_PASS_TICK);
+    else if (slGameFlagGet(FLAG_PILLAR_ON_WEST_VENT))
+        slSetEvent(KandoreanTempleRunEastLift, EVENT_PASS_TICK);
+    slSetEvent(scKandoreanTempleWatchLifts, EVENT_PASS_TICK);
     fdEffectStartBlankOverlay(0);
 }
 
@@ -2327,7 +2327,7 @@ void scKandoreanTempleStartMimicRoom(void)
 #if KANDOREAN_TEMPLE_NAME_NOT_REPEATED
     if (MainRoutineStateWork.entrance
         == KANDOREAN_TEMPLE_MIMIC_KANDOREAN_TEMPLE_POI)
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
 #endif
 }
 
@@ -2342,7 +2342,7 @@ void scKandoreanTempleStartChestbeaterRoom(void)
     fdActorSetAnimationById(ACTOR_EMBERS_UNDER_THE_POT, 2);
     actor              = fdActorGetById(ACTOR_BOILING_POT);
     actor->motionFlags = 0;
-    if (syGameFlagGet(FLAG_POT_PUSHED_WEST))
+    if (slGameFlagGet(FLAG_POT_PUSHED_WEST))
     {
         scFieldActorSetPosAndResetMotion(fdActorGetById(ACTOR_BOILING_POT),
                                          toFIXED(312),
@@ -2350,7 +2350,7 @@ void scKandoreanTempleStartChestbeaterRoom(void)
                                          toFIXED(472));
         fdMapGridCopyMetatileAttributes(0, 0, 3, 3, 19, 28);
     }
-    else if (syGameFlagGet(FLAG_POT_PUSHED_EAST))
+    else if (slGameFlagGet(FLAG_POT_PUSHED_EAST))
     {
         scFieldActorSetPosAndResetMotion(fdActorGetById(ACTOR_BOILING_POT),
                                          toFIXED(344),
@@ -2376,7 +2376,7 @@ void scKandoreanTempleStartChestbeaterRoom(void)
         fdActorSetPos(ACTOR_WEST_CHESTBEATER, 0, 0);
         fdActorSetPos(ACTOR_EAST_CHESTBEATER, 0, 0);
     }
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         if (MainRoutineStateWork.entrance
             == KANDOREAN_TEMPLE_CHESTBEATERS_KANDOREAN_TEMPLE_POI)
@@ -2397,7 +2397,7 @@ void scKandoreanTempleStartChestbeaterRoom(void)
 #if KANDOREAN_TEMPLE_NAME_NOT_REPEATED
     if (MainRoutineStateWork.entrance
         == KANDOREAN_TEMPLE_CHESTBEATERS_KANDOREAN_TEMPLE_POI)
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
 #endif
 }
 
@@ -2406,7 +2406,7 @@ void scKandoreanTempleStartChestbeaterRoom(void)
 // the fall the leader arrives by.
 void scKandoreanTempleStartVentRoom(void)
 {
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scFieldActorSetPosAndResetMotion(fdActorGetById(ACTOR_WEST_VENT_COVER),
                                          toFIXED(WEST_COVER_X),
@@ -2426,21 +2426,21 @@ void scKandoreanTempleStartVentRoom(void)
         fdActorSetPos(ACTOR_EAST_COLUMN_MIDDLE_PIECE, 0, 0);
         fdActorSetPos(ACTOR_EAST_COLUMN_LOWER_PIECE, 0, 0);
         fdActorSetPos(ACTOR_EAST_COLUMN_FOOT, 0, 0);
-        syGameFlagClear(FLAG_VENT_SOUND_PLAYING);
-        syGameFlagClear(FLAG_WEST_VENT_BLOWING);
-        syGameFlagClear(FLAG_EAST_VENT_BLOWING);
+        slGameFlagClear(FLAG_VENT_SOUND_PLAYING);
+        slGameFlagClear(FLAG_WEST_VENT_BLOWING);
+        slGameFlagClear(FLAG_EAST_VENT_BLOWING);
     }
-    if (syGameFlagGet(FLAG_PILLAR_ON_WEST_VENT))
+    if (slGameFlagGet(FLAG_PILLAR_ON_WEST_VENT))
         fdActorSetPos(ACTOR_VENT_ROOM_PILLAR, WEST_COVER_X, WEST_COVER_Z);
-    else if (syGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
+    else if (slGameFlagGet(FLAG_PILLAR_ON_EAST_VENT))
         fdActorSetPos(ACTOR_VENT_ROOM_PILLAR, EAST_COVER_X, EAST_COVER_Z);
     REG_BLDALPHA                   = BLEND_ALPHA(8, 12);
     REG_BLDCNT                     = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     KandoreanTempleWestVentBlowing = 0;
     KandoreanTempleEastVentBlowing = 0;
-    sySetTickEvent(KandoreanTempleBlowWestVent, EVENT_PASS_TICK);
-    sySetTickEvent(KandoreanTempleBlowEastVent, EVENT_PASS_TICK);
-    sySetEvent(scKandoreanTempleDropOffLowMetatiles, EVENT_PASS_TICK);
+    slSetTickEvent(KandoreanTempleBlowWestVent, EVENT_PASS_TICK);
+    slSetTickEvent(KandoreanTempleBlowEastVent, EVENT_PASS_TICK);
+    slSetEvent(scKandoreanTempleDropOffLowMetatiles, EVENT_PASS_TICK);
     scKandoreanTemplePrepareLift(ACTOR_WEST_VENT_COVER);
     scKandoreanTemplePrepareLift(ACTOR_EAST_VENT_COVER);
     scKandoreanTemplePrepareColumn(ACTOR_WEST_COLUMN_TOP);
@@ -2454,7 +2454,7 @@ void scKandoreanTempleStartVentRoom(void)
     scKandoreanTemplePrepareColumn(ACTOR_EAST_COLUMN_LOWER_PIECE);
     scKandoreanTemplePrepareColumn(ACTOR_EAST_COLUMN_FOOT);
     fdActorPlaceBlocks(KandoreanTemplePillarOrPotActors);
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         if (MainRoutineStateWork.entrance
             == KANDOREAN_TEMPLE_VENTS_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT)
@@ -2468,13 +2468,13 @@ void scKandoreanTempleStartVentRoom(void)
     KandoreanTempleEastTimer      = VENT_SHUT + 1000;
     KandoreanTempleWestFloatPhase = 0;
     KandoreanTempleEastFloatPhase = 0;
-    sySetTickEvent(KandoreanTempleRunWestVent, EVENT_PASS_TICK);
-    sySetEvent(KandoreanTempleRunEastVent, EVENT_PASS_TICK);
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
+    slSetTickEvent(KandoreanTempleRunWestVent, EVENT_PASS_TICK);
+    slSetEvent(KandoreanTempleRunEastVent, EVENT_PASS_TICK);
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.entrance
                == KANDOREAN_TEMPLE_VENTS_FROM_KANDOREAN_TEMPLE_LIFTS_SHAFT)
         scKandoreanTempleLandFromAbove();
-    sySetTickEvent(scKandoreanTempleWatchVents, EVENT_PASS_TICK);
+    slSetTickEvent(scKandoreanTempleWatchVents, EVENT_PASS_TICK);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     fdEffectStartBlankOverlay(0);
 }
@@ -2500,7 +2500,7 @@ void scKandoreanTempleLandFromAbove(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -2508,7 +2508,7 @@ void scKandoreanTempleLandFromAbove(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
@@ -2519,13 +2519,13 @@ void scKandoreanTempleLandFromAbove(void)
     {
         FIXED velocity[3];
 
-        velocity[0]  = syCos(particleIndex * (TRIG_TURN / DUST_RING_PUFFS));
+        velocity[0]  = slCos(particleIndex * (TRIG_TURN / DUST_RING_PUFFS));
         velocity[1]  = 0;
-        velocity[2]  = sySin(particleIndex * (TRIG_TURN / DUST_RING_PUFFS));
+        velocity[2]  = slSin(particleIndex * (TRIG_TURN / DUST_RING_PUFFS));
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += syRandomBelow(toFIXED(3) / 4);
+        velocity[0] += slRandomBelow(toFIXED(3) / 4);
         velocity[0] += -toFIXED(3) / 8;
-        velocity[2] += syRandomBelow(toFIXED(3) / 8) + -toFIXED(3) / 16;
+        velocity[2] += slRandomBelow(toFIXED(3) / 8) + -toFIXED(3) / 16;
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,
@@ -2536,7 +2536,7 @@ void scKandoreanTempleLandFromAbove(void)
                                | EFFECT_USE_PALETTE | 1,
                            &options);
     }
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
@@ -2570,13 +2570,13 @@ void scKandoreanTempleLandFromAbove(void)
         scKandoreanTempleShrinkColumn(middle, toFIXED(3) / 2, limit);          \
         scKandoreanTempleShrinkColumn(lower, toFIXED(3) / 4, limit);           \
         scKandoreanTempleShrinkColumn(foot, 0, limit);                         \
-        sySynch(1);                                                            \
+        slSynch(1);                                                            \
     } while (fdActorGetById(foot)->scaleY > limit)
 
 // Coming down a lift from the room above: the party arrives atop that vent's
 // cover, raised high on its column, and sinks with it to the ground. It now
 // rides this side's lift and the pillar weighs the other vent down: `westSide`
-// is syGameFlagSet on the west lift's arrival and syGameFlagClear on the
+// is slGameFlagSet on the west lift's arrival and slGameFlagClear on the
 // east's, `eastSide` the other way round.
 #define DEFINE_KANDOREAN_TEMPLE_ARRIVE_ON_VENT(name,                           \
                                                coverId,                        \
@@ -2604,12 +2604,12 @@ void scKandoreanTempleLandFromAbove(void)
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);              \
         fdCameraGetActor()->motionFlags = 0;                                   \
         leader->motionFlags             = 0;                                   \
-        sySynch(1);                                                            \
+        slSynch(1);                                                            \
         westSide(FLAG_ON_WEST_LIFT);                                           \
         eastSide(FLAG_ON_EAST_LIFT);                                           \
         westSide(FLAG_PILLAR_ON_EAST_VENT);                                    \
         eastSide(FLAG_PILLAR_ON_WEST_VENT);                                    \
-        sySoundPlay(SE_WAVE);                                                  \
+        slSoundPlay(SE_WAVE);                                                  \
         start();                                                               \
         i = 0;                                                                 \
         do                                                                     \
@@ -2626,7 +2626,7 @@ void scKandoreanTempleLandFromAbove(void)
             i++;                                                               \
         } while (i < VENT_RISE_END - VENT_BLOW);                               \
         fdMapGridCenterOnFollowedPoint();                                      \
-        sySynch(1);                                                            \
+        slSynch(1);                                                            \
         FieldStateWork->transition =                                           \
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);     \
         fdScriptStartScreenTransition();                                       \
@@ -2634,8 +2634,8 @@ void scKandoreanTempleLandFromAbove(void)
         fdScriptWait(10);                                                      \
         SINK_COVER(top, upper, middle, lower, foot);                           \
         blowingVar = 0;                                                        \
-        syGameFlagClear(blowingFlag);                                          \
-        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);                                 \
+        slGameFlagClear(blowingFlag);                                          \
+        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);                                 \
         fdActorSetPos(top, 0, 0);                                              \
         fdActorSetPos(upper, 0, 0);                                            \
         fdActorSetPos(middle, 0, 0);                                           \
@@ -2651,7 +2651,7 @@ void scKandoreanTempleLandFromAbove(void)
         fdActorSetSpriteFlags(                                                 \
             fdActorGetById(MainRoutineStateWork.leaderActorId),                \
             SPRITE_FLAG_SHADOW);                                               \
-        sySynch(1);                                                            \
+        slSynch(1);                                                            \
         FieldStateWork->transition = SCENE_TRANSITION(                         \
             TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);             \
         fdScriptEnd();                                                         \
@@ -2666,8 +2666,8 @@ DEFINE_KANDOREAN_TEMPLE_ARRIVE_ON_VENT(scKandoreanTempleArriveOnWestVent,
                                        ACTOR_WEST_COLUMN_MIDDLE_PIECE,
                                        ACTOR_WEST_COLUMN_LOWER_PIECE,
                                        ACTOR_WEST_COLUMN_FOOT,
-                                       syGameFlagSet,
-                                       syGameFlagClear,
+                                       slGameFlagSet,
+                                       slGameFlagClear,
                                        KandoreanTempleStartWestVent,
                                        KandoreanTempleWestVentBlowing,
                                        FLAG_WEST_VENT_BLOWING)
@@ -2681,8 +2681,8 @@ DEFINE_KANDOREAN_TEMPLE_ARRIVE_ON_VENT(scKandoreanTempleArriveOnEastVent,
                                        ACTOR_EAST_COLUMN_MIDDLE_PIECE,
                                        ACTOR_EAST_COLUMN_LOWER_PIECE,
                                        ACTOR_EAST_COLUMN_FOOT,
-                                       syGameFlagClear,
-                                       syGameFlagSet,
+                                       slGameFlagClear,
+                                       slGameFlagSet,
                                        KandoreanTempleStartEastVent,
                                        KandoreanTempleEastVentBlowing,
                                        FLAG_EAST_VENT_BLOWING)
@@ -2705,7 +2705,7 @@ void scKandoreanTempleLeaveBySteam(void)
 void scKandoreanTempleLeaveByWestVent(void)
 {
     scKandoreanTempleLeaveBySteam();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KANDOREAN_TEMPLE_VENTS_KANDOREAN_TEMPLE_LIFTS_WEST_LIFT);
 }
 
@@ -2714,7 +2714,7 @@ void scKandoreanTempleLeaveByWestVent(void)
 void scKandoreanTempleLeaveByEastVent(void)
 {
     scKandoreanTempleLeaveBySteam();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KANDOREAN_TEMPLE_VENTS_KANDOREAN_TEMPLE_LIFTS_EAST_LIFT);
 }
 
@@ -2740,7 +2740,7 @@ void scKandoreanTempleSinkIntoTheSteam(void)
     {
         fdActorSetPosAndResetMotion(
             actor, actor->x.fixed, actor->y.fixed, actor->z.fixed + toFIXED(3));
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptWait(20);
     party         = &MainRoutineStateWork;
@@ -2757,9 +2757,9 @@ void scKandoreanTempleSinkIntoTheSteam(void)
         actor->scaleX  += -toFIXED(1) / 64;
         actor->scaleY  += -toFIXED(1) / 64;
         actor->y.fixed += -toFIXED(2);
-        sySynch(1);
+        slSynch(1);
         if (frame == 10)
-            sySoundPlay(SE_DUST_PUFF);
+            slSoundPlay(SE_DUST_PUFF);
         if (frame == 20)
         {
             FieldStateWork->transition =
@@ -2767,7 +2767,7 @@ void scKandoreanTempleSinkIntoTheSteam(void)
             fdScriptFinishScreenTransition();
         }
     }
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_SHAFT);
 }
 
@@ -2786,7 +2786,7 @@ void scKandoreanTempleSinkIntoTheSteam(void)
         fdScriptEndLastingPsynergy(0);                                         \
         fdQueueMusic(SE_WAVE);                                                 \
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);              \
-        sySynch(1);                                                            \
+        slSynch(1);                                                            \
         leader->motionFlags = 0;                                               \
         scFieldActorSetPosAndResetMotion(                                      \
             fdActorGetById(MainRoutineStateWork.leaderActorId),                \
@@ -2818,7 +2818,7 @@ void scKandoreanTempleSinkIntoTheSteam(void)
             lift->y.fixed   += toFIXED(4);                                     \
             leader->y.fixed += toFIXED(4);                                     \
             scKandoreanTempleGrowColumn(columnId, toFIXED(0.3), toFIXED(0.3)); \
-            sySynch(1);                                                        \
+            slSynch(1);                                                        \
         } while (lift->y.fixed < 0);                                           \
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, metatileX, metatileZ);     \
         timer                      = LIFT_RISEN;                               \
@@ -2866,14 +2866,14 @@ void scKandoreanTempleRideWestLiftDown(void)
         actor->y.fixed -= toFIXED(4);
         scKandoreanTempleShrinkColumn(
             ACTOR_WEST_LIFT_COLUMN, toFIXED(0.3), toFIXED(0.3));
-        sySynch(1);
+        slSynch(1);
     } while (actor->y.fixed > toFIXED(LIFT_SUNK_HEIGHT));
     fdActorSetPos(ACTOR_WEST_LIFT_COLUMN, 0, 0);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_WEST_LIFT);
 }
 
@@ -2891,14 +2891,14 @@ void scKandoreanTempleRideEastLiftDown(void)
         actor->y.fixed -= toFIXED(4);
         scKandoreanTempleShrinkColumn(
             ACTOR_EAST_LIFT_COLUMN, toFIXED(0.3), toFIXED(0.3));
-        sySynch(1);
+        slSynch(1);
     } while (actor->y.fixed > toFIXED(LIFT_SUNK_HEIGHT));
     fdActorSetPos(ACTOR_EAST_LIFT_COLUMN, 0, 0);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KANDOREAN_TEMPLE_LIFTS_TO_KANDOREAN_TEMPLE_VENTS_EAST_LIFT);
 }
 
@@ -2917,7 +2917,7 @@ void scKandoreanTempleStartStreamRoom(void)
             == KANDOREAN_TEMPLE_STREAM_KANDOREAN_TEMPLE_GATE_WEST
         || MainRoutineStateWork.entrance
                == KANDOREAN_TEMPLE_STREAM_KANDOREAN_TEMPLE_GATE_EAST)
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
 #endif
 }
 
@@ -2942,7 +2942,7 @@ void scKandoreanTempleStartFogRoom(void)
                 FLAG_FOG_ROPE_TIED,
                 ACTOR_FOG_ROPE_FLOOR_POST,
                 ACTOR_FOG_ROPE_LEDGE_POST);
-    if (syGameFlagGet(FLAG_MET_POI))
+    if (slGameFlagGet(FLAG_MET_POI))
     {
         fdActorSetPos(ACTOR_STUDENT_WHO_GAVE_UP, 0, 0);
     }
@@ -2963,7 +2963,7 @@ void scKandoreanTempleStartMeditating(Sint32 id, Sint32 delay)
     ACTOR *actor = fdActorGetById(id);
 
     fdActorSetAnimationById(id, 5);
-    actor->emoteTicks   = delay + (syRandomBelow(400));
+    actor->emoteTicks   = delay + (slRandomBelow(400));
     actor->emoteActorId = id;
     fdActorSetMovementTypeById(id, KandoreanTempleMeditateScript);
 }
@@ -2975,7 +2975,7 @@ void scKandoreanTempleStartMeditating(Sint32 id, Sint32 delay)
 void scKandoreanTempleStartGate(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    if (syGameFlagGet(FLAG_HIDDEN_PASSAGE_FOUND))
+    if (slGameFlagGet(FLAG_HIDDEN_PASSAGE_FOUND))
     {
         fdActorSetPos(ACTOR_WEEDS_OVER_THE_CAVE, 0, 0);
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 5, 13);
@@ -2984,7 +2984,7 @@ void scKandoreanTempleStartGate(void)
     {
         fdActorDisableById(ACTOR_WEEDS_OVER_THE_CAVE);
     }
-    if (syGameFlagGet(FLAG_MET_POI))
+    if (slGameFlagGet(FLAG_MET_POI))
     {
         fdMapGridCopyMetatileAttributes(2, 0, 2, 3, 17, 24);
         fdActorSetPos(ACTOR_STUDENT_ASKING_ABOUT_POI, 0, 0);
@@ -3009,7 +3009,7 @@ void scKandoreanTempleStartGate(void)
         scKandoreanTempleStartMeditating(ACTOR_STUDENT_WHO_WOULD_BE_A_MONK,
                                          480);
     }
-    if (syGameFlagGet(FLAG_TEMPLE_DOOR_OPEN))
+    if (slGameFlagGet(FLAG_TEMPLE_DOOR_OPEN))
     {
         fdMapGridCopyMetatileTilesIndicesRect(77, 33, 77, 24, 2, 2);
         fdMapGridCopyMetatileAttributes(32, 30, 2, 1, 17, 25);
@@ -3019,7 +3019,7 @@ void scKandoreanTempleStartGate(void)
             == KANDOREAN_TEMPLE_GATE_KANDOREAN_TEMPLE_STREAM_WEST
         || MainRoutineStateWork.entrance
                == KANDOREAN_TEMPLE_GATE_KANDOREAN_TEMPLE_STREAM_EAST)
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
 #endif
 }
 
@@ -3062,7 +3062,7 @@ void scKandoreanTempleStartPoisRoom(void)
         fdActorSetAnimationById(ACTOR_THIRD_TESTED_STUDENT, 5);
     }
     fdActorSetAnimationById(ACTOR_SECOND_TESTED_STUDENT, 5);
-    sySetEvent(scKandoreanTempleMatchStudentsToLeader, EVENT_PASS_TICK);
+    slSetEvent(scKandoreanTempleMatchStudentsToLeader, EVENT_PASS_TICK);
     if ((MainRoutineStateWork.entrance
              >= KANDOREAN_TEMPLE_POI_UPPER_HALL_FROM_TEST_HALL_WEST
          && MainRoutineStateWork.entrance
@@ -3070,7 +3070,7 @@ void scKandoreanTempleStartPoisRoom(void)
         || MainRoutineStateWork.entrance
                == KANDOREAN_TEMPLE_POI_THROUGH_THE_CAVE)
     {
-        if (syGameFlagGet(FLAG_LASH_RECEIVED))
+        if (slGameFlagGet(FLAG_LASH_RECEIVED))
         {
             fdActorSetPosAndFacing(
                 ACTOR_POI, toFIXED(432), toFIXED(394), FACING_SOUTH_SOUTHWEST);
@@ -3078,7 +3078,7 @@ void scKandoreanTempleStartPoisRoom(void)
         else
         {
             scKandoreanTempleCreateLashPebble();
-            if (syGameFlagGet(FLAG_MET_POI))
+            if (slGameFlagGet(FLAG_MET_POI))
                 scKandoreanTemplePoiWaitsByTheNorthRope();
         }
     }
@@ -3089,9 +3089,9 @@ void scKandoreanTempleStartPoisRoom(void)
         || MainRoutineStateWork.entrance
                == KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_MIMIC)
     {
-        if (syGameFlagGet(FLAG_CAVE_DOOR_OPEN))
+        if (slGameFlagGet(FLAG_CAVE_DOOR_OPEN))
             scKandoreanTempleOpenTheCaveDoor();
-        if (syGameFlagGet(FLAG_MET_POI))
+        if (slGameFlagGet(FLAG_MET_POI))
         {
             fdActorSetPos(ACTOR_POI, 0, 0);
             fdActorSetPosAndFacing(ACTOR_THIRD_TESTED_STUDENT,
@@ -3099,7 +3099,7 @@ void scKandoreanTempleStartPoisRoom(void)
                                    toFIXED(664),
                                    FACING_NORTH_NORTHWEST);
         }
-        else if (syGameFlagGet(FLAG_STUDENTS_TESTED))
+        else if (slGameFlagGet(FLAG_STUDENTS_TESTED))
         {
             fdActorSetPos(ACTOR_POI, 0, 0);
             fdActorSetPos(ACTOR_THIRD_TESTED_STUDENT, 0, 0);
@@ -3112,7 +3112,7 @@ void scKandoreanTempleStartPoisRoom(void)
     else if (MainRoutineStateWork.entrance
              == KANDOREAN_TEMPLE_POI_UPPER_HALL_FROM_WEST_PASSAGE)
     {
-        if (syGameFlagGet(FLAG_MET_POI) == 0)
+        if (slGameFlagGet(FLAG_MET_POI) == 0)
             scKandoreanTemplePassTheTest();
     }
     else if (MainRoutineStateWork.entrance
@@ -3123,7 +3123,7 @@ void scKandoreanTempleStartPoisRoom(void)
     else if (MainRoutineStateWork.entrance
              == KANDOREAN_TEMPLE_POI_THROUGH_THE_CAVE)
     {
-        if (syGameFlagGet(FLAG_MET_POI) == 0)
+        if (slGameFlagGet(FLAG_MET_POI) == 0)
             scKandoreanTempleMeetPoi();
     }
 #if KANDOREAN_TEMPLE_NAME_NOT_REPEATED
@@ -3131,7 +3131,7 @@ void scKandoreanTempleStartPoisRoom(void)
             == KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_CHESTBEATERS
         || MainRoutineStateWork.entrance
                == KANDOREAN_TEMPLE_POI_KANDOREAN_TEMPLE_MIMIC)
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
 #endif
 }
 
@@ -3174,9 +3174,9 @@ void scKandoreanTempleTestTheStudents(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 400, 796);
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 400, 752);
     fdCameraSetSpeed(4.8);
@@ -3189,7 +3189,7 @@ void scKandoreanTempleTestTheStudents(void)
     fdCameraMoveTo(456, 0, 688, 1);
     fdCameraWaitForArrival();
     fdActorRunRepeatedMotion(ACTOR_FIRST_TESTED_STUDENT, 2);
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     fdActorConfigureSpriteColor(ACTOR_FIRST_TESTED_STUDENT, SPRITE_COLOR_BLINK);
     fdScriptWait(20);
     fdActorConfigureSpriteColor(ACTOR_FIRST_TESTED_STUDENT, 0);
@@ -3214,7 +3214,7 @@ void scKandoreanTempleTestTheStudents(void)
     fdScriptWait(60);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(5);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     actor->velocityY = toFIXED(3);
     sprite->rotation = 0;
     fdScriptWait(60);
@@ -3235,7 +3235,7 @@ void scKandoreanTempleTestTheStudents(void)
     fdCameraMoveTo(364, 72, 664, 1);
     fdCameraWaitForArrival();
     fdActorSetPos(ACTOR_POI, 328, 648);
-    sySynch(1);
+    slSynch(1);
     fdActorWalkToAndWait(ACTOR_POI, 326, 664);
     fdActorWalkToAndWait(ACTOR_POI, 320, 664);
     fdActorFaceDirection(ACTOR_POI, FACING_SOUTH_SOUTHWEST, 0);
@@ -3245,7 +3245,7 @@ void scKandoreanTempleTestTheStudents(void)
     fdCameraMoveTo(342, 0, 688, 1);
     fdCameraWaitForArrival();
     fdActorRunRepeatedMotion(ACTOR_SECOND_TESTED_STUDENT, 2);
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     fdActorConfigureSpriteColor(ACTOR_SECOND_TESTED_STUDENT,
                                 SPRITE_COLOR_BLINK);
     fdScriptWait(20);
@@ -3269,7 +3269,7 @@ void scKandoreanTempleTestTheStudents(void)
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(5);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     actor->velocityY = toFIXED(3);
     fdScriptWait(60);
     // "How was that, Master?"
@@ -3284,7 +3284,7 @@ void scKandoreanTempleTestTheStudents(void)
     fdCameraMoveTo(400, 0, 688, 1);
     fdCameraWaitForArrival();
     fdActorRunRepeatedMotion(ACTOR_THIRD_TESTED_STUDENT, 2);
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     fdActorConfigureSpriteColor(ACTOR_THIRD_TESTED_STUDENT, SPRITE_COLOR_BLINK);
     fdScriptWait(20);
     fdActorConfigureSpriteColor(ACTOR_THIRD_TESTED_STUDENT, 0);
@@ -3356,11 +3356,11 @@ void scKandoreanTempleTestTheStudents(void)
     fdActorSetSpeed(ACTOR_THIRD_TESTED_STUDENT, 0.8);
     fdActorWalkToAndWait(ACTOR_THIRD_TESTED_STUDENT, 400, 644);
     fdScriptWait(20);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     scKandoreanTempleOpenTheCaveDoor();
     // "Enter the cave, and ascend!"
     fdScriptShowMessageAndWait(ACTOR_POI, 0);
-    syCloseEvent(scKandoreanTempleMatchStudentsToLeader);
+    slCloseEvent(scKandoreanTempleMatchStudentsToLeader);
     fdActorSetAnimationAndWait(ACTOR_THIRD_TESTED_STUDENT, ANIM_NOD);
     fdActorSetSpritePriority(ACTOR_THIRD_TESTED_STUDENT, 3);
     fdActorWalkToAndWait(ACTOR_THIRD_TESTED_STUDENT, 400, 640);
@@ -3368,9 +3368,9 @@ void scKandoreanTempleTestTheStudents(void)
     fdActorSetPos(ACTOR_POI, 0, 0);
     fdCameraMoveTo(400, 0, 752, 1);
     fdCameraWaitForArrival();
-    sySetEvent(scKandoreanTempleMatchStudentsToLeader, EVENT_PASS_TICK);
+    slSetEvent(scKandoreanTempleMatchStudentsToLeader, EVENT_PASS_TICK);
     fdScriptEnd();
-    syGameFlagSet(FLAG_STUDENTS_TESTED);
+    slGameFlagSet(FLAG_STUDENTS_TESTED);
 }
 
 // Felix comes out of the west passage into the upper hall of Poi's hall, the
@@ -3382,12 +3382,12 @@ void scKandoreanTemplePassTheTest(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 328, 360);
     fdActorSetPosAndFacing(
         ACTOR_POI, toFIXED(472), toFIXED(408), FACING_SOUTH_SOUTHWEST);
     fdActorGetById(ACTOR_POIS_ROOM_KRADEN)->facing = FACING_NORTH;
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 328, 392);
@@ -3407,7 +3407,7 @@ void scKandoreanTemplePassTheTest(void)
     fdScriptShowMessageAndWait(ACTOR_POI, 0);
     fdActorPlaceOnActor(ACTOR_POIS_ROOM_KRADEN,
                         MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_POIS_ROOM_KRADEN, 0.8);
     fdActorWalkToAndWait(ACTOR_POIS_ROOM_KRADEN, 376, 392);
     fdActorFaceDirectionById(
@@ -3437,7 +3437,7 @@ void scKandoreanTemplePassTheTest(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_POI_ROPE_ON_THE_FLOOR);
+    slImportScriptSetExitRequest(KANDOREAN_TEMPLE_POI_ROPE_ON_THE_FLOOR);
 }
 
 // Poi goes down into the test hall and looks about by the south rope's posts:
@@ -3452,13 +3452,13 @@ void scKandoreanTempleFindTheRopeOnTheFloor(void)
     fdActorSetPos(ACTOR_THIRD_TESTED_STUDENT, 0, 0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorSetPos(ACTOR_POI, 472, 648);
-    sySynch(1);
+    slSynch(1);
     fdActorWalkToAndWait(ACTOR_POI, 472, 664);
     fdActorFaceDirection(ACTOR_POI, FACING_SOUTH_SOUTHEAST, 20);
     fdActorFaceDirection(ACTOR_POI, FACING_SOUTH_SOUTHWEST, 20);
@@ -3473,7 +3473,7 @@ void scKandoreanTempleFindTheRopeOnTheFloor(void)
     fdActorWalkToAndWait(ACTOR_POI, 472, 648);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(KANDOREAN_TEMPLE_POI_THROUGH_THE_CAVE);
+    slImportScriptSetExitRequest(KANDOREAN_TEMPLE_POI_THROUGH_THE_CAVE);
 }
 
 // Poi steps up beside the north rope's east post, turns west to the party and
@@ -3500,7 +3500,7 @@ void scKandoreanTempleMeetPoi(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
-    sySynch(1);
+    slSynch(1);
     fdActorSetPosAndFacing(
         ACTOR_POIS_ROOM_KRADEN, toFIXED(376), toFIXED(392), FACING_EAST);
     fdActorSetHorizontalPosAndAngleWithTerrain(
@@ -3745,7 +3745,7 @@ void scKandoreanTempleMeetPoi(void)
     fdActorSetSpritePriority(ACTOR_POI, 2);
     fdActorStop(ACTOR_POIS_ROOM_KRADEN);
     fdActorStop(MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_POIS_ROOM_KRADEN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 10);
@@ -3762,7 +3762,7 @@ void scKandoreanTempleMeetPoi(void)
     }
     fdActorWaitForMoveById(ACTOR_POIS_ROOM_KRADEN);
     fdActorSetPos(ACTOR_POIS_ROOM_KRADEN, 0, 0);
-    syGameFlagSet(FLAG_MET_POI);
+    slGameFlagSet(FLAG_MET_POI);
 #if POI_MEETING_RESTORES_HALL_TRANSITION
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -3791,10 +3791,10 @@ void scKandoreanTempleCreateLashPebble(void)
         sprite->flags            = clear;
         sprite->count            = clear;
         glyph =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_LASH_PEBBLE);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
 }
 
@@ -3807,7 +3807,7 @@ void scKandoreanTempleLowerTheLadder(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
-    sySoundPlay(SE_SCUFFLE);
+    slSoundPlay(SE_SCUFFLE);
     fdMapGridCopyMetatileTilesIndicesRect(41, 0, 20, 0, 1, 1);
     fdScriptWait(10);
     fdMapGridCopyMetatileTilesIndicesRect(41, 1, 20, 1, 1, 1);
@@ -3816,7 +3816,7 @@ void scKandoreanTempleLowerTheLadder(void)
     fdScriptWait(10);
     fdMapGridCopyMetatileTilesIndicesRect(41, 3, 20, 3, 1, 1);
     fdScriptWait(10);
-    syGameFlagSet(FLAG_LADDER_LOWERED);
+    slGameFlagSet(FLAG_LADDER_LOWERED);
     fdScriptEnd();
 }
 

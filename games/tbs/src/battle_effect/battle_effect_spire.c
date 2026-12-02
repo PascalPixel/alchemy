@@ -69,8 +69,8 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
             shard->x =
                 toFIXED(SpireShardOffsets[j][SPIRE_SHARD_X] + SpireRockX[i]);
             shard->y         = toFIXED(SpireShardOffsets[j][SPIRE_SHARD_Y]);
-            shard->velocityX = ((syRandom() % 96) - 48) << 10;
-            shard->velocityY = -((syRandom() & 127) + 32) << 11;
+            shard->velocityX = ((slRandom() % 96) - 48) << 10;
+            shard->velocityY = -((slRandom() & 127) + 32) << 11;
             shard->z         = 32;
             shard->variant   = 0;
         }
@@ -84,7 +84,7 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
             rock = &state->particles[i];
             if (frame == SpireDropTicks[i] + SPIRE_FALL_TICKS)
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
                 state->shakeFrame = 4;
             }
             if (frame >= SpireDropTicks[i] + SPIRE_FALL_TICKS)

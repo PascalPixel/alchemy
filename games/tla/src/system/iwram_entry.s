@@ -15,7 +15,7 @@
 	.4byte \target
 	.endm
 
-	IwramEntry __divsi3, syIWRAMSignedDivide
-	IwramEntry __udivsi3, syIWRAMUnsignedDivide
-	IwramEntry __modsi3, syIWRAMSignedRemainder
-	IwramEntry __umodsi3, syIWRAMUnsignedRemainder
+	IwramEntry __divsi3, slIWRAMSignedDivide
+	IwramEntry __udivsi3, slIWRAMUnsignedDivide
+	IwramEntry __modsi3, slIWRAMSignedRemainder
+	IwramEntry __umodsi3, slIWRAMUnsignedRemainder

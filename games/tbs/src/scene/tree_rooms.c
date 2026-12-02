@@ -302,7 +302,7 @@ static void scTreeRoomsStepOnLeaf(Sint32 leafFlag,
     // web.
     *LastLeaf = -1;
     fdMapGridCopyMetatiles(srcColumn, srcRow + 1, 1, 1, destColumn, destRow);
-    sySoundPlay(SE_CURSE_FALL);
+    slSoundPlay(SE_CURSE_FALL);
     fdScriptStart();
     fdScriptSetDestination(SCENE_TREE_ROOMS, entrance);
     fdActorSetAnimation(leaderActorId, ANIM_LEADER_WALK_BACKWARDS);
@@ -314,14 +314,14 @@ static void scTreeRoomsStepOnLeaf(Sint32 leafFlag,
     actor->motionFlags  = ACTOR_FALLS;
     actor->groundHeight = -toFIXED(160);
     actor->gravity      = toFIXED(1) / 2;
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     fdScriptWait(3);
     actor->layer = 2;
     fdActorSetSpritePriority(leaderActorId, 3);
     for (spinFrame = 0; spinFrame < LEAF_FALL_SPIN_TICKS; spinFrame++)
     {
         actor->facing += 2 * FACING_STEP;
-        sySynch(1);
+        slSynch(1);
     }
     if (entrance != TREE_ROOMS_FROM_FIFTH_FLOOR_CENTER_LEAF)
         gmFlagSet(FLAG_ARRIVE_FALLING);
@@ -542,11 +542,11 @@ static void scTreeRoomsFightTret(void)
 
     hasMia = gmFlagGet(FLAG_IN_PARTY(MIA));
     fdScriptStart();
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptSetMessageId(MsgTretHmHrooom);
     // "Hm HROOOM!!!"
     fdScriptShowMessageThenWait(TREE_ROOMS_SPEAKER(ACTOR_SECOND_TRET), 0, 20);
-    sySoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
+    slSoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
     fdActorSetSpeed(ACTOR_GARET, 1);
     fdActorSetSpeed(ACTOR_IVAN, 1);
@@ -639,7 +639,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     gmPartyInventoryFindMember(ITEM_HERMES_WATER);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorSetSpeed(ACTOR_GARET, 0.8);
@@ -657,7 +657,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
         fdActorGet(ACTOR_MIA)->facing = FACING_NORTH;
     }
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
-    sySynch(10);
+    slSynch(10);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 48;
     fdScriptStartScreenTransition();
@@ -669,16 +669,16 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdScriptWait(10);
     // The vine grows up out of the middle of the floor, a metatile taller every
     // four ticks, and can be climbed like the one in the entrance room.
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdMapGridCopyMetatileAttributes(26, 3, 1, 2, 10, 8);
     fdMapGridCopyMetatiles(26, 38, 1, 1, 10, 43);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(26, 37, 1, 2, 10, 42);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(26, 36, 1, 3, 10, 41);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(26, 35, 1, 4, 10, 40);
-    sySynch(80);
+    slSynch(80);
     fdScriptSetMessageId(MsgTretMmmmm);
     // "Oh... Mmmmm..."
     scFieldScriptShowMessageThenWait(
@@ -693,7 +693,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdScriptWait(40);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_OPEN_EYES);
     fdScriptWait(60);
-    sySoundPlay(MUS_FOREST_THEME);
+    slSoundPlay(MUS_FOREST_THEME);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     // "What has happened to me?"
     scFieldScriptShowMessageThenWait(
@@ -787,7 +787,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(40);
+    slSynch(40);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
     fdActorStartRepeatedMotion(ACTOR_MIA, 2);
@@ -803,12 +803,12 @@ static void scTreeRoomsPlayPostBattleConversation(void)
         sparkTask         = scTreeRoomsSpawnSwirlSparks;
         origin->z         = toFIXED(52);
     }
-    sySetTickEvent(sparkTask, EVENT_PASS_TICK);
+    slSetTickEvent(sparkTask, EVENT_PASS_TICK);
     fdScriptWait(220);
-    syCloseEvent(sparkTask);
+    slCloseEvent(sparkTask);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(40);
+    slSynch(40);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_BLINK);
     fdScriptWait(20);
     // "I can't do it... My power no longer reaches Kolima..."
@@ -855,7 +855,7 @@ static void scTreeRoomsPlayPostBattleConversation(void)
     fdScriptWait(20);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     gmFlagSet(FLAG_TRET_DEFEATED);
-    sySetTickEvent(scTretPaletteUpdateMapTint, EVENT_PASS_TICK);
+    slSetTickEvent(scTretPaletteUpdateMapTint, EVENT_PASS_TICK);
     fdScriptEnd();
 }
 
@@ -873,7 +873,7 @@ static void scTreeRoomsApplyPostBattleState(Sint32 playRecoveryEvent)
     if (playRecoveryEvent != 0 && gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
         scTreeRoomsPlayPostBattleConversation();
 
-    sySynch(1);
+    slSynch(1);
     if (gmFlagGet(FLAG_TRET_DEFEATED) != 0)
     {
         fdMapGridCopyMetatiles(121, 34, 3, 1, 93, 10);
@@ -920,7 +920,7 @@ Sint32 scInit(void)
     fdActorSetSpriteColorById(ACTOR_SECOND_TRET, SPRITE_COLOR_HIDDEN);
     scTreeRoomsChangeFace(TRET_FACE_CHANGE_CLOSE_EYES);
     if (MainRoutineStateWork.entrance != TREE_ROOMS_AFTER_FIGHT_TRET)
-        sySetTickEvent(scTretPaletteUpdateMapTint, EVENT_PASS_TICK);
+        slSetTickEvent(scTretPaletteUpdateMapTint, EVENT_PASS_TICK);
     if (gmFlagGet(FLAG_TRET_DEFEATED))
     {
         fdActorSetPos(ACTOR_SECOND_TRET, 0, 0);
@@ -931,8 +931,8 @@ Sint32 scInit(void)
     grid            = MapGridState[0];
     // Match the first layer's parallax offset and scale to the room bounds.
     layer           = &grid->layers[0];
-    layer->offsetX += syMulFX(grid->minX + toFIXED(160), toFIXED(1) / 10);
-    layer->offsetY += syMulFX(grid->minY + toFIXED(136), toFIXED(1) / 10);
+    layer->offsetX += slMulFX(grid->minX + toFIXED(160), toFIXED(1) / 10);
+    layer->offsetY += slMulFX(grid->minY + toFIXED(136), toFIXED(1) / 10);
     layer->scaleX   = toFIXED(9) / 10;
     layer->scaleY   = toFIXED(9) / 10;
     // The layout draws four leaves already torn, so the first landing on them
@@ -941,7 +941,7 @@ Sint32 scInit(void)
     gmFlagSet(FLAG_TRET_TREE_FIFTH_FLOOR_NORTH_LEAF_TORN);
     gmFlagSet(FLAG_TRET_TREE_FIFTH_FLOOR_WEST_LEAF_TORN);
     gmFlagSet(FLAG_TRET_TREE_FIFTH_FLOOR_SOUTHEAST_LEAF_TORN);
-    sySynch(1);
+    slSynch(1);
     scTreeRoomsApplyPostBattleState(0);
     state = FieldStateWork;
     state->transition =
@@ -967,7 +967,7 @@ Sint32 scInit(void)
         actor->y.fixed      = toFIXED(100);
         actor->groundHeight = -toFIXED(160);
         actor->gravity      = toFIXED(1) / 2;
-        sySoundPlay(SE_DUST_PUFF);
+        slSoundPlay(SE_DUST_PUFF);
         fdScriptSetDestination(SCENE_TREE_ROOMS, entrance - FALL_ENTRANCE_STEP);
         fdScriptWait(20);
         actor->layer = 2;
@@ -993,7 +993,7 @@ Sint32 scInit(void)
 // slow swell inside Tret brightens (scTretPaletteUpdateMapTint).
 static void scTretPaletteSaveMapColors(void)
 {
-    syDMAXCopy((const void *)BG_PLTT,
+    slDMAXCopy((const void *)BG_PLTT,
                PaletteFadeState->palette,
                DMA_COPY_WORDS(112),
                REG_DMA3);
@@ -1075,7 +1075,7 @@ static void scTretPaletteUpdateMapTint(void)
             blue = 0;
         *destColors++ = RGB(red, green, blue);
     }
-    TreeRoomsTintIndex += (syRandomNext() & 7) * 3;
+    TreeRoomsTintIndex += (slRandomNext() & 7) * 3;
     if (TreeRoomsTintSteps[TreeRoomsTintIndex] == TRET_TINT_END)
         TreeRoomsTintIndex = 0;
 }
@@ -1089,7 +1089,7 @@ static void scTreeRoomsChangeFace(Sint32 change)
     {
         case TRET_FACE_CHANGE_CLOSE_EYES:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_CLOSED);
             break;
         case TRET_FACE_CHANGE_OPEN_EYES:
@@ -1097,33 +1097,33 @@ static void scTreeRoomsChangeFace(Sint32 change)
             break;
         case TRET_FACE_CHANGE_LOOK_LEFT:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_LOOK_LEFT);
             break;
         case TRET_FACE_CHANGE_LOOK_RIGHT:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_LOOK_RIGHT);
             break;
         case TRET_FACE_CHANGE_BLINK:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_CLOSED);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_CLOSED);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
             break;
         case TRET_FACE_CHANGE_HALF_CLOSE_EYES:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_HALF_CLOSED);
             break;
         case TRET_FACE_CHANGE_WRATHFUL_CLOSE_EYES:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_CLOSED);
             break;
         case TRET_FACE_CHANGE_WRATHFUL_OPEN_EYES:
@@ -1131,30 +1131,30 @@ static void scTreeRoomsChangeFace(Sint32 change)
             break;
         case TRET_FACE_CHANGE_WRATHFUL_LOOK_RIGHT:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_LOOK_RIGHT);
             break;
         case TRET_FACE_CHANGE_WRATHFUL_LOOK_LEFT:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_LOOK_LEFT);
             break;
         case TRET_FACE_CHANGE_WRATHFUL_BLINK:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_CLOSED);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_CLOSED);
-            sySynch(6);
+            slSynch(6);
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
             break;
         case TRET_FACE_CHANGE_WRATHFUL_STARE:
             fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
             break;
     }
-    sySynch(12);
+    slSynch(12);
 }
 
 // One of the sparks that swirl out from Tret's face as he tries to free the
@@ -1174,7 +1174,7 @@ static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
         {
             Sint32 initAngle = spark->userValue;
 
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 toFIXED(frame), ((frame * 3) << 8) + initAngle, (FIXED *)&pos);
         }
         spark->x.fixed = pos.x;
@@ -1189,7 +1189,7 @@ static void scTreeRoomsUpdateSwirlSpark(ACTOR *spark)
     }
     else
     {
-        syVRAMCacheFreeEntry(spark->sprite->slot);
+        slVRAMCacheFreeEntry(spark->sprite->slot);
         fdActorRelease(spark);
     }
 }
@@ -1215,7 +1215,7 @@ static void scTreeRoomsSpawnSwirlSparks(void)
         case 20:
         case 30:
         case 40:
-            sySoundPlay(SE_SHIMMER);
+            slSoundPlay(SE_SHIMMER);
             // Waves of 6, 5, 4, 3 and 2 sparks, spread evenly round a turn.
             for (sparkIndex = 0; sparkIndex < 6 - wave; sparkIndex++)
             {
@@ -1242,7 +1242,7 @@ static void scTreeRoomsSpawnSwirlSparks(void)
                 }
             }
             // fall through
-        case 44: sySoundPlay(SOUND_FADE_OUT_ACTION_SE); break;
+        case 44: slSoundPlay(SOUND_FADE_OUT_ACTION_SE); break;
     }
     if (++SparkTick > 120)
     {
@@ -1276,7 +1276,7 @@ static void scTreeRoomsApplyFlaggedMapPatches(void)
 // door, up or down a vine or through a leaf into another room.
 static void scTreeRoomsCastReveal(void)
 {
-    syCloseEvent(scTretPaletteUpdateMapTint);
+    slCloseEvent(scTretPaletteUpdateMapTint);
 }
 
 #include "shared/field_effect_advance.c"
@@ -1297,14 +1297,14 @@ static void scTreeRoomsLandFromFall(void)
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorGet(ACTOR_PARTY_LEADER)->y.fixed     = toFIXED(130);
     fdActorGet(ACTOR_PARTY_LEADER)->gravity     = toFIXED(1) / 2;
     fdActorGet(ACTOR_PARTY_LEADER)->bounce      = 0;
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
         ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
@@ -1316,9 +1316,9 @@ static void scTreeRoomsLandFromFall(void)
     for (particleIndex = 0; particleIndex <= TRIG_TURN / FACING_STEP;
          particleIndex++)
     {
-        velocity.x  = syCos(particleIndex * FACING_STEP);
+        velocity.x  = slCos(particleIndex * FACING_STEP);
         velocity.y  = 0;
-        velocityZ   = sySin(particleIndex * FACING_STEP);
+        velocityZ   = slSin(particleIndex * FACING_STEP);
         velocityX   = velocity.x;
         velocity.z  = velocityZ;
         velocityX  += velocityX / 2;
@@ -1333,7 +1333,7 @@ static void scTreeRoomsLandFromFall(void)
                           | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                       &options);
     }
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAN_BACK);

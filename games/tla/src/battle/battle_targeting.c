@@ -445,13 +445,13 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         {
             case 1: selected = 0; break;
             case 2:
-                roll     = syRandomBelow(6 + 5);
+                roll     = slRandomBelow(6 + 5);
                 selected = 0;
                 if (roll >= 6)
                     selected = 1;
                 break;
             case 3:
-                selected = syRandomBelow(6 + 5 + 4);
+                selected = slRandomBelow(6 + 5 + 4);
                 if (selected < 6)
                     selected = 0;
                 else if (selected < 6 + 5)
@@ -460,7 +460,7 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
                     selected = 2;
                 break;
             case 4:
-                selected = syRandomBelow(6 + 5 + 4 + 3);
+                selected = slRandomBelow(6 + 5 + 4 + 3);
                 if (selected < 6)
                     selected = 0;
                 else if (selected < 6 + 5)
@@ -475,5 +475,5 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         if (selected >= 0)
             return targetPositions[selected];
     }
-    return targetPositions[syRandomBelow(targetCount)];
+    return targetPositions[slRandomBelow(targetCount)];
 }

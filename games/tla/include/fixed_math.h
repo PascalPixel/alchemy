@@ -74,12 +74,12 @@ typedef FIXED MATRIX[4 * XYZ];
 
 #define POStoFIXED(x, y, z)          {toFIXED(x), toFIXED(y), toFIXED(z)}
 
-// A whole turn in the angles that sySin and syCos take: DEGtoANG(90) is a
+// A whole turn in the angles that slSin and slCos take: DEGtoANG(90) is a
 // quarter turn.
 #define TRIG_TURN                    (1 << 16)
 // An angle given in degrees, as SGL writes it: DEGtoANG(90) is a quarter turn.
 #define DEGtoANG(degrees)            ((degrees) * TRIG_TURN / 360)
-// Keeps an angle within one turn: syRandom() & TRIG_ANGLE_MASK is a random
+// Keeps an angle within one turn: slRandom() & TRIG_ANGLE_MASK is a random
 // angle.
 #define TRIG_ANGLE_MASK              (TRIG_TURN - 1)
 

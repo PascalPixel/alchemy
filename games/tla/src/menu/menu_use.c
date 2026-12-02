@@ -150,7 +150,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
             // Lucky Pepper's. One time in four it is one more, one time in four
             // one less.
             case ABILITY_FORMULA_NO_POWER:
-                randomAdjust = syRandomBelow(4);
+                randomAdjust = slRandomBelow(4);
                 if (randomAdjust == 0)
                 {
                     randomAdjust = -1;

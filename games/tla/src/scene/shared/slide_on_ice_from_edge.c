@@ -43,7 +43,7 @@ retry:
     startMetatile = fdMapGridGetMetatileBehaviorAt(*layer, targetX, targetZ);
     dz            = targetZ - actor->z.fixed;
     dx            = targetX - actor->x.fixed;
-    if (syMulFX(dx, dx) + syMulFX(dz, dz) < toFIXED(4))
+    if (slMulFX(dx, dx) + slMulFX(dz, dz) < toFIXED(4))
     {
         angle = SlideOnIceAnglesByKey[DPAD_INDEX(PerWork.data)];
         // -1 for no direction, tested as its halfword.
@@ -56,7 +56,7 @@ retry:
     }
     else
     {
-        angle = syAtan(targetZ - actor->z.fixed, targetX - actor->x.fixed);
+        angle = slAtan(targetZ - actor->z.fixed, targetX - actor->x.fixed);
         angle = FACING_NEAREST_CARDINAL(angle);
     }
     scFieldVectorAddPolarOffset(16, angle, pos);
@@ -87,7 +87,7 @@ retry:
     {
         if (SlideOnIceStopped != 0)
             goto end;
-        sySynch(1);
+        slSynch(1);
     }
 #endif
     actor->update = (OBJECT_UPDATE)fdActorSteerByPad;
@@ -129,7 +129,7 @@ retry:
         for (i = 0; i <= 179 && fdActorHasArrived(actor) == 0
                     && SlideOnIceStopped == 0;
              i++)
-            sySynch(1);
+            slSynch(1);
         if (SlideOnIceStopped != 0)
             goto end;
         if (metatile != startMetatile)
@@ -140,10 +140,10 @@ blocked:
     actor->acceleration = toFIXED(1);
     fdActorSetMoveTarget(actor, targetX, actor->y.fixed, targetZ);
     scFieldActorWaitForMove(actor);
-    sySynch(2);
+    slSynch(2);
     goto retry;
 changed:
-    sySynch(10);
+    slSynch(10);
 end:
     actor->update         = NULL;
     actor->steeringFlags |= ACTOR_FACES_MOTION;

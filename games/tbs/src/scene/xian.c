@@ -251,7 +251,7 @@ static Sint32 scXianStopCarrierBeforeLeader(ACTOR *actor,
 
     if (fdActorDistance(target, actor) < distanceLimit || alwaysStop != 0)
     {
-        Uint16 angle           = syAtan(target->z.fixed - actor->z.fixed,
+        Uint16 angle           = slAtan(target->z.fixed - actor->z.fixed,
                               target->x.fixed - actor->x.fixed);
         Sint32 previousHeading = FACING_SIXTEENTH(angle - FACING_STEP);
         Sint32 nextHeading     = FACING_SIXTEENTH(angle + FACING_STEP);
@@ -465,7 +465,7 @@ static void scXianTalkToWaterCarrier(void)
     fdActorSetAnimation(ACTOR_WOMAN_CARRYING_WATER, ANIM_STAND);
     fdActorRunRepeatedMotion(ACTOR_WOMAN_CARRYING_WATER, 2);
     fdScriptWait(10);
-    sySoundPlay(SE_SPARKLING_PASSAGE);
+    slSoundPlay(SE_SPARKLING_PASSAGE);
     puddle->scaleX = toFIXED(3) / 10;
     puddle->scaleY = toFIXED(3) / 10;
     carrierMetatileX =
@@ -487,7 +487,7 @@ static void scXianTalkToWaterCarrier(void)
     puddle->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
     do
     {
-        sySynch(3);
+        slSynch(3);
         scaleY          = puddle->scaleY;
         scaleX          = puddle->scaleX;
         puddle->scaleY  = scaleY + toFIXED(1) / 10;
@@ -571,7 +571,7 @@ static void scXianFreezeSpilledWater(void)
                                     1,
                                     FIELD_METATILE(puddleX),
                                     (FIELD_METATILE(puddle->z.fixed)));
-    sySetTickEvent(scXianUpdateFrozenWaterLayer, EVENT_PASS_TICK);
+    slSetTickEvent(scXianUpdateFrozenWaterLayer, EVENT_PASS_TICK);
     gmFlagSet(FLAG_XIAN_SPILLED_WATER_FROZEN);
     fdActorSetSpritePriority(ACTOR_SPILLED_WATER, 2);
     fdScriptEnd();
@@ -634,17 +634,17 @@ static void scXianTalkToKungFuStudent(void)
                       0,
                       EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
                       0);
-        sySoundPlay(SE_WATER);
-        sySetTickEvent(scXianSpawnTrainingParticles, EVENT_PASS_TICK);
+        slSoundPlay(SE_WATER);
+        slSetTickEvent(scXianSpawnTrainingParticles, EVENT_PASS_TICK);
         fdActorGet(ACTOR_KUNG_FU_STUDENT)->velocityY = toFIXED(6);
         fdActorGet(ACTOR_KUNG_FU_STUDENT)->gravity   = toFIXED(1);
         fdActorGet(ACTOR_KUNG_FU_STUDENT)->bounce    = 0;
         fdActorSetSpeed(ACTOR_KUNG_FU_STUDENT, 3);
         fdActorSetDestination(ACTOR_KUNG_FU_STUDENT, 168, 312);
         fdActorWaitForMoveById(ACTOR_KUNG_FU_STUDENT);
-        sySoundPlay(SE_HEAVY_IMPACT);
+        slSoundPlay(SE_HEAVY_IMPACT);
         fdActorSetScript(ACTOR_TRAINING_TREE, XianTrainingTreeJump);
-        sySetTickEvent(scXianRotateTrainingTree, EVENT_PASS_TICK);
+        slSetTickEvent(scXianRotateTrainingTree, EVENT_PASS_TICK);
         options.type     = SPRITE_STAR_BURST;
         options.script   = XianTreeImpactScript;
         options.rotation = DEGtoANG(90);
@@ -659,7 +659,7 @@ static void scXianTalkToKungFuStudent(void)
                       &options);
         fdActorSetDestination(ACTOR_KUNG_FU_STUDENT, 146, 312);
         fdActorWaitForMoveById(ACTOR_KUNG_FU_STUDENT);
-        syCloseEvent(scXianSpawnTrainingParticles);
+        slCloseEvent(scXianSpawnTrainingParticles);
         fdEffectSpawn(toFIXED(144),
                       0,
                       toFIXED(312),
@@ -688,7 +688,7 @@ static void scXianTalkToKungFuStudent(void)
                       EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
                       0);
         fdActorWaitForScriptEndById(ACTOR_TRAINING_TREE);
-        sySoundPlay(SE_CHEST_OPEN);
+        slSoundPlay(SE_CHEST_OPEN);
         fdEffectSpawn(toFIXED(168),
                       toFIXED(8),
                       toFIXED(312),
@@ -713,7 +713,7 @@ static void scXianTalkToKungFuStudent(void)
                       0,
                       EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
                       0);
-        syCloseEvent(scXianRotateTrainingTree);
+        slCloseEvent(scXianRotateTrainingTree);
         fdActorGet(ACTOR_TRAINING_TREE)->sprite->rotation = reboundVelocity;
         fdActorGet(ACTOR_KUNG_FU_STUDENT)->bounce         = toFIXED(1) / 4;
         fdActorGet(ACTOR_KUNG_FU_STUDENT)->gravity        = toFIXED(1);
@@ -763,8 +763,8 @@ static void scXianJumpOverSpilledWater(void)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-            sySynch(6);
-            sySoundPlay(SE_JUMP);
+            slSynch(6);
+            slSoundPlay(SE_JUMP);
             fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
             leader->speedLimit    = toFIXED(3);
             leader->acceleration  = toFIXED(2);
@@ -798,7 +798,7 @@ static void scXianWalkThroughExit(Sint32 exitNumber)
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -16);
     }
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-    syImportScriptSetExitRequest(exitNumber);
+    slImportScriptSetExitRequest(exitNumber);
 }
 
 // Walking north into one of Xian's doors opens it with a creak, or the
@@ -812,31 +812,31 @@ static void scXianOpenDoorAndLeave(void)
     switch (state->stepCue)
     {
         case XIAN_HOUSE:
-            sySoundPlay(SE_DOOR_OPEN);
+            slSoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianHouseDoorOpens, 81, 18);
             break;
         case XIAN_TO_HOUSE_NORTH:
-            sySoundPlay(SE_DOOR_OPEN);
+            slSoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianNorthHouseDoorOpens, 83, 11);
             break;
         case XIAN_TO_LACQUER_ROOMS_B_EAST:
-            sySoundPlay(SE_DOOR_OPEN);
+            slSoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianNorthHouseDoorOpens, 86, 11);
             break;
         case XIAN_TO_INN:
-            sySoundPlay(SE_DOOR_OPEN);
+            slSoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianInnDoorOpens, 84, 24);
             break;
         case XIAN_WEAPON_AND_ARMOR_SHOP:
-            sySoundPlay(SE_DOOR_OPEN);
+            slSoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianInnDoorOpens, 72, 7);
             break;
         case XIAN_TO_SANCTUM:
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_THUMP);
             fdMapGridPlayMapEdit(XianSanctumDoorOpens, 69, 11);
             break;
         case XIAN_TO_LACQUER_ROOMS_A_FEHS_SCHOOL:
-            sySoundPlay(SE_DOOR_OPEN);
+            slSoundPlay(SE_DOOR_OPEN);
             fdMapGridPlayMapEdit(XianSchoolDoorOpens, 83, 7);
             break;
         default: break;
@@ -856,9 +856,9 @@ static void scXianStrikeTrainingTreeWithForce(void)
     fdScriptStart();
     fdActorSetScript(ACTOR_TRAINING_TREE, XianTrainingTreeJump);
     rotate = scXianRotateTrainingTree;
-    sySetTickEvent(rotate, EVENT_PASS_TICK);
+    slSetTickEvent(rotate, EVENT_PASS_TICK);
     fdActorWaitForScriptEndById(ACTOR_TRAINING_TREE);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
     fdEffectSpawn(toFIXED(168),
                   toFIXED(8),
                   toFIXED(312),
@@ -883,7 +883,7 @@ static void scXianStrikeTrainingTreeWithForce(void)
                   0,
                   EFFECT_USE_PRIORITY | EFFECT_SCRIPT_MEDIUM,
                   0);
-    syCloseEvent(rotate);
+    slCloseEvent(rotate);
     fdActorGet(ACTOR_TRAINING_TREE)->sprite->rotation = DEGtoANG(180);
     fdActorSetPos(ACTOR_FORCE_TARGET, 168, 312);
     fdScriptWait(20);
@@ -1002,7 +1002,7 @@ Sint32 scInit(void)
                 FIELD_METATILE(puddleX),
                 FIELD_METATILE(fdActorGet(ACTOR_SPILLED_WATER)->z.fixed));
         }
-        sySetTickEvent(scXianUpdateFrozenWaterLayer, EVENT_PASS_TICK);
+        slSetTickEvent(scXianUpdateFrozenWaterLayer, EVENT_PASS_TICK);
     }
     // The water carrier's sprite is drawn with its green and blue swapped.
     fdActorSetSpriteColorById(ACTOR_WOMAN_CARRYING_WATER, SPRITE_COLOR_RBG);

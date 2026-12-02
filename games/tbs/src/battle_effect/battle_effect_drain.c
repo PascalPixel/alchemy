@@ -34,8 +34,8 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    syWordsCopy(BG_PLTT,
-                syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET),
+    slWordsCopy(BG_PLTT,
+                slResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET),
                 SHEET_PALETTE_BYTES);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
@@ -67,14 +67,14 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
             Sint32 angle;
             Sint32 lift;
 
-            radius   = syRandom() & 0xff;
-            angle    = syRandom() & TRIG_ANGLE_MASK;
-            shard->x = ((sySin(angle) * radius) >> 7) + toFIXED(screen.x);
-            shard->y = ((syCos(angle) * radius) >> 3) + toFIXED(screen.y);
+            radius   = slRandom() & 0xff;
+            angle    = slRandom() & TRIG_ANGLE_MASK;
+            shard->x = ((slSin(angle) * radius) >> 7) + toFIXED(screen.x);
+            shard->y = ((slCos(angle) * radius) >> 3) + toFIXED(screen.y);
             // Thrown up at 2 to 6 pixels a tick, and up to a pixel a tick
             // aside.
-            shard->velocityX = (128 - (syRandom() & 0xff)) << 9;
-            lift             = syRandom() & 0xff;
+            shard->velocityX = (128 - (slRandom() & 0xff)) << 9;
+            lift             = slRandom() & 0xff;
             shard->variant   = 0;
             shard->velocityY = (-lift - 128) << 10;
             shard++;
@@ -97,7 +97,7 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
             offset = member * BREAK_SHARDS_PER_TARGET * sizeof(PARTICLE);
             if (frame == member * DRAIN_TARGET_TICKS)
             {
-                sySoundPlayStub(SE_CRACK);
+                slSoundPlayStub(SE_CRACK);
                 btEffectTintBattler(state->args->targets[member],
                                     SPRITE_COLOR_WHITE,
                                     TINT_KEEP,
@@ -189,8 +189,8 @@ void btEffectRunDrain(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    syWordsCopy(BG_PLTT,
-                syResourceGetTableEntry(alternate == 0
+    slWordsCopy(BG_PLTT,
+                slResourceGetTableEntry(alternate == 0
                                             ? RESOURCE_ICE_BLOCK_SHEET
                                             : RESOURCE_BLAST_SHEET),
                 SHEET_PALETTE_BYTES);
@@ -215,9 +215,9 @@ void btEffectRunDrain(BATTLE_EFFECT_PARM *args)
                          actor->y.fixed + halfHeight,
                          actor->z.fixed);
             SET_VELOCITY(mote,
-                         ((syRandom() & 0xff) - 128) << 10,
-                         ((syRandom() & 0xff) - 128) << 10,
-                         ((syRandom() & 0xff) - 128) << 10);
+                         ((slRandom() & 0xff) - 128) << 10,
+                         ((slRandom() & 0xff) - 128) << 10,
+                         ((slRandom() & 0xff) - 128) << 10);
             mote->variant = 0;
         }
     }
@@ -226,7 +226,7 @@ void btEffectRunDrain(BATTLE_EFFECT_PARM *args)
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0;
          frame

@@ -43,7 +43,7 @@ void fdPaletteEditorRun(void)
     Uint32  blue;
     Uint32  i;
 
-    syDecompressHalfwords(DebugPaletteSwatchTiles,
+    slDecompressHalfwords(DebugPaletteSwatchTiles,
                           BG_CHAR_BLOCK(0)
                               + EDITOR_SWATCH_TILE * TILE_SIZE_4BPP);
 redraw:
@@ -75,7 +75,7 @@ redraw:
         *tileEntry  = RGB_BLUE(rgb555) + EDITOR_NUMBER_TILE;
         swatchColumn++;
     }
-    sySynch(1);
+    slSynch(1);
     for (;;)
     {
         if (PerRepeat & KEY_UP)
@@ -156,7 +156,7 @@ redraw:
             red          = 0;
             for (;;)
             {
-                sySynch(1);
+                slSynch(1);
                 if (!(PerData & KEY_START))
                     break;
                 if (red == 0)
@@ -176,10 +176,10 @@ redraw:
             break;
         // DEAD: a read of TickCount nothing uses; the ROM keeps its load.
         TickCount;
-        sySynch(1);
+        slSynch(1);
     }
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
 }
 
 #undef EDITOR_PALETTE

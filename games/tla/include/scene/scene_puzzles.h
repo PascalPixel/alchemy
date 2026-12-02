@@ -20,7 +20,7 @@ typedef struct CELL
 #define PILLAR_SINK_DEPTH 32
 
 // One of the eight sprites the sand draws: where it starts, how the level moves
-// it, and its OAM entry as syOAMAddSpriteAtDepthClamped takes it.
+// it, and its OAM entry as slOAMAddSpriteAtDepthClamped takes it.
 typedef struct ANKOHL_RUINS_SPR
 {
     Sint32 x;

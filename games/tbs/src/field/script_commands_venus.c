@@ -33,30 +33,30 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     // Tint the screen green: PALETTE_TINT_CUSTOM | RGB(4, 16, 4), the form
     // script_commands_mercury.c spells out for its blue.
     mnShopSaveAndTintFieldPaletteStub(PALETTE_TINT_CUSTOM | RGB(4, 16, 4));
-    sySynch(30);
+    slSynch(30);
     djinni->paused = 0;
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 4, 15);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 4, 15);
     // Spin and leap, then shrink away while the screen shakes (1.3 pixels).
-    sySynch(30);
+    slSynch(30);
     djinni->update = fdEffectAdvanceSpinAngle;
-    sySoundPlayStub(SE_HIGH_JUMP);
+    slSoundPlayStub(SE_HIGH_JUMP);
     fdActorJump(djinniId, 8, 22);
-    sySoundPlayStub(SE_SPIN);
+    slSoundPlayStub(SE_SPIN);
     fdMapGridSetScreenShakeStub(toFIXED(13) / 10, toFIXED(13) / 10, toFIXED(1));
     djinni->update = fdEffectShrinkActorAndDestroyFast;
     fdActorSelectAnimationStub(djinni, DJINNI_ANIMATION_BOUNCE);
     // The leader turns to face the camera (FACING_SOUTH).
-    sySynch(90);
+    slSynch(90);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
-    sySynch(20);
+    slSynch(20);
     fdActorSelectAnimationStub(
         fdActorGetById(MainRoutineStateWork.leaderActorId),
         ANIM_LEADER_ARMS_RAISED);
-    sySynch(30);
+    slSynch(30);
     fdMapGridSetScreenShakeStub(toFIXED(8) / 5, toFIXED(8) / 5, toFIXED(1));
 
     pos.x = djinni->x.fixed;
@@ -74,13 +74,13 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
         fdSpriteSetAnimationColorModesStub(effect->sprite,
                                            SPRITE_COLOR_GREEN_TINT);
         effect->scaleX = toFIXED(1) / 2;
-        effect->scaleY = syRandom() + toFIXED(3) / 2;
-        sySynch(1);
+        effect->scaleY = slRandom() + toFIXED(3) / 2;
+        slSynch(1);
         effect++;
     }
 
     // After 140 ticks every particle still in use stops rising.
-    sySynch(140);
+    slSynch(140);
     for (i = 0; i < PSYNERGY_EFFECT_SLOT_COUNT; i++)
     {
         if (effectState->particles[i].active)
@@ -88,9 +88,9 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
     }
 
     // A shake of 1/65536 pixel: in effect the shake stops.
-    sySynch(20);
+    slSynch(20);
     fdMapGridSetScreenShakeStub(1, 1, 1);
-    sySynch(30);
+    slSynch(30);
 
     // The motes, 120 pixels above the leader; djinni, gone now, holds each mote
     // and then each spark.
@@ -102,7 +102,7 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
         djinni = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
         if (djinni != NULL)
         {
-            scale               = syRandom() / 3 + toFIXED(1);
+            scale               = slRandom() / 3 + toFIXED(1);
             djinni->scaleY      = scale;
             djinni->scaleX      = scale;
             djinni->orbitTicks  = 100;
@@ -114,10 +114,10 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
         }
     }
 
-    sySynch(100);
-    sySoundPlayStub(SE_STOP_ACTION_SE);
-    sySynch(1);
-    sySoundPlayStub(SE_LIGHT_APPEAR);
+    slSynch(100);
+    slSoundPlayStub(SE_STOP_ACTION_SE);
+    slSynch(1);
+    slSoundPlayStub(SE_LIGHT_APPEAR);
     pos.x = leader->x.fixed;
     pos.y = leader->y.fixed + toFIXED(18);
     pos.z = leader->z.fixed;
@@ -135,14 +135,14 @@ void fdDjinnRunVenusJoinEffect(Sint32 djinniId)
         djinni->motionFlags  = ACTOR_FALLS;
         djinni->velocityY    = toFIXED(5);
         djinni->groundHeight = djinni->y.fixed;
-        djinni->speedLimit   = syRandom() + toFIXED(7) / 5;
-        fdActorSetTargetPosFromMagnitudeAngle(djinni, toFIXED(32), syRandom());
+        djinni->speedLimit   = slRandom() + toFIXED(7) / 5;
+        fdActorSetTargetPosFromMagnitudeAngle(djinni, toFIXED(32), slRandom());
         fdActorSetSpriteColorModeStub(djinni, SPRITE_COLOR_GREEN_TINT);
         djinni->wait = 8;
         fdActorStartScriptStub(djinni, FieldEffectSharedParticleScript);
     }
 
-    sySynch(15);
+    slSynch(15);
     mnShopRestoreFieldPaletteStub();
     fdEffectReleaseSlots();
 }
@@ -163,18 +163,18 @@ void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
     if (state == MERCURY_DROPLET_AIM)
     {
         pos.x = src->x.fixed;
-        pos.y = src->y.fixed + syRandom() * 5 + toFIXED(15);
+        pos.y = src->y.fixed + slRandom() * 5 + toFIXED(15);
         pos.z = src->z.fixed;
         fdCameraWorldToScreen(&pos);
-        syVectorAddPolarOffset(
-            syRandom() * 6 + toFIXED(2), syRandom(), (FIXED *)&pos);
+        slVectorAddPolarOffset(
+            slRandom() * 6 + toFIXED(2), slRandom(), (FIXED *)&pos);
 
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->x               = pos.x;
         effect->z               = pos.z - toFIXED(100);
         effect->acceleration    = toFIXED(3);
-        effect->speedMax        = syRandom() * 3 + toFIXED(3);
+        effect->speedMax        = slRandom() * 3 + toFIXED(3);
         effect->scaleX          = toFIXED(1);
         effect->scaleY          = toFIXED(1);
         effect->turnStepLimited = state;
@@ -188,16 +188,16 @@ void fdEffectUpdateRandomTargetParticle(FIELD_PARTICLE *effect)
         {
             pos.x = effect->x;
             pos.z = effect->z;
-            syVectorAddPolarOffset(toFIXED(12), syRandom(), (FIXED *)&pos);
+            slVectorAddPolarOffset(toFIXED(12), slRandom(), (FIXED *)&pos);
             effect->targetX      = pos.x;
             effect->targetZ      = pos.z;
             effect->stopAtTarget = 0;
             effect->speed        = toFIXED(1);
             effect->acceleration = 0;
-            effect->speedMax     = syRandom() + toFIXED(11) / 5;
+            effect->speedMax     = slRandom() + toFIXED(11) / 5;
             effect->scaleX       = toFIXED(1) / 2;
             effect->scaleY       = toFIXED(1) / 2;
-            sySoundPlayStub(SE_CRACK);
+            slSoundPlayStub(SE_CRACK);
 
             if (effect->state == MERCURY_DROPLET_FALLING)
                 effect->state--;

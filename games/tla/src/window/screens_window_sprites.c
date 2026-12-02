@@ -18,7 +18,7 @@ WINDOW_SPR *mnWindowSpriteCreate(Sint32  slot,
     sprite = mnWindowSpriteAcquireFree();
     if (sprite == NULL)
     {
-        syVRAMCacheFreeEntry((Uint32)slot);
+        slVRAMCacheFreeEntry((Uint32)slot);
         return NULL;
     }
     // Window tiles to screen pixels, wrapped to OAM's 9-bit X and 8-bit Y.
@@ -64,7 +64,7 @@ WINDOW_SPR *mnWindowSpriteCreateLoaded(
     Sint32      slot;
     WINDOW_SPR *sprite;
 
-    slot   = syVRAMCacheFindFreeEntry();
+    slot   = slVRAMCacheFindFreeEntry();
     sprite = NULL;
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
@@ -85,7 +85,7 @@ mnWindowSpriteCreateCommandIcon(Sint32 icon, WINDOW *window, Sint32 x, Sint32 y)
     Sint32      unusedTile;
     WINDOW_SPR *sprite;
 
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     if (slot == VRAM_CACHE_ENTRY_COUNT)
     {
         return NULL;
@@ -234,7 +234,7 @@ void mnScanlineWindowFillSpans(void *spans)
                       mnScanlineWindowBuildSpansCode,
                       mnScanlineWindowBuildSpansCodeSize);
         routine(spans, state->tilemap);
-        syHeapRelease(routine);
+        slHeapRelease(routine);
     }
 }
 

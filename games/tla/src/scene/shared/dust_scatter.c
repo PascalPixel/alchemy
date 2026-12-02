@@ -10,7 +10,7 @@ void scDustScatter(Sint32 spread)
 
     for (i = 0; i <= 7; i++)
     {
-        y      = leader->y.fixed - toFIXED(syRandomBelow(14));
+        y      = leader->y.fixed - toFIXED(slRandomBelow(14));
         effect = (FIELD_EFFECT *)scFieldActorCreate(
             SPRITE_DUST_CLOUD,
             i * toFIXED(2) + leader->x.fixed - toFIXED(8),
@@ -29,16 +29,16 @@ void scDustScatter(Sint32 spread)
             if (spread != 0)
             {
                 effect->velocity.x =
-                    syMulFX(syCos(i * DEGtoANG(45)), toFIXED(6) / 5);
-                effect->velocity.z = sySin(i * DEGtoANG(45));
+                    slMulFX(slCos(i * DEGtoANG(45)), toFIXED(6) / 5);
+                effect->velocity.z = slSin(i * DEGtoANG(45));
             }
             else
             {
                 effect->velocity.x = spread;
                 effect->velocity.z = spread;
             }
-            effect->velocity.y = -(syRandomBelow(16384) + (toFIXED(3) / 8));
-            effect->spin       = syRandomBelow(512) - (TRIG_TURN / 256);
+            effect->velocity.y = -(slRandomBelow(16384) + (toFIXED(3) / 8));
+            effect->spin       = slRandomBelow(512) - (TRIG_TURN / 256);
             effect->scaleRateX = -toFIXED(1) / 32;
             effect->scaleRateY = -(toFIXED(3) / 128);
             effect->update     = scEffectAdvanceMotionAtLeaderPriority;

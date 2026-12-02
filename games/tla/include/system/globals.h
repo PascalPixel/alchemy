@@ -18,11 +18,11 @@ struct MusicPlayerInfo;
 struct SoundVBlankState;
 
 // The event group. Events, their priorities and the event table, with room for
-// 24 events. 1 while sySynch() runs the tick pass's events (EVENT_PASS_TICK).
+// 24 events. 1 while slSynch() runs the tick pass's events (EVENT_PASS_TICK).
 extern volatile Uint8                EventsRunning;
 extern Uint8                         EventsInitialized; // 1 once the event
                                                         // table is set up
-// The event table, run in priority order by each pass of sySynch().
+// The event table, run in priority order by each pass of slSynch().
 extern EVENT                         EventBuf[EVENT_COUNT];
 
 // The irq group. The interrupt sources, their handler table and the resident
@@ -35,11 +35,11 @@ extern const INTERRUPT_HANDLER       DefaultIrqHandlers[IRQ_COUNT];
 
 // The interrupt dispatcher at the start of the IWRAM-resident code, whose other
 // functions are reached at fixed offsets from it (the iwram_call group).
-extern Uint8                         syIWRAMIRQMain[];
+extern Uint8                         slIWRAMIRQMain[];
 // Where the IWRAM-resident code lies in ROM (ld_script.ld): 4 KB of it is
-// copied to syIWRAMIRQMain at power-on.
+// copied to slIWRAMIRQMain at power-on.
 extern const Uint8                   IwramResidentRom[];
-// The BIOS's interrupt vector, pointed at syIWRAMIRQMain at power-on.
+// The BIOS's interrupt vector, pointed at slIWRAMIRQMain at power-on.
 extern void                         *IrqVector;
 
 // The heap_slots group. Two EWRAM buffers the battle engine shares with the
@@ -53,7 +53,7 @@ extern Uint16                        LinkPeerSignatures[][12];
 
 // The affine group. Sprite rotation and scaling: a sprite's transform and the
 // OAM matrices this tick hands out for it. Matrices handed out this tick
-// (syOAMMatrixAllocateFromTransform), up to 32; syOAMResetTick sets it back to
+// (slOAMMatrixAllocateFromTransform), up to 32; slOAMResetTick sets it back to
 // 0 after each VBlank.
 extern Uint8                         OamMatrixCount;
 // This tick's 32 matrices, copied into OAM with the sprites.
@@ -61,7 +61,7 @@ extern OAM_MATRIX                    OamMatrices[];
 
 // The bg_scroll group. The four backgrounds' scroll offsets, written to the
 // hardware each VBlank. BG0 to BG3's scroll offsets, which the VBlank handler
-// copies to REG_BG0HOFS to REG_BG3VOFS in the VBlank after sySynch() sets
+// copies to REG_BG0HOFS to REG_BG3VOFS in the VBlank after slSynch() sets
 // TickRenderPending.
 extern BG_SCROLL                     BgScrollWork[];
 
@@ -69,23 +69,23 @@ extern BG_SCROLL                     BgScrollWork[];
 // copies to RAM to run (RAM_CODE_LOAD). Such a function is declared as an array
 // of bytes, and a symbol ending in CodeSize is the length of the copy: no
 // object, but an address the linker sets equal to the length, which the loader
-// reads by casting it to a number. syMatrixBuildLookAt's dot product, a Thumb
+// reads by casting it to a number. slMatrixBuildLookAt's dot product, a Thumb
 // entry and its ARM code: eight words it copies onto its stack to run.
 extern const Uint32                  RelocatedInnerProduct[];
-// The tagged LZ decoder in ARM, run by syDecompressTaggedLZ from a heap copy.
-extern const Uint8                   syDecompressTaggedLZArmCode[];
-// The size of syDecompressTaggedLZArmCode, which syDecompressTaggedLZ copies to
+// The tagged LZ decoder in ARM, run by slDecompressTaggedLZ from a heap copy.
+extern const Uint8                   slDecompressTaggedLZArmCode[];
+// The size of slDecompressTaggedLZArmCode, which slDecompressTaggedLZ copies to
 // the heap.
-extern Uint8                         syDecompressTaggedLZCodeSize[];
-// The move-to-front LZ decoder's command loop, run by syDecompressMoveToFrontLZ
+extern Uint8                         slDecompressTaggedLZCodeSize[];
+// The move-to-front LZ decoder's command loop, run by slDecompressMoveToFrontLZ
 // from a heap copy.
-extern const Uint8                   syDecompressMoveToFrontLZCommandsCode[];
-// The size of syDecompressMoveToFrontLZCommandsCode, which
-// syDecompressMoveToFrontLZ copies to the heap (ld_script.ld).
+extern const Uint8                   slDecompressMoveToFrontLZCommandsCode[];
+// The size of slDecompressMoveToFrontLZCommandsCode, which
+// slDecompressMoveToFrontLZ copies to the heap (ld_script.ld).
 extern Uint8                         DecompressMoveToFrontLzCommandsCodeSize[];
-// The byte LZ decoder, run by syDecompressByteLZ from a heap copy.
+// The byte LZ decoder, run by slDecompressByteLZ from a heap copy.
 extern const Uint8                   ResourceDecodeByteLzCode[];
-// The size of ResourceDecodeByteLzCode, which syDecompressByteLZ copies to the
+// The size of ResourceDecodeByteLzCode, which slDecompressByteLZ copies to the
 // heap.
 extern Uint8                         ResourceDecodeByteLzCodeSize[];
 // The colour index fdRenderDecodePicture paints every pixel of a layer drawn
@@ -104,20 +104,20 @@ extern const SYSTEM_STUB_TABLE       StubsSystem;
 extern Uint16                        CreditsGreyColors[];
 
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU
-// load display and the VBlank flags, which sySynch() (system/system_frame.c)
-// and the VBlank handler share. The build stamp syCopyBuildStamp copies to
+// load display and the VBlank flags, which slSynch() (system/system_frame.c)
+// and the VBlank handler share. The build stamp slCopyBuildStamp copies to
 // IWRAM at power-on: twelve digits and a zero word, at the bottom of the
 // tick-wait stack.
 extern Sint32                        BuildStampWork[];
 // The VBlank handler copies the OAM list only while it is set; scenes clear it
 // to keep their own sprites on screen.
 extern Uint8                         OamCopyEnabled;
-// Set by sySynch() once it has built a tick's OAM list; the VBlank handler then
+// Set by slSynch() once it has built a tick's OAM list; the VBlank handler then
 // copies the list, the BG scroll and the queued register writes, and clears it.
 extern Uint8                         TickRenderPending;
-// Debug: sySynch() measures the CPU load into CpuLoadPeak when set.
+// Debug: slSynch() measures the CPU load into CpuLoadPeak when set.
 extern Uint8                         CpuLoadDisplayEnabled;
-// Frames since sySynch() last started a tick: 1 when the tick took one.
+// Frames since slSynch() last started a tick: 1 when the tick took one.
 extern Uint16                        TickFrames;
 // TickFrames as the last tick left it; the text typing paces itself by it.
 extern Uint16                        LastTickFrames;
@@ -126,7 +126,7 @@ extern Uint32                        CpuLoadTimer; // ticks CpuLoadPeak is still
 // The highest CPU load in the last 30 ticks: the scanline the tick's work ended
 // on, plus 256 for each VBlank it overran.
 extern Uint32                        CpuLoadPeak;
-// Nonzero: sySynch() counts no idle time and ignores sleep requests.
+// Nonzero: slSynch() counts no idle time and ignores sleep requests.
 extern volatile Uint8                SleepDisabled;
 // Sleep after three idle minutes.
 extern volatile Uint8                IdleSleepEnabled;
@@ -137,21 +137,21 @@ extern volatile Uint8                SleepRequested;
 // Debug builds: Start+Select pauses the tick loop.
 extern Uint8                         DebugMode;
 extern Uint8                         DebugPaused; // the debug pause is on
-// Set by the keypad interrupt; sySynch() performs the soft reset.
+// Set by the keypad interrupt; slSynch() performs the soft reset.
 extern Uint8                         ResetRequested;
 // Written by the soft reset just before it restarts the cartridge, and cleared
-// by syInit; nothing else reads it.
+// by slInit; nothing else reads it.
 extern Uint32                        CartridgeResetMarker;
-// Ticks sySynch() has finished.
+// Ticks slSynch() has finished.
 extern Uint32                        TickCount;
 extern Uint32                        PlayTimeTicks; // the play time clock, in
                                                     // ticks
 
 extern Uint32                        FrameCount;    // counted up by every
                                                     // VBlank
-// volatile: the VBlank handler sets it while syWaitForVBlankInterrupt waits on
+// volatile: the VBlank handler sets it while slWaitForVBlankInterrupt waits on
 // it, so it is no device. Bit 0 is set by the VBlank handler;
-// syWaitForVBlankInterrupt clears it and halts until it is set again.
+// slWaitForVBlankInterrupt clears it and halts until it is set again.
 extern volatile Uint16               VBlankDone;
 
 // The heap_release group. The heap's allocators and releases
@@ -165,36 +165,36 @@ extern INPUT_STATE                   PerWork;
 
 // The io_write_queue group. The I/O write queue: register writes held until
 // VBlank. IO_WRITE_QUEUE_PUSH and the store, set-bits and clear-bits writers
-// (syIOWriteQueueStore16 and the rest in system.h) fill it, and
-// syIOWriteQueueFlushPending empties it at VBlank.
+// (slIOWriteQueueStore16 and the rest in system.h) fill it, and
+// slIOWriteQueueFlushPending empties it at VBlank.
 extern IO_WRITE_QUEUE                IoWriteQueueWork;
 
 // The math_table group. The arctangent table. Tangents in 8.8 fixed point over
-// a quarter turn in 256 steps, which syAtan searches.
+// a quarter turn in 256 steps, which slAtan searches.
 extern const Uint16                  MathTanTable[258];
 
 // The matrix group. The current 3D matrix, its one-deep stack, and the unit
-// matrix. The current 3D transform. syMultiMatrix multiplies the matrix it is
+// matrix. The current 3D transform. slMultiMatrix multiplies the matrix it is
 // given into it.
 extern MATRIX                        CurrentMatrix;
 
-// Matrices saved by syPushMatrix, 0 or 1: the save area holds one.
+// Matrices saved by slPushMatrix, 0 or 1: the save area holds one.
 extern Sint32                        MatrixStackDepth;
-// Where syPushMatrix saves CurrentMatrix next: the save area in heap slot
+// Where slPushMatrix saves CurrentMatrix next: the save area in heap slot
 // HEAP_SLOT_MATRIX_STACK, or just past it while a matrix is saved.
 extern Uint8                        *MatrixStackTop;
 
 // The oam group. The tick's OAM list. The OAM entries the tick's list holds and
-// the most it may; sySynch() empties it each tick.
+// the most it may; slSynch() empties it each tick.
 extern OAM_USAGE                     OamUsageWork;
 
 // The projection group. The 3D projection the battle engine and the field
-// engine draw with (syPerspective, syConvert3Dto2D). The projection the battle
+// engine draw with (slPerspective, slConvert3Dto2D). The projection the battle
 // engine and the field engine draw with (IWRAM).
 extern PROJECTION                    ProjectionWork;
 
 // The random group. The battle engine's own random numbers. gmBattleRandom's
-// seed, apart from syRandom's so the battle's rolls repeat on both consoles of
+// seed, apart from slRandom's so the battle's rolls repeat on both consoles of
 // a link battle: it starts at 0 there, and each turn the parent (link side 0)
 // copies RandWork into it and sends it to the child.
 extern Sint32                        BattleRandomSeed;
@@ -401,47 +401,47 @@ extern void                         *OverlayArea[];
 
 // The serial group. The link cable's runtime: serial packets, registers and
 // transfer state. This console's block transfer state, exchanged with the
-// partner's each VBlank (sySerialExchangePayloads).
+// partner's each VBlank (slSerialExchangePayloads).
 extern SERIAL_TRANSFER_STATE         SerialTransfer;
-// The link cable's runtime state, which sySerialInit clears.
+// The link cable's runtime state, which slSerialInit clears.
 extern SERIAL_STATE                  SerialStateWork;
 // Nonzero while the VBlank handler exchanges packets with the partner each
-// tick; sySerialInit sets it.
+// tick; slSerialInit sets it.
 extern Uint16                        SerialExchangeActive;
 // The data a block send reads from, 0 when none is under way
-// (sySerialStartSend).
+// (slSerialStartSend).
 extern Sint32                        SerialSendSource;
-// Bytes of the block send still to go: sySerialStartSend sets it and
-// sySerialStepBlockTransfer, which the VBlank handler runs, counts it down.
+// Bytes of the block send still to go: slSerialStartSend sets it and
+// slSerialStepBlockTransfer, which the VBlank handler runs, counts it down.
 extern volatile Uint16               SerialSendSize;
 // Where a block receive writes, 0 when none is under way
-// (sySerialStartReceive).
+// (slSerialStartReceive).
 extern Sint32                        SerialReceiveDestination;
-// Bytes of the block receive taken so far: sySerialStepBlockTransfer, which the
+// Bytes of the block receive taken so far: slSerialStepBlockTransfer, which the
 // VBlank handler runs, counts it up while the link code polls it.
 extern volatile Uint16               SerialReceivedSize;
 // Each console's SERIAL_TRANSFER_STATE as last received, 24 bytes each.
 extern SERIAL_TRANSFER_STATE         SerialPeerPayloads[4];
 // The block this console sends or expects next (SERIAL_BLOCK_NUMBER_MASK):
-// sySerialStartSend and sySerialStartReceive reset it and
-// sySerialStepBlockTransfer, which the VBlank handler runs, steps it.
+// slSerialStartSend and slSerialStartReceive reset it and
+// slSerialStepBlockTransfer, which the VBlank handler runs, steps it.
 extern volatile Uint8                SerialBlockNumber;
-// Cleared by sySerialInit and by scLinkLobbyExchangePartyRecords; nothing reads
+// Cleared by slSerialInit and by scLinkLobbyExchangePartyRecords; nothing reads
 // it.
 extern Uint8                         LinkExchangeState;
 // Link status, written by the VBlank exchange handler while
-// sySerialWaitForStatusMask and the link screens poll it.
+// slSerialWaitForStatusMask and the link screens poll it.
 extern volatile Uint16               LinkStatusWork;
 
-// The screen_fade group. The screen fade's state, which syScreenFadeUpdate
+// The screen_fade group. The screen fade's state, which slScreenFadeUpdate
 // steps from the VBlank handler. Which way the screen fade goes: 0 towards
 // black, 1 towards white.
 extern Uint8                         ScreenFadeToWhite;
-// volatile: syScreenFadeUpdate, which the VBlank handler runs, clears it at the
-// fade's end while syScreenFadeWait waits on it, so it is no device. the fade's
+// volatile: slScreenFadeUpdate, which the VBlank handler runs, clears it at the
+// fade's end while slScreenFadeWait waits on it, so it is no device. the fade's
 // length in frames, 0 when idle
 extern volatile Uint8                ScreenFadeFrames;
-// volatile: the fade starts set it for syScreenFadeUpdate, which the VBlank
+// volatile: the fade starts set it for slScreenFadeUpdate, which the VBlank
 // handler runs and which counts it down, so it is no device. Frames until the
 // running fade reaches its target.
 extern volatile Uint8                ScreenFadeFramesLeft;
@@ -449,7 +449,7 @@ extern volatile Uint8                ScreenFadeFramesLeft;
 extern Uint16                        ScreenFadeLayers;
 // The brightness the running fade started from, 0 to 16.
 extern Uint8                         ScreenFadeStartLevel;
-// volatile: syScreenFadeStart sets it for syScreenFadeUpdate, which the VBlank
+// volatile: slScreenFadeStart sets it for slScreenFadeUpdate, which the VBlank
 // handler runs, so it is no device. the brightness the fade ends at
 extern volatile Uint8                ScreenFadeTargetLevel;
 
@@ -474,12 +474,12 @@ extern struct MusicPlayerInfo        MPlayInfoSE5;
 // Plays jingles; the music returns once it stops.
 extern struct MusicPlayerInfo        MPlayInfoJingle;
 // The mixer's PCM output: SoundDriverEnterVBlankUpdate hands it to
-// IwramSoundMixEntry, and sySoundSetFixedSampleFrequency clears it and points
+// IwramSoundMixEntry, and slSoundSetFixedSampleFrequency clears it and points
 // DMA 1 at its start (the right speaker) and DMA 2 at its second half (the
 // left).
 extern Uint8                         MixerPcmBuffer[];
 // The sound mixer's workspace at the top of IWRAM; the IWRAM heap ends where it
-// starts (syHeapGetRemainingIWRAM).
+// starts (slHeapGetRemainingIWRAM).
 extern Uint8                         IwramSoundMixWorkspace[];
 // Set by the resident mixer whenever it clips a sample: when a sum overflows,
 // its render loop saturates the pair of samples and stores the clip mask
@@ -488,9 +488,9 @@ extern Sint32                        SoundMixerClipped;
 // volatile: the VBlank handler and the tick wait share it. Who runs the sound
 // update this tick: the tick wait or the VBlank handler.
 extern volatile struct SoundVBlankState SoundVBlankStateWork;
-// The music playing, which sySoundPlay sets from each music id it starts.
+// The music playing, which slSoundPlay sets from each music id it starts.
 extern Uint16                           CurrentBgm;
-// One bit for each sound id, set once the sound has played (sySoundFlagSet);
+// One bit for each sound id, set once the sound has played (slSoundFlagSet);
 // the link lobby offers only the tunes heard.
 extern Uint8                            SoundFlags[];
 // The sound effect from SOUND_SE_FIRST up each player last started, by player
@@ -518,9 +518,9 @@ extern Uint16                           BgmTempoPitchTarget;
 extern Uint16                           BgmTempoPitch;
 // How far BgmTempoPitch moves each VBlank.
 extern Uint16                           BgmTempoPitchStep;
-// Set by sySoundUpdateCommandMask; nothing reads it.
+// Set by slSoundUpdateCommandMask; nothing reads it.
 extern Uint8                            SoundCommandMask;
-// An EWRAM byte sySoundInit clears and nothing reads.
+// An EWRAM byte slSoundInit clears and nothing reads.
 extern Uint8                            SoundUnreadByte;
 
 // The vram_cache group. The VRAM cache's entries and the blocks they own. The

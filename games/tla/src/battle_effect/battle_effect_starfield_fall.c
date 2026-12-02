@@ -25,7 +25,7 @@ UNUSED void btEffectStartActorMotionRandomDistance(Sint32 id)
     if (enemy != ENEMY_FUSION_DRAGON && enemy != ENEMY_DOOM_DRAGON_A
         && enemy != ENEMY_DOOM_DRAGON_E && enemy != ENEMY_DOOM_DRAGON_H)
     {
-        Sint32 percent       = (syRandom() & 63) + 130;
+        Sint32 percent       = (slRandom() & 63) + 130;
 
         object->acceleration = toFIXED(8);
         object->speedLimit   = toFIXED(10);
@@ -60,17 +60,17 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
     btEffectBuildCanvasBlitters(0, draw);
 
     // The spray's colours and pictures, the column of water and the motes.
-    palette = syResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
-    syDMAXCopy(palette,
+    palette = slResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
+    slDMAXCopy(palette,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(SHEET_PALETTE_BYTES / 4),
                REG_DMA3);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet);
-    palette  = syResourceGetTableEntry(RESOURCE_FIRE_PILLAR_SHEET_A);
+    slDecompressTaggedLZ(palette, state->sheet);
+    palette  = slResourceGetTableEntry(RESOURCE_FIRE_PILLAR_SHEET_A);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet + NEREID_COLUMN_PICTURE);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+    slDecompressTaggedLZ(palette, state->sheet + NEREID_COLUMN_PICTURE);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
                          graphics);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -96,15 +96,15 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
         for (k = 0; k != NEREID_UNREAD_COUNT; k++)
         {
             point          = &state->particles[NEREID_UNREAD_FIRST + k];
-            point->x       = syRandom() & 127;
-            point->y       = (syRandom() & 7) + 56;
-            point->variant = -(syRandom() & 15);
+            point->x       = slRandom() & 127;
+            point->y       = (slRandom() & 7) + 56;
+            point->variant = -(slRandom() & 15);
         }
         // Every drop in the map cell buffer starts free.
         EFFECT_FREE_PARTICLES(k, PARTICLES, NEREID_DROPS);
         drops = PARTICLES;
         btEffectShowLivingTargets(state->args);
-        sySynch(1);
+        slSynch(1);
         btEffectCreateSprites(NEREID_OBJECTS, SPRITE_NEREID, 2);
 
         for (tick = 0; tick != NEREID_TICKS; tick++)
@@ -139,13 +139,13 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius = syRandom() & 63;
-                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = slRandom() & 63;
+                        Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
-                        drop->velocityX = ((syRandom() & 63) - 32) << 14;
-                        drop->velocityY = (-(syRandom() & 63) - 8) << 13;
+                        drop->x = ((slSin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((slCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->velocityX = ((slRandom() & 63) - 32) << 14;
+                        drop->velocityY = (-(slRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
                     }
                 }
@@ -159,13 +159,13 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius = syRandom() & 63;
-                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = slRandom() & 63;
+                        Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
-                        drop->velocityX = ((syRandom() & 63) - 32) << 14;
-                        drop->velocityY = (-(syRandom() & 63) - 8) << 13;
+                        drop->x = ((slSin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((slCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->velocityX = ((slRandom() & 63) - 32) << 14;
+                        drop->velocityY = (-(slRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
                         spawned++;
                         if (spawned == NEREID_DROPS_A_TICK)
@@ -174,11 +174,11 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
                 }
             }
             if (tick == 0)
-                sySoundPlayStub(SE_SCATTER);
+                slSoundPlayStub(SE_SCATTER);
             if (tick == NEREID_COLUMNS_TICK)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             if (tick == NEREID_COLUMNS_END_TICK)
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
 
             // The columns of water scroll up.
             if (tick >= NEREID_COLUMNS_TICK && tick < NEREID_COLUMNS_END_TICK)
@@ -297,7 +297,7 @@ UNUSED void btEffectRunNereidCopy(BATTLE_EFFECT_PARM *args)
         }
 
         // She bursts away.
-        syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectTransferCanvas);
         EFFECT_RELEASE_BLITTERS();
         btEffectRunImpactBurst(SUMMON_FORMATION_NEREID, focus.x, focus.y);
         for (k = 0; k != NEREID_OBJECTS; k++)
@@ -456,14 +456,14 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
     // Large sparks fly.
     for (i = 0; i != IMPACT_BURST_LARGE_SPARKS; i++)
     {
-        Sint32 speed                  = (syRandom() & 255) + 256;
-        Sint32 angle                  = syRandom() & TRIG_ANGLE_MASK;
+        Sint32 speed                  = (slRandom() & 255) + 256;
+        Sint32 angle                  = slRandom() & TRIG_ANGLE_MASK;
 
         state->particles[i].x         = x;
         state->particles[i].y         = y;
-        state->particles[i].velocityX = (sySin(angle) * speed) >> 7;
-        state->particles[i].velocityY = -((syCos(angle) * speed) >> 6);
-        state->particles[i].variant   = (syRandom() & 15) + 16;
+        state->particles[i].velocityX = (slSin(angle) * speed) >> 7;
+        state->particles[i].velocityY = -((slCos(angle) * speed) >> 6);
+        state->particles[i].variant   = (slRandom() & 15) + 16;
     }
 
     // Three fragments fly apart.
@@ -472,31 +472,31 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
         state->particles[IMPACT_BURST_FIRST_FRAGMENT + i].x = x;
         state->particles[IMPACT_BURST_FIRST_FRAGMENT + i].y = y;
         state->particles[IMPACT_BURST_FIRST_FRAGMENT + i].velocityX =
-            (sySin(i * (DEGtoANG(120))) * IMPACT_BURST_FRAGMENT_SPEED) >> 6;
+            (slSin(i * (DEGtoANG(120))) * IMPACT_BURST_FRAGMENT_SPEED) >> 6;
         state->particles[IMPACT_BURST_FIRST_FRAGMENT + i].velocityY =
-            -((syCos(i * (DEGtoANG(120))) * IMPACT_BURST_FRAGMENT_SPEED) >> 5);
+            -((slCos(i * (DEGtoANG(120))) * IMPACT_BURST_FRAGMENT_SPEED) >> 5);
     }
 
     // Small sparks fly.
     for (i = 0; i != IMPACT_BURST_SMALL_SPARKS; i++)
     {
-        Sint32    speed     = (syRandom() & 255) + 32;
-        Sint32    angle     = syRandom() & TRIG_ANGLE_MASK;
+        Sint32    speed     = (slRandom() & 255) + 32;
+        Sint32    angle     = slRandom() & TRIG_ANGLE_MASK;
         PARTICLE *sparks    = PARTICLES;
 
         sparks[i].x         = x;
         sparks[i].y         = y;
-        sparks[i].velocityX = (sySin(angle) * speed) >> 6;
-        sparks[i].velocityY = -((syCos(angle) * speed) >> 5);
-        sparks[i].variant   = (syRandom() & 15) + 20;
+        sparks[i].velocityX = (slSin(angle) * speed) >> 6;
+        sparks[i].velocityY = -((slCos(angle) * speed) >> 5);
+        sparks[i].variant   = (slRandom() & 15) + 20;
     }
 
     for (tick = 0; tick != IMPACT_BURST_TICKS; tick++)
     {
         if (tick == 4)
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         if (tick == 32)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
 
         if (tick <= 47)
         {
@@ -594,8 +594,8 @@ void btEffectRunImpactBurst(Sint32 formation, Sint32 x, FIXED y)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slCloseEvent(btEffectTransferCanvas);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
     EFFECT_RELEASE_BLITTERS();
 }
 
@@ -712,7 +712,7 @@ void btEffectArmPaletteHBlankDMA(void)
     channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
     channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_ENABLE;
     (void)channel[DMA_CONTROL_HALF];
-    syDMAXCopy(state->backdropLines,
+    slDMAXCopy(state->backdropLines,
                (void *)BG_PLTT,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)channel);
@@ -874,7 +874,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         user->velocityY              = toFIXED(10);
         user->verticalMotionStrength = toFIXED(57) / 100;
         btEffectTintBattler(args->user, TINT_KEEP, POSE_LEAP, TINT_KEEP, 0);
-        sySoundPlayStub(SE_CRASH);
+        slSoundPlayStub(SE_CRASH);
         direction = args->side == EFFECT_SIDE_PARTY ? mode : -1;
     }
     else
@@ -887,9 +887,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_FILL);
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
 
     // The Fusion Dragon's two halves, or the meteor.
     if (mode == STARFIELD_FALL_OUTER_SPACE)
@@ -915,16 +915,16 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // The starfield.
     btResourceLoadAndDecompress(RESOURCE_FLAME_SHEET_B, state->sheet, 1, 1);
     if (mode == STARFIELD_FALL_OUTER_SPACE)
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_LIGHTNING_BOLT_SHEET),
                     SHEET_PALETTE_BYTES);
 
     // BG1's picture all colour 1, black, for the dissolve to erase.
     IWRAM_FILL_WORDS(RamMapMetatileBuffer, 256 * 128, CANVAS_FILL_WORD(1));
-    syWordsCopy((void *)BG_CHAR_BLOCK(2),
+    slWordsCopy((void *)BG_CHAR_BLOCK(2),
                 RamMapMetatileBuffer,
                 BATTLE_BACKGROUND_BYTES);
-    sySynch(1);
+    slSynch(1);
     REG_BLDCNT = 0;
     REG_BG2PA  = Q_8_8(1);
     REG_BG1CNT = BGCNT_256_COLORS | BGCNT_SCREEN_BASE(31);
@@ -934,9 +934,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // The stars: pale colours scattered over the canvas.
     for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++)
     {
-        Sint32 red          = (syRandom() & 15) + 16;
-        Sint32 green        = (syRandom() & 15) + 16;
-        Sint32 blue         = (syRandom() & 15) + 16;
+        Sint32 red          = (slRandom() & 15) + 16;
+        Sint32 green        = (slRandom() & 15) + 16;
+        Sint32 blue         = (slRandom() & 15) + 16;
 
         BG_PLTT_COLOR(8, i) = RGB(red, green, blue);
     }
@@ -944,13 +944,13 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
     for (i = 0; i != STARFIELD_FALL_STARS; i++)
     {
-        Sint32 x     = syRandom() & (CANVAS_SIZE - 1);
-        Sint32 y     = syRandom() & (CANVAS_SIZE - 1);
-        Sint32 shade = (syRandom() & 63) + 64;
+        Sint32 x     = slRandom() & (CANVAS_SIZE - 1);
+        Sint32 y     = slRandom() & (CANVAS_SIZE - 1);
+        Sint32 shade = (slRandom() & 63) + 64;
 
         ((Uint8 *)canvas)[CANVAS_PIXEL_OFFSET(x, y)] = shade;
     }
-    syWordsCopy((void *)BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
+    slWordsCopy((void *)BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
     // The dissolve: the map is erased from the top in ragged columns.
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
     btEffectShowLivingTargets(state->args);
@@ -962,13 +962,13 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     // Half a pixel a step with the drift and a pixel down, in 20.8.
     state->scrollStepX    = direction << 7;
     state->scrollStepY    = 1 << 8;
-    sySetEvent(btEffectAdvanceBg2OnInterval, EVENT_PASS_VBLANK_FIRST);
-    sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectAdvanceBg2OnInterval, EVENT_PASS_VBLANK_FIRST);
+    slSetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
 
     // Each column starts at its own random row, and the rows go faster and
     // faster.
     for (i = 0; i != ARRAY_COUNT(offsets); i++)
-        offsets[i] = syRandom() & (STARFIELD_FALL_RAGGED_EDGE - 1);
+        offsets[i] = slRandom() & (STARFIELD_FALL_RAGGED_EDGE - 1);
     {
         Sint32 limit = 0;
         Sint32 step  = 1;
@@ -1015,7 +1015,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                              BLITTER_MAX);
         draw = RamHeapSlots->ramCode;
         EFFECT_SET_TRANSFER(state, transferMode, CANVAS_FILL_WORD(2));
-        sySetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
+        slSetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
         EFFECT_FREE_PARTICLES(i, state->particles, 64);
         transition->busy = 1;
         state->frame     = 0;
@@ -1058,7 +1058,7 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     break;
             }
             if (tick == 0)
-                sySoundPlayStub(SE_RUMBLE);
+                slSoundPlayStub(SE_RUMBLE);
             // FAKEMATCH(dead): updates of hold that cancel out.
             if (hold)
             {
@@ -1125,13 +1125,13 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                 if (flame->variant == -1)
                 {
-                    Sint32 angle   = (syRandom() & 0x7fff) + DEGtoANG(90);
+                    Sint32 angle   = (slRandom() & 0x7fff) + DEGtoANG(90);
 
                     flame->variant = 0;
                     flame->x       = INTtoFIXED(x + 96)
-                             + sySin(angle) * 30 / toFIXED(1) * spriteScale;
+                             + slSin(angle) * 30 / toFIXED(1) * spriteScale;
                     flame->y = toFIXED(y)
-                             - syCos(angle) * 30 / toFIXED(1) * spriteScale;
+                             - slCos(angle) * 30 / toFIXED(1) * spriteScale;
                     break;
                 }
             }
@@ -1142,10 +1142,10 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             screen.x     = 0;
             screen.y     = 0;
             screen.depth = toFIXED(512);
-            syInitMatrix();
-            syMatrixTranslateVector(fdScreenPointCoordinates(&screen));
-            syRotZ(TRIG_TURN / 32);
-            syRotY(tick << 8);
+            slInitMatrix();
+            slMatrixTranslateVector(fdScreenPointCoordinates(&screen));
+            slRotZ(TRIG_TURN / 32);
+            slRotY(tick << 8);
             for (i = 0; i != 7; i++)
             {
                 vector[0] = toFIXED(StarfieldFallOrbitPoints[i][0] / 2);
@@ -1217,16 +1217,16 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
             tick++;
             state->frame++;
         } while (tick != STARFIELD_FALL_FALL_TICKS);
-        sySynch(1);
+        slSynch(1);
         transition->busy = 0;
-        syCloseEvent(btEffectAdvanceBg2OnInterval);
-        syCloseEvent(btEffectArmPaletteHBlankDMA);
-        syCloseEvent(btEffectTransferFullScreenImage);
+        slCloseEvent(btEffectAdvanceBg2OnInterval);
+        slCloseEvent(btEffectArmPaletteHBlankDMA);
+        slCloseEvent(btEffectTransferFullScreenImage);
         BgScrollWork[1].x = savedX;
         BgScrollWork[1].y = savedY;
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     // The burst: embers, rising motes and growing flashes from the impact.
     btEffectSetupBlendedDisplay();
     REG_BG2PA    = Q_8_8(0.5);
@@ -1242,8 +1242,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         PARTICLE *mote = &state->particles[i];
 
-        mote->x        = syRandom() & 127;
-        mote->y        = (syRandom() & 127) + 127;
+        mote->x        = slRandom() & 127;
+        mote->y        = (slRandom() & 127) + 127;
     }
     for (i = 0; i != STARFIELD_FALL_FLASHES; i++)
     {
@@ -1251,9 +1251,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         SET_POSITION(flash, 0, 0, 0);
         SET_VELOCITY(flash,
-                     ((syRandom() & 255) - 127) << 12,
-                     (syRandom() & 255) << 11,
-                     ((syRandom() & 255) - 127) << 12);
+                     ((slRandom() & 255) - 127) << 12,
+                     (slRandom() & 255) << 11,
+                     ((slRandom() & 255) - 127) << 12);
         flash->variant = 0;
     }
     for (i = 0; i != STARFIELD_FALL_EMBER_COUNT; i++)
@@ -1262,9 +1262,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         SET_POSITION(ember, 0, 0, 0);
         SET_VELOCITY(ember,
-                     ((syRandom() & 255) - 128) << 13,
-                     (syRandom() & 255) << 11,
-                     ((syRandom() & 255) - 128) << 13);
+                     ((slRandom() & 255) - 128) << 13,
+                     (slRandom() & 255) << 11,
+                     ((slRandom() & 255) - 128) << 13);
         ember->variant = 0;
     }
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, CANVAS_FILL_WORD(16));
@@ -1282,9 +1282,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (elapsed >= STARFIELD_FALL_BRIGHTEN_DELAY)
             btPaletteBrightenBgEntries(2, 2, 2);
         if (tick == 0)
-            sySoundPlayStub(SE_SWITCH_MECHANISM);
+            slSoundPlayStub(SE_SWITCH_MECHANISM);
         if (tick == 40)
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         if (tick == STARFIELD_FALL_DAMAGE_TICK)
         {
             if (mode == STARFIELD_FALL_OUTER_SPACE)
@@ -1339,9 +1339,9 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     ember->z = 0;
                     ember->y = toFIXED(20);
                     SET_VELOCITY(ember,
-                                 ((syRandom() & 63) - 32) << 15,
-                                 (syRandom() & 63) << 13,
-                                 ((syRandom() & 63) - 32) << 15);
+                                 ((slRandom() & 63) - 32) << 15,
+                                 (slRandom() & 63) << 13,
+                                 ((slRandom() & 63) - 32) << 15);
                 }
             }
         }
@@ -1392,8 +1392,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     flash->y = toFIXED(20);
                     flash->x = 0;
-                    flash->z = toFIXED((syRandom() & 255) - 127);
-                    SET_VELOCITY(flash, 0, (syRandom() & 255) << 11, 0);
+                    flash->z = toFIXED((slRandom() & 255) - 127);
+                    SET_VELOCITY(flash, 0, (slRandom() & 255) << 11, 0);
                     flash->variant = 0;
                 }
                 else
@@ -1438,8 +1438,8 @@ void btEffectRunStarfieldFall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     if (mode == STARFIELD_FALL_METEOR)
         fdSpriteDestroyStub(state->sprites[0]);
     btEffectEndCanvasLayer();

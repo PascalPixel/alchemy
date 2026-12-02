@@ -96,7 +96,7 @@ Sint32 scInit(void)
     map->wading                     = 1;
     OseniaCliffsPaletteCycleStep[0] = 0;
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    sySetEvent(scOseniaCliffsCyclePalette, EVENT_PASS_TICK);
+    slSetEvent(scOseniaCliffsCyclePalette, EVENT_PASS_TICK);
     {
         ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 

@@ -141,7 +141,7 @@ void fdScriptSpawnActorPlacements(ACTOR_PLACE *entry, Sint32 slot)
                     spriteSlot               = sprite->slot;
                     sprite                   = actor->sprite;
                     sprite->retainCacheEntry = 1;
-                    syVRAMCacheFreeEntry(sprite->slot);
+                    slVRAMCacheFreeEntry(sprite->slot);
                     sprite->slot = spriteSlot;
                 }
             }
@@ -166,7 +166,7 @@ void fdScriptSpawnActorPlacements(ACTOR_PLACE *entry, Sint32 slot)
             // ANIM_STAND.
             if (actor->spriteStorageKind == ACTOR_SPRITE_ONE
                 && (sprite = actor->sprite) != 0)
-                sprite->lastNo = ((Uint32)(syRandom()) % (Uint32)30);
+                sprite->lastNo = ((Uint32)(slRandom()) % (Uint32)30);
             actor->facing         = entry->facing;
             actor->collisionFlags = ACTOR_SOLID;
             fdActorSetMovementType(actor, entry->movement);
@@ -193,7 +193,7 @@ void fdScriptSpawnActorPlacements(ACTOR_PLACE *entry, Sint32 slot)
                     if (actor->spriteStorageKind == ACTOR_SPRITE_ONE
                         && (sprite = actor->sprite) != NULL)
 #endif
-                        sprite->scale = syMulFX(sprite->scale, toFIXED(3) / 4);
+                        sprite->scale = slMulFX(sprite->scale, toFIXED(3) / 4);
                 }
             }
             else
@@ -548,7 +548,7 @@ void fdActorSnapshot(void)
         if (actor == NULL)
             continue;
         *indices++ = actorIndex;
-        syDMAXCopy(
+        slDMAXCopy(
             actor, snapshot, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
         if (actor->spriteStorageKind == ACTOR_SPRITE_ONE)
         {
@@ -606,7 +606,7 @@ void fdActorRestore(void)
         {
             // The actor keeps the sprite it has now, not the one saved with it.
             sprite = actor->sprite;
-            syDMAXCopy(
+            slDMAXCopy(
                 snapshot, actor, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
             animation = *animations;
             if (animation != 0)

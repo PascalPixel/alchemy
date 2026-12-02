@@ -73,7 +73,7 @@ void fdSpriteViewerRun(void)
     editMode       = SPRITE_VIEWER_EDIT_SPRITE;
     shadowsEnabled = 1;
     selectedLayer  = 0;
-    ring           = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE,
+    ring           = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE,
                                    SPRITE_VIEWER_COPY_COUNT * sizeof(*ring));
     // A sprite animation in SPRITE_COLOR_FILL is painted in colour 3.
     DecodeFillByte = 3;
@@ -102,23 +102,23 @@ void fdSpriteViewerRun(void)
     // A green backdrop behind BG0 and the sprites, the only layers shown.
     PLTT_BACKDROP     = RGB(0, 15, 0);
     REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON;
-    syScreenFadeFromBlack(1);
+    slScreenFadeFromBlack(1);
 
     // Rebuilt from here whenever sprite animation 0's sprite changes or Select
     // is pressed: a fresh heap, event table and VRAM cache each time.
 restart:
-    syHeapInit();
-    syInitEvent();
-    ring = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE,
+    slHeapInit();
+    slInitEvent();
+    ring = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE,
                                    SPRITE_VIEWER_COPY_COUNT * sizeof(*ring));
-    syVRAMCacheReset();
+    slVRAMCacheReset();
     fdActorSystemInit(ACTOR_SYSTEM_MAP);
     // With no map loaded, the map metatile buffer holds sprite animation 0's
     // pictures; a two-part sprite (ANIM_FACING_TWO_PART) puts its second part
     // in the actor sprite buffer, as sprite picture cache 1.
     fdSpritePictureCacheLoad(
         0, (Uint32 *)RamMapGridMetatileBuffer, layers[0].spriteId, 0);
-    spriteMetadata = syResourceGetMetadataRecordStub(layers[0].spriteId);
+    spriteMetadata = slResourceGetMetadataRecordStub(layers[0].spriteId);
     if (spriteMetadata->drawKind == ANIM_FACING_TWO_PART)
     {
         fdSpritePictureCacheLoad(
@@ -132,7 +132,7 @@ restart:
         SPR   *sprite;
         Sint32 part    = 0;
 
-        spriteMetadata = syResourceGetMetadataRecordStub(layers[0].spriteId);
+        spriteMetadata = slResourceGetMetadataRecordStub(layers[0].spriteId);
         if (spriteMetadata->drawKind == ANIM_FACING_TWO_PART && (i & 1) != 0)
         {
             part = 1;
@@ -166,10 +166,10 @@ restart:
     // The copies are drawn each tick by the event below, from the ring's
     // positions.
     fdSpriteViewerLayOutRing(x, y, ring);
-    sySetEvent(fdSpriteViewerPlaceRing, EVENT_PASS_TICK);
+    slSetEvent(fdSpriteViewerPlaceRing, EVENT_PASS_TICK);
 
 next:
-    sySynch(1);
+    slSynch(1);
     heldKeys     = &PerData;
     repeatedKeys = &PerRepeat;
     for (;;)
@@ -432,23 +432,23 @@ next:
         }
 
         // Select restarts the viewer, naming one of two sets of far calls (the
-        // alternate one with B held); syDummyReturnZero ignores its arguments,
+        // alternate one with B held); slDummyReturnZero ignores its arguments,
         // so the choice changes nothing.
         if ((*repeatedKeys & KEY_SELECT) != 0)
         {
-            syInitEvent();
+            slInitEvent();
             if ((*heldKeys & KEY_B) != 0)
             {
-                syDummyReturnZero(RESOURCE_RESOURCE_STUBS, StubsResource);
+                slDummyReturnZero(RESOURCE_RESOURCE_STUBS, StubsResource);
             }
             else
             {
-                syDummyReturnZero(RESOURCE_RESOURCE_FAR_CALLS_ALTERNATE,
+                slDummyReturnZero(RESOURCE_RESOURCE_FAR_CALLS_ALTERNATE,
                                   StubsResource);
             }
             goto restart;
         }
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -474,7 +474,7 @@ Sint32 fdSpriteViewerStepSpriteId(Sint32 spriteId, Sint32 direction)
                 continue;
             }
         }
-        if (syResourceGetMetadataRecordStub(spriteId)->width)
+        if (slResourceGetMetadataRecordStub(spriteId)->width)
         {
             return spriteId;
         }
@@ -512,9 +512,9 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 angle             = (Uint32)angle >> ANGLE_BITS;
                 positions->height = 0;
                 positions->y      = toFIXED(centerY);
-                syVectorAddPolarOffset(toFIXED(56),
+                slVectorAddPolarOffset(toFIXED(56),
                                        (Uint16)angle,
-                                       sySpritePlacementValues(positions));
+                                       slSpritePlacementValues(positions));
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(60));
             }
@@ -532,9 +532,9 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 angle             = (Uint32)angle >> ANGLE_BITS;
                 positions->height = 0;
                 positions->y      = toFIXED(centerY);
-                syVectorAddPolarOffset(toFIXED(56),
+                slVectorAddPolarOffset(toFIXED(56),
                                        (Uint16)angle,
-                                       sySpritePlacementValues(positions));
+                                       slSpritePlacementValues(positions));
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(45));
             }
@@ -551,9 +551,9 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 angle             = (Uint32)angle >> ANGLE_BITS;
                 positions->height = 0;
                 positions->y      = toFIXED(centerY);
-                syVectorAddPolarOffset(toFIXED(56),
+                slVectorAddPolarOffset(toFIXED(56),
                                        (Uint16)angle,
-                                       sySpritePlacementValues(positions));
+                                       slSpritePlacementValues(positions));
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(36));
             }
@@ -572,14 +572,14 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 pairedPositions[facingIndex * 2].y      = toFIXED(centerY);
                 angle = (Uint32)angle << ANGLE_BITS;
                 angle = (Uint32)angle >> ANGLE_BITS;
-                syVectorAddPolarOffset(
-                    toFIXED(40), angle, sySpritePlacementValues(&positions[0]));
+                slVectorAddPolarOffset(
+                    toFIXED(40), angle, slSpritePlacementValues(&positions[0]));
                 pairedPositions[facingIndex * 2 + 1].x = toFIXED(centerX);
                 {
-                    Sint32 *point = sySpritePlacementValues(&positions[1]);
+                    Sint32 *point = slSpritePlacementValues(&positions[1]);
                     pairedPositions[facingIndex * 2 + 1].height = 0;
                     pairedPositions[facingIndex * 2 + 1].y = toFIXED(centerY);
-                    syVectorAddPolarOffset(toFIXED(40), (Uint16)angle, point);
+                    slVectorAddPolarOffset(toFIXED(40), (Uint16)angle, point);
                 }
                 angle = ((Uint32)angle + DEGtoANG(180)) << ANGLE_BITS;
                 facingIndex++;
@@ -599,9 +599,9 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 positions->x      = toFIXED(centerX);
                 positions->height = 0;
                 positions->y      = toFIXED(centerY);
-                syVectorAddPolarOffset(toFIXED(56),
+                slVectorAddPolarOffset(toFIXED(56),
                                        (Uint16)angle,
-                                       sySpritePlacementValues(positions));
+                                       slSpritePlacementValues(positions));
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(90));
             }
@@ -653,7 +653,7 @@ void fdSpriteViewerStartStaggeredAnimations(Sint32 layerIndex,
 
         if (entry->scripts != 0)
         {
-            metadata = syResourceGetMetadataRecordStub(entry->animationId);
+            metadata = slResourceGetMetadataRecordStub(entry->animationId);
             if (animationIndex < metadata->animationCount)
             {
                 // Copy n starts n ticks (16 timer units each) late, at normal
@@ -683,7 +683,7 @@ void fdSpriteViewerSetLayerSprite(Sint32 layerIndex, Sint32 spriteId)
 
     // DEAD: the sprite's metadata looked up and not used; the ROM keeps the
     // call.
-    syResourceGetMetadataRecordStub(spriteId);
+    slResourceGetMetadataRecordStub(spriteId);
     layerIndex &= ANIM_LAYER_COUNT - 1;
     for (spriteIndex = 0; spriteIndex < SPRITE_VIEWER_COPY_COUNT; spriteIndex++)
     {

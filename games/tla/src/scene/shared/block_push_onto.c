@@ -51,7 +51,7 @@ void scMagmaRockInsidePushBlockOnto(void)
 
     fdActorSelectAnimation(lead, ANIM_PUSH);
     rate = toFIXED(0.2);
-    sySynch(15);
+    slSynch(15);
     fdScriptPlaySound(SE_PUSH);
     next->speedLimit   = rate;
     next->acceleration = rate;

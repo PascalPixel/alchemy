@@ -17,11 +17,11 @@ void fdEffectSpawnFallingParticles(void)
 
     liftedActor = ((FIELD_EFFECT_STATE *)FieldEffectStateWork)->target;
     pos.x       = liftedActor->x.fixed;
-    pos.y       = liftedActor->y.fixed - syRandom() * 16 + toFIXED(24);
+    pos.y       = liftedActor->y.fixed - slRandom() * 16 + toFIXED(24);
     pos.z       = liftedActor->z.fixed;
 
-    radius      = syRandom() * 3;
-    syVectorAddPolarOffset(radius * 16, syRandom(), (FIXED *)&pos);
+    radius      = slRandom() * 3;
+    slVectorAddPolarOffset(radius * 16, slRandom(), (FIXED *)&pos);
 
     fragment = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);
     fdEffectInitFallingFragment(fragment);
@@ -85,7 +85,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         fdPsynergyFadeFromCastColor();
         return;
     }
-    sySynch(15);
+    slSynch(15);
     SET_POSITION(
         &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
     fdActorSetMoveTargetStub(actor, pos.x + toFIXED(16), pos.y, pos.z);
@@ -100,8 +100,8 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     // Lift to 24 pixels above the ground, 3/8 pixel a tick, floating with no
     // shadow and its colours cycling.
     target->update      = fdActorCycleSpriteColors;
-    sySetEvent(fdEffectSpawnFallingParticles, EVENT_PASS_TICK);
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSetEvent(fdEffectSpawnFallingParticles, EVENT_PASS_TICK);
+    slSoundPlayStub(SE_PSYNERGY_START);
     target->motionFlags = ACTOR_FLOATS;
     fdActorSetSpriteFlagsStub(target, 0);
     if (hands[0] != NULL && hands[1] != NULL)
@@ -111,7 +111,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             actor->y.fixed    += toFIXED(3) / 8;
             westHand->y.fixed += toFIXED(3) / 8;
             target->y.fixed   += toFIXED(3) / 8;
-            sySynch(1);
+            slSynch(1);
         }
     }
     hands[0]->speedLimit   = toFIXED(4);
@@ -128,7 +128,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     // Move with the d-pad.
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         if ((PerPush & (KEY_A | KEY_B | KEYS_SHOULDERS)) != 0)
             break;
 
@@ -152,7 +152,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         pos.x = target->x.fixed;
         pos.y = target->y.fixed + toFIXED(16);
         pos.z = target->z.fixed;
-        syVectorAddPolarOffset(toFIXED(2), angle, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(2), angle, (FIXED *)&pos);
         fdActorSetMoveTargetStub(hands[0], pos.x + toFIXED(16), pos.y, pos.z);
         fdActorSetMoveTargetStub(hands[1], pos.x - toFIXED(16), pos.y, pos.z);
         fdActorWaitForMoveStub(hands[0]);
@@ -160,7 +160,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         pos.x = target->x.fixed;
         pos.y = target->groundHeight;
         pos.z = target->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
         i = fdActorScriptCheckOverlapStub(target, (Sint32 *)&pos);
         // A solid actor or raised ground in the way: a buzzer every 16 ticks.
         if (i != 0)
@@ -168,7 +168,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             fdActorSelectAnimationStub(hands[0], MOVE_HAND_ANIMATION_FLEX);
             fdActorSelectAnimationStub(hands[1], MOVE_HAND_ANIMATION_FLEX);
             if ((TickCount & 15) == 0)
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             continue;
         }
         if (fdEffectCheckRaisedTargetCollision(target, &pos) > 0)
@@ -176,7 +176,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             fdActorSelectAnimationStub(hands[0], MOVE_HAND_ANIMATION_FLEX);
             fdActorSelectAnimationStub(hands[1], MOVE_HAND_ANIMATION_FLEX);
             if ((TickCount & 15) == 0)
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             continue;
         }
         // The way is free: move the target there.
@@ -185,12 +185,12 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             FIXED  x;
             FIXED  z;
 
-            sySoundPlayStub(SE_NOTE_HIGH);
+            slSoundPlayStub(SE_NOTE_HIGH);
             x = pos.x;
             z = pos.z;
             fdActorSelectAnimationStub(hands[0], MOVE_HAND_ANIMATION_FLEX);
             fdActorSelectAnimationStub(hands[1], MOVE_HAND_ANIMATION_FLEX);
-            sySynch(15);
+            slSynch(15);
             // i is the overlap test's 0 here: unpause the target and, once it
             // is on the metatile, stop it dead. It moves at 0.2 pixels a tick.
             target->paused       = i;
@@ -210,7 +210,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             target->z.fixed   = z;
             target->velocityX = i;
             target->velocityZ = i;
-            sySynch(10);
+            slSynch(10);
             break;
         }
     }
@@ -219,11 +219,11 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     // drops.
     fdActorSelectAnimationStub(hands[0], MOVE_HAND_ANIMATION_FLEX);
     fdActorSelectAnimationStub(hands[1], MOVE_HAND_ANIMATION_FLEX);
-    syCloseEvent(fdEffectSpawnFallingParticles);
-    sySoundPlayStub(SE_CLICK);
-    sySynch(15);
-    sySoundPlayStub(SE_CLICK);
-    sySynch(15);
+    slCloseEvent(fdEffectSpawnFallingParticles);
+    slSoundPlayStub(SE_CLICK);
+    slSynch(15);
+    slSoundPlayStub(SE_CLICK);
+    slSynch(15);
     SET_POSITION(
         &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
     // Sparkles: 2 to 3 pixels a tick, 8 to 32 pixels in a random direction.
@@ -236,14 +236,14 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         if (actor != NULL)
         {
             fdActorStartScriptStub(actor, FieldEffectFragmentScript);
-            actor->speedLimit   = syRandom() + toFIXED(2);
+            actor->speedLimit   = slRandom() + toFIXED(2);
             actor->acceleration = toFIXED(2);
             actor->motionFlags  = 0;
-            distance            = syRandom() * 24 + toFIXED(8);
-            fdActorSetTargetPosFromMagnitudeAngle(actor, distance, syRandom());
+            distance            = slRandom() * 24 + toFIXED(8);
+            fdActorSetTargetPosFromMagnitudeAngle(actor, distance, slRandom());
         }
     }
-    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
+    slSoundPlayStub(SE_PSYNERGY_SPARKLE);
     fdActorReleaseStub(hands[0]);
     fdActorReleaseStub(hands[1]);
 
@@ -264,13 +264,13 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         // As the Road to Babi Lighthouse asks for its grey pillar: wait for it
         // to rise and land (at most 90 ticks each), then a ring of dust puffs.
         for (i = 0; i < 90 && target->velocityY >= 0; i++)
-            sySynch(1);
-        sySynch(1);
+            slSynch(1);
+        slSynch(1);
         for (i = 0; i < 90 && target->velocityY < 0; i++)
-            sySynch(1);
+            slSynch(1);
         fdEffectSpawnRadialParticleRing(target);
         fdPsynergyFadeFromCastColor();
-        sySynch(30);
+        slSynch(30);
     }
     else
     {
@@ -291,7 +291,7 @@ ACTOR *fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     ACTOR *hand;
     FIXED  scale;
 
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     hand = fdActorSpawn(SPRITE_MOVE_HAND, x, y, z);
     if (hand != NULL)
     {
@@ -310,7 +310,7 @@ ACTOR *fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
                 hand->scaleY  = scale;
                 hand->scaleX  = scale;
                 hand->facing += DEGtoANG(45);
-                sySynch(1);
+                slSynch(1);
                 scale = hand->scaleX;
             } while (scale < toFIXED(1));
         }

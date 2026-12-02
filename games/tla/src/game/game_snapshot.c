@@ -85,13 +85,13 @@ void gmInventorySnapshotSave(void)
         save[0]   = inventory[0];
         save[1]   = inventory[1];
     }
-    syGameFlagSet(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT);
+    slGameFlagSet(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT);
     gmPartyRestoreHpPp(1);
     // `slot` counts the Trial Road's stage item flags here.
     for (slot = FLAG_TRIAL_ROAD_STAGE_ITEM_FIRST;
          slot <= FLAG_TRIAL_ROAD_STAGE_ITEM_LAST;
          slot++)
-        syGameFlagClear(slot);
+        slGameFlagClear(slot);
 }
 
 // Gives back the inventories, shortcuts and party order gmInventorySnapshotSave
@@ -133,5 +133,5 @@ void gmInventorySnapshotRestore(void)
         src  = (Uint16 *)InventorySnapshot;
         *src = 0;
     }
-    syGameFlagClear(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT);
+    slGameFlagClear(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT);
 }

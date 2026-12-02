@@ -47,7 +47,7 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     blit = RamHeapSlots->ramCode;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (tick = 0; tick != NIRVANA_TICKS; tick++)
     {
@@ -56,8 +56,8 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
 
         if (tick == 64)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-        syInitMatrix();
-        syLookAtLoad(view->eye, view->focus);
+        slInitMatrix();
+        slLookAtLoad(view->eye, view->focus);
         if (tick == 72)
             btEffectTintBattler(
                 args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
@@ -76,15 +76,15 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
                 Sint32       point[3];
                 SCREEN_POINT out;
 
-                syPushMatrix();
-                syTranslate(orb->x, orb->y, orb->z);
+                slPushMatrix();
+                slTranslate(orb->x, orb->y, orb->z);
                 if (i < NIRVANA_SPARKS / 2)
-                    syRotX(tick * (TRIG_TURN / 128));
+                    slRotX(tick * (TRIG_TURN / 128));
                 else
-                    syRotX(tick * (TRIG_TURN / 128) + DEGtoANG(90));
-                syRotZ(i * (TRIG_TURN / 12) + tick * (TRIG_TURN / 64));
-                syTranslate(0,
-                            sySin(tick * (TRIG_TURN / 160))
+                    slRotX(tick * (TRIG_TURN / 128) + DEGtoANG(90));
+                slRotZ(i * (TRIG_TURN / 12) + tick * (TRIG_TURN / 64));
+                slTranslate(0,
+                            slSin(tick * (TRIG_TURN / 160))
                                 * NIRVANA_RING_RADIUS,
                             0);
                 point[0] = 0;
@@ -92,7 +92,7 @@ void btEffectRunNirvana(BATTLE_EFFECT_PARM *args)
                 point[2] = 0;
                 btEffectPosProjectPoint(point, &out);
                 out.x >>= 1;
-                syPopMatrix();
+                slPopMatrix();
                 blit(canvas,
                      sheet + BattleEffectMotePictures[size - 1],
                      out.x - size / 2,
@@ -180,9 +180,9 @@ void btEffectRunStoneJustice(BATTLE_EFFECT_PARM *args)
         btEffectPosProjectScaledBattler(args->user, &userPos);
         btEffectPosProjectScaledBattler(args->targets[0], &targetPos);
         if (tick == 0)
-            sySoundPlayStub(SE_GATE_MOVE);
+            slSoundPlayStub(SE_GATE_MOVE);
         if (tick == STONE_JUSTICE_HURL_TICK)
-            sySoundPlayStub(SE_LAUNCH);
+            slSoundPlayStub(SE_LAUNCH);
 
         // Tick 0: the rocks stand in a column 2 pixels apart from canvas row 96
         // down, on the user's side of the canvas, and are thrown upward at
@@ -193,14 +193,14 @@ void btEffectRunStoneJustice(BATTLE_EFFECT_PARM *args)
             {
                 rock = &state->particles[i];
                 if (args->side == EFFECT_SIDE_ENEMIES)
-                    rock->x = INTtoFIXED(syRandom() % 40 + 8);
+                    rock->x = INTtoFIXED(slRandom() % 40 + 8);
                 else
-                    rock->x = toFIXED(120 - syRandom() % 40);
-                syRandom(); // a number drawn and not used
+                    rock->x = toFIXED(120 - slRandom() % 40);
+                slRandom(); // a number drawn and not used
                 rock->y         = INTtoFIXED(i * 2 + 96);
                 rock->velocityX = 0;
-                rock->velocityY = -((syRandom() & 127) + 32) << 11;
-                rock->z         = (syRandom() & 15) + 8;
+                rock->velocityY = -((slRandom() & 127) + 32) << 11;
+                rock->z         = (slRandom() & 15) + 8;
                 rock->velocityZ = 0;
                 rock->variant   = 0;
             }
@@ -287,7 +287,7 @@ void btEffectRunStoneJustice(BATTLE_EFFECT_PARM *args)
             if (soundTimer == 0)
             {
                 soundTimer = 8;
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
             }
             btEffectStartActorMotion(
                 args->targets[0], 1, toFIXED(2), toFIXED(4), toFIXED(2), 150);
@@ -366,14 +366,14 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
                 for (i = 0, spark = state->particles; i != SOUL_SHATTER_SPARKS;
                      i++, spark++)
                 {
-                    Sint32 speed     = (syRandom() & 0xff) + 256;
-                    Sint32 angle     = (syRandom() & 0x7fff) + DEGtoANG(90);
+                    Sint32 speed     = (slRandom() & 0xff) + 256;
+                    Sint32 angle     = (slRandom() & 0x7fff) + DEGtoANG(90);
 
                     spark->x         = toFIXED(pos.x);
-                    spark->y         = toFIXED(96 - (syRandom() & 31));
-                    spark->velocityX = (sySin(angle) * speed) >> 7;
-                    spark->velocityY = (syCos(angle) * speed) >> 9;
-                    spark->variant   = syRandom() & 7;
+                    spark->y         = toFIXED(96 - (slRandom() & 31));
+                    spark->velocityX = (slSin(angle) * speed) >> 7;
+                    spark->velocityY = (slCos(angle) * speed) >> 9;
+                    spark->variant   = slRandom() & 7;
                 }
             }
             {
@@ -383,13 +383,13 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
                      i != SOUL_SHATTER_MOTES;
                      i++, mote++)
                 {
-                    Sint32 speed = (syRandom() & 127) + 128;
-                    Sint32 angle = syRandom() & 0x7fff;
+                    Sint32 speed = (slRandom() & 127) + 128;
+                    Sint32 angle = slRandom() & 0x7fff;
 
                     SET_POSITION(mote, target->x, toFIXED(52), target->z);
-                    mote->velocityY = ((syRandom() & 0xff) - 128) << 9;
-                    mote->velocityX = (sySin(angle) * speed) >> 7;
-                    mote->velocityZ = (syCos(angle) * speed) >> 7;
+                    mote->velocityY = ((slRandom() & 0xff) - 128) << 9;
+                    mote->velocityX = (slSin(angle) * speed) >> 7;
+                    mote->velocityZ = (slCos(angle) * speed) >> 7;
                     mote->variant   = 0;
                 }
             }
@@ -398,11 +398,11 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
         // The sounds: the burst, the target thrown up 32 pixels, the user
         // raising a hand, the drain and the target's fall.
         if (tick == 4)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (tick == 10)
         {
             state->shakeFrame = 8;
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
             btEffectTintBattler(
                 args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 80);
             target->verticalMotionStrength = 0;
@@ -413,7 +413,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
         if (tick == 24)
             btEffectTintBattler(args->user, TINT_KEEP, POSE_CAST, TINT_KEEP, 0);
         if (tick == 40)
-            sySoundPlayStub(SE_SWIRL);
+            slSoundPlayStub(SE_SWIRL);
         if (tick == 32)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         if (tick == 64)
@@ -465,7 +465,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
                             104 - height,
                             SOUL_SHATTER_COLUMN_WIDTH,
                             height);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                 }
             }
         }
@@ -513,8 +513,8 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
             user           = btObjectGetStub(args->user)->object;
             userHalfHeight = btUnitGetEffectHeightStub(args->user) / 2;
             camera         = RamHeapSlots->cameraState;
-            syInitMatrix();
-            syLookAtLoad(camera->eye, camera->focus);
+            slInitMatrix();
+            slLookAtLoad(camera->eye, camera->focus);
             for (i = 0; i != SOUL_SHATTER_MOTES; i++)
             {
                 PARTICLE *mote = &state->particles[SOUL_SHATTER_SPARKS * 2 + i];
@@ -574,7 +574,7 @@ void btEffectRunSoulShatter(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -659,8 +659,8 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                                               DJINNI_ANCHOR_OVER_TARGET_SHORT),
                               screenA,
                               screenB);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-    syWordsClearEntry(canvas, CANVAS_VIEW_BYTES);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
+    slWordsClearEntry(canvas, CANVAS_VIEW_BYTES);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BG2PA    = Q_8_8(1);
     btEffectBuildCanvasBlitters(0, blitters);
@@ -719,17 +719,17 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         }
                         else
                         {
-                            height = SeracRowHeights[row] + (syRandom() & 3);
-                            radius = SeracRowRadii[row] + (syRandom() & 3);
+                            height = SeracRowHeights[row] + (slRandom() & 3);
+                            radius = SeracRowRadii[row] + (slRandom() & 3);
                         }
                         angle = column * (TRIG_TURN / SERAC_SPIRE_SIDES)
                               + TRIG_TURN / 16;
                         SERAC_SPIRE_CORNERS[row * SERAC_SPIRE_SIDES + column]
-                            .x = FIXEDtoINT(sySin(angle) * radius);
+                            .x = FIXEDtoINT(slSin(angle) * radius);
                         SERAC_SPIRE_CORNERS[row * SERAC_SPIRE_SIDES + column]
                             .y = -height;
                         SERAC_SPIRE_CORNERS[row * SERAC_SPIRE_SIDES + column]
-                            .z = FIXEDtoINT(syCos(angle) * radius);
+                            .z = FIXEDtoINT(slCos(angle) * radius);
                         // Each quad between this ring and the next is two
                         // triangles of the mesh.
                         if (row < SERAC_SPIRE_RINGS - 1)
@@ -812,17 +812,17 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                 }
             }
 
-            vertices               = syHeapAllocateEWRAM(1024);
+            vertices               = slHeapAllocateEWRAM(1024);
             model                  = btRenderAllocateModelList(1);
             savedCenterX           = ProjectionWork.centerX;
             savedCenterY           = ProjectionWork.centerY;
             ProjectionWork.centerY = savedCenterY - 16;
-            syInitMatrix();
-            syLookAtLoad(camera->eye, camera->focus);
+            slInitMatrix();
+            slLookAtLoad(camera->eye, camera->focus);
             world[0] = target->x;
             world[1] = 0;
             world[2] = target->z;
-            syConvert3Dto2D(world, &screen);
+            slConvert3Dto2D(world, &screen);
             // The canvas and the projection follow the target across the
             // screen, keeping it between x = 64 and 176.
             if (screen.x <= 63)
@@ -845,13 +845,13 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     for (i = 0; i != SERAC_DUST_PUFFS; i++)
                     {
                         PARTICLE *p     = &state->particles[i];
-                        Sint32    speed = (syRandom() & 1023) + 1024;
-                        Sint32    angle = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32    speed = (slRandom() & 1023) + 1024;
+                        Sint32    angle = slRandom() & TRIG_ANGLE_MASK;
 
                         SET_POSITION(p, target->x, 0, target->z);
-                        p->velocityX = (sySin(angle) * speed) >> 9;
+                        p->velocityX = (slSin(angle) * speed) >> 9;
                         p->velocityY = 0;
-                        p->velocityZ = (syCos(angle) * speed) >> 9;
+                        p->velocityZ = (slCos(angle) * speed) >> 9;
                         p->variant   = -i;
                     }
                 }
@@ -867,7 +867,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         continue;
                     }
                     picture = p->variant / 6;
-                    syConvert3Dto2D((const FIXED *)p, &point);
+                    slConvert3Dto2D((const FIXED *)p, &point);
                     btParticleAdvanceWithGravity3D(p, 60, toFIXED(1) / 8);
                     x = point.x - CLOUD_PUFF_WIDTH / 2;
                     y = point.y - CLOUD_PUFF_HEIGHT / 2;
@@ -885,8 +885,8 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
             {
                 point.x = target->x;
                 point.y = toFIXED(60) - tick * toFIXED(2);
-                point.z = target->z + (sySin(tick * (TRIG_TURN / 128)) << 5);
-                syConvert3Dto2D((const FIXED *)&point, &dropScreen);
+                point.z = target->z + (slSin(tick * (TRIG_TURN / 128)) << 5);
+                slConvert3Dto2D((const FIXED *)&point, &dropScreen);
                 blitters[1](canvas,
                             state->sheet + SERAC_MERCURY_DJINN_PICTURES,
                             dropScreen.x - 20,
@@ -896,19 +896,19 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
             }
             if (tick == 4)
             {
-                sySoundPlayStub(SE_SWITCH_MECHANISM);
+                slSoundPlayStub(SE_SWITCH_MECHANISM);
             }
             if (tick == 30)
             {
-                sySoundPlayStub(SE_DJINNI_SET);
+                slSoundPlayStub(SE_DJINNI_SET);
             }
             if (tick == 60)
             {
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             }
             if (tick == 64)
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
             }
             if (tick == 30)
@@ -951,7 +951,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                 z      += dz;
                 dx    >>= 8;
                 dz    >>= 8;
-                speed   = (sySquartIWRAM(dx * dx + dz * dz) << 8) / 10;
+                speed   = (slSquartIWRAM(dx * dx + dz * dz) << 8) / 10;
                 caster->acceleration  = speed;
                 caster->speedLimit    = speed;
                 caster->snapToTarget  = 1;
@@ -968,7 +968,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
             {
                 if (tick == 64)
                 {
-                    syWordsFillEntry(canvas,
+                    slWordsFillEntry(canvas,
                                      CANVAS_BYTES,
                                      CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
@@ -979,23 +979,23 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
 
                         SET_POSITION(
                             p,
-                            target->x + ((sySin(angle) * (ring = i / 8)) << 2),
-                            ((syRandom() & TRIG_ANGLE_MASK) << 2)
+                            target->x + ((slSin(angle) * (ring = i / 8)) << 2),
+                            ((slRandom() & TRIG_ANGLE_MASK) << 2)
                                 - ring * toFIXED(10) + toFIXED(64),
-                            target->z + ((syCos(angle) * ring) << 2));
+                            target->z + ((slCos(angle) * ring) << 2));
                         p->velocityX =
-                            ((syRandom() & TRIG_ANGLE_MASK) << 1) + toFIXED(1);
-                        p->velocityY = ((syRandom() & TRIG_ANGLE_MASK)
+                            ((slRandom() & TRIG_ANGLE_MASK) << 1) + toFIXED(1);
+                        p->velocityY = ((slRandom() & TRIG_ANGLE_MASK)
                                         - SERAC_SHARD_SPEED_BIAS)
                                      * 3;
                         p->velocityZ =
-                            ((syRandom() & TRIG_ANGLE_MASK) - toFIXED(0.5))
+                            ((slRandom() & TRIG_ANGLE_MASK) - toFIXED(0.5))
                             << 1;
                         if (p->x < 0)
                         {
                             p->velocityX = -p->velocityX;
                         }
-                        p->variant = (syRandom() & 31) + 32;
+                        p->variant = (slRandom() & 31) + 32;
                     }
                 }
                 else
@@ -1017,15 +1017,15 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         p->variant   -= 2;
                         model->shade  = color;
                         btParticleAdvanceWithGravity3D(p, 62, toFIXED(1) / 64);
-                        syPushMatrix();
-                        syTranslate(p->x, p->y, p->z);
-                        syRotX(angle);
-                        syRotZ(angle);
-                        syMatrixScaleUniform(toFIXED(1));
+                        slPushMatrix();
+                        slTranslate(p->x, p->y, p->z);
+                        slRotX(angle);
+                        slRotZ(angle);
+                        slMatrixScaleUniform(toFIXED(1));
                         btRenderProjectVertices(
                             BattleEffectTriangleCorners, vertices, 3);
                         btRenderDrawModelList(model);
-                        syPopMatrix();
+                        slPopMatrix();
                     }
                 }
             }
@@ -1051,7 +1051,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     model->texture    = &texture;
                     model->mesh       = mesh;
                     model->scrollV    = -((tick / 2) & 31);
-                    syPushMatrix();
+                    slPushMatrix();
                     spireShade = 0;
                     if (tick <= 31)
                     {
@@ -1063,8 +1063,8 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         scale = SERAC_SPIRE_SCALE;
                     }
                     model->shade = (const void *)spireShade;
-                    syTranslate(target->x, -toFIXED(4), target->z);
-                    syScale(scale, scale, scale);
+                    slTranslate(target->x, -toFIXED(4), target->z);
+                    slScale(scale, scale, scale);
                     btRenderProjectVertices((const Uint8 *)SERAC_SPIRE_CORNERS,
                                             vertices,
                                             SERAC_SPIRE_RINGS
@@ -1077,7 +1077,7 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                     model->scrollV = (tick / 2) & 31;
                     model->flags   = MODEL_ONE_SIDED;
                     btRenderDrawModelList(model);
-                    syPopMatrix();
+                    slPopMatrix();
 
                     // Four rings of mist spread from its foot.
                     texture.logWidth  = 7;
@@ -1112,21 +1112,21 @@ void btEffectRunSerac(BATTLE_EFFECT_PARM *args)
                         {
                             continue;
                         }
-                        syPushMatrix();
+                        slPushMatrix();
                         model->shade = (const void *)shade;
-                        syTranslate(
+                        slTranslate(
                             target->x, toFIXED(SeracRingHeights[i]), target->z);
-                        syScale(size, size, size);
+                        slScale(size, size, size);
                         model->scrollU = ((tick + i * 5) & 7) << 4;
                         btRenderProjectVertices(
                             BattleEffectCylinderCorners, vertices, 32);
                         btRenderDrawModelList(model);
-                        syPopMatrix();
+                        slPopMatrix();
                     }
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
             ProjectionWork.centerX = savedCenterX;
             ProjectionWork.centerY = savedCenterY;
             btCameraShake(8, 8);

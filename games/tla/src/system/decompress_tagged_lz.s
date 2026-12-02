@@ -1,21 +1,21 @@
 @ Each Thumb entry is arm_entry's bx pc (stub.inc); the reasons below are for the ARM bodies.
-@ syResourcePatchThumbBranch patches Thumb BL instructions in place.
-@ Why syDecompressTaggedLZArmCode is assembly:
+@ slResourcePatchThumbBranch patches Thumb BL instructions in place.
+@ Why slDecompressTaggedLZArmCode is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: its bcs and bcc read shift carries,
 @ and blmi calls its own .Ltype0_refill.
-@ Why syDecompressMoveToFrontLZCommandsCode is assembly:
+@ Why slDecompressMoveToFrontLZCommandsCode is assembly:
 @ Line 226, add pc, r9, r8, lsl #5: GCC 2.95.2 adds into pc only for -fpic. The 32-byte .Ltake slots
 @ it enters are part of it.
 @ Why ResourceExecuteTransferCode is assembly:
 @ Line 452, ldm r0!, {r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
-@ Why syResourcePatchThumbBranch is assembly:
+@ Why slResourcePatchThumbBranch is assembly:
 @ Line 483, push {r5, r6}: GCC 2.95.2 always pushes lr with saved registers.
 	.include "games/tla/src/system/stub.inc"
 	.include "games/tla/src/system/move_to_front.inc"
 
 	.section .text,"ax",%progbits
-	arm_entry syDecompressTaggedLZArmCode, syDecompressTaggedLZArm
+	arm_entry slDecompressTaggedLZArmCode, slDecompressTaggedLZArm
 	push	{r5, r6, r7, r9, lr}
 	ldrb	r2, [r0], #1
 	cmp	r2, #0
@@ -195,10 +195,10 @@
 	ldrb	r3, [r0], #1
 	add	r3, r3, #16
 	b	.Ltype1_copy
-	.global syDecompressTaggedLZCodeSize
-	.set syDecompressTaggedLZCodeSize, . - syDecompressTaggedLZArmCode
+	.global slDecompressTaggedLZCodeSize
+	.set slDecompressTaggedLZCodeSize, . - slDecompressTaggedLZArmCode
 
-	arm_entry syDecompressMoveToFrontLZCommandsCode, syDecompressMoveToFrontLZCommands
+	arm_entry slDecompressMoveToFrontLZCommandsCode, slDecompressMoveToFrontLZCommands
 	ldrb	r2, [r0], #1
 	cmp	r2, #2
 	movne	r0, #4
@@ -442,8 +442,8 @@
 	and	r8, ip, sl, lsr #28
 	lsl	r9, sl, #4
 	b	.Lpush_front
-	.global syDecompressMoveToFrontLZCommandsEnd
-syDecompressMoveToFrontLZCommandsEnd:
+	.global slDecompressMoveToFrontLZCommandsEnd
+slDecompressMoveToFrontLZCommandsEnd:
 
 	arm_entry ResourceExecuteTransferCode, ResourceExecuteTransfer
 	stmfd	sp!, {r5}
@@ -479,7 +479,7 @@ syDecompressMoveToFrontLZCommandsEnd:
 	.global ResourceExecuteTransferSize
 	.set ResourceExecuteTransferSize, . - ResourceExecuteTransferCode
 
-	arm_entry syResourcePatchThumbBranch
+	arm_entry slResourcePatchThumbBranch
 	push	{r5, r6}
 	add	r1, r1, r1
 	add	r2, r0, r1
@@ -513,5 +513,5 @@ syDecompressMoveToFrontLZCommandsEnd:
 .Lpatch_done:
 	pop	{r5, r6}
 	bx	lr
-	.global syResourcePatchThumbBranchCodeSize
-	.set syResourcePatchThumbBranchCodeSize, . - syResourcePatchThumbBranch
+	.global slResourcePatchThumbBranchCodeSize
+	.set slResourcePatchThumbBranchCodeSize, . - slResourcePatchThumbBranch

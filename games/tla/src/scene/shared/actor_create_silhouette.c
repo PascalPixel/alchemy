@@ -9,7 +9,7 @@
 // shadow, all black and translucent.
 ACTOR *scPlaceTranslucentBlackActorFX(FIXED x, FIXED y, FIXED z, Sint32 type)
 {
-    ACTOR *actor = syImportActorCreate(type, x, y, z);
+    ACTOR *actor = slImportActorCreate(type, x, y, z);
 
     if (actor != NULL)
     {

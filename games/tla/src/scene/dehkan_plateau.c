@@ -376,7 +376,7 @@ extern Sint16 DehkanPlateauTightropesPillars[];
 // Talking to Cannon in his cave starts the battle with him.
 void          scDehkanPlateauFightCannon(void)
 {
-    syGameFlagSet(FLAG_CANNON_MET);
+    slGameFlagSet(FLAG_CANNON_MET);
     fdRequestDjinnBattle(ACTOR_CANNON, DJINNI_CANNON);
 }
 
@@ -459,13 +459,13 @@ void scDehkanPlateauStepOnEntrancePillars(void)
 // each stands, the attributes of metatile (0, 0).
 void scDehkanPlateauSetPillarsStandingPillarMetatiles(void)
 {
-    if (syGameFlagGet(FLAG_PILLAR_CRUMBLED(1)) == 0)
+    if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(1)) == 0)
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 9, 18);
-    if (syGameFlagGet(FLAG_PILLAR_CRUMBLED(2)) == 0)
+    if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(2)) == 0)
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 11, 18);
-    if (syGameFlagGet(FLAG_PILLAR_CRUMBLED(8)) == 0)
+    if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(8)) == 0)
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 14, 28);
-    if (syGameFlagGet(FLAG_PILLAR_CRUMBLED(9)) == 0)
+    if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(9)) == 0)
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 16, 28);
 }
 
@@ -491,9 +491,9 @@ void scDehkanPlateauStepOnPillarsCrumblingPillars(void)
 // metatile (63, 0).
 void scDehkanPlateauSetTightropesStandingPillarMetatiles(void)
 {
-    if (syGameFlagGet(FLAG_PILLAR_CRUMBLED(1)) == 0)
+    if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(1)) == 0)
         fdMapGridCopyMetatileAttributes(63, 0, 1, 1, 50, 20);
-    if (syGameFlagGet(FLAG_PILLAR_CRUMBLED(2)) == 0)
+    if (slGameFlagGet(FLAG_PILLAR_CRUMBLED(2)) == 0)
         fdMapGridCopyMetatileAttributes(63, 0, 1, 1, 52, 20);
 }
 
@@ -558,7 +558,7 @@ void scDehkanPlateauSetBlocksShown(Sint32 show)
 void scDehkanPlateauShowBlocks(void)
 {
     scDehkanPlateauSetBlocksShown(1);
-    syGameFlagSet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
+    slGameFlagSet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
 }
 
 // Felix steps onto the metatiles beside those of scDehkanPlateauShowBlocks
@@ -567,7 +567,7 @@ void scDehkanPlateauShowBlocks(void)
 void scDehkanPlateauHideBlocks(void)
 {
     scDehkanPlateauSetBlocksShown(0);
-    syGameFlagClear(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
+    slGameFlagClear(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
 }
 
 #include "shared/actors_set_hidden.c"
@@ -623,7 +623,7 @@ void scDehkanPlateauDropEntrancePillarIntoGap(void)
         fdScriptEndLastingPsynergy(0);
         fdActorDropAndWait(actor);
         fdMapCopyMetatileAttributeRect(54, 32, 2, 1, x, 64);
-        syGameFlagSet(FLAG_ENTRANCE_PILLAR_IN_GAP);
+        slGameFlagSet(FLAG_ENTRANCE_PILLAR_IN_GAP);
         fdScriptEnd();
     }
 }
@@ -647,10 +647,10 @@ void scDehkanPlateauPlacePillarsStonePillar(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdMapCopyMetatileAttributeRect(51, 7, 1, 1, x, 7);
-        sySynch(1);
+        slSynch(1);
         fdActorDropAndWait(actor);
         fdMapCopyMetatileAttributeRect(50, 7, 1, 1, x, 7);
-        syGameFlagSet(FLAG_PILLARS_STONE_PILLAR_PLACED);
+        slGameFlagSet(FLAG_PILLARS_STONE_PILLAR_PLACED);
         fdScriptEnd();
     }
 }
@@ -674,7 +674,7 @@ void scDehkanPlateauPlaceTightropesPillar(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdMapCopyMetatileAttributeRect(47, 12, 1, 1, x, 13);
-        sySynch(1);
+        slSynch(1);
         fdActorDropAndWait(actor);
         fdMapCopyMetatileAttributeRect(50, 16, 1, 1, x, 13);
         fdActorSetSpritePriority(ACTOR_TIGHTROPES_PILLAR, 2);
@@ -695,7 +695,7 @@ void scDehkanPlateauSetTightropesSecondPillarInPlace(void)
     fdMapGridCopyMetatileAttributes(38, 32, 1, 1, 37, 33);
     fdMapGridCopyMetatileAttributes(30, 32, 1, 2, 38, 32);
     fdMapGridCopyMetatileAttributes(40, 64, 4, 3, 36, 64);
-    syGameFlagSet(FLAG_TIGHTROPES_SECOND_PILLAR_PLACED);
+    slGameFlagSet(FLAG_TIGHTROPES_SECOND_PILLAR_PLACED);
 }
 
 // Move on the rope bridge's stretch's second stone pillar: a column west, it
@@ -721,10 +721,10 @@ void scDehkanPlateauPushTightropesSecondPillar(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         *flags = 0;
-        sySynch(1);
+        slSynch(1);
         fdLeaderPushObjectAhead();
         scDehkanPlateauSetTightropesSecondPillarInPlace();
-        sySynch(1);
+        slSynch(1);
         *flags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         fdScriptEnd();
     }
@@ -733,7 +733,7 @@ void scDehkanPlateauPushTightropesSecondPillar(void)
 // Stepping off a crack opened on this visit lets it be stepped on again.
 void scDehkanPlateauStepOffCrack(void)
 {
-    syGameFlagClear(FLAG_STANDING_ON_OPENED_CRACK);
+    slGameFlagClear(FLAG_STANDING_ON_OPENED_CRACK);
 }
 
 // Forgets which crack the party fell through.
@@ -744,7 +744,7 @@ void scDehkanPlateauForgetFall(void)
     flag = FLAG_FELL_THROUGH_FIRST;
     while (1)
     {
-        syGameFlagClear(flag);
+        slGameFlagClear(flag);
         if (flag == FLAG_FELL_THROUGH_LAST)
             return;
         flag++;
@@ -763,9 +763,9 @@ void scDehkanPlateauForgetFall(void)
         Uint32        i;                                                       \
         for (i = 0; i < count; i++)                                            \
         {                                                                      \
-            if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)                  \
+            if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)                  \
             {                                                                  \
-                if (syGameFlagGet(flag) != 0)                                  \
+                if (slGameFlagGet(flag) != 0)                                  \
                 {                                                              \
                     Sint32 x;                                                  \
                     Sint32 y;                                                  \
@@ -779,12 +779,12 @@ void scDehkanPlateauForgetFall(void)
             else                                                               \
             {                                                                  \
                 if (*metatile != 0)                                            \
-                    syGameFlagSet(flag);                                       \
+                    slGameFlagSet(flag);                                       \
                 metatile += CRACK_FIELDS;                                      \
             }                                                                  \
             flag++;                                                            \
         }                                                                      \
-        if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)                      \
+        if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)                      \
             scDehkanPlateauForgetFall();                                       \
     }
 
@@ -823,9 +823,9 @@ void scDehkanPlateauRestorePoundCubeCracks(void)
 
     for (i = 0; i < POUND_CUBE_CRACKS; flag++, i++)
     {
-        if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
-            if (syGameFlagGet(flag))
+            if (slGameFlagGet(flag))
             {
                 Sint32 x;
                 Sint32 y;
@@ -845,7 +845,7 @@ void scDehkanPlateauRestorePoundCubeCracks(void)
         else
         {
             if (*record != 0)
-                syGameFlagSet(flag);
+                slGameFlagSet(flag);
             record += CRACK_FIELDS;
         }
     }
@@ -897,7 +897,7 @@ void                       scDehkanPlateauStepOnCrack(void)
         n      = state->stepCue - CUE_POUND_CUBE_FIRST_CRACK;
         flag   = FLAG_CRACK_OPENED_FIRST + n;
         record = &DehkanPlateauPoundCubeCracks[n][CRACK_X];
-        if (syGameFlagGet(FLAG_FELL_THROUGH(
+        if (slGameFlagGet(FLAG_FELL_THROUGH(
                 DEHKAN_PLATEAU_POUND_CUBE_FROM_DEHKAN_PLATEAU_TIGHTROPES_NORTH)))
             // Once the party has fallen in beside Cannon, the fifth crack's
             // hole is drawn with the fourth hole picture instead of the first.
@@ -917,11 +917,11 @@ void                       scDehkanPlateauStepOnCrack(void)
     fdScriptWait(4);
     fdCameraGetActor()->y.fixed -= toFIXED(8);
     next                         = record + 1;
-    if (syGameFlagGet(flag))
+    if (slGameFlagGet(flag))
     {
         Sint32 x, y, index, toX, toZ;
 
-        sySoundPlay(SE_SPLASH);
+        slSoundPlay(SE_SPLASH);
         x      = *record;
         record = next;
         {
@@ -995,10 +995,10 @@ void                       scDehkanPlateauStepOnCrack(void)
             else if (scene == SCENE_DEHKAN_PLATEAU_POUND_CUBE)
             {
                 if ((n == POUND_CUBE_WEST_UPPER_CRACK
-                     && syGameFlagGet(
+                     && slGameFlagGet(
                          FLAG_CRACK_OPENED(POUND_CUBE_WEST_UPPER_CRACK + 1)))
                     || (n == POUND_CUBE_EAST_UPPER_CRACK
-                        && syGameFlagGet(FLAG_CRACK_OPENED(
+                        && slGameFlagGet(FLAG_CRACK_OPENED(
                             POUND_CUBE_EAST_UPPER_CRACK + 1))))
                 {
                     Sint32
@@ -1051,23 +1051,23 @@ void                       scDehkanPlateauStepOnCrack(void)
         for (i = 0; (Uint32)i < FALL_TICKS; i++)
         {
             if (i == 5)
-                sySoundPlay(SE_DUST_PUFF);
+                slSoundPlay(SE_DUST_PUFF);
             leader->scaleX  += -(toFIXED(1) / 64);
             leader->scaleY  += -(toFIXED(3) / 256);
             leader->y.fixed += -(toFIXED(3) / 5);
-            sySynch(1);
+            slSynch(1);
         }
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syImportScriptSetExitRequest(state->stepCue);
+        slImportScriptSetExitRequest(state->stepCue);
     }
     else
     {
         Sint32 x, y;
 
-        sySoundPlay(SE_RATTLE);
+        slSoundPlay(SE_RATTLE);
         y = *next;
         x = *record;
         {
@@ -1106,8 +1106,8 @@ void                       scDehkanPlateauStepOnCrack(void)
                     1);
         }
         fdScriptWait(12);
-        syGameFlagSet(flag);
-        syGameFlagSet(FLAG_STANDING_ON_OPENED_CRACK);
+        slGameFlagSet(flag);
+        slGameFlagSet(FLAG_STANDING_ON_OPENED_CRACK);
         {
             Sint16 scene = MainRoutineStateWork.next;
             if (scene == SCENE_DEHKAN_PLATEAU_POUND_CUBE
@@ -1132,7 +1132,7 @@ void scDehkanPlateauForgetCrackOnLeaving(void)
         actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
         if (DehkanPlateauCrackX != FIELD_METATILE(actor->x.fixed)
             || DehkanPlateauCrackZ != FIELD_METATILE(actor->z.fixed))
-            syGameFlagClear(FLAG_STANDING_ON_OPENED_CRACK);
+            slGameFlagClear(FLAG_STANDING_ON_OPENED_CRACK);
     }
 }
 
@@ -1142,14 +1142,14 @@ void scDehkanPlateauForgetCrackOnLeaving(void)
 // unless they were shown; otherwise notes them shown.
 void scDehkanPlateauRestoreBlocks(void)
 {
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
     {
-        if (syGameFlagGet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN) == 0)
+        if (slGameFlagGet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN) == 0)
             scDehkanPlateauHideBlocks();
     }
     else
     {
-        syGameFlagSet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
+        slGameFlagSet(FLAG_DEHKAN_PLATEAU_BLOCKS_SHOWN);
     }
 }
 
@@ -1218,7 +1218,7 @@ void scDehkanPlateauPlaceVinePillar(ACTOR *actor)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdMapCopyMetatileAttributeRect(0, 32, 1, 1, x, 11);
-        sySynch(1);
+        slSynch(1);
         fdActorDropAndWait(actor);
         fdMapCopyMetatileAttributeRect(1, 32, 1, 1, x, 11);
         fdScriptEnd();
@@ -1288,13 +1288,13 @@ void scDehkanPlateauFinishMovingVinePillar(void)
 // metatile back (scDehkanPlateauLeaveLowerPath).
 void scDehkanPlateauEnterLowerPath(void)
 {
-    Sint32 set = syGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED);
+    Sint32 set = slGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED);
 
     if (set == 0)
     {
         fdActorGetById(ACTOR_CANNON_ROOM_STAKE)->motionFlags = set;
         fdMapGridCopyMetatileAttributes(51, 12, 1, 1, 47, 12);
-        syGameFlagSet(FLAG_STAKE_METATILE_CHANGED);
+        slGameFlagSet(FLAG_STAKE_METATILE_CHANGED);
     }
 }
 
@@ -1303,10 +1303,10 @@ void scDehkanPlateauEnterLowerPath(void)
 // Pounded: the game gives the stake's metatile back its own attributes.
 void scDehkanPlateauLeaveLowerPath(void)
 {
-    if (syGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) == 0)
+    if (slGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) == 0)
     {
         fdMapGridCopyMetatileAttributes(48, 11, 1, 1, 47, 12);
-        syGameFlagClear(FLAG_STAKE_METATILE_CHANGED);
+        slGameFlagClear(FLAG_STAKE_METATILE_CHANGED);
     }
 }
 
@@ -1318,11 +1318,11 @@ void scDehkanPlateauJoltCamera(void)
     Uint32 i;
 
     actor->y.fixed -= toFIXED(8);
-    sySynch(1);
+    slSynch(1);
     for (i = 0; i <= 7; i++)
     {
         actor->y.fixed += toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -1352,19 +1352,19 @@ void scDehkanPlateauCannonFleesOverCracks(void)
     fdActorSetSpeed(ACTOR_PILLARS_CANNON, 1.6);
     fdActorWalkToAndWait(ACTOR_PILLARS_CANNON, 664, 136);
     fdMapGridCopyMetatileTilesIndicesRect(68, 33, 105, 6, 1, 1);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     scDehkanPlateauJoltCamera();
-    syGameFlagSet(FLAG_CRACK_OPENED(7));
+    slGameFlagSet(FLAG_CRACK_OPENED(7));
     fdActorWalkToAndWait(ACTOR_PILLARS_CANNON, 664, 104);
     fdMapGridCopyMetatileTilesIndicesRect(69, 33, 105, 4, 1, 1);
-    sySoundPlay(SE_SPLASH);
+    slSoundPlay(SE_SPLASH);
     scDehkanPlateauJoltCamera();
     fdScriptWait(10);
     fdActorJump(ACTOR_PILLARS_CANNON, 6, 16);
     scActorPlaceFacing(
         ACTOR_PILLARS_CANNON, toFIXED(888), toFIXED(168), FACING_SOUTH);
     fdScriptWait(20);
-    syGameFlagSet(FLAG_CANNON_FLED_OVER_CRACKS);
+    slGameFlagSet(FLAG_CANNON_FLED_OVER_CRACKS);
     fdScriptEnd();
 }
 
@@ -1389,7 +1389,7 @@ void scDehkanPlateauCannonFleesEast(void)
     fdActorWalkToAndWait(ACTOR_PILLARS_CANNON, 1040, 152);
     fdActorSetPos(ACTOR_PILLARS_CANNON, 0, 0);
     fdScriptWait(20);
-    syGameFlagSet(FLAG_CANNON_FLED_EAST);
+    slGameFlagSet(FLAG_CANNON_FLED_EAST);
     fdScriptEnd();
 }
 
@@ -1409,7 +1409,7 @@ void scDehkanPlateauCannonLeapsAway(void)
     fdActorSetSpeed(ACTOR_TIGHTROPES_CANNON, 1.6);
     fdActorWalkToAndWaitById(ACTOR_TIGHTROPES_CANNON, 168, 104);
     fdScriptWait(10);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     fdActorGetById(ACTOR_TIGHTROPES_CANNON)->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_TIGHTROPES_CANNON), 0);
     fdActorWalkToAndWaitById(ACTOR_TIGHTROPES_CANNON, 200, 104);
@@ -1418,7 +1418,7 @@ void scDehkanPlateauCannonLeapsAway(void)
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 294, 104);
     scActorPlaceFacing(
         ACTOR_TIGHTROPES_CANNON, toFIXED(424), toFIXED(104), FACING_SOUTH);
-    syGameFlagSet(FLAG_CANNON_LEAPT_AWAY);
+    slGameFlagSet(FLAG_CANNON_LEAPT_AWAY);
     fdScriptEnd();
 }
 
@@ -1447,15 +1447,15 @@ void scDehkanPlateauCannonPoundsStake(void)
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 440, 152);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 456, 168);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 456, 184);
-    syGameFlagSet(FLAG_CRACK_OPENED(1));
+    slGameFlagSet(FLAG_CRACK_OPENED(1));
     fdMapGridCopyMetatileTilesIndicesRect(69, 51, 92, 11, 1, 1);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     scDehkanPlateauJoltCamera();
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 456, 216);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 584, 216);
     scActorPlaceFacing(
         ACTOR_TIGHTROPES_CANNON, toFIXED(616), toFIXED(280), FACING_SOUTH);
-    syGameFlagSet(FLAG_CANNON_POUNDED_STAKE);
+    slGameFlagSet(FLAG_CANNON_POUNDED_STAKE);
     fdScriptEnd();
 }
 
@@ -1475,7 +1475,7 @@ void scDehkanPlateauSinkPoundedStake(void)
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
         actor->collisionFlags &= ~ACTOR_SOLID;
         actor->scaleY          = toFIXED(1);
-        syGameFlagSet(FLAG_TIGHTROPES_STAKE_POUNDED);
+        slGameFlagSet(FLAG_TIGHTROPES_STAKE_POUNDED);
     }
 }
 
@@ -1488,7 +1488,7 @@ void scDehkanPlateauCannonCastsPound(void)
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
     fdBattleEffectStopMainActor();
-    syCloseEvent(scDehkanPlateauSinkPoundedStake);
+    slCloseEvent(scDehkanPlateauSinkPoundedStake);
     fdPsynergyEnd();
 }
 
@@ -1508,12 +1508,12 @@ void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
     Uint32 i;
     FIXED  y;
 
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-    sySynch(2);
+    slSynch(2);
     fdActorSetAnimationById(id, 0);
     fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-    sySynch(4);
+    slSynch(4);
     fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
     standing  = fdActorGetById(standingId);
     vramEntry = 0;
@@ -1522,8 +1522,8 @@ void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
         ACTOR        *actor;
         FIELD_EFFECT *effect;
 
-        y     = standing->y.fixed - toFIXED(syRandomBelow(14));
-        actor = ((ACTOR *)syImportActorCreate(SPRITE_DUST_CLOUD,
+        y     = standing->y.fixed - toFIXED(slRandomBelow(14));
+        actor = ((ACTOR *)slImportActorCreate(SPRITE_DUST_CLOUD,
                                               toFIXED(i * 2) + standing->x.fixed
                                                   - toFIXED(8),
                                               y - toFIXED(2),
@@ -1542,14 +1542,14 @@ void scDehkanPlateauCrackPillar(Sint32 id, Sint32 standingId, Sint32 flag)
             effect->sprite->priority = 1;
             effect->velocity.x       = 0;
             effect->velocity.z       = 0;
-            effect->velocity.y       = -(syRandomBelow(16384) + toFIXED(3) / 8);
-            effect->spin             = syRandomBelow(512) - 256;
+            effect->velocity.y       = -(slRandomBelow(16384) + toFIXED(3) / 8);
+            effect->spin             = slRandomBelow(512) - 256;
             effect->scaleRateX       = -(toFIXED(1) / 32);
             effect->scaleRateY       = -(toFIXED(3) / 128);
             effect->update           = fdEffectAdvanceMotion;
         }
     }
-    syGameFlagSet(flag);
+    slGameFlagSet(flag);
     fdScriptWait(20);
 }
 
@@ -1577,7 +1577,7 @@ void scDehkanPlateauCannonCracksPillars(void)
     fdActorSetSpeed(ACTOR_TIGHTROPES_CANNON, 1.6);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 632, 280);
     fdActorSetSpeed(ACTOR_TIGHTROPES_CANNON, 2);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_TIGHTROPES_CANNON), 0);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 664, 280);
@@ -1586,7 +1586,7 @@ void scDehkanPlateauCannonCracksPillars(void)
     scDehkanPlateauCrackPillar(ACTOR_TIGHTROPES_FIRST_CRUMBLING_PILLAR,
                                ACTOR_TIGHTROPES_CANNON,
                                FLAG_PILLAR_CRACKED(0));
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_TIGHTROPES_CANNON), 0);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 696, 280);
@@ -1604,7 +1604,7 @@ void scDehkanPlateauCannonCracksPillars(void)
     fdActorStop(MainRoutineStateWork.leaderActorId);
     fdActorFaceDirectionAndRefreshById(ACTOR_TIGHTROPES_CANNON, FACING_EAST);
     fdActorSetSpeed(ACTOR_TIGHTROPES_CANNON, 2);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_TIGHTROPES_CANNON), 0);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 744, 168);
@@ -1614,7 +1614,7 @@ void scDehkanPlateauCannonCracksPillars(void)
                                ACTOR_TIGHTROPES_CANNON,
                                FLAG_PILLAR_CRACKED(3));
     fdActorFaceDirectionAndRefreshById(ACTOR_TIGHTROPES_CANNON, FACING_NORTH);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_TIGHTROPES_CANNON), 0);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 744, 136);
@@ -1623,13 +1623,13 @@ void scDehkanPlateauCannonCracksPillars(void)
     fdScriptWait(10);
     fdActorWalkToAndWait(ACTOR_TIGHTROPES_CANNON, 744, 72);
     fdMapGridCopyMetatileTilesIndicesRect(66, 51, 110, 4, 1, 1);
-    sySoundPlay(SE_SPLASH);
+    slSoundPlay(SE_SPLASH);
     scDehkanPlateauJoltCamera();
     fdScriptWait(10);
     fdActorJump(ACTOR_TIGHTROPES_CANNON, 6, 16);
     fdActorSetPos(ACTOR_TIGHTROPES_CANNON, 0, 0);
     fdScriptWait(20);
-    syGameFlagSet(FLAG_CANNON_CRACKED_PILLARS);
+    slGameFlagSet(FLAG_CANNON_CRACKED_PILLARS);
     fdScriptEnd();
 }
 
@@ -1654,8 +1654,8 @@ void scDehkanPlateauCannonPoundsLeaderThrough(void)
             facing);
     }
     fdMapGridCopyMetatileTilesIndicesRect(65, 64, 15, 8, 1, 1);
-    syGameFlagSet(FLAG_CRACK_OPENED(5));
-    sySoundPlay(SE_RATTLE);
+    slGameFlagSet(FLAG_CRACK_OPENED(5));
+    slSoundPlay(SE_RATTLE);
     scDehkanPlateauJoltCamera();
     fdActorFaceActorById(
         ACTOR_POUND_CUBE_CANNON, MainRoutineStateWork.leaderActorId, 0);
@@ -1673,17 +1673,17 @@ void scDehkanPlateauCannonPoundsLeaderThrough(void)
     for (i = 0; i < FALL_TICKS; i++)
     {
         if (i == 5)
-            sySoundPlay(SE_DUST_PUFF);
+            slSoundPlay(SE_DUST_PUFF);
         leader->scaleX  -= toFIXED(1) / 64;
         leader->scaleY  -= toFIXED(3) / 256;
         leader->y.fixed -= toFIXED(3) / 5;
-        sySynch(1);
+        slSynch(1);
     }
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(CUE_POUND_CUBE_CANNON_CRACK);
+    slImportScriptSetExitRequest(CUE_POUND_CUBE_CANNON_CRACK);
 }
 
 // The event of Cannon's Pound on the leader: the floor under him opens.
@@ -1691,7 +1691,7 @@ void scDehkanPlateauPoundLeaderThrough(void)
 {
     if (((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->stage != 0)
     {
-        sySoundPlay(SE_SPLASH);
+        slSoundPlay(SE_SPLASH);
         fdMapGridCopyMetatileTilesIndicesRect(64, 64, 15, 8, 1, 1);
         fdMapGridCopyMetatileTilesIndicesRect(64, 66, 15, 72, 1, 2);
         fdActorSetSpriteFlags(
@@ -1709,7 +1709,7 @@ void scDehkanPlateauCannonCastsPoundOnLeader(void)
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
     fdBattleEffectStopMainActor();
-    syCloseEvent(scDehkanPlateauPoundLeaderThrough);
+    slCloseEvent(scDehkanPlateauPoundLeaderThrough);
     fdPsynergyEnd();
 }
 
@@ -1725,7 +1725,7 @@ void scDehkanPlateauCannonDropsPoundCube(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -1733,16 +1733,16 @@ void scDehkanPlateauCannonDropsPoundCube(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
-    sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
+    slSoundPlay(SE_KOLIMA_BRIDGE_HOP);
     scDehkanPlateauJoltCamera();
     if (DehkanPlateauDroppedPoundCube != NULL)
     {
         scFieldActorSetPosAndResetMotion(
             DehkanPlateauDroppedPoundCube, toFIXED(248), 0, toFIXED(120));
-        sySynch(1);
+        slSynch(1);
         DehkanPlateauDroppedPoundCube->speedLimit   = toFIXED(8) / 5;
         DehkanPlateauDroppedPoundCube->acceleration = toFIXED(8) / 5;
         DehkanPlateauDroppedPoundCube->velocityY    = toFIXED(8);
@@ -1770,9 +1770,9 @@ void scDehkanPlateauCannonDropsPoundCube(void)
     {
         DehkanPlateauDroppedPoundCube->motionFlags = 0;
         fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 15, 5);
-        sySynch(1);
+        slSynch(1);
     }
-    syGameFlagSet(FLAG_CANNON_DROPPED_POUND_CUBE);
+    slGameFlagSet(FLAG_CANNON_DROPPED_POUND_CUBE);
     fdScriptEnd();
 }
 
@@ -1793,13 +1793,13 @@ void scDehkanPlateauCannonCracksLastPillar(void)
     fdActorFaceActorById(ACTOR_CANNON, MainRoutineStateWork.leaderActorId, 0);
     fdActorShowEmote(ACTOR_CANNON, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     fdActorSetSpeed(ACTOR_CANNON, 2);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANNON), 0);
     fdActorWalkToAndWaitById(ACTOR_CANNON, 760, 200);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANNON), SPRITE_FLAG_SHADOW);
     fdScriptWait(20);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANNON), 0);
     fdActorWalkToAndWaitById(ACTOR_CANNON, 792, 200);
@@ -1807,7 +1807,7 @@ void scDehkanPlateauCannonCracksLastPillar(void)
     scDehkanPlateauCrackPillar(ACTOR_CANNON_ROOM_CRUMBLING_PILLAR,
                                ACTOR_CANNON,
                                FLAG_PILLAR_CRACKED(0));
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANNON), 0);
     fdActorWalkToAndWaitById(ACTOR_CANNON, 824, 200);
@@ -1844,11 +1844,11 @@ void scDehkanPlateauCannonCornered(void)
 // stake into the ground Cannon is cornered and turns to face him.
 void scDehkanPlateauMeetCannon(void)
 {
-    if (syGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) != 0)
+    if (slGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) != 0)
         scDehkanPlateauCannonCornered();
     else
         scDehkanPlateauCannonCracksLastPillar();
-    syGameFlagSet(FLAG_CANNON_MET);
+    slGameFlagSet(FLAG_CANNON_MET);
 }
 
 // Felix examines the Pound Cube where Cannon dropped it, north of the crack
@@ -1864,7 +1864,7 @@ void scDehkanPlateauTakePoundCube(void)
     if (DehkanPlateauDroppedPoundCube != 0)
         fdActorRelease(DehkanPlateauDroppedPoundCube);
     fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 15, 5);
-    syGameFlagSet(FLAG_POUND_CUBE_TAKEN);
+    slGameFlagSet(FLAG_POUND_CUBE_TAKEN);
     fdScriptEnd();
 }
 
@@ -1881,10 +1881,10 @@ void scDehkanPlateauLeaveRoom(void)
     fdScriptEndLastingPsynergy(0);
     if (MainRoutineStateWork.next == SCENE_DEHKAN_PLATEAU_ENTRANCE)
         fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 3);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Sets up the room of the plateau the party comes into.
@@ -1927,25 +1927,25 @@ void scDehkanPlateauInitEntrance(void)
     fdActorSetSpritePriority(ACTOR_ENTRANCE_FIRST_CRUMBLING_PILLAR, 3);
     scPillarPlace(DehkanPlateauEntranceStakes);
     fdActorDisableById(ACTOR_ENTRANCE_PILLAR);
-    if (syGameFlagGet(FLAG_ENTRANCE_PILLAR_IN_GAP) != 0)
+    if (slGameFlagGet(FLAG_ENTRANCE_PILLAR_IN_GAP) != 0)
     {
         fdMapGridCopyMetatileAttributes(54, 32, 2, 1, 56, 64);
         fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_ENTRANCE_PILLAR),
                                     toFIXED(904),
                                     toFIXED(64),
                                     toFIXED(520));
-        sySynch(10);
+        slSynch(10);
     }
     scDehkanPlateauRestoreEntranceCracks();
     scDehkanPlateauHideEntranceBlocks();
-    sySetEvent(scDehkanPlateauKeepPriorityWithLeader, EVENT_PASS_TICK);
+    slSetEvent(scDehkanPlateauKeepPriorityWithLeader, EVENT_PASS_TICK);
 }
 
 // Sets up the pillars stretch: its crumbling pillars, stake and stone pillar,
 // its cracks, and Cannon as far as he has fled.
 void scDehkanPlateauInitPillars(void)
 {
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_IGNORES_RISES;
@@ -1959,7 +1959,7 @@ void scDehkanPlateauInitPillars(void)
     scCrumblingPillarPlaceWithStandIn(DehkanPlateauPillarsCrumblingPillars);
     scDehkanPlateauSetPillarsStandingPillarMetatiles();
     scPillarPlace(DehkanPlateauPillarsStakes);
-    if (syGameFlagGet(FLAG_PILLARS_STONE_PILLAR_PLACED) != 0)
+    if (slGameFlagGet(FLAG_PILLARS_STONE_PILLAR_PLACED) != 0)
     {
         fdActorDisableById(ACTOR_PILLARS_STONE_PILLAR);
         fdMapGridCopyMetatileAttributes(50, 7, 1, 1, 52, 7);
@@ -1974,7 +1974,7 @@ void scDehkanPlateauInitPillars(void)
         fdActorPlaceBlocks(DehkanPlateauPillarsBlocks);
     }
     scDehkanPlateauRestorePillarsCracks();
-    if (syGameFlagGet(FLAG_CANNON_FLED_OVER_CRACKS) != 0)
+    if (slGameFlagGet(FLAG_CANNON_FLED_OVER_CRACKS) != 0)
     {
         Sint32 angle = FACING_SOUTH;
 
@@ -1982,9 +1982,9 @@ void scDehkanPlateauInitPillars(void)
             ACTOR_PILLARS_CANNON, toFIXED(888), toFIXED(168), angle);
         fdMapGridCopyMetatileTilesIndicesRect(68, 33, 105, 6, 1, 1);
         fdMapGridCopyMetatileTilesIndicesRect(69, 33, 105, 4, 1, 1);
-        syGameFlagSet(FLAG_CRACK_OPENED(7));
+        slGameFlagSet(FLAG_CRACK_OPENED(7));
     }
-    if (syGameFlagGet(FLAG_CANNON_FLED_EAST) != 0)
+    if (slGameFlagGet(FLAG_CANNON_FLED_EAST) != 0)
         fdActorSetPos(ACTOR_PILLARS_CANNON, 0, 0);
     scDehkanPlateauHidePillarsBlocks();
 }
@@ -1997,7 +1997,7 @@ void scDehkanPlateauInitTightropes(void)
     ACTOR *actor;
     FIXED  pillarX;
 
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_IGNORES_RISES;
@@ -2032,7 +2032,7 @@ void scDehkanPlateauInitTightropes(void)
     fdActorGetById(ACTOR_TIGHTROPES_SECOND_PILLAR)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     fdActorSetSpritePriority(ACTOR_TIGHTROPES_SECOND_PILLAR, 2);
-    if (syGameFlagGet(FLAG_TIGHTROPES_SECOND_PILLAR_PLACED) != 0)
+    if (slGameFlagGet(FLAG_TIGHTROPES_SECOND_PILLAR_PLACED) != 0)
         scDehkanPlateauSetTightropesSecondPillarInPlace();
     else
         fdMapGridCopyMetatileAttributes(38, 32, 1, 1, 38, 33);
@@ -2062,29 +2062,29 @@ void scDehkanPlateauInitTightropes(void)
     fdActorSetSpritePriority(ACTOR_TIGHTROPES_FIRST_VINE_PILLAR, 1);
     fdActorSetSpritePriority(ACTOR_TIGHTROPES_SECOND_VINE_PILLAR, 1);
     scDehkanPlateauRestoreTightropesCracks();
-    if (syGameFlagGet(FLAG_CANNON_LEAPT_AWAY) != 0)
+    if (slGameFlagGet(FLAG_CANNON_LEAPT_AWAY) != 0)
     {
         fdActorSetPosAndFacing(
             ACTOR_TIGHTROPES_CANNON, toFIXED(424), toFIXED(104), FACING_SOUTH);
     }
     fdActorSetAnimationById(ACTOR_TIGHTROPES_STAKE, ANIM_STONE_STAKE_STANDING);
-    if (syGameFlagGet(FLAG_CANNON_POUNDED_STAKE) != 0)
+    if (slGameFlagGet(FLAG_CANNON_POUNDED_STAKE) != 0)
     {
         actor = fdActorGetById(ACTOR_TIGHTROPES_STAKE);
         fdMapGridCopyMetatileAttributes(27, 8, 1, 1, 27, 9);
         fdActorSetAnimationById(ACTOR_TIGHTROPES_STAKE, ANIM_STONE_STAKE_SUNK);
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
         actor->collisionFlags &= ~ACTOR_SOLID;
-        syGameFlagSet(FLAG_TIGHTROPES_STAKE_POUNDED);
-        syGameFlagSet(FLAG_CRACK_OPENED(1));
+        slGameFlagSet(FLAG_TIGHTROPES_STAKE_POUNDED);
+        slGameFlagSet(FLAG_CRACK_OPENED(1));
         fdMapGridCopyMetatileTilesIndicesRect(69, 51, 92, 11, 1, 1);
         fdActorSetPosAndFacing(
             ACTOR_TIGHTROPES_CANNON, toFIXED(616), toFIXED(280), FACING_SOUTH);
     }
-    if (syGameFlagGet(FLAG_CANNON_CRACKED_PILLARS) != 0)
+    if (slGameFlagGet(FLAG_CANNON_CRACKED_PILLARS) != 0)
     {
-        syGameFlagSet(FLAG_PILLAR_CRACKED(0));
-        syGameFlagSet(FLAG_PILLAR_CRACKED(3));
+        slGameFlagSet(FLAG_PILLAR_CRACKED(0));
+        slGameFlagSet(FLAG_PILLAR_CRACKED(3));
         fdActorSetPos(ACTOR_TIGHTROPES_CANNON, 0, 0);
     }
     scCrumblingPillarPlace(DehkanPlateauTightropesCrumblingPillars);
@@ -2100,7 +2100,7 @@ void scDehkanPlateauInitTightropes(void)
     }
     DehkanPlateauCrackX = 0;
     DehkanPlateauCrackZ = 0;
-    sySetEvent(scDehkanPlateauForgetCrackOnLeaving, EVENT_PASS_TICK);
+    slSetEvent(scDehkanPlateauForgetCrackOnLeaving, EVENT_PASS_TICK);
 }
 
 extern Uint16 DehkanPlateauFallLandingMetatiles[];
@@ -2122,7 +2122,7 @@ extern Uint16 DehkanPlateauFallLandingMetatiles[];
         Sint32 flag = FLAG_FELL_THROUGH_FIRST;                                 \
         while (1)                                                              \
         {                                                                      \
-            if (syGameFlagGet(flag))                                           \
+            if (slGameFlagGet(flag))                                           \
             {                                                                  \
                 Sint32  fall  = flag - FLAG_FELL_THROUGH_FIRST;                \
                 Uint16 *entry = &DehkanPlateauFallLandingMetatiles[fall * 4];  \
@@ -2170,7 +2170,7 @@ void scDehkanPlateauInitCaves(void)
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     scDehkanPlateauHideCavesBlocks();
-    if (syGameFlagGet(FLAG_CANNON_FLED_OVER_CRACKS) != 0)
+    if (slGameFlagGet(FLAG_CANNON_FLED_OVER_CRACKS) != 0)
     {
         fdMapGridCopyMetatileTilesIndicesRect(3, 8, 30, 33, 1, 1);
         fdMapGridCopyMetatileTilesIndicesRect(67, 3, 94, 28, 1, 5);
@@ -2182,10 +2182,10 @@ void scDehkanPlateauInitCaves(void)
         Sint32 entrance = MainRoutineStateWork.entrance;
 
         scDehkanPlateauForgetFall();
-        syGameFlagSet(FLAG_FELL_THROUGH(entrance));
+        slGameFlagSet(FLAG_FELL_THROUGH(entrance));
     }
     scDehkanPlateauDrawCavesFallLanding();
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         if (MainRoutineStateWork.entrance >= FIRST_LANDING_ENTRANCE)
         {
@@ -2207,7 +2207,7 @@ void scDehkanPlateauLandFromFall(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -2215,7 +2215,7 @@ void scDehkanPlateauLandFromFall(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
@@ -2228,13 +2228,13 @@ void scDehkanPlateauLandFromFall(void)
         FIXED  velocity[3];
 
         angle        = i * FACING_STEP;
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += syRandomBelow(toFIXED(3) / 4);
+        velocity[0] += slRandomBelow(toFIXED(3) / 4);
         velocity[0] += -(toFIXED(3) / 8);
-        velocity[2] += syRandomBelow(toFIXED(3) / 8) + -(toFIXED(3) / 16);
+        velocity[2] += slRandomBelow(toFIXED(3) / 8) + -(toFIXED(3) / 16);
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,
@@ -2245,7 +2245,7 @@ void scDehkanPlateauLandFromFall(void)
                                | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
@@ -2274,10 +2274,10 @@ void scDehkanPlateauInitPoundCube(void)
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     leader->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    if (syGameFlagGet(FLAG_POUND_CUBE_TAKEN) == 0)
+    if (slGameFlagGet(FLAG_POUND_CUBE_TAKEN) == 0)
     {
         scDehkanPlateauCreatePoundCube();
-        if (syGameFlagGet(FLAG_CANNON_DROPPED_POUND_CUBE) != 0)
+        if (slGameFlagGet(FLAG_CANNON_DROPPED_POUND_CUBE) != 0)
         {
             fdMapGridCopyMetatileAttributes(0, 0, 1, 1, 15, 5);
             if (DehkanPlateauDroppedPoundCube != NULL)
@@ -2286,7 +2286,7 @@ void scDehkanPlateauInitPoundCube(void)
                                                  toFIXED(248),
                                                  0,
                                                  toFIXED(88));
-                sySynch(1);
+                slSynch(1);
             }
         }
     }
@@ -2296,18 +2296,18 @@ void scDehkanPlateauInitPoundCube(void)
     if (entrance >= FIRST_LANDING_ENTRANCE)
     {
         scDehkanPlateauForgetFall();
-        syGameFlagSet(FLAG_FELL_THROUGH(entrance));
+        slGameFlagSet(FLAG_FELL_THROUGH(entrance));
     }
     if (fdScriptGetFlag(FLAG_CANNON_DROPPED_POUND_CUBE) != 0)
         fdActorSetPos(ACTOR_POUND_CUBE_CANNON, 0, 0);
     scDehkanPlateauDrawPoundCubeFallLanding();
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         if (MainRoutineStateWork.entrance >= POUND_CUBE_LANDINGS_FROM)
         {
             if (MainRoutineStateWork.entrance
                     == DEHKAN_PLATEAU_POUND_CUBE_FROM_DEHKAN_PLATEAU_TIGHTROPES_NORTH
-                && syGameFlagGet(FLAG_CANNON_DROPPED_POUND_CUBE) == 0)
+                && slGameFlagGet(FLAG_CANNON_DROPPED_POUND_CUBE) == 0)
                 scDehkanPlateauCannonDropsPoundCube();
             else
                 scDehkanPlateauLandFromFall();
@@ -2315,7 +2315,7 @@ void scDehkanPlateauInitPoundCube(void)
     }
     DehkanPlateauCrackX = 0;
     DehkanPlateauCrackZ = 0;
-    sySetEvent(scDehkanPlateauForgetCrackOnLeaving, EVENT_PASS_TICK);
+    slSetEvent(scDehkanPlateauForgetCrackOnLeaving, EVENT_PASS_TICK);
 }
 
 // Creates the Pound Cube Cannon drops, drawn with the item's own icon.
@@ -2324,7 +2324,7 @@ void scDehkanPlateauCreatePoundCube(void)
     ACTOR **slot  = &DehkanPlateauDroppedPoundCube;
     Uint8   clear = 0;
     ACTOR  *actor =
-        ((ACTOR *)syImportActorCreate(SPRITE_UNSEEN_MARKER, 0, 0, 0));
+        ((ACTOR *)slImportActorCreate(SPRITE_UNSEEN_MARKER, 0, 0, 0));
 
     *slot = actor;
     if (actor != 0)
@@ -2339,10 +2339,10 @@ void scDehkanPlateauCreatePoundCube(void)
         sprite->flags            = clear;
         sprite->count            = clear;
         glyph =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_POUND_CUBE);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
 }
 
@@ -2354,17 +2354,17 @@ void scDehkanPlateauInitCannon(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
-    if (syGameFlagGet(FLAG_DJINNI(DJINNI_CANNON)) != 0)
-        syGameFlagSet(FLAG_CANNON_MET);
+    if (slGameFlagGet(FLAG_DJINNI(DJINNI_CANNON)) != 0)
+        slGameFlagSet(FLAG_CANNON_MET);
     scPillarPlace(DehkanPlateauCannonStakes);
     scCrumblingPillarPlace(DehkanPlateauCannonCrumblingPillar);
-    if (syGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) == 0)
+    if (slGameFlagGet(FLAG_CANNON_ROOM_STAKE_POUNDED) == 0)
     {
         scDehkanPlateauEnterLowerPath();
-        sySynch(10);
+        slSynch(10);
     }
     scDehkanPlateauHideCannonBlocks();
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         if (MainRoutineStateWork.entrance >= CANNON_ROOM_LANDINGS_FROM)
         {

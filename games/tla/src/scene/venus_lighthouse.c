@@ -230,10 +230,10 @@ void                 scFieldEffectSpawn(Sint32                x,
     Uint32        start;
 
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
-        effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
+        effect = (FIELD_EFFECT *)slImportActorCreate(options->type, x, y, z);
     else
         effect =
-            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+            (FIELD_EFFECT *)slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
@@ -363,7 +363,7 @@ UNUSED void   scPushedActorAdvancePair(void)
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
     moveRate = toFIXED(1) / 5;
-    sySynch(15);
+    slSynch(15);
     fdScriptPlaySound(SE_PUSH);
     pillar->speedLimit   = moveRate;
     pillar->acceleration = moveRate;
@@ -418,13 +418,13 @@ Sint32 scVenusLighthouseEmitRisingParticles(ACTOR *actor)
     phase = TickCount & 7;
     if (phase == 0)
     {
-        options.priority    = 3 - (Sint32)(syRandomBelow(2));
+        options.priority    = 3 - (Sint32)(slRandomBelow(2));
         options.startScaleX = toFIXED(2) / 5;
         options.startScaleY = toFIXED(2) / 5;
         options.palette     = SPRITE_COLOR_BLACK;
-        particleX = actor->x.fixed + INTtoFIXED((Sint32)(syRandomBelow(9)) - 4);
-        particleY = actor->y.fixed + toFIXED(32 - (Sint32)(syRandomBelow(32)));
-        riseSpeed = (toFIXED((Sint32)(syRandomBelow(5))) + toFIXED(5)) / 10;
+        particleX = actor->x.fixed + INTtoFIXED((Sint32)(slRandomBelow(9)) - 4);
+        particleY = actor->y.fixed + toFIXED(32 - (Sint32)(slRandomBelow(32)));
+        riseSpeed = (toFIXED((Sint32)(slRandomBelow(5))) + toFIXED(5)) / 10;
         scFieldEffectSpawn(particleX,
                            particleY,
                            actor->z.fixed,
@@ -540,7 +540,7 @@ void scVenusLighthouseStepOnFloorSwitch(void)
     {
         fdMapGridCopyMetatileTilesIndicesRect(53, 50, 42, 49, 1, 1);
         fdMapGridCopyMetatilesTo(55, 117, 41, 117, 3, 5);
-        syGameFlagClear(FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH);
+        slGameFlagClear(FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH);
         leader->motionFlags  |= ACTOR_FOLLOWS_TERRAIN;
         leader->groundHeight  = 0;
         leader->y.fixed       = 0;
@@ -552,8 +552,8 @@ void scVenusLighthouseStepOnFloorSwitch(void)
         fdScriptWait(5);
         fdMapGridCopyMetatileTilesIndicesRect(52, 50, 42, 49, 1, 1);
         fdMapGridCopyMetatilesTo(52, 117, 41, 117, 3, 5);
-        syGameFlagSet(FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH);
-        sySoundPlay(SE_RATTLE);
+        slGameFlagSet(FLAG_VENUS_LIGHTHOUSE_ON_GROUND_FLOOR_SWITCH);
+        slSoundPlay(SE_RATTLE);
         leader->motionFlags  &= ~ACTOR_FOLLOWS_TERRAIN;
         leader->groundHeight  = -toFIXED(2);
         leader->y.fixed       = -toFIXED(2);

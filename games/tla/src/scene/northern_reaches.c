@@ -296,7 +296,7 @@ void scNorthernReachesFireMagmaBall(void)
         {
             ball->scaleX += toFIXED(1) / 32;
             ball->scaleY += toFIXED(1) / 32;
-            sySynch(1);
+            slSynch(1);
         }
         fdCameraMoveTo(472, CAMERA_KEEP, 176, 1);
         fdCameraWaitForArrival();
@@ -355,7 +355,7 @@ void scNorthernReachesFireMagmaBall(void)
         for (count = 0; count < SHIP_SHRINK_STEPS; count++)
         {
             ACTOR_SHRINK_BY(ship, toFIXED(9) / 256);
-            sySynch(7);
+            slSynch(7);
         }
         ship->scaleY = 0;
         ship->scaleX = 0;
@@ -426,12 +426,12 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
     Sint32 i, frame, column, entry, sparkEntry, tiles, flying, sparkTiles;
     Sint32 size;
 
-    state  = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ICE_WALL_STATE));
+    state  = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ICE_WALL_STATE));
     flying = 0;
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_ICE_SHARD), state);
-    entry  = syVRAMCacheFindFreeEntry();
-    tiles  = syVRAMCacheLoad(entry, 1280, state);
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(RESOURCE_FIELD_EFFECT_ICE_SHARD), state);
+    entry  = slVRAMCacheFindFreeEntry();
+    tiles  = slVRAMCacheLoad(entry, 1280, state);
     i      = 0;
     shard  = state->shards;
     sprite = state->sprites;
@@ -448,8 +448,8 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
         column                -= 4;
         sprite++;
         shard->z         = pos[2];
-        shard->velocityX = (syRandom() * 3 >> 1) * column;
-        shard->velocityY = (syRandom() << 2) + toFIXED(2);
+        shard->velocityX = (slRandom() * 3 >> 1) * column;
+        shard->velocityY = (slRandom() << 2) + toFIXED(2);
         shard->velocityZ = 0;
         shard->age       = 0;
         shard++;
@@ -458,16 +458,16 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
     // before the sparks are allocated; as SHEET_BUFFER_SIZE at the allocation.
     size = SHEET_BUFFER_SIZE;
     sparks =
-        syHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT * sizeof(EXPLOSION_SPARK));
-    sheet = syHeapAllocate(size);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), sheet);
-    sparkEntry = syVRAMCacheFindFreeEntry();
-    sparkTiles = syVRAMCacheLoad(sparkEntry, 1024, sheet);
-    syHeapRelease(sheet);
+        slHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT * sizeof(EXPLOSION_SPARK));
+    sheet = slHeapAllocate(size);
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), sheet);
+    sparkEntry = slVRAMCacheFindFreeEntry();
+    sparkTiles = slVRAMCacheLoad(sparkEntry, 1024, sheet);
+    slHeapRelease(sheet);
     for (i = 0; i < EXPLOSION_SPARK_COUNT; i++)
-        sparks[i].age = -(syRandom() << 5 >> 16);
-    syDMAXCopy(FieldExplosionPalette,
+        sparks[i].age = -(slRandom() << 5 >> 16);
+    slDMAXCopy(FieldExplosionPalette,
                (void *)&OBJ_PLTT_COLOR(EXPLOSION_SPARK_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
@@ -517,31 +517,31 @@ void scNorthernReachesShatterIceWall(FIXED *blast,
             {
                 spark->oam.words.first  = OBJ_SIZE_16X16;
                 spark->oam.words.second = 0;
-                spark->oam.oam.x        = (syRandom() << 7 >> 16) + 52;
-                spark->oam.oam.y        = (syRandom() << 6 >> 16) + 16;
+                spark->oam.oam.x        = (slRandom() << 7 >> 16) + 52;
+                spark->oam.oam.y        = (slRandom() << 6 >> 16) + 16;
                 spark->oam.oam.palette  = EXPLOSION_SPARK_PALETTE;
                 spark->oam.oam.priority = 0;
             }
             if (spark->age >= 0)
             {
                 spark->oam.oam.index = sparkTiles + (spark->age >> 2) * 4;
-                syOAMAddSpriteAtDepthClamped(spark, EXPLOSION_SPARK_DEPTH);
+                slOAMAddSpriteAtDepthClamped(spark, EXPLOSION_SPARK_DEPTH);
             }
             spark->age++;
             if (spark->age >= EXPLOSION_SPARK_TICKS)
             {
-                spark->age = -(syRandomBelow(7));
+                spark->age = -(slRandomBelow(7));
             }
             spark++;
         } while ((Sint32)spark <= (Sint32)&sparks[EXPLOSION_SPARK_COUNT - 1]);
-        sySynch(1);
+        slSynch(1);
     }
-    syVRAMCacheFreeEntry(sparkEntry);
-    syHeapRelease(sparks);
+    slVRAMCacheFreeEntry(sparkEntry);
+    slHeapRelease(sparks);
     scFieldScriptWait(40);
     fdMapGridSetShake(0, 0, 0);
-    syVRAMCacheFreeEntry(entry);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(entry);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // The ship at rest on the sea, without its shadow, on the middle layer.

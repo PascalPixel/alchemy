@@ -33,7 +33,7 @@ Sint32 fdEngineRun(Sint32 entrance)
     Sint32       code;
 
     // Set up the scene.
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     DMA_FILL32(0, state, sizeof(FIELD_STATE));
     gmFlagClearStub(FLAG_IN_BATTLE);
     MainRoutineStateWork.returnScene         = MainRoutineStateWork.next;
@@ -42,7 +42,7 @@ Sint32 fdEngineRun(Sint32 entrance)
     MainRoutineStateWork.afterBattleEntrance = -1;
     MainRoutineStateWork.defeatScene         = -1;
     MainRoutineStateWork.defeatEntrance      = -1;
-    syInitEvent();
+    slInitEvent();
     fdDjinnResolvePending(0);
     if (MainRoutineStateWork.mapId == MAP_INDEX_WORLD)
     {
@@ -135,7 +135,7 @@ Sint32 fdEngineRun(Sint32 entrance)
                 // An arrival the last scene asked for (fdEntrancePlayArrival)
                 // plays through the fade; with none, wait out half of it.
                 if (fdEntrancePlayArrival() == 0)
-                    sySynch((state->transitionFrame + 1) / 2);
+                    slSynch((state->transitionFrame + 1) / 2);
             }
             if (gmFlagGetStub(FLAG_SHOW_AREA_NAME) != 0)
             {
@@ -223,7 +223,7 @@ Sint32 fdEngineRun(Sint32 entrance)
                                 fdActorSelectAnimationStub(actor,
                                                            ANIM_COLLAPSE);
                             }
-                            sySoundPlayStub(MUS_DEFEATED);
+                            slSoundPlayStub(MUS_DEFEATED);
                             // "Isaac's party has been annihilated..."
                             mnFieldMessageShowStub(MsgFieldPartyAnnihilated,
                                                    FIELD_MESSAGE_ZOOM);
@@ -327,7 +327,7 @@ Sint32 fdEngineRun(Sint32 entrance)
                     // flag editor).
                     mnAreaNameWindowHideStub();
                     fdLeaderStopMoving();
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     fdWorldMapFreeze();
                     gmFlagSetStub(FLAG_MENU_OPEN);
                     if (DebugMode != 0 && (PerData & KEY_B) != 0
@@ -383,7 +383,7 @@ Sint32 fdEngineRun(Sint32 entrance)
                 {
                     // The Pause menu (in debug mode, B opens the debug scene
                     // select and L the palette editor).
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     fdLeaderStopMoving();
                     fdWorldMapFreeze();
                     gmFlagSetStub(FLAG_MENU_OPEN);
@@ -405,7 +405,7 @@ Sint32 fdEngineRun(Sint32 entrance)
                         fdEndBusyAndReveal();
                         mnAreaNameWindowHideStub();
                         MainRoutineStateWork.returnMusic =
-                            sySoundGetCurrentBGMStub();
+                            slSoundGetCurrentBGMStub();
                         if (gmFlagGetStub(FLAG_IN_BATTLE_ARENA) == 0)
                         {
                             // With fewer than PAUSE_MENU_VRAM_BLOCKS of the
@@ -426,7 +426,7 @@ Sint32 fdEngineRun(Sint32 entrance)
                             if (free - PAUSE_MENU_VRAM_BLOCKS < 0)
                             {
                                 system->suspended = 1;
-                                sySynch(1);
+                                slSynch(1);
                             }
                             mnPauseMenuRunStub(0);
                             system->suspended = 0;
@@ -464,7 +464,7 @@ Sint32 fdEngineRun(Sint32 entrance)
             }
             do
             {
-                sySynch(1);
+                slSynch(1);
                 actor = state->actors[MainRoutineStateWork.leaderActorId];
                 if (DebugMode == 0 || gmFlagGetStub(FLAG_DEBUG_STEPS_OFF) == 0)
                     fdUpdateWalking(actor->layer,
@@ -480,9 +480,9 @@ done:
     {
         fdScreenTransitionFinish(state->transition, state->transitionFrame);
         state->transitionActive = 0;
-        sySynch(state->transitionFrame);
+        slSynch(state->transitionFrame);
     }
-    syHeapSlotRelease(HEAP_SLOT_FIELD);
+    slHeapSlotRelease(HEAP_SLOT_FIELD);
     return result;
 }
 
@@ -511,7 +511,7 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         probePos.vector.x = leader->x.fixed;
         probePos.vector.y = leader->y.fixed;
         probePos.vector.z = leader->z.fixed;
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             toFIXED(16), leader->facing, probePos.coordinates);
         // World Map metatile tiles are 32 pixels square, 32 to a row; map
         // metatiles 16 pixels square, 128 to a row, four bytes each.

@@ -7,5 +7,5 @@ Sint32 scPosDistance(FIXED *first, FIXED *second)
     Sint32 deltaY = FIXEDtoINT(*first++ - *second++);
     Sint32 deltaZ = FIXEDtoINT(*first - *second);
 
-    return sySquartIWRAM(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
+    return slSquartIWRAM(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
 }

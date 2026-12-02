@@ -32,7 +32,7 @@
 // fdSpeakerFindDefinition.
 extern const SPEAKER_DEFINITION SpeakerDefinitions[];
 
-// A position syVectorAddPolarOffset moves: as a vector, or as its three
+// A position slVectorAddPolarOffset moves: as a vector, or as its three
 // coordinates.
 typedef union POLAR_OFFSET_POS
 {

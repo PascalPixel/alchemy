@@ -406,7 +406,7 @@ scProxChaseTarget(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
     actorPos  = &actor->x.fixed;
     if (scPosDistance(targetPos, actorPos) < range || force != 0)
     {
-        Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+        Uint32 angle  = (Uint16)slAtan(target->z.fixed - actor->z.fixed,
                                       *targetPos - *actorPos);
         Uint32 left   = (angle - FACING_STEP) & HEADING_SECTOR_MASK;
         Uint32 right  = (angle + FACING_STEP) & HEADING_SECTOR_MASK;
@@ -1014,7 +1014,7 @@ void scProxMeetPuelle(void)
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
     fdActorPlaceOnActor(ACTOR_MOLD_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(
         ACTOR_VILLAGER_FEELING_HELPLESS, FACING_NORTH_NORTHWEST, 0);
     fdActorSetSpeed(ACTOR_MOLD_KRADEN, 0.8);
@@ -1105,7 +1105,7 @@ void scProxMeetPuelle(void)
     // A pause the player can cut short by holding a key.
     for (i = 0; i < 80; i++)
     {
-        sySynch(1);
+        slSynch(1);
         if (PerWork.data != 0)
             break;
     }
@@ -1351,7 +1351,7 @@ void scProxScoopUpMold(void)
         scFieldScriptEndLastingPsynergy(1);
         fdActorSetPosAndFacing(
             ACTOR_MOLD, toFIXED(408), toFIXED(145), FACING_SOUTH);
-        sySynch(1);
+        slSynch(1);
         scFieldActorJump(ACTOR_MOLD, 4, 20);
         fdActorFaceActor(ACTOR_MOLD, MainRoutineStateWork.leaderActorId, 0);
         state->raisedCue = RAISED_MOLD_JOINS;
@@ -1448,7 +1448,7 @@ void scProxEnterDoor(
     }
     fdActorSetScript(MainRoutineStateWork.leaderActorId,
                      LeaderWalkThroughDoorScript);
-    sySynch(12);
+    slSynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1540,7 +1540,7 @@ void scProxClimbStairs(void)
         fdActorSetAnimation(id, ANIM_LEADER_LEAVE_ALTERNATE);
     else
         fdActorSetAnimation(id, ANIM_LEADER_LEAVE);
-    sySynch(4);
+    slSynch(4);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldScriptSetExitRequest(stairsExit);
@@ -1565,7 +1565,7 @@ void scProxComeDownStairs(Sint32 westOrSouth)
                                          actor->x.fixed - toFIXED(1),
                                          actor->y.fixed,
                                          actor->z.fixed - toFIXED(6));
-        sySynch(1);
+        slSynch(1);
         fdScriptStartScreenTransition();
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
                                    ANIM_LEADER_ARRIVE_ALTERNATE);
@@ -1576,7 +1576,7 @@ void scProxComeDownStairs(Sint32 westOrSouth)
                                          actor->x.fixed + toFIXED(1),
                                          actor->y.fixed,
                                          actor->z.fixed - toFIXED(6));
-        sySynch(1);
+        slSynch(1);
         fdScriptStartScreenTransition();
         fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId,
                                    ANIM_LEADER_ARRIVE);
@@ -1606,7 +1606,7 @@ void scProxGiveThanksForBeacon(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scFieldActorStop(ACTOR_VILLAGER_ON_THE_RESCUED);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 184, 484);
     fdActorSetPosAndFacing(
         ACTOR_ISAAC, toFIXED(168), toFIXED(484), FACING_NORTH);
@@ -1623,7 +1623,7 @@ void scProxGiveThanksForBeacon(void)
                            toFIXED(600),
                            FACING_NORTH_NORTHWEST);
     fdActorSetPos(ACTOR_JENNA, 184, 684);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -1878,7 +1878,7 @@ void scProxGiveThanksForBeacon(void)
     scFieldActorStop(ACTOR_ISAAC);
     scFieldActorStop(MainRoutineStateWork.leaderActorId);
     scFieldActorStop(ACTOR_HOUSES_KRADEN);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_CHILD_SENT_OUTSIDE, 0, 0);
     scFieldScriptWait(10);
     fdCameraSetSpeed(2.4);
@@ -1979,7 +1979,7 @@ Sint32 scInit(void)
     {
         REG_BLDALPHA = BLEND_ALPHA(8, 12);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-        sySetEvent(scProxSmokeFromChimneys, EVENT_PASS_TICK);
+        slSetEvent(scProxSmokeFromChimneys, EVENT_PASS_TICK);
         // The map's tile animations 0 and 1, which run in the storm, stop, and
         // its calm ones, 2 to 6, start.
         fdTilesetAnimationPause(0);
@@ -2005,7 +2005,7 @@ Sint32 scInit(void)
     {
         fdPaletteFadeSetTarget(PALETTE_TINT_MUTED, PALETTES_BG);
         fdPaletteFadeStartInterpolation(16);
-        sySynch(16);
+        slSynch(16);
     }
     return 0;
 }
@@ -2041,12 +2041,12 @@ void scProxInitTown(void)
                 ACTOR_CHILD_WHO_MISSES_RUNNING, 536, 424, CHASE_PLAYING_CHILD);
             scProxStartPlayingChase(
                 ACTOR_TRAINING_CHILD, 580, 420, CHASE_CHILD_WHO_MISSES_RUNNING);
-            sySynch(1);
+            slSynch(1);
             fdActorSetScript(ACTOR_PLAYING_CHILD, ProxFirstChildRuns);
             fdActorSetScript(ACTOR_CHILD_WHO_MISSES_RUNNING,
                              ProxSecondChildRuns);
             fdActorSetScript(ACTOR_TRAINING_CHILD, ProxThirdChildRuns);
-            sySynch(1);
+            slSynch(1);
         }
     }
     scFieldActorSetSpritePriority(ACTOR_TOWN_CRATE, 1);
@@ -2080,7 +2080,7 @@ void scProxInitNorth(void)
         {
             actor         = fdActorGet(ACTOR_PUELLE);
             actor->facing = FACING_NORTH_NORTHWEST;
-            sySynch(1);
+            slSynch(1);
         }
     }
     // The snow pile lies at the cliff's foot, where Mold ran into it
@@ -2123,7 +2123,7 @@ void scProxMatchHousesPriority(void)
 void scProxInitHouses(void)
 {
     fdEffectStartBlankOverlay(0);
-    sySetTickEvent(scProxMatchHousesPriority, EVENT_PASS_TICK);
+    slSetTickEvent(scProxMatchHousesPriority, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == PROX_HOUSES_FROM_MARS_LIGHTHOUSE_AERIE)
     {
         if (!fdScriptGetFlag(FLAG_THANKED_FOR_BEACON))
@@ -2159,7 +2159,7 @@ void scProxInitCaveHomes(void)
             scProxComeDownStairs(1);
     }
     fdEffectStartBlankOverlay(0);
-    sySetTickEvent(scProxMatchCaveHomesPriority, EVENT_PASS_TICK);
+    slSetTickEvent(scProxMatchCaveHomesPriority, EVENT_PASS_TICK);
 }
 
 // After the thanks in the big north-west house, Felix walks south through the
@@ -2197,7 +2197,7 @@ void scProxSayFarewell(void)
         fdActorPlaceOnActor(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
         fdActorPlaceOnActor(ACTOR_SOUTH_GATE_KRADEN,
                             MainRoutineStateWork.leaderActorId);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpeed(ACTOR_ISAAC, 0.8);
         fdActorSetSpeed(ACTOR_SOUTH_GATE_KRADEN, 0.8);
         fdActorSetScript(ACTOR_ISAAC, ProxIsaacStepsForward);
@@ -2741,17 +2741,17 @@ void scProxSayFarewell(void)
         scFieldScriptWait(40);
         fdPaletteFadeApplyTarget(PALETTE_TINT_DIM_GRAY, PALETTES_ALL);
         fdPaletteFadeInterpolate(120);
-        sySynch(120);
+        slSynch(120);
         // A pause the player can cut short by holding a key.
         for (i = 0; i < 120; i++)
         {
-            sySynch(1);
+            slSynch(1);
             if (PerWork.data != 0)
                 break;
         }
         fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
         fdPaletteFadeInterpolate(16);
-        sySynch(16);
+        slSynch(16);
         fdScriptSetFlag(FLAG_SAID_FAREWELL);
         scFieldScriptSetExitRequest(PROX_SOUTH_GATE_TO_STAFF_CREDIT);
     }
@@ -2794,15 +2794,15 @@ void        scProxInitRockSprite(EFFECT_SPR *sprite,
 // as Magma Rock does.
 UNUSED void scProxStartFallingRocks(void)
 {
-    ROCK_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
+    ROCK_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
     Sint32      entry;
     Sint32      tile;
     Sint32      i;
     ROCK       *rock;
     EFFECT_SPR *sprite;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
-    entry           = syVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
+    entry           = slVRAMCacheFindFreeEntry();
     tile            = mnVRAMLoad(entry, sizeof(state->tiles), state);
     state->tileBase = tile;
     state->resource = entry;

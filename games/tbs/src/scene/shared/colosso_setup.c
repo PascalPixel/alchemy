@@ -21,9 +21,9 @@ void scColossoStartRaceGauge(Sint32 playerActorId,
     void               *graphics;
     Sint32              vramSlot;
 
-    state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE,
+    state    = slHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE,
                                     sizeof(COLOSSO_RACE_STATE));
-    graphics = syHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
+    graphics = slHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
 
     state->gauge.playerActorId      = playerActorId;
     state->gauge.opponentActorId    = opponentActorId;
@@ -46,14 +46,14 @@ void scColossoStartRaceGauge(Sint32 playerActorId,
     state->gauge.hold  = 0;
 
     scFieldDecompressTaggedLZ(ColossoGaugeGraphics, graphics);
-    vramSlot               = syVRAMCacheFindFreeEntry();
+    vramSlot               = slVRAMCacheFindFreeEntry();
     state->gauge.vramBlock = vramSlot;
-    syVRAMCacheLoad(
+    slVRAMCacheLoad(
         (Sint16)vramSlot, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, graphics);
 
-    sySetTickEvent(scColossoDrawGauge, EVENT_PASS_TICK - 10);
+    slSetTickEvent(scColossoDrawGauge, EVENT_PASS_TICK - 10);
 
-    syHeapRelease(graphics);
+    slHeapRelease(graphics);
 }
 
 // Decodes the opponent's recorded path (resource) after the gauge's state and,
@@ -64,7 +64,7 @@ void scColossoStartOpponent(Sint32 resource)
     COLOSSO_RACE_STATE *state    = (COLOSSO_RACE_STATE *)ColossoState;
     PATH_RECORDER      *recorder = (PATH_RECORDER *)SceneLocalState;
 
-    scFieldDecompressTaggedLZ(syResourceGetTableEntry(resource), state->path);
+    scFieldDecompressTaggedLZ(slResourceGetTableEntry(resource), state->path);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         recorder->mode      = PATH_RECORDER_PLAY;
@@ -73,5 +73,5 @@ void scColossoStartOpponent(Sint32 resource)
         recorder->still     = 0;
         recorder->pathIndex = 0;
     }
-    sySetTickEvent(scColossoUpdatePathOpponent, EVENT_PASS_TICK + 5);
+    slSetTickEvent(scColossoUpdatePathOpponent, EVENT_PASS_TICK + 5);
 }

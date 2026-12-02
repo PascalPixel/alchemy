@@ -104,7 +104,7 @@ Sint32 btAIChooseRandomTarget(Sint32 requireLivingUnit)
 
     if (count == 0)
         return 0;
-    return places[syRandom16Below(count)];
+    return places[slRandom16Below(count)];
 }
 
 // BUG: Restore cures stun and never confusion or charm, as its description says
@@ -456,13 +456,13 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         {
             case 1: selected = 0; break;
             case 2:
-                roll     = syRandom16Below(6 + 5);
+                roll     = slRandom16Below(6 + 5);
                 selected = 0;
                 if (roll >= 6)
                     selected = 1;
                 break;
             case 3:
-                selected = syRandom16Below(6 + 5 + 4);
+                selected = slRandom16Below(6 + 5 + 4);
                 if (selected < 6)
                     selected = 0;
                 else if (selected < 6 + 5)
@@ -471,7 +471,7 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
                     selected = 2;
                 break;
             case 4:
-                selected = syRandom16Below(6 + 5 + 4 + 3);
+                selected = slRandom16Below(6 + 5 + 4 + 3);
                 if (selected < 6)
                     selected = 0;
                 else if (selected < 6 + 5)
@@ -486,5 +486,5 @@ Sint32 btAIChooseTarget(Sint32 userId, ABILITY_DEFINITION *action)
         if (selected >= 0)
             return targetPlaces[selected];
     }
-    return targetPlaces[syRandom16Below(targetCount)];
+    return targetPlaces[slRandom16Below(targetCount)];
 }

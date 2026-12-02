@@ -72,7 +72,7 @@ Sint32 fdGetCollisionAheadOfLeader(void)
     pos.vector.x = leader->x.fixed;
     pos.vector.y = leader->y.fixed;
     pos.vector.z = leader->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), leader->facing, pos.coordinates);
+    slVectorAddPolarOffset(toFIXED(16), leader->facing, pos.coordinates);
 
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
@@ -148,7 +148,7 @@ void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ)
             && fixedZ >= toFIXED(minZ) && fixedZ < toFIXED(maxZ))
         {
             state->exit = exitValue;
-            sySoundPlayStub(SE_MAP_EXIT);
+            slSoundPlayStub(SE_MAP_EXIT);
             fdLeaderStopMoving();
             return;
         }
@@ -257,7 +257,7 @@ void fdUpdateWalking(Sint32 layer, FIXED x, FIXED y, FIXED z)
         // whose encounter zone is 0; fullEncounterRate holds that zone, 1 on
         // the World Map), the party regains PP, Djinn recover, and poison
         // hurts.
-        stepDistance = syMulFX(state->walkingDistanceScale, leader->speedLimit);
+        stepDistance = slMulFX(state->walkingDistanceScale, leader->speedLimit);
         if (!fullEncounterRate)
             stepDistance /= 2;
         accumulatedDistance    = state->walkingDistance + stepDistance;
@@ -268,7 +268,7 @@ void fdUpdateWalking(Sint32 layer, FIXED x, FIXED y, FIXED z)
             state->walkingDistance = accumulatedDistance & (toFIXED(1) - 1);
             fdPartyAddPp(amount, 0);
             if (btDjinnRecoveryCountDownStub())
-                sySoundPlayStub(SE_DJINNI_SET);
+                slSoundPlayStub(SE_DJINNI_SET);
             fdPartyClearUnusableShortcuts();
             partyHurt = fdPartyApplyPoisonDamage();
         }
@@ -387,13 +387,13 @@ void fdPartyAddHp(Sint32 amount, Sint32 percent)
         fdPaletteFadeSetSource(RGB(31, 15, 0), PALETTES_ALL);
         fdPaletteFadeStartInterpolation(4);
         if (amount < -HEAVY_DAMAGE)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
         else
-            sySoundPlayStub(SE_IMPACT);
+            slSoundPlayStub(SE_IMPACT);
     }
     else
     {
-        sySoundPlayStub(SE_RECOVERY);
+        slSoundPlayStub(SE_RECOVERY);
     }
 
     partyCount = gmPartyCountMembersStub();
@@ -465,7 +465,7 @@ Sint32 fdPartyApplyPoisonDamage(void)
     {
         fdPaletteFadeSetSource(RGB(31, 15, 0), PALETTES_ALL);
         fdPaletteFadeStartInterpolation(4);
-        sySoundPlayStub(SE_IMPACT);
+        slSoundPlayStub(SE_IMPACT);
     }
 
     return worstPoison;
@@ -478,10 +478,10 @@ void fdWorldMapFreeze(void)
     FIELD_STATE             *fieldState;
     SCREEN_TRANSITION_STATE *state;
 
-    fieldState = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*fieldState));
+    fieldState = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*fieldState));
     if (fieldState->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION,
+        state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION,
                                         sizeof(SCREEN_TRANSITION_STATE));
         if ((state != NULL) && (state->step != 0))
         {
@@ -501,7 +501,7 @@ void fdWorldMapUnfreeze(void)
 {
     FIELD_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         fdWorldMapLoadAreaGraphicsStub();

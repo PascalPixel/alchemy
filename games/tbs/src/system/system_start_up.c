@@ -4,7 +4,7 @@
 // wait states, clears IWRAM, installs the interrupt handlers and the resident
 // IWRAM code, loads the window graphics and the sound driver, then enters
 // gmMainRoutineRun and never returns.
-void syInit(void)
+void slInit(void)
 {
     DMA0_STOP();
     IO_WRITE16(WAITCNT_GAME, &REG_WAITCNT);
@@ -12,8 +12,8 @@ void syInit(void)
     // install the resident IWRAM code before any service can use its state
     // blocks
     DMA_FILL32(0, (void *)IWRAM_START, 30 * 1024);
-    syHeapInit();
-    syInstallIWRAMAndIRQs();
+    slHeapInit();
+    slInstallIWRAMAndIRQs();
     // UB: count and its padding are cleared as one word.
 #if FIX_TYPE_PUNNING
     IoWriteQueueWork.count = 0;
@@ -24,34 +24,34 @@ void syInit(void)
     DebugTextEnabled      = 0;
     DebugMode             = 0;
     CpuLoadDisplayEnabled = 0;
-    syCopyBuildStamp();
-    syWindowLoadGraphics();
-    syPrintClear();
+    slCopyBuildStamp();
+    slWindowLoadGraphics();
+    slPrintClear();
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON;
-    syIntFunction(IRQ_VBLANK, 1, (void (*)(void))syVBlankHandler);
+    slIntFunction(IRQ_VBLANK, 1, (void (*)(void))slVBlankHandler);
 #if HALT_ON_CARTRIDGE_REMOVED
-    syIntFunction(IRQ_GAMEPAK, 1, syHalt);
+    slIntFunction(IRQ_GAMEPAK, 1, slHalt);
 #endif
     IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
     // Start audio and tick services only after the interrupt handlers are
     // ready.
-    sySoundInitStub();
-    syVRAMCacheReset();
-    syInitEvent();
+    slSoundInitStub();
+    slVRAMCacheReset();
+    slInitEvent();
     CartridgeResetMarker = 0;
     OamCopyEnabled       = 1;
     SleepDisabled        = 0;
-    sySynch(10);
+    slSynch(10);
     gmMainRoutineRunStub(GAME_START_TITLE);
 }
 
 // Unused: waits out ticks forever; the tick loop still runs the events.
-UNUSED void syIdleForever(void)
+UNUSED void slIdleForever(void)
 {
     for (;;)
     {
         (void)PerPush;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -59,7 +59,7 @@ UNUSED void syIdleForever(void)
 
 // Returns the language of this cartridge from the header's game code letter, an
 // CARTRIDGE_LANGUAGE. Only the Spanish and Italian editions have it.
-Sint32 syGetLanguage(void)
+Sint32 slGetLanguage(void)
 {
     Sint32 language;
 
@@ -77,28 +77,28 @@ Sint32 syGetLanguage(void)
 
 // Unused: five empty exports of the system library's stub table, which nothing
 // calls.
-UNUSED void syDummyReservedNoOperationA(void)
+UNUSED void slDummyReservedNoOperationA(void)
 {
 }
 
-UNUSED void syDummyReservedNoOperationB(void)
+UNUSED void slDummyReservedNoOperationB(void)
 {
 }
 
-UNUSED void syDummyReservedNoOperationC(void)
+UNUSED void slDummyReservedNoOperationC(void)
 {
 }
 
-UNUSED void syDummyReservedNoOperationD(void)
+UNUSED void slDummyReservedNoOperationD(void)
 {
 }
 
-UNUSED void syDummyReservedNoOperationE(void)
+UNUSED void slDummyReservedNoOperationE(void)
 {
 }
 
 // An exported stub that ignores its arguments and reports 0.
-Sint32 syDummyReturnZero(Sint32 resourceId, const Uint8 *table)
+Sint32 slDummyReturnZero(Sint32 resourceId, const Uint8 *table)
 {
     return 0;
 }
@@ -113,25 +113,25 @@ typedef struct BUILD_STAMP_COPY
 
 // Copies the build stamp resource (twelve digits) into BuildStampWork in high
 // IWRAM and writes the zero word that ends it.
-void syCopyBuildStamp(void)
+void slCopyBuildStamp(void)
 {
     const void       *stamp;
     BUILD_STAMP_COPY *copy;
 
-    stamp = syResourceGetTableEntry((Uint32)RESOURCE_BUILD_STAMP);
+    stamp = slResourceGetTableEntry((Uint32)RESOURCE_BUILD_STAMP);
     copy  = (BUILD_STAMP_COPY *)BuildStampWork;
-    syDMAXCopy(stamp, copy, DMA_COPY_WORDS(3), REG_DMA3);
+    slDMAXCopy(stamp, copy, DMA_COPY_WORDS(3), REG_DMA3);
     copy->terminator = 0;
 }
 
 // An exported stub that does nothing with its argument. The Title, Lucky Dice
 // and Lucky Wheels (fdLuckyWheelsRun) call it with a stub call resource id.
-void syResourceReservedNoOperation(Sint32 unused)
+void slResourceReservedNoOperation(Sint32 unused)
 {
 }
 
 // Returns the ROM address of resource `index` from the resource directory.
-void *syResourceGetTableEntry(Sint32 index)
+void *slResourceGetTableEntry(Sint32 index)
 {
     return ResourceDirectoryTable[index];
 }
@@ -149,9 +149,9 @@ void *syResourceGetTableEntry(Sint32 index)
 // branch offsets are stored from the start of the block. Each pair's offset is
 // reduced by the pair's own position in the block, which turns it into the
 // pc-relative offset the CPU expects; the pairs are rewritten in place.
-// `byteLength` is the code size. Nothing calls it: syOverlayLoad uses the ARM
+// `byteLength` is the code size. Nothing calls it: slOverlayLoad uses the ARM
 // function that does the same.
-UNUSED void syCodeResolveLongBranches(Uint16 *pair, Sint32 byteLength)
+UNUSED void slCodeResolveLongBranches(Uint16 *pair, Sint32 byteLength)
 {
     Sint32 entryCount = byteLength >> 1;
     Sint32 i          = 1;
@@ -222,22 +222,22 @@ UNUSED void syCodeResolveLongBranches(Uint16 *pair, Sint32 byteLength)
 
 // Decodes the compressed code resource `index` to `dest` and resolves its long
 // branches there, with a RAM copy of the ARM function that does what
-// syCodeResolveLongBranches does; the copy is allocated and freed again.
-void syOverlayLoad(Uint32 index, void *dest)
+// slCodeResolveLongBranches does; the copy is allocated and freed again.
+void slOverlayLoad(Uint32 index, void *dest)
 {
     void   (*patchBranches)(void *, Sint32);
     Sint32 codeSize;
 
-    codeSize = syDecompressTaggedLZ(syResourceGetTableEntry(index), dest);
+    codeSize = slDecompressTaggedLZ(slResourceGetTableEntry(index), dest);
     RAM_CODE_LOAD(patchBranches,
-                  syResourcePatchThumbBranch,
-                  syResourcePatchThumbBranchCodeSize);
+                  slResourcePatchThumbBranch,
+                  slResourcePatchThumbBranchCodeSize);
     patchBranches(dest, codeSize);
-    syHeapRelease(patchBranches);
+    slHeapRelease(patchBranches);
 }
 
 // The handler of every interrupt nobody has claimed.
-void syIRQIgnore(void)
+void slIRQIgnore(void)
 {
 }
 
@@ -245,20 +245,20 @@ void syIRQIgnore(void)
 // (IrqVector) at its dispatcher, installs the default handler table and enables
 // the VBlank and keypad interrupts (and, in the German, French, Spanish and
 // Italian editions, the cartridge-removed interrupt, which halts the game).
-void syInstallIWRAMAndIRQs(void)
+void slInstallIWRAMAndIRQs(void)
 {
     Uint8 *iwram;
 
     // Keep interrupts masked while replacing both the dispatcher and its table.
     IO_WRITE16(0, &REG_IME);
-    iwram = syIWRAMIRQMain;
+    iwram = slIWRAMIRQMain;
     // 5,120 bytes of resident code and data.
-    syDMAXCopy(IwramResidentRom, iwram, DMA_COPY_WORDS(5120 / 4), REG_DMA3);
+    slDMAXCopy(IwramResidentRom, iwram, DMA_COPY_WORDS(5120 / 4), REG_DMA3);
     IrqVector = iwram;
-    syDMAXCopy(
+    slDMAXCopy(
         DefaultIrqHandlers, IrqHandlers, DMA_COPY_WORDS(IRQ_COUNT), REG_DMA3);
     IO_WRITE16(0, &REG_DISPSTAT);
-    // Disarmed until syInit arms the soft-reset keys
+    // Disarmed until slInit arms the soft-reset keys
     IO_WRITE16(KEYCNT_DISARMED, &REG_KEYCNT);
 #if HALT_ON_CARTRIDGE_REMOVED
     IO_WRITE16(INTR_FLAG_VBLANK | INTR_FLAG_KEYPAD | INTR_FLAG_GAMEPAK,

@@ -8,7 +8,7 @@
 
 // Finds the first run of free blocks that holds `size` bytes and gives it to
 // entry `id`, writing `id` into VramCacheBlockOwners for each block.
-Sint32 syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
+Sint32 slVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
 {
     Uint32 blocks;
     Sint32 ret;
@@ -56,7 +56,7 @@ Sint32 syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
 }
 
 // Unused: returns the length, in blocks, of the longest run of free blocks.
-Sint32 syVRAMCacheGetLongestFreeRun(void)
+Sint32 slVRAMCacheGetLongestFreeRun(void)
 {
     Sint32 run        = 0;
     Sint32 longestRun = 0;
@@ -80,7 +80,7 @@ Sint32 syVRAMCacheGetLongestFreeRun(void)
 
 // Frees every block entry `id` owns in VramCacheBlockOwners. Returns -1 when it
 // freed any (or `id` is out of range) and 0 when the entry owned none.
-Sint32 syVRAMCacheFreeBlocks(Sint32 id)
+Sint32 slVRAMCacheFreeBlocks(Sint32 id)
 {
     Sint32 freed = 0;
     Uint8 *owner;
@@ -104,7 +104,7 @@ Sint32 syVRAMCacheFreeBlocks(Sint32 id)
 
 // Frees cache entry `id`: its blocks go back and the entry is marked free
 // (offset VRAM_CACHE_OFFSET_FREE).
-Sint32 syVRAMCacheFreeEntry(Uint32 id)
+Sint32 slVRAMCacheFreeEntry(Uint32 id)
 {
     VRAM_CACHE_ENTRY *entry = &VramCacheEntries[id];
 
@@ -112,7 +112,7 @@ Sint32 syVRAMCacheFreeEntry(Uint32 id)
         return -1;
     if (entry->offset != VRAM_CACHE_OFFSET_FREE)
     {
-        syVRAMCacheFreeBlocks(id);
+        slVRAMCacheFreeBlocks(id);
         entry->offset |= VRAM_CACHE_OFFSET_FREE;
         entry->size    = 0;
     }
@@ -120,8 +120,8 @@ Sint32 syVRAMCacheFreeEntry(Uint32 id)
 }
 
 // Gives back entry `id`'s blocks but keeps the entry taken, with size 1, so a
-// later syVRAMCacheLoad can refill it.
-Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
+// later slVRAMCacheLoad can refill it.
+Sint32 slVRAMCacheReleaseVRAM(Uint32 id)
 {
     VRAM_CACHE_ENTRY *entry = &VramCacheEntries[id];
 
@@ -129,7 +129,7 @@ Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
         return -1;
     if (entry->size > VRAM_CACHE_SIZE_NO_BLOCKS)
     {
-        syVRAMCacheFreeBlocks(id);
+        slVRAMCacheFreeBlocks(id);
         entry->size = 1;
     }
     return 0;
@@ -139,7 +139,7 @@ Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
 // clears them for VRAM_CACHE_CLEAR, or leaves them for a null `src`. An entry
 // that already holds VRAM of the same size keeps it. Returns the first sprite
 // tile number of its VRAM, or 0 when it cannot.
-Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
+Sint32 slVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
 {
     VRAM_CACHE_ENTRY *entry;
     Sint32            offset;
@@ -155,8 +155,8 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
     {
         if (entry->size != size)
         {
-            syVRAMCacheFreeEntry(id);
-            offset = syVRAMCacheAllocateBlocks(id, size);
+            slVRAMCacheFreeEntry(id);
+            offset = slVRAMCacheAllocateBlocks(id, size);
         }
         else
         {
@@ -165,7 +165,7 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
     }
     else
     {
-        offset = syVRAMCacheAllocateBlocks(id, size);
+        offset = slVRAMCacheAllocateBlocks(id, size);
     }
 
     if (offset != -1)
@@ -178,11 +178,11 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
         {
             if (src == VRAM_CACHE_CLEAR)
             {
-                syWordsClear(dest, size);
+                slWordsClear(dest, size);
             }
             else
             {
-                syDMAXCopy(src, dest, DMA_COPY_WORDS(size >> 2), REG_DMA3);
+                slDMAXCopy(src, dest, DMA_COPY_WORDS(size >> 2), REG_DMA3);
             }
         }
         return (Uint32)offset / TILE_SIZE_4BPP;
@@ -191,7 +191,7 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
 }
 
 // Frees every block and every cache entry.
-void syVRAMCacheReset(void)
+void slVRAMCacheReset(void)
 {
     Uint32 limit = VRAM_BLOCK_COUNT - 1;
     Uint8 *p     = VramCacheBlockOwners;
@@ -216,7 +216,7 @@ void syVRAMCacheReset(void)
 
 // Returns the number of the first free cache entry, or VRAM_CACHE_ENTRY_COUNT
 // when all are taken.
-Sint32 syVRAMCacheFindFreeEntry(void)
+Sint32 slVRAMCacheFindFreeEntry(void)
 {
     Sint32            ret = VRAM_CACHE_ENTRY_COUNT;
     Sint32            id;
@@ -235,18 +235,18 @@ Sint32 syVRAMCacheFindFreeEntry(void)
 
 // Takes a free cache entry, gives it `size` bytes of sprite VRAM and returns
 // its number.
-Sint32 syVRAMCacheAllocateEntry(Sint32 size)
+Sint32 slVRAMCacheAllocateEntry(Sint32 size)
 {
     Sint32 id;
 
-    id = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(id, size, 0);
+    id = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(id, size, 0);
     return id;
 }
 
 // Copies `src` again into entry `id`'s VRAM, keeping its size. Returns the
 // first sprite tile number.
-Sint32 syVRAMCacheReload(Sint32 id, Sint32 src)
+Sint32 slVRAMCacheReload(Sint32 id, Sint32 src)
 {
-    return syVRAMCacheLoad(id, VramCacheEntries[id].size, (const void *)src);
+    return slVRAMCacheLoad(id, VramCacheEntries[id].size, (const void *)src);
 }

@@ -115,7 +115,7 @@ void          scWorldMapUpdatePlacedActors(void)
             if (flag == -1)
                 shown = 1;
             else if (flag & CONDITION_FLAG_SET)
-                shown = syGameFlagGet(flag);
+                shown = slGameFlagGet(flag);
             else
                 shown = fdFlagIsClear(flag);
             if (shown)
@@ -124,7 +124,7 @@ void          scWorldMapUpdatePlacedActors(void)
                 {
                     SPR *sprite;
 
-                    actor = syImportActorCreate(placement->sprite, px, 0, pz);
+                    actor = slImportActorCreate(placement->sprite, px, 0, pz);
                     if (actor == NULL)
                         continue;
                     fdActorStartScript(actor, WorldMapPlacedActorScript);
@@ -133,7 +133,7 @@ void          scWorldMapUpdatePlacedActors(void)
                     actor->facing         = placement->facing;
                     fdActorSelectAnimation(actor, 1);
                     sprite        = actor->sprite;
-                    sprite->scale = syMulFX(sprite->scale, toFIXED(3) / 4);
+                    sprite->scale = slMulFX(sprite->scale, toFIXED(3) / 4);
                     *slot         = actor;
                 }
                 if (MainRoutineStateWork.ownerOverride == 0)
@@ -144,7 +144,7 @@ void          scWorldMapUpdatePlacedActors(void)
                     if (dx + ABS(actor->z.fixed - leader->z.fixed)
                         < leaderReach + actor->radius * scale)
                     {
-                        if (syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS) == 0)
+                        if (slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS) == 0)
                         {
                             if (MainRoutineStateWork.movementMode
                                 == LEADER_MOVEMENT_WORLD_SAND)
@@ -182,9 +182,9 @@ UNUSED void scWorldMapQueueBlend(void)
 // Clears the places' actors and starts scWorldMapUpdatePlacedActors.
 void scWorldMapStartPlacedActors(void)
 {
-    syWordsClear(WorldMapPlacedActors,
+    slWordsClear(WorldMapPlacedActors,
                  MAP_SCREEN_PLACE_COUNT * sizeof(ACTOR *));
-    sySetTickEvent(scWorldMapUpdatePlacedActors, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapUpdatePlacedActors, EVENT_PASS_TICK);
 }
 
 // Unused: the metatile index of a point in 16.16 pixels.
@@ -208,7 +208,7 @@ Bool scWorldMapRiseFromAnchor(ACTOR *actor)
 
     if (step >= SPARK_RISE_TICKS)
         return FALSE;
-    scale           = syMulFX(sySin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)),
+    scale           = slMulFX(slSin(step * (DEGtoANG(180) / SPARK_RISE_TICKS)),
                     toFIXED(5) / 4);
     actor->scaleX   = scale;
     actor->scaleY   = scale;
@@ -229,7 +229,7 @@ void          scWorldMapSpawnSparkPair(ACTOR *actor)
     FIELD_SPR *sprite;
 
     // DEAD: a scale multiplied and dropped; the ROM keeps the call.
-    syMathMulFX(actor->scaleX, toFIXED(3) / 2);
+    slMathMulFX(actor->scaleX, toFIXED(3) / 2);
     spark = scFieldActorCreate(
         SPRITE_GOLDEN_RINGS, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     if (spark != NULL)
@@ -275,11 +275,11 @@ void scWorldMapSpawnParticle(ACTOR *actor)
     FIELD_SPR *sprite;
 
     // DEAD: a scale multiplied and dropped; the ROM keeps the call.
-    syMulFX(actor->scaleX, toFIXED(3) / 2);
+    slMulFX(actor->scaleX, toFIXED(3) / 2);
     SET_VECTOR(
         pos, actor->x.fixed, actor->y.fixed + toFIXED(2), actor->z.fixed);
-    spread = syRandom();
-    scFieldVectorAddPolarOffsetFX(spread * 20, syRandom(), pos);
+    spread = slRandom();
+    scFieldVectorAddPolarOffsetFX(spread * 20, slRandom(), pos);
     particle = (scFieldActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]));
     if (particle != NULL)
     {

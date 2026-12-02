@@ -91,7 +91,7 @@ static inline void btDMAStop(volatile Uint16 *channel)
 
 // Starts a tick's 3D projection from the battle camera.
 #define EFFECT_VIEW_FROM_CAMERA(camera)                                        \
-    (syInitMatrix(), syLookAtLoad((camera)->eye, (camera)->focus))
+    (slInitMatrix(), slLookAtLoad((camera)->eye, (camera)->focus))
 
 // Strikes target `i`: it flashes white in its damage pose and is knocked back
 // by `motion`.
@@ -170,10 +170,10 @@ static inline void btDMAStop(volatile Uint16 *channel)
 // Sets the transfer, then starts copying the canvas to VRAM once a tick.
 #define EFFECT_START_TRANSFER(state, mode, value)                              \
     (EFFECT_SET_TRANSFER(state, mode, value),                                  \
-     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK))
+     slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK))
 
 // Presents the canvas and waits for the next tick.
-#define EFFECT_PRESENT_CANVAS(state) ((state)->transferPending = 1, sySynch(1))
+#define EFFECT_PRESENT_CANVAS(state) ((state)->transferPending = 1, slSynch(1))
 
 // The usual end of an effect's tick: counts down the targets' flash timers,
 // then presents the canvas.
@@ -182,20 +182,20 @@ static inline void btDMAStop(volatile Uint16 *channel)
 
 // Frees the two blitters, the alternate first.
 #define EFFECT_RELEASE_BLITTERS()                                              \
-    (syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED),                             \
-     syHeapSlotRelease(HEAP_SLOT_RAM_CODE))
+    (slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED),                             \
+     slHeapSlotRelease(HEAP_SLOT_RAM_CODE))
 
 // The usual end of a canvas effect: the transfer, the blitters, then the canvas
 // layer.
 #define EFFECT_FINISH_CANVAS()                                                 \
-    (syCloseEvent(btEffectTransferCanvas),                                     \
+    (slCloseEvent(btEffectTransferCanvas),                                     \
      EFFECT_RELEASE_BLITTERS(),                                                \
      btEffectEndCanvasLayer())
 
 // The same for an effect that drew through one blitter.
 #define EFFECT_FINISH_CANVAS_ONE_BLITTER()                                     \
-    (syCloseEvent(btEffectTransferCanvas),                                     \
-     syHeapSlotRelease(HEAP_SLOT_RAM_CODE),                                    \
+    (slCloseEvent(btEffectTransferCanvas),                                     \
+     slHeapSlotRelease(HEAP_SLOT_RAM_CODE),                                    \
      btEffectEndCanvasLayer())
 
 // The bytes of a sprite sheet picture, one byte a pixel, from its name's _WIDTH

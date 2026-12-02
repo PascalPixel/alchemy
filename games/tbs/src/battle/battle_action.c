@@ -512,7 +512,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION *request, BATTLE_ACTION_RUN *plan)
                     btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
                     btPlaybackPush(PLAYBACK_MESSAGE, MsgDjinnSet);
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, request->unitId);
-                    sySoundPlayStub(SE_POWER_UP);
+                    slSoundPlayStub(SE_POWER_UP);
                     fdActorSelectAnimationStub(
                         btObjectGet(request->unitId)->actor, POSE_CAST);
                     fdActorSetAnimationSpeedStub(
@@ -529,9 +529,9 @@ Sint32 btActionRunBuild(BATTLE_ACTION *request, BATTLE_ACTION_RUN *plan)
                 mnMessageArgumentPushStub(request->unitId,
                                           MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
                 mnBattleMessageShowAndWaitStub(MsgDjinnInRecovery);
-                sySynch(60);
+                slSynch(60);
                 return ACTION_REPORTED;
             }
             // Unleash the set Djinni; it goes on standby.

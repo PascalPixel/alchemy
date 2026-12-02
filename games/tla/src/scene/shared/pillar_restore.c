@@ -24,16 +24,16 @@ UNUSED void scMagmaRockInsideRestorePillars(Uint16 *list)
                         MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_WHOLE_PILLAR_SPRITE,
                         MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     scPillarTakeOutOfPlay(ACTOR_PILLAR_STAND_IN);
     scPillarTakeOutOfPlay(ACTOR_CRACKED_PILLAR_SPRITE);
     scPillarTakeOutOfPlay(ACTOR_WHOLE_PILLAR_SPRITE);
     fdActorSetAnimation(ACTOR_CRACKED_PILLAR_SPRITE, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PILLAR_STAND_IN, 0, 0);
     fdActorSetPos(ACTOR_CRACKED_PILLAR_SPRITE, 0, 0);
     fdActorSetPos(ACTOR_WHOLE_PILLAR_SPRITE, 0, 0);
-    sySynch(1);
+    slSynch(1);
     while (*list != ACTOR_LIST_END)
     {
         id        = list[0];
@@ -70,5 +70,5 @@ UNUSED void scMagmaRockInsideRestorePillars(Uint16 *list)
         }
         list += 2;
     }
-    sySynch(10);
+    slSynch(10);
 }

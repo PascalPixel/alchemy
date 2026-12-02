@@ -31,7 +31,7 @@ void fdEffectUpdateMoveHand(ACTOR *hand)
 
         if (dx != 0 || dz != 0)
         {
-            turn = (Sint16)(syAtan(dz, dx) - hand->facing);
+            turn = (Sint16)(slAtan(dz, dx) - hand->facing);
             if (turn > FACING_STEP)
                 turn = FACING_STEP;
             if (turn < -FACING_STEP)
@@ -45,11 +45,11 @@ void fdEffectUpdateMoveHand(ACTOR *hand)
     // The particle starts 8 to 24 pixels lower and up to 48 pixels away in a
     // random direction.
     pos.x    = hand->x.fixed;
-    pos.y    = hand->y.fixed - (syRandom() << 4) - toFIXED(8);
+    pos.y    = hand->y.fixed - (slRandom() << 4) - toFIXED(8);
     pos.z    = hand->z.fixed;
-    radius   = syRandom() * 3;
+    radius   = slRandom() * 3;
     radius <<= 4;
-    syVectorAddPolarOffset(radius, syRandom(), (FIXED *)&pos);
+    slVectorAddPolarOffset(radius, slRandom(), (FIXED *)&pos);
 
     sparkle = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);
     fdEffectInitFallingFragment(sparkle);
@@ -99,7 +99,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
     pusher->watchedActor = (union ACTOR_OR_EFFECT *)target;
     SET_POSITION(
         &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
-    syVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
+    slVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
     fdActorSetMoveTargetStub(pusher, pos.x, pos.y, pos.z);
     fdEffectGrowHandAndWait(pusher);
     // The hand floats at up to 4 pixels a tick.
@@ -113,7 +113,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
     target->layer         = MAPGRID_LAYER_OVERHEAD;
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         keys = PerPush & (KEY_A | KEY_B | KEYS_SHOULDERS);
         if (keys != 0)
             break;
@@ -125,7 +125,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
             pos.x = target->x.fixed;
             pos.y = target->y.fixed + toFIXED(16);
             pos.z = target->z.fixed;
-            syVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
+            slVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
             fdActorSetMoveTargetStub(pusher, pos.x, pos.y, pos.z);
             fdActorSelectAnimationStub(pusher, MOVE_HAND_ANIMATION_OPEN);
             SET_VELOCITY(pusher, 0, 0, 0);
@@ -137,18 +137,18 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
         pos.x = target->x.fixed;
         pos.y = target->y.fixed + toFIXED(16);
         pos.z = target->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
-        syVectorAddPolarOffset(toFIXED(2), direction, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(16), angle, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(2), direction, (FIXED *)&pos);
         fdActorSetMoveTargetStub(pusher, pos.x, pos.y, pos.z);
         fdActorWaitForMoveStub(pusher);
         pos.x = target->x.fixed;
         pos.y = target->y.fixed;
         pos.z = target->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), direction, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(16), direction, (FIXED *)&pos);
         beyond.x = target->x.fixed;
         beyond.y = target->y.fixed;
         beyond.z = target->z.fixed;
-        syVectorAddPolarOffset(toFIXED(32), direction, (FIXED *)&beyond);
+        slVectorAddPolarOffset(toFIXED(32), direction, (FIXED *)&beyond);
         // A wall or higher ground stops the push; level ground or a drop does
         // not.
         if (fdMapGridCheckCollisionStub(target, (FIELD_POS *)&pos)
@@ -156,7 +156,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
         {
             fdActorSelectAnimationStub(pusher, MOVE_HAND_ANIMATION_FLEX);
             if ((TickCount & 15) == 0)
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             continue;
         }
         hit = fdActorScriptFindOverlappingActorStub(target, (Sint32 *)&pos);
@@ -166,7 +166,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
             {
                 fdActorSelectAnimationStub(pusher, MOVE_HAND_ANIMATION_FLEX);
                 if ((TickCount & 15) == 0)
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                 continue;
             }
 
@@ -181,7 +181,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
             {
                 fdActorSelectAnimationStub(pusher, MOVE_HAND_ANIMATION_FLEX);
                 if ((TickCount & 15) == 0)
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                 continue;
             }
             if (metatileX == (beyond.x & FIELD_METATILE_MASK)
@@ -195,7 +195,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
                     fdActorSelectAnimationStub(pusher,
                                                MOVE_HAND_ANIMATION_FLEX);
                     if ((TickCount & 15) == 0)
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                     continue;
                 }
                 moved = 1;
@@ -205,14 +205,14 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
         // Push: the hand's animation comes from the turn between angle and the
         // push (in quarter turns): 2 pushing away from its side, 3 drawing
         // toward it, 1 sideways.
-        sySoundPlayStub(SE_NOTE_HIGH);
+        slSoundPlayStub(SE_NOTE_HIGH);
         x = pos.x;
         z = pos.z;
         fdActorSelectAnimationStub(
             pusher,
             FieldEffectQuadrantModes[(Uint16)(angle - direction)
                                      / (TRIG_TURN / 4)]);
-        sySynch(15);
+        slSynch(15);
         target->paused       = 0;
         target->speedLimit   = toFIXED(1) / 5;
         target->acceleration = toFIXED(1) / 5;
@@ -220,7 +220,7 @@ void fdPsynergySteerPushedTarget(Sint32 targetId)
         pusher->motionFlags  = 0;
         pusher->speedLimit   = toFIXED(1) / 5;
         pusher->acceleration = toFIXED(1) / 5;
-        syVectorAddPolarOffset(toFIXED(16), direction, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(16), direction, (FIXED *)&pos);
         fdActorSetMoveTargetStub(pusher, pos.x, pos.y + toFIXED(16), pos.z);
         if (moved == 1)
         {
@@ -266,8 +266,8 @@ next_state:
 
         pos.x = effect->originX;
         pos.z = effect->originZ;
-        angle = syRandom();
-        syVectorAddPolarOffset(toFIXED(30), (Uint16)angle, (FIXED *)&pos);
+        angle = slRandom();
+        slVectorAddPolarOffset(toFIXED(30), (Uint16)angle, (FIXED *)&pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->acceleration    = toFIXED(4);
@@ -325,7 +325,7 @@ void fdPsynergyMove(void)
         if (hand == 0)
             break;
         fdActorSelectAnimationStub(hand, MOVE_HAND_ANIMATION_FLEX);
-        sySynch(30);
+        slSynch(30);
     } while (0);
     fdPsynergyFadeFromCastColor();
     fdEffectBurstHand(hand);
@@ -372,20 +372,20 @@ ACTOR *fdEffectSpawnMoveHand(ACTOR *caster)
         if (sparkle != 0)
         {
             fdActorStartScriptStub(sparkle, FieldEffectFragmentScript);
-            speed                 = syRandom() + toFIXED(1);
+            speed                 = slRandom() + toFIXED(1);
             sparkle->acceleration = toFIXED(1);
             sparkle->speedLimit   = speed;
             sparkle->motionFlags  = ACTOR_FALLS;
             sparkle->gravity      = toFIXED(1) / 50;
-            spread                = syRandom();
-            sparkle->velocityY    = spread - syRandom();
-            radius                = syRandom() * 24 + toFIXED(8);
-            jitter                = syRandom();
+            spread                = slRandom();
+            sparkle->velocityY    = spread - slRandom();
+            radius                = slRandom() * 24 + toFIXED(8);
+            jitter                = slRandom();
             fdActorSetTargetPosFromMagnitudeAngle(
-                sparkle, radius, ((jitter - syRandom()) >> 3) + caster->facing);
+                sparkle, radius, ((jitter - slRandom()) >> 3) + caster->facing);
         }
     }
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     return hand;
 }
 
@@ -423,14 +423,14 @@ void fdEffectBurstHand(ACTOR *hand)
     FIXED  distance;
     Uint32 spread;
 
-    sySoundPlayStub(SE_CAST);
+    slSoundPlayStub(SE_CAST);
     for (i = 0; i < 31; i++)
     {
         hand->y.fixed += toFIXED(1);
         hand->facing  += DEGtoANG(45);
         hand->scaleX  += -toFIXED(1) / 32;
         hand->scaleY  += -toFIXED(1) / 32;
-        sySynch(1);
+        slSynch(1);
     }
     for (i = 0; i < 8; i++)
     {
@@ -439,17 +439,17 @@ void fdEffectBurstHand(ACTOR *hand)
         if (sparkle != 0)
         {
             fdActorStartScriptStub(sparkle, FieldEffectFragmentScript);
-            sparkle->speedLimit   = syRandom() + toFIXED(1);
+            sparkle->speedLimit   = slRandom() + toFIXED(1);
             sparkle->acceleration = toFIXED(1);
             sparkle->motionFlags  = ACTOR_FALLS;
             sparkle->gravity      = toFIXED(1) / 25;
-            spread                = syRandom();
-            sparkle->velocityY    = spread - syRandom();
-            distance              = syRandom() * 24 + toFIXED(8);
+            spread                = slRandom();
+            sparkle->velocityY    = spread - slRandom();
+            distance              = slRandom() * 24 + toFIXED(8);
             fdActorSetTargetPosFromMagnitudeAngle(
-                sparkle, distance, syRandom());
+                sparkle, distance, slRandom());
         }
     }
-    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
+    slSoundPlayStub(SE_PSYNERGY_SPARKLE);
     fdActorReleaseStub(hand);
 }

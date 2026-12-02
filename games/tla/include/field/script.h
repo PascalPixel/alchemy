@@ -6,7 +6,7 @@
 // (fdActorFaceDirectionById, fdScriptShowMessageAndWait, fdActorSetSpeedParams
 // and the rest), whose declarations it holds. An overlay's import stub takes
 // the name of the function it reaches, except the few the overlays share under
-// another (syImportActorCreate, syImportScriptSetExitRequest).
+// another (slImportActorCreate, slImportScriptSetExitRequest).
 // script_inline.h's inlines are written over them. A script reads
 // `fdActorFaceDirection(4, FACING_NORTH, 0); scFieldScriptWait(20);`.
 
@@ -38,10 +38,10 @@ typedef struct MAP_EDIT
 } MAP_EDIT;
 
 // Sets a game flag, called for no result: field/flag_call.h says why.
-void          syGameFlagSet(Sint32 flag);
+void          slGameFlagSet(Sint32 flag);
 // Creates an actor at (x, y, z), 16.16 pixels, or returns 0 when every slot is
 // taken (fdActorCreate, through the overlay's own import row).
-struct ACTOR *syImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
+struct ACTOR *slImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
 void          fdMapGridCopyMetatileTilesIndicesRect(Sint32 srcX,
                                                     Sint32 srcY,
                                                     Uint32 destX,
@@ -67,7 +67,7 @@ typedef enum RETURN_HOME_MODE
 
 // Sets the field's exit request (fdScriptSetExitRequest, through the overlay's
 // own import row).
-void   syImportScriptSetExitRequest(Sint32 exit);
+void   slImportScriptSetExitRequest(Sint32 exit);
 // The behavior of the metatile at (x, y) on a layer. The ROM's callers are
 // compiled against this form, which returns an Sint32 where the definition
 // returns a Uint8.
@@ -281,33 +281,33 @@ fdMapGridSetShakeFX(FIXED horizontal, FIXED vertical, FIXED decay)
                         SCRIPT_SHAKE_FIXED(vertical),                          \
                         SCRIPT_SHAKE_FIXED(decay))
 
-// syGameFlagGet, from a script: 1 when the flag is set.
+// slGameFlagGet, from a script: 1 when the flag is set.
 static inline Sint32 fdScriptGetFlag(Sint32 flag)
 {
-    return syGameFlagGet(flag);
+    return slGameFlagGet(flag);
 }
 
-// syGameFlagSet, from a script.
+// slGameFlagSet, from a script.
 static inline void fdScriptSetFlag(Sint32 flag)
 {
-    syGameFlagSet(flag);
+    slGameFlagSet(flag);
 }
 
-// syGameFlagClear, from a script.
+// slGameFlagClear, from a script.
 static inline void fdScriptClearFlag(Sint32 flag)
 {
-    syGameFlagClear(flag);
+    slGameFlagClear(flag);
 }
 
 // Plays a sound effect or music from a script: the SE command of
 // actor_script.h.
 static inline void fdScriptPlaySound(Sint32 sound)
 {
-    sySoundPlay(sound);
+    slSoundPlay(sound);
 }
 
 // Divides, rounding toward zero.
-static inline Sint32 syMathDivide(Sint32 dividend, Sint32 divisor)
+static inline Sint32 slMathDivide(Sint32 dividend, Sint32 divisor)
 {
     return dividend / divisor;
 }
@@ -329,7 +329,7 @@ scFieldActorSetMoveTargetFX(struct ACTOR *actor, FIXED x, FIXED y, FIXED z)
 static inline struct ACTOR *
 scFieldActorCreate(Sint32 type, FIXED x, FIXED y, FIXED z)
 {
-    return (struct ACTOR *)syImportActorCreate(type, x, y, z);
+    return (struct ACTOR *)slImportActorCreate(type, x, y, z);
 }
 
 // Plays a map edit, such as a door opening, and holds the script until its last

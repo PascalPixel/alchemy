@@ -3,8 +3,8 @@
 
 // The names the scene and debug overlays call these main-image functions by:
 // one typed inline each, which calls the function through the overlay's import
-// stub. An overlay writes `sySetTickEvent(callback, EVENT_PASS_TICK)` where the
-// main image writes sySetEvent. script_inline.h includes it.
+// stub. An overlay writes `slSetTickEvent(callback, EVENT_PASS_TICK)` where the
+// main image writes slSetEvent. script_inline.h includes it.
 
 #include "field/script.h"
 #include "field/sprite.h"
@@ -13,23 +13,23 @@
 
 // Adds `callback` as an event of priority `priority` (EVENT_PASS_TICK runs it
 // once a tick), or gives the event already running it that priority. Returns
-// the slot it wrote, or -1 when all 24 event slots are taken. sySetEvent under
+// the slot it wrote, or -1 when all 24 event slots are taken. slSetEvent under
 // the name overlays import it by.
-static inline Sint32 sySetTickEvent(EVENT_FUNC callback, Sint32 priority)
+static inline Sint32 slSetTickEvent(EVENT_FUNC callback, Sint32 priority)
 {
-    return sySetEvent(callback, priority);
+    return slSetEvent(callback, priority);
 }
 
-// sySetTickEvent, for a caller that leaves the slot unread.
+// slSetTickEvent, for a caller that leaves the slot unread.
 static inline void scFieldSetTickEvent(EVENT_FUNC callback, Sint32 priority)
 {
-    sySetEvent(callback, priority);
+    slSetEvent(callback, priority);
 }
 
 // Decodes a tagged LZ stream (a first byte of 0 or 1) from `src` into `dest`.
 static inline Sint32 scFieldDecompressTaggedLZ(const void *src, void *dest)
 {
-    return syDecompressTaggedLZ(src, dest);
+    return slDecompressTaggedLZ(src, dest);
 }
 
 static inline void fdMessageDecodeRawUnbounded(Sint32 msg, Uint16 *buf)
@@ -45,7 +45,7 @@ fdSetCameraBounds(Sint32 minX, Sint32 minY, Sint32 maxX, Sint32 maxY)
 
 static inline Sint32 scFieldGameFlagGetByte(Sint32 flag)
 {
-    return syGameFlagGetByte(flag);
+    return slGameFlagGetByte(flag);
 }
 
 static inline Sint32 scFieldPartyListMembers(Sint16 *owners)
@@ -58,10 +58,10 @@ static inline Sint32 scFieldUnitAddHp(Sint32 owner, Sint32 delta)
     return gmUnitAddHp(owner, delta);
 }
 
-// syCloseEvent, from an overlay.
+// slCloseEvent, from an overlay.
 static inline void scFieldCloseEvent(EVENT_FUNC callback)
 {
-    syCloseEvent(callback);
+    slCloseEvent(callback);
 }
 
 #endif

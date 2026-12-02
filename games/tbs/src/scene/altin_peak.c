@@ -579,7 +579,7 @@ static void scAltinPeakRideCart(Sint32 cartId)
     fdScriptStart();
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAN_BACK);
     fdScriptWait(10);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 3.2);
     // Leap by the height between leader and cart, in quarter pixels, plus 4.
     leader->velocityY =
@@ -589,7 +589,7 @@ static void scAltinPeakRideCart(Sint32 cartId)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAP);
     scFieldActorSetMoveTargetFX(
         leader, cart->x.fixed, cart->y.fixed, cart->z.fixed);
-    sySynch(10);
+    slSynch(10);
     leader->sprite->image.priority = 3;
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
 
@@ -598,12 +598,12 @@ static void scAltinPeakRideCart(Sint32 cartId)
         if (!((cart->y.fixed >> QUARTER_PIXEL_SHIFT)
               < (leader->y.fixed >> QUARTER_PIXEL_SHIFT)))
             break;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptEnd();
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     scAltinPeakRollCart(cartId, 0);
-    sySynch(20);
+    slSynch(20);
     fdPlayQueuedMusic();
 }
 
@@ -673,7 +673,7 @@ static void scAltinPeakSettleSpritzRoomPillar(void)
         fdActorSetSpriteFlags(pillar, 0);
         pillar->motionFlags = 0;
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -817,7 +817,7 @@ static void scAltinPeakFlickerWaterOut(void)
 {
     Uint16 control = REG_DISPCNT & ~DISPCNT_BG1_ON;
 
-    if (syRandomBelow(100) >= AltinPeakFlickerTimer)
+    if (slRandomBelow(100) >= AltinPeakFlickerTimer)
     {
         control |= DISPCNT_BG1_ON;
     }
@@ -828,15 +828,15 @@ static void scAltinPeakFlickerWaterOut(void)
 // settle; every drain ends this way.
 static inline void scAltinPeakFlickerWaterAway(void)
 {
-    syIntFunction(IRQ_HBLANK, 0, scAltinPeakFlickerWaterOut);
+    slIntFunction(IRQ_HBLANK, 0, scAltinPeakFlickerWaterOut);
     AltinPeakFlickerTimer = 0;
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (++AltinPeakFlickerTimer <= 100);
-    sySynch(1);
-    syIntFunction(IRQ_HBLANK, 0, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSynch(1);
+    slIntFunction(IRQ_HBLANK, 0, 0);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(30);
 }
@@ -860,14 +860,14 @@ static void scAltinPeakDrainFirstWater(void)
     MAP_GRID_LAYER_SCROLL *water;
     Sint32                 step;
 
-    sySoundPlay(SE_WATER_DRAIN);
+    slSoundPlay(SE_WATER_DRAIN);
     fdMapGridSetShake(2, 2, 1);
     fdScriptWait(10);
     water = &grid->layers[MAPGRID_LAYER_OVERHEAD];
     for (step = 0; step < DRAIN_SINK_PIXELS; step++)
     {
         water->offsetY -= toFIXED(1);
-        sySynch(4);
+        slSynch(4);
         if (step == 8)
         {
             fdActorGet(ACTOR_FIRST_WATER_BEAST_ROOM_PUDDLE)->scaleX =
@@ -896,14 +896,14 @@ static void scAltinPeakDrainSecondWater(void)
     Sint32                 step;
 
     fdMapGridCopyMetatiles(93, 41, 16, 4, 77, 28);
-    sySoundPlay(SE_WATER_DRAIN);
+    slSoundPlay(SE_WATER_DRAIN);
     fdMapGridSetShake(2, 2, 1);
     fdScriptWait(10);
     water = &grid->layers[MAPGRID_LAYER_OVERHEAD];
     for (step = 0; step < DRAIN_SINK_PIXELS; step++)
     {
         water->offsetY -= toFIXED(1);
-        sySynch(4);
+        slSynch(4);
     }
     scAltinPeakFlickerWaterAway();
     fdMapGridCopyMetatiles(77, 41, 16, 4, 77, 28);
@@ -925,14 +925,14 @@ static void scAltinPeakDrainThirdWater(void)
     fdMapGridCopyMetatilesTo(113, 31, 103, 17, 1, 1);
     fdMapGridCopyMetatilesTo(111, 32, 104, 18, 3, 2);
     fdMapGridCopyMetatilesTo(64, 32, 103, 18, 1, 2);
-    sySoundPlay(SE_WATER_DRAIN);
+    slSoundPlay(SE_WATER_DRAIN);
     fdMapGridSetShake(2, 2, 1);
     fdScriptWait(10);
     water = &grid->layers[MAPGRID_LAYER_OVERHEAD];
     for (step = 0; step < DRAIN_SINK_PIXELS; step++)
     {
         water->offsetY -= toFIXED(1);
-        sySynch(4);
+        slSynch(4);
     }
     scAltinPeakFlickerWaterAway();
     fdMapGridCopyMetatilesTo(103, 14, 103, 17, 4, 3);
@@ -973,9 +973,9 @@ static void scAltinPeakFlipSecondWaterBeastRoomSwitch(void)
 {
     fdScriptStart();
     mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles();
-    sySynch(20);
+    slSynch(20);
     fdPlayQueuedMusic();
     fdScriptEnd();
 }
@@ -1010,9 +1010,9 @@ static void scAltinPeakFlipThirdWaterBeastRoomSwitch(void)
 {
     fdScriptStart();
     mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     scAltinPeakToggleThirdWaterBeastRoomSwitchMetatiles();
-    sySynch(20);
+    slSynch(20);
     fdPlayQueuedMusic();
     fdScriptEnd();
 }
@@ -1028,7 +1028,7 @@ static void scAltinPeakFlipPoolRoomSwitch(void)
 {
     fdScriptStart();
     mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     if (fdScriptGetFlag(FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH) != 0)
     {
         fdMapGridCopyMetatileAttributes(15, 93, 1, 1, 16, 92);
@@ -1041,7 +1041,7 @@ static void scAltinPeakFlipPoolRoomSwitch(void)
         fdMapGridCopyMetatilesTo(46, 29, 16, 28, 1, 2);
         gmFlagSet(FLAG_ALTIN_PEAK_POOL_ROOM_SWITCH);
     }
-    sySynch(20);
+    slSynch(20);
     fdPlayQueuedMusic();
     fdScriptEnd();
 }
@@ -1057,7 +1057,7 @@ static void scAltinPeakFlipSpritzRoomSwitch(void)
 {
     fdScriptStart();
     mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     if (fdScriptGetFlag(FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH) != 0)
     {
         fdMapGridCopyMetatileAttributes(28, 82, 1, 1, 29, 81);
@@ -1070,7 +1070,7 @@ static void scAltinPeakFlipSpritzRoomSwitch(void)
         fdMapGridCopyMetatilesTo(46, 28, 29, 17, 1, 2);
         gmFlagSet(FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH);
     }
-    sySynch(20);
+    slSynch(20);
     fdPlayQueuedMusic();
     fdScriptEnd();
 }
@@ -1106,7 +1106,7 @@ static void scAltinPeakPushSpritzRoomPillar(void)
 {
     fdScriptStart();
     fdMapGridCopyMetatileAttributes(24, 27, 2, 1, 24, 26);
-    sySoundPlay(SE_PUSH);
+    slSoundPlay(SE_PUSH);
     fdActorSetSpeed(ACTOR_SPRITZ_ROOM_PILLAR, 0.2);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.2);
     fdActorGet(ACTOR_SPRITZ_ROOM_PILLAR)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -1141,10 +1141,10 @@ static void scAltinPeakForceLogOver(void)
     originX      = actor->x.fixed;
     originHeight = actor->y.fixed;
     fdScriptStart();
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(2, 1, 1);
     fdScriptWait(10);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(20);
 
@@ -1154,34 +1154,34 @@ static void scAltinPeakForceLogOver(void)
     {
         rotationStep     += 8;
         sprite->rotation += rotationStep;
-        cosine            = syCos(sprite->rotation + DEGtoANG(90));
+        cosine            = slCos(sprite->rotation + DEGtoANG(90));
         actor->x.fixed    = (cosine << 4) + originX;
         if (sprite->rotation > TRIG_TURN * 9 / 16 - 1)
         {
             break;
         }
-        sySynch(1);
+        slSynch(1);
     }
     rotationStep = 0;
     while (1)
     {
         rotationStep     += 8;
         sprite->rotation -= rotationStep;
-        cosine            = syCos(sprite->rotation + DEGtoANG(90));
+        cosine            = slCos(sprite->rotation + DEGtoANG(90));
         actor->x.fixed    = (cosine << 4) + originX;
         if (sprite->rotation <= TRIG_TURN * 7 / 16)
         {
             break;
         }
-        sySynch(1);
+        slSynch(1);
     }
     rotationStep = 8;
     while (1)
     {
         rotationStep     += rotationStep >> 3;
         sprite->rotation += rotationStep;
-        cosine            = syCos(sprite->rotation + DEGtoANG(90));
-        sine              = sySin(sprite->rotation + DEGtoANG(180));
+        cosine            = slCos(sprite->rotation + DEGtoANG(90));
+        sine              = slSin(sprite->rotation + DEGtoANG(180));
         actor->x.fixed    = (cosine << 4) + originX;
         if (sprite->rotation > DEGtoANG(180))
         {
@@ -1191,14 +1191,14 @@ static void scAltinPeakForceLogOver(void)
         {
             break;
         }
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(1);
+    slSynch(1);
     sprite->rotation = TRIG_TURN * 3 / 4;
-    sySoundPlay(SE_STONE_RUMBLE);
+    slSoundPlay(SE_STONE_RUMBLE);
     fdMapGridSetShake(3, 3, 1);
     fdScriptWait(20);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     scAltinPeakRunBoulderChase(5);
     fdScriptEnd();
@@ -1236,7 +1236,7 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 100);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
-    sySoundPlay(SE_STONE_RUMBLE);
+    slSoundPlay(SE_STONE_RUMBLE);
     fdMapGridSetShake(3, 3, 1);
     fdScriptWait(20);
     shadow->scaleX         = toFIXED(6) / 5;
@@ -1255,16 +1255,16 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     boulder->scaleX  = toFIXED(2);
     boulder->scaleY  = toFIXED(2);
     fdScriptWait(10);
-    sySoundPlay(SE_STONE_RUMBLE);
+    slSoundPlay(SE_STONE_RUMBLE);
     fdMapGridSetShake(4, 2, 1);
     fdScriptWait(20);
     standingLog->x.fixed          += toFIXED(14);
     standingLog->y.fixed          -= toFIXED(8);
     standingLog->sprite->rotation  = TRIG_TURN * 3 / 4;
-    sySoundPlay(SE_TREMOR);
+    slSoundPlay(SE_TREMOR);
     fdMapGridSetShake(1, 1, 1);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
-    sySoundPlay(MUS_TEST_YOUR_SKILLS);
+    slSoundPlay(MUS_TEST_YOUR_SKILLS);
     fdMapGridSetShake(1, 3, 1);
     fdActorSetSpritePriority(ACTOR_FALLING_BOULDER, 0);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 0);
@@ -1287,16 +1287,16 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdActorSetScript(ACTOR_FALLING_BOULDER, AltinPeakBoulderPath);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (leader->timer == 0);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER, 0);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (boulder->timer == 0);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     shadow->x.fixed = toFIXED(786);
     shadow->update  = NULL;
@@ -1315,11 +1315,11 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdMapGridCopyMetatileAttributes(25, 35, 10, 5, 43, 35);
     fdActorSetPos(ACTOR_FALLING_BOULDER, 0, 0);
     fdActorSetPos(ACTOR_BOULDER_SHADOW, 0, 0);
-    sySetTickEvent(scAltinPeakSpawnDebris, EVENT_PASS_TICK);
+    slSetTickEvent(scAltinPeakSpawnDebris, EVENT_PASS_TICK);
     fdScriptWait(80);
-    syCloseEvent(scAltinPeakSpawnDebris);
+    slCloseEvent(scAltinPeakSpawnDebris);
     fdScriptWait(60);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(120);
     if (fdScriptGetFlag(FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS) != 0)
@@ -1339,7 +1339,7 @@ static void scAltinPeakRunBoulderChase(Sint32 boulderDelay)
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdCameraMoveTo(788, -64, 610, 1);
     fdCameraWaitForMove();
-    sySoundPlay(SE_BOSS_ROAR);
+    slSoundPlay(SE_BOSS_ROAR);
     fdScriptWait(240);
     if (gmFlagGet(FLAG_ALTIN_PEAK_GARET_WATCHING_ROCKS) != 0)
     {
@@ -1407,7 +1407,7 @@ static void scAltinPeakReadFallingRockSign(void)
         fdActorWalkToAndWait(ACTOR_GARET, 792, 110);
         fdScriptWait(1);
         fdActorGet(ACTOR_GARET)->steeringFlags |= ACTOR_FACES_MOTION;
-        sySoundPlay(SE_RATTLE);
+        slSoundPlay(SE_RATTLE);
         fdMapGridSetShake(2, 1, 1);
         fdActorGet(ACTOR_GARET)->steeringFlags &= ~ACTOR_FACES_MOTION;
         fdActorWalkToAndWait(ACTOR_GARET, 792, 120);
@@ -1415,7 +1415,7 @@ static void scAltinPeakReadFallingRockSign(void)
         fdActorGet(ACTOR_GARET)->steeringFlags |= ACTOR_FACES_MOTION;
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdScriptWait(80);
-        sySoundPlay(SE_RUMBLE);
+        slSoundPlay(SE_RUMBLE);
         fdMapGridSetShake(1, 1, 1);
         fdScriptWait(40);
         fdActorShowEmote(
@@ -1546,7 +1546,7 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
         {
             if (((FIELD_EFFECT *)updated)->countdown != 0)
             {
-                sySoundPlay(SE_SPLASH);
+                slSoundPlay(SE_SPLASH);
                 ((FIELD_EFFECT *)updated)->countdown = 0;
                 // Four ticks of shake.
                 beast->userValue                     = 4;
@@ -1562,7 +1562,7 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
     }
     if (beast->timer == 0)
     {
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         ((FIELD_EFFECT *)updated)->countdown = 1;
         fdActorSelectAnimation(updated, WATER_BEAST_ANIMATION_LEAP);
         beast->velocityY = toFIXED(3);
@@ -1576,7 +1576,7 @@ static void scAltinPeakUpdateBeastHops(ACTOR *updated)
 static inline void scAltinPeakPlayLandingShake(Sint32 amplitude,
                                                Sint32 holdTicks)
 {
-    sySoundPlay(SE_SPLASH);
+    slSoundPlay(SE_SPLASH);
     fdMapGridSetShakeFX(toFIXED(amplitude), 0, toFIXED(1));
     fdScriptWait(holdTicks);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -1602,7 +1602,7 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdCameraSetSpeed(2.4);
     fdCameraMoveTo(298, CAMERA_KEEP, 337, 1);
     fdCameraWaitForMove();
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdActorRunRepeatedMotion(ACTOR_FIRST_WATER_BEAST, 2);
     fdScriptWait(40);
     fdCameraSetSpeed(0.8);
@@ -1643,7 +1643,7 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_EAST_NORTHEAST, 20);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_NORTH_NORTHEAST, 40);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     fdActorGet(ACTOR_FIRST_WATER_BEAST)->velocityY = toFIXED(4);
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_LEAP);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 380, 248);
@@ -1672,7 +1672,7 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdMapGridCopyMetatileAttributes(3, 0, 1, 1, 19, 13);
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.4);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_WATER_BEAST), 0);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     jumpSpeed                                      = toFIXED(5);
     fdActorGet(ACTOR_FIRST_WATER_BEAST)->velocityY = jumpSpeed;
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
@@ -1682,7 +1682,7 @@ static void scAltinPeakShowFirstBeastRoute(void)
                           SPRITE_FLAG_SHADOW);
     scAltinPeakPlayLandingShake(1, 4);
     fdScriptWait(40);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     fdActorGet(ACTOR_FIRST_WATER_BEAST)->velocityY = jumpSpeed;
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 260, 215);
@@ -1691,7 +1691,7 @@ static void scAltinPeakShowFirstBeastRoute(void)
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_SOUTH_SOUTHWEST, 20);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_SOUTH_SOUTHEAST, 20);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdActorRunRepeatedMotion(ACTOR_FIRST_WATER_BEAST, 2);
     fdScriptWait(40);
     fdMapGridCopyMetatileAttributes(4, 0, 1, 1, 17, 13);
@@ -1728,7 +1728,7 @@ static void scAltinPeakFirstBeastHopsAway(void)
     fdCameraSetSpeed(2.4);
     fdCameraMoveTo(279, 64, 216, 1);
     fdCameraWaitForMove();
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdActorRunRepeatedMotion(ACTOR_FIRST_WATER_BEAST, 2);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_SOUTH_SOUTHEAST, 20);
@@ -1754,7 +1754,7 @@ static void scAltinPeakFirstBeastHopsAway(void)
     fdActorGet(ACTOR_FIRST_WATER_BEAST)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetSpeed(ACTOR_FIRST_WATER_BEAST, 1.2);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_WATER_BEAST), 0);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     fdActorGet(ACTOR_FIRST_WATER_BEAST)->velocityY = toFIXED(4);
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
     fdActorMoveToAndWait(ACTOR_FIRST_WATER_BEAST, 86, 214);
@@ -1780,7 +1780,7 @@ static void scAltinPeakFirstBeastHopsAway(void)
     scAltinPeakPlayLandingShake(1, 4);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_FIRST_WATER_BEAST, FACING_EAST, 10);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdActorRunRepeatedMotion(ACTOR_FIRST_WATER_BEAST, 2);
     fdScriptWait(80);
     fdActorSetAnimation(ACTOR_FIRST_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
@@ -2144,7 +2144,7 @@ static void scAltinPeakRestoreSpritzRoom(void)
         fdMapGridCopyMetatileAttributes(1, 0, 1, 1, 26, 15);
         scAltinPeakDrawUnderParty(ACTOR_SPRITZ_ROOM_THIRD_PUDDLE);
     }
-    sySetTickEvent(scAltinPeakUpdateFrostPillarPriority, EVENT_PASS_TICK);
+    slSetTickEvent(scAltinPeakUpdateFrostPillarPriority, EVENT_PASS_TICK);
     // The metatiles scAltinPeakFlipSpritzRoomSwitch copies as it sets the flag,
     // redrawn on arrival.
     if (gmFlagGet(FLAG_ALTIN_PEAK_SPRITZ_ROOM_SWITCH) != 0)
@@ -2190,7 +2190,7 @@ static void scAltinPeakRestoreFallingRocksRoom(void)
         fdMapGridCopyMetatilesTo(25, 36, 43, 36, 11, 9);
         fdMapGridCopyMetatileAttributes(25, 35, 10, 5, 43, 35);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
     if (MainRoutineStateWork.entrance
             == ALTIN_PEAK_FALLING_ROCKS_ALTIN_PEAK_HYDROS_STATUE
@@ -2200,7 +2200,7 @@ static void scAltinPeakRestoreFallingRocksRoom(void)
         fdActorGet(ACTOR_PARTY_LEADER)->y.fixed = -toFIXED(88);
         fdCameraMoveTo(792, -88, 577, 0);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
         fdScriptEnd();
     }
 }
@@ -2282,11 +2282,11 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
     {
         case FACING_EAST:
             spit->x.fixed += spit->timer * (toFIXED(1) / 16)
-                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+                           + ((Sint32)toFIXED(slRandomBelow(2) - 1) >> 1);
             break;
         case FACING_WEST:
             spit->x.fixed -= spit->timer * (toFIXED(1) / 16)
-                           + ((Sint32)toFIXED(syRandomBelow(2) - 1) >> 1);
+                           + ((Sint32)toFIXED(slRandomBelow(2) - 1) >> 1);
             break;
     }
     if (spit->timer <= 3)
@@ -2305,12 +2305,12 @@ static void scAltinPeakDriftSpit(ACTOR *spit)
         spit->scaleX  += toFIXED(3) / 100;
         spit->scaleY  += toFIXED(3) / 100;
     }
-    if (syRandomBelow(spit->timer) == 0)
+    if (slRandomBelow(spit->timer) == 0)
         fdActorSetSpriteColor(spit, SPRITE_COLOR_WHITE);
     if (spit->timer != 0)
         spit->timer -= 2;
     else
-        spit->timer = (syRandomBelow(5)) * 2 + 2;
+        spit->timer = (slRandomBelow(5)) * 2 + 2;
     if (--((FIELD_EFFECT *)spit)->countdown == 0)
         fdActorRelease(spit);
 }
@@ -2349,7 +2349,7 @@ static void scAltinPeakStartSpittingFX(FIXED x, FIXED y, FIXED z, Sint32 facing)
     AltinPeakSpitDirection = facing;
 
     fdQueueMusic(SE_AMBIENT_WATER);
-    sySetTickEvent(scAltinPeakSpawnSpit, EVENT_PASS_TICK);
+    slSetTickEvent(scAltinPeakSpawnSpit, EVENT_PASS_TICK);
 }
 
 // While the boulder crashes into the doorway, a piece of rock of random size
@@ -2363,20 +2363,20 @@ static void scAltinPeakSpawnDebris(void)
     if (TickCount % 3 == 0)
     {
         debris = scFieldActorCreate(SPRITE_ROCK,
-                                    toFIXED(syRandomBelow(48)) + toFIXED(765),
+                                    toFIXED(slRandomBelow(48)) + toFIXED(765),
                                     -toFIXED(64),
                                     toFIXED(608));
         if (debris != NULL)
         {
             if (TickCount % 9 == 0)
             {
-                if (syRandomBelow(2) != 0)
-                    sySoundPlay(SE_CRASH);
+                if (slRandomBelow(2) != 0)
+                    slSoundPlay(SE_CRASH);
                 else
-                    sySoundPlay(SE_CLATTER);
+                    slSoundPlay(SE_CLATTER);
             }
             debris->motionFlags = 0;
-            scale           = syRandomBelow(toFIXED(1) / 2) + toFIXED(3) / 10;
+            scale           = slRandomBelow(toFIXED(1) / 2) + toFIXED(3) / 10;
             debris->gravity = toFIXED(2) / 5;
             debris->scaleY  = scale;
             debris->scaleX  = scale;
@@ -2387,9 +2387,9 @@ static void scAltinPeakSpawnDebris(void)
             fdActorSelectAnimation(debris, ANIM_STAND);
             fdActorStartScript(debris, AltinPeakDebrisScript);
             SET_VELOCITY(debris,
-                         toFIXED(syRandomBelow(6) - 3),
+                         toFIXED(slRandomBelow(6) - 3),
                          toFIXED(8),
-                         (syRandomBelow(1536)) - 768);
+                         (slRandomBelow(1536)) - 768);
         }
     }
 }
@@ -2415,7 +2415,7 @@ static void scAltinPeakBeastFreezesSecondPuddle(void)
     fdPsynergyStopCasterUpdate();
     fdActorSetSpriteColorById(ACTOR_FIRST_WATER_BEAST, SPRITE_COLOR_RBG);
     fdPsynergyEnd();
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdActorSetSpriteColorById(ACTOR_FIRST_WATER_BEAST, SPRITE_COLOR_RBG);
 }
 
@@ -2462,7 +2462,7 @@ static void scAltinPeakDrainAfterSecondBeast(void)
     gmFlagSet(FLAG_ALTIN_PEAK_SECOND_WATER_BEAST_ROOM_SWITCH);
     scAltinPeakToggleSecondWaterBeastRoomSwitchMetatiles();
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
@@ -2484,7 +2484,7 @@ static void scAltinPeakDrainAfterThirdBeast(void)
     gmFlagSet(FLAG_ALTIN_PEAK_THIRD_WATER_BEAST_ROOM_SWITCH);
     scAltinPeakToggleThirdWaterBeastRoomSwitchMetatiles();
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
@@ -2502,7 +2502,7 @@ static void scAltinPeakPlayHydrosRumble(void)
     AltinPeakRumbleTicks++;
     if (AltinPeakRumbleTicks == TICKS_PER_SECOND)
     {
-        sySoundPlay(SE_STONE_RUMBLE);
+        slSoundPlay(SE_STONE_RUMBLE);
         AltinPeakRumbleTicks = 0;
     }
 }
@@ -2518,8 +2518,8 @@ static void scAltinPeakStartHydrosBattle(void)
     fdCameraMoveTo(328, CAMERA_KEEP, 87, 1);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.6);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 328, 116);
-    sySoundPlay(SE_BOSS_ROAR);
-    sySetTickEvent(scAltinPeakPlayHydrosRumble, EVENT_PASS_TICK);
+    slSoundPlay(SE_BOSS_ROAR);
+    slSetTickEvent(scAltinPeakPlayHydrosRumble, EVENT_PASS_TICK);
     fdMapGridSetShake(1, 1, 1);
     fdActorSetSpeed(ACTOR_STATUE, 0.1);
     fdActorSetSpeed(ACTOR_STATUE_SHADOW, 0.1);
@@ -2638,10 +2638,10 @@ static void scAltinPeakCelebrateHydrosVictory(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_QUESTION, 40);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorSetSpriteColorById(ACTOR_STATUE, SPRITE_COLOR_WHITE);
     fdScriptWait(10);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
@@ -2650,13 +2650,13 @@ static void scAltinPeakCelebrateHydrosVictory(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
-    sySoundPlay(SE_CURSE);
+    slSoundPlay(SE_CURSE);
     update = scAltinPeakFlickerStatue;
-    sySetTickEvent(update, EVENT_PASS_TICK);
+    slSetTickEvent(update, EVENT_PASS_TICK);
     celebrate = AltinPeakStatueSinkScript;
     fdActorSetScript(ACTOR_STATUE_SHADOW, celebrate);
     fdActorRunScriptAndWait(ACTOR_STATUE, celebrate);
-    syCloseEvent(update);
+    slCloseEvent(update);
     fdScriptWait(60);
     fdActorRunRepeatedMotion(ACTOR_IVAN, 2);
     fdScriptWait(20);
@@ -2742,8 +2742,8 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
     SPR   *sprite;
     ACTOR *leader;
 
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_CRUNCH);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_CRUNCH);
     x                   = (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     z                   = actor->z.fixed & FIELD_METATILE_MASK;
     centerZ             = z + toFIXED(8);
@@ -2756,16 +2756,16 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
     actor->velocityX = 0;
     actor->velocityZ = 0;
     fdActorSelectAnimation(actor, MINE_CART_ANIMATION_ROLL);
-    sySynch(15);
+    slSynch(15);
     fdActorSelectAnimation(actor, ANIM_STAND);
-    sySynch(30);
+    slSynch(30);
     sprite        = actor->sprite;
     sprite->count = 1;
     fdSpriteAnimationClear(sprite->entries[1]);
     sprite->entries[1] = NULL;
     sprite->dirty      = 1;
     leader             = fdActorLookup(MainRoutineStateWork.leaderActorId);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     leader->x.fixed                = x;
     leader->velocityY              = toFIXED(6);
     leader->gravity                = toFIXED(1);
@@ -2774,9 +2774,9 @@ static void scAltinPeakStopCartAndJumpOff(ACTOR *actor)
     fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
     scFieldActorSetMoveTargetFX(leader, x, leader->y.fixed, z + toFIXED(24));
     leader->facing = FACING_SOUTH;
-    sySynch(20);
+    slSynch(20);
     leader->sprite->image.priority = 2;
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
 }
 
 // Unused: does nothing, and nothing calls it.
@@ -2800,7 +2800,7 @@ static void scAltinPeakTurnCartRight(ACTOR *actor)
     z      = (pos.z + toFIXED(8)) & FIELD_METATILE_MASK;
     angle += DEGtoANG(180);
     fdActorSelectAnimation(actor, MINE_CART_ANIMATION_TURN_RIGHT);
-    sySoundPlay(SE_CART_TURN);
+    slSoundPlay(SE_CART_TURN);
     for (turnTick = 0; turnTick < 16; turnTick++)
     {
         angle += TRIG_TURN / 64;
@@ -2810,9 +2810,9 @@ static void scAltinPeakTurnCartRight(ACTOR *actor)
         actor->x.fixed = pos.x;
         actor->z.fixed = pos.z;
         actor->facing  = angle + DEGtoANG(90);
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlay(SE_CART_ROLL);
+    slSoundPlay(SE_CART_ROLL);
 }
 
 // The cart turns a quarter turn left.
@@ -2831,7 +2831,7 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
     z      = (pos.z + toFIXED(8)) & FIELD_METATILE_MASK;
     angle += DEGtoANG(180);
     fdActorSelectAnimation(actor, MINE_CART_ANIMATION_TURN_LEFT);
-    sySoundPlay(SE_CART_TURN);
+    slSoundPlay(SE_CART_TURN);
     for (turnTick = 0; turnTick < 16; turnTick++)
     {
         angle -= TRIG_TURN / 64;
@@ -2841,9 +2841,9 @@ static void scAltinPeakTurnCartLeft(ACTOR *actor)
         actor->x.fixed = pos.x;
         actor->z.fixed = pos.z;
         actor->facing  = angle - DEGtoANG(90);
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlay(SE_CART_ROLL);
+    slSoundPlay(SE_CART_ROLL);
 }
 
 // A countdown metatile's ticks: SE_CART_TURN plays with CART_COUNTDOWN_TURN
@@ -2860,7 +2860,7 @@ enum
 static void scAltinPeakStartCartCountdown(ACTOR *actor)
 {
     actor->userValue = CART_COUNTDOWN_TICKS;
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
 }
 
 // Rolls the cart on by a tick and picks its animation from the terrain ahead of
@@ -2880,19 +2880,19 @@ static void scAltinPeakAdvanceCart(ACTOR *actor)
     {
         if (--actor->userValue == CART_COUNTDOWN_TURN)
         {
-            sySoundPlay(SE_CART_TURN);
+            slSoundPlay(SE_CART_TURN);
         }
         if (actor->userValue == 0)
         {
-            sySoundPlay(SE_CART_ROLL);
+            slSoundPlay(SE_CART_ROLL);
         }
     }
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    scFieldVectorAddPolarOffsetFX(syMulFX(speed, toFIXED(3) / 4), angle, &pos);
+    scFieldVectorAddPolarOffsetFX(slMulFX(speed, toFIXED(3) / 4), angle, &pos);
     actor->x.fixed = pos.x;
     actor->z.fixed = pos.z;
     ahead = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
-    scFieldVectorAddPolarOffsetFX(-syMulFX(speed, toFIXED(3) / 2), angle, &pos);
+    scFieldVectorAddPolarOffsetFX(-slMulFX(speed, toFIXED(3) / 2), angle, &pos);
     behind = fdMapGridGetTerrainHeight(MAPGRID_LAYER_OVERHEAD, pos.x, pos.z);
     if (actor->userValue <= CART_COUNTDOWN_TURN)
     {
@@ -2978,7 +2978,7 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
     scFieldVectorAddPolarOffset(24, heading, &pos);
     scFieldActorSetMoveTargetFX(actor, pos.x, actor->y.fixed, pos.z);
     fdActorWaitForMove(actor);
-    sySoundPlay(SE_CART_ROLL);
+    slSoundPlay(SE_CART_ROLL);
     // The route metatiles select turns, a countdown sound, and the destination.
     for (;;)
     {
@@ -2997,7 +2997,7 @@ static void scAltinPeakRollCart(Sint32 id, Sint32 heading)
             case METATILE_BEHAVIOR_ALTIN_PEAK_CART_STOP: goto arrived;
         }
         scAltinPeakAdvanceCart(actor);
-        sySynch(1);
+        slSynch(1);
     }
 arrived:
     scAltinPeakStopCartAndJumpOff(actor);
@@ -3024,7 +3024,7 @@ static void scAltinPeakStepPaletteAnimation(void)
         }
         AltinPeakPaletteHold  = AltinPeakPaletteScript[AltinPeakPaletteStep++];
         palette              += colorOffset;
-        syDMAXCopy(palette,
+        slDMAXCopy(palette,
                    (void *)&BG_PLTT_COLOR(0, 3),
                    DMA_COPY_HALFWORDS(9),
                    REG_DMA3);
@@ -3037,7 +3037,7 @@ static void scAltinPeakStartPaletteAnimation(void)
 {
     AltinPeakPaletteStep = 0;
     AltinPeakPaletteHold = 0;
-    sySetTickEvent(scAltinPeakStepPaletteAnimation, EVENT_PASS_TICK);
+    slSetTickEvent(scAltinPeakStepPaletteAnimation, EVENT_PASS_TICK);
 }
 
 // clang-format off

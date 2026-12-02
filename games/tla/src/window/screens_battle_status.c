@@ -182,12 +182,12 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
     page        = 0;
     figureShown = FALSE;
     // Room for every element's DJINN_PER_ELEMENT Djinn and the end mark.
-    djinnList   = syHeapAllocateEWRAM(84 * sizeof(*djinnList));
+    djinnList   = slHeapAllocateEWRAM(84 * sizeof(*djinnList));
     itemCount = psynergyCount = djinnCount = 0;
     shownMember = figureList[0] = list[0];
     figureList[1]               = BATTLE_UNIT_LIST_END;
     btActorSpawnObjectsForListStub(figureList, 1);
-    portraitSlot            = syVRAMCacheAllocateEntry(512);
+    portraitSlot            = slVRAMCacheAllocateEntry(512);
     navigation              = BattleMenuStateWork;
     navigation->timerHidden = 1;
     if (navigation->timerWindow != NULL)
@@ -195,24 +195,24 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         mnWindowClose(navigation->timerWindow, 1);
         navigation->timerWindow = NULL;
     }
-    sySoundPlayStub(SE_MENU_CONFIRM);
+    slSoundPlayStub(SE_MENU_CONFIRM);
 
     for (i = 4; i >= 0; i--)
         cursor.groupPositions[i] = 0;
     cursor.helpEntry      = 0;
     cursor.drawnHelpEntry = 0;
     cursor.group          = STATUS_CURSOR_GENERAL;
-    cursorSlot            = syVRAMCacheAllocateEntry(128);
+    cursorSlot            = slVRAMCacheAllocateEntry(128);
     for (i = 0; i < STATUS_ICON_COUNT; i++)
     {
-        statusSlots[i] = syVRAMCacheAllocateEntry(128);
+        statusSlots[i] = slVRAMCacheAllocateEntry(128);
         statusKinds[i] = OWNER_CONDITION_EMPTY;
     }
     for (i = 0; i <= 3; i++)
     {
-        iconSlots[i] = syVRAMCacheAllocateEntry(128);
+        iconSlots[i] = slVRAMCacheAllocateEntry(128);
         iconSprites[i].oam.f.tile =
-            syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
+            slVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
     if (listCount != 0)
     {
@@ -250,7 +250,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         sprite->oam.f.x       = 8;
         sprite->oam.f.y       = 24;
         sprite->oam.f.palette = PORTRAIT_PALETTE;
-        syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
+        slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
 
         switch (cursor.helpEntry)
         {
@@ -305,7 +305,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             else
                 cursor.helpEntry = page;
             redraw = STATUS_REDRAW_PAGE;
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
         }
 
         if (statusCount != 0)
@@ -316,7 +316,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 if (keys & KEY_DOWN)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     groupPos++;
                     if (groupPos >= cursor.groupSize)
                     {
@@ -331,7 +331,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEY_UP)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     groupPos--;
                     if (groupPos < 0)
                     {
@@ -346,7 +346,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEYS_HORIZONTAL)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     cursor.group ^= STATUS_CURSOR_CONDITIONS;
                     if (PerWork.repeat & KEY_LEFT)
                         groupPos = statusCount - 1;
@@ -374,7 +374,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         cursor.group = STATUS_CURSOR_GENERAL;
                         groupPos = cursor.groupPositions[STATUS_CURSOR_GENERAL];
                     }
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
                 else if (keys & KEY_LEFT)
                 {
@@ -385,14 +385,14 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         cursor.group = STATUS_CURSOR_GENERAL;
                         groupPos = cursor.groupPositions[STATUS_CURSOR_GENERAL];
                     }
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
                 else if (keys & KEYS_VERTICAL)
                 {
                     keys         = 0;
                     cursor.group = STATUS_CURSOR_GENERAL;
                     groupPos     = cursor.groupPositions[STATUS_CURSOR_GENERAL];
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 }
                 cursor.groupPositions[cursor.group] = groupPos;
             }
@@ -405,7 +405,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 if (keys & KEY_DOWN)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw |= STATUS_REDRAW_LIST;
                     groupPos++;
                     if (groupPos >= cursor.groupSize)
@@ -414,7 +414,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEY_UP)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw |= STATUS_REDRAW_LIST;
                     groupPos--;
                     if (groupPos < 0)
@@ -423,7 +423,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEY_RIGHT)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw   |= STATUS_REDRAW_LIST;
                     groupPos += 4;
                     if (groupPos >= cursor.groupSize)
@@ -437,7 +437,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEY_LEFT)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw   |= STATUS_REDRAW_LIST;
                     groupPos -= 4;
                     if (groupPos < 0)
@@ -461,7 +461,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 if (keys & KEY_DOWN)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw |= STATUS_REDRAW_LIST;
                     djinnPos++;
                     if (djinnPos >= cursor.groupSize)
@@ -470,7 +470,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEY_UP)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw |= STATUS_REDRAW_LIST;
                     djinnPos--;
                     if (djinnPos < 0)
@@ -479,7 +479,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEY_RIGHT)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw   |= STATUS_REDRAW_LIST;
                     djinnPos += 3;
                     if (djinnPos >= cursor.groupSize)
@@ -488,7 +488,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 else if (keys & KEY_LEFT)
                 {
                     keys = 0;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw   |= STATUS_REDRAW_LIST;
                     djinnPos -= 3;
                     if (djinnPos < 0)
@@ -614,7 +614,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 figureSprite.oam.f.x    = 172;
                 figureSprite.oam.f.y    = 56;
                 if (figureShown != 0)
-                    syOAMAddSpriteAtDepth(&figureSprite, OAM_DEPTH_WINDOW);
+                    slOAMAddSpriteAtDepth(&figureSprite, OAM_DEPTH_WINDOW);
                 figureShown = TRUE;
             }
         }
@@ -622,7 +622,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
         MENU_SPR_INIT(cursorSprite,
                       OBJ_SIZE_16X16 | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT));
         cursorSprite.oam.f.tile =
-            syVRAMCacheReload(cursorSlot, PointingHandTiles);
+            slVRAMCacheReload(cursorSlot, PointingHandTiles);
         {
             Sint32 bob = TickCount & 4;
             Sint32 x   = statusWindow->x * 8 + cursorPos.x + 16;
@@ -636,7 +636,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
             cursorSprite.oam.f.affineIndex = 0;
         else
             cursorSprite.oam.f.affineIndex = STATUS_CURSOR_FLIP;
-        syOAMAddSpriteAtDepth(&cursorSprite, OAM_DEPTH_WINDOW + 1);
+        slOAMAddSpriteAtDepth(&cursorSprite, OAM_DEPTH_WINDOW + 1);
 
         if (redraw != 0)
         {
@@ -739,7 +739,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     item = 0;
                     for (; j <= 3; j++)
                         iconSprites[j].oam.f.tile =
-                            syVRAMCacheReload(iconSlots[j], VRAM_CACHE_CLEAR);
+                            slVRAMCacheReload(iconSlots[j], VRAM_CACHE_CLEAR);
                 }
                 if (count > 4)
                     SUMMARY_DRAW_PAGE_MARKS(statusWindow, count, rowBase);
@@ -860,7 +860,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                         // the list loop's exit on the fill loop's test.
                         id = 0;
                         for (; j <= 3; j++)
-                            iconSprites[j].oam.f.tile = syVRAMCacheReload(
+                            iconSprites[j].oam.f.tile = slVRAMCacheReload(
                                 iconSlots[j], VRAM_CACHE_CLEAR);
                     }
                     if (count > 4)
@@ -1046,7 +1046,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 #if BATTLE_LABELS_BY_HEADER_LANGUAGE
                 // The European editions share one image and choose the level's
                 // label, drawing the name again under it, at run time.
-                switch (syGetLanguage())
+                switch (slGetLanguage())
                 {
                     case CARTRIDGE_LANGUAGE_FRENCH:
                         mnTextDrawStringAtOffset(
@@ -1082,7 +1082,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 mnTextDrawNumberInWindow(
                     unit->experience, 8, statusWindow, 40, 8);
 #if BATTLE_LABELS_BY_HEADER_LANGUAGE
-                switch (syGetLanguage())
+                switch (slGetLanguage())
                 {
                     case CARTRIDGE_LANGUAGE_GERMAN:
                         mnTextDrawStringAtOffset(
@@ -1348,7 +1348,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 
             if (page == STATUS_PAGE_STATS)
             {
-                Uint16 *helpText = syHeapAllocate(SUMMARY_HELP_TEXT_LENGTH
+                Uint16 *helpText = slHeapAllocate(SUMMARY_HELP_TEXT_LENGTH
                                                   * sizeof(*helpText));
 
                 if ((Uint32)cursor.helpEntry >= OWNER_STATUS_HELP_CONDITION)
@@ -1364,8 +1364,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
 
                     if (statusKind == OWNER_CONDITION_NORMAL && unit->hp == 0)
                         statusKind = OWNER_CONDITION_DOWNED;
-                    savedUnit = syHeapAllocate(sizeof(*savedUnit));
-                    syWordsCopyEntry(savedUnit, unit, sizeof(*savedUnit));
+                    savedUnit = slHeapAllocate(sizeof(*savedUnit));
+                    slWordsCopyEntry(savedUnit, unit, sizeof(*savedUnit));
                     attackDelta        = unit->attack;
                     defenseDelta       = unit->defense;
                     helpValue          = 0;
@@ -1377,8 +1377,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     attackDelta  -= unit->attack;
                     defenseDelta -= unit->defense;
                     agilityDelta -= unit->agility;
-                    syWordsCopyEntry(unit, savedUnit, sizeof(*savedUnit));
-                    syHeapRelease(savedUnit);
+                    slWordsCopyEntry(unit, savedUnit, sizeof(*savedUnit));
+                    slHeapRelease(savedUnit);
                     switch (statusKind)
                     {
                         case OWNER_CONDITION_GRIM_REAPER:
@@ -1439,7 +1439,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                                           SUMMARY_HELP_TEXT_LENGTH);
                 }
                 mnTextDrawWideStringAtOffset(helpText, helpWindow, 0, 4);
-                syHeapRelease(helpText);
+                slHeapRelease(helpText);
             }
             redraw       = 0;
             state->dirty = 1;
@@ -1463,7 +1463,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                 sprite->oam.f.x    = iconX;
                 sprite->oam.f.y    = statusWindow->y * 8 + 8;
                 if (statusKinds[i] > OWNER_CONDITION_NORMAL)
-                    syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
+                    slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
                 iconX += 15;
                 sprite++;
             }
@@ -1488,7 +1488,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     else
                         sprite->oam.f.x = 8;
                     sprite->oam.f.y = (iconRow + statusWindow->y) * 8 + 68;
-                    syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
+                    slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
                     sprite++;
                     iconRow += 2;
                 }
@@ -1505,7 +1505,7 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     memberIndex = 0;
                 member = list[memberIndex];
                 redraw = STATUS_REDRAW_PAGE;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
             else if (keys & KEY_L)
             {
@@ -1514,24 +1514,24 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
                     memberIndex = listCount - 1;
                 member = list[memberIndex];
                 redraw = STATUS_REDRAW_PAGE;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     {
         Sint32 *slot = iconSlots;
 
         for (i = 0; i < 4; i++)
-            syVRAMCacheFreeEntry(*slot++);
+            slVRAMCacheFreeEntry(*slot++);
         slot = statusSlots;
         for (i = 0; i < STATUS_ICON_COUNT; i++)
-            syVRAMCacheFreeEntry(*slot++);
+            slVRAMCacheFreeEntry(*slot++);
     }
-    syVRAMCacheFreeEntry(portraitSlot);
-    syVRAMCacheFreeEntry(cursorSlot);
-    sySynch(1);
+    slVRAMCacheFreeEntry(portraitSlot);
+    slVRAMCacheFreeEntry(cursorSlot);
+    slSynch(1);
 #if BATTLE_STATUS_FREES_UNSHOWN_TEXT_TILES_ON_CLOSE
     mnWindowMarkVisibleTextTiles();
 #endif
@@ -1541,8 +1541,8 @@ Sint32 mnBattleStatusScreenRun(Uint16 *list, Sint32 listCount, Sint32 member)
     BattleMenuStateWork->timerHidden = 0;
     btObjectDestroySpritesStub(shownMember);
     btObjectPutStub();
-    sySynch(1);
-    syHeapRelease(djinnList);
+    slSynch(1);
+    slHeapRelease(djinnList);
     return 0;
 }
 

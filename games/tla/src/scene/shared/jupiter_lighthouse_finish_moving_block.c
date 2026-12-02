@@ -2,6 +2,6 @@
 // door open.
 void scJupiterLighthouseFinishMovingBlock(void)
 {
-    sySynch(10);
+    slSynch(10);
     scJupiterLighthouseCheckPillarOnButton();
 }

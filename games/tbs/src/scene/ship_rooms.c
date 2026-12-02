@@ -524,7 +524,7 @@ static Sint32 scShipRoomsFloat(ACTOR *actor)
 {
     if (actor->userValue != 0)
     {
-        actor->y.fixed -= syRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
+        actor->y.fixed -= slRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
         if (actor->y.fixed < 0)
         {
             actor->userValue = 0;
@@ -532,7 +532,7 @@ static Sint32 scShipRoomsFloat(ACTOR *actor)
     }
     else
     {
-        actor->y.fixed += syRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
+        actor->y.fixed += slRandomBelow(toFIXED(1) / 2) + toFIXED(1) / 2;
         if (actor->y.fixed > toFIXED(8))
         {
             actor->userValue = 1;
@@ -545,7 +545,7 @@ static Sint32 scShipRoomsFloat(ACTOR *actor)
 // south-southwest, every tick for as long as its script runs.
 static Sint32 scShipRoomsLookAround(ACTOR *actor)
 {
-    Uint32 choice = syRandomBelow(64);
+    Uint32 choice = slRandomBelow(64);
 
     if (choice == 6)
     {
@@ -2163,7 +2163,7 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     Sint32 ouranosSpeech;
     Sint32 captainSpeech;
 
-    sySoundPlay(MUS_DUNGEON);
+    slSoundPlay(MUS_DUNGEON);
     fdCameraSetSpeed(2.4);
     scShipRoomsMoveCameraAndWait(
         456, CAMERA_KEEP, 648, SHIP_CAMERA_WAIT_FOR_ARRIVAL | 20);
@@ -2359,7 +2359,7 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     // "Hmmm... If they could help out, we'd be unbeatable..."
     scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_WEST, 20);
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 2);
     captainSpeech = SPEAKER(ACTOR_QUARTERS_CAPTAIN, SPEAKER_WINDOW_BELOW);
     fdActorShowEmote(
@@ -2410,7 +2410,7 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorFaceDirection(ACTOR_QUARTERS_CAPTAIN, FACING_SOUTH_SOUTHWEST, 20);
     // "What do you mean, "Oh, that"!?"
     scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
-    sySoundPlay(MUS_DUNGEON);
+    slSoundPlay(MUS_DUNGEON);
     fdActorStartRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 3);
     // "That anchor's been keeping my ship safe for years!"
     scShipRoomsSay(ACTOR_QUARTERS_CAPTAIN);
@@ -2476,7 +2476,7 @@ static void scShipRoomsDiscussLaunchingWithoutAnchor(void)
     fdActorFaceDirection(ACTOR_QUARTERS_KAJA, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_SEAN, FACING_SOUTH_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_QUARTERS_OURANOS, FACING_NORTH_NORTHWEST, 0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(ACTOR_QUARTERS_CREWMAN, 1);
     fdActorWalkToAndWait(ACTOR_QUARTERS_CREWMAN, 488, 686);
     fdActorFaceDirection(ACTOR_QUARTERS_CREWMAN, FACING_NORTH_NORTHWEST, 0);
@@ -2816,7 +2816,7 @@ static void scShipRoomsReturnLuckyAnchor(void)
 // Restores the room or plays the script selected by this entrance.
 Sint32 scInit(void)
 {
-    sySynch(1);
+    slSynch(1);
     gmFlagSet(FLAG_RETREAT_BLOCKED);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -2985,7 +2985,7 @@ Sint32 scInit(void)
                 if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_ON_DECK) != 0)
                 {
                     ShipRoomsShakeTimer = 0;
-                    sySetTickEvent(scShipRoomsShakeWhileKrakenOnDeck,
+                    slSetTickEvent(scShipRoomsShakeWhileKrakenOnDeck,
                                    EVENT_PASS_TICK);
                     fdActorSetAnimation(ACTOR_ROWING_DRUMMER,
                                         ANIM_DRUMMER_HOLD_DRUM);
@@ -3015,7 +3015,7 @@ Sint32 scInit(void)
                 FLAG_TOLBI_SHIP_KRAKEN_DEFEATED);
             scShipRoomsRunScriptCommand(SHIP_CLEAR_ROWING_SELECTIONS, 0, 0);
             gmFlagSet(FLAG_TOLBI_SHIP_DEFEATED_AT_SEA);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 SHIP_ROOMS_PASSENGER_HOLD_TOLBI_SHIP_DECK);
             break;
     }
@@ -3161,7 +3161,7 @@ static void scShipRoomsSetUpHold(void)
 // back, Kaja gives his orders (scShipRoomsAskForReplacementOarsmen).
 static void scShipRoomsSetUpRowingDeck(void)
 {
-    sySynch(1);
+    slSynch(1);
     scShipRoomsSetOarCollision();
     if (gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) != 0)
     {
@@ -3471,7 +3471,7 @@ static void scShipRoomsCastOff(void)
     fdActorJump(ACTOR_QUARTERS_CAPTAIN, 4, 20);
     anchorCharm = scShipRoomsPlaceAnchorCharm();
     fdScriptWait(20);
-    sySoundPlay(SE_RISING_CHIMES);
+    slSoundPlay(SE_RISING_CHIMES);
     fdActorStartScript(anchorCharm, ShipRoomsAnchorCharmPulse);
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_QUARTERS_CAPTAIN, ANIM_NOD);
@@ -3568,7 +3568,7 @@ static void scShipRoomsShowRowing(void)
     fdScriptWait(20);
     fdActorSetAnimation(ACTOR_ROWING_DRUMMER, ANIM_DRUMMER_BEAT);
     fdScriptWait(30);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdScriptWait(30);
     scShipRoomsInstallRowingDeckActors(ANIM_STEP_NORMAL);
     fdScriptWait(80);
@@ -3576,13 +3576,13 @@ static void scShipRoomsShowRowing(void)
     fdScriptWait(60);
     fdActorSetAnimation(ACTOR_ROWING_DRUMMER, ANIM_DRUMMER_BEAT);
     fdScriptWait(30);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdScriptWait(30);
     scShipRoomsInstallRowingDeckActors(ANIM_STEP_NORMAL);
     fdScriptWait(80);
     scShipRoomsInstallRowingDeckActors(0);
     fdScriptWait(90);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdScriptWait(30);
 
     FieldStateWork->transition =
@@ -3592,27 +3592,27 @@ static void scShipRoomsShowRowing(void)
 
     if (gmFlagGet(FLAG_TOLBI_SHIP_KRAKEN_DEFEATED) != 0)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_LAND);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_THIRD_ATTACK_FOUGHT_OFF) != 0)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_KRAKEN);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_SECOND_ATTACK_FOUGHT_OFF) != 0)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_THIRD_ATTACK);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_SECOND_ATTACK);
     }
     else
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SHIP_ROOMS_ROWING_DECK_TO_WORLD_MAP_SAIL_TO_FIRST_ATTACK);
     }
 }
@@ -3643,7 +3643,7 @@ static void scShipRoomsAnnounceTurn(void)
 {
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     scShipRoomsRunScriptCommand(SHIP_SETUP_CAPTAINS_QUARTERS, 1, 1);
     fdActorRunRepeatedMotion(ACTOR_QUARTERS_CAPTAIN, 1);
     fdScriptSetMessageId(MsgTolbiShipImTurning);
@@ -3717,7 +3717,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
     halfStep = toFIXED(1) / 2;
     scShipRoomsPlaceActor(ACTOR_PARTY_LEADER, 432, 134, FACING_WEST);
     scShipRoomsSeatChosenRowers(1);
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 406, 134);
@@ -3839,7 +3839,7 @@ static void scShipRoomsIntroduceReplacementOarsman(Sint32 seat)
         scShipRoomsSay(KAJA_ROWING_SPEAKER);
         fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
         fdScriptWait(20);
-        syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD);
+        slImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD);
     }
 }
 
@@ -3865,10 +3865,10 @@ static ACTOR *scShipRoomsPlaceAnchorCharm(void)
     sprite->count            = 0;
     sprite->image.fullColor  = 0;
     sprite->image.palette    = 0;
-    icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    icon = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItem(ITEM_ANCHOR_CHARM);
-    syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     gmFlagSet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_PLACED);
     ShipRoomsAnchorCharm = actor;
     return actor;
@@ -4012,7 +4012,7 @@ static void scShipRoomsTurn(Sint32 actorId, Uint16 facing)
 static void
 scShipRoomsPlaceActor(Sint32 actorId, Sint32 x, Sint32 z, Sint32 facing)
 {
-    syImportActorSetPos(actorId, toFIXED(x), toFIXED(z), facing);
+    slImportActorSetPos(actorId, toFIXED(x), toFIXED(z), facing);
     fdActorGet(actorId)->facing = facing;
 }
 
@@ -4148,7 +4148,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             {
                 break;
             }
-            syImportScriptSetExitRequest(arg);
+            slImportScriptSetExitRequest(arg);
             break;
         case SHIP_SETUP_ROWING_PARTY:
             scShipRoomsRunScriptCommand(SHIP_RESET_CAMERA, 1, 0);
@@ -4199,7 +4199,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             fdActorSetPos(ACTOR_OAR(SEAT_THIRD_EAST), 470, 286);
             fdActorSetPos(ACTOR_OAR(SEAT_BACK_WEST), 410, 316);
             fdActorSetPos(ACTOR_OAR(SEAT_BACK_EAST), 470, 316);
-            sySynch(1);
+            slSynch(1);
             if (arg != 0)
             {
                 fdActorFaceDirection(
@@ -4342,7 +4342,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             gmFlagClear(FLAG_TOLBI_SHIP_KRAKEN_ON_DECK);
             break;
         case SHIP_RESTORE_TREMBLING_OARSMAN:
-            sySynch(1);
+            slSynch(1);
             scShipRoomsRunScriptCommand(SHIP_RELEASE_COMPANIONS, 0, 0);
             fdActorSetScript(ACTOR_OARSMAN(SEAT_SECOND_WEST), ShipRoomsTremble);
             break;
@@ -4353,7 +4353,7 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             break;
         case SHIP_RESET_CAMERA:
             fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-            sySynch(1);
+            slSynch(1);
             if (arg != 0)
             {
                 fdCameraGetActor()->motionFlags = 0;
@@ -4361,21 +4361,21 @@ static void scShipRoomsRunScriptCommand(Sint32 command, Uint32 arg, Uint32 opt)
             break;
         case SHIP_PLACE_COMPANIONS_AND_MONSTERS:
             fdScriptAppendActorPlacements(ShipRoomsCompanionActorPlacements);
-            sySynch(1);
+            slSynch(1);
             if (arg == 1)
             {
                 fdScriptAppendActorPlacements(ShipRoomsFirstAttackMonsters);
-                sySynch(1);
+                slSynch(1);
             }
             else if (arg == 2)
             {
                 fdScriptAppendActorPlacements(ShipRoomsSecondAttackMonsters);
-                sySynch(1);
+                slSynch(1);
             }
             else if (arg == 3)
             {
                 fdScriptAppendActorPlacements(ShipRoomsThirdAttackMonsters);
-                sySynch(1);
+                slSynch(1);
             }
             break;
     }
@@ -4505,7 +4505,7 @@ static void scShipRoomsReportMonstersBelowdecks(void)
     {
         fdActorSetPosFX(ACTOR_MIA, actor->x.fixed, actor->z.fixed);
     }
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_IVAN, 1.6);
     fdActorWalkTo(ACTOR_IVAN, 424, 152);
     fdActorSetSpeed(ACTOR_GARET, 1.6);
@@ -4649,7 +4649,7 @@ static void scShipRoomsFindOarsmanMissing(void)
     scShipRoomsRunScriptCommand(SHIP_CLOSE_SCREEN, 0, 0);
     gmFlagClear(FLAG_TOLBI_SHIP_MONSTERS_BELOWDECKS);
     gmFlagClear(FLAG_TOLBI_SHIP_ROWING);
-    syImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD);
+    slImportScriptSetExitRequest(SHIP_ROOMS_ROWING_DECK_PASSENGER_HOLD);
 }
 
 // Back on the rowing deck after the second battle, with the first rower chosen
@@ -4752,17 +4752,17 @@ static void scShipRoomsNoticeShipRocking(void)
     scShipRoomsMoveCameraAndWait(
         438, CAMERA_KEEP, 174, SHIP_CAMERA_RECENTER_LAYERS | SHIP_CAMERA_JUMP);
     scShipRoomsRunScriptCommand(SHIP_OPEN_SCREEN, 1, 20);
-    sySoundPlay(MUS_SILENCE);
-    sySoundPlay(SE_BOOM);
+    slSoundPlay(MUS_SILENCE);
+    slSoundPlay(SE_BOOM);
     fdMapGridSetShake(2, 2, 1);
     fdScriptWait(10);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(80);
-    sySoundPlay(SE_BOOM);
+    slSoundPlay(SE_BOOM);
     fdMapGridSetShake(2, 2, 1);
     fdScriptWait(10);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    sySoundPlay(MUS_MOUNT_ALEPH_ERUPTS);
+    slSoundPlay(MUS_MOUNT_ALEPH_ERUPTS);
     gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
     fdActorSetAttachedEffect(ACTOR_MIA,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -4855,7 +4855,7 @@ static void scShipRoomsNoticeShipRocking(void)
     fdActorRunScriptAndWait(ACTOR_MIA, action);
     gmFlagSet(FLAG_TOLBI_SHIP_KRAKEN_ON_DECK);
     ShipRoomsShakeTimer = 0;
-    sySetTickEvent(scShipRoomsShakeWhileKrakenOnDeck, EVENT_PASS_TICK);
+    slSetTickEvent(scShipRoomsShakeWhileKrakenOnDeck, EVENT_PASS_TICK);
     scShipRoomsRunScriptCommand(SHIP_RELEASE_COMPANIONS, 0, 0);
     fdActorReleaseById(ACTOR_ROWING_KAJA);
     gmFlagClear(FLAG_SHOW_AREA_NAME);
@@ -4873,9 +4873,9 @@ static void scShipRoomsShakeWhileKrakenOnDeck(void)
         if (--ShipRoomsShakeTimer == 70)
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     }
-    else if ((syRandomBelow(120)) == 0)
+    else if ((slRandomBelow(120)) == 0)
     {
-        sySoundPlay(SE_BOOM);
+        slSoundPlay(SE_BOOM);
         fdMapGridSetShake(2, 2, 1);
         ShipRoomsShakeTimer = 80;
     }
@@ -5145,7 +5145,7 @@ static void scShipRoomsSwitchLeftAndRightTeams(void)
     scShipRoomsSwapRowerSelections(FLAG_TOLBI_SHIP_THIRD_SEAT_ROWERS,
                                    FLAG_TOLBI_SHIP_FOURTH_SEAT_ROWERS);
     gmFlagClear(FLAG_TOLBI_SHIP_AT_ISLAND);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         SHIP_ROOMS_ROWING_DECK_TO_TOLBI_SHIP_DECK_READY);
 }
 

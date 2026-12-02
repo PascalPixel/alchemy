@@ -1405,7 +1405,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
                 soldier->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
                 soldier->velocityY   = toFIXED(24);
                 blastColumnState->carrying = 0;
-                sySoundPlay(SE_HEAVY_IMPACT);
+                slSoundPlay(SE_HEAVY_IMPACT);
             }
             blastColumnState->height += 8;
             if (blastColumnState->height > 79)
@@ -1456,7 +1456,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             }
             timer = &blastColumnState->timer;
             if (blastColumnState->timer == 10)
-                sySoundPlay(SE_FALL);
+                slSoundPlay(SE_FALL);
             if (*timer == 90)
             {
                 blastColumnState->stage++;
@@ -1470,7 +1470,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
 
             if (blastColumnState->timer == 0)
             {
-                sySoundPlay(SE_CLATTER);
+                slSoundPlay(SE_CLATTER);
                 fdMapGridSetShake(3, 3, 1);
             }
             if (*timer == 30)
@@ -1512,7 +1512,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
             state->z = blastColumnState->z;
             state->frame++;
             state->y +=
-                syMathMulFX(-toFIXED(2), sySin(state->frame * (TRIG_TURN / 16)))
+                slMathMulFX(-toFIXED(2), slSin(state->frame * (TRIG_TURN / 16)))
                 - toFIXED(2);
             sprite = &blastColumnState->sprites[i];
             sprite->oam.index =
@@ -1532,7 +1532,7 @@ void scVenusLighthouseEntranceUpdateBlastColumn(void)
 void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
 {
     BLAST_COLUMN_STATE *blastColumnState =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BLAST_COLUMN_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BLAST_COLUMN_STATE));
     ACTOR       *actor = fdActorGet(id);
     ACTOR       *puddle;
     EFFECT_SPR  *sprite;
@@ -1545,8 +1545,8 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
     blastColumnState->x       = actor->x.fixed;
     blastColumnState->y       = actor->y.fixed;
     blastColumnState->z       = actor->z.fixed + toFIXED(2);
-    syDecompressTaggedLZ(FieldGeyserTiles, blastColumnState);
-    resource                  = syVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(FieldGeyserTiles, blastColumnState);
+    resource                  = slVRAMCacheFindFreeEntry();
     tile                      = mnVRAMLoad(resource, 2048, blastColumnState);
     blastColumnState->topTile = tile;
     blastColumnState->columnTile =
@@ -1580,13 +1580,13 @@ void scVenusLighthouseEntranceBlastActorSkyward(Sint32 id)
     blastColumnState->height          = 0;
     blastColumnState->carrying        = 1;
     fdScriptPlaySound(SE_RISE_WITH_SPARKS);
-    sySetTickEvent(scVenusLighthouseEntranceUpdateBlastColumn, EVENT_PASS_TICK);
+    slSetTickEvent(scVenusLighthouseEntranceUpdateBlastColumn, EVENT_PASS_TICK);
     while (blastColumnState->stage != BLAST_FINISHED)
-        sySynch(1);
+        slSynch(1);
     scFieldCloseEvent(scVenusLighthouseEntranceUpdateBlastColumn);
     fdActorRelease(puddle);
-    syVRAMCacheFreeEntry(resource);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(resource);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // Each tick, draws and moves the dust puffs still playing.
@@ -1620,7 +1620,7 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *actor,
                                        Sint32 z)
 {
     DUST_PUFF_STATE *dustPuffState = RamHeapSlots->menuState;
-    Sint32           angle         = syRandom();
+    Sint32           angle         = slRandom();
     Sint16          *next          = &dustPuffState->next;
     EFFECT_SPR      *sprite        = &dustPuffState->sprites[*next];
     SPARK_STATE     *state         = &dustPuffState->states[*next];
@@ -1632,11 +1632,11 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *actor,
     state->y                       = y;
     state->z                       = z;
     scFieldVectorAddPolarOffsetFX(
-        syRandom() * 2 + toFIXED(2), angle, &state->x);
+        slRandom() * 2 + toFIXED(2), angle, &state->x);
     state->velocityX = 0;
-    state->velocityY = (syRandom() >> 1) + toFIXED(3) / 4;
+    state->velocityY = (slRandom() >> 1) + toFIXED(3) / 4;
     state->velocityZ = 0;
-    scFieldVectorAddPolarOffsetFX(syRandom() >> 2, angle, &state->velocityX);
+    scFieldVectorAddPolarOffsetFX(slRandom() >> 2, angle, &state->velocityX);
     *next = *next + 1;
     *next = *next % DUST_PUFFS;
 }
@@ -1645,16 +1645,16 @@ void scVenusLighthouseEntranceEmitDust(ACTOR *actor,
 void scVenusLighthouseEntranceStartDust(void)
 {
     DUST_PUFF_STATE *dustPuffState =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(DUST_PUFF_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(DUST_PUFF_STATE));
     Sint32       resource;
     Sint32       tileBase;
     Sint32       i;
     SPARK_STATE *state;
     EFFECT_SPR  *sprite;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
                          dustPuffState);
-    resource                = syVRAMCacheFindFreeEntry();
+    resource                = slVRAMCacheFindFreeEntry();
     tileBase                = mnVRAMLoad(resource, 2048, dustPuffState);
     dustPuffState->tileBase = tileBase;
     dustPuffState->resource = resource;
@@ -1671,7 +1671,7 @@ void scVenusLighthouseEntranceStartDust(void)
         state++;
     }
     dustPuffState->next = 0;
-    sySetTickEvent(scVenusLighthouseEntranceUpdateDust, EVENT_PASS_TICK);
+    slSetTickEvent(scVenusLighthouseEntranceUpdateDust, EVENT_PASS_TICK);
 }
 
 // Stops the dust puffs and frees their pictures and state.
@@ -1680,8 +1680,8 @@ void scVenusLighthouseEntranceStopDust(void)
     DUST_PUFF_STATE *state = RamHeapSlots->menuState;
 
     scFieldCloseEvent(scVenusLighthouseEntranceUpdateDust);
-    syVRAMCacheFreeEntry(state->resource);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(state->resource);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 SCENE_ENTRANCE SceneEntrances[] = {

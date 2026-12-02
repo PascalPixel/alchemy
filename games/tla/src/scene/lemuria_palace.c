@@ -220,7 +220,7 @@ void          scLemuriaPalaceCycleGlowColors(void)
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
-    sySetTickEvent(scLemuriaPalaceCycleGlowColors, EVENT_PASS_VBLANK);
+    slSetTickEvent(scLemuriaPalaceCycleGlowColors, EVENT_PASS_VBLANK);
     scFieldActorSetSpritePriority(ACTOR_GIRL_WAITING_ON_THE_KING, 3);
     if (MainRoutineStateWork.entrance == WAY_DRESSER_ROOM_DOOR)
         fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
@@ -342,7 +342,7 @@ void          scLemuriaPalaceDrawMaps(void)
 // Lunpa's, and starts drawing them.
 void scLemuriaPalaceLoadMaps(void)
 {
-    void   *buf = syHeapCallAlternatePool(syHeapAllocate, MAP_PICTURE_BYTES);
+    void   *buf = slHeapCallAlternatePool(slHeapAllocate, MAP_PICTURE_BYTES);
     Sint32 *firstSlot;
     Sint32 *firstTile;
     Sint32 *secondSlot;
@@ -350,9 +350,9 @@ void scLemuriaPalaceLoadMaps(void)
 
     IO_WRITE16(BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL, &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
-    syDecompressTaggedLZ(LemuriaPalaceFirstMapTiles, buf);
+    slDecompressTaggedLZ(LemuriaPalaceFirstMapTiles, buf);
     firstSlot  = &LemuriaPalaceFirstMapVram;
-    *firstSlot = syVRAMCacheFindFreeEntry();
+    *firstSlot = slVRAMCacheFindFreeEntry();
     firstTile  = &LemuriaPalaceFirstMapTile;
     *firstTile = mnVRAMLoad(LemuriaPalaceFirstMapVram, MAP_PICTURE_BYTES, buf);
     fdEffectSpriteInit(&LemuriaPalaceFirstMapSprite,
@@ -365,9 +365,9 @@ void scLemuriaPalaceLoadMaps(void)
     LemuriaPalaceFirstMapSprite.oam.objectMode = 1;
     LemuriaPalaceFirstMapSprite.oam.fullColor  = 1;
     LemuriaPalaceFirstMapSprite.oam.palette    = 0;
-    syDecompressTaggedLZ(LemuriaPalaceSecondMapTiles, buf);
+    slDecompressTaggedLZ(LemuriaPalaceSecondMapTiles, buf);
     secondSlot  = &LemuriaPalaceSecondMapVram;
-    *secondSlot = syVRAMCacheFindFreeEntry();
+    *secondSlot = slVRAMCacheFindFreeEntry();
     secondTile  = &LemuriaPalaceSecondMapTile;
     *secondTile =
         mnVRAMLoad(LemuriaPalaceSecondMapVram, MAP_PICTURE_BYTES, buf);
@@ -385,16 +385,16 @@ void scLemuriaPalaceLoadMaps(void)
     LemuriaPalaceSecondMapShown                 = 0;
     LemuriaPalaceMapTime                        = 0;
     LemuriaPalaceMapMode                        = MAP_MODE_HELD;
-    sySetTickEvent(scLemuriaPalaceDrawMaps, EVENT_PASS_TICK);
-    syHeapRelease(buf);
+    slSetTickEvent(scLemuriaPalaceDrawMaps, EVENT_PASS_TICK);
+    slHeapRelease(buf);
 }
 
 // Stops drawing the maps and frees their tiles.
 void scLemuriaPalaceFreeMaps(void)
 {
     scFieldCloseEvent(scLemuriaPalaceDrawMaps);
-    syVRAMCacheFreeEntry(LemuriaPalaceFirstMapVram);
-    syVRAMCacheFreeEntry(LemuriaPalaceSecondMapVram);
+    slVRAMCacheFreeEntry(LemuriaPalaceFirstMapVram);
+    slVRAMCacheFreeEntry(LemuriaPalaceSecondMapVram);
 }
 
 // Fades the shown map in over 16 steps of four ticks, then lets it shimmer.
@@ -407,7 +407,7 @@ void scLemuriaPalaceFadeMapsIn(void)
     for (i = 0; i < BLEND_WEIGHT_MAX; i++)
     {
         IO_WRITE16(BLEND_ALPHA(i, BLEND_WEIGHT_MAX - i), &REG_BLDALPHA);
-        sySynch(4);
+        slSynch(4);
     }
     IO_WRITE16(BLEND_ALPHA(BLEND_WEIGHT_MAX, 0), &REG_BLDALPHA);
     LemuriaPalaceMapMode = MAP_MODE_SHIMMER;
@@ -423,7 +423,7 @@ void scLemuriaPalaceFadeMapsOut(void)
     for (i = 0; i < BLEND_WEIGHT_MAX; i++)
     {
         IO_WRITE16((i << 8) | (BLEND_WEIGHT_MAX - i), &REG_BLDALPHA);
-        sySynch(3);
+        slSynch(3);
     }
     IO_WRITE16(BLEND_ALPHA(0, BLEND_WEIGHT_MAX), &REG_BLDALPHA);
 }
@@ -799,7 +799,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     // Waits, two seconds at most, for the alternation to come round to a map.
     for (tick = 0; tick < 120; tick++)
     {
-        sySynch(1);
+        slSynch(1);
         if ((LemuriaPalaceMapTime >> 2) % (MAP_BLEND_STEPS / 2) == 0)
             break;
     }
@@ -1127,7 +1127,7 @@ Sint32 scLemuriaPalaceMeetKingHydros(void)
     for (growTick = 0; growTick < 16; growTick++)
     {
         fdActorGetById(FIELD_TREASURE_ACTOR)->scaleY += toFIXED(1) / 16;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGetById(FIELD_TREASURE_ACTOR)->scaleY = toFIXED(1);
     fdScriptWait(5);

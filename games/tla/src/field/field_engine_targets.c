@@ -56,7 +56,7 @@ Sint32 fdFindNearbyTalkTarget(Sint32 id)
             yy              = dy * dy;
             zz              = dz * dz;
             distanceSquared = xx + yy + zz;
-            distance        = sySquartIWRAM(distanceSquared);
+            distance        = slSquartIWRAM(distanceSquared);
             if (i > FIELD_TREASURE_ACTOR - 1)
                 distance <<= 1;
             if ((candidate->collisionFlags & ACTOR_NEAR_TALK) != 0)
@@ -64,7 +64,7 @@ Sint32 fdFindNearbyTalkTarget(Sint32 id)
             if (distance >= bestDistance)
                 continue;
 
-            angle = (Uint16)syAtan(candidate->z.fixed - self->z.fixed,
+            angle = (Uint16)slAtan(candidate->z.fixed - self->z.fixed,
                                    candidate->x.fixed - self->x.fixed);
             if (distance > 11)
             {
@@ -156,7 +156,7 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
         range = range * 3 / 2;
     dx       = (other->x.fixed - self->x.fixed) / toFIXED(1);
     dz       = (other->z.fixed - self->z.fixed) / toFIXED(1);
-    distance = sySquartIWRAM(dx * dx + dz * dz);
+    distance = slSquartIWRAM(dx * dx + dz * dz);
     if (distance > range)
         return -1;
 
@@ -169,7 +169,7 @@ Sint32 fdMeasurePsynergyReach(Sint32 kind, Sint32 selfId, Sint32 otherId)
         if (distance > 19)
             width = width * 2 / 3;
         facing     = (self->facing + DEGtoANG(45)) & TRIG_TURN * 3 / 4;
-        angle      = (Uint16)syAtan(other->z.fixed - self->z.fixed,
+        angle      = (Uint16)slAtan(other->z.fixed - self->z.fixed,
                                other->x.fixed - self->x.fixed);
         difference = (Sint16)(angle - facing);
         if (difference < 0)
@@ -216,9 +216,9 @@ Sint32 fdChestOpenAndShowItem(Sint32 actorId, Sint32 target, Sint32 itemId)
     emitter     = 0;
     if (targetActor != 0)
     {
-        sySoundPlayStub(SE_CHEST_OPEN);
+        slSoundPlayStub(SE_CHEST_OPEN);
         fdActorSelectAnimationStub(targetActor, TREASURE_SPOT_CHEST_OPENING);
-        sySynch(12);
+        slSynch(12);
         emitter = (Sint32)fdItemDisplayShowItemInFront(actorId, itemId);
     }
     return emitter;
@@ -248,7 +248,7 @@ Bool fdLeaderCanPushObjectAhead(void)
     pos[0]       = owner->x.fixed;
     pos[1]       = (owner->y.fixed + toFIXED(4)) & ~(toFIXED(8) - 1);
     pos[2]       = owner->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), angle, pos);
+    slVectorAddPolarOffset(toFIXED(16), angle, pos);
     target = fdActorFindAtMetatile(pos, TRUE);
     if (target == 0)
         return FALSE;
@@ -265,7 +265,7 @@ Bool fdLeaderCanPushObjectAhead(void)
     pos[0] = target->x.fixed;
     pos[1] = target->y.fixed;
     pos[2] = target->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), angle, pos);
+    slVectorAddPolarOffset(toFIXED(16), angle, pos);
     hit = fdActorFindAtMetatile(pos, TRUE);
     if (hit != 0 && (hit->collisionFlags & ACTOR_SOLID))
         return FALSE;
@@ -302,12 +302,12 @@ void fdLeaderPushObjectAhead(void)
     pos[0]       = owner->x.fixed;
     pos[1]       = (owner->y.fixed + toFIXED(4)) & ~(toFIXED(8) - 1);
     pos[2]       = owner->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), angle, pos);
+    slVectorAddPolarOffset(toFIXED(16), angle, pos);
     target = fdActorFindAtMetatile(pos, TRUE);
     pos[0] = target->x.fixed;
     pos[1] = target->y.fixed;
     pos[2] = target->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), angle, pos);
+    slVectorAddPolarOffset(toFIXED(16), angle, pos);
     // The metatile beyond is tested on the map's overhead layer.
     terrain       = target->layer;
     target->layer = MAPGRID_LAYER_OVERHEAD;
@@ -316,19 +316,19 @@ void fdLeaderPushObjectAhead(void)
     if (result <= 0)
     {
         fdActorSelectAnimationStub(owner, ANIM_PUSH);
-        sySynch(15);
-        sySoundPlayStub(SE_PUSH);
+        slSynch(15);
+        slSoundPlayStub(SE_PUSH);
         target->speedLimit   = toFIXED(1) / 5;
         target->acceleration = toFIXED(1) / 5;
         fdActorSetMoveTargetStub(target, pos[0], pos[1], pos[2]);
-        sySynch(2);
+        slSynch(2);
         acceleration        = owner->acceleration;
         owner->acceleration = toFIXED(1) / 5;
         speed               = owner->speedLimit;
         owner->speedLimit   = toFIXED(1) / 5;
         fdActorSetMoveTargetStub(owner, pos[0], pos[1], pos[2]);
         fdActorWaitForMoveStub(target);
-        sySynch(1);
+        slSynch(1);
         fdScriptNoOperation();
         fdActorSetPosAndResetMotionStub(target, pos[0], pos[1], pos[2]);
         fdActorSetPosAndResetMotionStub(owner,

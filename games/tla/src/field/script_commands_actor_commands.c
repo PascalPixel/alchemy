@@ -125,7 +125,7 @@ void fdActorFallOverById(Uint32 id, Uint32 angle)
         pos[2] = actor->z.fixed;
         fdMapGridSetMetatileBehaviorAtStub(
             actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
-        syVectorAddPolarOffset(toFIXED(16), angle, pos);
+        slVectorAddPolarOffset(toFIXED(16), angle, pos);
         fdMapGridSetMetatileBehaviorAtStub(
             actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
         switch (angle)
@@ -165,7 +165,7 @@ void fdActorFallOverWithAnimationById(Sint32 id, Uint32 angle, Sint32 animation)
     pos[2] = actor->z.fixed;
     fdMapGridSetMetatileBehaviorAtStub(
         actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
-    syVectorAddPolarOffset(toFIXED(16), angle, pos);
+    slVectorAddPolarOffset(toFIXED(16), angle, pos);
     fdMapGridSetMetatileBehaviorAtStub(
         actor->layer, pos[0], pos[2], METATILE_BEHAVIOR_WALL);
     switch (angle)
@@ -215,7 +215,7 @@ void fdActorShowItemIconById(Sint32 id, Sint32 item)
             sprite = actor->sprite;
             if (item & SCOOPED_COINS)
                 item = COIN_ICON_ITEM;
-            icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+            icon = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                       sizeof(ICON_TRANSFER));
             DMA_FILL32(0, icon->tiles, ICON_TILE_BYTES);
 #if FIX_FUNCTION_SIGNATURES
@@ -225,8 +225,8 @@ void fdActorShowItemIconById(Sint32 id, Sint32 item)
             // tiles too.
             ((void (*)(Sint32, Uint8 *))mnIconDrawItemStub)(item, icon->tiles);
 #endif
-            tile = syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
-            syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+            tile = slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
+            slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
             actor->retainSpriteCache = kind;
             fdSpriteAnimationClearStub(sprite->entries[0]);
             sprite->entries[0]      = NULL;

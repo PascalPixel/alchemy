@@ -10,8 +10,8 @@ void scProngSparkle(ACTOR *actor)
 
     if (phase == 0)
     {
-        dx           = (syRandom() & 15) - 8;
-        dy           = syRandom() & 7;
+        dx           = (slRandom() & 15) - 8;
+        dy           = slRandom() & 7;
         options.type = SPRITE_SPARKLE;
         scFieldEffectSpawn(actor->x.fixed + INTtoFIXED(dx),
                            actor->y.fixed + INTtoFIXED(dy - 8),

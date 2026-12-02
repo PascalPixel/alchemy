@@ -37,7 +37,7 @@ Sint32 mnItemCheckBattleUse(Sint32 unit, Sint32 itemId)
 // tilemap entry whose palette and flip bits are ignored.
 void mnVRAMCopyTile(Uint32 srcTile, Uint32 destTile)
 {
-    syDMAXCopy(BG_CHAR_BLOCK(0) + (srcTile & TILE_NUMBER_MASK) * TILE_SIZE_4BPP,
+    slDMAXCopy(BG_CHAR_BLOCK(0) + (srcTile & TILE_NUMBER_MASK) * TILE_SIZE_4BPP,
                BG_CHAR_BLOCK(0)
                    + (destTile & TILE_NUMBER_MASK) * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(8),
@@ -77,7 +77,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     state           = WINDOW_STATE;
     drawnFirstEntry = -1;
     drawnRow        = -1;
-    cursorHandle    = syVRAMCacheAllocateEntry(128);
+    cursorHandle    = slVRAMCacheAllocateEntry(128);
     msgWindow       = mnWindowCreate(0,
                                5,
                                30,
@@ -102,8 +102,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
     // Reserve one glyph slot per visible row; paging reloads these same slots.
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
-        iconSlots[i]          = syVRAMCacheAllocateEntry(128);
-        sprites[i].oam.f.tile = syVRAMCacheReload(iconSlots[i], -1);
+        iconSlots[i]          = slVRAMCacheAllocateEntry(128);
+        sprites[i].oam.f.tile = slVRAMCacheReload(iconSlots[i], -1);
     }
 
     // The border's tees go into tiles 0, 1, 16 and 17 of the second text range,
@@ -264,17 +264,17 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
         for (i = 0; i < iconCount; i++)
         {
             iconSprite = &sprites[i];
-            syOAMAddSpriteAtDepth(iconSprite, OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepth(iconSprite, OAM_DEPTH_WINDOW);
         }
 
         MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, sprite);
         sprite->oam.f.tile =
-            syVRAMCacheReload(cursorHandle, (Sint32)PointingHandTiles);
+            slVRAMCacheReload(cursorHandle, (Sint32)PointingHandTiles);
         sprite->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
         sprite->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         if (count != 0)
         {
-            syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
+            slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
         }
 
         BATTLE_MENU_SET_CURSOR(firstEntry, selectedRow, preferredRow);
@@ -298,7 +298,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                         break;
                     }
                 }
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
                 if (unusableReason == BATTLE_ITEM_NOT_IN_BATTLE)
                 {
                     BATTLE_MENU_MESSAGE_COPY(MsgBattleItemUnavailable,
@@ -328,7 +328,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
         }
         else if (navigation->timer == 0 || (PerPush & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -337,7 +337,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
         {
             if ((PerRepeat & KEY_DOWN) != 0)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow++;
                 if (selectedRow == BATTLE_LIST_ROWS
                     || firstEntry + selectedRow == count)
@@ -348,7 +348,7 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             }
             else if ((PerRepeat & KEY_UP) != 0)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow--;
                 if (selectedRow < 0)
                 {
@@ -366,8 +366,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             }
             else if ((PerRepeat & KEY_RIGHT) != 0)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 if (firstEntry + BATTLE_LIST_ROWS >= count)
                 {
                     if (firstEntry != 0)
@@ -393,8 +393,8 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
             }
             else if ((PerRepeat & KEY_LEFT) != 0)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 if (firstEntry != 0)
                 {
                     firstEntry  -= BATTLE_LIST_ROWS;
@@ -416,17 +416,17 @@ Sint32 mnBattleItemMenuRun(Sint32 member, Uint16 *entries, Sint32 count)
                 }
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     mnWindowClose(msgWindow, 1);
     mnWindowClose(window, 1);
-    sySynch(1);
-    syVRAMCacheFreeEntry(cursorHandle);
+    slSynch(1);
+    slVRAMCacheFreeEntry(cursorHandle);
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
-        syVRAMCacheFreeEntry(iconSlots[i]);
+        slVRAMCacheFreeEntry(iconSlots[i]);
     }
-    sySynch(1);
+    slSynch(1);
     return result;
 }

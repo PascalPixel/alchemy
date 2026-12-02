@@ -1,5 +1,5 @@
 @ An unused ARM copy of the perspective map's scanline table builder (fdWorldMapBuildScanlineTable
-@ is the Thumb one). It calls syIWRAMSquart and syIWRAMTransformVector by bl through two 8-byte
+@ is the Thumb one). It calls slIWRAMSquart and slIWRAMTransformVector by bl through two 8-byte
 @ stubs placed after its literal pool.
 @ Why assembly: not shown to be assembly; C still to be written. Only its Thumb entry, arm_entry's
 @ bx pc (stub.inc), is.
@@ -96,19 +96,19 @@
 .Lprojection_center_y:
 	.4byte	ProjectionWork + 16
 .Ldiv_fx:
-	.4byte	syIWRAMDivFX
+	.4byte	slIWRAMDivFX
 .Lcall_squart:
 	ldr	pc, [pc, #-4]
-	.4byte	syIWRAMSquart
+	.4byte	slIWRAMSquart
 .Lcall_transform:
 	ldr	pc, [pc, #-4]
-	@ The Japanese edition's second stub reaches syIWRAMSquart, as its first
+	@ The Japanese edition's second stub reaches slIWRAMSquart, as its first
 	@ does, so the transform's call takes a square root there; the later
-	@ editions reach syIWRAMTransformVector.
+	@ editions reach slIWRAMTransformVector.
 	.ifdef TLA_EDITION_JA
-	.4byte	syIWRAMSquart
+	.4byte	slIWRAMSquart
 	.else
-	.4byte	syIWRAMTransformVector
+	.4byte	slIWRAMTransformVector
 	.endif
 
 .Labove_horizon:

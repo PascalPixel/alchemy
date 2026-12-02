@@ -125,7 +125,7 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
         }
         if (frame == FUME_HIT_TICK)
         {
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             EFFECT_SHOW_DAMAGE(SE_CLATTER);
             state->shakeFrame = 8;
@@ -138,12 +138,12 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                 burst          = &state->particles[i];
                 burst->variant = -i / 4 + 2;
                 burst->x       = toFIXED(target.x / 2);
-                burst->y       = toFIXED(target.y + (syRandom() & 15) - 32);
+                burst->y       = toFIXED(target.y + (slRandom() & 15) - 32);
                 burst->velocityX =
-                    ((syRandom() % FumeLevels[args->variant][FUME_SPREAD])
+                    ((slRandom() % FumeLevels[args->variant][FUME_SPREAD])
                      - (FumeLevels[args->variant][FUME_SPREAD] >> 1))
                     << 12;
-                burst->velocityY = (192 - (syRandom() & 255)) << 10;
+                burst->velocityY = (192 - (slRandom() & 255)) << 10;
             }
         }
         for (i = 0; i != FumeLevels[args->variant][FUME_SPARKS]; i++)
@@ -207,7 +207,7 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 distance = caster.x / 8 - target.x / 8;
                 Sint32 angle    = sweep + arc.tail * FUME_SEGMENTS;
-                Sint32 sway = (FIXEDtoINT(sySin((frame + j) * (TRIG_TURN / 16))
+                Sint32 sway = (FIXEDtoINT(slSin((frame + j) * (TRIG_TURN / 16))
                                           * FUME_SWAY))
                             * j / (FUME_SEGMENTS - 1);
                 Sint32 height;
@@ -236,18 +236,18 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                 for (; i != 2; i++)
                 {
                     corners[vertex + i].x =
-                        (FIXEDtoINT(syCos(angle) * radiusX)) - distance;
+                        (FIXEDtoINT(slCos(angle) * radiusX)) - distance;
                     corners[vertex + i].y =
-                        -(FIXEDtoINT(sySin(angle) * radiusY));
+                        -(FIXEDtoINT(slSin(angle) * radiusY));
                     corners[vertex + i].z  = 0;
                     radiusY               += thickness;
                     radiusX               += thickness;
                 }
                 if (j == FUME_SEGMENTS - 1)
                 {
-                    endX = (FIXEDtoINT((distance + sway) * syCos(angle)))
+                    endX = (FIXEDtoINT((distance + sway) * slCos(angle)))
                          - distance;
-                    endY = -(FIXEDtoINT((height + sway) * sySin(angle)));
+                    endY = -(FIXEDtoINT((height + sway) * slSin(angle)));
                 }
             }
 
@@ -272,16 +272,16 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                     texture.pixels    = state->sheet;
                     model->mesh       = mesh;
                     model->scrollU    = TEXTURE_SCROLL_MASK & ~(frame << 3);
-                    syInitMatrix();
-                    syTranslate(INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2),
+                    slInitMatrix();
+                    slTranslate(INTtoFIXED(caster.x / 2 - CANVAS_SIZE / 2),
                                 toFIXED(caster.y) - toFIXED(64),
                                 0);
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                     if (args->side == EFFECT_SIDE_PARTY)
                     {
-                        syRotY(DEGtoANG(180));
+                        slRotY(DEGtoANG(180));
                     }
-                    syMatrixScaleUniform(toFIXED(4));
+                    slMatrixScaleUniform(toFIXED(4));
                     btRenderTransformVertices(corners, vertices, FUME_CORNERS);
                     btRenderDrawModelList(model);
 
@@ -295,23 +295,23 @@ void btEffectRunFume(BATTLE_EFFECT_PARM *args)
                         model->scrollU    = 0;
                         texture.pixels =
                             state->sheet + FUME_DRAGON_HEAD_PICTURES;
-                        syTranslate(toFIXED(endX), toFIXED(endY), 0);
-                        syRotZ(DEGtoANG(90) - arc.head * (FUME_SEGMENTS - 1));
-                        syMatrixScaleUniform(FUME_HEAD_SCALE(width));
+                        slTranslate(toFIXED(endX), toFIXED(endY), 0);
+                        slRotZ(DEGtoANG(90) - arc.head * (FUME_SEGMENTS - 1));
+                        slMatrixScaleUniform(FUME_HEAD_SCALE(width));
                         btRenderTransformVertices(
                             BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
-                syHeapRelease(model);
+                slHeapRelease(model);
             }
         }
         btEffectCountDownBattlerTints();
         btCameraShake(args->variant * 2 + 2, args->variant * 2 + 2);
         EFFECT_PRESENT_CANVAS(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

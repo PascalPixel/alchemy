@@ -3,18 +3,18 @@
 	.global StubsSound
 StubsSound:
 	export_stub m4aSoundMain
-	export_stub sySoundInit
-	export_stub sySoundPlay
-	export_stub sySoundUpdateBGMRamps
-	export_stub sySoundSetBGMTempo
-	unnamed_stub sySoundSetBGMPitch
-	unnamed_stub sySoundSetBGMTempoPitchTarget
-	unnamed_stub sySoundSetBGMVolume
-	unnamed_stub sySoundSetBGMVolumeTarget
-	export_stub sySoundGetBGMRestoreDelay
-	unnamed_stub sySoundTestRun
-	unnamed_stub sySoundStopAllMusicPlayers
-	unnamed_stub sySoundResumeAllMusicPlayers
-	unnamed_stub sySoundUpdateCommandMask
-	export_stub sySoundGetCurrentBGM
-	export_stub sySoundWaitForBGMRestore
+	export_stub slSoundInit
+	export_stub slSoundPlay
+	export_stub slSoundUpdateBGMRamps
+	export_stub slSoundSetBGMTempo
+	unnamed_stub slSoundSetBGMPitch
+	unnamed_stub slSoundSetBGMTempoPitchTarget
+	unnamed_stub slSoundSetBGMVolume
+	unnamed_stub slSoundSetBGMVolumeTarget
+	export_stub slSoundGetBGMRestoreDelay
+	unnamed_stub slSoundTestRun
+	unnamed_stub slSoundStopAllMusicPlayers
+	unnamed_stub slSoundResumeAllMusicPlayers
+	unnamed_stub slSoundUpdateCommandMask
+	export_stub slSoundGetCurrentBGM
+	export_stub slSoundWaitForBGMRestore

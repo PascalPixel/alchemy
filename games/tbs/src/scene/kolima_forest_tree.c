@@ -188,7 +188,7 @@ UNUSED static void scKolimaForestTreeExitTouchedRegion(void)
     state = FieldStateWork;
     fdScriptStart();
     fdActorWalkByAndWait(ACTOR_PARTY_LEADER, 0, 0);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptEnd();
 }
 
@@ -291,7 +291,7 @@ static void scKolimaForestTreeTalkToTret(void)
             fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24),
                                      PALETTES_BG);
             fdPaletteFadeStartInterpolation(20);
-            sySynch(40);
+            slSynch(40);
             // "Hroooom! He will not speak to you, child!"
             scFieldScriptShowMessageThenWait(
                 SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0, 10);
@@ -301,7 +301,7 @@ static void scKolimaForestTreeTalkToTret(void)
                 SPEAKER_PORTRAIT_RIGHT | ACTOR_TRETS_WRATHFUL_SIDE, 0);
             fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
             fdPaletteFadeStartInterpolation(20);
-            sySynch(40);
+            slSynch(40);
         }
     }
     fdScriptEnd();
@@ -375,35 +375,35 @@ static void scKolimaForestTreeRejectHermesWater(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(40);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSynch(40);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     KolimaForestTreePlaySparkSound = 1;
-    sySetTickEvent(scKolimaForestTreeSpawnRepelSpark, EVENT_PASS_TICK);
-    sySynch(30);
+    slSetTickEvent(scKolimaForestTreeSpawnRepelSpark, EVENT_PASS_TICK);
+    slSynch(30);
     KolimaForestTreePlaySparkSound = 0;
     fdCameraMoveTo(328, CAMERA_KEEP, 235, 1);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_STRIDE);
     fdActorSetSpeedAndAcceleration(ACTOR_PARTY_LEADER, 2, 2);
-    sySoundPlay(SE_IMPACT);
+    slSoundPlay(SE_IMPACT);
     leader->velocityY = toFIXED(5);
     leader->gravity   = toFIXED(1) / 4;
     leader->bounce    = toFIXED(5) / 8;
     fdActorMoveToAndWait(ACTOR_PARTY_LEADER, 335, 258);
     while (leader->velocityY >= 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (leader->velocityY <= 0);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_COLLAPSE);
     fdScriptWait(120);
-    syCloseEvent(scKolimaForestTreeSpawnRepelSpark);
-    sySynch(40);
+    slCloseEvent(scKolimaForestTreeSpawnRepelSpark);
+    slSynch(40);
     leader->bounce                                 = toFIXED(1) / 4;
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(80);
@@ -419,7 +419,7 @@ static void scKolimaForestTreeRejectHermesWater(void)
     gmPlayMusic();
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(40);
+    slSynch(40);
     leader->facing  = FACING_NORTH;
     leader->gravity = toFIXED(1);
     leader->bounce  = toFIXED(1) / 4;
@@ -451,7 +451,7 @@ static void scKolimaForestTreeRestoreTret(void)
     includeMia = gmFlagGet(FLAG_IN_PARTY(MIA));
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 328, 212);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     mnFieldMessageShow(MsgKolimaWaterHermesSeepedIntoTret, 1);
     fdActorSetSpeed(ACTOR_GARET, 1);
     fdActorSetSpeed(ACTOR_IVAN, 1);
@@ -481,51 +481,51 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(40);
     scKolimaPaletteRestore(0);
     fdPaletteFadeStartInterpolation(32);
-    sySynch(40);
+    slSynch(40);
     // Carry the healing across the forest as its healthy colours return.
     KolimaForestTreePaletteTick = 0;
-    sySetTickEvent(scKolimaForestTreeUpdateHealingPalette, EVENT_PASS_TICK);
+    slSetTickEvent(scKolimaForestTreeUpdateHealingPalette, EVENT_PASS_TICK);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 20);
     fdCameraSetSpeed(3.2);
     fdCameraMoveTo(256, CAMERA_KEEP, 254, 1);
     fdCameraWaitForArrival();
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_IVAN, FACING_SOUTHEAST, 20);
     fdCameraMoveTo(413, CAMERA_KEEP, 261, 1);
     fdCameraWaitForArrival();
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_SOUTH, 20);
     fdCameraMoveTo(326, CAMERA_KEEP, 384, 1);
     fdCameraWaitForArrival();
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     while (KolimaForestTreePaletteTick != 24)
     {
-        sySynch(1);
+        slSynch(1);
     }
-    syCloseEvent(scKolimaForestTreeUpdateHealingPalette);
-    sySynch(10);
+    slCloseEvent(scKolimaForestTreeUpdateHealingPalette);
+    slSynch(10);
     for (flash = 0; flash <= 3; flash++)
     {
         scKolimaPaletteRestore(0);
         fdPaletteFadeStartInterpolation(6);
-        sySynch(6);
+        slSynch(6);
         scKolimaPaletteRestore(1);
         fdPaletteFadeStartInterpolation(6);
-        sySynch(6);
+        slSynch(6);
     }
     scKolimaPaletteRestore(0);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(80);
+    slSynch(80);
     fdCameraMoveTo(328, 8, 212, 1);
     fdCameraWaitForArrival();
     fdScriptWait(40);
     scKolimaForestTreeChangeFace(ACTOR_INVISIBLE_TRET, FACE_CHANGE_OPEN_EYES);
     fdScriptWait(40);
-    sySoundPlay(MUS_TRIAL_ROAD);
+    slSoundPlay(MUS_TRIAL_ROAD);
     // Tret and Laurel discover that their powers have returned.
     fdScriptSetMessageId(MsgKolimaFeelGreatPowerSpreadingThrough);
     // "I feel a great power spreading through me..."
@@ -629,7 +629,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(20);
     scKolimaPaletteRestore(0);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(40);
     fdScriptWait(60);
@@ -639,9 +639,9 @@ static void scKolimaForestTreeRestoreTret(void)
     KolimaForestTreeSparkOrigin[1] = toFIXED(48);
     spawnOrbitSparks               = scKolimaForestTreeSpawnOrbitSparks;
     KolimaForestTreeSparkOrigin[2] = toFIXED(205);
-    sySetTickEvent(spawnOrbitSparks, EVENT_PASS_TICK);
+    slSetTickEvent(spawnOrbitSparks, EVENT_PASS_TICK);
     fdScriptWait(100);
-    syCloseEvent(spawnOrbitSparks);
+    slCloseEvent(spawnOrbitSparks);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(100);
@@ -758,7 +758,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptWait(20);
     scKolimaPaletteRestore(0);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(40);
     fdScriptWait(60);
@@ -768,7 +768,7 @@ static void scKolimaForestTreeRestoreTret(void)
     KolimaForestTreeSparkOrigin[1] = toFIXED(20);
     spawnOrbitSparks               = scKolimaForestTreeSpawnOrbitSparks;
     KolimaForestTreeSparkOrigin[2] = toFIXED(258);
-    sySetTickEvent(spawnOrbitSparks, EVENT_PASS_TICK);
+    slSetTickEvent(spawnOrbitSparks, EVENT_PASS_TICK);
     fdScriptWait(100);
     scKolimaForestTreeFaceParty(FACING_SOUTHWEST, 40);
     fdActorStartRepeatedMotion(ACTOR_IVAN, 1);
@@ -794,7 +794,7 @@ static void scKolimaForestTreeRestoreTret(void)
     scNodTogether();
     fdScriptWait(10);
     scKolimaForestTreeFaceParty(FACING_SOUTHWEST, 120);
-    syCloseEvent(spawnOrbitSparks);
+    slCloseEvent(spawnOrbitSparks);
     fdScriptWait(60);
     scKolimaPaletteRestore(0);
     fdPaletteFadeStartInterpolation(40);
@@ -844,7 +844,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_WEST, 10);
     scNodTogether();
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     finalActions = KolimaForestTreeReturnToPartyActions;
     fdActorSetScript(ACTOR_GARET, finalActions);
     if (includeMia != 0)
@@ -865,7 +865,7 @@ static void scKolimaForestTreeRestoreTret(void)
     fdScriptShowMessageThenWait(SPEAKER_WINDOW_ABOVE | ACTOR_LAUREL, 0, 10);
     fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
     gmFlagSet(FLAG_KOLIMA_CURSE_LIFTED);
-    sySoundPlay(MUS_TOWN_THEME);
+    slSoundPlay(MUS_TOWN_THEME);
     scInventoryReplaceItem(ITEM_HERMES_WATER, ITEM_EMPTY_BOTTLE);
 }
 
@@ -883,7 +883,7 @@ Sint32 scInit(void)
     tretBlank         = fdActorGet(ACTOR_INVISIBLE_TRET);
     tretsWrathfulSide = fdActorGet(ACTOR_TRETS_WRATHFUL_SIDE);
     laurelBlank       = fdActorGet(ACTOR_INVISIBLE_LAUREL);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_TRETS_WRATHFUL_SIDE, SPRITE_COLOR_HIDDEN);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
@@ -934,7 +934,7 @@ static void scKolimaForestTreeSpawnRepelSpark(void)
     if (phase != 0)
         return;
     if (KolimaForestTreePlaySparkSound != 0)
-        sySoundPlay(SE_SPARKLE_FALL);
+        slSoundPlay(SE_SPARKLE_FALL);
     effect = scFieldActorCreate(
         SPRITE_GOLDEN_RINGS, toFIXED(326), toFIXED(32), toFIXED(192));
     if (effect == NULL)
@@ -986,13 +986,13 @@ static inline void
 scKolimaForestTreeSwapFaces(Sint32 actorId, Sint32 firstFace, Sint32 secondFace)
 {
     fdActorSetAnimation(actorId, firstFace);
-    sySynch(6);
+    slSynch(6);
     fdActorSetAnimation(actorId, secondFace);
-    sySynch(6);
+    slSynch(6);
     fdActorSetAnimation(actorId, firstFace);
-    sySynch(6);
+    slSynch(6);
     fdActorSetAnimation(actorId, secondFace);
-    sySynch(6);
+    slSynch(6);
     fdActorSetAnimation(actorId, firstFace);
 }
 
@@ -1006,7 +1006,7 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
         {
             case FACE_CHANGE_CLOSE_EYES:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_CLOSED);
                 break;
             case FACE_CHANGE_OPEN_EYES:
@@ -1014,12 +1014,12 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 break;
             case FACE_CHANGE_LOOK_LEFT:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_LOOK_LEFT);
                 break;
             case FACE_CHANGE_LOOK_RIGHT:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_LOOK_RIGHT);
                 break;
             case FACE_CHANGE_BLINK:
@@ -1028,22 +1028,22 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 break;
             case FACE_CHANGE_HALF_CLOSE_EYES:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_HALF_CLOSED);
                 break;
             case FACE_CHANGE_WRATHFUL_CLOSE_EYES:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_CLOSED);
                 break;
             case FACE_CHANGE_WRATHFUL_LOOK_RIGHT:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_LOOK_RIGHT);
                 break;
             case FACE_CHANGE_WRATHFUL_LOOK_LEFT:
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_TRET, TRET_FACE_WRATHFUL_LOOK_LEFT);
                 break;
             case FACE_CHANGE_WRATHFUL_BLINK:
@@ -1063,7 +1063,7 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
         {
             case FACE_CHANGE_CLOSE_EYES:
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_CLOSED);
                 break;
             case FACE_CHANGE_OPEN_EYES:
@@ -1071,12 +1071,12 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 break;
             case FACE_CHANGE_LOOK_LEFT:
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_LOOK_LEFT);
                 break;
             case FACE_CHANGE_LOOK_RIGHT:
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_LOOK_RIGHT);
                 break;
             case FACE_CHANGE_BLINK:
@@ -1085,12 +1085,12 @@ static void scKolimaForestTreeChangeFace(Sint32 blankActorId, Sint32 change)
                 break;
             case FACE_CHANGE_HALF_CLOSE_EYES:
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_OPEN);
-                sySynch(6);
+                slSynch(6);
                 fdActorSetAnimation(ACTOR_LAUREL, LAUREL_FACE_HALF_CLOSED);
                 break;
         }
     }
-    sySynch(12);
+    slSynch(12);
 }
 
 // A spark's spiral: it lasts ORBIT_SPARK_TICKS, moving a pixel further out and
@@ -1110,7 +1110,7 @@ static void scKolimaForestTreeUpdateOrbitSpark(ACTOR *spark)
     {
         SET_VECTOR(pos, spark->targetX, spark->targetY, spark->targetZ);
         heading = spark->userValue;
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             toFIXED(age), age * ORBIT_SPARK_TURN + heading, pos);
         spark->x.fixed  = pos[0];
         spark->y.fixed  = pos[1];
@@ -1121,7 +1121,7 @@ static void scKolimaForestTreeUpdateOrbitSpark(ACTOR *spark)
     }
     else
     {
-        syVRAMCacheFreeEntry(spark->sprite->slot);
+        slVRAMCacheFreeEntry(spark->sprite->slot);
         fdActorRelease(spark);
     }
 }
@@ -1142,7 +1142,7 @@ static void scKolimaForestTreeSpawnOrbitSparks(void)
         case 20:
         case 30:
         case 40:
-            sySoundPlay(SE_SHIMMER);
+            slSoundPlay(SE_SHIMMER);
             for (sparkIndex = 0; sparkIndex <= 5; sparkIndex++)
             {
                 spark = scFieldActorCreate(SPRITE_SPARKLE,

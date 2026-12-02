@@ -324,7 +324,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     blit[0]             = RamHeapSlots->ramCode;
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     camera       = 0;
     canopyScroll = 0;
     climb        = -toFIXED(DAEDALUS_CLIMB);
@@ -346,7 +346,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             const Uint8 *src;
             SPR         *object;
 
-            syVRAMCacheFreeEntry(battle->arrowTiles);
+            slVRAMCacheFreeEntry(battle->arrowTiles);
             ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
             targets[0]             = BATTLE_UNIT_LIST_END;
             btActorSpawnObjectsForListStub(targets, 0);
@@ -383,7 +383,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             state->scrollInterval = 5;
             state->scrollStepX    = -1;
             state->scrollStepY    = 0;
-            sySetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_TICK);
+            slSetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_TICK);
             view->busy = 1;
             btResourceLoadAndDecompress(
                 RESOURCE_YELLOW_GLOW_SHEET, state->sheet, 0, 0);
@@ -411,13 +411,13 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     // Mote picture n is n + 1 pixels wide and twice as tall.
                 } while (++i != (n + 1) * (n + 1) * 2);
             }
-            src = (const Uint8 *)syResourceGetTableEntry(
+            src = (const Uint8 *)slResourceGetTableEntry(
                 RESOURCE_FOREST_CANOPY_TILES);
-            syWordsCopy((void *)&OBJ_PLTT_COLOR(CANOPY_PALETTE, 0),
+            slWordsCopy((void *)&OBJ_PLTT_COLOR(CANOPY_PALETTE, 0),
                         src,
                         PALETTE_BANK_BYTES);
             src += PALETTE_BANK_BYTES;
-            syDecompressTaggedLZ(src, state->sheet);
+            slDecompressTaggedLZ(src, state->sheet);
             for (j = 0; j != CANOPY_ROWS; j++)
             {
                 for (i = 0; i != CANOPY_PICTURES; i++)
@@ -426,7 +426,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         32, 32, OBJ_SIZE_32X32, OBJ_PALETTE(CANOPY_PALETTE));
                     state->sprites[j * DAEDALUS_CANOPY_ROW + i] = object;
                     object->image.priority                      = 1;
-                    syWordsCopy((void *)(VramCacheEntries[object->slot].offset
+                    slWordsCopy((void *)(VramCacheEntries[object->slot].offset
                                          + OBJ_VRAM0),
                                 &state->sheet[j * CANOPY_ROW_BYTES
                                               + i * OBJ_32X32_4BPP_BYTES],
@@ -436,7 +436,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     32, 32, OBJ_SIZE_32X32, OBJ_PALETTE(CANOPY_PALETTE));
                 state->sprites[j * DAEDALUS_CANOPY_ROW + CANOPY_PICTURES] =
                     object;
-                syWordsCopy(object,
+                slWordsCopy(object,
                             state->sprites[j * DAEDALUS_CANOPY_ROW],
                             offsetof(SPR, lastNo));
                 for (i = 0; i != CANOPY_PICTURES; i++)
@@ -444,18 +444,18 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         DAEDALUS_SPRITE(j * DAEDALUS_CANOPY_ROW + i)
                             ->image.tile;
             }
-            src = (const Uint8 *)syResourceGetTableEntry(
+            src = (const Uint8 *)slResourceGetTableEntry(
                 RESOURCE_BRONZE_AUTOMATON_TILES);
-            syWordsCopy((void *)OBJ_PLTT, src, DAEDALUS_MACHINE_COLORS * 2);
+            slWordsCopy((void *)OBJ_PLTT, src, DAEDALUS_MACHINE_COLORS * 2);
             src += DAEDALUS_MACHINE_COLORS * 2;
-            syDecompressTaggedLZ(src, DECODE_BUFFER);
+            slDecompressTaggedLZ(src, DECODE_BUFFER);
             for (i = 0; i != DAEDALUS_MACHINE_PIECES; i++)
             {
                 object = btEffectSpriteCreateWithTiles(
                     32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
                 object->image.priority               = 3;
                 state->sprites[DAEDALUS_MACHINE + i] = object;
-                syWordsCopy(
+                slWordsCopy(
                     (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                     DECODE_BUFFER + i * OBJ_32X32_8BPP_BYTES,
                     OBJ_32X32_8BPP_BYTES);
@@ -472,22 +472,22 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             // FAKEMATCH(dead): updates of i that cancel out.
             i                      ^= tick;
             i                      ^= tick;
-            syWordsCopy(
+            slWordsCopy(
                 (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                 DECODE_BUFFER + i * OBJ_32X32_8BPP_BYTES,
                 DAEDALUS_ROCKET_BYTES);
             src =
-                (const Uint8 *)syResourceGetTableEntry(RESOURCE_MISSILE_TILES);
-            syWordsCopy((void *)&OBJ_PLTT_COLOR(DAEDALUS_MISSILE_PALETTE, 0),
+                (const Uint8 *)slResourceGetTableEntry(RESOURCE_MISSILE_TILES);
+            slWordsCopy((void *)&OBJ_PLTT_COLOR(DAEDALUS_MISSILE_PALETTE, 0),
                         src,
                         PALETTE_BANK_BYTES);
             src += PALETTE_BANK_BYTES;
-            syDecompressTaggedLZ(src, DECODE_BUFFER);
+            slDecompressTaggedLZ(src, DECODE_BUFFER);
             object = btEffectSpriteCreateWithTiles(
                 16, 8, OBJ_SIZE_16X8, OBJ_PALETTE(DAEDALUS_MISSILE_PALETTE));
             object->image.priority           = 1;
             state->sprites[DAEDALUS_MISSILE] = object;
-            syWordsCopy(
+            slWordsCopy(
                 (void *)(VramCacheEntries[object->slot].offset + OBJ_VRAM0),
                 DECODE_BUFFER,
                 MISSILE_TILES_BYTES);
@@ -501,7 +501,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 state->sprites[DAEDALUS_MISSILE + 1 + i] =
                     btEffectSpriteAcquire(
                         16, 8, OBJ_SIZE_16X8, OBJ_PALETTE(15));
-                syWordsCopy(state->sprites[DAEDALUS_MISSILE + 1 + i],
+                slWordsCopy(state->sprites[DAEDALUS_MISSILE + 1 + i],
                             state->sprites[DAEDALUS_MISSILE],
                             offsetof(SPR, lastNo));
                 DAEDALUS_SPRITE(DAEDALUS_MISSILE + 1 + i)->image.tile =
@@ -601,9 +601,9 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         Sint32         *ringX;
         void           *pixels;
 
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-        syWordsClearEntry(canvas, CANVAS_VIEW_BYTES);
-        syWordsClearEntry((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slWordsClearEntry(canvas, CANVAS_VIEW_BYTES);
+        slWordsClearEntry((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
         REG_BG2CNT = BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(7);
         REG_BG2PA = Q_8_8(0.5);
@@ -628,8 +628,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                                     0);
         pixels = DECODE_BUFFER;
         btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, pixels, 0, 0);
-        syWordsCopy((void *)BG_PLTT,
-                    (const void *)syResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
+        slWordsCopy((void *)BG_PLTT,
+                    (const void *)slResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
                     SHEET_PALETTE_BYTES);
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -738,9 +738,9 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             // The cover flies off, and the missiles follow it two at a time.
             if (tick == DAEDALUS_COVER_OFF)
             {
-                syWordsCopy(
+                slWordsCopy(
                     (void *)BG_PLTT,
-                    (const void *)syResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
+                    (const void *)slResourceGetTableEntry(RESOURCE_SMOKE_SHEET),
                     SHEET_PALETTE_BYTES);
                 state->particles[DAEDALUS_COVER_MOTION].variant = 1;
             }
@@ -784,7 +784,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     p->y         = toFIXED(DaedalusBirdStarts[i][1]);
                     p->velocityX = DaedalusBirdSpeeds[i][0];
                     p->velocityY = DaedalusBirdSpeeds[i][1];
-                    p->variant   = syRandom() & 127;
+                    p->variant   = slRandom() & 127;
                 }
             }
             for (i = 0; i != DAEDALUS_BIRD_COUNT; i++)
@@ -826,9 +826,9 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
             bobY       = 0;
             if (tick >= DAEDALUS_SWAY_STOP)
             {
-                swayX = syCos(DAEDALUS_SWAY_STOP * DAEDALUS_SWAY_STEP)
+                swayX = slCos(DAEDALUS_SWAY_STOP * DAEDALUS_SWAY_STEP)
                       * DAEDALUS_SWAY;
-                swayY = sySin(DAEDALUS_SWAY_STOP * DAEDALUS_SWAY_STEP)
+                swayY = slSin(DAEDALUS_SWAY_STOP * DAEDALUS_SWAY_STEP)
                       * DAEDALUS_SWAY;
                 if (tick >= DAEDALUS_GLOW_START && tick < DAEDALUS_GLOW_END)
                 {
@@ -836,8 +836,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
 
                     v = tick * DAEDALUS_LURCH_STEP
                       - DAEDALUS_GLOW_START * DAEDALUS_LURCH_STEP;
-                    bobX = sySin(v) * 3;
-                    bobY = sySin(v) * 2;
+                    bobX = slSin(v) * 3;
+                    bobY = slSin(v) * 2;
                 }
                 if (tick >= DAEDALUS_RECOIL_START && tick < DAEDALUS_RECOIL_END)
                 {
@@ -845,14 +845,14 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
 
                     v = tick * DAEDALUS_LURCH_STEP
                       - DAEDALUS_RECOIL_START * DAEDALUS_LURCH_STEP;
-                    bobX = sySin(v) * 2;
-                    bobY = sySin(v) * 3;
+                    bobX = slSin(v) * 2;
+                    bobY = slSin(v) * 3;
                 }
             }
             else
             {
-                swayX = syCos(tick * DAEDALUS_SWAY_STEP) * DAEDALUS_SWAY;
-                swayY = sySin(tick * DAEDALUS_SWAY_STEP) * DAEDALUS_SWAY;
+                swayX = slCos(tick * DAEDALUS_SWAY_STEP) * DAEDALUS_SWAY;
+                swayY = slSin(tick * DAEDALUS_SWAY_STEP) * DAEDALUS_SWAY;
             }
             if (swayY > 0)
                 swayY = -swayY;
@@ -864,18 +864,18 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 if (tick == DaedalusClatterTicks[i])
                 {
                     state->shakeFrame = 23;
-                    sySoundPlayStub(SE_CLATTER);
+                    slSoundPlayStub(SE_CLATTER);
                 }
             }
             if (tick == DAEDALUS_LIGHT_UP_SOUND)
-                sySoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
+                slSoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
             if (tick == DAEDALUS_FIRE_TICK)
             {
                 state->shakeFrame = 10;
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             }
             if (tick == DAEDALUS_RUSH_START)
-                sySoundPlayStub(SE_WAVE_HIGH);
+                slSoundPlayStub(SE_WAVE_HIGH);
             for (i = 0; i != DAEDALUS_MISSILE_COUNT; i++)
             {
                 PARTICLE *p;
@@ -909,14 +909,14 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 if (state->particles[DAEDALUS_COVER_MOTION].variant
                     == (i & 7) * DAEDALUS_VOLLEY_STEP + DAEDALUS_VOLLEY_START)
                 {
-                    sySoundPlayStub(SE_ITEM_BREAK);
+                    slSoundPlayStub(SE_ITEM_BREAK);
                     p->variant  = 1;
                     p->x       += swayX;
                     p->y       += swayY
                           - toFIXED(DaedalusShakeOffsets[state->shakeFrame]);
                     p->velocityY =
-                        (syRandom() & TRIG_ANGLE_MASK) - toFIXED(0.5);
-                    p->velocityZ = (syRandom() & 0x3fff) - toFIXED(0.125);
+                        (slRandom() & TRIG_ANGLE_MASK) - toFIXED(0.5);
+                    p->velocityZ = (slRandom() & 0x3fff) - toFIXED(0.125);
                 }
             }
             if (tick <= DAEDALUS_MISSILES_GONE)
@@ -1023,10 +1023,10 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         PARTICLE *q;
 
                         q    = &EXTRA_PARTICLES[DAEDALUS_LAUNCH_FLAMES + i];
-                        q->x = INTtoFIXED((syRandom() & 15) + 56);
-                        q->y = INTtoFIXED((syRandom() & 31) + 64);
-                        q->velocityX = -((syRandom() & 31) + 8) << 12;
-                        q->velocityY = -((syRandom() & 31) + 8) << 12;
+                        q->x = INTtoFIXED((slRandom() & 15) + 56);
+                        q->y = INTtoFIXED((slRandom() & 31) + 64);
+                        q->velocityX = -((slRandom() & 31) + 8) << 12;
+                        q->velocityY = -((slRandom() & 31) + 8) << 12;
                         q->variant   = 0;
                     }
                     for (i = 0; i != DAEDALUS_EXHAUST_FLAMES; i++)
@@ -1050,18 +1050,18 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                                                    - 1))];
                         q->variant = 0;
                         q->velocityX =
-                            -(sySin(DAEDALUS_SPRITE(DAEDALUS_ROCKET)->rotation)
+                            -(slSin(DAEDALUS_SPRITE(DAEDALUS_ROCKET)->rotation)
                               * 2);
                         q->velocityY =
-                            syCos(DAEDALUS_SPRITE(DAEDALUS_ROCKET)->rotation)
+                            slCos(DAEDALUS_SPRITE(DAEDALUS_ROCKET)->rotation)
                             * 2;
                         q->x = (p->x + camera) / 2
-                             - ((sySin(
+                             - ((slSin(
                                      DAEDALUS_SPRITE(DAEDALUS_ROCKET)->rotation)
                                  * ROCKET_NOZZLE)
                                 >> 1);
                         q->y = p->y
-                             + syCos(DAEDALUS_SPRITE(DAEDALUS_ROCKET)->rotation)
+                             + slCos(DAEDALUS_SPRITE(DAEDALUS_ROCKET)->rotation)
                                    * ROCKET_NOZZLE
                              - toFIXED(ROCKET_FLAME_HEIGHT / 2);
                     }
@@ -1077,8 +1077,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                                              + (p->variant
                                                 & (DAEDALUS_BURST_COUNT - 1))];
                         q->variant   = 0;
-                        q->velocityX = ((syRandom() & 31) + 16) << 12;
-                        q->velocityY = (-syRandom() | ~15) << 14;
+                        q->velocityX = ((slRandom() & 31) + 16) << 12;
+                        q->velocityY = (-slRandom() | ~15) << 14;
                         q->x         = toFIXED(88);
                         q->y         = toFIXED(128);
                     }
@@ -1221,7 +1221,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 Sint32        v;
                 Sint32        z;
 
-                buf                       = syHeapAllocateEWRAM(512);
+                buf                       = slHeapAllocateEWRAM(512);
                 fireRing                  = btRenderAllocateModelList(1);
                 fireRingTexture.logWidth  = 7;
                 fireRingTexture.logHeight = 7;
@@ -1238,18 +1238,18 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 if (z > MODEL_SHADE_INVISIBLE)
                 {
                     fireRing->shade = z;
-                    syInitMatrix();
-                    syTranslate(camera + toFIXED(2), toFIXED(8), 0);
-                    syRotZ(TRIG_TURN * 67 / 256);
-                    syRotX(-TRIG_TURN / 32);
-                    syMatrixScaleUniform(v * (toFIXED(1) / 4)
+                    slInitMatrix();
+                    slTranslate(camera + toFIXED(2), toFIXED(8), 0);
+                    slRotZ(TRIG_TURN * 67 / 256);
+                    slRotX(-TRIG_TURN / 32);
+                    slMatrixScaleUniform(v * (toFIXED(1) / 4)
                                          + toFIXED(131) / 512);
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, buf, 4);
                     btRenderDrawModelList(fireRing);
                 }
-                syHeapRelease(fireRing);
-                syHeapRelease(buf);
+                slHeapRelease(fireRing);
+                slHeapRelease(buf);
             }
             if (tick == DAEDALUS_FIRE_TICK)
             {
@@ -1277,14 +1277,14 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         {
                             Sint32 v;
 
-                            v = (FIXEDtoINT(sySin(i * FLAME_RING_STEP) * radius
+                            v = (FIXEDtoINT(slSin(i * FLAME_RING_STEP) * radius
                                             / 2))
                               + DaedalusRingX[j];
                             blit[0](
                                 canvas,
                                 &state->sheet[n * PICTURE_BYTES(ROCKET_FLAME)],
                                 v - ROCKET_FLAME_WIDTH / 2,
-                                (FIXEDtoINT(syCos(i * FLAME_RING_STEP) * radius
+                                (FIXEDtoINT(slCos(i * FLAME_RING_STEP) * radius
                                             * 2))
                                     + FLAME_RING_Y,
                                 ROCKET_FLAME_WIDTH,
@@ -1533,16 +1533,16 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                 goto skyTick;
         }
 
-        syCloseEvent(btEffectAdvanceScrollOnInterval);
+        slCloseEvent(btEffectAdvanceScrollOnInterval);
         BgScrollWork[1].x = savedScrollX;
         view->busy        = 0;
         btEffectSetupBlendedDisplay();
         for (i = 0; i != DAEDALUS_MISSILE + 1 + DAEDALUS_MISSILE_COPIES; i++)
             fdSpriteDestroyStub(state->sprites[i]);
         battle->arrowTiles =
-            syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
-        syPaletteLoadBasicSpriteColors();
-        syDMAXCopy((void *)OBJ_PLTT,
+            slVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+        slPaletteLoadBasicSpriteColors();
+        slDMAXCopy((void *)OBJ_PLTT,
                    (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                    DMA_COPY_HALFWORDS(PALETTE_COLORS),
                    REG_DMA3);
@@ -1563,7 +1563,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
         {
             state->sprites[1 + i] = btEffectSpriteAcquire(
                 32, 16, OBJ_SIZE_32X16 | OBJ_256_COLORS, 0);
-            syWordsCopyLinked(state->sprites[1 + i],
+            slWordsCopyLinked(state->sprites[1 + i],
                               state->sprites[0],
                               offsetof(SPR, lastNo));
             DAEDALUS_SPRITE(1 + i)->offsetX = 32;
@@ -1576,10 +1576,10 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                                     0,
                                     0);
         {
-            const void *colors = (const void *)syResourceGetTableEntry(
+            const void *colors = (const void *)slResourceGetTableEntry(
                 RESOURCE_ORANGE_PALETTE_B);
             Sint32 (*copy)(void *dest, const void *src, Sint32 size) =
-                syWordsCopyLinked;
+                slWordsCopyLinked;
 
             copy((void *)BG_PLTT, colors, SHEET_PALETTE_BYTES);
         }
@@ -1600,7 +1600,7 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     p          = &state->particles[i];
                     z          = i * -(TRIG_TURN / 256);
                     p->variant = radius;
-                    syRandom();
+                    slRandom();
                     p->velocityZ = radius;
                     // FAKEMATCH(dead): k = 0 under a test that is never true, a
                     // * store nothing reads.
@@ -1608,11 +1608,11 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                         k = 0;
                     p->z =
                         z - (p->velocityZ * FALL_DIVE_SPREAD) - TRIG_TURN / 32;
-                    p->velocityX = -syCos(p->z) * 8;
-                    p->velocityY = -sySin(p->z) * 8;
-                    p->x = INTtoFIXED(syRandom() % 80 + 80) - p->velocityX * 24;
+                    p->velocityX = -slCos(p->z) * 8;
+                    p->velocityY = -slSin(p->z) * 8;
+                    p->x = INTtoFIXED(slRandom() % 80 + 80) - p->velocityX * 24;
                     p->y =
-                        INTtoFIXED((syRandom() & 7) + 96) - p->velocityY * 24;
+                        INTtoFIXED((slRandom() & 7) + 96) - p->velocityY * 24;
                     DAEDALUS_SPRITE(i)->rotation = p->z;
                     DAEDALUS_SPRITE(i)->offsetX  = radius;
                     DAEDALUS_SPRITE(i)->offsetY  = 8;
@@ -1647,15 +1647,15 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                             PARTICLE *q;
 
                             q     = &EXTRA_PARTICLES[i * FALL_BURST_SLOTS + j];
-                            speed = (syRandom() & 31) + 32;
-                            angle = (syRandom() & 0x7fff) + DEGtoANG(90);
+                            speed = (slRandom() & 31) + 32;
+                            angle = (slRandom() & 0x7fff) + DEGtoANG(90);
                             q->x  = p->x / 2;
                             q->y  = p->y;
-                            q->velocityX = sySin(angle) * speed >> 4;
-                            q->velocityY = syCos(angle) * speed >> 4;
+                            q->velocityX = slSin(angle) * speed >> 4;
+                            q->velocityY = slCos(angle) * speed >> 4;
                             q->variant   = 0;
                         }
-                        sySoundPlayStub(SE_CLATTER);
+                        slSoundPlayStub(SE_CLATTER);
                         for (j = 0; j != args->targetCount; j++)
                         {
                             btEffectStartActorMotion(
@@ -1686,8 +1686,8 @@ void btEffectRunDaedalus(BATTLE_EFFECT_PARM *args)
                     }
                     DAEDALUS_SPRITE(i)->rotation = p->z;
                     btParticleAdvanceWithGravity3D(p, PARTICLE_DAMPING_NONE, 0);
-                    p->velocityX = -syCos(DAEDALUS_SPRITE(i)->rotation) * 8;
-                    p->velocityY = -sySin(DAEDALUS_SPRITE(i)->rotation) * 8;
+                    p->velocityX = -slCos(DAEDALUS_SPRITE(i)->rotation) * 8;
+                    p->velocityY = -slSin(DAEDALUS_SPRITE(i)->rotation) * 8;
                     DAEDALUS_SPRITE(i)->image.tile =
                         DAEDALUS_SPRITE(0)->image.tile;
                 }
@@ -1834,13 +1834,13 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
         if (tick == 0)
         {
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-            syWordsCopyEntry((void *)BG_PLTT,
-                             syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+            slWordsCopyEntry((void *)BG_PLTT,
+                             slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                              SHEET_PALETTE_BYTES);
         }
         if (tick == DAEDALUS_STRIKE_GLOW_START)
         {
-            sySoundPlayStub(SE_SPIN);
+            slSoundPlayStub(SE_SPIN);
         }
         for (i = 0; i != 7; i++)
         {
@@ -1861,7 +1861,7 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
                                         7);
                 }
                 state->shakeFrame = 4;
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             }
         }
 
@@ -1882,7 +1882,7 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
                     life  += sizeof(PARTICLE) / sizeof(Sint32);
                 }
                 state->shakeFrame = 8;
-                syWordsFillEntry(canvas,
+                slWordsFillEntry(canvas,
                                  CANVAS_VIEW_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
@@ -1890,8 +1890,8 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
             if ((Uint32)(tick - DAEDALUS_STRIKE_SPARK_TICK)
                 < DAEDALUS_STRIKE_BURSTS)
             {
-                centerX = INTtoFIXED((syRandom() & 63) + 28);
-                centerY = INTtoFIXED((syRandom() & 31) + 80);
+                centerX = INTtoFIXED((slRandom() & 63) + 28);
+                centerY = INTtoFIXED((slRandom() & 31) + 80);
 
                 j       = 0;
                 mask    = 15;
@@ -1901,14 +1901,14 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
                     Sint32 speed;
                     Sint32 angle;
                     speed     = 31;
-                    speed    &= syRandom();
-                    angle     = syRandom();
+                    speed    &= slRandom();
+                    angle     = slRandom();
 
-                    spark->x  = centerX + toFIXED((syRandom() & mask) - 8);
-                    spark->y  = centerY + toFIXED((syRandom() & mask) - 8);
+                    spark->x  = centerX + toFIXED((slRandom() & mask) - 8);
+                    spark->y  = centerY + toFIXED((slRandom() & mask) - 8);
                     speed    += 32;
-                    spark->velocityX = (sySin(angle) * speed) >> 3;
-                    spark->velocityY = (syCos(angle) * speed) >> 3;
+                    spark->velocityX = (slSin(angle) * speed) >> 3;
+                    spark->velocityY = (slCos(angle) * speed) >> 3;
                     spark->variant   = 0;
                 }
             }
@@ -2008,9 +2008,9 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
                 for (ray = state->particles; i != DAEDALUS_STRIKE_RAYS_SET_UP;
                      i++, ray++)
                 {
-                    ray->x = syRandom() & TRIG_ANGLE_MASK;
-                    ray->y = (syRandom() & 255) + 128;
-                    if (syRandom() & 1)
+                    ray->x = slRandom() & TRIG_ANGLE_MASK;
+                    ray->y = (slRandom() & 255) + 128;
+                    if (slRandom() & 1)
                     {
                         ray->y = -ray->y;
                     }
@@ -2023,7 +2023,7 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
                                             0,
                                             0);
             }
-            vertices          = syHeapAllocateEWRAM(32);
+            vertices          = slHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
             model->shade      = 0;
             texture.logWidth  = 5;
@@ -2044,14 +2044,14 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 k;
 
-                    syInitMatrix();
+                    slInitMatrix();
                     k = i & 3;
-                    syTranslate(toFIXED(k * 2) + rayX - toFIXED(64),
+                    slTranslate(toFIXED(k * 2) + rayX - toFIXED(64),
                                 discY - INTtoFIXED(k + 2) - toFIXED(64),
                                 0);
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
-                    syRotZ(ray->x);
-                    syScale(sySin(ray->variant
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
+                    slRotZ(ray->x);
+                    slScale(slSin(ray->variant
                                   * (TRIG_TURN / 2 / DAEDALUS_STRIKE_RAY_LIFE))
                                 + toFIXED(1),
                             toFIXED(2),
@@ -2061,16 +2061,16 @@ void btEffectRunDaedalusStrike(BATTLE_EFFECT_PARM *args)
                     btRenderDrawModelList(model);
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
         btCameraShake(8, 8);
         EFFECT_END_TICK(state);
         burst += SPARKS_PER_BURST;
         tick++;
     } while (tick != DAEDALUS_STRIKE_TICKS);
-    syCloseEvent(btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     fdSpriteDestroyStub(state->sprites[0]);
     btEffectEndCanvasLayer();
 }

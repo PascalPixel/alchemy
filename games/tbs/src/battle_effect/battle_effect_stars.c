@@ -66,10 +66,10 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
     user        = btObjectGetStub(args->user)->actor;
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    syWordsCopy(BG_PLTT,
-                syResourceGetTableEntry(RESOURCE_RUNE_SHEET),
+    slWordsCopy(BG_PLTT,
+                slResourceGetTableEntry(RESOURCE_RUNE_SHEET),
                 SHEET_PALETTE_BYTES);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
                          motes);
     fdActorSelectAnimationStub(user, POSE_LEAP);
     fdActorSetAnimationSpeedStub(user, ANIM_STEP_NORMAL * 3);
@@ -78,7 +78,7 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
     state->transferMode  = CANVAS_COPY_AND_FADE;
     state->transferValue = CANVAS_FADE_THREE_QUARTERS;
     draw[0]              = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     src    = btObjectGetStub(state->args->user)->actor;
     target = btObjectGetStub(state->args->targets[0])->actor;
@@ -124,23 +124,23 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
                 if (size > MOTE_SIZE_MAX)
                     size = MOTE_SIZE_MAX;
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                syMatrixTranslateVector(btParticleCoordinates(star));
+                slMatrixTranslateVector(btParticleCoordinates(star));
                 peak = 0;
                 for (j = 0; j != STAR_CORNERS; j++)
                 {
                     Sint32 depth;
 
-                    syPushMatrix();
-                    syRotZ((frame - start) * ASTRAL_BLAST_SPIN);
-                    syRotY(DEGtoANG(90));
+                    slPushMatrix();
+                    slRotZ((frame - start) * ASTRAL_BLAST_SPIN);
+                    slRotY(DEGtoANG(90));
                     scale.x =
                         (frame - start) * (toFIXED(1) / 16) + toFIXED(1) / 16;
                     if (scale.x > toFIXED(1))
                         scale.x = toFIXED(1);
                     scale.y = scale.x;
                     scale.z = scale.x;
-                    syMatrixScaleVector(syVector3Coordinates(&scale));
-                    syRotZ(j * STAR_CORNER_ANGLE);
+                    slMatrixScaleVector(slVector3Coordinates(&scale));
+                    slRotZ(j * STAR_CORNER_ANGLE);
                     depth = btProjectionPoint(&StarPoints[j & 1], &screenPos);
                     if (peak < depth)
                         peak = depth;
@@ -155,7 +155,7 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
 #endif
                     corners[i * STAR_CORNERS + j].velocityX = screenPos.x;
                     corners[i * STAR_CORNERS + j].velocityY = screenPos.y;
-                    syPopMatrix();
+                    slPopMatrix();
                 }
                 if (peak <= ASTRAL_BLAST_DEPTH_MAX)
                 {
@@ -209,7 +209,7 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
                     }
                     else
                     {
-                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                        slSoundPlayStub(SE_HEAVY_IMPACT);
                         btEffectTintBattler(state->args->targets[0],
                                             SPRITE_COLOR_WHITE,
                                             POSE_DAMAGE,
@@ -257,17 +257,17 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
     camera      = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    syWordsCopy(BG_PLTT,
-                syResourceGetTableEntry(RESOURCE_RUNE_SHEET),
+    slWordsCopy(BG_PLTT,
+                slResourceGetTableEntry(RESOURCE_RUNE_SHEET),
                 SHEET_PALETTE_BYTES);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
                          motes);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     state->transferMode  = CANVAS_COPY_AND_FADE;
     state->transferValue = CANVAS_FADE_HALF;
     draw[0]              = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     src    = btObjectGetStub(state->args->user)->actor;
     target = btObjectGetStub(state->args->targets[0])->actor;
@@ -278,12 +278,12 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
         SET_POSITION(
             point, src->x.fixed / 2, src->y.fixed + toFIXED(120), src->z.fixed);
         point->velocityX =
-            (target->x.fixed + toFIXED((Sint32)((syRandom() & 0x7f) - 64))
+            (target->x.fixed + toFIXED((Sint32)((slRandom() & 0x7f) - 64))
              - point->x)
             / 12;
         point->velocityY = (target->y.fixed - point->y + toFIXED(20)) / 12;
         point->velocityZ = (target->z.fixed - point->z) / 12;
-        point->variant   = (syRandom() & 15) + delay;
+        point->variant   = (slRandom() & 15) + delay;
         point++;
     }
 
@@ -314,14 +314,14 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
                     {
                         corners[i * STAR_CORNERS + j].velocityX =
                             screenPos.x
-                            + FIXEDtoINT((sySin(j * STAR_CORNER_ANGLE
+                            + FIXEDtoINT((slSin(j * STAR_CORNER_ANGLE
                                                 - (frame - star->variant)
                                                       * SHINING_STAR_SPIN)
                                           * StarRadii[j & 1])
                                          / 2);
                         corners[i * STAR_CORNERS + j].velocityY =
                             screenPos.y
-                            - FIXEDtoINT(syCos(j * STAR_CORNER_ANGLE
+                            - FIXEDtoINT(slCos(j * STAR_CORNER_ANGLE
                                                - (frame - star->variant)
                                                      * SHINING_STAR_SPIN)
                                          * StarRadii[j & 1]);
@@ -352,7 +352,7 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
                     star->velocityX   /= 2;
                     star->velocityZ   /= 2;
                     state->shakeFrame  = 4;
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                     EFFECT_FOR_EACH_TARGET(j, state->args)
                     btEffectTintBattler(state->args->targets[j],
                                         SPRITE_COLOR_WHITE,

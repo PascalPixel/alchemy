@@ -338,7 +338,7 @@ static void scKolimaForestFloodgateChangeRiverLines(void)
 
     if (line == DISPLAY_TOTAL_LINES - 1 || line < RIVER_LAST_LINE)
     {
-        if (syRandomBelow(100) < KolimaForestFloodgateNewLevelPercent)
+        if (slRandomBelow(100) < KolimaForestFloodgateNewLevelPercent)
         {
             src = KolimaForestFloodgateNewLevelScroll;
         }
@@ -382,33 +382,33 @@ static void scKolimaForestFloodgateFlipFloodgateSwitch(void)
     fdCameraMoveTo(264, CAMERA_KEEP, 448, 1);
     fdCameraWaitForArrival();
     mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-    sySoundPlay(SE_CRUNCH);
+    slSoundPlay(SE_CRUNCH);
     // The switch's lever turns, then the gate drops shut, or lifts, a picture
     // at a time.
     if (*KolimaForestFloodgateWaterHigh == 0)
     {
         fdActorSetPos(ACTOR_FLOODGATE_SPRAY, 256, 462);
         fdMapGridCopyMetatiles(77, 34, 1, 2, 83, 25);
-        sySynch(3);
+        slSynch(3);
         fdMapGridCopyMetatiles(78, 34, 1, 2, 83, 25);
-        sySynch(3);
+        slSynch(3);
         fdMapGridCopyMetatiles(79, 34, 1, 2, 83, 25);
-        sySynch(30);
+        slSynch(30);
         fdMapGridCopyMetatiles(67, 34, 2, 5, 79, 25);
-        sySynch(6);
+        slSynch(6);
         fdMapGridCopyMetatiles(69, 34, 2, 5, 79, 25);
         fdActorSetAnimation(ACTOR_FLOODGATE_SPRAY, SPLASH_ANIMATION_BURST);
-        sySoundPlay(SE_LOG_FALL);
-        sySynch(6);
+        slSoundPlay(SE_LOG_FALL);
+        slSynch(6);
         fdMapGridCopyMetatiles(71, 34, 2, 5, 79, 25);
-        sySynch(6);
+        slSynch(6);
         fdMapGridCopyMetatiles(73, 34, 2, 5, 79, 25);
         fdMapGridCopyMetatiles(75, 38, 2, 1, 79, 29);
-        sySynch(4);
+        slSynch(4);
         fdMapGridCopyMetatiles(77, 38, 2, 1, 79, 29);
-        sySynch(6);
+        slSynch(6);
         fdMapGridCopyMetatiles(79, 38, 2, 1, 79, 29);
-        sySynch(8);
+        slSynch(8);
         fdMapGridCopyMetatiles(65, 53, 2, 1, 79, 29);
         fdMapGridCopyMetatiles(65, 40, 2, 4, 15, 28);
     }
@@ -416,22 +416,22 @@ static void scKolimaForestFloodgateFlipFloodgateSwitch(void)
     {
         fdActorSetPos(ACTOR_FLOODGATE_SPRAY, 256, 480);
         fdMapGridCopyMetatiles(78, 34, 1, 2, 83, 25);
-        sySynch(3);
+        slSynch(3);
         fdMapGridCopyMetatiles(77, 34, 1, 2, 83, 25);
-        sySynch(3);
+        slSynch(3);
         fdMapGridCopyMetatiles(76, 34, 1, 2, 83, 25);
-        sySynch(30);
+        slSynch(30);
         fdMapGridCopyMetatiles(65, 45, 2, 4, 15, 28);
         fdMapGridCopyMetatiles(71, 50, 2, 5, 79, 25);
         fdActorSetAnimation(ACTOR_FLOODGATE_SPRAY, SPLASH_ANIMATION_CHURN);
-        sySoundPlay(SE_WATER_DRAIN);
-        sySynch(6);
+        slSoundPlay(SE_WATER_DRAIN);
+        slSynch(6);
         fdMapGridCopyMetatiles(69, 50, 2, 5, 79, 25);
-        sySynch(6);
+        slSynch(6);
         fdMapGridCopyMetatiles(67, 50, 2, 5, 79, 25);
-        sySynch(6);
+        slSynch(6);
         fdMapGridCopyMetatiles(65, 50, 2, 5, 79, 25);
-        sySynch(30);
+        slSynch(30);
     }
     if (*KolimaForestFloodgateWaterHigh == 0)
     {
@@ -455,19 +455,19 @@ static void scKolimaForestFloodgateFlipFloodgateSwitch(void)
     // Each tick captures the scroll, and the HBlank handler shows the river's
     // lines at their new level, more often as the chance climbs to 100%.
     KolimaForestFloodgateNewLevelPercent = 0;
-    sySetTickEvent(scKolimaForestFloodgateCaptureNewLevelScroll,
+    slSetTickEvent(scKolimaForestFloodgateCaptureNewLevelScroll,
                    EVENT_PASS_TICK);
-    sySynch(1);
-    syIntFunction(IRQ_HBLANK, 0, scKolimaForestFloodgateChangeRiverLines);
-    sySoundPlay(SE_WATER_LEVEL);
+    slSynch(1);
+    slIntFunction(IRQ_HBLANK, 0, scKolimaForestFloodgateChangeRiverLines);
+    slSoundPlay(SE_WATER_LEVEL);
     KolimaForestFloodgateNewLevelPercent = 0;
     do
     {
-        sySynch(1);
+        slSynch(1);
         nextPercent = KolimaForestFloodgateNewLevelPercent + 1;
         KolimaForestFloodgateNewLevelPercent += 1;
     } while (nextPercent <= 100);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     if (*KolimaForestFloodgateWaterHigh == 0)
     {
         scMapGridDrawMetatilePanel(
@@ -481,10 +481,10 @@ static void scKolimaForestFloodgateFlipFloodgateSwitch(void)
         scMapGridDrawMetatilePanel(9, 83, 16, 5, 1, 9, RIVER_PANEL_ROW);
         scMapGridDrawMetatilePanel(41, 83, 16, 5, 2, 9, RIVER_PANEL_ROW);
     }
-    sySynch(1);
-    syIntFunction(IRQ_HBLANK, 0, 0);
-    sySynch(1);
-    syCloseEvent(scKolimaForestFloodgateCaptureNewLevelScroll);
+    slSynch(1);
+    slIntFunction(IRQ_HBLANK, 0, 0);
+    slSynch(1);
+    slCloseEvent(scKolimaForestFloodgateCaptureNewLevelScroll);
     *KolimaForestFloodgateWaterHigh ^= 1;
     scKolimaForestFloodgateDrawWaterLevel();
     fdMapGridCenterOnFollowedPoint();
@@ -499,7 +499,7 @@ static void scKolimaForestFloodgatePushBankLogWest(void)
     fdScriptStart();
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_PUSH);
     fdScriptWait(6);
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorSetSpeedAndAcceleration(ACTOR_BANK_LOG, 0.5, 0.2);
     // Shoved west, the bank log still turns through LOG_ANIMATION_ROLL_EAST's
     // pictures, but it is not seen rolling backward: those pictures draw the
@@ -514,8 +514,8 @@ static void scKolimaForestFloodgatePushBankLogWest(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorWaitForMoveById(ACTOR_BANK_LOG);
     fdActorSetAnimation(ACTOR_BANK_LOG, LOG_ANIMATION_AT_REST);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
     fdMapGridCopyMetatileAttributes(5, 9, 1, 4, 6, 9);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 4, 4, 9);
     *KolimaForestFloodgateBankLogWest = 1;
@@ -530,7 +530,7 @@ static void scKolimaForestFloodgatePushBankLogEast(void)
     fdScriptStart();
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_PUSH);
     fdScriptWait(6);
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorSetSpeedAndAcceleration(ACTOR_BANK_LOG, 0.5, 0.2);
     fdActorSetAnimation(ACTOR_BANK_LOG, LOG_ANIMATION_ROLL_EAST);
     fdActorSetDestination(ACTOR_BANK_LOG, 104, 176);
@@ -542,8 +542,8 @@ static void scKolimaForestFloodgatePushBankLogEast(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorWaitForMoveById(ACTOR_BANK_LOG);
     fdActorSetAnimation(ACTOR_BANK_LOG, LOG_ANIMATION_AT_REST);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
     fdMapGridCopyMetatileAttributes(5, 9, 1, 4, 4, 9);
     fdMapGridCopyMetatileAttributes(0, 0, 1, 4, 6, 9);
     *KolimaForestFloodgateBankLogWest = 0;
@@ -567,7 +567,7 @@ Sint32 scInit(void)
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         // The five logs and the end of the list, six records of three words.
-        syDMAXCopy(KolimaForestFloodgateDefaultLogs,
+        slDMAXCopy(KolimaForestFloodgateDefaultLogs,
                    KolimaForestFloodgateLogs,
                    DMA_COPY_WORDS(18),
                    REG_DMA3);
@@ -731,7 +731,7 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
                (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8),
                actor->y.fixed,
                (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
-    syVectorAddPolarOffset(toFIXED(16), facing, point);
+    slVectorAddPolarOffset(toFIXED(16), facing, point);
     log = scKolimaForestFloodgateFindLogAt(
         logs, point[0] / toFIXED(16), point[2] / toFIXED(16));
     if (log == NULL)
@@ -740,7 +740,7 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
     {
         point[0] = FIELD_METATILE_ORIGIN(log->x);
         point[2] = FIELD_METATILE_ORIGIN(log->z);
-        syVectorAddPolarOffset(toFIXED(16), facing, point);
+        slVectorAddPolarOffset(toFIXED(16), facing, point);
         if (scKolimaForestFloodgateCheckLogFits(
                 point[0] / toFIXED(16), point[2] / toFIXED(16), log->vertical)
             != 0)
@@ -767,7 +767,7 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
                (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8),
                actor->y.fixed,
                (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
-    syVectorAddPolarOffset(toFIXED(8), facing, point);
+    slVectorAddPolarOffset(toFIXED(8), facing, point);
     actor   = log->actor;
     quarter = facing / (DEGtoANG(90));
     fdScriptStart();
@@ -775,12 +775,12 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
     fdScriptWait(6);
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 5;
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(actor, KolimaForestFloodgatePushAnimations[quarter]);
     scFieldActorSetMoveTargetFX(actor, x, 0, z);
     fdScriptWait(6);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
     fdActorStartCamera(state->camera, (Sint32)actor);
     fdActorSetSpeedAndAcceleration(ACTOR_PARTY_LEADER, 0.3, 0.2);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER,
@@ -790,8 +790,8 @@ static void scKolimaForestFloodgateRollLog(FLOODGATE_LOG *logs)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorWaitForMove(actor);
     fdActorSelectAnimation(actor, LOG_ANIMATION_AT_REST);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
     fdScriptWait(15);
     fdScriptEnd();
 }

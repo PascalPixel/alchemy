@@ -29,7 +29,7 @@ void scCrackedTileFall(METATILE_TARGET *table, METATILE_TARGET_ENTRY *entry)
         leader->scaleX  += -(toFIXED(1) / 64);
         leader->scaleY  += -(toFIXED(3) / 256);
         leader->y.fixed += -(toFIXED(3) / 5);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     table->shown                                                      = 0;

@@ -60,8 +60,8 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
         RESOURCE_MAGENTA_TAIL_SHEET, RamMapGridMetatileBuffer, 1, 0);
     if (mode == SWIRL_SWIPE_POISON_BEAT)
     {
-        void *palette = syResourceGetTableEntry(RESOURCE_LIME_PALETTE);
-        syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+        void *palette = slResourceGetTableEntry(RESOURCE_LIME_PALETTE);
+        slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     }
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -105,7 +105,7 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
                 btEffectTintBattler(state->args->targets[0],
                                     SPRITE_COLOR_WHITE,
                                     POSE_DAMAGE,
@@ -171,7 +171,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
     REG_BG2X  = (SPIDER_WEB_CENTER_X - first.x) << 8;
     btResourceLoadAndDecompress(RESOURCE_SPIDER_WEB_SHEET, state->sheet, 1, 1);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
-    sySoundPlayStub(SE_CRACK);
+    slSoundPlayStub(SE_CRACK);
     for (frame = 0; frame != SPIDER_WEB_TICKS; frame++)
     {
         if (frame <= 8)
@@ -186,7 +186,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
                                             SPIDER_WEB_TOP,
                                             SPIDER_WEB_QUARTER_WIDTH,
                                             SPIDER_WEB_QUARTER_HEIGHT);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
                             EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                             COMPOSITE_TRANSPARENT);
@@ -196,7 +196,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
                                             SPIDER_WEB_TOP,
                                             SPIDER_WEB_QUARTER_WIDTH,
                                             SPIDER_WEB_QUARTER_HEIGHT);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
                             EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                             COMPOSITE_TRANSPARENT);
@@ -206,7 +206,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
                                             SPIDER_WEB_CENTER_Y,
                                             SPIDER_WEB_QUARTER_WIDTH,
                                             SPIDER_WEB_QUARTER_HEIGHT);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
                             EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
                             COMPOSITE_TRANSPARENT);
@@ -216,7 +216,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
                                             SPIDER_WEB_CENTER_Y,
                                             SPIDER_WEB_QUARTER_WIDTH,
                                             SPIDER_WEB_QUARTER_HEIGHT);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         if (frame == 32)
             EFFECT_SHOW_DAMAGE(SE_CRACK);
         EFFECT_FOR_EACH_TARGET(i, state->args)
@@ -230,7 +230,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
         }
         EFFECT_END_TICK(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

@@ -497,11 +497,11 @@ static void scBilibinOpenDoorAndLeave(void)
     door = (Sint16)(state->stepCue - BILIBIN_INN);
     if (door == BILIBIN_SANCTUM - BILIBIN_INN)
     {
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
     }
     else
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
     }
     // Each door has its metatile and the steps that draw it opening.
     column = BilibinDoorMetatiles[door][0];
@@ -533,7 +533,7 @@ static void scBilibinOpenDoorAndLeave(void)
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(door + BILIBIN_INN);
+    slImportScriptSetExitRequest(door + BILIBIN_INN);
     fdScriptEnd();
 }
 
@@ -592,12 +592,12 @@ static void scBilibinPullJillFromRiver(void)
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 20);
         fdActorSetSpritePriority(ACTOR_JILL_TREE, 2);
         fdPsynergyStartMindReadWave(0, ACTOR_JILL_TREE);
-        sySynch(10);
+        slSynch(10);
         fdScriptSetMessageId(MsgBilibinThankSavedMeFromBeing);
         // "Thank you! You saved me from being washed downstream!"
         fdScriptShowMessage(ACTOR_JILL_TREE, 0);
         fdPsynergyStopMindReadWave();
-        sySynch(10);
+        slSynch(10);
         gmFlagSet(FLAG_BILIBIN_JILL_RESCUED);
         fdScriptEnd();
     }
@@ -736,7 +736,7 @@ Sint32 scInit(void)
     else if (MainRoutineStateWork.next == SCENE_BILIBIN_BARRICADE)
     {
         scBilibinSetUpBarricade();
-        sySetTickEvent(scBilibinUpdateRiverRipples, EVENT_PASS_TICK);
+        slSetTickEvent(scBilibinUpdateRiverRipples, EVENT_PASS_TICK);
     }
     else if (MainRoutineStateWork.next == SCENE_BILIBIN_TREASURY)
     {
@@ -1002,7 +1002,7 @@ static void scBilibinSetUpTreasury(void)
                 leader->x.fixed, leader->y.fixed, leader->z.fixed, 0);
             fdMapGridCenterOnFollowedPoint();
             fdScriptEnd();
-            sySynch(1);
+            slSynch(1);
         }
     }
 }
@@ -1036,8 +1036,8 @@ static void scBilibinPushStatueOrCrates(void)
         {
             // The leader leans on it, then both move together.
             fdActorSelectAnimation(leader, ANIM_PUSH);
-            sySynch(15);
-            sySoundPlay(SE_PUSH);
+            slSynch(15);
+            slSoundPlay(SE_PUSH);
             pushed->speedLimit   = toFIXED(1) / 5;
             pushed->acceleration = toFIXED(1) / 5;
             scFieldActorSetMoveTargetFX(pushed, dest.x, dest.y, dest.z);

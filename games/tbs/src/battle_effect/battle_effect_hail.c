@@ -50,15 +50,15 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
         Sint32 angle;
         Sint32 speed;
 
-        angle          = (syRandom() & 0x7fff) + DEGtoANG(90);
-        speed          = (syRandom() & 0x1ff) + 128;
-        PARTICLES[i].x = toFIXED((origin.x / 2 + (syRandom() & 0xf)) - 8);
+        angle          = (slRandom() & 0x7fff) + DEGtoANG(90);
+        speed          = (slRandom() & 0x1ff) + 128;
+        PARTICLES[i].x = toFIXED((origin.x / 2 + (slRandom() & 0xf)) - 8);
         PARTICLES[i].y = INTtoFIXED(origin.y + 8);
-        PARTICLES[i].velocityX = (sySin(angle) * speed) >> 9;
-        PARTICLES[i].velocityY = (syCos(angle) * speed) >> 6;
-        PARTICLES[i].z         = syRandom() & 0x7f;
-        PARTICLES[i].velocityZ = syRandom() & 0x7f;
-        PARTICLES[i].variant   = (syRandom() & 0xf) + 32;
+        PARTICLES[i].velocityX = (slSin(angle) * speed) >> 9;
+        PARTICLES[i].velocityY = (slCos(angle) * speed) >> 6;
+        PARTICLES[i].z         = slRandom() & 0x7f;
+        PARTICLES[i].velocityZ = slRandom() & 0x7f;
+        PARTICLES[i].variant   = (slRandom() & 0xf) + 32;
     }
 
     for (tick = 0; tick != HAIL_TICKS; tick++)
@@ -88,8 +88,8 @@ void btEffectRunHail(BATTLE_EFFECT_PARM *args)
             Sint32 y;
 
             orbit = tick * (TRIG_TURN / 32);
-            x     = FIXEDtoINT(-sySin(orbit) * 4) + screenX / 2 - 10;
-            y     = FIXEDtoINT(syCos(orbit) * 2) + screenY - 22;
+            x     = FIXEDtoINT(-slSin(orbit) * 4) + screenX / 2 - 10;
+            y     = FIXEDtoINT(slCos(orbit) * 2) + screenY - 22;
             // DEAD: tick never passes 69, the loop ending at tick 63; the ROM
             // keeps the compare and the rise.
             if (tick > 69)
@@ -260,8 +260,8 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
         SET_POSITION(portal, user->x.fixed, toFIXED(66), user->z.fixed);
         SET_VELOCITY(portal,
                      (i * toFIXED(80)) >> 5,
-                     (Sint32)toFIXED((syRandom() & 127) - 64) >> 6,
-                     (Sint32)toFIXED((syRandom() & 255) - 127) >> 5);
+                     (Sint32)toFIXED((slRandom() & 127) - 64) >> 6,
+                     (Sint32)toFIXED((slRandom() & 255) - 127) >> 5);
         if (portal->x > 0)
             portal->velocityX = -portal->velocityX;
         portal->variant = 1;
@@ -274,8 +274,8 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
         if (state->args->prelude == 1)
         {
             Sint32 angle = tick * (TRIG_TURN / 32);
-            Sint32 x     = FIXEDtoINT(-sySin(angle) * 4) + screenX / 2 - 10;
-            Sint32 y     = FIXEDtoINT(syCos(angle) * 2) + screenY - 22;
+            Sint32 x     = FIXEDtoINT(-slSin(angle) * 4) + screenX / 2 - 10;
+            Sint32 y     = FIXEDtoINT(slCos(angle) * 2) + screenY - 22;
 
             if (tick > 16)
                 y = y - tick * 2 + 32;
@@ -295,7 +295,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
                     y,
                     SMALL_DJINNI_WIDTH,
                     SMALL_DJINNI_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             draw[0](canvas,
                     state->sheet + GROUND_DJINNI_PICTURE,
                     x,
@@ -311,8 +311,8 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *crackle = &state->particles[GROUND_FIRST_CRACKLE + i];
 
-                crackle->velocityX = syRandom() % 6 + 3;
-                crackle->velocityY = GroundCrackleFlips[syRandom() & 3];
+                crackle->velocityX = slRandom() % 6 + 3;
+                crackle->velocityY = GroundCrackleFlips[slRandom() & 3];
             }
         }
         EFFECT_VIEW_FROM_CAMERA(camera);
@@ -383,7 +383,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
                                 crackleY,
                                 GroundPortalWidths[crackle->velocityX],
                                 GroundPortalHeights[crackle->velocityX]);
-                        syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                        slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                     }
                     portal->x += portal->velocityX;
                     portal->y += portal->velocityY;
@@ -406,7 +406,7 @@ void btEffectRunGround(BATTLE_EFFECT_PARM *args)
                     {
                         state->shakeFrame = 8;
                         portal->variant   = 0;
-                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                        slSoundPlayStub(SE_HEAVY_IMPACT);
                         EFFECT_STRIKE_TARGET(state->args, 0, 4, KNOCKBACK_HURL);
                     }
                 }
@@ -428,9 +428,9 @@ void btCameraShake(Sint32 rangeX, Uint32 rangeY)
 
     if (state->shakeFrame > 0)
     {
-        Sint32 randomX         = (rangeX - 1) & syRandom();
+        Sint32 randomX         = (rangeX - 1) & slRandom();
         Sint32 halfRange       = (Sint32)rangeY / 2;
-        Sint32 offsetY         = ((rangeY - 1) & syRandom()) - halfRange;
+        Sint32 offsetY         = ((rangeY - 1) & slRandom()) - halfRange;
         Sint32 offsetX         = randomX - halfRange;
 
         BgScrollWork[1].x      = offsetX;

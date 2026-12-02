@@ -277,7 +277,7 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     Sint32 msg;
 
     fdScriptStart();
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     for (i = 0; i != 6; i++)
     {
         fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 18, 14),
@@ -299,7 +299,7 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdCameraWaitForMove();
     fdScriptWait(20);
     fdMapGridSetShake(1, 2, 1);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(41), 29);
     OPEN_RISEN_PILLAR(41, 29);
     fdScriptWait(40);
@@ -309,7 +309,7 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(19), 29);
     OPEN_RISEN_PILLAR(19, 29);
     fdScriptWait(40);
@@ -318,7 +318,7 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(41), 10);
     OPEN_RISEN_PILLAR(41, 10);
     fdScriptWait(40);
@@ -328,12 +328,12 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(710, CAMERA_KEEP, 474, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdMapGridSetShake(2, 1, 1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(20);
@@ -352,7 +352,7 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(462, CAMERA_KEEP, 350, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
@@ -364,7 +364,7 @@ static void scSolSanctumElementalStarRoomBagVenusStar(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(710, CAMERA_KEEP, 474, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_SOL_SANCTUM_VENUS_STAR_BAGGED);
@@ -385,7 +385,7 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     Sint32 msg;
 
     fdScriptStart();
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     for (i = 0; i != 6; i++)
     {
         fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(14, 18, 18),
@@ -408,7 +408,7 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(29), 4);
     OPEN_RISEN_PILLAR(29, 4);
     fdScriptWait(40);
@@ -417,7 +417,7 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(21), 21);
     OPEN_RISEN_PILLAR(21, 21);
     fdScriptWait(40);
@@ -427,7 +427,7 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(21), 29);
     OPEN_RISEN_PILLAR(21, 29);
     fdScriptWait(40);
@@ -437,12 +437,12 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(712, CAMERA_KEEP, 152, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdMapGridSetShake(2, 1, 1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(20);
@@ -461,7 +461,7 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(462, CAMERA_KEEP, 350, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
@@ -473,7 +473,7 @@ static void scSolSanctumElementalStarRoomBagMercuryStar(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(712, CAMERA_KEEP, 152, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_SOL_SANCTUM_MERCURY_STAR_BAGGED);
@@ -512,7 +512,7 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     Uint32 i;
     Sint32 member;
 
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     for (i = 0; i != 6; i++)
     {
         fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 14, 18),
@@ -534,7 +534,7 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(10), 31);
     OPEN_RISEN_PILLAR(10, 31);
     fdScriptWait(40);
@@ -544,7 +544,7 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(24), 9);
     OPEN_RISEN_PILLAR(24, 9);
     fdScriptWait(40);
@@ -554,7 +554,7 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     fdCameraWaitForMove();
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(20);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridPlayMapEdit(SolSanctumStarMetatiles, RISEN_PILLAR_LEFT(36), 10);
     OPEN_RISEN_PILLAR(36, 10);
     fdScriptWait(40);
@@ -564,12 +564,12 @@ static void scSolSanctumElementalStarRoomBagJupiterStar(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(232, CAMERA_KEEP, 477, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdMapGridSetShake(2, 1, 1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(20);
@@ -589,7 +589,7 @@ static void scSolSanctumElementalStarRoomRevealSaturosAndMenardi(void)
 {
     ACTOR *leader;
 
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 231, 490);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 30);
@@ -651,7 +651,7 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     Sint32 frame;
     SPR   *sprite;
 
-    sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
+    slSoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
     fdActorSetAnimation(ACTOR_SATUROS, ANIM_SHAKE_HEAD);
     fdScriptSetMessageId(MsgSolSanctumLooksLikeTheyveSpottedUs);
     // "It looks like they've spotted us."
@@ -707,7 +707,7 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     fdCameraMoveTo(471, CAMERA_KEEP, 309, 1);
     fdCameraWaitForMove();
     fdActorSetPos(ACTOR_PLATFORM_SHADOW, 471, 290);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorSetSpritePriority(ACTOR_FELIX_MASKED, 2);
     for (frame = 0; frame != 90; frame++)
     {
@@ -775,7 +775,7 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(264, CAMERA_KEEP, 460, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
@@ -797,7 +797,7 @@ static void scSolSanctumElementalStarRoomDemandElementalStars(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(477, CAMERA_KEEP, 334, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -866,7 +866,7 @@ static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
     fdActorRunRepeatedMotion(ACTOR_FELIX_MASKED, 3);
     fdScriptWait(40);
     fdActorSetPos(ACTOR_GARET, 346, 440);
-    sySynch(1);
+    slSynch(1);
     // "What? What did he say, Isaac?"
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
@@ -876,7 +876,7 @@ static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
     fdActorSetPos(ACTOR_GARET, 280, 470);
     fdCameraMoveTo(261, CAMERA_KEEP, 466, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -908,7 +908,7 @@ static void scSolSanctumElementalStarRoomOfferHostageGuarantee(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(477, CAMERA_KEEP, 334, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -948,7 +948,7 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
     Sint32  takeStarsMsg;
     Sint32  refuseMsg;
 
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     fdActorRunRepeatedMotion(ACTOR_FELIX_MASKED, 3);
     fdScriptWait(40);
     masked = fdActorGet(ACTOR_FELIX_MASKED);
@@ -1035,7 +1035,7 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(261, CAMERA_KEEP, 466, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -1139,19 +1139,19 @@ static void scSolSanctumElementalStarRoomFelixRemovesMask(void)
     fdActorWalkToAndWait(ACTOR_GARET, 278, 480);
     actor->speedLimit   = toFIXED(3);
     actor->acceleration = toFIXED(2);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_LEAP);
     fdActorMoveToAndWait(ACTOR_GARET, 312, 470);
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     fdScriptWait(30);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_LEAP);
     fdActorMoveToAndWait(ACTOR_GARET, 342, 470);
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     fdScriptWait(30);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_LEAP);
     fdActorMoveToAndWait(ACTOR_GARET, 376, 470);
@@ -1223,7 +1223,7 @@ static void scSolSanctumElementalStarRoomAlexTakesStars(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), 0);
     actor              = fdActorGet(ACTOR_ALEX);
     actor->motionFlags = 0;
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(SE_SHIMMER);
     for (frame = 0; frame != 30; frame++)
     {
         actor->y.fixed += toFIXED(1);
@@ -1250,7 +1250,7 @@ static void scSolSanctumElementalStarRoomAlexTakesStars(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(477, CAMERA_KEEP, 334, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -1313,19 +1313,19 @@ static void scSolSanctumElementalStarRoomAlexTakesStars(void)
     actor->steeringFlags |= ACTOR_FACES_MOTION;
     actor->speedLimit     = toFIXED(3);
     actor->acceleration   = toFIXED(2);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_LEAP);
     fdActorMoveToAndWait(ACTOR_GARET, 342, 470);
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     fdScriptWait(30);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_LEAP);
     fdActorMoveToAndWait(ACTOR_GARET, 312, 470);
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     fdScriptWait(30);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(6);
     fdActorSetAnimation(ACTOR_GARET, ANIM_LEADER_LEAP);
     fdActorMoveToAndWait(ACTOR_GARET, 278, 480);
@@ -1416,7 +1416,7 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
     Sint32 member;
 
     fdScriptStart();
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     for (pass = 0; pass != 6; pass++)
     {
         fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(18, 14, 14),
@@ -1431,7 +1431,7 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
             fdMapGridSetShake(1, 1, 1);
         }
     }
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     PUT_OUT_STAR_LIGHT(13, 6);
     fdScriptWait(20);
@@ -1454,14 +1454,14 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
     fdActorWalkToAndWait(ACTOR_GARET, 218, 172);
     fdActorFaceEachOther(ACTOR_GARET, ACTOR_PARTY_LEADER, 0);
     fdScriptWait(20);
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdMapGridSetShake(4, 4, 1);
     fdScriptWait(20);
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(40);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHWEST, 50);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridSetShake(3, 3, 1);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_EAST, 50);
@@ -1470,7 +1470,7 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_WEST, 50);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHWEST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHEAST, 0);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdMapGridSetShake(3, 3, 1);
     fdScriptWait(30);
     fdActorJump(ACTOR_PARTY_LEADER, 2, 0);
@@ -1480,7 +1480,7 @@ static void scSolSanctumElementalStarRoomTakeMarsStar(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         SOL_SANCTUM_ELEMENTAL_STAR_ROOM_TO_SOL_SANCTUM_ERUPTION);
 }
 
@@ -1675,7 +1675,7 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
     fdActorSetPos(ACTOR_PLATFORM_SHADOW, 471, 290);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     for (frame = 0; frame != 90; frame++)
     {
@@ -1800,7 +1800,7 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdCameraMoveTo(471, CAMERA_KEEP, 309, 1);
     fdCameraWaitForMove();
     fdActorSetPos(ACTOR_PLATFORM_SHADOW, 471, 290);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorSetSpritePriority(ACTOR_KRADEN, 2);
     for (frame = 0; frame != 90; frame++)
     {
@@ -2155,13 +2155,13 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     rising = fdActorGet(ACTOR_KRADEN);
     // Kraden steps out towards the stars and nearly slips, then asks the boys
     // to help.
-    sySynch(6);
+    slSynch(6);
     rising->speedLimit   = toFIXED(3);
     rising->acceleration = toFIXED(2);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     rising->velocityY = toFIXED(6);
     fdActorMoveToAndWait(ACTOR_KRADEN, 471, 395);
-    sySynch(6);
+    slSynch(6);
     fdActorSetSpeed(ACTOR_KRADEN, 0.3);
     rising->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetDestination(ACTOR_KRADEN, 473, 395);
@@ -2197,13 +2197,13 @@ static void scSolSanctumElementalStarRoomEnterStarRoom(void)
     fdScriptWait(30);
     rising->steeringFlags |= ACTOR_FACES_MOTION;
     fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH, 60);
-    sySynch(6);
+    slSynch(6);
     rising->speedLimit   = toFIXED(3);
     rising->acceleration = toFIXED(2);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     rising->velocityY = toFIXED(6);
     fdActorMoveToAndWait(ACTOR_KRADEN, 471, 360);
-    sySynch(6);
+    slSynch(6);
     fdScriptWait(40);
     fdActorShowEmote(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_WINCE, 80);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -2426,11 +2426,11 @@ static Sint32 scSolSanctumElementalStarRoomPresentStarFX(Sint32 item,
     sprite->image.palette   = 0;
     actor->velocityY        = toFIXED(5) / 2;
     actor->gravity          = toFIXED(1) / 4;
-    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
+    glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
     mnIconDrawItem(item);
-    syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
-    sySoundPlay(MUS_TREASURE_FOUND);
+    slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slSoundPlay(MUS_TREASURE_FOUND);
     fdItemDisplayShowPicture(actor,
                              ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
     gmInventoryDiscard(member, slot);
@@ -2450,7 +2450,7 @@ static void scSolSanctumElementalStarRoomGiveMythrilBags(void)
     Sint32       itemOwner;
     Sint32       freeSlots;
 
-    sySoundPlay(MUS_TREASURE_FOUND);
+    slSoundPlay(MUS_TREASURE_FOUND);
     gmItemShowFound(ITEM_MYTHRIL_BAG, 3);
     // "Isaac got four Mythril Bags."
     mnFieldMessageShow(MsgSolSanctumGotFourMythrilBags, 1);
@@ -2484,7 +2484,7 @@ static void scSolSanctumElementalStarRoomAlexWarpsIn(void)
     FIXED          xOffset;
 
     alex = fdActorGet(ACTOR_ALEX);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), 0);
     options.priority    = 1;
     options.palette     = SPRITE_COLOR_BRG;
@@ -2496,11 +2496,11 @@ static void scSolSanctumElementalStarRoomAlexWarpsIn(void)
         fdScriptWait(1);
         if (!(frame & 1))
         {
-            xOffset  = toFIXED(syRandomBelow(24));
+            xOffset  = toFIXED(slRandomBelow(24));
             x        = alex->x.fixed + xOffset;
             x       -= toFIXED(12);
             fdEffectSpawn(x,
-                          alex->y.fixed + toFIXED(syRandomBelow(32))
+                          alex->y.fixed + toFIXED(slRandomBelow(32))
                               + toFIXED(32),
                           alex->z.fixed,
                           0,

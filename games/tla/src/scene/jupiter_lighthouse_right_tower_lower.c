@@ -227,7 +227,7 @@ void scJupiterLighthouseLayBridge(Sint32 how)
     {
         fdScriptPlaySound(SE_IMPACT);
         fdMapGridCopyMetatilesLayered(76, 42, 4, 3, 76, 35);
-        sySynch(6);
+        slSynch(6);
     }
     fdMapGridCopyMetatilesLayered(81, 42, 4, 3, 76, 35);
     fdMapGridCopyMetatileAttributes(12, 41, 4, 1, 12, 35);
@@ -238,7 +238,7 @@ void scJupiterLighthouseStandBridgeUp(void)
 {
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridCopyMetatilesLayered(76, 42, 4, 3, 76, 35);
-    sySynch(6);
+    slSynch(6);
     fdMapGridCopyMetatilesLayered(71, 42, 4, 3, 76, 35);
     fdMapGridCopyMetatileAttributes(12, 36, 4, 1, 12, 35);
 }
@@ -287,7 +287,7 @@ void scJupiterLighthouseStepOffButton(void)
 // nothing.
 void scJupiterLighthouseMoveButtonPillar(void)
 {
-    sySynch(10);
+    slSynch(10);
     scJupiterLighthouseCheckPillarOnButton();
 }
 
@@ -508,7 +508,7 @@ void scJupiterLighthouseLightWestPath(Sint32 how)
                         actor->y.fixed     -= toFIXED(2);
                     }
                 }
-                sySynch(1);
+                slSynch(1);
             }
         }
         i = 0;
@@ -542,7 +542,7 @@ void scJupiterLighthouseLightWestPath(Sint32 how)
                         actor->y.fixed     += toFIXED(2);
                     }
                 }
-                sySynch(1);
+                slSynch(1);
             }
         }
         for (i = 0; i <= 5; i++)
@@ -595,13 +595,13 @@ void   scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         != fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed))
     {
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        sySynch(2);
+        slSynch(2);
         i = 0;
         if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 i++;
                 if (i >= BLOCK_LANDING_TICKS)
                     break;
@@ -789,14 +789,14 @@ void scJupiterLighthouseRaiseBlocksFromGaps(void)
     fdScriptClearFlag(FLAG_PATH_BLOCK_PLACED(STRAIGHT_BLOCK_IN_NORTH_GAP));
     fdScriptClearFlag(FLAG_PATH_BLOCK_PLACED(CORNER_BLOCK_IN_NORTH_GAP));
     scJupiterLighthouseDrawBlocksInGaps();
-    sySynch(2);
+    slSynch(2);
     actor = fdActorGet(ACTOR_STRAIGHT_PATH_BLOCK);
     i     = 0;
     if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             i++;
             if (i >= BLOCK_LANDING_TICKS)
                 break;
@@ -809,7 +809,7 @@ void scJupiterLighthouseRaiseBlocksFromGaps(void)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             i++;
             if (i >= BLOCK_LANDING_TICKS)
                 break;
@@ -837,13 +837,13 @@ void scJupiterLighthouseRaiseThirdBlockFromGap(void)
                                          0);
     fdScriptClearFlag(FLAG_THIRD_BLOCK_IN_GAP);
     scJupiterLighthouseLightWestPath(SHOW_GRADUALLY);
-    sySynch(2);
+    slSynch(2);
     actor = fdActorGet(ACTOR_THIRD_PATH_BLOCK);
     for (i = 0; i < BLOCK_LANDING_TICKS; i++)
     {
         if (actor->y.fixed <= actor->groundHeight && actor->velocityY == 0)
             break;
-        sySynch(1);
+        slSynch(1);
     }
     actor->motionFlags = 0;
 }
@@ -1114,7 +1114,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -1137,7 +1137,7 @@ void scFieldEffectSpawn(Sint32                x,
 
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

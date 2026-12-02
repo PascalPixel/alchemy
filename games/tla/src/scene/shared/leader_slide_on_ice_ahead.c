@@ -109,11 +109,11 @@ void fdLeaderSlideOnIceAhead(void)
         actor->acceleration = toFIXED(1);
         scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
         scFieldActorWaitForMove(actor);
-        sySynch(2);
+        slSynch(2);
     }
 
 blocked:
-    sySynch(10);
+    slSynch(10);
 done:
     actor->update         = NULL;
     actor->steeringFlags |= ACTOR_FACES_MOTION;

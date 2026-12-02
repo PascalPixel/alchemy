@@ -49,10 +49,10 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
     delays = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SHEET);
     end    = 0;
     speed  = BLUE_RAMP_START_SPEED;
-    syWordsCopy(BLUE_RAMP_PIXELS, BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES);
+    slWordsCopy(BLUE_RAMP_PIXELS, BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES);
     for (x = 0; x != BATTLE_BACKGROUND_WIDTH; x++)
     {
-        delays[x] = syRandom() & 63;
+        delays[x] = slRandom() & 63;
     }
     row = 0;
     for (i = 0; i != BLUE_RAMP_TICKS; i++)
@@ -84,9 +84,9 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
                 }
             }
         }
-        syWordsCopy(
+        slWordsCopy(
             BG_CHAR_BLOCK(2), BLUE_RAMP_PIXELS, BATTLE_BACKGROUND_BYTES);
-        sySynch(1);
+        slSynch(1);
         if (end > BLUE_RAMP_LAST_ROW)
             break;
     }
@@ -103,8 +103,8 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
         BLUE_RAMP_PIXELS[i] +=
             (BLUE_RAMP_SECOND_PALETTE - BLUE_RAMP_PALETTE) * PALETTE_COLORS;
     }
-    syWordsCopy(BG_CHAR_BLOCK(2), BLUE_RAMP_PIXELS, BATTLE_BACKGROUND_BYTES);
-    sySynch(1);
+    slWordsCopy(BG_CHAR_BLOCK(2), BLUE_RAMP_PIXELS, BATTLE_BACKGROUND_BYTES);
+    slSynch(1);
 }
 
 // A triangle of light spins and shrinks onto the first target, changing colour
@@ -152,22 +152,22 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
                                   &originY);
     REG_BG2PA = Q_8_8(1);
 
-    palette   = syResourceGetTableEntry(RESOURCE_RUNE_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    palette   = slResourceGetTableEntry(RESOURCE_RUNE_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+    slDecompressTaggedLZ(palette, state->sheet);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
                          graphics);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET),
                          state->sheet + BIND_FLARE_PICTURES);
-    palette  = syResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET);
+    palette  = slResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet + BIND_DJINNI_PICTURE);
+    slDecompressTaggedLZ(palette, state->sheet + BIND_DJINNI_PICTURE);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
     btProjectionScaledUnit(state->args->targets[0], &anchor);
     shift    = CANVAS_SIZE / 2 - anchor.x;
     REG_BG2X = shift << 8;
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame != state->args->targetCount * 20 + 72; frame++)
     {
@@ -183,9 +183,9 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
             Sint32 x;
             Sint32 y;
 
-            x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * BIND_DJINNI_SWAY)
+            x = FIXEDtoINT(slSin(frame * (TRIG_TURN / 32)) * BIND_DJINNI_SWAY)
               + originX + shift - DJINNI_WIDTH / 2;
-            y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4) + originY - 24;
+            y = FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 4) + originY - 24;
             btEffectBuildCanvasBlitters(state->args->side, draw);
             if (frame > 32)
                 y = y - frame * 2 + 64;
@@ -237,17 +237,17 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
                     {
                         point = &state->particles[member * BIND_SLOTS_PER_TARGET
                                                   + j];
-                        syInitMatrix();
+                        slInitMatrix();
                         if (memberFrame < BIND_RUNE_TICK)
                         {
                             scale.x = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale.y = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale.z = toFIXED(21) / 8 - (memberFrame * 3 << 9);
-                            syMatrixScaleVector(syVector3Coordinates(&scale));
-                            syRotZ((BIND_RUNE_TICK - memberFrame) << 9);
-                            syRotY((BIND_RUNE_TICK - memberFrame) << 9);
+                            slMatrixScaleVector(slVector3Coordinates(&scale));
+                            slRotZ((BIND_RUNE_TICK - memberFrame) << 9);
+                            slRotY((BIND_RUNE_TICK - memberFrame) << 9);
                         }
-                        syRotZ(j * (DEGtoANG(120)));
+                        slRotZ(j * (DEGtoANG(120)));
                         btProjectionPoint(BindVertex, &corner);
                         point->velocityX = corner.x + screen.x;
                         point->velocityY = corner.y + screen.y + 16;
@@ -303,7 +303,7 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -341,19 +341,19 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
     state->args = args;
     EFFECT_START_NARROW_CANVAS(0);
 
-    palette = syResourceGetTableEntry(RESOURCE_RUNE_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    palette = slResourceGetTableEntry(RESOURCE_RUNE_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+    slDecompressTaggedLZ(palette, state->sheet);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
                          graphics);
-    palette = syResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET);
-    syDecompressTaggedLZ(palette, state->sheet + BIND_FLARE_PICTURES);
+    palette = slResourceGetTableEntry(RESOURCE_BLUE_GLOW_SHEET);
+    slDecompressTaggedLZ(palette, state->sheet + BIND_FLARE_PICTURES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
     btProjectionScaledUnit(state->args->targets[0], &anchor);
     shift    = CANVAS_SIZE / 2 - anchor.x;
     REG_BG2X = shift << 8;
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame != state->args->targetCount * 20 + 72; frame++)
     {
@@ -399,17 +399,17 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
                     {
                         point = &state->particles[member * BIND_SLOTS_PER_TARGET
                                                   + j];
-                        syInitMatrix();
+                        slInitMatrix();
                         if (memberFrame < BIND_RUNE_TICK)
                         {
                             scale.x = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale.y = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale.z = toFIXED(21) / 8 - (memberFrame * 3 << 9);
-                            syMatrixScaleVector(syVector3Coordinates(&scale));
-                            syRotZ((BIND_RUNE_TICK - memberFrame) << 9);
-                            syRotY((BIND_RUNE_TICK - memberFrame) << 9);
+                            slMatrixScaleVector(slVector3Coordinates(&scale));
+                            slRotZ((BIND_RUNE_TICK - memberFrame) << 9);
+                            slRotY((BIND_RUNE_TICK - memberFrame) << 9);
                         }
-                        syRotZ(j * (DEGtoANG(120)));
+                        slRotZ(j * (DEGtoANG(120)));
                         btProjectionPoint(BindTriangleStrikeVertex, &corner);
                         point->velocityX = corner.x + screen.x;
                         point->velocityY = corner.y + screen.y + 16;
@@ -465,7 +465,7 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

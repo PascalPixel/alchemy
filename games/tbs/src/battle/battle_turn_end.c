@@ -322,7 +322,7 @@ UNREAD_RESULT btProcessTurnEnd(void)
                     btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
                     PUSH_MESSAGE(MsgDjinnSet);
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
-                    sySoundPlayStub(SE_POWER_UP);
+                    slSoundPlayStub(SE_POWER_UP);
                     fdActorSelectAnimationStub(btObjectGet(unitId)->actor,
                                                POSE_CAST);
                     fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor,
@@ -398,7 +398,7 @@ UNREAD_RESULT btProcessTurnEnd(void)
                         {
                             mnBattleMessageShowAndWaitStub(MsgHpRecover);
                         }
-                        sySoundPlayStub(SE_NOTE_HIGH);
+                        slSoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
                     }
                     if (unit->ppRegen != 0 && unit->pp != unit->ppMax)
@@ -421,7 +421,7 @@ UNREAD_RESULT btProcessTurnEnd(void)
                         {
                             mnBattleMessageShowAndWaitStub(MsgPpRecover);
                         }
-                        sySoundPlayStub(SE_NOTE_HIGH);
+                        slSoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
                     }
                 }
@@ -614,8 +614,8 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
         // The summon's boost: the element it used most Djinn of rises that many
         // levels.
         mostOfOneElement = 0;
-        before           = syHeapAllocateEWRAM(sizeof(UNIT));
-        syWordsCopy(before, unit, sizeof(UNIT));
+        before           = slHeapAllocateEWRAM(sizeof(UNIT));
+        slWordsCopy(before, unit, sizeof(UNIT));
         index = -1;
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
@@ -644,7 +644,7 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
                 // MsgEarthPowerUp and the next three, in ELEMENT order.
                 PUSH_MESSAGE(MsgEarthPowerUp + i);
                 btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
                 fdActorSelectAnimationStub(btObjectGet(unitId)->actor,
                                            POSE_CAST);
                 fdActorSetAnimationSpeedStub(btObjectGet(unitId)->actor,
@@ -655,7 +655,7 @@ UNREAD_RESULT btUnitProcessActionEnd(BATTLE_ACTION_RUN *plan)
                 btPlaybackWaitForReady();
             }
         }
-        syHeapRelease(before);
+        slHeapRelease(before);
     }
     // Damage at the action's end: the haunting spirit's, poison's, then the
     // Grim Reaper's countdown.

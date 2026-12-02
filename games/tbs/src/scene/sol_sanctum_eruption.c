@@ -246,7 +246,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     sparkles->stopped = 0;
     // The view opens on Isaac and Garet by the Mars statue as the first quake
     // strikes, Saturos's group still on the middle platform.
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(1, 1, 1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 232, 156);
     fdActorSetPos(ACTOR_GARET, 218, 172);
@@ -269,14 +269,14 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(4);
     fdScriptWait(16);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(4);
     fdScriptWait(4);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(4);
     fdScriptWait(4);
-    sySoundPlay(SE_CLATTER);
+    slSoundPlay(SE_CLATTER);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(48);
     fdScriptWait(48);
@@ -318,7 +318,7 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     actor              = fdActorGet(ACTOR_WISE_ONE);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FLOATS;
     sparkles->stopped  = 1;
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(150);
@@ -336,11 +336,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdCameraSetSpeed(6.4);
     fdCameraMoveTo(328, CAMERA_KEEP, 299, 1);
     fdCameraWaitForMove();
-    sySoundPlay(SE_MAP_TRANSITION);
+    slSoundPlay(SE_MAP_TRANSITION);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(20, 20, 20),
                              PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(20);
     fdScriptWait(200);
@@ -363,11 +363,11 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 20);
     scSolSanctumEruptionSetPaleTint(1, 20, 0);
     sparkles->stopped = 0;
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(1, 2, 1);
     fdScriptWait(80);
     sparkles->stopped = 1;
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     scSolSanctumEruptionSetPaleTint(0, 20, 60);
@@ -385,8 +385,8 @@ static void scSolSanctumEruptionPlayHostageScript(void)
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 30);
     // Shards start to rain from the Wise One.
     scSolSanctumEruptionResetShardEmission();
-    sySetTickEvent(scSolSanctumEruptionStepShards, EVENT_PASS_TICK);
-    sySetTickEvent(scSolSanctumEruptionUpdateShardFrequency, EVENT_PASS_TICK);
+    slSetTickEvent(scSolSanctumEruptionStepShards, EVENT_PASS_TICK);
+    slSetTickEvent(scSolSanctumEruptionUpdateShardFrequency, EVENT_PASS_TICK);
     fdScriptWait(240);
     // "It must be the guardian of the Elemental Stars!"
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 30);
@@ -663,13 +663,13 @@ static void scSolSanctumEruptionRaiseAndShrinkActor(Sint32 actorId)
     fdActorSetSpriteFlags(fdActorGet(actorId), 0);
     fdActorSetSpriteColorById(actorId, SPRITE_COLOR_BLINK);
     actor->motionFlags = 0;
-    sySoundPlay(SE_ASCEND);
+    slSoundPlay(SE_ASCEND);
     for (tick = 0; tick != 60; tick++)
     {
         actor->y.fixed += toFIXED(1) / 2;
         fdScriptWait(1);
     }
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     for (tick = 0; tick != 90; tick++)
     {
         actor->y.fixed += toFIXED(1) / 10;
@@ -742,15 +742,15 @@ static void scSolSanctumEruptionThrowEruptionRing(void)
         actor->y.fixed                = toFIXED(20);
         actor->z.fixed                = toFIXED(132);
     }
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     for (crystalIndex = 0; crystalIndex < CRYSTAL_COUNT; crystalIndex++)
     {
         spun             = fdActorGet(crystalIndex + ACTOR_FIRST_CRYSTAL);
         sprite           = spun->sprite;
         angle            = crystalIndex * FACING_STEP;
         sprite->rotation = angle - DEGtoANG(90);
-        offsetX          = syMulFX(syCos(angle), toFIXED(256));
-        offsetZ          = syMulFX(sySin(angle), toFIXED(256));
+        offsetX          = slMulFX(slCos(angle), toFIXED(256));
+        offsetZ          = slMulFX(slSin(angle), toFIXED(256));
         scFieldActorSetMoveTargetFX(spun,
                                     spun->x.fixed + offsetX,
                                     spun->y.fixed,
@@ -859,12 +859,12 @@ static void scSolSanctumEruptionStepShards(void)
         return;
     for (shardIndex = 0; shardIndex < SHARD_COUNT; shardIndex++)
     {
-        angle = syMathRemainderUnsigned(syRandomNext(), TRIG_TURN - 1);
+        angle = slMathRemainderUnsigned(slRandomNext(), TRIG_TURN - 1);
         shard = fdActorGet(shardIndex + ACTOR_FIRST_SHARD);
         if (ShardState[shardIndex] == SHARD_FREE)
         {
             if (gmFlagGet(FLAG_SOL_SANCTUM_ERUPTION_SATUROS_LEAVING) == 0)
-                sySoundPlay(SE_GLITTER);
+                slSoundPlay(SE_GLITTER);
             ShardState[shardIndex] = SHARD_FLYING;
             shard->motionFlags     = 0;
             shard->speedLimit      = toFIXED(8);
@@ -873,17 +873,17 @@ static void scSolSanctumEruptionStepShards(void)
             shard->sprite->image.priority = 1;
             fdActorSelectAnimation(shard, BLUE_CRYSTAL_ANIMATION_GLINT);
             fdActorStartScript(shard, EruptionShardScript);
-            shard->x.fixed = syMulFX(syCos((Uint16)angle),
-                                     toFIXED(syRandomBelow(256)) + toFIXED(256))
+            shard->x.fixed = slMulFX(slCos((Uint16)angle),
+                                     toFIXED(slRandomBelow(256)) + toFIXED(256))
                            + toFIXED(325);
             shard->y.fixed = 0;
-            shard->z.fixed = syMulFX(sySin((Uint16)angle),
-                                     toFIXED(syRandomBelow(256)) + toFIXED(256))
+            shard->z.fixed = slMulFX(slSin((Uint16)angle),
+                                     toFIXED(slRandomBelow(256)) + toFIXED(256))
                            + toFIXED(302);
-            x = syMulFX(syCos((Uint16)angle),
-                        toFIXED(syRandomNext() & 63) + toFIXED(8));
-            z = syMulFX(sySin((Uint16)angle),
-                        toFIXED(syRandomNext() & 63) + toFIXED(8));
+            x = slMulFX(slCos((Uint16)angle),
+                        toFIXED(slRandomNext() & 63) + toFIXED(8));
+            z = slMulFX(slSin((Uint16)angle),
+                        toFIXED(slRandomNext() & 63) + toFIXED(8));
             scFieldActorSetMoveTargetFX(
                 shard, x + toFIXED(325), 0, z + toFIXED(286));
             fdActorSetSpriteColor(shard, SPRITE_COLOR_NORMAL);
@@ -911,26 +911,26 @@ static void scSolSanctumEruptionUpdateShardFrequency(void)
     }
     else
     {
-        ShardLevel = syRandomBelow(4);
+        ShardLevel = slRandomBelow(4);
     }
     emissionLevel = ShardLevel;
     switch (emissionLevel)
     {
         case 3:
             ShardMask       = SHARD_EVERY(4);
-            ShardLevelTimer = (syRandomBelow(20)) + 40;
+            ShardLevelTimer = (slRandomBelow(20)) + 40;
             break;
         case 2:
             ShardMask       = SHARD_EVERY(16);
-            ShardLevelTimer = (syRandomBelow(40)) + 80;
+            ShardLevelTimer = (slRandomBelow(40)) + 80;
             break;
         case 1:
             ShardMask       = SHARD_EVERY(64);
-            ShardLevelTimer = (syRandomBelow(80)) + 160;
+            ShardLevelTimer = (slRandomBelow(80)) + 160;
             break;
         default:
             ShardMask       = SHARD_EVERY(128);
-            ShardLevelTimer = (syRandomBelow(160)) + 320;
+            ShardLevelTimer = (slRandomBelow(160)) + 320;
             break;
     }
 }
@@ -939,8 +939,8 @@ static void scSolSanctumEruptionUpdateShardFrequency(void)
 static inline void scSolSanctumEruptionStopWiseOnePalette(void)
 {
     fdActorSetAnimationAndWait(ACTOR_WISE_ONE, WISE_ONE_ANIMATION_RAISE_EYE);
-    syCloseEvent(scSolSanctumEruptionUpdateWiseOnePalette);
-    sySynch(1);
+    slCloseEvent(scSolSanctumEruptionUpdateWiseOnePalette);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_WISE_ONE, SPRITE_COLOR_NORMAL);
 }
 
@@ -964,19 +964,19 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
 
     sparkles = WeatherStateWork;
     wiseOne  = fdActorGet(ACTOR_WISE_ONE);
-    syCloseEvent(scSolSanctumEruptionUpdateShardFrequency);
+    slCloseEvent(scSolSanctumEruptionUpdateShardFrequency);
     ShardMask = SHARD_EVERY(4);
     fdScriptWait(80);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(40);
     fdScriptWait(40);
-    syCloseEvent(scSolSanctumEruptionStepShards);
+    slCloseEvent(scSolSanctumEruptionStepShards);
     for (crystalIndex = 0; crystalIndex < CRYSTAL_COUNT; crystalIndex++)
     {
         fdActorSetPos(ACTOR_FIRST_CRYSTAL + crystalIndex, 0, 0);
     }
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_WISE_ONE, 0, 0);
     scSolSanctumEruptionPlaceBeforeStar(ACTOR_PARTY_LEADER);
     scSolSanctumEruptionPlaceBeforeStar(ACTOR_GARET);
@@ -994,9 +994,9 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     center->y.fixed     = 0;
     center->velocityX   = 0;
     center->velocityZ   = 0;
-    sySynch(4);
+    slSynch(4);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(4);
+    slSynch(4);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     fdActorSetSpritePriority(ACTOR_GARET, 3);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
@@ -1013,7 +1013,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         garetSprite->rotation  -= TRIG_TURN / 256;
         leader->x.fixed        += toFIXED(3) / 8;
         garet->x.fixed         -= toFIXED(3) / 8;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptWait(40);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
@@ -1158,7 +1158,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(10);
 
     // A violent tremor throws them aside.
-    sySoundPlay(MUS_DUNGEON_THEME);
+    slSoundPlay(MUS_DUNGEON_THEME);
     scSolSanctumEruptionSetPaleTint(1, 4, 0);
     sparkles->stopped = 0;
     fdMapGridSetShake(5, 5, 1);
@@ -1212,7 +1212,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
 
     // The Wise One drifts in from the west as Garet walks off and calls Isaac.
     fdActorSetPos(ACTOR_WISE_ONE, 110, 152);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_WISE_ONE, 1.2);
     fdActorSetDestination(ACTOR_WISE_ONE, 171, 152);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_EAST, 0);
@@ -1258,7 +1258,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(40);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(40);
     sparkles->stopped = 1;
@@ -1309,8 +1309,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
 
     // The floor by the Wise One starts to break up; the Wise One glows and
     // holds it together with Psynergy.
-    sySoundPlay(SE_TREMOR);
-    sySetTickEvent(scSolSanctumEruptionFlickerFirstCollapseTiles,
+    slSoundPlay(SE_TREMOR);
+    slSetTickEvent(scSolSanctumEruptionFlickerFirstCollapseTiles,
                    EVENT_PASS_TICK);
     fdScriptWait(10);
     fdActorShowEmote(ACTOR_WISE_ONE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -1331,22 +1331,22 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
     }
-    sySetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
+    slSetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(30);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
-    syCloseEvent(scSolSanctumEruptionFlickerFirstCollapseTiles);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slCloseEvent(scSolSanctumEruptionFlickerFirstCollapseTiles);
     fdMapGridSetShake(1, 1, 1);
     flickerDelay = 16;
     while (flickerDelay--)
     {
         scSolSanctumEruptionDrawFirstCollapseTiles(0);
-        sySynch(flickerDelay);
+        slSynch(flickerDelay);
         scSolSanctumEruptionDrawFirstCollapseTiles(1);
-        sySynch(flickerDelay);
+        slSynch(flickerDelay);
     }
     scSolSanctumEruptionDrawFirstCollapseTiles(0);
     sparkles->stopped = 1;
@@ -1408,7 +1408,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     if (star != NULL)
     {
         glyph =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         starSprite                  = star->sprite;
         starSprite->flags           = 0;
         starSprite->count           = 0;
@@ -1416,8 +1416,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
         starSprite->image.palette   = 0;
         starSprite->image.priority  = 1;
         mnIconDrawItem(ITEM_MARS_STAR);
-        syVRAMCacheLoad(starSprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(starSprite->slot, ICON_TILE_BYTES, glyph->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
         fdItemDisplayShowPicture(star,
                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
@@ -1427,15 +1427,15 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     for (i = 0; i < 24; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
         star->scaleX = toFIXED(2) / 5;
         star->scaleY = toFIXED(2) / 5;
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
         star->scaleX = toFIXED(1);
         star->scaleY = toFIXED(1);
     }
@@ -1479,7 +1479,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdActorSetPos(ACTOR_GARET, 231, 180);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH_NORTHWEST, 0);
-    sySynch(20);
+    slSynch(20);
     // Back with the party.
     scSolSanctumEruptionFadeCameraTo(219, 171);
     // "It can be a dangerous power if it is misused..."
@@ -1502,8 +1502,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdScriptWait(20);
     // The floor breaks up again in two places; the Wise One floats to each and
     // holds it together.
-    sySoundPlay(SE_TREMOR);
-    sySetTickEvent(scSolSanctumEruptionFlickerSecondCollapseTiles,
+    slSoundPlay(SE_TREMOR);
+    slSetTickEvent(scSolSanctumEruptionFlickerSecondCollapseTiles,
                    EVENT_PASS_TICK);
     fdScriptWait(20);
     fdCameraSetSpeed(1);
@@ -1526,22 +1526,22 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
     }
-    sySetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
+    slSetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(30);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
-    syCloseEvent(scSolSanctumEruptionFlickerSecondCollapseTiles);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slCloseEvent(scSolSanctumEruptionFlickerSecondCollapseTiles);
     fdMapGridSetShake(2, 2, 1);
     flickerDelay = 8;
     while (flickerDelay--)
     {
         scSolSanctumEruptionDrawSecondCollapseTiles(0);
-        sySynch(flickerDelay);
+        slSynch(flickerDelay);
         scSolSanctumEruptionDrawSecondCollapseTiles(1);
-        sySynch(flickerDelay);
+        slSynch(flickerDelay);
     }
     scSolSanctumEruptionDrawSecondCollapseTiles(0);
     fdMapGridSetShake(1, 1, 1);
@@ -1552,8 +1552,8 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(30, 12, 4), PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
     fdScriptWait(20);
-    sySoundPlay(SE_TREMOR);
-    sySetTickEvent(scSolSanctumEruptionFlickerFirstCollapseTiles,
+    slSoundPlay(SE_TREMOR);
+    slSetTickEvent(scSolSanctumEruptionFlickerFirstCollapseTiles,
                    EVENT_PASS_TICK);
     fdScriptWait(40);
     fdActorMoveToAndWait(ACTOR_WISE_ONE, 127, 110);
@@ -1563,33 +1563,33 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
     }
-    sySetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
+    slSetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(30);
-    syCloseEvent(scSolSanctumEruptionFlickerFirstCollapseTiles);
+    slCloseEvent(scSolSanctumEruptionFlickerFirstCollapseTiles);
     fdMapGridSetShake(2, 2, 1);
     flickerDelay = 8;
     while (flickerDelay--)
     {
         scSolSanctumEruptionDrawFirstCollapseTiles(0);
-        sySynch(flickerDelay);
+        slSynch(flickerDelay);
         scSolSanctumEruptionDrawFirstCollapseTiles(1);
-        sySynch(flickerDelay);
+        slSynch(flickerDelay);
     }
     scSolSanctumEruptionDrawFirstCollapseTiles(0);
     fdMapGridSetShake(1, 1, 1);
-    sySoundPlay(SE_TREMOR);
-    sySoundPlay(MUS_MOUNT_ALEPH_ERUPTS);
+    slSoundPlay(SE_TREMOR);
+    slSoundPlay(MUS_MOUNT_ALEPH_ERUPTS);
     fdMapGridSetShake(4, 4, 1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(30, 12, 4), PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
     fdScriptWait(20);
-    sySoundPlay(SE_TREMOR);
-    sySetTickEvent(scSolSanctumEruptionFlickerSecondCollapseTiles,
+    slSoundPlay(SE_TREMOR);
+    slSetTickEvent(scSolSanctumEruptionFlickerSecondCollapseTiles,
                    EVENT_PASS_TICK);
     scSolSanctumEruptionStopWiseOnePalette();
     fdScriptWait(60);
@@ -1597,7 +1597,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH, 0);
     fdScriptWait(10);
     scSolSanctumEruptionStopWiseOnePalette();
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdScriptWait(100);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
@@ -1608,7 +1608,7 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     // "But how..."
     fdScriptShowMessage(ACTOR_GARET, 0);
     fdScriptWait(20);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorFaceDirection(ACTOR_WISE_ONE, FACING_SOUTH_SOUTHEAST, 0);
     fdScriptWait(20);
     // "Ah. I see. I will help you..."
@@ -1618,24 +1618,24 @@ static void scSolSanctumEruptionPlayWiseOneRescue(void)
     for (i = 0; i < 40; i++)
     {
         scSolSanctumEruptionFlashWiseOne(wiseOne);
-        sySynch(1);
+        slSynch(1);
     }
-    sySetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
+    slSetTickEvent(scSolSanctumEruptionUpdateWiseOnePalette, EVENT_PASS_TICK);
     fdScriptWait(20);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(100);
+    slSynch(100);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
-    syCloseEvent(scSolSanctumEruptionUpdateWiseOnePalette);
+    slSynch(60);
+    slCloseEvent(scSolSanctumEruptionUpdateWiseOnePalette);
     sparkles->stopped = 1;
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     scEndScriptPsynergy();
     gmFlagSet(FLAG_SOL_SANCTUM_ERUPTED);
     gmFlagSet(FLAG_SOL_SANCTUM_STAR_ROOM_COLLAPSED);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         SOL_SANCTUM_ERUPTION_TO_SOL_SANCTUM_LUNA_SOL_ROOMS);
     // No other routine sets or tests the first system flag, so this changes
     // nothing in the game.
@@ -1702,7 +1702,7 @@ static void scSolSanctumEruptionFlickerFirstCollapseTiles(void)
 {
     if ((TickCount & 1) == 0)
     {
-        if (syMathRemainderUnsigned(syRandomNext(), 100) > 50)
+        if (slMathRemainderUnsigned(slRandomNext(), 100) > 50)
         {
             scSolSanctumEruptionDrawFirstCollapseTiles(1);
         }
@@ -1718,7 +1718,7 @@ static void scSolSanctumEruptionFlickerSecondCollapseTiles(void)
 {
     if ((TickCount & 1) == 0)
     {
-        if (syMathRemainderUnsigned(syRandomNext(), 100) > 50)
+        if (slMathRemainderUnsigned(slRandomNext(), 100) > 50)
         {
             scSolSanctumEruptionDrawSecondCollapseTiles(1);
         }
@@ -1763,7 +1763,7 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
             break;
     }
     fdPaletteFadeStartInterpolation(60);
-    sySoundPlay(SE_RISING_CHIMES);
+    slSoundPlay(SE_RISING_CHIMES);
     lightIndex = 0;
     // FAKEMATCH(temporary): clear, the 0 held in a local for the timer, motion
     // and sprite flags; as 0 at each store.
@@ -1802,7 +1802,7 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
         sprite->flags            = clear;
         sprite->image.priority   = 1;
         fdActorSelectAnimation(actor, PARTICLE_ANIMATION_GROW_AND_FLICKER);
-        sySynch(6);
+        slSynch(6);
     }
     if (corner == CHAMBER_NORTHWEST)
     {
@@ -1810,30 +1810,30 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
             ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     }
-    sySynch(20);
-    sySetTickEvent(scSolSanctumEruptionUpdateElementalLights, EVENT_PASS_TICK);
-    sySoundPlay(SE_GLITTER);
+    slSynch(20);
+    slSetTickEvent(scSolSanctumEruptionUpdateElementalLights, EVENT_PASS_TICK);
+    slSoundPlay(SE_GLITTER);
     // The lights rise in turn, six ticks apart.
     RisingLightTimers[0] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[1] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[2] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[3] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[4] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[5] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[6] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[7] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[8] = 1;
-    sySynch(6);
+    slSynch(6);
     RisingLightTimers[9] = 1;
-    sySynch(6);
+    slSynch(6);
     for (;;)
     {
         for (lightIndex = 0; lightIndex < RISING_LIGHT_COUNT; lightIndex++)
@@ -1846,10 +1846,10 @@ static void scSolSanctumEruptionRaiseElementalLights(Uint32 corner)
         }
         if (lightIndex != LIGHT_SCAN_STILL_ACTIVE)
             break;
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(40);
-    syCloseEvent(scSolSanctumEruptionUpdateElementalLights);
+    slSynch(40);
+    slCloseEvent(scSolSanctumEruptionUpdateElementalLights);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(40);
 }
@@ -1901,19 +1901,19 @@ static void scSolSanctumEruptionFadeCameraTo(Sint32 x, Sint32 z)
     fdCameraMoveWithinMapBounds(x, CAMERA_KEEP, z, 1);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(40);
+    slSynch(40);
     center->x.fixed   = x;
     center->z.fixed   = z;
     center->targetX   = ACTOR_NO_TARGET;
     center->targetZ   = ACTOR_NO_TARGET;
     center->velocityX = 0;
     center->velocityZ = 0;
-    sySynch(5);
+    slSynch(5);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(5);
+    slSynch(5);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(30);
+    slSynch(30);
 }
 
 // Makes the metatiles of the four statues at the chamber's corners plain floor,
@@ -1940,13 +1940,13 @@ scSolSanctumEruptionSetPaleTint(Sint32 enabled, Sint32 ticks, Sint32 waitTicks)
 {
     if (enabled == 1)
     {
-        sySoundPlay(SE_MATERIALIZE);
+        slSoundPlay(SE_MATERIALIZE);
         fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(18, 18, 14),
                                  PALETTES_BG);
     }
     else
     {
-        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     }
     fdPaletteFadeStartInterpolation(ticks);
@@ -1980,7 +1980,7 @@ static void scSolSanctumEruptionCycleActorPalette(ACTOR *actor)
 {
     if (TickCount & 1)
     {
-        fdActorSetColorMode(actor, syMathRemainderUnsigned(TickCount >> 1, 6));
+        fdActorSetColorMode(actor, slMathRemainderUnsigned(TickCount >> 1, 6));
     }
     if ((TickCount & 15) == 0)
     {
@@ -2000,7 +2000,7 @@ static void scSolSanctumEruptionRaiseGoldenRings(ACTOR *parent)
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
     Sint32              effectIndex;
 
-    sySoundPlay(SE_ERUPTION_COLUMNS);
+    slSoundPlay(SE_ERUPTION_COLUMNS);
     for (effectIndex = 0; effectIndex < 2; ++effectIndex)
     {
         child             = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
@@ -2019,7 +2019,7 @@ static void scSolSanctumEruptionRaiseGoldenRings(ACTOR *parent)
             {
                 fdSpriteStartAnimation(sprite, 0);
                 sprite->flags = 0;
-                syVRAMCacheFreeEntry(sprite->slot);
+                slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = effectState->tileSlot;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =

@@ -485,7 +485,7 @@ void scLemurianShipOpenDoor(void)
             fdActorCenterAndWalk(owner, 2, -4);
     }
     fdScriptWait(4);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks north into one of the two doors at the top of the hold, metatiles
@@ -534,7 +534,7 @@ void scLemurianShipOpenLowerDoor(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorCenterOnColumn(MainRoutineStateWork.leaderActorId, 2, -4);
     fdScriptWait(4);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Once both pillars have sunk, Felix walks north into an arched doorway of the
@@ -567,11 +567,11 @@ void scLemurianShipWalkIntoPassage(void)
         scFieldActorWaitForMove(leader);
         leader->facing = FACING_NORTH;
         fdActorSetScript(party->leaderActorId, LeaderWalkThroughDoorScript);
-        sySynch(12);
+        slSynch(12);
         fdScriptPlaySound(SE_MAP_EXIT);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syImportScriptSetExitRequest(state->stepCue);
+        slImportScriptSetExitRequest(state->stepCue);
     }
 }
 
@@ -719,15 +719,15 @@ void scLemurianShipPushCrateOffLedge(void)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdMapGridCopyMetatileAttributes(16, 47, 1, 1, x, 46);
-        sySynch(1);
+        slSynch(1);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         do
         {
-            sySynch(1);
+            slSynch(1);
             moving = actor->velocityY;
         } while (moving != 0);
         fdScriptPlaySound(SE_THUMP);
-        sySynch(10);
+        slSynch(10);
         actor->motionFlags = moving;
         fdScriptSetFlag(FLAG_CRATE_DROPPED);
         fdMapGridCopyMetatileAttributes(14, 46, 1, 1, 16, 46);
@@ -852,7 +852,7 @@ void scLemurianShipStepOnLift(void)
             fdActorStop(MainRoutineStateWork.leaderActorId);
             leader->layer = 1;
             jelly->layer  = 0;
-            sySynch(1);
+            slSynch(1);
             fdScriptClearFlag(FLAG_JELLY_FLED);
         }
         fdScriptEnd();
@@ -910,7 +910,7 @@ void scLemurianShipStepOnLiftWestSide(void)
         MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;               \
         fdRequestBattleFromEncounterTable(ENCOUNTER_ZONE_AQUA_JELLIES,         \
                                           ENCOUNTER_AQUA_JELLY);               \
-        syGameFlagSet(id                                                       \
+        slGameFlagSet(id                                                       \
                       + (FLAG_FIGHTING_JELLY + (firstJelly) - (firstActor)));  \
     }
 
@@ -1018,7 +1018,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
                 for (tick = 0; tick < 128; tick++)
                 {
                     actor->y.fixed -= toFIXED(1) / 8;
-                    sySynch(1);
+                    slSynch(1);
                 }
                 fdActorSetAnimation(ACTOR_RIGHT_PILLAR, SINKING_PILLAR_SUNK);
                 fdActorSetPos(ACTOR_RIGHT_PILLAR_PUDDLE, 568, 152);
@@ -1060,7 +1060,7 @@ void scLemurianShipCheckPillarsOnDropTiles(void)
                 for (tick = 0; tick < 128; tick++)
                 {
                     actor->y.fixed -= toFIXED(1) / 8;
-                    sySynch(1);
+                    slSynch(1);
                 }
                 fdActorSetAnimation(ACTOR_LEFT_PILLAR, SINKING_PILLAR_SUNK);
                 fdActorSetPos(ACTOR_LEFT_PILLAR_PUDDLE, 472, 152);
@@ -1111,9 +1111,9 @@ void scLemurianShipSetDownPillar(void)
 #define DEFINE_DOUSE_PILLAR(name, pillar, fullFlag)                            \
     void name(void)                                                            \
     {                                                                          \
-        sySoundPlay(SE_DRIP);                                                  \
+        slSoundPlay(SE_DRIP);                                                  \
         fdActorSetAnimationById(pillar, SINKING_PILLAR_FULL);                  \
-        syGameFlagSet(fullFlag);                                               \
+        slGameFlagSet(fullFlag);                                               \
         scLemurianShipCheckPillarsOnDropTiles();                               \
     }
 
@@ -1157,21 +1157,21 @@ void scLemurianShipShowLeftPillarPuddle(void)
         fdScriptStart();                                                       \
         fdScriptEndLastingPsynergy(0);                                         \
         state->raisedCue = 0;                                                  \
-        syGameFlagClear(loweredFlag);                                          \
-        syGameFlagClear(fullFlag);                                             \
+        slGameFlagClear(loweredFlag);                                          \
+        slGameFlagClear(fullFlag);                                             \
         fdScriptWait(20);                                                      \
-        sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);                                  \
+        slSoundPlay(SE_SOL_SANCTUM_LIGHT_UP);                                  \
         for (tick = 0; tick <= 63; tick++)                                     \
         {                                                                      \
             actor->y.fixed += toFIXED(1) / 4;                                  \
-            sySynch(1);                                                        \
+            slSynch(1);                                                        \
         }                                                                      \
         fdActorSetSpritePriority(pillar, 2);                                   \
         fdMapGridCopyMetatileTilesIndicesRect(4, 123, column, 69, 1, 1);       \
         fdMapGridCopyMetatileAttributes(36, 0, 1, 1, column, 9);               \
-        sySoundPlay(SE_THUMP);                                                 \
+        slSoundPlay(SE_THUMP);                                                 \
         scLemurianShipDrawDoorwayClosed();                                     \
-        syGameFlagClear(FLAG_PILLAR_WAY_OPEN);                                 \
+        slGameFlagClear(FLAG_PILLAR_WAY_OPEN);                                 \
         fdScriptWait(20);                                                      \
         fdScriptEnd();                                                         \
     }
@@ -1215,12 +1215,12 @@ void scLemurianShipParchHold(void)
     fdActorSetPosFX(
         FIELD_TREASURE_ACTOR, actor->x.fixed, actor->z.fixed - toFIXED(304));
     scFieldActorSetSpriteColor(fdActorGetById(FIELD_TREASURE_ACTOR), 0);
-    sySynch(10);
+    slSynch(10);
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCopyMetatileAttributes(6, 0, 1, 2, 6, 4);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptSetFlag(FLAG_HOLD_PARCHED);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdScriptEnd();
@@ -1378,9 +1378,9 @@ void scLemurianShipDrawLightToOrb(void)
     ACTOR *actor;
 
     SET_VECTOR(pos, toFIXED(808), toFIXED(8), toFIXED(140));
-    syVectorAddPolarOffset(toFIXED(32), syRandom(), pos);
+    slVectorAddPolarOffset(toFIXED(32), slRandom(), pos);
     actor =
-        ((ACTOR *)syImportActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]));
+        ((ACTOR *)slImportActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]));
     if (actor != NULL)
     {
         actor->motionFlags  = 0;
@@ -1414,7 +1414,7 @@ void scLemurianShipSetBlackCrystal(void)
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_ENGINE_ROOM_KRADEN,
                         MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_PIERS, 0.8);
     fdActorSetSpeed(ACTOR_SHEBA, 0.8);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
@@ -1437,11 +1437,11 @@ void scLemurianShipSetBlackCrystal(void)
     fdActorRunRepeatedMotion(ACTOR_PIERS, 2);
     fdActorSetSpritePriority(ACTOR_PIERS, 1);
     fdScriptPlaySound(SE_SHIMMER);
-    sySetEvent(scLemurianShipDrawLightToOrb, EVENT_PASS_TICK);
+    slSetEvent(scLemurianShipDrawLightToOrb, EVENT_PASS_TICK);
     fdScriptWait(60);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(20);
-    syCloseEvent(scLemurianShipDrawLightToOrb);
+    slCloseEvent(scLemurianShipDrawLightToOrb);
     fdScriptPlaySound(SE_BLACK_CRYSTAL_SET);
     fdSetCameraBounds(toFIXED(688), 0, toFIXED(928), toFIXED(544));
     fdCameraMoveTo(808, CAMERA_KEEP, 448, 0);
@@ -1475,7 +1475,7 @@ void scLemurianShipSetBlackCrystal(void)
     fdScriptSetFlag(FLAG_JELLIES_BEATEN + JELLY_SIX_JELLY_ROOM_A);
     fdScriptSetFlag(FLAG_AQUA_HYDRA_BEATEN);
     MainRoutineStateWork.ownerOverride = 1;
-    syImportScriptSetExitRequest(LEMURIAN_SHIP_AQUA_HYDRA_TO_WORLD_MAP);
+    slImportScriptSetExitRequest(LEMURIAN_SHIP_AQUA_HYDRA_TO_WORLD_MAP);
 }
 
 // Back from a battle with an Aqua Jelly, the jelly melts away where it stood
@@ -1488,7 +1488,7 @@ void scLemurianShipMeltJellyIntoPuddle(Sint32 jelly, Sint32 puddle)
     fdScriptEndLastingPsynergy(0);
     actor->scaleX = toFIXED(1) / 16;
     actor->scaleY = toFIXED(1) / 16;
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -1685,7 +1685,7 @@ void scLemurianShipSetUpTwoJellyRoom(void)
                 toFIXED(424));
             fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_A)->groundHeight = 0;
         }
-        sySynch(1);
+        slSynch(1);
     }
     if (fdScriptGetFlag(FLAG_JELLIES_BEATEN + JELLY_TWO_JELLY_ROOM_B))
     {
@@ -1701,7 +1701,7 @@ void scLemurianShipSetUpTwoJellyRoom(void)
         fdActorGetById(ACTOR_TWO_JELLY_ROOM_PUDDLE_B)->groundHeight =
             -toFIXED(32);
         fdActorSetSpritePriority(ACTOR_TWO_JELLY_ROOM_PUDDLE_B, 1);
-        sySynch(1);
+        slSynch(1);
     }
     fdFlagBlockPlaceAll(LemurianShipTwoJellyRoomPuddles);
     if (fdScriptGetFlag(FLAG_JELLY_MELTING))
@@ -1893,7 +1893,7 @@ void scLemurianShipSetUpSixJellyRoom(void)
         scLemurianShipSetUpLowerFloorJelly(ACTOR_SIX_JELLY_ROOM_JELLY_F);
     }
     fdFlagBlockPlaceAll(LemurianShipSixJellyRoomPuddles);
-    sySetEvent(scLemurianShipKeepSixJellyRoomPuddles, EVENT_PASS_TICK);
+    slSetEvent(scLemurianShipKeepSixJellyRoomPuddles, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_SIX_JELLY_ROOM_A))
     {
         scLemurianShipMeltJellyIntoPuddle(ACTOR_SIX_JELLY_ROOM_JELLY_A,
@@ -1955,7 +1955,7 @@ void scLemurianShipSetUpLedgeRoom(void)
     if (fdScriptGetFlag(FLAG_LEDGE_EDGE_FLOORED))
         fdMapGridCopyMetatileAttributes(14, 46, 1, 1, 16, 46);
     fdActorPlaceBlocks(LemurianShipCrate);
-    sySetEvent(scLemurianShipMatchCratePriority, EVENT_PASS_TICK);
+    slSetEvent(scLemurianShipMatchCratePriority, EVENT_PASS_TICK);
 }
 
 // Sets a jelly up on the floor.
@@ -2128,7 +2128,7 @@ void scLemurianShipSetUpHold(void)
 
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
-    sySetEvent(scLemurianShipRippleAroundLeader, EVENT_PASS_TICK);
+    slSetEvent(scLemurianShipRippleAroundLeader, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_AQUA_HYDRA_BEATEN))
     {
         actor              = fdActorGetById(FIELD_TREASURE_ACTOR);
@@ -2146,7 +2146,7 @@ void scLemurianShipSetUpHold(void)
         fdActorSetPos(ACTOR_HOLD_JELLY_D, 0, 0);
         fdActorSetPos(ACTOR_HOLD_JELLY_E, 0, 0);
         fdActorSetPos(ACTOR_HOLD_JELLY_F, 0, 0);
-        sySynch(1);
+        slSynch(1);
     }
     if (fdScriptGetFlag(FLAG_HOLD_PARCHED))
     {
@@ -2161,7 +2161,7 @@ void scLemurianShipSetUpHold(void)
             toFIXED(8), toFIXED(16), toFIXED(248), toFIXED(256));
         fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
     if (fdScriptGetFlag(FLAG_JELLY_MELTING + JELLY_AQUA_HYDRA))
     {
@@ -2225,7 +2225,7 @@ void scLemurianShipSetUpPillarRoom(void)
         else
             fdActorSetAnimation(ACTOR_LEFT_PILLAR, SINKING_PILLAR_FULL);
     }
-    sySynch(1);
+    slSynch(1);
     fdFlagBlockPlaceAll(LemurianShipTwoJellyRoomPuddles);
     scFieldSetTickEvent(scLemurianShipKeepPillarRoomPuddles, EVENT_PASS_TICK);
     if (!fdScriptGetFlag(FLAG_RIGHT_PILLAR_PUDDLE_FROZEN))
@@ -2234,7 +2234,7 @@ void scLemurianShipSetUpPillarRoom(void)
     if (!fdScriptGetFlag(FLAG_LEFT_PILLAR_PUDDLE_FROZEN))
         scFieldActorSetSpriteColor(fdActorGetById(ACTOR_LEFT_PILLAR_PUDDLE),
                                    SPRITE_COLOR_HIDDEN);
-    sySetEvent(scLemurianShipWatchPillarPuddles, EVENT_PASS_TICK);
+    slSetEvent(scLemurianShipWatchPillarPuddles, EVENT_PASS_TICK);
 }
 
 // The engine room: until the engine runs, Piers sets the Black Crystal as the

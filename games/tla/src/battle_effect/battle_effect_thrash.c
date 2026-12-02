@@ -35,7 +35,7 @@ void btEffectRunThrash(BATTLE_EFFECT_PARM *args)
 {
     btMotionApproachTargetStub(
         args->user, args->targets[0], 24, toFIXED(61) / 5);
-    sySynch(29);
+    slSynch(29);
     args->variant = SPARK_GROUPS_THRASH;
     btEffectRunSparkGroups(args, SPARK_GROUPS_RISING);
 }
@@ -48,7 +48,7 @@ void btEffectRunMightyPress(BATTLE_EFFECT_PARM *args)
 {
     btMotionApproachTargetStub(
         args->user, args->targets[0], 24, toFIXED(61) / 5);
-    sySynch(26);
+    slSynch(26);
     args->variant = SPARK_GROUPS_MIGHTY_PRESS;
     btEffectRunSparkGroups(args, SPARK_GROUPS_RISING);
 }
@@ -61,7 +61,7 @@ void btEffectRunSevereBlow(BATTLE_EFFECT_PARM *args)
 {
     btMotionApproachTargetStub(
         args->user, args->targets[0], 24, toFIXED(36) / 5);
-    sySynch(12);
+    slSynch(12);
     args->variant = SPARK_GROUPS_SEVERE_BLOW;
     btEffectRunSparkGroups(args, SPARK_GROUPS_RISING);
 }
@@ -206,9 +206,9 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
     else
         btMotionApproachTargetStub(args->user, args->targets[0], 16, 0);
     if (mode == FLASHING_STRIKE_BOOST_HACK)
-        sySynch(8);
+        slSynch(8);
     else
-        sySynch(16);
+        slSynch(16);
 
     // The blitters face the target: one for the picture, one flipped upside
     // down for its reflection.
@@ -230,7 +230,7 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             BLITTER_ADDITIVE);
     draw[1] = RamHeapSlots->ramCodePaired;
 
-    sySoundPlayStub(SE_POWER_UP);
+    slSoundPlayStub(SE_POWER_UP);
     for (frame = 0; frame != FLASHING_STRIKE_TICKS; frame++)
     {
         if (mode == FLASHING_STRIKE_TWIN_SHEAR)
@@ -332,7 +332,7 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // The flood: four ticks of the canvas at its brightest.
         if (frame >= FLASHING_STRIKE_FLOOD_TICK
             && frame <= FLASHING_STRIKE_FLOOD_TICK + 3)
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         if (frame == FLASHING_STRIKE_DAMAGE_TICK)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -345,15 +345,15 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slCloseEvent(btEffectTransferCanvas);
     if (mode == FLASHING_STRIKE_LUNAR_SLASH)
     {
         // Clear the canvas and its tiles and hand the layer to the next scene.
-        syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-        syWordsClear(canvas, CANVAS_VIEW_BYTES);
-        syCloseEvent(btEffectDarkenBackgroundStep);
+        slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
+        slWordsClear(canvas, CANVAS_VIEW_BYTES);
+        slCloseEvent(btEffectDarkenBackgroundStep);
         btEffectRunWeaken(args);
     }
     else

@@ -36,9 +36,9 @@ void fdPsynergyGrowthOnTarget(Sint32 unused)
         fdActorSetSpriteFlagsStub(target, 0);
         target->collisionFlags  = 0;
         target->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
-        sySynch(10);
-        sySoundPlayStub(SE_RECOVERY);
-        sySynch(40);
+        slSynch(10);
+        slSoundPlayStub(SE_RECOVERY);
+        slSynch(40);
     }
     else if (kind == GROWTH_ON_SPROUTING_LEAVES)
     {
@@ -52,8 +52,8 @@ void fdPsynergyGrowthOnTarget(Sint32 unused)
 
             pos.values[0] = scene->x;
             pos.values[2] = scene->z;
-            distance      = syRandom() * 6 + toFIXED(4);
-            syVectorAddPolarOffset(distance, syRandom(), pos.values);
+            distance      = slRandom() * 6 + toFIXED(4);
+            slVectorAddPolarOffset(distance, slRandom(), pos.values);
             pos.values[1] = scene->y;
             piece         = fdActorSpawn(
                 SPRITE_VINE, pos.values[0], pos.values[1], pos.values[2]);
@@ -62,14 +62,14 @@ void fdPsynergyGrowthOnTarget(Sint32 unused)
                 fdActorStartScriptStub(piece, GrowthLeafScript);
                 piece->motionFlags = ACTOR_FALLS;
             }
-            sySynch((syRandomBelow(2)) + 2);
+            slSynch((slRandomBelow(2)) + 2);
         }
         fdHangingVineHang(scene->targetId, 1);
     }
     else
     {
-        sySynch(10);
-        sySoundPlayStub(SE_RECOVERY);
+        slSynch(10);
+        slSoundPlayStub(SE_RECOVERY);
     }
     fdPsynergyFadeFromCastColor();
 }
@@ -84,7 +84,7 @@ void fdPsynergyGrowth(void)
     Sint32                entryCount;
 
     fdEffectSpawnBurstParticleField();
-    sySoundPlayStub(SE_HEAVY_IMPACT);
+    slSoundPlayStub(SE_HEAVY_IMPACT);
     for (entryCount = 0; entryCount < 5; entryCount++)
     {
         void  *object;
@@ -92,8 +92,8 @@ void fdPsynergyGrowth(void)
 
         pos.values[0] = state->x;
         pos.values[2] = state->z;
-        randomValue   = (syRandom() * 6) + toFIXED(4);
-        syVectorAddPolarOffset(randomValue, syRandom(), pos.values);
+        randomValue   = (slRandom() * 6) + toFIXED(4);
+        slVectorAddPolarOffset(randomValue, slRandom(), pos.values);
         pos.values[1] = state->y;
         object        = fdActorSpawn(
             SPRITE_VINE, pos.values[0], pos.values[1], pos.values[2]);
@@ -102,9 +102,9 @@ void fdPsynergyGrowth(void)
             fdActorStartScriptStub(object, GrowthLeafScript);
             ((ACTOR *)object)->motionFlags = ACTOR_FALLS;
         }
-        sySynch((syRandomBelow(2)) + 2);
+        slSynch((slRandomBelow(2)) + 2);
     }
-    sySynch(30);
+    slSynch(30);
     fdPsynergyFadeFromCastColor();
 }
 
@@ -149,7 +149,7 @@ void fdEffectSpawnBurstParticleField(void)
             pos[0] = user->x.fixed;
             pos[1] = user->y.fixed + toFIXED(10);
             pos[2] = user->z.fixed;
-            syVectorAddPolarOffset(toFIXED(10), *(Uint16 *)&state->angle, pos);
+            slVectorAddPolarOffset(toFIXED(10), *(Uint16 *)&state->angle, pos);
         }
 
         object = fdActorSpawn(SPRITE_PARTICLE, pos[0], pos[1], pos[2]);
@@ -178,14 +178,14 @@ void fdEffectSpawnBurstParticleField(void)
             p[1] = state->y;
             p[2] = state->z;
             if (*(Uint16 *)&state->angle == TRIG_TURN * 3 / 4)
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(14), *(Uint16 *)&state->angle, p);
-            distance = syRandom() * 6 + toFIXED(4);
-            syVectorAddPolarOffset(distance, syRandom(), p);
+            distance = slRandom() * 6 + toFIXED(4);
+            slVectorAddPolarOffset(distance, slRandom(), p);
             fdActorSetMoveTargetStub(object, p[0], p[1], p[2]);
         }
-        sySoundPlayStub(SE_PSYNERGY_SPARKLE);
-        sySynch(2);
+        slSoundPlayStub(SE_PSYNERGY_SPARKLE);
+        slSynch(2);
     }
-    sySynch(8);
+    slSynch(8);
 }

@@ -27,11 +27,11 @@ void scPaletteSetColorsFade(Uint16 *slots,
 
         SET_RGB(BG_PLTT[index], red, green, blue);
     }
-    syDMAXCopy((const void *)BG_PLTT,
+    slDMAXCopy((const void *)BG_PLTT,
                fade->palette,
                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
                REG_DMA3);
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                &fade->palette[PALETTE_FADE_BG_COLORS],
                DMA_COPY_WORDS(
                    (ARRAY_COUNT(fade->palette) - PALETTE_FADE_BG_COLORS) / 2),
@@ -50,7 +50,7 @@ void scTeleportStartShimmer(void)
     PaletteCycleDelay  = 15;
     PaletteCycleTimer  = 16;
     PaletteCycleBright = 1;
-    sySetTickEvent(fdPaletteCycleFade, EVENT_PASS_TICK);
+    slSetTickEvent(fdPaletteCycleFade, EVENT_PASS_TICK);
 }
 
 // Stops the shimmer, leaving the next transition a backdrop fade.
@@ -68,7 +68,7 @@ void scTeleportStartFastShimmer(void)
     PaletteCycleDelay  = 2;
     PaletteCycleTimer  = 2;
     PaletteCycleBright = 1;
-    sySetTickEvent(fdPaletteCycleFade, EVENT_PASS_TICK);
+    slSetTickEvent(fdPaletteCycleFade, EVENT_PASS_TICK);
 }
 
 #include "list_count_entries.c"
@@ -91,11 +91,11 @@ void scTeleportArriveWhirling(void)
     fdScriptWaitTransitionTicks();
     scTeleportStartFastShimmer();
     fdTeleportPlayWhirl();
-    sySynch(40);
+    slSynch(40);
     scTeleportStopShimmer();
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeInterpolate(16);
-    sySynch(16);
+    slSynch(16);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 

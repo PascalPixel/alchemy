@@ -17,7 +17,7 @@ static void scSpawnPsynergyRings(ACTOR *parent)
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
     Sint32              i;
 
-    sySoundPlay(PSYNERGY_RINGS_SOUND);
+    slSoundPlay(PSYNERGY_RINGS_SOUND);
     for (i = 0; i < 2; ++i)
     {
         child   = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
@@ -36,7 +36,7 @@ static void scSpawnPsynergyRings(ACTOR *parent)
             {
                 fdSpriteStartAnimation(sprite, 0);
                 sprite->flags = 0;
-                syVRAMCacheFreeEntry(sprite->slot);
+                slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = effectState->tileSlot;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =

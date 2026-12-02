@@ -102,19 +102,19 @@ void scClearLoadBackground(void)
     Sint32     blankTile;
 
     resourceId = RESOURCE_LOGO_ON_BLACK;
-    syScreenFadeToBlack(0);
+    slScreenFadeToBlack(0);
     REG_BG2CNT        = LOGO_BGCNT;
     BgScrollWork[2].y = 0;
     blankTile         = LOGO_BLANK_TILE;
-    resource          = syResourceGetTableEntry(resourceId);
-    syDMAXCopy(resource,
+    resource          = slResourceGetTableEntry(resourceId);
+    slDMAXCopy(resource,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2),
                REG_DMA3);
     resource += LOGO_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ(resource, RamMapMetatileBuffer);
     // A screen's worth of 8-bit tiles.
-    syDMAXCopy((void *)RamMapMetatileBuffer,
+    slDMAXCopy((void *)RamMapMetatileBuffer,
                LOGO_TILES,
                DMA_COPY_WORDS(DISPLAY_WIDTH * DISPLAY_HEIGHT / 4),
                REG_DMA3);
@@ -135,7 +135,7 @@ void scClearLoadBackground(void)
         scroll->x = 0;
         scroll++;
     }
-    syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+    slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
     ((MAP_STATE *)RamHeapSlots->mapGrid)->dispcnt =
         DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
@@ -265,7 +265,7 @@ Sint32 scClearIsRetreatBlocked(void)
 // state: KEEP_SAVE_IMAGE sets the state aside in the map metatile buffer first,
 // and RESTORE_SAVE_IMAGE copies what the screen left to TRANSFERRED_SAVE and
 // puts the state back.
-#define COPY_SAVE_IMAGE(to, from) syWordsCopy(to, from, BUP_IMAGE_BYTES)
+#define COPY_SAVE_IMAGE(to, from) slWordsCopy(to, from, BUP_IMAGE_BYTES)
 #define KEEP_SAVE_IMAGE()                                                      \
     Uint8 *image = BupBuffer;                                                  \
     COPY_SAVE_IMAGE(RamMapMetatileBuffer, image)
@@ -294,7 +294,7 @@ Sint32 scInit(void)
     Sint32 result, i, limit, status, msg, recovery;
 
     scClearLoadBackground();
-    sySetEvent(scClearCheckButtonCodes, EVENT_PASS_TICK);
+    slSetEvent(scClearCheckButtonCodes, EVENT_PASS_TICK);
     FieldStateWork->transition = 0;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -327,7 +327,7 @@ Sint32 scInit(void)
         } while (i == -1);
         fdScriptWait(60);
         fdScriptFinishScreenTransition();
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
         fdScriptWait(300);
         fdScriptSetDestination(SCENE_TITLE, TITLE_START);
         return 0;
@@ -345,9 +345,9 @@ top:
     }
     if (result == 0 && !started)
     {
-        sySynch(30);
-        sySetEvent(scClearFadeInBlend, EVENT_PASS_TICK);
-        sySynch(1);
+        slSynch(30);
+        slSetEvent(scClearFadeInBlend, EVENT_PASS_TICK);
+        slSynch(1);
         started = TRUE;
     }
     if (result > 0)
@@ -364,7 +364,7 @@ top:
         limit = FELIX + 1;
         for (;;)
         {
-            sySynch(6);
+            slSynch(6);
             result = mnNameEntryEditMemberName(i);
             if (result == -1)
             {
@@ -453,7 +453,7 @@ top:
         limit = ISAAC + 1;
         for (;;)
         {
-            sySynch(6);
+            slSynch(6);
             result = mnNameEntryEditMemberName(i);
             if (result == -1)
             {
@@ -671,7 +671,7 @@ link:
         limit = ISAAC + 1;
         for (;;)
         {
-            sySynch(6);
+            slSynch(6);
             result = mnNameEntryEditMemberName(i);
             if (result == -1)
             {
@@ -698,7 +698,7 @@ link:
 finish:
     FieldStateWork->exit = EXIT_KEEP_DESTINATION;
     fdScriptWait(30);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(60);
@@ -940,8 +940,8 @@ Sint32 scClearReceiveByLink(void)
     mnTextDrawMessage(msg, window, 0, 4);
     mnTextDrawMessage(msg + 1, window, 0, 16);
     mnTextDrawMessage(msg + 3, window, 0, 36);
-    sySerialInit();
-    sySynch(10);
+    slSerialInit();
+    slSynch(10);
 restart:
     mask = LINK_STATUS_HEARD_BOTH;
     goto poll;
@@ -962,16 +962,16 @@ scan:
             goto receive;
         }
     }
-    sySynch(1);
+    slSynch(1);
 poll:
     if (!(PerWork.push & KEY_B))
         goto scan;
     fdScriptPlaySound(SE_MENU_CANCEL);
     goto close;
 receive:
-    sySynch(10);
-    sySerialStartReceive(TRANSFERRED_SAVE);
-    sySynch(10);
+    slSynch(10);
+    slSerialStartReceive(TRANSFERRED_SAVE);
+    slSynch(10);
     linkMask = LINK_STATUS_HEARD_BOTH;
     idle     = 0;
     ok       = 1;
@@ -993,10 +993,10 @@ transfer:
         request[1] = 0;
         request[2] = 0;
         request[3] = 0;
-        sySerialRemoveIRQHandlers();
-        sySynch(10);
-        sySerialInit();
-        sySynch(10);
+        slSerialRemoveIRQHandlers();
+        slSynch(10);
+        slSerialInit();
+        slSynch(10);
         goto restart;
     }
     idle++;
@@ -1009,7 +1009,7 @@ transfer:
     }
     if (SerialReceiveDestination != 0)
     {
-        sySynch(1);
+        slSynch(1);
         i++;
         if (i < LINK_RECEIVE_TICKS)
             goto transfer;
@@ -1022,26 +1022,26 @@ done:
             (Sint32)MsgFieldDataTransferWasInterrupted, window, 0, 4);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (!(PerWork.push & KEY_A));
     close:
         mnWindowClose(window, 2);
         return -1;
     }
-    sySynch(10);
-    sySerialRemoveIRQHandlers();
-    sySynch(10);
+    slSynch(10);
+    slSerialRemoveIRQHandlers();
+    slSynch(10);
     mnWindowClose(window, 2);
     // The flags and the fields before the Djinn recovery list come over in
     // place, as both games keep them; then The Broken Seal's main routine's
     // state and units, moved on by as much as this game's list is longer, so
     // that its units land on this game's.
     flags = GameFlagBytes;
-    syWordsCopy(flags,
+    slWordsCopy(flags,
                 TRANSFERRED_FLAGS,
                 BUP_IMAGE_MAIN_ROUTINE_STATE - BUP_IMAGE_GAME_FLAGS
                     + offsetof(MAIN_ROUTINE_STATE, djinnRecovery));
-    syWordsCopy(flags + (BUP_IMAGE_MAIN_ROUTINE_STATE - BUP_IMAGE_GAME_FLAGS)
+    slWordsCopy(flags + (BUP_IMAGE_MAIN_ROUTINE_STATE - BUP_IMAGE_GAME_FLAGS)
                     + (BUP_IMAGE_UNITS - BROKEN_SEAL_SAVE_IMAGE_UNITS),
                 TRANSFERRED_MAIN_ROUTINE_STATE,
                 BROKEN_SEAL_SAVE_IMAGE_UNITS + sizeof(CharacterUnits)
@@ -1050,7 +1050,7 @@ done:
     gmUnitCalculate(1);
     gmUnitCalculate(2);
     gmUnitCalculate(3);
-    syWordsCopy(TRANSFERRED_FLAGS, flags, BUP_IMAGE_STATE_BYTES);
+    slWordsCopy(TRANSFERRED_FLAGS, flags, BUP_IMAGE_STATE_BYTES);
     scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                             MainRoutineStateWork.windowBrightness);
     return 1;
@@ -1214,12 +1214,12 @@ Sint32 scClearEnterPassword(void)
     Uint16         *palette;
     Sint32          height;
 
-    syWindowLoadGraphics();
+    slWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue,
                        MainRoutineStateWork.windowBrightness);
     // The highlight is the window palette with a grey background.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -1227,11 +1227,11 @@ Sint32 scClearEnterPassword(void)
     level = mnIconMenuChooseSendOption(SEND_OPTION_PASSWORD_LEVEL);
     if (level == -1)
         return -1;
-    sySoundPlay(MUS_PASSWORD_ENTRY);
+    slSoundPlay(MUS_PASSWORD_ENTRY);
     place         = 0;
     column        = 0;
     row           = 0;
-    passwordState = syHeapAllocateEWRAM(sizeof(PASSWORD_STATE));
+    passwordState = slHeapAllocateEWRAM(sizeof(PASSWORD_STATE));
     advance       = 0;
     mnGraphicsExpandVRAMTilesByColorTable(BG_CHAR_BLOCK(0)
                                           + PAGE_DIGITS_TILE * TILE_SIZE_4BPP);
@@ -1267,9 +1267,9 @@ Sint32 scClearEnterPassword(void)
         passwordState->tiles[i] = mnGlyphAddBlankSprite(
             grid, passwordState->unusedCharacters[i], x, y);
         passwordState->shown[i] = PASSWORD_SYMBOL_EMPTY;
-        syWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
+        slWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
     }
-    entry = syVRAMCacheFindFreeEntry();
+    entry = slVRAMCacheFindFreeEntry();
     if (entry < VRAM_CACHE_ENTRY_COUNT)
     {
         mnPointingHandLoadIntoSlot();
@@ -1278,7 +1278,7 @@ Sint32 scClearEnterPassword(void)
         scCursorAttach(&handCursor, sprite);
         scCursorPlace(&handCursor, window->x * 8 - 2, window->y * 8 + 12);
     }
-    entry = syVRAMCacheFindFreeEntry();
+    entry = slVRAMCacheFindFreeEntry();
     if (entry < VRAM_CACHE_ENTRY_COUNT)
     {
         mnNameCaretLoadIntoSlot();
@@ -1311,7 +1311,7 @@ Sint32 scClearEnterPassword(void)
         {
             if (PerWork.repeat & KEY_RIGHT)
             {
-                sySoundPlay(SE_MENU_CURSOR_MOVE);
+                slSoundPlay(SE_MENU_CURSOR_MOVE);
                 {
                     Sint32 next = column + 1;
 
@@ -1323,7 +1323,7 @@ Sint32 scClearEnterPassword(void)
             }
             if (PerWork.repeat & KEY_LEFT)
             {
-                sySoundPlay(SE_MENU_CURSOR_MOVE);
+                slSoundPlay(SE_MENU_CURSOR_MOVE);
                 if (row == KEY_ROW_WITHOUT_SIDE_KEY)
                     column = (column + SIDE_COLUMN - 1) % SIDE_COLUMN;
                 else
@@ -1331,14 +1331,14 @@ Sint32 scClearEnterPassword(void)
             }
             if (PerWork.repeat & KEY_DOWN)
             {
-                sySoundPlay(SE_MENU_CURSOR_MOVE);
+                slSoundPlay(SE_MENU_CURSOR_MOVE);
                 row = (row + 1) % KEY_ROWS;
                 if (column == SIDE_COLUMN && row == KEY_ROW_WITHOUT_SIDE_KEY)
                     row = KEY_ROW_FINISH;
             }
             if (PerWork.repeat & KEY_UP)
             {
-                sySoundPlay(SE_MENU_CURSOR_MOVE);
+                slSoundPlay(SE_MENU_CURSOR_MOVE);
                 row = (row + KEY_ROWS - 1) % KEY_ROWS;
                 if (column == SIDE_COLUMN && row == KEY_ROW_WITHOUT_SIDE_KEY)
                     row = KEY_ROW_RETURN;
@@ -1430,7 +1430,7 @@ Sint32 scClearEnterPassword(void)
 
                     if (code <= PASSWORD_SYMBOL_MASK)
                     {
-                        sySoundPlay(SE_MENU_CONFIRM);
+                        slSoundPlay(SE_MENU_CONFIRM);
                         ClearPasswordText[place] = code;
                         // DEAD: a remainder nothing reads; the ROM keeps the
                         // call.
@@ -1481,12 +1481,12 @@ Sint32 scClearEnterPassword(void)
                     {
                         mnTextDrawMessageAsTiles(
                             (Sint32)MsgFieldPasswordAccepted, box, 0, 0);
-                        sySoundPlay(SE_MENU_CONFIRM);
+                        slSoundPlay(SE_MENU_CONFIRM);
                         do
                         {
-                            sySynch(1);
+                            slSynch(1);
                         } while (!(PerWork.push & KEY_A));
-                        sySoundPlay(SE_MENU_CONFIRM);
+                        slSoundPlay(SE_MENU_CONFIRM);
                         gmMainRoutineStateInitDefaults();
                         party                = &MainRoutineStateWork;
                         party->leaderActorId = ACTOR_ISAAC;
@@ -1504,24 +1504,24 @@ Sint32 scClearEnterPassword(void)
                         mnWindowClose(window, 2);
                         mnWindowColorApply(party->windowHue,
                                            party->windowBrightness);
-                        sySoundPlay(MUS_THE_ADVENTURE_RESUMES);
-                        sySynch(6);
+                        slSoundPlay(MUS_THE_ADVENTURE_RESUMES);
+                        slSynch(6);
                         mnNameEntryEditMemberName(0);
                         mnStatusScreenRun();
                         // DEAD: the flags and party copied where
                         // RESTORE_SAVE_IMAGE copies the whole stage next; the
                         // ROM keeps the copy.
-                        syWordsCopy(TRANSFERRED_FLAGS,
+                        slWordsCopy(TRANSFERRED_FLAGS,
                                     GameFlagBytes,
                                     BUP_IMAGE_STATE_BYTES);
                         return 0;
                     }
-                    sySoundPlay(SE_MENU_CANCEL);
+                    slSoundPlay(SE_MENU_CANCEL);
                     mnTextDrawMessageAsTiles(
                         (Sint32)MsgFieldInvalidPassword, box, 0, 0);
                     do
                     {
-                        sySynch(1);
+                        slSynch(1);
                     } while (!(PerWork.push & KEY_A)
                              && !(PerWork.push & KEY_B));
                     mnWindowClose(box, 2);
@@ -1533,7 +1533,7 @@ Sint32 scClearEnterPassword(void)
                 {
                     if (place > 0)
                     {
-                        sySoundPlay(SE_MENU_CURSOR_MOVE);
+                        slSoundPlay(SE_MENU_CURSOR_MOVE);
                         place--;
                     }
                 }
@@ -1542,7 +1542,7 @@ Sint32 scClearEnterPassword(void)
                 {
                     if (place < length - 1)
                     {
-                        sySoundPlay(SE_MENU_CURSOR_MOVE);
+                        slSoundPlay(SE_MENU_CURSOR_MOVE);
                         place++;
                     }
                 }
@@ -1550,15 +1550,15 @@ Sint32 scClearEnterPassword(void)
                 {
                     if (place > 0)
                     {
-                        sySoundPlay(SE_MENU_CURSOR_MOVE);
+                        slSoundPlay(SE_MENU_CURSOR_MOVE);
                         place--;
                     }
                     else
                     {
-                        sySoundPlay(SE_MENU_CANCEL);
+                        slSoundPlay(SE_MENU_CANCEL);
                         mnWindowClose(grid, 2);
                         mnWindowClose(window, 2);
-                        sySoundPlay(MUS_THE_ADVENTURE_RESUMES);
+                        slSoundPlay(MUS_THE_ADVENTURE_RESUMES);
                         return -1;
                     }
                 }
@@ -1598,7 +1598,7 @@ Sint32 scClearEnterPassword(void)
                 passwordState->shown[i] = raw;
                 if (code == PASSWORD_SYMBOL_EMPTY)
                 {
-                    syWordsClearEntry(passwordState->tiles[i],
+                    slWordsClearEntry(passwordState->tiles[i],
                                       GLYPH_SPRITE_BYTES);
                 }
                 else
@@ -1613,10 +1613,10 @@ Sint32 scClearEnterPassword(void)
             if (passwordState->shown[i] != PASSWORD_SYMBOL_EMPTY)
             {
                 passwordState->shown[i] = PASSWORD_SYMBOL_EMPTY;
-                syWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
+                slWordsClearEntry(passwordState->tiles[i], GLYPH_SPRITE_BYTES);
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -1640,8 +1640,8 @@ UNUSED void scClearFillTileGrid(WINDOW *window, const void *compressedTiles)
     Sint32     column;
     Sint32     corner;
 
-    decodedTiles = syHeapAllocateEWRAM(768);
-    syDecompressTaggedLZ(compressedTiles, decodedTiles);
+    decodedTiles = slHeapAllocateEWRAM(768);
+    slDecompressTaggedLZ(compressedTiles, decodedTiles);
     corner = window->y * BG_SCREEN_WIDTH + window->x;
     vram   = (Uint16 *)WINDOW_TILEMAP_VRAM + corner;
     shadow = &state->tilemap[0][corner];
@@ -1657,7 +1657,7 @@ UNUSED void scClearFillTileGrid(WINDOW *window, const void *compressedTiles)
         vram   += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
         shadow += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
     }
-    syHeapRelease(decodedTiles);
+    slHeapRelease(decodedTiles);
 }
 
 // Unused: fills the block at the window's top left corner with the tiles from
@@ -1672,7 +1672,7 @@ UNUSED void scClearFillTileGridInOrder(WINDOW *window)
     Sint32     column;
     Sint32     corner;
 
-    buf    = syHeapAllocateEWRAM(768);
+    buf    = slHeapAllocateEWRAM(768);
     corner = window->y * BG_SCREEN_WIDTH + window->x;
     vram   = (Uint16 *)WINDOW_TILEMAP_VRAM + corner;
     shadow = &state->tilemap[0][corner];
@@ -1689,7 +1689,7 @@ UNUSED void scClearFillTileGridInOrder(WINDOW *window)
         vram   += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
         shadow += BG_SCREEN_WIDTH - TILE_GRID_COLUMNS;
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 extern Sint32 ClearImportedMembers[];
@@ -1769,9 +1769,9 @@ void          scClearApplyImportedData(Sint32 level, Uint8 *in)
     for (i = 0; i != 6; i++)
     {
         if ((flagBits >> i) & 1)
-            syGameFlagSet(ClearImportedFlags[i]);
+            slGameFlagSet(ClearImportedFlags[i]);
         else
-            syGameFlagClear(ClearImportedFlags[i]);
+            slGameFlagClear(ClearImportedFlags[i]);
     }
 
     for (i = 0; i != 4; i++)
@@ -1791,7 +1791,7 @@ void          scClearApplyImportedData(Sint32 level, Uint8 *in)
 
         // DEAD: the three clears after the first; the ROM keeps the loop.
         for (n = 0; n != 4; n++)
-            syWordsClearEntry(unit->djinnHeld, UNIT_DJINN_BYTES);
+            slWordsClearEntry(unit->djinnHeld, UNIT_DJINN_BYTES);
     }
 
     for (i = 0; i != ELEMENT_COUNT * TRANSFERRED_DJINN_PER_ELEMENT; i++)
@@ -1799,7 +1799,7 @@ void          scClearApplyImportedData(Sint32 level, Uint8 *in)
         Sint32 element = i / TRANSFERRED_DJINN_PER_ELEMENT;
         Sint32 number  = i % TRANSFERRED_DJINN_PER_ELEMENT;
 
-        syGameFlagClear(FLAG_DJINNI(element * DJINN_PER_ELEMENT + number));
+        slGameFlagClear(FLAG_DJINNI(element * DJINN_PER_ELEMENT + number));
     }
 
     for (i = 0; i != ELEMENT_COUNT * TRANSFERRED_DJINN_PER_ELEMENT; i++)
@@ -1934,7 +1934,7 @@ UNUSED Sint32 scClearPackPasswordData(Sint32 unused, Sint32 level, Uint8 *out)
         packedStats[i] = 0;
     for (i = 0; i != 6; i++)
     {
-        if (syGameFlagGet(ClearPasswordFlags[i]))
+        if (slGameFlagGet(ClearPasswordFlags[i]))
             flagBits |= 1 << i;
     }
     i           = 0;

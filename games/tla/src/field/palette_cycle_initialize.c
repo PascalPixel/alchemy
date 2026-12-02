@@ -11,7 +11,7 @@ void fdPaletteCycleInit(void)
     Uint16               cycleIndex;
     Uint16               colorIndex;
 
-    paletteCycles = syHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_CYCLES,
+    paletteCycles = slHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_CYCLES,
                                             sizeof(PALETTE_CYCLE_STATE));
     cycle         = paletteCycles->entries;
     for (cycleIndex = 0; cycleIndex != ARRAY_COUNT(paletteCycles->entries);

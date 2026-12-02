@@ -7,7 +7,7 @@ static void scStartMindRead(Sint32 casterId, Sint32 targetId)
     fdPsynergySetupActorPair(casterId, targetId);
     fdPsynergyStartCast();
     fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_ON_TARGET);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Finishes Mind Read and releases its effect actors.

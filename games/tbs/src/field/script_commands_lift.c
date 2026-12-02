@@ -41,7 +41,7 @@ void fdPsynergyLiftOnTarget(Sint32 unused)
 
     // Each hand faces the target (FACING_WEST on the right, FACING_EAST on the
     // left) and moves 14 pixels that way.
-    sySynch(15);
+    slSynch(15);
     for (handIndex = 0; handIndex < 2; handIndex++)
     {
         ACTOR *hand = hands[handIndex];
@@ -52,7 +52,7 @@ void fdPsynergyLiftOnTarget(Sint32 unused)
 
     fdActorWaitForMoveStub(hands[0]);
     target->update = fdActorCycleSpriteColors;
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSoundPlayStub(SE_PSYNERGY_START);
     target->motionFlags = ACTOR_FLOATS;
 
     // Lift 32 pixels, a quarter pixel at a time.
@@ -64,7 +64,7 @@ void fdPsynergyLiftOnTarget(Sint32 unused)
             ((ACTOR *)hands[0])->y.fixed += toFIXED(1) / 4;
             ((ACTOR *)hands[1])->y.fixed += toFIXED(1) / 4;
             target->y.fixed              += toFIXED(1) / 4;
-            sySynch(1);
+            slSynch(1);
         }
     }
 
@@ -85,7 +85,7 @@ ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     ACTOR *hand;
     FIXED  scale;
 
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     hand = fdActorSpawn(SPRITE_MOVE_HAND, x, y, z);
     if (hand != NULL)
     {
@@ -102,7 +102,7 @@ ACTOR *fdEffectSpawnLiftHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
                 hand->scaleY  = scale;
                 hand->scaleX  = scale;
                 hand->facing += DEGtoANG(45);
-                sySynch(1);
+                slSynch(1);
                 scale = hand->scaleX;
             } while (scale < toFIXED(1));
         }
@@ -128,7 +128,7 @@ again:
         // 25 pixels from the origin, in a random direction.
         pos.x = effect->originX;
         pos.z = effect->originZ;
-        syVectorAddPolarOffset(toFIXED(25), (Uint16)syRandom(), (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(25), (Uint16)slRandom(), (FIXED *)&pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->acceleration    = toFIXED(3);
@@ -158,9 +158,9 @@ again:
         pos.x         = caster->x.fixed;
         pos.y         = caster->y.fixed + toFIXED(16);
         pos.z         = caster->z.fixed;
-        syVectorAddPolarOffset(toFIXED(8), effectState->angle, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(8), effectState->angle, (FIXED *)&pos);
         fdCameraWorldToScreen(&pos);
-        syVectorAddPolarOffset(toFIXED(4), syRandom(), (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(4), slRandom(), (FIXED *)&pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->turnStepMax     = TRIG_TURN / 32;
@@ -186,7 +186,7 @@ Sint32 fdEffectSpawnHeavyImpact(ACTOR *src)
     ACTOR  *sparkle;
     Sint32  sparkleIndex;
 
-    sySoundPlayStub(SE_HEAVY_IMPACT);
+    slSoundPlayStub(SE_HEAVY_IMPACT);
     pos.x  = src->x.fixed;
     pos.y  = src->y.fixed;
     pos.z  = src->z.fixed;
@@ -205,11 +205,11 @@ Sint32 fdEffectSpawnHeavyImpact(ACTOR *src)
         if (sparkle != NULL)
         {
             fdActorStartScriptStub(sparkle, FieldEffectFragmentScript);
-            sparkle->speedLimit   = syRandom() + toFIXED(1);
+            sparkle->speedLimit   = slRandom() + toFIXED(1);
             sparkle->acceleration = toFIXED(1);
             sparkle->motionFlags  = 0;
             fdActorSetTargetPosFromMagnitudeAngle(
-                sparkle, syRandom() * 24 + toFIXED(8), syRandom());
+                sparkle, slRandom() * 24 + toFIXED(8), slRandom());
         }
     }
     return 0;

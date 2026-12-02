@@ -356,8 +356,8 @@ static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
     {
         fdScriptStart();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
 
         actor->speedLimit    = toFIXED(3);
@@ -371,7 +371,7 @@ static Bool scTunnelRuinsHopLeaderTo(FIELD_POS *target)
                              scTunnelRuinsGetLandingPixel(target->z));
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
         fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
-        sySynch(6);
+        slSynch(6);
 
         actor->motionFlags = savedMotionFlags;
         fdScriptEnd();
@@ -475,8 +475,8 @@ static UNREAD_RESULT scTunnelRuinsSplashDousedPillar(ACTOR *actor)
     options.startScaleX = toFIXED(3) / 10;
     options.startScaleY = toFIXED(3) / 10;
     options.palette     = SPRITE_COLOR_BRG;
-    x                   = actor->x.fixed + toFIXED(syRandomBelow(7) - 3);
-    z                   = actor->z.fixed + toFIXED(syRandomBelow(7) - 3);
+    x                   = actor->x.fixed + toFIXED(slRandomBelow(7) - 3);
+    z                   = actor->z.fixed + toFIXED(slRandomBelow(7) - 3);
     fdEffectSpawn(x,
                   actor->y.fixed + toFIXED(16),
                   z,
@@ -526,7 +526,7 @@ static void scTunnelRuinsWaitForActorToLand(ACTOR *actor)
         {
             FIXED height;
 
-            sySynch(1);
+            slSynch(1);
             height       = actor->y.fixed;
             groundHeight = actor->groundHeight;
             remainingTicks--;
@@ -564,28 +564,28 @@ static void scTunnelRuinsHopDownStep(void)
     fdActorSelectAnimation(leader, ANIM_STAND);
     fdActorSetSpriteFlags(leader, 0);
     leader->motionFlags |= ACTOR_FALLS;
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     leader->velocityY = toFIXED(4);
     scFieldActorSetMoveTargetFX(leader,
                                 leader->x.fixed,
                                 leader->y.fixed,
                                 leader->z.fixed + toFIXED(12));
-    sySynch(6);
+    slSynch(6);
     leader->motionFlags = 0;
     options.update      = (void (*)(ACTOR *))scFieldEffectAdvanceMotion;
-    sySoundPlay(SE_LANDING_THUD);
+    slSoundPlay(SE_LANDING_THUD);
     for (i = 0; i < 8; i++)
     {
         leader->y.fixed -= toFIXED(2);
         leader->targetY  = leader->y.fixed;
-        sySynch(1);
+        slSynch(1);
         if (i & 1)
         {
-            Sint32 horizontalRoll = (Uint32)syRandomNext() % 10 - 5;
+            Sint32 horizontalRoll = (Uint32)slRandomNext() % 10 - 5;
             Sint32 velocityX      = horizontalRoll * (2 * (toFIXED(1) / 10));
             FIXED  velocityZ;
 
-            velocityZ = (Uint32)syRandomNext() % 10 * -(toFIXED(1) / 10)
+            velocityZ = (Uint32)slRandomNext() % 10 * -(toFIXED(1) / 10)
                       - 5 * (toFIXED(1) / 10);
             fdEffectSpawn(leader->x.fixed,
                           leader->y.fixed,
@@ -851,7 +851,7 @@ static void scTunnelRuinsHopNorthBySmallPillars(void)
 static inline void
 scTunnelRuinsRaiseSteppingStone(Sint32 srcColumn, Sint32 column, Sint32 row)
 {
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridCopyMetatilesTo(srcColumn, 8, column, row, 1, 3);
     fdMapGridSetShake(0, 5, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -894,13 +894,13 @@ static void scTunnelRuinsSinkNorthwestPillar(void)
         options.startScaleY = toFIXED(3) / 5;
         options.palette     = SPRITE_COLOR_WHITE;
         fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->motionFlags = 0;
-        sySoundPlay(SE_PUSH);
+        slSoundPlay(SE_PUSH);
         for (i = 0; i < PILLAR_SINK_DEPTH; i++)
         {
-            sySynch(3);
+            slSynch(3);
             fdActorGet(ACTOR_NORTHWEST_SINKING_PILLAR)->y.fixed -= toFIXED(1);
-            effectX = toFIXED(syRandomBelow(16)) + toFIXED(736);
-            effectZ = toFIXED(syRandomBelow(18)) + toFIXED(128);
+            effectX = toFIXED(slRandomBelow(16)) + toFIXED(736);
+            effectZ = toFIXED(slRandomBelow(18)) + toFIXED(128);
             fdEffectSpawn(effectX,
                           0,
                           effectZ,
@@ -982,14 +982,14 @@ static void scTunnelRuinsSinkSoutheastPillar(void)
             options.startScaleY = toFIXED(3) / 5;
             options.palette     = SPRITE_COLOR_WHITE;
             fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->motionFlags = 0;
-            sySoundPlay(SE_PUSH);
+            slSoundPlay(SE_PUSH);
             for (i = 0; i < PILLAR_SINK_DEPTH; i++)
             {
-                sySynch(3);
+                slSynch(3);
                 fdActorGet(ACTOR_SOUTHEAST_SINKING_PILLAR)->y.fixed -=
                     toFIXED(1);
-                effectX = toFIXED(syRandomBelow(16)) + toFIXED(768);
-                effectZ = toFIXED(syRandomBelow(18)) + toFIXED(224);
+                effectX = toFIXED(slRandomBelow(16)) + toFIXED(768);
+                effectZ = toFIXED(slRandomBelow(18)) + toFIXED(224);
                 fdEffectSpawn(effectX,
                               0,
                               effectZ,
@@ -1180,7 +1180,7 @@ static void scTunnelRuinsSettleBalance(Sint32 ticks)
     fdActorSetSpeed(ACTOR_BALANCE_EAST, 0.5);
     if (ticks != 0)
     {
-        sySoundPlay(SE_SETTLE);
+        slSoundPlay(SE_SETTLE);
     }
     scFieldActorSetMoveTargetFX(
         fdActorGet(ACTOR_BALANCE_WEST),
@@ -1200,7 +1200,7 @@ static void scTunnelRuinsSettleBalance(Sint32 ticks)
         BalancePlatformHeights[fdActorGet(ACTOR_BALANCE_EAST)->balanceWeight];
     if (ticks != 0)
     {
-        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     }
     // The two platforms and the three carved stones.
     for (i = 0; i < 5; i++)
@@ -1260,7 +1260,7 @@ static void scTunnelRuinsDropStoneOnStack(Sint32 actorId)
     }
 
     fdActorWaitForMoveById(actorId);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     scFieldEffectSpawnNineRadialEffects(actorId);
     fdScriptWait(30);
 }
@@ -1585,7 +1585,7 @@ static void scTunnelRuinsMoveLadyStatue(void)
         fdCameraWaitForMove();
         fdScriptWait(30);
         gmFlagSet(FLAG_TUNNEL_RUINS_STATUE_DOOR_OPEN);
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridAnimateMetatiles(TunnelRuinsDoorOpenSteps, 32, 46);
         fdMapGridCopyMetatileAttributes(24, 60, 1, 1, 32, 47);
         fdScriptWait(40);
@@ -1600,7 +1600,7 @@ static void scTunnelRuinsMoveLadyStatue(void)
             fdCameraWaitForMove();
             fdScriptWait(30);
             gmFlagClear(FLAG_TUNNEL_RUINS_STATUE_DOOR_OPEN);
-            sySoundPlay(SE_DOOR_CLOSE);
+            slSoundPlay(SE_DOOR_CLOSE);
             fdMapGridAnimateMetatiles(TunnelRuinsDoorCloseSteps, 32, 46);
             fdMapGridCopyMetatileAttributes(31, 47, 1, 1, 32, 47);
             fdScriptWait(40);
@@ -1808,7 +1808,7 @@ Sint32 scInit(void)
                     UPDATE_BY_RELATIVE_DEPTH;
                 fdActorGet(ACTOR_FIRST_PILLAR_B)->update =
                     UPDATE_BY_RELATIVE_DEPTH;
-                sySetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
+                slSetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
                                EVENT_PASS_TICK);
                 break;
             case TUNNEL_RUINS_GREAT_STATUE_COLUMNS_NORTH_FIRST_PILLARS:
@@ -1832,7 +1832,7 @@ Sint32 scInit(void)
                     UPDATE_BY_RELATIVE_DEPTH;
                 fdActorGet(ACTOR_SECOND_PILLAR_B)->update =
                     UPDATE_BY_RELATIVE_DEPTH;
-                sySetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
+                slSetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
                                EVENT_PASS_TICK);
                 break;
             case TUNNEL_RUINS_GREAT_STATUE_SINKING_PILLARS_COLUMNS_NORTH:
@@ -1923,7 +1923,7 @@ Sint32 scInit(void)
                     UPDATE_BY_RELATIVE_DEPTH;
                 fdActorGet(ACTOR_SMALL_PILLAR_C)->update =
                     UPDATE_BY_RELATIVE_DEPTH;
-                sySetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
+                slSetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
                                EVENT_PASS_TICK);
                 break;
         }
@@ -2063,7 +2063,7 @@ Sint32 scInit(void)
             case TUNNEL_RUINS_LADY_STATUES_REVEAL_STATUE_WEST:
                 fdMapGridCopyMetatileAttributes(8, 49, 1, 1, 8, 113);
                 scTunnelRuinsShowVanishingStatues();
-                sySetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
+                slSetTickEvent(scTunnelRuinsUpdateGroundMaskLeader,
                                EVENT_PASS_TICK);
                 break;
             case TUNNEL_RUINS_LADY_STATUES_FIVE_STATUES_NORTH:

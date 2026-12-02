@@ -4,9 +4,9 @@
 @ partial ones call _call_via_sp.
 @ Why ResourceDecodeByteLzCode is assembly:
 @ Line 122, add pc, pc, ip, lsl #3: GCC 2.95.2 adds into pc only for -fpic.
-@ Why syOAMBuildBufferKernelCode is assembly:
+@ Why slOAMBuildBufferKernelCode is assembly:
 @ Line 233, strh r2, [r0], #32: GCC 2.95.2 post-increments a strh only by 2.
-@ Why syOAMBuildBuffer is assembly:
+@ Why slOAMBuildBuffer is assembly:
 @ Line 263, adr r1, .Loam_dma_params (add r1, pc, #16): alchemy-gcc and old_agbcc never add
 @ from pc.
 @ Why ColorBufferScaleThreeQuartersKernelCode and ColorBufferHalveKernelCode are assembly:
@@ -30,7 +30,7 @@
 @ Why ColorBufferBrightenPartialKernelCode is assembly:
 @ Line 500, ldm r0!, {r4, r5, r6, r7}: GCC 2.95.2 writes back only lists that start at r0, and
 @ register pairs.
-@ Why syDecompressHalfwordLZ is assembly:
+@ Why slDecompressHalfwordLZ is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: bcc (line 571) and adc (line 573)
 @ use the carry of lsls r3.
 	.include "games/tla/src/system/stub.inc"
@@ -158,7 +158,7 @@
 	.global ResourceDecodeByteLzCodeSize
 	.set ResourceDecodeByteLzCodeSize, . - ResourceDecodeByteLzCode
 
-	arm_entry syOAMBuildBufferKernelCode, syOAMBuildBufferKernel
+	arm_entry slOAMBuildBufferKernelCode, slOAMBuildBufferKernel
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
 	adr	r1, .Loam_ptrs
 	ldm	r1, {r2, sl, fp, ip}
@@ -250,29 +250,29 @@
 .Loam_matrices:
 	.4byte	OamMatrices
 .Loam_words_fill:
-	.4byte	syIWRAMWordsFill
-	.set syOAMBuildBufferKernelCodeSize, . - syOAMBuildBufferKernelCode
+	.4byte	slIWRAMWordsFill
+	.set slOAMBuildBufferKernelCodeSize, . - slOAMBuildBufferKernelCode
 
 @ The kernel's loader: copies the ARM kernel by DMA into a buffer on the stack
 @ and calls it there via bl_via sp, as the palette kernels' loaders do.
 	.thumb
-	.global syOAMBuildBuffer
+	.global slOAMBuildBuffer
 	.thumb_func
-syOAMBuildBuffer:
+slOAMBuildBuffer:
 	push	{lr}
 	adr	r1, .Loam_dma_params
 	ldmia	r1, {r1, r2, r4}
-	sub	sp, #syOAMBuildBufferKernelCodeSize
+	sub	sp, #slOAMBuildBufferKernelCodeSize
 	mov	r3, sp
 	stmia	r1!, {r2, r3, r4}
 	bl_via	sp
-	add	sp, #syOAMBuildBufferKernelCodeSize
+	add	sp, #slOAMBuildBufferKernelCodeSize
 	pop	{pc}
 	.balign 4
 .Loam_dma_params:
 	.4byte	REG_DMA3
-	.4byte	syOAMBuildBufferKernelCode
-	.4byte	0x84000000 | (syOAMBuildBufferKernelCodeSize / 4)
+	.4byte	slOAMBuildBufferKernelCode
+	.4byte	0x84000000 | (slOAMBuildBufferKernelCodeSize / 4)
 
 	arm_entry ColorBufferScaleThreeQuartersKernelCode
 	push	{r5, r6, r7, r8, r9, sl}
@@ -366,10 +366,10 @@ syOAMBuildBuffer:
 
 @ The loaders of the four backup kernels above: each copies its ARM kernel by
 @ DMA into a buffer on the stack and calls it there via bl_via sp.
-	dma_stack_call syColorBufferScaleThreeQuarters, ColorBufferScaleThreeQuartersKernelCode, ColorBufferScaleThreeQuartersKernelSize
-	dma_stack_call syColorBufferHalve, ColorBufferHalveKernelCode, ColorBufferHalveKernelSize
-	dma_stack_call syColorBufferBrighten, ColorBufferBrightenKernelCode, ColorBufferBrightenKernelSize
-	dma_stack_call syColorBufferDarken, ColorBufferDarkenKernelCode, ColorBufferDarkenKernelSize
+	dma_stack_call slColorBufferScaleThreeQuarters, ColorBufferScaleThreeQuartersKernelCode, ColorBufferScaleThreeQuartersKernelSize
+	dma_stack_call slColorBufferHalve, ColorBufferHalveKernelCode, ColorBufferHalveKernelSize
+	dma_stack_call slColorBufferBrighten, ColorBufferBrightenKernelCode, ColorBufferBrightenKernelSize
+	dma_stack_call slColorBufferDarken, ColorBufferDarkenKernelCode, ColorBufferDarkenKernelSize
 
 	arm_entry ColorBufferScaleNonzeroThreeQuartersKernelCode, ColorBufferScaleNonzeroThreeQuartersKernel
 	push	{r5, r6}
@@ -554,12 +554,12 @@ syOAMBuildBuffer:
 	bx	lr
 	.set ColorBufferBrightenPartialKernelSize, . - ColorBufferBrightenPartialKernelCode
 
-	dma_stack_call syColorBufferScaleNonzeroThreeQuarters, ColorBufferScaleNonzeroThreeQuartersKernelCode, ColorBufferScaleNonzeroThreeQuartersKernelSize, 1
-	dma_stack_call syColorBufferHalveNonzero, ColorBufferHalveNonzeroKernelCode, ColorBufferHalveNonzeroKernelSize, 1
+	dma_stack_call slColorBufferScaleNonzeroThreeQuarters, ColorBufferScaleNonzeroThreeQuartersKernelCode, ColorBufferScaleNonzeroThreeQuartersKernelSize, 1
+	dma_stack_call slColorBufferHalveNonzero, ColorBufferHalveNonzeroKernelCode, ColorBufferHalveNonzeroKernelSize, 1
 	dma_stack_call ColorBufferBrightenPartial, ColorBufferBrightenPartialKernelCode, ColorBufferBrightenPartialKernelSize, 1
 	dma_stack_call ColorBufferDarkenPartial, ColorBufferDarkenPartialKernelCode, ColorBufferDarkenPartialKernelSize, 1
 
-	arm_entry syDecompressHalfwordLZ, ResourceDecodeHalfwordLz
+	arm_entry slDecompressHalfwordLZ, ResourceDecodeHalfwordLz
 	mov	r3, #0x80000000
 	b	.Lhalfword_next_flag
 .Lhalfword_literal:
@@ -586,5 +586,5 @@ syOAMBuildBuffer:
 	subs	r2, r2, #1
 	bne	.Lhalfword_copy
 	b	.Lhalfword_next_flag
-	.global syDecompressHalfwordsCodeSize
-	.set syDecompressHalfwordsCodeSize, . - syDecompressHalfwordLZ
+	.global slDecompressHalfwordsCodeSize
+	.set slDecompressHalfwordsCodeSize, . - slDecompressHalfwordLZ

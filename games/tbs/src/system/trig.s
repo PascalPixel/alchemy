@@ -1,8 +1,8 @@
-@ Why sySin is assembly:
+@ Why slSin is assembly:
 @ Line 40, adr r3, TrigSineTable (add r3, pc, #12): alchemy-gcc's adr is ARM-only; old_agbcc has
 @ none. .L_sin_on_axis is part of it.
-@ Why syCos is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into sySin.
+@ Why slCos is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into slSin.
 .syntax unified
 .text
 	.thumb
@@ -17,15 +17,15 @@
 .L_helper_return:
 	bx	lr
 
-	.global syCos
+	.global slCos
 	.thumb_func
-syCos:
+slCos:
 	movs	r1, #64
 	lsls	r1, r1, #8
 	adds	r0, r0, r1
-	.global sySin
+	.global slSin
 	.thumb_func
-sySin:
+slSin:
 	adds	r0, #32
 	lsls	r1, r0, #18
 	lsrs	r1, r1, #24

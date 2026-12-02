@@ -409,10 +409,10 @@ void          scFieldEffectSpawn(Sint32                x,
     Uint32        start;
 
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
-        effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
+        effect = (FIELD_EFFECT *)slImportActorCreate(options->type, x, y, z);
     else
         effect =
-            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+            (FIELD_EFFECT *)slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
@@ -624,13 +624,13 @@ Sint16        palette;
         SPRITE_PARTICLE, from->x, from->y, from->z));
     x                  = FIXEDtoINT(from->x - to->x);
     z                  = FIXEDtoINT(from->z - to->z);
-    spark->angle       = syAtan(from->z - to->z, from->x - to->x);
-    spark->spin        = (((syRandom() & 2) - 1) * (syRandom() & 15)) << 8;
+    spark->angle       = slAtan(from->z - to->z, from->x - to->x);
+    spark->spin        = (((slRandom() & 2) - 1) * (slRandom() & 15)) << 8;
     spark->palette     = palette;
     spark->motionFlags = 0;
     spark->originX     = to->x;
     spark->originZ     = to->z;
-    distance           = toFIXED(sySquartIWRAM(x * x + z * z));
+    distance           = toFIXED(slSquartIWRAM(x * x + z * z));
     spark->radius      = distance;
     spark->step        = distance / 16;
     spark->height      = from->y;
@@ -728,7 +728,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
     Uint8        last;
     ACTOR       *djinni;
 
-    syIORead16(&REG_BLDALPHA, &alpha);
+    slIORead16(&REG_BLDALPHA, &alpha);
     targetX = 0;
     targetY = 0;
     type    = state->stepCue - CUE_VENUS_SYMBOL + SPRITE_VENUS_DJINNI;
@@ -745,9 +745,9 @@ void          scAnemosInnerSanctumLightSymbol(void)
             base    = FLAG_DJINNI(DJINNI_FLINT);
             targetX = VENUS_TORCH_X;
             targetY = VENUS_TORCH_Y;
-            if (syGameFlagGet(FLAG_ANEMOS_VENUS_TORCH_LIT))
+            if (slGameFlagGet(FLAG_ANEMOS_VENUS_TORCH_LIT))
             {
-                syGameFlagSet(FLAG_ON_SYMBOL);
+                slGameFlagSet(FLAG_ON_SYMBOL);
                 return;
             }
             break;
@@ -756,9 +756,9 @@ void          scAnemosInnerSanctumLightSymbol(void)
             base    = FLAG_DJINNI(DJINNI_FIZZ);
             targetX = MERCURY_TORCH_X;
             targetY = MERCURY_TORCH_Y;
-            if (syGameFlagGet(FLAG_ANEMOS_MERCURY_TORCH_LIT))
+            if (slGameFlagGet(FLAG_ANEMOS_MERCURY_TORCH_LIT))
             {
-                syGameFlagSet(FLAG_ON_SYMBOL);
+                slGameFlagSet(FLAG_ON_SYMBOL);
                 return;
             }
             break;
@@ -767,9 +767,9 @@ void          scAnemosInnerSanctumLightSymbol(void)
             base    = FLAG_DJINNI(DJINNI_FORGE);
             targetX = MARS_TORCH_X;
             targetY = MARS_TORCH_Y;
-            if (syGameFlagGet(FLAG_ANEMOS_MARS_TORCH_LIT))
+            if (slGameFlagGet(FLAG_ANEMOS_MARS_TORCH_LIT))
             {
-                syGameFlagSet(FLAG_ON_SYMBOL);
+                slGameFlagSet(FLAG_ON_SYMBOL);
                 return;
             }
             break;
@@ -778,9 +778,9 @@ void          scAnemosInnerSanctumLightSymbol(void)
             base    = FLAG_DJINNI(DJINNI_GUST);
             targetX = JUPITER_TORCH_X;
             targetY = JUPITER_TORCH_Y;
-            if (syGameFlagGet(FLAG_ANEMOS_JUPITER_TORCH_LIT))
+            if (slGameFlagGet(FLAG_ANEMOS_JUPITER_TORCH_LIT))
             {
-                syGameFlagSet(FLAG_ON_SYMBOL);
+                slGameFlagSet(FLAG_ON_SYMBOL);
                 return;
             }
             break;
@@ -794,7 +794,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
 
         for (i = (Uint16)base; i != (Uint16)base + DJINNI_SPARE_FIRST; i++)
         {
-            if (syGameFlagGet(i))
+            if (slGameFlagGet(i))
             {
                 found[count] = i - base;
                 count++;
@@ -843,7 +843,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
         for (i = 0; i != alpha; i++)
         {
             REG_BLDALPHA = BLEND_ALPHA(i, BLEND_WEIGHT_MAX);
-            sySynch(8);
+            slSynch(8);
         }
         fdBlendScriptResume();
         fdScriptPlaySound(SE_GLITTER);
@@ -852,7 +852,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
         last = count - 1;
         for (i = 0; i != count; i++)
         {
-            Sint32 pick  = syRandom();
+            Sint32 pick  = slRandom();
             pick        &= last;
 
             order[i]     = found[pick];
@@ -863,9 +863,9 @@ void          scAnemosInnerSanctumLightSymbol(void)
         {
             Sint32 slot;
 
-            from.x = leader->x.fixed + toFIXED(syRandom() & 31) - toFIXED(16);
-            from.y = leader->y.fixed + toFIXED(syRandom() & 15) + toFIXED(8);
-            from.z = leader->z.fixed + toFIXED(syRandom() & 15) - toFIXED(8);
+            from.x = leader->x.fixed + toFIXED(slRandom() & 31) - toFIXED(16);
+            from.y = leader->y.fixed + toFIXED(slRandom() & 15) + toFIXED(8);
+            from.z = leader->z.fixed + toFIXED(slRandom() & 15) - toFIXED(8);
             slot   = order[i];
             to.x   = leader->x.fixed
                  + toFIXED(AnemosInnerSanctumPlateOffsets[slot][0]);
@@ -891,7 +891,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
             {
                 REG_BLDALPHA = BLEND_ALPHA(i, BLEND_WEIGHT_MAX);
                 i--;
-                sySynch(8);
+                slSynch(8);
             }
             for (i = 0; i != count;)
             {
@@ -944,28 +944,28 @@ void          scAnemosInnerSanctumLightSymbol(void)
                     ringX, ringY, palette, TRIG_TURN * 10 / 256);
             }
             scFieldScriptWait(12);
-            sySynch(16);
+            slSynch(16);
             fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
             fdPaletteFadeInterpolate(1);
-            sySynch(1);
+            slSynch(1);
             fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
             fdPaletteFadeInterpolate(32);
             fdScriptPlaySound(SE_FLASH);
             scAnemosInnerSanctumLightTorch(targetX, targetY, palette);
             scFieldScriptWait(80);
-            if (syGameFlagGet(FLAG_ANEMOS_VENUS_TORCH_LIT)
-                && syGameFlagGet(FLAG_ANEMOS_MERCURY_TORCH_LIT)
-                && syGameFlagGet(FLAG_ANEMOS_MARS_TORCH_LIT)
-                && syGameFlagGet(FLAG_ANEMOS_JUPITER_TORCH_LIT))
+            if (slGameFlagGet(FLAG_ANEMOS_VENUS_TORCH_LIT)
+                && slGameFlagGet(FLAG_ANEMOS_MERCURY_TORCH_LIT)
+                && slGameFlagGet(FLAG_ANEMOS_MARS_TORCH_LIT)
+                && slGameFlagGet(FLAG_ANEMOS_JUPITER_TORCH_LIT))
             {
                 // The north door opens.
                 fdScriptSetFlag(FLAG_ANEMOS_NORTH_DOOR_OPEN);
                 fdScriptPlaySound(SE_THUMP);
                 fdMapGridCopyMetatilesTo(52, 7, 33, 7, 1, 2);
-                sySynch(5);
+                slSynch(5);
                 fdMapGridCopyMetatilesTo(54, 7, 33, 7, 1, 2);
                 fdMapGridSetMetatileHeight(toFIXED(536), toFIXED(136), 0, 0);
-                sySynch(60);
+                slSynch(60);
             }
         }
 
@@ -982,7 +982,7 @@ void          scAnemosInnerSanctumLightSymbol(void)
 // them; the game lets the symbols be stepped onto again.
 void scAnemosInnerSanctumStepOffSymbol(void)
 {
-    syGameFlagClear(FLAG_ON_SYMBOL);
+    slGameFlagClear(FLAG_ON_SYMBOL);
 }
 
 extern Sint16 AnemosInnerSanctumElevatorBlocks[];
@@ -1100,16 +1100,16 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
     {
         if (x == 37 && z == 31)
         {
-            syGameFlagSet(FLAG_ANEMOS_ELEVATOR_FIRST_PILLAR_PLACED);
+            slGameFlagSet(FLAG_ANEMOS_ELEVATOR_FIRST_PILLAR_PLACED);
             fdActorSetSpritePriority(ACTOR_ELEVATOR_FIRST_PILLAR, 2);
         }
         if (x == 55 && z == 95)
-            syGameFlagSet(FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED);
+            slGameFlagSet(FLAG_ANEMOS_ELEVATOR_SECOND_PILLAR_PLACED);
     }
     else if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_BOULDER)
     {
         if (x == 7 && z == 53)
-            syGameFlagSet(FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED);
+            slGameFlagSet(FLAG_ANEMOS_BOULDER_FIRST_PILLAR_PLACED);
         if (x == 67 && z == 45)
         {
             fdMapGridCopyMetatilesTo(50, 22, 33, 22, 1, 1);
@@ -1122,10 +1122,10 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
             fdMapGridCopyMetatilesTo(51, 20, 31, 20, 1, 2);
             scFieldScriptWait(5);
             fdMapGridSetMetatileHeight(toFIXED(496), toFIXED(336), 0, 0);
-            syGameFlagSet(FLAG_ANEMOS_BOULDER_SECOND_PILLAR_PLACED);
+            slGameFlagSet(FLAG_ANEMOS_BOULDER_SECOND_PILLAR_PLACED);
         }
         if (x == 93 && z == 57)
-            syGameFlagSet(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED);
+            slGameFlagSet(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED);
         if (x == 91 && z == 59)
         {
             if (!fdScriptGetFlag(FLAG_ANEMOS_BOULDER_THIRD_PILLAR_PLACED))
@@ -1140,12 +1140,12 @@ void scAnemosInnerSanctumFinishMovingBlock(void)
                         fdActorGet(ACTOR_BOULDER_PILLAR_B)->z.fixed)));
                 fdActorSetPos(ACTOR_BOULDER_PILLAR_B, 728, 472);
             }
-            syGameFlagSet(FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED);
+            slGameFlagSet(FLAG_ANEMOS_BOULDER_PILLAR_B_PLACED);
         }
     }
     if (MainRoutineStateWork.next == SCENE_ANEMOS_INNER_SANCTUM_CRACKED_FLOOR
         && x == 33 && z == 45)
-        syGameFlagSet(FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED);
+        slGameFlagSet(FLAG_ANEMOS_CRACKED_FLOOR_FIRST_PILLAR_PLACED);
     fdScriptEnd();
 }
 
@@ -1398,8 +1398,8 @@ void          scAnemosInnerSanctumMimicLeader(ACTOR *self)
     {
         dust               = (scFieldActorCreate(
             SPRITE_PARTICLE, self->x.fixed, self->y.fixed, self->z.fixed));
-        dust->x.fixed     += toFIXED((syRandom() & 15) - 8);
-        dust->y.fixed     += toFIXED((syRandom() & 31) - 4);
+        dust->x.fixed     += toFIXED((slRandom() & 15) - 8);
+        dust->y.fixed     += toFIXED((slRandom() & 31) - 4);
         dust->motionFlags  = 0;
         scFieldActorSetSpriteColor(dust, self->sceneCount);
         scSetActorSpritePriority(dust, 2);
@@ -1548,9 +1548,9 @@ void scAnemosInnerSanctumOpenMimicStoneDoor(void)
     scFieldActorWaitForMove(stone);
     fdScriptPlaySound(SE_THUMP);
     fdMapGridCopyMetatilesTo(18, 4, column, 4, 1, 2);
-    sySynch(5);
+    slSynch(5);
     fdMapGridCopyMetatilesTo(18, 7, column, 4, 1, 2);
-    sySynch(5);
+    slSynch(5);
     fdMapGridSetMetatileHeight(
         FIELD_METATILE_ORIGIN(column), toFIXED(88), 0, 0);
     fdScriptEnd();
@@ -1787,7 +1787,7 @@ Sint32        scInit(void)
             fdActorSetPos(ACTOR_ELEVATOR_LIFT, 728, 120);
         }
         if (MainRoutineStateWork.entrance == ENTRANCE_UP_THE_LIFT
-            && syGameFlagGet(FLAG_ELEVATOR_LIFT_RISEN) == 0)
+            && slGameFlagGet(FLAG_ELEVATOR_LIFT_RISEN) == 0)
             scAnemosInnerSanctumArriveOnElevatorLift();
         if (MainRoutineStateWork.entrance
             == WAY_ELEVATOR_ROUND_SWITCHES_TO_EAST)
@@ -2063,10 +2063,10 @@ void          scFieldEffectSpawnLocal(Sint32                x,
     Uint32        start;
 
     if ((flags & EFFECT_USE_TYPE) != 0 && options != 0)
-        effect = (FIELD_EFFECT *)syImportActorCreate(options->type, x, y, z);
+        effect = (FIELD_EFFECT *)slImportActorCreate(options->type, x, y, z);
     else
         effect =
-            (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+            (FIELD_EFFECT *)slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
     if (effect == 0)
         return;
 
@@ -2134,7 +2134,7 @@ void          scFieldEffectSpawnLocal(Sint32                x,
         effect->update = options->update;
 }
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepth
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepth
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -2157,7 +2157,7 @@ void scCrackedTileDropIn(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -2179,14 +2179,14 @@ void scCrackedTileDropIn(void)
         FIXED  cosine;
 
         angle        = i * (TRIG_TURN / DUST_RING_PUFFS);
-        cosine       = syCos(angle);
+        cosine       = slCos(angle);
         velocity[0]  = cosine;
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += (syRandom() * (toFIXED(3) / 4) >> 16) - (toFIXED(3) / 8);
+        velocity[0] += (slRandom() * (toFIXED(3) / 4) >> 16) - (toFIXED(3) / 8);
         velocity[2] +=
-            (syRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
+            (slRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
         scFieldEffectSpawnLocal(leader->x.fixed,
                                 leader->y.fixed,
                                 leader->z.fixed,
@@ -2213,7 +2213,7 @@ void scCrackedTileDropIn(void)
     fdScriptEnd();
 }
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 

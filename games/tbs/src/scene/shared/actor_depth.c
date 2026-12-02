@@ -49,6 +49,6 @@ static void scActorSwapPositionsByDepth(Sint32 first, Sint32 second)
         swap       = a->z.fixed;
         a->z.fixed = b->z.fixed;
         b->z.fixed = swap;
-        sySynch(1);
+        slSynch(1);
     }
 }

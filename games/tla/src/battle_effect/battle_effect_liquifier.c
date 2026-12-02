@@ -86,9 +86,9 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                  i++, beam++)
             {
                 SET_POSITION(beam,
-                             toFIXED(to.x + (syRandom() & 127) - 64),
+                             toFIXED(to.x + (slRandom() & 127) - 64),
                              toFIXED(to.y),
-                             (syRandom() & 8191) + toFIXED(7) / 16);
+                             (slRandom() & 8191) + toFIXED(7) / 16);
             }
         }
         if (frame == 0)
@@ -105,9 +105,9 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
             EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
         }
         if (frame == 0)
-            sySoundPlayStub(SE_DJINNI_SET);
+            slSoundPlayStub(SE_DJINNI_SET);
         if (frame == 16)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
 
         if (frame > 15)
         {
@@ -119,15 +119,15 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != LIQUIFIER_SPARKS; i++)
                 {
                     Uint32 angle =
-                        syRandom() % (DEGtoANG(135) - 1) + TRIG_TURN * 5 / 16;
-                    Sint32 speed = (syRandom() & 511) + 512;
+                        slRandom() % (DEGtoANG(135) - 1) + TRIG_TURN * 5 / 16;
+                    Sint32 speed = (slRandom() & 511) + 512;
 
                     spark->velocityX =
-                        (sySin(angle) * speed) >> LIQUIFIER_BURST_SHIFT;
+                        (slSin(angle) * speed) >> LIQUIFIER_BURST_SHIFT;
                     spark->velocityY =
-                        (syCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT - 1);
+                        (slCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT - 1);
                     spark->x       = toFIXED(from.x / 2);
-                    spark->y       = toFIXED(from.y - (syRandom() & 15) - 8);
+                    spark->y       = toFIXED(from.y - (slRandom() & 15) - 8);
                     spark->variant = 0;
                     spark++;
                 }
@@ -183,16 +183,16 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != LIQUIFIER_SPARKS; i++)
                 {
                     Sint32 angle =
-                        (syRandom() & (DEGtoANG(180) - 1)) - DEGtoANG(90);
-                    Sint32 speed = (syRandom() & 511) + 512;
+                        (slRandom() & (DEGtoANG(180) - 1)) - DEGtoANG(90);
+                    Sint32 speed = (slRandom() & 511) + 512;
                     Sint32 y;
 
                     spark->velocityX =
-                        (sySin(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 2);
+                        (slSin(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 2);
                     spark->velocityY =
-                        (syCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 1);
+                        (slCos(angle) * speed) >> (LIQUIFIER_BURST_SHIFT + 1);
                     spark->x        = toFIXED(from.x / 2);
-                    y               = from.y - (syRandom() & 15) - 8;
+                    y               = from.y - (slRandom() & 15) - 8;
                     spark->x       -= spark->velocityX << 6;
                     spark->y        = toFIXED(y) - (spark->velocityY << 6);
                     spark->variant  = 0;
@@ -225,7 +225,7 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
         }
 
         {
-            void         *projected = syHeapAllocateEWRAM(32);
+            void         *projected = slHeapAllocateEWRAM(32);
             RENDER_MODEL *model     = btRenderAllocateModelList(1);
             void         *fireRing  = EffectScratch;
 
@@ -248,13 +248,13 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
 
                     model->shade = 0;
                     age          = frame - start;
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slTranslate(
                         INTtoFIXED(from.x - 128), INTtoFIXED(from.y - 74), 0);
-                    syRotZ(i * (TRIG_TURN / 16) - TRIG_TURN * 7 / 32);
-                    syScale(toFIXED(1) / 3,
-                            sySin(age * (TRIG_TURN / 32))
+                    slRotZ(i * (TRIG_TURN / 16) - TRIG_TURN * 7 / 32);
+                    slScale(toFIXED(1) / 3,
+                            slSin(age * (TRIG_TURN / 32))
                                 * LiquifierSplashHeights[i] / 64 * 2,
                             toFIXED(1) / 2);
                     btRenderTransformVertices(
@@ -283,12 +283,12 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
 
                     scale = toFIXED(2) - (frame - start) * (toFIXED(1) / 8);
                     model->shade = shade;
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slTranslate(
                         beam->x - toFIXED(128), beam->y - toFIXED(64), 0);
-                    syRotZ(beam->z);
-                    syScale(scale, toFIXED(1), toFIXED(1) / 2);
+                    slRotZ(beam->z);
+                    slScale(scale, toFIXED(1), toFIXED(1) / 2);
                     btRenderTransformVertices(
                         BattleEffectBeamCorners, projected, 4);
                     btRenderDrawModelList(model);
@@ -322,12 +322,12 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                         shade += 64;
                     }
                     model->shade = shade;
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slTranslate(
                         beam->x - toFIXED(128), beam->y - toFIXED(64), 0);
-                    syRotX(TRIG_TURN * 15 / 64);
-                    syScale(scale, scale, scale);
+                    slRotX(TRIG_TURN * 15 / 64);
+                    slScale(scale, scale, scale);
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, projected, 4);
                     btRenderDrawModelList(model);
@@ -347,13 +347,13 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                     if (shade > 0)
                         shade = 0;
                     model->shade = shade;
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slTranslate(
                         INTtoFIXED(from.x - 128), INTtoFIXED(from.y - 80), 0);
-                    syScale(scale * 2, scale * 2, scale);
-                    syRotZ(TRIG_TURN * 3 / 8 - i * (TRIG_TURN / 4));
-                    syRotX(-TRIG_TURN / 16);
+                    slScale(scale * 2, scale * 2, scale);
+                    slRotZ(TRIG_TURN * 3 / 8 - i * (TRIG_TURN / 4));
+                    slRotX(-TRIG_TURN / 16);
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, projected, 4);
                     btRenderDrawModelList(model);
@@ -369,7 +369,7 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                     if (i == LIQUIFIER_STRIKES - 1)
                         EFFECT_SHOW_DAMAGE(SE_CLATTER);
                     else
-                        sySoundPlayStub(SE_CLATTER);
+                        slSoundPlayStub(SE_CLATTER);
                     btEffectStartActorMotion(args->targets[0], 1, 0, 0, 0, 100);
                     btEffectTintBattler(args->targets[0],
                                         SPRITE_COLOR_WHITE,
@@ -379,8 +379,8 @@ void btEffectRunLiquifier(BATTLE_EFFECT_PARM *args)
                     state->shakeFrame = 4;
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(projected);
+            slHeapRelease(model);
+            slHeapRelease(projected);
         }
 
         btCameraShake(8, 8);
@@ -454,13 +454,13 @@ static inline void DrawDisc(void   *canvas,
                                   y - size,
                                   size >> 1,
                                   size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                         BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(
         canvas, (Uint8 *)(discs[index] + cells), x, y - size, size >> 1, size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                         BLITTER_MAX);
@@ -470,13 +470,13 @@ static inline void DrawDisc(void   *canvas,
                                   y,
                                   size >> 1,
                                   size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
                         BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(
         canvas, (Uint8 *)(discs[index] + cells), x, y, size >> 1, size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 }
 
 // Where FlashBurstSheet is decoded in the effect's pictures.
@@ -565,12 +565,12 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
         offset   += (i * 2 + 3) * size / 2;
     }
     if (mode == CANVAS_BURST_MINE_BALL)
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                     SHEET_PALETTE_BYTES);
     else
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_FLASH_BURST_SHEET,
                                 state->sheet
@@ -586,7 +586,7 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
         else
             btEffectPosProjectBattler(args->targets[0], &to);
         if (mode == CANVAS_BURST_SHRED && frame == 0)
-            sySoundPlayStub(SE_SPIN);
+            slSoundPlayStub(SE_SPIN);
 
         if (frame == 0)
         {
@@ -600,7 +600,7 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 {
                     ray          = &state->particles[i];
                     ray->z       = i * (TRIG_TURN / CANVAS_BURST_RAYS);
-                    ray->variant = (syRandom() & 31) + 16;
+                    ray->variant = (slRandom() & 31) + 16;
                 }
             }
             else
@@ -680,11 +680,11 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         {
                             Sint32 width = 4;
                             Sint32 x =
-                                to.x / 2 + (FIXEDtoINT(sySin(ray->z) * radius));
+                                to.x / 2 + (FIXEDtoINT(slSin(ray->z) * radius));
                             Sint32 height = size * 2;
                             Sint32 half   = size >> 1;
                             Sint32 y =
-                                to.y + (FIXEDtoINT(syCos(ray->z) * radius));
+                                to.y + (FIXEDtoINT(slCos(ray->z) * radius));
 
                             draw[0](canvas,
                                     graphics
@@ -744,30 +744,30 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 // Sixteen flames, faster one by one.
                 for (i = 0; i != CANVAS_BURST_FLAMES; i++)
                 {
-                    Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 angle = slRandom() & TRIG_ANGLE_MASK;
                     Sint32 speed;
 
                     newFlame            = &state->particles[i];
                     speed               = i * 4 + 4;
                     newFlame->x         = toFIXED(to.x / 2);
                     newFlame->y         = INTtoFIXED(to.y - 32);
-                    newFlame->velocityX = (speed * sySin(angle)) >> 3;
-                    newFlame->velocityY = -(speed * syCos(angle)) >> 3;
+                    newFlame->velocityX = (speed * slSin(angle)) >> 3;
+                    newFlame->velocityY = -(speed * slCos(angle)) >> 3;
                     newFlame->variant   = i / 3 + CANVAS_BURST_LIFE;
                 }
 
                 // The sparks, at half speed from the small ball.
                 for (i = 0; i != CANVAS_BURST_SPARKS; i++)
                 {
-                    Sint32 speed = (syRandom() & 255) + 128;
-                    Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 speed = (slRandom() & 255) + 128;
+                    Sint32 angle = slRandom() & TRIG_ANGLE_MASK;
 
                     newSpark = &state->particles[CANVAS_BURST_FIRST_SPARK + i];
 
                     newSpark->x         = toFIXED(to.x / 2);
                     newSpark->y         = INTtoFIXED(to.y - 32);
-                    newSpark->velocityX = (sySin(angle) * speed) >> 6;
-                    newSpark->velocityY = -(syCos(angle) * speed) >> 5;
+                    newSpark->velocityX = (slSin(angle) * speed) >> 6;
+                    newSpark->velocityY = -(slCos(angle) * speed) >> 5;
                     if (mode == CANVAS_BURST_SMALL_BALL)
                     {
                         newSpark->velocityX /= 2;
@@ -830,13 +830,13 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     if (mode == CANVAS_BURST_SHRED)
     {
-        syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-        syWordsClear(canvas, CANVAS_VIEW_BYTES);
-        syCloseEvent(btEffectDarkenBackgroundStep);
+        slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
+        slWordsClear(canvas, CANVAS_VIEW_BYTES);
+        slCloseEvent(btEffectDarkenBackgroundStep);
         btEffectRunImpair(args);
     }
     else if (mode == CANVAS_BURST_MINE_BALL)
@@ -849,27 +849,27 @@ void btEffectRunCanvasBurst(BATTLE_EFFECT_PARM *args, Uint32 mode)
         // fade off and the backgrounds on again.
         BATTLE_STATE *battle = RamHeapSlots->battleState;
 
-        sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+        slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
         BgScrollWork[1].x = state->savedBg1X;
         BgScrollWork[1].y = state->savedBg1Y;
         REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                    | BGCNT_SCREEN_BASE(7);
-        syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
-        syCloseEvent(btEffectDarkenBackgroundStep);
+        slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+        slCloseEvent(btEffectDarkenBackgroundStep);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                             DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                                 | DISPCNT_BG1_ON | DISPCNT_OBJ_ON
                                 | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON,
                             IO_WRITE_HALFWORD);
         REG_BLDCNT = 0;
-        sySynch(1);
+        slSynch(1);
         btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 0);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                             DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                                 | DISPCNT_BG2_ON | DISPCNT_OBJ_ON
                                 | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON,
                             IO_WRITE_HALFWORD);
-        sySynch(1);
+        slSynch(1);
     }
 }
 

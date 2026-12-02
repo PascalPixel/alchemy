@@ -26,7 +26,7 @@
 void fdHeadingShow(Sint32 heading)
 {
     Uint16  tile;
-    Sint32 *headings = syResourceGetTableEntry(RESOURCE_HEADINGS);
+    Sint32 *headings = slResourceGetTableEntry(RESOURCE_HEADINGS);
     Uint8  *tiles;
     Uint16 *metatile;
     Uint32  row, column;
@@ -35,12 +35,12 @@ void fdHeadingShow(Sint32 heading)
     tile = HEADING_FIRST_TILE;
     fdScriptWaitTransitionTicks();
     metatile  = (Uint16 *)BG_SCREEN_BLOCK(4);
-    tiles     = syHeapAllocateEWRAM(HEADING_TILE_BYTES);
+    tiles     = slHeapAllocateEWRAM(HEADING_TILE_BYTES);
     headings += headings[heading] / 4;
-    syDecompressByteLZ(headings, tiles);
-    syDMAXCopy(
+    slDecompressByteLZ(headings, tiles);
+    slDMAXCopy(
         tiles, HEADING_TILES, DMA_COPY_WORDS(HEADING_TILE_BYTES / 4), REG_DMA3);
-    syHeapRelease(tiles);
+    slHeapRelease(tiles);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     DMA_FILL32(HEADING_BLANK_METATILE, metatile, BG_SCREEN_SIZE);
     metatile = (Uint16 *)BG_SCREEN_BLOCK(4) + HEADING_TOP * BG_SCREEN_WIDTH;
@@ -71,7 +71,7 @@ void fdHeadingShow(Sint32 heading)
         left      -= HEADING_OPEN_STEP;
         right     += HEADING_OPEN_STEP;
         REG_WIN0H  = WIN_RANGE(left, right);
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -82,7 +82,7 @@ void fdScriptWaitTwoSecondsOrPress(void)
 
     for (i = 0; i < 2 * TICKS_PER_SECOND; i++)
     {
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push != 0)
             break;
     }
@@ -138,7 +138,7 @@ void fdHeadingClose(void)
                     fdHeadingWipeTilePixel(x, y, HeadingWipeSteps[step]);
             }
         }
-        sySynch(2);
+        slSynch(2);
         if (HeadingWipeSteps[step] == HEADING_WIPE_END)
             break;
         step++;
@@ -148,7 +148,7 @@ void fdHeadingClose(void)
                     HEADING_BLANK_METATILE,
                     (void *)BG_SCREEN_BLOCK(4),
                     BG_SCREEN_SIZE);
-    syDMAXCopy(syResourceGetTableEntry(RESOURCE_WINDOW_TILES),
+    slDMAXCopy(slResourceGetTableEntry(RESOURCE_WINDOW_TILES),
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(2048),
                REG_DMA3);

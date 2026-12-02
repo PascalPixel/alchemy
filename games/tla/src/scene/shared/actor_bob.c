@@ -19,7 +19,7 @@ Sint32 scActorBob(ACTOR *actor)
         actor->velocityY = toFIXED(2);
     if (frame == 24)
         actor->velocityY = toFIXED(3);
-    sprite->rotation = syCos(frame * (TRIG_TURN / 16)) / BOB_ROCK_DIVISOR;
+    sprite->rotation = slCos(frame * (TRIG_TURN / 16)) / BOB_ROCK_DIVISOR;
     actor->sceneCount++;
     return -1;
 }

@@ -15,10 +15,10 @@
 // mnSuspendFieldEvents.
 void mnResumeFieldEvents(void)
 {
-    syResumeOverlayEvents();
+    slResumeOverlayEvents();
     fdTilesetAnimationResumeAllStub();
-    syGameFlagClear(FLAG_WEATHER_HELD);
-    syGameFlagClear(FLAG_PALETTE_BLEND_HELD);
+    slGameFlagClear(FLAG_WEATHER_HELD);
+    slGameFlagClear(FLAG_PALETTE_BLEND_HELD);
 }
 
 // Suspends the overlay events and tileset animations while a menu is open, and
@@ -27,10 +27,10 @@ void mnResumeFieldEvents(void)
 // which undoes it).
 Sint32 mnSuspendFieldEvents(void)
 {
-    syGameFlagSet(FLAG_PALETTE_BLEND_HELD);
-    syGameFlagSet(FLAG_WEATHER_HELD);
+    slGameFlagSet(FLAG_PALETTE_BLEND_HELD);
+    slGameFlagSet(FLAG_WEATHER_HELD);
     fdTilesetAnimationSuspendAllStub();
-    return sySuspendOverlayEvents();
+    return slSuspendOverlayEvents();
 }
 
 // Clears the whole menu state and sets its defaults: no side selected, one
@@ -173,7 +173,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
     {
         if (!created)
         {
-            sySynch(1);
+            slSynch(1);
             mnWindowClearInteriorTilesStub(state->statusWindow, 0, 0, 88, 32);
         }
         mnTextDrawStringAtOffsetStub(
@@ -223,7 +223,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
 
     if (!created)
     {
-        sySynch(1);
+        slSynch(1);
         mnWindowClearInteriorTilesStub(state->statusWindow, 0, 32, 88, 80);
     }
     mnWindowSpriteClearListStub(window);
@@ -252,8 +252,8 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
                     MESSAGE_CANNOT_EQUIP, window, 16, 48);
                 break;
             }
-            backup = syHeapAllocate(sizeof(UNIT));
-            syWordsCopyEntry(backup, unit, sizeof(UNIT));
+            backup = slHeapAllocate(sizeof(UNIT));
+            slWordsCopyEntry(backup, unit, sizeof(UNIT));
             if (state->equipPreview)
             {
                 unit->inventory[slot] &= ~INVENTORY_EQUIPPED;
@@ -270,8 +270,8 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
                 (Sint32)window, WINDOW_TILE(CLASS_CHANGE_ARROW_TILE), 3, 5, 0);
             value = unit->classId + MESSAGE_CLASS_NAME;
             mnTextDrawMessageAsTilesStub(value, window, 0, 48);
-            syWordsCopy(unit, backup, sizeof(UNIT));
-            syHeapRelease(backup);
+            slWordsCopy(unit, backup, sizeof(UNIT));
+            slHeapRelease(backup);
             break;
         case STATUS_PANEL_EXPERIENCE:
         experience:
@@ -297,16 +297,16 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 owner, Sint32 slot, Sint32 mode)
                                              48);
                 break;
             }
-            backup = syHeapAllocate(sizeof(UNIT));
-            syWordsCopyEntry(backup, unit, sizeof(UNIT));
+            backup = slHeapAllocate(sizeof(UNIT));
+            slWordsCopyEntry(backup, unit, sizeof(UNIT));
             if (state->equipPreview)
                 unit->inventory[slot] &= ~INVENTORY_EQUIPPED;
             else
                 gmInventoryEquipStub(owner, slot);
             gmUnitCalculateStub(owner);
             mnTextDrawStatComparison(unit, backup, (Sint32)window);
-            syWordsCopy(unit, backup, sizeof(UNIT));
-            syHeapRelease(backup);
+            slWordsCopy(unit, backup, sizeof(UNIT));
+            slHeapRelease(backup);
             break;
         case STATUS_PANEL_LEARN:
         {
@@ -546,7 +546,7 @@ Sint32 mnIconCreateHandCursor(WINDOW *window, Sint32 x, Sint32 y)
     Sint32 icon;
 
     icon = 0;
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     if (slot != 0)
     {
         mnVRAMBlockLoadResourceStub(
@@ -599,7 +599,7 @@ WINDOW *mnCursorCreate(void *state)
     icon->depth        = OAM_DEPTH_FRONT - 1;
     menu->sideIndex[1] = 0;
     menu->sideIcons[1]->depth = OAM_DEPTH_FRONT;
-    slot                      = syVRAMCacheFindFreeEntry();
+    slot                      = slVRAMCacheFindFreeEntry();
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
         mnVRAMBlockLoadResourceStub(
@@ -609,7 +609,7 @@ WINDOW *mnCursorCreate(void *state)
         icon->motion        = ICON_HIDDEN;
         menu->pageArrows[0] = icon;
     }
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
         mnVRAMBlockLoadResourceStub(
@@ -742,7 +742,7 @@ void mnCursorSlide(Sint32 x, Sint32 y)
             (py >> 4) + ((Uint16)menu->auxiliaryWindow->y << 3) - 56;
         steps--;
         if (steps != 0)
-            sySynch(1);
+            slSynch(1);
     } while (steps != 0);
 }
 
@@ -897,17 +897,17 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
 #endif
     if (x != -1)
     {
-        sySynch(1);
+        slSynch(1);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (!(PerWork.push & KEY_A) && !(PerWork.push & KEY_B)
                  && !(PerWork.push & KEY_START));
         mnWindowSpriteClearListStub(window);
     }
     else
     {
-        syGameFlagSet(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
+        slGameFlagSet(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
     }
     menu->completionFlag       = 1;
     menu->sideIcons[0]->motion = ICON_SHOWN;
@@ -1081,7 +1081,7 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
     }
     if (horizontal)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         if (--*page < 0)
             *page = pages - 1;
         if (*cursor + *page * pageSize > count - 1)
@@ -1090,13 +1090,13 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
             if (*cursor > pageSize - 1)
                 *cursor = pageSize - 1;
         }
-        syInputResetKeyRepeat();
+        slInputResetKeyRepeat();
         result = PAGED_LIST_PAGE_TURNED;
         return result;
     }
     if (pageForward)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         if (++*page > pages - 1)
             *page = 0;
         if (*cursor + *page * pageSize > count - 1)
@@ -1105,13 +1105,13 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
             if (*cursor > pageSize - 1)
                 *cursor = pageSize - 1;
         }
-        syInputResetKeyRepeat();
+        slInputResetKeyRepeat();
         result = PAGED_LIST_PAGE_TURNED;
         return result;
     }
     if (prev)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         if (--*cursor < 0)
         {
             // DEAD: a store the next overwrites; the ROM keeps it.
@@ -1125,7 +1125,7 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
     result = PAGED_LIST_UNMOVED;
     if (next == 0)
         return result;
-    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
     result = 0;
     if (++*cursor == count - *page * pageSize)
         *cursor = result;
@@ -1146,11 +1146,11 @@ void mnPaletteLightenHighlight(Sint32 paletteNumber)
 
     // Both transfers copy the same 32 bytes, first as 16 halfwords and then as
     // 8 words.
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -1281,11 +1281,11 @@ void mnWindowSetHighlightRect(const WINDOW *window,
 // TEXT_BACKGROUND_COLOR.
 void mnPaletteLoadIconsIntoHighlight(void)
 {
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
@@ -1348,7 +1348,7 @@ void mnWindowSetBounds(
 // which nothing reads.
 Sint32 mnUseSoundPlay(Sint32 sound)
 {
-    sySoundPlayStub(sound);
+    slSoundPlayStub(sound);
     return 1;
 }
 
@@ -1366,12 +1366,12 @@ void mnWatchStart(void)
     if ((tick & 3) == 0)
     {
         if (tick & 4)
-            syWordsCopy(BG_CHAR_BLOCK(0)
+            slWordsCopy(BG_CHAR_BLOCK(0)
                             + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
                         MenuClassChangeArrowTile,
                         TILE_SIZE_4BPP);
         else
-            syWordsFill(BG_CHAR_BLOCK(0)
+            slWordsFill(BG_CHAR_BLOCK(0)
                             + CLASS_CHANGE_ARROW_TILE * TILE_SIZE_4BPP,
                         TILE_SIZE_4BPP,
                         TEXT_CANVAS_BACKGROUND_WORD);
@@ -1380,9 +1380,9 @@ void mnWatchStart(void)
     mask  = KEY_START;
     if (input->push & mask)
     {
-        sySoundPlayStub(SE_MENU_CANCEL);
-        syGameFlagSet(FLAG_MENU_START_PRESSED);
-        syCloseEvent((Uint32)((Sint32)mnWatchStart));
+        slSoundPlayStub(SE_MENU_CANCEL);
+        slGameFlagSet(FLAG_MENU_START_PRESSED);
+        slCloseEvent((Uint32)((Sint32)mnWatchStart));
     }
     // DEAD: walks the free window sprites to the end of their list and keeps
     // nothing; the ROM keeps the loop.
@@ -1396,16 +1396,16 @@ void mnWatchStart(void)
 // mnWatchStart.
 void mnStartWatchingStart(void)
 {
-    syGameFlagClear(FLAG_MENU_START_PRESSED);
-    sySetEvent((Sint32)mnWatchStart, EVENT_PASS_TICK);
+    slGameFlagClear(FLAG_MENU_START_PRESSED);
+    slSetEvent((Sint32)mnWatchStart, EVENT_PASS_TICK);
 }
 
 // Stops watching for Start, if Start has not removed the watch already.
 void mnStopWatchingStart(void)
 {
-    if (syGameFlagGet(FLAG_MENU_START_PRESSED) == 0)
+    if (slGameFlagGet(FLAG_MENU_START_PRESSED) == 0)
     {
-        syCloseEvent((Uint32)((Sint32)mnWatchStart));
+        slCloseEvent((Uint32)((Sint32)mnWatchStart));
     }
 }
 

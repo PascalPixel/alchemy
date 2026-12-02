@@ -172,7 +172,7 @@ void fdPsynergyHoverOnTarget(void)
 void fdPsynergyHover(void)
 {
     HOVER_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(HOVER_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(HOVER_STATE));
     FIELD_EFFECT_STATE *scene  = RamHeapSlots->fieldEffectState;
     FIELD_STATE        *field  = RamHeapSlots->fieldState;
     ACTOR              *player = scene->caster;
@@ -190,9 +190,9 @@ void fdPsynergyHover(void)
     pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
                                 scene->fieldPsynergy,
                                 fdSelectPsynergyTarget(scene->fieldPsynergy));
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RING_ORB), state);
-    slot            = syVRAMCacheFindFreeEntry();
-    tile            = syVRAMCacheLoad(slot, 2048, state);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_RING_ORB), state);
+    slot            = slVRAMCacheFindFreeEntry();
+    tile            = slVRAMCacheLoad(slot, 2048, state);
     state->resource = slot;
     state->tile     = tile;
     state->scale    = 0;
@@ -204,13 +204,13 @@ void fdPsynergyHover(void)
         player, player->x.fixed, player->y.fixed, player->z.fixed);
     fdBattleEffectSetObjectUpdateMode(player, CASTER_LOOK_NORMAL);
     fdActorSelectAnimationStub(player, ANIM_LEADER_RUN);
-    sySoundPlayStub(SE_PSYNERGY_START);
-    sySynch(1);
+    slSoundPlayStub(SE_PSYNERGY_START);
+    slSynch(1);
     // DEAD: nothing reads it; the ROM keeps the store.
     state->unused = 0;
     state->phase  = 0;
     state->fading = 0;
-    sySetEvent(fdHoverGlowUpdate, EVENT_PASS_TICK);
+    slSetEvent(fdHoverGlowUpdate, EVENT_PASS_TICK);
 
     blocked = 0;
     if (fdMapGridIsHoverMetatile(
@@ -248,25 +248,25 @@ void fdPsynergyHover(void)
 
     if (blocked)
     {
-        sySynch(5);
-        sySoundPlayStub(SE_GLITTER);
+        slSynch(5);
+        slSoundPlayStub(SE_GLITTER);
         for (i = 0; i < HOVER_RING_GROW_TICKS; i++)
         {
             state->scale = toFIXED(1) * i / HOVER_RING_GROW_TICKS;
-            sySynch(1);
+            slSynch(1);
         }
-        sySynch(10);
+        slSynch(10);
         if (pending != NULL)
             fdRunPsynergyScript(pending, scene->casterId, scene->targetId);
         for (i = HOVER_RING_GROW_TICKS - 1; i != 0; i--)
         {
             state->scale = toFIXED(1) * i / HOVER_RING_GROW_TICKS;
-            sySynch(1);
+            slSynch(1);
         }
-        sySynch(5);
-        syCloseEvent(fdHoverGlowUpdate);
-        syVRAMCacheFreeEntry(state->resource);
-        syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+        slSynch(5);
+        slCloseEvent(fdHoverGlowUpdate);
+        slVRAMCacheFreeEntry(state->resource);
+        slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
     }
     else
     {
@@ -281,10 +281,10 @@ void fdPsynergyHover(void)
         for (i = 0; i < HOVER_RING_GROW_TICKS; i++)
         {
             if (i == 10)
-                sySoundPlayStub(SE_GLITTER);
+                slSoundPlayStub(SE_GLITTER);
             player->y.fixed += toFIXED(1);
             state->scale     = toFIXED(1) * i / HOVER_RING_GROW_TICKS;
-            sySynch(1);
+            slSynch(1);
         }
         player->motionFlags = ACTOR_FLOATS;
         player->y.fixed     = player->groundHeight + toFIXED(73) / 2;
@@ -308,7 +308,7 @@ void fdPsynergyEndHover(void)
     ACTOR       *actor = fdActorGetById(fdPartyGetLeaderActor());
     Sint32       i;
 
-    syCloseEvent(fdHoverGlowUpdate);
+    slCloseEvent(fdHoverGlowUpdate);
     fdActorSetPosAndResetMotionStub(
         actor, actor->x.fixed, actor->y.fixed, actor->z.fixed);
     actor->motionFlags                = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -317,28 +317,28 @@ void fdPsynergyEndHover(void)
     {
         if (actor->y.fixed <= actor->groundHeight)
             break;
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlayStub(SE_WATER);
-    sySynch(1);
+    slSoundPlayStub(SE_WATER);
+    slSynch(1);
     for (i = 0; i < 20; i++)
     {
         if (actor->y.fixed <= actor->groundHeight)
             break;
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(1);
+    slSynch(1);
     for (i = 0; i < 20; i++)
     {
         if (actor->y.fixed <= actor->groundHeight)
             break;
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(1);
+    slSynch(1);
     actor->bounce    = 0;
     actor->velocityY = 0;
     actor->y.fixed   = actor->groundHeight;
     actor->gravity   = toFIXED(1);
-    syVRAMCacheFreeEntry(state->resource);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slVRAMCacheFreeEntry(state->resource);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }

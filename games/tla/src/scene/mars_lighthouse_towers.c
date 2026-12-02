@@ -390,7 +390,7 @@ void                         scLeaderCenterInMetatile(void);
 
 // 0 when two spheres overlap, else -1 (fdCheckSpheresOverlap, through the
 // overlay's own import row).
-Sint32                       syImportFieldCheckSpheresOverlap(Sint32          *a,
+Sint32                       slImportFieldCheckSpheresOverlap(Sint32          *a,
                                                               Sint32           radiusA,
                                                               struct POSITION *b,
                                                               Sint32           radiusB);
@@ -416,7 +416,7 @@ static inline Sint32              scScriptCheckSpheresOverlap(Sint32 *a,
                                                               Sint32 *b,
                                                               Sint32  radiusB)
 {
-    return syImportFieldCheckSpheresOverlap(
+    return slImportFieldCheckSpheresOverlap(
         a, radiusA, (struct POSITION *)b, radiusB);
 }
 
@@ -836,10 +836,10 @@ void scMarsLighthouseTowersScatterRubble(Sint32 id)
 
     for (i = 0; i < RUBBLE_PIECES; i++)
     {
-        Sint32 east  = syRandom();
-        FIXED  x     = origin->x.fixed + (east << 4) - (syRandom() << 4);
-        Sint32 up    = syRandom();
-        Sint32 south = syRandom();
+        Sint32 east  = slRandom();
+        FIXED  x     = origin->x.fixed + (east << 4) - (slRandom() << 4);
+        Sint32 up    = slRandom();
+        Sint32 south = slRandom();
         ACTOR *actor = scFieldActorCreate(SPRITE_ROUND_BOULDER,
                                           x,
                                           (up << 3) + origin->y.fixed,
@@ -847,19 +847,19 @@ void scMarsLighthouseTowersScatterRubble(Sint32 id)
 
         if (actor != NULL)
         {
-            Sint32 angle = (syRandom() >> 2) + DEGtoANG(315);
-            Sint32 speed = syRandom() << 3;
-            Sint32 scale = (syRandom() >> 1) + toFIXED(1) / 4;
+            Sint32 angle = (slRandom() >> 2) + DEGtoANG(315);
+            Sint32 speed = slRandom() << 3;
+            Sint32 scale = (slRandom() >> 1) + toFIXED(1) / 4;
 
-            if (syRandom() <= 32767)
+            if (slRandom() <= 32767)
                 fdActorStartScript(actor, DebrisScript);
             else
                 fdActorStartScript(actor, MarsLighthouseTowersLateRubbleScript);
             fdActorSetSpriteFlags(actor, 0);
             actor->velocityY = (angle << 2) + toFIXED(2);
-            actor->velocityZ = syMulFX(speed, syCos(angle));
+            actor->velocityZ = slMulFX(speed, slCos(angle));
             {
-                FIXED vx            = syMulFX(speed, sySin(angle));
+                FIXED vx            = slMulFX(speed, slSin(angle));
 
                 actor->acceleration = 0;
                 actor->scaleX       = scale;
@@ -885,7 +885,7 @@ void scMarsLighthouseTowersWatchFireballCrackWall(void)
     fdCameraSetSpeed(2);
     fdCameraMoveTo(248, CAMERA_KEEP, 712, 1);
     fdCameraWaitForArrival();
-    sySynch(20);
+    slSynch(20);
     fdCameraSetSpeed(5);
     fdCameraMoveTo(248, CAMERA_KEEP, 872, 1);
     fdCameraWaitForArrival();
@@ -914,7 +914,7 @@ void scMarsLighthouseTowersCrackCenterWall(Sint32 byFireball)
 // of the Jupiter tower has its own exit, of the number its metatiles carry.
 void scMarsLighthouseTowersCycloneOnFirstHallWestCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_FIRST_HALL_WEST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_FIRST_HALL_WEST_CIRCLE);
 }
 
 // Felix casts Cyclone on the circle of the small room at the foot of the long
@@ -922,7 +922,7 @@ void scMarsLighthouseTowersCycloneOnFirstHallWestCircle(void)
 // them down on the west circle of the first hall.
 void scMarsLighthouseTowersCycloneOnCorridorFootCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_FOOT_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_FOOT_CIRCLE);
 }
 
 // Felix casts Cyclone on the east circle of the Jupiter tower's first hall
@@ -930,7 +930,7 @@ void scMarsLighthouseTowersCycloneOnCorridorFootCircle(void)
 // on the first circle of the narrow room.
 void scMarsLighthouseTowersCycloneOnFirstHallEastCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_FIRST_HALL_EAST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_FIRST_HALL_EAST_CIRCLE);
 }
 
 // Felix casts Cyclone on the first circle of the narrow room (metatile (41,
@@ -938,7 +938,7 @@ void scMarsLighthouseTowersCycloneOnFirstHallEastCircle(void)
 // circle of the first hall.
 void scMarsLighthouseTowersCycloneOnNarrowRoomFirstCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_NARROW_ROOM_FIRST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_NARROW_ROOM_FIRST_CIRCLE);
 }
 
 // Felix casts Cyclone on the east circle at the head of the long corridor
@@ -946,7 +946,7 @@ void scMarsLighthouseTowersCycloneOnNarrowRoomFirstCircle(void)
 // in the south-west of the big room of the white dragon statue.
 void scMarsLighthouseTowersCycloneOnCorridorHeadEastCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_HEAD_EAST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_HEAD_EAST_CIRCLE);
 }
 
 // Felix casts Cyclone on the west circle at the head of the long corridor
@@ -954,7 +954,7 @@ void scMarsLighthouseTowersCycloneOnCorridorHeadEastCircle(void)
 // in the far west of the big room.
 void scMarsLighthouseTowersCycloneOnCorridorHeadWestCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_HEAD_WEST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_CORRIDOR_HEAD_WEST_CIRCLE);
 }
 
 // Felix casts Cyclone on the raised circle in the middle of the big room
@@ -962,7 +962,7 @@ void scMarsLighthouseTowersCycloneOnCorridorHeadWestCircle(void)
 // on the first circle of the room with two circles.
 void scMarsLighthouseTowersCycloneOnBigRoomRaisedCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_RAISED_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_RAISED_CIRCLE);
 }
 
 // Felix casts Cyclone on the first circle of the room with two circles
@@ -970,7 +970,7 @@ void scMarsLighthouseTowersCycloneOnBigRoomRaisedCircle(void)
 // on the raised circle in the middle of the big room.
 void scMarsLighthouseTowersCycloneOnTwoCircleRoomFirstCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_TWO_CIRCLE_ROOM_FIRST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_TWO_CIRCLE_ROOM_FIRST_CIRCLE);
 }
 
 // Felix casts Cyclone on the second circle of the room with two circles
@@ -978,7 +978,7 @@ void scMarsLighthouseTowersCycloneOnTwoCircleRoomFirstCircle(void)
 // on a ledge in the north-east of the big room.
 void scMarsLighthouseTowersCycloneOnTwoCircleRoomSecondCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_TWO_CIRCLE_ROOM_SECOND_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_TWO_CIRCLE_ROOM_SECOND_CIRCLE);
 }
 
 // Felix casts Cyclone on the circle at the east of the big room (metatile (24,
@@ -986,7 +986,7 @@ void scMarsLighthouseTowersCycloneOnTwoCircleRoomSecondCircle(void)
 // circle of the narrow room.
 void scMarsLighthouseTowersCycloneOnBigRoomEastCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_EAST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_EAST_CIRCLE);
 }
 
 // Felix casts Cyclone on the second circle of the narrow room (metatile (43,
@@ -994,7 +994,7 @@ void scMarsLighthouseTowersCycloneOnBigRoomEastCircle(void)
 // at the east of the big room.
 void scMarsLighthouseTowersCycloneOnNarrowRoomSecondCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_NARROW_ROOM_SECOND_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_NARROW_ROOM_SECOND_CIRCLE);
 }
 
 // Felix casts Cyclone on the circle west of the big room's middle (metatile
@@ -1002,7 +1002,7 @@ void scMarsLighthouseTowersCycloneOnNarrowRoomSecondCircle(void)
 // circle under the great carved dragon.
 void scMarsLighthouseTowersCycloneOnBigRoomWestCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_WEST_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_BIG_ROOM_WEST_CIRCLE);
 }
 
 // Felix casts Cyclone on the circle under the great carved dragon (metatile
@@ -1010,7 +1010,7 @@ void scMarsLighthouseTowersCycloneOnBigRoomWestCircle(void)
 // circle west of the big room's middle.
 void scMarsLighthouseTowersCycloneOnCarvedDragonCircle(void)
 {
-    syImportScriptSetExitRequest(CYCLONE_FROM_CARVED_DRAGON_CIRCLE);
+    slImportScriptSetExitRequest(CYCLONE_FROM_CARVED_DRAGON_CIRCLE);
 }
 
 // Felix Moves the purple block in the Jupiter tower: once it reaches metatile
@@ -1028,10 +1028,10 @@ void scMarsLighthouseTowersDropBlock(Sint32 unused, Sint32 id)
         {
             Sint32 ticks;
 
-            sySynch(2);
+            slSynch(2);
             for (ticks = 0; ticks < 30 && actor->y.fixed > actor->groundHeight;
                  ticks++)
-                sySynch(1);
+                slSynch(1);
             fdScriptPlaySound(SE_IMPACT);
         }
         fdMapGridCopyMetatilesLayered(71, 24, 7, 1, 71, 5);
@@ -1091,7 +1091,7 @@ void scMarsLighthouseTowersFallIntoHole(void)
         actor->scaleX      += -(toFIXED(1) / 64);
         actor->scaleY      += -(toFIXED(3) / 256);
         actor->y.fixed     += -(toFIXED(6) / 10);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind =
         ACTOR_SPRITE_NONE;
@@ -1455,7 +1455,7 @@ Sint32        scInit(void)
             // doorway. FAKEMATCH(signature): the exit request, which returns
             // nothing, called as returning a value, and its result returned; as
             // the call and a plain return 0.
-            return Value1((Sint32 (*)())syImportScriptSetExitRequest,
+            return Value1((Sint32 (*)())slImportScriptSetExitRequest,
                           MERCURY_TOWER_DRAGON_HEAD_ROOM_DOORWAY);
         }
         if (fdScriptGetFlag(FLAG_PIPELINE_MENDED))
@@ -1487,7 +1487,7 @@ Sint32        scInit(void)
             fdActorSetPos(ACTOR_MERCURY_TORCH, 0, 0);
         if (fdScriptGetFlag(FLAG_ICEBERGS_MELTED))
             scMarsLighthouseTowersMeltIcebergs();
-        sySetEvent(scMarsLighthouseTowersStopSlideWhileHit, EVENT_PASS_TICK);
+        slSetEvent(scMarsLighthouseTowersStopSlideWhileHit, EVENT_PASS_TICK);
     }
     else if (scene == SCENE_MARS_LIGHTHOUSE_JUPITER_TOWER)
     {
@@ -1807,7 +1807,7 @@ Sint32 scFireballCarryLeader(void)
                     (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
-        sySynch(1);
+        slSynch(1);
     }
     scFieldScriptWait(30);
     leader->update = NULL;
@@ -1864,7 +1864,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -1876,7 +1876,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
@@ -1889,8 +1889,8 @@ extern Sint16 SlideOnIceSteerAngles[];
 extern Sint16 SlideOnIceAnglesByKey[];
 
 // This room's slides reach fdCheckSpheresOverlap through the overlay's first
-// import of it, syImportFieldCheckSpheresOverlap.
-#define fdCheckSpheresOverlap syImportFieldCheckSpheresOverlap
+// import of it, slImportFieldCheckSpheresOverlap.
+#define fdCheckSpheresOverlap slImportFieldCheckSpheresOverlap
 #include "shared/leader_slide_on_ice.c"
 #include "shared/slide_on_ice_from_edge.c"
 

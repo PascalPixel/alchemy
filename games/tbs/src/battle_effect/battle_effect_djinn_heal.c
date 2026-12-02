@@ -62,14 +62,14 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != DJINN_HEAL_SWIRL_SLOTS; i++)
         {
             PARTICLE *spark   = &PARTICLES[i];
-            Sint32    heading = syRandom() & TRIG_ANGLE_MASK;
-            Sint32    speed   = (syRandom() & 0xff) + 128;
+            Sint32    heading = slRandom() & TRIG_ANGLE_MASK;
+            Sint32    speed   = (slRandom() & 0xff) + 128;
 
-            SET_POSITION(spark, 0, INTtoFIXED((syRandom() & 31) + 20), 0);
+            SET_POSITION(spark, 0, INTtoFIXED((slRandom() & 31) + 20), 0);
             SET_VELOCITY(spark,
-                         (sySin(heading) * speed) >> 5,
+                         (slSin(heading) * speed) >> 5,
                          0,
-                         (syCos(heading) * speed) >> 5);
+                         (slCos(heading) * speed) >> 5);
             spark->variant = 0;
         }
         EFFECT_START_TRANSFER(
@@ -87,9 +87,9 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
     {
         BATTLE_CAMERA *camera = BattleCameraWork;
         if (frame == 8)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (frame == 80)
-            sySoundPlayStub(SE_SWIRL);
+            slSoundPlayStub(SE_SWIRL);
         EFFECT_VIEW_FROM_CAMERA(camera);
         if (frame >= 30 && frame < 70)
         {
@@ -97,7 +97,7 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
             pos[1] += delta[1];
             pos[2] += delta[2];
         }
-        syMatrixTranslateVector(pos);
+        slMatrixTranslateVector(pos);
         if (frame == 0)
             btEffectTintBattler(
                 state->args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
@@ -113,26 +113,26 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
             if (frame > i && spark->variant == 0)
             {
                 Sint32 size;
-                syPushMatrix();
+                slPushMatrix();
                 switch (i & 3)
                 {
                     case SPIN_YAW:
-                        syRotY(frame * DJINN_HEAL_MOTE_SPIN(i));
+                        slRotY(frame * DJINN_HEAL_MOTE_SPIN(i));
                         break;
                     case SPIN_PITCH:
-                        syRotX(-frame * DJINN_HEAL_MOTE_SPIN(i));
+                        slRotX(-frame * DJINN_HEAL_MOTE_SPIN(i));
                         break;
                     case SPIN_ROLL:
-                        syRotZ(-frame * DJINN_HEAL_MOTE_SPIN(i));
+                        slRotZ(-frame * DJINN_HEAL_MOTE_SPIN(i));
                         break;
                     case SPIN_PITCH_AND_ROLL:
-                        syRotX(-frame * DJINN_HEAL_MOTE_SPIN(i));
-                        syRotZ(-frame * DJINN_HEAL_MOTE_SPIN(i));
+                        slRotX(-frame * DJINN_HEAL_MOTE_SPIN(i));
+                        slRotZ(-frame * DJINN_HEAL_MOTE_SPIN(i));
                         break;
                 }
                 btProjectionPoint(spark, &screen);
                 screen.x >>= 1;
-                syPopMatrix();
+                slPopMatrix();
                 CLAMP(screen.depth,
                       DJINN_HEAL_MOTE_DEPTH_NEAR,
                       DJINN_HEAL_MOTE_DEPTH_FAR);
@@ -158,7 +158,7 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
         if (frame > 82)
         {
             SET_VECTOR(
-                djinniPoint, 0, (sySin(frame * (TRIG_TURN / 64)) * 4), 0);
+                djinniPoint, 0, (slSin(frame * (TRIG_TURN / 64)) * 4), 0);
             btProjectionPoint(djinniPoint, &screen);
             screen.x >>= 1;
             draw[1](canvas,
@@ -175,9 +175,9 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *spark = &PARTICLES[i];
         SET_POSITION(spark,
-                     ((syRandom() & 0xff) - 127) << 15,
-                     ((syRandom() & 0x7f) + 64) << 15,
-                     ((syRandom() & 0xff) - 127) << 15);
+                     ((slRandom() & 0xff) - 127) << 15,
+                     ((slRandom() & 0x7f) + 64) << 15,
+                     ((slRandom() & 0xff) - 127) << 15);
         spark->variant = 0;
     }
     btResourceLoadAndDecompress(RESOURCE_SPARKLE_DOTS, sheet, 0, 0);
@@ -191,7 +191,7 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
         SET_VECTOR(point,
                    target[0],
                    target[1],
-                   target[2] + sySin(frame * (TRIG_TURN / 32)) * 40);
+                   target[2] + slSin(frame * (TRIG_TURN / 32)) * 40);
         btProjectionPoint(point, &view);
         view.x >>= 1;
         draw[0](canvas,
@@ -207,10 +207,10 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
             Sint32 start = member * 8;
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(pos, object->x.fixed, toFIXED(40), object->z.fixed);
-            syMatrixTranslateVector(pos);
+            slMatrixTranslateVector(pos);
             // Each target glows with the recovery sound.
             if (frame == start + 30)
-                sySoundPlayStub(SE_RECOVERY);
+                slSoundPlayStub(SE_RECOVERY);
             if (frame == start + 40)
                 btEffectTintBattler(state->args->targets[member],
                                     SPRITE_COLOR_WHITE,
@@ -225,7 +225,7 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
                                     0);
             if (frame > start)
             {
-                syRotY((frame - start) << 9);
+                slRotY((frame - start) << 9);
                 for (i = 0; i != DJINN_HEAL_SPARKS_PER_TARGET; i++)
                 {
                     PARTICLE *spark =
@@ -236,7 +236,7 @@ UNUSED void btEffectRunDjinnHeal(BATTLE_EFFECT_PARM *args)
                         Sint32 xx       = (spark->x >> 8) * (spark->x >> 8);
                         Sint32 yy       = (spark->y >> 8) * (spark->y >> 8);
                         Sint32 zz       = (spark->z >> 8) * (spark->z >> 8);
-                        Sint32 distance = sySquartIWRAM(xx + yy + zz) >> 9;
+                        Sint32 distance = slSquartIWRAM(xx + yy + zz) >> 9;
                         if (distance != 0)
                         {
                             Sint32 pictureIndex;

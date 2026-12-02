@@ -154,13 +154,13 @@ void scGarohRoomsTalkToWeaponsVendor(Sint32 actor)
 
     Uint16 facing = FACING_NEAREST_CARDINAL(leader->facing);
 
-    if (facing == FACING_NORTH && syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+    if (facing == FACING_NORTH && slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
     {
         mnShopRun(SHOP_GAROH_WEAPONS, actor);
     }
     else
     {
-        if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+        if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
             // "What do you think? I'll bet these weapons suit you better than
             // any fangs would!"
             fdScriptSetMessageId((Sint32)MsgGarohRoomsWhatDoYouThinkIll);
@@ -181,13 +181,13 @@ void scGarohRoomsTalkToArmorVendor(Sint32 actor)
 
     Uint16 facing = FACING_NEAREST_CARDINAL(leader->facing);
 
-    if (facing == FACING_NORTH && syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+    if (facing == FACING_NORTH && slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
     {
         mnShopRun(SHOP_GAROH_ARMOR, actor);
     }
     else
     {
-        if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+        if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
             // "When we change form, it's best to be unclothed."
             fdScriptSetMessageId((Sint32)MsgGarohRoomsWhenWeChangeFormIts);
         else
@@ -212,7 +212,7 @@ void scGarohRoomsTalkToItemShopkeeper(Sint32 actor)
     {
         mnShopRun(SHOP_GAROH_ITEMS, actor);
     }
-    else if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+    else if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
     {
         fdScriptSetMessageId((Sint32)MsgGarohRoomsIveHeardStoriesAboutOther);
         // "I've heard stories about other mountains like our own Air's Rock..."
@@ -255,7 +255,7 @@ void scGarohRoomsTalkToInnkeeper(Sint32 actor)
     }
     else
     {
-        if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+        if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
             // "If you can pass the tests of Air's Rock, you can do anything!"
             fdScriptSetMessageId((Sint32)MsgGarohRoomsIfYouCanPassThe);
         else
@@ -282,7 +282,7 @@ void scGarohRoomsTalkToPriest(void)
     }
     else
     {
-        if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+        if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
             // "I've heard about you. They say you're special, like the people
             // in this town."
             fdScriptSetMessageId((Sint32)MsgGarohRoomsIveHeardAboutYouThey);
@@ -350,7 +350,7 @@ void scGarohRoomsTalkToDisappointedTraveler(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+    if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
         // "Those wolves were really noisy last night, too."
         fdScriptSetMessageId((Sint32)MsgGarohRoomsThoseWolvesWereReallyNoisy);
     else
@@ -367,7 +367,7 @@ void scGarohRoomsTalkToStubbornTraveler(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+    if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
         // "Maybe we should stay and try climbing Air's Rock one more time."
         fdScriptSetMessageId((Sint32)MsgGarohRoomsMaybeWeShouldStayAnd);
     else
@@ -384,7 +384,7 @@ void scGarohRoomsReadDisappointedTravelersMind(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+    if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
         // "I'm scared of wolves, so I don't go out much at night..."
         fdScriptSetMessageId((Sint32)MsgGarohRooms64);
     else
@@ -400,7 +400,7 @@ void scGarohRoomsReadStubbornTravelersMind(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+    if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
         // "If I used a lever, I could probably make that rock spin..."
         fdScriptSetMessageId((Sint32)MsgGarohRoomsIfIUsedALever);
     else
@@ -431,14 +431,14 @@ void scGarohRoomsAskAboutReveal(void)
         fdScriptSetMessageId(msg + 2);
     }
     fdScriptShowMessageAndWait(ACTOR_REVEAL_SEEKER, 0);
-    syGameFlagSet(FLAG_GAROH_ASKED_ABOUT_REVEAL);
+    slGameFlagSet(FLAG_GAROH_ASKED_ABOUT_REVEAL);
 }
 
 // Returns the room's cues: the night's until the secret is shared, the
 // morning's after, and the inn's morning ones as the party wakes there.
 const CUE *scGetCues(void)
 {
-    Sint32              shared = syGameFlagGet(FLAG_GAROH_SECRET_SHARED);
+    Sint32              shared = slGameFlagGet(FLAG_GAROH_SECRET_SHARED);
     MAIN_ROUTINE_STATE *party  = &MainRoutineStateWork;
     Sint32              houses = SCENE_GAROH_ROOMS_HOUSES;
     Sint32              scene;
@@ -484,7 +484,7 @@ Sint32 scInit(void)
     fdEffectStartBlankOverlay(0);
     if (MainRoutineStateWork.next == SCENE_GAROH_ROOMS_HOUSES)
     {
-        if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED)
+        if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED)
             || MainRoutineStateWork.entrance == ENTRANCE_WAKE_AT_INN)
         {
             fdActorSetPos(ACTOR_DISAPPOINTED_TRAVELERS_BED, 0, 0);
@@ -524,12 +524,12 @@ Sint32 scInit(void)
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_STUBBORN_TRAVELER), 0);
         }
         if (MainRoutineStateWork.entrance == ENTRANCE_WAKE_AT_INN
-            && !syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+            && !slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
             scGarohRoomsWakeAtInn();
     }
-    if (syGameFlagGet(FLAG_GAROH_SECRET_SHARED))
-        syGameFlagClear(FLAG_GAROH_NIGHT);
-    if (syGameFlagGet(FLAG_GAROH_NIGHT))
+    if (slGameFlagGet(FLAG_GAROH_SECRET_SHARED))
+        slGameFlagClear(FLAG_GAROH_NIGHT);
+    if (slGameFlagGet(FLAG_GAROH_NIGHT))
         fdMapGridSetShownLayers(GAROH_ROOMS_NIGHT_LAYERS);
     return 0;
 }
@@ -545,12 +545,12 @@ Sint32 scPrepareMap(void)
 // bill is on them, and bids them farewell.
 void scGarohRoomsWakeAtInn(void)
 {
-    syGameFlagSet(FLAG_GAROH_SECRET_SHARED);
+    slGameFlagSet(FLAG_GAROH_SECRET_SHARED);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptWait(30);
     fdActorSystemSuspendProjectionAndShowSprites();
-    sySoundPlay(MUS_OVERNIGHT_AT_THE_INN);
+    slSoundPlay(MUS_OVERNIGHT_AT_THE_INN);
     // "Felix and party stayed the night at the inn."
     mnFieldMessageShowCentered(
         (Sint32)MsgGarohRoomsAndPartyStayedTheNight, 0, 0);

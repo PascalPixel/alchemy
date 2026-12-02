@@ -64,10 +64,10 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
     canvas      = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_CANVAS);
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    palette = syResourceGetTableEntry(RESOURCE_VORTEX_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    palette = slResourceGetTableEntry(RESOURCE_VORTEX_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet);
+    slDecompressTaggedLZ(palette, state->sheet);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
@@ -83,9 +83,9 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
         bubble = &state->particles[i];
         SET_POSITION(bubble, src->x.fixed, y, src->z.fixed);
         SET_VELOCITY(bubble,
-                     toFIXED((Sint32)((syRandom() & 255) - 127)) >> 5,
-                     toFIXED((Sint32)((syRandom() & 127) - 16)) >> 6,
-                     toFIXED((Sint32)((syRandom() & 255) - 127)) >> 5);
+                     toFIXED((Sint32)((slRandom() & 255) - 127)) >> 5,
+                     toFIXED((Sint32)((slRandom() & 127) - 16)) >> 6,
+                     toFIXED((Sint32)((slRandom() & 255) - 127)) >> 5);
         bubble->variant = -1;
         struck[i]       = 0;
     }
@@ -97,10 +97,10 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
     }
     state->cameraDelta = 0;
     state->cameraPhase = CAMERA_PHASE_IDLE;
-    sySetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
+    slSetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySoundPlayStub(SE_SCATTER);
+    slSoundPlayStub(SE_SCATTER);
 
     for (frame = 0; frame != VorticesCounts[state->args->variant][FROTH_TICKS];
          frame++)
@@ -159,7 +159,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
                     struck[i]       = 1;
                     bubble->variant = 0;
                     bubble->x       = screenPos.x;
-                    bubble->y       = screenPos.y + (syRandom() & 31) - 16;
+                    bubble->y       = screenPos.y + (slRandom() & 31) - 16;
                     btEffectTintBattler(
                         state->args->targets[i % state->args->targetCount],
                         SPRITE_COLOR_WHITE,
@@ -170,7 +170,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
                         state->args->targets[i % state->args->targetCount],
                         KNOCKBACK_NUDGE);
                     state->shakeFrame = 4;
-                    sySoundPlayStub(SE_WATER);
+                    slSoundPlayStub(SE_WATER);
                 }
             }
             // The vortex where a bubble landed, a turn every two ticks.
@@ -202,7 +202,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btCameraApplyPhasedDelta);
+    slCloseEvent(btCameraApplyPhasedDelta);
     EFFECT_FINISH_CANVAS();
 }
 
@@ -231,10 +231,10 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    palette      = syResourceGetTableEntry(RESOURCE_TORNADO_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    palette      = slResourceGetTableEntry(RESOURCE_TORNADO_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet);
+    slDecompressTaggedLZ(palette, state->sheet);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
@@ -246,27 +246,27 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
     for (j = 0; j != WHIRLWIND_GLINTS; j++)
     {
         glint          = &state->particles[j];
-        glint->x       = syRandom() & 31;
-        glint->y       = (syRandom() & 63) + 16;
-        glint->variant = -(syRandom() & 15);
+        glint->x       = slRandom() & 31;
+        glint->y       = (slRandom() & 63) + 16;
+        glint->variant = -(slRandom() & 15);
     }
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(0); // invisible to start with
-    sySynch(1);
-    sySoundPlayStub(SE_RUMBLE);
+    slSynch(1);
+    slSoundPlayStub(SE_RUMBLE);
 
     for (frame = 0; frame != WHIRLWIND_TICKS; frame++)
     {
         // The sweep sways from side to side, over the targets' side of the
         // field.
-        sweep = sySin(frame * (TRIG_TURN / 64)) * WHIRLWIND_SWEEP_SWAY;
+        sweep = slSin(frame * (TRIG_TURN / 64)) * WHIRLWIND_SWEEP_SWAY;
         if (frame == 32)
             EFFECT_SHOW_DAMAGE(SE_IMPACT);
         // The canvas flashes seven times, every 8 ticks.
         for (i = 0; i != 7; i++)
         {
             if (frame == i * 8 + 16)
-                syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(8));
+                slWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(8));
         }
         if (state->args->side == EFFECT_SIDE_PARTY)
             sweep += toFIXED(32);
@@ -283,10 +283,10 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
         {
             x = FIXEDtoINT(
                     VorticesShapes[state->args->variant][WHIRLWIND_SWAY]
-                        * sySin(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
+                        * slSin(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
                     + sweep)
               + 40;
-            y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
+            y = FIXEDtoINT(slCos(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
                            * 2);
             // Its top, middle and bottom strips, a turn every two ticks.
             segment = (frame / 2) % 3;
@@ -331,8 +331,8 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
                 glint->variant++;
                 if (glint->variant == WHIRLWIND_GLINT_TICKS)
                 {
-                    glint->x       = syRandom() & 31;
-                    glint->y       = (syRandom() & 63) + 16;
+                    glint->x       = slRandom() & 31;
+                    glint->y       = (slRandom() & 63) + 16;
                     glint->variant = 0;
                 }
             }
@@ -362,7 +362,7 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
     }
 
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

@@ -3,7 +3,7 @@
 
 // A line's offset in Mind Read's wave at a phase: a sine 4 pixels either way, a
 // turn every 160 phase steps.
-#define MIND_READ_WAVE_OFFSET(phase) (sySin(((phase) << 16) / 160) >> 14)
+#define MIND_READ_WAVE_OFFSET(phase) (slSin(((phase) << 16) / 160) >> 14)
 // The wave's cycle runs to this count and starts again, 61 ticks; at counts 0,
 // 8 and 16 a particle flies from the target to the caster.
 #define MIND_READ_CYCLE_LAST         60
@@ -98,7 +98,7 @@ void fdPsynergyUpdateMindReadWave(void)
                 actor->motionFlags  = 0;
                 actor->speedLimit   = toFIXED(16) / 25; // 0.64 pixels a tick
                 actor->acceleration = toFIXED(16) / 25;
-                actor->facing       = syAtan(from.z - to.z, from.x - to.x);
+                actor->facing       = slAtan(from.z - to.z, from.x - to.x);
                 actor->update       = (OBJECT_UPDATE)fdMindReadUpdateCrescent;
                 sprite->flags       = 0;
                 sprite->priority    = 1;
@@ -110,7 +110,7 @@ void fdPsynergyUpdateMindReadWave(void)
     if (state->count != MIND_READ_QUIET)
     {
         if (state->count == 0)
-            sySoundPlayStub(SE_PSYNERGY_START);
+            slSoundPlayStub(SE_PSYNERGY_START);
         if (++state->count > MIND_READ_CYCLE_LAST)
             state->count = 0;
     }
@@ -128,7 +128,7 @@ void fdMindReadStartRipple(void)
         dma[DMA0_CONTROL]     &= ~DMA_START_TIMING_DRQ_REPEAT;
         dma[DMA0_CONTROL]     &= ~DMA_ENABLE;
         (void)dma[DMA0_CONTROL];
-        syDMAXCopy(line,
+        slDMAXCopy(line,
                    REG_BG0HOFS,
                    DMA_HBLANK_HALFWORD_PER_LINE,
                    (volatile Uint32 *)dma);

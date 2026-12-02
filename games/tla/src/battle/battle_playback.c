@@ -5,10 +5,10 @@
 // it drops.
 void btDMAStopDMA3(void)
 {
-    syMathUnsignedMultiplyHigh(5, 0);
-    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
-    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
-    syDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+    slMathUnsignedMultiplyHigh(5, 0);
+    slDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+    slDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
+    slDMAXCopy(0, 0, DMA_COPY_WORDS(0), REG_DMA3);
 }
 
 // Starts playback of the action's targets when the effect's blow lands, with
@@ -43,7 +43,7 @@ Sint32 btPlaybackSchedulePhase(Sint32 ticks)
     playback->timer          = ticks;
     playback->phase          = BATTLE_PLAYBACK_PHASE_DISPATCH;
     battle->plan.targetCount = 0;
-    return sySetEvent(btPlaybackRun, EVENT_PASS_TICK);
+    return slSetEvent(btPlaybackRun, EVENT_PASS_TICK);
 }
 
 // btPlaybackRun's waits, in BATTLE_PLAYBACK_STATE.phase beside the phases
@@ -88,7 +88,7 @@ void btPlaybackRun(void)
         Uint8 *tiles =
             (Uint8 *)OBJ_VRAM0 + VramCacheEntries[record->slot].offset;
 
-        syWordsClearEntry(tiles, record->width * record->height);
+        slWordsClearEntry(tiles, record->width * record->height);
     }
 
     if (battle->events.phase == BATTLE_PLAYBACK_PHASE_IDLE)
@@ -131,7 +131,7 @@ void btPlaybackRun(void)
                     switch (events->queue.opcodes[eventIndex])
                     {
                         case PLAYBACK_SOUND:
-                            sySoundPlayStub(events->queue.operands[eventIndex]);
+                            slSoundPlayStub(events->queue.operands[eventIndex]);
                             break;
                         case PLAYBACK_DJINN_BONUS:
                             btPlaybackGrantDjinnBonus(
@@ -184,7 +184,7 @@ void btPlaybackRun(void)
                             break;
                         case PLAYBACK_HIT:
                             if (events->pendingSound > 0)
-                                sySoundPlayStub(events->pendingSound);
+                                slSoundPlayStub(events->pendingSound);
                             events->unitId = events->queue.operands[eventIndex];
                             fdActorSelectAnimationStub(
                                 btObjectGet(events->unitId)->object,
@@ -291,11 +291,11 @@ void btPlaybackRun(void)
             if (events->arrowResource == -1)
                 events->arrowResource = battle->arrowTiles;
             mnMessageArgumentClearAllStub();
-            syIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
-            syIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
+            slIOWriteQueueClearBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_BG2);
+            slIOWriteQueueSetBits16((Uint32)&REG_WINOUT, WINOUT_WIN01_OBJ);
             MENU_SPR_INIT(*prompt, PLAYBACK_ARROW_ATTR0);
             prompt->oam.f.tile =
-                syVRAMCacheReload(events->arrowResource, pictureTiles);
+                slVRAMCacheReload(events->arrowResource, pictureTiles);
             x               = window->x * 8 + (msg->x >> 8) + 4;
             prompt->oam.f.x = x;
             prompt->oam.f.y =
@@ -304,13 +304,13 @@ void btPlaybackRun(void)
                 || ((Uint32)(FrameCount - events->timer) > 10
                     && (PerWork.data & KEY_ADVANCE)))
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 events->phase = BATTLE_PLAYBACK_PHASE_DISPATCH;
                 events->timer = 0;
             }
             else
             {
-                syOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepth(prompt, OAM_DEPTH_WINDOW);
                 return;
             }
         }
@@ -365,7 +365,7 @@ void btPlaybackRun(void)
                         kind--;
                         if (kind < 0)
                             kind = 0;
-                        sySoundPlayStub(SE_ENEMY_CRY + kind);
+                        slSoundPlayStub(SE_ENEMY_CRY + kind);
                     }
                     events->timer = FELLED_FLASH;
                 }
@@ -377,7 +377,7 @@ void btPlaybackRun(void)
                         gmUnitGet(events->unitId)->enemyId);
 
                     if (kind >= 0)
-                        sySoundPlayStub(SE_ENEMY_CRY + kind);
+                        slSoundPlayStub(SE_ENEMY_CRY + kind);
                 }
                 if (events->timer >= FELLED_FLASH)
                     colorMode = (events->timer - FELLED_FLASH) / 8 % 5
@@ -505,9 +505,9 @@ Sint32 btPlaybackWaitForReady(void)
     {
         do
         {
-            sySynch(1U);
+            slSynch(1U);
         } while (events->phase != BATTLE_PLAYBACK_PHASE_READY);
     }
-    syCloseEvent(btPlaybackRun);
+    slCloseEvent(btPlaybackRun);
     return btPlaybackReset();
 }

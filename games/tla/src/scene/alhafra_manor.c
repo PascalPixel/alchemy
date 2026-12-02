@@ -110,7 +110,7 @@ extern ACTOR_PLACE AlhafraManorActorPlacementsOnceTheMastIsCleared[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
+    if (slGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
         return AlhafraManorActorPlacementsOnceTheMastIsCleared;
     return ActorPlacements;
 }
@@ -203,7 +203,7 @@ void scAlhafraManorComplainAboutTheMayor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    syGameFlagSet(FLAG_COMPLAINED_ABOUT_THE_MAYOR);
+    slGameFlagSet(FLAG_COMPLAINED_ABOUT_THE_MAYOR);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)&MsgAlhafraManorDarnThatMayor);
@@ -231,7 +231,7 @@ void scAlhafraManorDefendTheMayor(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    syGameFlagSet(FLAG_DEFENDED_THE_MAYOR);
+    slGameFlagSet(FLAG_DEFENDED_THE_MAYOR);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)&MsgAlhafraManorImSureTheMayorHas);
@@ -283,7 +283,7 @@ void scAlhafraManorTellOfTheEasternSea(void)
             ACTOR_MAYOR, MainRoutineStateWork.leaderActorId, 0);
         fdScriptWait(10);
     }
-    syGameFlagSet(FLAG_TOLD_OF_THE_EASTERN_SEA);
+    slGameFlagSet(FLAG_TOLD_OF_THE_EASTERN_SEA);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)&MsgAlhafraManorBriggsTellsMeThereAre);
@@ -371,7 +371,7 @@ Sint32 scInit(void)
         // "From here, it just looks like a regular old rock, but from up
         // close..."
         fdScriptShowMessageAndWait(ACTOR_MAN_GAZING_AT_AIRS_ROCK, 0);
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
     }
     entrance = &MainRoutineStateWork.entrance;
     if (*entrance == ENTRANCE_BRIGGS_ESCAPES)
@@ -380,8 +380,8 @@ Sint32 scInit(void)
             ENTRANCE_MAYORS_ROOM;
         scAlhafraManorBriggsEscapes();
     }
-    if (!syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED)
-        && syGameFlagGet(FLAG_GABOMBA_MESSAGE_CARRIED))
+    if (!slGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED)
+        && slGameFlagGet(FLAG_GABOMBA_MESSAGE_CARRIED))
     {
         fdActorSetPos(ACTOR_MADRAS_MAYOR, 0, 0);
         fdActorSetPos(ACTOR_MADRAS_ELDER, 0, 0);
@@ -397,7 +397,7 @@ Sint32 scInit(void)
         fdCameraSetSpeed(2);
         fdCameraMoveWithinMapBounds(toFIXED(144), cameraY, cameraZ, 1);
         while (PerWork.data == 0)
-            sySynch(1);
+            slSynch(1);
         fdScriptSetDestination(SCENE_ALHAFRA_MANOR,
                                ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW);
     }
@@ -549,7 +549,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorJump(ACTOR_FELIX, 6, 23);
     fdScriptWait(15);
     fdActorShowEmoteById(ACTOR_MAYOR, EMOTE_IN_FRONT | EMOTE_SWEAT_DROP, 70);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeSetSource(PALETTE_TINT_SEPIA, PALETTES_ALL);
     fdPaletteFadeSetTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
@@ -576,7 +576,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptWait(10);
     // "Milord, these things take time..."
     fdScriptShowMessageThenWait(ACTOR_JIYA, 0, 20);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetPos(ACTOR_JAIL_GUARD, 344, 176);
     fdActorWalkByAndWait(ACTOR_JAIL_GUARD, 0, -16);
     // "Sir, there's a problem!"
@@ -603,7 +603,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdActorShowEmote(ACTOR_JAIL_GUARD, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 30);
     // "Briggs destroyed the prison and escaped with his pirates!"
     fdScriptShowMessageThenWait(ACTOR_JAIL_GUARD, 0, 10);
-    sySoundPlay(MUS_BATTLE_JENNA);
+    slSoundPlay(MUS_BATTLE_JENNA);
     fdActorShowEmoteById(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmoteById(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmoteById(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -766,7 +766,7 @@ void scAlhafraManorBriggsEscapes(void)
     fdScriptWait(20);
     // "Let's go see the boat."
     fdScriptShowMessageThenWait(ACTOR_MAYOR, 0, 10);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorFaceDirectionById(ACTOR_JIYA, FACING_SOUTH_SOUTHWEST, 0);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_JIYA, 3);
@@ -846,7 +846,7 @@ void scAlhafraManorBriggsEscapes(void)
     FieldStateWork->transitionFrame = 16;
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    syGameFlagClear(FLAG_SHOW_AREA_NAME);
+    slGameFlagClear(FLAG_SHOW_AREA_NAME);
 }
 
 // The ROM's caller here is compiled against this form, which takes nothing and

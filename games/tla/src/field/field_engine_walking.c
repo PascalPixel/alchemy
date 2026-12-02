@@ -68,7 +68,7 @@ void fdUpdateHoverReady(void)
 {
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
-    if (syGameFlagGet(FLAG_SHIP_FLIES)
+    if (slGameFlagGet(FLAG_SHIP_FLIES)
         && gmPartyFindOwnerWithActionStub(ABILITY_HOVER) != -1)
         state->hoverReady = 1;
     else
@@ -91,7 +91,7 @@ Sint32 fdGetCollisionAheadOfLeader(void)
     pos[0] = actor->x.fixed;
     pos[1] = actor->y.fixed;
     pos[2] = actor->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), actor->facing, pos);
+    slVectorAddPolarOffset(toFIXED(16), actor->facing, pos);
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         Sint32 x, z;
@@ -191,7 +191,7 @@ void fdCheckExitRegions(FIXED posX, FIXED posY, FIXED posZ)
             && z >= toFIXED(minZ) && z < toFIXED(maxZ))
         {
             state->exit = (Uint16)selectedValue;
-            sySoundPlayStub(SE_MAP_EXIT);
+            slSoundPlayStub(SE_MAP_EXIT);
             fdLeaderStopMoving();
             return;
         }
@@ -280,7 +280,7 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
     {
         zone  = 0;
         speed = leader->speedLimit;
-        if (syGameFlagGet(FLAG_LURE_CAP))
+        if (slGameFlagGet(FLAG_LURE_CAP))
             speed <<= 1;
         if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
         {
@@ -297,7 +297,7 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
         // Every toFIXED(1) of distance walked (counted at half speed on ground
         // whose encounter zone is 0), the party regains PP, Djinn recover, and
         // poison hurts.
-        step = syMulFX(state->walkingDistanceScale, leader->speedLimit);
+        step = slMulFX(state->walkingDistanceScale, leader->speedLimit);
         if (!zone)
             step /= 2;
         distance               = state->walkingDistance + step;
@@ -308,7 +308,7 @@ void   fdUpdateWalking(Uint32 layer, FIXED x, FIXED y, FIXED z)
             state->walkingDistance = distance & (toFIXED(1) - 1);
             fdPartyAddPp(amount, 0);
             if (btDjinnRecoveryCountDownStub())
-                sySoundPlayStub(SE_DJINNI_SET);
+                slSoundPlayStub(SE_DJINNI_SET);
             fdPartyClearUnusableShortcuts();
             partyHurt = fdPartyApplyPoisonDamage();
         }
@@ -409,13 +409,13 @@ void fdPartyAddHp(Sint32 amount, Sint32 scaled)
         fdPaletteFadeSetSource(RGB(31, 15, 0), 0);
         fdPaletteFadeStartInterpolation(4);
         if (amount < -HEAVY_DAMAGE)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
         else
-            sySoundPlayStub(SE_IMPACT);
+            slSoundPlayStub(SE_IMPACT);
     }
     else
     {
-        sySoundPlayStub(SE_RECOVERY);
+        slSoundPlayStub(SE_RECOVERY);
     }
     count = gmPartyCountMembersStub();
     for (i = 0; i < count; i++)
@@ -493,7 +493,7 @@ Sint32 fdPartyApplyPoisonDamage(void)
     {
         fdPaletteFadeSetSource(RGB(31, 15, 0), 0);
         fdPaletteFadeStartInterpolation(4);
-        sySoundPlayStub(SE_IMPACT);
+        slSoundPlayStub(SE_IMPACT);
     }
 
     return result;
@@ -506,7 +506,7 @@ Sint32 fdPartyApplyPoisonDamage(void)
 void fdWorldMapFreeze(void)
 {
     FIELD_STATE *fieldState =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*fieldState));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*fieldState));
 
     // The mode and areaGraphicsPending read as one halfword.
     if (*(Uint16 *)&fieldState->mode == ACTOR_SYSTEM_WORLD_MAP)
@@ -516,7 +516,7 @@ void fdWorldMapFreeze(void)
         fieldState->areaGraphicsPending = 1;
 
         fieldState->camera->paused      = 1;
-        state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION,
+        state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SCREEN_TRANSITION,
                                         sizeof(*state));
         if (state != NULL && state->step != 0)
         {
@@ -524,7 +524,7 @@ void fdWorldMapFreeze(void)
             state->end      = 0;
             state->duration = 1;
             state->step     = 0;
-            sySynch(2);
+            slSynch(2);
         }
         fdWorldMapStartStillImageStub();
     }
@@ -535,7 +535,7 @@ void fdWorldMapFreeze(void)
 void fdWorldMapReloadPendingAreaGraphics(void)
 {
     FIELD_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(*state));
 
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP
         && state->areaGraphicsPending != 0)

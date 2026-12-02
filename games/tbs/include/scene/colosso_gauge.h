@@ -9,7 +9,7 @@
 // attributes, and its tile.
 typedef struct COLOSSO_GAUGE_SPR
 {
-    Sint32 link;      // written 0; syOAMAddSpriteAtDepth links the queue
+    Sint32 link;      // written 0; slOAMAddSpriteAtDepth links the queue
                       // through it
     Sint32 attribute; // OAM attributes 0 and 1: y | x << 16 | shape and size
                       // bits

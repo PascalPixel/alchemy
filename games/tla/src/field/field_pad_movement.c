@@ -76,18 +76,18 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
     {
         collision = 0;
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
+        slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode == 0
             || ((PerWork.data & KEY_L) == 0
-                && syGameFlagGet(FLAG_DEBUG_STEPS_OFF) == 0))
+                && slGameFlagGet(FLAG_DEBUG_STEPS_OFF) == 0))
         {
             SET_POSITION(
                 &leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
             SET_POSITION(
                 &rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
             if ((fdWorldMapIsWalkable(actor, &pos)
                  | fdWorldMapIsWalkable(actor, &leftPos)
@@ -105,20 +105,20 @@ Sint32 fdActorMoveOnWorldMap(ACTOR *actor)
                     direction = headingsToTry[angleIndex];
                     SET_POSITION(
                         &pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(
+                    slVectorAddPolarOffset(
                         WORLD_MAP_PROBE_RADIUS, direction, &pos);
                     SET_POSITION(&leftPos,
                                  actor->x.fixed,
                                  actor->y.fixed,
                                  actor->z.fixed);
-                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
+                    slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
                                            direction + DEGtoANG(30),
                                            &leftPos);
                     SET_POSITION(&rightPos,
                                  actor->x.fixed,
                                  actor->y.fixed,
                                  actor->z.fixed);
-                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
+                    slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
                                            direction - DEGtoANG(30),
                                            &rightPos);
                     if ((fdWorldMapIsWalkable(actor, &pos)
@@ -163,11 +163,11 @@ record_step:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
-        syVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
+        slVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
     }
@@ -302,7 +302,7 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
     }
     actor->speedLimit   = FIELD_WALK_SPEED;
     actor->acceleration = FIELD_ACCELERATION;
-    if (syGameFlagGet(FLAG_FAST_WALK) != 0 && (PerWork.data & KEY_B))
+    if (slGameFlagGet(FLAG_FAST_WALK) != 0 && (PerWork.data & KEY_B))
     {
         actor->speedLimit   = FIELD_FAST_WALK_SPEED;
         actor->acceleration = FIELD_FAST_WALK_ACCELERATION;
@@ -316,7 +316,7 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
     }
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(SHIP_PROBE_RADIUS), (Uint16)angle, &pos);
+    slVectorAddPolarOffset(toFIXED(SHIP_PROBE_RADIUS), (Uint16)angle, &pos);
     if (actor->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
     {
         onPlatform = FALSE;
@@ -398,7 +398,7 @@ Sint32 fdActorSailOnMap(ACTOR *actor)
 
 push_actors:
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(toFIXED(SHIP_PUSH_REACH), (Uint16)heading, &contact);
+    slVectorAddPolarOffset(toFIXED(SHIP_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
     for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, other++)
     {
@@ -417,17 +417,17 @@ push_actors:
             continue;
         if ((other->collisionFlags & ACTOR_PUSHABLE) && other->paused == 0)
         {
-            direction = syAtan(other->z.fixed - actor->z.fixed,
+            direction = slAtan(other->z.fixed - actor->z.fixed,
                                other->x.fixed - actor->x.fixed);
             SET_POSITION(
                 &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
             heading = direction;
-            syVectorAddPolarOffset(toFIXED(1) / 4, direction, &testPos);
+            slVectorAddPolarOffset(toFIXED(1) / 4, direction, &testPos);
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
                 SET_POSITION(
                     &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(SHIP_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
@@ -435,7 +435,7 @@ push_actors:
                                  other->x.fixed,
                                  other->y.fixed,
                                  other->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE),
+                    slVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE),
                                            direction + FIELD_PROBE_ANGLE,
                                            &testPos);
                     // The same probe is tested twice.
@@ -446,12 +446,12 @@ push_actors:
                                      other->x.fixed,
                                      other->y.fixed,
                                      other->z.fixed);
-                        syVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE),
+                        slVectorAddPolarOffset(toFIXED(SHIP_PUSHED_PROBE),
                                                direction - FIELD_PROBE_ANGLE,
                                                &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
-                            syVectorAddPolarOffset(toFIXED(1) / 4,
+                            slVectorAddPolarOffset(toFIXED(1) / 4,
                                                    direction,
                                                    (POS *)&other->x.fixed);
                             other->targetX  = ACTOR_NO_TARGET;
@@ -517,11 +517,11 @@ record_step:
         FIXED speed;
 
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             speed, (Uint16)heading, (POS *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
@@ -593,7 +593,7 @@ Sint32 fdActorSailOnWorldMap(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
+        slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode == 0 || (PerWork.data & KEY_L) == 0)
         {
             if (fdWorldMapIsSailable(actor, &pos) == 0
@@ -656,7 +656,7 @@ record_step:
         FIELD_STATE *fieldState = RamHeapSlots->fieldState;
         if (fieldState->hoverReady != 0)
         {
-            syGameFlagClear(FLAG_SHIP_HOVERING);
+            slGameFlagClear(FLAG_SHIP_HOVERING);
             ((FIELD_STATE *)fieldState)->raisedCue = WORLD_MAP_RAISED_TAKE_OFF;
         }
     }
@@ -684,12 +684,12 @@ record_step:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
         direction        = angle;
-        syVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
+        slVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -806,7 +806,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
+        slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode == 0 || (PerWork.data & KEY_L) == 0)
         {
             if (fdWorldMapIsFlyable(actor, &pos) == 0
@@ -897,12 +897,12 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
         direction        = angle;
-        syVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
+        slVectorAddPolarOffset(speed, direction, (POS *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -916,7 +916,7 @@ Sint32 fdActorFlyOnWorldMap(ACTOR *actor)
 
     // The camera swings further with the pad the higher the ship flies.
     camera          = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
-    targetCameraYaw = syMulFX(WorldMapKeyYaws[DPAD_INDEX(PerWork.data)],
+    targetCameraYaw = slMulFX(WorldMapKeyYaws[DPAD_INDEX(PerWork.data)],
                               actor->y.fixed / 4 + toFIXED(1));
     yawStep         = (Sint16)(targetCameraYaw - camera->yaw) / 8;
     if (yawStep > FLYING_YAW_STEP_MAX)

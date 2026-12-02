@@ -26,7 +26,7 @@
 // mnSuspendFieldEvents.
 Sint32 mnResumeFieldEvents(void)
 {
-    syResumeOverlayEvents();
+    slResumeOverlayEvents();
     fdTilesetAnimationResumeAllStub();
     // FLAG_WEATHER_HELD freezes the field weather: its particles hold their
     // tick and the storm's lightning waits (script_commands_weather.c).
@@ -47,7 +47,7 @@ Sint32 mnSuspendFieldEvents(void)
     gmFlagSetStub(FLAG_PALETTE_BLEND_HELD);
     gmFlagSetStub(FLAG_WEATHER_HELD);
     fdTilesetAnimationSuspendAllStub();
-    return sySuspendOverlayEvents();
+    return slSuspendOverlayEvents();
 }
 
 // Clears the whole menu state and sets its defaults: no side selected, one
@@ -139,7 +139,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
         // clear its top 88 by 32 pixels a tick later. A new window is blank.
         if (!created)
         {
-            sySynch(1);
+            slSynch(1);
             mnWindowClearInteriorTilesStub(menu->statusWindow, 0, 0, 88, 32);
         }
         mnTextDrawStringAtOffsetStub(
@@ -189,7 +189,7 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
     // Clear the lower part and redraw the party member's portrait.
     if (!created)
     {
-        sySynch(1);
+        slSynch(1);
         mnWindowClearInteriorTilesStub(menu->statusWindow, 0, 32, 88, 80);
     }
     mnWindowSpriteClearListStub(window);
@@ -226,16 +226,16 @@ void mnStatusPanelDraw(WINDOW *unused, Sint32 member, Sint32 slot, Sint32 mode)
             // Equip (or, previewing a removal, unequip) the item on the real
             // unit, recalculate its stats, show them against the saved copy,
             // then put the unit back as it was.
-            backup = syHeapAllocate(sizeof(UNIT));
-            syWordsCopy(backup, unit, sizeof(UNIT));
+            backup = slHeapAllocate(sizeof(UNIT));
+            slWordsCopy(backup, unit, sizeof(UNIT));
             if (menu->equipPreview)
                 unit->inventory[slot] &= ~INVENTORY_EQUIPPED;
             else
                 gmInventoryEquipStub(member, slot);
             gmUnitCalculateStub(member);
             mnTextDrawStatComparison(unit, backup, window);
-            syWordsCopy(unit, backup, sizeof(UNIT));
-            syHeapRelease(backup);
+            slWordsCopy(unit, backup, sizeof(UNIT));
+            slHeapRelease(backup);
             break;
         }
         case STATUS_PANEL_LEARN:
@@ -475,10 +475,10 @@ UNUSED Sint32 mnIconCreateHandCursorUnusedArgument(WINDOW *window,
     Sint32 block;
     Sint32 icon;
     icon  = 0;
-    block = syVRAMCacheFindFreeEntry();
+    block = slVRAMCacheFindFreeEntry();
     if (block != 0)
     {
-        syVRAMCacheLoad(block, ICON_TILE_BYTES, IconResourceTiles);
+        slVRAMCacheLoad(block, ICON_TILE_BYTES, IconResourceTiles);
         icon = (Sint32)mnWindowSpriteCreateStub(
             block, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     }
@@ -493,11 +493,11 @@ Sint32 mnIconCreateHandCursor(WINDOW *window, Sint32 x, Sint32 y)
     Sint32 icon;
 
     icon  = 0;
-    block = syVRAMCacheFindFreeEntry();
-    // BUG: block 0 is a valid block, and syVRAMCacheFindFreeEntry says none is
+    block = slVRAMCacheFindFreeEntry();
+    // BUG: block 0 is a valid block, and slVRAMCacheFindFreeEntry says none is
     // free with VRAM_CACHE_ENTRY_COUNT (96), which mnItemMenuSelectGiveQuantity
     // tests. With none free, the sprite is created on block 96, which
-    // syVRAMCacheLoad refuses; with block 0 free, no hand is made.
+    // slVRAMCacheLoad refuses; with block 0 free, no hand is made.
 #if FIX_HAND_CURSOR_FREE_BLOCK_TEST
     if (block != VRAM_CACHE_ENTRY_COUNT)
     {
@@ -505,7 +505,7 @@ Sint32 mnIconCreateHandCursor(WINDOW *window, Sint32 x, Sint32 y)
     if (block != 0)
     {
 #endif
-        syVRAMCacheLoad(block, ICON_TILE_BYTES, IconResourceTiles);
+        slVRAMCacheLoad(block, ICON_TILE_BYTES, IconResourceTiles);
         icon = (Sint32)mnWindowSpriteCreateStub(
             block, WINDOW_SPRITE_SIZE_16X16, window, x, y);
     }
@@ -600,7 +600,7 @@ void mnCreatePartyFigures(
     {
         menu->memberSprites[i] = 0;
     }
-    sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
+    slSetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
 }
 
 // Releases the party figures mnCreatePartyFigures created and stops their
@@ -628,7 +628,7 @@ void mnReleasePartyFigures(void)
             }
         } while (--i != 0);
     }
-    syCloseEvent(mnPlacePartyFigures);
+    slCloseEvent(mnPlacePartyFigures);
 }
 
 // The ground every menu figure stands on, far below the screen: the field's
@@ -748,7 +748,7 @@ void mnCursorSlide(Sint32 x, Sint32 y)
             (fineY >> 4) + ((menu->auxiliaryWindow)->y << 3) - 56;
         steps--;
         if (steps != 0)
-            sySynch(1);
+            slSynch(1);
     } while (steps != 0);
 }
 
@@ -904,10 +904,10 @@ void mnItemMenuShowMessage(Sint32 msg, Sint32 x, Sint32 y)
 #endif
     if (x != -1)
     {
-        sySynch(1);
+        slSynch(1);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (!(PerPush & KEY_A) && !(PerPush & KEY_B)
                  && !(PerPush & KEY_START));
 #if LANGUAGE != LANGUAGE_JAPANESE
@@ -1075,7 +1075,7 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
     }
     if (pageBack)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         if (--*page < 0)
             *page = pages - 1;
         // Past the end of a shorter last page: onto its last entry.
@@ -1085,13 +1085,13 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
             if (*cursor > pageSize - 1)
                 *cursor = pageSize - 1;
         }
-        syInputResetKeyRepeat();
+        slInputResetKeyRepeat();
         result = 1;
         return result;
     }
     if (pageForward)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         if (++*page > pages - 1)
             *page = 0;
         if (*cursor + *page * pageSize > count - 1)
@@ -1100,13 +1100,13 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
             if (*cursor > pageSize - 1)
                 *cursor = pageSize - 1;
         }
-        syInputResetKeyRepeat();
+        slInputResetKeyRepeat();
         result = 1;
         return result;
     }
     if (prev)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         // Back past the first row wraps to the page's last entry: its last row,
         // or the list's last entry on a shorter last page.
         if (--*cursor < 0)
@@ -1123,7 +1123,7 @@ Sint32 mnPagedListHandleInput(Sint32  horizontal,
         return result;
     // Forward past the list's last entry or the page's last row wraps to the
     // first row.
-    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
     result = 0;
     if (++*cursor == count - *page * pageSize)
         *cursor = result;
@@ -1144,11 +1144,11 @@ void mnPaletteLightenHighlight(Sint32 paletteNumber)
 
     // Both transfers copy the same 32 bytes, first as 16 halfwords and then as
     // 8 words.
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -1283,11 +1283,11 @@ void mnWindowSetHighlightRect(const WINDOW *window,
 // TEXT_BACKGROUND_COLOR (as mnStatusScreenRun does for palettes 0 and 1).
 void mnPaletteLoadIconsIntoHighlight(void)
 {
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
@@ -1366,7 +1366,7 @@ void mnWindowReleaseTilemapUpload(void)
 // 1, which nothing reads.
 Sint32 mnUseSoundPlay(Sint32 sound)
 {
-    sySoundPlayStub(sound);
+    slSoundPlayStub(sound);
     return 1;
 }
 
@@ -1376,9 +1376,9 @@ void mnWatchStart(void)
 {
     if (PerPush & KEY_START)
     {
-        sySoundPlayStub(SE_MENU_CANCEL);
+        slSoundPlayStub(SE_MENU_CANCEL);
         gmFlagSetStub(FLAG_MENU_START_PRESSED);
-        syCloseEvent(mnWatchStart);
+        slCloseEvent(mnWatchStart);
     }
 }
 
@@ -1387,7 +1387,7 @@ void mnWatchStart(void)
 void mnStartWatchingStart(void)
 {
     gmFlagClearStub(FLAG_MENU_START_PRESSED);
-    sySetEvent(mnWatchStart, EVENT_PASS_TICK);
+    slSetEvent(mnWatchStart, EVENT_PASS_TICK);
 }
 
 // Stops watching for Start, if Start has not removed the watch already.
@@ -1395,7 +1395,7 @@ void mnStopWatchingStart(void)
 {
     if (gmFlagGetStub(FLAG_MENU_START_PRESSED) == 0)
     {
-        syCloseEvent(mnWatchStart);
+        slCloseEvent(mnWatchStart);
     }
 }
 

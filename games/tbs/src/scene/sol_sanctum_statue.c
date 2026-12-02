@@ -106,7 +106,7 @@ extern Sint32         SolSanctumStatueScrollOffset;
 #define SOL_SANCTUM_STATUE_ROW_SPRITE_COUNT 9
 #define SOL_SANCTUM_STATUE_SPRITE_WIDTH     32
 
-// The basic sprite palettes (syPaletteLoadBasicSpriteColors) the three rows of
+// The basic sprite palettes (slPaletteLoadBasicSpriteColors) the three rows of
 // clouds are drawn in, back to front.
 enum
 {
@@ -291,14 +291,14 @@ static Sint32 scSolSanctumStatueSelectStoryExit(void)
     {
         if (gmFlagGet(FLAG_SOL_SANCTUM_KRADEN_SAID_FOUND_SOMETHING) == 0)
         {
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 SOL_SANCTUM_STATUE_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_DISARMED);
             return 1;
         }
     }
     else if (gmFlagGet(FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN) == 0)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SOL_SANCTUM_STATUE_SOL_SANCTUM_LUNA_SOL_ROOMS_TRAP_TRIGGERED);
         return 1;
     }
@@ -316,7 +316,7 @@ static void scSolSanctumStatueOpenCenterHole(void)
     Sint32 flash;
 
     DRAW_CENTER_HOLE();
-    sySoundPlay(SE_SPARKLE_FALL);
+    slSoundPlay(SE_SPARKLE_FALL);
     for (flash = 0; flash != CENTER_HOLE_FLASHES; flash++)
     {
         // The crossed beams' lower metatiles flash as the floor opens.
@@ -395,12 +395,12 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdScriptWaitTransitionTicks();
     fdCameraMoveTo(287, CAMERA_KEEP, 176, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
     fdActorSetPos(ACTOR_KRADEN, 424, 200);
-    sySynch(1);
+    slSynch(1);
     // "Where did that hole come from?"
     scSolSanctumStatueSayThenWait(ACTOR_KRADEN, 20);
     fdScriptFinishScreenTransition();
@@ -408,7 +408,7 @@ static void scSolSanctumStatueExplainTrapDisarmed(void)
     fdActorSetPos(ACTOR_KRADEN, 576, 184);
     fdCameraMoveTo(574, CAMERA_KEEP, 180, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -818,7 +818,7 @@ static void scSolSanctumStatueUpdateScrollingSprites(void)
         {
             sprite->x = scrollX;
             sprite->y = screenY;
-            syOAMAddSpriteAtDepth(sprite, 0);
+            slOAMAddSpriteAtDepth(sprite, 0);
             scrollX += SOL_SANCTUM_STATUE_SPRITE_WIDTH;
             sprite++;
         }
@@ -828,7 +828,7 @@ static void scSolSanctumStatueUpdateScrollingSprites(void)
         {
             sprite->x = scrollX;
             sprite->y = screenY;
-            syOAMAddSpriteAtDepth(sprite, 0);
+            slOAMAddSpriteAtDepth(sprite, 0);
             scrollX += SOL_SANCTUM_STATUE_SPRITE_WIDTH;
             sprite++;
         }
@@ -838,7 +838,7 @@ static void scSolSanctumStatueUpdateScrollingSprites(void)
         {
             sprite->x = scrollX;
             sprite->y = screenY + SOL_SANCTUM_STATUE_FRONT_CLOUD_ROW_Y_OFFSET;
-            syOAMAddSpriteAtDepth(sprite, 0);
+            slOAMAddSpriteAtDepth(sprite, 0);
             scrollX += SOL_SANCTUM_STATUE_SPRITE_WIDTH;
             sprite++;
         }
@@ -1040,10 +1040,10 @@ static void scSolSanctumStatueInitScrollingSprites(void)
     Uint8  *pixels;
 
     spriteWords = ScrollingSprites.words;
-    pixels      = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
-    syDecompressByteLZ(SolSanctumStatueSpriteRowsGraphics, pixels);
+    pixels      = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    slDecompressByteLZ(SolSanctumStatueSpriteRowsGraphics, pixels);
     tile =
-        syVRAMCacheLoad(syVRAMCacheFindFreeEntry(), ROW_SPRITE_BYTES, pixels);
+        slVRAMCacheLoad(slVRAMCacheFindFreeEntry(), ROW_SPRITE_BYTES, pixels);
     for (column = 0; column < SOL_SANCTUM_STATUE_ROW_SPRITE_COUNT; column++)
     {
         Sint32 *attributeWords  = spriteWords;
@@ -1054,7 +1054,7 @@ static void scSolSanctumStatueInitScrollingSprites(void)
         *attributeWords =
             tile | OBJ_PRIORITY(3) | OBJ_PALETTE(BACK_CLOUD_ROW_PALETTE);
     }
-    tile = syVRAMCacheLoad(syVRAMCacheFindFreeEntry(),
+    tile = slVRAMCacheLoad(slVRAMCacheFindFreeEntry(),
                            ROW_SPRITE_BYTES,
                            pixels + ROW_SPRITE_BYTES);
     for (column = 0; column < SOL_SANCTUM_STATUE_ROW_SPRITE_COUNT; column++)
@@ -1067,7 +1067,7 @@ static void scSolSanctumStatueInitScrollingSprites(void)
         *attributeWords =
             tile | OBJ_PRIORITY(3) | OBJ_PALETTE(MIDDLE_CLOUD_ROW_PALETTE);
     }
-    tile = syVRAMCacheLoad(syVRAMCacheFindFreeEntry(),
+    tile = slVRAMCacheLoad(slVRAMCacheFindFreeEntry(),
                            ROW_SPRITE_BYTES,
                            pixels + 2 * ROW_SPRITE_BYTES);
     for (column = 0; column < SOL_SANCTUM_STATUE_ROW_SPRITE_COUNT; column++)
@@ -1080,8 +1080,8 @@ static void scSolSanctumStatueInitScrollingSprites(void)
         *attributeWords =
             tile | OBJ_PRIORITY(3) | OBJ_PALETTE(FRONT_CLOUD_ROW_PALETTE);
     }
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
-    sySetTickEvent(scSolSanctumStatueUpdateScrollingSprites, EVENT_PASS_TICK);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slSetTickEvent(scSolSanctumStatueUpdateScrollingSprites, EVENT_PASS_TICK);
 }
 
 // Isaac moves the northwest statue of the east hall with Move; if it now stands
@@ -1264,7 +1264,7 @@ static void scSolSanctumStatueCenterStatueMoved(void)
                 fdActorSetSpeedAndAcceleration(ACTOR_CENTER_STATUE, 3, 1);
                 statue->motionFlags = 0;
                 fdActorSetSpritePriority(ACTOR_CENTER_STATUE, 3);
-                sySoundPlay(SE_STONE_GRIND);
+                slSoundPlay(SE_STONE_GRIND);
                 fdActorSetDestination(ACTOR_CENTER_STATUE, 288, 178);
                 fdScriptWait(8);
                 fdActorSetPos(ACTOR_MOVED_CENTER_STATUE, 288, 178);
@@ -1278,7 +1278,7 @@ static void scSolSanctumStatueCenterStatueMoved(void)
                 fdActorSetPos(ACTOR_CENTER_STATUE, 0, 0);
                 fdMapGridSetShake(1, 1, 1);
                 fdScriptWait(10);
-                sySoundPlay(SE_RUMBLE);
+                slSoundPlay(SE_RUMBLE);
                 fdMapGridSetShake(3, 3, 1);
                 fdScriptWait(10);
                 fdMapGridSetShake(5, 5, 1);
@@ -1289,12 +1289,12 @@ static void scSolSanctumStatueCenterStatueMoved(void)
                 fdScriptWait(30);
                 fdMapGridSetShake(2, 2, 1);
                 fdScriptWait(40);
-                sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+                slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
                 fdMapGridSetShake(1, 1, 1);
                 fdScriptWait(10);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
                 fdScriptWait(60);
-                sySoundPlay(SE_THUMP);
+                slSoundPlay(SE_THUMP);
                 if (gmFlagGet(FLAG_SOL_SANCTUM_NORTHWEST_SEAL_OPEN) != 0
                     && gmFlagGet(FLAG_SOL_SANCTUM_NORTHEAST_SEAL_OPEN) != 0
                     && gmFlagGet(FLAG_SOL_SANCTUM_SOUTHWEST_SEAL_OPEN) != 0
@@ -1332,7 +1332,7 @@ static void scSolSanctumStatuePushCenterStatueNorth(void)
         if (FIELD_METATILE(movingActor->z.fixed) == 8)
         {
             fdScriptStart();
-            sySoundPlay(SE_PUSH);
+            slSoundPlay(SE_PUSH);
             fdActorSetSpeed(ACTOR_CENTER_STATUE, 0.2);
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.2);
             fdActorGet(ACTOR_CENTER_STATUE)->steeringFlags &=
@@ -1465,7 +1465,7 @@ static void scSolSanctumStatuePushStatue(Sint32 statueId,
     Sint32 statueZ;
 
     fdScriptStart();
-    sySoundPlay(SE_PUSH);
+    slSoundPlay(SE_PUSH);
     fdActorSetSpeed(statueId, 0.2);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.2);
     fdActorGet(statueId)->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -1614,14 +1614,14 @@ static void scSolSanctumStatueOpenSeal(void)
         fdCameraSetSpeed(2);
         fdCameraMoveTo(576, CAMERA_KEEP, 172, 1);
         fdCameraWaitForMove();
-        sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
+        slSoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
         COPY_METATILES(SealOpening.open);
         for (pulse = 0; pulse != SEAL_PULSES; pulse++)
         {
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
             COPY_METATILES(SealOpening.pulseA);
             fdScriptWait(4);
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
             COPY_METATILES(SealOpening.pulseB);
             fdScriptWait(4);
         }
@@ -1668,7 +1668,7 @@ static void scSolSanctumStatueOpenSeal(void)
             }
             else if (gmFlagGet(FLAG_SOL_SANCTUM_FALLING_LIGHTS_SEEN))
             {
-                syImportScriptSetExitRequest(
+                slImportScriptSetExitRequest(
                     SOL_SANCTUM_STATUE_SOL_SANCTUM_LUNA_SOL_ROOMS_LIGHTS_SHOWN);
                 exitResult = 1;
             }
@@ -1693,7 +1693,7 @@ static void scSolSanctumStatueShineLeftBeam(void)
             fdCameraSetSpeed(2);
             fdCameraMoveTo(286, CAMERA_KEEP, 146, 1);
             fdCameraWaitForMove();
-            sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
+            slSoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
             DRAW_LEFT_BEAM();
             // With the other beam already shining, the two now cross.
             if (fdScriptGetFlag(FLAG_SOL_SANCTUM_RIGHT_BEAM_SHINING) != 0)
@@ -1723,7 +1723,7 @@ static void scSolSanctumStatueShineRightBeam(void)
             fdCameraSetSpeed(2);
             fdCameraMoveTo(286, CAMERA_KEEP, 146, 1);
             fdCameraWaitForMove();
-            sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
+            slSoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
             DRAW_RIGHT_BEAM();
             // With the other beam already shining, the two now cross.
             if (fdScriptGetFlag(FLAG_SOL_SANCTUM_LEFT_BEAM_SHINING) != 0)

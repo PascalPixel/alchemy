@@ -369,13 +369,13 @@ static void scCottageRoomsALeaveThroughDoor(Sint32 exitNumber)
 {
     if (gmFlagGet(FLAG_VALE_STORM) != 0)
         fdWeatherStopLightning();
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(exitNumber);
+    slImportScriptSetExitRequest(exitNumber);
 }
 
 // The rooms' doors: stepping on a door's metatile, whose metatile behavior is
@@ -457,7 +457,7 @@ Sint32 scInit(void)
         fdWeatherStartLightning();
         ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])->loud = 1;
         fdWeatherLastLightning();
-        sySynch(30);
+        slSynch(30);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdWeatherResumeLightning();
@@ -620,7 +620,7 @@ static void scCottageRoomsAGaretComesHome(void)
     // from him.
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpritePriority(ACTOR_MIA, 1);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.4);
     fdActorSetSpeed(ACTOR_GARET, 0.4);
@@ -635,8 +635,8 @@ static void scCottageRoomsAGaretComesHome(void)
     fdActorGet(ACTOR_FIRST_SLEEP_Z + 1)->motionFlags = motionFlags;
     fdActorGet(ACTOR_FIRST_SLEEP_Z + 2)->motionFlags = motionFlags;
     timedUpdate = scCottageRoomsASpawnSleepZ;
-    sySetTickEvent(timedUpdate, EVENT_PASS_TICK);
-    sySynch(1);
+    slSetTickEvent(timedUpdate, EVENT_PASS_TICK);
+    slSynch(1);
     FieldStateWork->transitionFrame = 32;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -807,7 +807,7 @@ static void scCottageRoomsAGaretComesHome(void)
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_GARETS_GRANDFATHER, 2);
     // His grandfather wakes, and the sleep stops drifting.
-    syCloseEvent(timedUpdate);
+    slCloseEvent(timedUpdate);
     fdScriptWait(40);
     fdActorSetAnimationAndWait(ACTOR_GARETS_GRANDFATHER,
                                ANIM_GRANDFATHER_LOOK_ABOUT);

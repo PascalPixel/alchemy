@@ -47,7 +47,7 @@ uses specific words:
 | `pattern` (`pat`)    | One frame or picture inside a sprite sheet                                                                    |
 | `sequence`           | A MIDI song played by MusicPlayer2000 (`m4a`)                                                                 |
 | `transfer`           | Copying prepared RAM buffers to VRAM during VBlank                                                            |
-| `backup` (`bup`)     | Non-volatile flash save memory (`syBup*`)                                                                     |
+| `backup` (`bup`)     | Non-volatile flash save memory (`slBup*`)                                                                     |
 | `dummy`              | An unused or placeholder function or table slot                                                               |
 
 ### BUG, BUGFIX, and UBFIX
@@ -83,7 +83,7 @@ One of the **14** fixed-address stretches of always-loaded Thumb code in the
 One of the four game states `gmMainRoutineRun` runs, one at a time: the field
 engine (one scene), the battle engine (`ENGINE_BATTLE`), the Lucky Dice engine
 (`ENGINE_LUCKY_DICE`), or the Lucky Wheels engine (`ENGINE_LUCKY_WHEELS`). Each
-engine is built on the system library (`sy…`), which is a library rather than an
+engine is built on the system library (`sl…`), which is a library rather than an
 engine because it has no loop of its own. Menus and shops are blocking functions
 inside the field engine, not engines
 ([The system library](engine.md#1-the-engine-loop-and-cold-starts)). A `mode` is
@@ -91,12 +91,12 @@ only ever a setting, such as a colour mode or `DebugMode`.
 
 ### Wait, tick, frame, VBlank, and slowdown
 
-- **Wait:** Calling `sySynch(n)` (`system_frame.c`), which runs `n` game ticks
+- **Wait:** Calling `slSynch(n)` (`system_frame.c`), which runs `n` game ticks
   inline and returns (combining SGL's `slExecuteEvent` and `slSynch`). Only
-  foreground C may call `sySynch()`.
-- **Tick:** One logical game-loop step (`TickCount`) inside `sySynch()`.
+  foreground C may call `slSynch()`.
+- **Tick:** One logical game-loop step (`TickCount`) inside `slSynch()`.
 - **Frame and VBlank:** One ~60 Hz display refresh (`FrameCount`) ending in the
-  vertical blanking interrupt (`syVBlankHandler`), which commits finished ticks,
+  vertical blanking interrupt (`slVBlankHandler`), which commits finished ticks,
   polls input, and runs `MixerEnter`.
 - **Slowdown:** When a tick exceeds one frame, VBlank redisplays the prior frame
   until the tick finishes, stretching tick-timed gameplay smoothly while
@@ -105,8 +105,8 @@ only ever a setting, such as a colour mode or `DebugMode`.
 ### Event
 
 A registered C callback (`EVENT` in `EventBuf`, capacity **20**) called once per
-tick by `sySynch()` (`EVENT_PASS_TICK = 0xC80`) or once per frame by
-`syVBlankHandler` (`EVENT_PASS_VBLANK = 0x480`), sorted descending by `priority`
+tick by `slSynch()` (`EVENT_PASS_TICK = 0xC80`) or once per frame by
+`slVBlankHandler` (`EVENT_PASS_VBLANK = 0x480`), sorted descending by `priority`
 (modelled on SGL's `slSetEvent` family). It is _not_ a cutscene (see
 [Cue, script, and script command](#cue-script-and-script-command)).
 
@@ -126,7 +126,7 @@ slots** (`HeapSlots[64]`) cache subsystem state pointers.
 
 ### Resource directory and overlay
 
-`syResourceDirectoryTable` (`resource_directory.s`) is a flat **1,000-row** ROM
+`slResourceDirectoryTable` (`resource_directory.s`) is a flat **1,000-row** ROM
 pointer table for compressed assets and **96 scene overlays**. Entering a scene
 unpacks one overlay into EWRAM (`0x02008000`) and patches its long branches,
 exposing a fixed 6-stub entry table (`scene/entry.s`) and a build-generated
@@ -136,7 +136,7 @@ import table ([The system library](engine.md#3-compressed-scene-overlays)).
 
 The 64 KB non-volatile save chip on the 8 MB **Game Pak**, divided into sixteen
 4 KB sectors. Each of the three save files uses two 4 KB parts (leaving 10 spare
-sectors) for atomic copy-on-write saving via `syBup*`.
+sectors) for atomic copy-on-write saving via `slBup*`.
 
 ## World, Scenes & Maps
 

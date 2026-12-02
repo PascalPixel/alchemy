@@ -326,7 +326,7 @@ static void scCrossboneIsleSteppingStonesSettleActorOnGround(ACTOR *actor)
         {
             break;
         }
-        sySynch(1);
+        slSynch(1);
         if (actor->y.fixed == actor->groundHeight)
         {
             break;
@@ -352,7 +352,7 @@ static void scCrossboneIsleSteppingStonesStopAtGroundOrHeight(ACTOR *actor,
         {
             break;
         }
-        sySynch(1);
+        slSynch(1);
         if (actor->y.fixed <= actor->groundHeight)
         {
             break;
@@ -549,11 +549,11 @@ static void scCrossboneIsleSteppingStonesReadMapGridMetatile(
         MAP_GRID_METATILE *metatile  = grid->layers[layer].metatiles;
 
         metatile                    += x + (y << MAPGRID_ROW_SHIFT);
-        syDMAXCopy(metatile,
+        slDMAXCopy(metatile,
                    dest,
                    DMA_COPY_WORDS(sizeof(*metatile) / sizeof(Uint32)),
                    REG_DMA3);
-        syDMAWait(DMA3);
+        slDMAWait(DMA3);
     }
 }
 
@@ -670,7 +670,7 @@ static void scCrossboneIsleSteppingStonesSinkPillar(Sint32 index)
     {
         if (elapsedTicks > 31)
             return;
-        sySynch(1);
+        slSynch(1);
         actor->scaleY  -= toFIXED(1) / 10;
         actor->y.fixed -= toFIXED(4) / 5;
         elapsedTicks++;
@@ -700,9 +700,9 @@ UNUSED static void scCrossboneIsleSteppingStonesSpawnUnusedLeaderParticle(void)
         options.palette     = SPRITE_COLOR_RED_TINT;
         options.startScaleX = toFIXED(7) / 10;
         options.startScaleY = toFIXED(7) / 10;
-        x                   = leader->x.fixed + toFIXED(syRandomBelow(17) - 8);
-        z                   = leader->z.fixed + toFIXED(syRandomBelow(17) - 8);
-        velocityY = syMathDivide(toFIXED(syRandomBelow(5)) + toFIXED(3), 10);
+        x                   = leader->x.fixed + toFIXED(slRandomBelow(17) - 8);
+        z                   = leader->z.fixed + toFIXED(slRandomBelow(17) - 8);
+        velocityY = slMathDivide(toFIXED(slRandomBelow(5)) + toFIXED(3), 10);
         fdEffectSpawn(x,
                       leader->y.fixed,
                       z,
@@ -740,7 +740,7 @@ static Bool scCrossboneIsleSteppingStonesTryJumpAcrossPillar(void)
     dest.x = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     dest.y = leader->y.fixed;
     dest.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syVectorAddPolarOffset(toFIXED(16), jumpDirection, (FIXED *)&dest);
+    slVectorAddPolarOffset(toFIXED(16), jumpDirection, (FIXED *)&dest);
 #else
     jumpDirection = FACING_INDEX(leader->facing);
     fdActorStepFrom(&dest, leader, PushedActorDirectionSteps[jumpDirection]);
@@ -752,7 +752,7 @@ static Bool scCrossboneIsleSteppingStonesTryJumpAcrossPillar(void)
         dest.x = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         dest.y = leader->y.fixed;
         dest.z = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-        syVectorAddPolarOffset(toFIXED(32), jumpDirection, (FIXED *)&dest);
+        slVectorAddPolarOffset(toFIXED(32), jumpDirection, (FIXED *)&dest);
 #else
         // Two steps on.
         step   = PushedActorDirectionSteps[jumpDirection];
@@ -766,8 +766,8 @@ static Bool scCrossboneIsleSteppingStonesTryJumpAcrossPillar(void)
         {
             fdScriptStart();
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-            sySynch(6);
-            sySoundPlay(SE_JUMP);
+            slSynch(6);
+            slSoundPlay(SE_JUMP);
             fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
             leader->speedLimit    = toFIXED(3);
             leader->acceleration  = toFIXED(2);
@@ -801,9 +801,9 @@ static void scCrossboneIsleSteppingStonesUpdateDampedParticle(ACTOR *actor)
     velocityX           = effect->velocity.x;
     velocityY           = effect->velocity.y;
     velocityZ           = effect->velocity.z;
-    effect->velocity.x  = velocityX - syMathDivide(velocityX, PARTICLE_DRAG);
-    effect->velocity.y  = velocityY - syMathDivide(velocityY, PARTICLE_DRAG_Y);
-    effect->velocity.z  = velocityZ - syMathDivide(velocityZ, PARTICLE_DRAG);
+    effect->velocity.x  = velocityX - slMathDivide(velocityX, PARTICLE_DRAG);
+    effect->velocity.y  = velocityY - slMathDivide(velocityY, PARTICLE_DRAG_Y);
+    effect->velocity.z  = velocityZ - slMathDivide(velocityZ, PARTICLE_DRAG);
     effect->scaleX     += effect->scaleRateX;
     effect->scaleY     += effect->scaleRateY;
     effect->sprite->rotation += effect->spin;
@@ -946,7 +946,7 @@ static void        scCrossboneIsleSteppingStonesJitterBackgroundScroll(void)
 
     if (line == DISPLAY_TOTAL_LINES - 1 || line <= WATER_DISSOLVE_LINES - 2)
     {
-        if (syRandomBelow(100) < OtherWaterChance)
+        if (slRandomBelow(100) < OtherWaterChance)
         {
             src = ((Uint32 *)OtherWaterScroll);
         }
@@ -1032,18 +1032,18 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
                                    WATER_PANEL_ROW);
     }
     OtherWaterChance = 0;
-    sySetTickEvent(scCrossboneIsleSteppingStonesPrepareWaterScroll,
+    slSetTickEvent(scCrossboneIsleSteppingStonesPrepareWaterScroll,
                    EVENT_PASS_TICK);
-    sySynch(1);
-    syIntFunction(
+    slSynch(1);
+    slIntFunction(
         IRQ_HBLANK, 0, scCrossboneIsleSteppingStonesJitterBackgroundScroll);
-    sySoundPlay(SE_WATER_LEVEL);
+    slSoundPlay(SE_WATER_LEVEL);
     for (OtherWaterChance = 0; OtherWaterChance <= 100; OtherWaterChance++)
     {
-        sySynch(1);
+        slSynch(1);
     }
     // The map takes the new level for good.
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     if (gmFlagGet(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED) == 0)
     {
         fdMapGridCopyMetatilesTo(
@@ -1066,12 +1066,12 @@ static void scCrossboneIsleSteppingStonesAnimateWaterLevel(void)
                                  32,
                                  32);
     }
-    sySynch(1);
-    syIntFunction(IRQ_HBLANK, 0, 0);
-    sySynch(1);
-    syCloseEvent(scCrossboneIsleSteppingStonesPrepareWaterScroll);
+    slSynch(1);
+    slIntFunction(IRQ_HBLANK, 0, 0);
+    slSynch(1);
+    slCloseEvent(scCrossboneIsleSteppingStonesPrepareWaterScroll);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(30);
+    slSynch(30);
 }
 
 // Isaac searches the switch beside the floodgate in the fifth floor's side
@@ -1090,11 +1090,11 @@ static void scCrossboneIsleSteppingStonesFlipWaterSwitch(void)
     waterRaised = fdScriptGetFlag(FLAG_CROSSBONE_ISLE_FLOODGATE_WATER_RAISED);
     if (waterRaised == 0)
     {
-        sySoundPlay(SE_CRUNCH);
+        slSoundPlay(SE_CRUNCH);
         fdMapGridAnimateMetatiles(
             CrossboneIsleSteppingStonesSwitchCloseSteps, 84, 24);
         fdScriptWait(30);
-        sySoundPlay(SE_LOG_FALL);
+        slSoundPlay(SE_LOG_FALL);
         fdActorSetSpritePriority(ACTOR_WATER, 1);
         fdActorGet(ACTOR_WATER)->motionFlags = waterRaised;
         fdActorGet(ACTOR_WATER)->y.fixed     = -toFIXED(32);
@@ -1117,11 +1117,11 @@ static void scCrossboneIsleSteppingStonesFlipWaterSwitch(void)
     }
     else
     {
-        sySoundPlay(SE_CRUNCH);
+        slSoundPlay(SE_CRUNCH);
         fdMapGridAnimateMetatiles(
             CrossboneIsleSteppingStonesSwitchOpenSteps, 84, 24);
         fdScriptWait(30);
-        sySoundPlay(SE_WATER_DRAIN);
+        slSoundPlay(SE_WATER_DRAIN);
         fdActorGet(ACTOR_WATER)->motionFlags = 0;
         fdActorGet(ACTOR_WATER)->y.fixed     = -toFIXED(32);
         fdActorSetPos(ACTOR_WATER, 272, 436);
@@ -1298,39 +1298,39 @@ static void scCrossboneIsleSteppingStonesSortPillarActors(void)
             {
                 continue;
             }
-            syDMAXCopy(secondActor,
+            slDMAXCopy(secondActor,
                        &savedActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(DMA3);
-            syDMAXCopy(firstActor,
+            slDMAWait(DMA3);
+            slDMAXCopy(firstActor,
                        secondActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(DMA3);
-            syDMAXCopy(&savedActor,
+            slDMAWait(DMA3);
+            slDMAXCopy(&savedActor,
                        firstActor,
                        DMA_COPY_WORDS(sizeof(savedActor) / sizeof(Uint32)),
                        REG_DMA3);
-            syDMAWait(DMA3);
-            syDMAXCopy(
+            slDMAWait(DMA3);
+            slDMAXCopy(
                 &PillarSlots[j],
                 &savedPlacement,
                 DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                 REG_DMA3);
-            syDMAWait(DMA3);
-            syDMAXCopy(
+            slDMAWait(DMA3);
+            slDMAXCopy(
                 &PillarSlots[i],
                 &PillarSlots[j],
                 DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                 REG_DMA3);
-            syDMAWait(DMA3);
-            syDMAXCopy(
+            slDMAWait(DMA3);
+            slDMAXCopy(
                 &savedPlacement,
                 &PillarSlots[i],
                 DMA_COPY_WORDS(sizeof(PILLAR_PLACEMENT) / sizeof(Uint32)),
                 REG_DMA3);
-            syDMAWait(DMA3);
+            slDMAWait(DMA3);
             if (gmFlagGet(PillarSlots[i].flags)
                 && !gmFlagGet(PillarSlots[j].flags))
             {
@@ -1374,11 +1374,11 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
         {
             continue;
         }
-        syDMAXCopy(&actor->x,
+        slDMAXCopy(&actor->x,
                    &ProbePosition,
                    DMA_COPY_WORDS(sizeof(ProbePosition) / sizeof(Uint32)),
                    REG_DMA3);
-        syDMAWait(DMA3);
+        slDMAWait(DMA3);
         if (scFieldActorCheckMovementCollision(actor, &ProbePosition) == -1)
         {
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -1395,7 +1395,7 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
                     2, actor->x.fixed, actor->z.fixed)
                 == METATILE_BEHAVIOR_STACKED_PILLARS_DROP)
             {
-                sySoundPlay(SE_STONE_GRIND);
+                slSoundPlay(SE_STONE_GRIND);
                 actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
                 scCrossboneIsleSteppingStonesLowerActorToLedge(id, TRUE);
                 actor->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
@@ -1405,7 +1405,7 @@ static void scCrossboneIsleSteppingStonesMovePillar(void)
                      == METATILE_BEHAVIOR_STACKED_PILLARS_SINK)
             {
                 scCrossboneIsleSteppingStonesStopAtGroundOrHeight(actor, 0);
-                sySoundPlay(SE_STONE_GRIND);
+                slSoundPlay(SE_STONE_GRIND);
                 actor->y.fixed        = 0;
                 actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
                 scCrossboneIsleSteppingStonesSinkPillar(id);
@@ -1659,7 +1659,7 @@ static void scCrossboneIsleSteppingStonesSpawnDragonFire(void)
     if ((TickCount & 2) != 0)
         return;
     if ((TickCount & 7) == 0)
-        sySoundPlay(SE_WHOOSH);
+        slSoundPlay(SE_WHOOSH);
 
     options.palette       = SPRITE_COLOR_RED_TINT;
     options.startScaleX   = toFIXED(1) / 2;
@@ -1668,13 +1668,13 @@ static void scCrossboneIsleSteppingStonesSpawnDragonFire(void)
     options.targetScaleY  = toFIXED(8) / 5;
     // A random angle, of which options.rotation keeps the top four bits: a
     // random sixteenth of a turn.
-    angle                 = syRandomNext() & 0x0ffff000;
+    angle                 = slRandomNext() & 0x0ffff000;
     options.rotation      = angle;
     options.update        = scCrossboneIsleSteppingStonesUpdateDampedParticle;
 
-    velocityX             = -(toFIXED(syRandomBelow(5)) + toFIXED(6));
+    velocityX             = -(toFIXED(slRandomBelow(5)) + toFIXED(6));
     velocityX            /= 2;
-    velocityY             = -(toFIXED(syRandomBelow(5)) + toFIXED(5));
+    velocityY             = -(toFIXED(slRandomBelow(5)) + toFIXED(5));
 
     fdEffectSpawn(toFIXED(324),
                   toFIXED(48),
@@ -1707,10 +1707,10 @@ scCrossboneIsleSteppingStonesSpawnMeltParticle(ACTOR *actor)
     options.startScaleX = toFIXED(7) / 10;
     options.startScaleY = toFIXED(7) / 10;
 
-    x                   = actor->x.fixed + toFIXED(syRandomBelow(17) - 8);
-    y                   = actor->y.fixed + toFIXED(syRandomBelow(17));
-    z                   = actor->z.fixed + toFIXED(syRandomBelow(17) - 8);
-    velocityY = syMathDivide(toFIXED(syRandomBelow(5)) + toFIXED(3), 10);
+    x                   = actor->x.fixed + toFIXED(slRandomBelow(17) - 8);
+    y                   = actor->y.fixed + toFIXED(slRandomBelow(17));
+    z                   = actor->z.fixed + toFIXED(slRandomBelow(17) - 8);
+    velocityY = slMathDivide(toFIXED(slRandomBelow(5)) + toFIXED(3), 10);
 
     fdEffectSpawn(x,
                   y,
@@ -1750,7 +1750,7 @@ static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
                                  2);
         fdScriptWait(20);
         // The third puddle freezes while the frozen second puddle melts.
-        sySetTickEvent(scCrossboneIsleSteppingStonesSpawnDragonFire,
+        slSetTickEvent(scCrossboneIsleSteppingStonesSpawnDragonFire,
                        EVENT_PASS_TICK);
         fdScriptWait(40);
         if (fdScriptGetFlag(
@@ -1780,7 +1780,7 @@ static void scCrossboneIsleSteppingStonesFreezeThirdPuddle(void)
         {
             fdScriptWait(60);
         }
-        syCloseEvent(scCrossboneIsleSteppingStonesSpawnDragonFire);
+        slCloseEvent(scCrossboneIsleSteppingStonesSpawnDragonFire);
         fdScriptWait(20);
         fdMapGridCopyMetatilesTo(DRAGON_JAWS_SHUT_COLUMN,
                                  DRAGON_HEAD_ROW,
@@ -1835,7 +1835,7 @@ static void scCrossboneIsleSteppingStonesMoveSinkingBoulder(void)
         if (alreadyLowered == 0)
         {
             fdScriptWait(10);
-            sySoundPlay(SE_DOOR_CLOSE);
+            slSoundPlay(SE_DOOR_CLOSE);
             boulder->motionFlags  = alreadyLowered;
             boulder->groundHeight = -toFIXED(2);
             boulder->y.fixed      = -toFIXED(2);
@@ -2060,7 +2060,7 @@ Sint32 scInit(void)
         }
         scCrossboneIsleSteppingStonesMovePillar();
         fdScriptWait(1);
-        sySetTickEvent(scCrossboneIsleSteppingStonesUpdateLeaderPriority,
+        slSetTickEvent(scCrossboneIsleSteppingStonesUpdateLeaderPriority,
                        EVENT_PASS_TICK);
         if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
         {

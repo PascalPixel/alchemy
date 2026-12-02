@@ -115,9 +115,9 @@ void mnSanctumShowKeeperMessage(Sint32 msgId)
                                 | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTypedStub() == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(1);
+    slSynch(1);
 }
 
 // As mnSanctumShowKeeperMessage, hiding the hand cursor while the line shows.
@@ -136,8 +136,8 @@ void mnSanctumShowKeeperMessageHidingCursor(Sint32 msgId)
                             MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_FIXED_X
                                 | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
     shop->cursor.anchor->motion = savedCursorMode;
 }
 
@@ -297,11 +297,11 @@ Sint32 mnSanctumRunPartyService(void)
 
         if ((PerPush & KEY_A) != 0)
         {
-            sySynch(1);
+            slSynch(1);
             donation = mnSanctumServicePrice(unitId, serviceKind);
             if (mnSanctumNeedsService(unitId, serviceKind) == 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 continue;
             }
             mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
@@ -319,7 +319,7 @@ Sint32 mnSanctumRunPartyService(void)
             }
             if (donation > MainRoutineStateWork.holdings.coins)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 // "I'm sorry, but you must be able to pay the donation."
                 mnSanctumShowKeeperMessageHidingCursor(msgBase + 1);
                 chooseAgain = TRUE;
@@ -345,29 +345,29 @@ Sint32 mnSanctumRunPartyService(void)
         }
         if ((PerPush & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             break;
         }
         if ((PerRepeat & KEY_LEFT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             redraw = TRUE;
             memberIndex--;
         }
         if ((PerRepeat & KEY_RIGHT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             redraw = TRUE;
             memberIndex++;
         }
-        sySynch(1);
+        slSynch(1);
         continue;
     }
 
     mnReleasePartyFiguresStub();
     mnWindowCloseStub(priceWindow, 2);
     mnWindowCloseStub(listWindow, 2);
-    sySynch(1);
+    slSynch(1);
     return 0;
 }
 
@@ -482,11 +482,11 @@ void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *effect)
     {
         pos.x = effect->originX;
         pos.z = effect->originZ;
-        syVectorAddPolarOffset(toFIXED(40), syRandom(), (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(40), slRandom(), (FIXED *)&pos);
         fdParticleSetPosStub(effect, pos.x, pos.z);
         pos.x = effect->originX;
         pos.z = effect->originZ;
-        syVectorAddPolarOffset(toFIXED(4), syRandom(), (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(4), slRandom(), (FIXED *)&pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         // 16.16 pixels: at most 2 a tick, gaining 0.4 a tick
@@ -522,7 +522,7 @@ void mnSanctumUpdateBurst(void)
     if (burstMember != -1)
         fdSpriteSetAnimationColorModesStub(
             shop->partyMemberIcons[burstMember],
-            syRandom16Below(SANCTUM_BURST_COLOR_MODES));
+            slRandom16Below(SANCTUM_BURST_COLOR_MODES));
 }
 
 // Plays the service's burst on a party member's icon: its tune, the field
@@ -540,11 +540,11 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
     savedCursorMode             = shop->cursor.anchor->motion;
     shop->burstMember           = -1;
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HIDDEN;
-    sySoundPlayStub(SanctumServiceTunes[shop->action]);
+    slSoundPlayStub(SanctumServiceTunes[shop->action]);
     mnShopSaveAndTintFieldPalette(PALETTE_TINT_CUSTOM | RGB(8, 8, 8));
     fdSpriteSetAnimationSpeedStub(shop->partyMemberIcons[member], 0);
-    sySynch(20);
-    sySetEvent(mnSanctumUpdateBurst, EVENT_PASS_TICK);
+    slSynch(20);
+    slSetEvent(mnSanctumUpdateBurst, EVENT_PASS_TICK);
 
     // The burst's centre, in 16.16 pixels: 12 above the party member's icon
     pos.x = toFIXED(shop->partyMemberX[member]);
@@ -558,10 +558,10 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
         fdParticleSetCallbackStub(effect, mnSanctumUpdateBurstSparkle);
         fdParticleSetAnimationStub(effect, PARTICLE_ANIMATION_FLICKER);
         fdSpriteSetAnimationColorModesStub(
-            effect->sprite, syRandom16Below(SANCTUM_BURST_COLOR_MODES));
+            effect->sprite, slRandom16Below(SANCTUM_BURST_COLOR_MODES));
         effect->scaleY = toFIXED(7) / 10;
         effect->scaleX = toFIXED(7) / 10;
-        sySynch(3);
+        slSynch(3);
         // The icon starts to flicker with the sixth sparkle.
         if (effectIndex == 5)
         {
@@ -578,11 +578,11 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
             shop->effects[effectIndex].state = SANCTUM_SPARKLE_LAST_FLIGHT;
     }
 
-    sySynch(20);
-    sySoundPlayStub(SE_RECOVERY);
+    slSynch(20);
+    slSoundPlayStub(SE_RECOVERY);
     shop->burstMember = -1;
     fdSpriteSetAnimationColorModesStub(shop->partyMemberIcons[member], 0);
-    sySynch(20);
+    slSynch(20);
 
     // Free the sparkles still flying.
     for (effectIndex = 0; effectIndex < SANCTUM_PARTICLE_COUNT; effectIndex++)
@@ -592,10 +592,10 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
             fdParticleFreeStub(effect);
     }
 
-    syCloseEvent(mnSanctumUpdateBurst);
+    slCloseEvent(mnSanctumUpdateBurst);
     fdSpriteSetAnimationSpeedStub(shop->partyMemberIcons[member],
                                   ANIM_STEP_NORMAL);
     mnShopRestoreFieldPalette();
-    sySynch(30);
+    slSynch(30);
     shop->cursor.anchor->motion = savedCursorMode;
 }

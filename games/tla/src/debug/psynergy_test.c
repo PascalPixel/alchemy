@@ -23,7 +23,7 @@
 
 // A Mad Plant leaps at the leader (fdMadPlantLeapAtLeader, through the room's
 // own import).
-void syImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
+void slImportDebugMadPlantLeap(Sint32 sprite, Sint32 x, Sint32 z);
 
 // The room's flags: the four Scoop spots dug, the Wicked Mace picked up, and
 // whether Blaze has sent Kraden to his second spot.
@@ -183,8 +183,8 @@ void dbPsynergyTestShowMessageAndWait(Sint32 msg)
     mnMessageOpenWindow(
         msg, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTyped() == 0)
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
 }
 
 // Browses `count` messages from `msg`: A or Down for the next, Up for the one
@@ -218,7 +218,7 @@ void dbPsynergyTestBrowseMessageRange(Sint32 msg, Sint32 count)
                 break;
             }
             if (PerWork.data == 0)
-                sySynch(1);
+                slSynch(1);
             else
                 break;
         }
@@ -552,7 +552,7 @@ void dbPsynergyTestArriveInRing(void)
 // Giant Bats.
 void dbPsynergyTestFightMadPlant(void)
 {
-    syImportDebugMadPlantLeap(SPRITE_MAD_PLANT, 40, 168);
+    slImportDebugMadPlantLeap(SPRITE_MAD_PLANT, 40, 168);
     MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
     fdRequestBattleFromEncounterTable(
         ENCOUNTER_ZONE_WORLD_MAP_BEACH_AND_GRASSLAND, 0);
@@ -624,7 +624,7 @@ void dbPsynergyTestShowRings(Sint32 actor)
     dbPsynergyTestStartRings(fdActorGet(actor), &PsynergyTestTargetRings);
     dbPsynergyTestStartRings(fdActorGet(MainRoutineStateWork.leaderActorId),
                              &PsynergyTestLeaderRings);
-    sySynch(100);
+    slSynch(100);
     dbPsynergyTestStopRings(fdActorGet(actor));
     dbPsynergyTestStopRings(fdActorGet(MainRoutineStateWork.leaderActorId));
 }
@@ -732,7 +732,7 @@ void dbPsynergyTestGrowActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
     {
         while (actor->scaleX < toFIXED(1))
         {
-            sySynch(1);
+            slSynch(1);
             scale          = actor->scaleX;
             scale         += toFIXED(0.02);
             actor->scaleX  = scale;
@@ -756,7 +756,7 @@ void dbPsynergyTestDropActor(Sint32 stage, Sint32 id, Sint32 x, Sint32 z)
         actor->y.fixed     = toFIXED(32);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->gravity     = toFIXED(0.09);
-        sySynch(50);
+        slSynch(50);
     }
 }
 
@@ -793,7 +793,7 @@ void dbPsynergyTestRaiseStatue(
             actor->scaleY    = toFIXED(2) / 5;
             while (actor->scaleX < toFIXED(1))
             {
-                sySynch(1);
+                slSynch(1);
                 scale          = actor->scaleX + toFIXED(0.02);
                 actor->facing += FACING_STEP;
                 actor->scaleX  = scale;
@@ -842,7 +842,7 @@ void dbPsynergyTestUpdateRings(ACTOR *actor)
         if (state->heights[0] >= RING_CLIMB && state->heights[1] >= RING_CLIMB)
         {
             fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
-            syVRAMCacheFreeEntry(state->vramEntry);
+            slVRAMCacheFreeEntry(state->vramEntry);
             actor->update = NULL;
             return;
         }
@@ -851,7 +851,7 @@ void dbPsynergyTestUpdateRings(ACTOR *actor)
     for (i = 0; i < 2; i++)
     {
         // Its size: half a turn of sine over the climb.
-        sine = sySin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
+        sine = slSin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
         if (state->heights[i] >= 0)
         {
             if (state->heights[i] < RING_CLIMB)
@@ -1280,7 +1280,7 @@ void dbPsynergyTestStartRings(ACTOR *actor, SPARKLE_STATE *state)
     Sint32      column;
     Sint32      offset;
 
-    state->vramEntry = syVRAMCacheFindFreeEntry();
+    state->vramEntry = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(state->vramEntry, 8 * TILE_SIZE_4BPP, LightRingTiles);
     state->nextPair   = 0;
     state->heights[0] = RING_NOT_STARTED;

@@ -158,7 +158,7 @@ void scAttekaInletGeodeJoins(void)
     fdDjinnJoinParty(ACTOR_GEODE,
                      DJINNI_GEODE / DJINN_PER_ELEMENT,
                      DJINNI_INDEX(DJINNI_GEODE));
-    syGameFlagClear(FLAG_GEODE_UNCOVERED);
+    slGameFlagClear(FLAG_GEODE_UNCOVERED);
 }
 
 const SCENE_ENTRANCE *scGetEntrances(void)
@@ -182,15 +182,15 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
     if (scene == SCENE_ATTEKA_INLET)
     {
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
             return AttekaInletHarborActorPlacementsOnceSetOut;
-        if (syGameFlagGet(FLAG_REUNION_AT_CONTIGO))
+        if (slGameFlagGet(FLAG_REUNION_AT_CONTIGO))
             return AttekaInletHarborActorPlacementsOnceWinged;
         return AttekaInletHarborActorPlacements;
     }
     if (scene == SCENE_ATTEKA_INLET_GEODE)
     {
-        if (syGameFlagGet(FLAG_REUNION_AT_CONTIGO))
+        if (slGameFlagGet(FLAG_REUNION_AT_CONTIGO))
             return AttekaInletHeightsActorPlacementsOnceWinged;
         return AttekaInletHeightsActorPlacements;
     }
@@ -238,10 +238,10 @@ void scAttekaInletAskKradenToSetSail(void)
         MainRoutineStateWork.ownerOverride = 1;
         if (fdScriptGetFlag(FLAG_REUNION_AT_CONTIGO))
         {
-            syGameFlagSet(FLAG_SHIP_FLIES);
-            syGameFlagSet(FLAG_SET_OUT_WITH_WINGS);
+            slGameFlagSet(FLAG_SHIP_FLIES);
+            slGameFlagSet(FLAG_SET_OUT_WITH_WINGS);
         }
-        syImportScriptSetExitRequest(ATTEKA_INLET_WORLD_MAP_WEST);
+        slImportScriptSetExitRequest(ATTEKA_INLET_WORLD_MAP_WEST);
     }
     else
     {
@@ -257,7 +257,7 @@ void scAttekaInletAskKradenToSetSail(void)
                                       actor->z.part[0].integer);
         fdActorWaitForMoveById(ACTOR_KRADEN);
         fdActorSetPos(ACTOR_KRADEN, 0, 0);
-        syGameFlagSet(FLAG_TOLD_KRADEN_NOT_YET);
+        slGameFlagSet(FLAG_TOLD_KRADEN_NOT_YET);
         fdScriptEnd();
     }
 }
@@ -271,8 +271,8 @@ void scAttekaInletAskKradenToSetSail(void)
 // path for good.
 void scAttekaInletShipwrightsStopTheParty(void)
 {
-    if (syGameFlagGet(FLAG_REUNION_AT_CONTIGO)
-        && !syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+    if (slGameFlagGet(FLAG_REUNION_AT_CONTIGO)
+        && !slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -281,7 +281,7 @@ void scAttekaInletShipwrightsStopTheParty(void)
                                toFIXED(60),
                                toFIXED(362),
                                FACING_NORTH_NORTHEAST);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpeed(ACTOR_SHIPWRIGHT, 2);
         fdActorJump(ACTOR_SHIPWRIGHT, 6, 0);
         fdActorMoveToAndWait(ACTOR_SHIPWRIGHT, 64, 336);
@@ -291,7 +291,7 @@ void scAttekaInletShipwrightsStopTheParty(void)
                                toFIXED(94),
                                toFIXED(272),
                                FACING_SOUTH_SOUTHWEST);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpeed(ACTOR_SECOND_SHIPWRIGHT, 2);
         fdActorJump(ACTOR_SECOND_SHIPWRIGHT, 6, 0);
         fdActorMoveToAndWait(ACTOR_SECOND_SHIPWRIGHT, 90, 288);
@@ -326,7 +326,7 @@ void scAttekaInletShipwrightsStopTheParty(void)
         fdMapCopyMetatileAttributeRect(1, 16, 1, 1, 4, 19);
         fdMapCopyMetatileAttributeRect(1, 16, 1, 1, 4, 20);
         fdMapCopyMetatileAttributeRect(1, 16, 1, 1, 4, 21);
-        syGameFlagSet(FLAG_SHIPWRIGHTS_STOPPED_PARTY);
+        slGameFlagSet(FLAG_SHIPWRIGHTS_STOPPED_PARTY);
         fdScriptEnd();
     }
 }
@@ -337,7 +337,7 @@ void scAttekaInletShipwrightsStopTheParty(void)
 // its new wings; she tells them to raise it with Hover and set sail.
 void scAttekaInletHammaShowsTheWings(void)
 {
-    if (syGameFlagGet(FLAG_REUNION_AT_CONTIGO))
+    if (slGameFlagGet(FLAG_REUNION_AT_CONTIGO))
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -415,7 +415,7 @@ void scAttekaInletHammaShowsTheWings(void)
         // "All of Contigo is watching... Show them your power, and make
         // your..."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-        syGameFlagSet(FLAG_HAMMA_SHOWED_THE_WINGS);
+        slGameFlagSet(FLAG_HAMMA_SHOWED_THE_WINGS);
         fdScriptEnd();
     }
 }
@@ -432,7 +432,7 @@ void scAttekaInletKradenAsksToSetSail(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
@@ -452,10 +452,10 @@ void scAttekaInletKradenAsksToSetSail(void)
         MainRoutineStateWork.ownerOverride = 1;
         if (fdScriptGetFlag(FLAG_REUNION_AT_CONTIGO))
         {
-            syGameFlagSet(FLAG_SHIP_FLIES);
-            syGameFlagSet(FLAG_SET_OUT_WITH_WINGS);
+            slGameFlagSet(FLAG_SHIP_FLIES);
+            slGameFlagSet(FLAG_SET_OUT_WITH_WINGS);
         }
-        syImportScriptSetExitRequest(ATTEKA_INLET_WORLD_MAP_WEST);
+        slImportScriptSetExitRequest(ATTEKA_INLET_WORLD_MAP_WEST);
     }
     else
     {
@@ -482,9 +482,9 @@ void scAttekaInletKradenAsksToSetSail(void)
 // locked up, brings Master Hammet's messenger running after the party, once.
 void scAttekaInletCheckForHammetsMessenger(void)
 {
-    if (syGameFlagGet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP)
-        && syGameFlagGet(FLAG_HAMMA_SHOWED_THE_WINGS)
-        && !syGameFlagGet(FLAG_HAMMETS_GIFT_DELIVERED))
+    if (slGameFlagGet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP)
+        && slGameFlagGet(FLAG_HAMMA_SHOWED_THE_WINGS)
+        && !slGameFlagGet(FLAG_HAMMETS_GIFT_DELIVERED))
         scAttekaInletHammetsMessengerArrives();
 }
 
@@ -498,7 +498,7 @@ void scAttekaInletCycloneUncoversGeode(void)
     Sint32 moved;
 
     scFieldTileCopiesCopyTouchedMetatiles(9, 23, 1, 1, 7, 23, 0);
-    if (!syGameFlagGet(FLAG_DJINNI(DJINNI_GEODE)))
+    if (!slGameFlagGet(FLAG_DJINNI(DJINNI_GEODE)))
     {
         actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
         fdScriptStart();
@@ -512,9 +512,9 @@ void scAttekaInletCycloneUncoversGeode(void)
             moved = 1;
         }
         fdActorSetPos(ACTOR_GEODE, 120, 376);
-        sySynch(1);
+        slSynch(1);
         fdActorJump(ACTOR_GEODE, 4, 10);
-        syGameFlagSet(FLAG_GEODE_UNCOVERED);
+        slGameFlagSet(FLAG_GEODE_UNCOVERED);
         if (moved)
             fdActorFaceDirectionAndRefreshById(
                 MainRoutineStateWork.leaderActorId, FACING_EAST);
@@ -601,7 +601,7 @@ void scAttekaInletHammetsMessengerArrives(void)
     angle = FACING_NORTH_NORTHEAST;
     fdActorSetHorizontalPosAndAngleWithTerrain(
         ACTOR_HAMMETS_MESSENGER, toFIXED(504), toFIXED(460), angle);
-    sySynch(1);
+    slSynch(1);
     fdScriptSetMessageId((Sint32)MsgAttekaInletHeyWait);
     // "Hey, wait!"
     fdScriptShowMessageAndWait(ACTOR_HAMMETS_MESSENGER, 0);
@@ -634,7 +634,7 @@ void scAttekaInletHammetsMessengerArrives(void)
         ACTOR_FACES_MOTION;
     fdActorRunRepeatedMotion(ACTOR_HAMMETS_MESSENGER, 2);
     fdActorSetPos(ACTOR_HAMMETS_GIFT_CHEST, 520, 380);
-    sySynch(1);
+    slSynch(1);
     fdActorGetById(ACTOR_HAMMETS_MESSENGER)->steeringFlags &=
         ~ACTOR_FACES_MOTION;
     fdActorWalkToAndWait(ACTOR_HAMMETS_MESSENGER, 520, 388);
@@ -661,7 +661,7 @@ void scAttekaInletHammetsMessengerArrives(void)
     fdActorShowEmoteById(ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_SMILE, 0);
     // "It is a gift of thanks from Master Hammet. Take it, please."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-    syGameFlagSet(FLAG_HAMMETS_GIFT_DELIVERED);
+    slGameFlagSet(FLAG_HAMMETS_GIFT_DELIVERED);
     fdScriptEnd();
 }
 
@@ -731,7 +731,7 @@ void scAttekaInletOpenDoorAndEnter(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridCopyMetatilesTo(51, 38, 70, 22, 1, 2);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
@@ -739,7 +739,7 @@ void scAttekaInletOpenDoorAndEnter(void)
     fdScriptWait(8);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 Sint32 scInit(void)
@@ -757,7 +757,7 @@ Sint32 scPrepareMap(void)
 {
     Sint16 scene = MainRoutineStateWork.next;
 
-    if (scene == SCENE_ATTEKA_INLET && syGameFlagGet(FLAG_REUNION_AT_CONTIGO))
+    if (scene == SCENE_ATTEKA_INLET && slGameFlagGet(FLAG_REUNION_AT_CONTIGO))
     {
         fdMapGridCopyMetatileTilesIndicesRect(54, 47, 4, 15, 10, 4);
         fdMapGridCopyMetatileTilesIndicesRect(54, 38, 73, 7, 10, 4);
@@ -778,8 +778,8 @@ void scAttekaInletSetUpTheHarbor(void)
         (MAP_STATE_GROUND_EFFECTS *)RamHeapSlots->mapGrid;
     MAIN_ROUTINE_STATE *party;
 
-    syGameFlagSet(FLAG_SHIP_AT_ATTEKA_INLET);
-    if (!syGameFlagGet(FLAG_HAMMETS_GIFT_DELIVERED))
+    slGameFlagSet(FLAG_SHIP_AT_ATTEKA_INLET);
+    if (!slGameFlagGet(FLAG_HAMMETS_GIFT_DELIVERED))
         fdActorSetPos(ACTOR_HAMMETS_GIFT_CHEST, 0, 0);
     map->wading = MAP_WADING_UPPER_LEVEL;
     party       = &MainRoutineStateWork;
@@ -790,7 +790,7 @@ void scAttekaInletSetUpTheHarbor(void)
     scFieldSetTickEvent(scAttekaInletShareLeadersPriority, EVENT_PASS_TICK);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANNON), 0);
     fdActorGetById(ACTOR_CANNON)->motionFlags = 0;
-    if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+    if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
     {
         fdActorSetPos(ACTOR_MAN_AWAITING_THE_LEGEND, 0, 0);
         fdActorSetPos(ACTOR_MAN_ON_HAMMAS_REQUEST, 0, 0);
@@ -800,7 +800,7 @@ void scAttekaInletSetUpTheHarbor(void)
     }
     else
     {
-        if (syGameFlagGet(FLAG_HAMMA_SHOWED_THE_WINGS))
+        if (slGameFlagGet(FLAG_HAMMA_SHOWED_THE_WINGS))
             fdActorSetPosAndFacing(ACTOR_HAMMA,
                                    toFIXED(504),
                                    toFIXED(360),
@@ -823,14 +823,14 @@ void scAttekaInletSetUpTheHarbor(void)
 void scAttekaInletSetUpTheHeights(void)
 {
     if (MainRoutineStateWork.entrance == ATTEKA_INLET_GEODE_CONTIGO_SHOPS)
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
-    if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
+    if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
     {
         fdActorSetPos(ACTOR_SHIPWRIGHT, 0, 0);
         fdActorSetPos(ACTOR_SECOND_SHIPWRIGHT, 0, 0);
         fdActorSetPos(ACTOR_MAN_WHO_SENT_EVERYONE_BACK, 0, 0);
     }
-    else if (syGameFlagGet(FLAG_SHIPWRIGHTS_STOPPED_PARTY))
+    else if (slGameFlagGet(FLAG_SHIPWRIGHTS_STOPPED_PARTY))
     {
         fdActorSetPosAndFacing(
             ACTOR_SHIPWRIGHT, toFIXED(70), toFIXED(308), FACING_EAST);
@@ -840,11 +840,11 @@ void scAttekaInletSetUpTheHeights(void)
         fdMapCopyMetatileAttributeRect(1, 16, 1, 1, 4, 19);
         fdMapCopyMetatileAttributeRect(1, 16, 1, 1, 4, 20);
         fdMapCopyMetatileAttributeRect(1, 16, 1, 1, 4, 21);
-        sySynch(1);
+        slSynch(1);
     }
-    if (syGameFlagGet(FLAG_GEODE_UNCOVERED))
+    if (slGameFlagGet(FLAG_GEODE_UNCOVERED))
         fdActorSetPos(ACTOR_GEODE, 120, 376);
-    sySetEvent(scAttekaInletShareLeadersPriorityWithBoulder, EVENT_PASS_TICK);
+    slSetEvent(scAttekaInletShareLeadersPriorityWithBoulder, EVENT_PASS_TICK);
 }
 
 SCENE_ENTRANCE SceneEntrances[] = {

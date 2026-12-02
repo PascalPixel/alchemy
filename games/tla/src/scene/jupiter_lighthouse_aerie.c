@@ -167,7 +167,7 @@ struct BEAM_SPARK;
 struct FIELD_EFFECT;
 
 // Draws an effect sprite (fdEffectSpriteDraw, through the overlay's import).
-void                  syImportEffectSpriteDraw(EFFECT_SPR *sprite);
+void                  slImportEffectSpriteDraw(EFFECT_SPR *sprite);
 
 const SCENE_ENTRANCE *scGetEntrances(void)
 {
@@ -210,7 +210,7 @@ void scJupiterLighthouseRaiseAngels(Sint32 mode)
             lid->y.fixed     += toFIXED(3) / 100;
             lid->x.fixed     -= toFIXED(1) / 25;
             sprite->rotation += TRIG_TURN / 32 / ANGEL_RISE_TICKS;
-            sySynch(1);
+            slSynch(1);
         }
     }
     else
@@ -222,7 +222,7 @@ void scJupiterLighthouseRaiseAngels(Sint32 mode)
             lid->y.fixed     += toFIXED(3) / 100;
             lid->x.fixed     += toFIXED(1) / 25;
             sprite->rotation -= TRIG_TURN / 32 / ANGEL_RISE_TICKS;
-            sySynch(1);
+            slSynch(1);
         }
     }
     if (mode != RISE_LEFT_ANGEL_AND_LID && mode != RISE_RIGHT_ANGEL_AND_LID)
@@ -236,7 +236,7 @@ void scJupiterLighthouseRaiseAngels(Sint32 mode)
         fdActorGet(ACTOR_LEFT_ANGEL)->y.fixed  += toFIXED(1) / 10;
         fdActorGet(ACTOR_RIGHT_ANGEL)->y.fixed += toFIXED(1) / 10;
         lid->y.fixed                           += toFIXED(1) / 10;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     scFieldScriptWait(40);
@@ -338,13 +338,13 @@ void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         {
             fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_LEFT_ANGEL_SHOT);
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            sySynch(2);
+            slSynch(2);
             i = 0;
             if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
             {
                 do
                 {
-                    sySynch(1);
+                    slSynch(1);
                     i++;
                     if (i > PATH_BLOCK_LANDING_TICKS - 1)
                         break;
@@ -375,13 +375,13 @@ void scJupiterLighthousePlacePathBlock(Sint32 unused, Sint32 id)
         {
             fdScriptSetFlag(FLAG_JUPITER_LIGHTHOUSE_RIGHT_ANGEL_SHOT);
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            sySynch(2);
+            slSynch(2);
             i = 0;
             if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
             {
                 do
                 {
-                    sySynch(1);
+                    slSynch(1);
                     i++;
                     if (i > PATH_BLOCK_LANDING_TICKS - 1)
                         break;
@@ -429,8 +429,8 @@ Sint32 scInit(void)
         fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
             ACTOR_PRIORITY_IGNORES_RISES;
     scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_BY_FLAG);
-    syImportHangingVinePlace(ACTOR_WEST_CHAIN, 1);
-    syImportHangingVinePlace(ACTOR_EAST_CHAIN, 1);
+    slImportHangingVinePlace(ACTOR_WEST_CHAIN, 1);
+    slImportHangingVinePlace(ACTOR_EAST_CHAIN, 1);
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
     fdActorGet(ACTOR_FLOATING_PLATFORM_A)->priorityFlags |=
@@ -680,7 +680,7 @@ void scJupiterLighthouseUpdateBeam(void)
             break;
         case BEAM_CARRY:
             if (t == 0)
-                sySoundPlay(SE_PSYNERGY_SPARKLE);
+                slSoundPlay(SE_PSYNERGY_SPARKLE);
             state->carried[0] = ((state->from[0] >> 2)
                                  + ((state->to[0] >> 2) - (state->from[0] >> 2))
                                        * t / BEAM_CARRY_TICKS)
@@ -709,7 +709,7 @@ void scJupiterLighthouseUpdateBeam(void)
         case BEAM_SHRINK:
             if (state->frame == 0)
             {
-                sySoundPlay(SE_SHIMMER);
+                slSoundPlay(SE_SHIMMER);
                 scJupiterLighthouseStartBeamFlicker(state->angel);
             }
             large         = &state->large;
@@ -741,7 +741,7 @@ void scJupiterLighthouseUpdateBeam(void)
     fdCameraWorldToScreen(pos);
     large->x = pos[0];
     large->y = pos[2];
-    syImportEffectSpriteDraw(large);
+    slImportEffectSpriteDraw(large);
     for (i = 0, spark = state->sparks, sprite = state->sprites; i <= 7;
          i++, sprite++, spark++)
     {
@@ -761,14 +761,14 @@ void scJupiterLighthouseUpdateBeam(void)
             }
             if (state->still == 0)
             {
-                spark->pos[1] += sySin(syRandom()) << 3;
+                spark->pos[1] += slSin(slRandom()) << 3;
                 spark->drift   = toFIXED(3) / 10;
             }
             else
             {
-                spark->pos[1] += sySin(syRandom()) << 1;
-                spark->pos[0] += syCos(syRandom()) * 10;
-                spark->drift   = (syRandom() - 32768) << 1;
+                spark->pos[1] += slSin(slRandom()) << 1;
+                spark->pos[0] += slCos(slRandom()) * 10;
+                spark->drift   = (slRandom() - 32768) << 1;
             }
         }
         if (spark->age < BEAM_SPARK_TICKS)
@@ -790,7 +790,7 @@ void scJupiterLighthouseUpdateBeam(void)
 // VRAM and holds the script until the beam's event has finished.
 void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
 {
-    BEAM_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BEAM_STATE));
+    BEAM_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(BEAM_STATE));
     ACTOR      *carrier = FieldStateWork->camera;
     EFFECT_SPR *sprite;
     BEAM_SPARK *spark;
@@ -803,9 +803,9 @@ void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
 
     state->archer = fdActorGet(archerId);
     state->angel  = fdActorGet(angelId);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE),
                          state);
-    smallEntry       = syVRAMCacheFindFreeEntry();
+    smallEntry       = slVRAMCacheFindFreeEntry();
     smallTile        = mnVRAMLoad(smallEntry, SPARKLE_BYTES, state);
     state->smallTile = smallTile;
     spark            = state->sparks;
@@ -820,9 +820,9 @@ void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
         sprite->depth         = OAM_DEPTH_WINDOW;
         spark->age            = age;
     }
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GOLDEN_TRIDENT),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_GOLDEN_TRIDENT),
                          state);
-    largeEntry       = syVRAMCacheFindFreeEntry();
+    largeEntry       = slVRAMCacheFindFreeEntry();
     largeTile        = mnVRAMLoad(largeEntry, TRIDENT_BYTES, state);
     state->largeTile = largeTile;
     sprite           = &state->large;
@@ -867,13 +867,13 @@ void scJupiterLighthouseStartBeam(Sint32 archerId, Sint32 angelId, Sint32 side)
     state->frame = 0;
     state->loop  = 1;
     state->still = 0;
-    sySetTickEvent(scJupiterLighthouseUpdateBeam, EVENT_PASS_TICK);
+    slSetTickEvent(scJupiterLighthouseUpdateBeam, EVENT_PASS_TICK);
     while (state->step != BEAM_DONE)
-        sySynch(1);
+        slSynch(1);
     scFieldCloseEvent(scJupiterLighthouseUpdateBeam);
-    syVRAMCacheFreeEntry(largeEntry);
-    syVRAMCacheFreeEntry(smallEntry);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(largeEntry);
+    slVRAMCacheFreeEntry(smallEntry);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 #include "shared/light_sprites_draw.c"
@@ -897,7 +897,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -925,8 +925,8 @@ UNUSED void scCrackedTilePlaceLanding(Sint32 dx, Sint32 dz, Sint32 transition)
     {
         ACTOR *camera;
 
-        syGameFlagSetByte(state->flagByte, 0);
-        syGameFlagSetByte(state->flagByte + 8, 0);
+        slGameFlagSetByte(state->flagByte, 0);
+        slGameFlagSetByte(state->flagByte + 8, 0);
         actor->x.fixed  = FIELD_METATILE_CENTER(x + dx);
         actor->z.fixed  = FIELD_METATILE_CENTER(z + dz);
         camera          = field->camera;

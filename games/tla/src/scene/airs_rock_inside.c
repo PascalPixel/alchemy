@@ -436,11 +436,11 @@ void               scAirsRockInsideScatterMote(ACTOR *actor)
 {
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
-    if (syRandom() & 0xff)
+    if (slRandom() & 0xff)
     {
-        actor->x.fixed = toFIXED(syRandom() & 0xff) + toFIXED(176);
-        actor->y.fixed = leader->y.fixed + toFIXED(syRandom() & 31);
-        actor->z.fixed = leader->z.fixed + toFIXED(syRandom() & 127);
+        actor->x.fixed = toFIXED(slRandom() & 0xff) + toFIXED(176);
+        actor->y.fixed = leader->y.fixed + toFIXED(slRandom() & 31);
+        actor->z.fixed = leader->z.fixed + toFIXED(slRandom() & 127);
     }
     actor->moteTicksLeft = actor->moteLifetime;
     if (actor->moteLifetime == PARTICLE_SLOW_LIFETIME)
@@ -475,7 +475,7 @@ void scAirsRockInsideDriftMote(ACTOR *actor)
     if (actor->moteTicksLeft == 0)
         scAirsRockInsideScatterMote(actor);
     actor->moteTicksLeft--;
-    actor->x.fixed += syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed)
+    actor->x.fixed += slCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed)
                              + FIXEDtoINT_TWICE(actor->y.fixed))
                             << 8)
                     / 2;
@@ -519,7 +519,7 @@ void scAirsRockInsideSetStakeMetatiles(ACTOR *actor)
     Sint32 metatile = scMapMetatileGetAttributes(MAPGRID_LAYER_OVERHEAD, x, z);
     Sint32 height   = METATILE_HEIGHT_STEPS(
         fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
-    Sint32 set   = syGameFlagGet(actor->flag);
+    Sint32 set   = slGameFlagGet(actor->flag);
     Uint8 *flags = &actor->priorityFlags;
     Sint32 px    = FIELD_METATILE_ORIGIN(x);
     Sint32 pz    = FIELD_METATILE_ORIGIN(z);
@@ -584,13 +584,13 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
         secondSprite         = second->sprite;
         second->motionFlags  = 0;
         second->y.fixed     -= toFIXED(28);
-        sySynch(1);
+        slSynch(1);
         entry                = &VramCacheEntries[secondSprite->slot];
         second->watchedActor = (void *)(entry->offset + OBJ_VRAM0);
         entry                = &VramCacheEntries[firstSprite->slot];
         first->watchedActor  = (void *)(entry->offset + OBJ_VRAM0);
         DMA_FILL32(step, second->watchedActor, entry->size);
-        syDMAXCopy(first->watchedActor,
+        slDMAXCopy(first->watchedActor,
                    second->watchedActor,
                    DMA_COPY_WORDS(STAKE_TOP_ROWS * STAKE_ROW_BYTES / 4),
                    REG_DMA3);
@@ -602,7 +602,7 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
     else if (step <= 5)
     {
         second->y.fixed += toFIXED(26) / 5;
-        syDMAXCopy(first->watchedActor,
+        slDMAXCopy(first->watchedActor,
                    second->watchedActor,
                    DMA_COPY_WORDS(STAKE_DRAWN_TILES * TILE_SIZE_8BPP / 4),
                    REG_DMA3);
@@ -617,8 +617,8 @@ void scAirsRockInsidePoundStake(Sint32 mode, Sint32 step)
     {
         first->scaleY   = toFIXED(1);
         second->y.fixed = second->groundHeight;
-        syGameFlagSet(first->flag);
-        syGameFlagClear(second->flag);
+        slGameFlagSet(first->flag);
+        slGameFlagClear(second->flag);
         fdActorSelectAnimation(first, ((FIELD_SPR *)first->sprite)->lastNo + 1);
         fdActorSelectAnimation(second,
                                ((FIELD_SPR *)second->sprite)->lastNo - 1);
@@ -647,7 +647,7 @@ void scAirsRockInsidePlaceStakes(Uint16 *list)
         flag  = ((Sint16 *)entry)[2];
         fdActorSetSpriteFlags(actor, 0);
         {
-            Sint32 choice  = syGameFlagGet((Uint16)flag);
+            Sint32 choice  = slGameFlagGet((Uint16)flag);
 
             base           = (Uint16)pose;
             base          += base << 1;
@@ -677,8 +677,8 @@ void scAirsRockInsideRideWhirlwind(void)
     fdScriptEndLastingPsynergy(0);
     leader->motionFlags = ACTOR_FLOATS;
     fdActorSetSpriteFlags(leader, 0);
-    syGameFlagSet(FLAG_RIDING_WHIRLWIND);
-    sySoundPlay(SE_KIRIN);
+    slGameFlagSet(FLAG_RIDING_WHIRLWIND);
+    slSoundPlay(SE_KIRIN);
     rise = 0;
     while (ride->sceneByte != 0)
     {
@@ -689,9 +689,9 @@ void scAirsRockInsideRideWhirlwind(void)
             rise += toFIXED(1) / 10;
         leader->facing         = (Uint8)TickCount * FACING_STEP;
         leader->priorityFlags ^= ACTOR_PRIORITY_UNDERFOOT << (TickCount & 1);
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     // The hall's whirlwind at x 312 lifts him into the entrance room.
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL
         && FIELD_HALF_METATILE(leader->x.fixed) == 39)
@@ -746,7 +746,7 @@ void scAirsRockInsideRideWhirlwind(void)
                            FIELD_METATILE(ride->z.fixed - ride->y.fixed + dz)))
                            != METATILE_BEHAVIOR_WALL)
                     goto found;
-                sySynch(1);
+                slSynch(1);
             }
             dx             = 0;
             dz             = -toFIXED(16);
@@ -777,8 +777,8 @@ void scAirsRockInsideRideWhirlwind(void)
             leader->y.fixed      = height;
             leader->groundHeight = height;
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-            sySynch(6);
-            sySoundPlay(SE_JUMP);
+            slSynch(6);
+            slSoundPlay(SE_JUMP);
             fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
             leader->speedLimit    = toFIXED(2);
             leader->acceleration  = toFIXED(1) / 2;
@@ -825,8 +825,8 @@ void scAirsRockInsideRideWhirlwind(void)
         ACTOR_PRIORITY_AUTOMATIC;
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
-    syGameFlagClear(FLAG_RIDING_WHIRLWIND);
-    sySynch(10);
+    slGameFlagClear(FLAG_RIDING_WHIRLWIND);
+    slSynch(10);
     fdScriptEnd();
 }
 
@@ -915,13 +915,13 @@ void scAirsRockInsideMoveWhirlwind(ACTOR *shot)
     }
     if (shot->facing == FACING_NORTH)
     {
-        shot->x.fixed += syMulFX(syCos(shot->facing), speed);
-        shot->y.fixed -= syMulFX(sySin(shot->facing), speed);
+        shot->x.fixed += slMulFX(slCos(shot->facing), speed);
+        shot->y.fixed -= slMulFX(slSin(shot->facing), speed);
     }
     else
     {
-        shot->x.fixed += syMulFX(syCos(shot->facing), speed);
-        shot->z.fixed += syMulFX(sySin(shot->facing), speed);
+        shot->x.fixed += slMulFX(slCos(shot->facing), speed);
+        shot->z.fixed += slMulFX(slSin(shot->facing), speed);
     }
 }
 
@@ -941,7 +941,7 @@ void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
         return;
     if (actor->timer == WHIRLWIND_BREATH_TICKS)
     {
-        if (!syGameFlagGet(FLAG_RIDING_WHIRLWIND))
+        if (!slGameFlagGet(FLAG_RIDING_WHIRLWIND))
             fdActorPlaySoundInView(actor, SE_FLAME_FLARE);
         if (actor->facing == FACING_NORTH)
         {
@@ -951,11 +951,11 @@ void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
         else
         {
             pos.x =
-                actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
+                actor->x.fixed + slMathMulFX(toFIXED(8), slCos(actor->facing));
             pos.z =
-                actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
+                actor->z.fixed + slMathMulFX(toFIXED(8), slSin(actor->facing));
         }
-        shot = (ACTOR *)syImportActorCreate(
+        shot = (ACTOR *)slImportActorCreate(
             SPRITE_WHIRLWIND, pos.x, actor->y.fixed, pos.z);
         fdActorSelectAnimation(shot, 2);
         fdActorSetSpriteFlags(shot, 0);
@@ -986,7 +986,7 @@ void scAirsRockInsideStatueBreathesWhirlwind(ACTOR *actor)
 // set the leader down on the ledge of layer `landingLayer`.
 void scAirsRockInsideWakeStatue(ACTOR *actor, Sint16 timer, Uint8 landingLayer)
 {
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         actor->steeringFlags = 0;
         actor->timer         = timer;
@@ -1060,13 +1060,13 @@ void          scAirsRockInsideMovePooledWhirlwind(ACTOR *shot)
     }
     if (shot->facing == FACING_NORTH)
     {
-        shot->x.fixed += syMulFX(syCos(shot->facing), speed);
-        shot->y.fixed -= syMulFX(sySin(shot->facing), speed);
+        shot->x.fixed += slMulFX(slCos(shot->facing), speed);
+        shot->y.fixed -= slMulFX(slSin(shot->facing), speed);
     }
     else
     {
-        shot->x.fixed += syMulFX(syCos(shot->facing), speed);
-        shot->z.fixed += syMulFX(sySin(shot->facing), speed);
+        shot->x.fixed += slMulFX(slCos(shot->facing), speed);
+        shot->z.fixed += slMulFX(slSin(shot->facing), speed);
     }
 }
 
@@ -1090,7 +1090,7 @@ void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
     if (actor->timer == WHIRLWIND_BREATH_TICKS)
     {
         shot = 0;
-        if (!syGameFlagGet(FLAG_RIDING_WHIRLWIND))
+        if (!slGameFlagGet(FLAG_RIDING_WHIRLWIND))
             fdActorPlaySoundInView(actor, SE_FLAME_FLARE);
         if (actor->facing == FACING_NORTH)
         {
@@ -1100,9 +1100,9 @@ void scAirsRockInsideStatueBreathesPooledWhirlwind(ACTOR *actor)
         else
         {
             pos.x =
-                actor->x.fixed + syMathMulFX(toFIXED(8), syCos(actor->facing));
+                actor->x.fixed + slMathMulFX(toFIXED(8), slCos(actor->facing));
             pos.z =
-                actor->z.fixed + syMathMulFX(toFIXED(8), sySin(actor->facing));
+                actor->z.fixed + slMathMulFX(toFIXED(8), slSin(actor->facing));
         }
         for (i = 0; i != 3; i++)
         {
@@ -1143,7 +1143,7 @@ void scAirsRockInsideWakeMovableStatue(ACTOR *actor,
                                        Sint16 timer,
                                        Uint8  landingLayer)
 {
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         actor->steeringFlags = 0;
         actor->timer         = timer;
@@ -1231,7 +1231,7 @@ void scAirsRockInsideUpdateVentPuff(ACTOR *actor)
 // A puff of steam blown from a vent.
 void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
 {
-    ACTOR *actor = syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
+    ACTOR *actor = slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z);
 
     fdActorSelectAnimation(actor, 1);
     fdActorSetSpriteFlags(actor, 0);
@@ -1242,7 +1242,7 @@ void scAirsRockInsidePuffVent(Sint32 x, Sint32 y, Sint32 z)
     actor->steeringFlags = 0;
     actor->scaleX        = toFIXED(1) / 2;
     actor->speedLimit    = toFIXED(4);
-    actor->acceleration  = ((syRandom() & 0x7fff) << 1) - (toFIXED(1) / 2 - 1);
+    actor->acceleration  = ((slRandom() & 0x7fff) << 1) - (toFIXED(1) / 2 - 1);
     actor->sceneWord     = toFIXED(7) / 32;
     actor->update        = (Sint32)scAirsRockInsideUpdateVentPuff;
 }
@@ -1270,7 +1270,7 @@ void scAirsRockInsidePuffVents(void)
         FIXED x;
 
         if ((frame & 1)
-            && !syGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
+            && !slGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
             x = toFIXED(376);
         else
             x = toFIXED(280);
@@ -1290,7 +1290,7 @@ void scAirsRockInsidePuffVents(void)
                     <= 44)
                 puffSouthwestVent:
                     scAirsRockInsidePuffVent(toFIXED(168), 0, toFIXED(603));
-                else if (!syGameFlagGet(FLAG_MIDDLE_WEST_VENT_STILL))
+                else if (!slGameFlagGet(FLAG_MIDDLE_WEST_VENT_STILL))
                     scAirsRockInsidePuffVent(toFIXED(504), 0, toFIXED(456));
                 else
                     goto puffMiddleEastVent;
@@ -1314,12 +1314,12 @@ void scAirsRockInsidePuffVents(void)
                     > 49)
                 puffMiddleEastVent:
                     scAirsRockInsidePuffVent(toFIXED(552), 0, toFIXED(456));
-                else if (syGameFlagGet(FLAG_SOUTHEAST_VENT_STILL))
+                else if (slGameFlagGet(FLAG_SOUTHEAST_VENT_STILL))
                     goto puffSouthwestVent;
                 else
                     scAirsRockInsidePuffVent(toFIXED(264), 0, toFIXED(600));
             }
-            else if (syGameFlagGet(FLAG_NORTHEAST_VENT_STILL))
+            else if (slGameFlagGet(FLAG_NORTHEAST_VENT_STILL))
             {
                 goto puffNorthwestVent;
             }
@@ -1370,7 +1370,7 @@ void scAirsRockInsideSpiralGust(ACTOR *actor);
 
 // One shake of the walls, with the grinding of a gate.
 #define SHAKE()                                                                \
-    (sySoundPlay(SE_GATE_MOVE),                                                \
+    (slSoundPlay(SE_GATE_MOVE),                                                \
      fdMapGridSetShake(5, 5, 1),                                               \
      fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9))
 
@@ -1393,8 +1393,8 @@ void scAirsRockInsideBlowGust(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_RUSH);
-    gust = syImportActorCreate(
+    slSoundPlay(SE_RUSH);
+    gust = slImportActorCreate(
         SPRITE_WHIRLWIND, leader->x.fixed, leader->y.fixed, leader->z.fixed);
     fdActorSelectAnimation(gust, 2);
     fdActorSetSpriteFlags(gust, 0);
@@ -1419,7 +1419,7 @@ void scAirsRockInsideBlowGust(void)
     {
         if ((TickCount & 3) == 0)
         {
-            spark                 = syImportActorCreate(SPRITE_PARTICLE,
+            spark                 = slImportActorCreate(SPRITE_PARTICLE,
                                         TARGET(effect)->x.fixed,
                                         TARGET(effect)->y.fixed,
                                         TARGET(effect)->z.fixed);
@@ -1430,7 +1430,7 @@ void scAirsRockInsideBlowGust(void)
             spark->bounce     = spark->x.fixed;
             spark->gravity    = toFIXED(4) / 5;
             spark->sceneWord  = spark->z.fixed;
-            spark->speedLimit = syRandom() & 0xffff;
+            spark->speedLimit = slRandom() & 0xffff;
             fdActorSelectAnimation(spark, 7);
             fdActorStartScript(spark, FieldEffectMediumScript);
             fdActorSetSpriteFlags(spark, 0);
@@ -1450,7 +1450,7 @@ void scAirsRockInsideBlowGust(void)
         scFieldScriptWait(1);
     }
     fdActorSetSpriteColor(TARGET(effect), SPRITE_COLOR_NORMAL);
-    sySoundPlay(SE_WHOOSH);
+    slSoundPlay(SE_WHOOSH);
     metatile.x = FIELD_METATILE(TARGET(effect)->x.fixed);
     metatile.z = FIELD_METATILE(TARGET(effect)->z.fixed);
     if (FIELD_METATILE(leader->x.fixed) < metatile.x)
@@ -1536,9 +1536,9 @@ void scAirsRockInsideBlowGust(void)
             glints.priority = 1;
             glints.type     = SPRITE_GLINT;
             glints.palette  = 2;
-            velocity.x = syCos((TickCount & 0x1ff) * (TRIG_TURN / 16)) << 1;
-            velocity.y = gust->y.fixed + toFIXED(syRandom() & 31);
-            velocity.z = sySin((TickCount & 0x1ff) * (TRIG_TURN / 16));
+            velocity.x = slCos((TickCount & 0x1ff) * (TRIG_TURN / 16)) << 1;
+            velocity.y = gust->y.fixed + toFIXED(slRandom() & 31);
+            velocity.z = slSin((TickCount & 0x1ff) * (TRIG_TURN / 16));
             scFieldEffectSpawn(gust->x.fixed,
                                velocity.y,
                                gust->z.fixed,
@@ -1569,13 +1569,13 @@ void scAirsRockInsideBlowGust(void)
         {
             actor->groundHeight = -toFIXED(32);
             fdMapGridCopyMetatileAttributes(19, 16, 1, 1, 19, 18);
-            syGameFlagSet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED);
+            slGameFlagSet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED);
         }
         else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_FACE_VENTS)
         {
             fdMapGridCopyMetatileAttributes(19, 38, 1, 1, 20, 38);
             scActorWaitUntilLanded(actor);
-            sySynch(1);
+            slSynch(1);
             scActorWaitUntilLanded(actor);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
@@ -1585,20 +1585,20 @@ void scAirsRockInsideBlowGust(void)
         else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
         {
             scActorWaitUntilLanded(actor);
-            sySynch(1);
+            slSynch(1);
             scActorWaitUntilLanded(actor);
             fdActorSetSpriteFlags(actor, 0);
             actor->motionFlags  = 0;
             actor->groundHeight = 0;
             actor->y.fixed      = 0;
             fdMapGridSetMetatileHeight(toFIXED(120), toFIXED(408), 0, 4);
-            if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
+            if (slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
                 scAirsRockInsideWakeStatue(actor, 60, 0);
         }
     }
     if (hit == METATILE_BEHAVIOR_WALL)
     {
-        sySoundPlay(SE_WHOOSH);
+        slSoundPlay(SE_WHOOSH);
     }
     else
     {
@@ -1618,17 +1618,17 @@ void scAirsRockInsideBlowGust(void)
                 goto shrink;
             if (i == 0)
             {
-                sySoundPlay(SE_GUST);
+                slSoundPlay(SE_GUST);
                 i = 1;
             }
             if ((TickCount & 1) == 0)
             {
                 dust.priority    = 1;
                 dust.startScaleX = dust.startScaleY =
-                    (syRandom() & 0xffff) + toFIXED(1);
-                velocity.x = syCos((TickCount & 0x1ff) * (TRIG_TURN / 16)) << 1;
+                    (slRandom() & 0xffff) + toFIXED(1);
+                velocity.x = slCos((TickCount & 0x1ff) * (TRIG_TURN / 16)) << 1;
                 velocity.y = toFIXED(1);
-                velocity.z = sySin((TickCount & 0x1ff) * (TRIG_TURN / 16));
+                velocity.z = slSin((TickCount & 0x1ff) * (TRIG_TURN / 16));
                 scFieldEffectSpawn(gust->x.fixed,
                                    gust->y.fixed,
                                    gust->z.fixed,
@@ -1643,7 +1643,7 @@ void scAirsRockInsideBlowGust(void)
                 if (MainRoutineStateWork.next
                     == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
                 {
-                    syGameFlagSet(FLAG_TIGHTROPES_GUST_PATH_CLEARED);
+                    slGameFlagSet(FLAG_TIGHTROPES_GUST_PATH_CLEARED);
                     metatile.x = FIELD_METATILE(gust->x.fixed) + 64;
                     metatile.z = FIELD_METATILE(gust->z.fixed);
                     fdMapGridCopyMetatileTilesIndicesRect(
@@ -1660,7 +1660,7 @@ void scAirsRockInsideBlowGust(void)
                         FIELD_METATILE(gust->z.fixed - gust->y.fixed) + 64;
                     if (hit == GUST_STOP_PAIRED_STAKES_NORTH_BARRIER)
                     {
-                        syGameFlagSet(
+                        slGameFlagSet(
                             FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY);
                         fdMapGridCopyMetatileTilesIndicesRect(
                             39, 82, metatile.x, metatile.z, 1, 1);
@@ -1669,7 +1669,7 @@ void scAirsRockInsideBlowGust(void)
                     }
                     else
                     {
-                        syGameFlagSet(
+                        slGameFlagSet(
                             FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY);
                         fdMapGridCopyMetatilesTo(
                             39, 82, metatile.x, metatile.z, 1, 1);
@@ -1680,7 +1680,7 @@ void scAirsRockInsideBlowGust(void)
                 else if (MainRoutineStateWork.next
                          == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
                 {
-                    syGameFlagSet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY);
+                    slGameFlagSet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY);
                     metatile.x = FIELD_METATILE(gust->x.fixed);
                     fdMapGridCopyMetatilesTo(15, 80, metatile.x, 77, 1, 3);
                     fdMapGridCopyMetatileAttributes(15, 80, 1, 1, 15, 79);
@@ -1690,7 +1690,7 @@ void scAirsRockInsideBlowGust(void)
             }
             scFieldScriptWait(1);
         }
-        sySoundPlay(SE_STOP_EXIT_SE);
+        slSoundPlay(SE_STOP_EXIT_SE);
     }
 shrink:
     gust->acceleration = 0;
@@ -1718,7 +1718,7 @@ shrink:
             fdMapGridCopyMetatileAttributes(46, 20, 5, 5, 29, 21);
             fdMapGridCopyMetatileAttributes(32, 89, 1, 1, 31, 89);
             fdMapGridCopyMetatileAttributes(50, 86, 1, 1, 33, 87);
-            syGameFlagSet(FLAG_TIGHTROPES_BRIDGE_TURNED);
+            slGameFlagSet(FLAG_TIGHTROPES_BRIDGE_TURNED);
         }
         else if (hit == GUST_STOP_BRIDGE_EAST_WEST)
         {
@@ -1730,7 +1730,7 @@ shrink:
             fdMapGridCopyMetatileAttributes(52, 20, 5, 5, 29, 21);
             fdMapGridCopyMetatileAttributes(33, 88, 1, 1, 33, 87);
             fdMapGridCopyMetatileAttributes(48, 88, 1, 1, 31, 89);
-            syGameFlagClear(FLAG_TIGHTROPES_BRIDGE_TURNED);
+            slGameFlagClear(FLAG_TIGHTROPES_BRIDGE_TURNED);
         }
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TURNING_BRIDGE)
@@ -1755,8 +1755,8 @@ shrink:
                 for (i = 0; i != 8; i++)
                 {
                     dust.priority = 1;
-                    scFieldEffectSpawn(velocity.x + toFIXED(syRandom() & 15),
-                                       velocity.y + toFIXED(syRandom() & 31),
+                    scFieldEffectSpawn(velocity.x + toFIXED(slRandom() & 15),
+                                       velocity.y + toFIXED(slRandom() & 31),
                                        velocity.z,
                                        0,
                                        0,
@@ -1764,7 +1764,7 @@ shrink:
                                        EFFECT_USE_PRIORITY,
                                        &dust);
                 }
-                sySynch(30);
+                slSynch(30);
                 SHAKE();
                 fdMapGridCopyMetatilesTo(64, 64, 32, 79, 5, 7);
                 fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->priorityFlags |=
@@ -1778,7 +1778,7 @@ shrink:
                 fdMapGridCopyMetatileAttributes(49, 15, 5, 5, 32, 15);
                 fdMapGridCopyMetatileAttributes(33, 82, 1, 1, 34, 82);
                 fdMapGridCopyMetatileAttributes(52, 81, 1, 1, 36, 81);
-                syGameFlagClear(FLAG_TURNING_BRIDGE_TURNED);
+                slGameFlagClear(FLAG_TURNING_BRIDGE_TURNED);
             }
         }
         else if (hit == GUST_STOP_BRIDGE_EAST_WEST)
@@ -1798,28 +1798,28 @@ shrink:
                 for (i = 0; i != 8; i++)
                 {
                     dust.priority = 1;
-                    scFieldEffectSpawn(velocity.x + toFIXED(syRandom() & 15),
+                    scFieldEffectSpawn(velocity.x + toFIXED(slRandom() & 15),
                                        velocity.y,
-                                       velocity.z - toFIXED(syRandom() & 31),
+                                       velocity.z - toFIXED(slRandom() & 31),
                                        0,
                                        0,
                                        -(toFIXED(1) / 2),
                                        EFFECT_USE_PRIORITY,
                                        &dust);
                 }
-                sySynch(20);
+                slSynch(20);
             }
             else
             {
                 fdMapGridCopyMetatilesTo(79, 64, 32, 79, 5, 7);
-                sySoundPlay(SE_GATE_MOVE);
+                slSoundPlay(SE_GATE_MOVE);
                 scFieldScriptWait(30);
                 SHAKE();
                 fdMapGridCopyMetatilesTo(64, 64, 32, 79, 5, 7);
                 fdMapGridCopyMetatileAttributes(49, 21, 5, 5, 32, 15);
                 fdMapGridCopyMetatileAttributes(35, 81, 1, 1, 36, 81);
                 fdMapGridCopyMetatileAttributes(50, 82, 1, 1, 34, 82);
-                syGameFlagSet(FLAG_TURNING_BRIDGE_TURNED);
+                slGameFlagSet(FLAG_TURNING_BRIDGE_TURNED);
             }
         }
     }
@@ -1919,7 +1919,7 @@ void scAirsRockInsideStartRestoringMetatiles(void)
     Sint32 value                  = -1;
 
     AirsRockInsideStampedMetatile = value;
-    sySetEvent(scAirsRockInsideRestoreMetatileBehindLeader, EVENT_PASS_TICK);
+    slSetEvent(scAirsRockInsideRestoreMetatileBehindLeader, EVENT_PASS_TICK);
 }
 
 // As Felix steps onto one of the yellow stepping stones marked with a diamond,
@@ -2071,9 +2071,9 @@ void scAirsRockInsideBurstDust(Sint32 x, Sint32 z)
     options.targetScaleY = toFIXED(1) / 2;
     for (i = 0; i != 8; i++)
     {
-        spawn.x = x + toFIXED(syRandom() & 63) - toFIXED(32);
-        spawn.y = (syRandom() & 15) << 12;
-        spawn.z = z + toFIXED(syRandom() & 7) - toFIXED(16);
+        spawn.x = x + toFIXED(slRandom() & 63) - toFIXED(32);
+        spawn.y = (slRandom() & 15) << 12;
+        spawn.z = z + toFIXED(slRandom() & 7) - toFIXED(16);
         scFieldEffectSpawn(spawn.x,
                            0,
                            spawn.z,
@@ -2107,7 +2107,7 @@ void scAirsRockInsideScatterSparks(Sint32 x, Sint32 z)
     options.startScaleY = toFIXED(3);
     for (i = 0; i != SCATTERED_SPARKS; i++)
     {
-        pos.x = x + toFIXED(syRandom() & 31) - toFIXED(16);
+        pos.x = x + toFIXED(slRandom() & 31) - toFIXED(16);
         pos.y = toFIXED(4);
         pos.z = z;
         scFieldEffectSpawn(pos.x,
@@ -2131,10 +2131,10 @@ void scAirsRockInsideSpiralGust(ACTOR *actor)
 
     actor->x.fixed =
         actor->bounce
-        + syMulFX(syCos((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
+        + slMulFX(slCos((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
     actor->z.fixed =
         actor->sceneWord
-        + syMulFX(sySin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius)
+        + slMulFX(slSin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius)
               / 3;
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
@@ -2153,10 +2153,10 @@ void scAirsRockInsideSpiralSpark(ACTOR *actor)
     radius = toFIXED(12) + (y >> 2);
     actor->x.fixed =
         actor->bounce
-        + syMulFX(syCos((phase & 0xff) * (TRIG_TURN / 32)), radius) * 2;
+        + slMulFX(slCos((phase & 0xff) * (TRIG_TURN / 32)), radius) * 2;
     actor->z.fixed =
         actor->sceneWord
-        + syMulFX(sySin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
+        + slMulFX(slSin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
     fdActorSetSpriteColor(actor,
@@ -2179,7 +2179,7 @@ void scAirsRockInsideFlickerTarget(ACTOR *actor)
 // spent.
 void scAirsRockInsideWakeHallStatue(void)
 {
-    Uint16 *buffer = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
+    Uint16 *buffer = slHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
     Uint16 *metatile;
     ACTOR  *spark;
     Uint32  i;
@@ -2188,18 +2188,18 @@ void scAirsRockInsideWakeHallStatue(void)
     fdScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
                          buffer);
-    syDMAXCopy(buffer,
+    slDMAXCopy(buffer,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(LIGHTNING_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
-    syHeapRelease(buffer);
+    slHeapRelease(buffer);
     DMA_FILL16(
         0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
-    buffer = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
+    buffer = slHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
                             * sizeof(Uint16));
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LIGHTNING_MAP),
                          buffer);
     metatile = buffer;
     // The map's tile numbers less 512.
@@ -2211,15 +2211,15 @@ void scAirsRockInsideWakeHallStatue(void)
     metatile = buffer;
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
-        syDMAXCopy(metatile,
+        slDMAXCopy(metatile,
                    (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK)
                             + i * MAP_ROW_BYTES),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
         metatile += LIGHTNING_MAP_COLUMNS;
     }
-    syHeapRelease(buffer);
-    sySoundPlay(SE_GLITTER);
+    slHeapRelease(buffer);
+    slSoundPlay(SE_GLITTER);
     fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sceneCount =
         SPRITE_COLOR_BLUE_TINT;
     fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->sceneByte = 1;
@@ -2229,7 +2229,7 @@ void scAirsRockInsideWakeHallStatue(void)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = syImportActorCreate(
+            spark = slImportActorCreate(
                 SPRITE_PARTICLE,
                 fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->x.fixed,
                 fdActorGetById(ACTOR_HALL_TWISTER_ROCK)->y.fixed,
@@ -2242,7 +2242,7 @@ void scAirsRockInsideWakeHallStatue(void)
             spark->bounce         = spark->x.fixed;
             spark->gravity        = toFIXED(3) / 2;
             spark->sceneWord      = spark->z.fixed;
-            spark->speedLimit     = syRandom() & 0xffff;
+            spark->speedLimit     = slRandom() & 0xffff;
             fdActorSelectAnimation(spark, 7);
             fdActorStartScript(spark, FieldEffectMediumScript);
             fdActorSetSpriteFlags(spark, 0);
@@ -2266,12 +2266,12 @@ void scAirsRockInsideWakeHallStatue(void)
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -104;
     BgScrollWork[0].y = 42;
-    sySynch(30);
-    sySoundPlay(SE_ITEM_BREAK);
+    slSynch(30);
+    slSoundPlay(SE_ITEM_BREAK);
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeSetSource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(8);
@@ -2283,19 +2283,19 @@ void scAirsRockInsideWakeHallStatue(void)
     {
         REG_BLDALPHA =
             BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     fdPaletteFadeSetSource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(30);
-    sySoundPlay(SE_BOSS_ROAR);
+    slSynch(30);
+    slSoundPlay(SE_BOSS_ROAR);
     scAirsRockInsideBurstDust(toFIXED(312), toFIXED(720));
     fdMapGridCopyMetatilesTo(64, 78, 18, 105, 3, 5);
     fdCameraSetSpeedParams(toFIXED(3) / 2, toFIXED(3) / 16);
     fdCameraMoveToActorById(ACTOR_HALL_TWISTER_STATUE, 1);
     fdCameraWaitForArrival();
-    sySoundPlay(SE_ENEMY_CRY);
+    slSoundPlay(SE_ENEMY_CRY);
     fdActorSetSpriteColorById(ACTOR_HALL_TWISTER_STATUE, SPRITE_COLOR_BLINK);
     scAirsRockInsideScatterSparks(
         fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->x.fixed,
@@ -2303,17 +2303,17 @@ void scAirsRockInsideWakeHallStatue(void)
     fdActorConfigureSpriteColor(ACTOR_HALL_TWISTER_STATUE, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE),
                           SPRITE_COLOR_WHITE);
-    sySynch(3);
+    slSynch(3);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_WEST_STATUE),
                           SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_EAST_STATUE),
                           SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE),
                           SPRITE_COLOR_NORMAL);
-    sySynch(40);
+    slSynch(40);
     scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_HALL_TWISTER_STATUE), 8, 0);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     mnWindowColorApply(MainRoutineStateWork.windowHue,
                        MainRoutineStateWork.windowBrightness);
     REG_BLDALPHA       = BLEND_ALPHA(8, 16);
@@ -2321,7 +2321,7 @@ void scAirsRockInsideWakeHallStatue(void)
     REG_DISPCNT       |= DISPCNT_BG0_ON;
     BgScrollWork[0].x  = 0;
     BgScrollWork[0].y  = 0;
-    syGameFlagSet(FLAG_AIRS_ROCK_HALL_STATUE_WOKEN);
+    slGameFlagSet(FLAG_AIRS_ROCK_HALL_STATUE_WOKEN);
     fdScriptEnd();
 }
 
@@ -2341,7 +2341,7 @@ void scAirsRockInsideOpenTabletRoomDoor(void)
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     width  = 1;
     height = 2;
     fdMapGridCopyMetatileTilesIndicesRect(65, 76, 19, 92, width, height);
@@ -2356,7 +2356,7 @@ void scAirsRockInsideOpenTabletRoomDoor(void)
     fdActorGetById(MainRoutineStateWork.leaderActorId)->speedLimit =
         fdActorGetById(MainRoutineStateWork.leaderActorId)->acceleration =
             toFIXED(1) / 2;
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdActorWalkToById(MainRoutineStateWork.leaderActorId, 312, 792);
     scFieldScriptWait(5);
     fdScriptSetExitRequest(
@@ -2427,7 +2427,7 @@ void scAirsRockInsideFinishPushingPillar(void)
         pushed->layer       = 2;
         pushed->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         scActorWaitUntilLanded(pushed);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         scActorWaitUntilLanded(pushed);
         pushed->motionFlags = 0;
         pushed->layer       = 0;
@@ -2437,35 +2437,35 @@ void scAirsRockInsideFinishPushingPillar(void)
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL)
     {
         if (x == 103 && z == 41)
-            syGameFlagSet(FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
     {
         if (x == 13 && z == 49)
-            syGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED);
         else if (x == 41 && z == 49)
-            syGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_STATUES)
     {
         if (x == 33 && z == 79)
-            syGameFlagSet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED);
         else if (x == 77 && z == 71)
-            syGameFlagSet(FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED);
         else if (x == 59 && z == 65)
-            syGameFlagSet(FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_TIGHTROPES)
     {
         if (x == 81 && z == 37)
-            syGameFlagSet(FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_PAIRED_STAKES)
     {
         scFieldMapGridSetMetatileHeight(toFIXED(608), toFIXED(336), 2, -4);
         scFieldMapGridSetMetatileHeight(toFIXED(624), toFIXED(336), 2, -4);
         if (x == 43 && z == 87)
-            syGameFlagSet(FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED);
         if ((FIELD_HALF_METATILE(
                  fdActorGetById(ACTOR_PAIRED_STAKES_PILLAR_A)->x.fixed)
                  == 73
@@ -2495,22 +2495,22 @@ void scAirsRockInsideFinishPushingPillar(void)
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_FACE_VENTS)
     {
         if (x == 35 && z == 59)
-            syGameFlagSet(FLAG_AIRS_ROCK_FACE_VENTS_FIRST_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_FACE_VENTS_FIRST_PILLAR_PLACED);
         if (x == 45 && z == 105)
-            syGameFlagSet(FLAG_AIRS_ROCK_FACE_VENTS_SECOND_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_FACE_VENTS_SECOND_PILLAR_PLACED);
         if (x == 23 && z == 77)
         {
-            syGameFlagSet(FLAG_SOUTHEAST_VENT_STILL);
-            syGameFlagSet(FLAG_AIRS_ROCK_FACE_VENTS_THIRD_PILLAR_PLACED);
+            slGameFlagSet(FLAG_SOUTHEAST_VENT_STILL);
+            slGameFlagSet(FLAG_AIRS_ROCK_FACE_VENTS_THIRD_PILLAR_PLACED);
         }
         if (z == 59 && (x == 67 || x == 71 || x == 73))
-            syGameFlagSet(FLAG_MIDDLE_WEST_VENT_STILL);
+            slGameFlagSet(FLAG_MIDDLE_WEST_VENT_STILL);
         if (z == 19 && (x == 75 || x == 79))
-            syGameFlagSet(FLAG_NORTHEAST_VENT_STILL);
+            slGameFlagSet(FLAG_NORTHEAST_VENT_STILL);
         if (x == 69 && z == 59)
-            syGameFlagClear(FLAG_MIDDLE_WEST_VENT_STILL);
+            slGameFlagClear(FLAG_MIDDLE_WEST_VENT_STILL);
         if (x == 77 && z == 19)
-            syGameFlagClear(FLAG_NORTHEAST_VENT_STILL);
+            slGameFlagClear(FLAG_NORTHEAST_VENT_STILL);
         scMapMetatileSetAttributes(
             MAPGRID_LAYER_OVERHEAD,
             FIELD_METATILE(
@@ -2529,7 +2529,7 @@ void scAirsRockInsideFinishPushingPillar(void)
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
         if (x == 45 && z == 33)
-            syGameFlagSet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED);
+            slGameFlagSet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED);
         scMapMetatileSetAttributes(
             MAPGRID_LAYER_OVERHEAD,
             FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->x.fixed),
@@ -2546,7 +2546,7 @@ void scAirsRockInsideFinishPushingPillar(void)
 // rock turns grey, spent.
 void scAirsRockInsideWakeEntranceStatue(void)
 {
-    Uint16 *buf = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
+    Uint16 *buf = slHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
     Uint16 *metatile;
     ACTOR  *spark;
     Uint32  i;
@@ -2555,18 +2555,18 @@ void scAirsRockInsideWakeEntranceStatue(void)
     fdScriptEndLastingPsynergy(0);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
                          buf);
-    syDMAXCopy(buf,
+    slDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(LIGHTNING_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     DMA_FILL16(
         0, (void *)BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
-    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
+    buf = slHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
                          * sizeof(Uint16));
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
     metatile = buf;
     // The map's tile numbers less 512.
     for (i = 0; i != LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS; i++)
@@ -2577,15 +2577,15 @@ void scAirsRockInsideWakeEntranceStatue(void)
     metatile = buf;
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
-        syDMAXCopy(metatile,
+        slDMAXCopy(metatile,
                    (void *)(BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK)
                             + i * MAP_ROW_BYTES),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
         metatile += LIGHTNING_MAP_COLUMNS;
     }
-    syHeapRelease(buf);
-    sySoundPlay(SE_GLITTER);
+    slHeapRelease(buf);
+    slSoundPlay(SE_GLITTER);
     fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneCount =
         SPRITE_COLOR_BLUE_TINT;
     fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->sceneByte = 1;
@@ -2595,7 +2595,7 @@ void scAirsRockInsideWakeEntranceStatue(void)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = syImportActorCreate(
+            spark = slImportActorCreate(
                 SPRITE_PARTICLE,
                 fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->x.fixed,
                 fdActorGetById(ACTOR_ENTRANCE_TWISTER_ROCK)->y.fixed,
@@ -2609,7 +2609,7 @@ void scAirsRockInsideWakeEntranceStatue(void)
             spark->bounce         = spark->x.fixed;
             spark->gravity        = toFIXED(3) / 2;
             spark->sceneWord      = spark->z.fixed;
-            spark->speedLimit     = syRandom() & 0xffff;
+            spark->speedLimit     = slRandom() & 0xffff;
             fdActorSelectAnimation(spark, 7);
             fdActorStartScript(spark, FieldEffectMediumScript);
             fdActorSetSpriteFlags(spark, 0);
@@ -2633,12 +2633,12 @@ void scAirsRockInsideWakeEntranceStatue(void)
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -104;
     BgScrollWork[0].y = 42;
-    sySynch(30);
-    sySoundPlay(SE_ITEM_BREAK);
+    slSynch(30);
+    slSoundPlay(SE_ITEM_BREAK);
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeSetSource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(8);
@@ -2650,19 +2650,19 @@ void scAirsRockInsideWakeEntranceStatue(void)
     {
         REG_BLDALPHA =
             BLEND_ALPHA(BLEND_WEIGHT_MAX - (i >> 1), BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     fdPaletteFadeSetSource(PALETTE_TINT_WARM, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(30);
-    sySoundPlay(SE_BOSS_ROAR);
+    slSynch(30);
+    slSoundPlay(SE_BOSS_ROAR);
     scAirsRockInsideBurstDust(toFIXED(216), toFIXED(301));
     fdMapGridCopyMetatilesTo(68, 84, 12, 77, 3, 6);
     fdCameraSetSpeedParams(toFIXED(3) / 2, toFIXED(3) / 16);
     fdCameraMoveToActorById(ACTOR_ENTRANCE_STATUE, 1);
     fdCameraWaitForArrival();
-    sySoundPlay(SE_ENEMY_CRY);
+    slSoundPlay(SE_ENEMY_CRY);
     fdActorSetSpriteColorById(ACTOR_ENTRANCE_STATUE, SPRITE_COLOR_BLINK);
     scAirsRockInsideScatterSparks(
         fdActorGetById(ACTOR_ENTRANCE_STATUE)->x.fixed,
@@ -2670,13 +2670,13 @@ void scAirsRockInsideWakeEntranceStatue(void)
     fdActorConfigureSpriteColor(ACTOR_ENTRANCE_STATUE, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE),
                           SPRITE_COLOR_WHITE);
-    sySynch(3);
+    slSynch(3);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE),
                           SPRITE_COLOR_NORMAL);
-    sySynch(40);
+    slSynch(40);
     scAirsRockInsideWakeStatue(fdActorGetById(ACTOR_ENTRANCE_STATUE), 8, 0);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     mnWindowColorApply(MainRoutineStateWork.windowHue,
                        MainRoutineStateWork.windowBrightness);
     REG_BLDALPHA       = BLEND_ALPHA(8, 16);
@@ -2684,7 +2684,7 @@ void scAirsRockInsideWakeEntranceStatue(void)
     REG_DISPCNT       |= DISPCNT_BG0_ON;
     BgScrollWork[0].x  = 0;
     BgScrollWork[0].y  = 0;
-    syGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN);
+    slGameFlagSet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN);
     fdScriptEnd();
 }
 
@@ -2715,7 +2715,7 @@ void scAirsRockInsideRideStatuesVent(void)
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
+    slSoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &=
         ~ACTOR_FACES_MOTION;
     fdActorSetSpeedParams(
@@ -2734,7 +2734,7 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
     Sint32     i, metatileX, metatileY;
 
     marker =
-        syImportActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(y));
+        slImportActorCreate(SPRITE_STACKED_CRATES, toFIXED(x), 0, toFIXED(y));
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     scSetActorSpritePriority(marker, 0);
@@ -2746,16 +2746,16 @@ void scAirsRockInsideVanishStone(Sint32 x, Sint32 y)
     REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
                | WINOUT_WIN01_BG3 | WINOUT_WIN01_OBJ | WINOUT_WINOBJ_ALL;
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
-    sySoundPlay(SE_DRIP);
+    slSoundPlay(SE_DRIP);
     for (i = 0; i != BLEND_WEIGHT_MAX / 2; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, i * 2);
-        sySynch(1);
+        slSynch(1);
     }
     for (i = 0; i != BLEND_WEIGHT_MAX; i++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - i, BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     metatileX = x >> 4;
     metatileY = (y >> 4) - 1;
@@ -2799,11 +2799,11 @@ void scAirsRockInsideStepOffVanishingStone(void)
         scAirsRockInsideStampMetatileUnderLeader();
         scAirsRockInsideVanishStone(264, row * 8 + 10);
         if (!fdScriptGetFlag(FLAG_STONE_VANISHED))
-            syGameFlagSet(FLAG_STONE_VANISHED);
-        syGameFlagSet(state->raisedCue - CUE_FIRST_VANISHING_STONE
+            slGameFlagSet(FLAG_STONE_VANISHED);
+        slGameFlagSet(state->raisedCue - CUE_FIRST_VANISHING_STONE
                       + FLAG_FIRST_STONE_VANISHED);
     }
-    else if (syGameFlagGet(FLAG_STONE_VANISHED))
+    else if (slGameFlagGet(FLAG_STONE_VANISHED))
     {
         scAirsRockInsideVanishStone(264, row * 8 + 10);
     }
@@ -2888,7 +2888,7 @@ Bool scAirsRockInsideOrbitAnchor(ORBITER *orbiter)
     orbiter->x            = anchor->x.fixed;
     orbiter->y            = anchor->y.fixed + toFIXED(8);
     orbiter->z            = anchor->z.fixed;
-    syVectorAddPolarOffset(orbiter->orbitRadius, orbiter->angle, &orbiter->x);
+    slVectorAddPolarOffset(orbiter->orbitRadius, orbiter->angle, &orbiter->x);
     scOrbitSparkSpawn(orbiter);
     orbiter->orbitRadius -= toFIXED(4);
     return TRUE;
@@ -2939,14 +2939,14 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     // * touches.
     Sint32 unused[3];
 
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     scFieldScriptWait(30);
     fdCameraSetSpeedParams(toFIXED(1) / 2, toFIXED(1) / 16);
     fdCameraMoveWithinMapBounds(toFIXED(tablet->x.part[0].integer),
                                 toFIXED(tablet->y.part[0].integer),
                                 toFIXED(tablet->z.part[0].integer),
                                 1);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(2, 2, 1);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, PALETTES_BG);
@@ -2955,18 +2955,18 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
     tablet->acceleration = toFIXED(1) / 5;
     tablet->speedLimit   = toFIXED(1) / 5;
     fdActorSetMovementTypeById(tabletId, LessonTabletRiseScript);
-    sySoundPlay(SE_TABLET_RISE);
+    slSoundPlay(SE_TABLET_RISE);
     scFieldScriptWait(45);
     fdActorConfigureSpriteColor(tabletId, SPRITE_COLOR_BLINK);
     REG_BLDALPHA = BLEND_ALPHA(8, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     for (i = 0; i != TABLET_SPARKS; i++)
     {
-        ACTOR *spark = syImportActorCreate(
+        ACTOR *spark = slImportActorCreate(
             SPRITE_PARTICLE, tablet->x.fixed, tablet->y.fixed, tablet->z.fixed);
-        sySoundPlay(SE_GLITTER);
-        spark->x.fixed      += toFIXED((syRandom() & 31) - 16);
-        spark->y.fixed      += toFIXED((syRandom() & 15) - 8);
+        slSoundPlay(SE_GLITTER);
+        spark->x.fixed      += toFIXED((slRandom() & 31) - 16);
+        spark->y.fixed      += toFIXED((slRandom() & 15) - 8);
         spark->speedLimit    = toFIXED(8);
         spark->acceleration  = toFIXED(1) / 5;
         spark->motionFlags   = 0;
@@ -2977,23 +2977,23 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         fdActorSetBlendMode(spark, 1);
         fdActorStartScript(spark, AirsRockInsideRisingSparkScript);
         REG_BLDALPHA = BLEND_ALPHA(4, 16);
-        sySynch(2);
+        slSynch(2);
         REG_BLDALPHA = BLEND_ALPHA(10, 16);
-        sySynch(2);
+        slSynch(2);
         REG_BLDALPHA = BLEND_ALPHA(16, 16);
-        sySynch(2);
+        slSynch(2);
         REG_BLDALPHA = BLEND_ALPHA(10, 16);
-        sySynch(2);
+        slSynch(2);
     }
     REG_BLDALPHA = BLEND_ALPHA(8, 16);
-    sySynch(30);
+    slSynch(30);
     for (i = 0; i != ORBITING_SPARKS; i++)
     {
         ACTOR *spark = scFieldActorCreate(
             SPRITE_PARTICLE, sheba->x.fixed, sheba->y.fixed, sheba->z.fixed);
-        sySoundPlay(SE_SPARKS);
-        spark->circleAngle  = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->circleTurn   = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
+        slSoundPlay(SE_SPARKS);
+        spark->circleAngle  = (slRandom() & 0x7fff) + DEGtoANG(180);
+        spark->circleTurn   = ((i & 1) * 2 - 1) << ((slRandom() & 3) + 9);
         spark->motionFlags  = 0;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)sheba;
@@ -3015,10 +3015,10 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
             sheba->speedLimit   = toFIXED(1) / 5;
             fdActorSetMovementTypeById(shebaId, LessonAdeptRiseScript);
         }
-        sySynch(ORBITING_SPARK_TICKS);
+        slSynch(ORBITING_SPARK_TICKS);
     }
-    sySoundPlay(SE_SHIMMER);
-    sySynch(16);
+    slSoundPlay(SE_SHIMMER);
+    slSynch(16);
     for (i = 2; i != SEEKING_SPARK_PHASES; i += 2)
     {
         ACTOR *spark =
@@ -3026,7 +3026,7 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
                                sheba->x.fixed,
                                sheba->y.fixed + toFIXED(i) - toFIXED(8),
                                sheba->z.fixed);
-        spark->circleAngle   = syRandom();
+        spark->circleAngle   = slRandom();
         spark->circleTurn    = TRIG_TURN / 32;
         spark->sceneCount    = i;
         spark->sceneByte     = 1;
@@ -3042,25 +3042,25 @@ void scAirsRockInsideShebaLearnsReveal(Sint32 tabletId, Sint32 shebaId)
         fdActorSetBlendMode(spark, 1);
         fdActorStartScript(spark, LessonSeekingSparkScript);
     }
-    sySoundPlay(SE_SHIMMER);
-    sySynch(50);
+    slSoundPlay(SE_SHIMMER);
+    slSynch(50);
     fdPaletteFadeSetTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(8);
-    sySynch(16);
+    slSynch(16);
     fdMapGridSetShake(0, 0, 0);
     fdActorConfigureSpriteColor(tabletId, SPRITE_COLOR_NORMAL);
     fdActorConfigureSpriteColor(shebaId, SPRITE_COLOR_NORMAL);
-    sySoundPlay(SE_FLASH);
+    slSoundPlay(SE_FLASH);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(80);
     fdActorSetMovementTypeById(tabletId, LessonTabletSettleScript);
     fdActorSetMovementTypeById(shebaId, LessonAdeptSettleScript);
     sheba->update = scActorEmitSparkles;
-    sySynch(120);
+    slSynch(120);
     sheba->update = 0;
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmPlayMusic();
-    sySynch(1);
+    slSynch(1);
 }
 
 #include "text/msg_ids.h"
@@ -3124,7 +3124,7 @@ void scAirsRockInsideReadRevealTablet(void)
         fdMapGridWaitForShakeToSettle();
         scAirsRockInsideShebaLearnsReveal(ACTOR_REVEAL_TABLET, ACTOR_SHEBA);
         fdPartyLearnAbility(SHEBA, ABILITY_REVEAL);
-        syGameFlagSet(FLAG_REVEAL_TABLET_READ);
+        slGameFlagSet(FLAG_REVEAL_TABLET_READ);
         fdActorTurnToFaceEachOther(
             MainRoutineStateWork.leaderActorId, ACTOR_SHEBA, 0);
         scFieldScriptWait(10);
@@ -3150,7 +3150,7 @@ void scAirsRockInsideReadRevealTablet(void)
 // otherwise he walks round to its front and Sheba reads it.
 void scAirsRockInsideWalkToRevealTablet(void)
 {
-    if (syGameFlagGet(FLAG_REVEAL_TABLET_READ))
+    if (slGameFlagGet(FLAG_REVEAL_TABLET_READ))
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -3175,7 +3175,7 @@ void scAirsRockInsideWalkToRevealTablet(void)
 #define DEFINE_AIRS_ROCK_INSIDE_READ_TABLET(name, sideX)                       \
     void name(void)                                                            \
     {                                                                          \
-        if (syGameFlagGet(FLAG_REVEAL_TABLET_READ))                            \
+        if (slGameFlagGet(FLAG_REVEAL_TABLET_READ))                            \
         {                                                                      \
             fdScriptStart();                                                   \
             fdScriptEndLastingPsynergy(0);                                     \
@@ -3219,9 +3219,9 @@ void scAirsRockInsideMoveTurningBridgePillar(void)
     if (FIELD_HALF_METATILE(
             fdActorGetById(ACTOR_TURNING_BRIDGE_PILLAR)->x.fixed)
         == TURNING_BRIDGE_PILLAR_ON_BRIDGE_X)
-        syGameFlagSet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE);
+        slGameFlagSet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE);
     else
-        syGameFlagClear(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE);
+        slGameFlagClear(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE);
     fdScriptEnd();
 }
 
@@ -3276,13 +3276,13 @@ void          scAirsRockInsideStepOntoStake(void)
     secondSprite         = second->sprite;
     second->motionFlags  = busy;
     second->y.fixed     -= toFIXED(28);
-    sySynch(1);
+    slSynch(1);
     entry                = &VramCacheEntries[secondSprite->slot];
     second->watchedActor = (void *)(entry->offset + OBJ_VRAM0);
     entry                = &VramCacheEntries[firstSprite->slot];
     first->watchedActor  = (void *)(entry->offset + OBJ_VRAM0);
     DMA_FILL32(busy, second->watchedActor, entry->size);
-    syDMAXCopy(first->watchedActor,
+    slDMAXCopy(first->watchedActor,
                second->watchedActor,
                DMA_COPY_WORDS(STAKE_TOP_ROWS * STAKE_ROW_BYTES / 4),
                REG_DMA3);
@@ -3296,7 +3296,7 @@ void          scAirsRockInsideStepOntoStake(void)
         if (i <= 4)
         {
             second->y.fixed += toFIXED(26) / 5;
-            syDMAXCopy(first->watchedActor,
+            slDMAXCopy(first->watchedActor,
                        second->watchedActor,
                        DMA_COPY_WORDS(STAKE_DRAWN_TILES * TILE_SIZE_8BPP / 4),
                        REG_DMA3);
@@ -3308,13 +3308,13 @@ void          scAirsRockInsideStepOntoStake(void)
         leader->y.fixed      += -(toFIXED(7) / 2);
         leader->groundHeight  = leader->y.fixed;
         first->scaleY        += -(toFIXED(31) / 256);
-        sySynch(1);
+        slSynch(1);
     }
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     first->scaleY       = toFIXED(1);
     second->y.fixed     = second->groundHeight;
-    syGameFlagSet(first->flag);
-    syGameFlagClear(second->flag);
+    slGameFlagSet(first->flag);
+    slGameFlagClear(second->flag);
     fdActorSelectAnimation(first, ((FIELD_SPR *)first->sprite)->lastNo + 1);
     fdActorSelectAnimation(second, ((FIELD_SPR *)second->sprite)->lastNo - 1);
     scAirsRockInsideSetStakeMetatiles(first);
@@ -3337,7 +3337,7 @@ void scAirsRockInsideRideFaceVent(void)
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
+    slSoundPlay(SE_SOL_SANCTUM_LIGHT_UP);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->steeringFlags &=
         ~ACTOR_FACES_MOTION;
     fdActorSetSpeedParams(
@@ -3389,10 +3389,10 @@ void scAirsRockInsideCheckPsynergyStone(void)
     msg = MsgCheckedThePsynergy;
     // "Felix checked the Psynergy Stone."
     mnFieldMessageShow(msg, FIELD_MESSAGE_ZOOM);
-    sySoundPlay(SE_RECOVERY);
+    slSoundPlay(SE_RECOVERY);
     fdPartyAddPp(PARTY_PP_REPLENISH, 0);
     scFieldScriptWait(10);
-    syGameFlagClear(FLAG_NOTHING_HAPPENS);
+    slGameFlagClear(FLAG_NOTHING_HAPPENS);
     // "Everyone's PP was replenished!"
     mnFieldMessageShow(msg + 1, FIELD_MESSAGE_ZOOM);
     fdScriptEnd();
@@ -3447,7 +3447,7 @@ void scAirsRockInsideRiseOnLift(void)
     fdActorSetSpriteFlags(leader, 0);
     leader->speedLimit   = toFIXED(3) / 2;
     leader->acceleration = toFIXED(3) / 2;
-    lift                 = syImportActorCreate(SPRITE_WHIRLWIND,
+    lift                 = slImportActorCreate(SPRITE_WHIRLWIND,
                                leader->x.fixed,
                                leader->y.fixed - toFIXED(8),
                                leader->z.fixed);
@@ -3462,15 +3462,15 @@ void scAirsRockInsideRiseOnLift(void)
                          leader->z.fixed);
     fdActorSetMoveTarget(
         lift, lift->x.fixed, lift->y.fixed + toFIXED(72), lift->z.fixed);
-    sySoundPlay(SE_KIRIN);
+    slSoundPlay(SE_KIRIN);
     fdScriptStartScreenTransition();
     while (!fdActorHasArrived(leader))
     {
         leader->facing         = (Uint8)TickCount * FACING_STEP;
         leader->priorityFlags ^= ACTOR_PRIORITY_UNDERFOOT << (TickCount & 1);
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     scFieldScriptWait(10);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_NORTH, 0);
@@ -3479,8 +3479,8 @@ void scAirsRockInsideRiseOnLift(void)
     leader->y.fixed      = height;
     leader->groundHeight = height;
     fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-    sySynch(6);
-    sySoundPlay(SE_JUMP);
+    slSynch(6);
+    slSoundPlay(SE_JUMP);
     fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
     leader->speedLimit    = toFIXED(2);
     leader->acceleration  = toFIXED(1) / 2;
@@ -3495,7 +3495,7 @@ void scAirsRockInsideRiseOnLift(void)
     fdActorWaitForMove(leader);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     fdActorSelectAnimation(lift, 5);
-    sySynch(12);
+    slSynch(12);
     fdActorRelease(lift);
     leader->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     leader->groundHeight = leader->y.fixed;
@@ -3504,7 +3504,7 @@ void scAirsRockInsideRiseOnLift(void)
     leader->priorityFlags = priorityFlags;
 #endif
     fdActorRelease(prepared);
-    sySynch(1);
+    slSynch(1);
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
 }
@@ -3519,7 +3519,7 @@ void scAirsRockInsideSpawnMotes(void)
 
     for (i = 0; i != 8; i++)
     {
-        actor                = syImportActorCreate(SPRITE_PARTICLE, 0, 0, 0);
+        actor                = slImportActorCreate(SPRITE_PARTICLE, 0, 0, 0);
         sprite               = actor->sprite;
         sprite->priority     = 1;
         actor->sceneByte     = i << 4;
@@ -3614,7 +3614,7 @@ void scAirsRockInsideLandInHall(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveToFX(-1, -1, -1, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -3622,7 +3622,7 @@ void scAirsRockInsideLandInHall(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     scFieldScriptWait(24);
     options.palette     = SPRITE_COLOR_WHITE;
@@ -3636,13 +3636,13 @@ void scAirsRockInsideLandInHall(void)
         FIXED  velocity[3];
 
         angle        = i * FACING_STEP;
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += syRandomBelow(toFIXED(3) / 4);
+        velocity[0] += slRandomBelow(toFIXED(3) / 4);
         velocity[0] += -(toFIXED(3) / 8);
-        velocity[2] += syRandomBelow(toFIXED(3) / 8) + -(toFIXED(3) / 16);
+        velocity[2] += slRandomBelow(toFIXED(3) / 8) + -(toFIXED(3) / 16);
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,
@@ -3653,7 +3653,7 @@ void scAirsRockInsideLandInHall(void)
                                | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                            &options);
     }
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
@@ -3681,8 +3681,8 @@ Sint32 scInit(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
-    syGameFlagSet(FLAG_TIGHTROPES_GUST_PATH_CLEARED);
-    syGameFlagSet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED);
+    slGameFlagSet(FLAG_TIGHTROPES_GUST_PATH_CLEARED);
+    slGameFlagSet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED);
     if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_HALL)
     {
         scAirsRockInsideStartRestoringMetatiles();
@@ -3690,18 +3690,18 @@ Sint32 scInit(void)
         // FLAG_KEEP_PARTY_POSITION says.
         if (MainRoutineStateWork.entrance == ENTRANCE_HALL_FROM_REVEAL_TABLET
             && (!AIRS_ROCK_REVEAL_ENTRANCE_KEEPS_POSITION
-                || !syGameFlagGet(FLAG_KEEP_PARTY_POSITION)))
+                || !slGameFlagGet(FLAG_KEEP_PARTY_POSITION)))
         {
             fdActorGetById(MainRoutineStateWork.leaderActorId)->layer = 1;
-            sySynch(8);
+            slSynch(8);
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
         }
         if (MainRoutineStateWork.entrance <= HALL_LAST_GREAT_HALL_ENTRANCE
             || MainRoutineStateWork.entrance
                    == ENTRANCE_HALL_FROM_REVEAL_TABLET)
         {
-            sySetEvent(scAirsRockInsideSetLedgeMetatilesByLevel,
+            slSetEvent(scAirsRockInsideSetLedgeMetatilesByLevel,
                        EVENT_PASS_TICK);
             REG_BLDALPHA = BLEND_ALPHA(8, 16);
             REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
@@ -3709,7 +3709,7 @@ Sint32 scInit(void)
         }
         if (MainRoutineStateWork.entrance > HALL_LAST_NORTHEAST_ROOM_ENTRANCE)
         {
-            if (syGameFlagGet(FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED))
+            if (slGameFlagGet(FLAG_AIRS_ROCK_HALL_MOVABLE_STATUE_PLACED))
                 fdActorSetPosFX(
                     ACTOR_HALL_MOVABLE_STATUE, toFIXED(824), toFIXED(328));
             fdActorPlaceBlocks(AirsRockInsideHallPillars);
@@ -3719,7 +3719,7 @@ Sint32 scInit(void)
         fdActorGetById(ACTOR_HALL_TWISTER_STATUE)->priorityFlags =
             ACTOR_PRIORITY_UNDERFOOT;
         fdActorSetSpritePriority(ACTOR_HALL_TWISTER_STATUE, 3);
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_HALL_STATUE_WOKEN))
+        if (!slGameFlagGet(FLAG_AIRS_ROCK_HALL_STATUE_WOKEN))
         {
             fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_TWISTER_STATUE),
                                   SPRITE_COLOR_GREY);
@@ -3732,7 +3732,7 @@ Sint32 scInit(void)
                                   SPRITE_COLOR_GREY);
             fdMapGridCopyMetatilesTo(64, 78, 18, 105, 3, 5);
         }
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
+        if (!slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
             fdActorSetSpriteColor(fdActorGetById(ACTOR_HALL_WEST_STATUE),
                                   SPRITE_COLOR_GREY);
@@ -3754,7 +3754,7 @@ Sint32 scInit(void)
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_HALL_EAST_STATUE), 0);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_HALL_MOVABLE_STATUE), 0);
         if (MainRoutineStateWork.entrance == ENTRANCE_HALL_LANDING
-            && !syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+            && !slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
             scAirsRockInsideLandInHall();
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_ENTRANCE)
@@ -3762,14 +3762,14 @@ Sint32 scInit(void)
         REG_BLDALPHA = BLEND_ALPHA(8, 16);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         scAirsRockInsideStartRestoringMetatiles();
-        if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_EAST_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_ENTRANCE_EAST_PILLAR, toFIXED(328), toFIXED(392));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_WEST_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_ENTRANCE_WEST_PILLAR, toFIXED(104), toFIXED(392));
         fdActorPlaceBlocks(AirsRockInsideEntrancePillars);
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
+        if (!slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
             fdActorSetSpriteColor(fdActorGetById(ACTOR_ENTRANCE_STATUE),
                                   SPRITE_COLOR_GREY);
@@ -3784,7 +3784,7 @@ Sint32 scInit(void)
         }
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_ENTRANCE_STATUE), 0);
         if (MainRoutineStateWork.entrance == ENTRANCE_ROOM_ON_THE_LIFT
-            && !syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+            && !slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
             scAirsRockInsideRiseOnLift();
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_STATUES)
@@ -3793,18 +3793,18 @@ Sint32 scInit(void)
         fdQueueMusic(SE_AMBIENT_STREAM);
         REG_BLDALPHA = BLEND_ALPHA(8, 12);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-        sySetEvent(scAirsRockInsidePuffVents, EVENT_PASS_TICK);
-        if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
+        slSetEvent(scAirsRockInsidePuffVents, EVENT_PASS_TICK);
+        if (slGameFlagGet(FLAG_AIRS_ROCK_STATUES_FIRST_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_STATUES_FIRST_PILLAR, toFIXED(264), toFIXED(632));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_STATUES_SECOND_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_STATUES_SECOND_PILLAR, toFIXED(616), toFIXED(568));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_STATUES_THIRD_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_STATUES_THIRD_PILLAR, toFIXED(472), toFIXED(520));
         fdActorPlaceBlocks(AirsRockInsideStatuesPillars);
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
+        if (!slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
         {
             fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUES_STATUE_A),
                                   SPRITE_COLOR_GREY);
@@ -3838,7 +3838,7 @@ Sint32 scInit(void)
         fdTightropePlace(3, ACTOR_TIGHTROPES_POST_G, ACTOR_TIGHTROPES_POST_H);
         fdTightropePlace(4, ACTOR_TIGHTROPES_POST_I, ACTOR_TIGHTROPES_POST_J);
         fdActorGetById(ACTOR_TIGHTROPES_POST_H)->sceneCount = 1;
-        if (syGameFlagGet(FLAG_TIGHTROPES_BRIDGE_TURNED))
+        if (slGameFlagGet(FLAG_TIGHTROPES_BRIDGE_TURNED))
         {
             fdMapGridCopyMetatilesTo(69, 64, 29, 85, 5, 7);
             fdMapGridCopyMetatileAttributes(46, 20, 5, 5, 29, 21);
@@ -3852,25 +3852,25 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(33, 88, 1, 1, 33, 87);
             fdMapGridCopyMetatileAttributes(48, 88, 1, 1, 31, 89);
         }
-        if (syGameFlagGet(FLAG_TIGHTROPES_GUST_PATH_CLEARED))
+        if (slGameFlagGet(FLAG_TIGHTROPES_GUST_PATH_CLEARED))
         {
             fdMapGridCopyMetatilesTo(90, 25, 86, 25, 4, 3);
             fdMapGridCopyMetatilesTo(21, 88, 24, 89, 1, 2);
             fdMapGridCopyMetatileAttributes(23, 92, 2, 1, 23, 89);
             fdMapGridCopyMetatileAttributes(18, 33, 2, 1, 23, 25);
         }
-        if (syGameFlagGet(FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_TIGHTROPES_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_TIGHTROPES_PILLAR, toFIXED(648), toFIXED(296));
         fdActorPlaceBlocks(AirsRockInsideTightropesPillars);
     }
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_REVEAL_TABLET)
     {
-        syGameFlagSet(FLAG_RETREAT_BLOCKED);
+        slGameFlagSet(FLAG_RETREAT_BLOCKED);
         scAirsRockInsideStartRestoringMetatiles();
         for (i = 0; i != 6; i++)
         {
-            if (syGameFlagGet(FLAG_FIRST_STONE_VANISHED + i))
+            if (slGameFlagGet(FLAG_FIRST_STONE_VANISHED + i))
             {
                 z = 24 - (i << 1);
                 fdMapGridCopyMetatilesTo(65, 1, 80, z, 1, 2);
@@ -3898,7 +3898,7 @@ Sint32 scInit(void)
             1, ACTOR_TURNING_BRIDGE_POST_C, ACTOR_TURNING_BRIDGE_POST_D);
         fdTightropePlace(
             2, ACTOR_TURNING_BRIDGE_POST_E, ACTOR_TURNING_BRIDGE_POST_F);
-        if (!syGameFlagGet(FLAG_TURNING_BRIDGE_TURNED))
+        if (!slGameFlagGet(FLAG_TURNING_BRIDGE_TURNED))
         {
             fdMapGridCopyMetatilesTo(69, 64, 32, 79, 5, 7);
             fdMapGridCopyMetatileAttributes(49, 15, 5, 5, 32, 15);
@@ -3912,10 +3912,10 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(35, 81, 1, 1, 36, 81);
             fdMapGridCopyMetatileAttributes(50, 82, 1, 1, 34, 82);
         }
-        if (syGameFlagGet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE))
+        if (slGameFlagGet(FLAG_TURNING_BRIDGE_PILLAR_ON_BRIDGE))
             fdActorSetPosFX(
                 ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(520), toFIXED(296));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_TURNING_BRIDGE_PILLAR_MOVED))
         {
             fdActorSetPosFX(
                 ACTOR_TURNING_BRIDGE_PILLAR, toFIXED(312), toFIXED(296));
@@ -3934,23 +3934,23 @@ Sint32 scInit(void)
         fdActorGetById(ACTOR_PAIRED_STAKES_STAKE_B)->sceneCount = 1;
         fdActorGetById(ACTOR_PAIRED_STAKES_STAKE_C)->sceneCount = 1;
         fdActorGetById(ACTOR_PAIRED_STAKES_STAKE_D)->sceneCount = 1;
-        if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
-            syGameFlagSet(FLAG_STAKE_B_DOWN);
-            syGameFlagSet(FLAG_STAKE_C_DOWN);
+            slGameFlagSet(FLAG_STAKE_B_DOWN);
+            slGameFlagSet(FLAG_STAKE_C_DOWN);
         }
         scAirsRockInsidePlaceStakes(AirsRockInsidePairedStakesStakes);
-        if (syGameFlagGet(FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_PAIRED_STAKES_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_PAIRED_STAKES_PILLAR, toFIXED(344), toFIXED(696));
         fdActorPlaceBlocks(AirsRockInsidePairedStakesPillars);
-        if (syGameFlagGet(FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY))
+        if (slGameFlagGet(FLAG_PAIRED_STAKES_NORTH_BARRIER_BLOWN_AWAY))
         {
             fdMapGridCopyMetatilesTo(39, 82, 38, 82, 1, 3);
             fdMapGridCopyMetatileAttributes(39, 82, 1, 1, 38, 82);
             fdMapGridCopyMetatileAttributes(38, 19, 1, 1, 38, 18);
         }
-        if (syGameFlagGet(FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY))
+        if (slGameFlagGet(FLAG_PAIRED_STAKES_SOUTH_BARRIER_BLOWN_AWAY))
         {
             fdMapGridCopyMetatilesTo(39, 82, 38, 99, 1, 3);
             fdMapGridCopyMetatileAttributes(38, 98, 1, 1, 38, 99);
@@ -3962,18 +3962,18 @@ Sint32 scInit(void)
         fdQueueMusic(SE_AMBIENT_STREAM);
         REG_BLDALPHA = BLEND_ALPHA(8, 12);
         REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
-        sySetEvent(scAirsRockInsidePuffVents, EVENT_PASS_TICK);
-        if (syGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_FIRST_PILLAR_PLACED))
+        slSetEvent(scAirsRockInsidePuffVents, EVENT_PASS_TICK);
+        if (slGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_FIRST_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_FACE_VENTS_FIRST_PILLAR, toFIXED(280), toFIXED(472));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_SECOND_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_SECOND_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_FACE_VENTS_SECOND_PILLAR, toFIXED(360), toFIXED(840));
-        if (syGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_THIRD_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_FACE_VENTS_THIRD_PILLAR_PLACED))
         {
             fdActorSetPosFX(
                 ACTOR_FACE_VENTS_THIRD_PILLAR, toFIXED(184), toFIXED(616));
-            syGameFlagSet(FLAG_SOUTHEAST_VENT_STILL);
+            slGameFlagSet(FLAG_SOUTHEAST_VENT_STILL);
         }
         fdActorSetSpritePriority(ACTOR_FACE_VENTS_SECOND_PILLAR, 2);
         fdActorPlaceBlocks(AirsRockInsideFaceVentsPillars);
@@ -3991,7 +3991,7 @@ Sint32 scInit(void)
             FIELD_METATILE(
                 fdActorGetById(ACTOR_FACE_VENTS_SECOND_PILLAR)->z.fixed),
             0);
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
+        if (!slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
             fdActorSetSpriteColor(fdActorGetById(ACTOR_FACE_VENTS_STATUE),
                                   SPRITE_COLOR_GREY);
         else
@@ -4002,7 +4002,7 @@ Sint32 scInit(void)
     else if (MainRoutineStateWork.next == SCENE_AIRS_ROCK_INSIDE_WIND_STONE)
     {
         scAirsRockInsideStartRestoringMetatiles();
-        if (syGameFlagGet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED))
+        if (slGameFlagGet(FLAG_AIRS_ROCK_WIND_STONE_PILLAR_PLACED))
             fdActorSetPosFX(
                 ACTOR_WIND_STONE_PILLAR, toFIXED(360), toFIXED(264));
         fdActorPlaceBlocks(AirsRockInsideWindStonePillars);
@@ -4012,14 +4012,14 @@ Sint32 scInit(void)
             FIELD_METATILE(fdActorGetById(ACTOR_WIND_STONE_STATUE)->z.fixed),
             0);
         fdActorGetById(ACTOR_WIND_STONE_STATUE)->steeringFlags = 0;
-        if (!syGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
+        if (!slGameFlagGet(FLAG_AIRS_ROCK_ENTRANCE_STATUE_WOKEN))
             fdActorSetSpriteColor(fdActorGetById(ACTOR_WIND_STONE_STATUE),
                                   SPRITE_COLOR_GREY);
         else
             scAirsRockInsideWakeStatue(
                 fdActorGetById(ACTOR_WIND_STONE_STATUE), 60, 0);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_WIND_STONE_STATUE), 0);
-        if (syGameFlagGet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY))
+        if (slGameFlagGet(FLAG_WIND_STONE_BARRIER_BLOWN_AWAY))
         {
             fdMapGridCopyMetatilesTo(15, 80, 15, 77, 2, 3);
             fdMapGridCopyMetatileAttributes(15, 80, 1, 1, 15, 79);

@@ -33,7 +33,7 @@ static void scColossoWaitForOpponentToFinish(void)
 
     while (recorder->mode != PATH_RECORDER_FINISHED)
     {
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -52,16 +52,16 @@ static void scColossoSparkleAroundPrize(ACTOR *prize)
     {
         prize->motionFlags = 0;
     }
-    if (syRandomBelow(100) < 10)
+    if (slRandomBelow(100) < 10)
     {
         ACTOR *sparkle;
         Sint32 distance;
         Sint32 angle;
 
         SET_VECTOR(pos, prize->x.fixed, prize->y.fixed, prize->z.fixed);
-        distance = syRandomNext();
-        angle    = syRandomNext();
-        syVectorAddPolarOffset(distance << 4, angle, pos);
+        distance = slRandomNext();
+        angle    = slRandomNext();
+        slVectorAddPolarOffset(distance << 4, angle, pos);
         {
             Sint32 x = pos[0];
             Sint32 y = pos[1];
@@ -93,7 +93,7 @@ static Sint32 scColossoRaisePrize(ACTOR *warrior)
                                 warrior->z.fixed);
     prize->motionFlags = 0;
     fdActorStartScript(prize, ColossoPrizeScript);
-    sySoundPlay(MUS_TREASURE_FOUND);
+    slSoundPlay(MUS_TREASURE_FOUND);
     warrior->prizeActorId = 0;
     return 0;
 }
@@ -141,7 +141,7 @@ static Sint32 scColossoTakePrize(Sint32 firstItem, Sint32 secondItem)
     fdActorStartScript(leader, ColossoLeaderFinishScript);
     while (*raisedPrizeActorId != 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     if (opponentFirst == 0)
     {

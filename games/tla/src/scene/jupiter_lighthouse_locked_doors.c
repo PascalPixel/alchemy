@@ -217,7 +217,7 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
         for (i = 0; i < 16; i++)
         {
             actor->y.fixed += toFIXED(2);
-            sySynch(1);
+            slSynch(1);
         }
         scActorRaiseFromMetatile(id);
         fdScriptSetFlag(FLAG_BRIDGE_BLOCK_RAISED);
@@ -229,7 +229,7 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
 // west side.
 void scJupiterLighthouseLeaveByRedDoorCyclone(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_LOCKED_DOORS_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHWEST);
 }
 
@@ -238,7 +238,7 @@ void scJupiterLighthouseLeaveByRedDoorCyclone(void)
 // east side.
 void scJupiterLighthouseLeaveByBlueDoorCyclone(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_LOCKED_DOORS_TO_JUPITER_LIGHTHOUSE_SIDE_HALLS_SOUTHEAST);
 }
 
@@ -301,7 +301,7 @@ void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
     Sint16 height = actor->beamClimb;
 
     SET_ACTOR_POSITION(actor,
-                       syMulFX(syCos(angle), actor->speedLimit)
+                       slMulFX(slCos(angle), actor->speedLimit)
                            + toFIXED(BEAM_X),
                        (height * toFIXED(3)) - toFIXED(BEAM_DEPTH),
                        toFIXED(BEAM_Z));
@@ -311,7 +311,7 @@ void scJupiterLighthouseCircleUpTheBeam(ACTOR *actor)
         fdActorSelectAnimation(actor, ANIM_PARTICLE_FADE);
     if (actor->y.fixed > 0)
         actor->beamClimb = -1;
-    if (sySin(angle) < 0)
+    if (slSin(angle) < 0)
         ((FIELD_SPR *)actor->sprite)->priority = 1;
     else
         ((FIELD_SPR *)actor->sprite)->priority = 3;
@@ -333,10 +333,10 @@ void scJupiterLighthouseSendUpBeamLights(void)
         actor                = (scFieldActorCreate(SPRITE_PARTICLE, 0, 0, 0));
         actor->motionFlags   = 0;
         actor->priorityFlags = 0;
-        actor->speedLimit    = (syRandom() << 2) + toFIXED(6);
-        actor->acceleration  = syRandomBelow(2048) + DEGtoANG(45) / 4;
+        actor->speedLimit    = (slRandom() << 2) + toFIXED(6);
+        actor->acceleration  = slRandomBelow(2048) + DEGtoANG(45) / 4;
         actor->update    = (OBJECT_UPDATE)scJupiterLighthouseCircleUpTheBeam;
-        actor->beamAngle = syRandom();
+        actor->beamAngle = slRandom();
         actor->beamClimb = phase;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
@@ -384,7 +384,7 @@ Sint32 scInit(void)
             leader->groundHeight = leader->y.fixed =
                 leader->y.fixed + toFIXED(3);
             leader->facing += TRIG_TURN * 3 / 32;
-            sySynch(2);
+            slSynch(2);
         }
         leader->groundHeight = leader->y.fixed = 0;
         leader->facing                         = FACING_SOUTH;
@@ -440,7 +440,7 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-void          syGameFlagSetByte(Sint32 flag, Sint32 value);
+void          slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 
@@ -674,7 +674,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -686,7 +686,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

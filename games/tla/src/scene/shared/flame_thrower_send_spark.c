@@ -11,10 +11,10 @@ void scFlameThrowerSendSpark(Sint32 *pos, Sint32 speed, Sint32 offScreen)
     if (actor != NULL)
     {
         actor->bounce =
-            syCos((Uint16)(syRandom() * 3 >> 4) + TRIG_TURN * 3 / 16);
-        actor->gravity   = (Uint16)syRandom();
-        actor->sceneWord = (Uint16)(syRandom() << 1) + speed;
-        spin             = (Uint16)syRandom() + 0xffff8000;
+            slCos((Uint16)(slRandom() * 3 >> 4) + TRIG_TURN * 3 / 16);
+        actor->gravity   = (Uint16)slRandom();
+        actor->sceneWord = (Uint16)(slRandom() << 1) + speed;
+        spin             = (Uint16)slRandom() + 0xffff8000;
         actor->spin      = spin;
         scActorSetupScriptedFor(actor, 2);
         actor->update = (OBJECT_UPDATE)scFlameThrowerUpdateSpark;

@@ -24,7 +24,7 @@ Sint32 fdActorGetScreenPos(Sint32 actorId, Sint32 *pos)
     *pos++  = x / toFIXED(1);
     *pos    = z / toFIXED(1);
     if ((actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK) == ACTOR_SPRITE_ONE)
-        *pos -= syResourceGetMetadataRecordStub(
+        *pos -= slResourceGetMetadataRecordStub(
                     actor->sprite->entries[0]->animationId)
                     ->spriteTop;
     return 0;
@@ -50,9 +50,9 @@ UNREAD_RESULT fdStartEncounterTransition(Sint32 unused)
     Sint32       i;
     Sint32       level;
 
-    sySoundPlayStub(MainRoutineStateWork.battleMusic);
-    sySoundPlayStub(SE_STOP_ACTION_SE);
-    sySoundPlayStub(SE_BEAST_CRY);
+    slSoundPlayStub(MainRoutineStateWork.battleMusic);
+    slSoundPlayStub(SE_STOP_ACTION_SE);
+    slSoundPlayStub(SE_BEAST_CRY);
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         // On the World Map the flash colours the window palette's black
@@ -66,14 +66,14 @@ UNREAD_RESULT fdStartEncounterTransition(Sint32 unused)
             SCENE_TRANSITION(TRANSITION_CENTER_LINE, CENTER_LINE_FLICKER),
             ENCOUNTER_CLOSE_TICKS);
         state->transitionActive = 0;
-        sySynch(ENCOUNTER_CLOSE_TICKS);
+        slSynch(ENCOUNTER_CLOSE_TICKS);
         for (i = 0; i < ENCOUNTER_FADE_TICKS; i++)
         {
             level = RGB_LEVEL_MAX - 1 - i * ENCOUNTER_FADE_STEP;
             IO_WRITE16(
                 RGB(level, level, level),
                 (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BLACK_COLOR));
-            sySynch(1);
+            slSynch(1);
         }
     }
     else
@@ -84,12 +84,12 @@ UNREAD_RESULT fdStartEncounterTransition(Sint32 unused)
                              WINDOW_TRANSITION_LEADER_INVERSE),
             ENCOUNTER_CLOSE_TICKS);
         state->transitionActive = 0;
-        sySynch(ENCOUNTER_CLOSE_TICKS);
+        slSynch(ENCOUNTER_CLOSE_TICKS);
         for (i = 0; i < ENCOUNTER_FADE_TICKS; i++)
         {
             level = RGB_LEVEL_MAX - 1 - i * ENCOUNTER_FADE_STEP;
             IO_WRITE16(RGB(level, level, level), &PLTT_BACKDROP);
-            sySynch(1);
+            slSynch(1);
         }
     }
 }
@@ -122,7 +122,7 @@ void fdExitPrepareAnimation(Sint32 animation)
         actor->targetX   = ACTOR_NO_TARGET;
         actor->targetZ   = ACTOR_NO_TARGET;
         fdActorSelectAnimationStub(actor, animation);
-        sySynch(18);
+        slSynch(18);
     }
 }
 
@@ -157,7 +157,7 @@ void fdEntrancePlayArrivalAnimation(Sint32 animation)
     leader->x.fixed     = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     leader->z.fixed    &= FIELD_METATILE_MASK;
     fdActorSelectAnimationStub(leader, animation);
-    sySynch(30);
+    slSynch(30);
     // Back to one sprite part, with its shadow, walking 8 pixels south at 1
     // pixel a tick.
     sprite->count = 1;
@@ -218,9 +218,9 @@ Sint32 fdEntrancePlayArrival(void)
                 while (leader->y.fixed + leader->velocityY
                        > leader->groundHeight)
                 {
-                    sySynch(1);
+                    slSynch(1);
                 }
-                sySoundPlayStub(SE_DOOR_CLOSE);
+                slSoundPlayStub(SE_DOOR_CLOSE);
                 leader->y.fixed = leader->groundHeight;
                 fdActorSelectAnimationStub(leader, ANIM_LEADER_LEAN_BACK);
                 fdScriptWait(15);

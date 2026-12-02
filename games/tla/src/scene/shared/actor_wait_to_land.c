@@ -8,11 +8,11 @@ void scActorWaitToLand(Sint32 id)
     actor->motionFlags    = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     while (remainingTicks != 0)
     {
-        sySynch(1);
+        slSynch(1);
         if (actor->velocityY == 0)
             break;
         remainingTicks--;
     }
-    sySynch(10);
+    slSynch(10);
     actor->motionFlags = 0;
 }

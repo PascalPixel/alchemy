@@ -44,7 +44,7 @@ void   scTrialRoadCopyTouchedMetatiles(Sint32 x,
                                        Sint32 toZ);
 // A Mad Plant springs out of the cleared bushes and leaps at the leader
 // (fdMadPlantLeapAtLeader, through the overlay's own import row).
-void   syImportMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
+void   slImportMadPlantLeapAtLeader(Sint32 sprite, Sint32 x, Sint32 z);
 
 // Cyclone scatters the bushes or weeds it touches
 // (fdCycloneCopyTouchedMetatiles): script_inline.h's

@@ -231,28 +231,28 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
             break;
         default: resource = RESOURCE_EMBER_STREAK_SHEET; break;
     }
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(resource),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(resource),
                      SHEET_PALETTE_BYTES);
 
     // The user closes in; Claw Attack lunges further and waits.
     if (mode == FLURRY_CLAW_ATTACK)
     {
         btMotionApproachTargetStub(args->user, args->targets[0], 8, toFIXED(6));
-        sySynch(7);
+        slSynch(7);
     }
     else
     {
         btMotionApproachTargetStub(args->user, args->targets[0], 4, 0);
     }
-    sySynch(1);
+    slSynch(1);
 
     btEffectPosProjectScaledBattler(args->targets[0], &targetPos);
     // Each transfer leaves 3/4 of the last tick behind as an afterimage.
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     if (FlurryStyles[mode][FLURRY_EXTRA] == FLURRY_EXTRA_RIPPLE)
-        sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+        slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
 
     // The motes wait 25 pixels above the target, aimed away from the caster;
     // none is out yet.
@@ -263,9 +263,9 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         SET_POSITION(mote, target->x, target->y + toFIXED(25), target->z);
         SET_VELOCITY(mote,
-                     (syRandom() & 255) << 12,
-                     ((syRandom() & 255) - 127) << 12,
-                     ((syRandom() & 255) - 127) << 12);
+                     (slRandom() & 255) << 12,
+                     ((slRandom() & 255) - 127) << 12,
+                     ((slRandom() & 255) - 127) << 12);
         if (mote->x > 0)
             mote->velocityX = -mote->velocityX;
         mote->variant = -1;
@@ -276,8 +276,8 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
         PARTICLE *puff = &state->particles[i];
 
         SET_POSITION(puff, toFIXED(targetPos.x / 2), toFIXED(88), 0);
-        puff->velocityX = ((syRandom() & 255) - 128) << 9;
-        puff->velocityY = ((syRandom() & 255) - 128) << 9;
+        puff->velocityX = ((slRandom() & 255) - 128) << 9;
+        puff->velocityY = ((slRandom() & 255) - 128) << 9;
         puff->variant   = -i;
         puff->velocityZ = 0;
     }
@@ -292,9 +292,9 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
         lines = state->bg2xLines;
         for (i = 0; i != DISPLAY_HEIGHT; i++)
             *lines++ = CANVAS_WAVE_BG2X(
-                toFIXED(6) - sySin((frame + i) * (TRIG_TURN / 32)) * 6);
+                toFIXED(6) - slSin((frame + i) * (TRIG_TURN / 32)) * 6);
         if (mode == FLURRY_CRUSHER_GRIP && frame == 8)
-            sySoundPlayStub(SE_RISE_WITH_SPARKS);
+            slSoundPlayStub(SE_RISE_WITH_SPARKS);
         strikes = FlurryStyles[mode][FLURRY_STRIKES];
         btEffectPosProjectScaledBattler(args->user, &actorPos);
         actorPos.x /= 2;
@@ -371,7 +371,7 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (frame == start + 2)
             {
                 if (FlurryStyles[mode][FLURRY_FLASH] == 1)
-                    syWordsFillEntry(canvas,
+                    slWordsFillEntry(canvas,
                                      CANVAS_BYTES,
                                      CANVAS_FILL_WORD(FLURRY_FLASH_LEVEL));
                 btEffectTintBattler(
@@ -389,11 +389,11 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         btMotionApplyKnockbackStub(args->targets[0],
                                                    KNOCKBACK_JOLT);
                     state->shakeFrame = 4;
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                 }
                 for (j = 0; j != FlurryStyles[mode][FLURRY_MOTES]; j++)
                     PARTICLES[i * FLURRY_STRIKE_MOTES + j].variant =
-                        (syRandom() & 7) + 15;
+                        (slRandom() & 7) + 15;
             }
             // The orb's six pictures, two ticks each.
             if (frame >= start + 2 && frame < start + 14)
@@ -447,15 +447,15 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 btEffectPosProjectScaledBattler(args->targets[0], &spot);
                 for (i = 0; i != 3; i++)
                 {
-                    Sint32 angle   = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 angle   = slRandom() & TRIG_ANGLE_MASK;
                     Sint32 picture = frame & 3;
-                    Sint32 radius  = (syRandom() & 31) + 4;
+                    Sint32 radius  = (slRandom() & 31) + 4;
                     Sint32 x       = spot.x / 2
-                             + (FIXEDtoINT(sySin(angle) * radius) >> 1)
+                             + (FIXEDtoINT(slSin(angle) * radius) >> 1)
                              - BattleEffectGlintPictureWidths[picture] / 2;
-                    Sint32 y = spot.y - (FIXEDtoINT(syCos(angle) * radius) >> 1)
+                    Sint32 y = spot.y - (FIXEDtoINT(slCos(angle) * radius) >> 1)
                              - BattleEffectGlintPictureHeights[picture] / 2;
-                    Uint32 flip = syRandom();
+                    Uint32 flip = slRandom();
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         FlurryGlintFlips[flip & 3]
                                             | COMPOSITE_CLIP_X
@@ -468,7 +468,7 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         y,
                         BattleEffectGlintPictureWidths[picture],
                         BattleEffectGlintPictureHeights[picture]);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 }
             }
             // The smoke: the puffs rise from the target's feet.
@@ -498,7 +498,7 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                     puff->variant++;
                 }
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
             }
         }
         btCameraShake(8, 8);
@@ -506,8 +506,8 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
 
     if (FlurryStyles[mode][FLURRY_EXTRA] == FLURRY_EXTRA_RIPPLE)
-        syCloseEvent(btEffectArmBg2AffineHBlankDMA);
-    syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectArmBg2AffineHBlankDMA);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

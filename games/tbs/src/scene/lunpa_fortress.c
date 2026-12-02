@@ -731,7 +731,7 @@ static void scLunpaFortressCratesSink(void)
     fdActorSetSpeed(ACTOR_CAVE_CRATES, 1);
     fdActorSetDestination(ACTOR_CAVE_CRATES, 248, 376);
     fdActorWaitForMoveById(ACTOR_CAVE_CRATES);
-    sySoundPlay(SE_SPLASH_SMALL);
+    slSoundPlay(SE_SPLASH_SMALL);
     fdScriptWait(60);
     scLunpaFortressLowerCrates();
     gmFlagSet(FLAG_LUNPA_FORTRESS_CRATES_MOVED);
@@ -751,7 +751,7 @@ static void scLunpaFortressMoveCrates(void)
     {
         fdMapGridSetShake(4, 4, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-        sySoundPlay(SE_CLATTER);
+        slSoundPlay(SE_CLATTER);
         fdMapGridCopyMetatileAttributes(15, 20, 1, 1, 15, 22);
         fdMapGridCopyMetatileAttributes(17, 23, 1, 3, 15, 23);
         cratesActor = fdActorGet(ACTOR_CAVE_CRATES);
@@ -810,7 +810,7 @@ static void scLunpaFortressUnlockToadonpaDoor(void)
         if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) == 0 || doorIndex != 4)
         {
             scLunpaFortressOpenToadonpaDoor(doorIndex);
-            sySoundPlay(SE_GATE_MOVE);
+            slSoundPlay(SE_GATE_MOVE);
             fdMapGridSetShake(3, 3, 1);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             gmFlagSet(doorCue
@@ -864,7 +864,7 @@ static void scLunpaFortressUnlockCaveDoor(void)
         doorCue = state->stepCue;
         scLunpaFortressOpenCaveDoor(
             doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(3, 3, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         gmFlagSet(
@@ -905,7 +905,7 @@ static void scLunpaFortressUnlockUpperFloorDoor(void)
         doorCue = state->stepCue;
         scLunpaFortressOpenUpperFloorDoor(
             doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(3, 3, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         gmFlagSet(doorCue
@@ -948,7 +948,7 @@ static void scLunpaFortressUnlockGroundFloorDoor(void)
         doorCue = state->stepCue;
         scLunpaFortressOpenGroundFloorDoor(
             doorCue - METATILE_BEHAVIOR_LUNPA_FORTRESS_FIRST_DOOR);
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(3, 3, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         gmFlagSet(doorCue
@@ -1050,7 +1050,7 @@ static Sint32 scLunpaFortressTryTakeChestItem(Sint32 actorId, Sint32 itemId)
     }
     else
     {
-        sySoundPlay(SE_CHEST_CLOSE);
+        slSoundPlay(SE_CHEST_CLOSE);
         fdActorSetAnimation(actorId, CHEST_ANIMATION_PEEK_AND_SHUT);
     }
     fdActorRelease((ACTOR *)itemEffect);
@@ -1466,7 +1466,7 @@ static void scLunpaFortressCheckEntranceGuard(void)
     if (scLunpaFortressCanGuardSeeLeader(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD) != 0
         && MainRoutineStateWork.cloaked == 0)
     {
-        syCloseEvent(scLunpaFortressCheckEntranceGuard);
+        slCloseEvent(scLunpaFortressCheckEntranceGuard);
         state->raisedCue = RAISED_ENTRANCE_GUARD_SPOTTED;
     }
 }
@@ -1487,8 +1487,8 @@ static void scLunpaFortressCheckFirstEntranceSentry(void)
             if (MainRoutineStateWork.cloaked == 0)
             {
                 gmFlagSet(FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY);
-                syCloseEvent(scLunpaFortressCheckFirstEntranceSentry);
-                syCloseEvent(scLunpaFortressCheckSecondEntranceSentry);
+                slCloseEvent(scLunpaFortressCheckFirstEntranceSentry);
+                slCloseEvent(scLunpaFortressCheckSecondEntranceSentry);
                 state->raisedCue = RAISED_SENTRIES_SPOTTED;
             }
         }
@@ -1509,8 +1509,8 @@ static void scLunpaFortressCheckSecondEntranceSentry(void)
             if (MainRoutineStateWork.cloaked == 0)
             {
                 gmFlagSet(FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY);
-                syCloseEvent(scLunpaFortressCheckSecondEntranceSentry);
-                syCloseEvent(scLunpaFortressCheckFirstEntranceSentry);
+                slCloseEvent(scLunpaFortressCheckSecondEntranceSentry);
+                slCloseEvent(scLunpaFortressCheckFirstEntranceSentry);
                 state->raisedCue = RAISED_SENTRIES_SPOTTED;
             }
         }
@@ -1705,7 +1705,7 @@ static void UNUSED scLunpaFortressUnusedFirstPatrolThrowsPartyOut(void)
     }
     // "How did you get in here?"
     fdScriptShowMessage(ACTOR_UPPER_FLOOR_FIRST_PATROL, 0);
-    syImportScriptSetExitRequest(EXIT_THROWN_OUT);
+    slImportScriptSetExitRequest(EXIT_THROWN_OUT);
     fdScriptFinishScreenTransition();
     fdScriptEnd();
 }
@@ -1717,7 +1717,7 @@ static void scLunpaFortressGuardThrowsPartyOut(Sint32 actorId)
 {
     fdScriptStart();
     // DEAD: a second start, which sets again what the first has just set (its
-    // event, sySetEvent finds already running); the ROM keeps the call.
+    // event, slSetEvent finds already running); the ROM keeps the call.
     fdScriptStart();
     fdActorShowEmote(actorId, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 1);
     fdActorSetDestinationOffset(actorId, 0, 0);
@@ -1744,7 +1744,7 @@ static void scLunpaFortressGuardThrowsPartyOut(Sint32 actorId)
     fdScriptShowMessage(actorId, 0);
     fdScriptFinishScreenTransition();
     fdScriptWait(60);
-    syImportScriptSetExitRequest(EXIT_THROWN_OUT);
+    slImportScriptSetExitRequest(EXIT_THROWN_OUT);
     fdScriptEnd();
 }
 
@@ -1855,7 +1855,7 @@ static void scLunpaFortressCallPartyScoundrel(Sint32 actorId)
 static void scLunpaFortressFightCellKeyRoomGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    sySoundPlay(SE_MENU_CANCEL);
+    slSoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_UPPER_FLOOR_CELL_KEY_ROOM_GUARD,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      60);
@@ -1876,7 +1876,7 @@ static void scLunpaFortressFightCellKeyRoomGuard(void)
 static void scLunpaFortressFightMiddleHallGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    sySoundPlay(SE_MENU_CANCEL);
+    slSoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_UPPER_FLOOR_MIDDLE_HALL_GUARD,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      60);
@@ -1906,7 +1906,7 @@ static void scLunpaFortressFightThreeGuards(void)
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST, ANIM_STAND);
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_MIDDLE, ANIM_STAND);
     fdActorSetAnimation(ACTOR_UPPER_FLOOR_THREE_GUARDS_EAST, ANIM_STAND);
-    sySoundPlay(SE_MENU_CANCEL);
+    slSoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_UPPER_FLOOR_THREE_GUARDS_WEST,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      0);
@@ -2009,7 +2009,7 @@ static void scLunpaFortressPlaceThreeBeatenGuards(void)
 static void scLunpaFortressFightDonpasDoorGuard(void)
 {
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    sySoundPlay(SE_MENU_CANCEL);
+    slSoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_UPPER_FLOOR_DONPAS_DOOR_GUARD,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      60);
@@ -2037,7 +2037,7 @@ static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorFaceActor(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, ACTOR_PARTY_LEADER, 0);
-    sySoundPlay(SE_MENU_CANCEL);
+    slSoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      60);
@@ -2054,7 +2054,7 @@ static void scLunpaFortressEntranceGuardThrowsPartyOut(void)
     fdScriptShowMessage(ACTOR_GROUND_FLOOR_ENTRANCE_GUARD, 0);
     fdScriptFinishScreenTransition();
     fdScriptWait(60);
-    syImportScriptSetExitRequest(EXIT_THROWN_OUT);
+    slImportScriptSetExitRequest(EXIT_THROWN_OUT);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_ENTRANCE_GUARD_CAUGHT_PARTY);
 }
@@ -2073,7 +2073,7 @@ static void scLunpaFortressSentriesThrowPartyOut(void)
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, 0);
     fdActorSetMovementTypeById(ACTOR_PARTY_LEADER, MOVEMENT_TYPE_STAND);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    sySoundPlay(SE_MENU_CANCEL);
+    slSoundPlay(SE_MENU_CANCEL);
     fdActorShowEmote(ACTOR_GROUND_FLOOR_SECOND_SENTRY,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      0);
@@ -2092,7 +2092,7 @@ static void scLunpaFortressSentriesThrowPartyOut(void)
     fdScriptShowMessage(ACTOR_GROUND_FLOOR_FIRST_SENTRY, 0);
     fdScriptFinishScreenTransition();
     fdScriptWait(60);
-    syImportScriptSetExitRequest(EXIT_THROWN_OUT);
+    slImportScriptSetExitRequest(EXIT_THROWN_OUT);
     fdScriptEnd();
     gmFlagSet(FLAG_LUNPA_FORTRESS_SENTRIES_CAUGHT_PARTY);
 }
@@ -2147,7 +2147,7 @@ static void scLunpaFortressFlipFirstSwitch(void)
         if (fdScriptGetFlag(FLAG_LUNPA_FORTRESS_FIRST_SWITCH_FLIPPED) == 0)
         {
             mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_THUMP);
             fdScriptWait(1);
             scLunpaFortressFlipHiddenSwitch(
                 17, 82, scLunpaFortressOpenFirstSwitchPassage);
@@ -2167,7 +2167,7 @@ static void scLunpaFortressFlipSecondSwitch(void)
         if (fdScriptGetFlag(FLAG_LUNPA_FORTRESS_SECOND_SWITCH_FLIPPED) == 0)
         {
             mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_THUMP);
             fdScriptWait(1);
             scLunpaFortressFlipHiddenSwitch(
                 3, 55, scLunpaFortressOpenSecondSwitchPassage);
@@ -2260,11 +2260,11 @@ static void scLunpaFortressGatherPartyAroundHammet(void)
 static void scLunpaFortressActivateLeverTrap(void)
 {
     fdMapGridSetShake(4, 4, 1);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdScriptWait(80);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdScriptWait(5);
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdMapGridCopyMetatiles(16, 75, 7, 4, 26, 55);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -2368,7 +2368,7 @@ static void scLunpaFortressFindHammet(void)
         fdActorSetDestinationOffset(ACTOR_TOADONPA_DODONPA, -8, 8);
         fdActorWaitForMoveById(ACTOR_TOADONPA_DODONPA);
         fdScriptWait(60);
-        sySoundPlay(SE_SWITCH);
+        slSoundPlay(SE_SWITCH);
         // "Dodonpa pulled a lever."
         mnFieldMessageShow(msgBase + 1, 1);
         fdActorSetDestinationOffset(ACTOR_TOADONPA_DODONPA, 8, -8);
@@ -2398,7 +2398,7 @@ static void scLunpaFortressFindHammet(void)
     else
     {
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
         fdScriptWait(30);
         // Ivan recognizes Hammet before Dodonpa interrupts the reunion.
         msgBase = MsgLunpaTimeEat;
@@ -2428,7 +2428,7 @@ static void scLunpaFortressFindHammet(void)
         fdActorShowEmote(
             ACTOR_TOADONPA_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdScriptWait(110);
-        sySoundPlay(MUS_WIND_ADEPTS);
+        slSoundPlay(MUS_WIND_ADEPTS);
         fdScriptSetMessageId(msgBase + REUNION_HAMMET_KNOWS_IVAN);
         // "Ivan, is that you?"
         fdScriptShowMessage(ACTOR_TOADONPA_HAMMET, 0);
@@ -2481,7 +2481,7 @@ static void scLunpaFortressFindHammet(void)
         fdScriptShowMessage(ACTOR_TOADONPA_HAMMET, 0);
         // Dodonpa approaches from the south, then springs the lever trap.
         fdActorSetPos(ACTOR_TOADONPA_DODONPA, 456, 320);
-        sySoundPlay(MUS_SILENCE);
+        slSoundPlay(MUS_SILENCE);
         fdScriptSetMessageId(msgBase + REUNION_DODONPA_HALTS_PARTY);
         // "Hold it right there!"
         fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
@@ -2492,7 +2492,7 @@ static void scLunpaFortressFindHammet(void)
         fdActorFaceDirection(ACTOR_MIA, FACING_SOUTH, 0);
         fdActorFaceActor(ACTOR_TOADONPA_HAMMET, ACTOR_TOADONPA_DODONPA, 0);
         fdScriptWait(30);
-        sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
+        slSoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
         fdCameraSetSpeed(2);
         fdCameraMoveToActorById(ACTOR_TOADONPA_DODONPA, 1);
         fdCameraWaitForMove();
@@ -2601,12 +2601,12 @@ static void scLunpaFortressFindHammet(void)
         fdActorSetDestinationOffset(ACTOR_TOADONPA_DODONPA, -8, 8);
         fdActorWaitForMoveById(ACTOR_TOADONPA_DODONPA);
         fdScriptWait(60);
-        sySoundPlay(SE_SWITCH);
+        slSoundPlay(SE_SWITCH);
         mnFieldMessageShow(MsgLunpaDodonpaPulledLever, 1);
         fdActorSetDestinationOffset(ACTOR_TOADONPA_DODONPA, 8, -8);
         fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_TOADONPA_BOSS, 0);
         scLunpaFortressActivateLeverTrap();
-        sySoundPlay(MUS_BATTLING_A_POWERFUL_FOE);
+        slSoundPlay(MUS_BATTLING_A_POWERFUL_FOE);
         fdScriptSetMessageId(msgBase + REUNION_DODONPA_SPRINGS_TRAP);
         // "This little trap here marks the end of your good fortune!"
         fdScriptShowMessage(ACTOR_TOADONPA_DODONPA, 0);
@@ -2820,7 +2820,7 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdScriptWait(100);
-    sySoundPlay(SE_LOG_PUSH);
+    slSoundPlay(SE_LOG_PUSH);
     fdActorSetAnimation(ACTOR_TOADONPA_DODONPA, ANIM_DODONPA_PRONE);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.1);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, -24, 0);
@@ -2835,7 +2835,7 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorSetDestinationOffset(ACTOR_TOADONPA_BOSS, -24, 0);
     fdActorSetDestinationOffset(ACTOR_INVISIBLE_TOADONPA_BOSS_PART, -24, 0);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdScriptWait(60);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
@@ -3009,7 +3009,7 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdScriptWait(30);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_TOADONPA_DODONPA, 0);
     fdActorFaceActor(ACTOR_MIA, ACTOR_TOADONPA_DODONPA, 0);
-    // Dodonpa is turned to face himself, which syAtan(0, 0) makes FACING_EAST,
+    // Dodonpa is turned to face himself, which slAtan(0, 0) makes FACING_EAST,
     // while Ivan is left facing Garet. Nothing visible happens: the prone
     // Dodonpa's picture stays the same.
     fdActorFaceActor(ACTOR_TOADONPA_DODONPA, ACTOR_TOADONPA_DODONPA, 0);
@@ -3044,14 +3044,14 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorSetSpeed(ACTOR_TOADONPA_DONPA, 0.5);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_PARTY_LEADER, 0) == 0)
     {
-        sySoundPlay(MUS_SILENCE);
+        slSoundPlay(MUS_SILENCE);
         fdScriptSetMessageId(punishmentMsg + PUNISHMENT_DONPA_APPROVES);
         // "Serves the little punk right!"
         fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
     }
     else
     {
-        sySoundPlay(MUS_SILENCE);
+        slSoundPlay(MUS_SILENCE);
         fdScriptSetMessageId(punishmentMsg + PUNISHMENT_DONPA_LEAVES_DODONPA);
         // "Just leave him here like this for a while!"
         fdScriptShowMessage(ACTOR_TOADONPA_DONPA, 0);
@@ -3065,7 +3065,7 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdCameraMoveTo(456, CAMERA_KEEP, 240, 1);
     fdActorStartRepeatedMotion(ACTOR_TOADONPA_DODONPA, 1);
     fdScriptWait(60);
-    sySoundPlay(MUS_COLOSSEUM);
+    slSoundPlay(MUS_COLOSSEUM);
     // Donpa takes charge and orders his son to remain imprisoned.
     donpaMsg = MsgLunpaDad;
     fdScriptSetMessageId(donpaMsg + JUDGMENT_DODONPA_CALLS_FATHER);
@@ -3401,13 +3401,13 @@ static void scLunpaFortressDonpaJudgesDodonpa(void)
     fdActorWaitForMoveById(ACTOR_TOADONPA_HAMMET);
     fdActorWalkTo(ACTOR_TOADONPA_HAMMET, 352, 360);
     fdScriptWait(20);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptFinishScreenTransition();
     fdScriptWait(1);
     fdScriptWait(210);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         LUNPA_FORTRESS_TOADONPA_TO_LUNPA_FORTRESS_GATES);
     fdScriptEnd();
 }
@@ -3453,7 +3453,7 @@ static void scLunpaFortressReadSentryMind(void)
             fdScriptShowMessage(ACTOR_GROUND_FLOOR_SECOND_SENTRY, 0);
             break;
         case 7:
-            // Unused: syRandomBelow(7) never draws 7.
+            // Unused: slRandomBelow(7) never draws 7.
             fdScriptSetMessageId(MsgLunpaWhoDisruptingSleep);
             // "Who is disrupting my sleep???"
             fdScriptShowMessage(ACTOR_GROUND_FLOOR_SECOND_SENTRY, 0);
@@ -3922,7 +3922,7 @@ Sint32 scInit(void)
 {
     ACTOR *mapActor;
 
-    LunpaFortressRandomPick = syRandomBelow(7);
+    LunpaFortressRandomPick = slRandomBelow(7);
     if (MainRoutineStateWork.next == SCENE_LUNPA_FORTRESS_GROUND_FLOOR)
     {
         fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
@@ -4001,10 +4001,10 @@ static void scLunpaFortressInitGroundFloor(void)
         case LUNPA_FORTRESS_GROUND_FLOOR_MAIN_PASSAGE_EAST_PASSAGE:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
-            sySetTickEvent(scLunpaFortressCheckEntranceGuard, EVENT_PASS_TICK);
-            sySetTickEvent(scLunpaFortressCheckFirstEntranceSentry,
+            slSetTickEvent(scLunpaFortressCheckEntranceGuard, EVENT_PASS_TICK);
+            slSetTickEvent(scLunpaFortressCheckFirstEntranceSentry,
                            EVENT_PASS_TICK);
-            sySetTickEvent(scLunpaFortressCheckSecondEntranceSentry,
+            slSetTickEvent(scLunpaFortressCheckSecondEntranceSentry,
                            EVENT_PASS_TICK);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
             break;
@@ -4019,13 +4019,13 @@ static void scLunpaFortressInitGroundFloor(void)
         case LUNPA_FORTRESS_GROUND_FLOOR_EAST_PASSAGE_TREASURE_ROOM:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
-            sySetTickEvent(scLunpaFortressCheckGroundFloorPatrol,
+            slSetTickEvent(scLunpaFortressCheckGroundFloorPatrol,
                            EVENT_PASS_TICK);
-            sySetTickEvent(scLunpaFortressCheckGroundFloorDoorApproach,
+            slSetTickEvent(scLunpaFortressCheckGroundFloorDoorApproach,
                            EVENT_PASS_TICK);
-            sySynch(1);
+            slSynch(1);
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
             // Here the overhead layer scrolls with the hall's patrolling guard,
             // so the circle of light drawn round the north-east hall's guard,
             // at (110, 9) to (119, 16) on the map grid (cell (46, 9) of the
@@ -4038,7 +4038,7 @@ static void scLunpaFortressInitGroundFloor(void)
         case LUNPA_FORTRESS_GROUND_FLOOR_NORTHEAST_PASSAGE_BARREL_ROOM:
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
-            sySetTickEvent(scLunpaFortressCheckNortheastHallGuard,
+            slSetTickEvent(scLunpaFortressCheckNortheastHallGuard,
                            EVENT_PASS_TICK);
             break;
         default:
@@ -4057,7 +4057,7 @@ static void scLunpaFortressInitGroundFloor(void)
                               SPRITE_COLOR_GRB);
     fdActorSetSpriteColorById(ACTOR_GROUND_FLOOR_FIRST_SENTRY,
                               SPRITE_COLOR_GRB);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Sets the upper floor up by the way the party came in: the guards who watch
@@ -4096,10 +4096,10 @@ static void scLunpaFortressInitUpperFloor(void)
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
-            sySetTickEvent(scLunpaFortressCheckPatrolPair, EVENT_PASS_TICK);
-            sySynch(1);
+            slSetTickEvent(scLunpaFortressCheckPatrolPair, EVENT_PASS_TICK);
+            slSynch(1);
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
             break;
         case LUNPA_FORTRESS_UPPER_FLOOR_FAMILY_ROOM_MIDDLE_PASSAGE:
         case LUNPA_FORTRESS_UPPER_FLOOR_WOMENS_ROOM_NORTH_PASSAGE:
@@ -4120,10 +4120,10 @@ static void scLunpaFortressInitUpperFloor(void)
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_BARS);
             fdMapGridSetShownLayers(LUNPA_FORTRESS_PASSAGE_LAYERS);
-            sySetTickEvent(scLunpaFortressCheckHallPatrol, EVENT_PASS_TICK);
-            sySynch(1);
+            slSetTickEvent(scLunpaFortressCheckHallPatrol, EVENT_PASS_TICK);
+            slSynch(1);
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
             break;
         case LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_NORTH_PASSAGE:
         case LUNPA_FORTRESS_UPPER_FLOOR_GUARD_ROOM_SOUTH_PASSAGE:
@@ -4142,7 +4142,7 @@ static void scLunpaFortressInitUpperFloor(void)
         case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_MIDDLE_PASSAGE:
         case LUNPA_FORTRESS_UPPER_FLOOR_CELL_KEY_ROOM_EAST_PASSAGE:
         case LUNPA_FORTRESS_UPPER_FLOOR_LUNPA_FORTRESS_GROUND_FLOOR_NORTH:
-            sySetTickEvent(scLunpaFortressCheckUpperFloorDoorApproach,
+            slSetTickEvent(scLunpaFortressCheckUpperFloorDoorApproach,
                            EVENT_PASS_TICK);
             break;
         default:

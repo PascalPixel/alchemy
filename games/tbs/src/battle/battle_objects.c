@@ -398,7 +398,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
     // A tick passes between releasing and creating sprites, except inside an
     // event, which cannot wait.
     if (EventsRunning == 0)
-        sySynch(1);
+        slSynch(1);
 
     for (unitIndex = 0;
          unitIndex < UNIT_MAX
@@ -428,13 +428,13 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             spriteId                 = battleObject->resource;
             actor->spriteStorageKind = ACTOR_SPRITE_GROUP;
             actor->sprite            = sprites;
-            syWordsClear(sprites, ACTOR_SPRITE_GROUP_SIZE * sizeof *sprites);
+            slWordsClear(sprites, ACTOR_SPRITE_GROUP_SIZE * sizeof *sprites);
             sprite = fdSpriteCreateStub(spriteId);
             if (sprite != 0)
             {
-                sprite->scale = syMulFX(sprite->scale, battleObject->scale);
+                sprite->scale = slMulFX(sprite->scale, battleObject->scale);
                 actor->radius =
-                    syResourceGetMetadataRecordStub(spriteId)->footprint >> 1;
+                    slResourceGetMetadataRecordStub(spriteId)->footprint >> 1;
                 *sprites = sprite;
                 sprites++;
             }
@@ -442,7 +442,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             sprite        = fdSpriteCreateStub(spriteId + SPRITE_SECOND_PART);
             if (sprite != 0)
             {
-                sprite->scale = syMulFX(sprite->scale, battleObject->scale);
+                sprite->scale = slMulFX(sprite->scale, battleObject->scale);
                 *sprites      = sprite;
             }
             sprite->flags = 0;
@@ -455,7 +455,7 @@ void btObjectSpawnObjectsForList(Sint16 *unitIds, Sint32 refreshPoses)
             {
                 actor->spriteStorageKind = ACTOR_SPRITE_ONE;
                 actor->sprite            = sprite;
-                sprite->scale    = syMulFX(sprite->scale, battleObject->scale);
+                sprite->scale    = slMulFX(sprite->scale, battleObject->scale);
                 entry            = sprite->entries[0];
                 entry->priority  = ANIM_PRIORITY_BODY;
                 entry->colorMode = battleObject->palette;
@@ -622,20 +622,20 @@ Sint32 btObjectGetAnchor(Sint32 place, POS *pos)
 UNREAD_RESULT btCameraApplyTransform(void)
 {
     BATTLE_CAMERA *camera = BattleCameraWork;
-    syInitMatrix();
+    slInitMatrix();
     if (gmFlagGetStub(FLAG_CHOOSING_COMMANDS) != 0)
     {
-        syMultiMatrix(BattleCameraCommandMatrix);
-        syLookAt(camera->eye, camera->focus);
+        slMultiMatrix(BattleCameraCommandMatrix);
+        slLookAt(camera->eye, camera->focus);
     }
     else
     {
-        syLookAtLoad(camera->eye, camera->focus);
+        slLookAtLoad(camera->eye, camera->focus);
     }
 }
 
 // Projects unit id's position onto the screen, into projected (its pixel x and
-// y, then its depth; syConvert3Dto2D). Returns 0.
+// y, then its depth; slConvert3Dto2D). Returns 0.
 Sint32 btMotionProjectPos(Sint32 unitId, Sint32 *projected)
 {
     ACTOR *actor  = btObjectGet(unitId)->actor;
@@ -645,10 +645,10 @@ Sint32 btMotionProjectPos(Sint32 unitId, Sint32 *projected)
 
     btCameraApplyTransform();
     SET_VECTOR(pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    projectionScale = syConvert3Dto2D(pos, projected);
+    projectionScale = slConvert3Dto2D(pos, projected);
     // The sprite's projected scale is worked out and thrown away; compare
     // btMotionProjectScaledPos, which keeps it.
-    (void)syMulFX(projectionScale, sprite->scale);
+    (void)slMulFX(projectionScale, sprite->scale);
     return 0;
 }
 
@@ -686,13 +686,13 @@ void btCameraSetDefaultView(void)
     camera->followPos = 0;
     camera->followEye = 0;
 
-    syInitMatrix();
-    syMatrixTranslateVector(&camera->focus[0]);
-    syRotY(camera->yaw);
-    syRotX(camera->pitch);
+    slInitMatrix();
+    slMatrixTranslateVector(&camera->focus[0]);
+    slRotY(camera->yaw);
+    slRotX(camera->pitch);
 
     eyeOffset[X] = 0;
     eyeOffset[Y] = 0;
     eyeOffset[Z] = camera->distance;
-    syCalcPoint(eyeOffset, (Sint32 *)camera);
+    slCalcPoint(eyeOffset, (Sint32 *)camera);
 }

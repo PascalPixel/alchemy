@@ -7,66 +7,66 @@
 @ effect, credits, title, the Lucky games, sound), with the IWRAM functions
 @ and the rest placed among them.
 	.include "games/tla/src/system/stub.inc"
-	stub __divsi3, syIWRAMSignedDivide
-	stub __modsi3, syIWRAMSignedRemainder
-	stub __udivsi3, syIWRAMUnsignedDivide
-	stub __umodsi3, syIWRAMUnsignedRemainder
-	stub sySynch
-	stub sySetEvent
-	stub syCloseEvent
-	stub sySuspendEvent
-	stub syResumeEvent
-	stub syRandom
-	stub syAtan
-	stub sySin
-	stub syCos
-	stub syVectorAddPolarOffset
-	stub syIntFunction
-	stub syHeapSlotAllocateEWRAM
-	stub syHeapSlotAllocate
-	stub syHeapSlotRelease
-	stub scMagmaRockInsideDecompressTaggedLZ, syDecompressTaggedLZStub
-	stub syImportDecompressTaggedLZ, syDecompressTaggedLZStub
-	stub syHeapAllocate
-	stub syHeapAllocateEWRAM
-	stub syHeapRelease
-	stub syDecompressByteLZ
-	stub syDecompressTaggedLZ
-	stub syVRAMCacheReleaseVRAM
-	stub syVRAMCacheFreeEntry
-	stub syVRAMCacheLoad
-	stub syVRAMCacheFindFreeEntry
-	stub syPrintClear
-	stub syOAMMatrixAllocateFromTransform
-	stub syOAMAddSpriteAtDepth, syOAMAddSpriteAtDepthClampedStub
-	stub syOAMAddSpriteAtDepthClamped
-	stub syWindowLoadGraphics
-	stub syConvert3Dto2D
-	stub syResourceGetTableEntry
-	stub syScreenFadeToWhite
-	stub syResourceReservedNoOperation
-	stub syIOWriteQueueStore16
-	stub syScreenFadeFromWhite
-	stub syScreenFadeToBlack
-	stub sySerialInit
-	stub sySerialRemoveIRQHandlers
-	stub syScreenFadeWait
-	stub sySoundLoadReverbCode
-	stub sySerialStartSend
-	stub sySerialStartReceive
-	stub sySerialGetActiveTransfers
-	stub sySetEventFlags
+	stub __divsi3, slIWRAMSignedDivide
+	stub __modsi3, slIWRAMSignedRemainder
+	stub __udivsi3, slIWRAMUnsignedDivide
+	stub __umodsi3, slIWRAMUnsignedRemainder
+	stub slSynch
+	stub slSetEvent
+	stub slCloseEvent
+	stub slSuspendEvent
+	stub slResumeEvent
+	stub slRandom
+	stub slAtan
+	stub slSin
+	stub slCos
+	stub slVectorAddPolarOffset
+	stub slIntFunction
+	stub slHeapSlotAllocateEWRAM
+	stub slHeapSlotAllocate
+	stub slHeapSlotRelease
+	stub scMagmaRockInsideDecompressTaggedLZ, slDecompressTaggedLZStub
+	stub slImportDecompressTaggedLZ, slDecompressTaggedLZStub
+	stub slHeapAllocate
+	stub slHeapAllocateEWRAM
+	stub slHeapRelease
+	stub slDecompressByteLZ
+	stub slDecompressTaggedLZ
+	stub slVRAMCacheReleaseVRAM
+	stub slVRAMCacheFreeEntry
+	stub slVRAMCacheLoad
+	stub slVRAMCacheFindFreeEntry
+	stub slPrintClear
+	stub slOAMMatrixAllocateFromTransform
+	stub slOAMAddSpriteAtDepth, slOAMAddSpriteAtDepthClampedStub
+	stub slOAMAddSpriteAtDepthClamped
+	stub slWindowLoadGraphics
+	stub slConvert3Dto2D
+	stub slResourceGetTableEntry
+	stub slScreenFadeToWhite
+	stub slResourceReservedNoOperation
+	stub slIOWriteQueueStore16
+	stub slScreenFadeFromWhite
+	stub slScreenFadeToBlack
+	stub slSerialInit
+	stub slSerialRemoveIRQHandlers
+	stub slScreenFadeWait
+	stub slSoundLoadReverbCode
+	stub slSerialStartSend
+	stub slSerialStartReceive
+	stub slSerialGetActiveTransfers
+	stub slSetEventFlags
 	stub gmUnitGet
-	stub syGameFlagGet
-	stub syGameFlagSet
-	stub syGameFlagClear
+	stub slGameFlagGet
+	stub slGameFlagSet
+	stub slGameFlagClear
 	stub mnWindowSystemInitField
-	stub syFindEvent
+	stub slFindEvent
 	stub fdSpriteSetAnimationTimers
-	stub syImportActorSelectAnimation, fdActorSelectAnimationStub
-	stub syGameFlagGetByte
-	stub syImportActorStartScript, fdActorStartScriptStub
-	stub syGameFlagSetByte
+	stub slImportActorSelectAnimation, fdActorSelectAnimationStub
+	stub slGameFlagGetByte
+	stub slImportActorStartScript, fdActorStartScriptStub
+	stub slGameFlagSetByte
 	stub fdSpriteAnimationClear
 	stub fdSpriteStartAnimation
 	stub fdSpriteAddAnimation
@@ -75,7 +75,7 @@
 	stub scTundariaTowerStartEffectScript, fdActorStartScriptStub
 	stub fdActorStartScript
 	stub fdActorStartMovementModeScript
-	stub syImportActorCreate, fdActorCreateStub
+	stub slImportActorCreate, fdActorCreateStub
 	stub fdActorRelease
 	stub fdWorldMapUpdateCurrentTileBlock
 	stub fdActorSetPosAndResetMotion
@@ -119,11 +119,11 @@
 	stub fdActorSetSpritePriorityDirect
 	stub fdWorldMapGetCollision
 	stub fdTilesetAnimationResumeAll
-	stub syImportMapGridSetMetatileHeight, fdMapGridSetMetatileHeightStub
+	stub slImportMapGridSetMetatileHeight, fdMapGridSetMetatileHeightStub
 	stub fdSpriteSetAnimationSpeed
 	stub fdMapGridGetTerrainKind
 	stub fdActorHasArrived
-	stub syImportFieldCheckSpheresOverlap, fdCheckSpheresOverlapStub
+	stub slImportFieldCheckSpheresOverlap, fdCheckSpheresOverlapStub
 	stub fdActorSetItemIcon
 	stub mnWindowClose
 	stub fdCheckSpheresOverlap
@@ -280,7 +280,7 @@
 	stub fdActorSetSpritePriority
 	stub fdActorDisableById
 	stub fdActorShowEmoteById
-	stub syImportScriptSetDestination, fdScriptSetDestinationStub
+	stub slImportScriptSetDestination, fdScriptSetDestinationStub
 	stub fdEffectSetAttached
 	stub fdActorCopyGraphics
 	stub fdCameraFollowActor
@@ -293,14 +293,14 @@
 	stub fdCameraGetActor
 	stub fdScriptSetExitRequest
 	stub fdScriptSetDestination
-	stub syImportScriptSetExitRequest, fdScriptSetExitRequestStub
+	stub slImportScriptSetExitRequest, fdScriptSetExitRequestStub
 	stub fdRequestBattleFromEncounterTable
 	stub fdRisingParticlesStart
 	stub scIzumoSetExitRequest, fdScriptSetExitRequestStub
 	stub fdRequestDjinnBattle
 	stub fdScriptSetAfterBattleDestination
 	stub fdScriptLeaveFor
-	stub syImportLeaderStopMoving, fdLeaderStopMovingStub
+	stub slImportLeaderStopMoving, fdLeaderStopMovingStub
 	stub fdScriptSetDefeatDestination
 	stub fdFindNearbyTalkTarget
 	stub fdFindNearbyPsynergyTarget
@@ -334,9 +334,9 @@
 	stub fdPsynergyRunHandler
 	stub fdScriptEndAllLastingPsynergy
 	stub fdPsynergyLoadResources
-	stub syImportFieldPsynergySetupActorPair, fdPsynergySetupActorPairStub
+	stub slImportFieldPsynergySetupActorPair, fdPsynergySetupActorPairStub
 	stub fdPsynergySetupActorPair
-	stub syImportBattleEffectStopMainActor, fdBattleEffectStopMainActorStub
+	stub slImportBattleEffectStopMainActor, fdBattleEffectStopMainActorStub
 	stub fdBattleEffectStopMainActor
 	stub fdPsynergyEnd
 	stub fdPsynergyStartCast
@@ -358,7 +358,7 @@
 	stub fdEffectBurstHand
 	stub fdDjinnJoinParty
 	stub fdCameraWorldToScreen
-	stub syImportHangingVinePlace, fdHangingVinePlaceStub
+	stub slImportHangingVinePlace, fdHangingVinePlaceStub
 	stub fdPartyClearUnusableShortcuts
 	stub fdActorLaunchFromLeader
 	stub fdActorWalkByById
@@ -421,12 +421,12 @@
 	stub scEasternAlhafraInitRockSprite, fdEffectSpriteInitStub
 	stub fdEffectSpriteInit
 	stub fdExitStartStairsUp
-	stub syImportEffectSpriteDraw, fdEffectSpriteDrawStub
+	stub slImportEffectSpriteDraw, fdEffectSpriteDrawStub
 	stub fdEffectSpriteDrawAtWorldPos
 	stub fdEffectSpriteDraw
 	stub fdBattleEffectStepVector3
 	stub fdActorGetSpritePriority
-	stub syImportMadPlantLeapAtLeader, fdMadPlantLeapAtLeaderStub
+	stub slImportMadPlantLeapAtLeader, fdMadPlantLeapAtLeaderStub
 	stub mnEndingImageStart
 	stub fdActorPlaySoundInView
 	stub fdMapGridGetMetatileAttributesAt
@@ -466,7 +466,7 @@
 	stub scAlhafraManorCountAnswer, fdScriptCountAnswerStub
 	stub fdFadeOverlayFillTiles
 	stub fdCycloneCopyTouchedMetatiles
-	stub syImportDebugMadPlantLeap, fdMadPlantLeapAtLeaderStub
+	stub slImportDebugMadPlantLeap, fdMadPlantLeapAtLeaderStub
 	stub fdTightropeSettle
 	stub fdEffectSpriteInitWithFadeOverlay
 	stub fdEffectSpriteDrawAtWorldXYZ
@@ -492,6 +492,6 @@
 	stub mnForgeGetItem
 	stub mnCursorSetPosImmediate
 	stub mnInnPlaySleep
-	stub sySoundPlay
-	stub sySoundWaitForBGMRestore
-	stub sySoundFlagTest
+	stub slSoundPlay
+	stub slSoundWaitForBGMRestore
+	stub slSoundFlagTest

@@ -95,19 +95,19 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
         Sint32    speed;
         Sint32    angle;
 
-        speed = (syRandom() & 0x3ff) + 256;
-        angle = (syRandom() & 0x7fff) - DEGtoANG(90);
+        speed = (slRandom() & 0x3ff) + 256;
+        angle = (slRandom() & 0x7fff) - DEGtoANG(90);
         SET_POSITION(spark,
                      toFIXED(1) / 4,
                      toFIXED(7) / 16,
-                     FIXEDtoINT(sySin(angle) * speed));
-        spark->velocityZ = FIXEDtoINT(-(syCos(angle) * speed * 2));
+                     FIXEDtoINT(slSin(angle) * speed));
+        spark->velocityZ = FIXEDtoINT(-(slCos(angle) * speed * 2));
         spark->variant   = 0;
     }
 
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
 
     for (frame = 0; frame != RAY_TICKS; frame++)
     {
@@ -117,7 +117,7 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
         if (frame < 16)
         {
             if (frame % 5 == 2)
-                syWordsFillEntry(
+                slWordsFillEntry(
                     canvas, CANVAS_BYTES, CANVAS_FILL_WORD(RAY_FLASH_LEVEL));
             for (bolt = 0; bolt != RAY_COUNT; bolt++)
             {
@@ -129,25 +129,25 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
                 // tick, each turning at its own rate.
                 thrown = 0;
                 angle  = (frame * (TRIG_TURN / 32) + DEGtoANG(90)) * bolt;
-                x      = FIXEDtoINT((32 - frame) * sySin(angle)) + 64;
-                y      = -FIXEDtoINT(syCos(angle) * 8) - 8;
+                x      = FIXEDtoINT((32 - frame) * slSin(angle)) + 64;
+                y      = -FIXEDtoINT(slCos(angle) * 8) - 8;
                 if (args->variant == EFFECT_VARIANT_BASIC)
                     draw[0](canvas,
                             state->sheet
-                                + (syRandom() & 3)
+                                + (slRandom() & 3)
                                       * LIGHTNING_BOLT_PICTURE_BYTES
                                 + RAY_PICTURES,
-                            edgeShift + x + (syRandom() & 7) - 16,
+                            edgeShift + x + (slRandom() & 7) - 16,
                             y,
                             LIGHTNING_BOLT_WIDTH,
                             LIGHTNING_BOLT_HEIGHT);
                 else
                     draw[bolt & 1](canvas,
                                    state->sheet
-                                       + (syRandom() & 3)
+                                       + (slRandom() & 3)
                                              * LIGHTNING_BOLT_PICTURE_BYTES
                                        + RAY_PICTURES,
-                                   edgeShift + x + (syRandom() & 7) - 16,
+                                   edgeShift + x + (slRandom() & 7) - 16,
                                    y,
                                    LIGHTNING_BOLT_WIDTH,
                                    LIGHTNING_BOLT_HEIGHT);
@@ -162,13 +162,13 @@ void btEffectRunRay(BATTLE_EFFECT_PARM *args)
                         Sint32 speed;
                         Sint32 spread;
 
-                        speed            = (syRandom() & 0x1ff) + 128;
-                        spread           = (syRandom() & 0x7fff) - DEGtoANG(90);
+                        speed            = (slRandom() & 0x1ff) + 128;
+                        spread           = (slRandom() & 0x7fff) - DEGtoANG(90);
                         spark->x         = toFIXED(x);
                         spark->y         = INTtoFIXED(y + 112);
-                        spark->velocityX = (sySin(spread) * speed) >> 9;
-                        spark->velocityY = -(syCos(spread) * speed * 2) >> 7;
-                        spark->variant   = (syRandom() & 7) + 32;
+                        spark->velocityX = (slSin(spread) * speed) >> 9;
+                        spark->velocityY = -(slCos(spread) * speed * 2) >> 7;
+                        spark->variant   = (slRandom() & 7) + 32;
                         thrown++;
                         if (thrown
                             == RaySparks[args->variant][RAY_SPARKS_PER_BOLT])

@@ -28,7 +28,7 @@ void btMotionReturnToSpot(Sint32 unitId)
     fdActorSetMoveTargetStub(object, slot->anchorX, 0, slot->anchorZ);
     // As btObjectMake turns a new actor.
     object->angle =
-        (Sint16)(syAtan(slot->anchorZ / 8, slot->anchorX) - DEGtoANG(180));
+        (Sint16)(slAtan(slot->anchorZ / 8, slot->anchorX) - DEGtoANG(180));
 }
 
 // Sends unitId running off its side of the battlefield, three times as far out
@@ -125,7 +125,7 @@ void btMotionLeapBack(Sint32 unitId)
         Sint32 (*mul)(Sint32 a, Sint32 b);
         Sint32 anchor = slot->anchorX;
 
-        mul           = syMulFX;
+        mul           = slMulFX;
         fdActorSetMoveTargetStub(
             object, mul(anchor, toFIXED(13) / 10), 0, slot->anchorZ);
     }
@@ -193,7 +193,7 @@ void btMotionApproachTarget(Sint32 actorId,
     Sint32         distance;
 
     if (sum != 0)
-        distance = sySquartIWRAM(sum) << 8;
+        distance = slSquartIWRAM(sum) << 8;
     else
         distance = 0;
     distance             = distance / travelTicks;
@@ -302,7 +302,7 @@ void btMotionPlayHitFlash(Sint32 unitId)
                 fdSpriteAnimationStartStub(effect, 1);
                 effect->priority = 3;
             }
-            sySynch(10);
+            slSynch(10);
         }
     }
 }
@@ -325,8 +325,8 @@ Sint32 btMotionProjectScaledPos(Sint32 unitId, Sint32 *screen)
     UNUSED Sint32  unused[3];
 
     btCameraApplyTransform();
-    scale      = syMulFX(syConvert3Dto2D(&object->x, screen), record->scale);
-    screen[1] -= syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeight(unitId)));
+    scale      = slMulFX(slConvert3Dto2D(&object->x, screen), record->scale);
+    screen[1] -= slMulFX(scale, FIXEDtoINT(btUnitGetEffectHeight(unitId)));
     return 0;
 }
 
@@ -340,11 +340,11 @@ Sint32 btMotionProjectCursorPoint(Sint32 unitId, Sint32 *screen)
     FIXED          scale;
 
     btCameraApplyTransform();
-    scale = syMulFX(syConvert3Dto2D(&object->x, screen), record->scale);
+    scale = slMulFX(slConvert3Dto2D(&object->x, screen), record->scale);
     if (btSpriteIsSmall(gmUnitGet(unitId)->enemyId) != 0)
-        screen[1] -= syMulFX(scale, EFFECT_HEIGHT_SMALL);
+        screen[1] -= slMulFX(scale, EFFECT_HEIGHT_SMALL);
     else
-        screen[1] -= syMulFX(scale, EFFECT_HEIGHT_LARGE);
+        screen[1] -= slMulFX(scale, EFFECT_HEIGHT_LARGE);
     return 0;
 }
 

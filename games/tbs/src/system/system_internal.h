@@ -19,17 +19,17 @@
 // copied to RAM.
 Sint32 _call_via_r3(Sint32, Sint32, Sint32, Sint32);
 
-// The hardware stack pointer, read and moved, as sySynch sets the tick wait's
+// The hardware stack pointer, read and moved, as slSynch sets the tick wait's
 // own stack and puts the caller's back. C has no name for sp.
 
 // Reads the hardware stack pointer into `variable`. A statement, not an inline
-// function: sySynch matches only when the asm writes its local itself.
-#define syStackPointerGet(variable)                                            \
+// function: slSynch matches only when the asm writes its local itself.
+#define slStackPointerGet(variable)                                            \
     /* FAKEMATCH(asm): sp read, which C has no name for. */                    \
     __asm__ volatile("mov %0, sp" : "=r"(variable))
 
 // Moves the hardware stack pointer to `value`.
-static __inline__ void syStackPointerSet(Uint8 *value)
+static __inline__ void slStackPointerSet(Uint8 *value)
 {
     // FAKEMATCH(asm): sp moved, which C has no name for.
     __asm__ volatile("mov sp, %0" : : "r"(value) : "memory");

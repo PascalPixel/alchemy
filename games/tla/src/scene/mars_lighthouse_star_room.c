@@ -164,7 +164,7 @@ void scActorSetupScriptedPart(ACTOR *actor, Sint32 priority);
 static __inline__ ACTOR *
 scMarsLighthouseStarRoomCreateActor(Sint32 kind, Sint32 x, Sint32 y, Sint32 z)
 {
-    return syImportActorCreate(kind, x, y, z);
+    return slImportActorCreate(kind, x, y, z);
 }
 
 extern Sint16 SlideOnIceSteerAngles[];
@@ -181,12 +181,12 @@ void          scMarsLighthouseStarRoomScatterIceChips(Sint32 id)
 
     for (i = 0; i < 6; i++)
     {
-        FIXED  x     = src->x.fixed + (syRandom() << 4) - (syRandom() << 4);
+        FIXED  x     = src->x.fixed + (slRandom() << 4) - (slRandom() << 4);
         ACTOR *actor = scMarsLighthouseStarRoomCreateActor(
             SPRITE_WIND_STONE,
             x,
-            (syRandom() << 3) + src->y.fixed + toFIXED(4),
-            src->z.fixed + (syRandom() << 4) - (syRandom() << 4));
+            (slRandom() << 3) + src->y.fixed + toFIXED(4),
+            src->z.fixed + (slRandom() << 4) - (slRandom() << 4));
 
         if (actor != NULL)
         {
@@ -194,14 +194,14 @@ void          scMarsLighthouseStarRoomScatterIceChips(Sint32 id)
             Sint32 speed;
             Sint32 scale;
 
-            heading = syRandom();
-            speed   = syRandom();
-            scale   = ((Uint32)syRandom() >> 1) + toFIXED(1) / 4;
+            heading = slRandom();
+            speed   = slRandom();
+            scale   = ((Uint32)slRandom() >> 1) + toFIXED(1) / 4;
             fdActorStartScript(actor, DebrisScript);
             fdActorSetSpriteFlags(actor, 0);
             actor->velocityY    = heading * 4 + toFIXED(2);
-            actor->velocityZ    = syMulFX(speed * 8, syCos(heading));
-            actor->velocityX    = syMulFX(speed * 8, sySin(heading));
+            actor->velocityZ    = slMulFX(speed * 8, slCos(heading));
+            actor->velocityX    = slMulFX(speed * 8, slSin(heading));
             actor->acceleration = 0;
             actor->gravity      = toFIXED(33) / 100;
             actor->scaleX       = scale;
@@ -393,7 +393,7 @@ Sint32                                scInit(void)
                     fdActorSetPos(ACTOR_KARST_DRAGON, 0, 0);
                 }
                 scMarsLighthouseStarRoomClearDragonIce();
-                sySynch(10);
+                slSynch(10);
                 if (!fdScriptGetFlag(FLAG_MARS_STAR_TAKEN))
                 {
                     scMarsLighthouseStarRoomCreateMarsStar(0);
@@ -506,7 +506,7 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
                                SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_KARST_LIGHT),
                                SPRITE_COLOR_WHITE);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetPosAndResetMotion(
         dragon, dragon->x.fixed, 0, dragon->z.fixed - toFIXED(8));
     agatioLight->motionFlags = 0;
@@ -517,9 +517,9 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     karstLight->scaleY       = toFIXED(1) / 4;
     fdCameraMoveTo(680, CAMERA_KEEP, 228, 0);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 680, 264);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
@@ -535,7 +535,7 @@ void          scMarsLighthouseStarRoomWakeAfterBattle(void)
     fdScriptPlaySound(SE_WARP);
     fdActorPlaceOnActor(ACTOR_AGATIO_LIGHT, ACTOR_AGATIO_DRAGON);
     fdActorPlaceOnActor(ACTOR_KARST_LIGHT, ACTOR_KARST_DRAGON);
-    sySynch(1);
+    slSynch(1);
     fdActorSetScript(ACTOR_AGATIO_DRAGON,
                      (Sint32)&MarsLighthouseStarRoomAgatioDragonShrinkScript);
     fdActorSetScript(ACTOR_KARST_DRAGON,
@@ -657,11 +657,11 @@ static __inline__ void
 scMarsLighthouseStarRoomLoadMarsStarIcon(FIELD_SPR *sprite)
 {
     ICON_TRANSFER *glyph =
-        syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+        slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
 
     gmItemLoadIcon(ITEM_MARS_STAR);
     mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
 // The Mars Star as an actor on the floor by Agatio, rising first when asked.
@@ -691,17 +691,17 @@ void scMarsLighthouseStarRoomCreateMarsStar(Sint32 rise)
     size                     = sizeof(ICON_TRANSFER);
     sprite->flags            = clear;
     sprite->count            = clear;
-    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, size);
+    glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, size);
     gmItemLoadIcon(ITEM_MARS_STAR);
     mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     if (rise)
     {
-        sySynch(1);
+        slSynch(1);
         (*slot)->velocityY = toFIXED(5) / 2;
-        sySynch(4);
+        slSynch(4);
         fdScriptPlaySound(SE_CLICK);
-        sySynch(8);
+        slSynch(8);
         fdScriptPlaySound(SE_CLICK);
     }
 }
@@ -776,23 +776,23 @@ void scMarsLighthouseStarRoomTakeMarsStar(void)
         fdScriptSetFlag(FLAG_MARS_STAR_TAKEN);
         scFieldActorSetPosAndResetMotion(
             MarsLighthouseStarRoomMarsStar, 0, 0, 0);
-        sySynch(1);
+        slSynch(1);
         fdActorRelease(MarsLighthouseStarRoomMarsStar);
-        sySynch(1);
+        slSynch(1);
         fdCameraSetSpeed(4.8);
         fdCameraMoveTo(680, CAMERA_KEEP, 146, 1);
         fdCameraWaitForArrival();
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
         fdPaletteFadeInterpolate(20);
-        sySynch(20);
+        slSynch(20);
         *color = RGB_WHITE;
-        sySynch(1);
+        slSynch(1);
         mnFieldMessageShowCentered(
             (Sint32)MsgMarsLighthouseStarRoomYouWhoHoldStarOpen, 0, 0);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeInterpolate(20);
-        sySynch(20);
+        slSynch(20);
     }
     fdScriptEnd();
 }
@@ -865,7 +865,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar,
                           1);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    sySynch(1);
+    slSynch(1);
     fdScriptPlaySound(SE_GEM_SET);
     slot  = &MarsLighthouseStarRoomMarsStar;
     actor = scFieldActorCreate(
@@ -900,7 +900,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_RED, PALETTES_ALL);
     fdPaletteFadeInterpolate(80);
     scFieldScriptWait(80);
-    sySetTickEvent(scMarsLighthouseStarRoomSpawnRisingSparks, EVENT_PASS_TICK);
+    slSetTickEvent(scMarsLighthouseStarRoomSpawnRisingSparks, EVENT_PASS_TICK);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(680, CAMERA_KEEP, 480, 1);
     fdCameraWaitForArrival();
@@ -909,9 +909,9 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeInterpolate(80);
-    sySynch(60);
+    slSynch(60);
     scFieldCloseEvent(scMarsLighthouseStarRoomSpawnRisingSparks);
-    sySynch(20);
+    slSynch(20);
     fdMapGridSetShake(0, 0, 0);
     scFieldScriptWait(20);
     fdMapGridCopyMetatileAttributes(65, 65, 9, 21, 38, 24);
@@ -923,7 +923,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fade->palette[0] = RGB(0, 0, 0); // the backdrop
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
-    sySynch(160);
+    slSynch(160);
     fdCameraMoveTo(680, CAMERA_KEEP, 186, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(40);
@@ -989,7 +989,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
         mnMessageShowCentered(
             (Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar, 1);
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-        sySynch(1);
+        slSynch(1);
         fdScriptPlaySound(SE_GEM_SET);
         slot  = &MarsLighthouseStarRoomMarsStar;
         actor = (ACTOR *)scFieldActorCreate(
@@ -1057,7 +1057,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     mnMessageShowCentered((Sint32)MsgMarsLighthouseStarRoomFelixUsedMarsStar,
                           1);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    sySynch(1);
+    slSynch(1);
     fdScriptPlaySound(SE_GEM_SET);
     // The star set in the dragon head's face, made as the star above.
     placedStarSlot = &MarsLighthouseStarRoomMarsStar;
@@ -1093,7 +1093,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_RED, PALETTES_ALL);
     fdPaletteFadeInterpolate(80);
     scFieldScriptWait(80);
-    sySetTickEvent(scMarsLighthouseStarRoomSpawnRisingSparks, EVENT_PASS_TICK);
+    slSetTickEvent(scMarsLighthouseStarRoomSpawnRisingSparks, EVENT_PASS_TICK);
     fdCameraSetSpeed(4.8);
     fdCameraMoveTo(680, CAMERA_KEEP, 480, 1);
     fdCameraWaitForArrival();
@@ -1102,9 +1102,9 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeInterpolate(80);
-    sySynch(60);
+    slSynch(60);
     scFieldCloseEvent(scMarsLighthouseStarRoomSpawnRisingSparks);
-    sySynch(20);
+    slSynch(20);
     fdMapGridSetShake(0, 0, 0);
     scFieldScriptWait(20);
     fdMapGridCopyMetatileAttributes(65, 65, 9, 21, 38, 24);
@@ -1116,7 +1116,7 @@ void scMarsLighthouseStarRoomUseMarsStar(void)
     *palette = RGB(0, 0, 0); // the backdrop
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeInterpolate(120);
-    sySynch(160);
+    slSynch(160);
     fdCameraMoveTo(680, CAMERA_KEEP, 186, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(40);
@@ -1201,13 +1201,13 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
     // Each side makes its own spark, in turn: x is a random 28 pixels from the
     // strip's west edge, z a random 120 from SPARKS_Z. FAKEMATCH(temporary):
     // the random numbers scaled by shifts of a local; as
-    // toFIXED(syRandomBelow(28)) and toFIXED(syRandomBelow(120)).
+    // toFIXED(slRandomBelow(28)) and toFIXED(slRandomBelow(120)).
     if ((tick >> 1) & 1)
     {
-        r       = syRandom();
+        r       = slRandom();
         x       = r << 3;
         x      -= r;
-        z       = syRandom() * 15;
+        z       = slRandom() * 15;
         x     <<= 2;
         x     >>= 16;
         left    = toFIXED(WEST_SPARKS_X);
@@ -1222,10 +1222,10 @@ void scMarsLighthouseStarRoomSpawnRisingSparks(void)
     }
     else
     {
-        r       = syRandom();
+        r       = slRandom();
         x       = r << 3;
         x      -= r;
-        z       = syRandom() * 15;
+        z       = slRandom() * 15;
         x     <<= 2;
         x     >>= 16;
         left    = toFIXED(EAST_SPARKS_X);
@@ -1313,10 +1313,10 @@ void scFlameThrowerSendSpark(Sint32 *pos, Sint32 speed, Sint32 offScreen)
     if (actor != 0)
     {
         actor->bounce =
-            syCos((syRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
-        actor->gravity   = (Uint16)syRandom();
-        actor->sceneWord = (Uint16)(syRandom() << 1) + speed;
-        spin             = (Uint16)syRandom() - DEGtoANG(180);
+            slCos((slRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
+        actor->gravity   = (Uint16)slRandom();
+        actor->sceneWord = (Uint16)(slRandom() << 1) + speed;
+        spin             = (Uint16)slRandom() - DEGtoANG(180);
         actor->spin      = spin;
         scActorSetupScriptedFor(actor, 2);
         actor->update = scFlameThrowerUpdateSpark;
@@ -1426,7 +1426,7 @@ Sint32 scFireballCarryLeader(void)
                     (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
-        sySynch(1);
+        slSynch(1);
     }
     scFieldScriptWait(30);
     leader->update = NULL;
@@ -1495,7 +1495,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepth
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepth
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -1506,7 +1506,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef METATILE_PUSH_SLOT_ENTRY
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

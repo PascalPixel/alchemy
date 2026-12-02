@@ -303,7 +303,7 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
     gmFlagSet(FLAG_IODEM_MET_WOUNDED_SOLDIERS);
     if (gmFlagGet(FLAG_BABI_LIGHTHOUSE_IODEM_ARRIVED) == 0)
     {
-        sySoundPlay(MUS_BABIS_THEME);
+        slSoundPlay(MUS_BABIS_THEME);
         fdScriptStart();
         fdCameraMoveTo(368, CAMERA_KEEP, 104, 1);
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 368, 160);
@@ -592,7 +592,7 @@ static void scTimberRoomsAIodemQuestionsWoundedSoldiers(void)
         fdScriptWait(20);
         fdActorSetAnimationAndWait(ACTOR_IODEM, ANIM_NOD);
         fdScriptWait(30);
-        sySoundPlay(MUS_BABIS_THEME);
+        slSoundPlay(MUS_BABIS_THEME);
         fdActorSetSpeed(ACTOR_IODEM, 1.2);
         fdActorSetAnimation(ACTOR_IODEM, ANIM_WALK);
         // Iodem walks into the leader and is hidden: he travels in the party.

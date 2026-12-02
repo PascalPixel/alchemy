@@ -59,10 +59,10 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
 
         arcFlame     = &state->particles[i];
         arcFlame->x =
-            ((direction * FIXEDtoINT(sySin(angle) * FLARE_ARC_RADIUS_X))
+            ((direction * FIXEDtoINT(slSin(angle) * FLARE_ARC_RADIUS_X))
              + originX)
             + 20;
-        arcFlame->y       = FIXEDtoINT(syCos(angle) * FLARE_ARC_RADIUS_Y) + 40;
+        arcFlame->y       = FIXEDtoINT(slCos(angle) * FLARE_ARC_RADIUS_Y) + 40;
         arcFlame->variant = -i * 4;
     }
 
@@ -75,8 +75,8 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
     {
         state->transferValue = CANVAS_FADE_HALF;
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
-    sySoundPlayStub(SE_WHOOSH);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSoundPlayStub(SE_WHOOSH);
     for (frame = 0; frame != FLARE_TICKS; frame++)
     {
         if (frame == 24)
@@ -179,8 +179,8 @@ void btEffectRunFlare(BATTLE_EFFECT_PARM *args)
         }
         EFFECT_END_TICK(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

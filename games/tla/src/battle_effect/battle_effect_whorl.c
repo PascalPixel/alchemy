@@ -156,7 +156,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
             // The rune's half, mirrored into a whole rune on the texture.
             btResourceLoadAndDecompress(
                 RESOURCE_RUNE_SHEET, sheet + size, 1, 0);
-            syWordsClearEntry(sheet, size);
+            slWordsClearEntry(sheet, size);
             for (row = 0; row != RUNE_HALF_HEIGHT; row++)
             {
                 for (column = 0; column != RUNE_HALF_WIDTH; column++)
@@ -172,8 +172,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                               + RUNE_TEXTURE_SIZE * RUNE_TEXTURE_SIZE + column];
                 }
             }
-            syWordsCopyEntry(palette,
-                             syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
+            slWordsCopyEntry(palette,
+                             slResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                              SHEET_PALETTE_BYTES);
         }
         else
@@ -234,15 +234,15 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
         1);
     if (mode == TWISTING_COLUMN_POISON_FLOW)
     {
-        syWordsCopyEntry(palette,
-                         syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
+        slWordsCopyEntry(palette,
+                         slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
                          SHEET_PALETTE_BYTES);
     }
     if (mode == TWISTING_COLUMN_RAGING_FLOOD
         || mode == TWISTING_COLUMN_LETHE_ALBION)
     {
-        syWordsCopyEntry(palette,
-                         syResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET),
+        slWordsCopyEntry(palette,
+                         slResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET),
                          SHEET_PALETTE_BYTES);
     }
     columns = (mode == TWISTING_COLUMN_LETHE_ALBION
@@ -258,11 +258,11 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
         {
             if (frame == 0)
             {
-                sySoundPlayStub(SE_WATER_COLUMN);
+                slSoundPlayStub(SE_WATER_COLUMN);
             }
             if (frame == 32)
             {
-                sySoundPlayStub(SE_CURSE_FALL);
+                slSoundPlayStub(SE_CURSE_FALL);
             }
             if (frame == 0)
             {
@@ -287,8 +287,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         {
                             mote->x = -toFIXED(200);
                         }
-                        mote->y         = toFIXED((syRandom() & 127) - 64);
-                        mote->z         = toFIXED((syRandom() & 127) - 64);
+                        mote->y         = toFIXED((slRandom() & 127) - 64);
+                        mote->z         = toFIXED((slRandom() & 127) - 64);
                         mote->velocityX = mote->x;
                         mote->velocityZ = mote->z;
                         mote->velocityY = mote->y;
@@ -304,27 +304,27 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         {
                             SET_POSITION(mote,
                                          djinniStart[0],
-                                         toFIXED(syRandom() & 31) + toFIXED(64),
+                                         toFIXED(slRandom() & 31) + toFIXED(64),
                                          0);
-                            mote->velocityX = ((syRandom() & 63) + 64) << 13;
+                            mote->velocityX = ((slRandom() & 63) + 64) << 13;
                             if (mote->x > 0)
                             {
                                 mote->velocityX = -mote->velocityX;
                             }
-                            mote->velocityY = (syRandom() | -128) << 11;
+                            mote->velocityY = (slRandom() | -128) << 11;
                             mote->velocityZ = 0;
                         }
                     }
                 }
             }
-            syInitMatrix();
-            syLookAtLoad(camera->eye, camera->focus);
+            slInitMatrix();
+            slLookAtLoad(camera->eye, camera->focus);
             if (mode <= TWISTING_COLUMN_GALE)
             {
                 Sint32 bob;
 
                 djinniPlace[0] = djinniStart[0]
-                               + sySin(frame * (TRIG_TURN / 32))
+                               + slSin(frame * (TRIG_TURN / 32))
                                      * TWISTING_COLUMN_DJINNI_SWAY;
                 // It bobs 4 pixels, and from tick 40 a pixel more each tick.
                 bob = 4;
@@ -333,7 +333,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     bob = frame - 36;
                 }
                 djinniPlace[1] = djinniStart[1] + toFIXED(bob)
-                               - syCos(frame * TWISTING_COLUMN_BOB_STEP) * bob;
+                               - slCos(frame * TWISTING_COLUMN_BOB_STEP) * bob;
                 if (frame > 27)
                 {
                     djinniPlace[1] =
@@ -518,7 +518,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         TWISTING_COLUMN_CORNERS[j][i][0] =
                             -j * 4 + TWISTING_COLUMN_BAND_HALF_LENGTH;
                         TWISTING_COLUMN_CORNERS[j][i][1] =
-                            (FIXEDtoINT(syCos(j * (TRIG_TURN / 64)
+                            (FIXEDtoINT(slCos(j * (TRIG_TURN / 64)
                                               - frame * (TRIG_TURN / 32))
                                         * ripple))
                             + i * width - width / 2;
@@ -541,7 +541,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     {
                         TWISTING_COLUMN_CORNERS[j][i][0] = -j * 3;
                         TWISTING_COLUMN_CORNERS[j][i][1] =
-                            (FIXEDtoINT(syCos(j * (TRIG_TURN / 64)
+                            (FIXEDtoINT(slCos(j * (TRIG_TURN / 64)
                                               - frame * (TRIG_TURN / 32))
                                         * ripple))
                             + (i * halfWidth << 1) - halfWidth;
@@ -569,7 +569,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         TWISTING_COLUMN_CORNERS[j][i][0] = -(j * 2) << 1;
                         TWISTING_COLUMN_CORNERS[j][i][1] =
                             (FIXEDtoINT(
-                                syCos((frame + j * 2) * (TRIG_TURN / 64))
+                                slCos((frame + j * 2) * (TRIG_TURN / 64))
                                 * ripple))
                             + (i * halfWidth << 1) - halfWidth;
                         TWISTING_COLUMN_CORNERS[j][i][2] = 0;
@@ -659,11 +659,11 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         for (i = 0; i != TWISTING_COLUMN_SAVED_TARGET;
                              i++, spray++)
                         {
-                            Sint32 speed = (syRandom() & 255) + 256;
-                            Sint32 angle = (syRandom() & 0x7fff) + DEGtoANG(90);
+                            Sint32 speed = (slRandom() & 255) + 256;
+                            Sint32 angle = (slRandom() & 0x7fff) + DEGtoANG(90);
 
-                            spray->velocityX = (sySin(angle) * speed) >> 7;
-                            spray->velocityY = (syCos(angle) * speed) >> 7;
+                            spray->velocityX = (slSin(angle) * speed) >> 7;
+                            spray->velocityY = (slCos(angle) * speed) >> 7;
                             spray->x         = toFIXED(targetScreen.x / 2);
                             spray->y         = INTtoFIXED(targetScreen.y - 8);
                             spray->variant   = 0;
@@ -705,24 +705,24 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 {
                     Sint32 y = TWISTING_COLUMN_WAVE_RISE
                              - FIXEDtoINT(
-                                   sySin(frame * TWISTING_COLUMN_WAVE_RISE_STEP)
+                                   slSin(frame * TWISTING_COLUMN_WAVE_RISE_STEP)
                                    * TWISTING_COLUMN_WAVE_RISE);
 
-                    syPushMatrix();
-                    syTranslate(0, toFIXED(y - i * 8) + toFIXED(48), 0);
+                    slPushMatrix();
+                    slTranslate(0, toFIXED(y - i * 8) + toFIXED(48), 0);
                     if (args->side == EFFECT_SIDE_PARTY)
                     {
-                        syRotY(DEGtoANG(180));
+                        slRotY(DEGtoANG(180));
                     }
-                    syRotZ(i * (TRIG_TURN / 64) + TRIG_TURN / 256);
-                    syRotX(i * (TRIG_TURN / 8) - frame * (TRIG_TURN / 32));
-                    syScale(
+                    slRotZ(i * (TRIG_TURN / 64) + TRIG_TURN / 256);
+                    slRotX(i * (TRIG_TURN / 8) - frame * (TRIG_TURN / 32));
+                    slScale(
                         TWISTING_COLUMN_BAND_STRETCH, toFIXED(1), toFIXED(1));
                     btRenderTransformVertices(MapGridMetatileBuffer,
                                               vertices,
                                               TWISTING_COLUMN_VERTICES);
                     btRenderDrawModelList(model);
-                    syPopMatrix();
+                    slPopMatrix();
                 }
                 texture.logWidth  = 6;
                 texture.logHeight = 6;
@@ -748,15 +748,15 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         model->shade = shade;
                         if (shade > MODEL_SHADE_INVISIBLE)
                         {
-                            syInitMatrix();
-                            syTranslate(INTtoFIXED(targetScreen.x / 2 - 64),
+                            slInitMatrix();
+                            slTranslate(INTtoFIXED(targetScreen.x / 2 - 64),
                                         INTtoFIXED(targetScreen.y - 64),
                                         0);
-                            syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                            syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
-                            syRotX(-TRIG_TURN / 16);
-                            syRotY(frame * (TRIG_TURN / 16));
-                            syMatrixScaleUniform(scale);
+                            slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                            slRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
+                            slRotX(-TRIG_TURN / 16);
+                            slRotY(frame * (TRIG_TURN / 16));
+                            slMatrixScaleUniform(scale);
                             btRenderTransformVertices(
                                 BattleEffectGroundSquareCorners, vertices, 4);
                             btRenderDrawModelList(model);
@@ -769,7 +769,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 btEffectPosProjectScaledBattler(args->user, &casterScreen);
                 if (frame == 8)
                 {
-                    sySoundPlayStub(SE_CLATTER);
+                    slSoundPlayStub(SE_CLATTER);
                 }
                 if (frame == 16)
                 {
@@ -779,7 +779,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 {
                     if (frame == i * 4 + 16)
                     {
-                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                        slSoundPlayStub(SE_HEAVY_IMPACT);
                         btEffectStartActorMotion(
                             args->targets[i], TRUE, 0, 0, toFIXED(7), 100);
                         btEffectTintBattler(args->targets[i],
@@ -799,18 +799,18 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
                     scroll         &= TEXTURE_SCROLL_MASK;
                     model->scrollU  = scroll;
-                    syInitMatrix();
-                    syTranslate(INTtoFIXED(casterScreen.x / 2 - 64),
+                    slInitMatrix();
+                    slTranslate(INTtoFIXED(casterScreen.x / 2 - 64),
                                 toFIXED(casterScreen.y) - toFIXED(52),
                                 0);
                     if (args->side == EFFECT_SIDE_PARTY)
                     {
-                        syRotY(DEGtoANG(180));
+                        slRotY(DEGtoANG(180));
                     }
-                    syRotX(i * (TRIG_TURN / 2));
-                    syRotZ(FIXEDtoINT(sySin((frame + i * 8) * (TRIG_TURN / 32))
+                    slRotX(i * (TRIG_TURN / 2));
+                    slRotZ(FIXEDtoINT(slSin((frame + i * 8) * (TRIG_TURN / 32))
                                       * (TRIG_TURN / 32)));
-                    syScale(TWISTING_COLUMN_SWIRL_STRETCH,
+                    slScale(TWISTING_COLUMN_SWIRL_STRETCH,
                             toFIXED(1) / 2,
                             toFIXED(1));
                     btRenderTransformVertices(MapGridMetatileBuffer,
@@ -839,7 +839,7 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
                     model->shade = shade;
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
                     ProjectionWork.centerX = 60;
                     if (mode == TWISTING_COLUMN_WHORL)
                     {
@@ -850,36 +850,36 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         model->scrollU = ~(frame << 3) & TEXTURE_SCROLL_MASK;
                     }
                     model->scrollV = 0;
-                    syMatrixTranslateVector(djinniPlace);
-                    syTranslate(0, toFIXED(16), 0);
+                    slMatrixTranslateVector(djinniPlace);
+                    slTranslate(0, toFIXED(16), 0);
                     for (i = 0; i != 3; i++)
                     {
-                        syPushMatrix();
+                        slPushMatrix();
                         if (args->side == EFFECT_SIDE_PARTY)
                         {
-                            syRotY(DEGtoANG(180));
+                            slRotY(DEGtoANG(180));
                         }
-                        syRotZ(i * (TRIG_TURN / 64) + TWISTING_COLUMN_LEAN);
+                        slRotZ(i * (TRIG_TURN / 64) + TWISTING_COLUMN_LEAN);
                         if (mode != TWISTING_COLUMN_GALE)
                         {
-                            syRotX((frame + i * 4) * (TRIG_TURN / 32));
+                            slRotX((frame + i * 4) * (TRIG_TURN / 32));
                         }
                         else
                         {
-                            syRotX(i * (TRIG_TURN / 8)
+                            slRotX(i * (TRIG_TURN / 8)
                                    - frame * (TRIG_TURN / 32));
                         }
-                        syScale(toFIXED(4), toFIXED(1), toFIXED(1));
+                        slScale(toFIXED(4), toFIXED(1), toFIXED(1));
                         btRenderProjectVertices(MapGridMetatileBuffer,
                                                 vertices,
                                                 TWISTING_COLUMN_VERTICES);
                         btRenderDrawModelList(model);
-                        syPopMatrix();
+                        slPopMatrix();
                     }
                 }
                 ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
             }
-            syHeapRelease(model);
+            slHeapRelease(model);
             if (mode == TWISTING_COLUMN_LETHE_ALBION
                 || mode == TWISTING_COLUMN_RAGING_FLOOD)
             {
@@ -905,8 +905,8 @@ void btEffectRunTwistingColumn(BATTLE_EFFECT_PARM *args, Uint32 mode)
         target->scaleY =
             state->particles[TWISTING_COLUMN_SAVED_TARGET].velocityY;
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

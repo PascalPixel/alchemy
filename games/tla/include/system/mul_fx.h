@@ -1,7 +1,7 @@
 #ifndef ALCHEMY_MUL_FX_H
 #define ALCHEMY_MUL_FX_H
 
-// syMulFXArm, the 16.16 fixed-point multiply: SGL's slMulFX written out for the
+// slMulFXArm, the 16.16 fixed-point multiply: SGL's slMulFX written out for the
 // C compiled as ARM, where the Thumb C calls the same multiply in IWRAM.
 //
 // A file of its own, which system.h includes in place, because the units built
@@ -13,8 +13,8 @@
 #include "system/globals.h"
 
 // Multiplies 16.16 fixed-point values, returning the middle 32 product bits:
-// syIWRAMMulFX's three instructions written in place.
-static __inline__ FIXED syMulFXArm(FIXED left, FIXED right)
+// slIWRAMMulFX's three instructions written in place.
+static __inline__ FIXED slMulFXArm(FIXED left, FIXED right)
 {
     Uint32 low;
     Sint32 high;
@@ -28,7 +28,7 @@ static __inline__ FIXED syMulFXArm(FIXED left, FIXED right)
                      : "=r"(high), "=r"(low)
                      : "r"(left), "r"(right));
     high = INTtoFIXED(high);
-    // syIWRAMMulFX's orr: a fresh output register beside two dying inputs, with
+    // slIWRAMMulFX's orr: a fresh output register beside two dying inputs, with
     // nothing scheduled across it. FAKEMATCH(asm): the halves joined in one
     // orr.
     __asm__ volatile("orr %0, %1, %2, lsr #16"
@@ -38,6 +38,6 @@ static __inline__ FIXED syMulFXArm(FIXED left, FIXED right)
 }
 
 // The high word of a times b; by RECIPROCAL_OF(d), a quick a / d.
-Uint32 syMathUnsignedMultiplyHigh(Uint32 a, Uint32 b);
+Uint32 slMathUnsignedMultiplyHigh(Uint32 a, Uint32 b);
 
 #endif

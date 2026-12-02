@@ -55,13 +55,13 @@ void                         scKolimaUpdateCurseDust(void)
     {
         origin = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
         if ((TickCount & 63) == 0)
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
         if (KolimaCurseDustState != KOLIMA_DUST_CENTRED)
-            x = origin[0] + ((syRandomBelow(KolimaCurseDustWidth)) << 8)
+            x = origin[0] + ((slRandomBelow(KolimaCurseDustWidth)) << 8)
               + KolimaCurseDustOffset;
         else
-            x = origin[0] + (syRandomNext() << 8) - toFIXED(128);
-        z                  = origin[2] + (syRandomNext() << 8) - toFIXED(128);
+            x = origin[0] + (slRandomNext() << 8) - toFIXED(128);
+        z                  = origin[2] + (slRandomNext() << 8) - toFIXED(128);
         actor->motionFlags = 0;
         actor->y.fixed     = toFIXED(160);
         sprite             = actor->sprite;

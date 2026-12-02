@@ -32,12 +32,12 @@ Sint32 fdUsePsynergy(Uint32 code)
     fdLeaderStopMoving();
     fieldState->psynergyHitObject = -1;
     fieldState->standing          = retreat;
-    syGameFlagClear(FLAG_PSYNERGY_FROM_ITEM);
+    slGameFlagClear(FLAG_PSYNERGY_FROM_ITEM);
     if (userId == UNIT_NONE)
         userId = 0;
 
     // Where Psynergy has no effect.
-    if (syGameFlagGet(FLAG_IN_BATTLE_ARENA))
+    if (slGameFlagGet(FLAG_IN_BATTLE_ARENA))
     {
         // "<Psynergy>!!! ...Nothing happened."
         PSYNERGY_MESSAGE(userId, abilityId, MsgPsynergyNothingHappened);
@@ -54,9 +54,9 @@ Sint32 fdUsePsynergy(Uint32 code)
         if (abilityId == ABILITY_HOVER)
         {
             if (MainRoutineStateWork.ownerOverride != 0
-                && syGameFlagGet(FLAG_SHIP_FLIES))
+                && slGameFlagGet(FLAG_SHIP_FLIES))
             {
-                syGameFlagSet(FLAG_SHIP_HOVERING);
+                slGameFlagSet(FLAG_SHIP_HOVERING);
                 fieldState->raisedCue = WORLD_MAP_RAISED_TAKE_OFF;
                 return 0;
             }
@@ -75,7 +75,7 @@ Sint32 fdUsePsynergy(Uint32 code)
     // Retreat: ask, then go back to where the party entered this area.
     if (abilityId == ABILITY_RETREAT)
     {
-        if (syGameFlagGet(FLAG_RETREAT_BLOCKED))
+        if (slGameFlagGet(FLAG_RETREAT_BLOCKED))
         {
             // "Retreat... It doesn't work here."
             PSYNERGY_MESSAGE(
@@ -171,18 +171,18 @@ Sint32 fdUsePsynergy(Uint32 code)
     }
 
     // Choose how the Psynergy plays.
-    syGameFlagSet(FLAG_PLAY_PSYNERGY_CAST);
-    syGameFlagClear(FLAG_PSYNERGY_TARGET);
+    slGameFlagSet(FLAG_PLAY_PSYNERGY_CAST);
+    slGameFlagClear(FLAG_PSYNERGY_TARGET);
     target = -1;
     if (before != NULL || after != NULL || during != NULL)
     {
         if (selector != -1 && (selector & PSYNERGY_TARGET_ACTOR))
             target = selector & PSYNERGY_TARGET_ID;
-        syGameFlagSet(FLAG_PSYNERGY_TARGET);
+        slGameFlagSet(FLAG_PSYNERGY_TARGET);
         if (after != NULL && (after->flags & CUE_SUBJECT_OWN_EFFECT))
         {
-            syGameFlagClear(FLAG_PLAY_PSYNERGY_CAST);
-            syGameFlagClear(FLAG_PSYNERGY_TARGET);
+            slGameFlagClear(FLAG_PLAY_PSYNERGY_CAST);
+            slGameFlagClear(FLAG_PSYNERGY_TARGET);
         }
     }
 
@@ -210,9 +210,9 @@ Sint32 fdUsePsynergy(Uint32 code)
     fdPsynergySetupActorPair(fdPartyGetLeaderActor(), target);
     fdPsynergyStartCast();
     fdRunPsynergyScript(before, userId, target);
-    if (syGameFlagGet(FLAG_PLAY_PSYNERGY_CAST))
+    if (slGameFlagGet(FLAG_PLAY_PSYNERGY_CAST))
     {
-        if (syGameFlagGet(FLAG_PSYNERGY_TARGET))
+        if (slGameFlagGet(FLAG_PSYNERGY_TARGET))
             fdPsynergyDispatch();
         else
             fdPsynergyRun();
@@ -229,12 +229,12 @@ Sint32 fdUsePsynergy(Uint32 code)
             fdRunPsynergyScript(event, userId, fieldState->psynergyHitObject);
     }
     fdRunPsynergyScript(after, userId, target);
-    if (syGameFlagGet(FLAG_PLAY_PSYNERGY_CAST))
+    if (slGameFlagGet(FLAG_PLAY_PSYNERGY_CAST))
         fdPsynergyFinishMindRead();
     fieldState->psynergyActing = 0;
     fdPsynergyEnd();
-    syGameFlagClear(FLAG_PLAY_PSYNERGY_CAST);
-    syGameFlagClear(FLAG_PSYNERGY_TARGET);
+    slGameFlagClear(FLAG_PLAY_PSYNERGY_CAST);
+    slGameFlagClear(FLAG_PSYNERGY_TARGET);
     return 0;
 }
 
@@ -260,7 +260,7 @@ Sint32 fdRunPsynergyScript(PENDING_CUE *event, Sint32 argument, Sint32 target)
                 ((void (*)(Sint32, Sint32))event->action)(argument, target);
             }
         }
-        if (syGameFlagGet(FLAG_NOTHING_HAPPENS))
+        if (slGameFlagGet(FLAG_NOTHING_HAPPENS))
         {
             fdScriptStart();
             mnFieldMessageShowStub((Sint32)MsgNothingHappens,

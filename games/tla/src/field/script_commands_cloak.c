@@ -32,8 +32,8 @@ void fdPsynergyEndCloak(void)
     SPR_ANIMATION *entry  = sprite->entries[0];
     Uint32         i;
 
-    sySoundPlayStub(SE_CAST);
-    syCloseEvent(fdEffectCheckCloakTile);
+    slSoundPlayStub(SE_CAST);
+    slCloseEvent(fdEffectCheckCloakTile);
     fdActorSelectAnimationStub(caster, ANIM_STILL);
     caster->update = 0;
 
@@ -43,10 +43,10 @@ void fdPsynergyEndCloak(void)
         entry->colorMode = SPRITE_COLOR_WHITE;
         sprite->flags    = SPRITE_FLAG_OUTLINED;
         sprite->dirty    = 1;
-        sySynch(2);
+        slSynch(2);
         sprite->dirty = 1;
         sprite->flags = 0;
-        sySynch(2);
+        slSynch(2);
     }
 
     // ...then between the flicker palette and the caster's own.
@@ -55,10 +55,10 @@ void fdPsynergyEndCloak(void)
         entry->colorMode = SPRITE_COLOR_WHITE;
         sprite->flags    = 0;
         sprite->dirty    = 1;
-        sySynch(2);
+        slSynch(2);
         entry->colorMode = SPRITE_COLOR_NORMAL;
         sprite->dirty    = 1;
-        sySynch(2);
+        slSynch(2);
     }
 
     sprite->flags                = SPRITE_FLAG_SHADOW;
@@ -70,7 +70,7 @@ void fdPsynergyEndCloak(void)
 void fdPsynergyResumeCloakCheck(void)
 {
     if (MainRoutineStateWork.cloaked != 0)
-        sySetEvent(fdEffectCheckCloakTile, EVENT_PASS_TICK);
+        slSetEvent(fdEffectCheckCloakTile, EVENT_PASS_TICK);
 }
 
 // Cloak the caster: flicker it CLOAK_BLINKS times, leave it half transparent,
@@ -87,7 +87,7 @@ void fdPsynergyStartCloak(void)
     void           (*check)(void);
     Sint32         order;
 
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSoundPlayStub(SE_PSYNERGY_START);
     fdActorSelectAnimationStub(caster, ANIM_STILL);
     caster->update = 0;
 
@@ -96,10 +96,10 @@ void fdPsynergyStartCloak(void)
         entry->colorMode = SPRITE_COLOR_WHITE;
         sprite->dirty    = 1;
         sprite->flags    = SPRITE_FLAG_OUTLINED;
-        sySynch(2);
+        slSynch(2);
         sprite->dirty = 1;
         sprite->flags = 0;
-        sySynch(2);
+        slSynch(2);
     }
 
     order            = EVENT_PASS_TICK;
@@ -107,7 +107,7 @@ void fdPsynergyStartCloak(void)
     entry->colorMode = SPRITE_COLOR_NORMAL;
     sprite->dirty    = 1;
     check            = fdEffectCheckCloakTile;
-    sySetEvent(check, order);
+    slSetEvent(check, order);
     MainRoutineStateWork.cloaked = 1;
     check();
     if (event->psynergy == CLOAK_END)

@@ -61,7 +61,7 @@ void mnBattleMenuUpdateEachTick(void)
         for (i = 0; i < 3; i++)
         {
             if (state->iconShown[i] != 0)
-                syOAMAddSpriteAtDepth(&state->icons[i], OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepth(&state->icons[i], OAM_DEPTH_WINDOW);
         }
         mnPageArrowsDraw(LIST_PAGE_ARROW_VRAM);
 
@@ -119,7 +119,7 @@ void mnBattleMenuUpdateEachTick(void)
         // Round remaining ticks upward so zero appears only after time expires.
         seconds = (timer + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
         if (seconds != 0 && seconds * TICKS_PER_SECOND == timer)
-            sySoundPlayStub(SE_TRIPLE_TONE_LOW);
+            slSoundPlayStub(SE_TRIPLE_TONE_LOW);
 
         if (state->timerWindow != 0)
             mnTextDrawNumberInWindow(
@@ -171,7 +171,7 @@ Sint32 mnBattleRefuseFlee(void)
         mnTextDrawWideStringAtOffset(buf, window, 0, 4);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while ((PerWork.push & (KEY_A | KEY_B)) == 0
                  && BattleMenuStateWork->timer != 0);
         mnWindowClose(window, 1);

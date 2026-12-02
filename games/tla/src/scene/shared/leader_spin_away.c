@@ -24,7 +24,7 @@ UNUSED void scLeaderSpinAway(Sint32 entrance)
         leader->facing   = angle + TRIG_TURN / 16;
         if ((i & 7) == 0)
             scActorSpawnWadingSplash(fdActorGet(ACTOR_ENTRANCE_PUDDLE_C));
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptEnd();
     scFieldScriptSetExitRequest(entrance);

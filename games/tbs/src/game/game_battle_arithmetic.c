@@ -50,7 +50,7 @@ Sint32 gmBattleGetElementMultiplier(Sint32 difference, Sint32 halve)
     }
 }
 
-// The battle's random number generator, the same as syRandom with its own seed,
+// The battle's random number generator, the same as slRandom with its own seed,
 // which link battles exchange.
 Sint32 gmBattleRandom(void)
 {

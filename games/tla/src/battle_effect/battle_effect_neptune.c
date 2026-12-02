@@ -119,10 +119,10 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     btEffectConfigureEffectDisplay();
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
-    sySetEvent(btEffectResetBg2Pa, EVENT_PASS_VBLANK);
-    syIntFunction(IRQ_VCOUNT, 0, btEffectSetBg2AffineScaleHalf);
+    slSetEvent(btEffectResetBg2Pa, EVENT_PASS_VBLANK);
+    slIntFunction(IRQ_VCOUNT, 0, btEffectSetBg2AffineScaleHalf);
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     // Setup: wipe the battle away, swap in the storm clouds and load the
     // pictures.
     REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_CLR;
@@ -132,10 +132,10 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     // Neptune: its colours over the sprites', its tiles, and its sprites.
     RamHeapSlots->battleState->keepBackdropPalette = 1;
     {
-        Uint8 *sheet = syResourceGetTableEntry(RESOURCE_SEA_SERPENT_TILES);
-        syWordsCopy((void *)OBJ_PLTT, sheet, OBJ_PLTT_SIZE);
+        Uint8 *sheet = slResourceGetTableEntry(RESOURCE_SEA_SERPENT_TILES);
+        slWordsCopy((void *)OBJ_PLTT, sheet, OBJ_PLTT_SIZE);
         sheet += OBJ_PLTT_SIZE;
-        syDecompressTaggedLZ(sheet, tiles);
+        slDecompressTaggedLZ(sheet, tiles);
         for (i = 0; i != NEPTUNE_SPRITES; i++)
         {
             SPR *sprite = btEffectSpriteCreateWithTiles(
@@ -143,14 +143,14 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
 
             sprite->image.priority = 1;
             state->sprites[i]      = sprite;
-            syWordsCopy(
+            slWordsCopy(
                 (void *)(OBJ_VRAM0 + VramCacheEntries[sprite->slot].offset),
                 tiles + i * OBJ_32X32_8BPP_BYTES,
                 OBJ_32X32_8BPP_BYTES);
         }
     }
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
-    sySynch(1);
+    slSynch(1);
     btBackgroundLoadStub(
         BATTLE_BACKGROUND_FIXED, RESOURCE_DUSK_CLOUDS_BACKDROP, 0);
     btResourceLoadAndDecompress(
@@ -183,11 +183,11 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     for (i = 0, flareSeed = state->particles; i != NEPTUNE_FLARE_COUNT;
          i++, flareSeed++)
     {
-        Sint32 a             = (syRandom() & 0x3fff) + DEGtoANG(180);
-        Sint32 r             = (syRandom() & 127) + 255;
+        Sint32 a             = (slRandom() & 0x3fff) + DEGtoANG(180);
+        Sint32 r             = (slRandom() & 127) + 255;
 
-        flareSeed->x         = (sySin(a) * r) >> 2;
-        flareSeed->y         = (syCos(a) * r) >> 2;
+        flareSeed->x         = (slSin(a) * r) >> 2;
+        flareSeed->y         = (slCos(a) * r) >> 2;
         flareSeed->velocityX = -flareSeed->x / NEPTUNE_FLARE_TICKS;
         flareSeed->velocityY = -flareSeed->y / NEPTUNE_FLARE_TICKS;
         flareSeed->variant   = 0;
@@ -195,14 +195,14 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     // The first spray around Neptune.
     for (i = 0; i != NEPTUNE_FIRST_SPRAY_DROPS; i++)
     {
-        Sint32 r               = syRandom() & 255;
-        Sint32 a               = syRandom() & TRIG_ANGLE_MASK;
+        Sint32 r               = slRandom() & 255;
+        Sint32 a               = slRandom() & TRIG_ANGLE_MASK;
 
-        PARTICLES[i].x         = ((sySin(a) * r) >> 3) + toFIXED(128);
-        PARTICLES[i].y         = ((syCos(a) * r) >> 4) + toFIXED(96);
-        PARTICLES[i].velocityX = (-(syRandom() & 0x1fff) - toFIXED(1) / 32)
+        PARTICLES[i].x         = ((slSin(a) * r) >> 3) + toFIXED(128);
+        PARTICLES[i].y         = ((slCos(a) * r) >> 4) + toFIXED(96);
+        PARTICLES[i].velocityX = (-(slRandom() & 0x1fff) - toFIXED(1) / 32)
                               << 5;
-        PARTICLES[i].velocityY = (-(syRandom() & 0xfff) - toFIXED(3) / 32) << 5;
+        PARTICLES[i].velocityY = (-(slRandom() & 0xfff) - toFIXED(3) / 32) << 5;
         PARTICLES[i].variant   = 0;
     }
 
@@ -213,13 +213,13 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         // The first stage: Neptune leaps from the sea and the beam joins it to
         // the sky.
         if (frame == 24)
-            sySoundPlayStub(SE_WAVE);
+            slSoundPlayStub(SE_WAVE);
         if (frame == 76)
-            sySoundPlayStub(SE_SCATTER);
+            slSoundPlayStub(SE_SCATTER);
         if (frame == 154)
-            sySoundPlayStub(SE_SWIRL);
+            slSoundPlayStub(SE_SWIRL);
         if (frame == NEPTUNE_BURST_TICK)
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
 
         // The window opens with a ragged edge.
         if (frame >= 0 && frame < 16)
@@ -232,14 +232,14 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 Sint32 k;
 
                 for (k = 0; k != WINDOW_EDGE_INSET_LINES; k++)
-                    noise[k] = syRandom() & 63;
+                    noise[k] = slRandom() & 63;
                 *phase = 0;
-                sySetEvent(btEffectBuildWindowEdgeTable, EVENT_PASS_VBLANK);
+                slSetEvent(btEffectBuildWindowEdgeTable, EVENT_PASS_VBLANK);
             }
             *phase         += windowEdgeStep;
             windowEdgeStep += 3;
             if (frame == 15)
-                syCloseEvent(btEffectBuildWindowEdgeTable);
+                slCloseEvent(btEffectBuildWindowEdgeTable);
         }
 
         // Neptune leaps in, slows, then glides back right and settles.
@@ -286,7 +286,7 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                     + neptuneZ - toFIXED(24);
                 fdRenderApplyProjectedPlacementStub(
                     state->sprites[i],
-                    sySpritePlacementValues(&pos),
+                    slSpritePlacementValues(&pos),
                     &scale.x,
                     0);
             }
@@ -299,20 +299,20 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                 // A second spray.
                 if (PARTICLES[i].variant == -1)
                 {
-                    Sint32 r       = syRandom() & 255;
-                    Sint32 a       = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 r       = slRandom() & 255;
+                    Sint32 a       = slRandom() & TRIG_ANGLE_MASK;
 
-                    PARTICLES[i].x = ((sySin(a) * r) >> 3) + toFIXED(64);
-                    PARTICLES[i].y = ((syCos(a) * r) >> 4) + toFIXED(96);
-                    PARTICLES[i].velocityX = (32 - (syRandom() & 63)) << 12;
-                    PARTICLES[i].velocityY = (-(syRandom() & 31) - 16) << 13;
+                    PARTICLES[i].x = ((slSin(a) * r) >> 3) + toFIXED(64);
+                    PARTICLES[i].y = ((slCos(a) * r) >> 4) + toFIXED(96);
+                    PARTICLES[i].velocityX = (32 - (slRandom() & 63)) << 12;
+                    PARTICLES[i].velocityY = (-(slRandom() & 31) - 16) << 13;
                     PARTICLES[i].variant   = 0;
                 }
             }
         }
         if (frame == NEPTUNE_FLARES_TICK)
         {
-            syIntFunction(IRQ_VCOUNT,
+            slIntFunction(IRQ_VCOUNT,
                           NEPTUNE_NARROW_LINES,
                           btEffectSetBg2AffineScaleHalf);
             state->fadeFrame = BACKGROUND_DARKEN_TICKS;
@@ -353,8 +353,8 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != NEPTUNE_BURST_SPARKS; i++)
             {
                 burstSeed    = &state->particles[i];
-                burstSeed->x = (syRandom() & 15) - 8;
-                burstSeed->y = (syRandom() & 15) - 8;
+                burstSeed->x = (slRandom() & 15) - 8;
+                burstSeed->y = (slRandom() & 15) - 8;
                 if (burstSeed->x < 0)
                     burstSeed->x -= 4;
                 else
@@ -569,16 +569,16 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
     // The second stage: five columns of water crash down on the targets.
     BgScrollWork[1].x = savedBg1ScrollX;
     view->busy        = 0;
-    syIntFunction(IRQ_VCOUNT, 0, 0);
+    slIntFunction(IRQ_VCOUNT, 0, 0);
     btEffectSetupBlendedDisplay();
-    syPaletteLoadBasicSpriteColors();
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slPaletteLoadBasicSpriteColors();
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
-    syCloseEvent(btEffectResetBg2Pa);
+    slCloseEvent(btEffectResetBg2Pa);
     REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -586,7 +586,7 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         PARTICLES[i].variant = 0;
     for (i = 0; i != NEPTUNE_COLUMN_SLOTS; i++)
     {
-        state->particles[i].x       = (syRandom() & 31) + 32;
+        state->particles[i].x       = (slRandom() & 31) + 32;
         state->particles[i].y       = 0;
         state->particles[i].variant = 0;
     }
@@ -596,7 +596,7 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         state->particles[i].x = targetPos.x / 2;
     }
     btResourceLoadAndDecompress(RESOURCE_BLUE_FLAME_SHEET, state->sheet, 1, 1);
-    sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
     REG_BG2PA    = Q_8_8(0.5);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 
@@ -608,7 +608,7 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
         {
             column = &state->particles[i];
             if (frame == i * NEPTUNE_COLUMN_INTERVAL + 7)
-                sySoundPlayStub(SE_CAST);
+                slSoundPlayStub(SE_CAST);
             // A column falls.
             if (frame >= i * NEPTUNE_COLUMN_INTERVAL
                 && column->variant < NEPTUNE_COLUMN_LANDED_TICKS)
@@ -650,15 +650,15 @@ void btEffectRunNeptune(BATTLE_EFFECT_PARM *args)
                     {
                         if (PARTICLES[j].variant == 0)
                         {
-                            Sint32 r = (syRandom() & 0x3ff) + 32;
+                            Sint32 r = (slRandom() & 0x3ff) + 32;
                             Sint32 a;
 
-                            a = (syRandom() & 0x7fff) - DEGtoANG(90);
+                            a = (slRandom() & 0x7fff) - DEGtoANG(90);
                             PARTICLES[j].x         = toFIXED(dropOriginX);
                             PARTICLES[j].y         = toFIXED(ground);
-                            PARTICLES[j].velocityX = (sySin(a) * r) >> 7;
-                            PARTICLES[j].velocityY = -(syCos(a) * r * 2) >> 7;
-                            PARTICLES[j].variant   = (syRandom() & 7) + 32;
+                            PARTICLES[j].velocityX = (slSin(a) * r) >> 7;
+                            PARTICLES[j].velocityY = -(slCos(a) * r * 2) >> 7;
+                            PARTICLES[j].variant   = (slRandom() & 7) + 32;
                             if (++emittedDrops == 4)
                                 break;
                         }

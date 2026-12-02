@@ -431,14 +431,14 @@ void               scYampiDesertCavePushLog(LOG_ROLL roll)
     fdActorSetSpeedAndAcceleration(
         MainRoutineStateWork.leaderActorId, 0.5, 0.1);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
-    sySynch(15);
+    slSynch(15);
     // The leader follows the log half its way.
     fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId,
                                 FIXEDtoINT(roll.x - from[0]) >> 1,
                                 FIXEDtoINT(roll.z - from[2]) >> 1);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->update =
         scYampiDesertCaveStopLeaderAtLog;
-    sySynch(4);
+    slSynch(4);
     if (direction >= FACING_INDEX(FACING_SOUTHWEST)
         && direction <= FACING_INDEX(FACING_NORTH_NORTHEAST))
         fdActorSelectAnimation(actor, 3);
@@ -520,7 +520,7 @@ void scYampiDesertCaveStopLeaderAtLog(ACTOR *actor)
     pos[0]       = actor->x.fixed;
     pos[1]       = actor->y.fixed;
     pos[2]       = actor->z.fixed;
-    syVectorAddPolarOffset(toFIXED(MAPGRID_METATILE_PIXELS), angle, pos);
+    slVectorAddPolarOffset(toFIXED(MAPGRID_METATILE_PIXELS), angle, pos);
     hit = fdActorFindAtMetatile(pos, 1);
     if (hit != NULL)
     {
@@ -634,7 +634,7 @@ DEFINE_TELEPORT_FROM_CIRCLE(scYampiDesertCaveTeleportFromSouthCircle,
         if (!fdScriptGetFlag(flag) && stage == BURST_STAGE_GREAT_BLAST)        \
         {                                                                      \
             fdActorSetPos(actorId, 0, 0);                                      \
-            syGameFlagSet(flag);                                               \
+            slGameFlagSet(flag);                                               \
         }                                                                      \
     }
 
@@ -802,7 +802,7 @@ void          scYampiDesertCaveMoveSandRipple(void)
                         FIELD_HALF_METATILE_ORIGIN(row));
         if (fdScriptGetFlag(FLAG_FIELD_HANDLING_REQUESTS) == 0)
             step++;
-        syGameFlagSetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP, step);
+        slGameFlagSetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP, step);
     }
 }
 
@@ -813,7 +813,7 @@ void          scYampiDesertCaveMoveSandRipple(void)
 void scYampiDesertCaveScoopDjinni(Sint32 mode)
 {
     Sint32 index =
-        (((Sint32)syGameFlagGetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP))
+        (((Sint32)slGameFlagGetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP))
          / RIPPLE_STEPS_PER_POINT)
         * 2;
     Sint16       column    = YampiDesertCaveRipplePath[index];
@@ -834,7 +834,7 @@ void scYampiDesertCaveScoopDjinni(Sint32 mode)
         return;
     if (mode == SCOOP_STAGE_DUG)
     {
-        syCloseEvent(scYampiDesertCaveMoveSandRipple);
+        slCloseEvent(scYampiDesertCaveMoveSandRipple);
         fdActorSetPos(ACTOR_SAND_RIPPLE, 0, 0);
     }
     if (mode == SCOOP_STAGE_DUG_UP)
@@ -847,7 +847,7 @@ void scYampiDesertCaveScoopDjinni(Sint32 mode)
         crystal->y.fixed     = toFIXED(32);
         crystal->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         crystal->gravity     = toFIXED(0.09);
-        sySynch(50);
+        slSynch(50);
         // Felix speaks to Crystal at once, which starts its battle
         // (scYampiDesertCaveFightCrystal).
         {
@@ -1063,9 +1063,9 @@ Sint32        scInit(void)
             else
             {
                 if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
-                    syGameFlagSetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP,
+                    slGameFlagSetByte(FLAG_BYTE_YAMPI_DESERT_CAVE_RIPPLE_STEP,
                                       0);
-                sySetEvent(scYampiDesertCaveMoveSandRipple, EVENT_PASS_TICK);
+                slSetEvent(scYampiDesertCaveMoveSandRipple, EVENT_PASS_TICK);
                 fdScriptSetFlag(FLAG_YAMPI_DESERT_CAVE_RIPPLE_RUNNING);
                 fdActorSetSpritePriority(ACTOR_SAND_RIPPLE, 3);
                 fdActorGetById(ACTOR_SAND_RIPPLE)->collisionFlags = 0;

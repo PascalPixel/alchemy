@@ -37,7 +37,7 @@ static void scColossoRestoreMatchResult(Sint32 result)
         fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_DEFEATED);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_ARMS_RAISED);
     }
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(COLOSSO_ARENA_X, 0, COLOSSO_ARENA_Z - 64, 0);
     scColossoShowMatchResult(result);
     fdScriptEnd();

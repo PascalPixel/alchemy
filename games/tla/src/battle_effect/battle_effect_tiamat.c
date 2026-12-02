@@ -173,17 +173,17 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 &state->particles[DRAGON_FIRE_FIRST_FIREBALL + i];
 
             if (direction == 1)
-                fireball->x = (syRandom() & 127) + 128;
+                fireball->x = (slRandom() & 127) + 128;
             else
-                fireball->x = (syRandom() & 127) - 128;
-            fireball->y       = (syRandom() & 7) - 72;
-            fireball->variant = -(syRandom() & 31);
+                fireball->x = (slRandom() & 127) - 128;
+            fireball->y       = (slRandom() & 7) - 72;
+            fireball->variant = -(slRandom() & 31);
         }
         EFFECT_FREE_PARTICLES(i, PARTICLES, DRAGON_FIRE_EMBERS);
         if (mode == DRAGON_FIRE_TIAMAT)
         {
             btEffectShowLivingTargets(state->args);
-            sySynch(1);
+            slSynch(1);
             btEffectCreateSprites(DRAGON_FIRE_TIAMAT_SPRITES, SPRITE_TIAMAT, 2);
         }
 
@@ -228,9 +228,9 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 EFFECT_SET_TRANSFER(
                     state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(2));
-                syWordsCopyEntry(
+                slWordsCopyEntry(
                     (void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_EMBER_STREAK_SHEET),
+                    slResourceGetTableEntry(RESOURCE_EMBER_STREAK_SHEET),
                     SHEET_PALETTE_BYTES);
             }
             else if (tick >= DRAGON_FIRE_FLASH_TICK
@@ -259,13 +259,13 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     if (ember->variant == -1)
                     {
-                        ember->x = toFIXED((syRandom() & 255) - 32);
+                        ember->x = toFIXED((slRandom() & 255) - 32);
                         ember->y = toFIXED(112);
                         ember->velocityX =
-                            ((syRandom() & 127) + TiamatEmberSpeeds[i & 3])
+                            ((slRandom() & 127) + TiamatEmberSpeeds[i & 3])
                             << 9;
                         ember->velocityY =
-                            -((syRandom() & 127) + TiamatEmberSpeeds[i & 3])
+                            -((slRandom() & 127) + TiamatEmberSpeeds[i & 3])
                             << 11;
                         ember->variant = 0;
                         spawned++;
@@ -290,33 +290,33 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                         if (spark->variant == -1)
                         {
-                            Sint32 speed = (syRandom() & 255) + 128;
+                            Sint32 speed = (slRandom() & 255) + 128;
                             Sint32 angle =
-                                (syRandom() & 0x1fff) + DRAGON_FIRE_HEADING;
+                                (slRandom() & 0x1fff) + DRAGON_FIRE_HEADING;
 
                             if (mode == DRAGON_FIRE_TIAMAT)
                             {
                                 if (twoPartTarget == 1)
                                 {
                                     spark->x =
-                                        INTtoFIXED((syRandom() & 7) + 78);
+                                        INTtoFIXED((slRandom() & 7) + 78);
                                     spark->y = toFIXED(78);
                                 }
                                 else
                                 {
                                     spark->x =
-                                        INTtoFIXED((syRandom() & 7) + 78);
+                                        INTtoFIXED((slRandom() & 7) + 78);
                                     spark->y = toFIXED(70);
                                 }
                             }
                             else
                             {
                                 spark->x =
-                                    toFIXED((syRandom() & 7) + origin.x - 8);
+                                    toFIXED((slRandom() & 7) + origin.x - 8);
                                 spark->y = toFIXED(origin.y);
                             }
-                            spark->velocityX = speed * sySin(angle) >> 9;
-                            spark->velocityY = speed * syCos(angle) >> 9;
+                            spark->velocityX = speed * slSin(angle) >> 9;
+                            spark->velocityY = speed * slCos(angle) >> 9;
                             spark->variant   = 0;
                             spawned++;
                             if (spawned == 1)
@@ -326,9 +326,9 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
             }
             if (tick == 48)
-                sySoundPlayStub(SE_RUMBLE);
+                slSoundPlayStub(SE_RUMBLE);
             if (tick == DRAGON_FIRE_BREATH_TICK)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
 
             // Breath: puffs of fire thrown across the targets.
             if (tick > DRAGON_FIRE_BREATH_TICK
@@ -342,9 +342,9 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                     if (puff->variant == -1)
                     {
-                        Sint32 speed = (syRandom() & 255) + 128;
+                        Sint32 speed = (slRandom() & 255) + 128;
                         Sint32 angle =
-                            (syRandom() & 0x1fff) - DRAGON_FIRE_HEADING;
+                            (slRandom() & 0x1fff) - DRAGON_FIRE_HEADING;
 
                         if (mode == DRAGON_FIRE_TIAMAT)
                         {
@@ -364,8 +364,8 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             puff->x = toFIXED(origin.x);
                             puff->y = toFIXED(origin.y);
                         }
-                        puff->velocityX = speed * sySin(angle) >> 6;
-                        puff->velocityY = speed * syCos(angle) >> 6;
+                        puff->velocityX = speed * slSin(angle) >> 6;
+                        puff->velocityY = speed * slCos(angle) >> 6;
                         puff->variant   = 0;
                         spawned++;
                         if (spawned == 1)
@@ -559,7 +559,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         fireball->x -= direction * 6;
                         fireball->y += 6;
                         if (tick <= 47 && fireball->y > 55)
-                            sySoundPlayStub(SE_WHOOSH);
+                            slSoundPlayStub(SE_WHOOSH);
                         draw[0](canvas,
                                 sheet + BattleEffectMotePictures[size - 1],
                                 fireball->x - size / 2,
@@ -577,7 +577,7 @@ void btEffectRunDragonFire(BATTLE_EFFECT_PARM *args, Sint32 mode)
             EFFECT_END_TICK(state);
         }
 
-        syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectTransferCanvas);
         EFFECT_RELEASE_BLITTERS();
         if (mode == DRAGON_FIRE_TIAMAT)
         {

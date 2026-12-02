@@ -127,7 +127,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
     skipDamage   = 0;
     affinity     = 0;
     unitSize     = sizeof(UNIT);
-    savedTarget  = syHeapAllocate(unitSize);
+    savedTarget  = slHeapAllocate(unitSize);
 
     unitId       = plan->unitId;
     targetId     = plan->targetIds[slot];
@@ -139,7 +139,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
     ability      = gmAbilityGetDefinitionStub(abilityId);
     actor        = gmUnitGetStub(unitId);
     target       = gmUnitGetStub(targetId);
-    syWordsCopy(savedTarget, target, unitSize);
+    slWordsCopy(savedTarget, target, unitSize);
 
     // An ability that reaches the whole side treats every target as aimed at.
     if (ability->range != ABILITY_RANGE_ALL)
@@ -1342,7 +1342,7 @@ UNREAD_RESULT btAbilityApplyToTarget(BATTLE_ACTION_RUN *plan, Sint32 slot)
         btPlaybackPush(PLAYBACK_UNIT_NAME, targetId);
         PUSH_MESSAGE(MsgWakes);
     }
-    syHeapRelease(savedTarget);
+    slHeapRelease(savedTarget);
     gmUnitCalculateStub(targetId);
     // The party's status is drawn now, not through the queue.
     mnPartyStatusDrawStub(BattleStateWork->partyStatus);

@@ -62,7 +62,7 @@ again:
                 sprite->scaleX = sprite->scaleY = toFIXED(1);
                 motion                          = &state->arrowMotion;
                 pos[0] = pos[1] = pos[2] = 0;
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(3) / 20, scene->angle8 + DEGtoANG(180), pos);
                 motion->velocityX  = pos[0];
                 motion->velocityY  = pos[1];
@@ -75,7 +75,7 @@ again:
             {
                 motion = &state->arrowMotion;
                 pos[0] = pos[1] = pos[2] = 0;
-                syVectorAddPolarOffset(toFIXED(5), scene->angle8, pos);
+                slVectorAddPolarOffset(toFIXED(5), scene->angle8, pos);
                 motion->velocityX = pos[0];
                 motion->velocityY = pos[1];
                 motion->velocityZ = pos[2];
@@ -151,7 +151,7 @@ again:
             }
             motion = &state->arrowMotion;
             pos[0] = pos[1] = pos[2] = 0;
-            syVectorAddPolarOffset(toFIXED(2), scene->angle8, pos);
+            slVectorAddPolarOffset(toFIXED(2), scene->angle8, pos);
             motion->velocityX = pos[0];
             motion->velocityY = pos[1];
             motion->velocityZ = pos[2];
@@ -284,12 +284,12 @@ again:
                 Sint32 speed;
                 Sint32 angle;
 
-                speed             = (syRandom() & 255) + 256;
-                angle             = (syRandom() & 0x1fff) + TRIG_TURN * 7 / 16;
+                speed             = (slRandom() & 255) + 256;
+                angle             = (slRandom() & 0x1fff) + TRIG_TURN * 7 / 16;
                 motion->x         = toFIXED(60);
                 motion->y         = toFIXED(28);
-                motion->velocityX = syCos(angle) * speed >> 6;
-                motion->velocityY = sySin(angle) * speed >> 6;
+                motion->velocityX = slCos(angle) * speed >> 6;
+                motion->velocityY = slSin(angle) * speed >> 6;
             }
             if (motion->delay > 0)
             {
@@ -311,7 +311,7 @@ again:
     pos[0] = motion->x;
     pos[1] = motion->y;
     pos[2] = motion->z;
-    syVectorAddPolarOffset(-toFIXED(36), scene->angle8, pos);
+    slVectorAddPolarOffset(-toFIXED(36), scene->angle8, pos);
     fdCameraWorldToScreen(pos);
     canvas->x       = (Sint16)FIXEDtoINT(pos[0]);
     canvas->y       = (Sint16)FIXEDtoINT(pos[2]);
@@ -332,7 +332,7 @@ void fdPsynergyArrowOnTarget(void)
 void fdPsynergyArrow(void)
 {
     BOW_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BOW_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BOW_STATE));
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
     FIELD_STATE        *field = RamHeapSlots->fieldState;
     CANVAS_SPR_STATE   *canvas;
@@ -356,11 +356,11 @@ void fdPsynergyArrow(void)
         sprite = (EFFECT_SPR *)((BOW_MOTION *)sprite + 1);
     }
 
-    state->tiles = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, BOW_TILE_BYTES);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_BOW_DRAW),
+    state->tiles = slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, BOW_TILE_BYTES);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_BOW_DRAW),
                          state->tiles);
-    bowSlot        = syVRAMCacheFindFreeEntry();
-    tile           = syVRAMCacheLoad(bowSlot, BOW_TILE_BYTES, state->tiles);
+    bowSlot        = slVRAMCacheFindFreeEntry();
+    tile           = slVRAMCacheLoad(bowSlot, BOW_TILE_BYTES, state->tiles);
     state->bowTile = tile;
     sprite         = &state->bow;
     fdEffectSpriteInit(sprite, 16, 16, OBJ_SIZE_32X32, tile);
@@ -374,13 +374,13 @@ void fdPsynergyArrow(void)
     pos[0]                = scene->caster->x.fixed;
     pos[2]                = scene->caster->z.fixed;
     motion                = &state->bowMotion;
-    syVectorAddPolarOffset(toFIXED(8), scene->angle8, pos);
+    slVectorAddPolarOffset(toFIXED(8), scene->angle8, pos);
     SET_POSITION(motion, pos[0], toFIXED(16), pos[2]);
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FLAMING_ARROW),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_FLAMING_ARROW),
                          state->tiles);
-    arrowSlot = syVRAMCacheFindFreeEntry();
-    tile      = syVRAMCacheLoad(arrowSlot, 256, state->tiles);
+    arrowSlot = slVRAMCacheFindFreeEntry();
+    tile      = slVRAMCacheLoad(arrowSlot, 256, state->tiles);
     sprite    = &state->arrow;
     fdEffectSpriteInit(sprite, 12, 8, OBJ_SIZE_16X16, tile);
     sprite->oam.fullColor = 1;
@@ -393,9 +393,9 @@ void fdPsynergyArrow(void)
     pos[0]                = scene->caster->x.fixed;
     pos[2]                = scene->caster->z.fixed;
     motion                = &state->arrowMotion;
-    syVectorAddPolarOffset(toFIXED(18), scene->angle8, pos);
+    slVectorAddPolarOffset(toFIXED(18), scene->angle8, pos);
     SET_POSITION(motion, pos[0], toFIXED(16), pos[2]);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
 
     fdBattleEffectStartCanvasSprite();
     canvas           = RamHeapSlots->canvasSprite;
@@ -411,7 +411,7 @@ void fdPsynergyArrow(void)
     state->target[0] = scene->caster->x.fixed;
     state->target[1] = scene->caster->y.fixed;
     state->target[2] = scene->caster->z.fixed;
-    syVectorAddPolarOffset(toFIXED(80), scene->angle8, state->target);
+    slVectorAddPolarOffset(toFIXED(80), scene->angle8, state->target);
 
     // The canvas palette: blue full, red and green rising from half to full.
     palette = (Uint16 *)&OBJ_PLTT_COLOR(CANVAS_PALETTE, 0);
@@ -422,25 +422,25 @@ void fdPsynergyArrow(void)
         palette++;
     }
 
-    sySoundPlayStub(SE_PSYNERGY_START);
-    sySynch(1);
+    slSoundPlayStub(SE_PSYNERGY_START);
+    slSynch(1);
     state->bowGrowing   = 0;
     state->bowShrinking = 0;
     state->done         = 0;
     state->result       = -1;
     state->phase        = ARROW_BOW_GROWS;
     state->timer        = 0;
-    sySetEvent(fdPsynergyUpdateArrow, EVENT_PASS_TICK);
+    slSetEvent(fdPsynergyUpdateArrow, EVENT_PASS_TICK);
     while (state->phase != FIELD_PSYNERGY_FINISHED)
-        sySynch(1);
-    syCloseEvent(fdPsynergyUpdateArrow);
+        slSynch(1);
+    slCloseEvent(fdPsynergyUpdateArrow);
     if (state->done != 0 && state->result != -1)
         field->psynergyHitObject = state->result;
-    syVRAMCacheFreeEntry(arrowSlot);
-    syVRAMCacheFreeEntry(bowSlot);
+    slVRAMCacheFreeEntry(arrowSlot);
+    slVRAMCacheFreeEntry(bowSlot);
     fdPsynergyFadeFromCastColor();
     fdBattleEffectEndCanvasSprite();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 #undef BOW_NEXT_PHASE

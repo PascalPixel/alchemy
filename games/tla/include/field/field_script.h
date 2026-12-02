@@ -24,13 +24,13 @@ typedef struct FIELD_ACTOR
     Uint16 timer;
 } FIELD_ACTOR;
 
-void   syImportScriptSetExitRequest(Sint32 exit);
-ACTOR *syImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
+void   slImportScriptSetExitRequest(Sint32 exit);
+ACTOR *slImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
 // Starts an animation on an actor's sprite (fdActorSelectAnimation, through the
 // overlay's own import row).
-void   syImportActorSelectAnimation(ACTOR *actor, Sint32 animation);
+void   slImportActorSelectAnimation(ACTOR *actor, Sint32 animation);
 // Gives an actor a script and starts it from the top (fdActorStartScript,
 // through the overlay's own import row).
-void   syImportActorStartScript(ACTOR *actor, const void *script);
+void   slImportActorStartScript(ACTOR *actor, const void *script);
 
 #endif

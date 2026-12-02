@@ -304,13 +304,13 @@ static void scSuhallaGateEnterHouse(void)
 
     exitCue                                     = FieldStateWork->stepCue;
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridCopyMetatilesTo(66, 36, 71, 8, 2, 2);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatilesTo(68, 36, 71, 8, 2, 2);
-    sySynch(4);
+    slSynch(4);
     fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -16);
-    syImportScriptSetExitRequest(exitCue);
+    slImportScriptSetExitRequest(exitCue);
 }
 
 // Walking off Suhalla Gate's map, south down the path to the desert or east
@@ -320,10 +320,10 @@ static void scSuhallaGateLeaveForWorldMap(void)
 {
     Sint16 exitCue = FieldStateWork->stepCue;
 
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     gmFlagClear(FLAG_SUHALLA_GATE_ENTERED_FROM_SOUTH);
     gmFlagClear(FLAG_SUHALLA_GATE_ENTERED_FROM_EAST);
-    syImportScriptSetExitRequest(exitCue);
+    slImportScriptSetExitRequest(exitCue);
 }
 
 // Before Babi's audience, stepping up to Suhalla Gate (metatiles (7, 26) to (9,
@@ -372,7 +372,7 @@ static void scSuhallaGateIodemQuestionsGuards(void)
     {
         fdActorSetPosFX(ACTOR_IODEM, leader->x.fixed, leader->z.fixed);
     }
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_IODEM, 1.6);
     fdActorWalkToAndWait(ACTOR_IODEM, 108, 431);
     fdActorFaceDirection(ACTOR_IODEM, FACING_NORTH_NORTHEAST, 10);
@@ -553,12 +553,12 @@ static void scSuhallaGateSoldierVanishes(void)
         fdActorSetSpriteColorById(ACTOR_VANISHING_SOLDIER, SPRITE_COLOR_NORMAL);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_VANISHING_SOLDIER),
                               SPRITE_FLAG_SHADOW);
-        sySynch(4);
+        slSynch(4);
 
         fdActorSetSpriteColorById(ACTOR_VANISHING_SOLDIER, SPRITE_COLOR_HIDDEN);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_VANISHING_SOLDIER), 0);
         beat++;
-        sySynch(4);
+        slSynch(4);
     } while (beat < SOLDIER_SLOW_BLINKS);
 
     for (beat = 0; beat < SOLDIER_FAST_BLINKS; beat++)
@@ -566,10 +566,10 @@ static void scSuhallaGateSoldierVanishes(void)
         fdActorSetSpriteColorById(ACTOR_VANISHING_SOLDIER, SPRITE_COLOR_NORMAL);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_VANISHING_SOLDIER),
                               SPRITE_FLAG_SHADOW);
-        sySynch(2);
+        slSynch(2);
         fdActorSetSpriteColorById(ACTOR_VANISHING_SOLDIER, SPRITE_COLOR_HIDDEN);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_VANISHING_SOLDIER), 0);
-        sySynch(2);
+        slSynch(2);
     }
 
     fdActorSetPos(ACTOR_VANISHING_SOLDIER, 0, 0);

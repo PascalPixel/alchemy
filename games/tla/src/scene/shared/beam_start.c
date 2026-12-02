@@ -64,5 +64,5 @@ void scFlameThrowersStart(Uint16 *targets,
         control      = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
         REG_BLDCNT   = control;
     }
-    sySetTickEvent(scFlameThrowersPuff, EVENT_PASS_TICK);
+    slSetTickEvent(scFlameThrowersPuff, EVENT_PASS_TICK);
 }

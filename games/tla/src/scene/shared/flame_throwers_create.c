@@ -7,7 +7,7 @@ void scFlameThrowersCreate(void)
     SPR             *animation;
 
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
-        syWordsClearEntry(state, sizeof(*state));
+        slWordsClearEntry(state, sizeof(*state));
     actor = (ACTOR *)scFieldActorCreate(SPRITE_SMALL_FLAME, 1, 0, 0);
     actor->retainSpriteCache = ACTOR_COMPOSE_OFF_SCREEN;
     fdActorSelectAnimation(actor, 1);

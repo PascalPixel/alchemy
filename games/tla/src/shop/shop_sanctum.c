@@ -110,8 +110,8 @@ void mnSanctumShowKeeperMessage(Sint32 msgId)
                             MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_FIXED_X
                                 | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
 }
 
 // As mnSanctumShowKeeperMessage, hiding the hand cursor while the line shows.
@@ -135,8 +135,8 @@ void mnSanctumShowKeeperMessageHidingCursor(Sint32 msgId)
                             MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_FIXED_X
                                 | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
     shop->cursor.anchor->motion = savedCursorMode;
 }
 
@@ -296,7 +296,7 @@ Sint32 mnSanctumRunPartyService(void)
             {
                 mnCreatePartyFiguresStub(memberIndex / SHOP_PARTY_PAGE_MEMBERS
                                          * SHOP_PARTY_PAGE_MEMBERS);
-                sySynch(1);
+                slSynch(1);
             }
             mnSanctumHighlightMembers(listWindow, memberIndex);
             mnSanctumDrawFee(donationWindow, unitId);
@@ -305,11 +305,11 @@ Sint32 mnSanctumRunPartyService(void)
 
         if ((PerWork.push & KEY_A) != 0)
         {
-            sySynch(1);
+            slSynch(1);
             donation = mnSanctumServicePrice(unitId, serviceKind);
             if (mnSanctumNeedsService(unitId, serviceKind) == 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 continue;
             }
             mnWindowSpritePrepareForRedrawStub(listWindow);
@@ -329,7 +329,7 @@ Sint32 mnSanctumRunPartyService(void)
             }
             if ((Uint32)donation > MainRoutineStateWork.coins)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 // "I'm sorry, but you must be able to pay the donation."
                 mnSanctumShowKeeperMessageHidingCursor(msgBase + 1);
                 chooseAgain = TRUE;
@@ -355,18 +355,18 @@ Sint32 mnSanctumRunPartyService(void)
         }
         if ((PerWork.push & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             break;
         }
         redraw = mnGridMoveCursor(
             &memberIndex, shop->partyMemberCount, SHOP_PARTY_PAGE_MEMBERS);
-        sySynch(1);
+        slSynch(1);
     }
 
     mnReleasePartyFiguresStub();
     mnWindowCloseStub(donationWindow, 2);
     mnWindowCloseStub(listWindow, 2);
-    sySynch(1);
+    slSynch(1);
     return 0;
 }
 
@@ -507,11 +507,11 @@ void mnSanctumUpdateBurstSparkle(FIELD_PARTICLE *sparkle)
     {
         pos.x = particle->originX;
         pos.z = particle->originZ;
-        syVectorAddPolarOffset(toFIXED(40), syRandom(), &pos.x);
+        slVectorAddPolarOffset(toFIXED(40), slRandom(), &pos.x);
         fdParticleSetPosStub(sparkle, pos.x, pos.z);
         pos.x = particle->originX;
         pos.z = particle->originZ;
-        syVectorAddPolarOffset(toFIXED(4), syRandom(), &pos.x);
+        slVectorAddPolarOffset(toFIXED(4), slRandom(), &pos.x);
         particle->targetX         = pos.x;
         particle->targetZ         = pos.z;
         particle->speedMax        = toFIXED(2);
@@ -545,7 +545,7 @@ void mnSanctumUpdateBurst(void)
     burstMember = shop->burstMember;
     if (burstMember != -1)
         fdSpriteSetAnimationColorModesStub(shop->partyMemberIcons[burstMember],
-                                           (syRandom() * 7) >> 16);
+                                           (slRandom() * 7) >> 16);
 }
 
 void fdSpriteSetAnimationSpeedStub(void *object, Sint32 speed);
@@ -565,11 +565,11 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
     savedCursorMode             = shop->cursor.anchor->motion;
     shop->burstMember           = -1;
     shop->cursor.anchor->motion = WINDOW_SPRITE_MOTION_HIDDEN;
-    sySoundPlayStub(SanctumServiceTunes[shop->action]);
+    slSoundPlayStub(SanctumServiceTunes[shop->action]);
     mnShopSaveAndTintFieldPalette(PALETTE_TINT_CUSTOM | RGB(8, 8, 8));
     fdSpriteSetAnimationSpeedStub(shop->partyMemberIcons[member], 0);
-    sySynch(20);
-    sySetEvent(mnSanctumUpdateBurst, EVENT_PASS_TICK);
+    slSynch(20);
+    slSetEvent(mnSanctumUpdateBurst, EVENT_PASS_TICK);
 
     pos.x = toFIXED(shop->partyMemberX[member]);
     pos.z = toFIXED(shop->partyMemberY[member]) - toFIXED(12);
@@ -581,10 +581,10 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
         fdParticleSetCallbackStub(effect, mnSanctumUpdateBurstSparkle);
         fdParticleSetAnimationStub(effect, 7);
         fdSpriteSetAnimationColorModesStub(effect->sprite,
-                                           (syRandom() * 7) >> 16);
+                                           (slRandom() * 7) >> 16);
         effect->scaleY = toFIXED(7) / 10;
         effect->scaleX = toFIXED(7) / 10;
-        sySynch(3);
+        slSynch(3);
         // From the sixth sparkle on, the party member's figure flickers through
         // colours.
         if (effectIndex == 5)
@@ -601,11 +601,11 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
             shop->effects[effectIndex].state = SANCTUM_SPARKLE_LAST_FLIGHT;
     }
 
-    sySynch(20);
-    sySoundPlayStub(SE_RECOVERY);
+    slSynch(20);
+    slSoundPlayStub(SE_RECOVERY);
     shop->burstMember = -1;
     fdSpriteSetAnimationColorModesStub(shop->partyMemberIcons[member], 0);
-    sySynch(20);
+    slSynch(20);
 
     {
         Uint8          *active   = (Uint8 *)&shop->effects[0].active;
@@ -629,10 +629,10 @@ void mnSanctumRunMemberIconBurst(Sint32 member)
         }
     }
 
-    syCloseEvent(mnSanctumUpdateBurst);
+    slCloseEvent(mnSanctumUpdateBurst);
     fdSpriteSetAnimationSpeedStub(shop->partyMemberIcons[member],
                                   ANIM_STEP_NORMAL);
     mnShopRestoreFieldPalette();
-    sySynch(30);
+    slSynch(30);
     shop->cursor.anchor->motion = savedCursorMode;
 }

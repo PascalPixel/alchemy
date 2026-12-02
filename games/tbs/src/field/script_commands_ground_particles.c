@@ -23,16 +23,16 @@ void fdWeatherStartRain(void)
     Uint32            i;
     Uint32            fill = 0;
 
-    state  = syHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, sizeof(WEATHER_STATE));
+    state  = slHeapSlotAllocateEWRAM(HEAP_SLOT_WEATHER, sizeof(WEATHER_STATE));
     leader = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
     fdQueueMusic(SE_AMBIENT_WATER);
     particle = state->particles;
     DMA_FILL32(fill, state, sizeof(WEATHER_STATE));
-    words = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
-    syDecompressByteLZ(WeatherParticleTiles, words);
-    state->entry    = syVRAMCacheFindFreeEntry();
-    state->tileBase = syVRAMCacheLoad(state->entry, 768, words);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    words = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    slDecompressByteLZ(WeatherParticleTiles, words);
+    state->entry    = slVRAMCacheFindFreeEntry();
+    state->tileBase = slVRAMCacheLoad(state->entry, 768, words);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     for (i = 0; i < WEATHER_PARTICLE_COUNT; i++)
     {
         FIXED x;
@@ -54,7 +54,7 @@ void fdWeatherStartRain(void)
     IO_WRITE16(BLDCNT_TGT2_ALL, &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(8, 16), &REG_BLDALPHA);
     IO_WRITE16(0, &REG_BLDY);
-    sySetEvent(fdWeatherUpdateRain, EVENT_PASS_TICK);
+    slSetEvent(fdWeatherUpdateRain, EVENT_PASS_TICK);
 }
 
 // Event of the motes of light: each rises and shrinks for 120 ticks, then
@@ -88,8 +88,8 @@ void fdMotesUpdate(void)
             // x jitters by -1 or 0, and y is the ticks left in pixels above the
             // spot; a quarter of the rise, which builds up as it ages, lifts it
             // further.
-            firstJitterDraw  = syRandom();
-            secondJitterDraw = syRandom();
+            firstJitterDraw  = slRandom();
+            secondJitterDraw = slRandom();
             x                = FIXEDtoINT(mote->posX - cameraX)
               + (((firstJitterDraw & 1) + (secondJitterDraw & 1)) >> 1) - 1;
             y = FIXEDtoINT(mote->posZ - mote->posY - cameraZ) - age;
@@ -118,7 +118,7 @@ void fdMotesUpdate(void)
                 mote->y     = y - (mote->rise >> 2);
                 mote->shape = 0;
                 mote->size  = 1;
-                syOAMAddSpriteAtDepth(mote, OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepth(mote, OAM_DEPTH_WINDOW);
             }
             else
             {
@@ -129,8 +129,8 @@ void fdMotesUpdate(void)
         {
             Sint32 *leader = grid->origin;
 
-            x              = leader[0] + (syRandom() << 8) - toFIXED(128);
-            y              = leader[2] + (syRandom() << 8) - toFIXED(128);
+            x              = leader[0] + (slRandom() << 8) - toFIXED(128);
+            y              = leader[2] + (slRandom() << 8) - toFIXED(128);
             mote->posZ     = y;
             mote->posX     = x;
             mote->posY     = toFIXED(

@@ -5,5 +5,5 @@ void scFadeInAndClearFlag(void)
     FIELD_STATE *state = RamHeapSlots->fieldState;
 
     state->transition  = SCENE_TRANSITION(TRANSITION_WINDOW, 9);
-    syGameFlagClear(FLAG_SHOW_AREA_NAME);
+    slGameFlagClear(FLAG_SHOW_AREA_NAME);
 }

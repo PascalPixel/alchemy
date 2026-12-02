@@ -37,10 +37,10 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
     Sint32               i;
 
     state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
-    canvas = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
+    canvas = slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     sheet =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, ELEMENT_PILLAR_SHEET_BYTES);
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, ELEMENT_PILLAR_SHEET_BYTES);
     camera                     = RamHeapSlots->cameraState;
     state->framesSinceTransfer = 1;
     state->args                = args;
@@ -54,27 +54,27 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
     switch (args->kind)
     {
         case ELEMENT_VENUS:
-            palette = syResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_A);
+            palette = slResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_A);
             break;
         case ELEMENT_MERCURY:
-            palette = syResourceGetTableEntry(RESOURCE_ICE_TILE_SHEET);
+            palette = slResourceGetTableEntry(RESOURCE_ICE_TILE_SHEET);
             break;
         case ELEMENT_MARS:
-            palette = syResourceGetTableEntry(RESOURCE_RED_PALETTE_A);
+            palette = slResourceGetTableEntry(RESOURCE_RED_PALETTE_A);
             break;
         default:
-            palette = syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_A);
+            palette = slResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_A);
             break;
     }
-    syWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    slWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
 
     // A mote's x is its angle and z its distance from the unit, in sixteenths
     // of a pixel; mote i waits i ticks before it rises.
     for (i = 0; i != ELEMENT_SPIRAL_MOTES; i++)
     {
         PARTICLES[i].y       = 0;
-        PARTICLES[i].x       = syRandom() & TRIG_ANGLE_MASK;
-        PARTICLES[i].z       = (syRandom() & 0x1ff) + i * 2;
+        PARTICLES[i].x       = slRandom() & TRIG_ANGLE_MASK;
+        PARTICLES[i].z       = (slRandom() & 0x1ff) + i * 2;
         PARTICLES[i].variant = -i;
     }
     EFFECT_START_TRANSFER(
@@ -88,7 +88,7 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         args->variant = 1;
     if (args->variant > 4)
         args->variant = 4;
-    sySoundPlayStub(SE_POWER_UP);
+    slSoundPlayStub(SE_POWER_UP);
 
     for (frame = 0; frame != ELEMENT_PILLAR_TICKS; frame++)
     {
@@ -125,7 +125,7 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
                     ground.y - 36,
                     ELEMENT_PILLAR_GLOW_WIDTH,
                     ELEMENT_PILLAR_GLOW_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X;
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
             draw[1] = RamHeapSlots->ramCodePaired;
@@ -144,10 +144,10 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
                     ground.y - 36,
                     ELEMENT_PILLAR_GLOW_WIDTH,
                     ELEMENT_PILLAR_GLOW_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
         }
-        syInitMatrix();
-        syLookAtLoad(camera->eye, camera->focus);
+        slInitMatrix();
+        slLookAtLoad(camera->eye, camera->focus);
 
         // Each mote circles, rising 5 pixels and widening 4 pixels a tick.
         for (i = 0; i != ELEMENT_PILLAR_MOTES; i++)
@@ -158,8 +158,8 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 size;
 
-                point[0]  = mote->z * sySin(mote->x) >> 4;
-                point[2]  = -(mote->z * syCos(mote->x) >> 4);
+                point[0]  = mote->z * slSin(mote->x) >> 4;
+                point[2]  = -(mote->z * slCos(mote->x) >> 4);
                 point[1]  = mote->y;
                 mote->x  += TRIG_TURN / ELEMENT_PILLAR_TURN_TICKS;
                 mote->y  += toFIXED(5);
@@ -175,12 +175,12 @@ void btEffectRunElementPillar(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Unused: nothing refers to it. Shows the cloud swirl (btEffectRunCloudSwirl),
@@ -197,8 +197,8 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
     Sint32                   k;
 
     state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
-    canvas      = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
+    canvas      = slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     battle      = RamHeapSlots->battleState;
     view        = RamHeapSlots->battleBg;
     state->args = args;
@@ -228,8 +228,8 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
     for (k = 0; k != CANVAS_TILES; k++)
         EFFECT_WRITE_CANVAS_MAP_ROW(k, j, i);
 
-    syWordsClear(canvas, CANVAS_BYTES);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slWordsClear(canvas, CANVAS_BYTES);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
     IO_WRITE_QUEUE_PUSH(
         (Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -243,10 +243,10 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
     // The battle background's image is copied to the map cell buffer, and the
     // copy at once filled with level 1; the battle background shows with its
     // colours black, and the first target flashes.
-    syWordsCopy(RamMapMetatileBuffer,
+    slWordsCopy(RamMapMetatileBuffer,
                 (void *)BG_CHAR_BLOCK(2),
                 BATTLE_BACKGROUND_BYTES);
-    syWordsFill(
+    slWordsFill(
         RamMapMetatileBuffer, BATTLE_BACKGROUND_BYTES, CANVAS_FILL_WORD(1));
     state->savedBg1X = BgScrollWork[1].x;
     state->savedBg1Y = BgScrollWork[1].y;
@@ -271,21 +271,21 @@ void btEffectRunBackgroundFadeIn(BATTLE_EFFECT_PARM *args)
 
     // Put the background and the display back.
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectTintBattler(
         args->targets[0], TINT_KEEP, POSE_STANDING, TINT_KEEP, 0);
     BgScrollWork[1].x = state->savedBg1X;
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
     btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 0);
-    sySynch(1);
+    slSynch(1);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                             | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                             | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Puts colour 2 at (x, y) in the 256x120 8bpp tile sheet (32 tiles wide) in the
@@ -340,8 +340,8 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
     Sint32                   cy;
 
     state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
-    canvas      = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
+    canvas      = slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     battle      = RamHeapSlots->battleState;
     view        = RamHeapSlots->battleBg;
     state->args = args;
@@ -378,8 +378,8 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
         }
     }
 
-    syWordsClear(canvas, CANVAS_BYTES);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slWordsClear(canvas, CANVAS_BYTES);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
     IO_WRITE_QUEUE_PUSH(
         (Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -389,7 +389,7 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
     // Each transfer clears the canvas.
     state->transferMode  = CANVAS_COPY_AND_CLEAR;
     state->transferValue = 0;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_TRANSPARENT);
     draw[0] = RamHeapSlots->ramCode;
@@ -417,10 +417,10 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
 
     // Copy the battle background's image aside, fill it with colour 1, and make
     // its colours white.
-    syWordsCopy(RamMapMetatileBuffer,
+    slWordsCopy(RamMapMetatileBuffer,
                 (void *)BG_CHAR_BLOCK(2),
                 BATTLE_BACKGROUND_BYTES);
-    syWordsFill(
+    slWordsFill(
         RamMapMetatileBuffer, BATTLE_BACKGROUND_BYTES, CANVAS_FILL_WORD(1));
     view->busy        = 1;
     state->savedBg1X  = BgScrollWork[1].x;
@@ -430,25 +430,25 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
                         BGCNT_PRIORITY(1) | BGCNT_256_COLORS
                             | BGCNT_SCREEN_BASE(BATTLE_BG1_SCREEN_BLOCK),
                         IO_WRITE_HALFWORD);
-    syWordsFill((void *)&BG_PLTT_COLOR(6, 0),
+    slWordsFill((void *)&BG_PLTT_COLOR(6, 0),
                 BATTLE_BACKGROUND_COLORS * 2,
                 COLOR_PAIR(RGB_WHITE));
-    sySoundPlayStub(SE_POWER_UP);
+    slSoundPlayStub(SE_POWER_UP);
     btEffectTintBattler(args->targets[0], SPRITE_COLOR_WHITE, POSE_CAST, 0, 30);
 
     for (frame = 0; frame != SHATTERING_OPENING_TICKS; frame++)
     {
         if (frame == 2)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (frame == 3)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (frame == 28)
             btEffectTintBattler(
                 args->targets[0], TINT_KEEP, POSE_CAST, TINT_KEEP, 0);
         if (frame == 32)
-            sySoundPlayStub(SE_MONSTER_ROAR);
+            slSoundPlayStub(SE_MONSTER_ROAR);
         if (frame == 5)
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         if (frame == 5)
         {
             BgScrollWork[1].x = state->savedBg1X;
@@ -488,7 +488,7 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
         }
 
         if (frame == 4)
-            syWordsFill((void *)BG_CHAR_BLOCK(2),
+            slWordsFill((void *)BG_CHAR_BLOCK(2),
                         BATTLE_BACKGROUND_BYTES,
                         CANVAS_FILL_WORD(2));
 
@@ -577,7 +577,7 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            syWordsCopy((void *)BG_CHAR_BLOCK(2),
+            slWordsCopy((void *)BG_CHAR_BLOCK(2),
                         RamMapMetatileBuffer,
                         BATTLE_BACKGROUND_BYTES);
         }
@@ -632,9 +632,9 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != SHATTERING_OPENING_FLASHES; i++)
             {
                 piece            = &state->particles[i];
-                piece->x         = INTtoFIXED((syRandom() & 31) + 32);
-                piece->y         = INTtoFIXED((syRandom() & 31) + 80);
-                piece->velocityX = ((syRandom() & 0x1ff) - 256) << 12;
+                piece->x         = INTtoFIXED((slRandom() & 31) + 32);
+                piece->y         = INTtoFIXED((slRandom() & 31) + 80);
+                piece->velocityX = ((slRandom() & 0x1ff) - 256) << 12;
                 piece->velocityY = 0;
                 piece->variant   = 0;
             }
@@ -675,21 +675,21 @@ void btEffectRunShatteringOpening(BATTLE_EFFECT_PARM *args)
 
     // Put the background and the display back.
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectTintBattler(
         args->targets[0], TINT_KEEP, POSE_STANDING, TINT_KEEP, 0);
     BgScrollWork[1].x = state->savedBg1X;
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
     btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 0);
-    sySynch(1);
+    slSynch(1);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                             | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                             | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 #define ELEMENT_BURST_TICKS        56 // ticks of the element burst
@@ -719,9 +719,9 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
     Sint32               i;
 
     state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
-    canvas = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
-    sheet  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, BATTLE_SHEET_BYTES);
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
+    canvas = slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    sheet  = slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, BATTLE_SHEET_BYTES);
     state->framesSinceTransfer = 1;
     state->args                = args;
     btEffectStartCanvasLayer(0);
@@ -734,25 +734,25 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
     switch (args->kind)
     {
         case ELEMENT_VENUS:
-            palette = syResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_A);
+            palette = slResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_A);
             break;
         case ELEMENT_MERCURY:
-            palette = syResourceGetTableEntry(RESOURCE_ICE_TILE_SHEET);
+            palette = slResourceGetTableEntry(RESOURCE_ICE_TILE_SHEET);
             break;
         case ELEMENT_MARS:
-            palette = syResourceGetTableEntry(RESOURCE_RED_PALETTE_A);
+            palette = slResourceGetTableEntry(RESOURCE_RED_PALETTE_A);
             break;
         default:
-            palette = syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_A);
+            palette = slResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_A);
             break;
     }
-    syWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    slWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
 
     for (i = 0; i != ELEMENT_SPIRAL_MOTES; i++)
     {
         PARTICLES[i].y       = toFIXED(128);
-        PARTICLES[i].x       = syRandom() & TRIG_ANGLE_MASK;
-        PARTICLES[i].z       = (syRandom() & 0x1ff) + 1024;
+        PARTICLES[i].x       = slRandom() & TRIG_ANGLE_MASK;
+        PARTICLES[i].z       = (slRandom() & 0x1ff) + 1024;
         PARTICLES[i].variant = -i;
     }
 
@@ -760,8 +760,8 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
     // counts down its life.
     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
     {
-        state->particles[i].x = syRandom() & TRIG_ANGLE_MASK;
-        state->particles[i].y = (syRandom() & 31) + 16;
+        state->particles[i].x = slRandom() & TRIG_ANGLE_MASK;
+        state->particles[i].y = (slRandom() & 31) + 16;
         state->particles[i].variant =
             (i & (ELEMENT_BURST_MOTE_LIFE - 1)) + ELEMENT_BURST_MOTE_LIFE;
     }
@@ -771,7 +771,7 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                         BLITTER_ADDITIVE);
     draw[0] = RamHeapSlots->ramCode;
-    sySoundPlayStub(SE_SPIN);
+    slSoundPlayStub(SE_SPIN);
 
     for (frame = 0; frame != ELEMENT_BURST_TICKS; frame++)
     {
@@ -781,7 +781,7 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(112 - frame * 2);
         if (frame == 26)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
             btEffectTintBattler(
                 args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 20);
         }
@@ -817,7 +817,7 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
                         ground.y + ElementBurstSparkY[i] - 32,
                         ELEMENT_BURST_SPARK_WIDTH,
                         ELEMENT_BURST_SPARK_HEIGHT);
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
 
@@ -831,9 +831,9 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
                 if (mote->variant >= 0 && mote->y > 0)
                 {
                     Sint32 size = (mote->variant >> 3) + 1;
-                    Sint32 x    = (FIXEDtoINT(mote->y * sySin(mote->x))) + 64;
+                    Sint32 x    = (FIXEDtoINT(mote->y * slSin(mote->x))) + 64;
                     Sint32 y =
-                        (FIXEDtoINT(mote->y * syCos(mote->x))) + ground.y;
+                        (FIXEDtoINT(mote->y * slCos(mote->x))) + ground.y;
 
                     // DEAD: never true, as the variant is not negative here;
                     // the ROM keeps the test and the store.
@@ -848,12 +848,12 @@ void btEffectRunElementBurst(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Tick callback: when a transfer is pending, writes the canvas to BG character
@@ -872,7 +872,7 @@ void btEffectTransferHalvedCanvas(void)
         {
             void *destination = (void *)BG_CHAR_BLOCK(1);
 
-            syColorBufferHalve(buf, destination, CANVAS_BYTES);
+            slColorBufferHalve(buf, destination, CANVAS_BYTES);
         }
     }
     else
@@ -907,13 +907,13 @@ void btEffectDrawStreaks(void)
         for (i = 0; i != STREAK_SEEDS; i++)
         {
             PLUNGE_STREAK *seed = &((PLUNGE_STREAK *)RamMapMetatileBuffer)[i];
-            Sint32         r    = syRandom() & 15;
+            Sint32         r    = slRandom() & 15;
 
             seed->head          = r + STREAK_START_DISTANCE;
             seed->tail          = r + STREAK_START_DISTANCE - STREAK_LENGTH;
-            seed->pitch         = syRandom();
-            seed->yaw           = syRandom();
-            seed->roll          = syRandom();
+            seed->pitch         = slRandom();
+            seed->yaw           = slRandom();
+            seed->roll          = slRandom();
         }
     }
     point.y = 0;
@@ -925,10 +925,10 @@ void btEffectDrawStreaks(void)
         {
             Sint32 fade;
 
-            syInitMatrix();
-            syRotZ(streak->roll);
-            syRotX(streak->pitch);
-            syRotY(streak->yaw);
+            slInitMatrix();
+            slRotZ(streak->roll);
+            slRotX(streak->pitch);
+            slRotY(streak->yaw);
             point.x = streak->head;
             btEffectPosProjectPoint((Sint32 *)&point, &head);
             head.x  += 64;
@@ -987,29 +987,29 @@ void btEffectStartElementStreaks(Sint32 kind)
     Sint32                   j;
     Sint32                   k;
 
-    state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
-    canvas = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    state  = slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
+    canvas = slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     battle = RamHeapSlots->battleState;
     view   = RamHeapSlots->battleBg;
 
     // Turn BG2 into a 128x128 canvas, one step a tick.
     btEffectConfigureEffectDisplay();
     view->bg1ScrollMode = BATTLE_BACKGROUND_FIXED;
-    sySynch(1);
+    slSynch(1);
     REG_BLDCNT = 0;
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                             | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
                         IO_WRITE_HALFWORD);
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
-    sySynch(1);
+    slSynch(1);
     btBackgroundSetModeStub(BATTLE_BACKGROUND_FIXED, battle->bg, 0);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                             | DISPCNT_BG1_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                             | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
-    sySynch(1);
+    slSynch(1);
     REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
@@ -1018,7 +1018,7 @@ void btEffectStartElementStreaks(Sint32 kind)
                         IO_WRITE_HALFWORD);
     btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
     view->bg1ScrollMode = BATTLE_BACKGROUND_NONE;
-    sySynch(1);
+    slSynch(1);
     btEffectSetupCanvasWindows();
     REG_BG2PA = Q_8_8(1);
     REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG2
@@ -1038,9 +1038,9 @@ void btEffectStartElementStreaks(Sint32 kind)
             *(volatile Uint16 *)(BG_SCREEN_BLOCK(7) + i) = *(Uint16 *)&entry;
         }
     }
-    syWordsClear(canvas, CANVAS_BYTES);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    sySynch(1);
+    slWordsClear(canvas, CANVAS_BYTES);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slSynch(1);
 
     switch (kind)
     {
@@ -1051,30 +1051,30 @@ void btEffectStartElementStreaks(Sint32 kind)
         case ELEMENT_NONE   :
         default             : id = RESOURCE_DUST_PUFF_SHEET; break;
     }
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(id), SHEET_PALETTE_BYTES);
+    slWordsCopyEntry(
+        (void *)BG_PLTT, slResourceGetTableEntry(id), SHEET_PALETTE_BYTES);
 
     // Fade the background over 24 ticks, and draw and halve the streaks every
     // tick.
     state->fadeFrame = BACKGROUND_DARKEN_TICKS;
     state->fadeStep  = 0;
-    sySetEvent(btEffectDimBackgroundStep, EVENT_PASS_TICK);
+    slSetEvent(btEffectDimBackgroundStep, EVENT_PASS_TICK);
     state->halvePending = 0;
-    sySetEvent(btEffectTransferHalvedCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferHalvedCanvas, EVENT_PASS_VBLANK);
     state->frame = 0;
-    sySetEvent(btEffectDrawStreaks, EVENT_PASS_TICK);
+    slSetEvent(btEffectDrawStreaks, EVENT_PASS_TICK);
 }
 
 // Ends the element streaks: removes their three events, clears the canvas in
 // VRAM and frees what they took.
 void btEffectEndElementStreaks(void)
 {
-    syCloseEvent(btEffectDrawStreaks);
-    syCloseEvent(btEffectTransferHalvedCanvas);
-    syCloseEvent(btEffectDimBackgroundStep);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slCloseEvent(btEffectDrawStreaks);
+    slCloseEvent(btEffectTransferHalvedCanvas);
+    slCloseEvent(btEffectDimBackgroundStep);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 #undef ELEMENT_PILLAR_SHEET_BYTES

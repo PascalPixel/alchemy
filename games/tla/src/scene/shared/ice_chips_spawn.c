@@ -18,16 +18,16 @@ void scIceChipsSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 speed)
             Uint32 size;
             FIXED  scale;
 
-            rise   = speed + (syRandom() >> 4) - (syRandom() >> 4);
+            rise   = speed + (slRandom() >> 4) - (slRandom() >> 4);
             angle  = DEGtoANG(90) + rise;
-            radius = syRandom() * 8;
-            size   = syRandom();
+            radius = slRandom() * 8;
+            size   = slRandom();
             fdActorStartScript(object, IceChipsScript);
             fdActorSetSpriteFlags(object, 0);
             scale                = (size >> 1) + (toFIXED(1) / 4);
             object->velocityY    = rise + (toFIXED(5) / 4);
-            object->velocityZ    = syMulFX(radius, syCos(angle));
-            object->velocityX    = syMulFX(radius, sySin(angle));
+            object->velocityZ    = slMulFX(radius, slCos(angle));
+            object->velocityX    = slMulFX(radius, slSin(angle));
             object->acceleration = 0;
             object->gravity      = toFIXED(33) / 100;
             object->scaleX       = scale;

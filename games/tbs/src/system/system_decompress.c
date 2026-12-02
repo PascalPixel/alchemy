@@ -3,12 +3,12 @@
 
 // Decompresses the halfword LZ stream at `src` to `dest`, with a copy of the
 // ARM decoder on the stack.
-void syDecompressHalfwords(const void *src, void *dest)
+void slDecompressHalfwords(const void *src, void *dest)
 {
-    Uint32 words = (Uint32)syDecompressHalfwordsCodeSize >> 2;
+    Uint32 words = (Uint32)slDecompressHalfwordsCodeSize >> 2;
     Uint32 routine[words];
-    syDMAXCopy(
-        syDecompressHalfwordLZ, routine, DMA_COPY_WORDS(words), REG_DMA3);
+    slDMAXCopy(
+        slDecompressHalfwordLZ, routine, DMA_COPY_WORDS(words), REG_DMA3);
     ((void (*)(const void *, void *))routine)(src, dest);
 }
 
@@ -21,24 +21,24 @@ void syDecompressHalfwords(const void *src, void *dest)
         Sint32 result;                                                         \
         RAM_CODE_LOAD(routine, code, bytes);                                   \
         result = routine(src, dest);                                           \
-        syHeapRelease(routine);                                                \
+        slHeapRelease(routine);                                                \
         return result;                                                         \
     }
 
 // Decodes a tagged LZ resource (a first byte of 0 for the general form, 1 for
 // the palette form) and returns its unpacked byte count.
-RESOURCE_DEFINE_DECODE(syDecompressTaggedLZ,
-                       syDecompressTaggedLZArm,
-                       syDecompressTaggedLZCodeSize)
+RESOURCE_DEFINE_DECODE(slDecompressTaggedLZ,
+                       slDecompressTaggedLZArm,
+                       slDecompressTaggedLZCodeSize)
 // Decodes a move-to-front LZ resource (a first byte of 2) and returns its
 // unpacked byte count.
-RESOURCE_DEFINE_DECODE(syDecompressMoveToFrontLZ,
-                       syDecompressMoveToFrontLZCommands,
+RESOURCE_DEFINE_DECODE(slDecompressMoveToFrontLZ,
+                       slDecompressMoveToFrontLZCommands,
                        DecompressMoveToFrontLzCommandsCodeSize)
 // Decodes a byte-oriented LZ resource and returns its unpacked byte count.
-RESOURCE_DEFINE_DECODE(syDecompressByteLZ,
-                       syDecompressByteLZArm,
-                       syDecompressByteLZCodeSize)
+RESOURCE_DEFINE_DECODE(slDecompressByteLZ,
+                       slDecompressByteLZArm,
+                       slDecompressByteLZCodeSize)
 
 // The canvas fades of battle effects, the element glow and the Lucky Wheels. A
 // canvas is a buffer of 8-bit pixels, each a step 0 to 63 of a colour ramp.
@@ -51,7 +51,7 @@ RESOURCE_DEFINE_DECODE(syDecompressByteLZ,
     {                                                                          \
         Uint32 words = (Uint32)size >> 2;                                      \
         Uint32 routine[words];                                                 \
-        syDMAXCopy(code, routine, DMA_COPY_WORDS(words), REG_DMA3);            \
+        slDMAXCopy(code, routine, DMA_COPY_WORDS(words), REG_DMA3);            \
         ((void (*)(Uint8 *, Uint32, Uint8 *, Uint32))routine)(                 \
             buf, amount, dest, bytes);                                         \
     }
@@ -60,42 +60,42 @@ RESOURCE_DEFINE_DECODE(syDecompressByteLZ,
     {                                                                          \
         Uint32 words = (Uint32)size >> 2;                                      \
         Uint32 routine[words];                                                 \
-        syDMAXCopy(code, routine, DMA_COPY_WORDS(words), REG_DMA3);            \
+        slDMAXCopy(code, routine, DMA_COPY_WORDS(words), REG_DMA3);            \
         ((void (*)(Uint8 *, Uint8 *, Uint32))routine)(buf, dest, bytes);       \
     }
 
 // Raises every pixel in the canvas by `amount`, stopping at 63.
-CANVAS_DEFINE_FADE_BY(syColorBufferBrighten,
-                      syColorBufferBrightenArm,
-                      syColorBufferBrightenCodeSize)
+CANVAS_DEFINE_FADE_BY(slColorBufferBrighten,
+                      slColorBufferBrightenArm,
+                      slColorBufferBrightenCodeSize)
 // Lowers every pixel in the canvas by `amount`, stopping at 0.
-CANVAS_DEFINE_FADE_BY(syColorBufferDarken,
-                      syColorBufferDarkenArm,
-                      syColorBufferDarkenCodeSize)
+CANVAS_DEFINE_FADE_BY(slColorBufferDarken,
+                      slColorBufferDarkenArm,
+                      slColorBufferDarkenCodeSize)
 // Scales every pixel to three quarters.
-CANVAS_DEFINE_FADE(syColorBufferScaleThreeQuarters,
-                   syColorBufferScaleThreeQuartersArm,
-                   syColorBufferScaleThreeQuartersCodeSize)
+CANVAS_DEFINE_FADE(slColorBufferScaleThreeQuarters,
+                   slColorBufferScaleThreeQuartersArm,
+                   slColorBufferScaleThreeQuartersCodeSize)
 // Halves every pixel.
-CANVAS_DEFINE_FADE(syColorBufferHalve,
-                   syColorBufferHalveArm,
-                   syColorBufferHalveCodeSize)
-// As syColorBufferBrighten, skipping groups already all at 63.
-CANVAS_DEFINE_FADE_BY(syColorBufferBrightenPartial,
-                      syColorBufferBrightenPartialArm,
-                      syColorBufferBrightenPartialCodeSize)
-// As syColorBufferDarken, skipping groups already all at 0.
-CANVAS_DEFINE_FADE_BY(syColorBufferDarkenPartial,
-                      syColorBufferDarkenPartialArm,
-                      syColorBufferDarkenPartialCodeSize)
+CANVAS_DEFINE_FADE(slColorBufferHalve,
+                   slColorBufferHalveArm,
+                   slColorBufferHalveCodeSize)
+// As slColorBufferBrighten, skipping groups already all at 63.
+CANVAS_DEFINE_FADE_BY(slColorBufferBrightenPartial,
+                      slColorBufferBrightenPartialArm,
+                      slColorBufferBrightenPartialCodeSize)
+// As slColorBufferDarken, skipping groups already all at 0.
+CANVAS_DEFINE_FADE_BY(slColorBufferDarkenPartial,
+                      slColorBufferDarkenPartialArm,
+                      slColorBufferDarkenPartialCodeSize)
 // Scales every pixel to three quarters, skipping all-zero groups.
-CANVAS_DEFINE_FADE(syColorBufferScaleNonzeroThreeQuarters,
-                   syColorBufferScaleNonzeroThreeQuartersArm,
-                   syColorBufferScaleNonzeroThreeQuartersCodeSize)
+CANVAS_DEFINE_FADE(slColorBufferScaleNonzeroThreeQuarters,
+                   slColorBufferScaleNonzeroThreeQuartersArm,
+                   slColorBufferScaleNonzeroThreeQuartersCodeSize)
 // Halves every pixel, skipping all-zero groups.
-CANVAS_DEFINE_FADE(syColorBufferHalveNonzero,
-                   syColorBufferHalveNonzeroArm,
-                   syColorBufferHalveNonzeroCodeSize)
+CANVAS_DEFINE_FADE(slColorBufferHalveNonzero,
+                   slColorBufferHalveNonzeroArm,
+                   slColorBufferHalveNonzeroCodeSize)
 
 #undef RESOURCE_DEFINE_DECODE
 #undef CANVAS_DEFINE_FADE_BY

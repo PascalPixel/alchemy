@@ -389,7 +389,7 @@ static Sint32 BoulderLurch;
 // A random pause of 20 to 39 ticks between the glances of
 // ValePrologueLookAroundScript.
 #define VALE_PROLOGUE_GLANCE_PAUSE()                                           \
-    (syMathRemainderUnsigned(syRandomNext(), 20) + 20)
+    (slMathRemainderUnsigned(slRandomNext(), 20) + 20)
 
 // Turns the actor to a random facing, then waits 20 to 39 ticks before the next
 // glance: the onlookers on the riverbank, wondering what the crashes are
@@ -401,7 +401,7 @@ static Sint32 scValePrologueLookAround(ACTOR *actor)
 
     if (timer == 0)
     {
-        actor->facing = syRandomNext();
+        actor->facing = slRandomNext();
         countdown     = VALE_PROLOGUE_GLANCE_PAUSE();
         actor->timer  = countdown;
     }
@@ -481,7 +481,7 @@ static void scValePrologueStepOffBridge(void)
 // cue names it, and nothing else takes that exit.
 UNUSED static void scValePrologueUnusedOpenSanctumDoor(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(ValePrologueSanctumDoorOpens, 45, 11);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 257, 420);
     fdScriptWait(3);
@@ -499,7 +499,7 @@ UNUSED static void scValePrologueUnusedOpenSanctumDoor(void)
 // VALE_PLAZA_COTTAGE_ROOMS_A_NORTH, instead.
 static void scValePrologueLeaveNorthwestToValePlaza(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scValeRequestBackdropExit(VALE_TO_SOL_ENTRANCE);
 }
 
@@ -507,7 +507,7 @@ static void scValePrologueLeaveNorthwestToValePlaza(void)
 // paths off its west edge (metatiles (0, 38..41)), toward Kraden's cottage.
 static void scValePrologueLeaveToValeKradensCottageNorth(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scValeRequestBackdropExit(VALE_PROLOGUE_VALE_KRADENS_COTTAGE_NORTH);
 }
 
@@ -515,7 +515,7 @@ static void scValePrologueLeaveToValeKradensCottageNorth(void)
 // paths off its west edge (metatiles (0, 49..50)), toward Kraden's cottage.
 static void scValePrologueLeaveToValeKradensCottageSouth(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scValeRequestBackdropExit(VALE_PROLOGUE_VALE_KRADENS_COTTAGE_SOUTH);
 }
 
@@ -527,7 +527,7 @@ static void scValePrologueLeaveToValeKradensCottageSouth(void)
 // first (scValePrologueGaretFollowsIsaac).
 static void scValePrologueLeaveToValePlaza(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     if (gmFlagGet(FLAG_VALE_STORM_BOULDER_SWEPT_THEM_AWAY) != 0
         && gmFlagGet(FLAG_VALE_STORM_GARET_LEFT) == 0)
     {
@@ -540,7 +540,7 @@ static void scValePrologueLeaveToValePlaza(void)
 // 46)) and goes in.
 static void scValePrologueEnterGaretsHouse(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(ValePrologueIsaacsDoorOpens, 54, 32);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 406, 727);
     fdScriptWait(3);
@@ -555,7 +555,7 @@ static void scValePrologueEnterNorthwestHouse(void)
 {
     if (fdScriptGetFlag(FLAG_VALE_SHOVING_MANS_DOOR_OPEN) == 0)
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridAnimateMetatiles(ValePrologueGrandparentsDoorOpens, 45, 39);
     }
     if (gmFlagGet(FLAG_VALE_STORM_BUMPED_INTO_VILLAGER) == 0
@@ -579,7 +579,7 @@ static void scValePrologueEnterIsaacsHouse(void)
 {
     if (gmFlagGet(FLAG_VALE_ISAACS_DOOR_OPEN) == 0)
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridPlayMapEdit(ValePrologueIsaacsDoorOpens, 50, 44);
     }
     fdActorWalkTo(ACTOR_PARTY_LEADER, 340, 888);
@@ -591,7 +591,7 @@ static void scValePrologueEnterIsaacsHouse(void)
 // the river's east bank (metatile (20, 71)), and goes in.
 static void scValePrologueEnterJennasGrandparentsHouse(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(ValePrologueGrandparentsDoorOpens, 49, 69);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 326, 1126);
     fdScriptWait(3);
@@ -602,7 +602,7 @@ static void scValePrologueEnterJennasGrandparentsHouse(void)
 // grandparents', on the river's east bank (metatile (23, 78)), and goes in.
 static void scValePrologueEnterSouthHouse(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(ValePrologueWestHouseDoorOpens, 52, 76);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 374, 1238);
     fdScriptWait(3);
@@ -617,7 +617,7 @@ static void scValePrologueEnterSouthHouse(void)
 // (scValeUnusedEnterJennasGrandparentsHouseByWestBankDoor).
 static void scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 35, 74);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 102, 1206);
     fdScriptWait(3);
@@ -629,7 +629,7 @@ static void scValePrologueUnusedEnterSouthHouseByWreckedHouseDoor(void)
 // west bank (metatile (6, 75)) and goes in.
 static void scValePrologueEnterRiversideHouseByWestDoor(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 35, 73);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 102, 1206);
     fdScriptWait(3);
@@ -640,7 +640,7 @@ static void scValePrologueEnterRiversideHouseByWestDoor(void)
 // west bank, onto the wooden deck by the water (metatile (9, 74)), and goes in.
 static void scValePrologueEnterRiversideHouseByEastDoor(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueGrandparentsDoorOpens, 38, 72);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 146, 1182);
     fdScriptWait(3);
@@ -760,7 +760,7 @@ Sint32 scInit(void)
             ~ACTOR_PRIORITY_AUTOMATIC;
         fdActorGet(ACTOR_EXHAUSTED_STRONGMAN)->priorityFlags &=
             ~ACTOR_PRIORITY_AUTOMATIC;
-        sySetTickEvent(scValePrologueCopyLeaderSpritePriority, EVENT_PASS_TICK);
+        slSetTickEvent(scValePrologueCopyLeaderSpritePriority, EVENT_PASS_TICK);
         fdActorSetPos(ACTOR_JENNAS_FATHER, 0, 0);
         fdActorSetPos(ACTOR_JENNAS_MOTHER, 0, 0);
         fdActorSetPos(ACTOR_FELIX_CHILD, 0, 0);
@@ -849,7 +849,7 @@ Sint32 scInit(void)
         actor->collisionFlags = ACTOR_NOT_TARGETED;
         fdActorSetSpriteFlags(actor, 0);
     }
-    sySynch(1);
+    slSynch(1);
     if (gmFlagGet(FLAG_VALE_STORM_SENT_TO_PLAZA) == 0
         && MainRoutineStateWork.entrance
                == VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_WITH_DORA)
@@ -900,7 +900,7 @@ static void scValePrologueDoraSendsIsaacToThePlaza(void)
     fdWeatherStartRain();
     fdWeatherStartLightning();
     fdWeatherLastLightning();
-    sySynch(60);
+    slSynch(60);
     // The camera looks down on the door of Isaac's house; Kyle waits outside.
     fdCameraSetSpeed(0.25);
     fdCameraMoveTo(316, 160, 880, 1);
@@ -912,7 +912,7 @@ static void scValePrologueDoraSendsIsaacToThePlaza(void)
     fdScriptWaitTransitionTicks();
     fdWeatherResumeLightning();
     // Dora and Isaac come out of the door.
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 50, 44);
     fdActorSetAttachedEffect(ACTOR_GARET_CHILD,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
@@ -1023,9 +1023,9 @@ static void scValePrologueFirstRockFalls(void)
             rockSprite = rock->sprite;
             // A rumble, a crash, and the rock bounces down from the east.
             fdMapGridSetShake(4, 4, 1);
-            sySoundPlay(SE_RUMBLE);
-            sySynch(40);
-            sySoundPlay(SE_CRASH);
+            slSoundPlay(SE_RUMBLE);
+            slSynch(40);
+            slSoundPlay(SE_CRASH);
             rock->priorityFlags        &= ~ACTOR_PRIORITY_AUTOMATIC;
             rockSprite->image.priority  = 1;
             fdActorSetPos(ACTOR_FIRST_ROCK, 473, 932);
@@ -1040,7 +1040,7 @@ static void scValePrologueFirstRockFalls(void)
             rock->priorityFlags        |= ACTOR_PRIORITY_AUTOMATIC;
             fdScriptWait(40);
             // It lands: the rumble fades and the shaking dies down.
-            sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+            slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             fdMapGridWaitForShakeToSettle();
             fdPlayQueuedMusic();
@@ -1100,9 +1100,9 @@ static void scValePrologueSecondRockFalls(void)
             rock = fdActorGet(ACTOR_FIRST_ROCK + 1);
             // A rumble, then the rock rolls down the slope from the north-east.
             fdMapGridSetShake(4, 4, 1);
-            sySoundPlay(SE_RUMBLE);
-            sySynch(40);
-            sySoundPlay(SE_CRASH);
+            slSoundPlay(SE_RUMBLE);
+            slSynch(40);
+            slSoundPlay(SE_CRASH);
             fdActorSetPos(ACTOR_FIRST_ROCK + 1, 381, 808);
             rock->speedLimit    = toFIXED(3) / 2;
             rock->acceleration  = toFIXED(3) / 2;
@@ -1117,7 +1117,7 @@ static void scValePrologueSecondRockFalls(void)
             fdActorWalkToAndWait(ACTOR_FIRST_ROCK + 1, 224, 872);
             fdScriptWait(40);
             // It lands: the rumble fades and the shaking dies down.
-            sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+            slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             fdMapGridWaitForShakeToSettle();
             fdPlayQueuedMusic();
@@ -1183,9 +1183,9 @@ static void scValePrologueThirdRockFalls(void)
             // A rumble, then the rock drops in from the west while Isaac is
             // drawn behind it.
             fdMapGridSetShake(4, 4, 1);
-            sySoundPlay(SE_RUMBLE);
-            sySynch(40);
-            sySoundPlay(SE_CRASH);
+            slSoundPlay(SE_RUMBLE);
+            slSynch(40);
+            slSoundPlay(SE_CRASH);
             fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
             fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |=
                 ACTOR_PRIORITY_UNDERFOOT;
@@ -1198,7 +1198,7 @@ static void scValePrologueThirdRockFalls(void)
             fdActorWalkToAndWait(ACTOR_FIRST_ROCK + 2, 64, 703);
             fdScriptWait(40);
             // It lands: the rumble fades, and Isaac is drawn as before.
-            sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+            slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             fdMapGridWaitForShakeToSettle();
             fdPlayQueuedMusic();
@@ -1261,9 +1261,9 @@ static void scValePrologueFourthRockFalls(void)
             rock = fdActorGet(ACTOR_FIRST_ROCK + 3);
             // A rumble, then the rock rolls in from the east.
             fdMapGridSetShake(4, 4, 1);
-            sySoundPlay(SE_RUMBLE);
-            sySynch(40);
-            sySoundPlay(SE_CRASH);
+            slSoundPlay(SE_RUMBLE);
+            slSynch(40);
+            slSoundPlay(SE_CRASH);
             fdActorSetPos(ACTOR_FIRST_ROCK + 3, 474, 1147);
             rock->speedLimit    = toFIXED(1);
             rock->acceleration  = toFIXED(1);
@@ -1274,7 +1274,7 @@ static void scValePrologueFourthRockFalls(void)
             fdActorWalkToAndWait(ACTOR_FIRST_ROCK + 3, 432, 1147);
             fdScriptWait(40);
             // It lands: the rumble fades and the shaking dies down.
-            sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+            slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
             fdMapGridWaitForShakeToSettle();
             fdPlayQueuedMusic();
@@ -1616,12 +1616,12 @@ static void scValePrologueWatchBoulderFall(void)
         fdScriptStart();
         fdScriptAppendActorPlacements(ValePrologueBoulderElders);
         scStartScriptPsynergy();
-        sySynch(1);
-        sySoundPlay(SE_RUMBLE);
+        slSynch(1);
+        slSoundPlay(SE_RUMBLE);
         fdMapGridSetShake(2, 2, 1);
         fdScriptWait(30);
         fdMapGridSetShake(3, 3, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         fdScriptWait(30);
         actor = fdActorGet(ACTOR_PARTY_LEADER);
         if (actor != NULL)
@@ -1639,10 +1639,10 @@ static void scValePrologueWatchBoulderFall(void)
         fdActorShowEmote(
             ACTOR_GARET_CHILD, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
         fdMapGridSetShake(4, 4, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         fdScriptWait(40);
         fdMapGridSetShake(5, 5, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         fdScriptWait(20);
         fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                                  ATTACHED_EFFECT_IN_FRONT
@@ -1679,13 +1679,13 @@ static void scValePrologueWatchBoulderFall(void)
                 fdActorGet(ACTOR_ELDER_FAR_EAST));
             scValePrologueFlashPaletteAndSpawnEffects(
                 fdActorGet(ACTOR_ELDER_FAR_WEST));
-            sySynch(1);
+            slSynch(1);
         }
         updateEffects     = scValePrologueUpdateEldersPsynergy;
         FarWestElderLetGo = 0;
         BoulderLurch      = 0;
-        sySetOrUpdateTickEvent(updateEffects, EVENT_PASS_TICK);
-        sySetTickEvent(scValePrologueCycleBoulderPalette, EVENT_PASS_TICK);
+        slSetOrUpdateTickEvent(updateEffects, EVENT_PASS_TICK);
+        slSetTickEvent(scValePrologueCycleBoulderPalette, EVENT_PASS_TICK);
         fdScriptWait(40);
         BoulderLurch = 1;
         fdScriptWait(30);
@@ -1695,35 +1695,35 @@ static void scValePrologueWatchBoulderFall(void)
         movingActor->y.fixed = boulderHeight;
         movingActor->targetY = boulderHeight;
         fdActorSetSpeed(ACTOR_BOULDER, 0.8);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 333);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         BoulderLurch = 0;
         fdActorSetSpeed(ACTOR_BOULDER, 0.4);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 300);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(5, 5, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         BoulderLurch = 2;
         fdActorSetSpeed(ACTOR_BOULDER, 0.8);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 333);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         BoulderLurch = 0;
         fdActorSetSpeed(ACTOR_BOULDER, 0.4);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 300);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(4, 4, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         BoulderLurch = 2;
         fdActorSetSpeed(ACTOR_BOULDER, 0.8);
         fdActorMoveToAndWait(ACTOR_BOULDER, 114, 333);
         fdActorSetAnimation(ACTOR_BOULDER, ANIM_WALK);
         fdMapGridSetShake(2, 2, 1);
-        sySoundPlay(SE_CRASH);
+        slSoundPlay(SE_CRASH);
         BoulderLurch = 1;
         fdScriptWait(20);
         fdActorSetAttachedEffect(
@@ -1746,7 +1746,7 @@ static void scValePrologueWatchBoulderFall(void)
         // boys, and the camera returns to Isaac.
         FarWestElderLetGo = 1;
         fdActorSetAnimation(ACTOR_ELDER_FAR_WEST, ANIM_STAND);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpriteColorById(ACTOR_ELDER_FAR_WEST, SPRITE_COLOR_NORMAL);
         fdActorShowEmote(
             ACTOR_ELDER_FAR_WEST, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
@@ -1763,7 +1763,7 @@ static void scValePrologueWatchBoulderFall(void)
         fdScriptWait(10);
         // "Hurry, boys! Run!!! It's just a little farther!"
         fdScriptShowMessageThenWait(ACTOR_ELDER_FAR_WEST, 0, 20);
-        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdCameraSetSpeed(6);
         fdCameraMoveTo(84, CAMERA_KEEP, 564, 1);
@@ -1774,8 +1774,8 @@ static void scValePrologueWatchBoulderFall(void)
         fdActorSetAttachedEffect(
             ACTOR_GARET_CHILD, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
         fdScriptWait(30);
-        syCloseEvent(updateEffects);
-        syCloseEvent(scValePrologueCycleBoulderPalette);
+        slCloseEvent(updateEffects);
+        slCloseEvent(scValePrologueCycleBoulderPalette);
         // "Come on, Isaac, run! The Boulder is coming!"
         fdScriptShowMessage(ACTOR_GARET_CHILD, 0);
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_GARET_CHILD, 0);
@@ -1913,7 +1913,7 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     fdActorSetPos(ACTOR_FELIX_CHILD, 243, 1277);
     fdActorFaceDirection(ACTOR_FELIX_CHILD, FACING_NORTH, 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FELIX_CHILD), 0);
-    sySynch(3);
+    slSynch(3);
     fdScriptSetMessageId(MsgValeNoBrother);
     // "Oh no! My brother!"
     fdScriptShowMessage(SPEAKER_PORTRAIT_RIGHT | ACTOR_JENNA_CHILD, 0);
@@ -1951,7 +1951,7 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     fdCameraMoveTo(232, CAMERA_KEEP, 1253, 1);
     fdCameraWaitForMove();
     fdScriptWait(20);
-    sySoundPlay(SE_HEAVY_IMPACT);
+    slSoundPlay(SE_HEAVY_IMPACT);
     fdActorJump(ACTOR_FELIX_CHILD, 4, 0);
     fdActorSetAnimation(ACTOR_FELIX_CHILD, ANIM_FELIX_UNDER_WATER);
     fdScriptWait(10);
@@ -2004,8 +2004,8 @@ static void scValePrologueWatchAttemptToSaveFelix(void)
     fdCameraMoveTo(232, CAMERA_KEEP, 1253, 1);
     fdCameraWaitForMove();
     fdActorSetPos(ACTOR_FELIX_CHILD, 243, 1277);
-    sySynch(1);
-    sySoundPlay(SE_DRIP);
+    slSynch(1);
+    slSoundPlay(SE_DRIP);
     {
         ACTOR *actor;
         actor            = fdActorGet(ACTOR_FELIX_CHILD);
@@ -2149,7 +2149,7 @@ static void scValePrologueDoraGoesForHelp(void)
     fdActorSetScript(ACTOR_JENNA_CHILD,
                      ValePrologueJennaRunsIntoRiversideHouse);
     fdActorRunScriptAndWait(ACTOR_DORA, ValePrologueDoraRunsIntoRiversideHouse);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueGrandparentsDoorOpens, 38, 72);
     fdScriptWait(10);
     fdActorWalkToAndWait(ACTOR_DORA, 149, 1175);
@@ -2174,12 +2174,12 @@ static void scValePrologueDoraGoesForHelp(void)
     fdActorSetScript(ACTOR_JENNAS_MOTHER, script);
     fdActorWaitForScriptEndById(ACTOR_JENNA_CHILD);
     fdScriptWait(10);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     fdMapGridAnimateMetatiles(ValePrologueGrandparentsDoorCloses, 38, 72);
     fdScriptWait(30);
     fdPlayQueuedMusic();
     fdCameraMoveTo(112, CAMERA_KEEP, 1225, 1);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorOpens, 35, 73);
     fdScriptWait(20);
     fdPlayQueuedMusic();
@@ -2188,7 +2188,7 @@ static void scValePrologueDoraGoesForHelp(void)
     fdActorSetScript(ACTOR_JENNA_CHILD,
                      ValePrologueJennaComesOutOfRiversideHouse);
     fdScriptWait(40);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     fdMapGridAnimateMetatiles(ValePrologueIsaacsDoorCloses, 35, 73);
     fdActorWaitForScriptEndById(ACTOR_JENNA_CHILD);
     fdPlayQueuedMusic();
@@ -2465,7 +2465,7 @@ static inline void scValeProloguePlayImpactBeat(Sint32 shakeAmplitude,
 {
     fdMapGridSetShakeFX(
         toFIXED(shakeAmplitude), toFIXED(shakeAmplitude), toFIXED(1));
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdScriptWait(ticks);
 }
 
@@ -2551,7 +2551,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdActorSetScript(ACTOR_GARET_CHILD, lookAroundActions);
     fdActorSetScript(ACTOR_EXHAUSTED_STRONGMAN, lookAroundActions);
     fdScriptWait(10);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     scValeProloguePlayImpactBeat(3, 30);
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(120);
@@ -2575,7 +2575,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdCameraMoveTo(217, CAMERA_KEEP, 1084, 1);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(40);
+    slSynch(40);
     fdActorSetSpriteColorById(ACTOR_BOULDER, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BOULDER), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BOULDER_SHADOW), 0);
@@ -2593,25 +2593,25 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdCameraGetActor()->velocityX  = 0;
     fdCameraGetActor()->velocityY  = 0;
     fdCameraGetActor()->velocityZ  = 0;
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(247, 128, 917, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_DIM, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(30);
-    sySynch(30);
-    sySetTickEvent(scValePrologueUpdateBoulderShadow, EVENT_PASS_TICK);
+    slSynch(30);
+    slSetTickEvent(scValePrologueUpdateBoulderShadow, EVENT_PASS_TICK);
     fdActorSetScript(ACTOR_BOULDER, ValePrologueBoulderRollsDownriver);
     fdCameraSetSpeedAndAcceleration(2, 0.03);
     fdCameraMoveTo(175, 96, 1086, 1);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (actor->userValue != 8);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     fdMapGridWaitForShakeToSettle();
     fdCameraGetActor()->targetX   = ACTOR_NO_TARGET;
     fdCameraGetActor()->targetY   = ACTOR_NO_TARGET;
@@ -2619,9 +2619,9 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdCameraGetActor()->velocityX = 0;
     fdCameraGetActor()->velocityY = 0;
     fdCameraGetActor()->velocityZ = 0;
-    syCloseEvent(scValePrologueUpdateBoulderShadow);
+    slCloseEvent(scValePrologueUpdateBoulderShadow);
     fdActorStop(ACTOR_BOULDER);
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimation(ACTOR_BOULDER, ANIM_STILL);
     figure->scaleX        = toFIXED(5) / 4;
     figure->scaleY        = toFIXED(5) / 4;
@@ -2633,7 +2633,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     actor->z.fixed        = 0;
     actor->targetX        = 0;
     actor->targetZ        = 0;
-    sySynch(1);
+    slSynch(1);
     // Lightning shows everyone on the bank frozen as they run or recoil, Felix
     // still clinging on.
     fdActorSetAnimation(ACTOR_FELIX_CHILD, ANIM_FELIX_CLING_STILL);
@@ -2664,11 +2664,11 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdMapGridCenterOnFollowedPoint();
     figure->scaleX = toFIXED(2);
     figure->scaleY = toFIXED(2);
-    sySetTickEvent(scValePrologueFlickerBoulderShadow, EVENT_PASS_TICK);
+    slSetTickEvent(scValePrologueFlickerBoulderShadow, EVENT_PASS_TICK);
     fdActorStop(ACTOR_KYLE);
     fdActorStop(ACTOR_JENNAS_FATHER);
     fdActorStop(ACTOR_JENNAS_MOTHER);
-    sySynch(1);
+    slSynch(1);
     // Kyle and Jenna's parents freeze in the flash, drawn in front of all else.
     figure                        = fdActorGet(ACTOR_KYLE);
     figureSprite                  = figure->sprite;
@@ -2719,13 +2719,13 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_DIM, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(120);
-    sySynch(160);
+    slSynch(160);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_BG);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(80);
     fdScriptWait(80);
     fdScriptWait(100);
-    syCloseEvent(scValePrologueFlickerBoulderShadow);
+    slCloseEvent(scValePrologueFlickerBoulderShadow);
     figureSprite->scale = figure->scaleX;
     gmFlagClear(FLAG_WEATHER_HELD);
     fdTilesetAnimationResume(0);
@@ -2772,7 +2772,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdActorGet(ACTOR_GARET_CHILD)->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_EXHAUSTED_STRONGMAN)->priorityFlags &=
         ~ACTOR_PRIORITY_AUTOMATIC;
-    sySetTickEvent(scValePrologueCopyLeaderSpritePriority, EVENT_PASS_TICK);
+    slSetTickEvent(scValePrologueCopyLeaderSpritePriority, EVENT_PASS_TICK);
     fdActorSetPos(ACTOR_PARTY_LEADER, 181, 1273);
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_NORTHEAST;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
@@ -2786,7 +2786,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
     fdActorSetPos(ACTOR_BOULDER_SHADOW, 0, 0);
     fdActorSetPos(ACTOR_FIRST_ROCK + 6, 144, 1070);
     fdActorSetPos(ACTOR_FIRST_ROCK + 7, 276, 1270);
-    sySynch(60);
+    slSynch(60);
     fdPaletteFadeApplyTarget(PALETTE_TINT_DIM, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(80);
@@ -2800,7 +2800,7 @@ static void scValePrologueShowBoulderSweepingDownriver(void)
 // A lightning flash that freezes the picture.
 static void scValePrologueFlashLightning(void)
 {
-    sySynch(20);
+    slSynch(20);
     fdScriptSetFlag(FLAG_WEATHER_HELD);
     fdTilesetAnimationPause(0);
     fdTilesetAnimationPause(1);
@@ -2811,10 +2811,10 @@ static void scValePrologueFlashLightning(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_DIM, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(120);
+    slSynch(120);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     gmFlagClear(FLAG_WEATHER_HELD);
     fdTilesetAnimationResume(0);
     fdTilesetAnimationResume(1);
@@ -3008,18 +3008,18 @@ static void scValePrologueGaretFollowsIsaac(void)
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorStop(ACTOR_GARET_CHILD);
-    syCloseEvent(scValePrologueCopyLeaderSpritePriority);
+    slCloseEvent(scValePrologueCopyLeaderSpritePriority);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 480, 1392);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdActorFaceDirection(ACTOR_GARET_CHILD, FACING_SOUTH_SOUTHEAST, 20);
     fdActorGet(ACTOR_GARET_CHILD)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetPos(ACTOR_GARET_CHILD, 249, 1240);
-    sySynch(1);
+    slSynch(1);
     fdScriptSetMessageId(MsgValeIsaac);
     // "Isaac..."
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_GARET_CHILD, 0);
     fdActorSetPos(ACTOR_GARET_CHILD, 172, 1278);
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(4);
     fdCameraMoveTo(162, 0, 1285, 1);
     fdCameraWaitForMove();
@@ -3118,7 +3118,7 @@ static void scValePrologueFlashPaletteAndSpawnEffects(ACTOR *actor)
         Uint32 *tick  = &TickCount;
 
         spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
-        if (syMathRemainderUnsigned(*tick, spawnInterval) == 0)
+        if (slMathRemainderUnsigned(*tick, spawnInterval) == 0)
         {
             scSpawnPsynergyRings(actor);
         }
@@ -3137,10 +3137,10 @@ static void scValePrologueCyclePaletteAndSpawnEffects(ACTOR *actor)
     {
         colorStep = (TickCount >> 1);
         fdActorSetColorMode(
-            actor, syMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
+            actor, slMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
     }
     spawnInterval = BoulderLurch * RINGS_INTERVAL_STEP + RINGS_INTERVAL;
-    if (syMathRemainderUnsigned(TickCount, spawnInterval) == 0)
+    if (slMathRemainderUnsigned(TickCount, spawnInterval) == 0)
     {
         scSpawnPsynergyRings(actor);
     }
@@ -3155,7 +3155,7 @@ static void scValePrologueCycleActorPalettes(ACTOR *actor)
     {
         colorStep = (TickCount >> 1);
         fdActorSetColorMode(
-            actor, syMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
+            actor, slMathRemainderUnsigned(colorStep, SWAPPED_COLOR_MODES));
     }
 }
 

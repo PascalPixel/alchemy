@@ -37,7 +37,7 @@ typedef enum GRIND_MODE
 void fdPsynergyGrindOnTarget(void)
 {
     GRIND_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(GRIND_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(GRIND_STATE));
     FIELD_EFFECT_STATE      *scene     = RamHeapSlots->fieldEffectState;
     ACTOR                   *caster    = scene->caster;
     ACTOR                   *child     = scene->target;
@@ -90,7 +90,7 @@ void fdPsynergyGrindOnTarget(void)
         scene->x = caster->x.fixed;
         scene->z = caster->z.fixed + toFIXED(8);
         scene->y = caster->y.fixed;
-        syVectorAddPolarOffset(toFIXED(32), scene->angle, &scene->x);
+        slVectorAddPolarOffset(toFIXED(32), scene->angle, &scene->x);
     }
     isSeaRock = 0;
     if (fdActorGetSpriteIdStub(child) == SPRITE_SEA_ROCK)
@@ -106,11 +106,11 @@ void fdPsynergyGrindOnTarget(void)
         radius = toFIXED(21);
 
     fdPsynergyFadeToCastColor();
-    src     = syResourceGetTableEntry(RESOURCE_WATER_SPLASH);
+    src     = slResourceGetTableEntry(RESOURCE_WATER_SPLASH);
     picture = state->picture;
-    syDecompressTaggedLZ(src, picture);
-    entry    = syVRAMCacheFindFreeEntry();
-    tile     = syVRAMCacheLoad(entry, 1024, picture);
+    slDecompressTaggedLZ(src, picture);
+    entry    = slVRAMCacheFindFreeEntry();
+    tile     = slVRAMCacheLoad(entry, 1024, picture);
     particle = state->particles;
     for (i = 0; i < GRIND_SPLASH_COUNT; i++)
     {
@@ -131,8 +131,8 @@ void fdPsynergyGrindOnTarget(void)
                                 animation->width * animation->height);
     }
     fdViewMoveStart(VIEW_MOVE_Z);
-    sySynch(1);
-    sySoundPlayStub(SE_PUSH_STEP);
+    slSynch(1);
+    slSoundPlayStub(SE_PUSH_STEP);
     counter   = 0;
     amplitude = toFIXED(2);
     phase     = SWAY_GROW;
@@ -153,9 +153,9 @@ void fdPsynergyGrindOnTarget(void)
         }
         for (i = 0; i < spraying; i++)
         {
-            angle = syRandom();
+            angle = slRandom();
             if (mode == GRIND_ON_NOTHING)
-                angle = ((syRandom() * 10) >> 4) - TRIG_TURN / 16;
+                angle = ((slRandom() * 10) >> 4) - TRIG_TURN / 16;
             sprite   = &state->sprites[next];
             particle = &state->particles[next];
             if (child != NULL)
@@ -171,11 +171,11 @@ void fdPsynergyGrindOnTarget(void)
             particle->timer = 0;
             SET_POSITION(particle, scene->x, scene->y + toFIXED(5), scene->z);
             if (radius > toFIXED(5))
-                syVectorAddPolarOffset(
-                    radius + syRandom() * 5, angle, &particle->x);
+                slVectorAddPolarOffset(
+                    radius + slRandom() * 5, angle, &particle->x);
             else
-                syVectorAddPolarOffset(
-                    radius - (syRandom() << 2), angle, &particle->x);
+                slVectorAddPolarOffset(
+                    radius - (slRandom() << 2), angle, &particle->x);
             next++;
             next %= GRIND_SPLASH_COUNT;
         }
@@ -202,7 +202,7 @@ void fdPsynergyGrindOnTarget(void)
             Sint32 size = animation->width * animation->height;
             dest =
                 (Uint8 *)OBJ_VRAM0
-                + syVRAMCacheLoad(animation->slot, size, NULL) * TILE_SIZE_4BPP;
+                + slVRAMCacheLoad(animation->slot, size, NULL) * TILE_SIZE_4BPP;
             if (shifts % 3 == 0)
                 fdBattleEffectShiftRowsDown(
                     picture, animation->width, animation->height);
@@ -264,15 +264,15 @@ void fdPsynergyGrindOnTarget(void)
                     phase = SWAY_DONE;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         timer++;
     } while (phase != SWAY_DONE);
-    sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
     fdViewMoveEnd();
     fdPsynergyFadeFromCastColor();
-    syVRAMCacheFreeEntry(entry);
+    slVRAMCacheFreeEntry(entry);
 end:
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // FIELD_PSYNERGY_GRIND as fdPsynergyRun casts it: the view sways.
@@ -289,12 +289,12 @@ void fdPsynergyGrind(void)
     Sint32              ticks;
 
     // Grind's state's size, though the sway holds only the view move.
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(GRIND_STATE));
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(GRIND_STATE));
     scene = RamHeapSlots->fieldEffectState;
     fdPsynergyFadeToCastColor();
     fdBattleEffectSetObjectUpdateMode(scene->caster, CASTER_LOOK_NORMAL);
     fdViewMoveStart(VIEW_MOVE_Z);
-    sySynch(10);
+    slSynch(10);
 
     phase     = 0;
     amplitude = SWAY_START;
@@ -334,11 +334,11 @@ void fdPsynergyGrind(void)
                     state = SWAY_DONE;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         ticks++;
     } while (state != SWAY_DONE);
 
     fdViewMoveEnd();
     fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }

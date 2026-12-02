@@ -1,16 +1,16 @@
 @ Relocatable ARM decompressors, OAM builder, and canvas colour-ramp kernels
-@ copied into IWRAM (`syDecompressByteLZArm`, `syOAMBuildBufferKernel`,
-@ `syColorBuffer*Arm`, `syDecompressHalfwordLZ`).
+@ copied into IWRAM (`slDecompressByteLZArm`, `slOAMBuildBufferKernel`,
+@ `slColorBuffer*Arm`, `slDecompressHalfwordLZ`).
 @
-@ Why syDecompressByteLZArm is assembly:
+@ Why slDecompressByteLZArm is assembly:
 @ Line 112, add pc, pc, ip, lsl #3: GCC 2.95.2 adds into pc only for -fpic.
-@ Why syOAMBuildBufferKernel is assembly:
+@ Why slOAMBuildBufferKernel is assembly:
 @ Line 157, ldmdb r2!, {r3, r4, r5, r6}: GCC 2.95.2 writes back only lists that start at r0,
 @ and register pairs.
-@ Why syColorBufferScaleThreeQuartersArm to syColorBufferBrightenPartialArm are assembly:
+@ Why slColorBufferScaleThreeQuartersArm to slColorBufferBrightenPartialArm are assembly:
 @ Each writes back a four-register list that starts above r0 (lines 228, 252, 281, 305,
 @ 324, 351, 389 and 437): GCC 2.95.2 writes back only lists that start at r0, and register pairs.
-@ Why syDecompressHalfwordLZ is assembly:
+@ Why slDecompressHalfwordLZ is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: its bcc and adc use the carry of
 @ lsls.
 .syntax unified
@@ -49,8 +49,8 @@
 	str	\reg, [r0, #\off]
 .endm
 
-	.global syDecompressByteLZArm
-syDecompressByteLZArm:
+	.global slDecompressByteLZArm
+slDecompressByteLZArm:
 	push	{r1, r5, r6, r7, lr}
 .Lbyte_flags:
 	ldrb	lr, [r0], #1
@@ -143,11 +143,11 @@ syDecompressByteLZArm:
 	pop	{r0, r5, r6, r7, ip}
 	sub	r0, r1, r0
 	bx	ip
-	.global syDecompressByteLZCodeSize
-	.set syDecompressByteLZCodeSize, . - syDecompressByteLZArm
+	.global slDecompressByteLZCodeSize
+	.set slDecompressByteLZCodeSize, . - slDecompressByteLZArm
 
-	.global syOAMBuildBufferKernel
-syOAMBuildBufferKernel:
+	.global slOAMBuildBufferKernel
+slOAMBuildBufferKernel:
 	push	{r5, r6, r7, r8, r9, lr}
 	ldr	r2, .Loam_depth_lists_end
 	mov	ip, #64
@@ -208,16 +208,16 @@ syOAMBuildBufferKernel:
 .Loam_depth_lists_end:
 	.4byte	OamDepthLists + 1024
 .Loam_words_fill:
-	.4byte	syIWRAMWordsFill
+	.4byte	slIWRAMWordsFill
 .Loam_matrix_count:
 	.4byte	OamMatrixCount
 .Loam_matrices:
 	.4byte	OamMatrices
-	.global syOAMBuildBufferKernelCodeSize
-	.set syOAMBuildBufferKernelCodeSize, . - syOAMBuildBufferKernel
+	.global slOAMBuildBufferKernelCodeSize
+	.set slOAMBuildBufferKernelCodeSize, . - slOAMBuildBufferKernel
 
-	.global syColorBufferScaleThreeQuartersArm
-syColorBufferScaleThreeQuartersArm:
+	.global slColorBufferScaleThreeQuartersArm
+slColorBufferScaleThreeQuartersArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -240,8 +240,8 @@ syColorBufferScaleThreeQuartersArm:
 	pop	{r5, r6}
 	bx	lr
 
-	.global syColorBufferHalveArm
-syColorBufferHalveArm:
+	.global slColorBufferHalveArm
+slColorBufferHalveArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -260,13 +260,13 @@ syColorBufferHalveArm:
 	pop	{r5, r6}
 	bx	lr
 .L_halve_end:
-	.global syColorBufferScaleThreeQuartersCodeSize
-	.set syColorBufferScaleThreeQuartersCodeSize, syColorBufferHalveArm - syColorBufferScaleThreeQuartersArm
-	.global syColorBufferHalveCodeSize
-	.set syColorBufferHalveCodeSize, .L_halve_end - syColorBufferHalveArm
+	.global slColorBufferScaleThreeQuartersCodeSize
+	.set slColorBufferScaleThreeQuartersCodeSize, slColorBufferHalveArm - slColorBufferScaleThreeQuartersArm
+	.global slColorBufferHalveCodeSize
+	.set slColorBufferHalveCodeSize, .L_halve_end - slColorBufferHalveArm
 
-	.global syColorBufferDarkenArm
-syColorBufferDarkenArm:
+	.global slColorBufferDarkenArm
+slColorBufferDarkenArm:
 	rsb	ip, r1, #0x80000000
 	add	ip, ip, #0x800000
 	add	ip, ip, #0x8000
@@ -289,11 +289,11 @@ syColorBufferDarkenArm:
 	pop	{r5, r6, r7, r8, ip}
 	bx	ip
 .L_darken_end:
-	.global syColorBufferDarkenCodeSize
-	.set syColorBufferDarkenCodeSize, .L_darken_end - syColorBufferDarkenArm
+	.global slColorBufferDarkenCodeSize
+	.set slColorBufferDarkenCodeSize, .L_darken_end - slColorBufferDarkenArm
 
-	.global syColorBufferBrightenArm
-syColorBufferBrightenArm:
+	.global slColorBufferBrightenArm
+slColorBufferBrightenArm:
 	push	{r5, r6, r7, r8, r9}
 	mov	r8, #64
 	orr	r8, r8, r8, lsl #8
@@ -313,8 +313,8 @@ syColorBufferBrightenArm:
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
 
-	.global syColorBufferScaleNonzeroThreeQuartersArm
-syColorBufferScaleNonzeroThreeQuartersArm:
+	.global slColorBufferScaleNonzeroThreeQuartersArm
+slColorBufferScaleNonzeroThreeQuartersArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -340,8 +340,8 @@ syColorBufferScaleNonzeroThreeQuartersArm:
 	pop	{r5, r6}
 	bx	lr
 
-	.global syColorBufferHalveNonzeroArm
-syColorBufferHalveNonzeroArm:
+	.global slColorBufferHalveNonzeroArm
+slColorBufferHalveNonzeroArm:
 	push	{r5, r6}
 	add	r2, r2, r0
 	mov	ip, #0x3f00
@@ -367,15 +367,15 @@ syColorBufferHalveNonzeroArm:
 	pop	{r5, r6}
 	bx	lr
 .L_halve_nonzero_end:
-	.global syColorBufferBrightenCodeSize
-	.set syColorBufferBrightenCodeSize, syColorBufferScaleNonzeroThreeQuartersArm - syColorBufferBrightenArm
-	.global syColorBufferScaleNonzeroThreeQuartersCodeSize
-	.set syColorBufferScaleNonzeroThreeQuartersCodeSize, syColorBufferHalveNonzeroArm - syColorBufferScaleNonzeroThreeQuartersArm
-	.global syColorBufferHalveNonzeroCodeSize
-	.set syColorBufferHalveNonzeroCodeSize, .L_halve_nonzero_end - syColorBufferHalveNonzeroArm
+	.global slColorBufferBrightenCodeSize
+	.set slColorBufferBrightenCodeSize, slColorBufferScaleNonzeroThreeQuartersArm - slColorBufferBrightenArm
+	.global slColorBufferScaleNonzeroThreeQuartersCodeSize
+	.set slColorBufferScaleNonzeroThreeQuartersCodeSize, slColorBufferHalveNonzeroArm - slColorBufferScaleNonzeroThreeQuartersArm
+	.global slColorBufferHalveNonzeroCodeSize
+	.set slColorBufferHalveNonzeroCodeSize, .L_halve_nonzero_end - slColorBufferHalveNonzeroArm
 
-	.global syColorBufferDarkenPartialArm
-syColorBufferDarkenPartialArm:
+	.global slColorBufferDarkenPartialArm
+slColorBufferDarkenPartialArm:
 	rsb	ip, r1, #0x80000000
 	add	ip, ip, #0x800000
 	add	ip, ip, #0x8000
@@ -422,11 +422,11 @@ syColorBufferDarkenPartialArm:
 	pop	{r5, r6, r7, r8, ip}
 	bx	ip
 .L_darken_partial_end:
-	.global syColorBufferDarkenPartialCodeSize
-	.set syColorBufferDarkenPartialCodeSize, .L_darken_partial_end - syColorBufferDarkenPartialArm
+	.global slColorBufferDarkenPartialCodeSize
+	.set slColorBufferDarkenPartialCodeSize, .L_darken_partial_end - slColorBufferDarkenPartialArm
 
-	.global syColorBufferBrightenPartialArm
-syColorBufferBrightenPartialArm:
+	.global slColorBufferBrightenPartialArm
+slColorBufferBrightenPartialArm:
 	push	{r5, r6, r7, r8, r9}
 	mov	r8, #64
 	orr	r8, r8, r8, lsl #8
@@ -470,11 +470,11 @@ syColorBufferBrightenPartialArm:
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
 .L_brighten_partial_end:
-	.global syColorBufferBrightenPartialCodeSize
-	.set syColorBufferBrightenPartialCodeSize, .L_brighten_partial_end - syColorBufferBrightenPartialArm
+	.global slColorBufferBrightenPartialCodeSize
+	.set slColorBufferBrightenPartialCodeSize, .L_brighten_partial_end - slColorBufferBrightenPartialArm
 
-	.global syDecompressHalfwordLZ
-syDecompressHalfwordLZ:
+	.global slDecompressHalfwordLZ
+slDecompressHalfwordLZ:
 	mov	r3, #0x80000000
 	b	.Lhalfword_next_flag
 .Lhalfword_literal:
@@ -501,5 +501,5 @@ syDecompressHalfwordLZ:
 	subs	r2, r2, #1
 	bne	.Lhalfword_copy
 	b	.Lhalfword_next_flag
-	.global syDecompressHalfwordsCodeSize
-	.set syDecompressHalfwordsCodeSize, . - syDecompressHalfwordLZ
+	.global slDecompressHalfwordsCodeSize
+	.set slDecompressHalfwordsCodeSize, . - slDecompressHalfwordLZ

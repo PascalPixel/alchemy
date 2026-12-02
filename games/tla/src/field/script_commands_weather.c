@@ -4,7 +4,7 @@
 #include "field/weather.h"
 
 // The weather's sprites: 16 by 16 pictures of 16 colours, four tiles each, in
-// the last basic sprite palette (syPaletteLoadBasicSpriteColors loads 0 to 13).
+// the last basic sprite palette (slPaletteLoadBasicSpriteColors loads 0 to 13).
 #define WEATHER_PICTURE_BYTES (SPRITE_TILES(16, 16) * TILE_SIZE_4BPP)
 #define WEATHER_PALETTE       13
 // OAM attribute 1's size (GBATEK, "LCD OBJ - OAM Attributes"): an
@@ -34,7 +34,7 @@ void fdGroundParticlesUpdate(void)
 
         if (--particle->timer == GROUND_PARTICLE_FREED)
             continue;
-        if (syGameFlagGet(FLAG_WEATHER_HELD))
+        if (slGameFlagGet(FLAG_WEATHER_HELD))
             particle->timer++;
         frame = &WeatherRainSplashFrames[particle->timer * 5];
         x     = (particle->posX - originX) / toFIXED(1) + *frame++;
@@ -48,14 +48,14 @@ void fdGroundParticlesUpdate(void)
             frame++;
             particle->shape = *(Uint8 *)frame;
             particle->size  = *(Uint8 *)(frame + 1);
-            syOAMAddSpriteAtDepthClamped(particle, OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepthClamped(particle, OAM_DEPTH_WINDOW);
         }
         if (particle->timer == 0)
         {
             Sint32 *focus   = map->origin;
 
-            x               = focus[0] + (syRandom() << 8) - toFIXED(128);
-            y               = focus[2] + (syRandom() << 8) - toFIXED(128);
+            x               = focus[0] + (slRandom() << 8) - toFIXED(128);
+            y               = focus[2] + (slRandom() << 8) - toFIXED(128);
             particle->posX  = x;
             particle->posZ  = y;
             particle->posY  = fdMapGridGetTerrainHeightStub(0, x, y);
@@ -86,7 +86,7 @@ void fdWeatherUpdateRain(void)
 
         if (--particle->timer == GROUND_PARTICLE_FREED)
             continue;
-        if (syGameFlagGet(FLAG_WEATHER_HELD))
+        if (slGameFlagGet(FLAG_WEATHER_HELD))
             particle->timer++;
         // UB: a streak started at 12 ticks reads its first offsets one pair
         // past the table's end, FieldEffectSparklePictures's first row: for
@@ -103,14 +103,14 @@ void fdWeatherUpdateRain(void)
             particle->tile     = state->tileBase;
             particle->shape    = OBJ_SHAPE_HORIZONTAL;
             particle->size     = OAM_SIZE_32X16;
-            syOAMAddSpriteAtDepthClamped(particle, OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepthClamped(particle, OAM_DEPTH_WINDOW);
         }
         if (particle->timer == 0)
         {
             Sint32 *focus  = map->origin;
 
-            x              = focus[0] + (syRandom() << 8) - toFIXED(64);
-            y              = focus[2] + (syRandom() << 8) - toFIXED(128);
+            x              = focus[0] + (slRandom() << 8) - toFIXED(64);
+            y              = focus[2] + (slRandom() << 8) - toFIXED(128);
             particle->posX = x;
             particle->posZ = y;
             particle->posY = fdMapGridGetTerrainHeightStub(0, x, y);
@@ -132,7 +132,7 @@ void fdWeatherUpdateLightning(void)
     PALETTE_FADE      *target = RamHeapSlots->paletteFade;
     if (state->timer < 0)
         return;
-    if (syGameFlagGet(FLAG_WEATHER_HELD))
+    if (slGameFlagGet(FLAG_WEATHER_HELD))
         state->timer = 128;
     switch (state->timer--)
     {
@@ -141,11 +141,11 @@ void fdWeatherUpdateLightning(void)
             // 99.
             if (state->enabled != 0)
             {
-                state->timer = syRandomBelow(400) - syRandomBelow(100) + 150;
+                state->timer = slRandomBelow(400) - slRandomBelow(100) + 150;
                 if (state->loud != 0)
-                    sySoundPlayStub(SE_THUNDER_LOUD);
+                    slSoundPlayStub(SE_THUNDER_LOUD);
                 else
-                    sySoundPlayStub(SE_THUNDER);
+                    slSoundPlayStub(SE_THUNDER);
             }
             // fall through
         case 5:
@@ -153,7 +153,7 @@ void fdWeatherUpdateLightning(void)
             // A tick after each flash: fade back to the dark colours over 12
             // ticks.
             fdPaletteFadeSetTarget((Sint32)state, 1);
-            syDMAXCopy(state->delta,
+            slDMAXCopy(state->delta,
                        target->delta,
                        DMA_COPY_WORDS(sizeof target->delta / 4),
                        REG_DMA3);

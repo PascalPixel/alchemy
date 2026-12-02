@@ -93,7 +93,7 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     EFFECT_FREE_PARTICLES(i, state->particles, 8);
     EFFECT_FREE_PARTICLES(i, PARTICLES, DJINN_ATTACKS_MOTE_SLOTS);
-    sySoundPlayStub(SE_WAVE);
+    slSoundPlayStub(SE_WAVE);
     for (frame = 0; frame != MERCURY_TICKS; frame++)
     {
         if (frame == DJINN_ATTACK_DAMAGE_TICK)
@@ -115,7 +115,7 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
                 flame->variant++;
                 if (flame->variant == 5)
                 {
-                    sySoundPlayStub(SE_IMPACT);
+                    slSoundPlayStub(SE_IMPACT);
                     state->shakeFrame = 4;
                     for (j = 0; j != DJINN_ATTACKS_MOTES_PER_FLAME; j++)
                     {
@@ -124,14 +124,14 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
 
                         mote =
                             &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME + j];
-                        angle           = syRandom() & TRIG_ANGLE_MASK;
-                        speed           = (syRandom() & 0x1ff) + 256;
+                        angle           = slRandom() & TRIG_ANGLE_MASK;
+                        speed           = (slRandom() & 0x1ff) + 256;
                         mote->x         = toFIXED(flame->x);
                         mote->y         = toFIXED(flame->y);
-                        mote->velocityX = (sySin(angle) * speed) >> 8;
-                        mote->velocityY = (syCos(angle) * speed) >> 7;
+                        mote->velocityX = (slSin(angle) * speed) >> 8;
+                        mote->velocityY = (slCos(angle) * speed) >> 7;
                         // lives 32 to 47 ticks
-                        mote->variant   = (syRandom() & 15) + 32;
+                        mote->variant   = (slRandom() & 15) + 32;
                     }
                 }
             }
@@ -142,11 +142,11 @@ void btEffectRunMercury(BATTLE_EFFECT_PARM *args)
         if (frame <= MERCURY_TICKS - 1)
         {
             Sint32 x =
-                (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * (64 - frame * 2))
+                (FIXEDtoINT(slSin(frame * (TRIG_TURN / 32)) * (64 - frame * 2))
                  >> 1)
                 + 96;
             Sint32 y =
-                FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * (64 - frame * 2))
+                FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * (64 - frame * 2))
                 + 60;
 
             blit[1](canvas,
@@ -251,11 +251,11 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
     for (i = 0; i != JUPITER_FLAMEBALL_SLOTS; i++)
     {
         ball    = &state->particles[i];
-        ball->x = (syRandom() & 63) + 64;
-        ball->y = (syRandom() & 63) - 80;
+        ball->x = (slRandom() & 63) + 64;
+        ball->y = (slRandom() & 63) - 80;
     }
     EFFECT_FREE_PARTICLES(i, PARTICLES, DJINN_ATTACKS_MOTE_SLOTS);
-    sySoundPlayStub(SE_THUNDER);
+    slSoundPlayStub(SE_THUNDER);
     frame = 0;
     {
         Sint32 angle = DEGtoANG(180);
@@ -269,8 +269,8 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
             // keeps the compare.
             if (frame <= JUPITER_TICKS - 1)
             {
-                Sint32 x = FIXEDtoINT(sySin(angle) * (64 - frame * 2)) >> 1;
-                Sint32 y = FIXEDtoINT(syCos(angle) * (64 - frame * 2));
+                Sint32 x = FIXEDtoINT(slSin(angle) * (64 - frame * 2)) >> 1;
+                Sint32 y = FIXEDtoINT(slCos(angle) * (64 - frame * 2));
 
                 blit[0](canvas,
                         state->sheet,
@@ -303,16 +303,16 @@ void btEffectRunJupiter(BATTLE_EFFECT_PARM *args)
 
                             mote = &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME
                                               + j];
-                            direction       = syRandom() & TRIG_ANGLE_MASK;
-                            speed           = (syRandom() & 0x1ff) + 256;
+                            direction       = slRandom() & TRIG_ANGLE_MASK;
+                            speed           = (slRandom() & 0x1ff) + 256;
                             mote->x         = toFIXED(ball->x);
                             mote->y         = toFIXED(ball->y);
-                            mote->velocityX = (sySin(direction) * speed) >> 7;
-                            mote->velocityY = (syCos(direction) * speed) >> 6;
+                            mote->velocityX = (slSin(direction) * speed) >> 7;
+                            mote->velocityY = (slCos(direction) * speed) >> 6;
                             // lives 32 to 47 ticks
-                            mote->variant   = (syRandom() & 15) + 32;
+                            mote->variant   = (slRandom() & 15) + 32;
                         }
-                        sySoundPlayStub(SE_IMPACT);
+                        slSoundPlayStub(SE_IMPACT);
                         state->shakeFrame = 4;
                         EFFECT_FOR_EACH_TARGET(j, args)
                         {
@@ -354,13 +354,13 @@ void btResourceLoadAndDecompress(Sint32 id,
                                  Sint32 skipPalette,
                                  Sint32 copyPalette)
 {
-    Uint8 *resource = syResourceGetTableEntry(id);
+    Uint8 *resource = slResourceGetTableEntry(id);
 
     if (copyPalette != 0)
-        syWordsCopy((void *)BG_PLTT, resource, SHEET_PALETTE_BYTES);
+        slWordsCopy((void *)BG_PLTT, resource, SHEET_PALETTE_BYTES);
     if (skipPalette != 0)
         resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, dest);
+    slDecompressTaggedLZ(resource, dest);
 }
 
 #define VENUS_TICKS             96
@@ -424,11 +424,11 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
     for (i = 0; i != VENUS_COLUMN_SLOTS; i++)
     {
         column    = &state->particles[i];
-        column->x = syRandom() & 63;
+        column->x = slRandom() & 63;
         column->y = 104;
     }
     EFFECT_FREE_PARTICLES(i, PARTICLES, DJINN_ATTACKS_MOTE_SLOTS);
-    sySoundPlayStub(SE_RUMBLE);
+    slSoundPlayStub(SE_RUMBLE);
     frame = 0;
     angle = DEGtoANG(180);
     for (; frame != VENUS_TICKS; frame++)
@@ -436,8 +436,8 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
         // The Djinni sways from side to side as it drops.
         if (frame <= 79)
         {
-            Sint32 x = FIXEDtoINT(sySin(angle) * VENUS_DJINNI_SWAY);
-            Sint32 y = FIXEDtoINT(syCos(angle) * (64 - frame * 2));
+            Sint32 x = FIXEDtoINT(slSin(angle) * VENUS_DJINNI_SWAY);
+            Sint32 y = FIXEDtoINT(slCos(angle) * (64 - frame * 2));
 
             draw[1](canvas,
                     state->sheet,
@@ -470,16 +470,16 @@ void btEffectRunVenus(BATTLE_EFFECT_PARM *args)
 
                         mote =
                             &PARTICLES[i * DJINN_ATTACKS_MOTES_PER_FLAME + j];
-                        direction       = (syRandom() & 0x7fff) + DEGtoANG(90);
-                        speed           = (syRandom() & 0x1ff) + 256;
+                        direction       = (slRandom() & 0x7fff) + DEGtoANG(90);
+                        speed           = (slRandom() & 0x1ff) + 256;
                         mote->x         = toFIXED(column->x);
                         mote->y         = INTtoFIXED(column->y + 16);
-                        mote->velocityX = (sySin(direction) * speed) >> 7;
-                        mote->velocityY = (syCos(direction) * speed) >> 6;
-                        mote->variant   = (syRandom() & 15) + 32;
+                        mote->velocityX = (slSin(direction) * speed) >> 7;
+                        mote->velocityY = (slCos(direction) * speed) >> 6;
+                        mote->variant   = (slRandom() & 15) + 32;
                     }
                     if (i & 1)
-                        sySoundPlayStub(SE_IMPACT);
+                        slSoundPlayStub(SE_IMPACT);
                     state->shakeFrame = 4;
                     EFFECT_FOR_EACH_TARGET(j, args)
                     {
@@ -566,8 +566,8 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
     {
         Sint32 angle = index * (TRIG_TURN / 32);
 
-        particle->x  = FIXEDtoINT(sySin(angle) * MARS_ROW_REACH);
-        particle->y  = FIXEDtoINT(syCos(angle) * 4) + MARS_ROW_Y;
+        particle->x  = FIXEDtoINT(slSin(angle) * MARS_ROW_REACH);
+        particle->y  = FIXEDtoINT(slCos(angle) * 4) + MARS_ROW_Y;
         if (index & 1)
             particle->x = MARS_ROW_X - particle->x;
         else
@@ -576,18 +576,18 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != MARS_EMBERS_PER_FLAME; i++)
         {
             mote            = &PARTICLES[index * MARS_EMBERS_PER_FLAME + i];
-            mote->x         = toFIXED(((syRandom() & 15) + particle->x) - 8);
-            mote->y         = INTtoFIXED((syRandom() & 7) + 96);
-            mote->velocityX = ((syRandom() & 127) - 64) << 11;
-            mote->velocityY = ((syRandom() & 127) - 64) << 10;
-            mote->z         = syRandom() & TRIG_ANGLE_MASK;
+            mote->x         = toFIXED(((slRandom() & 15) + particle->x) - 8);
+            mote->y         = INTtoFIXED((slRandom() & 7) + 96);
+            mote->velocityX = ((slRandom() & 127) - 64) << 11;
+            mote->velocityY = ((slRandom() & 127) - 64) << 10;
+            mote->z         = slRandom() & TRIG_ANGLE_MASK;
             // DEAD: nothing reads velocityZ; the ROM keeps the store.
-            mote->velocityZ = syRandom() & TRIG_ANGLE_MASK;
+            mote->velocityZ = slRandom() & TRIG_ANGLE_MASK;
         }
         particle++;
     }
 
-    sySoundPlayStub(SE_WHOOSH);
+    slSoundPlayStub(SE_WHOOSH);
     for (frame = 0; frame != MARS_TICKS; frame++)
     {
         if (frame == DJINN_ATTACK_DAMAGE_TICK)
@@ -603,9 +603,9 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
                         GLOW_ORB_WIDTH,
                         GLOW_ORB_HEIGHT);
         if (frame == 20)
-            syWordsCopy(
+            slWordsCopy(
                 (void *)BG_PLTT,
-                syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
+                slResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
                 SHEET_PALETTE_BYTES);
         if (frame >= 20 && frame <= 31)
         {
@@ -627,7 +627,7 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
         // It strikes: the screen shakes and the flames erupt.
         if (frame == 32)
         {
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
             state->shakeFrame = 8;
             btResourceLoadAndDecompress(
                 RESOURCE_EMBER_STREAK_SHEET, state->sheet, 1, 1);
@@ -683,7 +683,7 @@ void btEffectRunMars(BATTLE_EFFECT_PARM *args)
 
                 size = (index & 1) + 3;
                 x    = FIXED_INTEGER_PART(particle->x)
-                  + FIXEDtoINT(sySin(particle->z) * 4);
+                  + FIXEDtoINT(slSin(particle->z) * 4);
                 EFFECT_DRAW_MOTE(blitters[1],
                                  canvas,
                                  sheet,

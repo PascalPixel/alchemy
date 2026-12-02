@@ -74,13 +74,13 @@ choose_item:
         if ((PerPush & KEY_A) != 0)
         {
             selected = selectionIndex;
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             selectionResult = 0;
             break;
         }
         if ((PerPush & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             selectionResult = -1;
             break;
         }
@@ -91,7 +91,7 @@ choose_item:
             selectionIndex = (selectionIndex + stockCount) % stockCount;
             if (prevIndex != selectionIndex)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
             }
         }
@@ -102,7 +102,7 @@ choose_item:
             selectionIndex = (selectionIndex + stockCount) % stockCount;
             if (prevIndex != selectionIndex)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
             }
         }
@@ -124,12 +124,12 @@ choose_item:
             if (selectionIndex > stockCount - 1)
                 selectionIndex = stockCount - 1;
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     mnWindowCloseStub(msgWindow, 2);
     mnWindowCloseStub(stockWindow, 2);
-    sySynch(1);
+    slSynch(1);
     if (selectionResult != 0)
         goto close;
 
@@ -180,7 +180,7 @@ choose_item:
             capacitySlot = gmInventoryAddItemStub(unitId, shop->selectedItem);
             if (capacitySlot < 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(shop->selectedItem,
                                           MESSAGE_ARGUMENT_ITEM);
@@ -198,7 +198,7 @@ choose_item:
             if ((Uint32)selectedDefinition->price
                 > MainRoutineStateWork.holdings.coins)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 // "Oh! That's a fine choice, but you don't have enough money."
                 mnShopShowKeeperMessageHidingCursor(MsgBuyNotEnoughMoney);
                 selectionResult = -1;
@@ -215,8 +215,8 @@ choose_item:
                     continue;
                 }
             }
-            sySoundPlayStub(SE_MENU_CONFIRM);
-            sySynch(1);
+            slSoundPlayStub(SE_MENU_CONFIRM);
+            slSynch(1);
             quantity = mnShopSelectBuyCount(unitId, shop->selectedItem);
             repromptRecipient = TRUE;
             if (quantity == -1)
@@ -228,29 +228,29 @@ choose_item:
         }
         if ((PerPush & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             selectionResult = -1;
             break;
         }
         if ((PerRepeat & KEY_LEFT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectionIndex--;
             redraw = TRUE;
         }
         if ((PerRepeat & KEY_RIGHT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectionIndex++;
             redraw = TRUE;
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     mnReleasePartyFiguresStub();
     mnWindowCloseStub(itemWindow, 2);
     mnWindowCloseStub(partyWindow, 2);
-    sySynch(1);
+    slSynch(1);
     // An artifact bought leaves the world's stock, one for each bought, and the
     // list is made again without what is gone.
     if (selectionResult == 0 && shop->action == SHOP_ACTION_ARTIFACTS)
@@ -269,7 +269,7 @@ choose_item:
 close:
     mnWindowCloseStub(priceWindow, 2);
     mnWindowCloseStub(shop->moneyWindow, 2);
-    sySynch(1);
+    slSynch(1);
     return 0;
 }
 
@@ -412,7 +412,7 @@ void mnShopDrawMessage(WINDOW *window, Sint32 msg)
         mnWindowSpriteRedrawSavedRectStub(window);
 #else
         mnWindowSpriteClearListStub(window);
-        sySynch(1);
+        slSynch(1);
 #endif
         SHOP_DRAW_MESSAGE(msg, window, 0, 0);
     }
@@ -683,7 +683,7 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
     Sint32 unitMsgBase;
 #endif
 
-    tileBuf           = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    tileBuf           = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     redraw            = TRUE;
     limit            -= carried;
     selectedQuantity  = -1;
@@ -691,12 +691,12 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
     window            = mnWindowCreateStub(7, 4, 23, 3, WINDOW_FLAG_INSTANT);
     if (window != 0)
     {
-        resourceSlot = syVRAMCacheFindFreeEntry();
+        resourceSlot = slVRAMCacheFindFreeEntry();
         if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
         {
             // The bar is one 8-tile entry shown as two 32x8 sprites
             // (OBJ_SIZE_32X8); the second starts at the entry's tile 4.
-            syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, 0);
+            slVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, 0);
             mnWindowSpriteCreateStub(
                 resourceSlot, WINDOW_SPRITE_SIZE_32X8, window, 0, 0);
             quantitySprite = mnWindowSpriteCreateStub(
@@ -706,25 +706,25 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
             {
                 if (PerPush & KEY_A)
                 {
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     selectedQuantity = quantityIndex + 1;
                     break;
                 }
                 if (PerPush & KEY_B)
                 {
-                    sySoundPlayStub(SE_MENU_CANCEL);
+                    slSoundPlayStub(SE_MENU_CANCEL);
                     selectedQuantity = -1;
                     break;
                 }
                 if (PerRepeat & KEY_LEFT)
                 {
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw = TRUE;
                     quantityIndex--;
                 }
                 if (PerRepeat & KEY_RIGHT)
                 {
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw = TRUE;
                     quantityIndex++;
                 }
@@ -732,7 +732,7 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
                 {
                     redraw        = FALSE;
                     quantityIndex = (quantityIndex + limit) % limit;
-                    syDMAXCopy(ShopQuantityTiles,
+                    slDMAXCopy(ShopQuantityTiles,
                                tileBuf,
                                DMA_COPY_WORDS(8 * TILE_SIZE_4BPP / 4),
                                REG_DMA3);
@@ -745,7 +745,7 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
                                       QUANTITY_BAR_CHOSEN,
                                       tileBuf);
                     mnQuantityBarFill(carried, QUANTITY_BAR_HELD, tileBuf);
-                    syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
+                    slVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
                     selectedQuantity = quantityIndex + 1;
 #if LANGUAGE != LANGUAGE_JAPANESE
                     mnTextDrawNumberInWindowStub(
@@ -769,13 +769,13 @@ Sint32 mnShopSelectQuantity(Sint32 carried, Sint32 limit, Sint32 price)
                         unitMsgBase - 1, window, 144, 0);
 #endif
                 }
-                sySynch(1);
+                slSynch(1);
             }
-            sySynch(1);
+            slSynch(1);
             mnWindowCloseStub(window, 2);
         }
     }
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     return selectedQuantity;
 }
 
@@ -793,7 +793,7 @@ void mnShopBuyDone(Sint32 unitId, Sint32 itemId, Sint32 quantity)
     replacedSlot  = gmInventoryFindEquippedStub(unitId, item->type);
     // Each one is paid for on its own, and its price counts toward the next
     // Game Ticket.
-    sySoundPlayStub(SE_SHOP_PURCHASE);
+    slSoundPlayStub(SE_SHOP_PURCHASE);
     for (i = 0; i < quantity; i++)
     {
         lastAddedSlot = gmInventoryAddItemStub(unitId, itemId);
@@ -849,13 +849,13 @@ Bool mnShopConfirmEquip(Sint32 unitId, Sint32 slot)
 
     if (item->flags & ITEM_CURSED)
     {
-        sySoundPlayStub(SE_CURSE);
+        slSoundPlayStub(SE_CURSE);
         mnMessageCloseFinishedWindowsStub();
         // "You've been cursed!"
         mnMessageOpenWindowStub(MsgBecameCursed, 8, 4, MESSAGE_WINDOW_UNREAD);
         while (mnMessageAllTypedStub() == 0)
         {
-            sySynch(1);
+            slSynch(1);
         }
     }
 

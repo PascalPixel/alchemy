@@ -77,7 +77,7 @@ void btEffectRunVolcano(BATTLE_EFFECT_PARM *args)
         PARTICLE *base = &state->particles[i];
         Sint32    x;
 
-        x = INTtoFIXED((syRandom() & 15) + 72);
+        x = INTtoFIXED((slRandom() & 15) + 72);
         SET_POSITION(base, x, 0, toFIXED(VolcanoDepths[args->variant][i]));
         if (object->x < 0)
             base->x = -x;
@@ -109,7 +109,7 @@ void btEffectRunVolcano(BATTLE_EFFECT_PARM *args)
                 screen.x /= 2;
                 screen.y -= 8;
                 if (frame == VolcanoStartTicks[pillar])
-                    sySoundPlayStub(SE_CRASH);
+                    slSoundPlayStub(SE_CRASH);
 
                 // The column scrolls up over its flickering flame.
                 if (frame >= VolcanoStartTicks[pillar] + 4)
@@ -176,25 +176,25 @@ void btEffectRunVolcano(BATTLE_EFFECT_PARM *args)
                             Sint32 speed;
                             Sint32 angle;
 
-                            speed = (syRandom() & 0x3ff) + 32;
-                            angle = (syRandom() & 0x7fff) - DEGtoANG(90);
+                            speed = (slRandom() & 0x3ff) + 32;
+                            angle = (slRandom() & 0x7fff) - DEGtoANG(90);
                             SET_POSITION(
                                 spark,
                                 screen.x << 8,
                                 (screen.y << 8) + Q_8_8(VOLCANO_SPARK_DROP),
-                                FIXEDtoINT_TWICE(sySin(angle) * speed));
+                                FIXEDtoINT_TWICE(slSin(angle) * speed));
                             spark->velocityY =
-                                FIXEDtoINT_TWICE(-(syCos(angle) * speed * 2));
+                                FIXEDtoINT_TWICE(-(slCos(angle) * speed * 2));
                             spawned++;
                             if (frame == VolcanoStartTicks[pillar])
                             {
-                                spark->variant = (syRandom() & 7) + 48;
+                                spark->variant = (slRandom() & 7) + 48;
                                 if (spawned == VOLCANO_ERUPTION)
                                     break;
                             }
                             else
                             {
-                                spark->variant = (syRandom() & 7) + 24;
+                                spark->variant = (slRandom() & 7) + 24;
                                 if (spawned == VOLCANO_TRICKLE)
                                     break;
                             }
@@ -262,7 +262,7 @@ void btEffectRunVolcano(BATTLE_EFFECT_PARM *args)
     }
 
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

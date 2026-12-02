@@ -24,7 +24,7 @@ confined to what the retail ROMs contain, without speculation.
 | **Overlay entry table**       | 6 stubs (`scInit`..`scGetExitRegions`)      | 7 stubs (adds `scPrepareMap`)                                                                                |
 | **Overlay C optimisation**    | `-O2` across all game C                     | `-Os` for overlay-only C, `-O2` for main image                                                               |
 | **Event table (`EventBuf`)**  | 20 slots; tick `0xC80`, VBlank `0x480`      | 24 slots; VBlank `0xC80`, tick `0x480` (IRQ early-exit)                                                      |
-| **`sySynch()` stack**         | Relocates stack to fixed IWRAM address      | Runs events directly on caller's stack                                                                       |
+| **`slSynch()` stack**         | Relocates stack to fixed IWRAM address      | Runs events directly on caller's stack                                                                       |
 | **Heap slot access**          | Linked `HeapSlots[64]` array + macros       | Fixed-address typed struct `RamHeapSlots->fieldState`                                                        |
 | **Flash save layout**         | 3 files × 2 parts × 4 KB (10 spare sectors) | 3 files × 1 copy × 12 KB (2 spare 3-sector slots)                                                            |
 | **Party & Battle**            | 4 fighters; 380 formations; 16 summons      | 8-member roster (4 front + 4 reserve); 660 formations; 29 summons (13 multi-element)                         |
@@ -90,7 +90,7 @@ build of _The Broken Seal_ rather than the later international builds:
 - **One cleanup in TLA:** TBS's `gmUnitGet`
   ([`game_units.c`](../../games/tbs/src/game/game_units.c)) reads its caller's
   return address and discards it. When Camelot moved `gmUnitGet` and
-  `syGameFlag*` into TLA's system module
+  `slGameFlag*` into TLA's system module
   ([`system_flags.c`](../../games/tla/src/system/system_flags.c)), that dead
   read disappeared.
 
@@ -107,14 +107,14 @@ build of _The Broken Seal_ rather than the later international builds:
   [TLA `system_frame.c`](../../games/tla/src/system/system_frame.c) beside
   [TBS `system_frame.c`](../../games/tbs/src/system/system_frame.c) shows
   several cleanups. TLA expands `EventBuf` from 20 to 24 slots, drops
-  `sySynch()`'s IWRAM stack relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`)
+  `slSynch()`'s IWRAM stack relocation, swaps `EVENT_PASS_VBLANK` (`0xC80`)
   ahead of `EVENT_PASS_TICK` (`0x480`) so that the VBlank IRQ handler stops at
   the first tick-pass entry, adds `fdActorMoveWithCarriers` at rank `+10`
   (bumping `fdActorUpdateAllOnField` to `+11`), and services field step and push
   requests before random battles.
-- **Non-standard compiler indirect calls:** TBS called `syMulFX` through an
+- **Non-standard compiler indirect calls:** TBS called `slMulFX` through an
   `ip`-return helper macro to preserve `lr`. TLA's compiler emits inline 4-byte
   indirect calls (`mov lr, rN` plus the second half of `bl`, which no released
-  GCC produces). This allows Thumb routines such as `syMatrixBuildLookAt` to
+  GCC produces). This allows Thumb routines such as `slMatrixBuildLookAt` to
   hold the addresses of multiply, divide, and dot product in high registers
   `r11`, `r9`, and `r10` by name.

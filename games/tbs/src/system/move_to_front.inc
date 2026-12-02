@@ -1,5 +1,5 @@
 @ Steps of the 16-entry move-to-front queue shared by
-@ syDecompressMoveToFrontLZCommands (decompress_tagged_lz.s) and
+@ slDecompressMoveToFrontLZCommands (decompress_tagged_lz.s) and
 @ mnTileDecompress4bpp (window/decompress_4bpp.s). The queue holds one 4-bit
 @ entry per nibble: lo holds entries 0..7, entry 0 in its low nibble, and hi
 @ entries 8..15. mask holds 0xf and rest is scratch. pad nops after a step's

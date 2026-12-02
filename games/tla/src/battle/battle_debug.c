@@ -281,24 +281,24 @@ void btDebugBattleRunMenu(void)
 
     gmMainRoutineStateInitDefaultsStub();
 restart:
-    syWindowLoadGraphics();
-    syPrintClear();
-    syInitEvent();
-    syHeapInit();
-    syVRAMCacheReset();
+    slWindowLoadGraphics();
+    slPrintClear();
+    slInitEvent();
+    slHeapInit();
+    slVRAMCacheReset();
     encounter = DEBUG_FIRST_ENCOUNTER;
-    syGameFlagSet(FLAG_AUTO_BATTLE);
+    slGameFlagSet(FLAG_AUTO_BATTLE);
     if (down)
     {
         set       = 0;
         loadedSet = -1;
-        syGameFlagClear(FLAG_AUTO_BATTLE);
+        slGameFlagClear(FLAG_AUTO_BATTLE);
         input      = &PerWork;
         backdropId = (Uint16 *)&MainRoutineStateWork.battleBg;
         for (;;)
         {
-            syGameFlagClear(FLAG_CHILDHOOD);
-            sySynch(1);
+            slGameFlagClear(FLAG_CHILDHOOD);
+            slSynch(1);
             for (;;)
             {
                 if (input->repeat & KEY_RIGHT)
@@ -321,7 +321,7 @@ restart:
                 // nothing; the ROM keeps the test.
                 if ((input->repeat & KEY_B) || startModeSet)
                     startModeSet = 1;
-                sySynch(1);
+                slSynch(1);
             }
             if (set != loadedSet)
             {
@@ -331,27 +331,27 @@ restart:
             }
             // A fights; Down still held makes it a link battle.
             if (input->data & KEY_DOWN)
-                syGameFlagSet(FLAG_LINK_BATTLE);
+                slGameFlagSet(FLAG_LINK_BATTLE);
             gmUnitCalculateStub(ISAAC);
             *backdropId = RESOURCE_COLOSSO_BACKDROP;
             routine     = &MainRoutineStateWork;
             if (encounter == DJINN_TUTORIAL_ENCOUNTER)
-                syGameFlagSet(FLAG_DJINN_LESSON);
-            syGameFlagSet(FLAG_DEBUG_BATTLE);
+                slGameFlagSet(FLAG_DJINN_LESSON);
+            slGameFlagSet(FLAG_DEBUG_BATTLE);
             if (startModeSet)
                 routine->battleType = BATTLE_TYPE_DEBUG;
             btRun(encounter);
             // Rebuild what the battle replaced, then return to the chooser.
             DebugTextEnabled = 1;
-            syWindowLoadGraphics();
-            syPrintClear();
-            syInitEvent();
-            syHeapInit();
-            syVRAMCacheReset();
+            slWindowLoadGraphics();
+            slPrintClear();
+            slInitEvent();
+            slHeapInit();
+            slVRAMCacheReset();
         }
     }
     // Without Down: the same auto battle, over and over.
-    syGameFlagSet(FLAG_DEBUG_BATTLE);
+    slGameFlagSet(FLAG_DEBUG_BATTLE);
     btRun(DEBUG_FIRST_ENCOUNTER);
     goto restart;
 }

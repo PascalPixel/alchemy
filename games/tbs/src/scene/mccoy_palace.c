@@ -475,13 +475,13 @@ static void scMcCoyPalaceWalkThroughDoor(void)
     {
         if (gmFlagGet(FLAG_MCCOYS_DOOR_OPEN) == 0)
         {
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_THUMP);
             playDoorOpening = 1;
         }
     }
     else
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         playDoorOpening = 1;
     }
     if (playDoorOpening != 0)
@@ -498,7 +498,7 @@ static void scMcCoyPalaceWalkThroughDoor(void)
     else
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -16);
     fdScriptWait(16);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptEnd();
     fdTilesetAnimationPause(MCCOY_PALACE_MCCOYS_DOOR_ANIMATION);
     fdTilesetAnimationPause(MCCOY_PALACE_BEDROOM_DOORS_ANIMATION);
@@ -618,7 +618,7 @@ scMcCoyPalaceClaimReward(Sint32 chestActorId, Sint32 itemId, Sint32 chestFlag)
     }
     else
     {
-        sySoundPlay(SE_CHEST_CLOSE);
+        slSoundPlay(SE_CHEST_CLOSE);
         fdActorSetAnimation(chestActorId, CHEST_ANIMATION_PEEK_AND_SHUT);
     }
 
@@ -830,10 +830,10 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(894, CAMERA_KEEP, 664, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     if (fdScriptGetFlag(FLAG_MCCOY_PALACE_JOB_REFUSED) != 0)
     {
@@ -843,7 +843,7 @@ static void scMcCoyPalaceAudienceWithMcCoy(void)
         fdActorSetPos(ACTOR_PARTY_LEADER, 894, 798);
     }
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 40;
     fdScriptStartScreenTransition();
@@ -1090,7 +1090,7 @@ accepted:
     {
         fdActorSetPosFX(ACTOR_BARRICADE_KEY, actor->x.fixed, actor->z.fixed);
     }
-    sySynch(1);
+    slSynch(1);
     fdActorJump(ACTOR_BARRICADE_KEY, 6, 0);
     fdActorSetSpeed(ACTOR_BARRICADE_KEY, 2);
     fdActorMoveToAndWait(ACTOR_BARRICADE_KEY, 894, 668);
@@ -1354,7 +1354,7 @@ accepted:
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_CAPTAIN_SEEING_PARTY_OUT);
 leave:
-    syImportScriptSetExitRequest(MCCOY_PALACE_MCCOYS_ROOM_TO_ENTRANCE_ROOM);
+    slImportScriptSetExitRequest(MCCOY_PALACE_MCCOYS_ROOM_TO_ENTRANCE_ROOM);
     fdScriptEnd();
 }
 
@@ -1373,11 +1373,11 @@ static void scMcCoyPalaceCaptainTalksAboutBarricade(void)
     fdScriptWait(20);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     gmFlagSet(FLAG_MCCOYS_DOOR_OPEN);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdTilesetAnimationResume(MCCOY_PALACE_MCCOYS_DOOR_ANIMATION);
     fdTilesetAnimationResume(MCCOY_PALACE_BEDROOM_DOORS_ANIMATION);
     fdActorSetPos(ACTOR_CAPTAIN, 256, 632);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_CAPTAIN, 0.6);
     fdActorWalkToAndWait(ACTOR_CAPTAIN, 256, 644);
     fdTilesetAnimationPause(MCCOY_PALACE_MCCOYS_DOOR_ANIMATION);
@@ -1450,14 +1450,14 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     viewCenter              = fdCameraGetActor();
     viewCenter->motionFlags = motionFlags;
     fdCameraMoveTo(894, CAMERA_KEEP, 664, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
 
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -1783,7 +1783,7 @@ static void scMcCoyPalaceMcCoyRewardsParty(void)
         gmFlagSet(FLAG_MCCOY_PALACE_BARRICADE_NEEDS_NO_KEY);
         gmFlagSet(FLAG_MCCOY_PALACE_ADMITTED);
     }
-    syImportScriptSetExitRequest(MCCOY_PALACE_ENTRANCE_ROOM_TREASURE_ROOM);
+    slImportScriptSetExitRequest(MCCOY_PALACE_ENTRANCE_ROOM_TREASURE_ROOM);
     fdScriptEnd();
 }
 
@@ -1819,7 +1819,7 @@ static void scMcCoyPalacePresentRewardChests(void)
     fdActorGet(ACTOR_PSY_CRYSTAL_CHEST)->y.fixed       = -toFIXED(4);
     fdActorGet(ACTOR_WATER_OF_LIFE_CHEST)->y.fixed     = -toFIXED(4);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;

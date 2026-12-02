@@ -653,7 +653,7 @@
 #    define BANE_WEST_OF_FIRST_PILLAR_OWN_CELL_BEHAVIOR 0
 #endif
 
-// syGetLanguage reads the language from the last letter of the cartridge
+// slGetLanguage reads the language from the last letter of the cartridge
 // header's game code (D, F, S, I, or English for anything else). The battle
 // status and target screens choose by it at run time: the level label (Niv, Nv.
 // or Lv), the HP label (KP for German, PV for French and Spanish, the edition's
@@ -944,10 +944,10 @@
 #endif
 
 // Pulling the cartridge out halts the game. The GamePak interrupt is enabled
-// and its handler is syHalt, a halt loop that runs from IWRAM. In TBS that loop
+// and its handler is slHalt, a halt loop that runs from IWRAM. In TBS that loop
 // sits in the interrupt table's Dma2 and Dma3 slots, in place of two ignore
 // handlers. With the flag off, the GamePak interrupt stays disabled, no handler
-// is installed and the table keeps syIRQIgnore, syIRQIgnore.
+// is installed and the table keeps slIRQIgnore, slIRQIgnore.
 #ifndef HALT_ON_CARTRIDGE_REMOVED
 #    define HALT_ON_CARTRIDGE_REMOVED 0
 #endif
@@ -1683,7 +1683,7 @@
 
 // The window system's two init functions (field and battle) clear the window
 // state and blank its tilemap with DMA fills from a volatile word, instead of
-// calling syWordsClear and syWordsFill. Memory ends up the same; only the
+// calling slWordsClear and slWordsFill. Memory ends up the same; only the
 // compiled code differs.
 #ifndef WINDOW_STATE_DMA_FILL
 #    define WINDOW_STATE_DMA_FILL 0

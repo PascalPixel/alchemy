@@ -10,7 +10,7 @@
 // Finds the first run of free blocks that holds `size` bytes and gives it to
 // entry `id`, writing `id` into VramCacheBlockOwners for each block. Returns
 // the run's byte offset, or -1 when no run fits.
-Sint32 syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
+Sint32 slVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
 {
     Uint32 blocks;
     Sint32 first;
@@ -59,7 +59,7 @@ Sint32 syVRAMCacheAllocateBlocks(Uint32 id, Uint32 size)
 }
 
 // Unused: returns the length, in blocks, of the longest run of free blocks.
-UNUSED Sint32 syVRAMCacheGetLongestFreeRun(void)
+UNUSED Sint32 slVRAMCacheGetLongestFreeRun(void)
 {
     Sint32 run        = 0;
     Sint32 longestRun = 0;
@@ -82,7 +82,7 @@ UNUSED Sint32 syVRAMCacheGetLongestFreeRun(void)
 }
 
 // Returns how many of sprite VRAM's blocks are free.
-Sint32 syVRAMCacheCountFreeBlocks(void)
+Sint32 slVRAMCacheCountFreeBlocks(void)
 {
     Sint32 freeCount = 0;
     Sint32 i;
@@ -97,7 +97,7 @@ Sint32 syVRAMCacheCountFreeBlocks(void)
 
 // Frees every block entry `id` owns in VramCacheBlockOwners. Returns -1 when it
 // freed any (or `id` is out of range) and 0 when the entry owned none.
-Sint32 syVRAMCacheFreeBlocks(Sint32 id)
+Sint32 slVRAMCacheFreeBlocks(Sint32 id)
 {
     Sint32 freed = 0;
     Uint8 *owner;
@@ -121,7 +121,7 @@ Sint32 syVRAMCacheFreeBlocks(Sint32 id)
 
 // Frees cache entry `id` and the VRAM it holds; returns -1 for an entry out of
 // range.
-Sint32 syVRAMCacheFreeEntry(Uint32 id)
+Sint32 slVRAMCacheFreeEntry(Uint32 id)
 {
     VRAM_CACHE_ENTRY *entry = &VramCacheEntries[id];
 
@@ -129,7 +129,7 @@ Sint32 syVRAMCacheFreeEntry(Uint32 id)
         return -1;
     if (entry->offset != VRAM_CACHE_OFFSET_FREE)
     {
-        syVRAMCacheFreeBlocks(id);
+        slVRAMCacheFreeBlocks(id);
         entry->offset |= VRAM_CACHE_OFFSET_FREE;
         entry->size    = 0;
     }
@@ -137,8 +137,8 @@ Sint32 syVRAMCacheFreeEntry(Uint32 id)
 }
 
 // Gives back entry `id`'s blocks but keeps the entry taken, with size 1, so a
-// later syVRAMCacheLoad can refill it.
-Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
+// later slVRAMCacheLoad can refill it.
+Sint32 slVRAMCacheReleaseVRAM(Uint32 id)
 {
     VRAM_CACHE_ENTRY *entry = &VramCacheEntries[id];
 
@@ -146,7 +146,7 @@ Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
         return -1;
     if (entry->size > VRAM_CACHE_SIZE_NO_BLOCKS)
     {
-        syVRAMCacheFreeBlocks(id);
+        slVRAMCacheFreeBlocks(id);
         entry->size = 1;
     }
     return 0;
@@ -156,7 +156,7 @@ Sint32 syVRAMCacheReleaseVRAM(Uint32 id)
 // reusing its blocks when the size is unchanged (`src` 0 loads nothing,
 // VRAM_CACHE_CLEAR clears); returns the first sprite tile number, or 0 when it
 // does not fit.
-Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
+Sint32 slVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
 {
     VRAM_CACHE_ENTRY *entry;
     Sint32            offset;
@@ -172,8 +172,8 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
     {
         if (entry->size != size)
         {
-            syVRAMCacheFreeEntry(id);
-            offset = syVRAMCacheAllocateBlocks(id, size);
+            slVRAMCacheFreeEntry(id);
+            offset = slVRAMCacheAllocateBlocks(id, size);
         }
         else
         {
@@ -182,7 +182,7 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
     }
     else
     {
-        offset = syVRAMCacheAllocateBlocks(id, size);
+        offset = slVRAMCacheAllocateBlocks(id, size);
     }
 
     if (offset != -1)
@@ -194,9 +194,9 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
         if (src != 0)
         {
             if (src == VRAM_CACHE_CLEAR)
-                syWordsClearEntry(dest, size);
+                slWordsClearEntry(dest, size);
             else
-                syDMAXCopy(src, dest, DMA_COPY_WORDS(size >> 2), REG_DMA3);
+                slDMAXCopy(src, dest, DMA_COPY_WORDS(size >> 2), REG_DMA3);
         }
         return (Uint32)offset / TILE_SIZE_4BPP;
     }
@@ -204,7 +204,7 @@ Sint32 syVRAMCacheLoad(Uint32 id, Uint32 size, const void *src)
 }
 
 // Frees every VRAM block and every cache entry.
-void syVRAMCacheReset(void)
+void slVRAMCacheReset(void)
 {
     VRAM_CACHE_ENTRY *entry;
     Uint8            *owner = VramCacheBlockOwners;
@@ -222,7 +222,7 @@ void syVRAMCacheReset(void)
 
 // Returns the first free cache entry, or VRAM_CACHE_ENTRY_COUNT when all are in
 // use.
-Sint32 syVRAMCacheFindFreeEntry(void)
+Sint32 slVRAMCacheFindFreeEntry(void)
 {
     Sint32            found = VRAM_CACHE_ENTRY_COUNT;
     Sint32            id;
@@ -241,27 +241,27 @@ Sint32 syVRAMCacheFindFreeEntry(void)
 
 // Takes a free cache entry, gives it `size` bytes of sprite VRAM and returns
 // its number.
-Sint32 syVRAMCacheAllocateEntry(Sint32 size)
+Sint32 slVRAMCacheAllocateEntry(Sint32 size)
 {
     Sint32 id;
 
-    id = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(id, size, 0);
+    id = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(id, size, 0);
     return id;
 }
 
 // Copies `src` again into entry `id`'s VRAM, keeping its size. Returns the
 // first sprite tile number.
-Sint32 syVRAMCacheReload(Sint32 id, const void *src)
+Sint32 slVRAMCacheReload(Sint32 id, const void *src)
 {
-    return syVRAMCacheLoad(id, VramCacheEntries[id].size, src);
+    return slVRAMCacheLoad(id, VramCacheEntries[id].size, src);
 }
 
 // Takes the next of the OBJ_AFFINE_MATRIX_COUNT sprite affine matrices and
 // fills it with a rotation by angle and the scales; returns its index, or the
 // last matrix's when all are taken. The body is
-// syOAMMatrixAllocateFromTransform's.
-Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
+// slOAMMatrixAllocateFromTransform's.
+Sint32 slAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
 {
     OAM_MATRIX *matrix;
     Sint16     *coefficient;
@@ -282,7 +282,7 @@ Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
         Sint32 reciprocal;
         Sint32 xReciprocal;
 
-        reciprocal  = syIntegerDivide(toFIXED(1), yScale);
+        reciprocal  = slIntegerDivide(toFIXED(1), yScale);
         xReciprocal = reciprocal;
         if (xScale == -yScale)
             xReciprocal = -reciprocal;
@@ -297,8 +297,8 @@ Sint32 syAffineMatrixBuild(Sint32 angle, Sint32 xScale, Sint32 yScale)
         FIXED sine;
         FIXED cosine;
 
-        sine         = sySin(angle);
-        cosine       = syCos(angle);
+        sine         = slSin(angle);
+        cosine       = slCos(angle);
         *coefficient = cosine / xScale;
         coefficient++;
         *coefficient = sine / xScale;

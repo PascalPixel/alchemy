@@ -18,7 +18,7 @@
 // (actor->sandPuffTimer).
 #define SAND_PUFF_INTERVAL           5
 // How near, in pixels, the node the leader steps to on a rope or tightrope lies
-// to his step. The offsets are cut to 8.8 fixed point first, so syMulFX of one
+// to his step. The offsets are cut to 8.8 fixed point first, so slMulFX of one
 // with itself gives whole pixels squared.
 #define ROPE_STEP_REACH              32
 
@@ -26,7 +26,7 @@
 // the step's depth turned into height.
 #define SET_CLIMB_STEP(probe, actor, angle)                                    \
     (SET_POSITION(probe, (actor)->x.fixed, 0, 0),                              \
-     syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, probe),                 \
+     slVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, probe),                 \
      (probe)->y = (actor)->y.fixed - (probe)->z,                               \
      (probe)->z = (actor)->z.fixed)
 // Whether an actor climbing a wall can step 8 pixels toward angle.
@@ -75,7 +75,7 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         }
         collisionFlags = 0;
         SET_POSITION(&pos, 0, 0, 0);
-        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
+        slVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         pos.x  += actor->x.fixed;
         deltaZ  = pos.z;
         if (deltaZ < 0)
@@ -183,7 +183,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
     {
         animationSpeed = ANIM_STEP_NORMAL;
         SET_POSITION(&pos, 0, 0, 0);
-        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
+        slVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         pos.x        += actor->x.fixed;
         pos.y         = actor->y.fixed - pos.z;
         pos.z         = actor->z.fixed;
@@ -205,7 +205,7 @@ Sint32 fdActorCrossRope(ACTOR *actor)
                 Sint32 dy = (pos.y - node->y) >> 8;
                 Sint32 dz = (pos.z - node->z) >> 8;
                 Sint32 distance =
-                    syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
+                    slMulFX(dx, dx) + slMulFX(dy, dy) + slMulFX(dz, dz);
 
                 if (distance <= ROPE_STEP_REACH * ROPE_STEP_REACH
                     && bestDistance > distance)
@@ -320,7 +320,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
+        slVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
         // The tightrope, in its heap slot.
         tightrope    = HEAP_SLOT_AT(RamHeapSlots, HEAP_SLOT_TIGHTROPE);
         point        = tightrope->nodes;
@@ -341,7 +341,7 @@ Sint32 fdActorCrossTightrope(ACTOR *actor)
                     Sint32 dy = (pos.y - point->y) >> 8;
                     Sint32 dz = (pos.z - point->z) >> 8;
                     Sint32 distance =
-                        syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
+                        slMulFX(dx, dx) + slMulFX(dy, dy) + slMulFX(dz, dz);
 
                     if (distance <= ROPE_STEP_REACH * ROPE_STEP_REACH
                         && bestDistance > distance)
@@ -424,8 +424,8 @@ void fdSandJitterGrain(ACTOR *actor)
     FIXED  x;
 
     ((SPR *)actor->sprite)->rotation  += TRIG_TURN / 64;
-    first                              = syRandom();
-    second                             = syRandom();
+    first                              = slRandom();
+    second                             = slRandom();
     x                                  = actor->x.fixed;
 
     second                           >>= 1;
@@ -454,9 +454,9 @@ Bool fdSandCheckEndKeys(ACTOR *actor)
     {
         if (fdActorCheckBlockedStub(actor))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
         }
-        else if (!syGameFlagGet(FLAG_SAND_CANNOT_END))
+        else if (!slGameFlagGet(FLAG_SAND_CANNOT_END))
         {
             state->psynergy = ABILITY_SAND | ACT_PACKED;
             return TRUE;
@@ -575,22 +575,22 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
 
             heading = (Sint16)angle;
             fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-            speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                               + syMulFX(actor->velocityZ, actor->velocityZ));
+            speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                               + slMulFX(actor->velocityZ, actor->velocityZ));
             actor->velocityX = 0;
             actor->velocityZ = 0;
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 speed, (Uint16)heading, (POS *)&actor->velocityX);
             actor->velocityY = -actor->velocityZ;
             actor->velocityZ = 0;
         }
         // Every 16th tick, a grain of sand drops beside the climber, up to 3
-        // pixels to either side (syRandom's 0 to 65535 times 6 is up to 6
+        // pixels to either side (slRandom's 0 to 65535 times 6 is up to 6
         // pixels in 16.16).
         if ((TickCount & 15) == 0)
         {
             SET_POSITION(&spawn,
-                         actor->x.fixed - syRandom() * 6 + toFIXED(3),
+                         actor->x.fixed - slRandom() * 6 + toFIXED(3),
                          actor->y.fixed,
                          actor->z.fixed);
             effect =
@@ -603,7 +603,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                 effect->update      = fdSandJitterGrain;
                 effect->motionFlags = ACTOR_FALLS;
                 if (collision == 0)
-                    sySoundPlayStub(SE_SAND_MOVE);
+                    slSoundPlayStub(SE_SAND_MOVE);
                 effect->gravity   = toFIXED(1) / 25;
                 effect->velocityY = 0;
                 effect->scaleX    = toFIXED(0.3);
@@ -633,7 +633,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
         else
         {
             SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(FIELD_PROBE_RADIUS, (Uint16)angle, &pos);
+            slVectorAddPolarOffset(FIELD_PROBE_RADIUS, (Uint16)angle, &pos);
             if (DebugMode != 0 && (PerWork.data & KEY_L))
             {
                 heading = (Sint16)angle;
@@ -754,11 +754,11 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
             FIXED speed;
 
             fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-            speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                               + syMulFX(actor->velocityZ, actor->velocityZ));
+            speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                               + slMulFX(actor->velocityZ, actor->velocityZ));
             actor->velocityX = 0;
             actor->velocityZ = 0;
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 speed, (Uint16)heading, (POS *)&actor->velocityX);
             if (actor->sandPuffTimer != 0)
                 actor->sandPuffTimer--;
@@ -784,7 +784,7 @@ Sint32 fdActorMoveAsSand(ACTOR *actor)
                 effect->priorityFlags = ACTOR_PRIORITY_OWN_DEPTH;
                 effect->puffDepth     = 100;
                 effect->motionFlags   = 0;
-                sySoundPlayStub(SE_SAND_MOVE);
+                slSoundPlayStub(SE_SAND_MOVE);
                 if (sprite != NULL)
                 {
                     FIELD_STATE *state = RamHeapSlots->fieldState;
@@ -851,7 +851,7 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
     else
     {
         SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
+        slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS, direction, &pos);
         if (DebugMode != 0 && (PerWork.data & KEY_L))
         {
             // FAKEMATCH(dead): direction takes angle, which it already holds
@@ -863,11 +863,11 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
         {
             SET_POSITION(
                 &leftPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 WORLD_MAP_PROBE_RADIUS, direction + DEGtoANG(30), &leftPos);
             SET_POSITION(
                 &rightPos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 WORLD_MAP_PROBE_RADIUS, direction - DEGtoANG(30), &rightPos);
             if ((fdWorldMapIsWalkable(actor, &pos)
                  | fdWorldMapIsWalkable(actor, &leftPos)
@@ -885,20 +885,20 @@ Sint32 fdActorMoveAsSandOnWorldMap(ACTOR *actor)
                     direction = headingsToTry[angleIndex];
                     SET_POSITION(
                         &pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-                    syVectorAddPolarOffset(
+                    slVectorAddPolarOffset(
                         WORLD_MAP_PROBE_RADIUS, direction, &pos);
                     SET_POSITION(&leftPos,
                                  actor->x.fixed,
                                  actor->y.fixed,
                                  actor->z.fixed);
-                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
+                    slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
                                            direction + DEGtoANG(30),
                                            &leftPos);
                     SET_POSITION(&rightPos,
                                  actor->x.fixed,
                                  actor->y.fixed,
                                  actor->z.fixed);
-                    syVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
+                    slVectorAddPolarOffset(WORLD_MAP_PROBE_RADIUS,
                                            direction - DEGtoANG(30),
                                            &rightPos);
                     if ((fdWorldMapIsWalkable(actor, &pos)
@@ -942,11 +942,11 @@ record_step:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = 0;
         actor->velocityZ = 0;
-        syVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
+        slVectorAddPolarOffset(speed, (Uint16)angle, (POS *)&actor->velocityX);
         if (actor->sandPuffTimer != 0)
             actor->sandPuffTimer--;
     }

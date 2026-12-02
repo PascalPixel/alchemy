@@ -148,9 +148,9 @@ Uint16 mnWindowColorScaleTint(SETTINGS_MENU_STATE *state,
     Sint32 green;
     Sint32 blue;
 
-    red   = FIXEDtoINT(syMulFX(toFIXED(state->tint[0]), redScale));
-    green = FIXEDtoINT(syMulFX(toFIXED(state->tint[1]), greenScale));
-    blue  = FIXEDtoINT(syMulFX(toFIXED(state->tint[2]), blueScale));
+    red   = FIXEDtoINT(slMulFX(toFIXED(state->tint[0]), redScale));
+    green = FIXEDtoINT(slMulFX(toFIXED(state->tint[1]), greenScale));
+    blue  = FIXEDtoINT(slMulFX(toFIXED(state->tint[2]), blueScale));
     if (red < 0)
         red = 0;
     if (green < 0)
@@ -178,9 +178,9 @@ Uint16 mnColorScaleComponents(Sint16 *rgb,
     Sint32 green;
     Sint32 blue;
 
-    red   = FIXEDtoINT(syMulFX(toFIXED(rgb[0]), redScale));
-    green = FIXEDtoINT(syMulFX(toFIXED(rgb[1]), greenScale));
-    blue  = FIXEDtoINT(syMulFX(toFIXED(rgb[2]), blueScale));
+    red   = FIXEDtoINT(slMulFX(toFIXED(rgb[0]), redScale));
+    green = FIXEDtoINT(slMulFX(toFIXED(rgb[1]), greenScale));
+    blue  = FIXEDtoINT(slMulFX(toFIXED(rgb[2]), blueScale));
     CLAMP(red, 0, RGB_LEVEL_MAX);
     CLAMP(green, 0, RGB_LEVEL_MAX);
     CLAMP(blue, 0, RGB_LEVEL_MAX);
@@ -337,9 +337,9 @@ void mnSettingsMenuAnimateCursors(void)
     {
         colorMarkerPicture = RESOURCE_MENU_CURSOR_PICTURES;
     }
-    syVRAMCacheLoad((Uint8)state->marker[0].sprite->index,
+    slVRAMCacheLoad((Uint8)state->marker[0].sprite->index,
                     256,
-                    syResourceGetTableEntry(colorMarkerPicture));
+                    slResourceGetTableEntry(colorMarkerPicture));
 
     if (selectedOption == SETTINGS_ROW_WINDOW_BRIGHTNESS)
     {
@@ -350,9 +350,9 @@ void mnSettingsMenuAnimateCursors(void)
     {
         brightnessMarkerPicture = RESOURCE_MENU_CURSOR_PICTURES;
     }
-    syVRAMCacheLoad((Uint8)state->marker[1].sprite->index,
+    slVRAMCacheLoad((Uint8)state->marker[1].sprite->index,
                     256,
-                    syResourceGetTableEntry(brightnessMarkerPicture));
+                    slResourceGetTableEntry(brightnessMarkerPicture));
 
     if (selectedOption > SETTINGS_ROW_WINDOW_BRIGHTNESS)
         mnWindowSpritePulse(
@@ -367,7 +367,7 @@ void mnSettingsMenuInitState(void)
 {
     SETTINGS_MENU_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
                                     sizeof(SETTINGS_MENU_STATE));
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
     state->option[SETTINGS_ROW_WINDOW_COLOR] = MainRoutineStateWork.windowHue;
@@ -383,15 +383,15 @@ void mnSettingsMenuInitState(void)
     state->option[SETTINGS_ROW_AUTO_SLEEP] =
         MainRoutineStateWork.idleSleepEnabled;
     state->optionCount[SETTINGS_ROW_AUTO_SLEEP] = 2;
-    sySetEvent(mnSettingsMenuAnimateCursors, EVENT_PASS_TICK);
+    slSetEvent(mnSettingsMenuAnimateCursors, EVENT_PASS_TICK);
 }
 
 // Stops the settings menu's per-tick event and frees its state block. The event
 // goes first, since it reads the state block.
 void mnSettingsMenuRelease(void)
 {
-    syCloseEvent(mnSettingsMenuAnimateCursors);
-    syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
+    slCloseEvent(mnSettingsMenuAnimateCursors);
+    slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
 // The sprite palettes of the sliders' ends, which SettingsMenuSliderPalette
@@ -434,10 +434,10 @@ WINDOW *mnSettingsMenuOpen(void)
     mnTextDrawMessageAsTiles(MsgSpeechLabel, window, 8, 64);
     mnTextDrawMessageAsTiles(MsgAutoSleepLabel, window, 8, 88);
 
-    cacheSlot = syVRAMCacheFindFreeEntry();
+    cacheSlot = slVRAMCacheFindFreeEntry();
     if (cacheSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(cacheSlot, 128, PointingHandTiles);
+        slVRAMCacheLoad(cacheSlot, 128, PointingHandTiles);
         marker = mnWindowSpriteCreate(
             cacheSlot, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         state->cursor.sprite = marker;
@@ -448,14 +448,14 @@ WINDOW *mnSettingsMenuOpen(void)
 
     // The ends of both sliders: WINDOW_SPRITE_SIZE_32X8 sprites, the right end
     // 4 tiles into the picture, each slider in its own palette.
-    cacheSlot = syVRAMCacheFindFreeEntry();
+    cacheSlot = slVRAMCacheFindFreeEntry();
     if (cacheSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syDMAXCopy(SettingsMenuSliderPalette,
+        slDMAXCopy(SettingsMenuSliderPalette,
                    (void *)&OBJ_PLTT_COLOR(WINDOW_COLOR_SLIDER_PALETTE, 0),
                    DMA_COPY_HALFWORDS(2 * PALETTE_COLORS),
                    REG_DMA3);
-        syVRAMCacheLoad(cacheSlot, 256, SettingsMenuSliderTiles);
+        slVRAMCacheLoad(cacheSlot, 256, SettingsMenuSliderTiles);
         y      = 0;
         marker = mnWindowSpriteCreate(
             cacheSlot, WINDOW_SPRITE_SIZE_32X8, window, OPTION_SLIDER_X - 6, y);
@@ -482,10 +482,10 @@ WINDOW *mnSettingsMenuOpen(void)
 
     // The two markers: 16x16 sprites of 256 colours, whose 256 bytes
     // mnSettingsMenuAnimateCursors fills each tick.
-    cacheSlot = syVRAMCacheFindFreeEntry();
+    cacheSlot = slVRAMCacheFindFreeEntry();
     if (cacheSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(cacheSlot, 256, 0);
+        slVRAMCacheLoad(cacheSlot, 256, 0);
         marker = mnWindowSpriteCreate(
             cacheSlot, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         marker->sprite.oam.fullColor = 1;
@@ -497,10 +497,10 @@ WINDOW *mnSettingsMenuOpen(void)
         mnCursorSetPosImmediateStub(&state->marker[0].cursor, x, y);
     }
 
-    cacheSlot = syVRAMCacheFindFreeEntry();
+    cacheSlot = slVRAMCacheFindFreeEntry();
     if (cacheSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(cacheSlot, 256, 0);
+        slVRAMCacheLoad(cacheSlot, 256, 0);
         marker = mnWindowSpriteCreate(
             cacheSlot, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         marker->sprite.oam.fullColor = 1;
@@ -561,7 +561,7 @@ Sint32 mnSettingsMenuRun(void)
         OPTION_WINDOW_X, 2, OPTION_WINDOW_WIDTH, 3, WINDOW_FLAG_INSTANT);
     settingsWindow = mnSettingsMenuOpen();
     title = mnTitleCreate(MENU_TITLE_SETTINGS, settingsWindow, 64, -48);
-    sySynch(1);
+    slSynch(1);
     windowColor = &state->option[SETTINGS_ROW_WINDOW_COLOR];
     brightness  = &state->option[SETTINGS_ROW_WINDOW_BRIGHTNESS];
 
@@ -655,12 +655,12 @@ Sint32 mnSettingsMenuRun(void)
             mnTextDrawMessage(selectedOption + MsgOptionHelp, helpWindow, 0, 0);
         }
         mnTitleBob(title);
-        sySynch(1);
+        slSynch(1);
 
         // SELECT steps through the colour presets (window/scales.c).
         if (PerPush & KEY_SELECT)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             state->preset++;
             redraw = TRUE;
             if (state->preset > ARRAY_COUNT(SettingsMenuHuePresets) - 1)
@@ -672,24 +672,24 @@ Sint32 mnSettingsMenuRun(void)
         if (PerPush & (KEY_A | KEY_START))
         {
             result = 0;
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
         if (PerPush & KEY_B)
         {
             result = -1;
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             break;
         }
         if (PerRepeat & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectedOption--;
             redraw = TRUE;
         }
         else if (PerRepeat & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectedOption++;
             redraw = TRUE;
         }
@@ -697,13 +697,13 @@ Sint32 mnSettingsMenuRun(void)
         {
             if (PerRepeat & KEY_LEFT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 state->option[selectedOption]--;
                 redraw = TRUE;
             }
             if (PerRepeat & KEY_RIGHT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 state->option[selectedOption]++;
                 redraw = TRUE;
             }
@@ -733,7 +733,7 @@ Sint32 mnSettingsMenuRun(void)
                            MainRoutineStateWork.windowBrightness);
     }
     mnSettingsMenuRelease();
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -758,18 +758,18 @@ void mnPauseMenuAnimateCursor(void)
 void mnPauseMenuInit(void)
 {
     void *state;
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
                                     sizeof(SETTINGS_MENU_STATE));
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
-    sySetEvent(mnPauseMenuAnimateCursor, EVENT_PASS_TICK);
+    slSetEvent(mnPauseMenuAnimateCursor, EVENT_PASS_TICK);
 }
 
 // Stops the Pause menu's per-tick event and frees its state block. The event
 // goes first, since it reads the state block.
 void mnPauseMenuRelease(void)
 {
-    syCloseEvent(&mnPauseMenuAnimateCursor);
-    syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
+    slCloseEvent(&mnPauseMenuAnimateCursor);
+    slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
 // Opens the Pause menu's window with its entries (Save your quest, Sleep,
@@ -834,10 +834,10 @@ WINDOW *mnPauseMenuOpen(void)
         labelMsg += 2;
         mnTextDrawMessage(labelMsg, window, PAUSE_MENU_TEXT_X, y);
     }
-    cacheSlot = syVRAMCacheFindFreeEntry();
+    cacheSlot = slVRAMCacheFindFreeEntry();
     if (cacheSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(cacheSlot, 128, PointingHandTiles);
+        slVRAMCacheLoad(cacheSlot, 128, PointingHandTiles);
         state->cursor.sprite = mnWindowSpriteCreate(
             cacheSlot, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         x = window->x * 8;
@@ -896,7 +896,7 @@ Sint32 mnPauseMenuChoose(void)
 #else
     title = mnTitleCreate(MENU_TITLE_PAUSE, window, 40, -24);
 #endif
-    sySynch(1);
+    slSynch(1);
     // The cursor starts where the block's page is, 0 after the fill.
     selectedEntry = state->page;
     if (settingsOnly != 0)
@@ -945,28 +945,28 @@ Sint32 mnPauseMenuChoose(void)
             mnCursorSetStub(&state->cursor.cursor, x, y, 3);
         }
         mnTitleBob(title);
-        sySynch(1);
+        slSynch(1);
         if (PerPush & KEY_A)
         {
             result = selectedEntry;
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
         }
         else if (PerPush & (KEY_B | KEY_START))
         {
             result = -1;
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
         }
         else
         {
             if (PerRepeat & KEY_UP)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedEntry -= 1;
                 redraw         = TRUE;
             }
             else if (PerRepeat & KEY_DOWN)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedEntry += 1;
                 redraw         = TRUE;
             }
@@ -976,7 +976,7 @@ Sint32 mnPauseMenuChoose(void)
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnPauseMenuRelease();
-    sySynch(1);
+    slSynch(1);
     // In the Battle Arena only Change settings shows: count from Save your
     // quest.
     if (result >= 0)

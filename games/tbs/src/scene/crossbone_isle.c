@@ -446,12 +446,12 @@ static void scCrossboneIsleSpawnPillarMovedBurst(Sint32 actorId)
     for (angleStep = 0; angleStep <= TRIG_TURN / FACING_STEP; angleStep += 2)
     {
         angle       = angleStep * FACING_STEP;
-        velocity.x  = syCos(angle);
+        velocity.x  = slCos(angle);
         velocity.y  = 0;
-        velocityZ   = sySin(angle);
+        velocityZ   = slSin(angle);
         velocityX   = velocity.x;
         velocity.z  = velocityZ;
-        velocityX  += syMathDivide(velocityX, 3);
+        velocityX  += slMathDivide(velocityX, 3);
         velocity.x  = velocityX;
         fdEffectSpawn(actor->x.fixed,
                       actor->y.fixed,
@@ -712,7 +712,7 @@ static void scCrossboneIsleMovePillar(void)
 
     fdScriptWait(8);
     scCrossboneIsleSpawnPillarMovedBurst(ACTOR_PILLAR);
-    sySoundPlay(SE_WHOOSH);
+    slSoundPlay(SE_WHOOSH);
     fdScriptWait(40);
 
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PILLAR), 0);
@@ -745,8 +745,8 @@ static void scCrossboneIslePushPillar(void)
 static void scCrossboneIsleOpenWestDoor(void)
 {
     fdMapGridPlayMapEdit(CrossboneIsleDoorOpens, 37, 7);
-    sySoundPlay(SE_STONE_RUMBLE);
-    syImportScriptSetExitRequest(FLOOR_TO_SIDE_ROOM_WEST);
+    slSoundPlay(SE_STONE_RUMBLE);
+    slImportScriptSetExitRequest(FLOOR_TO_SIDE_ROOM_WEST);
 }
 
 // Walking north into the door on a floor's east ledge (metatile (44, 9)): the
@@ -812,8 +812,8 @@ static void scCrossboneIsleOpenEastDoor(void)
     else
     {
         fdMapGridPlayMapEdit(CrossboneIsleDoorOpens, 44, 7);
-        sySoundPlay(SE_STONE_RUMBLE);
-        syImportScriptSetExitRequest(FLOOR_TO_SIDE_ROOM_EAST);
+        slSoundPlay(SE_STONE_RUMBLE);
+        slImportScriptSetExitRequest(FLOOR_TO_SIDE_ROOM_EAST);
     }
 }
 
@@ -835,7 +835,7 @@ static void scCrossboneIsleOpenEastDoorAfterBattle(void)
     fdScriptWait(30);
     fdMapGridAnimateMetatiles(CrossboneIsleDoorOpens, 44, 7);
     fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -16);
-    syImportScriptSetExitRequest(FLOOR_TO_SIDE_ROOM_EAST);
+    slImportScriptSetExitRequest(FLOOR_TO_SIDE_ROOM_EAST);
     fdScriptEnd();
 }
 
@@ -1029,9 +1029,9 @@ static void scCrossboneIsleRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
     {
         fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH);
     }
-    sySoundPlay(SE_LOG_PUSH);
+    slSoundPlay(SE_LOG_PUSH);
     fdActorWaitForMove(leader);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdScriptEnd();
 }
 
@@ -1220,7 +1220,7 @@ static Bool scCrossboneIsleTryHop(ACTOR *actor, FIELD_POS *requested)
     {
         Sint32 direction = FACING_NEAREST_CARDINAL(actor->facing);
 
-        syVectorAddPolarOffset(toFIXED(32), direction, (FIXED *)&dest);
+        slVectorAddPolarOffset(toFIXED(32), direction, (FIXED *)&dest);
     }
     if (scFieldActorCheckMovementCollision(actor, &dest) == 0)
     {
@@ -1230,8 +1230,8 @@ static Bool scCrossboneIsleTryHop(ACTOR *actor, FIELD_POS *requested)
 #endif
         fdScriptStart();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         actor->speedLimit    = toFIXED(3);
         actor->acceleration  = toFIXED(2);
@@ -1322,7 +1322,7 @@ static inline void scCrossboneIsleMoveWestEastLogMetatiles(Sint32 actorId,
                                                            Sint32 column,
                                                            Sint32 row)
 {
-    sySynch(2);
+    slSynch(2);
     {
         Sint32 destinationRow  = FIELD_METATILE(fdActorGet(actorId)->z.fixed);
         Sint32 rectangleColumn = column - 1;
@@ -1339,7 +1339,7 @@ static inline void scCrossboneIsleMoveNorthSouthLogMetatiles(Sint32 actorId,
                                                              Sint32 column,
                                                              Sint32 row)
 {
-    sySynch(2);
+    slSynch(2);
     {
         Sint32 destinationColumn = FIELD_METATILE(fdActorGet(actorId)->x.fixed);
         Sint32 rectangleRow      = row - 1;
@@ -2049,7 +2049,7 @@ static void scCrossboneIsleRideLogKNorth(void)
     {
         return;
     }
-    sySynch(2);
+    slSynch(2);
     fdMapGridCopyMetatileAttributeRect(
         column - 1,
         row,
@@ -2140,7 +2140,7 @@ static void scCrossboneIsleRideLogKSouth(void)
         return;
     }
 
-    sySynch(2);
+    slSynch(2);
 
     fdMapGridCopyMetatileAttributeRect(
         column - 1,
@@ -2260,7 +2260,7 @@ static void scCrossboneIsleRideLogBNorth(void)
     {
         return;
     }
-    sySynch(2);
+    slSynch(2);
     fdMapGridCopyMetatileAttributeRect(
         column - 1,
         row,
@@ -2356,7 +2356,7 @@ static void scCrossboneIsleRideLogBSouth(void)
         scCrossboneIsleRideLog(ACTOR_LOG_B, 0, 16);
     }
 
-    sySynch(2);
+    slSynch(2);
 
     fdMapGridCopyMetatileAttributeRect(
         column - 1,
@@ -2471,7 +2471,7 @@ static void scCrossboneIsleRideLogLWest(void)
             scCrossboneIsleRideLog(ACTOR_LOG_L, -144, 0);
         }
     }
-    sySynch(2);
+    slSynch(2);
     fdMapGridCopyMetatileAttributeRect(
         column,
         row - 1,
@@ -2556,7 +2556,7 @@ static void scCrossboneIsleRideLogLEast(void)
     {
         scCrossboneIsleRideLog(ACTOR_LOG_L, 16, 0);
     }
-    sySynch(2);
+    slSynch(2);
     fdMapGridCopyMetatileAttributeRect(
         column,
         row - 1,
@@ -2636,7 +2636,7 @@ static void scCrossboneIsleRideLogGWest(void)
         return;
     }
 
-    sySynch(2);
+    slSynch(2);
 
     rectangleRow = row - 1;
     fdMapGridCopyMetatileAttributeRect(
@@ -2707,7 +2707,7 @@ static void scCrossboneIsleRideLogGEast(void)
         return;
     }
 
-    sySynch(2);
+    slSynch(2);
 
     rectangleRow = row - 1;
     fdMapGridCopyMetatileAttributeRect(
@@ -2785,7 +2785,7 @@ static void scCrossboneIsleRideLogIWest(void)
         return;
     }
 
-    sySynch(2);
+    slSynch(2);
 
     rectangleRow = row - 1;
     fdMapGridCopyMetatileAttributeRect(
@@ -2845,7 +2845,7 @@ static void scCrossboneIsleRideLogIEast(void)
         return;
     }
 
-    sySynch(2);
+    slSynch(2);
 
     fdMapGridCopyMetatileAttributeRect(
         column,

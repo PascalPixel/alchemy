@@ -51,7 +51,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // Whirlwind on a clump of weeds scatters it for good.
 void scApojiiIslandsCaveScatterWeeds(Sint32 unused, Sint32 weeds)
 {
-    syGameFlagSet(FLAG_APOJII_CAVE_FOLIAGE_BLOWN(weeds));
+    slGameFlagSet(FLAG_APOJII_CAVE_FOLIAGE_BLOWN(weeds));
 }
 
 const CUE *scGetCues(void)

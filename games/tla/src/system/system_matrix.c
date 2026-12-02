@@ -8,38 +8,38 @@ typedef Sint32 (*DOT_PRODUCT_ROUTINE)(
 
 #define MATRIX_DMA             (DMA_COPY_WORDS(MATRIX_WORDS)) // one matrix
 
-// syMatrixBuildLookAt's reciprocals divide toFIXED(1) << RECIPROCAL_SHIFT,
+// slMatrixBuildLookAt's reciprocals divide toFIXED(1) << RECIPROCAL_SHIFT,
 // 2^31, the most a Uint32 holds: the quotient shifted right by RECIPROCAL_SHIFT
 // is toFIXED(1) over a whole-number divisor, and doubled it is the 16.16
 // reciprocal of a 16.16 divisor.
 #define RECIPROCAL_SHIFT       15
 
-// syConvert3Dto2D's depth drops its low PROJECTION_DEPTH_SHIFT bits, and the
+// slConvert3Dto2D's depth drops its low PROJECTION_DEPTH_SHIFT bits, and the
 // focal length gains the rest of toFIXED(1)'s, so that the focal length over
 // the depth comes out in 16.16 within 32 bits.
 #define PROJECTION_DEPTH_SHIFT 11
 
 // The cosine: the sine a quarter turn on.
-#define COS(a)                 sySin((a) + DEGtoANG(90))
+#define COS(a)                 slSin((a) + DEGtoANG(90))
 
 // An empty function.
-void syRenderNoOperationHook(void)
+void slRenderNoOperationHook(void)
 {
 }
 
 // Allocates the one-level save area (heap slot HEAP_SLOT_MATRIX_STACK), clears
 // MatrixStackDepth and resets CurrentMatrix to the unit matrix.
-void syInitMatrix(void)
+void slInitMatrix(void)
 {
     MatrixStackTop =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_MATRIX_STACK, sizeof(CurrentMatrix));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_MATRIX_STACK, sizeof(CurrentMatrix));
     MatrixStackDepth = 0;
-    syUnitMatrixCurrentInline();
+    slUnitMatrixCurrentInline();
 }
 
-// Empties the matrix stack: the next syPushMatrix saves at the start of its
+// Empties the matrix stack: the next slPushMatrix saves at the start of its
 // save area again.
-void syMatrixRewindStack(void)
+void slMatrixRewindStack(void)
 {
     MatrixStackTop   = RamHeapSlots->matrixStack;
     MatrixStackDepth = 0;
@@ -47,48 +47,48 @@ void syMatrixRewindStack(void)
 
 // Saves CurrentMatrix into the save area (one level deep; a second save is
 // ignored).
-void syPushMatrix(void)
+void slPushMatrix(void)
 {
     if (MatrixStackDepth <= 0)
     {
-        syDMAXCopy(CurrentMatrix, MatrixStackTop, MATRIX_DMA, REG_DMA3);
+        slDMAXCopy(CurrentMatrix, MatrixStackTop, MATRIX_DMA, REG_DMA3);
         MatrixStackDepth++;
         MatrixStackTop += sizeof(CurrentMatrix);
     }
 }
 
 // Copies CurrentMatrix to `dest`.
-void syGetMatrix(MATRIX dest)
+void slGetMatrix(MATRIX dest)
 {
-    syDMAXCopy(CurrentMatrix, dest, MATRIX_DMA, REG_DMA3);
+    slDMAXCopy(CurrentMatrix, dest, MATRIX_DMA, REG_DMA3);
 }
 
 // Copies the matrix at `src` into CurrentMatrix.
-void syLoadMatrix(const MATRIX src)
+void slLoadMatrix(const MATRIX src)
 {
-    syDMAXCopy(src, CurrentMatrix, MATRIX_DMA, REG_DMA3);
+    slDMAXCopy(src, CurrentMatrix, MATRIX_DMA, REG_DMA3);
 }
 
-// Restores CurrentMatrix from the save area, if syPushMatrix saved it.
-void syPopMatrix(void)
+// Restores CurrentMatrix from the save area, if slPushMatrix saved it.
+void slPopMatrix(void)
 {
     if (MatrixStackDepth > 0)
     {
         --MatrixStackDepth;
         MatrixStackTop -= sizeof(CurrentMatrix);
-        syDMAXCopy(MatrixStackTop, CurrentMatrix, MATRIX_DMA, REG_DMA3);
+        slDMAXCopy(MatrixStackTop, CurrentMatrix, MATRIX_DMA, REG_DMA3);
     }
 }
 
 // Resets CurrentMatrix to the unit matrix. Reached through the stub call table.
-void syUnitMatrixCurrent(void)
+void slUnitMatrixCurrent(void)
 {
-    syUnitMatrixCurrentInline();
+    slUnitMatrixCurrentInline();
 }
 
 // Rotates CurrentMatrix by angles[0], angles[1] and angles[2] about the X, Y
 // and Z axes, in that order, with one combined matrix.
-void syMatrixRotate(Sint32 *angles)
+void slMatrixRotate(Sint32 *angles)
 {
     FIXED  sinX;
     FIXED  cosX;
@@ -98,118 +98,118 @@ void syMatrixRotate(Sint32 *angles)
     FIXED  cosZ;
     MATRIX matrix;
 
-    sinX = sySin(angles[0]);
+    sinX = slSin(angles[0]);
     cosX = COS(angles[0]);
-    sinY = sySin(angles[1]);
+    sinY = slSin(angles[1]);
     cosY = COS(angles[1]);
-    sinZ = sySin(angles[2]);
+    sinZ = slSin(angles[2]);
     cosZ = COS(angles[2]);
-    SET_VECTOR(matrix, syMulFX(cosY, cosZ), syMulFX(cosY, sinZ), -sinY);
-    matrix[M10] = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
-    matrix[M11] = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
-    matrix[M12] = syMulFX(sinX, cosY);
-    matrix[M20] = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
-    matrix[M21] = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
-    matrix[M22] = syMulFX(cosX, cosY);
+    SET_VECTOR(matrix, slMulFX(cosY, cosZ), slMulFX(cosY, sinZ), -sinY);
+    matrix[M10] = slMulFX(slMulFX(sinX, sinY), cosZ) - slMulFX(cosX, sinZ);
+    matrix[M11] = slMulFX(slMulFX(sinX, sinY), sinZ) + slMulFX(cosX, cosZ);
+    matrix[M12] = slMulFX(sinX, cosY);
+    matrix[M20] = slMulFX(slMulFX(cosX, sinY), cosZ) + slMulFX(sinX, sinZ);
+    matrix[M21] = slMulFX(slMulFX(cosX, sinY), sinZ) - slMulFX(sinX, cosZ);
+    matrix[M22] = slMulFX(cosX, cosY);
     matrix[MATRIX_TRANSLATION_X] = 0;
     matrix[MATRIX_TRANSLATION_Y] = 0;
     matrix[MATRIX_TRANSLATION_Z] = 0;
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Rotates CurrentMatrix about the X axis by `angle`.
-void syRotX(ANGLE angle)
+void slRotX(ANGLE angle)
 {
     MATRIX matrix;
     FIXED  sine;
     FIXED  cosine;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     cosine      = COS(angle);
     matrix[M11] = cosine;
     matrix[M22] = cosine;
-    sine        = sySin(angle);
+    sine        = slSin(angle);
     matrix[M12] = sine;
     matrix[M21] = -sine;
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Rotates CurrentMatrix about the Y axis by `angle`.
-void syRotY(ANGLE angle)
+void slRotY(ANGLE angle)
 {
     MATRIX matrix;
     FIXED  sine;
     FIXED  cosine;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     cosine      = COS(angle);
     matrix[M00] = cosine;
     matrix[M22] = cosine;
-    sine        = sySin(angle);
+    sine        = slSin(angle);
     matrix[M02] = -sine;
     matrix[M20] = sine;
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Makes CurrentMatrix a rotation about the Y axis by `angle`.
-void syMatrixSetRotateY(ANGLE angle)
+void slMatrixSetRotateY(ANGLE angle)
 {
     FIXED *matrix = CurrentMatrix;
     FIXED  sine;
     FIXED  cosine;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     cosine      = COS(angle);
     matrix[M00] = cosine;
     matrix[M22] = cosine;
-    sine        = sySin(angle);
+    sine        = slSin(angle);
     matrix[M02] = -sine;
     matrix[M20] = sine;
 }
 
 // Rotates CurrentMatrix about the Z axis by `angle`.
-void syRotZ(ANGLE angle)
+void slRotZ(ANGLE angle)
 {
     MATRIX matrix;
     FIXED  sine;
     FIXED  cosine;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     cosine      = COS(angle);
     matrix[M00] = cosine;
     matrix[M11] = cosine;
-    sine        = sySin(angle);
+    sine        = slSin(angle);
     matrix[M01] = sine;
     matrix[M10] = -sine;
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Translates CurrentMatrix by `pos` (x, y, z in 16.16).
-void syMatrixTranslateVector(const POINT pos)
+void slMatrixTranslateVector(const POINT pos)
 {
     MATRIX matrix;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     matrix[MATRIX_TRANSLATION_X] = pos[0];
     matrix[MATRIX_TRANSLATION_Y] = pos[1];
     matrix[MATRIX_TRANSLATION_Z] = pos[2];
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Translates CurrentMatrix by `x`, `y` and `z` in 16.16.
-void syTranslate(FIXED x, FIXED y, FIXED z)
+void slTranslate(FIXED x, FIXED y, FIXED z)
 {
     MATRIX matrix;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     matrix[MATRIX_TRANSLATION_X] = x;
     matrix[MATRIX_TRANSLATION_Y] = y;
     matrix[MATRIX_TRANSLATION_Z] = z;
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Sets CurrentMatrix's translation to `pos`.
-void syMatrixSetTranslation(const POINT pos)
+void slMatrixSetTranslation(const POINT pos)
 {
     CurrentMatrix[MATRIX_TRANSLATION_X] = pos[0];
     CurrentMatrix[MATRIX_TRANSLATION_Y] = pos[1];
@@ -217,44 +217,44 @@ void syMatrixSetTranslation(const POINT pos)
 }
 
 // Scales CurrentMatrix by `scale` (x, y, z factors in 16.16).
-void syMatrixScaleVector(const VECTOR scale)
+void slMatrixScaleVector(const VECTOR scale)
 {
     MATRIX matrix;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     matrix[M00] = scale[0];
     matrix[M11] = scale[1];
     matrix[M22] = scale[2];
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Scales CurrentMatrix by `x`, `y` and `z` in 16.16.
-void syScale(FIXED x, FIXED y, FIXED z)
+void slScale(FIXED x, FIXED y, FIXED z)
 {
     MATRIX matrix;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     matrix[M00] = x;
     matrix[M11] = y;
     matrix[M22] = z;
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Scales CurrentMatrix by `scale` on all three axes.
-void syMatrixScaleUniform(FIXED scale)
+void slMatrixScaleUniform(FIXED scale)
 {
     MATRIX matrix;
 
-    syMatrixStoreUnit(matrix);
+    slMatrixStoreUnit(matrix);
     matrix[M00] = scale;
     matrix[M11] = scale;
     matrix[M22] = scale;
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Rotates CurrentMatrix by `angles` and translates it by `pos` in one matrix.
 // Reached through the stub table.
-void syMatrixRotateTranslate(Sint32 *angles, POINT pos)
+void slMatrixRotateTranslate(Sint32 *angles, POINT pos)
 {
     FIXED  sinX;
     FIXED  cosX;
@@ -264,28 +264,28 @@ void syMatrixRotateTranslate(Sint32 *angles, POINT pos)
     FIXED  cosZ;
     MATRIX matrix;
 
-    sinX = sySin(angles[0]);
+    sinX = slSin(angles[0]);
     cosX = COS(angles[0]);
-    sinY = sySin(angles[1]);
+    sinY = slSin(angles[1]);
     cosY = COS(angles[1]);
-    sinZ = sySin(angles[2]);
+    sinZ = slSin(angles[2]);
     cosZ = COS(angles[2]);
-    SET_VECTOR(matrix, syMulFX(cosY, cosZ), syMulFX(cosY, sinZ), -sinY);
-    matrix[M10] = syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ);
-    matrix[M11] = syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ);
-    matrix[M12] = syMulFX(sinX, cosY);
-    matrix[M20] = syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ);
-    matrix[M21] = syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ);
-    matrix[M22] = syMulFX(cosX, cosY);
+    SET_VECTOR(matrix, slMulFX(cosY, cosZ), slMulFX(cosY, sinZ), -sinY);
+    matrix[M10] = slMulFX(slMulFX(sinX, sinY), cosZ) - slMulFX(cosX, sinZ);
+    matrix[M11] = slMulFX(slMulFX(sinX, sinY), sinZ) + slMulFX(cosX, cosZ);
+    matrix[M12] = slMulFX(sinX, cosY);
+    matrix[M20] = slMulFX(slMulFX(cosX, sinY), cosZ) + slMulFX(sinX, sinZ);
+    matrix[M21] = slMulFX(slMulFX(cosX, sinY), sinZ) - slMulFX(sinX, cosZ);
+    matrix[M22] = slMulFX(cosX, cosY);
     matrix[MATRIX_TRANSLATION_X] = pos[0];
     matrix[MATRIX_TRANSLATION_Y] = pos[1];
     matrix[MATRIX_TRANSLATION_Z] = pos[2];
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
 // Rotates by `angles`, scales each rotation row by `scale` and translates by
 // `pos`, in one matrix.
-void syMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
+void slMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
 {
     FIXED  sinX, cosX, sinY;
     FIXED  cosY;
@@ -294,41 +294,41 @@ void syMatrixRotateTranslateScale(Sint32 *angles, POINT pos, VECTOR scale)
     FIXED  axisScale;
     MATRIX matrix;
 
-    sinX      = sySin(angles[0]);
+    sinX      = slSin(angles[0]);
     cosX      = COS(angles[0]);
-    sinY      = sySin(angles[1]);
+    sinY      = slSin(angles[1]);
     cosY      = COS(angles[1]);
-    sinZ      = sySin(angles[2]);
+    sinZ      = slSin(angles[2]);
     cosZ      = COS(angles[2]);
     axisScale = scale[0];
     SET_VECTOR(matrix,
-               syMulFX(axisScale, syMulFX(cosY, cosZ)),
-               syMulFX(axisScale, syMulFX(cosY, sinZ)),
-               syMulFX(axisScale, -sinY));
+               slMulFX(axisScale, slMulFX(cosY, cosZ)),
+               slMulFX(axisScale, slMulFX(cosY, sinZ)),
+               slMulFX(axisScale, -sinY));
     axisScale   = scale[1];
-    matrix[M10] = syMulFX(
-        axisScale, syMulFX(syMulFX(sinX, sinY), cosZ) - syMulFX(cosX, sinZ));
-    matrix[M11] = syMulFX(
-        axisScale, syMulFX(syMulFX(sinX, sinY), sinZ) + syMulFX(cosX, cosZ));
-    matrix[M12] = syMulFX(axisScale, syMulFX(sinX, cosY));
+    matrix[M10] = slMulFX(
+        axisScale, slMulFX(slMulFX(sinX, sinY), cosZ) - slMulFX(cosX, sinZ));
+    matrix[M11] = slMulFX(
+        axisScale, slMulFX(slMulFX(sinX, sinY), sinZ) + slMulFX(cosX, cosZ));
+    matrix[M12] = slMulFX(axisScale, slMulFX(sinX, cosY));
     axisScale   = scale[2];
-    matrix[M20] = syMulFX(
-        axisScale, syMulFX(syMulFX(cosX, sinY), cosZ) + syMulFX(sinX, sinZ));
-    matrix[M21] = syMulFX(
-        axisScale, syMulFX(syMulFX(cosX, sinY), sinZ) - syMulFX(sinX, cosZ));
-    matrix[M22]                  = syMulFX(axisScale, syMulFX(cosX, cosY));
+    matrix[M20] = slMulFX(
+        axisScale, slMulFX(slMulFX(cosX, sinY), cosZ) + slMulFX(sinX, sinZ));
+    matrix[M21] = slMulFX(
+        axisScale, slMulFX(slMulFX(cosX, sinY), sinZ) - slMulFX(sinX, cosZ));
+    matrix[M22]                  = slMulFX(axisScale, slMulFX(cosX, cosY));
     matrix[MATRIX_TRANSLATION_X] = pos[0];
     matrix[MATRIX_TRANSLATION_Y] = pos[1];
     matrix[MATRIX_TRANSLATION_Z] = pos[2];
-    syMultiMatrix(matrix);
+    slMultiMatrix(matrix);
 }
 
-// sySquartFX written in place, as syMatrixBuildLookAt takes it.
-#define sySquartFX(v) (sySquartIWRAM(v) << 8)
+// slSquartFX written in place, as slMatrixBuildLookAt takes it.
+#define slSquartFX(v) (slSquartIWRAM(v) << 8)
 
 // Builds in `out` the camera matrix of an eye at `eye` looking at `target`. The
 // camera's sideways axis is kept level (no Y component).
-void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
+void slMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
 {
     ASM_REGISTER(DOT_PRODUCT_ROUTINE dot, "sl");
     Uint32 code[8];
@@ -350,17 +350,17 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
     // registers Thumb code has little other use for; the call through a
     // register takes any of them. The dot-product function is copied to the
     // stack and called there.
-    mul    = syMulFX;
+    mul    = slMulFX;
     dot    = (DOT_PRODUCT_ROUTINE)code;
-    divide = syIntegerDivideUnsignedEntry;
-    syDMAXCopy(RelocatedInnerProduct, code, DMA_COPY_WORDS(8), REG_DMA3);
+    divide = slIntegerDivideUnsignedEntry;
+    slDMAXCopy(RelocatedInnerProduct, code, DMA_COPY_WORDS(8), REG_DMA3);
 
     // The view axis d, pointing from the target back to the eye, normalized:
     // its length in whole pixels, and toFIXED(1) over it, negated.
     dx     = target[0] - eye[0];
     dy     = target[1] - eye[1];
     dz     = target[2] - eye[2];
-    length = sySquartIWRAM(
+    length = slSquartIWRAM(
         dot(dx >> 8, dx >> 8, dy >> 8, dy >> 8, dz >> 8, dz >> 8));
     scale = divide(dividend, length) >> RECIPROCAL_SHIFT;
     scale = -scale;
@@ -376,7 +376,7 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
         scale        = toFIXED(1);
         if (levelSquared <= 0)
             break;
-        scale = divide(dividend, sySquartFX(levelSquared)) << 1;
+        scale = divide(dividend, slSquartFX(levelSquared)) << 1;
     } while (0);
     ux     = mul(dz, scale);
     uz     = mul(uz, scale);
@@ -385,7 +385,7 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
     vx     = mul(dy, uz);
     vy     = mul(dz, ux) - mul(dx, uz);
     vz     = -mul(dy, ux);
-    scale  = divide(dividend, sySquartFX(dot(vx, vx, vy, vy, vz, vz))) << 1;
+    scale  = divide(dividend, slSquartFX(dot(vx, vx, vy, vy, vz, vz))) << 1;
     vx     = mul(vx, scale);
     vy     = mul(vy, scale);
     vz     = mul(vz, scale);
@@ -409,39 +409,39 @@ void syMatrixBuildLookAt(POINT eye, POINT target, MATRIX out)
 }
 
 // Makes the camera at `eye` looking at `target` the whole of CurrentMatrix.
-void syLookAtLoad(POINT eye, POINT target)
+void slLookAtLoad(POINT eye, POINT target)
 {
-    syMatrixBuildLookAt(eye, target, CurrentMatrix);
+    slMatrixBuildLookAt(eye, target, CurrentMatrix);
 }
 
 // Multiplies the camera at `eye` looking at `target` into CurrentMatrix.
-void syLookAt(POINT eye, POINT target)
+void slLookAt(POINT eye, POINT target)
 {
     MATRIX state;
 
-    syMatrixBuildLookAt(eye, target, state);
-    syMultiMatrix(state);
+    slMatrixBuildLookAt(eye, target, state);
+    slMultiMatrix(state);
 }
 
 // Sets the projection from a vertical field of view (1/65536 turns): the focal
 // length, in 16.16 pixels, is half the screen's height over the tangent of half
 // the angle.
-void syPerspective(Sint32 fieldOfView, FIXED nearDepth, FIXED farDepth)
+void slPerspective(Sint32 fieldOfView, FIXED nearDepth, FIXED farDepth)
 {
     Sint32 halfAngle;
     FIXED  sine;
     FIXED  focal;
 
     halfAngle            = fieldOfView / 2;
-    sine                 = sySin(halfAngle);
-    focal                = syDivFX(sine, COS(halfAngle) * (DISPLAY_HEIGHT / 2));
+    sine                 = slSin(halfAngle);
+    focal                = slDivFX(sine, COS(halfAngle) * (DISPLAY_HEIGHT / 2));
     ProjectionWork.near  = nearDepth;
     ProjectionWork.focal = focal;
     ProjectionWork.far   = farDepth;
 }
 
 // Sets the projection's focal length and depth range directly.
-void sySetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth)
+void slSetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth)
 {
     PROJECTION *projection = &ProjectionWork;
 
@@ -453,7 +453,7 @@ void sySetScreenDist(Uint32 focal, Uint32 nearDepth, Uint32 farDepth)
 // Transforms `point` by CurrentMatrix and projects it onto the screen into
 // `screen`, returning the scale at its depth; a point outside the near and far
 // depths keeps its view coordinates and returns 0.
-Sint32 syConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
+Sint32 slConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
 {
     PROJECTED_POINT view;
     PROJECTION     *projection;
@@ -462,7 +462,7 @@ Sint32 syConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
     Sint32          x;
     Sint32          y;
 
-    syCalcPoint(point, &view.x);
+    slCalcPoint(point, &view.x);
     depth      = -view.z;
     projection = &ProjectionWork;
     if (depth >= projection->near && depth <= projection->far)
@@ -472,7 +472,7 @@ Sint32 syConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
         {
             Uint32 shifted = (Uint32)depth >> PROJECTION_DEPTH_SHIFT;
 
-            scale          = syIntegerDivideUnsigned(
+            scale          = slIntegerDivideUnsigned(
                 projection->focal * (toFIXED(1) >> PROJECTION_DEPTH_SHIFT),
                 shifted);
         }
@@ -480,8 +480,8 @@ Sint32 syConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
         {
             scale = toFIXED(33) / 25; // 1.32
         }
-        x         = projection->centerX + syMulFX(view.x, scale) / toFIXED(1);
-        y         = projection->centerY - syMulFX(view.y, scale) / toFIXED(1);
+        x         = projection->centerX + slMulFX(view.x, scale) / toFIXED(1);
+        y         = projection->centerY - slMulFX(view.y, scale) / toFIXED(1);
         screen->x = x;
         screen->y = y;
         return scale;
@@ -494,4 +494,4 @@ Sint32 syConvert3Dto2D(const POINT point, PROJECTED_POINT *screen)
 #undef RECIPROCAL_SHIFT
 #undef PROJECTION_DEPTH_SHIFT
 #undef COS
-#undef sySquartFX
+#undef slSquartFX

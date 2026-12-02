@@ -24,7 +24,7 @@ enum
     PICTURE_CACHE_PICTURES_MAX   = 256,             // Picture offsets at the
                                                     // head of a decoded set, at
                                                     // most.
-    // The colours of palettes 0 to 13, which syPaletteLoadBasicSpriteColors
+    // The colours of palettes 0 to 13, which slPaletteLoadBasicSpriteColors
     // loads; a variant remaps only these.
     BASIC_SPRITE_COLORS          = 14 * 16
 };
@@ -74,7 +74,7 @@ Sint32 fdSpritePictureCacheLoad(Uint32  slot,
         if (entryNumber == number)
             break;
     }
-    size   = syDecompressTaggedLZ(syResourceGetTableEntry(resource), buf);
+    size   = slDecompressTaggedLZ(slResourceGetTableEntry(resource), buf);
 
     offset = buf;
     for (count = 0; count < PICTURE_CACHE_PICTURES_MAX; count++)
@@ -446,25 +446,25 @@ void fdActorSystemConfigure(Sint32 mode)
 
     if (mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        sprites = syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES,
+        sprites = slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES,
                                           ANIM_OBJECT_COUNT * sizeof(SPR));
         spriteAnimations =
-            syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS,
+            slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS,
                                     ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
     }
     else
     {
-        sprites = syHeapSlotAllocate(HEAP_SLOT_SPRITES,
+        sprites = slHeapSlotAllocate(HEAP_SLOT_SPRITES,
                                      ANIM_OBJECT_COUNT * sizeof(SPR));
         spriteAnimations =
-            syHeapSlotAllocate(HEAP_SLOT_SPRITE_ANIMATIONS,
+            slHeapSlotAllocate(HEAP_SLOT_SPRITE_ANIMATIONS,
                                ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
     }
-    syPaletteLoadBasicSpriteColors();
+    slPaletteLoadBasicSpriteColors();
     DMA_FILL32_CELL(zero, 0, sprites, ANIM_OBJECT_COUNT * sizeof(SPR));
     DMA_FILL32_CELL(
         zero, 0, spriteAnimations, ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW,
+    slVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW,
                     ANIM_SHADOW_TILE_BYTES,
                     ActorShadowTiles);
     RAM_CODE_LOAD_SLOT(HEAP_SLOT_PICTURE_UPLOADER,
@@ -475,7 +475,7 @@ void fdActorSystemConfigure(Sint32 mode)
 // Frees the actors' shadow tiles (VRAM_CACHE_ENTRY_ACTOR_SHADOW).
 void fdActorShadowFreeTiles(void)
 {
-    syVRAMCacheFreeEntry(VRAM_CACHE_ENTRY_ACTOR_SHADOW);
+    slVRAMCacheFreeEntry(VRAM_CACHE_ENTRY_ACTOR_SHADOW);
 }
 
 // Loads the actors' shadow tiles into VRAM_CACHE_ENTRY_ACTOR_SHADOW.
@@ -484,7 +484,7 @@ void fdActorShadowLoadTiles(void)
     const Uint8 *data = ActorShadowTiles;
     Sint32       size = ANIM_SHADOW_TILE_BYTES;
 
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW, size, data);
+    slVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW, size, data);
 }
 
 // Takes a free sprite animation and starts it on animation id's first
@@ -568,7 +568,7 @@ struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id)
 
     freeSprite = NULL;
     metadata   = fdResourceGetMetadataRecordStub(id);
-    slot       = syVRAMCacheFindFreeEntry();
+    slot       = slVRAMCacheFindFreeEntry();
     sprite     = RamHeapSlots->sprites;
     if (metadata->width == 0)
         return NULL;
@@ -588,7 +588,7 @@ struct RESOURCE_OBJECT *fdSpriteCreate(Sint32 id)
     // Claim the cache entry with no VRAM yet (size 0): the first
     // fdSpriteComposePicture that draws the sprite gives it width * height
     // bytes.
-    tile = syVRAMCacheLoad(slot, 0, 0);
+    tile = slVRAMCacheLoad(slot, 0, 0);
     if (tile == 0)
         return NULL;
     freeSprite->rotation = 0;
@@ -643,7 +643,7 @@ void fdSpriteDestroy(SPR *sprite)
     if (sprite)
     {
         if (!sprite->retainCacheEntry)
-            syVRAMCacheFreeEntry(sprite->slot);
+            slVRAMCacheFreeEntry(sprite->slot);
         entry = sprite->entries;
         for (n = 0; n < SPRITE_ANIMATION_COUNT; n++)
         {

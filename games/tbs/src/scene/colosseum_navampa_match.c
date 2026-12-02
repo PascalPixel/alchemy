@@ -434,14 +434,14 @@ static void scColosseumNavampaMatchResetWallWedge(void)
     ColosseumNavampaMatchWallWedgeTimer = 0;
     event                              = scColosseumNavampaMatchUpdateWallWedge;
     ColosseumNavampaMatchWallWedgeStep = 0;
-    syCloseEvent(event);
+    slCloseEvent(event);
     event();
 }
 
 // Resumes cycling the Wall Wedge's pistons.
 static void scColosseumNavampaMatchStartWallWedge(void)
 {
-    sySetTickEvent(scColosseumNavampaMatchUpdateWallWedge, EVENT_PASS_TICK);
+    slSetTickEvent(scColosseumNavampaMatchUpdateWallWedge, EVENT_PASS_TICK);
 }
 
 // Waits, at most two seconds, for the step of the Wall Wedge's cycle that its
@@ -450,13 +450,13 @@ static void scColosseumNavampaMatchWaitForWallWedgeOpening(void)
 {
     Sint32 ticks;
 
-    sySynch(10);
+    slSynch(10);
 
     ticks = 0;
     while (ColosseumNavampaMatchWallWedgeStep != 3
            || ColosseumNavampaMatchWallWedgeTimer != 1)
     {
-        sySynch(1);
+        slSynch(1);
         ticks++;
         if (ticks > 119)
         {
@@ -558,7 +558,7 @@ static void scColosseumNavampaMatchStepOnScales(void)
         fdActorWaitForMoveById(actorId);
         fdMapGridCopyMetatileAttributes(
             SCALES_LEDGE_SUNK_COLUMN, SCALES_LEDGE_SUNK_ROW, 1, 1, 9, 12);
-        sySynch(2);
+        slSynch(2);
         fdActorSetSpriteFlags(rider, SPRITE_FLAG_SHADOW);
         rider->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         rider->groundHeight = rider->y.fixed;
@@ -584,7 +584,7 @@ static void scColosseumNavampaMatchStepOffScales(void)
     fdActorWaitForMoveById(ACTOR_SCALES_WEST_LEDGE);
     fdMapGridCopyMetatileAttributes(
         SCALES_LEDGE_LEVEL_COLUMN, SCALES_LEDGE_LEVEL_ROW, 1, 1, 9, 12);
-    sySynch(2);
+    slSynch(2);
     gmFlagClear(FLAG_ON_SCALES);
 }
 
@@ -809,7 +809,7 @@ static void scColosseumNavampaMatchRollLongLog(void)
                (rider->x.fixed & FIELD_METATILE_MASK) + toFIXED(8),
                rider->y.fixed,
                (rider->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
-    syVectorAddPolarOffset(toFIXED(16), angle, ahead);
+    slVectorAddPolarOffset(toFIXED(16), angle, ahead);
     x = log->x.fixed;
     z = log->z.fixed;
     // Only a nearby rider rolls the log; other interactions push the actor
@@ -880,10 +880,10 @@ static void scColosseumNavampaMatchRollLongLog(void)
     fdScriptWait(6);
     fdActorSetAnimation(actorId, ANIM_WALK);
     // The camera follows the log.
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     fdActorStartCamera(state->camera, (Sint32)log);
     fdActorSetSpeedFX(actorId, toFIXED(1) / 2, acceleration);
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(rider, ANIM_WALK);
     scFieldActorSetMoveTargetFX(
         rider, toFIXED(steps * step) + rider->x.fixed, 0, rider->z.fixed);
@@ -905,14 +905,14 @@ static void scColosseumNavampaMatchRollLongLog(void)
         column             = 84;
         fdMapGridCopyMetatileAttributes(86, 10, 1, 2, column, 10);
         fdMapGridCopyMetatileAttributes(86, 9, 1, 1, column, 12);
-        sySoundPlay(SE_STOP_ACTION_SE);
-        sySoundPlay(SE_LOG_FALL);
+        slSoundPlay(SE_STOP_ACTION_SE);
+        slSoundPlay(SE_LOG_FALL);
     }
     else
     {
         fdActorSelectAnimation(log, LOG_ANIMATION_AT_REST);
-        sySoundPlay(SE_STOP_ACTION_SE);
-        sySoundPlay(SE_HEAVY_STOP);
+        slSoundPlay(SE_STOP_ACTION_SE);
+        slSoundPlay(SE_HEAVY_STOP);
         // Its new column, on the ground and on layer 2, is the wall of (85,
         // 9..12).
         column = FIELD_METATILE(x);
@@ -933,8 +933,8 @@ static Sint32 scColosseumNavampaMatchStopSidewalk(ACTOR *log)
 {
     fdTilesetAnimationPause(SIDEWALK_RUNNING_ANIMATION);
     fdTilesetAnimationResume(SIDEWALK_STOPPED_ANIMATION);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_FLOOR_SWITCH);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_FLOOR_SWITCH);
     return 0;
 }
 
@@ -961,12 +961,12 @@ static void scColosseumNavampaMatchHaltWall(void)
 {
     fdPsynergyHaltActor(ACTOR_WALL_OPERATOR);
     gmFlagSet(FLAG_WALL_WEDGE_HALTED);
-    sySynch(10);
+    slSynch(10);
     while (ColosseumNavampaMatchWallWedgeStep != 1
            && ColosseumNavampaMatchWallWedgeStep != 3)
-        sySynch(1);
-    sySynch(1);
-    syCloseEvent(scColosseumNavampaMatchUpdateWallWedge);
+        slSynch(1);
+    slSynch(1);
+    slCloseEvent(scColosseumNavampaMatchUpdateWallWedge);
 }
 
 // A piston of the Wall Wedge, the third stage, punching halfway out while Isaac
@@ -1128,7 +1128,7 @@ Sint32 scInit(void)
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     gmFlagSet(FLAG_RETREAT_BLOCKED);
-    sySetTickEvent(scColosseumNavampaMatchUpdateEastEndCollision,
+    slSetTickEvent(scColosseumNavampaMatchUpdateEastEndCollision,
                    EVENT_PASS_TICK);
     fdMapGridCopyMetatileAttributes(
         74, 60, 8, 6, LOG_LANE_STORE_COLUMN, LOG_LANE_STORE_ROW);
@@ -1267,7 +1267,7 @@ Sint32 scInit(void)
             actor->motionFlags   = 0;
             actor->y.fixed       = toFIXED(32);
         }
-        sySetTickEvent(scColosseumNavampaMatchUpdateWallWedge, EVENT_PASS_TICK);
+        slSetTickEvent(scColosseumNavampaMatchUpdateWallWedge, EVENT_PASS_TICK);
     }
 
     if (gmFlagGet(FLAG_PLANT_GROWN) != 0)
@@ -1348,7 +1348,7 @@ Sint32 scInit(void)
             fdActorReleaseById(ACTOR_LOG_ROLLING_ATTENDANT);
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
             {
-                sySoundPlay(SOUND_FADE_OUT_BGM);
+                slSoundPlay(SOUND_FADE_OUT_BGM);
                 scColossoControlCharacterAlone(ISAAC);
                 scColossoPlaceFriendsAtCheeringSpots();
                 fdActorWatchAndSetScript(ACTOR_GARET, ACTOR_PARTY_LEADER);
@@ -1361,7 +1361,7 @@ Sint32 scInit(void)
             break;
 
         case COLOSSEUM_NAVAMPA_MATCH_FROM_COLOSSEUM_SOUTH:
-            sySetTickEvent(scColossoRaiseTakePlaceOnPsynergy, EVENT_PASS_TICK);
+            slSetTickEvent(scColossoRaiseTakePlaceOnPsynergy, EVENT_PASS_TICK);
             fdActorReleaseById(ACTOR_PRIZE_A);
             fdActorReleaseById(ACTOR_PRIZE_B);
             if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
@@ -1384,7 +1384,7 @@ Sint32 scInit(void)
 
         case COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_WON:
             scColosseumNavampaMatchPlayPostBattleReunion(1);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 COLOSSEUM_NAVAMPA_MATCH_TO_BABI_PALACE);
             gmFlagSet(FLAG_COLOSSO_OVER);
             gmFlagSet(FLAG_WON_COLOSSO);
@@ -1392,7 +1392,7 @@ Sint32 scInit(void)
 
         case COLOSSEUM_NAVAMPA_MATCH_AFTER_MATCH_LOST:
             scColosseumNavampaMatchPlayPostBattleReunion(-1);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 COLOSSEUM_NAVAMPA_MATCH_TO_BABI_PALACE_LOST);
             gmFlagSet(FLAG_COLOSSO_OVER);
             break;
@@ -1477,7 +1477,7 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdActorReleaseById(ACTOR_PRIZE_A);
     fdActorReleaseById(ACTOR_PRIZE_B);
     gmPartyRestoreHpPp(1);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptStart();
     fdActorSetPos(ACTOR_OPPONENT, 1544, 192);
     if (battleResult < 0)
@@ -1504,7 +1504,7 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdActorGet(ACTOR_GARET)->facing = FACING_EAST;
     fdActorGet(ACTOR_IVAN)->facing  = FACING_EAST;
     fdActorGet(ACTOR_MIA)->facing   = FACING_EAST;
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_GRAYSCALE, PALETTES_BG);
@@ -1585,26 +1585,26 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     sleepZTask                     = scColosseumNavampaMatchSpawnSleepZ;
     // A Z rises from Isaac on the event's first tick (tick 10 of the cycle).
     ColosseumNavampaMatchSleepTick = 9;
-    sySetTickEvent(sleepZTask, EVENT_PASS_TICK);
+    slSetTickEvent(sleepZTask, EVENT_PASS_TICK);
     fdScriptWait(5);
-    syCloseEvent(sleepZTask);
+    slCloseEvent(sleepZTask);
     fdScriptWait(55);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
-    sySetTickEvent(sleepZTask, EVENT_PASS_TICK);
+    slSetTickEvent(sleepZTask, EVENT_PASS_TICK);
     fdScriptWait(20);
-    syCloseEvent(sleepZTask);
+    slCloseEvent(sleepZTask);
     fdScriptWait(40);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     ColosseumNavampaMatchSleepTick = 9;
-    sySetTickEvent(sleepZTask, EVENT_PASS_TICK);
+    slSetTickEvent(sleepZTask, EVENT_PASS_TICK);
     fdScriptWait(35);
-    syCloseEvent(sleepZTask);
+    slCloseEvent(sleepZTask);
     fdScriptWait(25);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     ColosseumNavampaMatchSleepTick = 9;
-    sySetTickEvent(sleepZTask, EVENT_PASS_TICK);
+    slSetTickEvent(sleepZTask, EVENT_PASS_TICK);
     fdScriptWait(35);
-    syCloseEvent(sleepZTask);
+    slCloseEvent(sleepZTask);
     fdScriptWait(25);
     fdActorShowEmote(ACTOR_IVAN, EMOTE_IN_FRONT | EMOTE_WINCE, 60);
     fdActorWatchAndSetScript(ACTOR_MIA, ACTOR_IVAN);
@@ -1613,9 +1613,9 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdActorWatchAndSetScript(ACTOR_MIA, ACTOR_PARTY_LEADER);
     fdActorWatchAndSetScript(ACTOR_IVAN, ACTOR_PARTY_LEADER);
     ColosseumNavampaMatchSleepTick = 9;
-    sySetTickEvent(sleepZTask, EVENT_PASS_TICK);
+    slSetTickEvent(sleepZTask, EVENT_PASS_TICK);
     fdScriptWait(35);
-    syCloseEvent(sleepZTask);
+    slCloseEvent(sleepZTask);
     fdScriptWait(25);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_SMILE, 60);
     fdActorStartRepeatedMotion(ACTOR_GARET, 3);
@@ -1624,7 +1624,7 @@ static void scColosseumNavampaMatchPlayPostBattleReunion(Sint32 battleResult)
     fdActorWatchAndSetScript(ACTOR_MIA, ACTOR_IVAN);
     fdActorWatchAndSetScript(ACTOR_GARET, ACTOR_IVAN);
     ColosseumNavampaMatchSleepTick = 9;
-    sySetTickEvent(sleepZTask, EVENT_PASS_TICK);
+    slSetTickEvent(sleepZTask, EVENT_PASS_TICK);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_NOD);
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
@@ -1729,7 +1729,7 @@ static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 attendant)
         // "There are two ledges that actually form a scale."
         fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
-        sySynch(2);
+        slSynch(2);
         westLedge              = fdActorGet(ACTOR_SCALES_WEST_LEDGE);
         westLedge->motionFlags = 0;
         scColosseumNavampaMatchMoveOnScales(westLedge, 4);
@@ -1757,7 +1757,7 @@ static void scColosseumNavampaMatchTalkToScalesAttendant(Sint32 attendant)
         // "Use the scales to cross the gaps and race to the next stage."
         fdScriptShowMessage(attendant, 0);
         scColossoHidePointer();
-        sySynch(2);
+        slSynch(2);
         fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
         scColossoRepeatStageNumber(attendant, STAGE_SCALES_OF_JUSTICE);
     }
@@ -1880,7 +1880,7 @@ static void scColosseumNavampaMatchTalkToWallWedgeAttendant(Sint32 attendant)
                  promptResult < 4 * TICKS_PER_SECOND
                  && state->raisedCue != PISTON_ANIMATION_PUSH_OUT;
                  promptResult++)
-                sySynch(1);
+                slSynch(1);
             scColosseumNavampaMatchShovedOffWalkway();
             fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
             fdActorShowEmote(
@@ -2067,7 +2067,7 @@ scColosseumNavampaMatchTalkToMovingSidewalkAttendant(Sint32 attendant)
                 {
                     actor->x.fixed -= toFIXED(6) / 5;
                 }
-                sySynch(1);
+                slSynch(1);
             }
             fdActorShowEmote(
                 ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);

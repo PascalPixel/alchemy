@@ -8,7 +8,7 @@ static void scMercuryLighthouseWalkIntoWaterfall(Sint32 exit)
 {
     ACTOR *leader = fdActorGetById(ACTOR_PARTY_LEADER);
     fdScriptStart();
-    sySoundPlay(SE_SPARKLING_PASSAGE);
+    slSoundPlay(SE_SPARKLING_PASSAGE);
     leader->update     = (void (*)(ACTOR *))scMercuryLighthouseTrailSparks;
     leader->speedLimit = toFIXED(1) / 5;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
@@ -20,7 +20,7 @@ static void scMercuryLighthouseWalkIntoWaterfall(Sint32 exit)
     fdScriptWait(30);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
     fdScriptEnd();
 }
 
@@ -33,7 +33,7 @@ static void scMercuryLighthouseWalkIntoWaterfall(Sint32 exit)
 static void UNUSED scMercuryLighthouseDropLeaderToColumn(Sint32 column)
 {
     fdScriptStart();
-    sySoundPlay(SE_SPARKLING_PASSAGE);
+    slSoundPlay(SE_SPARKLING_PASSAGE);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.4);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     fdActorSetDestinationOffsetById(ACTOR_PARTY_LEADER, 0, -8);

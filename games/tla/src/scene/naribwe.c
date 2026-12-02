@@ -375,7 +375,7 @@ void scNaribweEnterDoor(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
-    syImportScriptSetExitRequest(*cue);
+    slImportScriptSetExitRequest(*cue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();

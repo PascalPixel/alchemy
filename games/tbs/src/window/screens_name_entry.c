@@ -60,13 +60,13 @@ void mnWindowCopyTilemapRegion(const WINDOW *window, const void *src)
 {
     WIN_STATE *state  = WINDOW_STATE;
     Sint16    *mirror = (Sint16 *)state->tilemap;
-    Sint16    *buf    = syHeapAllocateEWRAM(768);
+    Sint16    *buf    = slHeapAllocateEWRAM(768);
     Sint16    *input  = buf;
     Uint32     cell;
     Sint16    *vram;
     Sint32     row;
 
-    syDecompressTaggedLZ(src, buf);
+    slDecompressTaggedLZ(src, buf);
     cell    = window->y * BG_SCREEN_WIDTH + window->x;
     vram    = (Sint16 *)WINDOW_TILEMAP_VRAM + cell;
     mirror += cell;
@@ -85,7 +85,7 @@ void mnWindowCopyTilemapRegion(const WINDOW *window, const void *src)
         vram   += BG_SCREEN_WIDTH - window->width;
         mirror += BG_SCREEN_WIDTH - window->width;
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // Puts the tilemap entries of the `width` x `height` tile rectangle at (x, y)
@@ -157,13 +157,13 @@ void mnWindowSetInteriorPalette(const WINDOW *window,
 // Loads the pointing hand cursor's tiles into VRAM slot `slot`.
 void mnNameEntryLoadPointingHandTiles(Sint32 slot)
 {
-    syVRAMCacheLoad(slot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
+    slVRAMCacheLoad(slot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
 }
 
 // Loads the 16x16 sprite NameEntryCaretTiles into VRAM slot `slot`.
 void mnNameEntryLoadCaretTiles(Sint32 slot)
 {
-    syVRAMCacheLoad(slot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
+    slVRAMCacheLoad(slot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
 }
 
 // The name entry screen: a keyboard window of letter keys, with a column of
@@ -285,7 +285,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     Uint16         *palette;
 
     // The keyboard, the name and the portrait.
-    syWindowLoadGraphics();
+    slWindowLoadGraphics();
     keyboardWindow = (WINDOW *)mnWindowCreate(3, 6, 24, 9, WINDOW_FLAG_INSTANT);
     nameWindow     = (WINDOW *)mnWindowCreate(
         8, 3, NAME_LABEL_WIDTH, 3, WINDOW_FLAG_INSTANT);
@@ -317,14 +317,14 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     }
     editedName[NAME_MAX_BYTES] = 0;
     mnNameEntryDrawName(nameWindow, originalName);
-    vramSlot  = syVRAMCacheFindFreeEntry();
+    vramSlot  = slVRAMCacheFindFreeEntry();
     // The cursor starts on End. Without a free VRAM cache entry a sprite is not
     // made, though the loop below still uses it.
     keyColumn = NAME_COMMAND_COLUMN;
     keyRow    = NAME_LAST_ROW;
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
+        slVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
         sprite = mnWindowSpriteCreate(
             vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         keyCursor.sprite = sprite;
@@ -332,10 +332,10 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                                     keyboardWindow->x * 8 + 140,
                                     keyboardWindow->y * 8 + 52);
     }
-    vramSlot = syVRAMCacheFindFreeEntry();
+    vramSlot = slVRAMCacheFindFreeEntry();
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
+        slVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
         sprite = mnWindowSpriteCreate(
             vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         nameCaret.sprite            = sprite;
@@ -348,7 +348,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     // The key under the cursor flashes between WINDOW_PALETTE and
     // HIGHLIGHT_PALETTE, a copy of it with WINDOW_BACKGROUND_COLOR grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -369,7 +369,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         // Flash the key under the cursor, then move the cursor and the caret.
         mnWindowSetInteriorPalette(
             keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
-        sySynch(1);
+        slSynch(1);
         mnWindowSetInteriorPalette(
             keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
         if (cursorDirty)
@@ -400,7 +400,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         // wrapping around; Start jumps to End.
         if (PerRepeat & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyRow--;
             if (keyColumn != NAME_COMMAND_COLUMN)
@@ -417,7 +417,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerRepeat & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyRow++;
             if (keyColumn != NAME_COMMAND_COLUMN)
@@ -433,7 +433,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerRepeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn--;
             // Left of column 0 wraps to the command column on the rows it has
@@ -451,7 +451,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerRepeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn++;
             if (keyColumn == NAME_COMMAND_COLUMN + 1)
@@ -464,14 +464,14 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerPush & KEY_START)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn   = NAME_COMMAND_COLUMN;
             keyRow      = NAME_LAST_ROW;
         }
         if (PerRepeat & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
         remove_character:
             if (letterCount != 0)
             {
@@ -488,7 +488,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         // A: a command key, or a letter.
         if (!(PerRepeat & KEY_A))
             continue;
-        sySoundPlayStub(SE_MENU_CONFIRM);
+        slSoundPlayStub(SE_MENU_CONFIRM);
         if (keyColumn == NAME_COMMAND_COLUMN)
         {
             if (keyRow == NAME_LAST_ROW)
@@ -502,7 +502,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                     nameCaret.sprite->motion = WINDOW_SPRITE_MOTION_HIDDEN;
                     mnWindowSpritePrepareForRedraw(nameWindow);
                     mnNameEntryDrawName(nameWindow, originalName);
-                    sySynch(10);
+                    slSynch(10);
                 }
                 else
                 {
@@ -559,7 +559,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnWindowClose(keyboardWindow, 2);
     mnWindowClose(nameWindow, 2);
     mnPortraitCloseWindow(member);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 #else
@@ -589,7 +589,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     Uint16         *palette;
 
     // The keyboard, the name and the portrait.
-    syWindowLoadGraphics();
+    slWindowLoadGraphics();
     keyboardWindow =
         (WINDOW *)mnWindowCreate(3, 6, 24, 13, WINDOW_FLAG_INSTANT);
     nameWindow = (WINDOW *)mnWindowCreate(8, 3, 8, 3, WINDOW_FLAG_INSTANT);
@@ -620,11 +620,11 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     editedName[NAME_MAX_BYTES] = 0;
     mnTextDrawString(originalName, nameWindow, 0, 0);
     keyColumn = NAME_COMMAND_COLUMN;
-    vramSlot  = syVRAMCacheFindFreeEntry();
+    vramSlot  = slVRAMCacheFindFreeEntry();
     keyRow    = NAME_LAST_ROW;
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
+        slVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, PointingHandTiles);
         sprite = mnWindowSpriteCreate(
             vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         keyCursor.sprite = sprite;
@@ -632,10 +632,10 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                                     keyboardWindow->x * 8 + 140,
                                     keyboardWindow->y * 8 + 92);
     }
-    vramSlot = syVRAMCacheFindFreeEntry();
+    vramSlot = slVRAMCacheFindFreeEntry();
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
+        slVRAMCacheLoad(vramSlot, 2 * 2 * TILE_SIZE_4BPP, NameEntryCaretTiles);
         sprite = mnWindowSpriteCreate(
             vramSlot, WINDOW_SPRITE_SIZE_16X16, keyboardWindow, 0, 0);
         nameCaret.sprite            = sprite;
@@ -648,7 +648,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     // The key under the cursor flashes between WINDOW_PALETTE and
     // HIGHLIGHT_PALETTE, a copy of it with WINDOW_BACKGROUND_COLOR grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -670,7 +670,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         // Flash the key under the cursor, then move the cursor and the caret.
         mnWindowSetInteriorPalette(
             keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
-        sySynch(1);
+        slSynch(1);
         mnWindowSetInteriorPalette(
             keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
         if (cursorDirty)
@@ -701,7 +701,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         // wrapping around; Start jumps to End.
         if (PerRepeat & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyRow--;
             // Letters skip the gap row; the command column cycles the switch,
@@ -728,7 +728,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerRepeat & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyRow++;
             if (keyColumn != NAME_COMMAND_COLUMN)
@@ -750,7 +750,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerRepeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn--;
             if (keyColumn == -1)
@@ -768,7 +768,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerRepeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn++;
             if (keyColumn == NAME_COMMAND_COLUMN + 1)
@@ -786,14 +786,14 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerPush & KEY_START)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn   = NAME_COMMAND_COLUMN;
             keyRow      = NAME_LAST_ROW;
         }
         if (PerPush & KEY_SELECT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         change_keyboard:
             keyboard ^= 1;
             if (keyboard)
@@ -808,7 +808,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerRepeat & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
         remove_character:
             // A letter with a voicing mark goes with its mark.
             if (letterCount != 0)
@@ -836,7 +836,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         // A: a command key, or a letter.
         if (!(PerRepeat & KEY_A))
             continue;
-        sySoundPlayStub(SE_MENU_CONFIRM);
+        slSoundPlayStub(SE_MENU_CONFIRM);
         if (keyColumn == NAME_COMMAND_COLUMN)
         {
             if (keyRow == NAME_LAST_ROW)
@@ -846,7 +846,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                     nameCaret.sprite->motion = WINDOW_SPRITE_MOTION_HIDDEN;
                     mnWindowSpritePrepareForRedraw(nameWindow);
                     mnTextDrawString(originalName, nameWindow, 0, 0);
-                    sySynch(10);
+                    slSynch(10);
                 }
                 else
                 {
@@ -905,7 +905,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             dest = editedName + bytes;
             if (!mnNameEntryAcceptsMark(letter, editedName[bytes - 1]))
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 continue;
             }
             *dest = letter;
@@ -928,7 +928,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnWindowClose(keyboardWindow, 2);
     mnWindowClose(nameWindow, 2);
     mnPortraitCloseWindow(member);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 #endif

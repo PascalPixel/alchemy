@@ -24,7 +24,7 @@ void fdPoundSinkTarget(Uint16 *list, Sint32 mode, Sint32 count)
                 actor->scaleY -= toFIXED(31) / 256;
             if (mode == POUND_STAGE_LANDED)
             {
-                syGameFlagSet(flag);
+                slGameFlagSet(flag);
                 fdActorSetMetatileOpen(id, kind, flag, actor->layer);
                 actor->scaleY = toFIXED(1);
             }

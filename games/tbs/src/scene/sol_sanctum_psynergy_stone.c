@@ -61,7 +61,7 @@ Sint32 scInit(void)
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
 
-    syImportGameFlagSet(FLAG_RETREAT_BLOCKED);
+    slImportGameFlagSet(FLAG_RETREAT_BLOCKED);
     if (gmFlagGet(FLAG_SOL_SANCTUM_ERUPTED) != 0)
     {
         fdQueueMusic(SE_RUMBLE);

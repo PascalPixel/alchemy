@@ -33,7 +33,7 @@ void fdLineScrollArmDMA(void)
     *dest   = *src++;
 
     control = DMA_HBLANK_WORDS_PER_LINE(3);
-    syDMAXCopy(src, (void *)dest, control, (volatile Uint32 *)dma);
+    slDMAXCopy(src, (void *)dest, control, (volatile Uint32 *)dma);
 }
 
 // Event for the line scroll: fills the hidden page with each scanline's BG3,
@@ -76,7 +76,7 @@ void fdLineScrollBuildPage(void)
         amplitude      = state->ampX;
         for (scanline = 0; scanline != DISPLAY_HEIGHT; scanline++)
         {
-            wave = syMulFX(LineScrollWaveSine[FIXEDtoINT(phase)
+            wave = slMulFX(LineScrollWaveSine[FIXEDtoINT(phase)
                                               & (LINE_SCROLL_WAVE_ENTRIES - 1)],
                            amplitude)
                  / LINE_SCROLL_WAVE_SCALE;
@@ -110,7 +110,7 @@ void fdLineScrollBuildPage(void)
         amplitude      = state->ampY;
         for (scanline = 0; scanline != DISPLAY_HEIGHT; scanline++)
         {
-            wave = syMulFX(LineScrollWaveSine[FIXEDtoINT(phase)
+            wave = slMulFX(LineScrollWaveSine[FIXEDtoINT(phase)
                                               & (LINE_SCROLL_WAVE_ENTRIES - 1)],
                            amplitude)
                  / LINE_SCROLL_WAVE_SCALE;
@@ -135,8 +135,8 @@ void fdLineScrollStop(void)
 {
     volatile Uint16 *dma0;
 
-    syCloseEvent(fdLineScrollArmDMA);
-    syCloseEvent(fdLineScrollBuildPage);
+    slCloseEvent(fdLineScrollArmDMA);
+    slCloseEvent(fdLineScrollBuildPage);
     dma0 = REG_DMA0;
     dma0[DMA_CNT_H_INDEX] =
         (Uint16)~DMA_START_TIMING_DRQ_REPEAT & dma0[DMA_CNT_H_INDEX];

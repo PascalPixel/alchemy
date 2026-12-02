@@ -146,16 +146,16 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_FILL);
     btEffectShowLivingTargets(state->args);
 
     // Atalanta's eleven sprites, with her palette and tiles.
     RamHeapSlots->battleState->keepBackdropPalette = 1;
-    picture = syResourceGetTableEntry(RESOURCE_LEAF_WARRIOR_TILES);
-    syWordsCopy(OBJ_PLTT, picture, OBJ_PLTT_SIZE);
+    picture = slResourceGetTableEntry(RESOURCE_LEAF_WARRIOR_TILES);
+    slWordsCopy(OBJ_PLTT, picture, OBJ_PLTT_SIZE);
     picture += OBJ_PLTT_SIZE;
-    syDecompressTaggedLZ(picture, tiles);
+    slDecompressTaggedLZ(picture, tiles);
     for (i = 0; i != ATALANTA_PIECES; i++)
     {
         SPR *piece = btEffectSpriteCreateWithTiles(
@@ -163,31 +163,31 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
 
         piece->image.priority = 1;
         state->sprites[i]     = piece;
-        syWordsCopyEntry(OBJ_VRAM + VramCacheEntries[piece->slot].offset,
+        slWordsCopyEntry(OBJ_VRAM + VramCacheEntries[piece->slot].offset,
                          tiles + i * OBJ_32X32_8BPP_BYTES,
                          OBJ_32X32_8BPP_BYTES);
     }
 
     // The shafts, the sky and Atalanta's path.
     btResourceLoadAndDecompress(RESOURCE_SLASH_SHEET, state->sheet, 1, 1);
-    picture = syResourceGetTableEntry(RESOURCE_LIME_PALETTE);
-    syWordsCopyEntry((void *)BG_PLTT, picture, SHEET_PALETTE_BYTES);
+    picture = slResourceGetTableEntry(RESOURCE_LIME_PALETTE);
+    slWordsCopyEntry((void *)BG_PLTT, picture, SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    path = syResourceGetTableEntry(RESOURCE_ATALANTA_PATH);
+    path = slResourceGetTableEntry(RESOURCE_ATALANTA_PATH);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     draw[0]                = RamHeapSlots->ramCode;
     draw[1]                = RamHeapSlots->ramCodePaired;
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
-    sySynch(1);
+    slSynch(1);
     btBackgroundLoadStub(
         BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
     state->scrollTimer    = 0;
     state->scrollInterval = 4;
     state->scrollStepX    = -1;
     state->scrollStepY    = 0;
-    sySetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_VBLANK);
     view->busy = 1;
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_CLEAR);
     EFFECT_SHOW_WIDE_CANVAS(BLEND_WEIGHT_MAX);
@@ -200,19 +200,19 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *shaft  = &state->particles[i];
 
-        shaft->x         = INTtoFIXED(syRandom() % 96 + 12);
-        shaft->y         = INTtoFIXED((syRandom() & 63) + 32);
+        shaft->x         = INTtoFIXED(slRandom() % 96 + 12);
+        shaft->y         = INTtoFIXED((slRandom() & 63) + 32);
         shaft->velocityX = 0;
         shaft->velocityY = 0;
         shaft->variant   = 0;
         for (j = 0; j != ATALANTA_TRAIL_MOTES; j++)
         {
-            PARTICLES[i * ATALANTA_TRAIL_MOTES + j].x = (syRandom() & 15) + 48;
-            syInitMatrix();
-            syRotZ(syRandom() & TRIG_ANGLE_MASK);
-            syRotX(syRandom() & TRIG_ANGLE_MASK);
-            syRotY(syRandom() & TRIG_ANGLE_MASK);
-            syGetMatrix(
+            PARTICLES[i * ATALANTA_TRAIL_MOTES + j].x = (slRandom() & 15) + 48;
+            slInitMatrix();
+            slRotZ(slRandom() & TRIG_ANGLE_MASK);
+            slRotX(slRandom() & TRIG_ANGLE_MASK);
+            slRotY(slRandom() & TRIG_ANGLE_MASK);
+            slGetMatrix(
                 (FIXED *)(ATALANTA_MATRICES
                           + (i * ATALANTA_TRAIL_MOTES + j) * sizeof(MATRIX)));
         }
@@ -254,7 +254,7 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
                             pos.x = toFIXED(pathX + 80 + column * 32 + 32);
                         fdRenderApplyProjectedPlacementStub(
                             state->sprites[row * 3 + column],
-                            sySpritePlacementValues(&pos),
+                            slSpritePlacementValues(&pos),
                             AtalantaUnitScale,
                             0);
                     }
@@ -284,7 +284,7 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
 
                 if (frame
                     == start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS - 1)
-                    sySoundPlayStub(SE_POWER_UP);
+                    slSoundPlayStub(SE_POWER_UP);
                 if (frame
                     >= start + ATALANTA_TRAIL_TICKS + ATALANTA_FLASH_TICKS)
                 {
@@ -396,7 +396,7 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
 
                         if (trail->x > 0)
                         {
-                            syLoadMatrix(
+                            slLoadMatrix(
                                 (const FIXED *)(ATALANTA_MATRICES
                                                 + (i * ATALANTA_TRAIL_MOTES + j)
                                                       * sizeof(MATRIX)));
@@ -417,12 +417,12 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
 
     // Atalanta leaves: the sky stops, the palettes are restored and her sprites
     // go.
-    syCloseEvent(btEffectAdvanceScrollOnInterval);
+    slCloseEvent(btEffectAdvanceScrollOnInterval);
     view->busy        = 0;
     BgScrollWork[1].x = scrollX;
     btEffectSetupBlendedDisplay();
-    syPaletteLoadBasicSpriteColors();
-    syDMAXCopy(OBJ_PLTT,
+    slPaletteLoadBasicSpriteColors();
+    slDMAXCopy(OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
@@ -446,13 +446,13 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
         if (member < args->targetCount)
         {
             btEffectPosProjectScaledBattler(args->targets[member], &target);
-            shaft->y = -((syRandom() & 31) + 40);
+            shaft->y = -((slRandom() & 31) + 40);
             shaft->x = target.x / 2 + (80 - shaft->y) / 2;
         }
         else
         {
-            shaft->x = (syRandom() & 63) + 80;
-            shaft->y = -((syRandom() & 31) + 40);
+            shaft->x = (slRandom() & 63) + 80;
+            shaft->y = -((slRandom() & 31) + 40);
         }
         shaft->variant = -1;
     }
@@ -556,7 +556,7 @@ void btEffectRunAtalanta(BATTLE_EFFECT_PARM *args)
 
                         shaft->variant    = 0;
                         state->shakeFrame = 2;
-                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                        slSoundPlayStub(SE_HEAVY_IMPACT);
                         member = i % 6;
                         if (member < args->targetCount)
                         {

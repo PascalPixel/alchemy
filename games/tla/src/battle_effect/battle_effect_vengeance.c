@@ -232,7 +232,7 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
                 // z: whether the arrow strikes the target or flies past it.
                 arrow->z = strikes;
                 arrow->velocityY =
-                    (syRandom() & TRIG_ANGLE_MASK) - DEGtoANG(180);
+                    (slRandom() & TRIG_ANGLE_MASK) - DEGtoANG(180);
                 arrow->velocityZ = 0;
                 arrow->variant   = 0;
             }
@@ -378,7 +378,7 @@ void btEffectRunVengeance(BATTLE_EFFECT_PARM *args)
                                                  toFIXED(8),
                                                  toFIXED(2),
                                                  i * 10 + 110);
-                        sySoundPlayStub(SE_IMPACT);
+                        slSoundPlayStub(SE_IMPACT);
                     }
                     btEffectTintBattler(args->targets[0],
                                         SPRITE_COLOR_WHITE,
@@ -639,7 +639,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
         shift           = 0;
         if (tick == 0)
         {
-            sySoundPlayStub(SE_CURSE_FALL);
+            slSoundPlayStub(SE_CURSE_FALL);
             if (args->side == EFFECT_SIDE_ENEMIES)
             {
                 state->particles[0].x = toFIXED(32);
@@ -758,7 +758,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 shears->velocityY = -toFIXED(8);
                 state->shakeFrame = 4;
                 speed             = 0;
-                sySoundPlayStub(SE_IMPACT);
+                slSoundPlayStub(SE_IMPACT);
                 btEffectTintBattler(
                     args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
             }
@@ -795,14 +795,14 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
 
         // The snip, the shears' two blades and the flash, drawn as models.
         {
-            void         *vertices = syHeapAllocateEWRAM(32);
+            void         *vertices = slHeapAllocateEWRAM(32);
             RENDER_MODEL *model    = btRenderAllocateModelList(1);
             Sint32        shade    = 0;
 
             phase                  = tick - LIFE_SHEAR_SNIP_TICK;
             if (phase == -4)
             {
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             }
             if (phase == 0)
             {
@@ -810,7 +810,7 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 state->shakeFrame = 12;
                 btEffectTintBattler(
                     args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
-                syWordsFillEntry(canvas,
+                slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HURL);
@@ -835,38 +835,38 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                     model->kind     = MODEL_SHADED;
                     model->vertices = vertices;
                     model->texture  = &texture;
-                    syInitMatrix();
-                    syTranslate(state->particles[0].x + toFIXED(shift),
+                    slInitMatrix();
+                    slTranslate(state->particles[0].x + toFIXED(shift),
                                 state->particles[0].y,
                                 0);
                     if (args->side == EFFECT_SIDE_PARTY)
                     {
-                        syRotY(DEGtoANG(180));
+                        slRotY(DEGtoANG(180));
                     }
-                    syRotZ(state->particles[0].z);
-                    syMatrixScaleUniform(scale);
+                    slRotZ(state->particles[0].z);
+                    slMatrixScaleUniform(scale);
                     texture.logHeight = 5;
                     texture.pixels    = LIFE_SHEAR_ORANGE_BLADE;
                     texture.logWidth  = logWidth;
                     model->mesh       = LifeShearOrangeBladeMesh;
-                    syPushMatrix();
-                    syRotZ(
-                        (sySin(state->particles[0].velocityZ * (TRIG_TURN / 32))
+                    slPushMatrix();
+                    slRotZ(
+                        (slSin(state->particles[0].velocityZ * (TRIG_TURN / 32))
                          >> 3)
                         - DEGtoANG(45));
                     btRenderTransformVertices(
                         LifeShearBladeCorners, vertices, 4);
                     btRenderDrawModelList(model);
-                    syPopMatrix();
+                    slPopMatrix();
                     model->mesh       = LifeShearPaleBladeMesh;
                     texture.logWidth  = logWidth;
                     texture.logHeight = 6;
                     texture.pixels    = LIFE_SHEAR_PALE_BLADE;
-                    syRotZ(DEGtoANG(45)
-                           - (sySin(state->particles[0].velocityZ
+                    slRotZ(DEGtoANG(45)
+                           - (slSin(state->particles[0].velocityZ
                                     * (TRIG_TURN / 32))
                               >> 3));
-                    syScale(toFIXED(1), 90000, toFIXED(1));
+                    slScale(toFIXED(1), 90000, toFIXED(1));
                     btRenderTransformVertices(
                         LifeShearBladeCorners, vertices, 4);
                     btRenderDrawModelList(model);
@@ -878,19 +878,19 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                 {
                     scale = LIFE_SHEAR_FLASH_SCALE
                           - (tick - LIFE_SHEAR_SNIP_TICK) * (toFIXED(1) / 8);
-                    syInitMatrix();
+                    slInitMatrix();
                     if (args->side == EFFECT_SIDE_ENEMIES)
                     {
-                        syTranslate(-toFIXED(16), 0, 0);
+                        slTranslate(-toFIXED(16), 0, 0);
                     }
                     else
                     {
-                        syTranslate(toFIXED(16), 0, 0);
+                        slTranslate(toFIXED(16), 0, 0);
                     }
-                    syScale(scale, scale, scale);
+                    slScale(scale, scale, scale);
                     if (args->side == EFFECT_SIDE_PARTY)
                     {
-                        syRotY(DEGtoANG(180));
+                        slRotY(DEGtoANG(180));
                     }
                     model->kind       = MODEL_SHADED_MAX;
                     model->mesh       = BattleEffectSmallSquareMeshReversed;
@@ -899,21 +899,21 @@ void btEffectRunLifeShear(BATTLE_EFFECT_PARM *args)
                     texture.pixels    = LIFE_SHEAR_FLAME;
                     for (i = 0; i != 4; i++)
                     {
-                        syPushMatrix();
-                        syRotZ(i * (DEGtoANG(90)) + LIFE_SHEAR_FLASH_ANGLE);
-                        syScale(toFIXED(1) / 4,
+                        slPushMatrix();
+                        slRotZ(i * (DEGtoANG(90)) + LIFE_SHEAR_FLASH_ANGLE);
+                        slScale(toFIXED(1) / 4,
                                 (i & 1) * (toFIXED(1) / 2) + toFIXED(3) / 4,
                                 toFIXED(1) / 2);
-                        syMatrixScaleUniform(toFIXED(1));
+                        slMatrixScaleUniform(toFIXED(1));
                         btRenderTransformVertices(
                             BattleEffectStandingSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
-                        syPopMatrix();
+                        slPopMatrix();
                     }
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
         btCameraShake(8, 8);
         EFFECT_END_TICK(state);
@@ -961,7 +961,7 @@ void btEffectRunDjinnStorm(BATTLE_EFFECT_PARM *args)
 // Copies a sheet's 64 colours into the background palette.
 static inline void btGeyserCopyPalette(const void *palette)
 {
-    syWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    slWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
 }
 
 // A geyser between the targets. A textured column, its texture scrolling
@@ -1000,7 +1000,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
         Sint32 spawned;
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-        sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+        slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
         spawned = 0;
         btResourceLoadAndDecompress(
             RESOURCE_YELLOW_GLOW_SHEET, sparkPictures, 0, 0);
@@ -1009,13 +1009,13 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             btResourceLoadAndDecompress(
                 RESOURCE_CROSS_TEXTURE_SHEET, state->sheet, 1, 1);
             btGeyserCopyPalette(
-                syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B));
+                slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B));
         }
         else
         {
             btResourceLoadAndDecompress(
                 RESOURCE_EMBER_TEXTURE, state->sheet, 0, 0);
-            btGeyserCopyPalette(syResourceGetTableEntry(RESOURCE_BLAST_SHEET));
+            btGeyserCopyPalette(slResourceGetTableEntry(RESOURCE_BLAST_SHEET));
         }
 
         for (tick = 0; tick != GEYSER_TICKS; tick++)
@@ -1024,7 +1024,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (tick < GEYSER_PEAK_TICK)
                 btEffectGetTargetsMidpoint(&midpoint);
             if (tick == 0)
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
             if (tick == 0)
                 state->shakeFrame = 16;
             if (tick == GEYSER_PEAK_TICK)
@@ -1105,16 +1105,16 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 angle;
 
                 drop    = &PARTICLES[spawned & (GEYSER_DROP_COUNT - 1)];
-                speed   = (syRandom() & 1023) + 32;
-                angle   = (syRandom() & 0x7fff) - DEGtoANG(90);
+                speed   = (slRandom() & 1023) + 32;
+                angle   = (slRandom() & 0x7fff) - DEGtoANG(90);
                 drop->x = toFIXED(midpoint.x / 2);
                 drop->y = toFIXED(108);
                 if (mode == GEYSER_DJINN_BLAST)
-                    drop->velocityX = (sySin(angle) * speed) >> 8;
+                    drop->velocityX = (slSin(angle) * speed) >> 8;
                 else
-                    drop->velocityX = (sySin(angle) * speed) >> 6;
-                drop->velocityY = -(syCos(angle) * speed * 2) >> 7;
-                drop->variant   = (syRandom() & 7) + 48;
+                    drop->velocityX = (slSin(angle) * speed) >> 6;
+                drop->velocityY = -(slCos(angle) * speed * 2) >> 7;
+                drop->variant   = (slRandom() & 7) + 48;
             }
 
             // Each drop falls, bounces off the floor at y 120, and is drawn
@@ -1158,29 +1158,29 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // The column, for the first 40 ticks.
             if (tick < GEYSER_DRAW_TICKS)
             {
-                vertices          = syHeapAllocateEWRAM(512);
+                vertices          = slHeapAllocateEWRAM(512);
                 column            = btRenderAllocateModelList(1);
                 texture.logWidth  = 5;
                 texture.logHeight = 5;
                 texture.pixels    = state->sheet;
                 column->scrollU   = (tick << 2) & 31;
                 column->scrollV   = (tick << 1) & 31;
-                syInitMatrix();
-                syTranslate(INTtoFIXED(midpoint.x / 2 - CANVAS_SIZE / 2),
+                slInitMatrix();
+                slTranslate(INTtoFIXED(midpoint.x / 2 - CANVAS_SIZE / 2),
                             -toFIXED(16),
                             0);
-                syRotX(GEYSER_TILT);
+                slRotX(GEYSER_TILT);
                 // At half brightness, the Djinn's fading from tick 32.
                 if (mode == GEYSER_PURGATORY)
                 {
                     // Up on a sine in 16 ticks, held, and down again from tick
                     // 24.
                     if (tick < 16)
-                        scale = sySin(tick * (TRIG_TURN / 64));
+                        scale = slSin(tick * (TRIG_TURN / 64));
                     else if (tick < 24)
                         scale = toFIXED(1);
                     else
-                        scale = sySin(tick * (TRIG_TURN / 64) - DEGtoANG(45));
+                        scale = slSin(tick * (TRIG_TURN / 64) - DEGtoANG(45));
                     shade = MODEL_SHADE_INVISIBLE / 2;
                 }
                 else if (mode == GEYSER_DJINN_STORM)
@@ -1203,12 +1203,12 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 column->mesh     = GeyserMesh;
                 column->texture  = &texture;
                 column->vertices = vertices;
-                syScale(scale * 2, toFIXED(7), scale * 2);
+                slScale(scale * 2, toFIXED(7), scale * 2);
                 btRenderTransformVertices(
                     BattleEffectOctagonBandCorners, vertices, 16);
                 btRenderDrawModelList(column);
-                syHeapRelease(column);
-                syHeapRelease(vertices);
+                slHeapRelease(column);
+                slHeapRelease(vertices);
             }
 
             btCameraShake(4, 16);
@@ -1216,7 +1216,7 @@ void btEffectRunGeyser(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
     }
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent((Sint32)btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -1287,7 +1287,7 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
         ticks = 72;
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     for (tick = 0; tick != ticks; tick++)
     {
@@ -1320,20 +1320,20 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
             for (i = 0; i != STAR_TOTAL; i++)
             {
                 PARTICLE *star   = &PARTICLES[i];
-                Sint32    angle  = syRandom() & TRIG_ANGLE_MASK;
+                Sint32    angle  = slRandom() & TRIG_ANGLE_MASK;
                 Sint32    speed  = STAR_SPEED_RANDOM;
 
                 // Each star flies off at a random angle and a random speed.
-                speed           &= syRandom();
-                SET_POSITION(star, 0, INTtoFIXED((syRandom() & 31) + 20), 0);
+                speed           &= slRandom();
+                SET_POSITION(star, 0, INTtoFIXED((slRandom() & 31) + 20), 0);
                 speed           += STAR_SPEED_MIN;
-                star->velocityX  = (sySin(angle) * speed) >> 5;
+                star->velocityX  = (slSin(angle) * speed) >> 5;
                 star->velocityY  = 0;
-                star->velocityZ  = (syCos(angle) * speed) >> 5;
+                star->velocityZ  = (slCos(angle) * speed) >> 5;
                 star->variant    = 0;
             }
-            syWordsCopyEntry((void *)BG_PLTT,
-                             syResourceGetTableEntry(RESOURCE_BLAST_SHEET),
+            slWordsCopyEntry((void *)BG_PLTT,
+                             slResourceGetTableEntry(RESOURCE_BLAST_SHEET),
                              SHEET_PALETTE_BYTES);
         }
 
@@ -1384,11 +1384,11 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     16);
 
             // The swarm turns about its point, which rises from tick 4.
-            syInitMatrix();
-            syLookAtLoad(camera->eye, camera->focus);
+            slInitMatrix();
+            slLookAtLoad(camera->eye, camera->focus);
             if (tick >= startTick + 4 && startTick < 44)
                 btParticleAdvanceWithGravity3D(point, PARTICLE_DAMPING_NONE, 0);
-            syMatrixTranslateVector(&point->x);
+            slMatrixTranslateVector(&point->x);
 
             // Each star turns about the point on one of four axes, faster the
             // later it is in the swarm.
@@ -1400,26 +1400,26 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     Sint32 size;
 
-                    syPushMatrix();
+                    slPushMatrix();
                     switch ((target + i) & 3)
                     {
                         case 0:
-                            syRotY(tick * (i + 8) * (TRIG_TURN / 2048));
+                            slRotY(tick * (i + 8) * (TRIG_TURN / 2048));
                             break;
                         case 1:
-                            syRotX(-tick * (i + 8) * (TRIG_TURN / 2048));
+                            slRotX(-tick * (i + 8) * (TRIG_TURN / 2048));
                             break;
                         case 2:
-                            syRotZ(-tick * (i + 8) * (TRIG_TURN / 2048));
+                            slRotZ(-tick * (i + 8) * (TRIG_TURN / 2048));
                             break;
                         case 3:
-                            syRotX(-tick * (i + 8) * (TRIG_TURN / 2048));
-                            syRotZ(-tick * (i + 8) * (TRIG_TURN / 2048));
+                            slRotX(-tick * (i + 8) * (TRIG_TURN / 2048));
+                            slRotZ(-tick * (i + 8) * (TRIG_TURN / 2048));
                             break;
                     }
                     btEffectPosProjectPoint(&star->x, &screen);
                     screen.x >>= 1;
-                    syPopMatrix();
+                    slPopMatrix();
                     CLAMP(screen.depth, STAR_NEAR_DEPTH, STAR_FAR_DEPTH);
                     size = STAR_LARGEST
                          - (screen.depth - STAR_NEAR_DEPTH) / STAR_DEPTH_STEP;
@@ -1457,8 +1457,8 @@ void btEffectRunStarSwarm(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent((Sint32)btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }
 
@@ -1503,14 +1503,14 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 
     // Each tick the transfer event copies the canvas to the screen and fades it
     // by half.
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw[0] = RamHeapSlots->ramCode;
 
     // The blue beam's palette colours the bubble pictures.
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_BLUE_BEAM_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_BLUE_BEAM_SHEET),
                      SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(
         RESOURCE_BUBBLE_ANIMATION_SHEET, state->sheet, 0, 0);
@@ -1524,11 +1524,11 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
 
             for (i = 0; i != BUBBLE_COLUMN_BUBBLES; i++)
             {
-                spawn->x         = toFIXED(syRandom() & 127);
-                spawn->y         = INTtoFIXED((syRandom() & 127) + 120);
-                spawn->velocityX = ((syRandom() & 31) - 16) << 13;
-                spawn->velocityY = (8 - (syRandom() & 31)) << 12;
-                spawn->z         = (syRandom() & 7) + 5;
+                spawn->x         = toFIXED(slRandom() & 127);
+                spawn->y         = INTtoFIXED((slRandom() & 127) + 120);
+                spawn->velocityX = ((slRandom() & 31) - 16) << 13;
+                spawn->velocityY = (8 - (slRandom() & 31)) << 12;
+                spawn->z         = (slRandom() & 7) + 5;
                 spawn->variant   = BUBBLE_FLOATING;
                 spawn++;
             }
@@ -1568,11 +1568,11 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
                     btEffectTintBattler(
                         args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 16);
                     EFFECT_SHOW_DAMAGE(SE_RECOVERY);
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                 }
                 else
                 {
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                     btEffectTintBattler(
                         args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 16);
                 }
@@ -1582,8 +1582,8 @@ void btEffectRunBubbleColumn(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -1851,7 +1851,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     btEffectStartCanvasLayer(0);
     btEffectFillWhiteBand();
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     // The white band sweeps in over the battle, four pixels a tick.
     bandX = -80;
     for (tick = 0; tick != 27; tick++)
@@ -1874,17 +1874,17 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         *table++ = color;
     }
     FILL_GRADIENT(table, i, lift, color);
-    sySetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
+    slSetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
     skip = 0;
     btMeshBuildCylinderBand(
         COATLICUE_COIL_CORNERS, coilMesh, COATLICUE_COIL_SEGMENTS);
     units[0] = BATTLE_UNIT_LIST_END;
     btActorSpawnObjectsForListStub(units, 0);
     {
-        Uint8 *tiles = syResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
+        Uint8 *tiles = slResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
 
-        syWordsCopy((void *)OBJ_PLTT, tiles, OBJ_PLTT_SIZE);
-        syDecompressTaggedLZ(tiles + OBJ_PLTT_SIZE, cellBuf);
+        slWordsCopy((void *)OBJ_PLTT, tiles, OBJ_PLTT_SIZE);
+        slDecompressTaggedLZ(tiles + OBJ_PLTT_SIZE, cellBuf);
         {
             Uint8 *cells;
 
@@ -1896,7 +1896,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
                 sprite->image.priority = 2;
                 state->sprites[i]      = sprite;
-                syWordsCopy(
+                slWordsCopy(
                     (void *)OBJ_TILES(sprite), cells, OBJ_32X32_8BPP_BYTES);
             }
         }
@@ -1973,51 +1973,51 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         // leaving.
         if (tick == COATLICUE_SECOND_COIL_START)
         {
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(COATLICUE_FLASH_LEVEL));
-            sySoundPlayStub(SE_PSYNERGY_START);
+            slSoundPlayStub(SE_PSYNERGY_START);
         }
         if (tick == COATLICUE_COG_TICK)
         {
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(COATLICUE_FLASH_LEVEL));
-            sySoundPlayStub(SE_PSYNERGY_START);
+            slSoundPlayStub(SE_PSYNERGY_START);
         }
         if (tick == COATLICUE_COG_SWELL_TICK)
         {
-            sySoundPlayStub(SE_DJINNI_SET);
+            slSoundPlayStub(SE_DJINNI_SET);
         }
         if (tick == COATLICUE_SCATTER_TICK)
         {
-            sySoundPlayStub(SE_CURSE_FALL);
+            slSoundPlayStub(SE_CURSE_FALL);
         }
         if (tick == COATLICUE_PALE_TICK)
         {
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         }
         if (tick == COATLICUE_SWIRL_TICK)
         {
-            sySoundPlayStub(SE_SWIRL);
+            slSoundPlayStub(SE_SWIRL);
         }
         if (tick == COATLICUE_FLASH_TICK)
         {
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         }
         if (tick == COATLICUE_FLASH_TICK + COATLICUE_FLASH_GAP)
         {
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         }
         if (tick == COATLICUE_FLASH_TICK + 2 * COATLICUE_FLASH_GAP)
         {
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         }
         if (tick == COATLICUE_BRIGHTEN_TICK)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         if (tick == COATLICUE_FLING_TICK)
         {
-            sySoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
+            slSoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
         }
         // The backdrop brightens a level every 32 ticks until it is 8 up; it
         // flares from COATLICUE_FLARE_TICK, settles back from
@@ -2094,7 +2094,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         // COATLICUE_OWN_COLORS_TICK to her colours.
         if (tick >= COATLICUE_FLARE_TICK)
         {
-            Uint16 *src     = syResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
+            Uint16 *src     = slResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
             Uint16 *dest    = (Uint16 *)OBJ_PLTT;
             Sint32  redLift = RGB_LEVEL_MAX;
             Sint32  greenLift = RGB_LEVEL_MAX;
@@ -2177,7 +2177,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         if (tick >= COATLICUE_BRIGHTEN_TICK)
         {
             Sint32  lift = tick - COATLICUE_BRIGHTEN_TICK;
-            Uint16 *src  = syResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
+            Uint16 *src  = slResourceGetTableEntry(RESOURCE_COATLICUE_TILES);
             Uint16 *dest = (Uint16 *)OBJ_PLTT;
             Sint32  half;
 
@@ -2250,14 +2250,14 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *bubble = &(&BUBBLES[COATLICUE_CLOUD_BUBBLES])[age];
                 {
-                    Sint32 x  = INTtoFIXED((syRandom() & 15) + 52);
+                    Sint32 x  = INTtoFIXED((slRandom() & 15) + 52);
 
                     bubble->y = toFIXED(100);
                     bubble->x = x;
                 }
-                bubble->velocityX = ((syRandom() & 31) - 16) << 12;
-                bubble->velocityY = -((syRandom() & 15) + 8) << 12;
-                bubble->z         = (syRandom() & 7) + 5;
+                bubble->velocityX = ((slRandom() & 31) - 16) << 12;
+                bubble->velocityY = -((slRandom() & 15) + 8) << 12;
+                bubble->z         = (slRandom() & 7) + 5;
                 bubble->variant   = BUBBLE_FLOATING;
             }
         }
@@ -2268,11 +2268,11 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 
             for (i = 0; i != COATLICUE_CLOUD_BUBBLES; i++, bubble++)
             {
-                bubble->x         = INTtoFIXED((syRandom() & 63) + 28);
-                bubble->y         = INTtoFIXED(syRandom() % 80 + 56);
-                bubble->velocityX = ((syRandom() & 31) - 16) << 12;
-                bubble->velocityY = (8 - (syRandom() & 31)) << 12;
-                bubble->z         = (syRandom() & 7) + 5;
+                bubble->x         = INTtoFIXED((slRandom() & 63) + 28);
+                bubble->y         = INTtoFIXED(slRandom() % 80 + 56);
+                bubble->velocityX = ((slRandom() & 31) - 16) << 12;
+                bubble->velocityY = (8 - (slRandom() & 31)) << 12;
+                bubble->z         = (slRandom() & 7) + 5;
                 bubble->variant   = BUBBLE_FLOATING;
             }
         }
@@ -2287,16 +2287,16 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                                               * COATLICUE_BURST_BUBBLES
                                           + i];
 
-                    bubble->x = toFIXED(syRandom() % CoatlicueBurstSpreadX[k]
+                    bubble->x = toFIXED(slRandom() % CoatlicueBurstSpreadX[k]
                                         + CoatlicueBurstX[k]);
                     bubble->y =
-                        toFIXED((syRandom() & 3) + i * CoatlicueBurstSpacingY[k]
+                        toFIXED((slRandom() & 3) + i * CoatlicueBurstSpacingY[k]
                                 + CoatlicueBurstY[k]);
                     bubble->velocityX =
                         CoatlicueBurstVelocityX[k] * (toFIXED(1) / 16);
                     bubble->velocityY =
                         CoatlicueBurstVelocityY[k] * (toFIXED(1) / 16);
-                    bubble->z = toFIXED((syRandom() & 3) + CoatlicueBurstZ[k]);
+                    bubble->z = toFIXED((slRandom() & 3) + CoatlicueBurstZ[k]);
                     bubble->velocityZ =
                         CoatlicueBurstVelocityZ[k] * (toFIXED(1) / 64);
                     bubble->variant = zero;
@@ -2319,11 +2319,11 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
         }
         else
         {
-            syInitMatrix();
-            syTranslate(0, 0, toFIXED(256));
+            slInitMatrix();
+            slTranslate(0, 0, toFIXED(256));
             if (tick >= COATLICUE_FLING_TICK)
             {
-                syScale(tick * COATLICUE_FLING_STRETCH
+                slScale(tick * COATLICUE_FLING_STRETCH
                             - (COATLICUE_FLING_TICK * COATLICUE_FLING_STRETCH
                                - toFIXED(1) / 16),
                         toFIXED(1),
@@ -2331,33 +2331,33 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             }
             else if (tick >= COATLICUE_FLIP_TICK)
             {
-                syScale(0, 0, toFIXED(1));
+                slScale(0, 0, toFIXED(1));
             }
             else if (tick >= COATLICUE_NARROW_TICK)
             {
                 Sint32 scale = COATLICUE_FLIP_TICK * (toFIXED(1) / 32)
                              - tick * (toFIXED(1) / 32);
 
-                syScale(scale, scale, toFIXED(1));
+                slScale(scale, scale, toFIXED(1));
             }
             if (tick >= COATLICUE_FLING_TICK)
             {
-                syRotY(tick * (TRIG_TURN / 64));
+                slRotY(tick * (TRIG_TURN / 64));
             }
             else if (tick >= COATLICUE_FLIP_TICK)
             {
-                syRotY(TRIG_TURN);
-                syRotX(DEGtoANG(180));
+                slRotY(TRIG_TURN);
+                slRotX(DEGtoANG(180));
             }
             else if (tick >= COATLICUE_SPIN_TICK)
             {
                 // A 64th of a turn a tick, rocking as it turns.
                 Sint32 turn = (tick - COATLICUE_SPIN_TICK) << 10;
 
-                syRotY(turn);
-                syRotX(sySin(turn) >> 3);
+                slRotY(turn);
+                slRotX(slSin(turn) >> 3);
             }
-            syScale(COATLICUE_CLOUD_WIDTH_SCALE,
+            slScale(COATLICUE_CLOUD_WIDTH_SCALE,
                     COATLICUE_CLOUD_HEIGHT_SCALE,
                     COATLICUE_CLOUD_DEPTH_SCALE);
             if (tick == COATLICUE_CLOUD_TICK)
@@ -2373,18 +2373,18 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 bubble = BUBBLES;
                 for (i = 0; i != COATLICUE_BUBBLE_COUNT; i++, bubble++)
                 {
-                    bubble->variant = syRandom() & 3;
+                    bubble->variant = slRandom() & 3;
                     SET_POSITION(bubble,
-                                 toFIXED(syRandom() % 160 - 80),
-                                 INTtoFIXED(syRandom() % 160 + 48),
-                                 toFIXED(syRandom() % 160 - 80));
+                                 toFIXED(slRandom() % 160 - 80),
+                                 INTtoFIXED(slRandom() % 160 + 48),
+                                 toFIXED(slRandom() % 160 - 80));
                     bubble->velocityX = zero;
                     // Each rises half a pixel to a pixel and a half a tick, and
                     // a pixel more for the first kind, half as much for each
                     // after.
-                    bubble->velocityY = (-((syRandom() & 63) + 32) << 10)
+                    bubble->velocityY = (-((slRandom() & 63) + 32) << 10)
                                       - (1 << (16 - bubble->variant));
-                    bubble->velocityZ = syRandom();
+                    bubble->velocityZ = slRandom();
                 }
             }
             if (tick == COATLICUE_FLING_TICK)
@@ -2395,7 +2395,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 for (; i != COATLICUE_BUBBLE_COUNT; i++, bubble++)
                 {
                     bubble->y         = zero;
-                    bubble->velocityY = -((syRandom() & 63) + 32) << 15;
+                    bubble->velocityY = -((slRandom() & 63) + 32) << 15;
                 }
             }
             {
@@ -2499,7 +2499,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                                    - FIXED_INTEGER_PART(rising->z);
                     Sint32 x = FIXEDtoINT(
                         rising->x
-                        + (sySin((tick - (i % COATLICUE_BURST_BUBBLES) * 8)
+                        + (slSin((tick - (i % COATLICUE_BURST_BUBBLES) * 8)
                                  * (TRIG_TURN / 64))
                            << 2));
 
@@ -2548,7 +2548,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
             Sint32        cogTick;
             RENDER_MODEL *model;
 
-            verts             = syHeapAllocateEWRAM(512);
+            verts             = slHeapAllocateEWRAM(512);
             model             = btRenderAllocateModelList(1);
             model->texture    = &texture;
             texture.logWidth  = 7;
@@ -2612,16 +2612,16 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     shade = (COATLICUE_COG_FADE_TICK - tick) << 3;
                 }
                 model->shade = shade;
-                syInitMatrix();
-                syTranslate(0, rise, 0);
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                syMatrixScaleUniform(scale);
+                slInitMatrix();
+                slTranslate(0, rise, 0);
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slMatrixScaleUniform(scale);
                 if (tick < COATLICUE_COG_SWELL_TICK)
                 {
-                    syRotZ(spin - COATLICUE_COG_ROLL);
+                    slRotZ(spin - COATLICUE_COG_ROLL);
                 }
-                syRotX(pitch);
-                syRotY(spin);
+                slRotX(pitch);
+                slRotY(spin);
                 btRenderTransformVertices(
                     BattleEffectGroundSquareCorners, verts, 64);
                 btRenderDrawModelList(model);
@@ -2659,11 +2659,11 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     shade = (COATLICUE_COIL_SHRINK_TICK - tick) << 3;
                 }
                 model->shade = shade;
-                syInitMatrix();
-                syTranslate(0, toFIXED(28), 0);
-                syMatrixScaleUniform(scale);
-                syRotX(COATLICUE_TILT);
-                syRotY(tick * (TRIG_TURN / 128));
+                slInitMatrix();
+                slTranslate(0, toFIXED(28), 0);
+                slMatrixScaleUniform(scale);
+                slRotX(COATLICUE_TILT);
+                slRotY(tick * (TRIG_TURN / 128));
                 btRenderTransformVertices(
                     BattleEffectGroundSquareCorners, verts, 64);
                 btRenderDrawModelList(model);
@@ -2686,7 +2686,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         age            = tick - startTick;
                         model->kind    = MODEL_SHADED_MAX;
                         model->shade   = shade;
-                        syInitMatrix();
+                        slInitMatrix();
                         scale = age * (toFIXED(1) / 8);
                         if (i > 1)
                         {
@@ -2698,15 +2698,15 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                                 rise += INTtoFIXED(
                                     (tick - (COATLICUE_FLING_TICK - 1)) * 16);
                             }
-                            syTranslate(-toFIXED(4), rise, 0);
-                            syScale(scale, scale, scale);
+                            slTranslate(-toFIXED(4), rise, 0);
+                            slScale(scale, scale, scale);
                         }
                         else
                         {
-                            syScale(scale, age * (toFIXED(1) / 4), scale);
+                            slScale(scale, age * (toFIXED(1) / 4), scale);
                         }
-                        syRotX(DEGtoANG(90));
-                        syRotY(tick * (TRIG_TURN / 128));
+                        slRotX(DEGtoANG(90));
+                        slRotY(tick * (TRIG_TURN / 128));
                         btRenderTransformVertices(
                             BattleEffectGroundSquareCorners, verts, 64);
                         btRenderDrawModelList(model);
@@ -2721,7 +2721,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 {
                     if (tick == CoatlicueFlashTicks[i])
                     {
-                        syWordsFillEntry(
+                        slWordsFillEntry(
                             canvas,
                             CANVAS_BYTES,
                             CANVAS_FILL_WORD(COATLICUE_FLASH_LEVEL));
@@ -2740,12 +2740,12 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                             shade = 0;
                         }
                         model->shade = shade;
-                        syInitMatrix();
-                        syTranslate(-toFIXED(4), -toFIXED(44), 0);
-                        syScale(scale, scale << 1, scale);
-                        syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
-                        syRotX(-TRIG_TURN / 16);
-                        syRotY(tick * (TRIG_TURN / 128));
+                        slInitMatrix();
+                        slTranslate(-toFIXED(4), -toFIXED(44), 0);
+                        slScale(scale, scale << 1, scale);
+                        slRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
+                        slRotX(-TRIG_TURN / 16);
+                        slRotY(tick * (TRIG_TURN / 128));
                         btRenderTransformVertices(
                             BattleEffectGroundSquareCorners, verts, 64);
                         btRenderDrawModelList(model);
@@ -2780,7 +2780,7 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         shade          = MODEL_SHADE_INVISIBLE / 4;
                         model->kind    = MODEL_SHADED_MAX;
                         model->shade   = shade;
-                        syInitMatrix();
+                        slInitMatrix();
                         // From the fling it moves off with her.
                         if (tick >= COATLICUE_FLING_TICK)
                         {
@@ -2788,10 +2788,10 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                                        (tick - (COATLICUE_FLING_TICK - 1)) * 16)
                                  - toFIXED(44);
                         }
-                        syTranslate(-toFIXED(4), rise, 0);
-                        syScale(scale, scale / 2, scale);
-                        syRotX(DEGtoANG(90));
-                        syRotY(tick * (TRIG_TURN / 32));
+                        slTranslate(-toFIXED(4), rise, 0);
+                        slScale(scale, scale / 2, scale);
+                        slRotX(DEGtoANG(90));
+                        slRotY(tick * (TRIG_TURN / 32));
                         btRenderTransformVertices(
                             BattleEffectGroundSquareCorners, verts, 64);
                         btRenderDrawModelList(model);
@@ -2830,15 +2830,15 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     {
                         scale -= cogTick * CoatlicueCoilGrowth[i];
                     }
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                     if (tick >= COATLICUE_COG_SWELL_TICK)
                     {
                         scale = scale
                               + (tick - COATLICUE_COG_SWELL_TICK)
                                     * (toFIXED(1) / 8);
                     }
-                    syMatrixScaleUniform(scale);
+                    slMatrixScaleUniform(scale);
                     if (i == 0)
                     {
                         if (tick >= COATLICUE_COG_TICK)
@@ -2849,9 +2849,9 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                             {
                                 distance = 48;
                             }
-                            syTranslate(0, toFIXED(distance), 0);
+                            slTranslate(0, toFIXED(distance), 0);
                         }
-                        syRotZ(CoatlicueCoilRolls[i] - (tick << 8));
+                        slRotZ(CoatlicueCoilRolls[i] - (tick << 8));
                         shade = MODEL_SHADE_INVISIBLE / 4;
                     }
                     else
@@ -2866,11 +2866,11 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                         {
                             x = -16;
                         }
-                        syTranslate(toFIXED(x), 0, 0);
-                        syRotZ(CoatlicueCoilRolls[i] + (tick << 8));
+                        slTranslate(toFIXED(x), 0, 0);
+                        slRotZ(CoatlicueCoilRolls[i] + (tick << 8));
                         if (tick >= COATLICUE_COG_TICK)
                         {
-                            syRotZ((tick - COATLICUE_COG_TICK)
+                            slRotZ((tick - COATLICUE_COG_TICK)
                                    * (TRIG_TURN / 256));
                         }
                         shade = ((tick - CoatlicueCoilStarts[i]) << 2)
@@ -2887,12 +2887,12 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                               - (tick << 2);
                         if (i == 0)
                         {
-                            syRotZ((COATLICUE_COG_SWELL_TICK - tick)
+                            slRotZ((COATLICUE_COG_SWELL_TICK - tick)
                                    * (TRIG_TURN / 64));
                         }
                         else
                         {
-                            syRotZ((tick - COATLICUE_COG_SWELL_TICK)
+                            slRotZ((tick - COATLICUE_COG_SWELL_TICK)
                                    * (TRIG_TURN / 128));
                         }
                     }
@@ -2914,33 +2914,33 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     {
                         continue;
                     }
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(0, toFIXED(32), 0);
-                    syMatrixScaleUniform(scale);
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slTranslate(0, toFIXED(32), 0);
+                    slMatrixScaleUniform(scale);
                 }
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
                     model->shade = shade;
-                    syRotX((tick - i * COATLICUE_SECOND_COIL_START)
+                    slRotX((tick - i * COATLICUE_SECOND_COIL_START)
                                * COATLICUE_COIL_TILT_SPEED
                            - COATLICUE_COIL_TILT);
-                    syRotY(-tick * (TRIG_TURN / 64));
+                    slRotY(-tick * (TRIG_TURN / 64));
                     btRenderTransformVertices(COATLICUE_COIL_CORNERS,
                                               verts,
                                               2 * COATLICUE_COIL_SEGMENTS);
                     btRenderDrawModelList(model);
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(verts);
+            slHeapRelease(model);
+            slHeapRelease(verts);
         }
         while (state->framesSinceTransfer <= 1)
         {
         }
         EFFECT_PRESENT_CANVAS(state);
     }
-    syWordsFill((void *)BG_CHAR_BLOCK(1),
+    slWordsFill((void *)BG_CHAR_BLOCK(1),
                 CANVAS_BYTES,
                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
     IO_WRITE_QUEUE_PUSH(
@@ -2949,22 +2949,22 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
     {
         fdSpriteDestroyStub(state->sprites[i]);
     }
-    syPaletteLoadBasicSpriteColors();
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slPaletteLoadBasicSpriteColors();
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     BG_PLTT_COLOR(BASIC_COLORS_PALETTE, TEXT_BACKGROUND_COLOR) =
         BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR);
     btEffectShowLivingTargets(state->args);
-    sySynch(1);
-    syCloseEvent(btEffectArmPaletteHBlankDMA);
+    slSynch(1);
+    slCloseEvent(btEffectArmPaletteHBlankDMA);
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-    sySynch(1);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
+    slSynch(1);
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                      SHEET_PALETTE_BYTES);
-    syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
+    slWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
     // The healing: the battle background lifted toward blue, bubbles rising,
     // the targets flashing in turn, and three cogs of light rising over them.
     btPaletteBrightenSavedBattleBg(0, 0, COATLICUE_WASH_BLUE);
@@ -3002,11 +3002,11 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
 
                 for (i = 0; i != BUBBLE_COLUMN_BUBBLES; i++, bubble++)
                 {
-                    bubble->x         = toFIXED(syRandom() & 127);
-                    bubble->y         = INTtoFIXED((syRandom() & 255) + 120);
-                    bubble->velocityX = ((syRandom() & 31) - 16) << 13;
-                    bubble->velocityY = (8 - (syRandom() & 31)) << 12;
-                    bubble->z         = (syRandom() & 7) + 5;
+                    bubble->x         = toFIXED(slRandom() & 127);
+                    bubble->y         = INTtoFIXED((slRandom() & 255) + 120);
+                    bubble->velocityX = ((slRandom() & 31) - 16) << 13;
+                    bubble->velocityY = (8 - (slRandom() & 31)) << 12;
+                    bubble->z         = (slRandom() & 7) + 5;
                     bubble->variant   = BUBBLE_FLOATING;
                 }
             }
@@ -3029,17 +3029,17 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                     btEffectTintBattler(
                         args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 16);
                     EFFECT_SHOW_DAMAGE(SE_RECOVERY);
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                 }
                 else
                 {
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                     btEffectTintBattler(
                         args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 16);
                 }
             }
         }
-        washVertices          = syHeapAllocateEWRAM(512);
+        washVertices          = slHeapAllocateEWRAM(512);
         washModel             = btRenderAllocateModelList(1);
         washModel->texture    = &washTexture;
         washTexture.logWidth  = 7;
@@ -3068,25 +3068,25 @@ void btEffectRunCoatlicue(BATTLE_EFFECT_PARM *args)
                 washModel->shade = washShade;
                 if (washShade > MODEL_SHADE_INVISIBLE)
                 {
-                    syInitMatrix();
-                    syTranslate(0, toFIXED(112 - height), 0);
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syMatrixScaleUniform(scale);
-                    syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
-                    syRotX(-TRIG_TURN / 16);
-                    syRotY(tick * (TRIG_TURN / 64));
+                    slInitMatrix();
+                    slTranslate(0, toFIXED(112 - height), 0);
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slMatrixScaleUniform(scale);
+                    slRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
+                    slRotX(-TRIG_TURN / 16);
+                    slRotY(tick * (TRIG_TURN / 64));
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, washVertices, 4);
                     btRenderDrawModelList(washModel);
                 }
             }
         }
-        syHeapRelease(washModel);
-        syHeapRelease(washVertices);
+        slHeapRelease(washModel);
+        slHeapRelease(washVertices);
         EFFECT_END_TICK(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

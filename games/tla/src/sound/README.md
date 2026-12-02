@@ -5,7 +5,7 @@ project, where the high-level music and sound effects code that scores Golden
 Sun: The Lost Age is kept.
 
 Every town theme, battle track, jingle, and spell sound runs through
-`sySoundPlay` in [`sound.c`](sound.c), which also manages BGM volume ramps, the
+`slSoundPlay` in [`sound.c`](sound.c), which also manages BGM volume ramps, the
 debug sound test, and the heard-track bitfield for the Battle Arena. To hold the
 sequel's larger soundtrack, The Lost Age extends BGM into the `700+` range and
 layers five TLA-specific files into [`sdk/`](sdk).
@@ -20,7 +20,7 @@ Sound ID ranges, player fallback, and VBlank ducking concepts are explained in
 - **ID dispatch and 4-player SFX fallback (`sound.c`,
   `../../include/sounds.h`):** IDs `0–79` loop as BGM, `80–99` play as jingles,
   and `100–699` play as SFX (with unused rows named `SE_UNUSED_*`). IDs `700+`
-  hold 31 additional TLA BGM tracks. `sySoundFlagSet` marks every played ID for
+  hold 31 additional TLA BGM tracks. `slSoundFlagSet` marks every played ID for
   the Battle Arena sound test, where `L + R + Select` unlocks all tracks. Sounds
   assigned to `MUSIC_PLAYER_SE_LAST` search back through **3 prior SFX players
   (4 total)** for an idle slot before cutting off their own channel.
@@ -54,7 +54,7 @@ Sound ID ranges, player fallback, and VBlank ducking concepts are explained in
 
 | Path                                                                                                                                                                               | Role                                                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`sound.c`](sound.c), [`sound_test.c`](sound_test.c), [`stubs.s`](stubs.s)                                                                                                         | `sySoundPlay`, `sySoundFlagSet`, `sySoundUpdateBGMRamps`, debug sound test, and stubs                                                                        |
+| [`sound.c`](sound.c), [`sound_test.c`](sound_test.c), [`stubs.s`](stubs.s)                                                                                                         | `slSoundPlay`, `slSoundFlagSet`, `slSoundUpdateBGMRamps`, debug sound test, and stubs                                                                        |
 | [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h)                                     | All `MUS_*` and `SE_*` enums, player indices, `700+` range, and reverb definitions                                                                           |
 | [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c), [`../field/field_engine_encounter.c`](../field/field_engine_encounter.c) | Area music rules (`fdChooseMusic`), boss battle tracks (`EncounterBattleMusic`), and ship- and front-row-aware battle music (`fdEncounterSelectBattleMusic`) |
 | [`../system/resident_mixer.s`](../system/resident_mixer.s), `../system/channel_update_entry.s`                                                                                     | Camelot's 528-sample-per-frame IWRAM mixer (`-fcall-used-r4`, `31,536 Hz`)                                                                                   |

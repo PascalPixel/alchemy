@@ -107,8 +107,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     REG_BLDCNT   = 0;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK + 15);
-    sySetEvent(btDisplayApplyBg2Affine, EVENT_PASS_VBLANK_FIRST);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK + 15);
+    slSetEvent(btDisplayApplyBg2Affine, EVENT_PASS_VBLANK_FIRST);
     projected         = state->sheet;
     vertices          = (MODEL_VERTEX *)(state->sheet + GEODE_CLOD_CORNERS);
     mesh              = state->sheet + GEODE_CLOD_MESH;
@@ -128,7 +128,7 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             for (x  = 0; x < BATTLE_BACKGROUND_WIDTH / 8 * TILE_SIZE_8BPP;
                  x += TILE_SIZE_8BPP)
             {
-                syWordsCopyEntry(cell,
+                slWordsCopyEntry(cell,
                                  (Uint8 *)BG_CHAR_BLOCK(2)
                                      + (((i / 8) << 8) + (i & 7)) * 8 + x,
                                  8);
@@ -142,8 +142,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                                 1);
     btResourceLoadAndDecompress(
         RESOURCE_BILLOW_TEXTURE, state->sheet + GEODE_BILLOW, 0, 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                      SHEET_PALETTE_BYTES);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
     fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL * 3);
@@ -213,8 +213,8 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 34)
         {
-            syCloseEvent(btEffectTransferCanvas);
-            sySetEvent(btEffectProcessPendingBlock2Transfer,
+            slCloseEvent(btEffectTransferCanvas);
+            slSetEvent(btEffectProcessPendingBlock2Transfer,
                        EVENT_PASS_VBLANK + 15);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                                 DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
@@ -222,7 +222,7 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                                     | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                                     | DISPCNT_WIN1_ON,
                                 IO_WRITE_HALFWORD);
-            syWordsClearEntry(canvas, CANVAS_VIEW_BYTES);
+            slWordsClearEntry(canvas, CANVAS_VIEW_BYTES);
             BgScrollWork[1].y  = 78;
             BgScrollWork[1].x  = CANVAS_SIZE / 2 - src.x;
             REG_BG1CNT        &= ~BGCNT_PRIORITY(3);
@@ -232,9 +232,9 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 35)
         {
-            syCloseEvent(btDisplayApplyBg2Affine);
-            syCloseEvent(btEffectProcessPendingBlock2Transfer);
-            sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK + 15);
+            slCloseEvent(btDisplayApplyBg2Affine);
+            slCloseEvent(btEffectProcessPendingBlock2Transfer);
+            slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK + 15);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2X, 0, IO_WRITE_WORD);
             IO_WRITE_QUEUE_PUSH(
                 (Uint32)&REG_BG2Y, -(BATTLE_VIEW_TOP << 8), IO_WRITE_WORD);
@@ -360,9 +360,9 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                  row != GEODE_CLOD_RINGS;
                  row++)
             {
-                Sint32 ballY = FIXEDtoINT(-syCos(angle) * GEODE_CLOD_RADIUS);
+                Sint32 ballY = FIXEDtoINT(-slCos(angle) * GEODE_CLOD_RADIUS);
                 Sint32 ballRadius =
-                    FIXEDtoINT(sySin(angle) * GEODE_CLOD_RADIUS);
+                    FIXEDtoINT(slSin(angle) * GEODE_CLOD_RADIUS);
                 Sint32 column;
                 Sint32 y;
                 Sint32 radius;
@@ -376,10 +376,10 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                         column * (TRIG_TURN / GEODE_CLOD_RING_VERTICES);
 
                     vertices[row * GEODE_CLOD_RING_VERTICES + column].x =
-                        FIXEDtoINT(sySin(turn) * radius);
+                        FIXEDtoINT(slSin(turn) * radius);
                     vertices[row * GEODE_CLOD_RING_VERTICES + column].y = y;
                     vertices[row * GEODE_CLOD_RING_VERTICES + column].z =
-                        FIXEDtoINT(syCos(turn) * radius);
+                        FIXEDtoINT(slCos(turn) * radius);
                 }
                 height += GEODE_RING_SPACING;
                 angle  += GEODE_RING_TURN;
@@ -395,22 +395,22 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
             model->vertices   = projected;
             model->scrollU    = 0;
             model->scrollV    = 0;
-            syInitMatrix();
+            slInitMatrix();
             if (frame >= GEODE_TUMBLE_TICK)
             {
                 pitch +=
-                    sySin((frame - GEODE_TUMBLE_TICK) * GEODE_TUMBLE_STEP) >> 5;
-                syRotX(pitch * 3 / 2);
+                    slSin((frame - GEODE_TUMBLE_TICK) * GEODE_TUMBLE_STEP) >> 5;
+                slRotX(pitch * 3 / 2);
             }
-            syRotY(frame * (TRIG_TURN / 128));
+            slRotY(frame * (TRIG_TURN / 128));
             btRenderTransformVertices(vertices, projected, GEODE_CLOD_VERTICES);
             btRenderDrawModelList(model);
-            syHeapRelease(model);
+            slHeapRelease(model);
         }
         if (frame == GEODE_CRASH_TICK)
         {
-            sySoundPlayStub(SE_CRASH);
-            syWordsFillEntry(
+            slSoundPlayStub(SE_CRASH);
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         if (frame == 64)
@@ -422,7 +422,7 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         // stretched tall that grow and fade, turning one way and the other.
         if (frame >= GEODE_CRASH_TICK)
         {
-            void *ring       = syHeapAllocateEWRAM(512);
+            void *ring       = slHeapAllocateEWRAM(512);
 
             rings            = btRenderAllocateModelList(1);
             billow.logWidth  = 6;
@@ -456,30 +456,30 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
                     continue;
                 }
                 rings->shade = shade;
-                syInitMatrix();
-                syTranslate(INTtoFIXED(target.x / 2 - CANVAS_SIZE / 2),
+                slInitMatrix();
+                slTranslate(INTtoFIXED(target.x / 2 - CANVAS_SIZE / 2),
                             toFIXED(GeodeWaveHeights[i]),
                             0);
-                syScale(scale >> 1, scale << 2, scale >> 1);
-                syRotX(GEODE_BILLOW_TILT);
+                slScale(scale >> 1, scale << 2, scale >> 1);
+                slRotX(GEODE_BILLOW_TILT);
                 if (i & 1)
                 {
-                    syRotY((i * 4 + frame) * (TRIG_TURN / 32));
+                    slRotY((i * 4 + frame) * (TRIG_TURN / 32));
                 }
                 else
                 {
-                    syRotY((i * 4 - frame) * (TRIG_TURN / 32));
+                    slRotY((i * 4 - frame) * (TRIG_TURN / 32));
                 }
                 btRenderTransformVertices(GeodeRingCorners, ring, 32);
                 btRenderDrawModelList(rings);
             }
-            syHeapRelease(rings);
-            syHeapRelease(ring);
+            slHeapRelease(rings);
+            slHeapRelease(ring);
         }
         if (frame == 61)
         {
             backdrop->busy = 0;
-            syWordsFillEntry(
+            slWordsFillEntry(
                 (void *)&BG_PLTT_COLOR(6, 0), BATTLE_BACKGROUND_COLORS * 2, 0);
         }
         if (frame == 62)
@@ -505,7 +505,7 @@ void btEffectRunGeode(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
     fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }

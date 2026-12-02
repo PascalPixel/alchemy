@@ -153,8 +153,8 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             break;
         default: paletteSheet = RESOURCE_BLAST_SHEET; break;
     }
-    syWordsCopy(
-        BG_PLTT, syResourceGetTableEntry(paletteSheet), SHEET_PALETTE_BYTES);
+    slWordsCopy(
+        BG_PLTT, slResourceGetTableEntry(paletteSheet), SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
@@ -169,9 +169,9 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         newSpark->y = target->y.fixed + toFIXED(10);
         newSpark->z = target->z.fixed;
         SET_VELOCITY(newSpark,
-                     (syRandom() & 0x1ff) << 11,
-                     ((syRandom() & 255) - 64) << 11,
-                     ((syRandom() & 255) - 128) << 11);
+                     (slRandom() & 0x1ff) << 11,
+                     ((slRandom() & 255) - 64) << 11,
+                     ((slRandom() & 255) - 128) << 11);
         if (newSpark->x > 0)
             newSpark->velocityX = -newSpark->velocityX;
         newSpark->variant = i / 2 + RUSHING_STRIKE_SPARK_TICKS;

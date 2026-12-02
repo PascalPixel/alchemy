@@ -58,7 +58,7 @@ void mnSelectionMenuCreate(void)
     Sint32                i;
     Uint16                clear = 0;
 
-    state                 = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU,
+    state                 = slHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_MENU,
                                     sizeof(SELECTION_MENU_STATE));
     state->head           = NULL;
     state->path           = NULL;
@@ -83,8 +83,8 @@ void mnSelectionMenuCreate(void)
     state->records[SELECTION_ARROW_LEFT].y            = 0;
     state->records[SELECTION_ARROW_RIGHT].y           = 0;
     table                                             = MenuAnimatedCursorTiles;
-    state->records[SELECTION_RECORD_HAND].slot = syVRAMCacheFindFreeEntry();
-    state->records[SELECTION_RECORD_HAND].tile = syVRAMCacheLoad(
+    state->records[SELECTION_RECORD_HAND].slot = slVRAMCacheFindFreeEntry();
+    state->records[SELECTION_RECORD_HAND].tile = slVRAMCacheLoad(
         state->records[SELECTION_RECORD_HAND].slot, CURSOR_FRAME_BYTES, table);
     state->records[SELECTION_RECORD_HAND].kind       = 0;
     state->records[SELECTION_RECORD_HAND].scale      = 0;
@@ -235,13 +235,13 @@ SELECTION_NODE *mnSelectionMenuFindFreeIcon(Sint32 kind)
 // (EVENT_PASS_TICK).
 void mnSelectionMenuStartDrawing(void)
 {
-    sySetEvent(mnSelectionMenuDraw, EVENT_PASS_TICK);
+    slSetEvent(mnSelectionMenuDraw, EVENT_PASS_TICK);
 }
 
 // Stops drawing the selection screen.
 void mnSelectionMenuStopDrawing(void)
 {
-    syCloseEvent(mnSelectionMenuDraw);
+    slCloseEvent(mnSelectionMenuDraw);
 }
 
 // The selection screen's per-tick event: slides and draws the row of icons, the
@@ -339,7 +339,7 @@ void mnSelectionMenuDraw(void)
                     sprite->mode = OBJ_MODE_SEMI_TRANSPARENT;
                 }
             }
-            syOAMAddSpriteAtDepth(sprite, depth);
+            slOAMAddSpriteAtDepth(sprite, depth);
         }
         node = node->next;
         entryIndex++;
@@ -370,7 +370,7 @@ void mnSelectionMenuDraw(void)
             state->transform.scaleY = largeIcon->scale;
             state->transform.angle  = 0;
             largeSprite->matrix =
-                syOAMMatrixAllocateFromTransform(&state->transform);
+                slOAMMatrixAllocateFromTransform(&state->transform);
             largeSprite->affine  = SPRITE_AFFINE_DOUBLE_SIZE;
             largeSprite->x      += (Uint16)-16;
             largeSprite->y      += (Uint8)-16;
@@ -380,7 +380,7 @@ void mnSelectionMenuDraw(void)
         {
             largeSprite->mode = OBJ_MODE_SEMI_TRANSPARENT;
         }
-        syOAMAddSpriteAtDepth(largeSprite, OAM_DEPTH_WINDOW + 8);
+        slOAMAddSpriteAtDepth(largeSprite, OAM_DEPTH_WINDOW + 8);
     }
     mnSelectionMenuDrawArrow(state, 0);
     mnSelectionMenuDrawArrow(state, 1);
@@ -406,7 +406,7 @@ void mnSelectionMenuDraw(void)
             state->transform.scaleY  = node->scale;
             state->transform.angle   = 0;
             sprite->matrix =
-                syOAMMatrixAllocateFromTransform(&state->transform);
+                slOAMMatrixAllocateFromTransform(&state->transform);
             sprite->affine  = SPRITE_AFFINE_DOUBLE_SIZE;
             sprite->x      += (Uint16)-8;
             sprite->y      += (Uint8)-8;
@@ -431,7 +431,7 @@ void mnSelectionMenuDraw(void)
                 sprite->mode = OBJ_MODE_SEMI_TRANSPARENT;
             }
         }
-        syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
+        slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
         node = node->next;
     }
     // Point at the selected battle target, smoothing each axis separately: the
@@ -445,7 +445,7 @@ void mnSelectionMenuDraw(void)
             void *src = (void *)(entryIndex + (((FrameCount >> 2) & 15) << 8));
 
             cursorSprite->tile =
-                syVRAMCacheLoad(cursor->slot, CURSOR_FRAME_BYTES, src);
+                slVRAMCacheLoad(cursor->slot, CURSOR_FRAME_BYTES, src);
         }
         if (cursor->targetX != cursor->x)
         {
@@ -484,7 +484,7 @@ void mnSelectionMenuDraw(void)
                 cursorSprite->mode = OBJ_MODE_NORMAL;
             }
         }
-        syOAMAddSpriteAtDepth(cursorSprite, OAM_DEPTH_WINDOW + 8);
+        slOAMAddSpriteAtDepth(cursorSprite, OAM_DEPTH_WINDOW + 8);
     }
     state->status += 1;
 }
@@ -518,7 +518,7 @@ void mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
     }
     tmp = arrowTiles + animationStep * ARROW_FRAME_BYTES;
     arrow->tile =
-        syVRAMCacheLoad(state->records[side].slot, ARROW_FRAME_BYTES, tmp);
+        slVRAMCacheLoad(state->records[side].slot, ARROW_FRAME_BYTES, tmp);
     if (gmFlagGetStub(FLAG_IN_BATTLE))
     {
         if (state->records[SELECTION_RECORD_HAND].kind == ICON_KIND_COMMAND)
@@ -526,7 +526,7 @@ void mnSelectionMenuDrawArrow(SELECTION_MENU_STATE *state, Sint32 side)
         else
             arrow->mode = OBJ_MODE_NORMAL;
     }
-    syOAMAddSpriteAtDepth(arrow, OAM_DEPTH_WINDOW - 2);
+    slOAMAddSpriteAtDepth(arrow, OAM_DEPTH_WINDOW - 2);
     if (state->records[side].base != 0)
         state->records[side].base--;
 }
@@ -613,13 +613,13 @@ void mnSelectionMenuClose(void)
 
     mnSelectionMenuStopDrawing();
     mnWindowClose(state->window, WINDOW_FLAG_INSTANT);
-    sySynch(1);
+    slSynch(1);
     node = state->head;
     while (node != 0)
     {
         if (node->kind != ICON_KIND_NONE)
         {
-            syVRAMCacheFreeEntry(node->slot);
+            slVRAMCacheFreeEntry(node->slot);
             node->kind = ICON_KIND_NONE;
         }
         node = node->next;
@@ -629,7 +629,7 @@ void mnSelectionMenuClose(void)
     {
         if (node->kind != ICON_KIND_NONE)
         {
-            syVRAMCacheFreeEntry(node->slot);
+            slVRAMCacheFreeEntry(node->slot);
             node->kind = ICON_KIND_NONE;
         }
         node = node->next;
@@ -639,14 +639,14 @@ void mnSelectionMenuClose(void)
     // slot; the two are set up together, so the left arrow's stands for both.
     if (state->records[SELECTION_ARROW_LEFT].y != 0)
     {
-        syVRAMCacheFreeEntry(state->records[SELECTION_ARROW_LEFT].slot);
+        slVRAMCacheFreeEntry(state->records[SELECTION_ARROW_LEFT].slot);
         if (state->records[SELECTION_ARROW_LEFT].y != 0)
         {
-            syVRAMCacheFreeEntry(state->records[SELECTION_ARROW_RIGHT].slot);
+            slVRAMCacheFreeEntry(state->records[SELECTION_ARROW_RIGHT].slot);
         }
     }
-    syVRAMCacheFreeEntry(state->records[SELECTION_RECORD_HAND].slot);
-    syHeapSlotRelease(HEAP_SLOT_SELECTION_MENU);
+    slVRAMCacheFreeEntry(state->records[SELECTION_RECORD_HAND].slot);
+    slHeapSlotRelease(HEAP_SLOT_SELECTION_MENU);
 }
 
 // Moves the row of icons to start at pixel (x, y), 16 pixels apart.
@@ -714,8 +714,8 @@ void mnSelectionMenuSetupArrow(SELECTION_MENU_STATE *state, Sint32 side)
     }
     if (state->records[side].y == 0)
     {
-        state->records[side].slot = syVRAMCacheFindFreeEntry();
-        state->records[side].tile = syVRAMCacheLoad(
+        state->records[side].slot = slVRAMCacheFindFreeEntry();
+        state->records[side].tile = slVRAMCacheLoad(
             state->records[side].slot, ARROW_FRAME_BYTES, arrowTiles);
         state->records[side].y    = state->baseY;
         state->records[side].base = 0;
@@ -767,7 +767,7 @@ Sint32 mnSelectionMenuRun(Sint32 mode)
     mnSelectionMenuHighlightIcon(state, 0);
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         // No input while the row is pushed down.
         if (state->verticalScroll != 0)
         {
@@ -805,7 +805,7 @@ Uint32 mnSelectionMenuRunWithSounds(Uint32 mode)
 
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         if (state->verticalScroll != 0)
         {
             continue;
@@ -815,12 +815,12 @@ Uint32 mnSelectionMenuRunWithSounds(Uint32 mode)
         {
             if (PerRepeat & KEY_RIGHT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 mnSelectionMenuStepRight(state);
             }
             else if (PerRepeat & KEY_LEFT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 mnSelectionMenuStepLeft(state);
             }
 
@@ -832,13 +832,13 @@ Uint32 mnSelectionMenuRunWithSounds(Uint32 mode)
                 if (state->head->kind == ICON_KIND_YES_NO)
                 {
                     if (result == 0)
-                        sySoundPlayStub(SE_MENU_CONFIRM);
+                        slSoundPlayStub(SE_MENU_CONFIRM);
                     else
-                        sySoundPlayStub(SE_MENU_CANCEL);
+                        slSoundPlayStub(SE_MENU_CANCEL);
                 }
                 else
                 {
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                 }
                 return result;
             }
@@ -846,7 +846,7 @@ Uint32 mnSelectionMenuRunWithSounds(Uint32 mode)
 
         if (mode != 0 && (PerPush & KEY_B))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             return -1;
         }
     }
@@ -864,7 +864,7 @@ UNUSED void mnMoveSelectionForward(SELECTION_MENU_STATE *state)
     }
     mnSelectionMenuRedrawIcon(state, state->cursorIndex);
     state->status = SELECTION_STATUS_SCROLLING;
-    sySynch(1);
+    slSynch(1);
     state->cursorIndex++;
     if (state->cursorIndex == SELECTION_LAST_PLACE
         && nextEntry + 1 < state->count)
@@ -881,9 +881,9 @@ UNUSED void mnMoveSelectionForward(SELECTION_MENU_STATE *state)
     }
     state->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(state, state->cursorIndex);
-    sySynch(1);
+    slSynch(1);
     mnSelectionMenuOpenNameWindow(state->head->kind, 0);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Moves the cursor one entry left, scrolling the row at its second place. This
@@ -898,7 +898,7 @@ UNUSED void mnMoveSelectionBackward(SELECTION_MENU_STATE *state)
     }
     mnSelectionMenuRedrawIcon(state, state->cursorIndex);
     state->status = SELECTION_STATUS_SCROLLING;
-    sySynch(1);
+    slSynch(1);
     cursorIndex = state->cursorIndex;
     if (cursorIndex == 1 && state->top != 0)
     {
@@ -917,9 +917,9 @@ UNUSED void mnMoveSelectionBackward(SELECTION_MENU_STATE *state)
     }
     state->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(state, state->cursorIndex);
-    sySynch(1);
+    slSynch(1);
     mnSelectionMenuOpenNameWindow(state->head->kind, 0);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Moves the cursor one entry right, scrolling the row at its edge and wrapping
@@ -933,7 +933,7 @@ void mnSelectionMenuStepRight(SELECTION_MENU_STATE *state)
 
     mnSelectionMenuRedrawIcon(state, state->cursorIndex);
     state->status = SELECTION_STATUS_SCROLLING;
-    sySynch(1);
+    slSynch(1);
     state->cursorIndex++;
     // With more entries than the five shown, stepping past the last gathers the
     // icons at the row's start (12 pixels a tick), refills them from the first
@@ -957,7 +957,7 @@ void mnSelectionMenuStepRight(SELECTION_MENU_STATE *state)
             node->targetY = state->baseY;
             node->dx      = -12;
             while (node->targetX != node->x)
-                sySynch(1);
+                slSynch(1);
             node = state->head;
             if (node != NULL)
             {
@@ -1004,9 +1004,9 @@ void mnSelectionMenuStepRight(SELECTION_MENU_STATE *state)
     }
     state->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(state, state->cursorIndex);
-    sySynch(1);
+    slSynch(1);
     mnSelectionMenuOpenNameWindow(state->head->kind, 0);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Moves the cursor one entry left, scrolling the row at its edge and wrapping
@@ -1019,7 +1019,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
 
     mnSelectionMenuRedrawIcon(state, state->cursorIndex);
     state->status = SELECTION_STATUS_SCROLLING;
-    sySynch(1);
+    slSynch(1);
     // As mnSelectionMenuStepRight, mirrored: from the second place with entries
     // before it the row scrolls back; from the first entry the icons gather at
     // the row's last place (12 pixels a tick), refill from the last five
@@ -1059,7 +1059,7 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
             }
             node = state->head;
             while (node->x != node->targetX)
-                sySynch(1);
+                slSynch(1);
             // DEAD: i counted up one at a time to the first of the last five
             // entries, which comes to setting it there; the ROM keeps the loop.
             i = 0;
@@ -1097,10 +1097,10 @@ void mnSelectionMenuStepLeft(SELECTION_MENU_STATE *state)
     }
     state->status = SELECTION_STATUS_SHOWN;
     mnSelectionMenuHighlightIcon(state, state->cursorIndex);
-    sySynch(1);
+    slSynch(1);
     kind = state->head->kind;
     mnSelectionMenuOpenNameWindow(kind, 0);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Redraws the command icon at row place rowIndex in its plain state, in its own
@@ -1217,10 +1217,10 @@ void mnSelectionMenuScroll(SELECTION_MENU_STATE *state, Sint32 forward)
         node       = state->head;
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (node->scale != 0);
         state->head = node->next;
-        syVRAMCacheFreeEntry(node->slot);
+        slVRAMCacheFreeEntry(node->slot);
         node->kind = ICON_KIND_NONE;
         node       = node->next;
         node->prev = NULL;
@@ -1262,11 +1262,11 @@ void mnSelectionMenuScroll(SELECTION_MENU_STATE *state, Sint32 forward)
         node            = state->head;
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (node->scale != Q_8_8(1));
         while (node->next != NULL)
             node = node->next;
-        syVRAMCacheFreeEntry(node->slot);
+        slVRAMCacheFreeEntry(node->slot);
         node->kind       = ICON_KIND_NONE;
         node->prev->next = NULL;
     }
@@ -1288,7 +1288,7 @@ Sint32 mnSelectionIconLoad(Sint32 kind, Sint32 entry)
                 entry, ICON_FRAME_COMMAND, &result, &output, 0);
             break;
         case ICON_KIND_ITEM:
-            result = syVRAMCacheFindFreeEntry();
+            result = slVRAMCacheFindFreeEntry();
             if (result == VRAM_CACHE_ENTRY_COUNT)
                 return -1;
             mnItemIconLoadLayersIntoSlot(entry,
@@ -1297,7 +1297,7 @@ Sint32 mnSelectionIconLoad(Sint32 kind, Sint32 entry)
                                          result);
             break;
         case ICON_KIND_TABLE_ENTRY:
-            result = syVRAMCacheFindFreeEntry();
+            result = slVRAMCacheFindFreeEntry();
             if (result == VRAM_CACHE_ENTRY_COUNT)
                 return -1;
             mnTitleLoadFirstTile(entry, 0, result);
@@ -1322,7 +1322,7 @@ Sint32 mnSelectionIconLoadIntoSlot(Sint32 kind,
 
     if (slot == -1)
     {
-        slot = syVRAMCacheFindFreeEntry();
+        slot = slVRAMCacheFindFreeEntry();
         if (slot == VRAM_CACHE_ENTRY_COUNT)
             return original;
     }
@@ -1424,7 +1424,7 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *state)
     mnClearBattleHighlight(state);
     mnSelectionMenuRedrawIcon(state, state->cursorIndex);
     state->status = SELECTION_STATUS_SCROLLING;
-    sySynch(1);
+    slSynch(1);
     state->records[SELECTION_ARROW_LEFT].kind   = FALSE;
     state->records[SELECTION_ARROW_RIGHT].kind  = FALSE;
     state->records[SELECTION_RECORD_HAND].kind  = 0;
@@ -1446,12 +1446,12 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *state)
             other->dx      = (node->x - other->x) >> 1;
         }
     }
-    sySynch(2);
+    slSynch(2);
     for (other = state->head; other != NULL; other = other->next)
     {
         if (other != node)
         {
-            syVRAMCacheFreeEntry(other->slot);
+            slVRAMCacheFreeEntry(other->slot);
             other->kind = ICON_KIND_NONE;
         }
     }
@@ -1472,7 +1472,7 @@ Uint32 mnConfirmSelection(SELECTION_MENU_STATE *state)
     node->dx                      = (node->targetX - node->x) >> 1;
     state->unread                 = 0;
     state->cursorIndex           |= SELECTION_CURSOR_RESET;
-    sySynch(2);
+    slSynch(2);
     other           = mnSelectionMenuFindFreeIcon(SELECTION_ICON_CHOSEN);
     other->kind     = node->kind;
     other->msg      = node->msg;
@@ -1549,10 +1549,10 @@ void mnArrowNoOperation6(void)
 void mnArrowCreate(MENU_SPR *sprite, Sint32 *slot)
 {
     const void *data      = MenuCursorActorTiles;
-    Sint32      cacheSlot = syVRAMCacheFindFreeEntry();
+    Sint32      cacheSlot = slVRAMCacheFindFreeEntry();
 
     *slot                 = cacheSlot;
-    sprite->oam.f.tile    = syVRAMCacheLoad(cacheSlot, ARROW_FRAME_BYTES, data);
+    sprite->oam.f.tile    = slVRAMCacheLoad(cacheSlot, ARROW_FRAME_BYTES, data);
     sprite->oam.f.mode    = OBJ_MODE_NORMAL;
     sprite->oam.f.mosaic  = 0;
     sprite->oam.f.colors  = 1;
@@ -1569,13 +1569,13 @@ void mnArrowSetPos(MENU_SPR *sprite, Sint32 x, Sint32 y)
 {
     sprite->oam.f.x = x;
     sprite->oam.f.y = y;
-    syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_FRONT - 3);
+    slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_FRONT - 3);
 }
 
 // Frees an arrow sprite's tile slot.
 void mnArrowRelease(Sint32 slot)
 {
-    syVRAMCacheFreeEntry(slot);
+    slVRAMCacheFreeEntry(slot);
 }
 
 // Loads the large icon of the command under the cursor, zooming in: 32x32 in
@@ -1595,27 +1595,27 @@ void mnSelectionMenuLoadLargeIcon(void)
         && selected->kind != ICON_KIND_YES_NO)
         return;
 
-    buf = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    buf = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     largeIcon  = &state->records[SELECTION_RECORD_LARGE_ICON];
     resourceId = selected->base;
     // The resource starts with a halfword offset per command icon.
-    table      = syResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
+    table      = slResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
     {
         Uint8 **tiles = &buf->encoded;
         resource      = table + *(Uint16 *)(table + selected->base * 2);
         *tiles        = resource;
     }
-    syDecompressByteLZ(resource, buf);
+    slDecompressByteLZ(resource, buf);
 
     if (largeIcon->kind == ICON_KIND_NONE)
-        largeIcon->slot = syVRAMCacheFindFreeEntry();
-    largeIcon->tile      = syVRAMCacheLoad(largeIcon->slot, 32 * 32, buf);
+        largeIcon->slot = slVRAMCacheFindFreeEntry();
+    largeIcon->tile      = slVRAMCacheLoad(largeIcon->slot, 32 * 32, buf);
     largeIcon->kind      = ICON_KIND_COMMAND;
     largeIcon->base      = resourceId;
     largeIcon->scale     = LARGE_ICON_ZOOM_STEP;
     largeIcon->scaleStep = LARGE_ICON_ZOOM_STEP;
     largeIcon->scaleEnd  = 6 * LARGE_ICON_ZOOM_STEP;
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
 // Frees the large command icon, if it is shown.
@@ -1626,7 +1626,7 @@ void mnSelectionMenuFreeLargeIcon(void)
 
     if (largeIcon->kind != ICON_KIND_NONE)
     {
-        syVRAMCacheFreeEntry(largeIcon->slot);
+        slVRAMCacheFreeEntry(largeIcon->slot);
         largeIcon->kind = ICON_KIND_NONE;
     }
 }
@@ -1657,7 +1657,7 @@ Sint32 mnFieldMenuRun(void)
         if (state->revealActive != 0)
         {
             fdEffectReleaseRevealSparklesStub();
-            sySynch(1);
+            slSynch(1);
         }
 #endif
 #if FIX_FUNCTION_SIGNATURES
@@ -1716,7 +1716,7 @@ Sint32 mnFieldMenuRun(void)
 void mnPartyStatusOpenAndWait(void)
 {
     mnPartyStatusCreateWindow(1);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Closes the party status window that shows with the field menu and frees its
@@ -1731,7 +1731,7 @@ UNUSED void mnSelectionMenuCreateEmpty(void)
 {
     mnSelectionMenuCreate();
     mnSelectionMenuClear();
-    sySynch(1);
+    slSynch(1);
 }
 
 // Runs a selection row with the cursor on entry initIndex, cancellable, and

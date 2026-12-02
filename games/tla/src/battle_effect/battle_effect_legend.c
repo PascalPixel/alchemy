@@ -123,7 +123,7 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
         {
             particle = &state->particles[i];
             if (frame == i * LEGEND_SWORD_INTERVAL + LEGEND_SWORD_SOUND_TICK)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
 
             // The strike: the target reels and flashes, and sparks fly up from
             // it. The last sword ends the action.
@@ -132,7 +132,7 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
                 if (i == args->variant)
                     EFFECT_SHOW_DAMAGE(SE_CLATTER);
                 else
-                    sySoundPlayStub(SE_CLATTER);
+                    slSoundPlayStub(SE_CLATTER);
                 btEffectStartActorMotion(args->targets[0], 1, 0, 0, 0, 100);
                 btEffectTintBattler(
                     args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 8);
@@ -146,11 +146,11 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
 
                     spark->x = target.x * (toFIXED(1) / 2);
                     spark->y = toFIXED(96);
-                    angle    = syRandom() % (TRIG_TURN * 3 / 4) + DEGtoANG(45);
-                    force    = syRandom() & 127;
-                    spark->velocityX = (sySin(angle) * force) >> 4;
-                    spark->velocityY = (syCos(angle) * force) >> 3;
-                    spark->variant   = (syRandom() & 7) + 16;
+                    angle    = slRandom() % (TRIG_TURN * 3 / 4) + DEGtoANG(45);
+                    force    = slRandom() & 127;
+                    spark->velocityX = (slSin(angle) * force) >> 4;
+                    spark->velocityY = (slCos(angle) * force) >> 3;
+                    spark->variant   = (slRandom() & 7) + 16;
                 }
             }
 
@@ -213,7 +213,7 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
             void         *vertices;
             FIXED         scale;
 
-            vertices          = syHeapAllocateEWRAM(32);
+            vertices          = slHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
             texture.logWidth  = 7;
             texture.logHeight = 7;
@@ -242,17 +242,17 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
                 if (scale > toFIXED(2))
                     scale = toFIXED(2);
                 model->shade = shade;
-                syInitMatrix();
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                syTranslate(INTtoFIXED(start.x - 128), toFIXED(height), 0);
-                syRotX(TRIG_TURN * 89 / 256);
+                slInitMatrix();
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slTranslate(INTtoFIXED(start.x - 128), toFIXED(height), 0);
+                slRotX(TRIG_TURN * 89 / 256);
                 if (args->side == EFFECT_SIDE_ENEMIES)
-                    syRotY(TRIG_TURN * 25 / 256);
+                    slRotY(TRIG_TURN * 25 / 256);
                 else
-                    syRotY(-TRIG_TURN * 25 / 256);
-                syRotZ(frame * (TRIG_TURN / 128));
-                syMatrixScaleUniform(scale);
-                syScale(toFIXED(1), toFIXED(1), toFIXED(1));
+                    slRotY(-TRIG_TURN * 25 / 256);
+                slRotZ(frame * (TRIG_TURN / 128));
+                slMatrixScaleUniform(scale);
+                slScale(toFIXED(1), toFIXED(1), toFIXED(1));
                 btRenderTransformVertices(
                     BattleEffectSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
@@ -275,16 +275,16 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
                     {
                         scale = age * LEGEND_FIRE_RING_GROWTH + toFIXED(1) / 2;
                         model->shade = shade;
-                        syInitMatrix();
-                        syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                        syTranslate(INTtoFIXED(start.x - 128), -toFIXED(48), 0);
-                        syRotX(TRIG_TURN * 89 / 256);
+                        slInitMatrix();
+                        slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                        slTranslate(INTtoFIXED(start.x - 128), -toFIXED(48), 0);
+                        slRotX(TRIG_TURN * 89 / 256);
                         if (args->side == EFFECT_SIDE_ENEMIES)
-                            syRotY(TRIG_TURN * 25 / 256);
+                            slRotY(TRIG_TURN * 25 / 256);
                         else
-                            syRotY(-TRIG_TURN * 25 / 256);
-                        syRotZ(frame * (TRIG_TURN / 128));
-                        syMatrixScaleUniform(scale);
+                            slRotY(-TRIG_TURN * 25 / 256);
+                        slRotZ(frame * (TRIG_TURN / 128));
+                        slMatrixScaleUniform(scale);
                         btRenderTransformVertices(
                             BattleEffectSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
@@ -303,26 +303,26 @@ void btEffectRunLegend(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != LEGEND_FAN_FLAMES; i++)
                 {
                     model->shade = 0;
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(INTtoFIXED(start.x - 128), -toFIXED(80), 0);
-                    syRotX(LEGEND_FAN_TILT);
-                    syRotZ((frame + i * 16) << 9);
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slTranslate(INTtoFIXED(start.x - 128), -toFIXED(80), 0);
+                    slRotX(LEGEND_FAN_TILT);
+                    slRotZ((frame + i * 16) << 9);
                     scale = frame * (toFIXED(1) / 16) - toFIXED(1) / 4;
                     if (scale > toFIXED(1))
                         scale = toFIXED(1);
                     if (frame > 31)
                         scale = toFIXED(3) - frame * (toFIXED(1) / 16);
-                    syScale(toFIXED(1) / 2,
+                    slScale(toFIXED(1) / 2,
                             toFIXED(1),
-                            (sySin((frame + i * 8) << 9) / 8 + scale) * 2);
+                            (slSin((frame + i * 8) << 9) / 8 + scale) * 2);
                     btRenderTransformVertices(
                         LegendFanFlameCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
         btCameraShake(4, 4);
         EFFECT_END_TICK(state);
@@ -485,11 +485,11 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // find the user and every target.
         if (frame == 0)
         {
-            sySoundPlayStub(SE_WARP);
+            slSoundPlayStub(SE_WARP);
             EFFECT_FREE_PARTICLES(i, state->particles, CARD_PIECES);
             for (i = 0; i != args->targetCount; i++)
                 state->particles[CARD_STRIKE_TIMERS + i].variant =
-                    (syRandom() & 3) + 2;
+                    (slRandom() & 3) + 2;
             EFFECT_FREE_PARTICLES(i, EXTRA_PARTICLES, LEGEND_SPARK_COUNT);
             btEffectPosProjectSprite(args->user, &card);
             for (i = 0; i != args->targetCount; i++)
@@ -517,13 +517,13 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (frame == CARD_RISE_TICKS)
         {
             if (mode == CARD_BRAMBLE)
-                sySoundPlayStub(SE_BOSS_ROAR);
+                slSoundPlayStub(SE_BOSS_ROAR);
             if (mode == CARD_FROST)
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
             if (mode == CARD_FLAME)
-                sySoundPlayStub(SE_LAUNCH);
+                slSoundPlayStub(SE_LAUNCH);
             if (mode == CARD_THUNDER)
-                sySoundPlayStub(SE_RISE_WITH_SPARKS);
+                slSoundPlayStub(SE_RISE_WITH_SPARKS);
             if (mode != CARD_BRAMBLE)
             {
                 EFFECT_SET_TRANSFER(
@@ -552,11 +552,11 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 Sint32 member = frame % args->targetCount;
 
-                aim.x         = targets[member].x + (syRandom() & 63) - 32;
+                aim.x         = targets[member].x + (slRandom() & 63) - 32;
                 if (mode == CARD_FROST)
-                    aim.y = targets[member].y + (syRandom() & 255) - 96;
+                    aim.y = targets[member].y + (slRandom() & 255) - 96;
                 else if (mode == CARD_FLAME)
-                    aim.y = targets[member].y + (syRandom() & 63) + 32;
+                    aim.y = targets[member].y + (slRandom() & 63) + 32;
                 if (frame < CARD_SHRINK_TICK)
                 {
                     PARTICLE *piece  = &state->particles[frame % CARD_PIECES];
@@ -670,11 +670,11 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     timer->variant    = CARD_STRIKE_INTERVAL;
                     state->shakeFrame = 4;
                     if (mode == CARD_FROST)
-                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                        slSoundPlayStub(SE_HEAVY_IMPACT);
                     else if (mode == CARD_THUNDER)
-                        sySoundPlayStub(SE_THUNDER_CARD);
+                        slSoundPlayStub(SE_THUNDER_CARD);
                     else
-                        sySoundPlayStub(SE_IMPACT);
+                        slSoundPlayStub(SE_IMPACT);
                     if (i == 0)
                         EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
                     btEffectStartActorMotion(args->targets[i],
@@ -700,16 +700,16 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             spark->x = aim.x * (toFIXED(1) / 2);
                             spark->y = INTtoFIXED(aim.y + 8);
                             angle =
-                                syRandom() % (TRIG_TURN * 3 / 4) + DEGtoANG(45);
-                            force            = syRandom() & 127;
-                            spark->velocityX = (sySin(angle) * force) >> 5;
-                            spark->velocityY = (syCos(angle) * force) >> 4;
+                                slRandom() % (TRIG_TURN * 3 / 4) + DEGtoANG(45);
+                            force            = slRandom() & 127;
+                            spark->velocityX = (slSin(angle) * force) >> 5;
+                            spark->velocityY = (slCos(angle) * force) >> 4;
                             if (mode == CARD_THUNDER)
                             {
                                 spark->velocityX /= 2;
                                 spark->velocityY /= 2;
                             }
-                            spark->variant = (syRandom() & 7) + 16;
+                            spark->variant = (slRandom() & 7) + 16;
                             if (++burst == CARD_STRIKE_SPARKS)
                                 break;
                         }
@@ -719,7 +719,7 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
 
         // This tick's models: the card, then the textures.
-        vertices          = syHeapAllocateEWRAM(32);
+        vertices          = slHeapAllocateEWRAM(32);
         model             = btRenderAllocateModelList(1);
         texture.logWidth  = 5;
         texture.logHeight = 6;
@@ -732,28 +732,28 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (frame >= 0)
         {
             // The card: it swings from side to side as it rises, tilted back.
-            syInitMatrix();
-            syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-            syTranslate(toFIXED(card.x) - toFIXED(128),
+            slInitMatrix();
+            slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+            slTranslate(toFIXED(card.x) - toFIXED(128),
                         toFIXED(card.y) - toFIXED(64),
                         0);
             if (frame < CARD_RISE_TICKS)
             {
-                syRotX((CARD_RISE_TICKS - frame) * (TRIG_TURN / 64));
+                slRotX((CARD_RISE_TICKS - frame) * (TRIG_TURN / 64));
                 if (args->side == EFFECT_SIDE_ENEMIES)
-                    syTranslate(-sySin(frame * (TRIG_TURN / 96)) << 7, 0, 0);
+                    slTranslate(-slSin(frame * (TRIG_TURN / 96)) << 7, 0, 0);
                 else
-                    syTranslate(sySin(frame * (TRIG_TURN / 96)) << 7, 0, 0);
+                    slTranslate(slSin(frame * (TRIG_TURN / 96)) << 7, 0, 0);
             }
-            syRotY(CARD_TILT);
-            syRotZ(frame * (TRIG_TURN / 64));
-            syMatrixScaleUniform(scale);
-            syScale(toFIXED(1), toFIXED(2), toFIXED(1));
+            slRotY(CARD_TILT);
+            slRotZ(frame * (TRIG_TURN / 64));
+            slMatrixScaleUniform(scale);
+            slScale(toFIXED(1), toFIXED(2), toFIXED(1));
             btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
             btRenderDrawModelList(model);
             if (mode == CARD_BRAMBLE || mode == CARD_THUNDER)
             {
-                syMatrixScaleUniform(toFIXED(1) / 4);
+                slMatrixScaleUniform(toFIXED(1) / 4);
                 btRenderTransformVertices(
                     BattleEffectSquareCorners, vertices, 4);
             }
@@ -780,7 +780,7 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 model->kind = MODEL_SHADED;
                 if (frame == CARD_RISE_TICKS)
                 {
-                    Sint32 first = syRandom();
+                    Sint32 first = slRandom();
 
                     for (i = 0; i != CARD_STREAKS; i++)
                     {
@@ -797,7 +797,7 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     PARTICLE *streak = &state->particles[i];
 
                     streak->velocityZ =
-                        sySin(streak->velocityY + frame * (TRIG_TURN / 64))
+                        slSin(streak->velocityY + frame * (TRIG_TURN / 64))
                             / CARD_VINE_SWAY
                         + CARD_VINE_ANGLE;
                 }
@@ -808,13 +808,13 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 model->kind = MODEL_SHADED_ADDITIVE;
                 if ((frame & 1) == 0)
                 {
-                    Sint32 first = syRandom();
+                    Sint32 first = slRandom();
 
                     for (i = 0; i != CARD_STREAKS; i++)
                     {
                         PARTICLE *streak  = &state->particles[i];
 
-                        streak->velocityZ = (syRandom() & 8191) + 8096;
+                        streak->velocityZ = (slRandom() & 8191) + 8096;
                         streak->z         = (first + i) % CARD_STREAK_PICTURES
                                       * PICTURE_BYTES(CARD_STREAK)
                                   + ELEMENT_CARDS_PICTURES;
@@ -831,15 +831,15 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 PARTICLE *streak = &state->particles[i];
 
                 texture.pixels   = state->sheet + streak->z;
-                syInitMatrix();
+                slInitMatrix();
                 // Each vine or bolt stands 4 pixels across from its corner.
-                syTranslate(INTtoFIXED(streak->x + 4 - CANVAS_SIZE / 2),
+                slTranslate(INTtoFIXED(streak->x + 4 - CANVAS_SIZE / 2),
                             INTtoFIXED(streak->y - CANVAS_SIZE / 2),
                             0);
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 if (args->side == EFFECT_SIDE_PARTY)
-                    syRotY(DEGtoANG(180));
-                syRotZ(streak->velocityZ);
+                    slRotY(DEGtoANG(180));
+                slRotZ(streak->velocityZ);
                 if (mode == CARD_BRAMBLE)
                 {
                     Sint32 length = frame * (toFIXED(1) / 8) - toFIXED(6);
@@ -849,18 +849,18 @@ void btEffectRunElementCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     if (frame >= CARD_SHRINK_TICK)
                         length =
                             length - frame * (toFIXED(1) / 8) + toFIXED(12);
-                    syScale(toFIXED(4), length, toFIXED(1));
+                    slScale(toFIXED(4), length, toFIXED(1));
                 }
                 else
                 {
-                    syScale(toFIXED(2), toFIXED(2), toFIXED(1));
+                    slScale(toFIXED(2), toFIXED(2), toFIXED(1));
                 }
                 btRenderTransformVertices(BattleEffectBeamCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
-        syHeapRelease(model);
-        syHeapRelease(vertices);
+        slHeapRelease(model);
+        slHeapRelease(vertices);
 
         // The sparks bounce on the ground.
         for (i = 0; i != LEGEND_SPARK_COUNT; i++)

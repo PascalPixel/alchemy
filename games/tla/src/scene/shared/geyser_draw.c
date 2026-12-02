@@ -48,7 +48,7 @@ void btGeyserDraw(void)
             *p++     = 0;
             *p++     = screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
             *p       = (tile + frame) | OBJ_PRIORITY(2);
-            syOAMAddSpriteAtDepthClamped(oam, depth);
+            slOAMAddSpriteAtDepthClamped(oam, depth);
             oam += 3;
             count++;
         }
@@ -60,7 +60,7 @@ void btGeyserDraw(void)
         screenY = z - y;
         x       = FIXEDtoINT(x) - 8;
         screenY =
-            FIXEDtoINT(screenY + syMathMulFX(-toFIXED(2), sySin(entry->phase))
+            FIXEDtoINT(screenY + slMathMulFX(-toFIXED(2), slSin(entry->phase))
                        - toFIXED(2))
             - 4;
         depth = FIXEDtoINT(y + z) + SCENE_SPRITE_DEPTH;
@@ -72,7 +72,7 @@ void btGeyserDraw(void)
         *p++     = 0;
         *p++     = screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
         *p       = (tile + frame - 32) | OBJ_PRIORITY(2);
-        syOAMAddSpriteAtDepthClamped(oam, depth);
+        slOAMAddSpriteAtDepthClamped(oam, depth);
         oam += 3;
         count++;
     }

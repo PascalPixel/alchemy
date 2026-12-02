@@ -138,7 +138,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // way out.
 static void scLemurianShipWalkBackToShack(void)
 {
-    syImportScriptSetExitRequest(FieldStateWork->stepCue);
+    slImportScriptSetExitRequest(FieldStateWork->stepCue);
     IO_WRITE16(0, &PLTT_BACKDROP);
 }
 
@@ -175,8 +175,8 @@ static void scLemurianShipCycleGlow(void)
     Uint16 firstColor;
 
     firstColor =
-        syMathDivideUnsigned(LemurianShipGlowStep, SHIP_GLOW_STEP_TICKS);
-    syDMAXCopy(&LemurianShipGlowColors[firstColor],
+        slMathDivideUnsigned(LemurianShipGlowStep, SHIP_GLOW_STEP_TICKS);
+    slDMAXCopy(&LemurianShipGlowColors[firstColor],
                (void *)&BG_PLTT_COLOR(7, 4),
                DMA_COPY_HALFWORDS(SHIP_GLOW_COLORS),
                REG_DMA3);
@@ -202,7 +202,7 @@ static void scLemurianShipSprayUpdate(ACTOR *drop)
         Sint32 drift;
 
         drop->timer--;
-        drift          = syRandomNext() - syRandomNext();
+        drift          = slRandomNext() - slRandomNext();
         drop->x.fixed += drift;
         drop->y.fixed += toFIXED(4) / 5;
     }
@@ -248,7 +248,7 @@ static void scLemurianShipUpdateGlowSwellAndSpray(void)
         // second swells between 5 and 11.
         Uint16 blend;
 
-        swell   = syMulFX(sySin(LemurianShipOrbGlowPhase << 9), 3);
+        swell   = slMulFX(slSin(LemurianShipOrbGlowPhase << 9), 3);
         *&blend = LemurianShipOrbGlowStrength + ((swell + 8) << 8);
         IO_WRITE16(blend, &REG_BLDALPHA);
         LemurianShipOrbGlowPhase++;
@@ -257,7 +257,7 @@ static void scLemurianShipUpdateGlowSwellAndSpray(void)
     {
         // The hull and deck rock 2 pixels up and down, and those aboard with
         // them; the companions' ground follows the leader's deck height.
-        swell = toFIXED(syMulFX(sySin(LemurianShipSwellPhase << 9), 2));
+        swell = toFIXED(slMulFX(slSin(LemurianShipSwellPhase << 9), 2));
         grid->layers[MAPGRID_LAYER_MIDDLE].offsetY = LemurianShipHullY + swell;
         grid->layers[MAPGRID_LAYER_OVERHEAD].offsetY =
             LemurianShipDeckY + swell;
@@ -297,10 +297,10 @@ static void scLemurianShipUpdateGlowSwellAndSpray(void)
 
         x                = grid->view[0] & FIELD_PIXEL_MASK;
         z                = grid->view[1] & FIELD_PIXEL_MASK;
-        x               += syRandomNext() * DISPLAY_WIDTH;
+        x               += slRandomNext() * DISPLAY_WIDTH;
         sprayPosition.x  = x;
         sprayPosition.y  = 0;
-        z               += syRandomNext() * DISPLAY_HEIGHT;
+        z               += slRandomNext() * DISPLAY_HEIGHT;
         z               += toFIXED(30);
         sprayPosition.z  = z;
         actor            = scFieldActorCreate(SPRITE_WATER_DROP,
@@ -548,7 +548,7 @@ static void scLemurianShipSetSail(void)
     fdScriptWait(20);
     // "Jenna is waiting for us!"
     fdScriptShowMessage(ACTOR_MIA, 0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptWait(10);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_NOD);
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
@@ -598,8 +598,8 @@ static void scLemurianShipSetSail(void)
     // The ship sails west and the curtains close: the sea's layer and the
     // gangway's north piece slide away east past it, ever faster, and the
     // camera pans along the deck to the stern.
-    sySoundPlay(MUS_THE_BROKEN_SEAL_ENDING);
-    sySoundSetBGMTempo(SOUND_TEMPO_SCALE_NORMAL * 15 / 16);
+    slSoundPlay(MUS_THE_BROKEN_SEAL_ENDING);
+    slSoundSetBGMTempo(SOUND_TEMPO_SCALE_NORMAL * 15 / 16);
     scLemurianShipStartCurtains();
     fdScriptWait(LEMURIAN_SHIP_DEPARTURE_DELAY_TICKS);
     grid                                      = MapGridState[0];
@@ -651,7 +651,7 @@ typedef struct RIPPLE_SCROLL_STATE
 static inline Sint32
 scLemurianShipWaveOffset(Sint32 angle, FIXED amplitude, Uint16 base)
 {
-    return (Uint16)(syMulFX(LemurianShipRippleSine[FIXEDtoINT(angle)
+    return (Uint16)(slMulFX(LemurianShipRippleSine[FIXEDtoINT(angle)
                                                    & (LINE_SCROLL_WAVE_ENTRIES
                                                       - 1)],
                             amplitude)
@@ -683,7 +683,7 @@ static void scLemurianShipRaiseTheShip(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 312, 232);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdScriptWait(40);
-    sySoundPlay(SE_SPIN);
+    slSoundPlay(SE_SPIN);
     for (i = 0; i <= RGB_LEVEL_MAX / 2; i++)
     {
         IO_WRITE16(RGB(0, i, i * 2), &PLTT_BACKDROP);
@@ -695,7 +695,7 @@ static void scLemurianShipRaiseTheShip(void)
 
         for (flash = 0; flash < 3; flash++)
         {
-            sySoundPlay(SE_POWER_UP);
+            slSoundPlay(SE_POWER_UP);
             REG_BLDALPHA = bright;
             fdScriptWait(3);
             IO_WRITE16(BLEND_ALPHA(16, 8), &REG_BLDALPHA);
@@ -706,10 +706,10 @@ static void scLemurianShipRaiseTheShip(void)
     // steps.
     LemurianShipOrbGlowActive = 1;
     LemurianShipOrbGlowPhase  = 0;
-    sySetTickEvent(scLemurianShipUpdateGlowSwellAndSpray, EVENT_PASS_TICK);
+    slSetTickEvent(scLemurianShipUpdateGlowSwellAndSpray, EVENT_PASS_TICK);
     LemurianShipSprayActive = 1;
     fdScriptWait(20);
-    sySoundPlay(SE_RUSH);
+    slSoundPlay(SE_RUSH);
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(60);
     LemurianShipSprayActive = 1;
@@ -717,7 +717,7 @@ static void scLemurianShipRaiseTheShip(void)
     fdScriptWait(60);
     fdMapGridSetShake(3, 3, 1);
     LemurianShipOrbGlowFadeTicks = 0;
-    sySetTickEvent(scLemurianShipFadeOrbGlow, EVENT_PASS_TICK);
+    slSetTickEvent(scLemurianShipFadeOrbGlow, EVENT_PASS_TICK);
     // The ship rises 90 pixels, 0.2 pixels a tick.
     risen = 0;
     do
@@ -725,25 +725,25 @@ static void scLemurianShipRaiseTheShip(void)
         grid->layers[MAPGRID_LAYER_MIDDLE].offsetY   += toFIXED(1) / 5;
         grid->layers[MAPGRID_LAYER_OVERHEAD].offsetY += toFIXED(1) / 5;
         risen                                        += toFIXED(1) / 5;
-        sySynch(1);
+        slSynch(1);
     } while (risen < toFIXED(90));
-    syCloseEvent(scLemurianShipFadeOrbGlow);
+    slCloseEvent(scLemurianShipFadeOrbGlow);
     LemurianShipSprayActive = 0;
     // The risen ship is drawn in front of the sea now.
-    syIORead16(&REG_BG3CNT, &bgControl);
+    slIORead16(&REG_BG3CNT, &bgControl);
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
     REG_BG3CNT = bgControl;
-    syIORead16(&REG_BG2CNT, &bgControl);
+    slIORead16(&REG_BG2CNT, &bgControl);
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
     REG_BG2CNT = bgControl;
-    syIORead16(&REG_BG1CNT, &bgControl);
+    slIORead16(&REG_BG1CNT, &bgControl);
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
     REG_BG1CNT = bgControl;
     LemurianShipOrbGlowActive = 0;
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySynch(1);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSynch(1);
     // A flash of white; the swell starts as it clears.
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     IO_WRITE16(BLDCNT_TGT1_ALL | BLDCNT_EFFECT_LIGHTEN, &REG_BLDCNT);
     for (white = 0; white <= BLEND_FADE_MAX; white++)
     {
@@ -760,8 +760,8 @@ static void scLemurianShipRaiseTheShip(void)
         REG_BLDY = dark;
         fdScriptWait(8);
     }
-    sySetTickEvent(scLemurianShipCycleGlow, EVENT_PASS_TICK);
-    sySoundPlay(MUS_PUZZLE_SOLVED);
+    slSetTickEvent(scLemurianShipCycleGlow, EVENT_PASS_TICK);
+    slSoundPlay(MUS_PUZZLE_SOLVED);
     mnSoundWaitForJingle();
     fdScriptWait(20);
     fdScriptEnd();
@@ -820,13 +820,13 @@ Sint32 scInit(void)
         SET_IMAGE_PRIORITY(actor, 1);
         SET_SHADOW_PRIORITY(actor, 1);
     }
-    syIORead16(&REG_BG3CNT, &bgControl);
+    slIORead16(&REG_BG3CNT, &bgControl);
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(2);
     REG_BG3CNT = bgControl;
-    syIORead16(&REG_BG2CNT, &bgControl);
+    slIORead16(&REG_BG2CNT, &bgControl);
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
     REG_BG2CNT = bgControl;
-    syIORead16(&REG_BG1CNT, &bgControl);
+    slIORead16(&REG_BG1CNT, &bgControl);
     bgControl  = (bgControl & ~BGCNT_PRIORITY(3)) | BGCNT_PRIORITY(3);
     REG_BG1CNT = bgControl;
     IO_WRITE16(BLDCNT_TGT1_BG3 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1
@@ -864,7 +864,7 @@ void fdLineScrollArmDMA(void)
     dma0[DMA_CNT_H_INDEX];
 
     *dest = *src++;
-    syDMAXCopy(
+    slDMAXCopy(
         src, (void *)dest, DMA_HBLANK_WORD_PER_LINE, (volatile Uint32 *)dma0);
 }
 
@@ -914,8 +914,8 @@ static void scLemurianShipStopRipple(void)
 {
     volatile Uint16 *reg;
 
-    syCloseEvent(fdLineScrollArmDMA);
-    syCloseEvent(fdLineScrollBuildPage);
+    slCloseEvent(fdLineScrollArmDMA);
+    slCloseEvent(fdLineScrollBuildPage);
     reg                  = REG_DMA0;
     reg[DMA_CNT_H_INDEX] = ~DMA_START_TIMING_DRQ_REPEAT & reg[DMA_CNT_H_INDEX];
     reg[DMA_CNT_H_INDEX] = ~DMA_ENABLE & reg[DMA_CNT_H_INDEX];
@@ -985,7 +985,7 @@ static void scLemurianShipCloseCurtains(void)
         CURTAIN_PART(OBJ_X(i * CURTAIN_PART_WIDTH) | edge | OBJ_SIZE_32X16,
                      tile);
     for (i = 0; i < 3 * CURTAIN_ROW_PARTS; i++)
-        syOAMAddSpriteAtDepth(&CurtainSprites[i], OAM_DEPTH_FRONT);
+        slOAMAddSpriteAtDepth(&CurtainSprites[i], OAM_DEPTH_FRONT);
 }
 
 // Fills a curtain sprite's tiles with colour 1 and starts the curtains
@@ -994,16 +994,16 @@ static void scLemurianShipStartCurtains(void)
 {
     Uint8 *tiles;
 
-    tiles = syHeapCallAlternatePool(
-        syHeapAllocateEWRAM, CURTAIN_PART_WIDTH * CURTAIN_PART_HEIGHT / 2);
-    CurtainVramSlot = syVRAMCacheFindFreeEntry();
+    tiles = slHeapCallAlternatePool(
+        slHeapAllocateEWRAM, CURTAIN_PART_WIDTH * CURTAIN_PART_HEIGHT / 2);
+    CurtainVramSlot = slVRAMCacheFindFreeEntry();
     DMA_FILL32(
         PIXELS_4BPP(1), tiles, CURTAIN_PART_WIDTH * CURTAIN_PART_HEIGHT / 2);
-    syVRAMCacheLoad(
+    slVRAMCacheLoad(
         CurtainVramSlot, CURTAIN_PART_WIDTH * CURTAIN_PART_HEIGHT / 2, tiles);
 
     CurtainGap = CURTAIN_START_GAP;
-    sySetTickEvent(scLemurianShipCloseCurtains, EVENT_PASS_TICK);
+    slSetTickEvent(scLemurianShipCloseCurtains, EVENT_PASS_TICK);
 }
 
 // The ship's glow.

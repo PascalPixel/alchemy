@@ -11,7 +11,7 @@ void scActorWaitUntilLanded(ACTOR *actor)
 
     while (remainingTicks != 0)
     {
-        sySynch(1);
+        slSynch(1);
         busy = actor->velocityY;
         remainingTicks--;
         if (busy == 0)

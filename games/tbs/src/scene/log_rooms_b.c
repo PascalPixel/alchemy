@@ -430,7 +430,7 @@ Sint32 scInit(void)
     {
         scVaultPlaceItemIcon(
             ITEM_BONE, toFIXED(568), toFIXED(16), toFIXED(672));
-        sySetTickEvent(scVaultUpdateLeaderBesideBoneFlag, EVENT_PASS_TICK);
+        slSetTickEvent(scVaultUpdateLeaderBesideBoneFlag, EVENT_PASS_TICK);
     }
 
     return 0;

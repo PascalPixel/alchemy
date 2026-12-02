@@ -45,7 +45,7 @@ void fdPsynergyCatch(void)
                      caster->x.fixed,
                      caster->y.fixed + toFIXED(32),
                      caster->z.fixed);
-        syVectorAddPolarOffset(toFIXED(32), scene->angle, &goal.x);
+        slVectorAddPolarOffset(toFIXED(32), scene->angle, &goal.x);
     }
     else
     {
@@ -56,7 +56,7 @@ void fdPsynergyCatch(void)
     if (actor == 0)
         return;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     actor->facing      = caster->facing;
     actor->speedLimit  = toFIXED(13) / 10;
     actor->motionFlags = 0;
@@ -75,30 +75,30 @@ void fdPsynergyCatch(void)
         scale         = fdCatchInterpolate(toFIXED(1) / 4, toFIXED(1), step);
         actor->scaleX = scale;
         actor->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         step++;
     } while (step < steps);
-    sySynch(10);
+    slSynch(10);
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_CLENCH);
-    sySynch(15);
+    slSynch(15);
     for (i = 0; i < CATCH_PRESS_TICKS; i++)
     {
         actor->y.fixed -= toFIXED(2);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSelectAnimationStub(actor, MOVE_HAND_ANIMATION_FIST);
-    sySoundPlayStub(SE_WATER);
+    slSoundPlayStub(SE_WATER);
     if (caught != 0)
         fdActorSetPosAndResetMotionStub(
             caught, -toFIXED(9), caught->y.fixed, -toFIXED(9));
-    sySynch(20);
+    slSynch(20);
     for (i = 0; i < CATCH_RISE_TICKS; i++)
     {
         actor->y.fixed += toFIXED(3) / 2;
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(10);
-    sySoundPlayStub(SE_MENU_ERROR);
+    slSynch(10);
+    slSoundPlayStub(SE_MENU_ERROR);
     step = 0;
     do
     {
@@ -112,7 +112,7 @@ void fdPsynergyCatch(void)
         scale         = fdCatchInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         actor->scaleX = scale;
         actor->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         step++;
     } while (step < steps);
     fdActorReleaseStub(actor);

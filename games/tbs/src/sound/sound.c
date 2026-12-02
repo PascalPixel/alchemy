@@ -1,4 +1,4 @@
-// The game's own sound code over the sound driver: sySoundPlay, which takes
+// The game's own sound code over the sound driver: slSoundPlay, which takes
 // every sound number, the music's volume and tempo ramps, the music's return
 // after a jingle, and a sound test nothing in the game names.
 
@@ -22,7 +22,7 @@ enum
                                      // player.
     BGM_RESTORE_DELAY_FRAMES = 10,   // Frames after a jingle starts before the
                                      // music waits for it to end.
-    BGM_WAIT_TIMEOUT_TICKS   = 300,  // sySoundWaitForBGMRestore gives up after
+    BGM_WAIT_TIMEOUT_TICKS   = 300,  // slSoundWaitForBGMRestore gives up after
                                      // this many ticks, about five seconds.
     // CurrentBgm before any music: an id no music has, so the first music
     // always plays.
@@ -35,7 +35,7 @@ enum
 // Plays a sound number, the game's one way of playing a sound: a fade control,
 // a sound effect, a jingle or music, as the README's "What a sound number
 // means" describes.
-void sySoundPlay(Sint32 id)
+void slSoundPlay(Sint32 id)
 {
     Sint32 flags;
     Sint32 player;
@@ -85,7 +85,7 @@ void sySoundPlay(Sint32 id)
     {
         // A jingle, on its own player (MUSIC_PLAYER_JINGLE): the music's tracks
         // 0 to 7 go silent at once but keep playing, and fade back in once the
-        // jingle has ended (sySoundUpdateBGMRamps).
+        // jingle has ended (slSoundUpdateBGMRamps).
         m4aMPlayVolumeControl(&MPlayInfoBGM, TRACKS_ALL, 0);
         BgmVolumeTarget = 0;
         BgmVolume       = 0;
@@ -102,7 +102,7 @@ void sySoundPlay(Sint32 id)
         if (id == CurrentBgm)
             return;
         CurrentBgm = id;
-        sySoundLoadReverbCode((id == MUS_MAIN_THEME_TITLE
+        slSoundLoadReverbCode((id == MUS_MAIN_THEME_TITLE
                                || id == MUS_TO_BE_CONTINUED
                                || id == MUS_THE_BROKEN_SEAL_ENDING)
                                   ? SOUND_REVERB_LONG
@@ -121,7 +121,7 @@ void sySoundPlay(Sint32 id)
 
 // Runs once a VBlank: brings the music back after a jingle and steps its volume
 // and its tempo and pitch toward their targets, stopping on each.
-void sySoundUpdateBGMRamps(void)
+void slSoundUpdateBGMRamps(void)
 {
     Sint32 delta;
 
@@ -197,7 +197,7 @@ void sySoundUpdateBGMRamps(void)
 // 10, A plays it, B silences the music, Start fades it out, and Select fades
 // the action sounds and moves to the next reverb code. Only a bare stub call
 // stub, which no code names, leads here.
-void sySoundTestRun(void)
+void slSoundTestRun(void)
 {
     // One row each for music, jingles and sound effects.
     Sint32 sounds[3] = {0, SOUND_JINGLE_FIRST, SOUND_SE_FIRST};
@@ -226,7 +226,7 @@ void sySoundTestRun(void)
         if (PerRepeat & KEY_SELECT)
         {
             reverbCode = (reverbCode + 1) % (SOUND_REVERB_NONE + 1);
-            sySoundLoadReverbCode(reverbCode);
+            slSoundLoadReverbCode(reverbCode);
         }
         if (PerRepeat & KEY_R)
             sounds[row] += 10;
@@ -247,21 +247,21 @@ void sySoundTestRun(void)
                 row++;
         }
         if (PerRepeat & KEY_A)
-            sySoundPlay(sounds[row]);
+            slSoundPlay(sounds[row]);
         if (PerRepeat & KEY_B)
-            sySoundPlay(MUS_SILENCE);
+            slSoundPlay(MUS_SILENCE);
         if (PerRepeat & KEY_START)
-            sySoundPlay(SOUND_FADE_OUT_BGM);
+            slSoundPlay(SOUND_FADE_OUT_BGM);
         if (PerRepeat & KEY_SELECT)
-            sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+            slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
 
-        sySynch(1);
+        slSynch(1);
     }
 }
 
 // Starts the sound driver at power-on, with the music at full volume and its
 // own tempo, and no music chosen yet.
-void sySoundInit(void)
+void slSoundInit(void)
 {
     Sint32 i;
 
@@ -283,14 +283,14 @@ void sySoundInit(void)
 
 // Plays the music at a tempo scale at once, BGM_UNITY_SCALE its own; its pitch
 // stays. The Lemurian ship slows it to fifteen sixteenths.
-void sySoundSetBGMTempo(Uint16 tempoScale)
+void slSoundSetBGMTempo(Uint16 tempoScale)
 {
     m4aMPlayTempoControl(&MPlayInfoBGM, tempoScale);
 }
 
 // Unused: transposes the music's tracks 0 to 7 by `pitch`, in 1/256 semitone.
 // Only a bare stub, which no code names, leads here.
-void sySoundSetBGMPitch(Uint16 pitch)
+void slSoundSetBGMPitch(Uint16 pitch)
 {
     m4aMPlayPitchControl(&MPlayInfoBGM, TRACKS_ALL, pitch);
 }
@@ -298,7 +298,7 @@ void sySoundSetBGMPitch(Uint16 pitch)
 // Unused: ramps the music's tempo and pitch together toward `targetScale`
 // (BGM_UNITY_SCALE its own) by `step` a frame. Only a bare stub, which no code
 // names, leads here.
-void sySoundSetBGMTempoPitchTarget(Uint16 targetScale, Uint16 step)
+void slSoundSetBGMTempoPitchTarget(Uint16 targetScale, Uint16 step)
 {
     BgmTempoPitchTarget = targetScale;
     BgmTempoPitchStep   = step;
@@ -306,7 +306,7 @@ void sySoundSetBGMTempoPitchTarget(Uint16 targetScale, Uint16 step)
 
 // Unused: sets the music's volume at once (BGM_UNITY_SCALE full), ending any
 // fade toward another. Only a bare stub, which no code names, leads here.
-void sySoundSetBGMVolume(Sint16 volume)
+void slSoundSetBGMVolume(Sint16 volume)
 {
     m4aMPlayVolumeControl(&MPlayInfoBGM, TRACKS_ALL, volume);
     BgmVolumeTarget = volume;
@@ -315,7 +315,7 @@ void sySoundSetBGMVolume(Sint16 volume)
 
 // Unused: fades the music toward `targetVolume` (BGM_UNITY_SCALE full) by
 // `step` a frame. Only a bare stub, which no code names, leads here.
-void sySoundSetBGMVolumeTarget(Uint16 targetVolume, Uint16 step)
+void slSoundSetBGMVolumeTarget(Uint16 targetVolume, Uint16 step)
 {
     BgmVolumeTarget = targetVolume;
     BgmVolumeStep   = step;
@@ -323,22 +323,22 @@ void sySoundSetBGMVolumeTarget(Uint16 targetVolume, Uint16 step)
 
 // Returns nonzero while a jingle holds the music: from its start until its
 // player falls silent and the music begins to fade back in.
-Sint32 sySoundGetBGMRestoreDelay(void)
+Sint32 slSoundGetBGMRestoreDelay(void)
 {
     return BgmRestoreDelay;
 }
 
 // Unused: stops every music player where it is, for
-// sySoundResumeAllMusicPlayers to go on from. Only a bare stub, which no code
+// slSoundResumeAllMusicPlayers to go on from. Only a bare stub, which no code
 // names, leads here.
-void sySoundStopAllMusicPlayers(void)
+void slSoundStopAllMusicPlayers(void)
 {
     m4aMPlayAllStop();
 }
 
-// Unused: resumes every music player from where sySoundStopAllMusicPlayers
+// Unused: resumes every music player from where slSoundStopAllMusicPlayers
 // stopped it. Only a bare stub, which no code names, leads here.
-void sySoundResumeAllMusicPlayers(void)
+void slSoundResumeAllMusicPlayers(void)
 {
     m4aMPlayAllContinue();
 }
@@ -346,7 +346,7 @@ void sySoundResumeAllMusicPlayers(void)
 // Unused: sets SoundCommandMaskWork, or with SOUND_COMMAND_MASK_TOGGLE flips
 // the bits given; nothing reads the mask. Only a bare stub, which no code
 // names, leads here.
-void sySoundUpdateCommandMask(Uint32 command)
+void slSoundUpdateCommandMask(Uint32 command)
 {
     Uint32 toggle  = command & SOUND_COMMAND_MASK_TOGGLE;
 
@@ -357,16 +357,16 @@ void sySoundUpdateCommandMask(Uint32 command)
         SoundCommandMaskWork = command;
 }
 
-// Returns the music sySoundPlay last chose: BGM_NONE before any, MUS_SILENCE
+// Returns the music slSoundPlay last chose: BGM_NONE before any, MUS_SILENCE
 // after a fade.
-Sint32 sySoundGetCurrentBGM(void)
+Sint32 slSoundGetCurrentBGM(void)
 {
     return CurrentBgm;
 }
 
 // Waits until the music has begun to come back after a jingle, giving up after
 // BGM_WAIT_TIMEOUT_TICKS.
-void sySoundWaitForBGMRestore(void)
+void slSoundWaitForBGMRestore(void)
 {
     Sint32 ticksWaited = 0;
 
@@ -374,15 +374,15 @@ void sySoundWaitForBGMRestore(void)
     {
         if (BgmRestoreDelay == 0)
             break;
-        sySynch(1);
+        slSynch(1);
         ticksWaited++;
     } while (ticksWaited < BGM_WAIT_TIMEOUT_TICKS);
 }
 
-// Unused: returns the reverb code sySoundPlay gives music `command`:
+// Unused: returns the reverb code slSoundPlay gives music `command`:
 // SOUND_REVERB_LONG for MUS_THE_BROKEN_SEAL_ENDING, MUS_MAIN_THEME_TITLE and
 // MUS_TO_BE_CONTINUED, SOUND_REVERB_NORMAL for the rest.
-UNUSED Sint32 sySoundGetReverbCode(Sint32 command)
+UNUSED Sint32 slSoundGetReverbCode(Sint32 command)
 {
     if (command == MUS_MAIN_THEME_TITLE || command == MUS_TO_BE_CONTINUED
         || command == MUS_THE_BROKEN_SEAL_ENDING)

@@ -120,7 +120,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 {
     Sint32               matchCount = 0;
     FORMATION_CANDIDATE *pool =
-        syHeapAllocateEWRAM(FORMATION_POOL_SIZE * sizeof *pool);
+        slHeapAllocateEWRAM(FORMATION_POOL_SIZE * sizeof *pool);
     Uint16 party[8];
     Sint32 levelTotal = 0;
     Sint32 partySize  = btPartyPrepareMembers(party);
@@ -192,7 +192,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 
     if (matchCount != 0)
     {
-        FORMATION_CANDIDATE *chosen = &pool[syRandom16Below(matchCount)];
+        FORMATION_CANDIDATE *chosen = &pool[slRandom16Below(matchCount)];
 
         result                      = chosen->formationId;
         *outMargin                  = targetLevel - chosen->score;
@@ -203,7 +203,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
         result     = FORMATION_FALLBACK;
     }
 
-    syHeapRelease(pool);
+    slHeapRelease(pool);
     return result;
 }
 
@@ -216,12 +216,12 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 // fixed amount a level and no lower than 70 percent of what it was.
 UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 {
-    BATTLE_BASE_STATS *base = syHeapAllocateEWRAM(sizeof *base);
+    BATTLE_BASE_STATS *base = slHeapAllocateEWRAM(sizeof *base);
     UNIT              *unit = gmUnitGetStub(unitId);
     Sint32             value;
     Sint32             element;
 
-    syWordsCopy(base, &unit->baseHp, sizeof *base);
+    slWordsCopy(base, &unit->baseHp, sizeof *base);
 
     value = unit->baseHp + levels * 97 / 10;
     CLAMP(value, base->baseHp * 7 / 10, UNIT_HP_MAX);
@@ -252,7 +252,7 @@ UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 
     unit->level += levels;
     gmUnitCalculateStub(unitId);
-    syHeapRelease(base);
+    slHeapRelease(base);
 }
 
 // Gives an enemy its name letter, which tells it from others of its kind:
@@ -398,7 +398,7 @@ Sint32 btFormationGetRandomMember(Sint32 formationId)
             choices[choiceCount++] =
                 formation->memberIds[member] + ENEMY_ID_FIRST;
     }
-    return choices[syRandom16Below(choiceCount)];
+    return choices[slRandom16Below(choiceCount)];
 }
 
 // Builds the battle's enemies from a formation and returns how many there are:
@@ -475,7 +475,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
             fittingCount       = freeSpriteSlots / memberSlots;
             if (fittingCount < additionalRoom)
                 additionalRoom = fittingCount;
-            extraCounts[i] = ((additionalRoom + 1) * syRandom()) >> 16;
+            extraCounts[i] = ((additionalRoom + 1) * slRandom()) >> 16;
         }
         else
         {
@@ -519,8 +519,8 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 memberOrder[i] = i;
             for (i = 0; i < FORMATION_SHUFFLE_SWAPS; i++)
             {
-                Sint32 first        = syRandom16Below(FORMATION_MEMBERS);
-                Sint32 second       = syRandom16Below(FORMATION_MEMBERS);
+                Sint32 first        = slRandom16Below(FORMATION_MEMBERS);
+                Sint32 second       = slRandom16Below(FORMATION_MEMBERS);
                 Sint32 swap         = memberOrder[first];
 
                 memberOrder[first]  = memberOrder[second];
@@ -548,7 +548,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 }
                 if (remainingKinds == 0)
                     break;
-                j = memberOrder[syRandom16Below(remainingKinds)];
+                j = memberOrder[slRandom16Below(remainingKinds)];
                 enemyKinds[enemyCount++] =
                     formation->memberIds[j] + ENEMY_ID_FIRST;
                 memberCounts[j]--;
@@ -570,7 +570,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
     battle->firstDefeated  = ENEMY_BATTLE_SIZE;
     battle->defeatState    = DEFEAT_ONE;
     for (i = FIRST_ENEMY_UNIT; i < FIRST_ENEMY_UNIT + ENEMY_BATTLE_SIZE; i++)
-        syWordsClear(gmUnitGetStub(i), BATTLE_UNIT_SIZE);
+        slWordsClear(gmUnitGetStub(i), BATTLE_UNIT_SIZE);
 
     i = 0;
     // Each enemy unit, with its name letter (btEnemyClaimNameLetter) and, in a

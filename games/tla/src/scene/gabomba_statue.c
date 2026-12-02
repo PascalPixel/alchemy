@@ -295,7 +295,7 @@ Sint32 scGabombaStatueLookAround(ACTOR *actor)
     }
     else
     {
-        actor->lookTimer = (syRandomBelow(40)) + 10;
+        actor->lookTimer = (slRandomBelow(40)) + 10;
         if (actor->lookTurned != 0)
         {
             actor->lookTurned = 0;
@@ -672,7 +672,7 @@ void scGabombaStatueLashRope(void)
         for (i = 0; i < ROPE_STOP_TICKS; i++)
         {
             actor->sceneCount += GabombaStatueRopeStopSteps[i] * direction;
-            sySynch(1);
+            slSynch(1);
         }
     }
 }
@@ -733,10 +733,10 @@ void scGabombaStatueHopOffCog(ACTOR *actor,
     Uint8 *flags = &actor->motionFlags;
     Uint8  saved;
 
-    syImportLeaderStopMoving(actor);
+    slImportLeaderStopMoving(actor);
     saved = *flags;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-    sySynch(6);
+    slSynch(6);
     fdScriptPlaySound(SE_JUMP);
     fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
     actor->speedLimit    = toFIXED(3);
@@ -750,7 +750,7 @@ void scGabombaStatueHopOffCog(ACTOR *actor,
     *flags = saved;
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
     fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
-    sySynch(3);
+    slSynch(3);
 }
 
 // Standing on a green cog turns the leader with it.
@@ -803,10 +803,10 @@ void scGabombaStatueRideBlueCog(void)
         dz   = actor->z.fixed - cog->z.fixed;
         back = -turn;
         {
-            Sint32 sine   = sySin(back);
-            Sint32 cosine = syCos(back);
-            x = cog->x.fixed + syMulFX(cosine, dx) + syMulFX(sine, dz);
-            z = cog->z.fixed - syMulFX(sine, dx) + syMulFX(cosine, dz);
+            Sint32 sine   = slSin(back);
+            Sint32 cosine = slCos(back);
+            x = cog->x.fixed + slMulFX(cosine, dx) + slMulFX(sine, dz);
+            z = cog->z.fixed - slMulFX(sine, dx) + slMulFX(cosine, dz);
         }
         // He is carried only when the spot the cog takes him to, and the spots
         // 30 degrees round it either way, are clear of walls.
@@ -817,10 +817,10 @@ void scGabombaStatueRideBlueCog(void)
         {
             Sint32 sine, cosine, angle;
             angle  = DEGtoANG(30) - turn;
-            sine   = sySin(angle);
-            cosine = syCos(angle);
-            tx     = cog->x.fixed + syMulFX(cosine, dx) + syMulFX(sine, dz);
-            tz     = cog->z.fixed - syMulFX(sine, dx) + syMulFX(cosine, dz);
+            sine   = slSin(angle);
+            cosine = slCos(angle);
+            tx     = cog->x.fixed + slMulFX(cosine, dx) + slMulFX(sine, dz);
+            tz     = cog->z.fixed - slMulFX(sine, dx) + slMulFX(cosine, dz);
             test.x = tx + actor->velocityX;
             test.z = tz + actor->velocityZ;
             if (fdMapGridCheckCollision(actor, &test) == 0)
@@ -828,10 +828,10 @@ void scGabombaStatueRideBlueCog(void)
                 FIXED  sine, cosine;
                 Sint32 angle;
                 angle  = back - DEGtoANG(30);
-                sine   = sySin(angle);
-                cosine = syCos(angle);
-                tx     = cog->x.fixed + syMulFX(cosine, dx) + syMulFX(sine, dz);
-                tz     = cog->z.fixed - syMulFX(sine, dx) + syMulFX(cosine, dz);
+                sine   = slSin(angle);
+                cosine = slCos(angle);
+                tx     = cog->x.fixed + slMulFX(cosine, dx) + slMulFX(sine, dz);
+                tz     = cog->z.fixed - slMulFX(sine, dx) + slMulFX(cosine, dz);
                 test.x = tx + actor->velocityX;
                 test.z = tz + actor->velocityZ;
                 if (fdMapGridCheckCollision(actor, &test) == 0)
@@ -918,7 +918,7 @@ void scGabombaStatueEndRide(ACTOR *actor)
         actor->scaleX  -= toFIXED(3) / 256;
         actor->scaleY  -= toFIXED(3) / 256;
         actor->y.fixed -= toFIXED(3) / 2;
-        sySynch(1);
+        slSynch(1);
         if (i == 10)
             fdScriptPlaySound(SE_DUST_PUFF);
         // DEAD: the loop ends before tick 20, so the screen is never taken out
@@ -1207,30 +1207,30 @@ void scGabombaStatueHearTheOffering(void)
     fdCameraMoveTo(392, CAMERA_KEEP, 256, 1);
     fdCameraWaitForArrival();
     fdScriptPlaySound(SE_SHIMMER);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(40);
-    sySynch(80);
+    slSynch(80);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
                                SPRITE_COLOR_HIDDEN);
     scGabombaStatueReleaseCharges();
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(10);
-    sySynch(20);
+    slSynch(20);
     fdScriptPlaySound(SE_PSYNERGY_START);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE),
                                SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE),
                                SPRITE_COLOR_WHITE);
-    sySynch(8);
+    slSynch(8);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE),
                                SPRITE_COLOR_BGR);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE),
                                SPRITE_COLOR_NORMAL);
-    sySynch(8);
+    slSynch(8);
     fdScriptPlaySound(MUS_RITUALS);
     result = scGabombaStatueRunCharges(ACTOR_CHARGE_A, 1);
     fdActorTableSnapshot();
@@ -2003,7 +2003,7 @@ void scGabombaStatueDrawCogMetatiles(void)
             fdActorSetSpriteFlags(actor, 0);
         }
     }
-    sySetTickEvent(scGabombaStatuePauseCogsInMenus, EVENT_PASS_TICK);
+    slSetTickEvent(scGabombaStatuePauseCogsInMenus, EVENT_PASS_TICK);
 }
 
 // Blends the room's layers by how far south the camera is: from 232 pixels, a
@@ -2155,7 +2155,7 @@ void scGabombaStatueLandFromFall(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     actor->y.fixed             = toFIXED(130);
     actor->gravity             = toFIXED(1) / 2;
     actor->bounce              = 0;
@@ -2176,12 +2176,12 @@ void scGabombaStatueLandFromFall(void)
         FIXED  velocity[3];
 
         angle        = i * FACING_STEP;
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += (syRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
-        velocity[2] += (syRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
+        velocity[0] += (slRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
+        velocity[2] += (slRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed,
                            actor->z.fixed,
@@ -2203,7 +2203,7 @@ void scGabombaStatueLandFromFall(void)
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_REMOVE);
     actor->gravity = toFIXED(1);
     actor->bounce  = toFIXED(1) / 4;
-    sySynch(10);
+    slSynch(10);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_STAND);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
@@ -2230,14 +2230,14 @@ void          scGabombaStatueFocusEnergies(void)
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorSetSpeed(ACTOR_SHEBA, 0.8);
     fdActorSetSpeed(ACTOR_PIERS, 0.8);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorSetScript(ACTOR_KRADEN, GabombaStatueKradenFocusScript);
-    sySynch(10);
+    slSynch(10);
     fdActorSetScript(MainRoutineStateWork.leaderActorId,
                      GabombaStatueLeaderFocusScript);
     fdActorSetScript(ACTOR_JENNA, GabombaStatueJennaFocusScript);
@@ -2278,7 +2278,7 @@ void          scGabombaStatueFocusEnergies(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(80);
-    sySynch(80);
+    slSynch(80);
     scFieldScriptSetExitRequest(
         GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_FACE_EAST_B);
 }
@@ -2300,23 +2300,23 @@ void scGabombaStatueWatchTheChargesStick(void)
         ACTOR_KRADEN, toFIXED(432), toFIXED(312), FACING_SOUTH_SOUTHEAST);
     fdActorSetPosAndFacing(ACTOR_SHEBA, toFIXED(448), toFIXED(312), south);
     fdActorSetPosAndFacing(ACTOR_JENNA, toFIXED(468), toFIXED(312), south);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldScriptWait(40);
     fdScriptPlaySound(SE_SHIMMER);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(40);
-    sySynch(80);
+    slSynch(80);
     scGabombaStatueReleaseCharges();
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(10);
-    sySynch(20);
+    slSynch(20);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      0);
@@ -2334,18 +2334,18 @@ void scGabombaStatueWatchTheChargesStick(void)
                                SPRITE_COLOR_WHITE);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE),
                                SPRITE_COLOR_WHITE);
-    sySynch(8);
+    slSynch(8);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE),
                                SPRITE_COLOR_BGR);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_BLUE_ORB_STATUE),
                                SPRITE_COLOR_NORMAL);
-    sySynch(8);
+    slSynch(8);
     fdActorGet(MainRoutineStateWork.leaderActorId)->lookTimer =
-        (syRandomBelow(40)) + 10;
-    fdActorGet(ACTOR_PIERS)->lookTimer  = (syRandomBelow(40)) + 10;
-    fdActorGet(ACTOR_JENNA)->lookTimer  = (syRandomBelow(40)) + 10;
-    fdActorGet(ACTOR_SHEBA)->lookTimer  = (syRandomBelow(40)) + 10;
-    fdActorGet(ACTOR_KRADEN)->lookTimer = (syRandomBelow(40)) + 10;
+        (slRandomBelow(40)) + 10;
+    fdActorGet(ACTOR_PIERS)->lookTimer  = (slRandomBelow(40)) + 10;
+    fdActorGet(ACTOR_JENNA)->lookTimer  = (slRandomBelow(40)) + 10;
+    fdActorGet(ACTOR_SHEBA)->lookTimer  = (slRandomBelow(40)) + 10;
+    fdActorGet(ACTOR_KRADEN)->lookTimer = (slRandomBelow(40)) + 10;
     fdActorSetScript(MainRoutineStateWork.leaderActorId,
                      GabombaStatueLookNorthAndEastScript);
     fdActorSetScript(ACTOR_PIERS, GabombaStatueLookNorthAndEastScript);
@@ -2385,7 +2385,7 @@ void          scGabombaStatueSeeHowItWorks(void)
         ACTOR_SHEBA, toFIXED(448), toFIXED(312), FACING_NORTH);
     fdActorSetPosAndFacing(
         ACTOR_JENNA, toFIXED(468), toFIXED(312), FACING_NORTH);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptStartScreenTransition();
@@ -2564,16 +2564,16 @@ void scGabombaStatueSawEnergyFlow(void)
     fdActorSetPos(ACTOR_BLOCK_E, 0, 0);
     fdActorSetPos(ACTOR_BLOCK_F, 0, 0);
     fdActorSetPos(ACTOR_BLOCK_G, 0, 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(440, CAMERA_KEEP, 182, 0);
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
     fdActorSetPosAndFacing(
         ACTOR_JENNA, toFIXED(472), toFIXED(216), FACING_SOUTH);
     fdActorSetPosAndFacing(
         ACTOR_AKAFUBU, toFIXED(472), toFIXED(200), FACING_SOUTH_SOUTHEAST);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
@@ -2604,10 +2604,10 @@ void scGabombaStatueSawEnergyFlow(void)
     hand->motionFlags |= ACTOR_FLOATS;
     fdActorSetSpriteFlags(hand, 0);
     fdActorSelectAnimation(hand, ANIM_HAND_POINTING);
-    sySynch(1);
+    slSynch(1);
     actor = fdActorGet(ACTOR_JENNA);
     actor->facing =
-        syAtan(hand->z.fixed - actor->z.fixed, hand->x.fixed - actor->x.fixed);
+        slAtan(hand->z.fixed - actor->z.fixed, hand->x.fixed - actor->x.fixed);
     fdCameraMoveToFX(hand->x.fixed, -1, hand->z.fixed, 1);
     fdCameraWaitForArrival();
     // "But the thing is, the circuit was broken right there."
@@ -2633,7 +2633,7 @@ void scGabombaStatueSawEnergyFlow(void)
         ACTOR_KRADEN, toFIXED(456), toFIXED(204), FACING_SOUTH_SOUTHEAST);
     fdActorSetPosAndFacing(
         ACTOR_SHEBA, toFIXED(488), toFIXED(204), FACING_SOUTH);
-    sySynch(1);
+    slSynch(1);
     // "We were sort of hoping that we could take the orb if your ceremony..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 0);
@@ -2657,7 +2657,7 @@ void scGabombaStatueSawEnergyFlow(void)
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(60);
     fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
-    sySynch(60);
+    slSynch(60);
     scFieldScriptSetExitRequest(
         GABOMBA_STATUE_EYES_TO_GABOMBA_STATUE_CHAMBER_IDOL_WEST);
 }
@@ -2670,12 +2670,12 @@ void scGabombaStatueKradenNoticesTiming(void)
     scGabombaStatueStopClock();
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_KRADEN), SPRITE_COLOR_HIDDEN);
-    sySynch(10);
+    slSynch(10);
     scFieldScriptSetMessageId(MsgGabombaChannelTiming);
     // "It looks like just fixing the channel should do the trick... Maybe..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    sySynch(1);
+    slSynch(1);
     fdScriptSetFlag(FLAG_GABOMBA_TIMING_NOTICED);
     scGabombaStatueRestartClock();
 }
@@ -2853,7 +2853,7 @@ void scGabombaStatueInitEyes(void)
 
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_RED_ORB_STATUE),
                                SPRITE_COLOR_BGR);
-    sySetTickEvent((Sint32)scGabombaStatueFadeByDepth, EVENT_PASS_TICK);
+    slSetTickEvent((Sint32)scGabombaStatueFadeByDepth, EVENT_PASS_TICK);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_CHARGE_A),
                                SPRITE_COLOR_GREEN_TINT);
     scFieldActorSetSpriteColor(fdActorGet(ACTOR_CHARGE_B),
@@ -2887,14 +2887,14 @@ void scGabombaStatueInitEyes(void)
         scFieldScriptEndLastingPsynergy(0);
         fdCameraMoveToFX(leader->x.fixed, -1, leader->z.fixed, 0);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
         fdScriptEnd();
     }
     if (fdScriptGetFlag(FLAG_GABOMBA_SAW_HOW_IT_WORKS)
         && !fdScriptGetFlag(FLAG_AKAFUBU_OFFERED_HELP))
     {
         scGabombaStatueStartClock(0);
-        sySetTickEvent((Sint32)scGabombaStatueCheckOfferingClock,
+        slSetTickEvent((Sint32)scGabombaStatueCheckOfferingClock,
                        EVENT_PASS_TICK);
     }
     seed = scGabombaStatueGetPuzzleSeed();
@@ -2953,7 +2953,7 @@ void scGabombaStatueInitEntrance(void)
 
 static __inline__ void *scMemAllocate(Sint32 size)
 {
-    return syHeapAllocate(size);
+    return slHeapAllocate(size);
 }
 
 // A raised block's picture: 16 pixels square in 256 colours, one for each piece
@@ -2970,11 +2970,11 @@ void scGabombaStatueLoadBlockPictures(void)
     void        *buf   = scMemAllocate(PIECE_KINDS * BLOCK_PICTURE_BYTES);
     Sint32       handle;
 
-    syDecompressTaggedLZ(FieldChannelPieceTiles, buf);
-    handle = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(handle, PIECE_KINDS * BLOCK_PICTURE_BYTES, buf);
+    slDecompressTaggedLZ(FieldChannelPieceTiles, buf);
+    handle = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(handle, PIECE_KINDS * BLOCK_PICTURE_BYTES, buf);
     state->blockTileEntry = handle;
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // Whether channel metatile (x, z) is taken: blocked, holding a block, or a
@@ -3091,7 +3091,7 @@ Sint32 scGabombaStatueLayChannel(Sint32 seed)
 retry:
     state->seed += 1;
     RandWork     = state->seed;
-    syWordsClearEntry(state, sizeof(state->metatiles));
+    slWordsClearEntry(state, sizeof(state->metatiles));
     state->metatiles[CHANNEL_MIDDLE_STATUE_ROW][CHANNEL_MIDDLE_STATUE_COLUMN]
         .kind = PIECE_STOP;
     state->metatiles[CHANNEL_STATUES_ROW][CHANNEL_BLUE_STATUE_COLUMN].kind =
@@ -3118,7 +3118,7 @@ retry:
     // a piece of two curves between the statues, the crossing's metatile
     // counted in neither part of their paths.
     n = 0;
-    if (syRandom() < 32768)
+    if (slRandom() < 32768)
     {
         n |= scGabombaStatueLayPath(2,
                                     7,
@@ -3242,12 +3242,12 @@ retry:
         goto retry;
     // Breaks the circuit: a straight piece near the statues, on the eastward
     // paths or the westward ones, becomes a block with no piece on it.
-    westward   = syRandomBelow(2);
+    westward   = slRandomBelow(2);
     blocksLeft = CHANNEL_BLOCKS;
     for (tries = 1; tries <= CHANNEL_METATILES; tries++)
     {
-        column = syRandomBelow(CHANNEL_COLUMNS);
-        row    = (syRandomBelow(3)) + 5;
+        column = slRandomBelow(CHANNEL_COLUMNS);
+        row    = (slRandomBelow(3)) + 5;
         if (scGabombaStatueHasTakenNeighbor(column, row) == 0)
         {
             piece = state->metatiles[row][column].kind;
@@ -3271,8 +3271,8 @@ retry:
     for (n = 0; n < 4; n++)
         for (tries = 1; tries <= CHANNEL_METATILES; tries++)
         {
-            column = syRandomBelow(CHANNEL_COLUMNS);
-            row    = syRandomBelow(CHANNEL_ROWS);
+            column = slRandomBelow(CHANNEL_COLUMNS);
+            row    = slRandomBelow(CHANNEL_ROWS);
             if (scGabombaStatueHasTakenNeighbor(column, row) == 0)
             {
                 piece = state->metatiles[row][column].kind;
@@ -3289,14 +3289,14 @@ retry:
                         {
                             case PIECE_CROSSING:
                                 metatile->kind =
-                                    (syRandomBelow(2)) + PIECE_NORTH_SOUTH;
+                                    (slRandomBelow(2)) + PIECE_NORTH_SOUTH;
                                 break;
                             case PIECE_EAST_SOUTH_AND_WEST_NORTH:
-                                metatile->kind = ((syRandomBelow(2)) << 1)
+                                metatile->kind = ((slRandomBelow(2)) << 1)
                                                + PIECE_EAST_SOUTH;
                                 break;
                             case PIECE_SOUTH_WEST_AND_NORTH_EAST:
-                                metatile->kind = ((syRandomBelow(2)) << 1)
+                                metatile->kind = ((slRandomBelow(2)) << 1)
                                                + PIECE_SOUTH_WEST;
                                 break;
                         }
@@ -3310,8 +3310,8 @@ retry:
     // One curve, then straight pieces for the blocks blocksLeft.
     for (tries = 1; tries <= CHANNEL_METATILES; tries++)
     {
-        column = syRandomBelow(CHANNEL_COLUMNS);
-        row    = syRandomBelow(CHANNEL_ROWS);
+        column = slRandomBelow(CHANNEL_COLUMNS);
+        row    = slRandomBelow(CHANNEL_ROWS);
         if (scGabombaStatueHasTakenNeighbor(column, row) == 0)
         {
             piece = state->metatiles[row][column].kind;
@@ -3327,8 +3327,8 @@ retry:
     for (n = 0; n < blocksLeft; n++)
         for (tries = 1; tries <= CHANNEL_METATILES; tries++)
         {
-            column = syRandomBelow(CHANNEL_COLUMNS);
-            row    = syRandomBelow(CHANNEL_ROWS);
+            column = slRandomBelow(CHANNEL_COLUMNS);
+            row    = slRandomBelow(CHANNEL_ROWS);
             if (scGabombaStatueHasTakenNeighbor(column, row) == 0)
             {
                 piece = state->metatiles[row][column].kind;
@@ -3348,7 +3348,7 @@ retry:
             paths = state->metatiles[row][column].occupied;
             if (paths != BLOCK_NONE)
             {
-                switch (syRandomBelow(8))
+                switch (slRandomBelow(8))
                 {
                     case 0:
                     case 1:
@@ -3388,7 +3388,7 @@ enum
     PATH_TRIES_PER_STEP = 63
 };
 
-// The chance, out of syRandom's 65,536, that a try keeps the path's heading;
+// The chance, out of slRandom's 65,536, that a try keeps the path's heading;
 // the other half of the time it tries a random one.
 #define PATH_KEEP_HEADING_CHANCE 32768
 
@@ -3427,14 +3427,14 @@ Sint32       scGabombaStatueLayPath(Sint32 startX,
     length--;
     dz    = endZ - startZ;
     spare = length - abs(endX - startX) - abs(dz);
-    syWordsClearEntry(GabombaStatuePathHeadings,
+    slWordsClearEntry(GabombaStatuePathHeadings,
                       sizeof(GabombaStatuePathHeadings));
-    syWordsClearEntry(GabombaStatuePathColumns,
+    slWordsClearEntry(GabombaStatuePathColumns,
                       sizeof(GabombaStatuePathColumns));
-    syWordsClearEntry(GabombaStatuePathRows, sizeof(GabombaStatuePathRows));
-    syWordsClearEntry(GabombaStatuePathPieces, sizeof(GabombaStatuePathPieces));
-    syWordsClearEntry(GabombaStatuePathTried, sizeof(GabombaStatuePathTried));
-    syWordsClearEntry(GabombaStatuePathMetatilePaths,
+    slWordsClearEntry(GabombaStatuePathRows, sizeof(GabombaStatuePathRows));
+    slWordsClearEntry(GabombaStatuePathPieces, sizeof(GabombaStatuePathPieces));
+    slWordsClearEntry(GabombaStatuePathTried, sizeof(GabombaStatuePathTried));
+    slWordsClearEntry(GabombaStatuePathMetatilePaths,
                       sizeof(GabombaStatuePathMetatilePaths));
     if (spare & 1)
         return -1;
@@ -3471,10 +3471,10 @@ Sint32       scGabombaStatueLayPath(Sint32 startX,
             Uint32 roll;
             if (++tries <= PATH_TRIES_PER_STEP)
             {
-                roll    = syRandom();
+                roll    = slRandom();
                 heading = direction;
                 if (roll >= PATH_KEEP_HEADING_CHANCE)
-                    heading = syRandomBelow(4);
+                    heading = slRandomBelow(4);
                 tried = GabombaStatuePathTried[step];
                 if ((tried >> heading) & one)
                     continue;
@@ -3782,7 +3782,7 @@ void scGabombaStatuePressLeftArrowPanel(void)
                 Sint32 *offset  = &state->blocksAngle;
 
                 *offset        -= DEGtoANG(90) / BLOCK_TURN_TICKS;
-                sySynch(1);
+                slSynch(1);
             }
             scGabombaStatueTurnBlocks(0);
             fdScriptEnd();
@@ -3832,7 +3832,7 @@ void scGabombaStatuePressRightArrowPanel(void)
                 Sint32 *offset  = &state->blocksAngle;
 
                 *offset        += DEGtoANG(90) / BLOCK_TURN_TICKS;
-                sySynch(1);
+                slSynch(1);
             }
             scGabombaStatueTurnBlocks(1);
             fdScriptEnd();
@@ -3885,7 +3885,7 @@ void scGabombaStatueDrawRaisedBlocks(void)
         effect.angle  = state->blocksAngle;
         effect.scaleX = Q_8_8(1);
         effect.scaleY = Q_8_8(1);
-        affine        = syOAMMatrixAllocateFromTransform(&effect);
+        affine        = slOAMMatrixAllocateFromTransform(&effect);
     }
     for (id = state->firstBlock; id < state->endBlock; id++)
     {
@@ -3914,7 +3914,7 @@ void scGabombaStatueDrawRaisedBlocks(void)
                 oam->affineMode = OAM_AFFINE_ON;
                 oam->matrix     = affine;
             }
-            syOAMAddSpriteAtDepthClamped(oam, depth);
+            slOAMAddSpriteAtDepthClamped(oam, depth);
             oam++;
         }
     }
@@ -3934,17 +3934,17 @@ scGabombaStatueSetUpChannelPuzzle(Sint32 x, Sint32 z, Sint32 seed, Sint32 id)
         scGabombaStatueLoadBlockPictures();
         scGabombaStatueRedrawChannel();
         laidSeed = state->seed;
-        sySetTickEvent(scGabombaStatueDrawRaisedBlocks, EVENT_PASS_TICK);
+        slSetTickEvent(scGabombaStatueDrawRaisedBlocks, EVENT_PASS_TICK);
     }
     else
     {
-        syWordsClearEntry(state, sizeof(SCENE_STATE));
+        slWordsClearEntry(state, sizeof(SCENE_STATE));
         state->originX = x;
         state->originZ = z;
         scGabombaStatueLoadBlockPictures();
         laidSeed = scGabombaStatueLayChannel(seed);
         scGabombaStatueSetBlocksRaised(id, 0);
-        sySetTickEvent(scGabombaStatueDrawRaisedBlocks, EVENT_PASS_TICK);
+        slSetTickEvent(scGabombaStatueDrawRaisedBlocks, EVENT_PASS_TICK);
     }
     fdActorGet(id)->retainSpriteCache = ACTOR_COMPOSE_OFF_SCREEN;
     return laidSeed;
@@ -3981,8 +3981,8 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
     Sint32       key          = CHARGE_STEP(heading, piece);
     Sint32       fromCenter   = step - MAPGRID_METATILE_PIXELS / 2;
     Sint32       arc    = step * (DEGtoANG(90) / CHARGE_STEPS_PER_METATILE);
-    FIXED        sine   = syMathMulFX(toFIXED(8), sySin(arc));
-    FIXED        cosine = syMathMulFX(toFIXED(8), syCos(arc));
+    FIXED        sine   = slMathMulFX(toFIXED(8), slSin(arc));
+    FIXED        cosine = slMathMulFX(toFIXED(8), slCos(arc));
     Sint32       z;
     Sint32       x;
 
@@ -3993,7 +3993,7 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
         heading = row = column = 0;
         if (charge->chargeState == CHARGE_RUNNING)
         {
-            sySoundPlay(SE_DUST_PUFF);
+            slSoundPlay(SE_DUST_PUFF);
             fdActorStartScript(charge, GabombaStatueChargeShrinkScript);
             // BLOCK_RAISED, the same number as CHARGE_LEAVING.
             charge->chargeState = occupied;
@@ -4117,7 +4117,7 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
                     }
                     else
                     {
-                        sySoundPlay(SE_DUST_PUFF);
+                        slSoundPlay(SE_DUST_PUFF);
                         fdActorStartScript(charge,
                                            GabombaStatueChargeShrinkScript);
                         charge->chargeState = CHARGE_LEAVING;
@@ -4131,7 +4131,7 @@ void scGabombaStatueMoveCharge(ACTOR *charge, Sint32 step, Sint32 id)
                 heading = row = column = 0;
                 if (charge->chargeState == CHARGE_RUNNING)
                 {
-                    sySoundPlay(SE_WATER);
+                    slSoundPlay(SE_WATER);
                     fdActorStartScript(charge, GabombaStatueChargeBurstScript);
                     charge->chargeState = CHARGE_LEAVING;
                 }
@@ -4217,12 +4217,12 @@ Sint32 scGabombaStatueRunCharges(Sint32 first, Sint32 check)
                     done = FALSE;
                 scGabombaStatueMoveCharge(actor, tick, id);
             }
-            sySynch(1);
+            slSynch(1);
         }
         if (done)
             break;
     }
-    sySynch(20);
+    slSynch(20);
     result = CHARGE_ARRIVAL_NONE;
     if (check)
     {
@@ -4387,11 +4387,11 @@ Sint32 scGabombaStatueTickClock(Sint32 time)
     }
     if (tick < TICKS_PER_SECOND / 3)
     {
-        FIXED  cosine = syCos(tick * (TRIG_TURN / 2) / 10);
+        FIXED  cosine = slCos(tick * (TRIG_TURN / 2) / 10);
         Sint32 (*mul)(Sint32 a, Sint32 b);
         Sint32 half = Q_8_8(0.5);
 
-        mul         = syMulFX;
+        mul         = slMulFX;
         scale       = mul(half << 2, cosine);
     }
     if (scale <= Q_8_8(1) / 16)
@@ -4425,7 +4425,7 @@ void scGabombaStatueDrawClock(void)
     scGabombaStatueFormatClock(*timer, clock->timeNow);
     for (i = 0; i < CLOCK_SHOWN_PICTURES; i++)
     {
-        syWordsCopyEntry(now,
+        slWordsCopyEntry(now,
                          old + *digit * CLOCK_PICTURE_BYTES
                              - '0' * CLOCK_PICTURE_BYTES,
                          CLOCK_PICTURE_BYTES);
@@ -4438,12 +4438,12 @@ void scGabombaStatueDrawClock(void)
     effect.angle  = 0;
     effect.scaleX = Q_8_8(2);
     effect.scaleY = Q_8_8(2);
-    plain         = syOAMMatrixAllocateFromTransform(&effect);
+    plain         = slOAMMatrixAllocateFromTransform(&effect);
     scale         = scGabombaStatueTickClock(*timer);
     effect.angle  = 0;
     effect.scaleX = scale;
     effect.scaleY = scale;
-    scaled        = syOAMMatrixAllocateFromTransform(&effect);
+    scaled        = slOAMMatrixAllocateFromTransform(&effect);
     old           = clock->timeSecondAgo;
     now           = clock->timeNow;
     for (i = 0; i < CLOCK_SHOWN_PICTURES; i++, tile += 2, oam++)
@@ -4457,7 +4457,7 @@ void scGabombaStatueDrawClock(void)
             oam->matrix = scaled;
         else
             oam->matrix = plain;
-        syOAMAddSpriteAtDepthClamped(oam, CLOCK_DEPTH);
+        slOAMAddSpriteAtDepthClamped(oam, CLOCK_DEPTH);
     }
 }
 
@@ -4492,22 +4492,22 @@ void scGabombaStatueStartClock(Sint32 shown)
 
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
     {
-        syWordsClearEntry(clock, sizeof(CLOCK_WORK));
+        slWordsClearEntry(clock, sizeof(CLOCK_WORK));
         clock->timer   = TICKS_PER_SECOND * 60;
         clock->ringing = 1;
     }
-    tiles = syHeapAllocateEWRAM(1024);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_CLOCK_DIGITS), tiles);
+    tiles = slHeapAllocateEWRAM(1024);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_CLOCK_DIGITS), tiles);
     clock->tiles     = tiles;
     clock->digits    = tiles + CLOCK_SHEET_PICTURES * CLOCK_PICTURE_BYTES;
-    clock->tileEntry = syVRAMCacheFindFreeEntry();
+    clock->tileEntry = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(
         clock->tileEntry, CLOCK_SHOWN_PICTURES * CLOCK_PICTURE_BYTES, NULL);
     clock->shown = shown;
     if (shown)
-        sySetTickEvent(scGabombaStatueCountDownShowingClock, EVENT_PASS_TICK);
+        slSetTickEvent(scGabombaStatueCountDownShowingClock, EVENT_PASS_TICK);
     else
-        sySetTickEvent(scGabombaStatueCountDown, EVENT_PASS_TICK);
+        slSetTickEvent(scGabombaStatueCountDown, EVENT_PASS_TICK);
 }
 
 // Stops the clock's countdown.
@@ -4527,9 +4527,9 @@ void scGabombaStatueRestartClock(void)
     CLOCK_WORK *clock = CLOCK_STATE;
 
     if (clock->shown)
-        sySetTickEvent(scGabombaStatueCountDownShowingClock, EVENT_PASS_TICK);
+        slSetTickEvent(scGabombaStatueCountDownShowingClock, EVENT_PASS_TICK);
     else
-        sySetTickEvent(scGabombaStatueCountDown, EVENT_PASS_TICK);
+        slSetTickEvent(scGabombaStatueCountDown, EVENT_PASS_TICK);
     clock->timer = TICKS_PER_SECOND * 60;
 }
 

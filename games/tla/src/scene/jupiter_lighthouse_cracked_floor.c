@@ -161,7 +161,7 @@ void scJupiterLighthouseOpenDoor(Sint32 how)
     {
         fdScriptPlaySound(SE_IMPACT);
         fdMapGridCopyMetatilesLayered(84, 36, 2, 3, 78, 40);
-        sySynch(6);
+        slSynch(6);
     }
     fdMapGridCopyMetatilesLayered(84, 39, 2, 3, 78, 40);
     fdMapGridCopyMetatileAttributes(20, 38, 2, 1, 14, 42);
@@ -172,7 +172,7 @@ void scJupiterLighthouseCloseDoor(void)
 {
     fdScriptPlaySound(SE_HEAVY_IMPACT);
     fdMapGridCopyMetatilesLayered(84, 36, 2, 3, 78, 40);
-    sySynch(6);
+    slSynch(6);
     fdMapGridCopyMetatilesLayered(84, 42, 2, 3, 78, 40);
     fdMapGridCopyMetatileAttributes(20, 44, 2, 1, 14, 42);
 }
@@ -288,7 +288,7 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/palette_cycle_set_pauses_in_scripts.c"
 #include "shared/palette_cycle_step.c"
@@ -488,7 +488,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"

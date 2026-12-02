@@ -79,16 +79,16 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     state->args = args;
     btEffectStartCanvasLayer(0);
 
-    resource = syResourceGetTableEntry(RESOURCE_EARTH_WALL_SHEET);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    resource = slResourceGetTableEntry(RESOURCE_EARTH_WALL_SHEET);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, state->sheet);
-    resource = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    slDecompressTaggedLZ(resource, state->sheet);
+    resource = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     if (mode == MIRRORED_WALL_RECOVERY)
     {
-        resource = syResourceGetTableEntry(RESOURCE_FIREBALL_SHEET);
-        syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+        resource = slResourceGetTableEntry(RESOURCE_FIREBALL_SHEET);
+        slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     }
 
     btProjectionUnit(state->args->targets[0], &screenPos);
@@ -117,12 +117,12 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     if (mode == MIRRORED_WALL_RECOVERY)
     {
         state->shakeFrame = 0;
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
     }
     else if (mode == MIRRORED_WALL_BERSERK)
     {
         state->shakeFrame = 8;
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
     }
     else
     {
@@ -149,7 +149,7 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (frame == 24)
             EFFECT_SHOW_DAMAGE(0);
         if (frame == 8 && mode == MIRRORED_WALL_SPASM)
-            sySoundPlayStub(SE_RECOVERY);
+            slSoundPlayStub(SE_RECOVERY);
 
         // The wall rises through its first three pictures, then flickers
         // between the top two; each half is drawn mirrored about the canvas's

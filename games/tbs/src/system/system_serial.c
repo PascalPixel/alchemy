@@ -20,7 +20,7 @@ enum
 // Makes this console, the parent, clock the transfers: timer 3's interrupt
 // starts each one from now on, and the serial interrupt is switched off in IE
 // and SIOCNT.
-static inline void sySerialStartClocking(volatile Uint32 *siocnt, Uint8 mode)
+static inline void slSerialStartClocking(volatile Uint32 *siocnt, Uint8 mode)
 {
     IO_WRITE16(0, &REG_IME);
     {
@@ -38,7 +38,7 @@ static inline void sySerialStartClocking(volatile Uint32 *siocnt, Uint8 mode)
 // The link status (LINK_STAT) from the consoles heard and SIOCNT's `control`:
 // bits 0 and 1 the consoles heard from this tick, bits 8 and 9 those heard from
 // since the link began, and the clocking, error and extra console bits.
-static inline Sint32 sySerialGetLinkStatus(Uint32 control)
+static inline Sint32 slSerialGetLinkStatus(Uint32 control)
 {
     Sint32 status;
     Sint32 result;
@@ -46,7 +46,7 @@ static inline Sint32 sySerialGetLinkStatus(Uint32 control)
     status = SerialStateWork.currentMask | (SerialStateWork.receivedMask << 8);
     if (SerialStateWork.mode == SERIAL_MODE_CLOCKING)
         status |= LINK_STATUS_CLOCKING;
-    result = sySerialAddErrorFlag(status);
+    result = slSerialAddErrorFlag(status);
     if (SIO_ID_OF(control) > 1)
         result |= LINK_STATUS_EXTRA_CONSOLE;
     return result;
@@ -56,7 +56,7 @@ static inline Sint32 sySerialGetLinkStatus(Uint32 control)
 // interrupt handlers, clears SerialStateWork and points its packet buffers into
 // its storage, clears the bulk transfer state and sets SerialExchangeActive,
 // which starts the per-tick exchange.
-void sySerialInit(void)
+void slSerialInit(void)
 {
     Uint32        interruptEnable;
     Sint32        index;
@@ -64,8 +64,8 @@ void sySerialInit(void)
 
     IRQ_LOCK(interruptEnable);
     // Replace both interrupt handlers before configuring multiplayer transfers.
-    syIntFunction(IRQ_SERIAL, 0, sySerialHandleTransferInterrupt);
-    syIntFunction(IRQ_TIMER3, 0, sySerialHandleTransferInterrupt);
+    slIntFunction(IRQ_SERIAL, 0, slSerialHandleTransferInterrupt);
+    slIntFunction(IRQ_TIMER3, 0, slSerialHandleTransferInterrupt);
     REG_IME  = 0;
     REG_IE  &= (Uint16)~(INTR_FLAG_SERIAL | INTR_FLAG_TIMER3);
     if ((REG_IF & INTR_FLAG_SERIAL) != 0)
@@ -106,13 +106,13 @@ void sySerialInit(void)
     SerialSendSize            = 0;
     SerialReceiveDestination  = 0;
     SerialReceivedSize        = 0;
-    syLinkBattleResetTransferState();
+    slLinkBattleResetTransferState();
     IRQ_UNLOCK(interruptEnable);
 }
 
 // Lets the timer start transfers again once a link mode is set, by setting
 // SerialStateWork.transferEnabled.
-void sySerialEnableTransferTimer(void)
+void slSerialEnableTransferTimer(void)
 {
     SERIAL_STATE *state = &SerialStateWork;
 
@@ -122,7 +122,7 @@ void sySerialEnableTransferTimer(void)
 
 // Unused: disables the serial and timer 3 interrupts, stops the transfer timer
 // and clears SerialStateWork.transferEnabled.
-void sySerialDisableTransfer(void)
+void slSerialDisableTransfer(void)
 {
     SERIAL_STATE *state;
 
@@ -138,8 +138,8 @@ void sySerialDisableTransfer(void)
 }
 
 // Looks for the link partner and, once connected, does one exchange (as
-// sySerialExchangePayloads).
-Sint32 sySerialPollAndTransfer(void *send, void *receive)
+// slSerialExchangePayloads).
+Sint32 slSerialPollAndTransfer(void *send, void *receive)
 {
     volatile Uint32 *siocnt;
     Uint32           control;
@@ -164,7 +164,7 @@ Sint32 sySerialPollAndTransfer(void *send, void *receive)
                 // SI low: this console is the parent.
                 if (siPin == 0 && SerialStateWork.sendIndex == -1)
                 {
-                    sySerialStartClocking(siocnt, mode);
+                    slSerialStartClocking(siocnt, mode);
                 }
             }
             else if (multiplayerId == 0)
@@ -175,19 +175,19 @@ Sint32 sySerialPollAndTransfer(void *send, void *receive)
         }
             // Fall through.
         case SERIAL_PHASE_CONNECTED:
-            sySerialCollectReceivedPayloads(receive);
-            sySerialPrepareSendPacket(send);
+            slSerialCollectReceivedPayloads(receive);
+            slSerialPrepareSendPacket(send);
             break;
     }
 
     SerialStateWork.packetNumber++;
-    return sySerialGetLinkStatus(control);
+    return slSerialGetLinkStatus(control);
 }
 
-// As sySerialPollAndTransfer, without exchanging data: sySynch() calls it once
+// As slSerialPollAndTransfer, without exchanging data: slSynch() calls it once
 // a tick while SerialExchangeActive is set, and the VBlank handler does the
 // exchange.
-Sint32 sySerialPollStatus(void)
+Sint32 slSerialPollStatus(void)
 {
     volatile Uint32 *siocnt;
     Uint32           control;
@@ -205,14 +205,14 @@ Sint32 sySerialPollStatus(void)
             // SI low: this console is the parent.
             if (siPin == 0 && SerialStateWork.sendIndex == -1)
             {
-                sySerialStartClocking(siocnt, mode);
+                slSerialStartClocking(siocnt, mode);
             }
             SerialStateWork.phase = SERIAL_PHASE_CONNECTED;
         }
         SerialStateWork.packetNumber++;
     }
 
-    return sySerialGetLinkStatus(control);
+    return slSerialGetLinkStatus(control);
 }
 
 // Once connected (SERIAL_PHASE_CONNECTED), gathers the received payloads into
@@ -226,8 +226,8 @@ Sint32 sySerialPollStatus(void)
 //                                      set (LINK_STATUS_ERROR)
 //       0x2000       : SIOCNT's multiplayer id is 2 or more
 // So LINK_STATUS_HEARD_BOTH is what the block transfer and
-// sySerialWaitForStatusMask(LINK_STATUS_HEARD_BOTH) wait for.
-Sint32 sySerialExchangePayloads(void *send, void *receive)
+// slSerialWaitForStatusMask(LINK_STATUS_HEARD_BOTH) wait for.
+Sint32 slSerialExchangePayloads(void *send, void *receive)
 {
     volatile Uint32 *siocnt;
     Uint32           control;
@@ -236,16 +236,16 @@ Sint32 sySerialExchangePayloads(void *send, void *receive)
     control = *siocnt;
     if (SerialStateWork.phase == SERIAL_PHASE_CONNECTED)
     {
-        sySerialCollectReceivedPayloads(receive);
-        sySerialPrepareSendPacket(send);
+        slSerialCollectReceivedPayloads(receive);
+        slSerialPrepareSendPacket(send);
         SerialStateWork.packetNumber++;
     }
-    return sySerialGetLinkStatus(control);
+    return slSerialGetLinkStatus(control);
 }
 
 // Builds the packet to send in sendBuf[0]: [0] the packet number, [1] the
 // consoles not yet heard from, [2] the checksum and [4] the 24-byte payload.
-void sySerialPrepareSendPacket(void *payload)
+void slSerialPrepareSendPacket(void *payload)
 {
     SERIAL_STATE *serial;
     Uint32        i;
@@ -264,7 +264,7 @@ void sySerialPrepareSendPacket(void *payload)
         sum                     = 0;
         packet[1]               = receivedMask ^ currentMask;
         *(Uint16 *)(packet + 2) = sum;
-        syDMAXCopy(payload,
+        slDMAXCopy(payload,
                    packet + 4,
                    DMA_COPY_WORDS(SERIAL_PAYLOAD_BYTES / 4),
                    REG_DMA3);
@@ -298,7 +298,7 @@ void sySerialPrepareSendPacket(void *payload)
 // Swaps in the packets the interrupt handler finished, then copies the payload
 // of each one whose checksum is good to `payload` (24 bytes per console), and
 // records the consoles heard from in currentMask and receivedMask.
-Uint8 sySerialCollectReceivedPayloads(void *payload)
+Uint8 slSerialCollectReceivedPayloads(void *payload)
 {
     Uint8   flags[8];
     Sint32  i;
@@ -330,7 +330,7 @@ Uint8 sySerialCollectReceivedPayloads(void *payload)
         // 0xffff.
         if (flags[i] == SERIAL_CHANNEL_PACKET_COMPLETE && (Sint16)sum == -1)
         {
-            syDMAXCopy(SerialStateWork.pendingBuf[i] + 2,
+            slDMAXCopy(SerialStateWork.pendingBuf[i] + 2,
                        (Uint8 *)payload + i * SERIAL_PAYLOAD_BYTES,
                        DMA_COPY_WORDS(6),
                        REG_DMA3);
@@ -346,9 +346,9 @@ Uint8 sySerialCollectReceivedPayloads(void *payload)
     return SerialStateWork.currentMask;
 }
 
-// The serial and timer 3 interrupt, installed by sySerialInit: each one moves a
+// The serial and timer 3 interrupt, installed by slSerialInit: each one moves a
 // halfword.
-void sySerialHandleTransferInterrupt(void)
+void slSerialHandleTransferInterrupt(void)
 {
     Uint16           received[4];
     volatile Uint32 *sioControl;
@@ -435,28 +435,28 @@ void sySerialHandleTransferInterrupt(void)
 
 // Clears SerialExchangeActive, which stops the per-tick exchange, and removes
 // the link interrupt handlers.
-void sySerialRemoveIRQHandlers(void)
+void slSerialRemoveIRQHandlers(void)
 {
     SerialExchangeActive = 0;
-    syIntFunction(IRQ_SERIAL, 0, 0);
-    syIntFunction(IRQ_TIMER3, 0, 0);
+    slIntFunction(IRQ_SERIAL, 0, 0);
+    slIntFunction(IRQ_TIMER3, 0, 0);
 }
 
 // Waits a tick at a time until every status bit in `mask` is set in
 // LinkStatusWork, then returns this console's multiplayer id.
-Uint32 sySerialWaitForStatusMask(Sint32 mask)
+Uint32 slSerialWaitForStatusMask(Sint32 mask)
 {
     while ((mask & LinkStatusWork) != mask)
     {
-        sySynch(1);
+        slSynch(1);
     }
     return SIO_ID_OF(REG_SIOCNT);
 }
 
 // Starts sending `size` bytes from `src` to the partner in 20-byte blocks: sets
-// the send source, size and block number that sySerialStepBlockTransfer works
+// the send source, size and block number that slSerialStepBlockTransfer works
 // from.
-Sint32 sySerialStartSend(void *src, Sint32 size)
+Sint32 slSerialStartSend(void *src, Sint32 size)
 {
     SERIAL_TRANSFER_STATE *state = &SerialTransfer;
     Uint32                 savedInterruptMaster;
@@ -475,7 +475,7 @@ Sint32 sySerialStartSend(void *src, Sint32 size)
 
 // Starts receiving the partner's blocks into `dest`: sets the receive
 // destination and clears the received size.
-Sint32 sySerialStartReceive(void *dest)
+Sint32 slSerialStartReceive(void *dest)
 {
     SERIAL_TRANSFER_STATE *state = &SerialTransfer;
     Uint32                 savedInterruptMaster;
@@ -502,27 +502,27 @@ Sint32 sySerialStartReceive(void *dest)
         {                                                                      \
             do                                                                 \
             {                                                                  \
-                sySynch(1);                                                    \
+                slSynch(1);                                                    \
                 count++;                                                       \
             } while (count < SERIAL_TRANSFER_TIMEOUT_TICKS && pending != 0);   \
         }                                                                      \
     }
 
 // Waits for the send in progress to finish.
-SERIAL_DEFINE_WAIT(sySerialWaitForSend, SerialSendSource)
+SERIAL_DEFINE_WAIT(slSerialWaitForSend, SerialSendSource)
 // Waits for the receive in progress to finish.
-SERIAL_DEFINE_WAIT(sySerialWaitForReceive, SerialReceiveDestination)
+SERIAL_DEFINE_WAIT(slSerialWaitForReceive, SerialReceiveDestination)
 
 // Waits until both the send and the receive have finished, giving up after
 // SERIAL_TRANSFER_TIMEOUT_TICKS. Reached through the stub table.
-void sySerialWaitForTransfers(void)
+void slSerialWaitForTransfers(void)
 {
     Uint32 count;
 
     count = 0;
     while (SerialSendSource != 0 || SerialReceiveDestination != 0)
     {
-        sySynch(1);
+        slSynch(1);
         count++;
         if (count >= SERIAL_TRANSFER_TIMEOUT_TICKS)
             return;
@@ -531,7 +531,7 @@ void sySerialWaitForTransfers(void)
 
 // Returns bit 0 while a send runs and bit 1 while a receive runs. The link
 // battle and the Battle Arena poll it between ticks.
-Sint32 sySerialGetActiveTransfers(void)
+Sint32 slSerialGetActiveTransfers(void)
 {
     Sint32 flags;
 
@@ -547,23 +547,23 @@ Sint32 sySerialGetActiveTransfers(void)
     return flags;
 }
 
-// sySerialResetTransferState as a function, for the link set-up and a link
+// slSerialResetTransferState as a function, for the link set-up and a link
 // battle that fails.
-void syLinkBattleResetTransferState(void)
+void slLinkBattleResetTransferState(void)
 {
-    sySerialResetTransferState();
+    slSerialResetTransferState();
 }
 
-// A halfword in a record of its own, only to hold sySerialStepBlockTransfer's 1
+// A halfword in a record of its own, only to hold slSerialStepBlockTransfer's 1
 // (its FAKEMATCH).
 typedef struct SERIAL_HALFWORD
 {
     Uint16 v;
 } SERIAL_HALFWORD;
 
-// Runs each VBlank after the exchange, called by syVBlankHandler: moves the
+// Runs each VBlank after the exchange, called by slVBlankHandler: moves the
 // bulk transfer on by one 20-byte block each way.
-void sySerialStepBlockTransfer(void)
+void slSerialStepBlockTransfer(void)
 {
     SERIAL_TRANSFER_STATE *peer;
     Uint32                 id;
@@ -595,7 +595,7 @@ void sySerialStepBlockTransfer(void)
                 {
                     case SERIAL_SEND_MORE:
                         // A block with more to come: store it and move on
-                        syDMAXCopy(peer->payload,
+                        slDMAXCopy(peer->payload,
                                    (void *)SerialReceiveDestination,
                                    DMA_COPY_WORDS(5),
                                    REG_DMA3);
@@ -606,7 +606,7 @@ void sySerialStepBlockTransfer(void)
                     case SERIAL_SEND_LAST:
                         // The last block: store it and report the receive
                         // finished
-                        syDMAXCopy(peer->payload,
+                        slDMAXCopy(peer->payload,
                                    (void *)SerialReceiveDestination,
                                    DMA_COPY_WORDS(5),
                                    REG_DMA3);
@@ -661,7 +661,7 @@ void sySerialStepBlockTransfer(void)
             // Send the next block, marked as the last when it empties the size
             if (SerialSendSize != 0)
             {
-                syDMAXCopy((void *)SerialSendSource,
+                slDMAXCopy((void *)SerialSendSource,
                            own->payload,
                            DMA_COPY_WORDS(5),
                            REG_DMA3);
@@ -710,7 +710,7 @@ void sySerialStepBlockTransfer(void)
 }
 
 // An empty function the link test calls to waste time.
-void sySerialTestDelay(void)
+void slSerialTestDelay(void)
 {
 }
 
@@ -725,15 +725,15 @@ void sySerialTestDelay(void)
 // A link cable test left in the game: it shows a row of tiles, receives blocks
 // into the map grid metatile buffer and shows them as tiles, and sends a part
 // of the ROM when A or B is held.
-void sySerialTestRun(void)
+void slSerialTestRun(void)
 {
     Uint16 *tile;
     Sint32  value;
     Sint32  n;
     Sint32  delay;
 
-    sySoundPlayStub(MUS_PALACE_THEME);
-    sySerialInit();
+    slSoundPlayStub(MUS_PALACE_THEME);
+    slSerialInit();
     // Row 16, columns 0 to 19: the received tiles in WINDOW_PALETTE.
     n    = LINK_TEST_TILES - 1;
     tile = (Uint16 *)BG_SCREEN_BLOCK(4) + 16 * BG_SCREEN_WIDTH + LINK_TEST_TILES
@@ -748,31 +748,31 @@ void sySerialTestRun(void)
         value--;
     } while (n >= 0);
     CPU_FILL32(0, MapGridMetatileBuffer, 1024);
-    sySerialWaitForStatusMask(LINK_STATUS_HEARD_BOTH);
+    slSerialWaitForStatusMask(LINK_STATUS_HEARD_BOTH);
 restart:
-    sySerialStartReceive(MapGridMetatileBuffer);
+    slSerialStartReceive(MapGridMetatileBuffer);
     for (;;)
     {
         if (PerData & KEY_A)
-            sySerialStartSend((void *)CartStart, LINK_TEST_BYTES);
+            slSerialStartSend((void *)CartStart, LINK_TEST_BYTES);
         if (PerData & KEY_B)
-            sySerialStartSend((void *)LINK_TEST_SECOND_SOURCE, LINK_TEST_BYTES);
+            slSerialStartSend((void *)LINK_TEST_SECOND_SOURCE, LINK_TEST_BYTES);
         if (PerData & KEY_START)
         {
             for (delay = 0; delay < 10000; delay++)
             {
-                sySerialTestDelay();
+                slSerialTestDelay();
             }
         }
         if (SerialReceiveDestination == 0)
         {
-            syDMAXCopy(MapGridMetatileBuffer,
+            slDMAXCopy(MapGridMetatileBuffer,
                        BG_CHAR_BLOCK(0) + LINK_TEST_TILE * TILE_SIZE_4BPP,
                        DMA_COPY_WORDS(LINK_TEST_BYTES / 4),
                        REG_DMA3);
             goto restart;
         }
-        sySynch(1);
+        slSynch(1);
     }
 }
 

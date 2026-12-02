@@ -142,14 +142,14 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         SET_POSITION(particle, actor->x.fixed, 0, actor->z.fixed);
         if (i >= DragonCloudSparkCounts[args->variant])
             SET_VELOCITY(particle,
-                         ((syRandom() & 63) - 32) << 14,
-                         (syRandom() & 63) << 12,
-                         ((syRandom() & 63) - 32) << 14);
+                         ((slRandom() & 63) - 32) << 14,
+                         (slRandom() & 63) << 12,
+                         ((slRandom() & 63) - 32) << 14);
         else
             SET_VELOCITY(particle,
-                         ((syRandom() & 63) - 32) << 14,
-                         (syRandom() & 63) << 13,
-                         ((syRandom() & 63) - 32) << 14);
+                         ((slRandom() & 63) - 32) << 14,
+                         (slRandom() & 63) << 13,
+                         ((slRandom() & 63) - 32) << 14);
         particle->variant = 1;
     }
 
@@ -161,10 +161,10 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
     {
         particle = &EXTRA_PARTICLES[i];
         SET_POSITION(particle, actor->x.fixed, 0, actor->z.fixed);
-        particle->velocityX = ((syRandom() & 63) - 32) << 14;
-        particle->velocityY = (syRandom() & 63) << 12;
-        particle->velocityZ = ((syRandom() & 63) - 32) << 14;
-        particle->variant   = (syRandom() & 15) + 24;
+        particle->velocityX = ((slRandom() & 63) - 32) << 14;
+        particle->velocityY = (slRandom() & 63) << 12;
+        particle->velocityZ = ((slRandom() & 63) - 32) << 14;
+        particle->variant   = (slRandom() & 15) + 24;
     }
 
     // The eight puffs, on an arc over the user, each two ticks after the last.
@@ -175,20 +175,20 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         if (args->side == EFFECT_SIDE_PARTY)
         {
             particle->x =
-                FIXEDtoINT(sySin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X) + 88;
+                FIXEDtoINT(slSin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X) + 88;
             particle->y =
-                FIXEDtoINT(syCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
+                FIXEDtoINT(slCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
         }
         else
         {
             particle->x =
-                FIXEDtoINT(-(sySin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X)) + 16;
+                FIXEDtoINT(-(slSin(angle) * DRAGON_CLOUD_PUFF_RADIUS_X)) + 16;
             particle->y =
-                FIXEDtoINT(syCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
+                FIXEDtoINT(slCos(angle) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
         }
         particle->variant = -(i * 2);
     }
-    path = syResourceGetTableEntry(RESOURCE_DRAGON_CLOUD_FLAME_PATH);
+    path = slResourceGetTableEntry(RESOURCE_DRAGON_CLOUD_FLAME_PATH);
 
     for (frame = 0; frame != DRAGON_CLOUD_TICKS; frame++)
     {
@@ -202,9 +202,9 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 EFFECT_SHOW_DAMAGE(SE_CRASH);
         }
         if (frame == 0)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         if (frame == DRAGON_CLOUD_PUFF_TICK)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
 
         // For 64 ticks the camera turns away from the user's side.
         if (args->side == EFFECT_SIDE_ENEMIES)
@@ -260,11 +260,11 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                     particle    = &EXTRA_PARTICLES[EPICENTER_SPARK_BATCH + i];
                     particle->x = toFIXED(60);
                     particle->y = toFIXED(EPICENTER_SPARK_GROUND);
-                    angle       = (syRandom() & 0x7fff) + DEGtoANG(90);
-                    force       = (syRandom() & 255) + 127;
-                    particle->velocityX = (sySin(angle) * force) >> 7;
-                    particle->velocityY = (syCos(angle) * force) >> 5;
-                    particle->variant   = (syRandom() & 15) + 24;
+                    angle       = (slRandom() & 0x7fff) + DEGtoANG(90);
+                    force       = (slRandom() & 255) + 127;
+                    particle->velocityX = (slSin(angle) * force) >> 7;
+                    particle->velocityY = (slCos(angle) * force) >> 5;
+                    particle->variant   = (slRandom() & 15) + 24;
                 }
             }
             // Only the first half of them is drawn.
@@ -350,8 +350,8 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                             DRAGON_CLOUD_TRAIL_HEIGHT);
             }
         }
-        syInitMatrix();
-        syLookAtLoad(camera->eye, camera->focus);
+        slInitMatrix();
+        slLookAtLoad(camera->eye, camera->focus);
 
         // The flame leans as it rises and falls.
         if (frame >= DRAGON_CLOUD_LAUNCH_TICK
@@ -398,11 +398,11 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
                 particle            = &EXTRA_PARTICLES[index];
                 particle->x         = toFIXED(pos.x);
                 particle->y         = toFIXED(pos.y);
-                angle               = syRandom();
-                force               = (syRandom() & 255) + 127;
-                particle->velocityX = (sySin(angle) * force) >> 7;
-                particle->velocityY = (syCos(angle) * force) >> 5;
-                particle->variant   = (syRandom() & 15) + 24;
+                angle               = slRandom();
+                force               = (slRandom() & 255) + 127;
+                particle->velocityX = (slSin(angle) * force) >> 7;
+                particle->velocityY = (slCos(angle) * force) >> 5;
+                particle->variant   = (slRandom() & 15) + 24;
             }
         }
 

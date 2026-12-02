@@ -1,26 +1,26 @@
-@ Why syMathUnsignedMultiplyHigh and syMathUnsignedMultiplyHighAdd are assembly:
+@ Why slMathUnsignedMultiplyHigh and slMathUnsignedMultiplyHighAdd are assembly:
 @ Each Thumb entry's bx pc (lines 15 and 24): alchemy-gcc and old_agbcc never print bx pc in Thumb
 @ code. Each ARM part's umulls (lines 18 and 27): GCC 2.95.2 prints umull, never umulls.
-@ Why syCos is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into sySin.
-@ Why sySin is assembly:
+@ Why slCos is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into slSin.
+@ Why slSin is assembly:
 @ Line 45, add r0, pc, #8: alchemy-gcc and old_agbcc never add from pc.
 	.syntax unified
 	.section .text,"ax",%progbits
 	.balign 4
 	.thumb
-	.global syMathUnsignedMultiplyHigh
+	.global slMathUnsignedMultiplyHigh
 	.thumb_func
-syMathUnsignedMultiplyHigh:
+slMathUnsignedMultiplyHigh:
 	bx	pc
 	nop
 	.arm
 	umulls	r3, r0, r1, r0
 	bx	lr
 	.thumb
-	.global syMathUnsignedMultiplyHighAdd
+	.global slMathUnsignedMultiplyHighAdd
 	.thumb_func
-syMathUnsignedMultiplyHighAdd:
+slMathUnsignedMultiplyHighAdd:
 	bx	pc
 	nop
 	.arm
@@ -29,15 +29,15 @@ syMathUnsignedMultiplyHighAdd:
 	bx	lr
 
 	.thumb
-	.global syCos
+	.global slCos
 	.thumb_func
-syCos:
+slCos:
 	movs	r1, #64
 	lsls	r1, r1, #8
 	adds	r0, r0, r1
-	.global sySin
+	.global slSin
 	.thumb_func
-sySin:
+slSin:
 	adds	r0, #32
 	lsls	r1, r0, #16
 	lsrs	r1, r1, #22

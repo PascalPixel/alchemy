@@ -173,7 +173,7 @@ static void scGomaCaveEntrancePushWestPillar(void)
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.2);
     fdActorSetSpeed(ACTOR_WEST_PILLAR, 0.2);
-    sySoundPlay(SE_PUSH);
+    slSoundPlay(SE_PUSH);
     // A metatile east from CUE_PUSH_WEST_PILLAR_EAST, west from
     // CUE_PUSH_WEST_PILLAR_WEST.
     offsetX = CUE_PUSH_WEST_PILLAR_EAST + CUE_PUSH_WEST_PILLAR_WEST

@@ -57,7 +57,7 @@ void mnShopInitState(void)
     SHOP_STATE *shop;
     Sint32      resourceSlot;
 
-    shop = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SHOP_STATE));
+    shop = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SHOP_STATE));
     fdScriptEndAllLastingPsynergyStub();
     DMA_FILL32(0, shop, sizeof(SHOP_STATE));
     // The hand cursor's glides take SHOP_CURSOR_ENTER_TICKS until a screen
@@ -65,31 +65,31 @@ void mnShopInitState(void)
     shop->cursorFrame      = SHOP_CURSOR_ENTER_TICKS;
     shop->partyMemberCount = gmPartyListMembersStub(shop->partyMemberIds);
     mnPaletteLoadIconsIntoHighlightStub();
-    resourceSlot     = syVRAMCacheFindFreeEntry();
+    resourceSlot     = slVRAMCacheFindFreeEntry();
     shop->cursorIcon = resourceSlot;
     mnVRAMBlockLoadResource(
         resourceSlot, SHOP_ICON_BYTES, RESOURCE_UI_ICON_TILES);
-    resourceSlot       = syVRAMCacheFindFreeEntry();
+    resourceSlot       = slVRAMCacheFindFreeEntry();
     shop->prevPageIcon = resourceSlot;
     mnVRAMBlockLoadResource(
         resourceSlot, SHOP_ICON_BYTES, RESOURCE_SHOP_UP_ARROW_TILES);
-    resourceSlot       = syVRAMCacheFindFreeEntry();
+    resourceSlot       = slVRAMCacheFindFreeEntry();
     shop->nextPageIcon = resourceSlot;
     mnVRAMBlockLoadResource(
         resourceSlot, SHOP_ICON_BYTES, RESOURCE_SHOP_DOWN_ARROW_TILES);
-    resourceSlot  = syVRAMCacheFindFreeEntry();
+    resourceSlot  = slVRAMCacheFindFreeEntry();
     shop->gemIcon = resourceSlot;
     mnVRAMBlockLoadResource(
         resourceSlot, SHOP_ICON_BYTES, RESOURCE_SHOP_GEM_TILES);
-    resourceSlot       = syVRAMCacheFindFreeEntry();
+    resourceSlot       = slVRAMCacheFindFreeEntry();
     shop->statDownIcon = resourceSlot;
     mnVRAMBlockLoadResource(
         resourceSlot, SHOP_ICON_BYTES, RESOURCE_MENU_SMALL_DOWN_ARROW_TILES);
-    resourceSlot     = syVRAMCacheFindFreeEntry();
+    resourceSlot     = slVRAMCacheFindFreeEntry();
     shop->statUpIcon = resourceSlot;
     mnVRAMBlockLoadResource(
         resourceSlot, SHOP_ICON_BYTES, RESOURCE_MENU_ARROW_TILES);
-    sySetEvent(mnCursorStep, EVENT_PASS_TICK);
+    slSetEvent(mnCursorStep, EVENT_PASS_TICK);
     mnItemIconGridInit();
 }
 
@@ -103,15 +103,15 @@ void mnShopReleaseState(void)
 
     shop = RamHeapSlots->menuState;
     mnItemIconGridRelease();
-    syCloseEvent(mnCursorStep);
+    slCloseEvent(mnCursorStep);
     mnMessageCloseFinishedWindowsStub();
-    syVRAMCacheFreeEntry(shop->cursorIcon);
-    syVRAMCacheFreeEntry(shop->prevPageIcon);
-    syVRAMCacheFreeEntry(shop->nextPageIcon);
-    syVRAMCacheFreeEntry(shop->gemIcon);
-    syVRAMCacheFreeEntry(shop->statUpIcon);
-    syVRAMCacheFreeEntry(shop->statDownIcon);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(shop->cursorIcon);
+    slVRAMCacheFreeEntry(shop->prevPageIcon);
+    slVRAMCacheFreeEntry(shop->nextPageIcon);
+    slVRAMCacheFreeEntry(shop->gemIcon);
+    slVRAMCacheFreeEntry(shop->statUpIcon);
+    slVRAMCacheFreeEntry(shop->statDownIcon);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // Runs a shop: the shopkeeper's welcome, then buy, sell, artifacts and repair
@@ -175,7 +175,7 @@ Sint32 mnShopRun(Sint32 stockRow, Sint32 keeperId)
             else
             {
                 mnShopShowKeeperMessage((Sint32)MsgOutOfStock);
-                sySynch(1);
+                slSynch(1);
             }
         }
         else if (action == SHOP_ACTION_REPAIR)
@@ -228,9 +228,9 @@ Sint32 mnShopOpenDebugShop(void)
 // jingle.
 void mnSoundWaitForJingle(void)
 {
-    while (sySoundGetBGMRestoreDelayStub() != 0)
+    while (slSoundGetBGMRestoreDelayStub() != 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -265,8 +265,8 @@ void mnShopShowKeeperMessage(Sint32 msgId)
                             MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_FIXED_X
                                 | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
 }
 
 // Shows a shopkeeper's line as mnShopShowKeeperMessage does, hiding the hand
@@ -295,8 +295,8 @@ void mnShopShowKeeperMessageHidingCursor(Sint32 msgId)
                             MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_FIXED_X
                                 | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
     shop->cursor.anchor->motion = savedCursorMode;
 }
 
@@ -373,7 +373,7 @@ Sint32 mnGridMoveCursor(Sint32 *cursor, Sint32 count, Sint32 columns)
     }
     if (prev != pos)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         changed = MENU_GRID_MOVED;
     }
     if (prev / columns * columns != pos / columns * columns)

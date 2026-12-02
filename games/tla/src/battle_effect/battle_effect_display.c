@@ -12,7 +12,7 @@ void btEffectConfigureEffectDisplay(void)
     REG_WINOUT = EFFECT_WINOUT;
     IO_WRITE_QUEUE_PUSH(
         (Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Scrolls BG1 a step every few frames.
@@ -56,7 +56,7 @@ void btEffectArmWin0HBlankDMA(void)
     channel[DMA_CONTROL_HALF] &= (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
     channel[DMA_CONTROL_HALF] &= (Uint16)~DMA_ENABLE;
     (void)channel[DMA_CONTROL_HALF];
-    syDMAXCopy(RamMapMetatileBuffer,
+    slDMAXCopy(RamMapMetatileBuffer,
                (void *)&REG_WIN0H,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)channel);

@@ -93,8 +93,8 @@ void fdQueueMusic(Sint32 soundId)
     {
         soundId = SOUND_FADE_OUT_ACTION_SE;
     }
-    sySoundPlayStub(SE_STOP_EXIT_SE);
-    sySoundPlayStub(soundId);
+    slSoundPlayStub(SE_STOP_EXIT_SE);
+    slSoundPlayStub(soundId);
 }
 
 // Plays the sound fdQueueMusic remembered, if any.
@@ -103,5 +103,5 @@ void fdPlayQueuedMusic(void)
     Sint16 soundId = FieldStateWork->queuedSound;
 
     if (soundId != -1)
-        sySoundPlayStub(soundId);
+        slSoundPlayStub(soundId);
 }

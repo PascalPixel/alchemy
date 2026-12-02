@@ -31,7 +31,7 @@ Sint32 gmDjinnGiveToParty(Sint32 element, Sint32 djinn)
     Sint32 partyIndex;
     Sint32 elementIndex;
 
-    if (syGameFlagGet(flag) != 0)
+    if (slGameFlagGet(flag) != 0)
         return -1;
 
     partySize = gmPartyCountMembers();
@@ -58,7 +58,7 @@ Sint32 gmDjinnGiveToParty(Sint32 element, Sint32 djinn)
 
     gmDjinnGive(leastLoadedMember, element, djinn);
     gmDjinnRecoveryAddStandby(leastLoadedMember, element, djinn);
-    syGameFlagSet(flag);
+    slGameFlagSet(flag);
     return leastLoadedMember;
 }
 

@@ -8,7 +8,7 @@ void fdEffectSwayParticle(ACTOR *actor)
 {
     actor->x.fixed =
         actor->targetX
-        + syMulFX(toFIXED(4), sySin(actor->timer * (TRIG_TURN / 128)));
+        + slMulFX(toFIXED(4), slSin(actor->timer * (TRIG_TURN / 128)));
     actor->timer++;
     actor->timer = (actor->timer + 128) % 128;
 }
@@ -33,7 +33,7 @@ void fdEffectUpdateShrinkingOrbitActor(ACTOR *particle)
             pos.x = effectState->x;
             pos.y = effectState->y + toFIXED(10);
             pos.z = effectState->z;
-            syVectorAddPolarOffset(toFIXED(remainingTicks),
+            slVectorAddPolarOffset(toFIXED(remainingTicks),
                                    particle->orbitAngle
                                        + remainingTicks * (TRIG_TURN / 32),
                                    (FIXED *)&pos);
@@ -63,7 +63,7 @@ void fdEffectRunSparkEmitter(ACTOR *emitter)
         SET_ACTOR_POSITION(
             emitter,
             effectState->x
-                + syMulFX(toFIXED(6), sySin(emitter->timer * (TRIG_TURN / 64))),
+                + slMulFX(toFIXED(6), slSin(emitter->timer * (TRIG_TURN / 64))),
             effectState->y + PSYNERGY_EFFECT_HEIGHT,
             effectState->z);
         emitter->timer++;
@@ -76,7 +76,7 @@ void fdEffectRunSparkEmitter(ACTOR *emitter)
                    emitter->x.fixed,
                    emitter->y.fixed + toFIXED(2),
                    emitter->z.fixed);
-        syVectorAddPolarOffset(syRandom() * 6, syRandom(), pos);
+        slVectorAddPolarOffset(slRandom() * 6, slRandom(), pos);
         spark = fdActorSpawn(SPRITE_SPARKLE, pos[0], pos[1], pos[2]);
         // Each falls, 0.007 pixels a tick faster each tick, and is released
         // after 72 ticks, its script's wait.
@@ -86,7 +86,7 @@ void fdEffectRunSparkEmitter(ACTOR *emitter)
             spark->scaleX = spark->scaleY = toFIXED(3) / 5;
             spark->motionFlags            = ACTOR_FALLS;
             spark->gravity                = toFIXED(0.007);
-            spark->timer                  = syRandom() >> 9;
+            spark->timer                  = slRandom() >> 9;
             spark->targetX                = spark->x.fixed;
             fdActorSetSpriteColorModeStub(spark, SPRITE_COLOR_BLUE_TINT);
             spark->wait = 72;
@@ -136,16 +136,16 @@ void fdPsynergyPly(void)
             actor->motionFlags = ACTOR_FLOATS;
             last = fdSpriteShareVRAMCacheEntry(actor->sprite, last);
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     // The particles share one sprite cache; keep its slot to free at the end.
     // last is read with no check that any particle spawned.
     resourceSlot = last->slot;
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSoundPlayStub(SE_PSYNERGY_START);
     // The last particle spawned 7 ticks ago with 120 ticks to live: wait until
     // the spiral is nearly closed.
-    sySynch(110);
+    slSynch(110);
 
     // The one in the centre.
     target = fdActorSpawn(SPRITE_WINGED_FIGURE, 0, 0, 0);
@@ -163,8 +163,8 @@ void fdPsynergyPly(void)
         fdActorSetSpriteColorModeStub(target, SPRITE_COLOR_WHITE);
     }
 
-    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
-    sySynch(12);
+    slSoundPlayStub(SE_PSYNERGY_SPARKLE);
+    slSynch(12);
     if (target != 0)
     {
         // Blue every 2 ticks, red one time in 4.
@@ -176,13 +176,13 @@ void fdPsynergyPly(void)
                 fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_BLUE_TINT);
             else
                 fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_RED_TINT);
-            sySynch(2);
+            slSynch(2);
         }
     }
 
     // Sparks.
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
-    sySoundPlayStub(MUS_POISON_CURED);
+    slSoundPlayStub(MUS_POISON_CURED);
     if (actor != 0)
     {
         target->update = fdEffectRunSparkEmitter;
@@ -190,9 +190,9 @@ void fdPsynergyPly(void)
         // Cast on a target (enabled cleared by fdPsynergyDispatch), the sparks
         // fall for 192 ticks instead of 128.
         if (effectState->aimAhead != 0)
-            sySynch(128);
+            slSynch(128);
         else
-            sySynch(192);
+            slSynch(192);
     }
 
     // Fly away: 192 pixels at angle TRIG_TURN * 29 / 32, and release it once it
@@ -208,9 +208,9 @@ void fdPsynergyPly(void)
         fdActorWaitForMoveStub(target);
         fdActorReleaseStub(target);
     }
-    // syVRAMCacheFindFreeEntry returns VRAM_CACHE_ENTRY_COUNT for no entry.
+    // slVRAMCacheFindFreeEntry returns VRAM_CACHE_ENTRY_COUNT for no entry.
     if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
-        syVRAMCacheFreeEntry(resourceSlot);
+        slVRAMCacheFreeEntry(resourceSlot);
     if (effectState->finishCallback != 0)
         effectState->finishCallback();
     fdPsynergyFadeFromCastColor();

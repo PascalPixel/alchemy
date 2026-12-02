@@ -37,9 +37,9 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
     {
         star = &PARTICLES[i];
         SET_POSITION(star,
-                     toFIXED((syRandom() & 0xff) - 127),
-                     toFIXED((syRandom() & 0xff) - 127),
-                     toFIXED((syRandom() & 0xff) - 127));
+                     toFIXED((slRandom() & 0xff) - 127),
+                     toFIXED((slRandom() & 0xff) - 127),
+                     toFIXED((slRandom() & 0xff) - 127));
         SET_VELOCITY(star, 0, 0, 0);
         star->variant = 0;
     }
@@ -50,7 +50,7 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
         EFFECT_VIEW_FROM_CAMERA(camera);
-        syMatrixTranslateVector(center);
+        slMatrixTranslateVector(center);
         for (i = 0; i != SWIRLING_STARS_COUNT; i++)
         {
             star = &PARTICLES[i];
@@ -58,20 +58,20 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 size;
 
-                syPushMatrix();
+                slPushMatrix();
                 switch (i & 3)
                 {
-                    case 0: syRotY(frame * SWIRLING_STAR_SPIN(i)); break;
-                    case 1: syRotX(-frame * SWIRLING_STAR_SPIN(i)); break;
-                    case 2: syRotZ(-frame * SWIRLING_STAR_SPIN(i)); break;
+                    case 0: slRotY(frame * SWIRLING_STAR_SPIN(i)); break;
+                    case 1: slRotX(-frame * SWIRLING_STAR_SPIN(i)); break;
+                    case 2: slRotZ(-frame * SWIRLING_STAR_SPIN(i)); break;
                     case 3:
-                        syRotX(-frame * SWIRLING_STAR_SPIN(i));
-                        syRotZ(-frame * SWIRLING_STAR_SPIN(i));
+                        slRotX(-frame * SWIRLING_STAR_SPIN(i));
+                        slRotZ(-frame * SWIRLING_STAR_SPIN(i));
                         break;
                 }
                 btEffectPosProjectPoint(star, &screen);
                 screen.x >>= 1;
-                syPopMatrix();
+                slPopMatrix();
                 CLAMP(screen.depth,
                       SWIRLING_STAR_DEPTH_NEAR,
                       SWIRLING_STAR_DEPTH_FAR);
@@ -133,8 +133,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
                                 state->sheet + TARGET_BURST_PICTURES,
                                 0,
                                 0);
-    palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
-    syWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    palette = slResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
+    slWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_ADDITIVE);
     drawBurst = RamHeapSlots->ramCode;
@@ -148,8 +148,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
         Sint32 speed;
 
         puff  = &state->particles[i];
-        angle = syRandom() & TRIG_ANGLE_MASK;
-        speed = syRandom() & 0xff;
+        angle = slRandom() & TRIG_ANGLE_MASK;
+        speed = slRandom() & 0xff;
         SET_POSITION(puff, 0, 0, 0);
         if (i % 6 == 5)
         {
@@ -158,8 +158,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
         }
         else
         {
-            puff->velocityX = (sySin(angle) * speed) >> 7;
-            puff->velocityY = (syCos(angle) * speed) >> 9;
+            puff->velocityX = (slSin(angle) * speed) >> 7;
+            puff->velocityY = (slCos(angle) * speed) >> 9;
         }
         puff->velocityZ = 0;
         puff->variant   = 0;
@@ -180,7 +180,7 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
             target = btObjectGetStub(args->targets[member])->object;
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, target->x, toFIXED(20), target->z);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (frame >= member * 8 && frame < member * 8 + 40)
             {
                 for (i = 0; i != 6; i++)

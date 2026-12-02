@@ -15,14 +15,14 @@ void mnLoadDjinnArrows(void)
     // The tests below never fail: a full cache answers VRAM_CACHE_ENTRY_COUNT,
     // not -1.
     activeState                   = RamHeapSlots->menuState;
-    firstSlot                     = syVRAMCacheFindFreeEntry();
+    firstSlot                     = slVRAMCacheFindFreeEntry();
     activeState->resourceSlots[0] = (Sint16)firstSlot;
     if (firstSlot != -1)
     {
         mnVRAMBlockLoadResourceStub(
             firstSlot, ICON_TILE_BYTES, RESOURCE_DJINN_ARROW_UP_TILES);
     }
-    secondSlot                    = syVRAMCacheFindFreeEntry();
+    secondSlot                    = slVRAMCacheFindFreeEntry();
     activeState->resourceSlots[1] = (Sint16)secondSlot;
     if (secondSlot != -1)
     {
@@ -37,8 +37,8 @@ void mnFreeArrows(void)
 {
     ITEM_MENU_STATE *state = RamHeapSlots->menuState;
 
-    syVRAMCacheFreeEntry((Uint16)state->resourceSlots[0]);
-    syVRAMCacheFreeEntry((Uint16)state->resourceSlots[1]);
+    slVRAMCacheFreeEntry((Uint16)state->resourceSlots[0]);
+    slVRAMCacheFreeEntry((Uint16)state->resourceSlots[1]);
 }
 
 // Loads the Psynergy icon of ability `abilityId` into VRAM cache slot `slot`:
@@ -52,11 +52,11 @@ Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
     ICON_TRANSFER *allocation;
 
     allocation =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     selectedSlot = slot;
     mnAbilityBuildIconTilesStub(abilityId, 0, &selectedSlot, &resourceInfo, 1);
-    result = syVRAMCacheReload(slot, allocation->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    result = slVRAMCacheReload(slot, allocation->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
 
@@ -69,7 +69,7 @@ void mnIconCreatePsynergyIcon(WINDOW *window,
 {
     Sint32 slot;
 
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
         mnIconLoadResourceIntoSlot(abilityId, slot);
@@ -176,7 +176,7 @@ Sint32 mnMoveGridCursor(Sint32 *cursor, Sint32 count, Sint32 columns)
     }
     if (old != pos)
     {
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         result = 1;
     }
     if (old / columns * columns != pos / columns * columns)
@@ -385,7 +385,7 @@ void mnShowPartyFigures(WINDOW *window, Sint32 originX, Sint32 originY)
         }
     }
     menu->memberSpritesShown = TRUE;
-    sySetEvent(mnUpdatePartyFigures, EVENT_PASS_TICK);
+    slSetEvent(mnUpdatePartyFigures, EVENT_PASS_TICK);
 }
 
 // Destroys the menu's party figures and stops placing them.
@@ -402,5 +402,5 @@ void mnReleasePartyFigures(void)
         if (object != NULL)
             fdSpriteDestroyStub(object);
     }
-    syCloseEvent(mnUpdatePartyFigures);
+    slCloseEvent(mnUpdatePartyFigures);
 }

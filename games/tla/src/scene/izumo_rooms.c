@@ -106,7 +106,7 @@ const Uint32 *scGetExits(void)
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+    if (slGameFlagGet(FLAG_SERPENT_SLAIN))
         return IzumoRoomsActorPlacementsOnceTheSerpentIsSlain;
     if (MainRoutineStateWork.entrance == IZUMO_ROOMS_IZUMO_NORTH)
         return IzumoRoomsSusasHouseActorPlacements;
@@ -115,7 +115,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 
 const CUE *scGetCues(void)
 {
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+    if (slGameFlagGet(FLAG_SERPENT_SLAIN))
         return IzumoRoomsCuesOnceTheSerpentIsSlain;
     if (MainRoutineStateWork.entrance == IZUMO_ROOMS_IZUMO_NORTH)
         return IzumoRoomsSusasHouseCues;
@@ -178,7 +178,7 @@ void scIzumoRoomsTalkToPriest(Sint32 actor)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+        if (slGameFlagGet(FLAG_SERPENT_SLAIN))
         {
             fdScriptSetMessageId((Sint32)MsgNowThatPeace);
             // "Now that peace has been restored, our island is flourishing
@@ -227,7 +227,7 @@ void scIzumoRoomsTalkToInnkeeper(Sint32 actor)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+        if (slGameFlagGet(FLAG_SERPENT_SLAIN))
             fdScriptSetMessageId((Sint32)MsgBriggsFromChampa);
         else
             fdScriptSetMessageId((Sint32)MsgOfCourseI);
@@ -253,7 +253,7 @@ void scIzumoRoomsTalkToMerchant(Sint32 actor)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+        if (slGameFlagGet(FLAG_SERPENT_SLAIN))
             fdScriptSetMessageId((Sint32)MsgYouMustSee);
         else
             fdScriptSetMessageId((Sint32)MsgIzumoSLeaders);
@@ -295,7 +295,7 @@ void scIzumoRoomsAskAfterSusa(void)
         // "It's all for naught, though, as a hero will certainly appear and..."
         fdScriptShowMessageAndWait(ACTOR_SUSAS_HOUSE_UZUME, 0);
         fdScriptWait(30);
-        syGameFlagSet(FLAG_UZUME_SPOKE_OF_SUSA);
+        slGameFlagSet(FLAG_UZUME_SPOKE_OF_SUSA);
     }
     fdActorSetAnimationById(ACTOR_SUSAS_HOUSE_UZUME, ANIM_SHAKE_HEAD);
     fdScriptWait(60);
@@ -309,7 +309,7 @@ void scIzumoRoomsAskAfterSusa(void)
 // guardian's anger is not aroused and that Susa will be protected.
 void scIzumoRoomsReadPrayerForSusa(void)
 {
-    syGameFlagSet(FLAG_UZUMES_PRAYER_READ);
+    slGameFlagSet(FLAG_UZUMES_PRAYER_READ);
     fdScriptSetMessageId((Sint32)MsgIPrayThat);
     // "I pray that our guardian's anger is not aroused and that Susa will..."
     fdScriptShowMessageAndWait(ACTOR_SUSAS_HOUSE_UZUME, 0);
@@ -326,7 +326,7 @@ void scIzumoRoomsTalkToUzume(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorFaceActorById(ACTOR_UZUME, MainRoutineStateWork.leaderActorId, 0);
-    if (syGameFlagGet(FLAG_UZUME_HAS_THE_DOLL))
+    if (slGameFlagGet(FLAG_UZUME_HAS_THE_DOLL))
     {
         fdScriptSetMessageId((Sint32)MsgWithThisDancing);
         // "With this dancing doll, I can explore Mt. Mikage on my own. Take..."
@@ -394,7 +394,7 @@ void scIzumoRoomsReadUzumesMind(void)
         fdScriptSetMessageId((Sint32)MsgAndWhatWere);
         // "And what were you planning to do, once you'd read my mind, hm?"
         fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
-        if (syGameFlagGet(FLAG_UZUMES_PRAYER_READ))
+        if (slGameFlagGet(FLAG_UZUMES_PRAYER_READ))
         {
             fdActorShowEmoteById(MainRoutineStateWork.leaderActorId,
                                  EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
@@ -409,7 +409,7 @@ void scIzumoRoomsReadUzumesMind(void)
             fdScriptWait(30);
             fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
         }
-        syGameFlagSet(FLAG_UZUME_MIND_READ);
+        slGameFlagSet(FLAG_UZUME_MIND_READ);
     }
     fdActorFaceDirection(ACTOR_UZUME, FACING_SOUTH, 0);
     fdScriptEnd();
@@ -1354,8 +1354,8 @@ void scIzumoRoomsRecognizeTheHeroes(Sint32 side)
             ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syGameFlagSet(FLAG_IZUMO_RECOGNIZED_THE_HEROES);
-    syGameFlagSet(FLAG_HEROES_JUST_RECOGNIZED);
+    slGameFlagSet(FLAG_IZUMO_RECOGNIZED_THE_HEROES);
+    slGameFlagSet(FLAG_HEROES_JUST_RECOGNIZED);
     fdScriptEnd();
 }
 
@@ -1421,7 +1421,7 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_UZUME),
                                       CASTER_LOOK_CYCLING_COLORS);
-    sySoundPlay(SE_ASCEND);
+    slSoundPlay(SE_ASCEND);
     fdScriptWait(60);
     fdActorSetPos(ACTOR_COAL, 144, 520);
     fdActorJump(ACTOR_COAL, 6, 0);
@@ -1472,7 +1472,7 @@ void scIzumoRoomsGiveUzumeTheDoll(void)
     // "With this dancing doll, I can explore Mt. Mikage on my own. Take..."
     fdScriptShowMessageAndWait(ACTOR_UZUME, 0);
     fdScriptWait(60);
-    syGameFlagSet(FLAG_UZUME_HAS_THE_DOLL);
+    slGameFlagSet(FLAG_UZUME_HAS_THE_DOLL);
     gmPartyInventoryRemove(ITEM_DANCING_IDOL);
     fdScriptEnd();
 }
@@ -1486,8 +1486,8 @@ Sint32 scInit(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     if (MainRoutineStateWork.entrance != IZUMO_ROOMS_IZUMO_NORTH)
         fdScriptClearFlag(FLAG_HEROES_JUST_RECOGNIZED);
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN)
-        && !syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
+    if (slGameFlagGet(FLAG_SERPENT_SLAIN)
+        && !slGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
         && MainRoutineStateWork.entrance == IZUMO_ROOMS_IZUMO_NORTH)
     {
         fdScriptPlaySound(MUS_IZUMO);
@@ -1498,10 +1498,10 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_WEST_VILLAGER, 0, 0);
         fdActorSetPos(ACTOR_EAST_VILLAGER, 0, 0);
     }
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN)
-        && syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
+    if (slGameFlagGet(FLAG_SERPENT_SLAIN)
+        && slGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
         && MainRoutineStateWork.entrance == IZUMO_ROOMS_IZUMO_NORTH
-        && syGameFlagGet(FLAG_HEROES_JUST_RECOGNIZED))
+        && slGameFlagGet(FLAG_HEROES_JUST_RECOGNIZED))
     {
         fdScriptPlaySound(MUS_IZUMO);
         fdActorSetPos(ACTOR_FIRST_DANCER, 0, 0);
@@ -1510,14 +1510,14 @@ Sint32 scInit(void)
         fdActorSetPos(ACTOR_EAST_VILLAGER, 0, 0);
     }
     if (MainRoutineStateWork.entrance == IZUMO_ROOMS_IZUMO_NORTHWEST
-        && !syGameFlagGet(FLAG_SERPENT_SLAIN))
+        && !slGameFlagGet(FLAG_SERPENT_SLAIN))
     {
         fdActorSetAnimation(ACTOR_KUSHINADA, ANIM_KNEEL);
         fdActorSetAttachedEffect(
             ACTOR_KUSHINADA, ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     }
     if (MainRoutineStateWork.entrance == IZUMO_ROOMS_IZUMO_NORTH
-        && !syGameFlagGet(FLAG_SERPENT_SLAIN))
+        && !slGameFlagGet(FLAG_SERPENT_SLAIN))
     {
         ACTOR *actor;
 

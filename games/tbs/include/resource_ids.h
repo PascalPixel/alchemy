@@ -9,19 +9,19 @@
 // its macro, RESOURCE_WINDOW_TILES for ResourceIdWindowTiles.
 
 // Twelve ASCII digits, yymmddhhmmss, and a newline, different in each edition.
-// syCopyBuildStamp copies it into BuildStampWork, and gmBuildStampGetTime turns
+// slCopyBuildStamp copies it into BuildStampWork, and gmBuildStampGetTime turns
 // its time into the number saves compare.
 extern char ResourceIdBuildStamp;
 #define RESOURCE_BUILD_STAMP ((Sint32)&ResourceIdBuildStamp)
-// The row of StubsTitle. The Title hands it to syResourceReservedNoOperation,
+// The row of StubsTitle. The Title hands it to slResourceReservedNoOperation,
 // which ignores it.
 extern char ResourceIdTitleStubs;
 #define RESOURCE_TITLE_STUBS ((Sint32)&ResourceIdTitleStubs)
 // The row of btStubsBattleEffect. Lucky Dice and Lucky Wheels hand it to
-// syResourceReservedNoOperation as they start.
+// slResourceReservedNoOperation as they start.
 extern char ResourceIdBattleEffectStubs;
 #define RESOURCE_BATTLE_EFFECT_STUBS ((Sint32)&ResourceIdBattleEffectStubs)
-// The row of StubsResource, which the sprite viewer passes to syDummyReturnZero
+// The row of StubsResource, which the sprite viewer passes to slDummyReturnZero
 // when Select is pressed with B held.
 extern char ResourceIdResourceStubs;
 #define RESOURCE_RESOURCE_STUBS ((Sint32)&ResourceIdResourceStubs)
@@ -31,7 +31,7 @@ extern char ResourceIdResourceStubsAlternate;
 #define RESOURCE_RESOURCE_FAR_CALLS_ALTERNATE                                  \
     ((Sint32)&ResourceIdResourceStubsAlternate)
 // The window font and border tiles, 256 tiles of 4 bits a pixel.
-// syWindowLoadGraphics copies them into BG character block 0, and the window
+// slWindowLoadGraphics copies them into BG character block 0, and the window
 // text functions draw their glyphs from here.
 extern char ResourceIdWindowTiles;
 #define RESOURCE_WINDOW_TILES ((Sint32)&ResourceIdWindowTiles)

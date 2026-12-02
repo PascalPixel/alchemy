@@ -24,19 +24,19 @@ void fdDjinnRunJupiterJoinEffect(Sint32 djinniId)
     effectState = FieldEffectStateWork;
     // Tint the screen yellow.
     mnShopSaveAndTintFieldPaletteStub(PALETTE_TINT_CUSTOM | RGB(12, 12, 4));
-    sySoundPlayStub(SE_NOTE_LOW);
+    slSoundPlayStub(SE_NOTE_LOW);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySoundPlayStub(SE_NOTE_MID);
+    slSoundPlayStub(SE_NOTE_MID);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySoundPlayStub(SE_NOTE_HIGH);
+    slSoundPlayStub(SE_NOTE_HIGH);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySynch(20);
+    slSynch(20);
 
     // Spin, then leap high.
-    sySoundPlayStub(SE_SPIN);
+    slSoundPlayStub(SE_SPIN);
     djinni->update = fdEffectAdvanceSpinAngle;
-    sySynch(40);
-    sySoundPlayStub(SE_HIGH_JUMP);
+    slSynch(40);
+    slSoundPlayStub(SE_HIGH_JUMP);
     fdActorJump(djinniId, 12, 22);
 
     // The light particles, from where the Djinni is on screen.
@@ -45,7 +45,7 @@ void fdDjinnRunJupiterJoinEffect(Sint32 djinniId)
     pos.z = djinni->z.fixed;
     fdCameraWorldToScreen(&pos);
     fdActorReleaseStub(djinni);
-    sySoundPlayStub(SE_SCATTER);
+    slSoundPlayStub(SE_SCATTER);
     effect = effectState->particles;
     // One a tick, each in a random colour mode from SPRITE_COLOR_NORMAL to
     // SPRITE_COLOR_GREY.
@@ -55,24 +55,24 @@ void fdDjinnRunJupiterJoinEffect(Sint32 djinniId)
         fdParticleSetCallback(effect, fdEffectRunAngledApproachPhases);
         fdParticleSetAnimation(effect, PARTICLE_ANIMATION_FLICKER);
         fdSpriteSetAnimationColorModesStub(
-            effect->sprite, (syRandom() * (SPRITE_COLOR_GREY + 1)) >> 16);
-        scale          = syRandom() / 3 + toFIXED(1); // 1.0 to 1.33
+            effect->sprite, (slRandom() * (SPRITE_COLOR_GREY + 1)) >> 16);
+        scale          = slRandom() / 3 + toFIXED(1); // 1.0 to 1.33
         effect->scaleY = scale;
         effect->scaleX = scale;
-        sySynch(1);
+        slSynch(1);
         effect++;
     }
 
-    sySynch(60);
+    slSynch(60);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
-    sySynch(20);
+    slSynch(20);
     fdActorSelectAnimationStub(
         fdActorGetById(MainRoutineStateWork.leaderActorId),
         ANIM_LEADER_ARMS_RAISED);
-    sySynch(40);
-    sySoundPlayStub(SE_SCATTER);
-    sySynch(100);
+    slSynch(40);
+    slSoundPlayStub(SE_SCATTER);
+    slSynch(100);
     mnShopRestoreFieldPaletteStub();
     fdEffectReleaseSlots();
 }
@@ -128,9 +128,9 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
         effect->z = effect->originZ;
         pos.x     = effect->x;
         pos.z     = effect->z;
-        syVectorAddPolarOffset(toFIXED(120),
-                               syRandom16Below(TRIG_TURN * 3 / 32)
-                                   - syRandom16Below(TRIG_TURN * 3 / 32)
+        slVectorAddPolarOffset(toFIXED(120),
+                               slRandom16Below(TRIG_TURN * 3 / 32)
+                                   - slRandom16Below(TRIG_TURN * 3 / 32)
                                    + FACING_NORTH,
                                (FIXED *)&pos);
         effect->targetX         = pos.x;
@@ -147,7 +147,7 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
         effect->flags = 0;
         effect->age   = 0;
         if ((FrameCount & 1) != 0)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
     }
     else if (state == MARS_SPARK_RISING)
     {
@@ -181,12 +181,12 @@ void fdEffectUpdateMarsSpark(FIELD_PARTICLE *effect)
         pos.y          = leader->y.fixed + toFIXED(20);
         pos.z          = leader->z.fixed;
         fdCameraWorldToScreen(&pos);
-        syVectorAddPolarOffset(toFIXED(4), syRandom(), (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(4), slRandom(), (FIXED *)&pos);
         effect->targetX = pos.x;
         effect->targetZ = pos.z;
         effect->state++;
         if ((FrameCount & 1) != 0)
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
     }
     else if (state == MARS_SPARK_SWARMING)
     {

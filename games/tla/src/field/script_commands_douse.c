@@ -27,8 +27,8 @@ void fdEffectUpdateDriftingFallActor(ACTOR *particle)
     Sint32 drift;
 
     particle->y.fixed -= toFIXED(3) / 10;
-    drift              = syRandom();
-    particle->x.fixed += drift - syRandom();
+    drift              = slRandom();
+    particle->x.fixed += drift - slRandom();
     if (particle->y.fixed <= particle->groundHeight)
     {
         fdActorStartScriptStub(particle, FieldEffectReleaseScript);
@@ -66,12 +66,12 @@ void fdPsynergyDouse(void)
     if (cloud == 0)
         return;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     if (state->target == 0)
     {
         state->x = caster->x.fixed;
         state->z = caster->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), state->angle, (VECTOR3 *)&state->x);
+        slVectorAddPolarOffset(toFIXED(16), state->angle, (VECTOR3 *)&state->x);
     }
     SET_POSITION(&start,
                  caster->x.fixed,
@@ -100,9 +100,9 @@ void fdPsynergyDouse(void)
         scale         = fdEffectInterpolate(toFIXED(1), toFIXED(1) / 4, i);
         cloud->scaleX = scale;
         cloud->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(10);
+    slSynch(10);
 
     if ((Sint8)state->lit == 0)
     {
@@ -112,11 +112,11 @@ void fdPsynergyDouse(void)
         for (n = 0; n < count; n++)
         {
             SET_POSITION(&pos, cloud->x.fixed, cloud->y.fixed, cloud->z.fixed);
-            syVectorAddPolarOffset(
-                syRandom() * 5 + toFIXED(3), syRandom(), &pos);
+            slVectorAddPolarOffset(
+                slRandom() * 5 + toFIXED(3), slRandom(), &pos);
             if (n == count - 1)
             {
-                sySynch(20);
+                slSynch(20);
                 SET_POSITION(
                     &pos, cloud->x.fixed, cloud->y.fixed, cloud->z.fixed);
             }
@@ -140,8 +140,8 @@ void fdPsynergyDouse(void)
                 particle->priorityFlags =
                     ACTOR_PRIORITY_AUTOMATIC | ACTOR_PRIORITY_OVERHEAD;
             }
-            sySoundPlayStub(SE_WATER);
-            sySynch(6);
+            slSoundPlayStub(SE_WATER);
+            slSynch(6);
             if (n == DOUSE_TARGET_DROP)
             {
                 cue = fdFindPsynergyCue(
@@ -152,7 +152,7 @@ void fdPsynergyDouse(void)
                     fdRunPsynergyScript(cue, state->casterId, state->targetId);
             }
         }
-        sySynch(10);
+        slSynch(10);
     }
     else
     {
@@ -163,8 +163,8 @@ void fdPsynergyDouse(void)
         for (n = 0; n < count; n++)
         {
             SET_POSITION(&pos, cloud->x.fixed, cloud->y.fixed, cloud->z.fixed);
-            syVectorAddPolarOffset(
-                syRandom() * 5 + toFIXED(3), syRandom(), &pos);
+            slVectorAddPolarOffset(
+                slRandom() * 5 + toFIXED(3), slRandom(), &pos);
             particle = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
             if (particle != 0)
             {
@@ -176,9 +176,9 @@ void fdPsynergyDouse(void)
                 fdActorSetSpriteColorModeStub((ACTOR *)particle,
                                               SPRITE_COLOR_WHITE);
             }
-            sySynch(6);
+            slSynch(6);
         }
-        sySynch(70);
+        slSynch(70);
     }
 
     i = 0;
@@ -193,7 +193,7 @@ void fdPsynergyDouse(void)
         scale         = fdEffectInterpolate(toFIXED(1) / 4, toFIXED(1), i);
         cloud->scaleX = scale;
         cloud->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         i++;
     } while (i < steps);
     fdActorReleaseStub((ACTOR *)cloud);

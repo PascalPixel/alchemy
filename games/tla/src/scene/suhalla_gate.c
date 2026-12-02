@@ -258,12 +258,12 @@ void scSuhallaGateEnterRockDoor(void)
     fdActorGetById(ACTOR_ISAAC)->motionFlags = 0;
     fdScriptPlaySound(SE_DOOR_OPEN);
     fdMapGridCopyMetatilesTo(66, 36, 71, 8, 2, 2);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatilesTo(68, 36, 71, 8, 2, 2);
-    sySynch(4);
+    slSynch(4);
     fdActorCenterAndWalk(ACTOR_ISAAC, 3, -16);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
 }
 
 // Walking out of the cave's far end, metatile (41, 39), Jenna and Kraden leave
@@ -274,7 +274,7 @@ void scSuhallaGateLeaveForIdejima(void)
 
     MainRoutineStateWork.leaderActorId = ACTOR_FELIX;
     fdScriptPlaySound(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
 }
 
 Sint32 scPrepareMap(void)

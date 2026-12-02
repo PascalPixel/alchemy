@@ -1,7 +1,7 @@
 // The preview of what setting or removing a Djinni changes. Part of screens.c.
 
 // How many bytes of NumberBuffer are widened: the eleven characters
-// syStringFormatDecimal writes, its terminator and the two bytes after.
+// slStringFormatDecimal writes, its terminator and the two bytes after.
 #define NUMBER_TEXT_WIDE_LENGTH   14
 
 // A changed stat's arrow, right of its value on window tile row `row` (HP on
@@ -9,7 +9,7 @@
 #define PREVIEW_STAT_ARROW_X      80
 #define PREVIEW_STAT_ARROW_Y(row) ((row) * 8 + 6)
 
-// Writes `value` into `out` as syStringFormatDecimal's eleven-character,
+// Writes `value` into `out` as slStringFormatDecimal's eleven-character,
 // right-aligned decimal text, widened to halfwords for
 // mnTextDrawWideStringInWindow. `out` needs room for NUMBER_TEXT_WIDE_LENGTH
 // halfwords.
@@ -20,7 +20,7 @@ UNREAD_RESULT mnStringFormatNumberToHalfwords(Sint16 *out, Sint32 value)
     Uint8  *src;
 
     dest = out;
-    syStringFormatDecimal(value);
+    slStringFormatDecimal(value);
     src = NumberBuffer;
     for (i = 0; i < NUMBER_TEXT_WIDE_LENGTH; i++)
     {
@@ -118,7 +118,7 @@ UNREAD_RESULT mnWindowSpriteCreateAbilityIcon(WINDOW *window,
 {
     Sint32 iconSlot;
 
-    iconSlot = syVRAMCacheFindFreeEntry();
+    iconSlot = slVRAMCacheFindFreeEntry();
     if (iconSlot != VRAM_CACHE_ENTRY_COUNT)
     {
         mnAbilityIconLoadIntoSlot(abilityId, iconSlot);
@@ -175,7 +175,7 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
         {
             sprite->motion = WINDOW_SPRITE_MOTION_STILL;
             sprite->kind   = WINDOW_SPRITE_ICON;
-            sprite->index  = syVRAMCacheAllocateEntry(2 * 2 * TILE_SIZE_4BPP);
+            sprite->index  = slVRAMCacheAllocateEntry(2 * 2 * TILE_SIZE_4BPP);
             entry          = (PREVIEW_SPR *)&sprite->sprite;
             sprite->depth  = OAM_DEPTH_WINDOW;
             sprite->x      = 120;
@@ -189,7 +189,7 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
             entry->attributes.bits.x = window->x * 8 + x;
             entry->attributes.bits.y = window->y * 8 + y;
             entry->tile.bits.index =
-                syVRAMCacheReload(sprite->index,
+                slVRAMCacheReload(sprite->index,
                                   (Sint32)(rising ? DjinnMenuArrowUpTiles
                                                   : DjinnMenuArrowDownTiles));
             mnWindowSpriteAppendToList(&window->sprites, sprite);
@@ -207,11 +207,11 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
     if (window == NULL)
         return NULL;
 
-    numberText       = syHeapAllocate(64 * sizeof(*numberText));
-    savedUnit        = syHeapAllocate(sizeof(*savedUnit));
-    changedAbilities = syHeapAllocateEWRAM(DJINN_PREVIEW_ABILITY_CAPACITY
+    numberText       = slHeapAllocate(64 * sizeof(*numberText));
+    savedUnit        = slHeapAllocate(sizeof(*savedUnit));
+    changedAbilities = slHeapAllocateEWRAM(DJINN_PREVIEW_ABILITY_CAPACITY
                                            * sizeof(*changedAbilities));
-    syWordsCopy(savedUnit, unit, sizeof(*savedUnit));
+    slWordsCopy(savedUnit, unit, sizeof(*savedUnit));
 
     element    = DJINN_COMMAND_ELEMENT(encodedDjinn);
     djinnIndex = DJINN_COMMAND_INDEX(encodedDjinn);
@@ -462,9 +462,9 @@ WINDOW *mnBattleDjinnMenuShowChangePreview(WINDOW *window,
 
     // Previewing must not change the party member's Djinn, class or battle
     // stats.
-    syWordsCopy(unit, savedUnit, sizeof(*savedUnit));
-    syHeapRelease(changedAbilities);
-    syHeapRelease(savedUnit);
-    syHeapRelease(numberText);
+    slWordsCopy(unit, savedUnit, sizeof(*savedUnit));
+    slHeapRelease(changedAbilities);
+    slHeapRelease(savedUnit);
+    slHeapRelease(numberText);
     return window;
 }

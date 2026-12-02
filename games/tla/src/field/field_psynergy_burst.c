@@ -94,7 +94,7 @@ void fdPsynergyUpdateBurst(void)
                             + TRIG_TURN * 9)
                          / 32;
             Sint32 green = RGB(0,
-                               FIXEDtoINT(sySin(angle) * CANVAS_SHINE_SWING)
+                               FIXEDtoINT(slSin(angle) * CANVAS_SHINE_SWING)
                                    + CANVAS_SHINE_MIDDLE,
                                0);
 
@@ -103,7 +103,7 @@ void fdPsynergyUpdateBurst(void)
     }
     else if (state->paletteMode == BURST_PALETTE_EXPLOSIONS)
     {
-        syDMAXCopy(BurstExplosionPalette,
+        slDMAXCopy(BurstExplosionPalette,
                    (void *)&OBJ_PLTT_COLOR(BURST_EXPLOSION_PALETTE, 0),
                    DMA_COPY_HALFWORDS(16),
                    REG_DMA3);
@@ -137,8 +137,8 @@ void fdPsynergyUpdateBurst(void)
             particle        = &state->bursts[state->nextBurst];
             particle->timer = 0;
             SET_POSITION(particle, scene->x, scene->y, scene->z);
-            syVectorAddPolarOffset(
-                syRandom() * 12 + toFIXED(4), syRandom(), &particle->x);
+            slVectorAddPolarOffset(
+                slRandom() * 12 + toFIXED(4), slRandom(), &particle->x);
             // UB: nextBurst is incremented and assigned, unsequenced.
 #if FIX_UNSEQUENCED_SIDE_EFFECT
             state->nextBurst = (state->nextBurst + 1) % BURST_EXPLOSION_COUNT;
@@ -192,7 +192,7 @@ void fdPsynergyUpdateBurst(void)
         {
             case BURST_PHASE_START:
                 if (state->timer == 0)
-                    sySoundPlayStub(SE_SPIN);
+                    slSoundPlayStub(SE_SPIN);
                 if (state->timer == 10)
                     BURST_NEXT_PHASE(state);
                 break;
@@ -213,7 +213,7 @@ void fdPsynergyUpdateBurst(void)
                 if (state->timer == 0)
                     state->paletteMode = BURST_PALETTE_EXPLOSIONS;
                 if (state->timer == 0)
-                    sySoundPlayStub(SE_CLATTER);
+                    slSoundPlayStub(SE_CLATTER);
                 if ((state->timer & 7) == 0)
                 {
                     fdMapGridSetScreenShakeStub(
@@ -227,7 +227,7 @@ void fdPsynergyUpdateBurst(void)
                 break;
             case BURST_PHASE_BLASTS:
                 if ((state->timer & 15) == 0)
-                    sySoundPlayStub(SE_CLATTER);
+                    slSoundPlayStub(SE_CLATTER);
                 if ((state->timer & 7) == 0)
                 {
                     fdMapGridSetScreenShakeStub(
@@ -251,7 +251,7 @@ void fdPsynergyUpdateBurst(void)
                 {
                     fdMapGridSetScreenShakeStub(
                         toFIXED(12), toFIXED(12), BURST_SHAKE_DECAY);
-                    sySoundPlayStub(SE_CRASH);
+                    slSoundPlayStub(SE_CRASH);
                     if (state->timer == 0)
                         state->shake = BURST_STAGE_GREAT_BLAST;
                 }
@@ -339,7 +339,7 @@ void fdPsynergyUpdateBurst(void)
         {
             case BURST_PHASE_START:
                 if (state->timer == 0)
-                    sySoundPlayStub(SE_SPIN);
+                    slSoundPlayStub(SE_SPIN);
                 if (state->timer == 10)
                     BURST_NEXT_PHASE(state);
                 break;
@@ -365,7 +365,7 @@ void fdPsynergyUpdateBurst(void)
                         fdMapGridSetScreenShakeStub(
                             toFIXED(3), toFIXED(3), BURST_SHAKE_DECAY);
                         state->newBursts = 1;
-                        sySoundPlayStub(SE_CLATTER);
+                        slSoundPlayStub(SE_CLATTER);
                     }
                 }
                 canvas->command = CANVAS_UPLOAD_AND_DARKEN_FOUR_LEVELS;
@@ -411,7 +411,7 @@ Sint32             fdPsynergyGetCanvasPriority(ACTOR *actor, Sint32 facing);
 void               fdPsynergyBurst(void)
 {
     BURST_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BURST_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BURST_STATE));
     FIELD_EFFECT_STATE      *scene = RamHeapSlots->fieldEffectState;
     CANVAS_SPR_STATE        *canvas;
     EFFECT_SPR              *sprite;
@@ -448,11 +448,11 @@ void               fdPsynergyBurst(void)
     if (scene->angle == TRIG_TURN * 3 / 4)
         canvas->depth -= 4;
 
-    sparkEntry = syVRAMCacheFindFreeEntry();
-    sparkTile  = syVRAMCacheLoad(sparkEntry, TILE_SIZE_8BPP, BurstGlowTiles);
+    sparkEntry = slVRAMCacheFindFreeEntry();
+    sparkTile  = slVRAMCacheLoad(sparkEntry, TILE_SIZE_8BPP, BurstGlowTiles);
     for (i       = 0,
         particle = state->sparks,
-        mul      = syMulFX,
+        mul      = slMulFX,
         sprite   = state->sparkSprites;
          i < BURST_SPARK_COUNT;)
     {
@@ -462,24 +462,24 @@ void               fdPsynergyBurst(void)
         sprite->oam.priority  = canvas->priority;
         sprite->depth         = canvas->depth + 1;
         sprite->scaleY = sprite->scaleX  = toFIXED(1);
-        radius                           = syRandom() * 20 + toFIXED(20);
-        angle                            = syRandom();
-        particle->x                      = mul(syCos(angle), radius);
-        particle->y                      = mul(sySin(angle), radius);
+        radius                           = slRandom() * 20 + toFIXED(20);
+        angle                            = slRandom();
+        particle->x                      = mul(slCos(angle), radius);
+        particle->y                      = mul(slSin(angle), radius);
         radius                          /= 12;
         angle                           += DEGtoANG(180);
-        particle->velocityX              = mul(syCos(angle), radius);
-        particle->velocityY              = mul(sySin(angle), radius);
+        particle->velocityX              = mul(slCos(angle), radius);
+        particle->velocityY              = mul(slSin(angle), radius);
         particle->timer                  = -i * 2;
         i++;
         sprite++;
         particle++;
     }
 
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
-    burstEntry       = syVRAMCacheFindFreeEntry();
-    tile             = syVRAMCacheLoad(burstEntry, sizeof(state->tiles), state);
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
+    burstEntry       = slVRAMCacheFindFreeEntry();
+    tile             = slVRAMCacheLoad(burstEntry, sizeof(state->tiles), state);
     state->burstTile = tile;
     particle         = state->bursts;
     burstSprite      = state->burstSprites;
@@ -494,33 +494,33 @@ void               fdPsynergyBurst(void)
         burstSprite++;
         particle++;
     }
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GLOW_DISC),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_GLOW_DISC),
                          RamHeapSlots->battleCanvas);
     canvas->command = CANVAS_UPLOAD;
-    sySoundPlayStub(SE_PSYNERGY_START);
-    sySynch(1);
+    slSoundPlayStub(SE_PSYNERGY_START);
+    slSynch(1);
     state->phase       = BURST_PHASE_START;
     state->timer       = 0;
     state->paletteMode = BURST_PALETTE_SHINE;
     state->nextBurst   = 0;
     state->newBursts   = 0;
-    sySetEvent(fdPsynergyUpdateBurst, EVENT_PASS_TICK);
+    slSetEvent(fdPsynergyUpdateBurst, EVENT_PASS_TICK);
     kind    = scene->fieldPsynergy;
     pending = fdFindPsynergyCue(
         PSYNERGY_CUE(PSYNERGY_PHASE_ACTS), kind, fdSelectPsynergyTarget(kind));
     frame = 0;
     while (state->phase != FIELD_PSYNERGY_FINISHED)
     {
-        sySynch(1);
+        slSynch(1);
         if (state->phase == FIELD_PSYNERGY_FINISHED)
             frame = FIELD_PSYNERGY_FINISHED;
         fdRunPsynergyScript(pending, state->shake, frame);
         frame++;
     }
-    syCloseEvent(fdPsynergyUpdateBurst);
-    syVRAMCacheFreeEntry(sparkEntry);
-    syVRAMCacheFreeEntry(burstEntry);
+    slCloseEvent(fdPsynergyUpdateBurst);
+    slVRAMCacheFreeEntry(sparkEntry);
+    slVRAMCacheFreeEntry(burstEntry);
     fdPsynergyFadeFromCastColor();
     fdBattleEffectEndCanvasSprite();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }

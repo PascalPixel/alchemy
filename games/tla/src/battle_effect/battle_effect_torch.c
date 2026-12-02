@@ -72,7 +72,7 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
             centerY   = y / 8 + CANVAS_SIZE / 2;
             dy        = y - centerY;
             dx        = x - CANVAS_SIZE / 2;
-            distance  = sySquartIWRAM(dx * dx + dy * dy);
+            distance  = slSquartIWRAM(dx * dx + dy * dy);
             distance /= 2;
             if (distance == 0)
                 distance = 1;
@@ -119,7 +119,7 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
 
     draw[0](canvas, state->sheet, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
     state->transferPending = 1;
-    sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
 
     // Fade the disc in, ripple the display, then fade it out.
     for (frame = 0; frame != TORCH_TICKS; frame++)
@@ -150,7 +150,7 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
         for (i = 0, angle = -(wave << 9); i != DISPLAY_HEIGHT; i++)
         {
             *line++ = CANVAS_WAVE_BG2X(
-                i * toFIXED(4) - sySin(angle) * TORCH_SWAY + toFIXED(4));
+                i * toFIXED(4) - slSin(angle) * TORCH_SWAY + toFIXED(4));
             angle += TRIG_TURN / 128;
         }
 
@@ -164,7 +164,7 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
         else
         {
             ramp[1] = ramp[CANVAS_LEVEL_BRIGHTEST];
-            syDMAXCopy(ramp + CANVAS_LEVEL_BRIGHTEST - 1,
+            slDMAXCopy(ramp + CANVAS_LEVEL_BRIGHTEST - 1,
                        ramp + CANVAS_LEVEL_BRIGHTEST,
                        DMA_COPY_HALFWORDS_DOWN(CANVAS_LEVEL_BRIGHTEST - 1),
                        REG_DMA3);
@@ -174,10 +174,10 @@ void btEffectRunTorch(BATTLE_EFFECT_PARM *args)
         }
         btCameraShake(8, 8);
         btEffectCountDownBattlerTints();
-        sySynch(1);
+        slSynch(1);
     }
 
-    syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+    slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     EFFECT_FINISH_CANVAS();
 }
 

@@ -33,7 +33,7 @@ void fdParticleBurstUpdate(void)
             pos[0]            = particle->x;
             pos[1]            = particle->y;
             pos[2]            = particle->z;
-            syVectorAddPolarOffset(toFIXED(48), particle->heading, pos);
+            slVectorAddPolarOffset(toFIXED(48), particle->heading, pos);
             fdCameraWorldToScreen(pos);
             sprite->x = pos[0];
             sprite->y = pos[2];
@@ -59,8 +59,8 @@ void fdParticleBurstEnd(void)
 {
     PARTICLE_BURST_STATE *state = RamHeapSlots->battleEffect;
 
-    syCloseEvent((Uint32)fdParticleBurstUpdate);
-    syVRAMCacheFreeEntry(state->cacheEntry);
+    slCloseEvent((Uint32)fdParticleBurstUpdate);
+    slVRAMCacheFreeEntry(state->cacheEntry);
 }
 
 // The stages of the leader's ride on Cyclone's whirlwind (CYCLONE_STATE.state).
@@ -92,7 +92,7 @@ void fdCycloneCarryLeader(void)
     switch (state->state)
     {
         case CYCLONE_RIDE_CARRIED:
-            state->radius = sySin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS))
+            state->radius = slSin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS))
                          << 5;
             state->angle += CYCLONE_CARRY_TURN_STEP;
             pos[0] =
@@ -101,11 +101,11 @@ void fdCycloneCarryLeader(void)
             pos[1] =
                 state->from[1]
                 + (state->to[1] - state->from[1]) * timer / CYCLONE_CARRY_TICKS
-                + (sySin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS)) << 6);
+                + (slSin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS)) << 6);
             pos[2] =
                 state->from[2]
                 + (state->to[2] - state->from[2]) * timer / CYCLONE_CARRY_TICKS;
-            syVectorAddPolarOffset(state->radius, state->angle, pos);
+            slVectorAddPolarOffset(state->radius, state->angle, pos);
             SET_ACTOR_POSITION(caster, pos[0], pos[1], pos[2]);
             if (timer >= CYCLONE_CARRY_TICKS)
             {
@@ -138,7 +138,7 @@ void fdCycloneLiftLeader(void)
     switch (state->state)
     {
         case CYCLONE_RIDE_CARRIED:
-            state->radius = sySin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS))
+            state->radius = slSin(timer * (TRIG_TURN / 2 / CYCLONE_CARRY_TICKS))
                          << 5;
             state->angle += CYCLONE_CARRY_TURN_STEP;
             pos[0] =
@@ -150,7 +150,7 @@ void fdCycloneLiftLeader(void)
             pos[2] =
                 state->from[2]
                 + (state->to[2] - state->from[2]) * timer / CYCLONE_CARRY_TICKS;
-            syVectorAddPolarOffset(state->radius, state->angle, pos);
+            slVectorAddPolarOffset(state->radius, state->angle, pos);
             SET_ACTOR_POSITION(caster, pos[0], pos[1], pos[2]);
             if (timer >= CYCLONE_CARRY_TICKS)
             {
@@ -222,7 +222,7 @@ void fdPsynergyCycloneOnTarget(void)
 void fdPsynergyCyclone(void)
 {
     CYCLONE_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(CYCLONE_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(CYCLONE_STATE));
     FIELD_STATE        *field  = RamHeapSlots->fieldState;
     FIELD_EFFECT_STATE *effect = RamHeapSlots->fieldEffectState;
     ACTOR              *caster = effect->caster;
@@ -280,19 +280,19 @@ void fdPsynergyCyclone(void)
     fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_SPIN);
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = 0;
-    sySynch(1);
-    sySoundPlayStub(SE_RUSH);
+    slSynch(1);
+    slSoundPlayStub(SE_RUSH);
     for (i = 0; i < CYCLONE_WHIRLWIND_RISE_TICKS; i++)
     {
         whirlwind->scaleY = toFIXED(1) * i / CYCLONE_WHIRLWIND_RISE_TICKS;
-        sySynch(1);
+        slSynch(1);
     }
     for (i = 0; i < CYCLONE_WHIRL_TICKS; i++)
     {
         for (j = 0; j < 4; j++)
             fdCyclonePlotArc(
-                FIXEDtoINT((Sint32)(spread + syRandom() * 4 - toFIXED(j))),
-                syRandom(),
+                FIXEDtoINT((Sint32)(spread + slRandom() * 4 - toFIXED(j))),
+                slRandom(),
                 offsets,
                 pixels);
         spread += step;
@@ -301,7 +301,7 @@ void fdPsynergyCyclone(void)
         step             = step * CYCLONE_SPREAD_KEPT / CYCLONE_SPREAD_SCALE;
         canvas->angle   += TRIG_TURN / 64;
         canvas->command  = CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL;
-        sySynch(1);
+        slSynch(1);
     }
     fdPsynergyFadeFromCastColor();
     state->follower = whirlwind;
@@ -336,7 +336,7 @@ void fdPsynergyCyclone(void)
         {
             canvas->angle   += TRIG_TURN / 64;
             canvas->command  = CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL;
-            sySynch(1);
+            slSynch(1);
         }
         fdCameraMoveWithinMapBounds(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
         fdActorSetPosAndResetMotionStub(
@@ -345,19 +345,19 @@ void fdPsynergyCyclone(void)
         fdActorSetSpritePriority(effect->casterId, 1);
         caster->motionFlags = 0;
         tick                = 0;
-        sySynch(1);
+        slSynch(1);
         state->to[0] = toFIXED(field->cycloneLiftX);
         state->to[1] = caster->y.fixed + toFIXED(32);
         state->to[2] = toFIXED(field->cycloneLiftZ);
-        sySetEvent(fdCycloneLiftLeader, EVENT_PASS_TICK);
+        slSetEvent(fdCycloneLiftLeader, EVENT_PASS_TICK);
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
             if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             tick++;
-            sySynch(1);
+            slSynch(1);
         }
-        syCloseEvent(fdCycloneLiftLeader);
+        slCloseEvent(fdCycloneLiftLeader);
         if (effect->sceneVariant == 0)
             caster->scaleX = 0;
         whirlwind->scaleX = 0;
@@ -372,39 +372,39 @@ void fdPsynergyCyclone(void)
         {
             canvas->angle   += TRIG_TURN / 64;
             canvas->command  = CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL;
-            sySynch(1);
+            slSynch(1);
         }
         fdCameraMoveWithinMapBounds(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
         fdActorSetPosAndResetMotionStub(
             caster, caster->x.fixed, caster->y.fixed, caster->z.fixed);
         fdActorSetSpriteFlagsStub(caster, 0);
         caster->motionFlags = 0;
-        sySynch(1);
+        slSynch(1);
         state->to[0] = toFIXED(field->cycloneCarryX);
         state->to[1] = caster->y.fixed;
         state->to[2] = toFIXED(field->cycloneCarryZ);
-        sySetEvent(fdCycloneCarryLeader, EVENT_PASS_TICK);
+        slSetEvent(fdCycloneCarryLeader, EVENT_PASS_TICK);
         tick = 0;
         while (state->state != FIELD_PSYNERGY_FINISHED)
         {
             if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
             tick++;
-            sySynch(1);
+            slSynch(1);
         }
-        syCloseEvent(fdCycloneCarryLeader);
+        slCloseEvent(fdCycloneCarryLeader);
         for (i = 0; i < ACTOR_RESIZE_TICKS; i++)
         {
             caster->scaleX += -WHIRLWIND_RESIZE_STEP;
             caster->scaleY  = caster->scaleX;
-            sySynch(1);
+            slSynch(1);
         }
         caster->scaleX = 0;
         for (i = 0; i < WHIRLWIND_RESIZE_TICKS; i++)
         {
             whirlwind->scaleX += -WHIRLWIND_RESIZE_STEP;
             whirlwind->scaleY += -(toFIXED(1) / 128);
-            sySynch(1);
+            slSynch(1);
         }
         whirlwind->scaleX = 0;
         if (state->kind)
@@ -412,7 +412,7 @@ void fdPsynergyCyclone(void)
     }
     else if (mode == CYCLONE_METATILE_BURST)
     {
-        sySoundPlayStub(SE_WHOOSH);
+        slSoundPlayStub(SE_WHOOSH);
         fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
         if (state->kind)
             fdParticleBurstStart();
@@ -420,7 +420,7 @@ void fdPsynergyCyclone(void)
         {
             canvas->angle   += TRIG_TURN / 64;
             canvas->command  = CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL;
-            sySynch(1);
+            slSynch(1);
         }
         caster->update = NULL;
         caster->facing = caster->savedFacing;
@@ -429,7 +429,7 @@ void fdPsynergyCyclone(void)
         {
             if (tick == CYCLONE_TOUCH_TICK)
                 fdPsynergyRunTouchedScripts();
-            sySynch(1);
+            slSynch(1);
             tick++;
         }
         if (state->kind)
@@ -437,22 +437,22 @@ void fdPsynergyCyclone(void)
     }
     else
     {
-        sySoundPlayStub(SE_WHOOSH);
+        slSoundPlayStub(SE_WHOOSH);
         fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
         for (i = 0; i < CYCLONE_SPIN_TICKS; i++)
         {
             caster->facing  += FACING_STEP;
             canvas->angle   += TRIG_TURN / 64;
             canvas->command  = CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL;
-            sySynch(1);
+            slSynch(1);
         }
     }
-    sySoundPlayStub(SE_WHOOSH);
+    slSoundPlayStub(SE_WHOOSH);
     fdActorReleaseStub(whirlwind);
     caster->update = NULL;
     caster->facing = caster->savedFacing;
     fdBattleEffectEndCanvasSprite();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // The ticks fdActorDescendInWhirlwind's actor spins down in its whirlwind, and
@@ -497,9 +497,9 @@ void fdActorDescendInWhirlwind(Sint32 actorId)
     {
         position[0] = x;
         position[1] =
-            y + syCos(i * (TRIG_TURN / 4 / DESCEND_TICKS)) * DESCEND_HEIGHT;
+            y + slCos(i * (TRIG_TURN / 4 / DESCEND_TICKS)) * DESCEND_HEIGHT;
         position[2] = z;
-        syVectorAddPolarOffset(syCos(i * (TRIG_TURN / 4 / DESCEND_TICKS))
+        slVectorAddPolarOffset(slCos(i * (TRIG_TURN / 4 / DESCEND_TICKS))
                                    * DESCEND_RADIUS,
                                spin,
                                position);
@@ -509,17 +509,17 @@ void fdActorDescendInWhirlwind(Sint32 actorId)
                            actor->x.fixed,
                            actor->y.fixed - toFIXED(6),
                            actor->z.fixed);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetPosAndResetMotionStub(actor, x, y, z);
-    sySoundPlayStub(SE_WHOOSH);
+    slSoundPlayStub(SE_WHOOSH);
     fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
     fdScriptWait(15);
     fdActorReleaseStub(whirlwind);
     actor->update      = NULL;
     actor->facing      = angle;
     actor->motionFlags = motionFlags;
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(actorId, 1);
 }
 
@@ -551,17 +551,17 @@ void fdActorAppearInWhirlwind(Sint32 actorId)
     {
         whirlwind->scaleX += WHIRLWIND_RESIZE_STEP;
         whirlwind->scaleY += toFIXED(1) / 128;
-        sySynch(1);
+        slSynch(1);
     }
     whirlwind->scaleX = toFIXED(3) / 2;
     whirlwind->scaleY = toFIXED(1);
-    sySoundPlayStub(SE_WHOOSH);
+    slSoundPlayStub(SE_WHOOSH);
     fdActorSelectAnimationStub(whirlwind, WHIRLWIND_ANIMATION_VANISH);
     actor->scaleY = actor->scaleX = toFIXED(1) / 2;
     for (i = 0; i < ACTOR_RESIZE_TICKS; i++)
     {
         actor->scaleY = actor->scaleX = actor->scaleX + WHIRLWIND_RESIZE_STEP;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpriteFlagsStub(fdActorGetById(actorId), SPRITE_FLAG_SHADOW);
     fdScriptWait(10);
@@ -661,7 +661,7 @@ void fdBlazeUpdateSpray(void)
                 particle->velocityX = 0;
                 particle->velocityY = -(toFIXED(6) / 5);
                 particle->velocityZ = 0;
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     state->speed, state->angle, &particle->velocityX);
                 particle->timer = 0;
                 break;
@@ -715,11 +715,11 @@ void fdBlazeUpdateSpray(void)
         if (particle->timer == -1 && (i & 1))
         {
             pos[0] = particle->x;
-            pos[1] = particle->y - (syRandom() << 2);
+            pos[1] = particle->y - (slRandom() << 2);
             pos[2] = particle->z;
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 toFIXED(10), state->angle + DEGtoANG(180), pos);
-            syVectorAddPolarOffset(toFIXED(12), syRandom(), pos);
+            slVectorAddPolarOffset(toFIXED(12), slRandom(), pos);
             puff = &state->puffMotion[i];
             SET_POSITION(puff, pos[0], pos[1], pos[2]);
             puff->timer = 0;

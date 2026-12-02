@@ -50,7 +50,7 @@ void fdPsynergyWatchLeaderDistance(void)
     }
 
     // In screen pixels: y is z less the height.
-    distanceX = syMulFX(state->revealCenterX - actor->x.fixed / toFIXED(1),
+    distanceX = slMulFX(state->revealCenterX - actor->x.fixed / toFIXED(1),
                         toFIXED(0.81649));
     distanceZ =
         state->revealCenterY - (actor->z.fixed - actor->y.fixed) / toFIXED(1);
@@ -92,14 +92,14 @@ void fdPsynergyReveal(void)
     fdPaletteFadeSetTarget(PALETTE_TINT_GRAYSCALE, 1);
     fdPaletteFadeStartInterpolation(1);
     event->revealActive = 0;
-    sySynch(1);
+    slSynch(1);
 
     pending = fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
                                 FIELD_PSYNERGY_REVEAL,
                                 fdSelectPsynergyTarget(FIELD_PSYNERGY_REVEAL));
     if (pending != 0)
         fdRunPsynergyScript(pending, scene->casterId, scene->targetId);
-    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
+    slSoundPlayStub(SE_PSYNERGY_SPARKLE);
     IO_WRITE8(1, &event->revealActive);
     event->revealCenterX      = state->centerX / toFIXED(1);
     event->revealCenterY      = state->centerY / toFIXED(1);
@@ -108,11 +108,11 @@ void fdPsynergyReveal(void)
     fdEffectSpawnRevealMarkers();
     for (frame = 0; frame <= 18; frame++)
     {
-        sySynch(1);
+        slSynch(1);
         state->value = frame;
     }
     if ((Sint8)scene->mode == 0)
-        sySetEvent(fdPsynergyWatchLeaderDistance, EVENT_PASS_TICK);
+        slSetEvent(fdPsynergyWatchLeaderDistance, EVENT_PASS_TICK);
 }
 
 // Ends Reveal if it is running: stops its watch, brings the colours back from
@@ -126,8 +126,8 @@ void fdPsynergyEndReveal(void)
 
     if (event->revealActive != 0)
     {
-        sySoundPlayStub(SE_MAP_TRANSITION);
-        syCloseEvent(fdPsynergyWatchLeaderDistance);
+        slSoundPlayStub(SE_MAP_TRANSITION);
+        slCloseEvent(fdPsynergyWatchLeaderDistance);
         event->revealActive = 0;
         event->revealFrame  = 0;
         fdActorSetRevealSpriteColor(0);
@@ -136,7 +136,7 @@ void fdPsynergyEndReveal(void)
         fdPaletteFadeSetSource(0, 0);
         fdPaletteFadeSetTarget(toFIXED(1), 0);
         fdPaletteFadeStartInterpolation(30);
-        sySynch(1);
+        slSynch(1);
         pending =
             fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_FADES),
                               FIELD_PSYNERGY_REVEAL,
@@ -148,7 +148,7 @@ void fdPsynergyEndReveal(void)
             state->nextMode = 0;
             state->duration = 1;
             state->step     = 1;
-            sySynch(10);
+            slSynch(10);
         }
     }
 }

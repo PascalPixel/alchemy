@@ -123,7 +123,7 @@ void                btElementGlowUpdateStarField(void)
             // the same amount whatever its distance, and its velocity loses
             // 1/128.
             distance =
-                sySquartFX((spark->motion[0] >> 8) * (spark->motion[0] >> 8)
+                slSquartFX((spark->motion[0] >> 8) * (spark->motion[0] >> 8)
                            + (spark->motion[1] >> 8) * (spark->motion[1] >> 8)
                            + (spark->motion[2] >> 8) * (spark->motion[2] >> 8));
             if (distance <= toFIXED(1) / 16 - 1)
@@ -132,9 +132,9 @@ void                btElementGlowUpdateStarField(void)
             }
             else
             {
-                scale = syDivFX(distance, toFIXED(1));
+                scale = slDivFX(distance, toFIXED(1));
                 spark->life--;
-                mulFX = syMulFX;
+                mulFX = slMulFX;
                 axis  = spark->motion;
                 for (axisIndex = 0; axisIndex < 3; axisIndex++)
                 {
@@ -148,16 +148,16 @@ void                btElementGlowUpdateStarField(void)
         }
         if (life == 0 && state->ticks < STAR_FIELD_SPAWN_TICKS)
         {
-            angle            = syRandom();
-            radius           = syRandom() + toFIXED(1);
+            angle            = slRandom();
+            radius           = slRandom() + toFIXED(1);
             half             = radius >> 1;
-            spark->motion[0] = syMulFX(syCos(angle), half);
-            spark->motion[1] = syMulFX(sySin(angle), half);
+            spark->motion[0] = slMulFX(slCos(angle), half);
+            spark->motion[1] = slMulFX(slSin(angle), half);
             if (spark->motion[0] & 1)
                 spark->motion[0] = -spark->motion[0];
             if (spark->motion[1] & 1)
                 spark->motion[1] = -spark->motion[1];
-            spark->motion[2] = (Uint32)(syRandom() + toFIXED(0.5)) >> 2;
+            spark->motion[2] = (Uint32)(slRandom() + toFIXED(0.5)) >> 2;
             spark->motion[3] =
                 (-spark->motion[0] >> 7) + (spark->motion[1] >> 8);
             spark->motion[4] =
@@ -225,7 +225,7 @@ Sint32 btElementGlowUploadStarField(void)
         if (state->ready != 0)
         {
             state->ready = 0;
-            return syColorBufferScaleThreeQuarters(
+            return slColorBufferScaleThreeQuarters(
                 src, (void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
         }
     }
@@ -235,13 +235,13 @@ Sint32 btElementGlowUploadStarField(void)
 // Returns the x of the point at angle and radius from the origin.
 static __inline__ Sint32 PolarX(Sint32 angle, Sint32 radius)
 {
-    return syMulFX(syCos(angle), radius);
+    return slMulFX(slCos(angle), radius);
 }
 
 // Returns the y of the point at angle and radius from the origin.
 static __inline__ Sint32 PolarY(Sint32 angle, Sint32 radius)
 {
-    return syMulFX(sySin(angle), radius);
+    return slMulFX(slSin(angle), radius);
 }
 
 // Starts a star field of the element: sixteen sparks on random rings and three
@@ -256,22 +256,22 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     Uint8                   *data;
 
     RamHeapSlots->battleBg->mode = BATTLE_BACKGROUND_FIXED;
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof *state);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     for (i = 0; i < STAR_FIELD_SPARKS; i++)
     {
-        Sint32 angle     = syRandom();
-        Uint32 radius    = syRandom() + toFIXED(1);
+        Sint32 angle     = slRandom();
+        Uint32 radius    = slRandom() + toFIXED(1);
         Uint32 half      = radius >> 1;
 
         spark            = &state->sparks[i];
-        spark->motion[0] = syMulFX(syCos(angle), half);
-        spark->motion[1] = syMulFX(sySin(angle), half);
+        spark->motion[0] = slMulFX(slCos(angle), half);
+        spark->motion[1] = slMulFX(slSin(angle), half);
         if (spark->motion[0] & 1)
             spark->motion[0] = -spark->motion[0];
         if (spark->motion[1] & 1)
             spark->motion[1] = -spark->motion[1];
-        spark->motion[2] = (Uint32)(syRandom() + toFIXED(0.5)) >> 2;
+        spark->motion[2] = (Uint32)(slRandom() + toFIXED(0.5)) >> 2;
         spark->motion[3] = (-spark->motion[0] >> 7) + (spark->motion[1] >> 8);
         spark->motion[4] = (-spark->motion[1] >> 7) + (-spark->motion[0] >> 8);
         spark->motion[5] = 0;
@@ -293,28 +293,28 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     state->ticks         = 0;
     state->ready         = 0;
     state->originPending = 0;
-    syWordsClearEntry(RamHeapSlots->battleCanvas,
+    slWordsClearEntry(RamHeapSlots->battleCanvas,
                       STAR_FIELD_SIZE * STAR_FIELD_SIZE);
-    data = syResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);
-    syWordsCopyEntry((void *)BG_PLTT, data, STAR_FIELD_COLORS * 2);
+    data = slResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);
+    slWordsCopyEntry((void *)BG_PLTT, data, STAR_FIELD_COLORS * 2);
     data += STAR_FIELD_COLORS * 2;
-    syDecompressTaggedLZ(data, state);
+    slDecompressTaggedLZ(data, state);
     switch (element)
     {
         case ELEMENT_VENUS:
-            data = syResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_B);
+            data = slResourceGetTableEntry(RESOURCE_YELLOW_PALETTE_B);
             break;
         case ELEMENT_MERCURY:
-            data = syResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);
+            data = slResourceGetTableEntry(RESOURCE_BLUE_RING_SHEET);
             break;
         case ELEMENT_MARS:
-            data = syResourceGetTableEntry(RESOURCE_RED_PALETTE_C);
+            data = slResourceGetTableEntry(RESOURCE_RED_PALETTE_C);
             break;
         default:
-            data = syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_D);
+            data = slResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_D);
             break;
     }
-    syDMAXCopy(
+    slDMAXCopy(
         data, (void *)BG_PLTT, DMA_COPY_WORDS(STAR_FIELD_COLORS / 2), REG_DMA3);
     IO_WRITE32(0, &REG_BG2X);
     IO_WRITE32(0, &REG_BG2Y);
@@ -335,22 +335,22 @@ Sint32 btElementGlowInitStarField(Sint32 element)
     btEffectLoadBlitterStub(HEAP_SLOT_RAM_CODE_PAIRED,
                             COMPOSITE_CLIP_X | COMPOSITE_CLIP_Y
                                 | BLITTER_MAX << 4);
-    sySetEvent(btElementGlowUpdateStarField, EVENT_PASS_TICK);
-    return sySetEvent(btElementGlowUploadStarField, EVENT_PASS_TICK);
+    slSetEvent(btElementGlowUpdateStarField, EVENT_PASS_TICK);
+    return slSetEvent(btElementGlowUploadStarField, EVENT_PASS_TICK);
 }
 
 // Ends a star field and turns BG2 off.
 Sint32 btElementGlowEnd(Sint32 unused)
 {
-    syWordsClearEntry((void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slWordsClearEntry((void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
     REG_DISPCNT = DISPCNT_OBJ_ON | DISPCNT_BG1_ON | DISPCNT_BG0_ON
                 | DISPCNT_OBJ_1D_MAP | DISPCNT_MODE_1;
-    syCloseEvent(btElementGlowUploadStarField);
-    return syCloseEvent(btElementGlowUpdateStarField);
+    slCloseEvent(btElementGlowUploadStarField);
+    return slCloseEvent(btElementGlowUpdateStarField);
 }
 
 // Unused: does nothing.
@@ -377,20 +377,20 @@ void btElementGlowPlay(Sint32 unitId,
     Sint32                   *brightness;
 
     SCREEN_POINT             *pos;
-    sySynch(1);
+    slSynch(1);
     btBackgroundSetMode(BATTLE_BACKGROUND_FIXED, battle->bg, 0);
-    syWordsClearEntry((void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
-    syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
+    slWordsClearEntry((void *)BG_CHAR_BLOCK(1), BG_CHAR_SIZE);
+    slIOWriteQueueStore16((Uint32)&REG_DISPCNT,
                           DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                               | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON
                               | DISPCNT_WIN0_ON);
-    syIOWriteQueueStore16((Uint32)&REG_BG2CNT,
+    slIOWriteQueueStore16((Uint32)&REG_BG2CNT,
                           BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                               | BGCNT_SCREEN_BASE(7));
-    syIOWriteQueueStore16((Uint32)&REG_BLDCNT,
+    slIOWriteQueueStore16((Uint32)&REG_BLDCNT,
                           BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
                               | BLDCNT_TGT2_ALL);
-    sySynch(1);
+    slSynch(1);
     // The glow shows only in the battle view, lines 16 to 135, between the top
     // window and the party status.
     IO_WRITE16(DISPLAY_WIDTH, &REG_WIN0H);
@@ -400,7 +400,7 @@ void btElementGlowPlay(Sint32 unitId,
     if (mode == GLOW_STAR_FIELD)
     {
         // The star field, the background darkening as it starts.
-        syIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
+        slIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
                               BLEND_ALPHA(14, BLEND_WEIGHT_MAX));
         btElementGlowInitStarField(element);
         for (tick = 0, pos = &starPos; tick < STAR_FIELD_TICKS; tick++)
@@ -422,7 +422,7 @@ void btElementGlowPlay(Sint32 unitId,
                                     (Uint32)&state->originX,
                                     DMA_COPY_WORDS(2));
             state->originPending = 1;
-            sySynch(1);
+            slSynch(1);
         }
         btElementGlowEnd(element);
     }
@@ -437,7 +437,7 @@ void btElementGlowPlay(Sint32 unitId,
             origin[1] = (STAR_FIELD_CENTER - streakPos.y) << 8;
             IO_WRITE_QUEUE_PUSH(
                 (Uint32)&REG_BG2X, (Uint32)origin, DMA_COPY_WORDS(2));
-            sySynch(1);
+            slSynch(1);
         }
         btEffectEndElementStreaksStub();
     }
@@ -480,5 +480,5 @@ void btBackgroundRestorePalette(void)
 // one.
 UNUSED void btIRQRemoveVCountHandler(void)
 {
-    syIntFunction(IRQ_VCOUNT, 0, 0);
+    slIntFunction(IRQ_VCOUNT, 0, 0);
 }

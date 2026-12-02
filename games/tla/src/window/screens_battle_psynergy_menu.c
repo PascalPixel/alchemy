@@ -53,7 +53,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
     state           = (WIN_STATE *)RamHeapSlots->windowState;
     drawnRow        = -1;
     drawnFirstEntry = -1;
-    cursorHandle    = syVRAMCacheAllocateEntry(128);
+    cursorHandle    = slVRAMCacheAllocateEntry(128);
     unit            = gmUnitGet(unitId);
     msgWindow       = mnWindowCreate(0,
                                5,
@@ -81,9 +81,9 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
     // Reserve one glyph slot per visible row; paging reloads these same slots.
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
     {
-        iconSlots[i] = syVRAMCacheAllocateEntry(128);
+        iconSlots[i] = slVRAMCacheAllocateEntry(128);
         sprites[i].oam.f.tile =
-            syVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
+            slVRAMCacheReload(iconSlots[i], VRAM_CACHE_CLEAR);
     }
     // The border's tees go into tiles 0, 1, 16 and 17 of the second text range,
     // which nothing shows here. In battle BG1 takes 8bpp tiles from character
@@ -245,15 +245,15 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
         }
 
         for (i = 0; i < iconCount; i++)
-            syOAMAddSpriteAtDepth(&sprites[i], OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepth(&sprites[i], OAM_DEPTH_WINDOW);
 
         MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 4, iconSprite);
         iconSprite->oam.f.tile =
-            syVRAMCacheReload(cursorHandle, PointingHandTiles);
+            slVRAMCacheReload(cursorHandle, PointingHandTiles);
         iconSprite->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
         iconSprite->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         if (count != 0)
-            syOAMAddSpriteAtDepth(iconSprite, OAM_DEPTH_WINDOW + 2);
+            slOAMAddSpriteAtDepth(iconSprite, OAM_DEPTH_WINDOW + 2);
 
         BATTLE_MENU_SET_CURSOR(firstEntry, selectedRow, preferredRow);
         navigation = BattleMenuStateWork;
@@ -281,7 +281,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
         }
         else if (navigation->timer == 0 || (PerWork.push & KEY_B))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -290,7 +290,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
         {
             if (PerWork.repeat & KEY_DOWN)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow++;
                 if (selectedRow == BATTLE_LIST_ROWS
                     || firstEntry + selectedRow == count)
@@ -299,7 +299,7 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
             }
             else if (PerWork.repeat & KEY_UP)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow--;
                 if (selectedRow < 0)
                 {
@@ -313,8 +313,8 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
             }
             else if (PerWork.repeat & KEY_RIGHT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 if (firstEntry + BATTLE_LIST_ROWS >= count)
                 {
                     if (firstEntry != 0)
@@ -338,8 +338,8 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
             }
             else if (PerWork.repeat & KEY_LEFT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 if (firstEntry != 0)
                 {
                     firstEntry  -= BATTLE_LIST_ROWS;
@@ -359,16 +359,16 @@ Sint32 mnBattlePsynergyMenuRun(Sint32 unitId, Uint16 *actions, Sint32 count)
                 }
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     mnWindowClose(msgWindow, 1);
     mnWindowClose(window, 1);
-    sySynch(1);
+    slSynch(1);
     for (i = 0; i < BATTLE_LIST_ROWS; i++)
-        syVRAMCacheFreeEntry(iconSlots[i]);
-    syVRAMCacheFreeEntry(cursorHandle);
-    sySynch(1);
+        slVRAMCacheFreeEntry(iconSlots[i]);
+    slVRAMCacheFreeEntry(cursorHandle);
+    slSynch(1);
     return result;
 }
 

@@ -27,7 +27,7 @@ Once the scene is live, it enters a tight poll-and-dispatch loop:
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"lineColor": "#9AA3AE", "edgeLabelBackground": "#FFFFFF"}, "flowchart": {"curve": "basis", "padding": 12}}}%%
 flowchart TD
-  setup(["Initialise scene & fade in"]) --> tick(["sySynch(1): tick events move actors, camera, sprites, windows"])
+  setup(["Initialise scene & fade in"]) --> tick(["slSynch(1): tick events move actors, camera, sprites, windows"])
   tick --> probe(["Inspect leader position (steps, pushes, random encounters)"])
   probe --> req{"Any field request set?"}
   req -- "No" --> tick
@@ -45,7 +45,7 @@ flowchart TD
 Nothing interrupts a tick in progress. Pressing `A` during a tick only records a
 prioritised **[field request](glossary.md#field-request)** in `FieldStateWork`.
 Stepping onto a doorstep or crossing an encounter threshold sets a request
-immediately after `sySynch(1)` returns. Every interaction starts between ticks
+immediately after `slSynch(1)` returns. Every interaction starts between ticks
 and can block for as long as it needs, whether it is one villager line or a
 multi-minute cutscene.
 

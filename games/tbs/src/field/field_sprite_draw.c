@@ -83,9 +83,9 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
     decodePicture    = (SPR_DRAW_FN)HEAP_SLOT_BLOCK(HEAP_SLOT_TICK_SCRATCH);
     if (decodePicture == 0)
     {
-        code = syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,
+        code = slHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,
                                   (Sint32)RenderDecodePictureCodeSize);
-        syDMAXCopy(fdRenderDecodePicture,
+        slDMAXCopy(fdRenderDecodePicture,
                    code,
                    DMA_COPY_WORDS(((Uint32)fdRenderDecodePictureEnd
                                    - (Uint32)fdRenderDecodePicture)
@@ -213,8 +213,8 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
     if (sprite->dirty != 0)
     {
         size   = sprite->width * sprite->height;
-        pixels = syHeapAllocate(size);
-        syWordsClear(pixels, size);
+        pixels = slHeapAllocate(size);
+        slWordsClear(pixels, size);
 
         // Sort the visible sprite animations by priority (0-3), then by index,
         // with an insertion sort on keys of (priority << 8) | index.
@@ -266,23 +266,23 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
             layer = sprite->entries[*(Uint8 *)&drawOrder[i]];
             if (layer->mode == SPRITE_PICTURE_TAGGED_LZ)
             {
-                syDecompressTaggedLZ(layer->pictures[layer->picture], pixels);
+                slDecompressTaggedLZ(layer->pictures[layer->picture], pixels);
             }
             else if (layer->mode == SPRITE_PICTURE_LZ)
             {
                 if (layer->colorMode != 0)
                 {
-                    unpacked = syHeapAllocate(1024);
+                    unpacked = slHeapAllocate(1024);
                     decodePicture(
                         fdDecompressLZ(layer->pictures[layer->picture],
                                        unpacked),
                         pixels,
                         layer->colorMode);
-                    syHeapRelease(unpacked);
+                    slHeapRelease(unpacked);
                 }
                 else
                 {
-                    decoded = syDecompressSpritePicture(
+                    decoded = slDecompressSpritePicture(
                         layer->pictures[layer->picture], pixels);
                     if (decoded != 0)
                     {
@@ -309,12 +309,12 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
             Uint8 *src;
             Uint8 *dest;
 
-            inside = syHeapAllocate(size);
+            inside = slHeapAllocate(size);
             width  = sprite->width;
             height = sprite->height;
             edge   = system->edge;
             fill   = system->fill;
-            syWordsClear(inside, size);
+            slWordsClear(inside, size);
             src  = pixels + width + 1;
             dest = inside + width + 1;
             for (i = 1; i < height - 1; i++)
@@ -347,11 +347,11 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
                 dest++;
                 src++;
             }
-            syHeapRelease(inside);
+            slHeapRelease(inside);
         }
 
         // Upload the pixels to the sprite's tiles in VRAM.
-        tile = syVRAMCacheLoad(sprite->slot, size, 0);
+        tile = slVRAMCacheLoad(sprite->slot, size, 0);
         {
             void *vram = (void *)(OBJ_VRAM0 + tile * TILE_SIZE_4BPP);
             ((SPR_UPLOAD_FN)HeapSlots[HEAP_SLOT_PICTURE_UPLOADER])(
@@ -360,12 +360,12 @@ Sint32 fdSpriteComposePicture(SPR *sprite, Uint16 direction)
         sprite->image.tile  = tile;
         sprite->dirty       = 0;
         system->used       += size;
-        syHeapRelease(pixels);
+        slHeapRelease(pixels);
     }
 
     if (decoderWasLoaded == 0)
     {
-        syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+        slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
     }
     return mirrored;
 }
@@ -437,7 +437,7 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
                                      const SPR_SCALE     *scale,
                                      Sint32               facing)
 {
-    const Sint32       *posValues   = sySpritePlacementReadValues(pos);
+    const Sint32       *posValues   = slSpritePlacementReadValues(pos);
     const Sint32       *scaleValues = scale->values;
     Sint32              matrix;
     Uint32              halfWidth        = sprite->width >> 1;
@@ -480,7 +480,7 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
         effect.scaleY = scaleY >> 8;
         if (flip != 0)
             effect.scaleX = -effect.scaleX;
-        matrix = syOAMMatrixAllocateFromTransform(&effect);
+        matrix = slOAMMatrixAllocateFromTransform(&effect);
     }
     if (scaleX > toFIXED(1) || scaleY > toFIXED(1))
     {
@@ -512,7 +512,7 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
             part->affineIndex = matrix;
             part->x           = FIXEDtoINT(screenX) - shadowHalfWidth;
             part->y           = y;
-            syOAMAddSpriteAtDepth(part, shadowSlot);
+            slOAMAddSpriteAtDepth(part, shadowSlot);
         }
     }
     x = FIXEDtoINT(screenX) - halfWidth
@@ -529,7 +529,7 @@ void fdRenderApplyProjectedPlacement(SPR                 *sprite,
         part->y           = y;
         part->affine      = affine;
         part->affineIndex = matrix;
-        syOAMAddSpriteAtDepth(part, imageSlot);
+        slOAMAddSpriteAtDepth(part, imageSlot);
     }
 }
 
@@ -571,7 +571,7 @@ void fdRenderPlaceProjectedSprite(
     affine = SPRITE_PART_AFFINE;
     if (ActorSystemStateWork->suspended == 0)
     {
-        z = syConvert3Dto2D(point, screen);
+        z = slConvert3Dto2D(point, screen);
         if (screen[2] != 0 && screen[0] >= -PROJECTED_MARGIN
             && screen[0] <= DISPLAY_WIDTH + PROJECTED_MARGIN
             && screen[1] >= -PROJECTED_MARGIN
@@ -580,7 +580,7 @@ void fdRenderPlaceProjectedSprite(
             if (sprite->useOwnScale)
                 z = sprite->scale;
             else
-                z = syMulFX(z, sprite->scale);
+                z = slMulFX(z, sprite->scale);
             halfWidth    = sprite->width >> 1;
             halfHeight   = sprite->height >> 1;
             size         = SHADOW_HALF_WIDTH;
@@ -588,8 +588,8 @@ void fdRenderPlaceProjectedSprite(
             // Round the perspective scale to the nearest 1/32 before combining
             // it with the sprite's own scale.
             roundedScale = (z + toFIXED(1) / 64) & -(toFIXED(1) / 32);
-            scaleX       = syMulFX(roundedScale, *scale++);
-            scaleY       = syMulFX(roundedScale, *scale);
+            scaleX       = slMulFX(roundedScale, *scale++);
+            scaleY       = slMulFX(roundedScale, *scale);
             // Hold each scale below 2 (toFIXED(63) / 32, 2 less 1/32): a scaled
             // sprite is drawn in a double-size box, which the picture exactly
             // fills at 2 and would overflow, cut off at its edges, beyond it.
@@ -597,8 +597,8 @@ void fdRenderPlaceProjectedSprite(
                 scaleX = toFIXED(63) / 32;
             if (scaleY >= toFIXED(63) / 32)
                 scaleY = toFIXED(63) / 32;
-            offsetX = syMulFX(sprite->offsetX, scaleX);
-            offsetY = -syMulFX((sprite->height >> 1) - sprite->offsetY, scaleY);
+            offsetX = slMulFX(sprite->offsetX, scaleX);
+            offsetY = -slMulFX((sprite->height >> 1) - sprite->offsetY, scaleY);
             if (scaleX > toFIXED(1) || scaleY > toFIXED(1))
             {
                 affine       = SPRITE_PART_AFFINE_DOUBLE;
@@ -622,7 +622,7 @@ void fdRenderPlaceProjectedSprite(
                     offsetX       = -offsetX;
                 }
                 effect.scaleY = scaleY >> 8;
-                matrix        = syOAMMatrixAllocateFromTransform(&effect);
+                matrix        = slOAMMatrixAllocateFromTransform(&effect);
             }
             else if (flip != 0)
             {
@@ -649,11 +649,11 @@ void fdRenderPlaceProjectedSprite(
                      + PROJECTED_MIDDLE_SLOT;
                 if (slot <= 0)
                     slot = DEPTH_SLOT_BACK;
-                syOAMAddSpriteAtDepth(sprite, slot);
+                slOAMAddSpriteAtDepth(sprite, slot);
             }
             else
             {
-                syOAMAddSpriteAtDepth(sprite, depth);
+                slOAMAddSpriteAtDepth(sprite, depth);
             }
             // Project the ground point separately so jumping does not lift the
             // shadow.
@@ -662,7 +662,7 @@ void fdRenderPlaceProjectedSprite(
                 ANIMATION_SPR_PART *shadow;
 
                 SET_VECTOR(ground, point[0], 0, point[2]);
-                syConvert3Dto2D(ground, screen);
+                slConvert3Dto2D(ground, screen);
                 shadow              = &sprite->shadow;
                 shadow->x           = screen[0] - size;
                 // Centred 2 pixels below the ground point, so the feet stand on
@@ -671,9 +671,9 @@ void fdRenderPlaceProjectedSprite(
                 shadow->affine      = affine;
                 shadow->affineIndex = matrix;
                 if (depth == 0)
-                    syOAMAddSpriteAtDepth(shadow, DEPTH_SLOT_BACK_SHADOWS);
+                    slOAMAddSpriteAtDepth(shadow, DEPTH_SLOT_BACK_SHADOWS);
                 else
-                    syOAMAddSpriteAtDepth(shadow, depth);
+                    slOAMAddSpriteAtDepth(shadow, depth);
             }
             return;
         }
@@ -683,7 +683,7 @@ void fdRenderPlaceProjectedSprite(
     // comes on screen.
     if (!sprite->retainCacheEntry)
     {
-        syVRAMCacheReleaseVRAM(sprite->slot);
+        slVRAMCacheReleaseVRAM(sprite->slot);
         sprite->dirty = 1;
     }
 }

@@ -35,7 +35,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 mode)
         font = NULL;
         if (BattleMessageStateWork->window == window)
         {
-            font  = syResourceGetTableEntry(RESOURCE_SMALL_FONT);
+            font  = slResourceGetTableEntry(RESOURCE_SMALL_FONT);
             width = 3;
             if (character == ' ')
                 goto done;
@@ -47,13 +47,13 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 mode)
 #else
         if (BattleMessageStateWork->window == window)
         {
-            syResourceGetTableEntry(RESOURCE_SMALL_FONT);
-            syResourceGetTableEntry(RESOURCE_WINDOW_TILES);
+            slResourceGetTableEntry(RESOURCE_SMALL_FONT);
+            slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
             width = 3;
             if (character == ' ')
                 goto done;
         }
-        font  = syResourceGetTableEntry(RESOURCE_WINDOW_TILES);
+        font  = slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
         width = 4;
 #endif
         if (character != ' ')
@@ -64,7 +64,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 mode)
             if ((Uint16)mark != 0)
                 result += draw(window, (Uint16)mark, x + result, y, font);
 #endif
-            syHeapRelease(draw);
+            slHeapRelease(draw);
             return result;
         }
     }
@@ -132,7 +132,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 mode)
             // The page arrow sits in the window's bottom-right corner.
             sprite = &windowSprite->sprite;
             if (state->glyphResource == NO_GLYPH_RESOURCE)
-                state->glyphResource = syVRAMCacheFindFreeEntry();
+                state->glyphResource = slVRAMCacheFindFreeEntry();
             sprite->oam.x = (window->x << 3) + ((window->width - 2) << 3) + 4;
             sprite->oam.y = (window->y << 3) + ((window->height - 2) << 3)
                           + PAGE_ARROW_Y_OFFSET;
@@ -142,7 +142,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 mode)
             // Copy the glyph's tiles to its sprite tiles (sprite VRAM) and
             // place it: half the line spacing below y and half the letter
             // spacing right of x, in screen pixels.
-            syDMAXCopy(tiles,
+            slDMAXCopy(tiles,
                        (void *)(OBJ_VRAM0
                                 + (state->glyphTiles + index) * TILE_SIZE_4BPP),
                        DMA_COPY_WORDS(32),
@@ -202,7 +202,7 @@ void mnWindowPutGlyph(
         sprite      = &out->sprite;
         slot        = &base->glyphResource;
         if (*slot == NO_GLYPH_RESOURCE)
-            *slot = syVRAMCacheFindFreeEntry();
+            *slot = slVRAMCacheFindFreeEntry();
         // 0xfffe and 254 are -2: the arrow sits on the interior's last tile, 4
         // pixels right and 1 up.
         sprite->oam.x = (window->x + (column + window->width)) * 8 + 4;
@@ -271,7 +271,7 @@ void mnWindowPutGlyph(
         sprite      = &out->sprite;
         slot        = &((WIN_STATE *)base)->glyphResource;
         if (*slot == NO_GLYPH_RESOURCE)
-            *slot = syVRAMCacheFindFreeEntry();
+            *slot = slVRAMCacheFindFreeEntry();
         sprite->oam.x = (window->x << 3) + ((column + window->width) << 3) + 4;
         // UB: row is written twice without a sequence point.
 #    if FIX_UNSEQUENCED_SIDE_EFFECT
@@ -431,7 +431,7 @@ void mnWindowSpriteUpdateScaleAnimation(WINDOW_SPR *windowSprite)
         effect.scaleX      = scale;
         effect.scaleY      = scale;
         effect.angle       = 0;
-        sprite->oam.matrix = syOAMMatrixAllocateFromTransform(&effect);
+        sprite->oam.matrix = slOAMMatrixAllocateFromTransform(&effect);
         // Larger than its size the sprite needs the double-size box; smaller,
         // it fits its own.
         if (scale > Q_8_8(1))
@@ -496,7 +496,7 @@ void mnWindowSpriteUpdateAll(void)
                                 [phase * PAGE_ARROW_FRAME_BYTES];
 
                         sprite->oam.index =
-                            syVRAMCacheLoad(state->glyphResource,
+                            slVRAMCacheLoad(state->glyphResource,
                                             PAGE_ARROW_FRAME_BYTES,
                                             tiles);
                         windowSprite->index    = sprite->oam.index;
@@ -519,12 +519,12 @@ void mnWindowSpriteUpdateAll(void)
                     {
                         sprite->oam.x =
                             windowSprite->x
-                            + (Sint32)((syRandom16Below(3) + syRandom16Below(3))
+                            + (Sint32)((slRandom16Below(3) + slRandom16Below(3))
                                        >> 1)
                             - 1;
                         sprite->oam.y =
                             windowSprite->y
-                            + (Sint32)((syRandom16Below(3) + syRandom16Below(3))
+                            + (Sint32)((slRandom16Below(3) + slRandom16Below(3))
                                        >> 1)
                             - 1;
                     }
@@ -544,7 +544,7 @@ void mnWindowSpriteUpdateAll(void)
                     effect.scaleY = Q_8_8(2);
                     effect.angle  = 0;
                     sprite->oam.matrix =
-                        syOAMMatrixAllocateFromTransform(&effect);
+                        slOAMMatrixAllocateFromTransform(&effect);
                     sprite->oam.affineMode = SPRITE_AFFINE_DOUBLE_SIZE;
                     sprite->oam.x          = windowSprite->x - 5;
                     sprite->oam.y          = windowSprite->y - 5;
@@ -559,14 +559,14 @@ void mnWindowSpriteUpdateAll(void)
                     windowSprite->animationStep += TRIG_TURN * 3 / 256;
                     effect.angle                 = windowSprite->animationStep;
                     sprite->oam.matrix =
-                        syOAMMatrixAllocateFromTransform(&effect);
+                        slOAMMatrixAllocateFromTransform(&effect);
                     sprite->oam.affineMode = SPRITE_AFFINE_ON;
                     sprite->oam.x =
                         windowSprite->x
-                        - (sySin(effect.angle + TRIG_TURN * 29 / 32) >> 14) - 2;
+                        - (slSin(effect.angle + TRIG_TURN * 29 / 32) >> 14) - 2;
                     sprite->oam.y =
                         windowSprite->y
-                        - (syCos(effect.angle + TRIG_TURN * 13 / 32) >> 14) - 2;
+                        - (slCos(effect.angle + TRIG_TURN * 13 / 32) >> 14) - 2;
                     break;
                 case WINDOW_SPRITE_MOTION_WOBBLE:
                     // One step of WindowSpriteWobbleOffsets every other tick.
@@ -617,7 +617,7 @@ void mnWindowSpriteUpdateAll(void)
                         effect.scaleY = Q_8_8(1.25);
                         effect.angle  = 0;
                         sprite->oam.matrix =
-                            syOAMMatrixAllocateFromTransform(&effect);
+                            slOAMMatrixAllocateFromTransform(&effect);
                         sprite->oam.affineMode = SPRITE_AFFINE_DOUBLE_SIZE;
                         sprite->oam.x          = windowSprite->x - 8;
                         sprite->oam.y          = windowSprite->y - 8;
@@ -641,11 +641,11 @@ void mnWindowSpriteUpdateAll(void)
             if (windowSprite->motion == WINDOW_SPRITE_MOTION_PAGE_ARROW)
             {
                 if (state->glyphResource != VRAM_CACHE_ENTRY_COUNT)
-                    syOAMAddSpriteAtDepth(sprite, windowSprite->depth);
+                    slOAMAddSpriteAtDepth(sprite, windowSprite->depth);
             }
             else if (windowSprite->motion != WINDOW_SPRITE_MOTION_HIDDEN)
             {
-                syOAMAddSpriteAtDepth(sprite, windowSprite->depth);
+                slOAMAddSpriteAtDepth(sprite, windowSprite->depth);
             }
             windowSprite = windowSprite->next;
             phase        = (FrameCount >> 2) & 7;

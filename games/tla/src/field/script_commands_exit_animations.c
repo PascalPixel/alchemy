@@ -44,9 +44,9 @@ void fdStartEncounterTransition(Sint32 unused)
     Sint32       level;
 
     state = RamHeapSlots->fieldState;
-    sySoundPlayStub(MainRoutineStateWork.battleMusic);
-    sySoundPlayStub(SE_STOP_EXIT_SE);
-    sySoundPlayStub(SE_BEAST_CRY);
+    slSoundPlayStub(MainRoutineStateWork.battleMusic);
+    slSoundPlayStub(SE_STOP_EXIT_SE);
+    slSoundPlayStub(SE_BEAST_CRY);
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
         // On the World Map the flash colours the window palette's black
@@ -59,14 +59,14 @@ void fdStartEncounterTransition(Sint32 unused)
             SCENE_TRANSITION(TRANSITION_CENTRE_LINE, CENTRE_LINE_FLICKERING),
             ENCOUNTER_CLOSE_TICKS);
         state->transitionActive = 0;
-        sySynch(ENCOUNTER_CLOSE_TICKS);
+        slSynch(ENCOUNTER_CLOSE_TICKS);
         for (i = 0; i < ENCOUNTER_FADE_TICKS; i++)
         {
             level = RGB_LEVEL_MAX - 1 - i * ENCOUNTER_FADE_STEP;
             IO_WRITE16(
                 RGB(level, level, level),
                 (Uint16 *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK));
-            sySynch(1);
+            slSynch(1);
         }
     }
     else
@@ -77,12 +77,12 @@ void fdStartEncounterTransition(Sint32 unused)
                              WINDOW_TRANSITION_LEADER_INVERSE),
             ENCOUNTER_CLOSE_TICKS);
         state->transitionActive = 0;
-        sySynch(ENCOUNTER_CLOSE_TICKS);
+        slSynch(ENCOUNTER_CLOSE_TICKS);
         for (i = 0; i < ENCOUNTER_FADE_TICKS; i++)
         {
             level = RGB_LEVEL_MAX - 1 - i * ENCOUNTER_FADE_STEP;
             IO_WRITE16(RGB(level, level, level), &PLTT_BACKDROP);
-            sySynch(1);
+            slSynch(1);
         }
     }
 }
@@ -118,7 +118,7 @@ void  fdExitPrepareActorAnimation(Sint32 actorId, Sint32 side)
         actor->targetX   = ACTOR_NO_TARGET;
         actor->targetZ   = ACTOR_NO_TARGET;
         fdActorSelectAnimationStub(actor, animation);
-        sySynch(18);
+        slSynch(18);
     }
 }
 
@@ -150,7 +150,7 @@ void fdExitPrepareAnimation(Sint32 animation)
         actor->targetX   = ACTOR_NO_TARGET;
         actor->targetZ   = ACTOR_NO_TARGET;
         fdActorSelectAnimationStub(actor, animation);
-        sySynch(18);
+        slSynch(18);
     }
 }
 
@@ -159,7 +159,7 @@ void fdExitPrepareAnimation(Sint32 animation)
 void fdExitStartStairsUp(void)
 {
     fdExitPrepareAnimation(ANIM_LEADER_LEAVE);
-    syGameFlagSet(FLAG_ARRIVAL_STAIRS_UP);
+    slGameFlagSet(FLAG_ARRIVAL_STAIRS_UP);
 }
 
 // Leaves through a stairs-down exit (ANIM_LEADER_LEAVE_ALTERNATE), recorded in
@@ -167,7 +167,7 @@ void fdExitStartStairsUp(void)
 void fdExitStartStairsDown(void)
 {
     fdExitPrepareAnimation(ANIM_LEADER_LEAVE_ALTERNATE);
-    syGameFlagSet(FLAG_ARRIVAL_STAIRS_DOWN);
+    slGameFlagSet(FLAG_ARRIVAL_STAIRS_DOWN);
 }
 
 // Plays the leader's arrival animation through an exit: centred on its metatile
@@ -184,7 +184,7 @@ void fdEntranceEndArrivalAnimation(Sint32 animation)
     leader->x.fixed     = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     leader->z.fixed    &= FIELD_METATILE_MASK;
     fdActorSelectAnimationStub(leader, animation);
-    sySynch(30);
+    slSynch(30);
     // Back to one sprite part, with its shadow, walking 8 pixels south at 1
     // pixel a tick.
     sprite->count = 1;
@@ -207,39 +207,39 @@ Sint32 fdEntrancePlayArrival(void)
     Sint32 result = ARRIVAL_NONE;
     Sint32 flag   = FLAG_ARRIVAL_STAIRS_UP;
 
-    if (syGameFlagGet(flag) != 0)
+    if (slGameFlagGet(flag) != 0)
     {
         fdEntranceEndArrivalAnimation(ANIM_LEADER_ARRIVE);
-        syGameFlagClear(flag);
+        slGameFlagClear(flag);
         result = ARRIVAL_STAIRS_UP;
     }
     else
     {
         flag = FLAG_ARRIVAL_STAIRS_DOWN;
-        if (syGameFlagGet(flag) != 0)
+        if (slGameFlagGet(flag) != 0)
         {
             fdEntranceEndArrivalAnimation(ANIM_LEADER_ARRIVE_ALTERNATE);
-            syGameFlagClear(flag);
+            slGameFlagClear(flag);
             result = ARRIVAL_STAIRS_DOWN;
         }
         else
         {
             flag = FLAG_ARRIVE_FALLING;
-            if (syGameFlagGet(flag) != 0)
+            if (slGameFlagGet(flag) != 0)
             {
                 Sint32 id;
                 ACTOR *actor;
 
-                syGameFlagClear(flag);
+                slGameFlagClear(flag);
                 id              = MainRoutineStateWork.leaderActorId;
                 actor           = fdActorLookup(id);
                 actor->y.fixed += toFIXED(160);
                 fdCameraMoveWithinMapBounds(-1, -1, -1, 0);
                 while (actor->y.fixed + actor->velocityY > actor->groundHeight)
                 {
-                    sySynch(1);
+                    slSynch(1);
                 }
-                sySoundPlayStub(SE_DOOR_CLOSE);
+                slSoundPlayStub(SE_DOOR_CLOSE);
                 actor->y.fixed = actor->groundHeight;
                 fdActorSelectAnimationStub(actor, ANIM_LEADER_LEAN_BACK);
                 fdScriptWait(15);

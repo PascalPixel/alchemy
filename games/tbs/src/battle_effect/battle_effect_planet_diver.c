@@ -44,12 +44,12 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
     motes       = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_SHEET);
     state->args = args;
     btEffectStartCanvasLayer(0);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
                          motes);
-    resource = syResourceGetTableEntry(RESOURCE_FLASH_BURST_SHEET);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    resource = slResourceGetTableEntry(RESOURCE_FLASH_BURST_SHEET);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, state->sheet);
+    slDecompressTaggedLZ(resource, state->sheet);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
@@ -93,9 +93,9 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != PLANET_DIVER_FLASH_BURSTS; i++)
             {
                 Sint32 angle = i * (TRIG_TURN / PLANET_DIVER_FLASH_BURSTS);
-                Sint32 x     = screenPos.x + FIXEDtoINT(frame * sySin(angle));
+                Sint32 x     = screenPos.x + FIXEDtoINT(frame * slSin(angle));
                 Sint32 y =
-                    screenPos.y + FIXEDtoINT(frame * syCos(angle)) - frame;
+                    screenPos.y + FIXEDtoINT(frame * slCos(angle)) - frame;
 
                 draw[0](canvas,
                         state->sheet
@@ -118,14 +118,14 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
             fdActorSetMoveTargetStub(user, user->x.fixed * 3, 0, user->z.fixed);
             fdActorSelectAnimationStub(user, POSE_LEAP);
             state->shakeFrame = 4;
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         }
         if (frame == 16)
         {
-            resource = syResourceGetTableEntry(RESOURCE_FLAMEBALL_SHEET);
-            syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+            resource = slResourceGetTableEntry(RESOURCE_FLAMEBALL_SHEET);
+            slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
             resource += SHEET_PALETTE_BYTES;
-            syDecompressTaggedLZ(resource, state->sheet);
+            slDecompressTaggedLZ(resource, state->sheet);
             user->gravity   = 0;
             user->velocityX = 0;
             user->velocityY = 0;
@@ -176,13 +176,13 @@ void btEffectRunPlanetDiver(BATTLE_EFFECT_PARM *args)
                     Sint32       speed;
                     Sint32       angle;
 
-                    speed           = (syRandom() & 0x3ff) + 32;
-                    angle           = syRandom() & TRIG_ANGLE_MASK;
+                    speed           = (slRandom() & 0x3ff) + 32;
+                    angle           = slRandom() & TRIG_ANGLE_MASK;
                     chip->x         = toFIXED(screenPos.x);
                     chip->y         = INTtoFIXED(screenPos.y - 24);
-                    chip->velocityX = sySin(angle) * speed >> 6;
-                    chip->velocityY = -(syCos(angle) * speed << 1) >> 6;
-                    chip->life      = (syRandom() & 7) + 32;
+                    chip->velocityX = slSin(angle) * speed >> 6;
+                    chip->velocityY = -(slCos(angle) * speed << 1) >> 6;
+                    chip->life      = (slRandom() & 7) + 32;
                 }
                 state->shakeFrame = 8;
                 EFFECT_SHOW_DAMAGE(SE_CRASH);

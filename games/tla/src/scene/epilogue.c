@@ -105,20 +105,20 @@ CUE SceneCues[] = {
 // each tick.
 void scEpilogueLoadPortraitFrame(void)
 {
-    void       *buf = syHeapCallAlternatePool(syHeapAllocate, 64 * 64 / 2);
+    void       *buf = slHeapCallAlternatePool(slHeapAllocate, 64 * 64 / 2);
     EFFECT_SPR *sprite;
     Sint32     *slot;
     Sint32     *tileSlot;
     Sint32      value;
 
-    syDMAXCopy(EpilogueNamePanelPalette,
+    slDMAXCopy(EpilogueNamePanelPalette,
                (void *)&OBJ_PLTT_COLOR(PORTRAIT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
     sprite = &EpiloguePortraitFrame;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GREEN_PANEL), buf);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_GREEN_PANEL), buf);
     slot      = &EpiloguePortraitFrameEntry;
-    value     = syVRAMCacheFindFreeEntry();
+    value     = slVRAMCacheFindFreeEntry();
     *slot     = value;
     tileSlot  = &EpiloguePortraitFrameTile;
     value     = mnVRAMLoad(value, 64 * 64 / 2, buf);
@@ -128,7 +128,7 @@ void scEpilogueLoadPortraitFrame(void)
     sprite->oam.priority  = 0;
     sprite->oam.fullColor = 0;
     sprite->oam.palette   = PORTRAIT_PALETTE;
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     EpiloguePortraitShown = 0;
     scFieldSetTickEvent(scEpiloguePlacePortraitFrame, EVENT_PASS_TICK);
 }
@@ -185,8 +185,8 @@ void scEpilogueShowLineAt(Sint32 speaker,
         window->height = 0;
     }
     while (!mnMessageAllTyped())
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
     mnWindowClose(window, 2);
     if (!noPortrait)
     {
@@ -199,7 +199,7 @@ void scEpilogueShowLineAt(Sint32 speaker,
 
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (--i != 0);
     }
     EpilogueMessage++;
@@ -341,7 +341,7 @@ Sint32 scInit(void)
     scEpilogueShowLine(SPRITE_JENNA, LINE_AT_FOOT, 40);
     // The image pans 120 pixels right, to the three on the cliff.
     mnEndingImageSetTargetRow(120);
-    sySynch(1);
+    slSynch(1);
     mnEndingImageWaitForScroll();
     scFieldScriptWait(30);
     // The sunset over the cliff, shown already panned to them.
@@ -403,7 +403,7 @@ Sint32 scInit(void)
     scEpilogueShowLine(SPRITE_KRADEN, LINE_AT_FOOT, 40);
     // The villagers' image pans 200 pixels right, to Dora by the trees.
     mnEndingImageSetTargetRow(200);
-    sySynch(1);
+    slSynch(1);
     mnEndingImageWaitForScroll();
     scFieldScriptWait(30);
     scEpilogueShowLine(SPRITE_KYLE, LINE_AT_FOOT, 20);
@@ -422,13 +422,13 @@ Sint32 scInit(void)
     scFieldScriptWait(60);
     // The embrace stays until a button is pressed.
     while (PerWork.push == 0)
-        sySynch(1);
+        slSynch(1);
     scFieldEndingImageShow(
         RESOURCE_ENDING_REUNION_PICTURE, RamMapMetatileBuffer, 0);
     scFieldScriptWait(120);
     // The reunion pans 120 pixels right, along the party.
     mnEndingImageSetTargetRow(120);
-    sySynch(1);
+    slSynch(1);
     mnEndingImageWaitForScroll();
     scFieldScriptWait(180);
     scFieldEndingImageShow(
@@ -446,7 +446,7 @@ Sint32 scInit(void)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             count++;
             if (count >= 3 * 60 * TICKS_PER_SECOND)
                 break;
@@ -456,8 +456,8 @@ Sint32 scInit(void)
     scFieldScriptWait(60);
     IO_WRITE16(0, &REG_BLDCNT);
     IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     OamCopyEnabled = 1;
     fdScriptClearFlag(FLAG_CANNOT_SAVE_HERE);
     fdScriptSetDestination(SCENE_CLEAR, CLEAR_FROM_EPILOGUE);

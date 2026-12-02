@@ -40,9 +40,9 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
     {
         star = &PARTICLES[i];
         SET_POSITION(star,
-                     toFIXED((syRandom() & 0xff) - 127),
-                     toFIXED((syRandom() & 0xff) - 127),
-                     toFIXED((syRandom() & 0xff) - 127));
+                     toFIXED((slRandom() & 0xff) - 127),
+                     toFIXED((slRandom() & 0xff) - 127),
+                     toFIXED((slRandom() & 0xff) - 127));
         SET_VELOCITY(star, 0, 0, 0);
         star->variant = 0;
     }
@@ -53,7 +53,7 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
         BATTLE_CAMERA *camera = BattleCameraWork;
 
         EFFECT_VIEW_FROM_CAMERA(camera);
-        syMatrixTranslateVector(center);
+        slMatrixTranslateVector(center);
         for (i = 0; i != SWIRLING_STARS_COUNT; i++)
         {
             star = &PARTICLES[i];
@@ -61,24 +61,24 @@ UNUSED void btEffectRunSwirlingStars(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 size;
 
-                syPushMatrix();
+                slPushMatrix();
                 switch (i & 3)
                 {
-                    case SPIN_YAW: syRotY(frame * SWIRLING_STAR_SPIN(i)); break;
+                    case SPIN_YAW: slRotY(frame * SWIRLING_STAR_SPIN(i)); break;
                     case SPIN_PITCH:
-                        syRotX(-frame * SWIRLING_STAR_SPIN(i));
+                        slRotX(-frame * SWIRLING_STAR_SPIN(i));
                         break;
                     case SPIN_ROLL:
-                        syRotZ(-frame * SWIRLING_STAR_SPIN(i));
+                        slRotZ(-frame * SWIRLING_STAR_SPIN(i));
                         break;
                     case SPIN_PITCH_AND_ROLL:
-                        syRotX(-frame * SWIRLING_STAR_SPIN(i));
-                        syRotZ(-frame * SWIRLING_STAR_SPIN(i));
+                        slRotX(-frame * SWIRLING_STAR_SPIN(i));
+                        slRotZ(-frame * SWIRLING_STAR_SPIN(i));
                         break;
                 }
                 btProjectionPoint(star, &screen);
                 screen.x >>= 1;
-                syPopMatrix();
+                slPopMatrix();
                 CLAMP(screen.depth,
                       SWIRLING_STAR_DEPTH_NEAR,
                       SWIRLING_STAR_DEPTH_FAR);
@@ -134,16 +134,16 @@ UNUSED void btEffectRunOrbitingSkulls(void)
     camera = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
     EFFECT_START_NARROW_CANVAS(BGCNT_PRIORITY(1));
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    skulls       = syResourceGetTableEntry(RESOURCE_SKULL_SHEET);
-    syWordsCopy(BG_PLTT, skulls, SHEET_PALETTE_BYTES);
-    syDecompressTaggedLZ(skulls + SHEET_PALETTE_BYTES, state->sheet);
+    skulls       = slResourceGetTableEntry(RESOURCE_SKULL_SHEET);
+    slWordsCopy(BG_PLTT, skulls, SHEET_PALETTE_BYTES);
+    slDecompressTaggedLZ(skulls + SHEET_PALETTE_BYTES, state->sheet);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_LIGHTEN);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     if (state->args->side == EFFECT_SIDE_ENEMIES)
         xOffset = 0;
     else
@@ -199,10 +199,10 @@ UNUSED void btEffectRunOrbitingSkulls(void)
 
                     x = screen.x
                       + FIXEDtoINT((
-                          sySin(skull->velocityX + i * (DEGtoANG(120))) * 8));
+                          slSin(skull->velocityX + i * (DEGtoANG(120))) * 8));
                     y = screen.y
                       + FIXEDtoINT((
-                          syCos(skull->velocityX + i * (DEGtoANG(120))) * 8));
+                          slCos(skull->velocityX + i * (DEGtoANG(120))) * 8));
                     skull->velocityX += TRIG_TURN / 128;
                     draw[0](canvas,
                             state->sheet + i * PICTURE_BYTES(SKULL),
@@ -247,8 +247,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
                                 state->sheet + TARGET_BURST_PICTURES,
                                 0,
                                 0);
-    palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    palette = slResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     EFFECT_LOAD_BLITTER(
         HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_ADDITIVE);
     drawBurst = HEAP_SLOT_BLOCK(HEAP_SLOT_RAM_CODE);
@@ -262,8 +262,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
         Sint32 speed;
 
         puff  = &state->particles[i];
-        angle = syRandom() & TRIG_ANGLE_MASK;
-        speed = syRandom() & 0xff;
+        angle = slRandom() & TRIG_ANGLE_MASK;
+        speed = slRandom() & 0xff;
         SET_POSITION(puff, 0, 0, 0);
         if (i % 6 == 5)
         {
@@ -272,8 +272,8 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
         }
         else
         {
-            puff->velocityX = (sySin(angle) * speed) >> 7;
-            puff->velocityY = (syCos(angle) * speed) >> 9;
+            puff->velocityX = (slSin(angle) * speed) >> 7;
+            puff->velocityY = (slCos(angle) * speed) >> 9;
         }
         puff->velocityZ = 0;
         puff->variant   = 0;
@@ -294,7 +294,7 @@ UNUSED void btEffectRunTargetBursts(BATTLE_EFFECT_PARM *args)
             actor = btObjectGetStub(state->args->targets[member])->actor;
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, actor->x.fixed, toFIXED(20), actor->z.fixed);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (frame >= member * 8 && frame < member * 8 + 40)
             {
                 PARTICLE *puff;

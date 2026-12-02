@@ -80,7 +80,7 @@ Uint8 *fdDecompressLZ(const Uint8 *src, Uint8 *dest)
             // A run copies from before the literals' start, not from the
             // output: a sprite's codec 3 pictures are stored one after another,
             // and each is packed against the pictures stored before it, as
-            // syIWRAMDecompress also reads them. 441 sprites, Felix's among
+            // slIWRAMDecompress also reads them. 441 sprites, Felix's among
             // them, use codec 3.
             copy    = base - (token & LZ_DISTANCE_MASK);
             while (length != 0)

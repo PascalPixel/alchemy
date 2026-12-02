@@ -156,13 +156,13 @@ void mnTitleIntroLoadPictureTiles(void)
     Uint8 *cells;
 
     REG_DISPCNT = 0;
-    src         = syResourceGetTableEntry(RESOURCE_INTRO_CLOUDS);
-    syDMAXCopy(
+    src         = slResourceGetTableEntry(RESOURCE_INTRO_CLOUDS);
+    slDMAXCopy(
         src, (void *)BG_PLTT, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
     BG_PLTT[0] = 0;
     cells      = RamMapMetatileBuffer;
-    syDecompressByteLZ(src + BG_PLTT_SIZE, cells);
-    syDMAXCopy(cells,
+    slDecompressByteLZ(src + BG_PLTT_SIZE, cells);
+    slDMAXCopy(cells,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(INTRO_TILE_BYTES / 4),
                REG_DMA3);
@@ -176,8 +176,8 @@ Bool mnTitleWaitOrPress(Uint32 ticks)
 
     for (i = 0; i < ticks; i++)
     {
-        sySynch(1);
-        syRandom();
+        slSynch(1);
+        slRandom();
         if (PerWork.push != 0)
             return TRUE;
     }
@@ -401,7 +401,7 @@ Bool mnTitleIntroScrollClouds(Sint32 pass)
         mnTitlePaletteFadeStart(1);
         if (mnTitleWaitOrPress(2))
         {
-            syScreenFadeWait();
+            slScreenFadeWait();
             return FALSE;
         }
     }
@@ -578,7 +578,7 @@ Bool mnTitleIntroScrollLighthouse(TITLE_SCROLL *s)
                 goto fail;
             if (s->scroll > 0)
             {
-                syDMAXCopy(s->src,
+                slDMAXCopy(s->src,
                            s->dest,
                            DMA_COPY_WORDS(LIGHTHOUSE_ROW_BYTES / 4),
                            REG_DMA3);
@@ -626,7 +626,7 @@ Bool mnTitleIntroScrollLighthouse(TITLE_SCROLL *s)
                 if (s->rows == 0)
                 {
                     s->rows = 1;
-                    syDMAXCopy(s->src,
+                    slDMAXCopy(s->src,
                                s->dest,
                                DMA_COPY_WORDS(LIGHTHOUSE_ROW_BYTES / 4),
                                REG_DMA3);
@@ -669,7 +669,7 @@ void mnTitlePlaceLogoPiece(Sint32 tile, Sint32 x, Uint32 y)
     oam.tile      = tile;
     oam.x         = x - 32;
     oam.y         = y - 32;
-    syDMAXCopy(&oam,
+    slDMAXCopy(&oam,
                (void *)((Uint32)OAM + ((Uint32)tile >> 4)),
                DMA_COPY_WORDS(2),
                REG_DMA3);
@@ -890,8 +890,8 @@ const Uint8 TitlePromptBlendLevels[TICKS_PER_SECOND] = {
 #define LOAD_LOGO_TILES(id)                                                    \
     {                                                                          \
         Uint8 *buf = TitleIntroLogoTileBuffer;                                 \
-        syDecompressByteLZ(syResourceGetTableEntry(id), buf);                  \
-        syDMAXCopy(buf,                                                        \
+        slDecompressByteLZ(slResourceGetTableEntry(id), buf);                  \
+        slDMAXCopy(buf,                                                        \
                    (void *)OBJ_VRAM0,                                          \
                    DMA_COPY_WORDS(3 * LOGO_PIECE_BYTES / 4),                   \
                    REG_DMA3);                                                  \
@@ -945,7 +945,7 @@ void mnTitleIntroUpdateLogo(void)
         x = TitleIntroGullPath[logo->step + GULL_STEP_X];
         if (x == -1)
         {
-            syDMAXCopy(syResourceGetTableEntry(RESOURCE_SUBTITLE_PALETTE),
+            slDMAXCopy(slResourceGetTableEntry(RESOURCE_SUBTITLE_PALETTE),
                        (void *)OBJ_PLTT,
                        DMA_COPY_WORDS(OBJ_PLTT_SIZE / 4),
                        REG_DMA3);
@@ -974,7 +974,7 @@ void mnTitleIntroUpdateLogo(void)
                 sprite.tile = tile + column + row * GULL_COLUMNS;
                 sprite.x    = left + column * 8;
                 sprite.y    = top + row * 8;
-                syDMAXCopy(&sprite,
+                slDMAXCopy(&sprite,
                            (Uint8 *)OAM + (row * GULL_COLUMNS + column) * 8,
                            DMA_COPY_WORDS(2),
                            REG_DMA3);
@@ -1052,30 +1052,30 @@ Sint32 mnTitleIntroShowLighthouse(void)
     // The slot is given the title screen's size, though the logo's state needs
     // far less.
     logo =
-        syHeapSlotAllocate(HEAP_SLOT_TITLE_INTRO, sizeof(TITLE_SCREEN_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_TITLE_INTRO, sizeof(TITLE_SCREEN_STATE));
     REG_DISPCNT = 0;
     DMA_FILL32_CELL(fill, 0, (void *)OAM, OAM_SIZE);
-    src  = syResourceGetTableEntry(RESOURCE_INTRO_GULL_SPRITES);
+    src  = slResourceGetTableEntry(RESOURCE_INTRO_GULL_SPRITES);
     buf  = RamMapMetatileBuffer;
     src += GULL_PALETTE_BYTES;
-    syDecompressByteLZ(src, buf);
-    syDMAXCopy(buf,
+    slDecompressByteLZ(src, buf);
+    slDMAXCopy(buf,
                (void *)OBJ_VRAM0,
                DMA_COPY_WORDS(GULL_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
-    sySynch(1);
-    src = syResourceGetTableEntry(RESOURCE_INTRO_LIGHTHOUSE_PICTURE);
-    syDMAXCopy(
+    slSynch(1);
+    src = slResourceGetTableEntry(RESOURCE_INTRO_LIGHTHOUSE_PICTURE);
+    slDMAXCopy(
         src, (void *)BG_PLTT, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
     *(Uint16 *)BG_PLTT = RGB_WHITE;
-    sySynch(1);
+    slSynch(1);
     src += BG_PLTT_SIZE;
-    syDecompressByteLZ(src, buf);
-    syDMAXCopy(buf,
+    slDecompressByteLZ(src, buf);
+    slDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4),
                REG_DMA3);
-    sySynch(1);
+    slSynch(1);
 
     map  = (Uint16 *)BG_SCREEN_BLOCK(INTRO_BACK_SCREEN);
     tile = 0;
@@ -1097,11 +1097,11 @@ Sint32 mnTitleIntroShowLighthouse(void)
         BgScrollWork[i].y = 0;
         BgScrollWork[i].x = 0;
     }
-    syDMAXCopy((void *)BG_PLTT,
+    slDMAXCopy((void *)BG_PLTT,
                RamHeapSlots->paletteFade,
                DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
                REG_DMA3);
-    sySynch(1);
+    slSynch(1);
     mnTitlePaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG1_ON | DISPCNT_OBJ_ON;
     mnTitlePaletteFadeStart(10);
@@ -1129,8 +1129,8 @@ Sint32 mnTitleIntroShowLighthouse(void)
     scroll.step  = 2;
     if (mnTitleIntroScrollLighthouse(&scroll))
         goto stopped;
-    src = syResourceGetTableEntry(RESOURCE_INTRO_GULL_SPRITES);
-    syDMAXCopy(src,
+    src = slResourceGetTableEntry(RESOURCE_INTRO_GULL_SPRITES);
+    slDMAXCopy(src,
                (void *)OBJ_PLTT,
                DMA_COPY_WORDS(GULL_PALETTE_BYTES / 4),
                REG_DMA3);
@@ -1143,7 +1143,7 @@ Sint32 mnTitleIntroShowLighthouse(void)
     scroll.limit = LIGHTHOUSE_BOTTOM;
     if (mnTitleIntroScrollLighthouse(&scroll))
         goto stopped;
-    sySetEvent(mnTitleIntroUpdateLogo, EVENT_PASS_TICK);
+    slSetEvent(mnTitleIntroUpdateLogo, EVENT_PASS_TICK);
     // Back up, a pixel every eight ticks, then fast under the fade to white,
     // copying the picture's rows back from its row 15, the last the scroll down
     // wrote over, once eleven rows have passed.
@@ -1183,12 +1183,12 @@ Sint32 mnTitleIntroShowLighthouse(void)
 stopped:
     mnTitlePaletteFadeSetTarget(RGB(0, 0, 0), PALETTES_ALL);
     mnTitlePaletteFadeStart(10);
-    sySynch(10);
+    slSynch(10);
 done:
     DMA_FILL32_CELL(fill, 0, (void *)OAM, OAM_SIZE);
-    syCloseEvent(mnTitleIntroUpdateLogo);
-    syHeapSlotRelease(HEAP_SLOT_TITLE_INTRO);
-    sySynch(1);
+    slCloseEvent(mnTitleIntroUpdateLogo);
+    slHeapSlotRelease(HEAP_SLOT_TITLE_INTRO);
+    slSynch(1);
     return 1;
 }
 
@@ -1204,10 +1204,10 @@ Sint32 mnTitleIntroRun(Sint32 unused)
     Sint32 result;
 
     IO_WRITE8(CpuLoadDisplayEnabled, &cpuLoad);
-    syPrintClear();
-    syVRAMCacheReset();
-    sySynch(1);
-    syInitEvent();
+    slPrintClear();
+    slVRAMCacheReset();
+    slSynch(1);
+    slInitEvent();
     OamCopyEnabled        = 0;
     CpuLoadDisplayEnabled = 0;
     mnTitleIntroLoadPictureTiles();
@@ -1219,18 +1219,18 @@ Sint32 mnTitleIntroRun(Sint32 unused)
     {
         mnTitlePaletteFadeSetTarget(RGB(0, 0, 0), PALETTES_ALL);
         mnTitlePaletteFadeStart(10);
-        sySynch(10);
+        slSynch(10);
     }
     if (result)
         mnTitleIntroShowLighthouse();
     OamCopyEnabled = 1;
-    sySynch(1);
+    slSynch(1);
     // result is reused as the counter.
     for (result = 0; result < 4; result++)
         BgScrollWork[result].x = BgScrollWork[result].y = 0;
     REG_DISPCNT = 0;
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     mnTitlePaletteFadeInit();
     CpuLoadDisplayEnabled = cpuLoad;
     return 1;
@@ -1276,7 +1276,7 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
 {
     Sint32              blankTile = OFFSCREEN_TILE;
     Bool                result    = FALSE;
-    TITLE_SCREEN_STATE *state     = syHeapSlotAllocateEWRAM(
+    TITLE_SCREEN_STATE *state     = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_TITLE_INTRO, sizeof(TITLE_SCREEN_STATE));
     Uint8  *data;
     Uint16 *tilemap;
@@ -1285,21 +1285,21 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
     Uint32  j;
     Uint32  holdTicks;
 
-    syInitEvent();
-    syScreenFadeToWhite(1);
-    syPrintClear();
-    syVRAMCacheReset();
-    sySynch(1);
+    slInitEvent();
+    slScreenFadeToWhite(1);
+    slPrintClear();
+    slVRAMCacheReset();
+    slSynch(1);
     REG_BG2CNT        = LOGO_BGCNT;
     REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     BgScrollWork[2].y = result;
-    data              = syResourceGetTableEntry(RESOURCE_TITLE_SCREEN_PICTURE);
-    syDMAXCopy(data,
+    data              = slResourceGetTableEntry(RESOURCE_TITLE_SCREEN_PICTURE);
+    slDMAXCopy(data,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4),
                REG_DMA3);
-    syDecompressTaggedLZ(data + LOGO_PALETTE_BYTES, RamMapMetatileBuffer);
-    syDMAXCopy(RamMapMetatileBuffer,
+    slDecompressTaggedLZ(data + LOGO_PALETTE_BYTES, RamMapMetatileBuffer);
+    slDMAXCopy(RamMapMetatileBuffer,
                (void *)LOGO_TILES,
                DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4),
                REG_DMA3);
@@ -1314,19 +1314,19 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
     }
     for (i = 0; i < 4; i++)
         BgScrollWork[i].x = BgScrollWork[i].y = 0;
-    syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+    slWindowLoadGraphics();
+    slPrintClear();
     if (prompt != 0)
     {
-        Uint8     *buf = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+        Uint8     *buf = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
         INTRO_SPR *sprite = state->sprites;
 
-        syDecompressByteLZ(TitlePromptTiles, buf);
+        slDecompressByteLZ(TitlePromptTiles, buf);
         for (i = 0; i < PROMPT_TILES; i++)
         {
-            Sint32 vramBlock = syVRAMCacheLoad(
-                syVRAMCacheFindFreeEntry(), 128, buf + (i << 8) / 2);
+            Sint32 vramBlock = slVRAMCacheLoad(
+                slVRAMCacheFindFreeEntry(), 128, buf + (i << 8) / 2);
             Uint32 *spriteWords = (Uint32 *)sprite;
 
             *spriteWords++      = 0;
@@ -1334,10 +1334,10 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
             *spriteWords++ = OBJ_SIZE_32X8;
             *spriteWords   = vramBlock;
         }
-        syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+        slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     }
-    syScreenFadeFromWhite(30);
-    syScreenFadeWait();
+    slScreenFadeFromWhite(30);
+    slScreenFadeWait();
     REG_DISPCNT =
         DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     if (prompt != 0)
@@ -1364,7 +1364,7 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
                     {
                         sprite->x = x;
                         sprite->y = y;
-                        syOAMAddSpriteAtDepthClamped(sprite, 0);
+                        slOAMAddSpriteAtDepthClamped(sprite, 0);
                         x += 32;
                         sprite++;
                     }
@@ -1374,7 +1374,7 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
                 {
                     sprite->x = x;
                     sprite->y = PROMPT_Y;
-                    syOAMAddSpriteAtDepthClamped(sprite, 0);
+                    slOAMAddSpriteAtDepthClamped(sprite, 0);
                     x += 32;
                     sprite++;
                 }
@@ -1394,13 +1394,13 @@ Sint32 mnTitleShowTitleScreen(Sint32 prompt)
                 break;
             }
         }
-        syRandom();
-        sySynch(1);
+        slRandom();
+        slSynch(1);
     }
-    syHeapSlotRelease(HEAP_SLOT_TITLE_INTRO);
+    slHeapSlotRelease(HEAP_SLOT_TITLE_INTRO);
     REG_BLDCNT   = 0;
     REG_BLDALPHA = 0;
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -1428,24 +1428,24 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
     Sint32  blank = OFFSCREEN_TILE;
     Sint32  resource;
 
-    sySoundPlayStub(SE_CHIME);
+    slSoundPlayStub(SE_CHIME);
     OamCopyEnabled = 1;
     resource       = RESOURCE_PUBLISHER_LOGO;
-    syInitEvent();
-    syScreenFadeToBlack(1);
-    syPrintClear();
-    sySynch(1);
+    slInitEvent();
+    slScreenFadeToBlack(1);
+    slPrintClear();
+    slSynch(1);
     REG_BG2CNT        = LOGO_BGCNT;
     REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     result            = 0;
     BgScrollWork[2].y = result;
-    data              = syResourceGetTableEntry(resource);
-    syDMAXCopy(data,
+    data              = slResourceGetTableEntry(resource);
+    slDMAXCopy(data,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4),
                REG_DMA3);
-    syDecompressTaggedLZ(data + LOGO_PALETTE_BYTES, RamMapMetatileBuffer);
-    syDMAXCopy(RamMapMetatileBuffer,
+    slDecompressTaggedLZ(data + LOGO_PALETTE_BYTES, RamMapMetatileBuffer);
+    slDMAXCopy(RamMapMetatileBuffer,
                (void *)BG_CHAR_BLOCK(1),
                DMA_COPY_WORDS(SCREEN_TILE_BYTES / 4),
                REG_DMA3);
@@ -1464,15 +1464,15 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
         BgScrollWork[y].y = 0;
         BgScrollWork[y].x = 0;
     }
-    syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+    slWindowLoadGraphics();
+    slPrintClear();
     REG_DISPCNT =
         DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     if (mode == 0)
     {
-        syScreenFadeFromBlack(1);
-        syScreenFadeWait();
+        slScreenFadeFromBlack(1);
+        slScreenFadeWait();
         for (y = 0; y < 2 * TICKS_PER_SECOND; y++)
         {
             if (PerWork.push & (KEY_A | KEY_START))
@@ -1480,7 +1480,7 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
                 result = -1;
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
         return result;
     }
@@ -1491,13 +1491,13 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
             result = -1;
             break;
         }
-        sySynch(1);
+        slSynch(1);
     }
     if (result != 0)
-        syScreenFadeFromBlack(8);
+        slScreenFadeFromBlack(8);
     else
-        syScreenFadeFromBlack(TICKS_PER_SECOND);
-    syScreenFadeWait();
+        slScreenFadeFromBlack(TICKS_PER_SECOND);
+    slScreenFadeWait();
     if (result == 0)
     {
         for (y = 0; y < 3 * TICKS_PER_SECOND; y++)
@@ -1507,14 +1507,14 @@ Sint32 mnTitleShowPublisherLogo(Sint32 mode)
                 result = -1;
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
     if (result != 0)
-        syScreenFadeToBlack(8);
+        slScreenFadeToBlack(8);
     else
-        syScreenFadeToBlack(TICKS_PER_SECOND);
-    syScreenFadeWait();
+        slScreenFadeToBlack(TICKS_PER_SECOND);
+    slScreenFadeWait();
     return result;
 }
 
@@ -1537,24 +1537,24 @@ Sint32 mnTitleShowCamelotLogo(void)
     OamCopyEnabled = 1;
     result         = 0;
     resource       = RESOURCE_CAMELOT_LOGO;
-    syInitEvent();
-    syScreenFadeToBlack(1);
-    syPrintClear();
-    sySynch(1);
+    slInitEvent();
+    slScreenFadeToBlack(1);
+    slPrintClear();
+    slSynch(1);
     REG_BG2CNT        = LOGO_BGCNT | BGCNT_CHAR_BASE(1);
     REG_DISPCNT       = DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     BgScrollWork[2].y = result;
-    buf               = syResourceGetTableEntry(resource);
-    syDecompressTaggedLZ(buf, RamMapMetatileBuffer);
+    buf               = slResourceGetTableEntry(resource);
+    slDecompressTaggedLZ(buf, RamMapMetatileBuffer);
     // The unpacked resource: 224 colours, the map, the still tiles, then the
     // flag's four pictures.
     buf = RamMapMetatileBuffer;
-    syDMAXCopy(
+    slDMAXCopy(
         buf, (void *)BG_PLTT, DMA_COPY_WORDS(LOGO_PALETTE_BYTES / 4), REG_DMA3);
     buf += LOGO_PALETTE_BYTES;
-    syDMAXCopy(buf, LOGO_MAP, DMA_COPY_WORDS(BG_SCREEN_SIZE / 4), REG_DMA3);
+    slDMAXCopy(buf, LOGO_MAP, DMA_COPY_WORDS(BG_SCREEN_SIZE / 4), REG_DMA3);
     buf += BG_SCREEN_SIZE;
-    syDMAXCopy(
+    slDMAXCopy(
         buf, BG_CHAR_BLOCK(1), DMA_COPY_WORDS(BG_CHAR_SIZE / 4), REG_DMA3);
     buf += BG_CHAR_SIZE;
     for (i = 0; i < 4; i++)
@@ -1562,22 +1562,22 @@ Sint32 mnTitleShowCamelotLogo(void)
         BgScrollWork[i].y = 0;
         BgScrollWork[i].x = 0;
     }
-    syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
-    syWindowLoadGraphics();
-    syPrintClear();
-    syScreenFadeFromWhite(1);
-    syScreenFadeWait();
+    slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+    slWindowLoadGraphics();
+    slPrintClear();
+    slScreenFadeFromWhite(1);
+    slScreenFadeWait();
     REG_DISPCNT =
         DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     for (i = 0; i < 2 * TICKS_PER_SECOND; i++)
     {
-        syDMAXCopy(((TickCount >> 3) & 3) * CAMELOT_FLAG_PICTURE_BYTES + buf,
+        slDMAXCopy(((TickCount >> 3) & 3) * CAMELOT_FLAG_PICTURE_BYTES + buf,
                    BG_CHAR_BLOCK(1) + CAMELOT_FLAG_TILE * TILE_SIZE_8BPP,
                    DMA_COPY_WORDS(CAMELOT_FLAG_BYTES / 4),
                    REG_DMA3);
         if (PerWork.push & (KEY_A | KEY_START))
             break;
-        sySynch(1);
+        slSynch(1);
     }
     return result;
 }
@@ -1612,7 +1612,7 @@ void mnTitlePaletteFadeCalculateSteps(Sint16 *current,
         {
             from  = *current;
             to    = *target;
-            *step = syIntegerDivide(to - from, ticks);
+            *step = slIntegerDivide(to - from, ticks);
             current++;
             target++;
             step++;
@@ -1644,7 +1644,7 @@ void mnTitlePaletteFadeUpdate(void)
     }
     else
     {
-        syDMAXCopy(state->target,
+        slDMAXCopy(state->target,
                    state->current,
                    DMA_COPY_WORDS(sizeof(state->current) / 4),
                    REG_DMA3);
@@ -1711,7 +1711,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
         *dest++ = tint & BLUE_BITS;
         *dest++ = (tint & GREEN_BITS) << (COMPONENT_SHIFT - RGB_GREEN_SHIFT);
         *dest++ = (tint & RED_BITS) << COMPONENT_SHIFT;
-        syDMAXCopy(dest - 3,
+        slDMAXCopy(dest - 3,
                    dest,
                    DMA_COPY_HALFWORDS(((colorCount - 1) * 6) >> 1),
                    REG_DMA3);
@@ -1729,7 +1729,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
                     green   = ((color << BRIGHTNESS_GREEN_SHIFT)
                              & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
                     blue    = (color & BLUE_BITS);
-                    color   = syIntegerDivide(red + green + blue, 2 + 4 + 1);
+                    color   = slIntegerDivide(red + green + blue, 2 + 4 + 1);
                     *dest++ = color;
                     *dest++ = color;
                     *dest++ = color;
@@ -1742,7 +1742,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
                     red   = RGB_RED(color);
                     green = RGB_GREEN(color);
                     blue  = RGB_BLUE(color);
-                    color = syIntegerDivide(red + green + blue,
+                    color = slIntegerDivide(red + green + blue,
                                             SEPIA_SHADE_DIVISOR);
                     red   = color * 4 + 5;
                     blue  = color * 3 + 5;
@@ -1912,7 +1912,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
             green = ((color << BRIGHTNESS_GREEN_SHIFT)
                      & (GREEN_BITS << BRIGHTNESS_GREEN_SHIFT));
             blue  = (color & BLUE_BITS);
-            color = syIntegerDivide(red + green + blue, CUSTOM_TINT_DIVISOR);
+            color = slIntegerDivide(red + green + blue, CUSTOM_TINT_DIVISOR);
             tintedRed = color * tintRed;
             green     = color * tintGreen;
             blue      = color * tintBlue;
@@ -1944,13 +1944,13 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
             red          = RGB_RED(color);
             green        = RGB_GREEN(color);
             blue         = RGB_BLUE(color);
-            color        = syIntegerDivide((red + green + blue) << 4,
+            color        = slIntegerDivide((red + green + blue) << 4,
                                     tintRed + tintGreen + tintBlue);
-            tintedRed    = syMulFX(toFIXED((color * tintRed) >> 4),
+            tintedRed    = slMulFX(toFIXED((color * tintRed) >> 4),
                                 (Sint32)toFIXED(tintRed) >> 4);
-            scaledGreen  = syMulFX(toFIXED((color * tintGreen) >> 4),
+            scaledGreen  = slMulFX(toFIXED((color * tintGreen) >> 4),
                                   (Sint32)toFIXED(tintGreen) >> 4);
-            scaledBlue   = syMulFX(toFIXED((color * tintBlue) >> 4),
+            scaledBlue   = slMulFX(toFIXED((color * tintBlue) >> 4),
                                  (Sint32)toFIXED(tintBlue) >> 4);
             tintedRed    = FIXEDtoINT((Uint32)tintedRed);
             clampedRed   = mnTitlePaletteFadeClampChannel(tintedRed);
@@ -1981,7 +1981,7 @@ void mnTitlePaletteFadeBuildColors(Uint32  tint,
         // The sprite colours' components start past the background colours'.
         if (selectedPalettes == PALETTES_OBJECTS)
             tint += 3 * BG_PLTT_SIZE;
-        syDMAXCopy((const void *)tint,
+        slDMAXCopy((const void *)tint,
                    dest,
                    DMA_COPY_WORDS((colorCount * 6) >> 2),
                    REG_DMA3);
@@ -1994,24 +1994,24 @@ void mnTitlePaletteFadeInit(void)
 {
     TITLE_PALETTE_FADE *buf;
 
-    buf = syHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_FADE, sizeof(*buf));
+    buf = slHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_FADE, sizeof(*buf));
     DMA_FILL32(0, buf, sizeof(*buf));
-    syDMAXCopy(
+    slDMAXCopy(
         (void *)BG_PLTT, buf, DMA_COPY_WORDS(BG_PLTT_SIZE / 4), REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT,
+    slDMAXCopy((void *)OBJ_PLTT,
                &buf->palette[BG_PLTT_COLORS],
                DMA_COPY_WORDS(BG_PLTT_SIZE / 4),
                REG_DMA3);
     mnTitlePaletteFadeBuildColors(
         PALETTE_TINT_NONE, buf->palette, buf->target, PALETTES_ALL);
-    sySetEvent(mnTitlePaletteFadeUpdate, EVENT_PASS_TICK);
+    slSetEvent(mnTitlePaletteFadeUpdate, EVENT_PASS_TICK);
 }
 
 // Unused: removes the palette fade's event and frees its buffers.
 UNUSED void mnTitlePaletteFadeRelease(void)
 {
-    syCloseEvent(&mnTitlePaletteFadeUpdate);
-    syHeapSlotRelease(HEAP_SLOT_PALETTE_FADE);
+    slCloseEvent(&mnTitlePaletteFadeUpdate);
+    slHeapSlotRelease(HEAP_SLOT_PALETTE_FADE);
 }
 
 // Sets the fade target by tinting the saved background and/or sprite palettes

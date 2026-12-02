@@ -473,7 +473,7 @@ extern SCENE_ENTRANCE SolSanctumStarRoomEntrances[];
 // and its map.
 typedef struct SCENE
 {
-    Sint16 resourceId; // The overlay syOverlayLoad loads into OverlayArea.
+    Sint16 resourceId; // The overlay slOverlayLoad loads into OverlayArea.
     Sint8  area;       // The area: entering a new one clears the
                        // FLAG_AREA_TEMP(n) flags and the step counters and
                        // moves Retreat's destination; FLAG_AREA_VISITED(area)

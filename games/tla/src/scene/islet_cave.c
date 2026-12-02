@@ -185,7 +185,7 @@ Sint32 scIsletCaveHopWingedStatue(ACTOR *actor)
         if (step == 0)
             actor->velocityY = toFIXED(1);
         sprite->rotation =
-            syCos(step * (TRIG_TURN / STATUE_ROCK_TICKS)) / STATUE_ROCK_SHRINK;
+            slCos(step * (TRIG_TURN / STATUE_ROCK_TICKS)) / STATUE_ROCK_SHRINK;
     }
     actor->sceneCount++;
     return -1;
@@ -244,11 +244,11 @@ void scIsletCaveFinishTeleport(void)
 
     scTeleportStartFastShimmer();
     fdTeleportPlayWhirl();
-    sySynch(40);
+    slSynch(40);
     scTeleportStopShimmer();
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 1);
     fdPaletteFadeStartInterpolation(16);
-    sySynch(16);
+    slSynch(16);
 
     MainRoutineStateWork.teleportState = TELEPORT_NONE;
     fdActorConfigureSpriteColor(MainRoutineStateWork.leaderActorId, 0);
@@ -357,7 +357,7 @@ void scIsletCaveOpenDoorAndEnter(void)
             actor->motionFlags = 0;
     }
     index = state->stepCue - 1;
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     index >>= 1;
     {
         Sint32 x = IsletCaveDoors[index].x;
@@ -369,7 +369,7 @@ void scIsletCaveOpenDoorAndEnter(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -4);
     fdScriptWait(6);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -407,17 +407,17 @@ Sint32        scInit(void)
         if (MainRoutineStateWork.entrance == ENTRANCE_AFTER_SENTINEL_BATTLE)
         {
             fdActorSetPos(ACTOR_SENTINEL, 0, 0);
-            syGameFlagSet(FLAG_SENTINEL_DEFEATED);
+            slGameFlagSet(FLAG_SENTINEL_DEFEATED);
         }
     }
     else if (MainRoutineStateWork.next == SCENE_ISLET_CAVE_CORRIDORS)
     {
-        if (syGameFlagGet(FLAG_DJINNI(DJINNI_SERAC))
-            || syGameFlagGet(FLAG_DJINNI_HIDING(DJINNI_SERAC)))
+        if (slGameFlagGet(FLAG_DJINNI(DJINNI_SERAC))
+            || slGameFlagGet(FLAG_DJINNI_HIDING(DJINNI_SERAC)))
         {
-            syGameFlagSet(FLAG_SERAC_REVEALED);
+            slGameFlagSet(FLAG_SERAC_REVEALED);
         }
-        else if (!syGameFlagGet(FLAG_SERAC_REVEALED))
+        else if (!slGameFlagGet(FLAG_SERAC_REVEALED))
         {
             fdActorSetPos(ACTOR_SERAC, 0, 0);
             fdActorSetMovementTypeById(ACTOR_WINGED_STATUE,
@@ -512,7 +512,7 @@ void scIsletCavePlaceWestEastLog(Sint32 actorId,
 
     if (actor != NULL)
     {
-        if (syGameFlagGet(flag))
+        if (slGameFlagGet(flag))
             fdActorSetPos(actorId, x, z);
         fdActorSetSpritePriority(actorId, 3);
         actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -540,7 +540,7 @@ void scIsletCavePlaceNorthSouthLog(Sint32 actorId,
     if (fdActorGetById(actorId) != 0)
     {
         fdActorSetSpritePriority(actorId, 3);
-        if (syGameFlagGet(flag))
+        if (slGameFlagGet(flag))
             fdActorSetPos(actorId, x, z);
         actor                 = fdActorGetById(actorId);
         actor->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
@@ -689,10 +689,10 @@ void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
         fdActorSelectAnimation(actor,
                                FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH);
     }
-    sySoundPlay(SE_LOG_PUSH);
+    slSoundPlay(SE_LOG_PUSH);
     fdActorWaitForMove(leader);
     fdActorSelectAnimation(actor, FLOATING_LOG_ANIMATION_SETTLE);
-    sySoundPlay(SE_STOP_EXIT_SE);
+    slSoundPlay(SE_STOP_EXIT_SE);
     fdScriptEnd();
 }
 
@@ -704,7 +704,7 @@ void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
         Sint32 fromX = fdActorGetById(logId)->x.fixed;                         \
         Sint32 fromZ = fdActorGetById(logId)->z.fixed;                         \
         scIsletCaveRideLog(logId, dx, 0);                                      \
-        sySynch(2);                                                            \
+        slSynch(2);                                                            \
         fdMapCopyMetatileAttributeRect(                                        \
             FIELD_METATILE(fromX),                                             \
             FIELD_METATILE(fromZ) - 1,                                         \
@@ -723,7 +723,7 @@ void scIsletCaveRideLog(Sint32 actorId, Sint32 dx, Sint32 dz)
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogEast,
                                   ACTOR_FIRST_LOG,
                                   32,
-                                  syGameFlagClear,
+                                  slGameFlagClear,
                                   FLAG_ISLET_CAVE_FIRST_LOG_MOVED)
 
 // Walking west from the Teleport circle's island onto the first log (metatiles
@@ -732,7 +732,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogEast,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFirstLogWest,
                                   ACTOR_FIRST_LOG,
                                   -32,
-                                  syGameFlagSet,
+                                  slGameFlagSet,
                                   FLAG_ISLET_CAVE_FIRST_LOG_MOVED)
 
 // Walking east from the little ledge of the Rusty Staff chest, at the west of
@@ -746,7 +746,7 @@ void scIsletCaveRideSecondLogEast(void)
 
     scIsletCaveRideLog(ACTOR_SECOND_LOG, 112, 0);
     scIsletCaveRideLog(ACTOR_SECOND_LOG, 96, 0);
-    sySynch(2);
+    slSynch(2);
     fdMapCopyMetatileAttributeRect(
         FIELD_METATILE(fromX),
         FIELD_METATILE(fromZ) - 1,
@@ -756,7 +756,7 @@ void scIsletCaveRideSecondLogEast(void)
         FIELD_METATILE(fromZ) - 1);
     fdMapCopyMetatileAttributeRect(
         0, 0, 1, 3, FIELD_METATILE(fromX), FIELD_METATILE(fromZ) - 1);
-    syGameFlagClear(FLAG_ISLET_CAVE_SECOND_LOG_MOVED);
+    slGameFlagClear(FLAG_ISLET_CAVE_SECOND_LOG_MOVED);
 }
 
 // Walking west from the ledge at the east of the west hall's lake, where the
@@ -771,7 +771,7 @@ void scIsletCaveRideSecondLogWest(void)
 
     scIsletCaveRideLog(ACTOR_SECOND_LOG, -112, 0);
     scIsletCaveRideLog(ACTOR_SECOND_LOG, -96, 0);
-    sySynch(2);
+    slSynch(2);
     fdMapCopyMetatileAttributeRect(
         FIELD_METATILE(fromX),
         FIELD_METATILE(fromZ) - 1,
@@ -781,7 +781,7 @@ void scIsletCaveRideSecondLogWest(void)
         FIELD_METATILE(fromZ) - 1);
     fdMapCopyMetatileAttributeRect(
         0, 0, 1, 3, FIELD_METATILE(fromX), FIELD_METATILE(fromZ) - 1);
-    syGameFlagSet(FLAG_ISLET_CAVE_SECOND_LOG_MOVED);
+    slGameFlagSet(FLAG_ISLET_CAVE_SECOND_LOG_MOVED);
 }
 
 // Walking east from the ledge at the north-west of the east hall onto the third
@@ -792,7 +792,7 @@ void scIsletCaveRideSecondLogWest(void)
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogEast,
                                   ACTOR_THIRD_LOG,
                                   80,
-                                  syGameFlagSet,
+                                  slGameFlagSet,
                                   FLAG_ISLET_CAVE_THIRD_LOG_MOVED)
 
 // Walking west from the east hall's narrow east bank onto the third log
@@ -801,7 +801,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogEast,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogWest,
                                   ACTOR_THIRD_LOG,
                                   -80,
-                                  syGameFlagClear,
+                                  slGameFlagClear,
                                   FLAG_ISLET_CAVE_THIRD_LOG_MOVED)
 
 // Walking east from the ledge at the north-west of the east hall onto the
@@ -810,7 +810,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideThirdLogWest,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFourthLogEast,
                                   ACTOR_FOURTH_LOG,
                                   80,
-                                  syGameFlagClear,
+                                  slGameFlagClear,
                                   FLAG_ISLET_CAVE_FOURTH_LOG_MOVED)
 
 // Walking west from the east hall's narrow east bank onto the fourth log
@@ -820,7 +820,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFourthLogEast,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFourthLogWest,
                                   ACTOR_FOURTH_LOG,
                                   -80,
-                                  syGameFlagClear,
+                                  slGameFlagClear,
                                   FLAG_ISLET_CAVE_FOURTH_LOG_MOVED)
 
 // Walking east from the east hall's south-west shore, where the passage from
@@ -830,7 +830,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFourthLogWest,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFifthLogEast,
                                   ACTOR_FIFTH_LOG,
                                   80,
-                                  syGameFlagSet,
+                                  slGameFlagSet,
                                   FLAG_ISLET_CAVE_FIFTH_LOG_MOVED)
 
 // Walking west from the east hall's east bank onto the fifth log (metatiles
@@ -839,7 +839,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFifthLogEast,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFifthLogWest,
                                   ACTOR_FIFTH_LOG,
                                   -80,
-                                  syGameFlagClear,
+                                  slGameFlagClear,
                                   FLAG_ISLET_CAVE_FIFTH_LOG_MOVED)
 
 // Walking east from the east hall's south-west shore onto the sixth log
@@ -848,7 +848,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideFifthLogWest,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideSixthLogEast,
                                   ACTOR_SIXTH_LOG,
                                   80,
-                                  syGameFlagClear,
+                                  slGameFlagClear,
                                   FLAG_ISLET_CAVE_SIXTH_LOG_MOVED)
 
 // Walking west from the east hall's east bank onto the sixth log (metatiles
@@ -857,7 +857,7 @@ DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideSixthLogEast,
 DEFINE_ISLET_CAVE_RIDE_LOG_ACROSS(scIsletCaveRideSixthLogWest,
                                   ACTOR_SIXTH_LOG,
                                   -80,
-                                  syGameFlagSet,
+                                  slGameFlagSet,
                                   FLAG_ISLET_CAVE_SIXTH_LOG_MOVED)
 
 // Walking north from the ledge at the south end of the east hall onto the
@@ -876,7 +876,7 @@ void scIsletCaveRideSeventhLogNorth(void)
     scIsletCaveRideLog(ACTOR_SEVENTH_LOG, 0, dz);
     scIsletCaveRideLog(ACTOR_SEVENTH_LOG, 0, dz);
     scIsletCaveRideLog(ACTOR_SEVENTH_LOG, 0, -128);
-    sySynch(2);
+    slSynch(2);
     column = FIELD_METATILE(column) - 1;
     fdMapGridCopyMetatileAttributes(
         column,
@@ -886,7 +886,7 @@ void scIsletCaveRideSeventhLogNorth(void)
         column,
         FIELD_METATILE(fdActorGetById(ACTOR_SEVENTH_LOG)->z.fixed));
     fdMapCopyMetatileAttributeRect(0, 0, 3, 1, column, fromRow);
-    syGameFlagSet(FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED);
+    slGameFlagSet(FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED);
 }
 
 // Walking south from Meld's ledge at the north end of the east hall onto the
@@ -903,7 +903,7 @@ void scIsletCaveRideSeventhLogSouth(void)
     scIsletCaveRideLog(ACTOR_SEVENTH_LOG, 0, 112);
     scIsletCaveRideLog(ACTOR_SEVENTH_LOG, 0, 112);
     scIsletCaveRideLog(ACTOR_SEVENTH_LOG, 0, 128);
-    sySynch(2);
+    slSynch(2);
     column  = FIELD_METATILE(column) - 1;
     fromRow = FIELD_METATILE(fromRow);
     fdMapGridCopyMetatileAttributes(
@@ -914,7 +914,7 @@ void scIsletCaveRideSeventhLogSouth(void)
         column,
         FIELD_METATILE(fdActorGetById(ACTOR_SEVENTH_LOG)->z.fixed));
     fdMapCopyMetatileAttributeRect(0, 0, 3, 1, column, fromRow);
-    syGameFlagClear(FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED);
+    slGameFlagClear(FLAG_ISLET_CAVE_SEVENTH_LOG_MOVED);
 }
 
 // Walking up the Sentinel's room to the great armoured warrior at its north end

@@ -46,7 +46,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 static __inline__ void dbTestGiveDjinni(Sint32 actorId, Sint32 element)
 {
     fdDjinnJoinParty(actorId, element, 0);
-    syGameFlagClear(FLAG_DJINN_FIRST + element * DJINN_PER_ELEMENT);
+    slGameFlagClear(FLAG_DJINN_FIRST + element * DJINN_PER_ELEMENT);
 }
 
 void dbTestReceiveFlint(void)

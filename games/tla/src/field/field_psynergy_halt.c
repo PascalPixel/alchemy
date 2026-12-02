@@ -17,9 +17,9 @@ top:
     {
         pos.x = effect->originX;
         pos.z = effect->originZ;
-        angle = syRandom();
-        syVectorAddPolarOffset(
-            syRandom() * 30 + toFIXED(40), (Uint16)angle, &pos);
+        angle = slRandom();
+        slVectorAddPolarOffset(
+            slRandom() * 30 + toFIXED(40), (Uint16)angle, &pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->acceleration    = toFIXED(4);
@@ -41,7 +41,7 @@ top:
         pos.y = effectState->y + toFIXED(8);
         pos.z = effectState->z;
         fdCameraWorldToScreen(&pos);
-        syVectorAddPolarOffset(toFIXED(4), syRandom(), &pos);
+        slVectorAddPolarOffset(toFIXED(4), slRandom(), &pos);
         effect->targetX         = pos.x;
         effect->targetZ         = pos.z;
         effect->turnStepMax     = TRIG_TURN / 16;
@@ -112,7 +112,7 @@ void fdPsynergyHalt(void)
         scale       = fdEffectInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         orb->scaleX = scale;
         orb->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         step++;
         if (step >= steps)
             break;
@@ -120,15 +120,15 @@ void fdPsynergyHalt(void)
 
     // Three low tones and a high one, 10 ticks apart, as the orb changes to its
     // second animation.
-    sySynch(5);
+    slSynch(5);
     fdActorSelectAnimationStub(orb, 1);
-    sySoundPlayStub(SE_TRIPLE_TONE_LOW);
-    sySynch(10);
-    sySoundPlayStub(SE_TRIPLE_TONE_LOW);
-    sySynch(10);
-    sySoundPlayStub(SE_TRIPLE_TONE_LOW);
-    sySynch(10);
-    sySoundPlayStub(SE_TRIPLE_TONE_HIGH);
+    slSoundPlayStub(SE_TRIPLE_TONE_LOW);
+    slSynch(10);
+    slSoundPlayStub(SE_TRIPLE_TONE_LOW);
+    slSynch(10);
+    slSoundPlayStub(SE_TRIPLE_TONE_LOW);
+    slSynch(10);
+    slSoundPlayStub(SE_TRIPLE_TONE_HIGH);
 
     // Particles 4 pixels round it fly out, then come back to the Psynergy's
     // position.
@@ -139,7 +139,7 @@ void fdPsynergyHalt(void)
         pos.y = orb->y.fixed + toFIXED(8);
         pos.z = orb->z.fixed;
         fdCameraWorldToScreen((VECTOR3 *)&pos.x);
-        syVectorAddPolarOffset(toFIXED(4), syRandom(), &pos.x);
+        slVectorAddPolarOffset(toFIXED(4), slRandom(), &pos.x);
         fdParticleInit(effect, SPRITE_SPARKLE, pos.x, pos.z);
         fdParticleSetCallback(effect, fdEffectUpdateHaltParticle);
         fdSpriteSetAnimationColorModesStub(effect->sprite, SPRITE_COLOR_WHITE);
@@ -149,10 +149,10 @@ void fdPsynergyHalt(void)
     pos.x = orb->x.fixed;
     pos.y = orb->y.fixed + toFIXED(8);
     pos.z = orb->z.fixed;
-    sySynch(8);
+    slSynch(8);
     fdActorReleaseStub(orb);
-    sySynch(4);
-    sySynch(30);
+    slSynch(4);
+    slSynch(30);
     fdPsynergyFadeFromCastColor();
 }
 
@@ -161,7 +161,7 @@ void fdPsynergyHalt(void)
 void fdPsynergyUpdateHaltedActor(ACTOR *actor)
 {
     const Sint8 *table  = HaltFlickerColorModes;
-    Sint32       random = syRandom();
+    Sint32       random = slRandom();
     fdActorSetSpriteColorModeStub(actor, table[(Uint32)(random * 8) >> 16]);
 }
 

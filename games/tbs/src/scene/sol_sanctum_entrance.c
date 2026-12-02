@@ -322,13 +322,13 @@ const CUE *scGetCues(void)
 static void scSolSanctumEntranceOpenDoorAndEnter(void)
 {
     fdScriptStart();
-    sySoundPlay(SE_BOOM);
+    slSoundPlay(SE_BOOM);
     fdMapGridCopyMetatilesTo(16, 28, 21, 3, 3, 2);
-    sySynch(10);
+    slSynch(10);
     fdMapGridCopyMetatilesTo(16, 30, 21, 3, 3, 2);
-    sySynch(10);
+    slSynch(10);
     fdMapGridCopyMetatilesTo(16, 32, 21, 3, 3, 2);
-    sySynch(10);
+    slSynch(10);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 2);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.6);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 120, 98);
@@ -337,7 +337,7 @@ static void scSolSanctumEntranceOpenDoorAndEnter(void)
     fdScriptWait(10);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(SOL_ENTRANCE_SOL_SANCTUM_RELIEFS);
+    slImportScriptSetExitRequest(SOL_ENTRANCE_SOL_SANCTUM_RELIEFS);
     fdScriptEnd();
 }
 
@@ -408,7 +408,7 @@ static void scSolSanctumEntranceSetFirstSmallJewel(void)
             fdScriptStart();
             fdEndBusyAndReveal();
             // The jewel sparkles in the empty eye, drawn on the middle layer.
-            sySoundPlay(SE_GEM_SET);
+            slSoundPlay(SE_GEM_SET);
             fdMapGridCopyMetatilesTo(0, 70, 30, MIDDLE_LAYER_ROW + 2, 1, 1);
             fdMapGridCenterOnFollowedPoint();
             fdScriptWait(40);
@@ -418,7 +418,7 @@ static void scSolSanctumEntranceSetFirstSmallJewel(void)
             fdScriptWait(20);
             // The doorway opens, with the top of its arch on the overhead
             // layer.
-            sySoundPlay(SE_STONE_RUMBLE);
+            slSoundPlay(SE_STONE_RUMBLE);
             fdMapGridCopyMetatilesTo(0, 29, 3, 1, 3, 2);
             fdMapGridCopyMetatileAttributes(0, 29, 3, 2, 3, 1);
             fdMapGridCopyMetatilesTo(1, 109, 4, OVERHEAD_LAYER_ROW + 1, 1, 1);
@@ -481,7 +481,7 @@ static void scSolSanctumEntranceSetSecondSmallJewel(void)
         fdEndBusyAndReveal();
         // The jewel sparkles in the empty eye, drawn on the middle layer, then
         // the doorway opens.
-        sySoundPlay(SE_GEM_SET);
+        slSoundPlay(SE_GEM_SET);
         fdMapGridCopyMetatilesTo(0, 71, 100, MIDDLE_LAYER_ROW + 31, 1, 1);
         fdMapGridCenterOnFollowedPoint();
         fdScriptWait(40);
@@ -489,7 +489,7 @@ static void scSolSanctumEntranceSetSecondSmallJewel(void)
         // "Isaac set the small gem into the empty socket."
         mnFieldMessageShow(msg, 1);
         fdScriptWait(20);
-        sySoundPlay(SE_STONE_RUMBLE);
+        slSoundPlay(SE_STONE_RUMBLE);
         fdMapGridCopyMetatilesTo(122, 20, 120, 30, 1, 2);
         fdMapGridCopyMetatileAttributes(122, 20, 1, 2, 120, 30);
         fdMapGridCenterOnFollowedPoint();
@@ -722,8 +722,8 @@ static void scSolSanctumEntrancePushStatue(void)
         if (scFieldActorCheckMovementCollision(statue, &target) <= 0)
         {
             fdActorSelectAnimation(leader, ANIM_PUSH);
-            sySynch(15);
-            sySoundPlay(SE_PUSH);
+            slSynch(15);
+            slSoundPlay(SE_PUSH);
             statue->speedLimit   = toFIXED(1) / 5;
             statue->acceleration = toFIXED(1) / 5;
             scFieldActorSetMoveTargetFX(statue, target.x, target.y, target.z);
@@ -784,7 +784,7 @@ static void scSolSanctumEntranceApplyEntryState(void)
     if (gmFlagGet(FLAG_SOL_SANCTUM_ERUPTED) != 0)
     {
         SolSanctumEntranceRumbleTimer = 0;
-        sySetTickEvent(scSolSanctumEntranceUpdateEruptionRumbles,
+        slSetTickEvent(scSolSanctumEntranceUpdateEruptionRumbles,
                        EVENT_PASS_TICK);
     }
     // Once Isaac and Garet are back from the mountain the door is locked: the
@@ -1405,9 +1405,9 @@ static void scSolSanctumEntranceUpdateEruptionRumbles(void)
     }
     else
     {
-        if (syRandomBelow(120) == 0)
+        if (slRandomBelow(120) == 0)
         {
-            sySoundPlay(SE_ITEM_BREAK);
+            slSoundPlay(SE_ITEM_BREAK);
             fdMapGridSetShake(1, 2, 1);
             SolSanctumEntranceRumbleTimer = 80;
         }

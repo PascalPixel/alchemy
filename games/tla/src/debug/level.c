@@ -208,22 +208,22 @@ void dbIncreaseItemAndLevelRunLevelEditor(void)
         if ((PerWork.push & KEY_START) != 0 || (PerWork.push & KEY_SELECT) != 0)
         {
             dbIncreaseItemAndLevelRaisePartyLevels(5);
-            sySoundPlay(MUS_SUPER_LUCKY);
+            slSoundPlay(MUS_SUPER_LUCKY);
             redraw = 1;
         }
 
         if ((PerWork.push & KEY_A) != 0)
         {
             dbIncreaseItemAndLevelRaisePartyLevels(1);
-            sySoundPlay(MUS_LUCKY);
+            slSoundPlay(MUS_LUCKY);
             redraw = 1;
         }
 
         if ((PerWork.push & KEY_B) != 0)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             mnWindowSpriteRedrawSavedRect(window);
-            sySynch(1);
+            slSynch(1);
             mnWindowClose(window, 1);
 
             gmUnitCalculate(ISAAC);
@@ -233,7 +233,7 @@ void dbIncreaseItemAndLevelRunLevelEditor(void)
             return;
         }
 
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -257,7 +257,7 @@ void dbIncreaseItemAndLevelSelectItem(void)
 
     entryCount    = ITEM_BROWSER_ITEM_COUNT;
     seekDirection = 0;
-    sySoundPlay(SE_MENU_CONFIRM);
+    slSoundPlay(SE_MENU_CONFIRM);
     selectedItemId = 1;
     redraw         = 1;
     window         = mnWindowCreate(0, 0, 30, 7, WINDOW_FLAG_INSTANT);
@@ -268,16 +268,16 @@ void dbIncreaseItemAndLevelSelectItem(void)
 #endif
     // Lend the highlight palette to the item icons: sprite palette 0 into it,
     // then the window background colour over its text background.
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
         REG_DMA3);
-    sySynch(1);
+    slSynch(1);
     while (1)
     {
         if (redraw)
@@ -314,14 +314,14 @@ void dbIncreaseItemAndLevelSelectItem(void)
         {
             if (gmPartyInventoryAdd(selectedItemId) == -1)
             {
-                sySoundPlay(SE_MENU_CANCEL);
+                slSoundPlay(SE_MENU_CANCEL);
                 break;
             }
-            sySoundPlay(SE_NOTE_HIGH);
+            slSoundPlay(SE_NOTE_HIGH);
         }
         if (PerWork.push & KEY_B)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             break;
         }
         if (PerWork.repeat & KEY_UP)
@@ -329,42 +329,42 @@ void dbIncreaseItemAndLevelSelectItem(void)
             seekDirection = -1;
             selectedItemId--;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_DOWN)
         {
             seekDirection = 1;
             selectedItemId++;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_RIGHT)
         {
             seekDirection   = 1;
             selectedItemId += DEBUG_BROWSER_ROW_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_LEFT)
         {
             seekDirection   = -1;
             selectedItemId -= DEBUG_BROWSER_ROW_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_R)
         {
             seekDirection   = 1;
             selectedItemId += DEBUG_BROWSER_PAGE_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_L)
         {
             seekDirection   = -1;
             selectedItemId -= DEBUG_BROWSER_PAGE_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         // Skip items with no icon in the chosen direction.
         if (seekDirection == -1)
@@ -388,10 +388,10 @@ void dbIncreaseItemAndLevelSelectItem(void)
                     (selectedItemId + ITEM_BROWSER_ITEM_COUNT + 1) % entryCount;
         }
         seekDirection = 0;
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowSpriteRedrawSavedRect(window);
-    sySynch(1);
+    slSynch(1);
     mnWindowClose(window, 1);
     mnWindowClose(details, 1);
 }
@@ -1144,7 +1144,7 @@ void dbIncreaseItemAndLevelRequestExit(Sint32 countdown)
 
     event->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
     event->transitionFrame = 24;
-    syImportScriptSetExitRequest(countdown);
+    slImportScriptSetExitRequest(countdown);
 }
 
 // Opens the room through the window transition, and in the debug room draws the

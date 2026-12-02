@@ -338,7 +338,7 @@ typedef enum ANKOHL_RUINS_FIFTH_FLOOR_ACTOR_ID
 
 static inline Sint32 scAnkohlRuinsFlagCheck(Sint32 flag)
 {
-    return syGameFlagGet(flag);
+    return slGameFlagGet(flag);
 }
 
 #include "shared/scene_create_imported_actor.c"
@@ -426,7 +426,7 @@ void scAnkohlRuinsLandFromFall(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -445,12 +445,12 @@ void scAnkohlRuinsLandFromFall(void)
     do
     {
         angle        = i * (TRIG_TURN / DUST_RING_PUFFS);
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += syRandomBelow(toFIXED(3) / 4) - (toFIXED(3) / 8);
-        velocity[2] += syRandomBelow(toFIXED(3) / 8) - (toFIXED(3) / 16);
+        velocity[0] += slRandomBelow(toFIXED(3) / 4) - (toFIXED(3) / 8);
+        velocity[2] += slRandomBelow(toFIXED(3) / 8) - (toFIXED(3) / 16);
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,
@@ -680,7 +680,7 @@ void scAnkohlRuinsPushStoneFaceOffLedge(Sint32 unused, Sint32 face)
         fdScriptPlaySound(SE_DUST_PUFF);
         while (ticks != 0)
         {
-            sySynch(1);
+            slSynch(1);
             if (actor->velocityY == 0)
                 break;
             ticks--;
@@ -729,11 +729,11 @@ void scAnkohlRuinsPourSand(
             for (grain = 0; grain < count; grain++)
             {
                 {
-                    Sint32 r  = syRandom();
+                    Sint32 r  = slRandom();
                     dx        = 15;
                     dx       &= r;
                 }
-                dy = syRandom() & 31;
+                dy = slRandom() & 31;
                 scFieldEffectSpawn(toFIXED(x + grain * MAPGRID_METATILE_PIXELS)
                                        + INTtoFIXED(dx - 8),
                                    toFIXED(y + dy),
@@ -780,8 +780,8 @@ void scAnkohlRuinsPlaceFaceHalves(Sint32 unused, Sint32 id)
         fdScriptSetFlag(FLAG_RIGHT_FACE_HALF_PLACED);
         scActorWaitToLandWithSound(ACTOR_RIGHT_FACE_HALF, SE_BOOM);
     }
-    if (!syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED)
-        || !syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
+    if (!slGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED)
+        || !slGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
         return;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -1069,7 +1069,7 @@ void scAnkohlRuinsDrawSand(void)
                 sprite->oam[1]  = screenY | OBJ_X(screenX) | OBJ_SIZE_16X16
                                | OBJ_MODE(OBJ_MODE_WINDOW);
                 sprite->oam[2] = tile | OBJ_PRIORITY(1);
-                syOAMAddSpriteAtDepthClamped(sprite->oam, OAM_DEPTH_FRONT);
+                slOAMAddSpriteAtDepthClamped(sprite->oam, OAM_DEPTH_FRONT);
             }
             sprite++;
         }
@@ -1087,7 +1087,7 @@ void scAnkohlRuinsDrawSand(void)
 void scAnkohlRuinsInitSand(Sint32 unused)
 {
     ANKOHL_RUINS_SPR_STATE *state = &AnkohlRuinsSand;
-    Uint32                 *tiles = syHeapAllocate(SAND_MASK_BYTES);
+    Uint32                 *tiles = slHeapAllocate(SAND_MASK_BYTES);
     Uint32                 *pixel = tiles;
     MAP_LAYER              *layer =
         &((MAP_STATE *)RamHeapSlots->mapGrid)->layers[MAPGRID_LAYER_MIDDLE];
@@ -1095,14 +1095,14 @@ void scAnkohlRuinsInitSand(Sint32 unused)
     Sint32            i;
 
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
-        syWordsClearEntry(state, sizeof(*state));
+        slWordsClearEntry(state, sizeof(*state));
     for (i = 0; i < SAND_MASK_BYTES / 4; i++)
     {
         *pixel++ = PIXELS_4BPP(1);
     }
-    *(Sint16 *)&state->tile = syVRAMCacheFindFreeEntry();
+    *(Sint16 *)&state->tile = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(state->tile, SAND_MASK_BYTES, tiles);
-    syHeapRelease(tiles);
+    slHeapRelease(tiles);
     state->baseOffsetX = layer->offsetX;
     state->baseOffsetY = layer->offsetY;
     IO_WRITE16(WINOUT_WIN01_BG0 | WINOUT_WIN01_BG1 | WINOUT_WIN01_BG2
@@ -1110,7 +1110,7 @@ void scAnkohlRuinsInitSand(Sint32 unused)
                    | WINOUT_WINOBJ_BG1 | WINOUT_WINOBJ_BG3 | WINOUT_WINOBJ_OBJ,
                &REG_WINOUT);
     REG_DISPCNT |= DISPCNT_OBJWIN_ON;
-    sySetTickEvent(scAnkohlRuinsDrawSand, EVENT_PASS_TICK);
+    slSetTickEvent(scAnkohlRuinsDrawSand, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance
             == ANKOHL_RUINS_SAND_ROOMS_ANKOHL_RUINS_THIRD_FLOOR
         || MainRoutineStateWork.entrance
@@ -1252,7 +1252,7 @@ void                         scAnkohlRuinsRaiseFirstSand(void)
     if (state->level < toFIXED(32))
     {
         AnkohlRuinsSandTimer = 0;
-        sySetTickEvent(scAnkohlRuinsCountSandTime, EVENT_PASS_TICK);
+        slSetTickEvent(scAnkohlRuinsCountSandTime, EVENT_PASS_TICK);
     }
     else
     {
@@ -1356,7 +1356,7 @@ void                         scAnkohlRuinsRaiseSecondSand(void)
     if (state->level < toFIXED(32))
     {
         AnkohlRuinsSandTimer = 0;
-        sySetTickEvent(scAnkohlRuinsCountSandTime, EVENT_PASS_TICK);
+        slSetTickEvent(scAnkohlRuinsCountSandTime, EVENT_PASS_TICK);
     }
     else
     {
@@ -1524,7 +1524,7 @@ void scAnkohlRuinsSlideGreatFace(void)
     Sint32       column;
     Sint32       row;
 
-    if (syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS)
+    if (slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS)
         && state->stepCue != METATILE_BEHAVIOR_GREAT_FACE_CORRIDOR_FOOT)
         return;
     face->z.fixed += toFIXED(4) / 5;
@@ -1580,7 +1580,7 @@ void scAnkohlRuinsStartGreatFaceSliding(void)
 
     if (fdScriptGetFlag(FLAG_GREAT_FACE_HALF_PLACED) != 0 && z == 24)
     {
-        Sint32 found = syFindEvent(scAnkohlRuinsSlideGreatFace);
+        Sint32 found = slFindEvent(scAnkohlRuinsSlideGreatFace);
 
         if (found == -1)
         {
@@ -1591,7 +1591,7 @@ void scAnkohlRuinsStartGreatFaceSliding(void)
             scFieldScriptWait(10);
             fdCameraMoveTo(232, CAMERA_KEEP, 392, 1);
             fdCameraWaitForArrival();
-            sySetTickEvent(scAnkohlRuinsSlideGreatFace, EVENT_PASS_TICK);
+            slSetTickEvent(scAnkohlRuinsSlideGreatFace, EVENT_PASS_TICK);
             scFieldScriptWait(40);
             scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
             fdCameraWaitForArrival();
@@ -1615,10 +1615,10 @@ void scAnkohlRuinsStartGreatFaceSlidingUpClose(void)
     {
         void (*callback)(void) = scAnkohlRuinsSlideGreatFace;
 
-        if (syFindEvent(callback) == -1)
+        if (slFindEvent(callback) == -1)
         {
             fdMapGridSetShake(2, 2, 1);
-            sySetTickEvent(callback, EVENT_PASS_TICK);
+            slSetTickEvent(callback, EVENT_PASS_TICK);
             fdMapGridCopyMetatileAttributes(13, 30, 3, 2, 13, z);
             fdMapGridCopyMetatileAttributes(14, 87, 1, 1, 14, 88);
             fdScriptSetFlag(FLAG_NO_PLACE_TO_SAVE);
@@ -1688,13 +1688,13 @@ void scAnkohlRuinsHideGap(void)
 // rooms; the game stops trimming the sand's edge while Reveal is up.
 void scAnkohlRuinsStartReveal(void)
 {
-    syGameFlagSet(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
+    slGameFlagSet(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
 }
 
 // As Reveal fades in the sand rooms the sand's edge is trimmed again.
 void scAnkohlRuinsEndReveal(void)
 {
-    syGameFlagClear(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
+    slGameFlagClear(FLAG_ANKOHL_RUINS_REVEAL_SHOWN);
 }
 
 const CUE *scGetCues(void)
@@ -1731,63 +1731,63 @@ Sint32 scInit(Sint32 unused)
     if (scene == SCENE_ANKOHL_RUINS_FIRST_FLOOR)
     {
         fdEffectStartBlankOverlay(0);
-        if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_A)))
+        if (slGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_A)))
             fdActorSetPos(ACTOR_STONE_FACE_A, 0, 0);
-        if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_B)))
+        if (slGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_B)))
             fdActorSetPos(ACTOR_STONE_FACE_B, 0, 0);
-        if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_C)))
+        if (slGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_C)))
             fdActorSetPos(ACTOR_STONE_FACE_C, 0, 0);
-        if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_D)))
+        if (slGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_D)))
             fdActorSetPos(ACTOR_STONE_FACE_D, 0, 0);
-        if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_E)))
+        if (slGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_E)))
             fdActorSetPos(ACTOR_STONE_FACE_E, 0, 0);
-        if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_F)))
+        if (slGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_F)))
             fdActorSetPos(ACTOR_STONE_FACE_F, 0, 0);
-        if (syGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_G)))
+        if (slGameFlagGet(FLAG_STONE_FACE_MOVED(ACTOR_STONE_FACE_G)))
             fdActorSetPos(ACTOR_STONE_FACE_G, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_A)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_A, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_B)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_B, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_C)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_C, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_D)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_D, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_E)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_E, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_F)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_F, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_G)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_G, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_H)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_H, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_I)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_I, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_J)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_J, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_K)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_K, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_L)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_L, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_M)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_M, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FIRST_FLOOR_WEEDS_SCATTERED(ACTOR_FIRST_FLOOR_WEEDS_N)))
             fdActorSetPos(ACTOR_FIRST_FLOOR_WEEDS_N, 0, 0);
-        if (syGameFlagGet(FLAG_NUT_CHEST_PILLAR_MOVED))
+        if (slGameFlagGet(FLAG_NUT_CHEST_PILLAR_MOVED))
         {
             fdActorSetPos(ACTOR_NUT_CHEST_PILLAR, 72, 88);
             fdMapGridCopyMetatileAttributes(4, 68, 1, 1, 2, 69);
@@ -1795,16 +1795,16 @@ Sint32 scInit(Sint32 unused)
     }
     else if (scene == SCENE_ANKOHL_RUINS_SECOND_FLOOR)
     {
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_A)))
             fdActorSetPos(ACTOR_SECOND_FLOOR_WEEDS_A, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_B)))
             fdActorSetPos(ACTOR_SECOND_FLOOR_WEEDS_B, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_SECOND_FLOOR_WEEDS_SCATTERED(ACTOR_SECOND_FLOOR_WEEDS_C)))
             fdActorSetPos(ACTOR_SECOND_FLOOR_WEEDS_C, 0, 0);
-        if (syGameFlagGet(FLAG_SECOND_FLOOR_FACE_HALF_PLACED))
+        if (slGameFlagGet(FLAG_SECOND_FLOOR_FACE_HALF_PLACED))
         {
             Sint32 column;
 
@@ -1825,17 +1825,17 @@ Sint32 scInit(Sint32 unused)
     }
     else if (scene == SCENE_ANKOHL_RUINS_THIRD_FLOOR)
     {
-        if (syGameFlagGet(FLAG_THIRD_FLOOR_PILLAR_MOVED))
+        if (slGameFlagGet(FLAG_THIRD_FLOOR_PILLAR_MOVED))
         {
             fdActorSetPos(ACTOR_THIRD_FLOOR_PILLAR, 520, 104);
             fdMapGridCopyMetatileAttributes(32, 69, 1, 1, 33, 69);
         }
-        if (syGameFlagGet(FLAG_GREAT_FACE_HALF_PLACED))
+        if (slGameFlagGet(FLAG_GREAT_FACE_HALF_PLACED))
         {
             fdActorSetPos(ACTOR_GREAT_FACE_HALF, 0, 0);
             fdActorSetAnimation(ACTOR_GREAT_FACE, 4);
         }
-        if (syGameFlagGet(FLAG_GREAT_FACE_AT_REST))
+        if (slGameFlagGet(FLAG_GREAT_FACE_AT_REST))
         {
             Sint32 column = 13;
 
@@ -1846,55 +1846,55 @@ Sint32 scInit(Sint32 unused)
     }
     else if (scene == SCENE_ANKOHL_RUINS_FOURTH_FLOOR)
     {
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_A)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_A, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_B)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_B, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_C)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_C, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_D)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_D, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_E)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_E, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_F)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_F, 0, 0);
-        if (syGameFlagGet(
+        if (slGameFlagGet(
                 FLAG_FOURTH_FLOOR_WEEDS_SCATTERED(ACTOR_FOURTH_FLOOR_WEEDS_G)))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_WEEDS_G, 0, 0);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_PILLAR_MOVED))
+        if (slGameFlagGet(FLAG_FOURTH_FLOOR_PILLAR_MOVED))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_PILLAR, 40, 776);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_SECOND_PILLAR_MOVED))
+        if (slGameFlagGet(FLAG_FOURTH_FLOOR_SECOND_PILLAR_MOVED))
             fdActorSetPos(ACTOR_FOURTH_FLOOR_SECOND_PILLAR, 632, 456);
-        if (syGameFlagGet(FLAG_FOURTH_FLOOR_THIRD_PILLAR_MOVED))
+        if (slGameFlagGet(FLAG_FOURTH_FLOOR_THIRD_PILLAR_MOVED))
         {
             fdActorSetPos(ACTOR_FOURTH_FLOOR_THIRD_PILLAR, 616, 136);
             fdMapGridCopyMetatiles(37, 70, 1, 1, 37, 71);
         }
-        if (syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
+        if (slGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
         {
             actor              = fdActorGetById(ACTOR_LEFT_FACE_HALF);
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             fdActorSetPos(ACTOR_LEFT_FACE_HALF, 200, 728);
         }
-        if (syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED))
+        if (slGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED))
         {
             actor = fdActorGetById(ACTOR_RIGHT_FACE_HALF);
             fdActorSetPos(ACTOR_RIGHT_FACE_HALF, 232, 728);
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         }
-        else if (syGameFlagGet(FLAG_FACE_HALF_PUSHED_INTO_GAP)
-                 && !syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        else if (slGameFlagGet(FLAG_FACE_HALF_PUSHED_INTO_GAP)
+                 && !slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             fdActorSetPos(ACTOR_RIGHT_FACE_HALF, 328, 760);
         }
-        if (syGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED)
-            && syGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
+        if (slGameFlagGet(FLAG_RIGHT_FACE_HALF_PLACED)
+            && slGameFlagGet(FLAG_LEFT_FACE_HALF_PLACED))
         {
             Sint32 column;
 
@@ -1908,7 +1908,7 @@ Sint32 scInit(Sint32 unused)
             fdMapGridCopyMetatiles(16, 91, 3, 13, column, 111);
         }
 #if PIT_FALL_DUST_LANDING
-        if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
+        if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance
                    == ANKOHL_RUINS_FOURTH_FLOOR_FROM_ANKOHL_RUINS_FIFTH_FLOOR_SOUTHWEST)
         {
@@ -1940,7 +1940,7 @@ Sint32 scInit(Sint32 unused)
                 actor->motionFlags  = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
                 for (; ticks != 0; ticks--)
                 {
-                    sySynch(1);
+                    slSynch(1);
                     if (actor->velocityY > -1)
                         break;
                 }
@@ -1954,13 +1954,13 @@ Sint32 scInit(Sint32 unused)
         if (MainRoutineStateWork.entrance >= FOURTH_FLOOR_HALL_FIRST_ENTRANCE
             && MainRoutineStateWork.entrance
                    <= ANKOHL_RUINS_FOURTH_FLOOR_ANKOHL_RUINS_FIFTH_FLOOR_SOUTH_B)
-            sySetTickEvent(scAnkohlRuinsFlowWithSand, EVENT_PASS_TICK);
+            slSetTickEvent(scAnkohlRuinsFlowWithSand, EVENT_PASS_TICK);
     }
     else if (scene == SCENE_ANKOHL_RUINS_FIFTH_FLOOR)
     {
-        if (syGameFlagGet(FLAG_FACE_HALF_PUSHED_INTO_GAP))
+        if (slGameFlagGet(FLAG_FACE_HALF_PUSHED_INTO_GAP))
             fdActorSetPos(ACTOR_FACE_HALF_FOR_THE_GAP, 0, 0);
-        if (syGameFlagGet(FLAG_FIFTH_FLOOR_PILLAR_MOVED))
+        if (slGameFlagGet(FLAG_FIFTH_FLOOR_PILLAR_MOVED))
         {
             fdActorSetPos(ACTOR_FIFTH_FLOOR_PILLAR, 280, 312);
             fdMapGridCopyMetatileAttributes(16, 84, 1, 1, 18, 84);
@@ -1972,7 +1972,7 @@ Sint32 scInit(Sint32 unused)
                    == ANKOHL_RUINS_FIFTH_FLOOR_ANKOHL_RUINS_LEFT_PRONG)
         {
             fdScriptPlaySound(SE_ANKOHL_RUINS_PIECE);
-            sySetTickEvent(scAnkohlRuinsFlowWithSand, EVENT_PASS_TICK);
+            slSetTickEvent(scAnkohlRuinsFlowWithSand, EVENT_PASS_TICK);
         }
     }
     else if (scene == SCENE_ANKOHL_RUINS_SAND_ROOMS)
@@ -1981,22 +1981,22 @@ Sint32 scInit(Sint32 unused)
         if (state->entrance
             <= ANKOHL_RUINS_SAND_ROOMS_ANKOHL_RUINS_FOURTH_FLOOR_NORTH)
             scAnkohlRuinsInitSand(unused);
-        if (syGameFlagGet(FLAG_FIRST_SAND_DOOR_OPENED))
+        if (slGameFlagGet(FLAG_FIRST_SAND_DOOR_OPENED))
         {
             Sint32 x = 14;
 
             fdMapGridCopyMetatiles(26, 67, 1, 3, x, 65);
             fdMapGridCopyMetatileAttributes(15, 5, 1, 1, x, 5);
         }
-        if (syGameFlagGet(FLAG_SECOND_SAND_DOOR_OPENED))
+        if (slGameFlagGet(FLAG_SECOND_SAND_DOOR_OPENED))
         {
             Sint32 x = 2;
 
             fdMapGridCopyMetatiles(26, 67, 1, 3, x, 83);
             fdMapGridCopyMetatileAttributes(1, 23, 1, 1, x, 23);
         }
-        if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
-            && syGameFlagGet(FLAG_SAND_ROOM_FULL))
+        if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION)
+            && slGameFlagGet(FLAG_SAND_ROOM_FULL))
         {
             FIXED level           = toFIXED(32);
 

@@ -947,7 +947,7 @@ Sint32 scNaribweRoomsListMissingDjinn(Sint32 limit, Sint32 group, Sint32 *out)
 Uint8 *scNaribweRoomsGetDjinniHint(void)
 {
     Sint32 *hints =
-        (Sint32 *)Value2((Sint32 (*)())syHeapSlotAllocateEWRAM,
+        (Sint32 *)Value2((Sint32 (*)())slHeapSlotAllocateEWRAM,
                          HEAP_SLOT_DJINNI_HINTS,
                          ELEMENT_COUNT * DJINN_PER_ELEMENT * sizeof(Sint32));
     Sint32 limits[ELEMENT_COUNT];
@@ -981,7 +981,7 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
                 DJINNI_INDEX(DJINNI_CRYSTAL) + 1, group, hints + count);
         if (count == 0)
         {
-            syHeapSlotRelease(HEAP_SLOT_DJINNI_HINTS);
+            slHeapSlotRelease(HEAP_SLOT_DJINNI_HINTS);
             return MsgNaribweRoomsInItemYouHavePlaced;
         }
         scNaribweRoomsListMissingDjinn(
@@ -990,7 +990,7 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
     }
     else
     {
-        index = syRandom() % count;
+        index = slRandom() % count;
     }
     switch (hints[index])
     {
@@ -1109,7 +1109,7 @@ Uint8 *scNaribweRoomsGetDjinniHint(void)
             break;
         default: msg = MsgNaribweRoomsInItemYouHavePlaced; break;
     }
-    syHeapSlotRelease(HEAP_SLOT_DJINNI_HINTS);
+    slHeapSlotRelease(HEAP_SLOT_DJINNI_HINTS);
     return msg;
 }
 

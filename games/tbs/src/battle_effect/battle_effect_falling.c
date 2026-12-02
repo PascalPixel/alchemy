@@ -90,7 +90,7 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
             Sint32 x;
 
             shard = &state->particles[i];
-            x     = (syRandom() & 63) + (syRandom() & 7) + 24;
+            x     = (slRandom() & 63) + (slRandom() & 7) + 24;
             if (state->args->side == EFFECT_SIDE_PARTY)
                 x = x + slant + 24;
             else
@@ -138,13 +138,13 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
             line, i, 95, FALLING_BAND(i + 24), FALLING_BAND(120));
     }
 
-    sySetEvent(btEffectArmWin0HBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmWin0HBlankDMA, EVENT_PASS_VBLANK);
     state->transferMode = CANVAS_COPY_AND_FADE;
     if (state->args->variant == EFFECT_VARIANT_STRONGER)
         state->transferValue = CANVAS_FADE_THREE_QUARTERS;
     else
         state->transferValue = CANVAS_FADE_HALF;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     for (frame = 0; frame != IceCounts[state->args->variant][ICE_TICKS];
          frame++)
@@ -180,7 +180,7 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
                 {
                     // Every target flashes blue as the shards land.
                     if ((i & 3) == 0)
-                        sySoundPlayStub(SE_ICE);
+                        slSoundPlayStub(SE_ICE);
                     state->shakeFrame = 2;
                     shard->variant    = 0;
                     EFFECT_FOR_EACH_TARGET(k, state->args)
@@ -220,8 +220,8 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
                         {
                             puff->variant = ICE_PUFF_TICKS;
                             puff->x =
-                                (((syRandom() & 31) + shard->x / 8) << 3) + 8;
-                            puff->y = ((syRandom() & 15) + shard->y / 8 - 15)
+                                (((slRandom() & 31) + shard->x / 8) << 3) + 8;
+                            puff->y = ((slRandom() & 15) + shard->y / 8 - 15)
                                    << 3;
                             break;
                         }
@@ -264,8 +264,8 @@ void btEffectRunIce(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syCloseEvent(btEffectArmWin0HBlankDMA);
+    slCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectArmWin0HBlankDMA);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
     btEffectConfigureEffectDisplay();
@@ -343,7 +343,7 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
         Sint32 y;
 
         drop = &state->particles[i];
-        x    = syRandom() & 63;
+        x    = slRandom() & 63;
         y = -(i * DouseCounts[state->args->variant][DOUSE_DROP_SPACING] + 16);
         if (state->args->side == EFFECT_SIDE_PARTY)
             x = x + y / 2 - 48;
@@ -368,7 +368,7 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
     }
 
     // Douse copies the canvas plainly; Drench and Deluge blend it in.
-    sySetEvent(btEffectArmWin0HBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmWin0HBlankDMA, EVENT_PASS_VBLANK);
     if (state->args->variant == EFFECT_VARIANT_BASIC)
     {
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
@@ -382,7 +382,7 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     for (frame = 0; frame != DouseCounts[state->args->variant][DOUSE_TICKS];
          frame++)
@@ -433,18 +433,18 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
                                   + k];
                         droplet->x = INTtoFIXED(x + DOUSE_DROP_WIDTH / 2);
                         droplet->y = toFIXED(y);
-                        droplet->velocityX = ((syRandom() & 255) - 128) << 9;
+                        droplet->velocityX = ((slRandom() & 255) - 128) << 9;
                         if (state->args->variant == EFFECT_VARIANT_STRONGEST)
-                            droplet->velocityY = ((syRandom() & 0x1ff) - 384)
+                            droplet->velocityY = ((slRandom() & 0x1ff) - 384)
                                               << 10;
                         else
-                            droplet->velocityY = ((syRandom() & 255) - 255)
+                            droplet->velocityY = ((slRandom() & 255) - 255)
                                               << 10;
-                        droplet->variant = (syRandom() & 15) + 16;
+                        droplet->variant = (slRandom() & 15) + 16;
                     }
                     // Every target flashes white as the drops land.
                     if ((i & 3) == 0)
-                        sySoundPlayStub(SE_WATER);
+                        slSoundPlayStub(SE_WATER);
                     EFFECT_FOR_EACH_TARGET(k, state->args)
                     btEffectTintBattler(state->args->targets[k],
                                         SPRITE_COLOR_WHITE,
@@ -500,7 +500,7 @@ void btEffectRunDouse(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectArmWin0HBlankDMA);
+    slCloseEvent(btEffectArmWin0HBlankDMA);
     EFFECT_FINISH_CANVAS();
     btEffectConfigureEffectDisplay();
 }

@@ -663,7 +663,7 @@ static void scValeFeelAnotherTremor(void)
 {
     fdScriptStart();
     fdMapGridSetShake(3, 3, 1);
-    sySynch(10);
+    slSynch(10);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptSetMessageId(MsgValeIFeltAnotherOne);
     // "Aghh! I felt another one!"
@@ -731,10 +731,10 @@ static void scValeStepOffBridge(void)
 // walks inside.
 static void scValeEnterSanctum(void)
 {
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridAnimateMetatiles(ValeSanctumDoorOpens, 45, 11);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 257, 420);
-    syImportScriptSetExitRequest(VALE_TO_SANCTUM);
+    slImportScriptSetExitRequest(VALE_TO_SANCTUM);
 }
 
 // Climbing the steps up Mt. Aleph in the north-west of Vale, metatiles (5, 16)
@@ -752,8 +752,8 @@ static void scValeApproachMtAleph(void)
     }
     else
     {
-        sySoundPlay(SE_MAP_EXIT);
-        syImportScriptSetExitRequest(VALE_TO_SOL_ENTRANCE);
+        slSoundPlay(SE_MAP_EXIT);
+        slImportScriptSetExitRequest(VALE_TO_SOL_ENTRANCE);
     }
 }
 
@@ -762,8 +762,8 @@ static void scValeApproachMtAleph(void)
 // cottage.
 static void scValeExitToValeKradensCottageNorth(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(VALE_VALE_KRADENS_COTTAGE_NORTH);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(VALE_VALE_KRADENS_COTTAGE_NORTH);
 }
 
 // Walking out of Vale by the southern of its two ways west, where the puppies
@@ -771,8 +771,8 @@ static void scValeExitToValeKradensCottageNorth(void)
 // village around Kraden's cottage.
 static void scValeExitToValeKradensCottageSouth(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(VALE_VALE_KRADENS_COTTAGE_SOUTH);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(VALE_VALE_KRADENS_COTTAGE_SOUTH);
 }
 
 // Walking out of Vale by the path at its east edge in the south, metatiles (29,
@@ -780,8 +780,8 @@ static void scValeExitToValeKradensCottageSouth(void)
 // town gate.
 static void scValeExitToValePlaza(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(VALE_TO_VALE_PLAZA);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(VALE_TO_VALE_PLAZA);
 }
 
 // Walking into the door of Garet's house, north-east of Isaac's, at metatile
@@ -790,10 +790,10 @@ static void scValeExitToValePlaza(void)
 // The door opens with the same pictures as Isaac's (ValeIsaacsDoorOpens).
 static void scValeEnterGaretsHouse(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValeIsaacsDoorOpens, 54, 32);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 406, 727);
-    syImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_EAST);
+    slImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_EAST);
 }
 
 // Walking into the door of the house just north-west of Isaac's, at metatile
@@ -801,10 +801,10 @@ static void scValeEnterGaretsHouse(void)
 // and his visitors.
 static void scValeEnterCottageRoomsA(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValeGrandparentsDoorOpens, 45, 39);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 262, 805);
-    syImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_SOUTH);
+    slImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_SOUTH);
 }
 
 // Walking into the door of Isaac's house, at metatile (21, 56), opens it, and
@@ -839,10 +839,10 @@ static void scValeEnterIsaacsHouse(void)
     }
     else
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridPlayMapEdit(ValeIsaacsDoorOpens, 50, 44);
         fdActorWalkTo(ACTOR_PARTY_LEADER, 340, 888);
-        syImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_B);
+        slImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_B);
     }
 }
 
@@ -850,10 +850,10 @@ static void scValeEnterIsaacsHouse(void)
 // Vale east of the river, at metatile (20, 71), opens it, and Isaac walks in.
 static void scValeEnterJennasGrandparentsHouse(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValeGrandparentsDoorOpens, 49, 69);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 326, 1126);
-    syImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_NORTH);
+    slImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_NORTH);
 }
 
 // Walking into the door of the house south of Jenna's grandparents', at
@@ -864,10 +864,10 @@ static void scValeEnterJennasGrandparentsHouse(void)
 // COTTAGE_ROOMS_A_VALE_WEST, after its place on that map.
 static void scValeEnterCottageRoomsAWest(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValeWestHouseDoorOpens, 52, 76);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 374, 1238);
-    syImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_WEST);
+    slImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_WEST);
 }
 
 // Unused: walking into the door of the house the storm wrecked on the west bank
@@ -881,10 +881,10 @@ static void scValeEnterCottageRoomsAWest(void)
 // (COTTAGE_ROOMS_A_VALE_WEST), not into theirs.
 static void scValeUnusedEnterJennasGrandparentsHouseByWestBankDoor(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValeIsaacsDoorOpens, 35, 74);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 102, 1206);
-    syImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_NORTH_WEST_BANK_DOOR);
+    slImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_NORTH_WEST_BANK_DOOR);
 }
 
 // At the foot of the steps up Mt. Aleph, before Kraden has planned the visit,
@@ -909,7 +909,7 @@ static void scValeJennaSaysKradenIsWaiting(void)
     jenna->targetZ = ACTOR_NO_TARGET;
     SET_VELOCITY(jenna, 0, 0, 0);
     jenna->groundHeight = leader->y.fixed;
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_JENNA, 1);
     fdActorWalkToAndWait(ACTOR_JENNA, 110, 283);
     fdActorFaceEachOther(ACTOR_PARTY_LEADER, ACTOR_JENNA, 2);
@@ -1896,7 +1896,7 @@ Sint32 scInit(void)
         scValeMovePillarBelowCliff();
         actor->layer       = 3;
         actor->motionFlags = 0;
-        sySetTickEvent(scValeSetPillarPriorityByLeaderHeight, EVENT_PASS_TICK);
+        slSetTickEvent(scValeSetPillarPriorityByLeaderHeight, EVENT_PASS_TICK);
 #if VALE_DORA_FIXED_PRIORITY_BEFORE_KALAY
         if (gmFlagGet(FLAG_KALAY_REACHED))
         {
@@ -1960,7 +1960,7 @@ Sint32 scInit(void)
                 if (MainRoutineStateWork.entrance != VALE_FROM_TITLE
                     && !gmFlagGet(FLAG_KALAY_REACHED))
                 {
-                    sySetTickEvent(scValeSynchronizeAlephGuardPause,
+                    slSetTickEvent(scValeSynchronizeAlephGuardPause,
                                    EVENT_PASS_TICK);
                 }
             }
@@ -2011,7 +2011,7 @@ Sint32 scInit(void)
 #endif
         fdQueueMusic(SE_AMBIENT_WATER);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
     return 0;
 }
@@ -2240,14 +2240,14 @@ UNUSED static void scValeUnusedWaterBurstsByTheRiver(void)
     fdActorSetAnimation(ACTOR_FIRST_WATER, 0);
     fdActorSetAnimation(ACTOR_FIRST_WATER + 1, 0);
     fdActorSetAnimation(ACTOR_FIRST_WATER + 2, 0);
-    sySynch(20);
+    slSynch(20);
     fdMapGridSetShake(2, 2, 1);
     actions = ValeUnusedWaterGrows;
     fdActorSetScript(ACTOR_FIRST_WATER, actions);
-    sySynch(10);
+    slSynch(10);
     fdActorSetScript(ACTOR_FIRST_WATER + 1, actions);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    sySynch(20);
+    slSynch(20);
     fdActorRunScriptAndWait(ACTOR_FIRST_WATER + 2, actions);
     fdActorShowEmote(ACTOR_STRONGMAN_REMEMBERING_FELIX,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
@@ -2392,9 +2392,9 @@ static void scValeMendingTheRoof(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     (fdCameraGetActor())->motionFlags = 0;
-    sySynch(1);
+    slSynch(1);
     fdMapGridCopyMetatileAttributes(49, 53, 8, 4, 20, 50);
     // The hole in the roof, three metatiles of its picture, which the boards
     // mend one by one at the roof's end from the whole pictures at (5, 102) to
@@ -2433,11 +2433,11 @@ static void scValeMendingTheRoof(void)
 
     fdCameraMoveTo(339, 160, 1173, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(0.33);
     fdCameraMoveTo(296, 160, 921, 1);
     fdActorSetPos(ACTOR_JENNA, 409, 1134);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_JENNA, 0.7);
     fdActorWalkTo(ACTOR_JENNA, 420, 1068);
     gmPlayMusic();
@@ -2529,15 +2529,15 @@ static void scValeMendingTheRoof(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_CAST_PSYNERGY);
     // "Hyaaaa!"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_GARET, 0, 20);
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     for (i = 0; i < 60; i++)
     {
         scValeFlashActorAndSpawnEffects(fdActorGet(ACTOR_GARET));
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpritePriority(ACTOR_GARET, 1);
-    sySetTickEvent(scValeUpdateGaretPaletteAndEffects, EVENT_PASS_TICK);
-    sySetTickEvent(scValeCycleOpeningPillarPalette, EVENT_PASS_TICK);
+    slSetTickEvent(scValeUpdateGaretPaletteAndEffects, EVENT_PASS_TICK);
+    slSetTickEvent(scValeCycleOpeningPillarPalette, EVENT_PASS_TICK);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_OPENING_MOVE_HAND), 0);
     moveHand->motionFlags = 0;
     moveHand->x.fixed     = toFIXED(428);
@@ -2562,9 +2562,9 @@ static void scValeMendingTheRoof(void)
     moveHand->update = NULL;
     fdActorSetSpritePriority(ACTOR_GARET, 2);
     fdActorGet(ACTOR_GARET)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
-    syCloseEvent(scValeUpdateGaretPaletteAndEffects);
-    syCloseEvent(scValeCycleOpeningPillarPalette);
-    sySynch(1);
+    slCloseEvent(scValeUpdateGaretPaletteAndEffects);
+    slCloseEvent(scValeCycleOpeningPillarPalette);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_GARET, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColorById(ACTOR_OPENING_PILLAR, SPRITE_COLOR_NORMAL);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH_SOUTHEAST, 0);
@@ -2736,7 +2736,7 @@ static void scValeMendingTheRoof(void)
     FieldStateWork->transitionFrame = 60;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(VALE_TO_ROOF_MENDED);
+    slImportScriptSetExitRequest(VALE_TO_ROOF_MENDED);
     fdScriptEnd();
 }
 
@@ -2759,7 +2759,7 @@ static void scValeRoofMended(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCopyMetatileAttributes(49, 53, 8, 4, 20, 50);
     fdMapGridCopyMetatilesTo(2, 102, 84, 41, 2, 1);
     fdMapGridCopyMetatilesTo(1, 102, 83, 41, 1, 1);
@@ -2794,10 +2794,10 @@ static void scValeRoofMended(void)
     actor->z.fixed     = toFIXED(848);
     fdActorSetSpriteFlags(actor, 0);
     fdCameraGetActor()->motionFlags = 0;
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(383, 160, 877, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transitionFrame = 32;
     fdScriptStartScreenTransition();
     fdActorSetSpeedFX(ACTOR_JENNA, toFIXED(1) / 2, FACING_SOUTH);
@@ -2820,16 +2820,16 @@ static void scValeRoofMended(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 40);
     scStartScriptPsynergy();
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_CAST_PSYNERGY);
-    sySetTickEvent(scValePlayPsynergySparkleSound, EVENT_PASS_TICK);
+    slSetTickEvent(scValePlayPsynergySparkleSound, EVENT_PASS_TICK);
     for (i = 0; i < 40; i++)
     {
         scValeFlashActorAndSpawnEffects(leader);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
 
-    sySetTickEvent(scValeUpdateLeaderPaletteAndEffects, EVENT_PASS_TICK);
-    sySetTickEvent(scValeCycleFirstBoardPalette, EVENT_PASS_TICK);
+    slSetTickEvent(scValeUpdateLeaderPaletteAndEffects, EVENT_PASS_TICK);
+    slSetTickEvent(scValeCycleFirstBoardPalette, EVENT_PASS_TICK);
     fdActorSetSpeed(ACTOR_FIRST_BOARD, 0.2);
     fdActorMoveToAndWait(ACTOR_FIRST_BOARD, 390, 832);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
@@ -2837,10 +2837,10 @@ static void scValeRoofMended(void)
     fdScriptWait(20);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    syCloseEvent(scValePlayPsynergySparkleSound);
-    syCloseEvent(scValeUpdateLeaderPaletteAndEffects);
-    syCloseEvent(scValeCycleFirstBoardPalette);
-    sySynch(1);
+    slCloseEvent(scValePlayPsynergySparkleSound);
+    slCloseEvent(scValeUpdateLeaderPaletteAndEffects);
+    slCloseEvent(scValeCycleFirstBoardPalette);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColorById(ACTOR_FIRST_BOARD, SPRITE_COLOR_NORMAL);
     fdActorSetPos(ACTOR_FIRST_BOARD, 0, 0);
@@ -2859,15 +2859,15 @@ static void scValeRoofMended(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 40);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_CAST_PSYNERGY);
-    sySetTickEvent(scValePlayPsynergySparkleSound, EVENT_PASS_TICK);
+    slSetTickEvent(scValePlayPsynergySparkleSound, EVENT_PASS_TICK);
     for (i = 0; i < 40; i++)
     {
         scValeFlashActorAndSpawnEffects(leader);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
-    sySetTickEvent(scValeUpdateLeaderPaletteAndEffects, EVENT_PASS_TICK);
-    sySetTickEvent(scValeCycleSecondBoardPalette, EVENT_PASS_TICK);
+    slSetTickEvent(scValeUpdateLeaderPaletteAndEffects, EVENT_PASS_TICK);
+    slSetTickEvent(scValeCycleSecondBoardPalette, EVENT_PASS_TICK);
     fdActorSetSpeed(ACTOR_SECOND_BOARD, 0.2);
     fdActorMoveToAndWait(ACTOR_SECOND_BOARD, 390, 832);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
@@ -2875,10 +2875,10 @@ static void scValeRoofMended(void)
     fdScriptWait(20);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    syCloseEvent(scValePlayPsynergySparkleSound);
-    syCloseEvent(scValeUpdateLeaderPaletteAndEffects);
-    syCloseEvent(scValeCycleSecondBoardPalette);
-    sySynch(1);
+    slCloseEvent(scValePlayPsynergySparkleSound);
+    slCloseEvent(scValeUpdateLeaderPaletteAndEffects);
+    slCloseEvent(scValeCycleSecondBoardPalette);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColorById(ACTOR_SECOND_BOARD, SPRITE_COLOR_NORMAL);
     fdActorSetPos(ACTOR_SECOND_BOARD, 0, 0);
@@ -2898,15 +2898,15 @@ static void scValeRoofMended(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 30);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH_NORTHEAST, 20);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_CAST_PSYNERGY);
-    sySetTickEvent(scValePlayPsynergySparkleSound, EVENT_PASS_TICK);
+    slSetTickEvent(scValePlayPsynergySparkleSound, EVENT_PASS_TICK);
     for (i = 0; i < 40; i++)
     {
         scValeFlashActorAndSpawnEffects(leader);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
-    sySetTickEvent(scValeUpdateLeaderPaletteAndEffects, EVENT_PASS_TICK);
-    sySetTickEvent(scValeCycleThirdBoardPalette, EVENT_PASS_TICK);
+    slSetTickEvent(scValeUpdateLeaderPaletteAndEffects, EVENT_PASS_TICK);
+    slSetTickEvent(scValeCycleThirdBoardPalette, EVENT_PASS_TICK);
     fdActorSetSpeed(ACTOR_THIRD_BOARD, 0.2);
     fdActorMoveToAndWait(ACTOR_THIRD_BOARD, 390, 832);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
@@ -2914,10 +2914,10 @@ static void scValeRoofMended(void)
     fdScriptWait(20);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    syCloseEvent(scValePlayPsynergySparkleSound);
-    syCloseEvent(scValeUpdateLeaderPaletteAndEffects);
-    syCloseEvent(scValeCycleThirdBoardPalette);
-    sySynch(1);
+    slCloseEvent(scValePlayPsynergySparkleSound);
+    slCloseEvent(scValeUpdateLeaderPaletteAndEffects);
+    slCloseEvent(scValeCycleThirdBoardPalette);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColorById(ACTOR_THIRD_BOARD, SPRITE_COLOR_NORMAL);
     fdActorSetPos(ACTOR_THIRD_BOARD, 0, 0);
@@ -3164,7 +3164,7 @@ static void scValeRoofMended(void)
     // "Ahhh!" "Be careful, ma'am!"
     scFieldScriptShowTwoMessagesAndWait(
         ACTOR_DORA, 14, 2, 24, 2, ACTOR_GARET, 10, 14, 4, 14, 0);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     actor                 = fdActorGet(ACTOR_DORA);
     actor->sprite->flags  = 0;
     actor->steeringFlags &= ~ACTOR_FACES_MOTION;
@@ -3192,7 +3192,7 @@ static void scValeRoofMended(void)
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 10);
     fdActorSetAnimation(ACTOR_GARET, ANIM_GARET_STARTLED);
     fdActorJump(ACTOR_GARET, 2, 5);
-    sySoundPlay(SE_CRACK);
+    slSoundPlay(SE_CRACK);
     fdMapGridSetShake(0, 4, 1);
     fdMapGridCopyMetatilesTo(1, 102, 83, 41, 1, 1);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_GARET), 0);
@@ -3268,7 +3268,7 @@ static void scValeRoofMended(void)
     fdActorJump(ACTOR_GARET, 2, 5);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_GARET), 0);
     fdMapGridCopyMetatilesTo(2, 102, 84, 41, 2, 1);
-    sySoundPlay(SE_CRACK);
+    slSoundPlay(SE_CRACK);
     fdMapGridSetShake(0, 4, 1);
     fdActorRunRepeatedMotion(ACTOR_GARET, 3);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -3461,7 +3461,7 @@ static Sint32 scValeDistanceInPixels(FIXED *first, FIXED *second)
     Sint32 dy = FIXEDtoINT(*first++ - *second++);
     Sint32 dz = FIXEDtoINT(*first - *second);
 
-    return sySquartIWRAM(dx * dx + dy * dy + dz * dz);
+    return slSquartIWRAM(dx * dx + dy * dy + dz * dz);
 }
 
 // Whether the man guarding Mt. Aleph sees the target, and stops on his beat if
@@ -3492,7 +3492,7 @@ scValeTestFacing(ACTOR *actor, ACTOR *target, Sint32 range, Sint32 force)
     if (scValeDistanceInPixels(&target->x.fixed, &actor->x.fixed) < range
         || force != 0)
     {
-        angle     = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+        angle     = (Uint16)slAtan(target->z.fixed - actor->z.fixed,
                                target->x.fixed - actor->x.fixed);
         left      = FACING_SIXTEENTH(angle - FACING_STEP);
         right     = FACING_SIXTEENTH(angle + FACING_STEP);
@@ -3542,10 +3542,10 @@ static void scValeTrailSparkles(ACTOR *src)
     ACTOR *particle;
     SET_VECTOR(spawnPos,
                src->x.fixed,
-               src->y.fixed - (syRandomNext() << 4) - toFIXED(8),
+               src->y.fixed - (slRandomNext() << 4) - toFIXED(8),
                src->z.fixed);
-    randomDistance = syRandomNext();
-    syVectorAddPolarOffset(randomDistance * 48, syRandomNext(), spawnPos);
+    randomDistance = slRandomNext();
+    slVectorAddPolarOffset(randomDistance * 48, slRandomNext(), spawnPos);
     particle = scFieldActorCreate(
         SPRITE_SPARKLE, spawnPos[0], spawnPos[1], spawnPos[2]);
     if (particle != NULL)
@@ -3558,7 +3558,7 @@ static void scValeTrailSparkles(ACTOR *src)
         fdActorStartScript(particle, ValeSparkleScript);
         particle->sprite->image.priority = 1;
     }
-    sySoundPlay(SE_ITEM_BREAK);
+    slSoundPlay(SE_ITEM_BREAK);
 }
 
 // The Move hand rises, spins and shrinks for 31 ticks, bursts into eight
@@ -3567,7 +3567,7 @@ static void scValeVanishMoveHand(ACTOR *emitter)
 {
     Sint32 frame;
 
-    sySoundPlay(SE_CAST);
+    slSoundPlay(SE_CAST);
 
     for (frame = 0; frame < 31; frame++)
     {
@@ -3575,7 +3575,7 @@ static void scValeVanishMoveHand(ACTOR *emitter)
         emitter->facing   = (Uint16)(emitter->facing + DEGtoANG(45));
         emitter->scaleX  -= toFIXED(1) / 32;
         emitter->scaleY  -= toFIXED(1) / 32;
-        sySynch(1);
+        slSynch(1);
     }
 
     for (frame = 0; frame < 8; frame++)
@@ -3592,22 +3592,22 @@ static void scValeVanishMoveHand(ACTOR *emitter)
             fdActorSetSpriteFlags(particle, 0);
             fdActorStartScript(particle, (const void *)&ValeSparkleScript[1]);
 
-            verticalSpeed          = syRandomNext() + toFIXED(1);
+            verticalSpeed          = slRandomNext() + toFIXED(1);
             particle->acceleration = toFIXED(1);
             particle->speedLimit   = verticalSpeed;
             particle->motionFlags  = ACTOR_FALLS;
             particle->gravity      = toFIXED(1) / 25;
 
-            particle->velocityY    = syRandomNext() - syRandomNext();
+            particle->velocityY    = slRandomNext() - slRandomNext();
 
             fdActorSetTargetPosFromMagnitudeAngle(particle,
-                                                  ((syRandomNext() * 3) << 3)
+                                                  ((slRandomNext() * 3) << 3)
                                                       + toFIXED(8),
-                                                  syRandomNext());
+                                                  slRandomNext());
         }
     }
 
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
 
     emitter->x.fixed = 0;
     emitter->y.fixed = 0;
@@ -3692,7 +3692,7 @@ static void scValeMovePillarBelowCliff(void)
 static void scValePlayPsynergySparkleSound(void)
 {
     if ((TickCount & 15) == 0)
-        sySoundPlay(SE_PSYNERGY_SPARKLE);
+        slSoundPlay(SE_PSYNERGY_SPARKLE);
 }
 
 // Searching the door of the house the storm wrecked, on the west bank in the

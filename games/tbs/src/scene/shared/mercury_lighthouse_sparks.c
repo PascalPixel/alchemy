@@ -17,7 +17,7 @@ static UNREAD_RESULT scMercuryLighthouseTrailSparks(ACTOR *actor)
     options.startScaleX = toFIXED(4) / 5;
     options.startScaleY = toFIXED(4) / 5;
     options.priority    = 0;
-    velocityY           = -((syRandomBelow(8)) * (toFIXED(1) / 5));
+    velocityY           = -((slRandomBelow(8)) * (toFIXED(1) / 5));
     fdEffectSpawn(actor->x.fixed + toFIXED(8 - (TickCount & 15)),
                   actor->y.fixed + toFIXED(26),
                   actor->z.fixed,

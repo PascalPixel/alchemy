@@ -582,16 +582,16 @@ void scSettlementsPuffChimneySmoke(void)
 Sint32 scSettlementsFloatApple(ACTOR *apple)
 {
     FIELD_SPR *sprite = (FIELD_SPR *)apple->sprite;
-    FIXED      dip    = sySin(apple->speedLimit) * 2;
+    FIXED      dip    = slSin(apple->speedLimit) * 2;
 
     if (dip > 0)
         dip = -dip;
-    apple->x.fixed   = apple->targetX + syCos(apple->speedLimit) * 2;
+    apple->x.fixed   = apple->targetX + slCos(apple->speedLimit) * 2;
     apple->y.fixed   = apple->targetY + dip;
-    sprite->rotation = syCos(apple->speedLimit + DEGtoANG(180)) / 8;
+    sprite->rotation = slCos(apple->speedLimit + DEGtoANG(180)) / 8;
     // The pace: a sixty-fourth of a turn and two random steps under 1/128 each.
     apple->speedLimit +=
-        syRandomBelow(512) + syRandomBelow(512) + TRIG_TURN / 64;
+        slRandomBelow(512) + slRandomBelow(512) + TRIG_TURN / 64;
     return 0;
 }
 
@@ -634,10 +634,10 @@ void scSettlementsSetUpKaltIsland(void)
         actor->y.fixed += toFIXED(16);
     actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
     actor->frozen         = 1;
-    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     gmItemLoadIcon(ITEM_APPLE);
     mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     actor->targetX           = actor->x.fixed;
     actor->speedLimit        = 0;
     actor->targetY           = actor->y.fixed;
@@ -748,14 +748,14 @@ Sint32 scPrepareMap(void)
 // lying coiled on its post.
 void scSettlementsStopIceSlides(void)
 {
-    syGameFlagSet(FLAG_ICE_SLIDES_STOPPED);
+    slGameFlagSet(FLAG_ICE_SLIDES_STOPPED);
 }
 
 // Nothing visible happens when Felix climbs down onto metatile (5, 13) on Kalt
 // Island's frozen river's west bank; the ice slides him again.
 void scSettlementsResumeIceSlides(void)
 {
-    syGameFlagClear(FLAG_ICE_SLIDES_STOPPED);
+    slGameFlagClear(FLAG_ICE_SLIDES_STOPPED);
 }
 
 // Felix steps onto Kalt Island's frozen river and slides along the ice in the
@@ -823,10 +823,10 @@ void          scSettlementsCycleWaterColors(void)
     {
         Uint16 *colors = SettlementsLoadedWaterColors;
 
-        syWordsCopy(colors,
+        slWordsCopy(colors,
                     (void *)&BG_PLTT_COLOR(FALLS_PALETTE, 0),
                     sizeof(SettlementsLoadedWaterColors));
-        syWordsCopy(SettlementsShownWaterColors,
+        slWordsCopy(SettlementsShownWaterColors,
                     colors,
                     sizeof(SettlementsLoadedWaterColors));
         *tick = 0;
@@ -1273,9 +1273,9 @@ void scSettlementsSpawnDustRing(Sint32 actorId)
     for (angleStep = 0; angleStep <= TRIG_TURN / FACING_STEP; angleStep += 2)
     {
         angle       = angleStep * FACING_STEP;
-        velocity.x  = syCos(angle);
+        velocity.x  = slCos(angle);
         velocity.y  = 0;
-        velocityZ   = sySin(angle);
+        velocityZ   = slSin(angle);
         velocityX   = velocity.x;
         velocity.z  = velocityZ;
         velocityX  += velocityX / 3;
@@ -1296,7 +1296,7 @@ void scSettlementsSpawnDustRing(Sint32 actorId)
 // in the river and the Jupiter Djinni.
 void scSettlementsLiftBoulder(void)
 {
-    syGameFlagSet(FLAG_BOULDER_LIFTED);
+    slGameFlagSet(FLAG_BOULDER_LIFTED);
 }
 
 extern Sint16 SlideOnIceSteerAngles[];

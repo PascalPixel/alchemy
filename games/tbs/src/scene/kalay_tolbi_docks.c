@@ -618,7 +618,7 @@ static void scKalayTolbiDocksTalkToWomanSellingTickets(void)
                 fdActorSetAnimationAndWait(ACTOR_PARTY_LEADER, ANIM_NOD);
                 fdScriptWait(10);
                 FieldStateWork->msg++;
-                sySoundPlay(SE_MENU_CANCEL);
+                slSoundPlay(SE_MENU_CANCEL);
                 // "Uh oh... You don't have enough money. I can't sell you a
                 // ticket."
                 fdScriptShowMessage(ACTOR_SELLING_TICKETS, 0);
@@ -728,7 +728,7 @@ static void scKalayTolbiDocksTalkToWaitingDaughter(void)
 static void scKalayTolbiDocksOpenDoorAndLeave(void)
 {
     fdScriptStart();
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     if (MainRoutineStateWork.next == SCENE_KALAY_DOCKS)
@@ -745,7 +745,7 @@ static void scKalayTolbiDocksOpenDoorAndLeave(void)
         }
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(TOLBI_DOCKS_COTTAGE_ROOMS_E);
+    slImportScriptSetExitRequest(TOLBI_DOCKS_COTTAGE_ROOMS_E);
     fdScriptEnd();
 }
 
@@ -1049,7 +1049,7 @@ static void scKalayTolbiDocksPassengersBlameTourGuide(void)
     fdActorWalkByAndWait(ACTOR_ANGRY_YOUNG_MAN, 24, 0);
     fdActorGet(ACTOR_ANGRY_YOUNG_MAN)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkBy(ACTOR_ANGRY_YOUNG_MAN, -16, 0);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     fdActorSetSpeed(ACTOR_TOUR_GUIDE, 2.4);
     fdActorWalkByAndWait(ACTOR_TOUR_GUIDE, 16, 0);
     fdScriptWait(10);
@@ -1058,16 +1058,16 @@ static void scKalayTolbiDocksPassengersBlameTourGuide(void)
     fdActorSetAttachedEffect(ACTOR_TOUR_GUIDE,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdActorStartRepeatedMotion(ACTOR_TOUR_GUIDE, 2);
-    sySoundPlay(SE_SWITCH);
+    slSoundPlay(SE_SWITCH);
     fdScriptWait(10);
-    sySoundPlay(SE_SWITCH);
+    slSoundPlay(SE_SWITCH);
     fdScriptWait(10);
-    sySoundPlay(SE_SWITCH);
+    slSoundPlay(SE_SWITCH);
     fdScriptWait(10);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_TOUR_GUIDE, 0.4);
     fdActorJump(ACTOR_TOUR_GUIDE, 6, 0);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     fdActorWalkByAndWait(ACTOR_TOUR_GUIDE, -8, 0);
     fdScriptWait(20);
     // "You brought us all here! Take responsibility for it!..."
@@ -1158,7 +1158,7 @@ static void scKalayTolbiDocksPassengersBlameTourGuide(void)
     fdActorWalkByAndWait(ACTOR_ANGRY_YOUNG_MAN, 8, 0);
     fdActorJump(ACTOR_ANGRY_YOUNG_MAN, 6, 0);
     fdActorWalkByAndWait(ACTOR_ANGRY_YOUNG_MAN, 24, 0);
-    sySoundPlay(SE_IMPACT);
+    slSoundPlay(SE_IMPACT);
     fdActorJump(ACTOR_BODYGUARD, 6, 0);
     // The passenger bounces off the spinning bodyguard and lands on his back.
     fdActorSetScript(ACTOR_BODYGUARD, KalayTolbiDocksBodyguardSpinScript);
@@ -1174,7 +1174,7 @@ static void scKalayTolbiDocksPassengersBlameTourGuide(void)
     fdActorWalkByAndWait(ACTOR_ANGRY_YOUNG_MAN, -12, 4);
     fdActorFaceDirection(ACTOR_ANGRY_YOUNG_MAN, FACING_SOUTH, 0);
     fdActorGet(ACTOR_ANGRY_YOUNG_MAN)->steeringFlags |= ACTOR_FACES_MOTION;
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     fdScriptWait(20);
     fdActorShowEmote(ACTOR_STRANDED_WOMAN, EMOTE_IN_FRONT | EMOTE_WINCE, 50);
     fdActorSetSpeed(ACTOR_STRANDED_WOMAN, 1.5);

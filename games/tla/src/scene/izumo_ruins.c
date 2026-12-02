@@ -390,7 +390,7 @@ Sint32 scInit(void)
         {
             scIzumoRuinsShowThePoolDried();
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
             if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
             {
                 actor  = fdActorGet(MainRoutineStateWork.leaderActorId);

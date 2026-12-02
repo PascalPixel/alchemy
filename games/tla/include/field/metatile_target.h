@@ -40,7 +40,7 @@ typedef struct METATILE_TARGET
                                            // tiles.
     Uint16                unusedAfterTile; // No code names it.
     unsigned long         oam[3];          // The sprite as
-                                           // syOAMAddSpriteAtDepth takes it:
+                                           // slOAMAddSpriteAtDepth takes it:
                                            // the queue's link, then OAM
                                            // attributes 0 and 1 in one word and
                                            // attribute 2 in the next.

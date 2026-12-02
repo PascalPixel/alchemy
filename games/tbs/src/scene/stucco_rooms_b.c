@@ -287,7 +287,7 @@ UNUSED static void scStuccoRoomsBExitThroughWindow(void)
     state->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     state->transitionFrame = 24;
-    syImportScriptSetExitRequest();
+    slImportScriptSetExitRequest();
 }
 
 // Isaac walks north into one of the four wooden doors of Tolbi's inn basement,
@@ -315,14 +315,14 @@ static void scStuccoRoomsBEnterDoor(void)
     }
     cue       = &state->stepCue;
     doorIndex = *cue - METATILE_BEHAVIOR_STUCCO_ROOMS_B_FIRST_DOOR;
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(StuccoRoomsBDoors[doorIndex].steps,
                               StuccoRoomsBDoors[doorIndex].x,
                               StuccoRoomsBDoors[doorIndex].y);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
-    syImportScriptSetExitRequest(*cue);
+    slImportScriptSetExitRequest(*cue);
 }
 
 // The first time the party enters the guest room behind the north-east door of

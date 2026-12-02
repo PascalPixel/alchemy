@@ -21,9 +21,9 @@ void fdPsynergyGrowthOnTarget(Sint32 unused)
         target->collisionFlags = 0;
         fdActorSetSpriteFlagsStub(target, 0);
         target->priorityFlags |= ACTOR_PRIORITY_UNDERFOOT;
-        sySynch(10);
-        sySoundPlayStub(SE_RECOVERY);
-        sySynch(40);
+        slSynch(10);
+        slSoundPlayStub(SE_RECOVERY);
+        slSynch(40);
         fdPsynergyFadeFromCastColor();
     }
 }
@@ -38,7 +38,7 @@ void fdPsynergyGrowth(void)
     Sint32              i;
 
     fdEffectSpawnBurstParticleField();
-    sySoundPlayStub(SE_HEAVY_IMPACT);
+    slSoundPlayStub(SE_HEAVY_IMPACT);
     for (i = 0; i < 5; i++)
     {
         ACTOR *particle;
@@ -46,8 +46,8 @@ void fdPsynergyGrowth(void)
 
         pos.x  = effectState->x;
         pos.z  = effectState->z;
-        radius = (syRandom() * 6) + toFIXED(4);
-        syVectorAddPolarOffset(radius, syRandom(), (FIXED *)&pos);
+        radius = (slRandom() * 6) + toFIXED(4);
+        slVectorAddPolarOffset(radius, slRandom(), (FIXED *)&pos);
         pos.y    = effectState->y;
         particle = fdActorSpawn(SPRITE_VINE, pos.x, pos.y, pos.z);
         if (particle != 0)
@@ -55,9 +55,9 @@ void fdPsynergyGrowth(void)
             fdActorStartScriptStub(particle, GrowthLeafScript);
             particle->motionFlags = ACTOR_FALLS;
         }
-        sySynch(((syRandom() * 2) >> 16) + 2);
+        slSynch(((slRandom() * 2) >> 16) + 2);
     }
-    sySynch(30);
+    slSynch(30);
     fdPsynergyFadeFromCastColor();
 }
 
@@ -102,7 +102,7 @@ void fdEffectSpawnBurstParticleField(void)
                        caster->x.fixed,
                        caster->y.fixed + toFIXED(10),
                        caster->z.fixed);
-            syVectorAddPolarOffset(toFIXED(10), effectState->angle, pos);
+            slVectorAddPolarOffset(toFIXED(10), effectState->angle, pos);
         }
 
         // The shadow part takes the image's colour mode, shape, size, tile and
@@ -135,15 +135,15 @@ void fdEffectSpawnBurstParticleField(void)
             // Destination: 4 to 10 pixels from the Psynergy's position.
             SET_VECTOR(pos, effectState->x, effectState->y, effectState->z);
             if (effectState->angle == FACING_NORTH)
-                syVectorAddPolarOffset(toFIXED(14), effectState->angle, pos);
-            radius = syRandom() * 6 + toFIXED(4);
-            syVectorAddPolarOffset(radius, syRandom(), pos);
+                slVectorAddPolarOffset(toFIXED(14), effectState->angle, pos);
+            radius = slRandom() * 6 + toFIXED(4);
+            slVectorAddPolarOffset(radius, slRandom(), pos);
             fdActorSetMoveTargetStub(particle, pos[0], pos[1], pos[2]);
         }
-        sySoundPlayStub(SE_PSYNERGY_SPARKLE);
-        sySynch(2);
+        slSoundPlayStub(SE_PSYNERGY_SPARKLE);
+        slSynch(2);
     }
-    sySynch(8);
+    slSynch(8);
 }
 
 #undef GROWTH_PARTICLE_MAX

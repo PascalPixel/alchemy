@@ -19,7 +19,7 @@ debug screens. The conceptual architecture is described in
 
 - **12 windows across all editions (`window_borders.c`):** `WINDOW_COUNT = 12`
   holds across all six language editions. `mnWindowSystemUpdate` animates
-  borders and types dialogue on the field without calling `sySynch()`.
+  borders and types dialogue on the field without calling `slSynch()`.
 - **Battle window event (`mnWindowSystemUpdateBattle`):** While
   `RamHeapSlots->battleMenuState != 0`, this callback runs
   `mnWindowUpdateZooms()`, `mnMessageUpdateAll()`, and

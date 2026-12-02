@@ -13,8 +13,8 @@ void scCrackedTilePlaceLanding(Sint32 x, Sint32 z, Sint32 effect)
     {
         ACTOR *marker;
 
-        syGameFlagSetByte(CrackedTiles.flagByte, 0);
-        syGameFlagSetByte(CrackedTiles.flagByte + 8, 0);
+        slGameFlagSetByte(CrackedTiles.flagByte, 0);
+        slGameFlagSetByte(CrackedTiles.flagByte + 8, 0);
         leader->x.fixed = FIELD_METATILE_CENTER(dx + x);
         leader->z.fixed = FIELD_METATILE_CENTER(dz + z);
         marker          = state->camera;

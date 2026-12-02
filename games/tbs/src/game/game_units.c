@@ -182,7 +182,7 @@ void gmUnitCalculate(Sint32 unitId)
     Sint16      prevMaximum;
 
     // Start with the unit's base stats and elemental power/resistance.
-    stats              = syHeapAllocateEWRAM(sizeof(STAT_STATE));
+    stats              = slHeapAllocateEWRAM(sizeof(STAT_STATE));
     unit               = gmUnitGet(unitId);
     stats->hp          = unit->baseHp;
     stats->pp          = unit->basePp;
@@ -495,7 +495,7 @@ void gmUnitCalculate(Sint32 unitId)
         unit->pp = value;
     }
 
-    syHeapRelease(stats);
+    slHeapRelease(stats);
 }
 
 // Sets FLAG_LURE_CAP when any party member has the Lure Cap (the one item with
@@ -542,7 +542,7 @@ Uint32 gmBuildStampGetTime(void)
 {
     // The stamp is six ASCII digits, hhmmss. The hours count 1024, the minutes
     // 64 and the seconds 1, so the minutes past 15 reach into the hours.
-    const Uint8 *digits = syResourceGetTableEntry(RESOURCE_BUILD_STAMP);
+    const Uint8 *digits = slResourceGetTableEntry(RESOURCE_BUILD_STAMP);
     Sint32       hours;
     Sint32       minutes;
     Sint32       seconds;
@@ -576,7 +576,7 @@ void gmMainRoutineStateInitDefaults(void)
     DMA_FILL32_CELL(
         zero, 0, &MainRoutineStateWork, sizeof(MainRoutineStateWork));
     DMA_FILL32_CELL(zero, 0, SceneLocalState, sizeof(SCENE_STATE_VIEW));
-    syDMAWait(DMA3);
+    slDMAWait(DMA3);
     DMA_FILL32_CELL(zero, 0, GameFlagBytes, GAME_FLAG_COUNT / 8);
     ((SCENE_STATE_VIEW *)SceneLocalState)->actorSnapshot.slots[0] =
         ACTOR_SNAPSHOT_EMPTY;

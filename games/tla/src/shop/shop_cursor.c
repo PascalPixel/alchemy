@@ -75,10 +75,10 @@ mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint32 y)
     Sint32      resourceSlot;
     WINDOW_SPR *priceSprite;
 
-    tileBuf     = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    tileBuf     = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     priceSprite = 0;
     // The blank price's eight tiles.
-    syDMAXCopy(ShopPriceTiles,
+    slDMAXCopy(ShopPriceTiles,
                tileBuf,
                DMA_COPY_WORDS(8 * TILE_SIZE_4BPP / 4),
                REG_DMA3);
@@ -103,14 +103,14 @@ mnShopCreatePriceSprite(Sint32 value, WINDOW *window, Sint32 x, Sint32 y)
             }
         }
     }
-    resourceSlot = syVRAMCacheFindFreeEntry();
+    resourceSlot = slVRAMCacheFindFreeEntry();
     if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
+        slVRAMCacheLoad(resourceSlot, 8 * TILE_SIZE_4BPP, tileBuf);
         priceSprite = mnWindowSpriteCreateStub(
             resourceSlot, WINDOW_SPRITE_SIZE_16X32, window, x, y);
     }
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     return priceSprite;
 }
 
@@ -123,11 +123,11 @@ void mnShopSaveAndTintFieldPalette(Sint32 tint)
     PALETTE_FADE *paletteBuffers = RamHeapSlots->paletteFade;
     Uint16       *savedPalette   = paletteBuffers->target;
 
-    syDMAXCopy(savedPalette,
+    slDMAXCopy(savedPalette,
                state->savedFadeTarget,
                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS * 3 * sizeof(Uint16) / 4),
                REG_DMA3);
-    syDMAXCopy(savedPalette,
+    slDMAXCopy(savedPalette,
                paletteBuffers->current,
                DMA_COPY_WORDS(sizeof(paletteBuffers->current) / 4),
                REG_DMA3);
@@ -294,11 +294,11 @@ void mnVRAMBlockLoadResource(Sint32 entryId, Sint32 size, Sint32 resourceId)
 
     if (entryId >= VRAM_CACHE_ENTRY_COUNT)
         return;
-    src = syResourceGetTableEntry(resourceId);
-    buf = syHeapAllocate(size);
-    syDecompressByteLZ(src, buf);
-    syVRAMCacheLoad(entryId, size, buf);
-    syHeapRelease(buf);
+    src = slResourceGetTableEntry(resourceId);
+    buf = slHeapAllocate(size);
+    slDecompressByteLZ(src, buf);
+    slVRAMCacheLoad(entryId, size, buf);
+    slHeapRelease(buf);
 }
 
 #undef SHOP_TINT_TICKS

@@ -84,7 +84,7 @@ static void scColossoUpdatePathOpponent(void)
         if (actor->x.fixed != x || actor->z.fixed != z)
         {
             {
-                Uint16 angle = syAtan(z - actor->z.fixed, x - actor->x.fixed);
+                Uint16 angle = slAtan(z - actor->z.fixed, x - actor->x.fixed);
                 turn         = (Sint16)(angle - actor->facing);
             }
             if (turn > FACING_STEP)
@@ -188,21 +188,21 @@ static void scColossoDrawGauge(void)
     {
         if (++gauge->level == 1)
         {
-            syDMAXCopy(ColossoGaugePalette,
+            slDMAXCopy(ColossoGaugePalette,
                        (void *)&OBJ_PLTT_COLOR(GAUGE_PALETTE, 0),
                        DMA_COPY_HALFWORDS(16),
                        REG_DMA3);
-            buf = syHeapCallAlternatePool(syHeapAllocateEWRAM,
+            buf = slHeapCallAlternatePool(slHeapAllocateEWRAM,
                                           GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
             scFieldDecompressTaggedLZ(ColossoGaugeGraphics, buf);
-            syVRAMCacheLoad(
+            slVRAMCacheLoad(
                 gauge->vramBlock, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, buf);
-            syHeapRelease(buf);
+            slHeapRelease(buf);
         }
     }
     if (gauge->level == 0)
     {
-        syVRAMCacheReleaseVRAM(gauge->vramBlock);
+        slVRAMCacheReleaseVRAM(gauge->vramBlock);
         return;
     }
 
@@ -215,7 +215,7 @@ static void scColossoDrawGauge(void)
     *dest++ = OBJ_X(x) | y | shape;
     *dest++ =
         (tile + GAUGE_TILE_END) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
-    syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+    slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     for (i = 0; i < segments; i++)
     {
         x       = 96 - i * 16;
@@ -224,7 +224,7 @@ static void scColossoDrawGauge(void)
         *dest++ = OBJ_X(x) | y | shape;
         *dest++ = (tile + GAUGE_TILE_BAR) | OBJ_PRIORITY(1)
                 | OBJ_PALETTE(GAUGE_PALETTE);
-        syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+        slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     }
     x       = 112;
     shape   = OBJ_SIZE_8X16;
@@ -232,13 +232,13 @@ static void scColossoDrawGauge(void)
     *dest++ = OBJ_X(x) | y | shape;
     *dest++ = (tile + GAUGE_TILE_FINISH) | OBJ_PRIORITY(1)
             | OBJ_PALETTE(GAUGE_PALETTE);
-    syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+    slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     x       = 120;
     *dest++ = 0;
     *dest++ = OBJ_X(x) | y | shape | OBJ_HFLIP;
     *dest++ = (tile + GAUGE_TILE_FINISH) | OBJ_PRIORITY(1)
             | OBJ_PALETTE(GAUGE_PALETTE);
-    syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+    slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     for (i = 0; i < segments; i++)
     {
         x       = 128 + i * 16;
@@ -247,7 +247,7 @@ static void scColossoDrawGauge(void)
         *dest++ = y | OBJ_X(x) | shape | OBJ_HFLIP;
         *dest++ = (tile + GAUGE_TILE_BAR) | OBJ_PRIORITY(1)
                 | OBJ_PALETTE(GAUGE_PALETTE);
-        syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+        slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
     }
     x        = width + 128;
     shape    = OBJ_SIZE_8X16;
@@ -258,7 +258,7 @@ static void scColossoDrawGauge(void)
     *dest++  = y;
     *dest++ =
         (tile + GAUGE_TILE_END) | OBJ_PRIORITY(1) | OBJ_PALETTE(GAUGE_PALETTE);
-    syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+    slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
 
     if ((TickCount & 15) > 4)
     {
@@ -279,7 +279,7 @@ static void scColossoDrawGauge(void)
             *dest++  = y;
             *dest++  = (tile + GAUGE_TILE_OPPONENT_MARK) | OBJ_PRIORITY(1)
                     | OBJ_PALETTE(GAUGE_PALETTE);
-            syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+            slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
         }
         actor = fdActorLookup(gauge->playerActorId);
         if (actor != NULL)
@@ -297,7 +297,7 @@ static void scColossoDrawGauge(void)
             *dest++  = y;
             *dest++  = (tile + GAUGE_TILE_PLAYER_MARK) | OBJ_PRIORITY(1)
                     | OBJ_PALETTE(GAUGE_PALETTE);
-            syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+            slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
         }
     }
 }

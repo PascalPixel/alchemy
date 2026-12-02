@@ -67,7 +67,7 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
     EFFECT_FREE_PARTICLES(j, state->particles, 64);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
 
     for (frame = 0; frame != args->targetCount * BOLT_INTERVAL + 40; frame++)
     {
@@ -78,7 +78,7 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
         EFFECT_FOR_EACH_TARGET(i, args)
         {
             if (frame == i * BOLT_INTERVAL)
-                syWordsFillEntry(
+                slWordsFillEntry(
                     canvas, CANVAS_BYTES, CANVAS_FILL_WORD(BOLT_FLASH_LEVEL));
         }
 
@@ -124,14 +124,14 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                     {
                         PARTICLE *spark =
                             &PARTICLES[i * BOLT_SPARKS_PER_TARGET + j];
-                        Sint32 speed     = (syRandom() & 0x1ff) + 64;
-                        Sint32 angle     = (syRandom() & 0x7fff) - DEGtoANG(90);
+                        Sint32 speed     = (slRandom() & 0x1ff) + 64;
+                        Sint32 angle     = (slRandom() & 0x7fff) - DEGtoANG(90);
 
                         spark->x         = toFIXED(screen.x);
                         spark->y         = toFIXED(BOLT_GROUND_Y);
-                        spark->velocityX = (sySin(angle) * speed) >> 5;
-                        spark->velocityY = -(syCos(angle) * speed) >> 6;
-                        spark->variant   = (syRandom() & 7) + 32;
+                        spark->velocityX = (slSin(angle) * speed) >> 5;
+                        spark->velocityY = -(slCos(angle) * speed) >> 6;
+                        spark->variant   = (slRandom() & 7) + 32;
                     }
                 }
             }
@@ -143,20 +143,20 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                 for (j = 0; j != BOLT_COUNT(args->variant, BOLT_GLINTS); j++)
                 {
                     Sint32 kind = j & 3;
-                    Sint32 drop = syRandom()
+                    Sint32 drop = slRandom()
                                 % BOLT_COUNT(args->variant, BOLT_GLINT_SPREAD);
                     Sint32 spread =
                         BOLT_COUNT(args->variant, BOLT_GLINT_SPREAD) - drop + 1;
                     Sint32 y = screen.y - drop
                              - (BattleEffectGlintPictureHeights[kind] >> 1) + 8;
-                    Uint32 random = syRandom();
+                    Uint32 random = slRandom();
                     Sint32 x      = screen.x;
                     Uint32 flip;
 
                     x    += random % spread;
                     x    -= spread / 2;
                     x    -= BattleEffectGlintPictureWidths[kind] >> 1;
-                    flip  = syRandom();
+                    flip  = slRandom();
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         BoltGlintFlips[flip & 3]
                                             | EFFECT_CLIP_BOUNDS,
@@ -168,7 +168,7 @@ void btEffectRunBolt(BATTLE_EFFECT_PARM *args)
                                        y,
                                        BattleEffectGlintPictureWidths[kind],
                                        BattleEffectGlintPictureHeights[kind]);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 }
             }
         }

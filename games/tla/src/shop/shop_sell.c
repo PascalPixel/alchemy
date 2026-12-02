@@ -36,7 +36,7 @@ Sint32 mnShopChooseMember(void)
             {
                 mnCreatePartyFiguresStub(memberIndex / SHOP_PARTY_PAGE_MEMBERS
                                          * SHOP_PARTY_PAGE_MEMBERS);
-                sySynch(1);
+                slSynch(1);
             }
             mnShopDrawParty(listWindow, memberIndex, 0);
             mnShopDrawMemberItems(shop->itemWindow, unitId);
@@ -44,14 +44,14 @@ Sint32 mnShopChooseMember(void)
         }
         if (PerWork.push & KEY_A)
         {
-            sySynch(1);
+            slSynch(1);
             if (gmInventoryCountStub(unitId) == 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 continue;
             }
             mnWindowSpritePrepareForRedrawStub(listWindow);
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             if (shop->action == SHOP_ACTION_SELL)
             {
                 mnShopSelectSell(unitId);
@@ -72,7 +72,7 @@ Sint32 mnShopChooseMember(void)
         }
         else if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -80,7 +80,7 @@ Sint32 mnShopChooseMember(void)
         {
             redraw = mnGridMoveCursor(
                 &memberIndex, shop->partyMemberCount, SHOP_PARTY_PAGE_MEMBERS);
-            sySynch(1);
+            slSynch(1);
         }
     }
     mnItemIconGridSetVisible(0);
@@ -88,7 +88,7 @@ Sint32 mnShopChooseMember(void)
     mnWindowCloseStub(listWindow, 2);
     mnWindowCloseStub(shop->itemWindow, 2);
     mnWindowCloseStub(shop->moneyWindow, 2);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -162,13 +162,13 @@ Sint32 mnShopSelectSell(Sint32 unitId)
             }
             if (PerWork.push & KEY_A)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = 0;
                 break;
             }
             if (PerWork.push & KEY_B)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = -1;
                 break;
             }
@@ -176,13 +176,13 @@ Sint32 mnShopSelectSell(Sint32 unitId)
             {
                 Uint32 inventoryEntry = unit->inventory[slot];
 
-                sySoundPlayStub(SE_RECOVERY);
+                slSoundPlayStub(SE_RECOVERY);
                 window = mnWindowCreateStub(
                     0, 9, DETAILS_WINDOW_WIDTH, 10, WINDOW_FLAG_INSTANT);
                 mnItemMenuDrawItemDetailsStub(window, inventoryEntry);
                 *(Uint8 *)&shop->memberSpritesShown = 0;
                 while (PerWork.data & KEY_SELECT)
-                    sySynch(1);
+                    slSynch(1);
                 shop->memberSpritesShown = 1;
                 mnWindowCloseStub(window, 2);
                 mnShopDrawMoney();
@@ -190,7 +190,7 @@ Sint32 mnShopSelectSell(Sint32 unitId)
 #if LANGUAGE != LANGUAGE_JAPANESE && LANGUAGE != LANGUAGE_ENGLISH
                 mnShopDrawMemberItems(shop->itemWindow, unitId);
 #endif
-                sySynch(1);
+                slSynch(1);
                 // The Japanese release goes on to the next tick without
                 // redrawing the cursor, price and name.
 #if LANGUAGE != LANGUAGE_JAPANESE
@@ -202,14 +202,14 @@ Sint32 mnShopSelectSell(Sint32 unitId)
             {
                 if (PerWork.repeat & KEY_LEFT)
                 {
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     slot--;
                     slot   = (inventoryCount + slot) % inventoryCount;
                     redraw = TRUE;
                 }
                 if (PerWork.repeat & KEY_RIGHT)
                 {
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     slot++;
                     slot   = (inventoryCount + slot) % inventoryCount;
                     redraw = TRUE;
@@ -221,7 +221,7 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                         slot += INVENTORY_SLOTS;
                     while (slot >= inventoryCount)
                         slot -= SHOP_INVENTORY_COLUMNS;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw = TRUE;
                 }
                 if (PerWork.repeat & KEY_DOWN)
@@ -231,14 +231,14 @@ Sint32 mnShopSelectSell(Sint32 unitId)
                         slot -= INVENTORY_SLOTS;
                     while (slot < 0)
                         slot += SHOP_INVENTORY_COLUMNS;
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     redraw = TRUE;
                 }
-                sySynch(1);
+                slSynch(1);
             }
         }
         mnWindowCloseStub(descriptionWindow, 2);
-        sySynch(1);
+        slSynch(1);
         if (result != 0)
             break;
         if (shop->action == SHOP_ACTION_SELL)
@@ -323,7 +323,7 @@ Sint32 mnShopSelectSellCount(Sint32 unitId, Sint32 slot)
         shop->cursorFrame           = SHOP_CURSOR_ENTER_TICKS;
         mnCursorPlace(NULL, SHOP_QUANTITY_CURSOR_X, 48);
         result = mnShopSelectQuantity(0, selection, price);
-        sySynch(1);
+        slSynch(1);
         mnIconShowStub(shop->cursor.anchor);
         mnCursorPlace(NULL, savedX, savedY);
     }
@@ -390,7 +390,7 @@ void mnShopSellItem(Sint32 unitId, Sint32 slot, Sint32 count)
             mnShopShowKeeperMessageHidingCursor(msg);
             return;
         }
-        sySoundPlayStub(SE_SHOP_SELL);
+        slSoundPlayStub(SE_SHOP_SELL);
         for (i = 0; i < count; i++)
             gmInventoryDiscardStub(unitId, slot);
         gmUnitRefreshPsynergyStub(unitId);

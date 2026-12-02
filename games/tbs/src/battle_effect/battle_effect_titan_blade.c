@@ -52,12 +52,12 @@
     {                                                                          \
         Sint32 radius;                                                         \
         Sint32 angle;                                                          \
-        radius            = syRandom() & 63;                                   \
-        angle             = syRandom() & TRIG_ANGLE_MASK;                      \
-        (dust)->x         = ((sySin(angle) * radius) >> 3) + (originX);        \
-        (dust)->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);      \
-        (dust)->velocityX = ((syRandom() & 63) - 32) << 14;                    \
-        (dust)->velocityY = (-(syRandom() & 63) - 8) << 13;                    \
+        radius            = slRandom() & 63;                                   \
+        angle             = slRandom() & TRIG_ANGLE_MASK;                      \
+        (dust)->x         = ((slSin(angle) * radius) >> 3) + (originX);        \
+        (dust)->y         = ((slCos(angle) * radius) >> 2) + toFIXED(96);      \
+        (dust)->velocityX = ((slRandom() & 63) - 32) << 14;                    \
+        (dust)->velocityY = (-(slRandom() & 63) - 8) << 13;                    \
         (dust)->variant   = 0;                                                 \
     }
 
@@ -120,10 +120,10 @@ void btEffectRunTitanBlade(BATTLE_EFFECT_PARM *args)
         PARTICLE *flash    = &state->particles[i];
 
         Sint32    distance = i * 2;
-        Sint32    angle    = syRandom() & TRIG_ANGLE_MASK;
+        Sint32    angle    = slRandom() & TRIG_ANGLE_MASK;
 
-        flash->x           = sySin(angle) * distance;
-        flash->y           = -(syCos(angle) * distance);
+        flash->x           = slSin(angle) * distance;
+        flash->y           = -(slCos(angle) * distance);
         flash->variant     = i / 2 + TITAN_BLADE_FLASH_START;
     }
 
@@ -141,13 +141,13 @@ void btEffectRunTitanBlade(BATTLE_EFFECT_PARM *args)
         Sint32    speed;
         Sint32    angle;
 
-        speed            = (syRandom() & 0x1ff) + 32;
-        angle            = syRandom() & TRIG_ANGLE_MASK;
+        speed            = (slRandom() & 0x1ff) + 32;
+        angle            = slRandom() & TRIG_ANGLE_MASK;
         spark->x         = sparkOriginX;
         spark->y         = toFIXED(88);
-        spark->velocityX = (sySin(angle) * speed) >> 5;
-        spark->velocityY = -(syCos(angle) * speed) >> 6;
-        spark->variant   = (syRandom() & 7) + 32;
+        spark->velocityX = (slSin(angle) * speed) >> 5;
+        spark->velocityY = -(slCos(angle) * speed) >> 6;
+        spark->variant   = (slRandom() & 7) + 32;
     }
 
     for (frame = 0; frame != TITAN_BLADE_TICKS; frame++)
@@ -179,15 +179,15 @@ void btEffectRunTitanBlade(BATTLE_EFFECT_PARM *args)
 
         if (frame == 4)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         if (frame == TITAN_BLADE_RISE_START)
         {
-            sySoundPlayStub(SE_SCATTER);
+            slSoundPlayStub(SE_SCATTER);
         }
         if (frame == TITAN_BLADE_STRIKE_TICK)
         {
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         }
 
@@ -431,12 +431,12 @@ void btEffectRunTitanBlade(BATTLE_EFFECT_PARM *args)
         // The canvas flashes as the sword lands and as it strikes.
         if (frame == 9)
         {
-            syWordsFill(
+            slWordsFill(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
         if (frame == TITAN_BLADE_STRIKE_TICK)
         {
-            syWordsFill(
+            slWordsFill(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
 

@@ -137,7 +137,7 @@ Sint32 btAIChooseAction(BATTLE_ACTION_RECORD *request, Sint32 retry)
     else if (unit->enemyId == ENEMY_DULLAHAN)
     {
         if (selectionMemory->initialized == 0)
-            selectionMemory->form = syRandomBelow(3);
+            selectionMemory->form = slRandomBelow(3);
         enemy = gmEnemyGetDefinitionStub(
             BattleAIDullahanForms[selectionMemory->form]);
     }

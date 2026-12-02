@@ -34,7 +34,7 @@ void mnAreaNameWindowShow(void)
     state->areaNameWindow = nameWindow;
     mnTextDrawMessage(areaMsg, nameWindow, 0, 0);
     state->areaNameCountdown = AREA_NAME_WINDOW_TICKS;
-    sySetEvent(mnAreaNameWindowUpdate, EVENT_PASS_TICK);
+    slSetEvent(mnAreaNameWindowUpdate, EVENT_PASS_TICK);
 }
 
 // Counts the area name down, and closes it at 0.
@@ -50,7 +50,7 @@ void mnAreaNameWindowUpdate(void)
     if (ticksLeft == 0)
     {
         mnWindowClose(state->areaNameWindow, WINDOW_FLAG_INSTANT);
-        syCloseEvent(mnAreaNameWindowUpdate);
+        slCloseEvent(mnAreaNameWindowUpdate);
     }
 }
 
@@ -63,7 +63,7 @@ void mnAreaNameWindowHide(void)
     if (window != NULL && window->flags != 0)
     {
         mnWindowClose(window, WINDOW_FLAG_INSTANT);
-        syCloseEvent(mnAreaNameWindowUpdate);
+        slCloseEvent(mnAreaNameWindowUpdate);
     }
 }
 
@@ -124,7 +124,7 @@ void mnDebugSelectShortcuts(void)
     cursor = NULL;
     redraw = 1;
     // Build the debug shortcut candidates before creating their three windows.
-    list   = syHeapAllocate(SHORTCUT_LIST_ENTRIES * sizeof(ABILITY_LIST_ENTRY));
+    list   = slHeapAllocate(SHORTCUT_LIST_ENTRIES * sizeof(ABILITY_LIST_ENTRY));
     gmUnitLearnPsynergyStub(ISAAC, ABILITY_MOVE);
     gmUnitLearnPsynergyStub(GARET, ABILITY_MOVE);
     gmUnitLearnPsynergyStub(IVAN, ABILITY_MOVE);
@@ -141,13 +141,13 @@ void mnDebugSelectShortcuts(void)
         picks = mnWindowCreate(4, 6, 20, 7, WINDOW_FLAG_INSTANT);
         title = mnWindowCreate(4, 3, 20, 3, WINDOW_FLAG_INSTANT);
         info  = mnWindowCreate(4, 14, 20, 5, WINDOW_FLAG_INSTANT);
-        // syVRAMCacheFindFreeEntry reports no free entry as
+        // slVRAMCacheFindFreeEntry reports no free entry as
         // VRAM_CACHE_ENTRY_COUNT, not 0: this test lets that through, and with
         // entry 0 it leaves cursor NULL for the writes below.
-        slot  = syVRAMCacheFindFreeEntry();
+        slot  = slVRAMCacheFindFreeEntry();
         if (slot != 0)
         {
-            syVRAMCacheLoad(slot, 128, PointingHandTiles);
+            slVRAMCacheLoad(slot, 128, PointingHandTiles);
             cursor = mnWindowSpriteCreate(
                 slot, WINDOW_SPRITE_SIZE_16X16, picks, 0, 0);
         }
@@ -207,10 +207,10 @@ void mnDebugSelectShortcuts(void)
                 mnTextDrawMessageAsTiles(
                     ability + MsgAbilityDescription, info, 0, 0);
             }
-            sySynch(1);
+            slSynch(1);
             if (PerRepeat & KEY_LEFT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 if (row != 0)
                     second--;
                 else
@@ -219,7 +219,7 @@ void mnDebugSelectShortcuts(void)
             }
             if (PerRepeat & KEY_RIGHT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 if (row != 0)
                     second++;
                 else
@@ -228,22 +228,22 @@ void mnDebugSelectShortcuts(void)
             }
             if (PerRepeat & KEY_UP)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 row--;
                 redraw = 1;
             }
             if (PerRepeat & KEY_DOWN)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 row++;
                 redraw = 1;
             }
             if (PerPush & KEY_A)
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
             else if (PerPush & KEY_B)
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
             else if (PerPush & KEY_START)
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
             else
                 continue;
             done = 1;
@@ -258,9 +258,9 @@ void mnDebugSelectShortcuts(void)
         mnWindowClose(picks, 1);
         mnWindowClose(title, 1);
         mnWindowClose(info, 1);
-        sySynch(1);
+        slSynch(1);
     }
-    syHeapRelease(list);
+    slHeapRelease(list);
 }
 
 // Lists every Psynergy of the active party members as (party member, Psynergy)
@@ -369,7 +369,7 @@ UNUSED void mnAllocateSelectionState(void)
 {
     SELECTION_STATE *state;
 
-    state               = syHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_STATE,
+    state               = slHeapSlotAllocateEWRAM(HEAP_SLOT_SELECTION_STATE,
                                     sizeof(SELECTION_STATE));
     state->firstActive  = 0;
     state->secondActive = 0;
@@ -385,17 +385,17 @@ UNUSED void mnReleaseSelectionState(void)
     mnWindowClose(state->window, 0);
     while (mnWindowIsClosed(state->window) == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     if (state->firstActive != 0)
     {
-        syVRAMCacheFreeEntry(state->firstResource);
+        slVRAMCacheFreeEntry(state->firstResource);
     }
     if (state->secondActive != 0)
     {
-        syVRAMCacheFreeEntry(state->secondResource);
+        slVRAMCacheFreeEntry(state->secondResource);
     }
-    syHeapSlotRelease(HEAP_SLOT_SELECTION_STATE);
+    slHeapSlotRelease(HEAP_SLOT_SELECTION_STATE);
 }
 
 #undef SHORTCUT_LIST_ENTRIES

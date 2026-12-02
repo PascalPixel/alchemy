@@ -199,7 +199,7 @@ void            scMadraEnterDoor(void)
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -8);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(*cue);
+    slImportScriptSetExitRequest(*cue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -480,7 +480,7 @@ void scMadraWorkerBlocksHole(void)
     if (fdScriptGetFlag(FLAG_MADRA_GATE_INSPECTED))
     {
         fdScriptPlaySound(SE_MAP_EXIT);
-        syImportScriptSetExitRequest(MADRA_MADRA_CATACOMBS_LADDERS_EAST);
+        slImportScriptSetExitRequest(MADRA_MADRA_CATACOMBS_LADDERS_EAST);
     }
     else if (!fdScriptGetFlag(FLAG_MADRA_WORKER_SEEN_AT_HOLE))
     {
@@ -967,7 +967,7 @@ void scMadraInspectPartyAtGate(void)
 // FLAG_OSENIA_PASSAGE_GRANTED).
 void scMadraGrantPassageToOsenia(void)
 {
-    if (!syGameFlagGet(FLAG_PIERS_INTERROGATED))
+    if (!slGameFlagGet(FLAG_PIERS_INTERROGATED))
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1141,7 +1141,7 @@ void scMadraGrantPassageToOsenia(void)
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_LADY, ANIM_NOD);
     fdScriptWait(20);
-    syGameFlagSet(FLAG_OSENIA_PASSAGE_GRANTED);
+    slGameFlagSet(FLAG_OSENIA_PASSAGE_GRANTED);
     fdActorWalkByAndWaitById(ACTOR_LADY, 30, 0);
     fdActorWalkToAndWait(ACTOR_LADY, 164, 316);
     fdScriptWait(20);
@@ -1344,10 +1344,10 @@ void scMadraMeetKarst(void)
     fdScriptStartScreenTransition();
     // The second flag is the one after the six gmDataTransferApply copies from
     // The Broken Seal's save, which no code sets.
-    if (syGameFlagGet(FLAG_TRANSFERRED_VAULT_WARNED_OF_ESCAPED_THIEVES)
-        || syGameFlagGet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP
+    if (slGameFlagGet(FLAG_TRANSFERRED_VAULT_WARNED_OF_ESCAPED_THIEVES)
+        || slGameFlagGet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP
                          + TRANSFERRED_FLAG_COUNT))
-        syGameFlagSet(FLAG_BANDIT_ON_WORLD_MAP);
+        slGameFlagSet(FLAG_BANDIT_ON_WORLD_MAP);
     fdScriptSetMessageId((Sint32)MsgMadraFelixWait);
     // "Felix, wait!"
     fdScriptShowMessageThenWait(ACTOR_MAYOR, 0, 0);
@@ -1434,7 +1434,7 @@ void scMadraMeetKarst(void)
         fdPartyInventoryGiveItem(ITEM_CYCLONE_CHIP, 0);
         (FieldStateWork->msg)++;
         fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
-        syGameFlagSet(FLAG_MADRA_CYCLONE_CHIP_GIVEN);
+        slGameFlagSet(FLAG_MADRA_CYCLONE_CHIP_GIVEN);
     }
     else
     {
@@ -1480,7 +1480,7 @@ void scMadraMeetKarst(void)
     fdScriptShowMessageAndWait(ACTOR_KRADEN, 0);
     // "...Felix?"
     fdScriptShowMessageAndWait(ACTOR_KARST, 0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     scFieldActorShowEmote(ACTOR_FELIX, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     scFieldActorShowEmote(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     scFieldActorShowEmote(ACTOR_PIERS, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
@@ -1494,7 +1494,7 @@ void scMadraMeetKarst(void)
     fdScriptWait(20);
     fdCameraFollowActor(ACTOR_KARST, 1);
     fdScriptWait(60);
-    sySoundPlay(MUS_CONFRONTATION);
+    slSoundPlay(MUS_CONFRONTATION);
     scFieldActorShowEmote(ACTOR_KARST, EMOTE_IN_FRONT | EMOTE_SCOWL, 30);
     // "You... He just called you Felix, didn't he?"
     fdScriptShowMessageAndWait(ACTOR_KARST, 0);
@@ -1715,7 +1715,7 @@ void scMadraMeetKarst(void)
     fdScriptWait(20);
     // "I'm going to find this Isaac... And I swear that the last thing he..."
     fdScriptShowMessageAndWait(ACTOR_KARST, 0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdActorWalkByAndWaitById(ACTOR_KARST, 24, 24);
     fdActorWalkByAndWaitById(ACTOR_KARST, 132, 0);
@@ -1871,8 +1871,8 @@ void scMadraMeetKarst(void)
             ACTOR_PIERS, actor->x.part[0].integer, actor->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_PIERS);
     fdActorSetPos(ACTOR_PIERS, 0, 0);
-    syGameFlagSet(FLAG_MENARDIS_SHIP_SEEN);
-    syGameFlagSet(FLAG_MADRA_KARST_MET);
+    slGameFlagSet(FLAG_MENARDIS_SHIP_SEEN);
+    slGameFlagSet(FLAG_MADRA_KARST_MET);
     fdScriptEnd();
 }
 
@@ -1882,7 +1882,7 @@ void scMadraMeetKarst(void)
 // metatiles south of it.
 void scMadraSkipGateInspection(void)
 {
-    syGameFlagSet(FLAG_MADRA_GATE_INSPECTED);
+    slGameFlagSet(FLAG_MADRA_GATE_INSPECTED);
 }
 
 // Nothing visible happens when Felix walks south out through the gate
@@ -1891,7 +1891,7 @@ void scMadraSkipGateInspection(void)
 // not stop him on the metatiles south of it.
 void scMadraSkipRaidQuestioning(void)
 {
-    syGameFlagSet(FLAG_MADRA_RAID_QUESTIONING_DONE);
+    slGameFlagSet(FLAG_MADRA_RAID_QUESTIONING_DONE);
 }
 
 // The last of the ladder tops' step cues that lead down to the catacombs' east
@@ -1924,7 +1924,7 @@ void scMadraClimbDownLadder(void)
     fdActorSetAnimation(ACTOR_FELIX, ANIM_LEADER_CLIMB);
     fdScriptWait(10);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(next);
+    slImportScriptSetExitRequest(next);
     fdScriptEnd();
 }
 

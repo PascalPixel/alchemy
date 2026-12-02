@@ -40,7 +40,7 @@ void mnDjinnFiguresInitTopRow(void *window, Sint32 unused)
         state->figureX[index] = FIGURE_START_X;
         state->figureY[index] = TOP_ROW_START_Y;
     }
-    sySetEvent(mnDjinnFiguresUpdateAllPositions, EVENT_PASS_TICK);
+    slSetEvent(mnDjinnFiguresUpdateAllPositions, EVENT_PASS_TICK);
 }
 
 // Releases the four sprites and removes their event.
@@ -58,7 +58,7 @@ void mnDjinnFiguresInitTopRow(void *window, Sint32 unused)
                 state->figures[index] = NULL;                                  \
             }                                                                  \
         }                                                                      \
-        syCloseEvent(update);                                                  \
+        slCloseEvent(update);                                                  \
     }
 
 // Releases the top row's four figures and removes their event.
@@ -183,7 +183,7 @@ void mnDjinnFiguresInitBottomRow(Sint32 window, Sint32 unused)
         state->figureX[index]      = FIGURE_START_X;
         state->figureY[index]      = MENU_FIGURE_HIDDEN_Y;
     }
-    sySetEvent(mnDjinnFiguresUpdateBottomRow, EVENT_PASS_TICK);
+    slSetEvent(mnDjinnFiguresUpdateBottomRow, EVENT_PASS_TICK);
 }
 
 // Places figure index at (x, y). With negative set, y keeps its low bits and is

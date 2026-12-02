@@ -72,7 +72,7 @@ assets register in the 1,000-row resource directory.
 
 ![Isaac opens a chest in Sol Sanctum: watch the Small Jewel rise as the treasure jingle ducks the background music](https://alchemy.pascalpixel.com/guides/front/chest.gif)
 
-All audio routes through one entry point, `sySoundPlay` in `sound/sound.c`.
+All audio routes through one entry point, `slSoundPlay` in `sound/sound.c`.
 Callers pass a numeric ID from `include/sounds.h`, and its numeric range decides
 how it plays:
 
@@ -82,7 +82,7 @@ how it plays:
 | `80–99` | **Jingle** (`MUS_*`)      | Plays once while ducking BGM to silence, then fades BGM back in                                          |
 | `100+`  | **Sound effect** (`SE_*`) | Plays over music and jingles                                                                             |
 
-Beneath `sySoundPlay` are reconstructed **MusicPlayer2000 (`m4a`)** routines
+Beneath `slSoundPlay` are reconstructed **MusicPlayer2000 (`m4a`)** routines
 matching the driver linked into the cartridge, exposing **8 music players**: 1
 for BGM, 1 for jingles, and 6 for sound effects. Each row of `SongTable` pins a
 sound to a specific player, which is why each dialogue voice blip cuts off the

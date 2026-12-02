@@ -92,8 +92,8 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
                                 1,
                                 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                      SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
@@ -115,7 +115,7 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
                              caster->x.fixed,
                              caster->y.fixed + height,
                              caster->z.fixed);
-                velocity          = ((syRandom() & 255) - 128) << 8;
+                velocity          = ((slRandom() & 255) - 128) << 8;
                 // DEAD: both stores are overwritten by the 0 below; the ROM
                 // keeps them.
                 thrown->velocityX = velocity;
@@ -124,8 +124,8 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
                     thrown->velocityX = -velocity;
                 }
                 thrown->velocityX = 0;
-                thrown->velocityY = ((syRandom() % 400) - 128) << 9;
-                thrown->velocityZ = ((syRandom() & 255) - 128) << 10;
+                thrown->velocityY = ((slRandom() % 400) - 128) << 9;
+                thrown->velocityZ = ((slRandom() & 255) - 128) << 10;
                 thrown->variant   = 0;
             }
             for (i = 0; i != STAR_MINE_FLASH_BURSTS; i++)
@@ -200,8 +200,8 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
                 particle    = &state->particles[STAR_MINE_STARS + delay + k];
                 particle->x = toFIXED(screenPos.x);
                 particle->y = toFIXED(screenPos.y);
-                particle->velocityX = ((syRandom() & 127) - 64) << 12;
-                particle->velocityY = (192 - (syRandom() & 255)) << 10;
+                particle->velocityX = ((slRandom() & 127) - 64) << 12;
+                particle->velocityY = (192 - (slRandom() & 255)) << 10;
                 particle->variant   = 0;
             }
             for (k = 0; k != STAR_BURST_SPARKS; k++)
@@ -212,14 +212,14 @@ void btEffectRunStarMine(BATTLE_EFFECT_PARM *args)
                 spark            = &PARTICLES[firstSpark + k];
                 spark->x         = toFIXED(screenPos.x);
                 spark->y         = toFIXED(screenPos.y);
-                angle            = (syRandom() & 0x7fff) + DEGtoANG(90);
-                speed            = (syRandom() & 255) + 127;
-                spark->velocityX = (sySin(angle) * speed) >> 5;
-                spark->velocityY = (syCos(angle) * speed) >> 5;
-                spark->variant   = (syRandom() & 15) + 16;
+                angle            = (slRandom() & 0x7fff) + DEGtoANG(90);
+                speed            = (slRandom() & 255) + 127;
+                spark->velocityX = (slSin(angle) * speed) >> 5;
+                spark->velocityY = (slCos(angle) * speed) >> 5;
+                spark->variant   = (slRandom() & 15) + 16;
             }
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
             btEffectStartActorMotion(args->targets[member],
                                      1,
                                      toFIXED(2),
@@ -436,8 +436,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
     {
         if (frame == 0)
         {
-            syWordsCopyEntry((void *)BG_PLTT,
-                             syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+            slWordsCopyEntry((void *)BG_PLTT,
+                             slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                              SHEET_PALETTE_BYTES);
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
@@ -455,11 +455,11 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
 
                 spawned->x         = toFIXED(src.x / 2);
                 spawned->y         = toFIXED(120);
-                angle              = (syRandom() & 0x7fff) + DEGtoANG(90);
-                speed              = (syRandom() & 1023) + 32;
-                spawned->velocityX = (sySin(angle) * speed) >> 6;
-                spawned->velocityY = (syCos(angle) * speed) >> 6;
-                spawned->variant   = (syRandom() & 7) + 32;
+                angle              = (slRandom() & 0x7fff) + DEGtoANG(90);
+                speed              = (slRandom() & 1023) + 32;
+                spawned->velocityX = (slSin(angle) * speed) >> 6;
+                spawned->velocityY = (slCos(angle) * speed) >> 6;
+                spawned->variant   = (slRandom() & 7) + 32;
             }
         }
         if (frame == 4)
@@ -467,7 +467,7 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
             btEffectTintBattler(
                 args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 2);
             state->shakeFrame = 8;
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         }
         if (frame == 163)
         {
@@ -483,8 +483,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
         if (frame == 165)
         {
             ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-            syWordsCopyEntry((void *)BG_PLTT,
-                             syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+            slWordsCopyEntry((void *)BG_PLTT,
+                             slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                              SHEET_PALETTE_BYTES);
         }
         if (frame == 166)
@@ -513,7 +513,7 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
 
             if (frame == 59)
             {
-                syWordsFillEntry(canvas,
+                slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
@@ -576,8 +576,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
             }
             if (frame == 134)
             {
-                sySoundPlayStub(SE_CRASH);
-                syWordsFillEntry(canvas,
+                slSoundPlayStub(SE_CRASH);
+                slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
@@ -626,7 +626,7 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
             {
                 victim->x = 0;
                 victim->y = toFIXED(294 - height);
-                victim->z = -(sySin(frame * RISING_DRAGON_ENEMY_SWAY_STEP) * 8);
+                victim->z = -(slSin(frame * RISING_DRAGON_ENEMY_SWAY_STEP) * 8);
                 if (frame == 60)
                 {
                     btEffectPosProjectBattler(args->targets[0], &src);
@@ -659,7 +659,7 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                         (cells[j].corners + i)->x =
                             i * RISING_DRAGON_ENEMY_BODY_WIDTH
                             + (FIXEDtoINT(
-                                sySin(j * RISING_DRAGON_ENEMY_ROW_PHASE
+                                slSin(j * RISING_DRAGON_ENEMY_ROW_PHASE
                                       + frame * RISING_DRAGON_ENEMY_SWAY_STEP)
                                 * 2))
                             - RISING_DRAGON_ENEMY_BODY_WIDTH / 2;
@@ -679,19 +679,19 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                 texture.pixels    = state->sheet;
                 model->mesh       = strip;
                 model->scrollU    = TEXTURE_SCROLL_MASK & ~(frame << 2);
-                syInitMatrix();
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                syPushMatrix();
-                syTranslate(INTtoFIXED(src.x - 128), toFIXED(height), 0);
+                slInitMatrix();
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slPushMatrix();
+                slTranslate(INTtoFIXED(src.x - 128), toFIXED(height), 0);
                 if (args->side == EFFECT_SIDE_PARTY)
                 {
-                    syRotY(DEGtoANG(180));
+                    slRotY(DEGtoANG(180));
                 }
-                syMatrixScaleUniform(RISING_DRAGON_ENEMY_BODY_SCALE);
+                slMatrixScaleUniform(RISING_DRAGON_ENEMY_BODY_SCALE);
                 btRenderTransformVertices(
                     cells, vertices, RISING_DRAGON_ENEMY_SEGMENTS * 2);
                 btRenderDrawModelList(model);
-                syPopMatrix();
+                slPopMatrix();
                 // The dragon's head, its jaws about the target, until tick 16
                 // and again from tick 60 until the burst.
                 if (frame <= 133 && (Uint32)(frame - 17) > 42)
@@ -703,17 +703,17 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
                     texture.pixels =
                         state->sheet
                         + RISING_DRAGON_ENEMY_FLAME_DRAGON_HEAD_PICTURES;
-                    syTranslate(INTtoFIXED(target.x - 124),
+                    slTranslate(INTtoFIXED(target.x - 124),
                                 INTtoFIXED(height - 144),
                                 0);
-                    syRotZ(DEGtoANG(90));
+                    slRotZ(DEGtoANG(90));
                     // Drawn one and a third to one and a half times its size.
-                    syScale(toFIXED(1) + 40000, toFIXED(1) + 20000, toFIXED(1));
+                    slScale(toFIXED(1) + 40000, toFIXED(1) + 20000, toFIXED(1));
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
-                syHeapRelease(model);
+                slHeapRelease(model);
 
                 if (frame == 134)
                 {
@@ -726,11 +726,11 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
 
                         scatter->x = toFIXED(src.x / 2);
                         scatter->y = 0;
-                        angle      = (syRandom() & 0x7fff) - DEGtoANG(90);
-                        speed      = (syRandom() & 255) + 32;
-                        scatter->velocityX = (sySin(angle) * speed) >> 5;
-                        scatter->velocityY = (syCos(angle) * speed) >> 5;
-                        scatter->variant   = (syRandom() & 7) + 32;
+                        angle      = (slRandom() & 0x7fff) - DEGtoANG(90);
+                        speed      = (slRandom() & 255) + 32;
+                        scatter->velocityX = (slSin(angle) * speed) >> 5;
+                        scatter->velocityY = (slCos(angle) * speed) >> 5;
+                        scatter->variant   = (slRandom() & 7) + 32;
                     }
                 }
                 burstFrame = frame - 134;
@@ -746,10 +746,10 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
 
                         burst->x         = toFIXED(src.x / 2);
                         burst->y         = 0;
-                        angle            = (syRandom() & 0x7fff) - DEGtoANG(90);
-                        speed            = (syRandom() & 255) + 32;
-                        burst->velocityX = (sySin(angle) * speed) >> 5;
-                        burst->velocityY = (syCos(angle) * speed) >> 5;
+                        angle            = (slRandom() & 0x7fff) - DEGtoANG(90);
+                        speed            = (slRandom() & 255) + 32;
+                        burst->velocityX = (slSin(angle) * speed) >> 5;
+                        burst->velocityY = (slCos(angle) * speed) >> 5;
                         burst->variant   = 0;
                     }
                 }
@@ -810,20 +810,20 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
 
                         trail->y = startY;
                         trail->x = toFIXED(x);
-                        random   = syRandom() & 0x7fff;
+                        random   = slRandom() & 0x7fff;
                         angle    = random + DEGtoANG(90);
                         if (frame > 59)
                         {
                             angle = random + TRIG_TURN * 3 / 4;
                         }
-                        speed            = (syRandom() & 255) + 32;
-                        trail->velocityX = (sySin(angle) * speed) >> 6;
-                        trail->velocityY = (syCos(angle) * speed) >> 6;
+                        speed            = (slRandom() & 255) + 32;
+                        trail->velocityX = (slSin(angle) * speed) >> 6;
+                        trail->velocityY = (slCos(angle) * speed) >> 6;
                         if (frame > 59)
                         {
                             trail->velocityX /= 2;
                         }
-                        trail->variant = (syRandom() & 7) + 32;
+                        trail->variant = (slRandom() & 7) + 32;
                     }
                 }
                 {
@@ -872,8 +872,8 @@ void btEffectRunRisingDragonEnemy(BATTLE_EFFECT_PARM *args)
         }
         EFFECT_PRESENT_CANVAS(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

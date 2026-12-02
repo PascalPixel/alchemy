@@ -111,13 +111,13 @@ Sint32 mnSaveCountFilesExcludingSent(Sint32 excludeSent)
     Sint32            count;
     BUP_FILE_SUMMARY *summary;
 
-    if (syBupInitState() != 0)
+    if (slBupInitState() != 0)
     {
         count = SAVE_ERROR_NO_MEMORY;
     }
     else
     {
-        count = syBupLoadFileSummaries();
+        count = slBupLoadFileSummaries();
         if (excludeSent != 0)
         {
             summary = BupStateWork->summary;
@@ -128,7 +128,7 @@ Sint32 mnSaveCountFilesExcludingSent(Sint32 excludeSent)
             }
         }
     }
-    syBupReleaseState();
+    slBupReleaseState();
     return count;
 }
 
@@ -141,7 +141,7 @@ Sint32 mnSaveScanFileSummaries(void)
     Sint32 sentCount;
     Sint32 fileCount;
 
-    error     = syBupInitState();
+    error     = slBupInitState();
     sentCount = 0;
     fileCount = SAVE_ERROR_NO_MEMORY;
     if (error == 0)
@@ -149,7 +149,7 @@ Sint32 mnSaveScanFileSummaries(void)
         Sint32     i;
         BUP_STATE *state;
 
-        fileCount                = syBupLoadFileSummaries();
+        fileCount                = slBupLoadFileSummaries();
         state                    = BupStateWork;
         TitleSendOptionEnabled   = 0;
         TitleBattleOptionEnabled = 0;
@@ -171,7 +171,7 @@ Sint32 mnSaveScanFileSummaries(void)
             TitleSendOptionEnabled = 0;
         }
     }
-    syBupReleaseState();
+    slBupReleaseState();
     if (fileCount != 0 && sentCount == fileCount)
     {
         return fileCount + SAVE_SCAN_ALL_CLEARED;
@@ -201,7 +201,7 @@ Uint32 mnSaveBuildFileSummary(void)
     MainRoutineStateWork.buildStamp = gmBuildStampGetTimeStub(0);
     MainRoutineStateWork.playTime   = PlayTimeTicks;
     // A second copy of the play time in the file's second part, which
-    // syBupLoadFileSummaries reads back into
+    // slBupLoadFileSummaries reads back into
     // BUP_FILE_SUMMARY.secondPartPlayTime: the file list lists a file whose two
     // play times differ as corrupted. UB: the copy is written through
     // SceneLocalState past its own bytes, into InventorySnapshotWork's last
@@ -289,7 +289,7 @@ Sint16 mnSaveWriteCurrentFile(void)
     file   = BupSlot;
     if (file != -1)
     {
-        error = syBupInitState();
+        error = slBupInitState();
         if (error != 0)
         {
             mnFieldMessageShow(MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -302,10 +302,10 @@ Sint16 mnSaveWriteCurrentFile(void)
                 void  *half = &BupBuffer;
                 Sint32 current;
 
-                error    = syBupWritePart(BupSlot, half);
+                error    = slBupWritePart(BupSlot, half);
                 current  = BupSlot;
                 half     = (char *)half + BUP_PART_BYTES;
-                error   |= syBupWritePart(current + BUP_FILE_COUNT, half);
+                error   |= slBupWritePart(current + BUP_FILE_COUNT, half);
                 if (error != 0)
                 {
                     mnFieldMessageShow(MsgSaveFailed, FIELD_MESSAGE_ZOOM);
@@ -313,7 +313,7 @@ Sint16 mnSaveWriteCurrentFile(void)
                 }
             }
         }
-        syBupReleaseState();
+        slBupReleaseState();
         file = result;
     }
     return file;
@@ -326,7 +326,7 @@ Sint32 mnSaveWriteFile(Sint32 file)
     Sint32 error;
     Sint16 result = 0;
 
-    error         = syBupInitState();
+    error         = slBupInitState();
     if (error != 0)
     {
         mnFieldMessageShow(MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -336,16 +336,16 @@ Sint32 mnSaveWriteFile(Sint32 file)
     {
         void *half  = &BupBuffer;
 
-        error       = syBupWritePart(file, half);
+        error       = slBupWritePart(file, half);
         half        = (char *)half + BUP_PART_BYTES;
-        error      |= syBupWritePart(file + BUP_FILE_COUNT, half);
+        error      |= slBupWritePart(file + BUP_FILE_COUNT, half);
         if (error != 0)
         {
             mnFieldMessageShow(MsgSaveFailed, FIELD_MESSAGE_ZOOM);
             result = SAVE_ERROR_WRITE;
         }
     }
-    syBupReleaseState();
+    slBupReleaseState();
     return result;
 }
 
@@ -360,12 +360,12 @@ Sint32 mnSaveWriteLinkTallies(void)
     Sint32 error;
     Uint8 *stamp;
 
-    part   = syHeapAllocateEWRAM(BUP_PART_BYTES);
+    part   = slHeapAllocateEWRAM(BUP_PART_BYTES);
     result = 0;
     // BUG: returns without freeing the part buffer.
     if (BupSlot == -1)
         return -1;
-    error = syBupInitState();
+    error = slBupInitState();
     if (error != 0)
     {
         mnFieldMessageShow(MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -373,7 +373,7 @@ Sint32 mnSaveWriteLinkTallies(void)
     }
     else
     {
-        error = syBupReadPart(BupSlot, part);
+        error = slBupReadPart(BupSlot, part);
         // A failed read is reported, but the part is still written below from
         // whatever the buffer holds.
         if (error != 0)
@@ -384,16 +384,16 @@ Sint32 mnSaveWriteLinkTallies(void)
         // The stamp's place in the part is its place in the save buffer.
         stamp  = (Uint8 *)part + (Sint32)BattleArenaSaveStamp;
         stamp -= (Sint32)BupBuffer;
-        syWordsCopy(stamp, BattleArenaSaveStamp, 16);
-        error = syBupWritePart(BupSlot, part);
+        slWordsCopy(stamp, BattleArenaSaveStamp, 16);
+        error = slBupWritePart(BupSlot, part);
         if (error != 0)
         {
             mnFieldMessageShow(MsgSaveFailed, FIELD_MESSAGE_ZOOM);
             result = SAVE_ERROR_WRITE;
         }
     }
-    syBupReleaseState();
-    syHeapRelease(part);
+    slBupReleaseState();
+    slHeapRelease(part);
     return result;
 }
 
@@ -412,7 +412,7 @@ UNUSED Sint32 mnSaveConfirmAndWriteLinkTallies(void)
     mnMessageOpenWindow(MsgOverwriteConfirm, 8, 12, MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTyped() == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     if (mnYesNoMenuRun(1, 0, 0, 1))
     {
@@ -421,7 +421,7 @@ UNUSED Sint32 mnSaveConfirmAndWriteLinkTallies(void)
     else
     {
         mnMessageCloseFinishedWindows();
-        sySoundPlayStub(MUS_SAVED);
+        slSoundPlayStub(MUS_SAVED);
         result = mnSaveWriteLinkTallies();
         if (result >= 0)
         {
@@ -441,7 +441,7 @@ Sint32 mnSaveCopyFile(void)
     Sint32 result;
 
     result = 0;
-    error  = syBupInitState();
+    error  = slBupInitState();
     if (error != 0)
     {
         mnFieldMessageShow(MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -449,7 +449,7 @@ Sint32 mnSaveCopyFile(void)
     }
     else
     {
-        syBupLoadFileSummaries();
+        slBupLoadFileSummaries();
         file = mnFileListSelectFile(0, FILE_LIST_COPY);
         if (file == -1)
         {
@@ -460,9 +460,9 @@ Sint32 mnSaveCopyFile(void)
             void *lower = &BupBuffer;
             void *upper;
 
-            error  = syBupReadPart(file, lower);
+            error  = slBupReadPart(file, lower);
             upper  = (Uint8 *)lower + BUP_PART_BYTES;
-            error |= syBupReadPart(file + BUP_FILE_COUNT, upper);
+            error |= slBupReadPart(file + BUP_FILE_COUNT, upper);
             if (error != 0)
             {
                 mnFieldMessageShow(MsgLoadFailed, FIELD_MESSAGE_ZOOM);
@@ -479,8 +479,8 @@ Sint32 mnSaveCopyFile(void)
                 }
                 else
                 {
-                    error  = syBupWritePart(file, lower);
-                    error |= syBupWritePart(file + BUP_FILE_COUNT, upper);
+                    error  = slBupWritePart(file, lower);
+                    error |= slBupWritePart(file + BUP_FILE_COUNT, upper);
                     if (error != 0)
                     {
                         mnFieldMessageShow(MsgEraseFailed, FIELD_MESSAGE_ZOOM);
@@ -495,7 +495,7 @@ Sint32 mnSaveCopyFile(void)
         }
     }
 
-    syBupReleaseState();
+    slBupReleaseState();
     return result;
 }
 
@@ -507,7 +507,7 @@ Sint32 mnSaveEraseSelectedFile(void)
     Sint32 file;
     Sint32 result = 0;
 
-    error         = syBupInitState();
+    error         = slBupInitState();
     if (error != 0)
     {
         mnFieldMessageShow(MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -515,7 +515,7 @@ Sint32 mnSaveEraseSelectedFile(void)
     }
     else
     {
-        syBupLoadFileSummaries();
+        slBupLoadFileSummaries();
         file = mnFileListSelectFile(0, FILE_LIST_ERASE);
         if (file == -1)
         {
@@ -526,7 +526,7 @@ Sint32 mnSaveEraseSelectedFile(void)
             mnMessageOpenWindow(MsgEraseConfirm, 8, 1, MESSAGE_WINDOW_UNREAD);
             while (mnMessageAllTyped() == 0)
             {
-                sySynch(1);
+                slSynch(1);
             }
             if (mnYesNoMenuRun(1, 0, 3, 1) != 0)
             {
@@ -535,8 +535,8 @@ Sint32 mnSaveEraseSelectedFile(void)
             else
             {
                 mnMessageCloseFinishedWindows();
-                error  = syBupDeletePart(file);
-                error |= syBupDeletePart(file + BUP_FILE_COUNT);
+                error  = slBupDeletePart(file);
+                error |= slBupDeletePart(file + BUP_FILE_COUNT);
                 if (error != 0)
                 {
                     mnFieldMessageShow(MsgEraseFailed, FIELD_MESSAGE_ZOOM);
@@ -549,7 +549,7 @@ Sint32 mnSaveEraseSelectedFile(void)
             }
         }
     }
-    syBupReleaseState();
+    slBupReleaseState();
     return result;
 }
 
@@ -571,11 +571,11 @@ void mnFileListUpdateGlow(void)
     do
     {
 #    if FIX_SIGNED_OVERFLOW
-        // Wrap the frame phase before sySin takes its low sixteen bits.
-        sine = sySin((((Uint32)*frameCount + i * 8U) * (TRIG_TURN * 3 / 256U))
+        // Wrap the frame phase before slSin takes its low sixteen bits.
+        sine = slSin((((Uint32)*frameCount + i * 8U) * (TRIG_TURN * 3 / 256U))
                      & TRIG_ANGLE_MASK);
 #    else
-        sine = sySin((*frameCount + i * 8) * (TRIG_TURN * 3 / 256));
+        sine = slSin((*frameCount + i * 8) * (TRIG_TURN * 3 / 256));
 #    endif
         colour = sine / (toFIXED(1) / 4);
         {
@@ -602,13 +602,13 @@ void mnFileListUpdateGlow(void)
 // Starts the palette glow (mnFileListUpdateGlow) as an event.
 void mnFileListStartGlow(void)
 {
-    sySetEvent(mnFileListUpdateGlow, EVENT_PASS_TICK);
+    slSetEvent(mnFileListUpdateGlow, EVENT_PASS_TICK);
 }
 
 // Stops the file list's glow (mnFileListUpdateGlow).
 void mnFileListStopGlow(void)
 {
-    syCloseEvent(mnFileListUpdateGlow);
+    slCloseEvent(mnFileListUpdateGlow);
 }
 
 // The window tile the file list's highlight bar is made of, drawn in
@@ -711,7 +711,7 @@ void mnFileListShowPartySprites(WINDOW           *window,
         menu->partyMemberScale[i] = toFIXED(1);
     }
 
-    sySetEvent(mnFileListPlacePartySprites, EVENT_PASS_TICK);
+    slSetEvent(mnFileListPlacePartySprites, EVENT_PASS_TICK);
 }
 
 // Stops placing the party sprites of the file list and releases them.
@@ -720,7 +720,7 @@ void mnFileListHidePartySprites(void)
     SHOP_STATE *menu = MenuState;
     Sint32      i;
 
-    syCloseEvent(mnFileListPlacePartySprites);
+    slCloseEvent(mnFileListPlacePartySprites);
     for (i = 0; i < 4; i++)
     {
         if (menu->partyMemberIcons[i] != NULL)
@@ -791,7 +791,7 @@ void mnFileListShowDjinnSprites(WINDOW *window, Sint32 x, Sint32 y)
             menu->figureY[i] = (window->y + y) * 8 + 16;
         }
 
-        sySetEvent(mnFileListPlaceDjinnSprites, EVENT_PASS_TICK);
+        slSetEvent(mnFileListPlaceDjinnSprites, EVENT_PASS_TICK);
     }
 }
 
@@ -801,7 +801,7 @@ void mnFileListHideDjinnSprites(void)
     FILE_LIST_STATE *menu = MenuState;
     Sint32           i;
 
-    syCloseEvent(mnFileListPlaceDjinnSprites);
+    slCloseEvent(mnFileListPlaceDjinnSprites);
     for (i = 0; i < 4; i++)
     {
         if (menu->figures[i] != NULL)
@@ -963,7 +963,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     WINDOW_SPR       *cursorSprite;
 #endif
 
-    spriteState   = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(*spriteState));
+    spriteState   = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(*spriteState));
     save          = BupStateWork;
     summaryWindow = NULL;
     partyWindow   = NULL;
@@ -1184,10 +1184,10 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
     }
     mnWindowDrawDividerLine(fileList, 0, 2, 27, 2);
     mnWindowDrawDividerLine(fileList, 0, 4, 27, 4);
-    vramSlot = syVRAMCacheFindFreeEntry();
+    vramSlot = slVRAMCacheFindFreeEntry();
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(vramSlot, 128, PointingHandTiles);
+        slVRAMCacheLoad(vramSlot, 128, PointingHandTiles);
         x            = -12;
         y            = selectedFile * 16 + 4;
         cursorSprite = mnWindowSpriteCreate(
@@ -1215,14 +1215,14 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
                         mnWindowCreate(1, 10, 14, 9, WINDOW_FLAG_INSTANT);
                 mnFileListDrawSummary(summaryWindow,
                                       &save->summary[selectedFile]);
-                sySynch(1);
+                slSynch(1);
                 if (partyWindow == NULL)
                     partyWindow =
                         mnWindowCreate(16, 10, 13, 3, WINDOW_FLAG_INSTANT);
                 mnFileListHidePartySprites();
                 mnFileListShowPartySprites(
                     partyWindow, 0, 0, &save->summary[selectedFile]);
-                sySynch(1);
+                slSynch(1);
                 if (save->summary[selectedFile].djinn[0]
                         + save->summary[selectedFile].djinn[1]
                         + save->summary[selectedFile].djinn[2]
@@ -1272,12 +1272,12 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
         mnCursorAdvanceStub(&fileCursor);
 #endif
         mnTitleBob(modePicture);
-        sySynch(1);
+        slSynch(1);
         // Up and down move to the previous or next file the mode allows; saving
         // allows every file, an empty one too.
         if (PerRepeat & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             summaryDirty = TRUE;
             do
             {
@@ -1295,7 +1295,7 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
         }
         else if (PerRepeat & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             summaryDirty = TRUE;
             do
             {
@@ -1313,13 +1313,13 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
         }
         else if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         else if (PerPush & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = selectedFile;
             break;
         }
@@ -1334,10 +1334,10 @@ Sint32 mnFileListSelectFile(Sint32 selectedFile, Sint32 menuMode)
 #if FILE_LIST_GLOW_BAR_CURSOR
     mnFileListStopGlow();
 #endif
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
     mnWindowColorApply(MainRoutineStateWork.windowHue,
                        MainRoutineStateWork.windowBrightness);
-    sySynch(1);
+    slSynch(1);
 done:
     return result;
 }
@@ -1353,7 +1353,7 @@ Sint32 mnSaveToChosenFile(void)
     BUP_STATE *state;
 
     result = 0;
-    error  = syBupInitState();
+    error  = slBupInitState();
     if (error != 0)
     {
         mnFieldMessageShow(MsgNoBackupMemory, FIELD_MESSAGE_ZOOM);
@@ -1361,7 +1361,7 @@ Sint32 mnSaveToChosenFile(void)
     }
     else
     {
-        syBupLoadFileSummaries();
+        slBupLoadFileSummaries();
         state = BupStateWork;
         file  = mnFileListSelectFile(BupSlot, FILE_LIST_SAVE);
         if (file == -1)
@@ -1377,7 +1377,7 @@ Sint32 mnSaveToChosenFile(void)
                                        | FIELD_MESSAGE_LOWER);
                 while (mnMessageAllTyped() == 0)
                 {
-                    sySynch(1);
+                    slSynch(1);
                 }
                 if (mnYesNoMenuRun(1, 0, 0, 1) != 0)
                 {
@@ -1387,18 +1387,18 @@ Sint32 mnSaveToChosenFile(void)
                 mnMessageCloseFinishedWindows();
             }
             BupSlot = file;
-            sySoundPlayStub(MUS_SAVED);
+            slSoundPlayStub(MUS_SAVED);
             mnFieldMessageShow(MsgSaving,
                                FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_KEEP_OPEN
                                    | FIELD_MESSAGE_LOWER);
             while (mnMessageAllTyped() == 0)
             {
-                sySynch(1);
+                slSynch(1);
             }
             mnSaveBuildFileSummary();
             fdActorSnapshotStub();
-            error  = syBupWritePart(file, BupBuffer);
-            error |= syBupWritePart(file + BUP_FILE_COUNT,
+            error  = slBupWritePart(file, BupBuffer);
+            error |= slBupWritePart(file + BUP_FILE_COUNT,
                                     BupBuffer + BUP_PART_BYTES);
             mnMessageCloseFinishedWindows();
             if (error != 0)
@@ -1414,7 +1414,7 @@ Sint32 mnSaveToChosenFile(void)
         }
     }
 done:
-    syBupReleaseState();
+    slBupReleaseState();
     return result;
 }
 
@@ -1424,7 +1424,7 @@ done:
 Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
 {
     Sint32 result = 0;
-    Sint32 error  = syBupInitState();
+    Sint32 error  = slBupInitState();
 
     if (error != 0)
     {
@@ -1435,7 +1435,7 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
     {
         Sint32 file;
 
-        syBupLoadFileSummaries();
+        slBupLoadFileSummaries();
         file = mnFileListSelectFile(BupSlot, mode);
         if (file == -1)
         {
@@ -1445,9 +1445,9 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
         {
             void *half  = &BupBuffer;
 
-            error       = syBupReadPart(file, half);
+            error       = slBupReadPart(file, half);
             half        = (char *)half + BUP_PART_BYTES;
-            error      |= syBupReadPart(file + BUP_FILE_COUNT, half);
+            error      |= slBupReadPart(file + BUP_FILE_COUNT, half);
             if (error != 0)
             {
                 mnFieldMessageShow(MsgLoadFailed, FIELD_MESSAGE_ZOOM);
@@ -1462,18 +1462,18 @@ Sint32 mnSaveChooseAndLoadFile(Sint32 mode)
             }
         }
     }
-    syBupReleaseState();
+    slBupReleaseState();
     return result;
 }
 
 // Loads the pointing hand cursor's tiles (PointingHandTiles, 128 bytes) into a
 // free VRAM slot and returns the slot, which the caller frees with
-// syVRAMCacheFreeEntry.
+// slVRAMCacheFreeEntry.
 Sint32 mnPointingHandLoadIntoFreeSlot(void)
 {
     Sint32 slot;
 
-    slot = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(slot, 128, PointingHandTiles);
+    slot = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(slot, 128, PointingHandTiles);
     return slot;
 }

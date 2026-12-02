@@ -75,9 +75,9 @@ Sint32 fdGameFlagIsConditionActive(Sint32 condition)
     }
     if (CONDITION_FLAG_SET & condition)
     {
-        return syGameFlagGet(condition);
+        return slGameFlagGet(condition);
     }
-    flagSet = syGameFlagGet(condition);
+    flagSet = slGameFlagGet(condition);
     return flagSet == 0;
 }
 
@@ -271,7 +271,7 @@ Sint32 fdTalkToActor(Sint32 id)
                 mnFieldMessageShowStub(found + (Sint32)&MsgTileChecked,
                                        FIELD_MESSAGE_ZOOM);
             if (MainRoutineStateWork.next == SCENE_VENUS_LIGHTHOUSE
-                && point == 0 && !syGameFlagGet(flag))
+                && point == 0 && !slGameFlagGet(flag))
             {
                 mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_ITEM);
                 mnFieldMessageShowStub((Sint32)&MsgChestAlreadyOpen,
@@ -294,14 +294,14 @@ Sint32 fdTalkToActor(Sint32 id)
 
                 stone->update = fdItemDisplayEmitSparkles;
                 fdItemDisplayRaiseAboveLeader(stone);
-                sySoundPlayStub(MUS_TREASURE_FOUND);
+                slSoundPlayStub(MUS_TREASURE_FOUND);
                 mnMessageArgumentPushStub(contents, MESSAGE_ARGUMENT_NUMBER);
                 mnFieldMessageShowStub((Sint32)&MsgGotPsynergyStone,
                                        FIELD_MESSAGE_ZOOM
                                            | FIELD_MESSAGE_WAITING_FOR_SOUND);
                 fdPartyAddPp(PSYNERGY_STONE_PP, 0);
                 mnPartyStatusCreateWindowStub(PARTY_STATUS_SHOW_PP);
-                sySoundPlayStub(SE_RECOVERY);
+                slSoundPlayStub(SE_RECOVERY);
                 // "<leader>'s PP are maxed out!" alone, else "The party's PP is
                 // fully restored!"
                 if (gmPartyCountMembersStub() == 1)
@@ -313,13 +313,13 @@ Sint32 fdTalkToActor(Sint32 id)
                 mnPartyStatusCloseStub();
                 stone->update = NULL;
                 fdActorSelectAnimationStub(stone, ANIM_PSYNERGY_STONE_SHATTER);
-                sySoundPlayStub(SE_GLITTER);
+                slSoundPlayStub(SE_GLITTER);
                 fdScriptWait(30);
                 mnFieldMessageShowStub((Sint32)&MsgPsynergyStoneDisappeared,
                                        FIELD_MESSAGE_ZOOM);
                 fdTreasureSpotRemove(index);
                 if (flag != -1)
-                    syGameFlagSet(flag);
+                    slGameFlagSet(flag);
             }
             else if (type == CONTAINER_STONE_TABLET)
             {
@@ -330,7 +330,7 @@ Sint32 fdTalkToActor(Sint32 id)
                 gmSummonLearnStub(contents);
                 fdTreasureSpotRemove(index);
                 if (flag != -1)
-                    syGameFlagSet(flag);
+                    slGameFlagSet(flag);
                 fdScriptEnd();
             }
             else if (type == CONTAINER_MIMIC)
@@ -349,7 +349,7 @@ Sint32 fdTalkToActor(Sint32 id)
                         ENCOUNTER_ZONE_MIMIC, contents);
                 MainRoutineStateWork.battleType = BATTLE_TYPE_NO_ESCAPE;
                 fdEncounterSelectBattleMusic(ENCOUNTER_ZONE_MIMIC, contents);
-                sySoundPlayStub(MainRoutineStateWork.battleMusic);
+                slSoundPlayStub(MainRoutineStateWork.battleMusic);
                 mnFieldMessageShowStub((Sint32)&MsgChestWasMimic,
                                        FIELD_MESSAGE_ZOOM);
             }
@@ -375,12 +375,12 @@ Sint32 fdTalkToActor(Sint32 id)
                     else
                     {
                         shown = fdItemDisplayShowItemInFront(index, 0);
-                        sySynch(30);
+                        slSynch(30);
                         if (type == CONTAINER_CHEST)
                             fdTreasureSpotShowOpened(index);
                     }
                     fdItemDisplayRaiseAboveLeader(shown);
-                    sySoundPlayStub(MUS_TREASURE_FOUND);
+                    slSoundPlayStub(MUS_TREASURE_FOUND);
                     contents &= CONTAINER_COINS - 1;
                     mnMessageArgumentPushStub(contents,
                                               MESSAGE_ARGUMENT_NUMBER);
@@ -389,7 +389,7 @@ Sint32 fdTalkToActor(Sint32 id)
                         FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
                     gmPartyAdjustCoinsStub(contents);
                     if (flag != -1)
-                        syGameFlagSet(flag);
+                        slGameFlagSet(flag);
                     if (type == CONTAINER_GROUND)
                     {
                         fdActorSetPosAndResetMotionStub(shown, 0, 0, 0);
@@ -403,7 +403,7 @@ Sint32 fdTalkToActor(Sint32 id)
                 else if (contents == 0)
                 {
                     if (flag != -1)
-                        syGameFlagSet(flag);
+                        slGameFlagSet(flag);
                     goto empty;
                 }
                 else
@@ -416,7 +416,7 @@ Sint32 fdTalkToActor(Sint32 id)
                     else
                     {
                         shown = fdItemDisplayShowItemInFront(index, contents);
-                        sySynch(30);
+                        slSynch(30);
                     }
                     slot = gmPartyInventoryAddStub(contents);
                     if (slot == -1)
@@ -439,7 +439,7 @@ Sint32 fdTalkToActor(Sint32 id)
                         if (type == CONTAINER_CHEST)
                             fdTreasureSpotShowOpened(index);
                         fdItemDisplayRaiseAboveLeader(shown);
-                        sySoundPlayStub(MUS_TREASURE_FOUND);
+                        slSoundPlayStub(MUS_TREASURE_FOUND);
                         mnMessageArgumentPushStub(contents,
                                                   MESSAGE_ARGUMENT_ITEM);
                         if (slot == MainRoutineStateWork.leaderActorId)
@@ -459,7 +459,7 @@ Sint32 fdTalkToActor(Sint32 id)
                                     | FIELD_MESSAGE_WAITING_FOR_SOUND);
                         }
                         if (flag != -1)
-                            syGameFlagSet(flag);
+                            slGameFlagSet(flag);
                         if (type == CONTAINER_GROUND)
                         {
                             fdActorSetPosAndResetMotionStub(shown, 0, 0, 0);
@@ -505,7 +505,7 @@ Sint32 fdTalkToActor(Sint32 id)
             {
                 fdScriptRunMessage(id,
                                    fdSpeakerGetHaltedLines(id) * 2
-                                       + syRandomBelow(2)
+                                       + slRandomBelow(2)
                                        + (Sint32)&MsgPonderEllipsis);
                 goto resume;
             }
@@ -633,17 +633,17 @@ Sint32 fdRunStepCueOrExit(Sint32 value)
         {
             switch (event->flags & EXIT_STYLE_MASK)
             {
-                case EXIT_STYLE_NORMAL: sySoundPlayStub(SE_MAP_EXIT); break;
+                case EXIT_STYLE_NORMAL: slSoundPlayStub(SE_MAP_EXIT); break;
                 case EXIT_STYLE_STAIRS_UP:
-                    sySoundPlayStub(SE_STAIRS_UP);
+                    slSoundPlayStub(SE_STAIRS_UP);
                     fdExitStartStairsUp();
                     break;
                 case EXIT_STYLE_STAIRS_DOWN:
-                    sySoundPlayStub(SE_STAIRS_DOWN);
+                    slSoundPlayStub(SE_STAIRS_DOWN);
                     fdExitStartStairsDown();
                     break;
                 case EXIT_STYLE_HIDDEN_LAYER:
-                    sySoundPlayStub(SE_MAP_EXIT);
+                    slSoundPlayStub(SE_MAP_EXIT);
                     fdExitAddHiddenLeaderLayer();
                     break;
             }
@@ -770,11 +770,11 @@ Sint32 fdExamineMetatile(Sint32 id)
             fdLeaderStopMoving();
             mnFieldMessageShowStub(kind + (Sint32)&MsgTileChecked,
                                    FIELD_MESSAGE_ZOOM);
-            syGameFlagSet(FLAG_NOTHING_HAPPENS);
+            slGameFlagSet(FLAG_NOTHING_HAPPENS);
         }
         else
         {
-            syGameFlagClear(FLAG_NOTHING_HAPPENS);
+            slGameFlagClear(FLAG_NOTHING_HAPPENS);
         }
         // The value is a function's address (FIND_FUNCTION_BITS set), which is
         // called, or a FIND_ value: a FIND_MESSAGE is shown and any other type
@@ -788,7 +788,7 @@ Sint32 fdExamineMetatile(Sint32 id)
                 if (fdGameFlagIsConditionActive(condition))
                     ((void (*)(Sint32))event->value)(
                         MainRoutineStateWork.leaderActorId);
-                if (syGameFlagGet(FLAG_NOTHING_HAPPENS))
+                if (slGameFlagGet(FLAG_NOTHING_HAPPENS))
                     mnFieldMessageShowStub(kind + (Sint32)&MsgTileResult,
                                            FIELD_MESSAGE_ZOOM);
             }
@@ -810,6 +810,6 @@ Sint32 fdExamineMetatile(Sint32 id)
         mnFieldMessageShowStub((Sint32)&MsgTileResult + EXAMINE_GROUND,
                                FIELD_MESSAGE_ZOOM);
     }
-    syGameFlagClear(FLAG_NOTHING_HAPPENS);
+    slGameFlagClear(FLAG_NOTHING_HAPPENS);
     return 0;
 }

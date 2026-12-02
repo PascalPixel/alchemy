@@ -423,8 +423,8 @@ static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
         leader->speedLimit    = toFIXED(3);
         leader->acceleration  = toFIXED(2);
@@ -436,7 +436,7 @@ static Bool scLogRoomsATryJumpTo(FIELD_POS *pos)
                              ((FIELD_COORDINATE *)&pos->z)->part[0].integer);
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
         fdActorSetSpriteFlags(leader, SPRITE_FLAG_SHADOW);
-        sySynch(6);
+        slSynch(6);
         leader->motionFlags = savedMotionFlags;
         fdScriptEnd();
         return TRUE;
@@ -1163,7 +1163,7 @@ static void scLogRoomsAMeetIvan(void)
     fdActorSetSpeed(ACTOR_GARET, 0.8);
     fdActorSetSpeed(ACTOR_IVAN, 0.8);
     // Isaac steps up in front of Ivan and Garet comes out beside him.
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 384, 408);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorSetPos(ACTOR_GARET, 384, 408);
@@ -1178,7 +1178,7 @@ static void scLogRoomsAMeetIvan(void)
         fdScriptWait(40);
         scEndMindRead();
         fdScriptSetMessageId(MsgVaultDoPossessStrangePowers);
-        sySoundPlay(MUS_WIND_ADEPTS);
+        slSoundPlay(MUS_WIND_ADEPTS);
         fdScriptWait(30);
         scLogRoomsAPlayAnimationAndWait(ACTOR_IVAN, ANIM_NOD, 30);
         scLogRoomsAShowMessageAndWait(ACTOR_IVAN, 30);
@@ -1226,7 +1226,7 @@ static void scLogRoomsAMeetIvan(void)
     }
     else
     {
-        sySoundPlay(MUS_WIND_ADEPTS);
+        slSoundPlay(MUS_WIND_ADEPTS);
         fdScriptSetMessageId(MsgVaultWouldReallyWouldHelpMe);
         // "Would you really? Would you help me find the rod?"
         fdScriptOpenMessage(ACTOR_IVAN, 0);
@@ -1544,7 +1544,7 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
     // from the attic and says "Looks like we've been found out!"; everyone
     // turns to him.
     fdActorSetPos(ACTOR_THIEF_LEADER, 744, 408);
-    sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
+    slSoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
     scLogRoomsAShowMessageAndWait(ACTOR_THIEF_LEADER, 20);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 1);
     fdActorStartRepeatedMotion(ACTOR_GARET, 1);
@@ -1713,8 +1713,8 @@ static void scLogRoomsAFreeVillagerAndFightThieves(void)
 // floor below.
 static void scLogRoomsALeaveGuestsRoom(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(LOG_ROOMS_A_INN_UPSTAIRS_TO_INN);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(LOG_ROOMS_A_INN_UPSTAIRS_TO_INN);
 }
 
 // Once the crate is pushed aside, walking east from the inn's attic through the
@@ -1724,8 +1724,8 @@ static void scLogRoomsAEnterLoft(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 728, 408);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(LOG_ROOMS_A_CRATE_ROOM_TO_LOFT);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(LOG_ROOMS_A_CRATE_ROOM_TO_LOFT);
 }
 
 // Walking west out of the inn's loft (metatile (46, 25)) back into the attic;
@@ -1744,8 +1744,8 @@ static void scLogRoomsALeaveLoft(void)
         fdScriptEnd();
     }
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(LOG_ROOMS_A_LOFT_TO_CRATE_ROOM);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(LOG_ROOMS_A_LOFT_TO_CRATE_ROOM);
 }
 
 // In the guests' room upstairs at Vault's inn, once Ivan is with the party, the
@@ -1796,7 +1796,7 @@ static void scLogRoomsAApproachSuspects(void)
     fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
     gmFlagSet(FLAG_VAULT_SUSPECTS_APPROACHED);
     gmFlagSet(FLAG_SUSPECTS_FLEEING);
-    sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
+    slSetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
     // Each routeSpot names the spot he stands at as the party's steps number
     // them. Talking to the leader reads his 1 as the middle bed's head instead,
     // so a first dodge on runs him straight to the east bed's.
@@ -1817,7 +1817,7 @@ static void scLogRoomsADiscussSuspiciousGuests(void)
     suspectedLeader = fdActorGet(ACTOR_SUSPECTED_LEADER);
     suspectedThief  = fdActorGet(ACTOR_SUSPECTED_THIEF);
     fdScriptStart();
-    syCloseEvent(scLogRoomsAFaceSuspectsTowardLeader);
+    slCloseEvent(scLogRoomsAFaceSuspectsTowardLeader);
     gmFlagClear(FLAG_SUSPECTS_FLEEING);
     if (suspectedLeader->routeSpot <= LEADER_ROUTE_EAST_BED_HEAD)
     {
@@ -1982,7 +1982,7 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
 
     state = FieldStateWork;
     fdScriptStart();
-    syCloseEvent(scLogRoomsAUpdateCorneringChase);
+    slCloseEvent(scLogRoomsAUpdateCorneringChase);
     gmFlagClear(FLAG_MENUS_RAISE_CUE);
     gmFlagClear(FLAG_VAULT_CORNERING_SUSPECTS);
     fdActorSetAnimation(ACTOR_SUSPECTED_LEADER, ANIM_STAND);
@@ -2072,7 +2072,7 @@ static void scLogRoomsAReadCorneredSuspectsMinds(void)
     gmFlagSet(FLAG_VAULT_SUSPECTS_MIND_READ);
     fdActorGet(ACTOR_SUSPECTED_LEADER)->routeSpot = LEADER_SPOT_WEST_BED_FOOT;
     fdActorGet(ACTOR_SUSPECTED_THIEF)->routeSpot  = THIEF_SPOT_SOUTH_WALL;
-    sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
+    slSetTickEvent(scLogRoomsAFaceSuspectsTowardLeader, EVENT_PASS_TICK);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptEnd();
@@ -2403,7 +2403,7 @@ Sint32 scInit(void)
                 fdActorFaceDirection(ACTOR_GIRL_AT_THE_INN, FACING_SOUTH, 0);
                 scVaultPlaceItemIcon(
                     ITEM_BONE, toFIXED(568), toFIXED(16), toFIXED(672));
-                sySetTickEvent(scVaultUpdateLeaderBesideBoneFlag,
+                slSetTickEvent(scVaultUpdateLeaderBesideBoneFlag,
                                EVENT_PASS_TICK);
             }
             else if (gmFlagGet(FLAG_VAULT_SUSPECTS_MIND_READ) != 0)
@@ -2422,7 +2422,7 @@ Sint32 scInit(void)
                 // Stepping out through the doorway still has the party talk it
                 // over.
                 fdMapGridCopyMetatileAttributes(14, 45, 3, 1, 14, 44);
-                sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader,
+                slSetTickEvent(scLogRoomsAFaceSuspectsTowardLeader,
                                EVENT_PASS_TICK);
                 break;
             }
@@ -2446,7 +2446,7 @@ Sint32 scInit(void)
                     LEADER_SPOT_WEST_BED_FOOT;
                 fdActorGet(ACTOR_SUSPECTED_THIEF)->routeSpot =
                     THIEF_SPOT_SOUTH_WALL;
-                sySetTickEvent(scLogRoomsAFaceSuspectsTowardLeader,
+                slSetTickEvent(scLogRoomsAFaceSuspectsTowardLeader,
                                EVENT_PASS_TICK);
             }
             break;
@@ -2507,7 +2507,7 @@ Sint32 scInit(void)
             fdActorSetAnimation(ACTOR_TIED_UP_VILLAGER,
                                 YOUNG_MAN_WITH_BROWN_HAIR_ANIMATION_TIED_UP);
             scLogRoomsAOpenWindowTransition();
-            sySoundPlay(SOUND_FADE_OUT_BGM);
+            slSoundPlay(SOUND_FADE_OUT_BGM);
             fdScriptSetMessageId(MsgVaultUhnnUhnn);
             // "Uhnn... Uhnn..."
             scLogRoomsAShowMessageAndWait(ACTOR_TIED_UP_VILLAGER, 10);
@@ -2521,7 +2521,7 @@ Sint32 scInit(void)
             fdMapGridCopyMetatiles(54, 2, 2, 8, 44, 81);
             fdActorSetPos(ACTOR_TIED_UP_VILLAGER, 824, 456);
             scLogRoomsALoseToThieves();
-            syImportScriptSetExitRequest(LOG_ROOMS_A_TO_SANCTUM);
+            slImportScriptSetExitRequest(LOG_ROOMS_A_TO_SANCTUM);
             break;
         case LOG_ROOMS_A_LOFT_AFTER_THIEVES_DEFEATED:
             // Won: the thieves are caught and the stolen goods handed back. The
@@ -2552,9 +2552,9 @@ static void scLogRoomsAFaceSuspectsTowardLeader(void)
     ACTOR *first   = fdActorGet(ACTOR_SUSPECTED_LEADER);
     ACTOR *second  = fdActorGet(ACTOR_SUSPECTED_THIEF);
 
-    first->facing  = syAtan(origin->z.fixed - first->z.fixed,
+    first->facing  = slAtan(origin->z.fixed - first->z.fixed,
                            origin->x.fixed - first->x.fixed);
-    second->facing = syAtan(origin->z.fixed - second->z.fixed,
+    second->facing = slAtan(origin->z.fixed - second->z.fixed,
                             origin->x.fixed - second->x.fixed);
 }
 
@@ -2641,7 +2641,7 @@ static void scLogRoomsAFightThievesAgain(void)
     fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
     fdCameraWaitForMove();
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transitionFrame = 32;
     scLogRoomsAOpenWindowTransition();
     fdScriptWait(60);
@@ -3090,7 +3090,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdScriptWait(20);
     // The mayor opens the first chest and his urn rises out of it.
     fdActorRunRepeatedMotion(ACTOR_LOFT_MAYOR, 2);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
     fdActorSetAnimation(ACTOR_FIRST_CHEST, CHEST_ANIMATION_OPEN_ON_TREASURE);
     fdActorSetPos(ACTOR_FOUND_URN, 872, 424);
     fdActorSetSpritePriority(ACTOR_FOUND_URN, 1);
@@ -3120,7 +3120,7 @@ static void scLogRoomsAReturnStolenGoods(void)
     fdScriptWait(40);
     // The strongman opens the second: the gold statue stolen from the Sanctum.
     fdActorRunRepeatedMotion(ACTOR_STRONGMAN_OPENING_THE_CHESTS, 2);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
     fdActorSetAnimation(ACTOR_SECOND_CHEST, CHEST_ANIMATION_OPEN_ON_TREASURE);
     fdActorGet(ACTOR_FOUND_STATUE)->motionFlags = 0;
     fdActorSetSpritePriority(ACTOR_FOUND_STATUE, 1);
@@ -3510,7 +3510,7 @@ static void scLogRoomsAPlayAnimationAndWait(Sint32 actorId,
                                             Sint32 animation,
                                             Sint32 waitTicks)
 {
-    syImportActorSetAnimation(actorId, animation, waitTicks);
+    slImportActorSetAnimation(actorId, animation, waitTicks);
     fdActorWaitForAnimationChange(actorId);
     fdScriptWait(waitTicks);
 }
@@ -3701,7 +3701,7 @@ static void scLogRoomsAUpdateCorneringChase(void)
         dx     = actor->x.fixed - leader->x.fixed;
         dz     = actor->z.fixed - leader->z.fixed;
         facing = leader->facing;
-        angle  = syAtan(dz, dx);
+        angle  = slAtan(dz, dx);
         dx     = FIXEDtoINT(dx);
         dz     = FIXEDtoINT(dz);
         if (state->blockedSteps > 0 && dx * dx + dz * dz <= 20 * 20
@@ -3742,7 +3742,7 @@ static void scLogRoomsAUpdateCorneringChase(void)
     currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
     if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
-        Uint32 turn = syRandomBelow(2);
+        Uint32 turn = slRandomBelow(2);
         Sint32 currentFacing;
 
         turn          *= toFIXED(FACING_STEP * 6);
@@ -3773,7 +3773,7 @@ static void scLogRoomsAUpdateCorneringChase(void)
     currentStop = scLogRoomsAFindStopAtPos(&actor->x.fixed);
     if (currentStop != NULL && actor->targetX == ACTOR_NO_TARGET)
     {
-        Uint32 turn = syRandomBelow(3);
+        Uint32 turn = slRandomBelow(3);
         Sint32 currentFacing;
 
         turn          *= toFIXED(FACING_STEP * 3);
@@ -3840,13 +3840,13 @@ static void scLogRoomsASpreadOutToCornerSuspects(void)
     fdActorSetSpeedAndAcceleration(ACTOR_SUSPECTED_LEADER, 1, 1.2);
     fdActorSetSpeedAndAcceleration(ACTOR_SUSPECTED_THIEF, 1.5, 1.5);
     LogRoomsACorneredTicks = 0;
-    sySetOrUpdateTickEvent(scLogRoomsAUpdateCorneringChase,
+    slSetOrUpdateTickEvent(scLogRoomsAUpdateCorneringChase,
                            EVENT_PASS_TICK + 20);
     // DEAD: the last system flag holds nothing, since no table, script or
     // function sets or reads it; the ROM keeps the call that clears it.
     fdScriptClearFlag(FLAG_SYSTEM_LAST);
     fdScriptEnd();
-    sySoundPlay(MUS_TRY_YOUR_LUCK);
+    slSoundPlay(MUS_TRY_YOUR_LUCK);
 }
 
 // clang-format off

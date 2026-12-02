@@ -220,7 +220,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     skipDamage   = 0;
     affinity     = 0;
     unitSize     = sizeof(UNIT);
-    savedTarget  = syHeapAllocate(unitSize);
+    savedTarget  = slHeapAllocate(unitSize);
 
     // Meld and Mold strike with the stats of the unit that joins the user. BUG:
     // abilityId is tested before it is read from the plan, so this reads a
@@ -238,7 +238,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
     ability    = gmAbilityGetDefinitionStub(abilityId);
     actor      = gmUnitGet(unitId);
     target     = gmUnitGet(targetId);
-    syWordsCopyEntry(savedTarget, target, unitSize);
+    slWordsCopyEntry(savedTarget, target, unitSize);
 
     // What turns an opponent's ability away untouched: a Sentinel dissipates
     // Psynergy, Poseidon's force field stands until the Trident breaks it, and
@@ -632,7 +632,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     }
                     // In Echo's Djinn lesson a Djinni's blow never fells its
                     // target.
-                    if (syGameFlagGet(FLAG_DJINN_LESSON) != 0
+                    if (slGameFlagGet(FLAG_DJINN_LESSON) != 0
                         && plan->command == COMMAND_DJINN && hp <= amount)
                     {
                         amount = hp - 1;
@@ -894,7 +894,7 @@ Sint32 btAbilityApplyToTarget(BATTLE_PLAN *plan, Sint32 slot)
                     // In a battle the party is meant to lose, and from a summon
                     // in the Djinn lesson, every blow fells its target.
                     if ((MainRoutineStateWork.battleType == BATTLE_TYPE_LOST
-                         || (syGameFlagGet(FLAG_DJINN_LESSON) != 0
+                         || (slGameFlagGet(FLAG_DJINN_LESSON) != 0
                              && plan->command == COMMAND_SUMMON))
                         && newHp > amount)
                     {
@@ -1827,7 +1827,7 @@ done:
                 PUSH_MESSAGE(MsgWakes);
             }
     }
-    syHeapRelease(savedTarget);
+    slHeapRelease(savedTarget);
     gmUnitCalculateStub(targetId);
     mnPartyStatusDrawStub(RamHeapSlots->battleState->partyStatus);
     if (target->hp != 0)

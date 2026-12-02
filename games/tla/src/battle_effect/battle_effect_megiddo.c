@@ -160,17 +160,17 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
     for (j = 0; j != MEGIDDO_FLAME_ROWS; j++)
     {
         Sint32 angle = j * (DEGtoANG(90) / (MEGIDDO_FLAME_ROWS - 1));
-        Sint32 y     = FIXEDtoINT(-syCos(angle) * MEGIDDO_FLAME_RADIUS);
-        Sint32 r     = FIXEDtoINT(sySin(angle) * MEGIDDO_FLAME_RADIUS);
+        Sint32 y     = FIXEDtoINT(-slCos(angle) * MEGIDDO_FLAME_RADIUS);
+        Sint32 r     = FIXEDtoINT(slSin(angle) * MEGIDDO_FLAME_RADIUS);
 
         for (m = 0; m != 2; m++)
         {
             MODEL_VERTEX *v = &flameCorners[j * 2 + m];
 
             SET_POSITION(v,
-                         FIXEDtoINT(sySin(m * (TRIG_TURN / 8)) * r),
+                         FIXEDtoINT(slSin(m * (TRIG_TURN / 8)) * r),
                          y + MEGIDDO_FLAME_RADIUS / 2,
-                         FIXEDtoINT(syCos(m * (TRIG_TURN / 8)) * r));
+                         FIXEDtoINT(slCos(m * (TRIG_TURN / 8)) * r));
         }
     }
     // The caster hangs in the air, still.
@@ -186,23 +186,23 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
     {
         if (frame == 4)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         if (frame == 28)
         {
-            sySoundPlayStub(SE_SPIN);
+            slSoundPlayStub(SE_SPIN);
         }
         if (frame == 84)
         {
-            sySoundPlayStub(SE_LAUNCH);
+            slSoundPlayStub(SE_LAUNCH);
         }
         if (frame == 143)
         {
-            sySoundPlayStub(SE_TABLET_RISE_HIGH);
+            slSoundPlayStub(SE_TABLET_RISE_HIGH);
         }
         if (frame == 171)
         {
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         }
         // A or B skips to the sun's fall.
         if ((PerWork.repeat & (KEY_A | KEY_B)) && frame > 3 && frame <= 142)
@@ -211,7 +211,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 0)
         {
-            syWordsFillEntry(canvas,
+            slWordsFillEntry(canvas,
                              CANVAS_VIEW_BYTES,
                              CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE,
@@ -292,15 +292,15 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
 
                 if (i != 1)
                 {
-                    r = (FIXEDtoINT(sySin((frame + k * 4) * (TRIG_TURN / 16))
+                    r = (FIXEDtoINT(slSin((frame + k * 4) * (TRIG_TURN / 16))
                                     * 2))
                       + MEGIDDO_CORONA_OUTER_RADIUS;
                 }
                 SET_POSITION(
                     v,
-                    FIXEDtoINT(sySin(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS))
+                    FIXEDtoINT(slSin(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS))
                                * r),
-                    FIXEDtoINT(syCos(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS))
+                    FIXEDtoINT(slCos(k * (TRIG_TURN / MEGIDDO_CORONA_QUADS))
                                * r),
                     0);
             }
@@ -416,7 +416,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                                     | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7),
                                 IO_WRITE_HALFWORD);
             fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL * 8);
-            syWordsFillEntry(canvas,
+            slWordsFillEntry(canvas,
                              CANVAS_VIEW_BYTES,
                              CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             EFFECT_SET_TRANSFER(
@@ -426,8 +426,8 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         if (frame == 171)
         {
             state->shakeFrame = 8;
-            sySoundPlayStub(SE_CRASH);
-            syWordsFillEntry(canvas,
+            slSoundPlayStub(SE_CRASH);
+            slWordsFillEntry(canvas,
                              CANVAS_VIEW_BYTES,
                              CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_NUDGE);
@@ -506,12 +506,12 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
             {
                 FIXED widthScale = toFIXED(1) / 2;
 
-                syInitMatrix();
-                syScale(widthScale, toFIXED(1), widthScale);
+                slInitMatrix();
+                slScale(widthScale, toFIXED(1), widthScale);
             }
-            syTranslate(x - toFIXED(126), z - toFIXED(76), 0);
-            syMatrixScaleUniform(MEGIDDO_CORONA_SCALE);
-            syMatrixScaleUniform(scale);
+            slTranslate(x - toFIXED(126), z - toFIXED(76), 0);
+            slMatrixScaleUniform(MEGIDDO_CORONA_SCALE);
+            slMatrixScaleUniform(scale);
             btRenderTransformVertices(
                 coronaCorners, transformed, MEGIDDO_CORONA_VERTICES);
             btRenderDrawModelList(model);
@@ -552,34 +552,34 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 for (; i != MEGIDDO_FLAMES; i++)
                 {
                     model->scrollU = ~scroll & MEGIDDO_FLAME_SCROLL_MASK;
-                    syInitMatrix();
-                    syTranslate(-toFIXED(2), -toFIXED(32), 0);
-                    syScale(toFIXED(1.25123), toFIXED(3.32044), toFIXED(1));
-                    syMatrixScaleUniform(scale);
-                    syRotZ(DEGtoANG(180));
+                    slInitMatrix();
+                    slTranslate(-toFIXED(2), -toFIXED(32), 0);
+                    slScale(toFIXED(1.25123), toFIXED(3.32044), toFIXED(1));
+                    slMatrixScaleUniform(scale);
+                    slRotZ(DEGtoANG(180));
                     scroll += MEGIDDO_FLAME_SCROLL_STEP;
-                    syRotX(tilt - MEGIDDO_FALL_TILT);
-                    syRotY(angle);
+                    slRotX(tilt - MEGIDDO_FALL_TILT);
+                    slRotY(angle);
                     btRenderTransformVertices(
                         flameCorners, transformed, MEGIDDO_FLAME_VERTICES);
                     btRenderDrawModelList(model);
                     angle += TRIG_TURN * 3 / 32;
                 }
             }
-            syHeapRelease(model);
+            slHeapRelease(model);
         }
 
         // Sparks rise over the canvas while the rays shoot.
         if (frame == 8)
         {
-            syWordsFillEntry(canvas,
+            slWordsFillEntry(canvas,
                              CANVAS_VIEW_BYTES,
                              CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             p = state->particles;
             for (i = 0; i != ARRAY_COUNT(state->particles); i++, p++)
             {
-                p->x = syRandom() & 127;
-                p->y = syRandom() & 127;
+                p->x = slRandom() & 127;
+                p->y = slRandom() & 127;
             }
         }
         if ((Uint32)(frame - 8) <= 79)
@@ -627,20 +627,20 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != ARRAY_COUNT(state->particles); i++, p++)
                 {
                     SET_POSITION(p,
-                                 syRandom() & 127,
-                                 syRandom() % 192 - 64,
-                                 syRandom() & 127);
+                                 slRandom() & 127,
+                                 slRandom() % 192 - 64,
+                                 slRandom() & 127);
                 }
             }
-            syInitMatrix();
-            syRotX(n * (MEGIDDO_FALL_TILT / MEGIDDO_FALL_TILT_TICKS)
+            slInitMatrix();
+            slRotX(n * (MEGIDDO_FALL_TILT / MEGIDDO_FALL_TILT_TICKS)
                    - MEGIDDO_FALL_TILT);
             p = state->particles;
             for (i = 0; i != ARRAY_COUNT(state->particles); i++, p++)
             {
                 Sint32 size = 1;
 
-                syConvert3Dto2D((const FIXED *)p, screen);
+                slConvert3Dto2D((const FIXED *)p, screen);
                 blit[0](canvas,
                         sprites + BattleEffectMotePictures[size - 1],
                         screen[0],
@@ -652,7 +652,7 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
         }
 
         // The rings of light.
-        verts                    = syHeapAllocateEWRAM(32);
+        verts                    = slHeapAllocateEWRAM(32);
         model                    = btRenderAllocateModelList(1);
         scratchTexture.logWidth  = 7;
         scratchTexture.logHeight = 7;
@@ -679,20 +679,20 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                 {
                     s            = t * (toFIXED(1) / 4) + toFIXED(1) / 4;
                     model->shade = shade;
-                    syInitMatrix();
+                    slInitMatrix();
                     if (i <= 1)
                     {
-                        syTranslate(INTtoFIXED(pos.x / 2 - 64),
+                        slTranslate(INTtoFIXED(pos.x / 2 - 64),
                                     INTtoFIXED(pos.y - 48),
                                     0);
                     }
                     else
                     {
-                        syTranslate(0, toFIXED(16), 0);
+                        slTranslate(0, toFIXED(16), 0);
                     }
-                    syScale(s, s * 2, s);
-                    syRotX(MegiddoFlashPitches[i]);
-                    syRotY(MegiddoFlashYaws[i]);
+                    slScale(s, s * 2, s);
+                    slRotX(MegiddoFlashPitches[i]);
+                    slRotY(MegiddoFlashYaws[i]);
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, verts, 4);
                     btRenderDrawModelList(model);
@@ -730,38 +730,38 @@ void btEffectRunMegiddo(BATTLE_EFFECT_PARM *args)
                       + toFIXED(3);
                 }
                 model->shade = shade;
-                syInitMatrix();
+                slInitMatrix();
                 if (args->side == EFFECT_SIDE_ENEMIES)
                 {
-                    syTranslate(INTtoFIXED(pos.x / 2 + MegiddoRayX[i] - 64),
+                    slTranslate(INTtoFIXED(pos.x / 2 + MegiddoRayX[i] - 64),
                                 INTtoFIXED(MegiddoRayY[i] + pos.y - 54),
                                 0);
                 }
                 else
                 {
-                    syTranslate(INTtoFIXED(pos.x / 2 - MegiddoRayX[i] - 62),
+                    slTranslate(INTtoFIXED(pos.x / 2 - MegiddoRayX[i] - 62),
                                 INTtoFIXED(MegiddoRayY[i] + pos.y - 54),
                                 0);
                 }
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 if (args->side == EFFECT_SIDE_ENEMIES)
                 {
-                    syRotZ(MegiddoRayRolls[i]);
+                    slRotZ(MegiddoRayRolls[i]);
                 }
                 else
                 {
-                    syRotZ(-MegiddoRayRolls[i]);
+                    slRotZ(-MegiddoRayRolls[i]);
                 }
-                syRotX(MegiddoRayPitches[i]);
-                syRotY(MegiddoRayYaws[i]);
-                syScale(s / 4, s * 4, s / 2);
+                slRotX(MegiddoRayPitches[i]);
+                slRotY(MegiddoRayYaws[i]);
+                slScale(s / 4, s * 4, s / 2);
                 btRenderTransformVertices(
                     BattleEffectStandingSquareCorners, verts, 4);
                 btRenderDrawModelList(model);
             }
         }
-        syHeapRelease(model);
-        syHeapRelease(verts);
+        slHeapRelease(model);
+        slHeapRelease(verts);
 
         // Waits until a VBlank has passed since the canvas was last copied.
         do

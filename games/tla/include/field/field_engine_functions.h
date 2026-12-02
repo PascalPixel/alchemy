@@ -38,7 +38,7 @@ Sint32 fdEngineRun(void);
 // four debug starts, rendering re-enabled after DMA 0 stops, and three
 // minigames, Super Lucky Dice the third.
 void gmMainRoutineRun(Sint32 start);
-// Waits the requested ticks through sySynch(), unless debug fast-forward
+// Waits the requested ticks through slSynch(), unless debug fast-forward
 // (fdScriptUpdateDebugSkip) is on: the wait scripts use.
 void fdScriptWait(Sint32 ticks);
 // Begins a script: closes any area name window, stops the leader, ends the

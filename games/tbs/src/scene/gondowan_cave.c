@@ -419,7 +419,7 @@ static void scGondowanCaveLeaveToWorldMapEast(void)
         gmFlagSet(FLAG_GONDOWAN_CAVE_PILLAR_DROPPED);
         gmFlagSet(0x9a4);
     }
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -482,7 +482,7 @@ static void scGondowanCaveMovePillar(void)
         fdMapGridCopyMetatileAttributes(108, 17, 1, 1, 107, 17);
         fdScriptWait(8);
         scGondowanCavePlaceDroppedPillar(STUMP_ANIMATION_SPLASH);
-        sySoundPlay(SE_CAST);
+        slSoundPlay(SE_CAST);
         gmFlagSet(FLAG_GONDOWAN_CAVE_PILLAR_DROPPED);
     }
     fdScriptEnd();
@@ -507,7 +507,7 @@ static void scGondowanCaveWaitBelowHeight(ACTOR *actor, Sint32 height)
 
     while (ticksRemaining != 0)
     {
-        sySynch(1);
+        slSynch(1);
         ticksRemaining--;
         if (actor->y.fixed <= height)
         {
@@ -535,13 +535,13 @@ static void scGondowanCaveLeapStump(Sint32 actorId)
     actor->motionFlags = 0;
     for (stepIndex = 0; stepIndex < 9; stepIndex++)
     {
-        sySynch(1);
+        slSynch(1);
         actor->sprite->rotation -= TRIG_TURN / 256;
-        actor->x.fixed          -= syCos(actor->sprite->rotation) / 2;
+        actor->x.fixed          -= slCos(actor->sprite->rotation) / 2;
         actor->targetX           = ACTOR_NO_TARGET;
     }
     actor->update = scGondowanCaveSpinStump;
-    sySoundPlay(SE_WHOOSH);
+    slSoundPlay(SE_WHOOSH);
     fdActorSetSpeed(actorId, 2);
     fdActorSetDestination(actorId, 472, 288);
     actor->gravity     = toFIXED(4) / 5;
@@ -554,9 +554,9 @@ static void scGondowanCaveLeapStump(Sint32 actorId)
     for (stepIndex = 0; stepIndex <= TRIG_TURN / FACING_STEP; stepIndex++)
     {
         angle               = stepIndex * FACING_STEP;
-        particleVelocity.x  = syCos(angle);
+        particleVelocity.x  = slCos(angle);
         particleVelocity.y  = 0;
-        particleVelocity.z  = sySin(angle);
+        particleVelocity.z  = slSin(angle);
         particleVelocity.x -= particleVelocity.x / 4;
         particleVelocity.z -= particleVelocity.z / 2;
         fdEffectSpawn(actor->x.fixed,
@@ -573,7 +573,7 @@ static void scGondowanCaveLeapStump(Sint32 actorId)
     scGondowanCaveWaitBelowHeight(actor, toFIXED(32));
     actor->update           = NULL;
     actor->sprite->rotation = TRIG_TURN / 16;
-    sySoundPlay(SE_CAST);
+    slSoundPlay(SE_CAST);
     fdActorSetAnimation(actorId, STUMP_ANIMATION_SPLASH);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(10);

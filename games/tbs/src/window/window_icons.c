@@ -28,7 +28,7 @@ void mnIconBuildCommandIconTiles(Sint32  overlayIcon,
 {
     ICON_TRANSFER *state;
 
-    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     state->encoded = IconBasePointerTable[frame];
     state->width   = 2;
     state->height  = 2;
@@ -39,10 +39,10 @@ void mnIconBuildCommandIconTiles(Sint32  overlayIcon,
     mnIconDecode(state, 1);
     if (reuse == 0)
     {
-        *slot = syVRAMCacheFindFreeEntry();
+        *slot = slVRAMCacheFindFreeEntry();
     }
-    *tileOut = syVRAMCacheLoad(*slot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    *tileOut = slVRAMCacheLoad(*slot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
 // Unused: builds an ability's icon from the item icons rather than the Psynergy
@@ -66,7 +66,7 @@ void mnIconBuildItemIconTiles(Uint32  icon,
     Sint32         overlay;
 
     overlay = 0;
-    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
 
     if (icon >= mnIconCountItemIcons())
         icon = 0;
@@ -86,11 +86,11 @@ void mnIconBuildItemIconTiles(Uint32  icon,
     mnIconDecode(state, overlay);
 
     if (reuse == 0)
-        *cacheSlot = syVRAMCacheFindFreeEntry();
+        *cacheSlot = slVRAMCacheFindFreeEntry();
 
     *tileOut =
-        syVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
 // Draws an item's icon into the glyph transfer buffer from its inventory code
@@ -186,10 +186,10 @@ Sint32 mnItemIconLoadLayersIntoSlot(Sint32 inventoryCode,
 {
     ICON_TRANSFER *state;
 
-    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnItemIconCompose(inventoryCode, layers);
-    syVRAMCacheLoad(cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slVRAMCacheLoad(cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return 1;
 }
 
@@ -200,10 +200,10 @@ mnIconBuildMiscellaneousIconTiles(Sint32 icon, Sint32 unused, Sint32 cacheSlot)
 {
     ICON_TRANSFER *state;
 
-    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawMiscellaneous(icon);
-    syVRAMCacheLoad(cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slVRAMCacheLoad(cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return 1;
 }
 
@@ -225,7 +225,7 @@ Sint32 mnTitleLoadFirstTile(Uint32 entry, Sint32 unused, Uint32 slot)
         case 0 :
         default: src = MenuTitlePictures; break;
     }
-    syVRAMCacheLoad(slot, 32, src);
+    slVRAMCacheLoad(slot, 32, src);
     return 1;
 }
 
@@ -269,7 +269,7 @@ void mnIconBuildAbilityIconTiles(Uint32  icon,
     ICON_TRANSFER *state;
     Sint32         overlay;
 
-    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    state = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     overlay = 0;
 
     if (icon >= mnIconCountPsynergyIcons())
@@ -290,11 +290,11 @@ void mnIconBuildAbilityIconTiles(Uint32  icon,
     mnIconDecode(state, overlay);
 
     if (reuse == 0)
-        *cacheSlot = syVRAMCacheFindFreeEntry();
+        *cacheSlot = slVRAMCacheFindFreeEntry();
 
     *tileOut =
-        syVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(*cacheSlot, 2 * 2 * TILE_SIZE_4BPP, state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
 // Draws one of the other icons into the glyph transfer buffer.
@@ -323,8 +323,8 @@ void mnIconLoadWithPalette(Uint32  icon,
     Uint8         *encodedEntry;
     Uint32         index;
 
-    state = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-    offsets = syResourceGetTableEntry(RESOURCE_ICONS);
+    state = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    offsets = slResourceGetTableEntry(RESOURCE_ICONS);
     // A number below PORTRAIT_SPRITE_MAP_FIRST is the entry itself; the other
     // speakers' portraits, numbered from it (mnPortraitGetForSpeaker), are the
     // entries from PORTRAIT_JUPITER_DJINNI on. Each entry's colours come before
@@ -339,10 +339,10 @@ void mnIconLoadWithPalette(Uint32  icon,
     state->height  = 4;
     mnIconDecode(state, 0);
     if (reuse == 0)
-        *slot = syVRAMCacheFindFreeEntry();
-    *tile = syVRAMCacheLoad(*slot, 4 * 4 * TILE_SIZE_4BPP, state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
-    syDMAXCopy(encodedEntry,
+        *slot = slVRAMCacheFindFreeEntry();
+    *tile = slVRAMCacheLoad(*slot, 4 * 4 * TILE_SIZE_4BPP, state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slDMAXCopy(encodedEntry,
                (void *)&OBJ_PLTT_COLOR(palette, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
@@ -362,7 +362,7 @@ void mnIconDecode(ICON_TRANSFER *glyph, Sint32 overlay)
                        TileDecompress4bppCodeSize);
     ((void (*)(const void *, Uint8 *))HeapSlots[HEAP_SLOT_RAM_CODE_TEMP])(
         glyph->encoded, glyph->input);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
     if (overlay)
         RAM_CODE_LOAD_SLOT(HEAP_SLOT_RAM_CODE_TEMP,
                            mnTileExpandMasked,
@@ -376,5 +376,5 @@ void mnIconDecode(ICON_TRANSFER *glyph, Sint32 overlay)
                                              glyph->tiles,
                                              (Uint16)glyph->width,
                                              (Uint16)glyph->height);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
 }

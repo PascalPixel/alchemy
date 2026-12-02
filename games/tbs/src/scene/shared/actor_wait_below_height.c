@@ -7,7 +7,7 @@ static void scActorWaitBelowHeight(ACTOR *actor, FIXED height)
 
     while (ticks != 0)
     {
-        sySynch(1);
+        slSynch(1);
         ticks--;
         if (actor->y.fixed <= height)
             break;

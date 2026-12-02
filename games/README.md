@@ -75,7 +75,7 @@ Camelot's own code stays inside each game's directory.
 Both cartridges rest on two ideas. A cold-start engine switcher
 (`gmMainRoutineRun`) clears RAM between field scenes, battles, and minigames, so
 that the engines never interfere with one another. A single blocking tick
-function (`sySynch`) lets cutscenes, menus, and spells read top to bottom as
+function (`slSynch`) lets cutscenes, menus, and spells read top to bottom as
 sequential C while animations continue to run.
 
 ## Verifying the source

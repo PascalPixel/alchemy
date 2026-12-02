@@ -1,5 +1,5 @@
 @ In European editions (HALT_ON_CARTRIDGE_REMOVED), entries 10 and 11 of DefaultIrqHandlers hold
-@ an inline ARM halt loop, svc 0x00030000; b ., copied into IWRAM at syHalt.
+@ an inline ARM halt loop, svc 0x00030000; b ., copied into IWRAM at slHalt.
 @ Why assembly: line 40, svc 0x00030000: GCC 2.95.2 has no swi pattern.
 	.include "games/tbs/include/edition.inc"
 .syntax unified
@@ -19,8 +19,8 @@ IrqHandlers:
 	.4byte	0	@ Dma0
 	.4byte	0	@ Dma1
 	.if HALT_ON_CARTRIDGE_REMOVED
-	.global syHalt
-syHalt:
+	.global slHalt
+slHalt:
 	.endif
 	.4byte	0	@ Dma2
 	.4byte	0	@ Dma3
@@ -32,7 +32,7 @@ syHalt:
 	.global DefaultIrqHandlers
 DefaultIrqHandlers:
 	.rept	10
-	.4byte	syIRQIgnore
+	.4byte	slIRQIgnore
 	.endr
 	.if HALT_ON_CARTRIDGE_REMOVED
 	.arm
@@ -40,6 +40,6 @@ DefaultIrqHandlers:
 	svc	0x00030000
 	b	.L_irq_halt
 	.else
-	.4byte	syIRQIgnore, syIRQIgnore
+	.4byte	slIRQIgnore, slIRQIgnore
 	.endif
-	.4byte	syInputHandleKeyInterrupt, syIRQIgnore
+	.4byte	slInputHandleKeyInterrupt, slIRQIgnore

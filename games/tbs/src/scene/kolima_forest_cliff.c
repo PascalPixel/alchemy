@@ -85,7 +85,7 @@ static void scKolimaForestCliffPushLog(void)
             fdActorSetAnimation(ACTOR_RIVER_LOG, LOG_ANIMATION_ROLL_WEST);
             fdActorSetDestinationOffset(ACTOR_RIVER_LOG, -18, 6);
             fdScriptWait(30);
-            sySoundPlay(SE_LOG_FALL);
+            slSoundPlay(SE_LOG_FALL);
             fdActorSetAnimation(ACTOR_RIVER_LOG, LOG_ANIMATION_DROP_IN);
             // It floats under the party's feet, and the river's metatiles under
             // it become ground to cross on.

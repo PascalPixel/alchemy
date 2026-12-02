@@ -7,6 +7,6 @@ static void scLeaveByExit(void)
     FIELD_STATE *state = FieldStateWork;
     Sint16      *cue   = (Sint16 *)&state->stepCue;
 
-    syImportScriptSetExitRequest(*cue);
-    sySoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(*cue);
+    slSoundPlay(SE_MAP_EXIT);
 }

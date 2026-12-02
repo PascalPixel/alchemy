@@ -468,14 +468,14 @@ typedef enum TOLBI_SHIP_DECK_DIVE_STEP
                         && actor->targetZ == actor->targetY)                   \
                     {                                                          \
                         actor->sceneCount++;                                   \
-                        sySoundPlay(SE_ENEMY_CRY);                             \
+                        slSoundPlay(SE_ENEMY_CRY);                             \
                         if (actor->sceneByte != 0)                             \
                             fdActorFaceDirection(                              \
                                 warrior, FACING_NORTH_NORTHEAST, 0);           \
                         else                                                   \
                             fdActorFaceDirection(                              \
                                 warrior, FACING_NORTH_NORTHWEST, 0);           \
-                        if (syRandomBelow(4) != 0)                             \
+                        if (slRandomBelow(4) != 0)                             \
                         {                                                      \
                             fdActorGet(warrior)->velocityY = toFIXED(2);       \
                         }                                                      \
@@ -520,13 +520,13 @@ typedef enum TOLBI_SHIP_DECK_DIVE_STEP
         {                                                                      \
             if (actor->timer != 0)                                             \
             {                                                                  \
-                actor->sceneWord -= syRandomBelow(4096);                       \
+                actor->sceneWord -= slRandomBelow(4096);                       \
                 if (actor->sceneWord < -toFIXED(1) / 4)                        \
                     actor->timer = 0;                                          \
             }                                                                  \
             else                                                               \
             {                                                                  \
-                actor->sceneWord += syRandomBelow(4096);                       \
+                actor->sceneWord += slRandomBelow(4096);                       \
                 if (actor->sceneWord > toFIXED(1) / 4)                         \
                     actor->timer = 1;                                          \
             }                                                                  \
@@ -536,19 +536,19 @@ typedef enum TOLBI_SHIP_DECK_DIVE_STEP
             if (actor->userValue != 0)                                         \
             {                                                                  \
                 actor->y.fixed =                                               \
-                    actor->y.fixed - (syRandomBelow(32768)) - toFIXED(1) / 2;  \
+                    actor->y.fixed - (slRandomBelow(32768)) - toFIXED(1) / 2;  \
                 if (actor->y.fixed < 0)                                        \
                     actor->userValue = 0;                                      \
             }                                                                  \
             else                                                               \
             {                                                                  \
                 actor->y.fixed =                                               \
-                    actor->y.fixed + (syRandomBelow(32768)) + toFIXED(1) / 2;  \
+                    actor->y.fixed + (slRandomBelow(32768)) + toFIXED(1) / 2;  \
                 if (actor->y.fixed > toFIXED(8))                               \
                     actor->userValue = 1;                                      \
             }                                                                  \
         }                                                                      \
-        if (syRandomBelow(100) == 0)                                           \
+        if (slRandomBelow(100) == 0)                                           \
             actor->sceneCount = DIVE_STEP_DIVE;                                \
         return 1;                                                              \
     }
@@ -611,7 +611,7 @@ static Sint32        scTolbiShipDeckBob(ACTOR *actor)
 {
     if (actor->userValue != 0)
     {
-        actor->y.fixed -= (syRandomBelow(32768)) + toFIXED(1) / 2;
+        actor->y.fixed -= (slRandomBelow(32768)) + toFIXED(1) / 2;
         if (actor->y.fixed < toFIXED(4))
         {
             actor->userValue = 0;
@@ -619,7 +619,7 @@ static Sint32        scTolbiShipDeckBob(ACTOR *actor)
     }
     else
     {
-        actor->y.fixed += (syRandomBelow(32768)) + toFIXED(1) / 2;
+        actor->y.fixed += (slRandomBelow(32768)) + toFIXED(1) / 2;
         if (actor->y.fixed > toFIXED(12))
         {
             actor->userValue = 1;
@@ -634,7 +634,7 @@ static Sint32        scTolbiShipDeckBob(ACTOR *actor)
 // Returns 1.
 static Sint32 scTolbiShipDeckLookAround(ACTOR *actor)
 {
-    Uint32 roll = syRandomBelow(32);
+    Uint32 roll = slRandomBelow(32);
 
     if (roll == 6)
         actor->facing = FACING_NORTH_NORTHEAST;
@@ -682,7 +682,7 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
         switch (actor->timer)                                                  \
         {                                                                      \
             case LEAP_STEP_WAITING:                                            \
-                if ((syRandomBelow(40)) == 0)                                  \
+                if ((slRandomBelow(40)) == 0)                                  \
                 {                                                              \
                     actor->timer++;                                            \
                 }                                                              \
@@ -702,7 +702,7 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
                     && actor->targetZ == actor->targetY)                       \
                 {                                                              \
                     actor->timer++;                                            \
-                    sySoundPlay(SE_JUMP);                                      \
+                    slSoundPlay(SE_JUMP);                                      \
                     if (actor->sceneByte != 0)                                 \
                     {                                                          \
                         fdActorFaceDirection(warrior, setFacing, 0);           \
@@ -711,7 +711,7 @@ typedef enum TOLBI_SHIP_DECK_LEAP_STEP
                     {                                                          \
                         fdActorFaceDirection(warrior, clearFacing, 0);         \
                     }                                                          \
-                    if (syRandomBelow(4) != 0)                                 \
+                    if (slRandomBelow(4) != 0)                                 \
                     {                                                          \
                         fdActorGet(warrior)->velocityY = toFIXED(2);           \
                     }                                                          \
@@ -780,7 +780,7 @@ TOLBI_SHIP_DECK_LEAP_AT(TolbiShipDeckLeapAtSean,
 // Returns 1.
 static Sint32 scTolbiShipDeckRandomlyStartActorHop(ACTOR *actor)
 {
-    if ((syRandomBelow(40)) == 0)
+    if ((slRandomBelow(40)) == 0)
         actor->velocityY = toFIXED(4);
     return 1;
 }
@@ -806,7 +806,7 @@ static Sint32 scTolbiShipDeckIdleTurn(ACTOR *actor)
     }
     else
     {
-        Uint32 roll = syRandomBelow(300);
+        Uint32 roll = slRandomBelow(300);
 
         if (roll > 200)
         {
@@ -820,7 +820,7 @@ static Sint32 scTolbiShipDeckIdleTurn(ACTOR *actor)
         {
             actor->facing = FACING_EAST;
         }
-        actor->sceneCount = (syRandomBelow(80)) + 80;
+        actor->sceneCount = (slRandomBelow(80)) + 80;
     }
     return 1;
 }
@@ -917,7 +917,7 @@ static void scTolbiShipDeckTalkToCrewMember(void)
             // "Somebody stop them..."
             fdScriptShowMessage(ACTOR_KALAY_CREW_MEMBER, 0);
             crewMember        = fdActorGet(ACTOR_KALAY_CREW_MEMBER);
-            ticks             = syRandomBelow(90) + 60;
+            ticks             = slRandomBelow(90) + 60;
             crewMember->timer = ticks;
             fdActorSetScript(ACTOR_KALAY_CREW_MEMBER,
                              TolbiShipDeckSquashAndStretchActions);
@@ -962,7 +962,7 @@ static void scTolbiShipDeckTalkToTourGuide(void)
             // "They can't be planning a mutiny..."
             fdScriptShowMessage(ACTOR_KALAY_TOUR_GUIDE, 0);
             guide        = fdActorGet(ACTOR_KALAY_TOUR_GUIDE);
-            ticks        = syRandomBelow(90) + 60;
+            ticks        = slRandomBelow(90) + 60;
             guide->timer = ticks;
             fdActorSetScript(ACTOR_KALAY_TOUR_GUIDE,
                              TolbiShipDeckSquashAndStretchActions);
@@ -1002,7 +1002,7 @@ static void scTolbiShipDeckOpenPassengerHoldDoor(void)
 {
     if (fdScriptGetFlag(FLAG_TOLBI_SHIP_DECK_PASSENGER_HOLD_DOOR_OPEN) == 0)
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridCopyMetatilesTo(30, 94, 13, 94, 1, 3);
         gmFlagSet(FLAG_TOLBI_SHIP_DECK_PASSENGER_HOLD_DOOR_OPEN);
     }
@@ -1013,7 +1013,7 @@ static void scTolbiShipDeckOpenCaptainsQuartersDoor(void)
 {
     if (fdScriptGetFlag(FLAG_TOLBI_SHIP_DECK_CAPTAINS_QUARTERS_DOOR_OPEN) == 0)
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridCopyMetatilesTo(30, 108, 13, 108, 1, 2);
         gmFlagSet(FLAG_TOLBI_SHIP_DECK_CAPTAINS_QUARTERS_DOOR_OPEN);
     }
@@ -1053,9 +1053,9 @@ static void scTolbiShipDeckGoBelow(void)
     }
     else
     {
-        sySoundPlay(SE_MAP_EXIT);
+        slSoundPlay(SE_MAP_EXIT);
     }
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 #if TOLBI_SHIP_STAIRWAY_TAKEN_ON_STEP
@@ -1366,13 +1366,13 @@ Sint32 scInit(void)
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     sea->speedY  = 0;
-    RockAngleX   = (Uint16)syRandomNext();
-    RockAngleY   = (Uint16)syRandomNext();
+    RockAngleX   = (Uint16)slRandomNext();
+    RockAngleY   = (Uint16)slRandomNext();
     SeaScroll[0] = 0;
     SeaScroll[1] = 0;
     SeaSpeed[0]  = 0;
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     scTolbiShipDeckApplyEntryState();
     return 0;
 }
@@ -1404,17 +1404,17 @@ static void scTolbiShipDeckApplyEntryState(void)
     {
         scTolbiShipDeckCopyUnderwayMetatiles();
         scTolbiShipDeckSetUpOars();
-        sySetTickEvent(scTolbiShipDeckRowOars, EVENT_PASS_TICK);
+        slSetTickEvent(scTolbiShipDeckRowOars, EVENT_PASS_TICK);
         SeaScroll[1] = toFIXED(32);
         SeaSpeed[1]  = toFIXED(6) / 5;
-        sySetTickEvent(scTolbiShipDeckRockDeck, EVENT_PASS_TICK);
+        slSetTickEvent(scTolbiShipDeckRockDeck, EVENT_PASS_TICK);
     }
     else if (gmFlagGet(FLAG_TOLBI_SHIP_FIRST_ATTACK_FOUGHT_OFF) != 0)
     {
         scTolbiShipDeckCopyUnderwayMetatiles();
         SeaScroll[1] = 0;
         SeaSpeed[1]  = 0;
-        sySetTickEvent(scTolbiShipDeckRockDeck, EVENT_PASS_TICK);
+        slSetTickEvent(scTolbiShipDeckRockDeck, EVENT_PASS_TICK);
     }
     if (gmFlagGet(FLAG_TOLBI_SHIP_ROWING) == 0)
     {
@@ -1567,7 +1567,7 @@ static void scTolbiShipDeckSetUpUnderSail(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_KAJA, 0, 0);
     fdActorSetPos(ACTOR_SEA_CREW_MEMBER, 238, 626);
     fdActorSetPos(ACTOR_SEA_SEAN, 204, 521);
@@ -1591,7 +1591,7 @@ static void scTolbiShipDeckSetUpAfterKraken(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_KAJA, 0, 0);
     fdActorSetPos(ACTOR_SEA_CREW_MEMBER, 238, 626);
     fdActorSetPos(ACTOR_SEA_SEAN, 268, 678);
@@ -1615,7 +1615,7 @@ static void scTolbiShipDeckSetUpAtAnchor(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckKrakenActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorReleaseById(ACTOR_SEA_KRAKEN);
     fdActorSetPos(ACTOR_SEA_CREW_MEMBER, 238, 626);
     fdActorGet(ACTOR_SEA_CREW_MEMBER)->facing = FACING_SOUTH_SOUTHEAST;
@@ -1647,7 +1647,7 @@ static void scTolbiShipDeckDepartFromKalay(void)
 {
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_KALAY_CREWMAN, 0, 0);
     fdActorSetPos(ACTOR_KALAY_CAPTAIN, 0, 0);
     fdActorSetPos(ACTOR_KALAY_TOUR_GUIDE, 0, 0);
@@ -1661,7 +1661,7 @@ static void scTolbiShipDeckDepartFromKalay(void)
     fdActorGet(ACTOR_KALAY_CREW_MEMBER)->facing = FACING_NORTH_NORTHWEST;
     fdCameraMoveTo(232, CAMERA_KEEP, 636, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     scTolbiShipDeckAnnouncePreparationsReady(ACTOR_KALAY_KAJA,
                                              ACTOR_KALAY_CREW_MEMBER);
 }
@@ -1674,24 +1674,24 @@ static void scTolbiShipDeckDepartWithParty(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 232, 636);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorStop(ACTOR_SEA_SEAN);
     fdActorStop(ACTOR_SEA_OURANOS);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_SEAN, 0, 0);
     fdActorSetPos(ACTOR_SEA_OURANOS, 0, 0);
     fdActorSetPos(ACTOR_SEA_KAJA, 0, 0);
     fdActorGet(ACTOR_SEA_KAJA)->facing = FACING_SOUTH_SOUTHEAST;
     fdActorSetPos(ACTOR_SEA_CREW_MEMBER, 232, 650);
     fdActorGet(ACTOR_SEA_CREW_MEMBER)->facing = FACING_NORTH_NORTHWEST;
-    sySynch(1);
+    slSynch(1);
     scTolbiShipDeckAnnouncePreparationsReady(ACTOR_SEA_KAJA,
                                              ACTOR_SEA_CREW_MEMBER);
 }
@@ -1725,7 +1725,7 @@ static void scTolbiShipDeckAnnouncePreparationsReady(Sint32 messenger,
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         TOLBI_SHIP_DECK_TO_TOLBI_SHIP_MAST_COURSE_CLEAR);
 }
 
@@ -1736,7 +1736,7 @@ static void scTolbiShipDeckSightSeaMonsters(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     FieldStateWork->transition =
@@ -1758,7 +1758,7 @@ static void scTolbiShipDeckSightSeaMonsters(void)
         20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_TURN);
+    slImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_TURN);
 }
 
 // Ouranos runs up the deck crying it is too late, three monsters leap over the
@@ -1771,10 +1771,10 @@ static void scTolbiShipDeckMonstersBoard(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckMonstersBoardActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_OURANOS, 248, 728);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
@@ -1792,7 +1792,7 @@ static void scTolbiShipDeckMonstersBoard(void)
                                SPEAKER_WINDOW_BELOW | SPEAKER_PORTRAIT_RIGHT));
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2.4);
     fdActorSetDestination(ACTOR_PARTY_LEADER, 154, 609);
-    sySoundPlay(SE_ENEMY_CRY);
+    slSoundPlay(SE_ENEMY_CRY);
     fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER)->timer     = 0;
     fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER + 1)->timer = 0;
     fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER + 2)->timer = 0;
@@ -1814,7 +1814,7 @@ static void scTolbiShipDeckMonstersBoard(void)
     // The door opens once the first monster has leapt aboard.
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         if (fdActorGet(ACTOR_SEA_FIRST_ATTACK_MONSTER)->timer != 0)
         {
             scTolbiShipDeckOpenPassengerHoldDoor();
@@ -1832,7 +1832,7 @@ static void scTolbiShipDeckMonstersBoard(void)
     // "Arrgh!"
     mnFieldMessageShowCentered(MsgTolbiShipArrgh, 1, 0);
     fdActorSystemResumeProjectionAndHideLayers();
-    syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_FIRST_ATTACK);
+    slImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_FIRST_ATTACK);
 }
 
 // The monsters harry the crew while more of them climb aboard.
@@ -1843,10 +1843,10 @@ static void scTolbiShipDeckMonstersAttackCrew(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckSecondAttackActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimation(ACTOR_SEA_SPLASH, 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SEA_FIRST_HOVERING_MONSTER),
                           SPRITE_FLAG_SHADOW);
@@ -1898,11 +1898,11 @@ static void scTolbiShipDeckMonstersAttackCrew(void)
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 4);
     fdActorSetDestination(ACTOR_PARTY_LEADER, 174, 620);
     fdActorMoveToAndWait(ACTOR_SEA_SECOND_ATTACK_MONSTER, 180, 580);
-    sySoundPlay(SE_ENEMY_CRY);
+    slSoundPlay(SE_ENEMY_CRY);
     fdActorSetScript(ACTOR_SEA_SECOND_ATTACK_MONSTER, TolbiShipDeckBobActions);
     fdActorSetScript(ACTOR_SEA_SECOND_ATTACK_MONSTER + 1,
                      TolbiShipDeckBobActions);
-    sySoundPlay(SE_LOG_FALL);
+    slSoundPlay(SE_LOG_FALL);
     fdActorSetPos(ACTOR_SEA_SPLASH, 134, 594);
     fdActorSetScript(ACTOR_SEA_SPLASH, TolbiShipDeckSwellActions);
     fdScriptWait(10);
@@ -1927,7 +1927,7 @@ static void scTolbiShipDeckMonstersAttackCrew(void)
     fdActorRunScriptAndWait(ACTOR_SEA_SECOND_ATTACK_MONSTER + 1,
                             TolbiShipDeckMonsterGoesBelowActions);
     fdScriptWait(20);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorStop(ACTOR_SEA_FIRST_HOVERING_MONSTER);
@@ -1940,7 +1940,7 @@ static void scTolbiShipDeckMonstersAttackCrew(void)
     // "Arrgh!"
     mnFieldMessageShowCentered(MsgTolbiShipArrgh, 1, 0);
     fdActorSystemResumeProjectionAndHideLayers();
-    syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_SECOND_ATTACK);
+    slImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_SECOND_ATTACK);
 }
 
 // A great shape rises from the sea and a monster drops onto the deck.
@@ -1955,10 +1955,10 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckThirdAttackActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_SEAN, 176, 696);
     fdActorGet(ACTOR_SEA_SEAN)->facing = FACING_NORTH_NORTHEAST;
     fdActorSetPos(ACTOR_SEA_OURANOS, 264, 662);
@@ -2001,7 +2001,7 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(80);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     // The shadow grows where the actor will land, then it drops from 80 pixels
     // up.
     actor          = fdActorGet(ACTOR_SEA_FALLING_MONSTER_SHADOW);
@@ -2013,7 +2013,7 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     {
         actor->scaleX += toFIXED(3) / 50;
         actor->scaleY += toFIXED(3) / 50;
-        sySynch(1);
+        slSynch(1);
     }
     actor          = fdActorGet(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2);
     actor->scaleX  = toFIXED(11) / 10;
@@ -2025,7 +2025,7 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     actor->bounce  = toFIXED(2) / 5;
     actor->gravity = toFIXED(2);
     fdScriptWait(80);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdActorSetPos(ACTOR_SEA_FALLING_MONSTER_SHADOW, 0, 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2),
                           SPRITE_FLAG_SHADOW);
@@ -2037,7 +2037,7 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     fdActorMoveToAndWait(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, 196, 600);
     fdActorMoveToAndWait(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, 216, 600);
     fdActorStop(ACTOR_SEA_THIRD_ATTACK_MONSTER);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_SEA_THIRD_ATTACK_MONSTER, 1.6);
     goBelowActions = TolbiShipDeckMonsterGoesBelowActions;
     fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER, goBelowActions);
@@ -2047,7 +2047,7 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     fdScriptWait(10);
     fdActorSetScript(ACTOR_SEA_THIRD_ATTACK_MONSTER + 2, goBelowActions);
     fdActorStop(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1, 1.6);
     fdActorRunScriptAndWait(ACTOR_SEA_THIRD_ATTACK_MONSTER + 1, goBelowActions);
     fdScriptWait(20);
@@ -2065,7 +2065,7 @@ static void scTolbiShipDeckMonsterLandsOnDeck(void)
     // "Arrgh!"
     mnFieldMessageShowCentered(MsgTolbiShipArrgh, 1, 0);
     fdActorSystemResumeProjectionAndHideLayers();
-    syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_THIRD_ATTACK);
+    slImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_THIRD_ATTACK);
 }
 
 // Isaac comes up through the carved door at the north end to find Ouranos lying
@@ -2079,9 +2079,9 @@ static void scTolbiShipDeckJumpIntoKrakenBattle(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckKrakenActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_INVISIBLE_SEA_CAMERA_TARGET, 1);
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimation(ACTOR_SEA_OURANOS, ANIM_LYING_FLAT);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SEA_OURANOS), 0);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
@@ -2101,7 +2101,7 @@ static void scTolbiShipDeckJumpIntoKrakenBattle(void)
     fdActorJump(ACTOR_PARTY_LEADER, 2, 10);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.6);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 194, 624);
-    sySoundPlay(SE_BOOM);
+    slSoundPlay(SE_BOOM);
     fdMapGridSetShake(4, 4, 1);
     fdScriptWait(20);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -2110,7 +2110,7 @@ static void scTolbiShipDeckJumpIntoKrakenBattle(void)
     fdActorGet(ACTOR_INVISIBLE_SEA_CAMERA_TARGET)->motionFlags = 0;
     fdActorSetSpeed(ACTOR_INVISIBLE_SEA_CAMERA_TARGET, 2);
     fdActorSetDestination(ACTOR_INVISIBLE_SEA_CAMERA_TARGET, 216, 612);
-    sySoundPlay(SE_MONSTER_ROAR);
+    slSoundPlay(SE_MONSTER_ROAR);
     fdActorSetSpritePriority(ACTOR_SEA_SEAN, 2);
     fdActorSetAnimation(ACTOR_SEA_SEAN, ANIM_LYING_FLAT);
     actor            = fdActorGet(ACTOR_SEA_SEAN);
@@ -2158,7 +2158,7 @@ static void scTolbiShipDeckJumpIntoKrakenBattle(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 20);
-    sySoundPlay(SE_MONSTER_ROAR);
+    slSoundPlay(SE_MONSTER_ROAR);
     fdScriptWait(40);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -2197,7 +2197,7 @@ static void scTolbiShipDeckThankForKraken(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_KAJA, 182, 618);
     fdActorSetPos(ACTOR_SEA_CREW_MEMBER, 238, 626);
     fdActorSetPos(ACTOR_SEA_SEAN, 268, 678);
@@ -2252,7 +2252,7 @@ static void scTolbiShipDeckSightLand(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_KAJA, 196, 502);
     fdActorGet(ACTOR_SEA_KAJA)->facing = FACING_NORTHWEST;
     fdActorSetPos(ACTOR_SEA_SEAN, 184, 524);
@@ -2284,7 +2284,7 @@ static void scTolbiShipDeckSightLand(void)
     fdActorRunRepeatedMotion(ACTOR_SEA_OURANOS, 1);
     // "It looks like we made it!"
     scTolbiShipDeckSay(ACTOR_SEA_OURANOS);
-    syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_WORLD_MAP_REACH_TOLBI);
+    slImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_WORLD_MAP_REACH_TOLBI);
 }
 
 // What each rower says coming up at Tolbi, named by its message.
@@ -2449,7 +2449,7 @@ static void scTolbiShipDeckRowersDisembark(void)
     fdActorWaitForScriptEndById(actorId);
     fdScriptWait(40);
     fdActorSetPos(ACTOR_PARTY_LEADER, 216, 584);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_FLAG_SHADOW);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -2523,14 +2523,14 @@ static void scTolbiShipDeckRockDeck(void)
 {
     MAP_GRID_SCROLL_STATE *grid   = MapGridState[0];
     Sint32                *origin = grid->origin;
-    FIXED                  dx     = syCos(RockAngleX);
-    FIXED                  dy     = sySin(RockAngleY);
+    FIXED                  dx     = slCos(RockAngleX);
+    FIXED                  dy     = slSin(RockAngleY);
     MAP_GRID_LAYER_SCROLL *layer;
 
     *origin++      += dx >> 1;
     *origin        += dy;
-    RockAngleX     += syRandomBelow(384);
-    RockAngleY     += syRandomBelow(512);
+    RockAngleX     += slRandomBelow(384);
+    RockAngleY     += slRandomBelow(512);
     RockAngleX     &= TRIG_ANGLE_MASK;
     RockAngleY     &= TRIG_ANGLE_MASK;
     layer           = &grid->layers[MAPGRID_LAYER_GROUND];
@@ -2754,14 +2754,14 @@ static void scTolbiShipDeckSwingOar(Sint32 id, Sint32 slot, Sint32 flags)
     // its depth.
     if (flags & OAR_SWING_MIRRORED)
     {
-        sine             = sySin(OarAngle[slot]);
-        sprite->rotation = sySin(OarAngle[slot] + DEGtoANG(180)) >> 5;
+        sine             = slSin(OarAngle[slot]);
+        sprite->rotation = slSin(OarAngle[slot] + DEGtoANG(180)) >> 5;
         actor->z.fixed   = OarDepth[slot] - (sine << 2) - (sine << 1);
     }
     else
     {
-        sine             = sySin(OarAngle[slot] + DEGtoANG(180));
-        sprite->rotation = sySin(OarAngle[slot]) >> 5;
+        sine             = slSin(OarAngle[slot] + DEGtoANG(180));
+        sprite->rotation = slSin(OarAngle[slot]) >> 5;
         actor->z.fixed   = OarDepth[slot] + (sine << 2) + (sine << 1);
     }
 }
@@ -2809,7 +2809,7 @@ static void scTolbiShipDeckRestOars(void)
     actor       = fdActorGet(ACTOR_PARTY_LEADER);
     if (actor != NULL)
         fdActorSetPosFX(ACTOR_FIRST_STROKE_OAR, actor->x.fixed, actor->z.fixed);
-    sySynch(1);
+    slSynch(1);
     fdActorCopyGraphics(ACTOR_FIRST_OAR + 1, ACTOR_FIRST_STROKE_OAR);
     fdActorCopyGraphics(ACTOR_FIRST_OAR + 2, ACTOR_FIRST_STROKE_OAR);
     fdActorCopyGraphics(ACTOR_FIRST_OAR + 3, ACTOR_FIRST_STROKE_OAR);
@@ -2825,9 +2825,9 @@ static void scTolbiShipDeckRestOars(void)
     fdActorGet(ACTOR_FIRST_OAR + 5)->retainSpriteCache    = 1;
     fdActorGet(ACTOR_FIRST_OAR + 6)->retainSpriteCache    = 1;
     fdActorGet(ACTOR_FIRST_OAR + 7)->retainSpriteCache    = 1;
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_FIRST_STROKE_OAR, 132, 632);
-    sySynch(1);
+    slSynch(1);
     scTolbiShipDeckSwingOar(ACTOR_FIRST_STROKE_OAR, 0, OAR_SWING_AT_REST);
     scTolbiShipDeckSwingOar(ACTOR_FIRST_OAR + 1, 1, OAR_SWING_AT_REST);
     scTolbiShipDeckSwingOar(ACTOR_FIRST_OAR + 2, 2, OAR_SWING_AT_REST);
@@ -2883,7 +2883,7 @@ static void scTolbiShipDeckSightIsland(void)
     SeaSpeed[0]  = -toFIXED(1) / 2;
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckCrewActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_SEA_OURANOS, 182, 618);
     fdActorGet(ACTOR_SEA_OURANOS)->facing = FACING_NORTH;
     fdActorSetPos(ACTOR_SEA_KAJA, 218, 516);
@@ -2893,7 +2893,7 @@ static void scTolbiShipDeckSightIsland(void)
     fdActorSetPos(ACTOR_SEA_CREW_MEMBER, 0, 0);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
@@ -2955,7 +2955,7 @@ static void scTolbiShipDeckSightIsland(void)
     fdScriptWait(40);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_ISLAND);
+    slImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_ISLAND);
 }
 
 // At anchor off the island, talking to Sean or Ouranos, the party is asked to
@@ -3074,7 +3074,7 @@ static void scTolbiShipDeckReturnFromIsland(void)
     fdScriptStart();
     fdScriptAppendActorPlacements(
         (ACTOR_PLACE *)TolbiShipDeckTourGuideActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 148, 656);
@@ -3170,7 +3170,7 @@ static void scTolbiShipDeckReturnFromIsland(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_SWITCH_TEAMS);
+    slImportScriptSetExitRequest(TOLBI_SHIP_DECK_TO_SHIP_ROOMS_SWITCH_TEAMS);
 }
 
 // Places the leader on the deck facing south, with the camera on them.
@@ -3180,7 +3180,7 @@ static void scTolbiShipDeckPlaceLeaderOnDeck(void)
     fdMapGridCenterOnFollowedPoint();
     fdActorSetPos(ACTOR_PARTY_LEADER, 232, 676);
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_SOUTH;
-    sySynch(1);
+    slSynch(1);
 }
 
 // At Kalay, as the crew's talk of the delay ends, Kaja walks off and is hidden.

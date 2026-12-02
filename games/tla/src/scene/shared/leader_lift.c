@@ -15,6 +15,6 @@ void scLeaderLift(FIXED height)
         actor->steeringFlags               = ACTOR_FACES_MOTION;
         scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
 }

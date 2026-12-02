@@ -311,20 +311,20 @@ void          scMarsLighthouseHallCycleLedgeInscription(void)
         return;
     if (MarsLighthouseHallLedgeCycleTick == -1)
     {
-        syWordsCopyEntry(MarsLighthouseHallLedgeSavedPalette,
+        slWordsCopyEntry(MarsLighthouseHallLedgeSavedPalette,
                          (void *)&BG_PLTT_COLOR(LEDGE_INSCRIPTION_PALETTE, 0),
                          sizeof(MarsLighthouseHallLedgeSavedPalette));
-        syWordsCopyEntry(MarsLighthouseHallLedgeElementColors,
+        slWordsCopyEntry(MarsLighthouseHallLedgeElementColors,
                          (void *)&BG_PLTT_COLOR(INSCRIPTION_FIRST_PALETTE, 0),
                          sizeof(MarsLighthouseHallLedgeElementColors));
-        syWordsCopyEntry(MarsLighthouseHallLedgePalette,
+        slWordsCopyEntry(MarsLighthouseHallLedgePalette,
                          MarsLighthouseHallLedgeElementColors,
                          sizeof(MarsLighthouseHallLedgeElementColors));
         MarsLighthouseHallLedgeCycleTick = 0;
     }
     base = MarsLighthouseHallLedgeCycleTick / INSCRIPTION_GLOW_STEP_TICKS
          % INSCRIPTION_GLOW_COLORS;
-    syWordsCopyEntry(MarsLighthouseHallLedgePalette,
+    slWordsCopyEntry(MarsLighthouseHallLedgePalette,
                      MarsLighthouseHallLedgeSavedPalette,
                      sizeof(MarsLighthouseHallLedgeSavedPalette));
     if (entrance == MARS_LIGHTHOUSE_BEACON_LEDGE_MARS_LIGHTHOUSE_VENUS_TOWER
@@ -446,13 +446,13 @@ void          scMarsLighthouseHallCycleHallInscriptions(void)
         return;
     if (MarsLighthouseHallHallCycleTick == -1)
     {
-        syWordsCopyEntry(MarsLighthouseHallHallSavedPalette,
+        slWordsCopyEntry(MarsLighthouseHallHallSavedPalette,
                          (void *)&BG_PLTT_COLOR(UNLIT_INSCRIPTION_PALETTE, 0),
                          PALETTE_COLORS * 2);
-        syWordsCopyEntry(MarsLighthouseHallHallElementColors.colors,
+        slWordsCopyEntry(MarsLighthouseHallHallElementColors.colors,
                          (void *)&BG_PLTT_COLOR(INSCRIPTION_FIRST_PALETTE, 0),
                          sizeof(MarsLighthouseHallHallElementColors));
-        syWordsCopyEntry(MarsLighthouseHallHallPalette.colors,
+        slWordsCopyEntry(MarsLighthouseHallHallPalette.colors,
                          MarsLighthouseHallHallElementColors.colors,
                          sizeof(MarsLighthouseHallHallElementColors));
         MarsLighthouseHallHallCycleTick = 0;
@@ -475,19 +475,19 @@ void          scMarsLighthouseHallCycleHallInscriptions(void)
                 .colors[MARS_GLOW + (base + i) % INSCRIPTION_GLOW_COLORS];
     }
     if (!fdScriptGetFlag(FLAG_VENUS_FLAME_LIT))
-        syWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[VENUS_GLOW],
+        slWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[VENUS_GLOW],
                          MarsLighthouseHallUnlitInscriptionColors,
                          sizeof(MarsLighthouseHallUnlitInscriptionColors));
     if (!fdScriptGetFlag(FLAG_MERCURY_FLAME_LIT))
-        syWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[MERCURY_GLOW],
+        slWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[MERCURY_GLOW],
                          MarsLighthouseHallUnlitInscriptionColors,
                          sizeof(MarsLighthouseHallUnlitInscriptionColors));
     if (!fdScriptGetFlag(FLAG_MARS_FLAME_LIT))
-        syWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[MARS_GLOW],
+        slWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[MARS_GLOW],
                          MarsLighthouseHallUnlitInscriptionColors,
                          sizeof(MarsLighthouseHallUnlitInscriptionColors));
     if (!fdScriptGetFlag(FLAG_JUPITER_FLAME_LIT))
-        syWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[JUPITER_GLOW],
+        slWordsCopyEntry(&MarsLighthouseHallHallPalette.colors[JUPITER_GLOW],
                          MarsLighthouseHallUnlitInscriptionColors,
                          sizeof(MarsLighthouseHallUnlitInscriptionColors));
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(INSCRIPTION_FIRST_PALETTE, 0),
@@ -592,24 +592,24 @@ void scMarsLighthouseHallFlashDoorways(void)
     fdMapGridCopyMetatilesLayered(0, 125, 3, 3, 8, 72);
     fdMapGridCopyMetatilesLayered(0, 125, 3, 3, 17, 72);
     fdMapGridCopyMetatilesLayered(0, 125, 3, 3, 8, 67);
-    sySynch(1);
+    slSynch(1);
     MarsLighthouseHallDoorwayBlendTarget = BLEND_WEIGHT_MAX * 3 / 4;
-    sySynch(12);
+    slSynch(12);
     MarsLighthouseHallDoorwayBlendTarget = BLEND_WEIGHT_MAX / 2;
-    sySynch(4);
+    slSynch(4);
     MarsLighthouseHallDoorwayBlendTarget = BLEND_WEIGHT_MAX * 3 / 4;
-    sySynch(4);
+    slSynch(4);
     MarsLighthouseHallDoorwayBlendTarget = BLEND_WEIGHT_MAX / 2;
-    sySynch(4);
+    slSynch(4);
     MarsLighthouseHallDoorwayBlendTarget = BLEND_WEIGHT_MAX * 3 / 4;
-    sySynch(4);
+    slSynch(4);
     MarsLighthouseHallDoorwayBlendTarget = 0;
-    sySynch(12);
+    slSynch(12);
     fdMapGridCopyMetatilesLayered(0, 122, 3, 3, 17, 67);
     fdMapGridCopyMetatilesLayered(0, 122, 3, 3, 8, 72);
     fdMapGridCopyMetatilesLayered(0, 122, 3, 3, 17, 72);
     fdMapGridCopyMetatilesLayered(0, 122, 3, 3, 8, 67);
-    sySynch(1);
+    slSynch(1);
 }
 
 // On arriving in the hall through one of its arched doorways, that doorway is
@@ -661,7 +661,7 @@ void scMarsLighthouseHallStartDoorways(Sint32 entrance)
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
                         BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL,
                         IO_WRITE_HALFWORD);
-    sySetTickEvent(scMarsLighthouseHallFadeDoorway, EVENT_PASS_TICK);
+    slSetTickEvent(scMarsLighthouseHallFadeDoorway, EVENT_PASS_TICK);
 }
 
 // Felix casts Teleport on the round carving the dragon statue's fireball
@@ -754,14 +754,14 @@ Sint32        scInit(void)
                 fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
                 fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_ALL);
                 fdPaletteFadeInterpolate(20);
-                sySynch(20);
+                slSynch(20);
                 *color = RGB_WHITE;
-                sySynch(1);
+                slSynch(1);
                 scScriptMessageShowCentered(
                     (Sint32)MsgMarsLighthouseHallYouHaveProvenYourWorth, 0, 4);
                 fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
                 fdPaletteFadeInterpolate(20);
-                sySynch(20);
+                slSynch(20);
                 fdCameraSetSpeed(1);
                 fdCameraMoveTo(224, 16, 216, 1);
                 fdCameraWaitForArrival();
@@ -776,7 +776,7 @@ Sint32        scInit(void)
                 actor->launchFacing    = FACING_SOUTH;
                 actor->watchedActor    = (union FIELD_OBJECT *)unset;
                 fdActorLaunchAhead(actor);
-                sySynch(40);
+                slSynch(40);
                 fdMapGridSetShake(2, 2, 1);
                 scMarsLighthouseHallBreakFloorTile(216, 216, 65, 65, 13, 13);
                 scMarsLighthouseHallBreakFloorTile(232, 216, 66, 65, 14, 13);
@@ -795,7 +795,7 @@ Sint32        scInit(void)
                 scFieldScriptWait(40);
                 fdScriptSetFlag(FLAG_WAY_TO_AERIE_OPEN);
                 fdScriptPlaySound(MUS_PUZZLE_SOLVED);
-                sySoundWaitForBGMRestore();
+                slSoundWaitForBGMRestore();
                 gmPlayMusic();
                 fdScriptEnd();
             }
@@ -943,14 +943,14 @@ void scMarsLighthouseHallReadEarthInscription(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     *color = RGB_WHITE;
-    sySynch(1);
+    slSynch(1);
     scScriptMessageShowCentered(
         (Sint32)MsgMarsLighthouseHallMankindWithPowerOfWisdom, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     fdScriptEnd();
 }
 
@@ -966,14 +966,14 @@ void scMarsLighthouseHallReadWaterInscription(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     *color = RGB_WHITE;
-    sySynch(1);
+    slSynch(1);
     scScriptMessageShowCentered(
         (Sint32)MsgMarsLighthouseHallFishWithColdCourageThey, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     fdScriptEnd();
 }
 
@@ -989,14 +989,14 @@ void scMarsLighthouseHallReadFireInscription(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     *color = RGB_WHITE;
-    sySynch(1);
+    slSynch(1);
     scScriptMessageShowCentered(
         (Sint32)MsgMarsLighthouseHallDragonsBurningWithMightThey, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     fdScriptEnd();
 }
 
@@ -1012,14 +1012,14 @@ void scMarsLighthouseHallReadWindInscription(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     *color = RGB_WHITE;
-    sySynch(1);
+    slSynch(1);
     scScriptMessageShowCentered(
         (Sint32)MsgMarsLighthouseHallBirdOnWingsOfTruth, 0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     fdScriptEnd();
 }
 
@@ -1042,7 +1042,7 @@ void scMarsLighthouseHallSpawnFlamePuff(Sint32 x, Sint32 z, Sint32 kind)
         else
         {
             ((PLACED_SPR *)actor->sprite)->priority = 1;
-            actor->velocityX = toFIXED(syRandomBelow(8) - 4);
+            actor->velocityX = toFIXED(slRandomBelow(8) - 4);
             actor->velocityY = toFIXED(4);
             fdActorStartScript(actor, MarsLighthouseHallFlamePuffThrownScript);
         }
@@ -1067,11 +1067,11 @@ void scMarsLighthouseHallBreakFloorTile(Sint32 x,
     scMarsLighthouseHallSpawnFlamePuff(x, z + 12, 1);
     for (i = 0; i < 3; i++)
     {
-        px = x + (syRandomBelow(12)) - 6;
-        pz = z + (syRandomBelow(12)) - 6;
+        px = x + (slRandomBelow(12)) - 6;
+        pz = z + (slRandomBelow(12)) - 6;
         scMarsLighthouseHallSpawnFlamePuff(px, pz, 0);
     }
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatilesTo(srcX, srcY, metatileX + 64, metatileY, 1, 1);
 }
 
@@ -1099,14 +1099,14 @@ void scMarsLighthouseHallHearDragonStatue(void)
             fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
             fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 0);
             fdPaletteFadeStartInterpolation(20);
-            sySynch(20);
+            slSynch(20);
             *color = RGB_WHITE;
-            sySynch(1);
+            slSynch(1);
             scScriptMessageShowCentered(
                 (Sint32)MsgMarsLighthouseHallIfYouDoNotHold, 0, 4);
             fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
             fdPaletteFadeStartInterpolation(20);
-            sySynch(20);
+            slSynch(20);
             fdScriptSetFlag(FLAG_TOLD_TO_BEGONE);
             fdScriptEnd();
         }
@@ -1129,12 +1129,12 @@ void scMarsLighthouseHallHearDragonStatue(void)
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 0);
         fdPaletteFadeStartInterpolation(20);
-        sySynch(20);
+        slSynch(20);
         *color = RGB_WHITE;
-        sySynch(1);
+        slSynch(1);
         scScriptMessageShowCentered(
             (Sint32)MsgMarsLighthouseHallYouWhoHoldStarOpen, 0, 4);
-        sySynch(10);
+        slSynch(10);
         scScriptMessageShowCentered(
             (Sint32)MsgMarsLighthouseHallYouWhoHoldStarOpen + 1, 0, 3);
         fdCameraMoveTo(224, 88, 216, 1);
@@ -1145,7 +1145,7 @@ void scMarsLighthouseHallHearDragonStatue(void)
         scFieldScriptWait(20);
         fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
         fdPaletteFadeStartInterpolation(20);
-        sySynch(40);
+        slSynch(40);
         fdScriptSetFlag(FLAG_TOLD_TO_LIGHT_FLAMES);
         fdScriptEnd();
     }
@@ -1275,10 +1275,10 @@ void scFlameThrowerSendSpark(VECTOR3 *pos, Sint32 speed, Sint32 offScreen)
     if (actor != 0)
     {
         actor->bounce =
-            syCos(syRandomBelow(TRIG_TURN * 3 / 16) + TRIG_TURN * 3 / 16);
-        actor->gravity   = (Uint16)syRandom();
-        actor->sceneWord = (Uint16)(syRandom() * 2) + speed;
-        spin             = (Uint16)syRandom() - DEGtoANG(180);
+            slCos(slRandomBelow(TRIG_TURN * 3 / 16) + TRIG_TURN * 3 / 16);
+        actor->gravity   = (Uint16)slRandom();
+        actor->sceneWord = (Uint16)(slRandom() * 2) + speed;
+        spin             = (Uint16)slRandom() - DEGtoANG(180);
         actor->spin      = spin;
         ((void (*)())scActorSetupScripted)(actor, 2);
         actor->update = scFlameThrowerUpdateSpark;
@@ -1387,7 +1387,7 @@ Sint32 scFireballCarryLeader(void)
                     (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
         }
         ride->active = 0;
-        sySynch(1);
+        slSynch(1);
     }
     scFieldScriptWait(30);
     leader->update = NULL;

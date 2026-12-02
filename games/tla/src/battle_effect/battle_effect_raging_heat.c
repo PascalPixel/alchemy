@@ -96,7 +96,7 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
                 state->particles[i].variant = RAGING_HEAT_BURST_TICKS;
             }
             EFFECT_FREE_PARTICLES(i, EMBERS, RAGING_HEAT_EMBER_COUNT);
-            sySoundPlayStub(SE_SPIN);
+            slSoundPlayStub(SE_SPIN);
         }
         // The colours turn to the orange ramp over the 16 ticks before the
         // fall.
@@ -106,7 +106,7 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
         }
         if (frame == RAGING_HEAT_PILLAR_TICK)
         {
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
         }
 
         // The pillar falls eight lines a tick and bursts where it lands.
@@ -125,13 +125,13 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
 
                     burst->variant = -i / 4 + 2;
                     burst->x       = toFIXED(centerX / 2);
-                    burst->y       = INTtoFIXED((syRandom() & 15) + y + 16);
-                    random         = syRandom();
+                    burst->y       = INTtoFIXED((slRandom() & 15) + y + 16);
+                    random         = slRandom();
                     spread =
                         RagingHeatStyles[args->variant][RAGING_HEAT_SPREAD];
                     burst->velocityX = ((random % spread) - (spread >> 1))
                                     << 12;
-                    burst->velocityY = (192 - (syRandom() & 255)) << 10;
+                    burst->velocityY = (192 - (slRandom() & 255)) << 10;
                 }
                 for (i = 0;
                      i != RagingHeatStyles[args->variant][RAGING_HEAT_EMBERS];
@@ -141,12 +141,12 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
                     Sint32 speed;
 
                     EMBERS[i].x = toFIXED(centerX / 2);
-                    EMBERS[i].y = INTtoFIXED((syRandom() & 15) + y + 24);
-                    angle       = (syRandom() & 0x7fff) + DEGtoANG(90);
-                    speed       = (syRandom() & 255) + 127;
-                    EMBERS[i].velocityX = (sySin(angle) * speed) >> 5;
-                    EMBERS[i].velocityY = (syCos(angle) * speed) >> 5;
-                    EMBERS[i].variant   = (syRandom() & 15) + 16;
+                    EMBERS[i].y = INTtoFIXED((slRandom() & 15) + y + 24);
+                    angle       = (slRandom() & 0x7fff) + DEGtoANG(90);
+                    speed       = (slRandom() & 255) + 127;
+                    EMBERS[i].velocityX = (slSin(angle) * speed) >> 5;
+                    EMBERS[i].velocityY = (slCos(angle) * speed) >> 5;
+                    EMBERS[i].variant   = (slRandom() & 15) + 16;
                 }
                 EFFECT_SHOW_DAMAGE(SE_CRASH);
                 for (i = 0; i != args->targetCount; i++)
@@ -228,7 +228,7 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
             void  *vertices;
             Sint32 shade;
 
-            vertices        = syHeapAllocateEWRAM(4 * sizeof(PROJECTED_VERTEX));
+            vertices        = slHeapAllocateEWRAM(4 * sizeof(PROJECTED_VERTEX));
             model           = btRenderAllocateModelList(1);
             shade           = 0;
             model->kind     = MODEL_SHADED_ADDITIVE;
@@ -249,24 +249,24 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
                 Sint32 step    = size << 5;
                 Sint32 scale;
 
-                syInitMatrix();
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slInitMatrix();
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 if (i == 0)
                 {
-                    syTranslate(toFIXED(centerX) - toFIXED(128),
+                    slTranslate(toFIXED(centerX) - toFIXED(128),
                                 toFIXED(baseY) - toFIXED(64),
                                 0);
                 }
                 else
                 {
-                    syTranslate(toFIXED(centerX) - toFIXED(128),
+                    slTranslate(toFIXED(centerX) - toFIXED(128),
                                 INTtoFIXED(baseY + 8) - toFIXED(64),
                                 0);
                 }
-                syRotX(RAGING_HEAT_TILT);
+                slRotX(RAGING_HEAT_TILT);
                 if (frame < RUNE_CIRCLE_RIGHTED_TICK)
                 {
-                    syRotX((RUNE_CIRCLE_RIGHTED_TICK - frame) << 9);
+                    slRotX((RUNE_CIRCLE_RIGHTED_TICK - frame) << 9);
                 }
                 if (i == 0)
                 {
@@ -280,7 +280,7 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
                         scale = largest - step * (frame * 2 - 120);
                     }
                     texture.pixels = state->sheet;
-                    syRotY(-frame * 3 << 8);
+                    slRotY(-frame * 3 << 8);
                 }
                 else
                 {
@@ -296,14 +296,14 @@ void btEffectRunRagingHeat(BATTLE_EFFECT_PARM *args)
                 }
                 if (scale > 0 && shade > MODEL_SHADE_INVISIBLE)
                 {
-                    syMatrixScaleUniform(scale);
+                    slMatrixScaleUniform(scale);
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
         btCameraShake(8, 8);
         EFFECT_END_TICK(state);
@@ -379,7 +379,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     blitters = draw;
     btEffectBuildCanvasBlitters(0, blitters);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
     lift = 0;
     // Every spark starts burnt out.
     {
@@ -395,7 +395,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     for (frame = 0; frame != JUGGLE_TICKS; frame++)
     {
         if (frame == JUGGLE_RING_SOUND_TICK)
-            sySoundPlayStub(SE_LAUNCH);
+            slSoundPlayStub(SE_LAUNCH);
         if (frame == 0)
             lift = 0;
 
@@ -442,13 +442,13 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
             Sint32  x;
             Sint32  y;
 
-            syInitMatrix();
-            syTranslate(ring->x - toFIXED(128), ring->y - toFIXED(64), 0);
-            syRotZ(frame * (TRIG_TURN / 256));
-            syRotX(frame * (TRIG_TURN / 256) + JUGGLE_TILT);
+            slInitMatrix();
+            slTranslate(ring->x - toFIXED(128), ring->y - toFIXED(64), 0);
+            slRotZ(frame * (TRIG_TURN / 256));
+            slRotX(frame * (TRIG_TURN / 256) + JUGGLE_TILT);
             if (i > 7)
-                syRotX(DEGtoANG(90));
-            syRotY(
+                slRotX(DEGtoANG(90));
+            slRotY(
                 (frame * 4
                  + i * JuggleStyles[args->variant][JUGGLE_RING_FLAME_SPACING])
                 << 8);
@@ -456,7 +456,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
             place[0] = 0;
             place[1] = 0;
             place[2] = toFIXED(lift);
-            syCalcPoint(place, place);
+            slCalcPoint(place, place);
             // DEAD: place keeps the flame's place on the canvas, never read;
             // the ROM keeps the two stores.
             x        = FIXEDtoINT(place[0]) >> 1;
@@ -495,11 +495,11 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
 
                     spark->x         = toFIXED(target.x / 2);
                     spark->y         = toFIXED(target.y);
-                    angle            = syRandom();
-                    speed            = (syRandom() & 255) + 127;
-                    spark->velocityX = (sySin(angle) * speed) >> 6;
-                    spark->velocityY = (syCos(angle) * speed) >> 6;
-                    spark->variant   = (syRandom() & 15) + 24;
+                    angle            = slRandom();
+                    speed            = (slRandom() & 255) + 127;
+                    spark->velocityX = (slSin(angle) * speed) >> 6;
+                    spark->velocityY = (slCos(angle) * speed) >> 6;
+                    spark->variant   = (slRandom() & 15) + 24;
                 }
             }
             state->shakeFrame = JuggleStyles[args->variant][JUGGLE_RING_SHAKE];
@@ -531,7 +531,7 @@ void btEffectRunJuggle(BATTLE_EFFECT_PARM *args)
     }
 
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent((Sint32)btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

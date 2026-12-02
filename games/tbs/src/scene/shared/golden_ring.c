@@ -31,7 +31,7 @@ void scSpawnGoldenRing(ACTOR *parent)
             {
                 fdSpriteStartAnimation(sprite, 0);
                 sprite->flags = 0;
-                syVRAMCacheFreeEntry(sprite->slot);
+                slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = effectState->tileSlot;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =

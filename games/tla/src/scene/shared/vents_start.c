@@ -11,7 +11,7 @@ void scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void))
         Sint32 x;
         Sint32 i;
 
-        syWordsClearEntry(state, sizeof(VENT_WORK));
+        slWordsClearEntry(state, sizeof(VENT_WORK));
         x = *points++;
         i = 0;
         while (x > 0)
@@ -60,5 +60,5 @@ void scVentsStart(Uint16 *points, Uint16 *ids, void (*cycle)(void))
             REG_BLDCNT   = count;
         }
     }
-    sySetTickEvent(scVentUpdate, EVENT_PASS_TICK);
+    slSetTickEvent(scVentUpdate, EVENT_PASS_TICK);
 }

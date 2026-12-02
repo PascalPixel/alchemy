@@ -211,8 +211,8 @@ static void scStoneRoomsReadRightThiefMind(void)
 // The party steps out of Vault's jail into Vault, with the exit sound.
 static void scStoneRoomsLeaveForVault(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(STONE_ROOMS_VAULT);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(STONE_ROOMS_VAULT);
 }
 
 // Opens the map through a window transition and lets the party reach the jail's

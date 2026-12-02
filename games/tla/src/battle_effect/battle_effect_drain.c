@@ -41,8 +41,8 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
     camera = RamHeapSlots->cameraState;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET),
                      SHEET_PALETTE_BYTES);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     draw = RamHeapSlots->ramCode;
@@ -71,14 +71,14 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
             Sint32    angle;
             Sint32    lift;
 
-            radius   = syRandom() & 0xff;
-            angle    = syRandom() & TRIG_ANGLE_MASK;
-            shard->x = ((sySin(angle) * radius) >> 7) + toFIXED(screen.x);
-            shard->y = ((syCos(angle) * radius) >> 3) + toFIXED(screen.y);
+            radius   = slRandom() & 0xff;
+            angle    = slRandom() & TRIG_ANGLE_MASK;
+            shard->x = ((slSin(angle) * radius) >> 7) + toFIXED(screen.x);
+            shard->y = ((slCos(angle) * radius) >> 3) + toFIXED(screen.y);
             // Thrown up at 2 to 6 pixels a tick, and up to a pixel a tick
             // aside.
-            shard->velocityX = (128 - (syRandom() & 0xff)) << 9;
-            lift             = syRandom() & 0xff;
+            shard->velocityX = (128 - (slRandom() & 0xff)) << 9;
+            lift             = slRandom() & 0xff;
             shard->variant   = 0;
             shard->velocityY = (-lift - 128) << 10;
         }
@@ -96,7 +96,7 @@ void btEffectRunBreak(BATTLE_EFFECT_PARM *args)
         {
             if (frame == member * DRAIN_TARGET_TICKS)
             {
-                sySoundPlayStub(SE_CRACK);
+                slSoundPlayStub(SE_CRACK);
                 btEffectTintBattler(args->targets[member],
                                     SPRITE_COLOR_WHITE,
                                     TINT_KEEP,
@@ -208,8 +208,8 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
         palette = RESOURCE_BLAST_SHEET;
     else
         palette = RESOURCE_VIOLET_PALETTE_C;
-    syWordsCopyEntry(
-        (void *)BG_PLTT, syResourceGetTableEntry(palette), SHEET_PALETTE_BYTES);
+    slWordsCopyEntry(
+        (void *)BG_PLTT, slResourceGetTableEntry(palette), SHEET_PALETTE_BYTES);
 
     // The motes fly out of each target's body.
     EFFECT_FREE_PARTICLES(i, PARTICLES, 8 * DRAIN_MOTES_PER_TARGET);
@@ -227,9 +227,9 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
             Sint32    speed;
 
             SET_POSITION(mote, object->x, object->y + halfHeight, object->z);
-            mote->velocityX = ((syRandom() & 0xff) - 128) << 10;
-            mote->velocityY = ((syRandom() & 0xff) - 128) << 10;
-            mote->velocityZ = (speed = (syRandom() & 0xff) - 128) << 10;
+            mote->velocityX = ((slRandom() & 0xff) - 128) << 10;
+            mote->velocityY = ((slRandom() & 0xff) - 128) << 10;
+            mote->velocityZ = (speed = (slRandom() & 0xff) - 128) << 10;
             // True Collide's fly out twice as fast.
             if (mode == DRAIN_MOTES_TRUE_COLLIDE)
             {
@@ -263,8 +263,8 @@ void btEffectRunDrainMotes(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // Each transfer lowers every level by 4, leaving a trail.
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
-    sySoundPlayStub(SE_SWIRL);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0;
          frame != args->targetCount * DRAIN_TARGET_TICKS + DRAIN_END_TICKS;

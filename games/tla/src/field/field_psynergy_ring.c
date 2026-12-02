@@ -89,7 +89,7 @@ void fdPsynergyUpdateRing(void)
     pos[1] = actor->y.fixed + toFIXED(16);
     pos[2] = actor->z.fixed;
     if (state->orbiting != 0)
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             toFIXED(2), -(field->ringFrame * (TRIG_TURN / 32)), pos);
     fdCameraWorldToScreen(pos);
     x                 = FIXEDtoINT(pos[0]);
@@ -104,10 +104,10 @@ void fdPsynergyUpdateRing(void)
         phase = &state->phase;
         red   = GLOW_RED;
     cycle:
-        sine  = sySin(((*phase >> 1) + i) * (TRIG_TURN / 32));
+        sine  = slSin(((*phase >> 1) + i) * (TRIG_TURN / 32));
         green = sine * GLOW_GREEN_SWING;
         sine =
-            sySin(((*phase >> 2) + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
+            slSin(((*phase >> 2) + i) * (TRIG_TURN / 32) + TRIG_TURN * 9 / 32);
         blue  = sine * GLOW_BLUE_SWING;
         green = FIXEDtoINT(green) + GLOW_GREEN;
         blue  = FIXEDtoINT(blue) + GLOW_BLUE;
@@ -130,11 +130,11 @@ void fdPsynergyUpdateRing(void)
             timer = entry->timer;
             if (timer == 0)
             {
-                sprite->angle = syRandom();
+                sprite->angle = slRandom();
                 pos[2]        = timer;
                 pos[1]        = timer;
                 pos[0]        = timer;
-                syVectorAddPolarOffset(toFIXED(RING_RADIUS + 2),
+                slVectorAddPolarOffset(toFIXED(RING_RADIUS + 2),
                                        sprite->angle + DEGtoANG(45),
                                        pos);
                 SET_POSITION(entry, pos[0], pos[1] + toFIXED(16), pos[2]);
@@ -168,7 +168,7 @@ void fdPsynergyUpdateRing(void)
 void fdPsynergyRing(void)
 {
     RING_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(RING_STATE));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, sizeof(RING_STATE));
     FIELD_EFFECT_STATE      *scene  = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field  = RamHeapSlots->fieldState;
     ACTOR                   *caster = scene->caster;
@@ -217,18 +217,18 @@ void fdPsynergyRing(void)
         }
         IWRAM_FILL_WORDS((void *)BG_SCREEN_BLOCK(4), 2048, 0);
 
-        syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-        picture = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_CANVAS, 8192);
+        slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+        picture = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_CANVAS, 8192);
         IWRAM_FILL_WORDS(picture, 8192, 0);
 
-        sySynch(1);
-        syDMAXCopy(
+        slSynch(1);
+        slDMAXCopy(
             picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
         IO_WRITE16(BGCNT_SCREEN_BASE(4) | BGCNT_256_COLORS, &REG_BG0CNT);
-        syDecompressTaggedLZ(
-            syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
-        entry = syVRAMCacheFindFreeEntry();
-        tile  = syVRAMCacheLoad(entry, 256, state);
+        slDecompressTaggedLZ(
+            slResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
+        entry = slVRAMCacheFindFreeEntry();
+        tile  = slVRAMCacheLoad(entry, 256, state);
         for (i = 0, mote = state->sparks; i < RING_SPARK_COUNT; i++, mote++)
         {
             sprite = &state->sparkSprites[i];
@@ -246,8 +246,8 @@ void fdPsynergyRing(void)
         field->ringActive       = 1;
         field->ringTimerRunning = 1;
         field->ringFrame        = 999; // far longer than the drawing takes
-        sySetEvent(fdPsynergyUpdateRing, EVENT_PASS_TICK);
-        sySynch(1);
+        slSetEvent(fdPsynergyUpdateRing, EVENT_PASS_TICK);
+        slSynch(1);
         state->cycling = 0;
         phase          = RING_SPARKS_CIRCLE;
         timer          = 0;
@@ -287,10 +287,10 @@ void fdPsynergyRing(void)
                                  caster->x.fixed,
                                  caster->y.fixed + toFIXED(16),
                                  caster->z.fixed);
-                    syVectorAddPolarOffset(
+                    slVectorAddPolarOffset(
                         toFIXED(RING_RADIUS + 3), heading, &mote->x);
-                    syVectorAddPolarOffset(
-                        syRandom() * 6, syRandom(), &mote->x);
+                    slVectorAddPolarOffset(
+                        slRandom() * 6, slRandom(), &mote->x);
                 }
                 if ((Uint32)mote->timer <= 15)
                 {
@@ -327,20 +327,20 @@ void fdPsynergyRing(void)
                         phase = FIELD_PSYNERGY_FINISHED;
                     break;
             }
-            sySynch(1);
+            slSynch(1);
             timer++;
         } while (phase != FIELD_PSYNERGY_FINISHED);
 
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RING_ARCS),
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_RING_ARCS),
                              picture);
-        syDMAXCopy(
+        slDMAXCopy(
             picture, (void *)BG_CHAR_BLOCK(0), DMA_COPY_WORDS(2048), REG_DMA3);
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RING_WAVES),
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_RING_WAVES),
                              state);
         {
             Sint32 heading;
-            Sint32 moteEntry = syVRAMCacheFindFreeEntry();
-            Sint32 moteTile  = syVRAMCacheLoad(moteEntry, 512, state);
+            Sint32 moteEntry = slVRAMCacheFindFreeEntry();
+            Sint32 moteTile  = slVRAMCacheLoad(moteEntry, 512, state);
 
             state->entry     = moteEntry;
             state->tile      = moteTile;
@@ -348,7 +348,7 @@ void fdPsynergyRing(void)
             state->orbiting  = 1;
             for (i = 0, mote = state->motes; i < RING_MOTE_COUNT; i++)
             {
-                heading = syRandom();
+                heading = slRandom();
                 sprite  = &state->sprites[i];
                 fdEffectSpriteInit(sprite, 8, 8, OBJ_SIZE_16X16, moteTile);
                 sprite->depth         = OAM_DEPTH_WINDOW;
@@ -360,21 +360,21 @@ void fdPsynergyRing(void)
                 pos[1]                = scene->caster->y.fixed + toFIXED(16);
                 pos[2]                = scene->caster->z.fixed;
                 fdCameraWorldToScreen(pos);
-                syVectorAddPolarOffset(toFIXED(64), heading, pos);
+                slVectorAddPolarOffset(toFIXED(64), heading, pos);
                 mote->x     = pos[0];
                 mote->y     = pos[2];
                 mote->timer = -i;
                 mote++;
             }
         }
-        syVRAMCacheFreeEntry(entry);
+        slVRAMCacheFreeEntry(entry);
         fdPsynergyFadeFromCastColor();
     }
     state->cycling          = 1;
     field->ringActive       = 1;
     field->ringTimerRunning = 1;
     field->ringFrame        = RING_TICKS;
-    sySetEvent(fdPsynergyUpdateRing, EVENT_PASS_TICK);
+    slSetEvent(fdPsynergyUpdateRing, EVENT_PASS_TICK);
 }
 
 // Ends the Ring, if one is up: the ring gives way to a burst of 64 sparkles
@@ -398,36 +398,36 @@ void fdPsynergyEndRing(void)
     field->ringActive       = 0;
     field->ringTimerRunning = 0;
     field->ringFrame        = 0;
-    syCloseEvent(fdPsynergyUpdateRing);
-    sySynch(1);
-    sySoundPlayStub(SE_MAP_TRANSITION);
+    slCloseEvent(fdPsynergyUpdateRing);
+    slSynch(1);
+    slSoundPlayStub(SE_MAP_TRANSITION);
     IWRAM_FILL_WORDS(
         (void *)BG_SCREEN_BLOCK(4), 1280, WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
-    syWindowLoadGraphics();
+    slWindowLoadGraphics();
     IO_WRITE16(BGCNT_SCREEN_BASE(4), &REG_BG0CNT);
     BgScrollWork[0].x     = 0;
     BgScrollWork[0].y     = 0;
     CpuLoadDisplayEnabled = 1;
-    sySynch(1);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SPARKLE_FADE), state);
-    slot   = syVRAMCacheFindFreeEntry();
-    tile   = syVRAMCacheLoad(slot, 256, state);
+    slSynch(1);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_SPARKLE_FADE), state);
+    slot   = slVRAMCacheFindFreeEntry();
+    tile   = slVRAMCacheLoad(slot, 256, state);
 
     i      = 0;
     mote   = state->sparks;
     sprite = state->sparkSprites;
     for (; i < RING_SPARK_COUNT; i++, sprite++, mote++)
     {
-        angle = syRandom();
+        angle = slRandom();
         SET_POSITION(
             mote, actor->x.fixed, actor->y.fixed + toFIXED(16), actor->z.fixed);
-        syVectorAddPolarOffset(
-            syRandom() * 4 + toFIXED(RING_RADIUS), angle, &mote->x);
+        slVectorAddPolarOffset(
+            slRandom() * 4 + toFIXED(RING_RADIUS), angle, &mote->x);
         mote->velocityX = 0;
         mote->velocityY = -toFIXED(4);
         mote->velocityZ = 0;
-        syVectorAddPolarOffset(
-            syRandom() * 3 + toFIXED(2), angle, &mote->velocityX);
+        slVectorAddPolarOffset(
+            slRandom() * 3 + toFIXED(2), angle, &mote->velocityX);
         mote->timer = -i / 4;
         fdEffectSpriteInit(sprite, 4, 4, 0, tile);
         sprite->oam.fullColor = 1;
@@ -435,7 +435,7 @@ void fdPsynergyEndRing(void)
         sprite->oam.priority  = 0;
         sprite->depth         = OAM_DEPTH_WINDOW;
     }
-    sySynch(1);
+    slSynch(1);
 
     for (frame = 0; frame < 40; frame++)
     {
@@ -455,12 +455,12 @@ void fdPsynergyEndRing(void)
             }
             mote->timer++;
         }
-        sySynch(1);
+        slSynch(1);
     }
-    syVRAMCacheFreeEntry(slot);
-    syVRAMCacheFreeEntry(state->entry);
+    slVRAMCacheFreeEntry(slot);
+    slVRAMCacheFreeEntry(state->entry);
     fdBattleEffectEndCanvasSprite();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // How far the view stays from the edge it is beside, in pixels.
@@ -565,7 +565,7 @@ void fdViewMoveStart(Sint32 direction)
 }
 
 // The swing's size at an angle: its sine without the sign.
-#define SWING_SINE(angle) (sySin(angle) >= 0 ? sySin(angle) : -sySin(angle))
+#define SWING_SINE(angle) (slSin(angle) >= 0 ? slSin(angle) : -slSin(angle))
 
 // Swings the view centre away from where fdViewMoveStart found it, along the
 // asked directions, by amplitude times the sine of the phase. The swing goes
@@ -594,13 +594,13 @@ void fdViewMoveSwing(Sint32 direction, Sint32 phase, FIXED amplitude)
         edge = state->edgeX;
         if (edge == -1)
             x = state->x
-              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+              + slMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else if (edge == 1)
             x = state->x
-              + syMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+              + slMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else
             x = state->x
-              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+              + slMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
     }
     else
     {
@@ -612,13 +612,13 @@ void fdViewMoveSwing(Sint32 direction, Sint32 phase, FIXED amplitude)
         edge = state->edgeZ;
         if (edge == -1)
             z = state->z
-              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+              + slMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else if (edge == 1)
             z = state->z
-              + syMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+              + slMulFX(-SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
         else
             z = state->z
-              + syMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
+              + slMulFX(SWING_SINE(phase * (TRIG_TURN / 16)), amplitude);
     }
     else
     {

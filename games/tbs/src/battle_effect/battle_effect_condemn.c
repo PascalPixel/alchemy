@@ -56,14 +56,14 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         REG_BG2PA    = Q_8_8(1);
         REG_BLDALPHA = EFFECT_BLEND_ADD;
 
-        sheet        = syResourceGetTableEntry(RESOURCE_REAPER_SHEET);
-        syWordsCopy(BG_PLTT, sheet, SHEET_PALETTE_BYTES);
+        sheet        = slResourceGetTableEntry(RESOURCE_REAPER_SHEET);
+        slWordsCopy(BG_PLTT, sheet, SHEET_PALETTE_BYTES);
         sheet = sheet + SHEET_PALETTE_BYTES;
-        syDecompressTaggedLZ(sheet, state->sheet);
+        slDecompressTaggedLZ(sheet, state->sheet);
         cells = RamMapGridMetatileBuffer;
-        sheet = syResourceGetTableEntry(RESOURCE_RED_CRESCENT_SHEET_A);
+        sheet = slResourceGetTableEntry(RESOURCE_RED_CRESCENT_SHEET_A);
         sheet = sheet + SHEET_PALETTE_BYTES;
-        syDecompressTaggedLZ(sheet, cells);
+        slDecompressTaggedLZ(sheet, cells);
         EFFECT_LOAD_BLITTER(
             HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_TRANSPARENT);
         draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
@@ -71,7 +71,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
                             EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                             COMPOSITE_TRANSPARENT);
         draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-        sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+        slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
         EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, transferValue);
     }
     drawReaper = 1;
@@ -97,12 +97,12 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
 
         spin    = frame * (TRIG_TURN / 128);
         screenX = FIXEDtoINT(swayCenter[0])
-                + FIXEDtoINT(sySin(spin) * CONDEMN_SWAY_X) + 48;
+                + FIXEDtoINT(slSin(spin) * CONDEMN_SWAY_X) + 48;
         screenY = FIXEDtoINT(swayCenter[1])
-                + FIXEDtoINT(syCos(spin) * CONDEMN_SWAY_Y) + 16;
+                + FIXEDtoINT(slCos(spin) * CONDEMN_SWAY_Y) + 16;
         if (frame == CONDEMN_SWING_TICK)
         {
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
         }
         // The second pass, lower and further across.
         if (frame == CONDEMN_PASS_TICKS)
@@ -178,7 +178,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
         angle      = frame * (TRIG_TURN / 32);
         for (; i != DISPLAY_HEIGHT; i++)
         {
-            *scanline++  = lineOffset - CANVAS_WAVE_BG2X(sySin(angle) * ripple);
+            *scanline++  = lineOffset - CANVAS_WAVE_BG2X(slSin(angle) * ripple);
             angle       += TRIG_TURN / 32;
         }
         if (drawReaper != 0)
@@ -226,7 +226,7 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
                 // crescent fading in four pictures.
                 if (frame >= 88 && frame <= 89)
                 {
-                    syWordsFill(canvas,
+                    slWordsFill(canvas,
                                 CANVAS_BYTES,
                                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 }
@@ -308,8 +308,8 @@ void btEffectRunCondemn(BATTLE_EFFECT_PARM *args)
     // canvas leaves it, which repairs nothing this effect changed. XXX (no
     // evidence): why Condemn reloads the background; the reload puts back the
     // picture already there, so nothing the game shows says why.
-    syCloseEvent(btEffectTransferCanvas);
-    syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+    slCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED,
                          BattleStateWork->bg,
                          BACKGROUND_DARKENED_LEVEL);

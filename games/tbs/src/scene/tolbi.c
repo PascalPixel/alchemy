@@ -247,7 +247,7 @@ scTolbiKidStopForTarget(ACTOR *kid, ACTOR *target, Sint32 range, Sint32 force)
     if (fdActorDistance(target, kid) < range || force != 0)
     {
         // The heading to the target, and the eight-way directions around it.
-        Uint32 heading  = (Uint16)syAtan(target->z.fixed - kid->z.fixed,
+        Uint32 heading  = (Uint16)slAtan(target->z.fixed - kid->z.fixed,
                                         target->x.fixed - kid->x.fixed);
         Uint32 farLeft  = FACING_SIXTEENTH(heading - 2 * FACING_STEP);
         Uint32 farRight = FACING_SIXTEENTH(heading + 2 * FACING_STEP);
@@ -441,7 +441,7 @@ static void scTolbiTalkToOlderBrother(void)
     fdActorFaceEachOther(ACTOR_TOLBI_OLDER_BROTHER, ACTOR_PARTY_LEADER, 2);
     fdScriptShowMessageThenWait(ACTOR_TOLBI_OLDER_BROTHER, 0, 10);
     kid->facing = facing;
-    sySynch(1);
+    slSynch(1);
     kid->runningChildFlags &= KID_CHASES_YOUNGER;
     fdScriptEnd();
 }
@@ -497,7 +497,7 @@ static void scTolbiTalkToYoungerSister(void)
     fdActorFaceEachOther(ACTOR_TOLBI_YOUNGER_SISTER, ACTOR_PARTY_LEADER, 2);
     fdScriptShowMessageThenWait(ACTOR_TOLBI_YOUNGER_SISTER, 0, 10);
     kid->facing = facing;
-    sySynch(1);
+    slSynch(1);
     kid->runningChildFlags &= KID_CHASES_YOUNGER;
     fdScriptEnd();
 }
@@ -648,7 +648,7 @@ static void scTolbiEnterDoor(void)
         }
     }
     door = state->stepCue - 1;
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(
         TolbiDoors[door].steps, TolbiDoors[door].x, TolbiDoors[door].y);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
@@ -659,7 +659,7 @@ static void scTolbiEnterDoor(void)
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -8);
         fdScriptWait(10);
     }
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -785,7 +785,7 @@ static void scTolbiTalkToSpringVisitor(void)
 // to Tolbi Spring.
 static void scTolbiEnterSpring(void)
 {
-    syImportScriptSetExitRequest(TOLBI_TO_TOLBI_SPRING);
+    slImportScriptSetExitRequest(TOLBI_TO_TOLBI_SPRING);
     fdScriptEnd();
 }
 
@@ -794,7 +794,7 @@ static void scTolbiEnterSpring(void)
 // the exit the metatile carries.
 static void scTolbiRequestTouchedExit(void)
 {
-    syImportScriptSetExitRequest(FieldStateWork->stepCue);
+    slImportScriptSetExitRequest(FieldStateWork->stepCue);
 }
 
 // During the festival, the first time the party heads up the path toward Babi's

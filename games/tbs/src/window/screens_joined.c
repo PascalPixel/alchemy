@@ -42,11 +42,11 @@ Sint32 mnColossoMenuChoose(Sint32 unused)
     mnTextDrawMessageAsTiles(MsgTalkChoice, window, 8, 0);
     mnTextDrawMessageAsTiles(MsgTalkChoice + 1, window, 8, 16);
     mnTextDrawMessageAsTiles(MsgTalkChoice + 2, window, 8, 32);
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     row  = 0;
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(slot, 128, PointingHandTiles);
+        slVRAMCacheLoad(slot, 128, PointingHandTiles);
         cursor.anchor =
             mnWindowSpriteCreate(slot, WINDOW_SPRITE_SIZE_16X16, window, 0, 0);
         mnCursorSetPosImmediateStub(
@@ -55,7 +55,7 @@ Sint32 mnColossoMenuChoose(Sint32 unused)
     // The choice under the cursor flashes between WINDOW_PALETTE and
     // HIGHLIGHT_PALETTE, a copy of it with WINDOW_BACKGROUND_COLOR grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -64,7 +64,7 @@ Sint32 mnColossoMenuChoose(Sint32 unused)
     {
         mnWindowSetInteriorPalette(
             window, 1, row * 2, TALK_WINDOW_WIDTH - 4, 1, HIGHLIGHT_PALETTE);
-        sySynch(1);
+        slSynch(1);
         mnWindowSetInteriorPalette(
             window, 1, row * 2, TALK_WINDOW_WIDTH - 4, 1, WINDOW_PALETTE);
         if (moved)
@@ -76,7 +76,7 @@ Sint32 mnColossoMenuChoose(Sint32 unused)
         mnCursorAdvanceStub(&cursor);
         if (PerRepeat & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             row--;
             moved = TRUE;
             if (row == -1)
@@ -84,7 +84,7 @@ Sint32 mnColossoMenuChoose(Sint32 unused)
         }
         if (PerRepeat & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             row++;
             moved = TRUE;
             if (row == 3)
@@ -92,19 +92,19 @@ Sint32 mnColossoMenuChoose(Sint32 unused)
         }
         if (PerRepeat & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             row = -1;
             break;
         }
         if (PerRepeat & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
     }
     mnWindowClose(window, 2);
-    sySynch(1);
-    syVRAMCacheFreeEntry(slot);
+    slSynch(1);
+    slVRAMCacheFreeEntry(slot);
     return row;
 }
 
@@ -154,16 +154,16 @@ void mnDjinnShowJoinedMessage(Sint32 member, Sint32 element, Sint32 djinn)
         36,
         2,
         spacing);
-    sySoundPlayStub(MUS_A_NEW_ALLY);
+    slSoundPlayStub(MUS_A_NEW_ALLY);
     do
     {
-        syOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
-        sySynch(1);
-    } while (sySoundGetBGMRestoreDelayStub() != 0
+        slOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
+        slSynch(1);
+    } while (slSoundGetBGMRestoreDelayStub() != 0
              && (PerPush & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
     mnWindowClose(window, 2);
-    sySynch(1);
-    syVRAMCacheFreeEntry(handle);
+    slSynch(1);
+    slVRAMCacheFreeEntry(handle);
 }
 
 // Returns the sprite whose portrait shows party member `member` (0 to 8): from
@@ -216,16 +216,16 @@ void mnPartyShowJoinedMessage(Sint32 member)
         mnMessageArgumentPush(member, MESSAGE_ARGUMENT_ACTOR);
         JOINED_QUEUE_TEXT(
             window, mnMessageDecodeAndClearArguments(MsgJoinedParty), 36, 2, 0);
-        sySoundPlayStub(MUS_A_NEW_ALLY);
+        slSoundPlayStub(MUS_A_NEW_ALLY);
         do
         {
-            syOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
-            sySynch(1);
-        } while (sySoundGetBGMRestoreDelayStub() != 0
+            slOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
+            slSynch(1);
+        } while (slSoundGetBGMRestoreDelayStub() != 0
                  && (PerPush & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
         mnWindowClose(window, 2);
-        sySynch(1);
-        syVRAMCacheFreeEntry(handle);
+        slSynch(1);
+        slVRAMCacheFreeEntry(handle);
     }
 }
 
@@ -299,20 +299,20 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
                           2,
                           0);
 
-        sySoundPlayStub(MUS_A_NEW_ALLY);
+        slSoundPlayStub(MUS_A_NEW_ALLY);
 
         do
         {
-            syOAMAddSpriteAtDepth(firstEntry, OAM_DEPTH_FRONT - 5);
-            syOAMAddSpriteAtDepth(secondEntry, OAM_DEPTH_FRONT - 5);
-            sySynch(1);
-        } while (sySoundGetBGMRestoreDelayStub() != 0
+            slOAMAddSpriteAtDepth(firstEntry, OAM_DEPTH_FRONT - 5);
+            slOAMAddSpriteAtDepth(secondEntry, OAM_DEPTH_FRONT - 5);
+            slSynch(1);
+        } while (slSoundGetBGMRestoreDelayStub() != 0
                  && (PerPush & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
 
         mnWindowClose(window, 2);
-        sySynch(1);
-        syVRAMCacheFreeEntry(firstHandle);
-        syVRAMCacheFreeEntry(secondHandle);
+        slSynch(1);
+        slVRAMCacheFreeEntry(firstHandle);
+        slVRAMCacheFreeEntry(secondHandle);
     }
 }
 

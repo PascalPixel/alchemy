@@ -63,17 +63,17 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
         seed    = &state->particles[j];
         // DEAD: x keeps a first random number, drawn and never read; the ROM
         // keeps the mask and the store.
-        x       = syRandom() & 31;
+        x       = slRandom() & 31;
         seed->y = -toFIXED(64);
         if (state->args->side == EFFECT_SIDE_PARTY)
         {
-            x               = INTtoFIXED((syRandom() & 31) + 80);
-            seed->velocityX = (syRandom() & 63) << 12;
+            x               = INTtoFIXED((slRandom() & 31) + 80);
+            seed->velocityX = (slRandom() & 63) << 12;
         }
         else
         {
-            x               = INTtoFIXED((syRandom() & 31) + 8);
-            seed->velocityX = -(syRandom() & 63) << 12;
+            x               = INTtoFIXED((slRandom() & 31) + 8);
+            seed->velocityX = -(slRandom() & 63) << 12;
         }
         seed->x         = x - seed->velocityX * 18;
         seed->velocityY = 0;
@@ -172,8 +172,8 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
                                 + crystal->x;
                             shard->y = toFIXED(
                                 PrismShardStarts[j][PRISM_SHARD_START_Y]);
-                            shard->velocityX = ((syRandom() & 127) - 64) << 11;
-                            shard->velocityY = -(syRandom() & 127) << 11;
+                            shard->velocityX = ((slRandom() & 127) - 64) << 11;
+                            shard->velocityY = -(slRandom() & 127) << 11;
                             if (i & 1)
                             {
                                 shard->velocityX *= 2;
@@ -183,7 +183,7 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
                             shard->variant = 0;
                         }
                         state->shakeFrame = 8;
-                        sySoundPlayStub(SE_CLATTER);
+                        slSoundPlayStub(SE_CLATTER);
                         EFFECT_FOR_EACH_TARGET(j, state->args)
                         btEffectTintBattler(state->args->targets[j],
                                             SPRITE_COLOR_WHITE,
@@ -219,10 +219,10 @@ void btEffectUpdatePhasePalette(Sint32 frame,
 
     phase     = frame * (TRIG_TURN / 64);
     // Each channel's sway, in the half levels the ramp's index counts.
-    redOffset = FIXEDtoINT_TWICE(sySin(phase + redPhase) * PHASE_SWAY_LEVELS);
+    redOffset = FIXEDtoINT_TWICE(slSin(phase + redPhase) * PHASE_SWAY_LEVELS);
     greenOffset =
-        FIXEDtoINT_TWICE(sySin(phase + greenPhase) * PHASE_SWAY_LEVELS);
-    blueOffset = FIXEDtoINT_TWICE(sySin(phase + bluePhase) * PHASE_SWAY_LEVELS);
+        FIXEDtoINT_TWICE(slSin(phase + greenPhase) * PHASE_SWAY_LEVELS);
+    blueOffset = FIXEDtoINT_TWICE(slSin(phase + bluePhase) * PHASE_SWAY_LEVELS);
 
     palette[0] = 0;
     index      = 1;
@@ -248,7 +248,7 @@ void btEffectUpdatePhasePalette(Sint32 frame,
     // entry n - 1, half a level darker. XXX (no evidence): whether the shift by
     // one was meant; on screen it is within one shade, so neither the ROM nor a
     // render tells the two apart.
-    syWordsCopy(&BG_PLTT[1], palette, sizeof(palette));
+    slWordsCopy(&BG_PLTT[1], palette, sizeof(palette));
 }
 
 #undef PRISM_SHARDS_PER_CRYSTAL

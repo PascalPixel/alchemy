@@ -20,7 +20,7 @@ void fdGroundParticlesDraw(void)
 
         if (--particle->timer == GROUND_PARTICLE_FREED)
             continue;
-        if (syGameFlagGet(FLAG_WEATHER_HELD))
+        if (slGameFlagGet(FLAG_WEATHER_HELD))
             particle->timer++;
         frame = &GroundParticleFrames[5 * particle->timer];
         x     = (particle->posX - cameraX) / toFIXED(1) + *frame++;
@@ -34,7 +34,7 @@ void fdGroundParticlesDraw(void)
             frame++;
             particle->shape = *(Uint8 *)frame;
             particle->size  = *(Uint8 *)(frame + 1);
-            syOAMAddSpriteAtDepth(particle, OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepth(particle, OAM_DEPTH_WINDOW);
         }
         if (particle->timer == 0)
         {
@@ -42,9 +42,9 @@ void fdGroundParticlesDraw(void)
 
             if (leader != NULL)
             {
-                x = leader[0] + syRandom() * DISPLAY_WIDTH
+                x = leader[0] + slRandom() * DISPLAY_WIDTH
                   - toFIXED(DISPLAY_WIDTH / 2);
-                y = leader[2] + syRandom() * DISPLAY_HEIGHT
+                y = leader[2] + slRandom() * DISPLAY_HEIGHT
                   - toFIXED(DISPLAY_HEIGHT / 2);
                 particle->posX  = x;
                 particle->posZ  = y;

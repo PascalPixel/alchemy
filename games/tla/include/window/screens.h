@@ -67,7 +67,7 @@ Sint32 mnLinkCreateCountdownLabelWindow(void);
 // Shows the advance cursor bobbing at (x, y) and waits for A, B, L or R.
 void   btMessageWaitForAdvanceAtStub(Sint32 x, Sint32 y);
 // Sets the BGM volume target (BGM_UNITY_SCALE full) and its step a frame.
-void   sySoundSetBGMVolumeTargetStub(Sint32 target, Sint32 step);
+void   slSoundSetBGMVolumeTargetStub(Sint32 target, Sint32 step);
 // Plays the music fdQueueMusic remembered, if any.
 void   fdPlayQueuedMusicStub(void);
 // Saves up to 32 actors into SnapshotObjects so that they can be put back.

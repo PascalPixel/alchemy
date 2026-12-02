@@ -16,7 +16,7 @@ scCrackedTileFind(Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z)
     Sint32                 cx, cz;
     Sint32                 k;
 
-    syWordsClearEntry(table, 4);
+    slWordsClearEntry(table, 4);
     table->kind      = kind;
     table->firstFlag = flag;
     table->flagByte  = flagByte;
@@ -86,16 +86,16 @@ scCrackedTileFind(Uint32 kind, Sint32 flag, Sint32 flagByte, Sint32 x, Sint32 z)
     }
     // The hole mask scCrackedTileUpdate draws into the OBJ window: a 16 by 32
     // sprite whose every pixel is colour 1.
-    buf = syHeapAllocate(HOLE_MASK_BYTES);
+    buf = slHeapAllocate(HOLE_MASK_BYTES);
     {
         Uint32 *word = buf;
 
         for (k = 0; k < HOLE_MASK_BYTES / 4; k++)
             *word++ = PIXELS_4BPP(1);
     }
-    table->tile = syVRAMCacheFindFreeEntry();
+    table->tile = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(table->tile, HOLE_MASK_BYTES, buf);
-    syHeapRelease(buf);
-    sySetTickEvent(scCrackedTileUpdate, EVENT_PASS_TICK);
+    slHeapRelease(buf);
+    slSetTickEvent(scCrackedTileUpdate, EVENT_PASS_TICK);
     return table->count;
 }

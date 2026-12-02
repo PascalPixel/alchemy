@@ -3,7 +3,7 @@
 // Advances the game's random number generator (the C library's classic linear
 // congruential one), stores the new seed and returns its bits 8 to 23, 0 to
 // 65535.
-Uint32 syRandom(void)
+Uint32 slRandom(void)
 {
     enum
     {
@@ -19,18 +19,18 @@ Uint32 syRandom(void)
 
 // Moves the point `pos` by `radius` in direction `angle` on the ground plane: x
 // by the cosine, z by the sine.
-void syVectorAddPolarOffset(FIXED radius, ANGLE angle, POINT pos)
+void slVectorAddPolarOffset(FIXED radius, ANGLE angle, POINT pos)
 {
     FIXED *coordinate  = pos;
 
-    *coordinate++     += syMulFX(radius, sySin(angle + DEGtoANG(90)));
+    *coordinate++     += slMulFX(radius, slSin(angle + DEGtoANG(90)));
     coordinate++;
-    *coordinate += syMulFX(radius, sySin(angle));
+    *coordinate += slMulFX(radius, slSin(angle));
 }
 
-// The entries of MathTanTable in a quarter turn, which syAtan searches, the
+// The entries of MathTanTable in a quarter turn, which slAtan searches, the
 // angle between neighbouring entries, and the tangent of the last one searched,
-// in 8.8, beyond which syAtan gives a quarter turn.
+// in 8.8, beyond which slAtan gives a quarter turn.
 #define ATAN_ENTRIES     256
 #define ATAN_ENTRY_ANGLE (DEGtoANG(90) / ATAN_ENTRIES)
 #define ATAN_RATIO_MAX   64362
@@ -38,7 +38,7 @@ void syVectorAddPolarOffset(FIXED radius, ANGLE angle, POINT pos)
 // Returns the angle of the vector (x, y), from 0 to TRIG_TURN - 1, measured
 // from the y axis: 0 along +y, a quarter turn along +x; (0, 0) gives 0. It
 // binary-searches the tangent table to ATAN_ENTRY_ANGLE.
-ANGLE syAtan(FIXED x, FIXED y)
+ANGLE slAtan(FIXED x, FIXED y)
 {
     const Uint16 *table;
     Sint32        value;
@@ -147,7 +147,7 @@ ANGLE syAtan(FIXED x, FIXED y)
 
 // Returns the integer square root of `value`, rounded down, a bit at a time; a
 // negative `value` gives 0. Reached through the stub table.
-Sint32 sySquart(Sint32 value)
+Sint32 slSquart(Sint32 value)
 {
     Sint32 trial;
     Sint32 remainder;
@@ -171,9 +171,9 @@ Sint32 sySquart(Sint32 value)
 
 // Square root of a 16.16 fixed-point value, in 16.16. The square root of the
 // raw value is the result in 8.8, so the low eight bits are always 0.
-FIXED sySquartFX(FIXED value)
+FIXED slSquartFX(FIXED value)
 {
-    return sySquartIWRAM(value) << 8;
+    return slSquartIWRAM(value) << 8;
 }
 
 #undef ATAN_ENTRIES
@@ -182,7 +182,7 @@ FIXED sySquartFX(FIXED value)
 #undef ROOT_BITS
 
 // Returns the basic sprite palettes (BasicSpritePalettes).
-const Uint8 *syPaletteGetBasicSpriteColors(void)
+const Uint8 *slPaletteGetBasicSpriteColors(void)
 {
     return BasicSpritePalettes;
 }

@@ -55,10 +55,10 @@ void fdMotionStepTowardTarget(CHASE *chase, FIXED speed)
 {
     Sint32 dx     = chase->targetX - chase->x;
     Sint32 dz     = chase->targetZ - chase->z;
-    Uint16 angle  = syAtan(dz, dx);
+    Uint16 angle  = slAtan(dz, dx);
 
-    chase->x     += syMulFX(syCos(angle), speed);
-    chase->z     += syMulFX(sySin(angle), speed);
+    chase->x     += slMulFX(slCos(angle), speed);
+    chase->z     += slMulFX(slSin(angle), speed);
     {
         Sint32 nextDx = chase->targetX - chase->x;
         Sint32 nextDz = chase->targetZ - chase->z;
@@ -152,7 +152,7 @@ void fdSummonTabletUpdateRunes(void)
     {
         pos[0] = state->originX;
         pos[2] = state->originZ;
-        syVectorAddPolarOffset(state->radius, state->angle, pos);
+        slVectorAddPolarOffset(state->radius, state->angle, pos);
         piece                = state->runes;
         piece->rune.targetX  = pos[0];
         piece->rune.targetZ  = pos[2];
@@ -168,7 +168,7 @@ void fdSummonTabletUpdateRunes(void)
                 }
                 pos[0] = piece->rune.x;
                 pos[2] = piece->rune.z;
-                syVectorAddPolarOffset(state->spacing, 0, pos);
+                slVectorAddPolarOffset(state->spacing, 0, pos);
             }
             piece->timer++;
         }
@@ -249,7 +249,7 @@ extern const Uint8  MovementTypeSquashScript[];
 // mnSummonShowLearnedMessage.
 void                fdSummonTabletPlayRunes(Sint32 targetId)
 {
-    SUMMON_TABLET_STATE *summonTabletState = syHeapSlotAllocate(
+    SUMMON_TABLET_STATE *summonTabletState = slHeapSlotAllocate(
         HEAP_SLOT_BATTLE_EFFECT, sizeof(SUMMON_TABLET_STATE));
     Sint32        ownerId = fdPartyGetLeaderActor();
     ACTOR        *owner   = fdActorLookup(ownerId);
@@ -291,10 +291,10 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
     fdCameraWorldToScreen(pos);
     targetX = pos[0];
     targetZ = pos[2];
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_RUNES),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_RUNES),
                          summonTabletState->pictures);
-    runeEntry = syVRAMCacheFindFreeEntry();
-    runeTile  = syVRAMCacheLoad(runeEntry,
+    runeEntry = slVRAMCacheFindFreeEntry();
+    runeTile  = slVRAMCacheLoad(runeEntry,
                                sizeof(summonTabletState->pictures),
                                summonTabletState->pictures);
     piece     = summonTabletState->runes;
@@ -307,7 +307,7 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                            4,
                            0,
                            runeTile
-                               + (syRandom() * TABLET_RUNE_PICTURES >> 16) * 2);
+                               + (slRandom() * TABLET_RUNE_PICTURES >> 16) * 2);
         sprite->oam.fullColor = 1;
         sprite->oam.palette   = 0;
         sprite->oam.priority  = 1;
@@ -322,10 +322,10 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
         sprite++;
         piece++;
     }
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_PEBBLES),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_PEBBLES),
                          summonTabletState->pictures);
-    pebbleEntry                   = syVRAMCacheFindFreeEntry();
-    pebbleTile                    = syVRAMCacheLoad(pebbleEntry,
+    pebbleEntry                   = slVRAMCacheFindFreeEntry();
+    pebbleTile                    = slVRAMCacheLoad(pebbleEntry,
                                  sizeof(summonTabletState->pictures),
                                  summonTabletState->pictures);
     summonTabletState->pebbleTile = pebbleTile;
@@ -342,17 +342,17 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
         sprite++;
         piece++;
     }
-    sySynch(1);
-    sySoundPlayStub(SE_DJINNI_SET);
+    slSynch(1);
+    slSoundPlayStub(SE_DJINNI_SET);
     fdActorSelectAnimationStub(target, 2);
     fdScriptWait(60);
     target->timer  = 0;
     target->update = fdSummonTabletCyclePictures;
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
     fdScriptWait(80);
     fdActorStartScriptStub(target, SummonTabletSquashScript);
     summonTabletState->moving = 0;
-    sySetEvent(fdSummonTabletUpdateRunes, EVENT_PASS_TICK);
+    slSetEvent(fdSummonTabletUpdateRunes, EVENT_PASS_TICK);
     state = TABLET_STRUCK;
     timer = 0;
     do
@@ -364,12 +364,12 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                 if (timer <= 39)
                 {
                     if ((timer & 7) == 0)
-                        sySoundPlayStub(SE_IMPACT);
+                        slSoundPlayStub(SE_IMPACT);
                     newPebbles = 1;
                 }
                 if (timer == 40)
                 {
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                     newPebbles = TABLET_PEBBLES_ON_IMPACT;
                     fdActorStartIdleStub(target);
                     target->scaleX = 0;
@@ -403,7 +403,7 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                         rune->oam.index += -RUNE_LIT;
                 }
                 if (timer == 0)
-                    sySoundPlayStub(SE_GLITTER);
+                    slSoundPlayStub(SE_GLITTER);
                 if (timer == 56)
                 {
                     state++;
@@ -456,11 +456,11 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                     summonTabletState->state   = RUNES_CIRCLE;
                 }
                 if (timer == 0)
-                    sySoundPlayStub(SE_FALLING_LIGHT);
+                    slSoundPlayStub(SE_FALLING_LIGHT);
                 if (timer == 48)
-                    sySoundPlayStub(SE_FALLING_LIGHT);
+                    slSoundPlayStub(SE_FALLING_LIGHT);
                 if (timer == 96)
-                    sySoundPlayStub(SE_FALLING_LIGHT);
+                    slSoundPlayStub(SE_FALLING_LIGHT);
                 if (timer == 100)
                 {
                     state++;
@@ -493,7 +493,7 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
                 if (timer == 0)
                     fdActorStartScriptStub(owner, MovementTypeSquashScript);
                 if ((timer & 3) == 0)
-                    sySoundPlayStub(SE_MAP_TRANSITION);
+                    slSoundPlayStub(SE_MAP_TRANSITION);
                 summonTabletState->state = RUNES_GATHER;
                 if (timer == 60)
                     state = FIELD_PSYNERGY_FINISHED;
@@ -501,36 +501,36 @@ void                fdSummonTabletPlayRunes(Sint32 targetId)
         }
         for (i = 0; i < newPebbles; i++)
         {
-            angle                = syRandom();
+            angle                = slRandom();
             piece                = &summonTabletState->pebbles[nextPebble];
             piece->timer         = 0;
             piece->pebble.pos[0] = target->x.fixed;
             piece->pebble.pos[1] = target->y.fixed + toFIXED(12);
             piece->pebble.pos[2] = target->z.fixed;
-            syVectorAddPolarOffset(
-                syRandom() * 4 + toFIXED(2), angle, piece->pebble.pos);
+            slVectorAddPolarOffset(
+                slRandom() * 4 + toFIXED(2), angle, piece->pebble.pos);
             piece->pebble.velocity[0] = 0;
             piece->pebble.velocity[1] = toFIXED(9) / 2;
             piece->pebble.velocity[2] = 0;
-            syVectorAddPolarOffset(
-                syRandom() * 2 + toFIXED(2),
+            slVectorAddPolarOffset(
+                slRandom() * 2 + toFIXED(2),
                 angle,
                 summonTabletState->pebbles[nextPebble].pebble.velocity);
             nextPebble = (nextPebble + 1) & (TABLET_PEBBLE_COUNT - 1);
         }
         newPebbles = 0;
-        sySynch(1);
+        slSynch(1);
         timer++;
     } while (state != FIELD_PSYNERGY_FINISHED);
     fdActorStartIdleStub(owner);
     owner->scaleX = toFIXED(1);
     owner->scaleY = toFIXED(1);
     fdScriptWait(10);
-    syCloseEvent(fdSummonTabletUpdateRunes);
+    slCloseEvent(fdSummonTabletUpdateRunes);
     fdPsynergyFadeFromCastColor();
-    syVRAMCacheFreeEntry(runeEntry);
-    syVRAMCacheFreeEntry(pebbleEntry);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slVRAMCacheFreeEntry(runeEntry);
+    slVRAMCacheFreeEntry(pebbleEntry);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // A flag block: a puddle's actor and the flag that says it is frozen, in a list
@@ -566,10 +566,10 @@ void fdFlagBlockPlaceAll(ACTOR_FLAG *actors)
         actor->collisionFlags  &= ~ACTOR_SOLID;
         fdActorSetSpriteFlagsStub(actor, 0);
         metatile->collisionCode = METATILE_BEHAVIOR_WALL;
-        if (syGameFlagGet(flag))
+        if (slGameFlagGet(flag))
         {
             fdActorSelectAnimationStub(actor, PUDDLE_ANIMATION_FROZEN);
-            syGameFlagClear(flag);
+            slGameFlagClear(flag);
         }
         else
         {

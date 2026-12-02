@@ -156,7 +156,7 @@ void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
     Sint32 cornerColumn = GLOW_GRID_SIZE - 1;
     Sint32 cornerRow    = GLOW_GRID_SIZE - 1;
 
-    syWordsFill(grid, GLOW_GRID_SIZE * GLOW_GRID_SIZE, PIXELS_8BPP(1));
+    slWordsFill(grid, GLOW_GRID_SIZE * GLOW_GRID_SIZE, PIXELS_8BPP(1));
     if (count == 1)
         return;
     do
@@ -167,7 +167,7 @@ void scStaffCreditDrawGlowRings(Uint8 *grid, Sint32 count, Sint32 scale)
         Sint32 x     = i;
         Sint32 error = i;
 
-        level = FIXEDtoINT(syCos(i * (TRIG_TURN / 4) / last) * GLOW_LEVEL_MAX);
+        level = FIXEDtoINT(slCos(i * (TRIG_TURN / 4) / last) * GLOW_LEVEL_MAX);
         level = level * scale / toFIXED(1);
         if (level > GLOW_LEVEL_MAX)
             level = GLOW_LEVEL_MAX;
@@ -247,11 +247,11 @@ void scStaffCreditShowBeacon(Sint32 stage)
 
     fdActorSetPos(ACTOR_BEACON, 0, 0);
     StaffCreditBlendSteady = 0;
-    sySynch(1);
+    slSynch(1);
     fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
     FieldStateWork->transition = 0;
     palette                    = stage;
-    buf                        = syHeapAllocateEWRAM(BEACON_BUFFER_SIZE);
+    buf                        = slHeapAllocateEWRAM(BEACON_BUFFER_SIZE);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_BEACON), 0);
     if (stage == BEACON_BEAMS_MEET)
         palette = 0;
@@ -265,9 +265,9 @@ void scStaffCreditShowBeacon(Sint32 stage)
     scFieldWorldMapStartZoom(StaffCreditStartZooms[stage], 1);
     map->yaw   = TRIG_TURN / 16;
     map->pitch = TRIG_TURN * 13 / 16;
-    syWordsClearEntry((void *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
+    slWordsClearEntry((void *)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
                       PALETTE_COLORS * 2);
-    sySynch(1);
+    slSynch(1);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
     FieldStateWork->transitionFrame                                       = 64;
     fdScriptStartScreenTransition();
@@ -291,21 +291,21 @@ void scStaffCreditShowBeacon(Sint32 stage)
 
             *turn        += step[stage];
         }
-        sySynch(1);
+        slSynch(1);
     }
     fdWorldMapFreeze();
     if (stage == BEACON_BEAMS_MEET)
     {
         Uint8 *maps = buf + BEACON_MAPS;
 
-        syDecompressTaggedLZ(StaffCreditBeamsTiles, buf);
-        syDecompressTaggedLZ(StaffCreditBeamsMaps, maps);
+        slDecompressTaggedLZ(StaffCreditBeamsTiles, buf);
+        slDecompressTaggedLZ(StaffCreditBeamsMaps, maps);
         IO_WRITE_QUEUE_PUSH(
             VRAM, (Uint32)buf, DMA_COPY_WORDS(BEAM_TILES * TILE_SIZE_4BPP / 4));
         IO_WRITE_QUEUE_PUSH(
             PICTURE_MAP, (Uint32)maps, DMA_COPY_WORDS(PICTURE_MAP_BYTES / 4));
         grid = maps;
-        sySynch(1);
+        slSynch(1);
     }
     else
     {
@@ -315,9 +315,9 @@ void scStaffCreditShowBeacon(Sint32 stage)
             (Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
             (Uint32)(StaffCreditBeaconPalettes + palette * PALETTE_COLORS * 2),
             DMA_COPY_HALFWORDS(PALETTE_COLORS));
-        syWordsClear((void *)PICTURE_TILES,
+        slWordsClear((void *)PICTURE_TILES,
                      GLOW_CLEARED_TILES * TILE_SIZE_4BPP);
-        sySynch(1);
+        slSynch(1);
         // The glow's map: its quarter drawn four times, mirrored across and
         // down into a whole disc, and blank rows below.
         for (y = 0; y != 8; y++)
@@ -350,11 +350,11 @@ void scStaffCreditShowBeacon(Sint32 stage)
             PICTURE_MAP,
             (Uint32)buf,
             DMA_COPY_HALFWORDS(BG_SCREEN_WIDTH * BG_SCREEN_WIDTH));
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySetEvent(scStaffCreditBlendBeacon, EVENT_PASS_TICK);
+    slSetEvent(scStaffCreditBlendBeacon, EVENT_PASS_TICK);
     fdScriptPlaySound(SE_GLITTER);
     // The light's 172 ticks over the lighthouse, or over Mt. Aleph.
     for (tick = 0; tick != 172; tick++)
@@ -587,7 +587,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
             if (scrollTicks <= 95)
                 BgScrollWork[0].y++;
         }
-        sySynch(1);
+        slSynch(1);
     }
     scFieldCloseEvent(scStaffCreditBlendBeacon);
     if (stage != BEACON_BEAMS_MEET)
@@ -608,7 +608,7 @@ void scStaffCreditShowBeacon(Sint32 stage)
                 fdScriptFinishScreenTransition();
             }
             tick++;
-            sySynch(1);
+            slSynch(1);
         }
         fdScriptWaitTransitionTicks();
     }
@@ -617,8 +617,8 @@ void scStaffCreditShowBeacon(Sint32 stage)
         BgScrollWork[0].x = 0;
         BgScrollWork[0].y = 0;
     }
-    syHeapRelease(buf);
-    syPrintClear();
+    slHeapRelease(buf);
+    slPrintClear();
     scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditBlendLevel);
     scQueueIOWrite16((Uint32)&REG_BLDCNT, 0);
     fdScriptSetFlag(FLAG_SKIP_SCENE_CHANGE_SOUND);
@@ -661,48 +661,48 @@ Sint32 scInit(void)
     state                  = RamHeapSlots->fieldState;
     state->transition      = 0;
     state->transitionFrame = 16;
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(8);
     fdScriptClearFlag(FLAG_SHOW_AREA_NAME);
     scWorldMapStartPlacedActors();
     switch (MainRoutineStateWork.entrance)
     {
         case STAFF_CREDIT_OPENING:
-            syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
+            slResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(0));
             fdScriptSetDestination(SCENE_MT_ALEPH_SUMMIT,
                                    SUMMIT_GOLDEN_SUN_FORMS);
             break;
         case STAFF_CREDIT_TO_BEACONS:
-            syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
+            slResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(1));
             fdScriptSetDestination(SCENE_STAFF_CREDIT,
                                    STAFF_CREDIT_MARS_BEACON);
             break;
         case STAFF_CREDIT_MARS_BEACON:
             scStaffCreditShowBeacon(BEACON_MARS);
-            syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
+            slResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(2));
             fdScriptSetDestination(SCENE_STAFF_CREDIT,
                                    STAFF_CREDIT_MERCURY_BEACON);
             break;
         case STAFF_CREDIT_MERCURY_BEACON:
             scStaffCreditShowBeacon(BEACON_MERCURY);
-            syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
+            slResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(3));
             fdScriptSetDestination(SCENE_STAFF_CREDIT,
                                    STAFF_CREDIT_VENUS_BEACON);
             break;
         case STAFF_CREDIT_VENUS_BEACON:
             scStaffCreditShowBeacon(BEACON_VENUS);
-            syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
+            slResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(4));
             fdScriptSetDestination(SCENE_STAFF_CREDIT,
                                    STAFF_CREDIT_JUPITER_BEACON);
             break;
         case STAFF_CREDIT_JUPITER_BEACON:
             scStaffCreditShowBeacon(BEACON_JUPITER);
-            syResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
+            slResourceReservedNoOperation(RESOURCE_CREDITS_STUBS);
             scStaffCreditRunCredits(CREDITS_FROM_PAGE(5));
             fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_BEAMS_MEET);
             break;
@@ -821,7 +821,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
 {
     Uint8 *buf;
 
-    sySynch(1);
+    slSynch(1);
     fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
     FieldStateWork->transition                                        = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
@@ -834,9 +834,9 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
         fdScriptPlaySound(SE_RUMBLE);
     }
     fdWorldMapFreeze();
-    buf = syHeapAllocateEWRAM(16384);
-    syDecompressTaggedLZ(WorldMapPackedTiles, buf);
-    syDecompressTaggedLZ(WorldMapPackedPictures,
+    buf = slHeapAllocateEWRAM(16384);
+    slDecompressTaggedLZ(WorldMapPackedTiles, buf);
+    slDecompressTaggedLZ(WorldMapPackedPictures,
                          buf + PICTURE_FIRST_TILE * TILE_SIZE_4BPP);
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
                         (Uint32)(WorldMapPalettes + view * PALETTE_COLORS * 2),
@@ -845,7 +845,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
         PICTURE_TILES,
         (Uint32)buf,
         DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
-    sySetTickEvent(scStaffCreditUpdateTransitionBlend, EVENT_PASS_TICK);
+    slSetTickEvent(scStaffCreditUpdateTransitionBlend, EVENT_PASS_TICK);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_GLITTER);
@@ -900,7 +900,7 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
         StaffCreditTransitionBlend = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
         scFieldScriptWait(45);
         scFieldCloseEvent(scStaffCreditUpdateTransitionBlend);
-        syPrintClear();
+        slPrintClear();
         scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditTransitionBlend);
         scQueueIOWrite16((Uint32)&REG_BLDCNT, 0);
     }
@@ -915,11 +915,11 @@ UNUSED void scStaffCreditPlayLighthouseTransition(Sint32 view)
         StaffCreditTransitionBlend = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
         scFieldScriptWait(45);
         scFieldCloseEvent(scStaffCreditUpdateTransitionBlend);
-        syPrintClear();
+        slPrintClear();
         scQueueIOWrite16((Uint32)&REG_BLDALPHA, StaffCreditTransitionBlend);
         scQueueIOWrite16((Uint32)&REG_BLDCNT, 0);
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     fdScriptSetFlag(FLAG_SKIP_SCENE_CHANGE_SOUND);
 }
 
@@ -991,7 +991,7 @@ UNUSED void scStaffCreditSpawnGrowingPair(ACTOR *parent)
             {
                 fdSpriteStartAnimation(sprite, 0);
                 sprite->flags = 0;
-                syVRAMCacheFreeEntry(sprite->slot);
+                slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = state->vramBlock;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =

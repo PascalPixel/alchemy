@@ -60,16 +60,16 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
     camera      = HEAP_SLOT_BLOCK(HEAP_SLOT_CAMERA);
     state->args = args;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_GATHERING_LIGHTS_IMAGE), state);
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(RESOURCE_GATHERING_LIGHTS_IMAGE), state);
     if (mode == GATHERING_LIGHTS_DEMON_NIGHT)
         paletteId = RESOURCE_PINK_BURST_SHEET;
     else if (mode == GATHERING_LIGHTS_RUMBLE)
         paletteId = RESOURCE_MARS_DJINN_SHEET;
     else
         paletteId = RESOURCE_MERCURY_DJINN_SHEET;
-    syWordsCopy(
-        BG_PLTT, syResourceGetTableEntry(paletteId), SHEET_PALETTE_BYTES);
+    slWordsCopy(
+        BG_PLTT, slResourceGetTableEntry(paletteId), SHEET_PALETTE_BYTES);
     btEffectBuildCanvasBlitters(state->args->side, draw);
 
     // The lights fly off the user in every direction.
@@ -85,17 +85,17 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             SET_POSITION(mote, user->x.fixed, height, user->z.fixed);
             SET_VELOCITY(mote,
-                         ((syRandom() & 255) - 128) << 10,
-                         ((syRandom() & 255) - 128) << 10,
-                         ((syRandom() & 255) - 128) << 10);
+                         ((slRandom() & 255) - 128) << 10,
+                         ((slRandom() & 255) - 128) << 10,
+                         ((slRandom() & 255) - 128) << 10);
             mote->variant = 0;
         }
     }
 
-    sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySoundPlayStub(SE_ENEMY_CRY);
+    slSoundPlayStub(SE_ENEMY_CRY);
 
     for (frame = 0;
          frame
@@ -118,7 +118,7 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         row = state->bg2xLines;
         for (i = 0; i != DISPLAY_HEIGHT; i++)
             *row++ = CANVAS_WAVE_BG2X(toFIXED(GATHERING_LIGHTS_RIPPLE)
-                                      - sySin((frame + i) * (TRIG_TURN / 64))
+                                      - slSin((frame + i) * (TRIG_TURN / 64))
                                             * GATHERING_LIGHTS_RIPPLE);
 
         EFFECT_FOR_EACH_TARGET(k, state->args)
@@ -132,9 +132,9 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
                        + 1)
             {
                 if (mode == GATHERING_LIGHTS_DEMON_NIGHT)
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                 else
-                    sySoundPlayStub(SE_IMPACT);
+                    slSoundPlayStub(SE_IMPACT);
             }
             if (frame
                 == k * GATHERING_LIGHTS_TARGET_TICKS
@@ -191,9 +191,9 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+    slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     btEffectEndCanvasLayer();
 }
 

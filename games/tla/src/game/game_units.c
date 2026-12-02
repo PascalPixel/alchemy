@@ -103,7 +103,7 @@ void gmUnitCalculate(Sint32 unitId)
     Sint16      prevMaximum;
 
     // Start with the unit's base stats and elemental power/resistance.
-    stats              = syHeapAllocateEWRAM(sizeof(STAT_STATE));
+    stats              = slHeapAllocateEWRAM(sizeof(STAT_STATE));
     unit               = gmUnitGet(unitId);
     stats->hp          = unit->baseHp;
     stats->pp          = unit->basePp;
@@ -338,24 +338,24 @@ void gmUnitCalculate(Sint32 unitId)
         switch (unit->enemyId)
         {
             case GARET:
-                lighthouse = syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE);
+                lighthouse = slGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE);
                 break;
             case MIA:
-                lighthouse = syGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE);
+                lighthouse = slGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE);
                 break;
             case JENNA:
-                lighthouse = syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE);
+                lighthouse = slGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE);
                 break;
             case ISAAC:
             case FELIX:
-                lighthouse = syGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE);
+                lighthouse = slGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE);
                 break;
             case IVAN:
             case SHEBA:
-                lighthouse = syGameFlagGet(FLAG_IN_JUPITER_LIGHTHOUSE);
+                lighthouse = slGameFlagGet(FLAG_IN_JUPITER_LIGHTHOUSE);
                 break;
             case PIERS:
-                lighthouse = syGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE);
+                lighthouse = slGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE);
                 break;
         }
         if (lighthouse)
@@ -430,7 +430,7 @@ void gmUnitCalculate(Sint32 unitId)
         unit->pp = value;
     }
 
-    syHeapRelease(stats);
+    slHeapRelease(stats);
 }
 
 // Sets FLAG_LURE_CAP when any party member has the Lure Cap (the one item with
@@ -440,7 +440,7 @@ void gmFlagRefreshLureCap(void)
     Sint32 partySize;
     Sint32 member;
 
-    syGameFlagClear(FLAG_LURE_CAP);
+    slGameFlagClear(FLAG_LURE_CAP);
     partySize = gmPartyCountMembers();
     for (member = 0; member < partySize; member++)
     {
@@ -458,7 +458,7 @@ void gmFlagRefreshLureCap(void)
             for (effect = 0; effect < EQUIP_EFFECT_SLOTS; effect++)
             {
                 if (item->effects[effect].kind == EQUIP_EFFECT_LURE)
-                    syGameFlagSet(FLAG_LURE_CAP);
+                    slGameFlagSet(FLAG_LURE_CAP);
             }
         }
     }
@@ -548,7 +548,7 @@ void gmPartyDrainPp(Sint32 count)
 Uint32 gmBuildStampGetTime(void)
 {
     // The stamp is six ASCII digits, hhmmss.
-    const Uint8 *digits = syResourceGetTableEntry(RESOURCE_BUILD_STAMP);
+    const Uint8 *digits = slResourceGetTableEntry(RESOURCE_BUILD_STAMP);
     Sint32       hours;
     Sint32       minutes;
     Sint32       seconds;
@@ -698,7 +698,7 @@ void gmMainRoutineStateInitDefaults(void)
         for (j = 0; j < 8; j++)
             SceneLocalState[SCENE_STATE_RANDOM_ROWS
                             + i * SCENE_STATE_RANDOM_ROW_BYTES + j] =
-                syRandomBelow(5);
+                slRandomBelow(5);
     }
     for (i = 0; i < 4; i++)
     {
@@ -736,7 +736,7 @@ void gmPartyGivePiersDjinn(void)
          i <= DJINNI_INDEX(DJINNI_SHADE) + 1;
          i++)
     {
-        syGameFlagSet(FLAG_DJINNI(ELEMENT_MERCURY * DJINN_PER_ELEMENT + i - 1));
+        slGameFlagSet(FLAG_DJINNI(ELEMENT_MERCURY * DJINN_PER_ELEMENT + i - 1));
         gmDjinnGive(PIERS, ELEMENT_MERCURY, i - 1);
         gmDjinnSet(PIERS, ELEMENT_MERCURY, i - 1);
     }
@@ -792,16 +792,16 @@ void gmPartyRestorePpInLighthouse(void)
         restorePp    = 0;
         if (elementGroup == ELEMENT_GROUP_VENUS_MARS)
         {
-            if (syGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE)
-                || syGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE))
+            if (slGameFlagGet(FLAG_IN_VENUS_LIGHTHOUSE)
+                || slGameFlagGet(FLAG_IN_MARS_LIGHTHOUSE))
             {
                 restorePp = 1;
             }
         }
         else
         {
-            if (syGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE)
-                || syGameFlagGet(FLAG_IN_JUPITER_LIGHTHOUSE))
+            if (slGameFlagGet(FLAG_IN_MERCURY_LIGHTHOUSE)
+                || slGameFlagGet(FLAG_IN_JUPITER_LIGHTHOUSE))
             {
                 restorePp = 1;
             }
@@ -941,24 +941,24 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
 
             index       = i * DJINN_PER_ELEMENT + j;
             if (gmFlagBitsTest(flags, FLAG_DJINNI(index)))
-                syGameFlagSet(flag);
+                slGameFlagSet(flag);
             else
-                syGameFlagClear(flag);
+                slGameFlagClear(flag);
         }
     }
     for (i = 0; i < TRANSFERRED_FLAG_COUNT; i++)
     {
         if (gmFlagBitsTest(flags, DataTransferFlags[i]))
-            syGameFlagSet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + i);
+            slGameFlagSet(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + i);
         else
-            syGameFlagClear(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + i);
+            slGameFlagClear(FLAG_TRANSFERRED_DODONPA_LOCKED_UP + i);
     }
     // The Broken Seal's flag says Hsu was rescued without Isaac's party; this
     // game keeps the opposite.
-    if (syGameFlagGet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH))
-        syGameFlagClear(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
+    if (slGameFlagGet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH))
+        slGameFlagClear(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
     else
-        syGameFlagSet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
+        slGameFlagSet(FLAG_TRANSFERRED_ISAAC_SAVED_ULMUCH);
 
     state                   = &MainRoutineStateWork;
     state->transferredCoins = savedState->coins;
@@ -982,7 +982,7 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
         // unit, which changes nothing: the unit keeps the name it had in The
         // Broken Seal.
         memcpy(name, &units[i], sizeof(units->name));
-        syWordsCopyEntry(unit, &units[i], sizeof(UNIT));
+        slWordsCopyEntry(unit, &units[i], sizeof(UNIT));
         memcpy(unit, name, sizeof(units->name));
         if (byPassword == 0)
             unit->enemyId = unit->id;
@@ -1002,8 +1002,8 @@ void gmDataTransferApply(Uint8 *save, Sint32 byPassword)
     gmDjinnSetAllForParty();
     gmPartyRestoreHpPp(1);
     // FLAG_TRANSFERRED_BY_LINK, or FLAG_TRANSFERRED_BY_PASSWORD after it.
-    syGameFlagSet((byPassword & 1) + FLAG_TRANSFERRED_BY_LINK);
-    syGameFlagSet(FLAG_DATA_TRANSFERRED);
+    slGameFlagSet((byPassword & 1) + FLAG_TRANSFERRED_BY_LINK);
+    slGameFlagSet(FLAG_DATA_TRANSFERRED);
     PlayTimeTicks = MainRoutineStateWork.playTime;
 }
 
@@ -1076,8 +1076,8 @@ void gmPartyAddIsaacsParty(void)
         for (j = 0; j < TRANSFERRED_DJINN_PER_ELEMENT; j++)
         {
             djinni = i * DJINN_PER_ELEMENT + j;
-            if (syGameFlagGet(FLAG_TRANSFERRED_DJINN_FIRST + k + j))
-                syGameFlagSet(FLAG_DJINNI(djinni));
+            if (slGameFlagGet(FLAG_TRANSFERRED_DJINN_FIRST + k + j))
+                slGameFlagSet(FLAG_DJINNI(djinni));
         }
     }
     gmPartyInventoryRemove(ITEM_MYTHRIL_BAG_MARS_STAR);
@@ -1091,7 +1091,7 @@ void gmPartyAddIsaacsParty(void)
     for (i = 0; i <= PIERS; i++)
         gmUnitCalculate(i);
     gmPartyRestoreHpPp(1);
-    syGameFlagSet(FLAG_REUNION);
+    slGameFlagSet(FLAG_REUNION);
 
     // For each element, one of The Broken Seal's Djinn the party lacks, picked
     // at random, for the element's last Djinni in the field to stand for
@@ -1102,11 +1102,11 @@ void gmPartyAddIsaacsParty(void)
         count = 0;
         for (djinni = 0; djinni < TRANSFERRED_DJINN_PER_ELEMENT; djinni++)
         {
-            if (!syGameFlagGet(FLAG_DJINNI(i * DJINN_PER_ELEMENT + djinni)))
+            if (!slGameFlagGet(FLAG_DJINNI(i * DJINN_PER_ELEMENT + djinni)))
                 missing[count++] = djinni;
         }
         if (count != 0)
-            djinni = missing[(syRandom() * count) >> 16] + 1;
+            djinni = missing[(slRandom() * count) >> 16] + 1;
         else
             djinni = 0;
         SceneLocalState[SCENE_STATE_CHOSEN_DJINN + i] = djinni;
@@ -1139,7 +1139,7 @@ void gmDjinnAddFoundToOwner(Sint32 unitId, Sint32 element, Sint32 djinn)
     gmDjinnGive(unitId, element, djinn);
     flag += FLAG_DJINN_FIRST;
     gmDjinnRecoveryAddStandby(unitId, element, djinn);
-    syGameFlagSet(flag);
+    slGameFlagSet(flag);
 }
 
 // The Djinn of The Broken Seal handed out at random, besides Flint and Fizz,
@@ -1164,7 +1164,7 @@ void gmDataTransferGiveDefaultDjinn(void)
     Sint32 i;
     Sint32 k;
 
-    if (syGameFlagGet(FLAG_TRANSFERRED_DJINN_FIRST))
+    if (slGameFlagGet(FLAG_TRANSFERRED_DJINN_FIRST))
         return;
 
     count = gmPartyCountMembers();
@@ -1186,9 +1186,9 @@ void gmDataTransferGiveDefaultDjinn(void)
     remaining               = DEFAULT_TRANSFER_DJINN;
     do
     {
-        element = syRandomBelow(ELEMENT_COUNT);
-        djinn   = syRandomBelow(TRANSFERRED_DJINN_PER_ELEMENT);
-        if (!syGameFlagGet(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinn)))
+        element = slRandomBelow(ELEMENT_COUNT);
+        djinn   = slRandomBelow(TRANSFERRED_DJINN_PER_ELEMENT);
+        if (!slGameFlagGet(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinn)))
         {
             Sint8 low;
             Sint8 high;
@@ -1206,7 +1206,7 @@ void gmDataTransferGiveDefaultDjinn(void)
             }
             counts[element]--;
             if (high - low <= 1
-                && (syRandomBelow(100))
+                && (slRandomBelow(100))
                        < DataTransferDjinnChances[element][djinn])
             {
                 gmDjinnGiveToParty(element, djinn);
@@ -1226,9 +1226,9 @@ void gmDataTransferGiveDefaultDjinn(void)
         {
             djinn = i * DJINN_PER_ELEMENT + j;
             flag  = FLAG_TRANSFERRED_DJINN_FIRST + k + j;
-            if (syGameFlagGet(FLAG_DJINNI(djinn)))
-                syGameFlagSet(flag);
-            syGameFlagClear(FLAG_DJINNI(djinn));
+            if (slGameFlagGet(FLAG_DJINNI(djinn)))
+                slGameFlagSet(flag);
+            slGameFlagClear(FLAG_DJINNI(djinn));
         }
     }
     for (i = ISAAC; i <= MIA; i++)

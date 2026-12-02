@@ -27,12 +27,12 @@ void scGeyserUpdate(void)
             continue;
         if (entry->timer == entry->riseAt)
         {
-            sySoundPlay(SE_CURSE_FALL);
+            slSoundPlay(SE_CURSE_FALL);
             entry->step = 4;
         }
         if (entry->timer == entry->fallAt)
         {
-            sySoundPlay(SOUND_FADE_OUT_EXIT_SE);
+            slSoundPlay(SOUND_FADE_OUT_EXIT_SE);
             entry->step = -8;
         }
         if (entry->step != 0)
@@ -51,7 +51,7 @@ void scGeyserUpdate(void)
                 entry->phase  = 0;
             }
         }
-        if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
+        if (!slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         {
             if (++entry->timer >= entry->period)
                 entry->timer = 0;
@@ -81,7 +81,7 @@ void scGeyserUpdate(void)
             FIXED wave;
 
             entry->phase += TRIG_TURN / 16;
-            wave = syMulFX(toFIXED(2), sySin(entry->phase)) - toFIXED(14);
+            wave = slMulFX(toFIXED(2), slSin(entry->phase)) - toFIXED(14);
             rider->y.fixed = actor->y.fixed + toFIXED(entry->height) + wave;
         }
         rider->x.fixed = actor->x.fixed;

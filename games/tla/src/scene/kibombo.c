@@ -33,8 +33,8 @@
 #include "field/actor_script.h"
 #include "shop/shop.h"
 
-ACTOR *syImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
-void   syImportScriptSetExitRequest(Sint32 exit);
+ACTOR *slImportActorCreate(Sint32 type, Sint32 x, Sint32 y, Sint32 z);
+void   slImportScriptSetExitRequest(Sint32 exit);
 
 void   scKibomboInitVillage(void);
 Sint32 scKibomboClampColor(Sint32 value);
@@ -447,8 +447,8 @@ Sint32 scKibomboShakeInPlace(ACTOR *actor)
 
         dx  = -toFIXED(1);
         dy  = dx;
-        dx += toFIXED(syRandomBelow(3));
-        dy += toFIXED(syRandomBelow(3));
+        dx += toFIXED(slRandomBelow(3));
+        dy += toFIXED(slRandomBelow(3));
 
         fdActorSetPosAndResetMotion(
             actor, actor->bounce + dx, actor->gravity + dy, actor->z.fixed);
@@ -474,8 +474,8 @@ Sint32 scKibomboFaceRandomWay(ACTOR *actor)
     }
     else
     {
-        actor->sceneCount = (syRandomBelow(10)) + 10;
-        actor->facing     = syRandom();
+        actor->sceneCount = (slRandomBelow(10)) + 10;
+        actor->facing     = slRandom();
     }
     return 1;
 }
@@ -527,7 +527,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         return KibomboStatueGroundsCeremonyActorPlacements;
     if (scene == SCENE_KIBOMBO_HOUSES)
     {
-        if (syGameFlagGet(FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU))
+        if (slGameFlagGet(FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU))
             KibomboHousesActorPlacements[ACTOR_AKAFUBU_AT_HOME
                                          - ACTOR_FIRST_PLACED]
                 .talkFacing = TALK_FACING_PARTY;
@@ -756,7 +756,7 @@ void scKibomboTalkForeignCeremony(void)
         mnSanctumRun(ACTOR_HEALER_ON_THE_CEREMONY);
         fdActorFaceDirection(
             ACTOR_HEALER_ON_THE_CEREMONY, FACING_NORTH_NORTHWEST, 0);
-        syGameFlagSet(FLAG_HEARD_OF_THE_FOREIGN_CEREMONY);
+        slGameFlagSet(FLAG_HEARD_OF_THE_FOREIGN_CEREMONY);
         fdScriptEnd();
     }
 }
@@ -800,14 +800,14 @@ void scKibomboSetBlocksShown(Sint32 show)
 UNUSED void scKibomboShowBlocks(void)
 {
     scKibomboSetBlocksShown(1);
-    syGameFlagSet(FLAG_KIBOMBO_BLOCKS_SHOWN);
+    slGameFlagSet(FLAG_KIBOMBO_BLOCKS_SHOWN);
 }
 
 // Stops drawing the room's two unseen blocks.
 void scKibomboHideBlocks(void)
 {
     scKibomboSetBlocksShown(0);
-    syGameFlagClear(FLAG_KIBOMBO_BLOCKS_SHOWN);
+    slGameFlagClear(FLAG_KIBOMBO_BLOCKS_SHOWN);
 }
 
 #include "shared/actors_set_hidden.c"
@@ -825,7 +825,7 @@ void scKibomboUncoverVent(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(34, 33, 23, 18, 1, 1);
     fdMapGridCopyMetatileAttributes(34, 33, 1, 1, 23, 18);
-    syGameFlagSet(FLAG_KIBOMBO_VENT_UNCOVERED);
+    slGameFlagSet(FLAG_KIBOMBO_VENT_UNCOVERED);
 }
 
 // Felix casts Scoop on the patch of ground on the statue's grounds, metatile
@@ -843,7 +843,7 @@ void scKibomboUncoverNorthMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(36, 34, 16, 7, 1, 1);
     fdMapGridCopyMetatileAttributes(36, 34, 1, 1, 16, 7);
-    syGameFlagSet(FLAG_NORTH_MARK_UNCOVERED);
+    slGameFlagSet(FLAG_NORTH_MARK_UNCOVERED);
 }
 
 // Felix casts Scoop on the north mark at the dead end by the statue, metatile
@@ -860,7 +860,7 @@ void scKibomboUncoverSouthMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(38, 34, 16, 11, 1, 1);
     fdMapGridCopyMetatileAttributes(38, 34, 1, 1, 16, 11);
-    syGameFlagSet(FLAG_SOUTH_MARK_UNCOVERED);
+    slGameFlagSet(FLAG_SOUTH_MARK_UNCOVERED);
 }
 
 // Felix casts Scoop on the south mark at the dead end by the statue, metatile
@@ -877,7 +877,7 @@ void scKibomboUncoverWestMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(36, 36, 14, 9, 1, 1);
     fdMapGridCopyMetatileAttributes(36, 36, 1, 1, 14, 9);
-    syGameFlagSet(FLAG_WEST_MARK_UNCOVERED);
+    slGameFlagSet(FLAG_WEST_MARK_UNCOVERED);
 }
 
 // Felix casts Scoop on the west mark at the dead end by the statue, metatile
@@ -893,7 +893,7 @@ void scKibomboUncoverEastMark(void)
 {
     fdMapGridCopyMetatileTilesIndicesRect(38, 36, 18, 9, 1, 1);
     fdMapGridCopyMetatileAttributes(38, 36, 1, 1, 18, 9);
-    syGameFlagSet(FLAG_EAST_MARK_UNCOVERED);
+    slGameFlagSet(FLAG_EAST_MARK_UNCOVERED);
 }
 
 // Felix casts Scoop on the east mark at the dead end by the statue, metatile
@@ -920,15 +920,15 @@ void scKibomboMovePillarForPiers(void)
             ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         do
-            sySynch(1);
+            slSynch(1);
         while (actor->velocityY != 0);
-        sySoundPlay(SE_THUMP);
-        sySynch(10);
+        slSoundPlay(SE_THUMP);
+        slSynch(10);
         actor->motionFlags                                = 0;
         fdActorGetById(ACTOR_GROUNDS_PILLAR)->motionFlags = 0;
         fdMapGridCopyMetatileAttributes(5, 18, 1, 1, 6, 18);
-        syGameFlagSet(FLAG_KIBOMBO_PILLAR_MOVED_FOR_PIERS);
-        if (!syGameFlagGet(FLAG_PIERS_JOINED))
+        slGameFlagSet(FLAG_KIBOMBO_PILLAR_MOVED_FOR_PIERS);
+        if (!slGameFlagGet(FLAG_PIERS_JOINED))
             scKibomboPiersJoinsParty();
         fdScriptEnd();
     }
@@ -955,7 +955,7 @@ void scKibomboMeetPiers(void)
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpritePriority(ACTOR_KRADEN, 2);
     fdActorSetSpritePriority(ACTOR_JENNA, 2);
     fdActorSetSpritePriority(ACTOR_SHEBA, 2);
@@ -968,7 +968,7 @@ void scKibomboMeetPiers(void)
                                       KibomboShebaMeetsPiersScript);
     // "What... What are your intentions?"
     fdScriptShowMessageAndWait(ACTOR_PIERS, 0);
-    if (syGameFlagGet(FLAG_PIERS_INTERROGATED))
+    if (slGameFlagGet(FLAG_PIERS_INTERROGATED))
         scKibomboPiersHasForgottenParty();
     else
         scKibomboPiersTakesPartyForEnemies();
@@ -979,7 +979,7 @@ void scKibomboMeetPiers(void)
     fdActorSetMovementTypeById(ACTOR_JENNA, KibomboPartyGathersScript);
     fdActorSetMovementTypeById(ACTOR_SHEBA, KibomboPartyGathersScript);
     fdActorSetMovementTypeAndWaitById(ACTOR_KRADEN, KibomboPartyGathersScript);
-    syGameFlagSet(FLAG_KIBOMBO_PIERS_MET);
+    slGameFlagSet(FLAG_KIBOMBO_PIERS_MET);
     fdScriptEnd();
 }
 
@@ -1141,8 +1141,8 @@ void scKibomboPiersThanksParty(void)
             ACTOR_PIERS, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_PIERS);
     fdActorSetPos(ACTOR_PIERS, 0, 0);
-    syGameFlagClear(FLAG_KIBOMBO_PIERS_STAYED_BEHIND);
-    syGameFlagSet(FLAG_KIBOMBO_PIERS_WITH_PARTY);
+    slGameFlagClear(FLAG_KIBOMBO_PIERS_STAYED_BEHIND);
+    slGameFlagSet(FLAG_KIBOMBO_PIERS_WITH_PARTY);
     fdScriptAddPartyMember(PIERS, 0);
     fdScriptEnd();
 }
@@ -1161,7 +1161,7 @@ void scKibomboEndOffering(void);
 void scKibomboAkafubuOffersCrystal(void)
 {
     scKibomboWarriorsStand();
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     // "SILENCE!"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
     fdActorFaceDirectionById(ACTOR_PIERS, FACING_EAST, 0);
@@ -1178,7 +1178,7 @@ void scKibomboAkafubuOffersCrystal(void)
     fdActorSetAnimationAndWait(ACTOR_AKAFUBU, ANIM_NOD);
     // "I shall now present our jewel to the Great Gabomba!"
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
-    sySoundPlay(MUS_JUPITER_LIGHTHOUSE);
+    slSoundPlay(MUS_JUPITER_LIGHTHOUSE);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CRYSTAL_MARKER), 0);
     fdActorGetById(ACTOR_CRYSTAL_MARKER)->motionFlags = 0;
     fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_CRYSTAL_MARKER),
@@ -1191,24 +1191,24 @@ void scKibomboAkafubuOffersCrystal(void)
     fdActorWalkToAndWait(ACTOR_AKAFUBU, 264, 374);
     scFieldSetTickEvent(scKibomboCarryBlackCrystal, EVENT_PASS_TICK);
     fdScriptWait(20);
-    syCloseEvent(scKibomboFlickerCeremonyFires);
+    slCloseEvent(scKibomboFlickerCeremonyFires);
     scKibomboAkafubuCastsOnCrystal();
-    sySetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
+    slSetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     // "!!!"
     fdScriptShowMessageAndWait(ACTOR_PIERS, 0);
     // "O Great Gabomba! Please accept this, our humble gift!"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
-    sySoundPlay(MUS_RITUALS);
+    slSoundPlay(MUS_RITUALS);
     scKibomboEndOffering();
     fdScriptWait(160);
     // "Please, Great Gabomba! Accept this jewel!"
     fdScriptShowMessageThenWait(ACTOR_AKAFUBU, 0, 80);
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     scKibomboSetStatueMouth(1, 1);
     fdScriptWait(20);
     // "Look! The Great Gabomba has noticed the light of the jewel!"
     fdScriptShowMessageThenWait(ACTOR_AKAFUBU, 0, 80);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     scKibomboSetStatueMouth(0, 1);
     fdScriptWait(20);
     fdEffectSetAttached(ACTOR_AKAFUBU,
@@ -1217,8 +1217,8 @@ void scKibomboAkafubuOffersCrystal(void)
     // "Why, Great Gabomba?" ("Gabomba, why?" when Piers took the party for
     // enemies)
     fdScriptShowMessageThenWait(ACTOR_AKAFUBU, 0, 20);
-    syCloseEvent(scKibomboCarryBlackCrystal);
-    sySynch(1);
+    slCloseEvent(scKibomboCarryBlackCrystal);
+    slSynch(1);
     fdActorSetPos(ACTOR_CRYSTAL_MARKER, 0, 0);
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 0);
     if (KibomboBlackCrystal != 0)
@@ -1229,7 +1229,7 @@ void scKibomboAkafubuOffersCrystal(void)
             {
                 fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 0);
                 KibomboBlackCrystal->y.fixed += toFIXED(-0.25);
-                sySynch(1);
+                slSynch(1);
             } while (KibomboBlackCrystal->y.fixed > toFIXED(36));
         }
     }
@@ -1243,8 +1243,8 @@ void scKibomboAkafubuOffersCrystal(void)
     fdScriptWait(20);
     // "Sing your praises and dance for the Great Gabomba until your prayers..."
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_BELOW | ACTOR_AKAFUBU, 0);
-    sySoundPlay(SE_BOSS_ROAR);
-    sySoundPlay(MUS_RITUALS);
+    slSoundPlay(SE_BOSS_ROAR);
+    slSoundPlay(MUS_RITUALS);
     scKibomboWarriorsBow();
     fdScriptWait(80);
     fdCameraMoveTo(88, 32, 392, 1);
@@ -1325,7 +1325,7 @@ void scKibomboPiersRefusesToLeave(void)
 {
     if (!fdScriptGetFlag(FLAG_KIBOMBO_PIERS_WITH_PARTY))
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             KIBOMBO_STATUE_GROUNDS_CEREMONY_KIBOMBO_CEREMONY_WEST_B);
         return;
     }
@@ -1337,7 +1337,7 @@ void scKibomboPiersRefusesToLeave(void)
         ((FIELD_SPR *)fdActorGetById(MainRoutineStateWork.leaderActorId)
              ->sprite)
             ->priority);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_NORTHWEST, 0);
     fdActorSetSpeed(ACTOR_PIERS, 1.6);
@@ -1352,10 +1352,10 @@ void scKibomboPiersRefusesToLeave(void)
     fdActorSetPos(ACTOR_PIERS, 0, 0);
     fdActorWalkTo(MainRoutineStateWork.leaderActorId, 80, 510);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_KIBOMBO_CEREMONY_WEST_B);
-    syGameFlagClear(FLAG_KIBOMBO_PIERS_WITH_PARTY);
-    syGameFlagSet(FLAG_KIBOMBO_PIERS_STAYED_BEHIND);
+    slGameFlagClear(FLAG_KIBOMBO_PIERS_WITH_PARTY);
+    slGameFlagSet(FLAG_KIBOMBO_PIERS_STAYED_BEHIND);
     fdPartyRemoveMemberRestored(PIERS);
     fdScriptEnd();
 }
@@ -1397,7 +1397,7 @@ void scKibomboPiersJoinsParty(void)
     fdActorSetPos(ACTOR_KRADEN, 56, 372);
     fdActorSetPos(ACTOR_JENNA, 56, 372);
     fdActorSetPos(ACTOR_SHEBA, 56, 372);
-    sySynch(1);
+    slSynch(1);
     fdActorSetMovementTypeById(ACTOR_KRADEN, KibomboKradenJoinsPiersScript);
     fdActorSetMovementTypeById(ACTOR_JENNA, KibomboJennaJoinsPiersScript);
     fdActorSetMovementTypeAndWaitById(ACTOR_SHEBA,
@@ -1778,8 +1778,8 @@ void scKibomboPiersJoinsParty(void)
     fdActorSetMovementTypeById(ACTOR_SHEBA, KibomboPartyFollowsScript);
     fdActorSetMovementTypeById(ACTOR_KRADEN, KibomboPartyFollowsScript);
     fdActorSetMovementTypeAndWaitById(ACTOR_PIERS, KibomboPartyFollowsScript);
-    syGameFlagSet(FLAG_PIERS_JOINED);
-    syGameFlagSet(FLAG_KIBOMBO_PIERS_WITH_PARTY);
+    slGameFlagSet(FLAG_PIERS_JOINED);
+    slGameFlagSet(FLAG_KIBOMBO_PIERS_WITH_PARTY);
     fdScriptAddPartyMember(PIERS, 1);
     gmPartyGivePiersDjinn();
 }
@@ -1811,7 +1811,7 @@ void scKibomboDeadEndByTheStatue(void)
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetMovementTypeById(ACTOR_JENNA, KibomboJennaAtDeadEndScript);
     fdActorSetMovementTypeById(ACTOR_SHEBA, KibomboShebaAtDeadEndScript);
     fdActorSetMovementTypeById(ACTOR_KRADEN, KibomboKradenAtDeadEndScript);
@@ -1935,7 +1935,7 @@ ask:
     }
     fdScriptSetFlag(FLAG_SCOOPING_SOUTH_MARK);
     scKibomboCastScoop();
-    syGameFlagClear(FLAG_SCOOPING_SOUTH_MARK);
+    slGameFlagClear(FLAG_SCOOPING_SOUTH_MARK);
     fdActorShowEmote(MainRoutineStateWork.leaderActorId,
                      EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                      0);
@@ -1975,19 +1975,19 @@ ask:
                                 FACING_WEST);
     fdScriptSetFlag(FLAG_SCOOPING_NORTH_MARK);
     scKibomboCastScoop();
-    syGameFlagClear(FLAG_SCOOPING_NORTH_MARK);
+    slGameFlagClear(FLAG_SCOOPING_NORTH_MARK);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 232, 142);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
                                 FACING_SOUTH);
     fdScriptSetFlag(FLAG_SCOOPING_WEST_MARK);
     scKibomboCastScoop();
-    syGameFlagClear(FLAG_SCOOPING_WEST_MARK);
+    slGameFlagClear(FLAG_SCOOPING_WEST_MARK);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 296, 142);
     fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
                                 FACING_SOUTH);
     fdScriptSetFlag(FLAG_SCOOPING_EAST_MARK);
     scKibomboCastScoop();
-    syGameFlagClear(FLAG_SCOOPING_EAST_MARK);
+    slGameFlagClear(FLAG_SCOOPING_EAST_MARK);
     fdCameraMoveTo(268, CAMERA_KEEP, 188, 1);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 284, 188);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_WEST, 10);
@@ -2111,7 +2111,7 @@ ask:
     fdActorSetMovementTypeById(ACTOR_KRADEN, KibomboPartyLeavesDeadEndScript);
     fdActorSetMovementTypeAndWaitById(ACTOR_PIERS,
                                       KibomboPartyLeavesDeadEndScript);
-    syGameFlagSet(FLAG_KIBOMBO_DEAD_END_SEEN);
+    slGameFlagSet(FLAG_KIBOMBO_DEAD_END_SEEN);
     fdScriptEnd();
 }
 
@@ -2218,12 +2218,12 @@ void scKibomboFlickerRedColor(Sint32 index, Sint32 entry, Sint32 delta)
             && state->pauseMenu == 0 && (TickCount & 7) == 0)                  \
         {                                                                      \
             scKibomboFlickerColor(                                             \
-                FIRE_COLOR_FIRST, 0, (syRandomBelow(10)) - 5);                 \
+                FIRE_COLOR_FIRST, 0, (slRandomBelow(10)) - 5);                 \
             scKibomboFlickerColor(                                             \
-                secondIndex, 1, (syRandomBelow(secondRange)) - secondBias);    \
-            scKibomboFlickerColor(thirdIndex, 2, (syRandomBelow(4)) - 2);      \
+                secondIndex, 1, (slRandomBelow(secondRange)) - secondBias);    \
+            scKibomboFlickerColor(thirdIndex, 2, (slRandomBelow(4)) - 2);      \
             flickerFourth(                                                     \
-                fourthIndex, 3, (syRandomBelow(fourthRange)) - fourthBias);    \
+                fourthIndex, 3, (slRandomBelow(fourthRange)) - fourthBias);    \
         }                                                                      \
     }
 
@@ -2261,10 +2261,10 @@ void scKibomboFlickerStatueFires(void)
         && (TickCount & 7) == 0)
     {
         scKibomboFlickerColor(
-            STATUE_FIRE_COLOR_FIRST, 0, (syRandomBelow(4)) - 2);
+            STATUE_FIRE_COLOR_FIRST, 0, (slRandomBelow(4)) - 2);
         scKibomboFlickerColor(
-            STATUE_FIRE_COLOR_SECOND, 1, (syRandomBelow(2)) - 1);
-        scKibomboFlickerColor(STATUE_FIRE_COLOR_THIRD, 2, syRandom() >> 16);
+            STATUE_FIRE_COLOR_SECOND, 1, (slRandomBelow(2)) - 1);
+        scKibomboFlickerColor(STATUE_FIRE_COLOR_THIRD, 2, slRandom() >> 16);
     }
 }
 
@@ -2273,7 +2273,7 @@ void scKibomboCreateBlackCrystal(void)
 {
     ACTOR **slot  = &KibomboBlackCrystal;
     Uint8   clear = 0;
-    ACTOR  *actor = syImportActorCreate(
+    ACTOR  *actor = slImportActorCreate(
         SPRITE_UNSEEN_MARKER, toFIXED(265), toFIXED(36), toFIXED(344));
 
     *slot = actor;
@@ -2290,10 +2290,10 @@ void scKibomboCreateBlackCrystal(void)
         sprite->flags            = clear;
         sprite->count            = clear;
         glyph =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_BLACK_CRYSTAL);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
 }
 
@@ -2342,19 +2342,19 @@ void scKibomboRaiseEmbers(void)
 
     if (phase == 0)
     {
-        ACTOR *actor = syImportActorCreate(
+        ACTOR *actor = slImportActorCreate(
             SPRITE_BLAZE_FLAME, toFIXED(264), toFIXED(32), toFIXED(316));
         Sint32 spin;
 
         if (actor != 0)
         {
             actor->bounce =
-                syCos(syRandomBelow(TRIG_TURN / 8) + TRIG_TURN * 3 / 16);
+                slCos(slRandomBelow(TRIG_TURN / 8) + TRIG_TURN * 3 / 16);
             actor->gravity     = toFIXED(1);
-            actor->sceneWord   = toFIXED(4) - (Uint16)syRandom();
+            actor->sceneWord   = toFIXED(4) - (Uint16)slRandom();
             // DEAD: a random spin, which the spin = 0 below takes back, so each
             // ember starts unturned; the ROM keeps the store.
-            spin               = (Uint16)syRandom() - 32768;
+            spin               = (Uint16)slRandom() - 32768;
             actor->spin        = spin;
             actor->motionFlags = 0;
             fdActorSetSpriteFlags(actor, 0);
@@ -2376,7 +2376,7 @@ void scKibomboRaiseSmoke(void)
 {
     if ((TickCount & 63) == 0)
     {
-        ACTOR *actor = syImportActorCreate(
+        ACTOR *actor = slImportActorCreate(
             SPRITE_DUST_CLOUD, toFIXED(88), toFIXED(16), toFIXED(314));
 
         if (actor != 0)
@@ -2407,7 +2407,7 @@ void scKibomboFlickerFlame(ACTOR *actor)
     }
     else
     {
-        actor->flickerTicks = (syRandomBelow(10)) + 10;
+        actor->flickerTicks = (slRandomBelow(10)) + 10;
         if (actor->flickerFlipped != 0)
         {
             actor->scaleX         = toFIXED(3) / 2;
@@ -2425,7 +2425,7 @@ void scKibomboFlickerFlame(ACTOR *actor)
 // timer.
 void scKibomboSpawnFlame(Sint32 x, Sint32 y, Sint32 z)
 {
-    ACTOR     *actor = syImportActorCreate(SPRITE_FLAME_AND_SMOKE, x, y, z);
+    ACTOR     *actor = slImportActorCreate(SPRITE_FLAME_AND_SMOKE, x, y, z);
     FIELD_SPR *sprite;
 
     if (actor != 0)
@@ -2433,7 +2433,7 @@ void scKibomboSpawnFlame(Sint32 x, Sint32 y, Sint32 z)
         actor->motionFlags     = 0;
         actor->priorityFlags  &= ~ACTOR_PRIORITY_AUTOMATIC;
         actor->scaleY          = toFIXED(2);
-        actor->flickerTicks    = (syRandomBelow(10)) + 10;
+        actor->flickerTicks    = (slRandomBelow(10)) + 10;
         actor->flickerFlipped  = 0;
         actor->update          = (OBJECT_UPDATE)scKibomboFlickerFlame;
         sprite                 = actor->sprite;
@@ -2466,14 +2466,14 @@ void scKibomboLightSignalFire(void)
 // unless they were shown; otherwise notes them shown.
 void scKibomboRestoreBlocks(void)
 {
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
-        if (syGameFlagGet(FLAG_KIBOMBO_BLOCKS_SHOWN) == 0)
+        if (slGameFlagGet(FLAG_KIBOMBO_BLOCKS_SHOWN) == 0)
             scKibomboHideBlocks();
     }
     else
     {
-        syGameFlagSet(FLAG_KIBOMBO_BLOCKS_SHOWN);
+        slGameFlagSet(FLAG_KIBOMBO_BLOCKS_SHOWN);
     }
 }
 
@@ -2569,7 +2569,7 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
 
     if (*timer != 0)
         wobble =
-            sySin((object->actor.timer + (Sint16)object->actor.userValue) * 9
+            slSin((object->actor.timer + (Sint16)object->actor.userValue) * 9
                   << 9)
             * 6;
     orbit    = &object->actor.timer;
@@ -2579,7 +2579,7 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
     radius   = object->actor.sceneWord;
     spin     = (Sint16)object->actor.userValue;
     turn     = *orbit;
-    syVectorAddPolarOffset(
+    slVectorAddPolarOffset(
         toFIXED(radius) + wobble, turn * (TRIG_TURN * 3 / 256) + spin, &center);
     object->actor.x.fixed = center.x;
     object->actor.y.fixed = center.y;
@@ -2606,7 +2606,7 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
             if (((FIELD_SPR *)object->actor.sprite)->rotation == 0
                 && --*timer == 0)
             {
-                sySoundPlay(SE_SHIMMER);
+                slSoundPlay(SE_SHIMMER);
                 *stage = SPARK_RISING;
             }
             break;
@@ -2652,7 +2652,7 @@ void scKibomboSpinSpark(FIELD_OBJECT *object)
             }
             break;
         case SPARK_GONE:
-            syVRAMCacheFreeEntry(((FIELD_SPR *)object->actor.sprite)->slot);
+            slVRAMCacheFreeEntry(((FIELD_SPR *)object->actor.sprite)->slot);
             fdActorRelease(&object->actor);
             break;
     }
@@ -2675,17 +2675,17 @@ void scKibomboAkafubuChants(void)
     FIXED  y;
     FIXED  z;
 
-    sySoundPlay(SE_CAST);
+    slSoundPlay(SE_CAST);
     for (i = 0; i <= 7; i++)
     {
         fdActorSetSpriteColor(fdActorGetById(ACTOR_AKAFUBU),
                               SPRITE_COLOR_WHITE);
-        sySynch(2);
+        slSynch(2);
         fdActorSetSpriteColor(fdActorGetById(ACTOR_AKAFUBU),
                               SPRITE_COLOR_NORMAL);
-        sySynch(2);
+        slSynch(2);
     }
-    sySoundPlay(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
+    slSoundPlay(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
     i     = 0;
     angle = 0;
     for (; i < CHANT_SPARKS; i++)
@@ -2693,7 +2693,7 @@ void scKibomboAkafubuChants(void)
         x     = center->x.fixed;
         y     = center->y.fixed + toFIXED(24);
         z     = center->z.fixed;
-        spark = syImportActorCreate(SPRITE_SPARKLE, x, y, z);
+        spark = slImportActorCreate(SPRITE_SPARKLE, x, y, z);
         if (spark != 0)
         {
             prev = fdSpriteShareVRAMCacheEntry(spark->sprite, prev);
@@ -2718,8 +2718,8 @@ void scKibomboAkafubuChants(void)
 // out, Akafubu chants.
 void scKibomboEndOffering(void)
 {
-    syCloseEvent(scKibomboFlickerCeremonyFires);
-    sySynch(1);
+    slCloseEvent(scKibomboFlickerCeremonyFires);
+    slSynch(1);
     fdCameraWaitForArrival();
     fdScriptWait(40);
     if (KibomboBlackCrystal != 0)
@@ -2815,13 +2815,13 @@ void scKibomboUncoverMarkUnderLeader(void)
 
     if (state->stage != 0)
     {
-        if (syGameFlagGet(FLAG_SCOOPING_NORTH_MARK))
+        if (slGameFlagGet(FLAG_SCOOPING_NORTH_MARK))
             scKibomboUncoverNorthMark();
-        else if (syGameFlagGet(FLAG_SCOOPING_SOUTH_MARK))
+        else if (slGameFlagGet(FLAG_SCOOPING_SOUTH_MARK))
             scKibomboUncoverSouthMark();
-        else if (syGameFlagGet(FLAG_SCOOPING_WEST_MARK))
+        else if (slGameFlagGet(FLAG_SCOOPING_WEST_MARK))
             scKibomboUncoverWestMark();
-        else if (syGameFlagGet(FLAG_SCOOPING_EAST_MARK))
+        else if (slGameFlagGet(FLAG_SCOOPING_EAST_MARK))
             scKibomboUncoverEastMark();
     }
 }
@@ -2835,7 +2835,7 @@ void scKibomboCastScoop(void)
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
     fdBattleEffectStopMainActor();
-    syCloseEvent(scKibomboUncoverMarkUnderLeader);
+    slCloseEvent(scKibomboUncoverMarkUnderLeader);
     fdPsynergyEnd();
 }
 
@@ -2845,11 +2845,11 @@ void scKibomboStopFireFlicker(void)
     Sint16 scene = MainRoutineStateWork.next;
 
     if (scene == SCENE_KIBOMBO_CEREMONY)
-        syCloseEvent(scKibomboFlickerVillageFires);
+        slCloseEvent(scKibomboFlickerVillageFires);
     else if (scene == SCENE_KIBOMBO_STATUE_GROUNDS_CEREMONY)
-        syCloseEvent(scKibomboFlickerCeremonyFires);
+        slCloseEvent(scKibomboFlickerCeremonyFires);
     else if (scene == SCENE_GABOMBA_STATUE_FACE)
-        syCloseEvent(scKibomboFlickerStatueFires);
+        slCloseEvent(scKibomboFlickerStatueFires);
 }
 
 // Felix walks off the village or the statue's grounds by one of their ways out
@@ -2863,12 +2863,12 @@ void scKibomboLeaveRoom(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syGameFlagGet(FLAG_KIBOMBO_FIRES_FLICKER))
+    if (slGameFlagGet(FLAG_KIBOMBO_FIRES_FLICKER))
         scKibomboStopFireFlicker();
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks into the Gabomba Statue's mouth on the statue's grounds, metatile
@@ -2905,15 +2905,15 @@ void scKibomboEnterDoor(void)
         leader, toFIXED(8 - pixelX % 16) + x, leader->y.fixed, leader->z.fixed);
     fdActorWaitForMove(leader);
     leader->facing = FACING_NORTH;
-    if (syGameFlagGet(FLAG_KIBOMBO_FIRES_FLICKER))
+    if (slGameFlagGet(FLAG_KIBOMBO_FIRES_FLICKER))
         scKibomboStopFireFlicker();
     fdActorSetMovementTypeById(MainRoutineStateWork.leaderActorId,
                                LeaderWalkThroughDoorScript);
-    sySynch(12);
-    sySoundPlay(SE_MAP_EXIT);
+    slSynch(12);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // The leader walks to the top of the ladder at x, z, climbs down it and the
@@ -2939,10 +2939,10 @@ void scKibomboClimbDownLadder(Sint32 x, Sint32 z)
     fdActorWaitForMove(leader);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
                             ANIM_LEADER_CLIMB);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Felix steps beside the ladder in the item shop's upper room, metatile (43,
@@ -3002,7 +3002,7 @@ DEFINE_KIBOMBO_STEP_WHEN_HELD(
 // (23, 17): he climbs down its ladder into the Gabomba Statue.
 void scKibomboEnterVent(void)
 {
-    if (syGameFlagGet(FLAG_KIBOMBO_FIRES_FLICKER))
+    if (slGameFlagGet(FLAG_KIBOMBO_FIRES_FLICKER))
         scKibomboStopFireFlicker();
     scKibomboClimbDownLadder(376, 288);
 }
@@ -3018,7 +3018,7 @@ void scKibomboGazeAtStatue(void)
     fdScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySetEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
+    slSetEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
     fdScriptWait(20);
     for (i = 0; i < 160; i++)
     {
@@ -3026,11 +3026,11 @@ void scKibomboGazeAtStatue(void)
         if (PerWork.data & (KEY_A | KEY_B | KEY_START))
             break;
     }
-    syCloseEvent(scKibomboFlickerStatueFires);
+    slCloseEvent(scKibomboFlickerStatueFires);
     FieldStateWork->transitionFrame = 32;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         GABOMBA_STATUE_FACE_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_B);
 }
 
@@ -3042,54 +3042,54 @@ void scKibomboGazeAtStatue(void)
 // the map, at (248, 248), (584, 248) and (248, 536).
 void scKibomboStatueFlashes(void)
 {
-    sySoundPlay(SE_POWER_UP);
+    slSoundPlay(SE_POWER_UP);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     FieldStateWork->transitionFrame = 1;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     scFieldSetTickEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
-    sySynch(60);
-    syCloseEvent(scKibomboFlickerStatueFires);
-    sySynch(1);
+    slSynch(60);
+    slCloseEvent(scKibomboFlickerStatueFires);
+    slSynch(1);
 
-    sySoundPlay(SE_POWER_UP);
+    slSoundPlay(SE_POWER_UP);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(584, CAMERA_KEEP, 248, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     scFieldSetTickEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
-    sySynch(60);
-    syCloseEvent(scKibomboFlickerStatueFires);
-    sySynch(1);
+    slSynch(60);
+    slCloseEvent(scKibomboFlickerStatueFires);
+    slSynch(1);
 
-    sySoundPlay(SE_POWER_UP);
+    slSoundPlay(SE_POWER_UP);
     fdPaletteFadeSetTarget(RGB_WHITE, 0);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(248, CAMERA_KEEP, 536, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
-    sySetEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
-    sySynch(180);
-    syCloseEvent(scKibomboFlickerStatueFires);
-    sySynch(1);
+    slSynch(1);
+    slSetEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
+    slSynch(180);
+    slCloseEvent(scKibomboFlickerStatueFires);
+    slSynch(1);
 
     FieldStateWork->transitionFrame = 1;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(10);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         GABOMBA_STATUE_FACE_TO_KIBOMBO_STATUE_GROUNDS_CEREMONY_EAST_A);
 }
 
@@ -3104,11 +3104,11 @@ void scKibomboCeremonyStarts(void)
     fdScriptSetMessageId((Sint32)MsgAtLastThe);
     // "At last, the sacred night has come!"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 86, 455);
     fdActorSetPos(ACTOR_KRADEN, 86, 455);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
     fdActorWalkToAndWait(ACTOR_KRADEN, 72, 455);
     fdActorFaceDirectionById(ACTOR_KRADEN, FACING_EAST, 0);
@@ -3134,25 +3134,25 @@ void scKibomboCeremonyStarts(void)
     fdActorFaceDirection(ACTOR_AKAFUBU, FACING_SOUTH_SOUTHEAST, 20);
     // "All of you, pray in the depths of your hearts for my success!"
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
-    sySoundPlay(MUS_RITUALS);
-    syGameFlagSet(FLAG_GABOMBA_CEREMONY_UNDER_WAY);
-    sySoundPlay(SE_BOSS_ROAR);
+    slSoundPlay(MUS_RITUALS);
+    slGameFlagSet(FLAG_GABOMBA_CEREMONY_UNDER_WAY);
+    slSoundPlay(SE_BOSS_ROAR);
     fdActorGetById(ACTOR_WARRIOR_FIRST_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(5);
+    slSynch(5);
     fdActorGetById(ACTOR_WARRIOR_SECOND_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(5);
+    slSynch(5);
     fdActorGetById(ACTOR_WARRIOR_THIRD_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(5);
+    slSynch(5);
     fdActorGetById(ACTOR_WARRIOR_FOURTH_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(5);
+    slSynch(5);
     fdActorGetById(ACTOR_WARRIOR_FIFTH_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(5);
+    slSynch(5);
     fdActorGetById(ACTOR_WARRIOR_SIXTH_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(5);
+    slSynch(5);
     fdActorGetById(ACTOR_WARRIOR_SEVENTH_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(5);
+    slSynch(5);
     fdActorGetById(ACTOR_WARRIOR_EIGHTH_FROM_WEST)->velocityY = toFIXED(4);
-    sySynch(20);
+    slSynch(20);
     fdActorFaceDirectionById(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 20);
     scKibomboWarriorsBow();
     fdScriptWait(40);
@@ -3181,7 +3181,7 @@ void scKibomboCeremonyStarts(void)
             ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syGameFlagSet(FLAG_KIBOMBO_CEREMONY_BEGUN);
+    slGameFlagSet(FLAG_KIBOMBO_CEREMONY_BEGUN);
 }
 
 // Akafubu presents the jewel, the Black Crystal, to the Great Gabomba, and the
@@ -3198,7 +3198,7 @@ void scKibomboPresentJewelToGabomba(void)
     fdScriptWaitTransitionTicks();
     scFieldSetTickEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     fdScriptWait(40);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(264, CAMERA_KEEP, 388, 1);
     fdCameraWaitForArrival();
@@ -3207,7 +3207,7 @@ void scKibomboPresentJewelToGabomba(void)
     fdScriptSetMessageId((Sint32)MsgLetUsNow);
     // "Let us now present our jewel to the Great Gabomba!"
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
-    sySoundPlay(MUS_JUPITER_LIGHTHOUSE);
+    slSoundPlay(MUS_JUPITER_LIGHTHOUSE);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CRYSTAL_MARKER), 0);
     fdActorGetById(ACTOR_CRYSTAL_MARKER)->motionFlags = 0;
     fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_CRYSTAL_MARKER),
@@ -3218,31 +3218,31 @@ void scKibomboPresentJewelToGabomba(void)
     fdCameraMoveTo(264, CAMERA_KEEP, 340, 1);
     fdActorSetSpeed(ACTOR_AKAFUBU, 0.2);
     fdActorWalkToAndWaitById(ACTOR_AKAFUBU, 264, 374);
-    sySynch(1);
+    slSynch(1);
     scFieldSetTickEvent(scKibomboCarryBlackCrystal, EVENT_PASS_TICK);
     fdScriptWait(20);
-    syCloseEvent(scKibomboFlickerCeremonyFires);
+    slCloseEvent(scKibomboFlickerCeremonyFires);
     scKibomboAkafubuCastsOnCrystal();
     scFieldSetTickEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     // "O Great Gabomba! Please accept this, our humble gift!"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
-    sySoundPlay(MUS_RITUALS);
+    slSoundPlay(MUS_RITUALS);
     scKibomboEndOffering();
     fdScriptWait(160);
     // "Please, Great Gabomba! Accept this jewel!"
     fdScriptShowMessageThenWait(ACTOR_AKAFUBU, 0, 80);
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     scKibomboSetStatueMouth(1, 1);
     fdScriptWait(20);
     // "Look! The Great Gabomba has noticed the light of the jewel!"
     fdScriptShowMessageThenWait(ACTOR_AKAFUBU, 0, 40);
-    syCloseEvent(scKibomboFlickerCeremonyFires);
-    sySynch(1);
+    slCloseEvent(scKibomboFlickerCeremonyFires);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_A);
 }
 
@@ -3265,18 +3265,18 @@ void scKibomboGabombaNotPleased(void)
                                 toFIXED(24),
                                 toFIXED(344));
     scKibomboSetStatueMouth(1, 1);
-    sySynch(1);
+    slSynch(1);
     if (KibomboBlackCrystal != 0)
     {
         KibomboBlackCrystal->y.fixed += toFIXED(32);
-        sySynch(1);
+        slSynch(1);
         KibomboBlackCrystal->motionFlags = ACTOR_FLOATS;
     }
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
+    slSetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     fdScriptWait(40);
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     scKibomboSetStatueMouth(0, 1);
     fdScriptWait(20);
     fdEffectSetAttached(ACTOR_AKAFUBU,
@@ -3293,7 +3293,7 @@ void scKibomboGabombaNotPleased(void)
         {
             fdActorFaceDirection(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST, 0);
             KibomboBlackCrystal->y.fixed -= toFIXED(1) / 4;
-            sySynch(1);
+            slSynch(1);
             actor = KibomboBlackCrystal;
         }
     }
@@ -3303,14 +3303,14 @@ void scKibomboGabombaNotPleased(void)
     fdActorFaceDirectionAndWait(ACTOR_AKAFUBU, FACING_SOUTH_SOUTHEAST);
     // "We must continue! Drums! More drums!"
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
-    syGameFlagClear(FLAG_GABOMBA_MUSIC_SILENCED);
-    sySoundPlay(MUS_RITUALS);
+    slGameFlagClear(FLAG_GABOMBA_MUSIC_SILENCED);
+    slSoundPlay(MUS_RITUALS);
     fdScriptWait(80);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_NORTH_B);
 }
 
@@ -3327,7 +3327,7 @@ void scKibomboWitchDoctorFeelsPower(void)
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           0);
     scKibomboWarriorsBow();
-    sySetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
+    slSetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     state             = RamHeapSlots->fieldState;
     state->transition = transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -3343,16 +3343,16 @@ void scKibomboWitchDoctorFeelsPower(void)
     fdActorFaceDirectionAndWait(ACTOR_AKAFUBU, FACING_SOUTH_SOUTHWEST);
     // "Make your hearts as one, and dance for the Great Gabomba!"
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
-    syCloseEvent(scKibomboFlickerCeremonyFires);
+    slCloseEvent(scKibomboFlickerCeremonyFires);
     fdActorFaceDirectionAndWait(ACTOR_AKAFUBU, FACING_NORTH_NORTHEAST);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeSetTarget(0, 0);
     FieldStateWork->transition = transition;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
-    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syImportScriptSetExitRequest(
+    slGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
+    slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_SOUTH);
 }
 
@@ -3371,15 +3371,15 @@ void scKibomboOpenCeremonyScene(void)
                           SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           0);
-    sySetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
+    slSetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     scKibomboSetStatueMouth(1, 1);
     if (KibomboBlackCrystal != 0)
     {
         KibomboBlackCrystal->y.fixed += toFIXED(32);
-        sySynch(1);
+        slSynch(1);
         KibomboBlackCrystal->motionFlags = ACTOR_FLOATS;
     }
-    sySynch(1);
+    slSynch(1);
     state = RamHeapSlots->fieldState;
     state->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -3492,7 +3492,7 @@ void scKibomboGabombaStillNotPleased(void)
     ACTOR  *actor;
 
     scKibomboOpenCeremonyScene();
-    sySoundPlay(SE_RATTLE);
+    slSoundPlay(SE_RATTLE);
     scKibomboSetStatueMouth(0, 1);
     fdScriptWait(20);
     fdScriptSetMessageId((Sint32)MsgYouAreStillNot);
@@ -3511,7 +3511,7 @@ void scKibomboGabombaStillNotPleased(void)
                 slot            = &KibomboBlackCrystal;
                 actor           = *slot;
                 actor->y.fixed += toFIXED(-0.25);
-                sySynch(1);
+                slSynch(1);
             } while ((*slot)->y.fixed > toFIXED(36));
         }
     }
@@ -3521,9 +3521,9 @@ void scKibomboGabombaStillNotPleased(void)
     fdActorFaceDirectionAndWait(ACTOR_AKAFUBU, FACING_SOUTH_SOUTHEAST);
     // "We must continue! Drums! More drums!"
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
-    syGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
-    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syImportScriptSetExitRequest(
+    slGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
+    slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_SOUTH);
 }
 
@@ -3532,22 +3532,22 @@ void scKibomboGabombaStillNotPleased(void)
 void scKibomboGabombaSeesJewel(void)
 {
     scKibomboOpenCeremonyScene();
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_LEFT_EYE),
                           SPRITE_COLOR_WHITE);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_RIGHT_EYE),
                           SPRITE_COLOR_WHITE);
-    sySynch(8);
+    slSynch(8);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_LEFT_EYE),
                           SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_RIGHT_EYE),
                           SPRITE_COLOR_NORMAL);
-    sySynch(8);
+    slSynch(8);
     fdActorShowEmoteById(ACTOR_AKAFUBU, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdScriptSetMessageId((Sint32)MsgLookLookThe);
     // "Look! Look! The Great Gabomba has seen our jewel!"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
-    sySoundPlay(SE_GABOMBA_JAWS_OPEN);
+    slSoundPlay(SE_GABOMBA_JAWS_OPEN);
     fdActorSetMovementTypeById(ACTOR_STATUE_LEFT_EYE, KibomboEyesPopScript);
     fdActorSetMovementTypeAndWaitById(ACTOR_STATUE_RIGHT_EYE,
                                       KibomboEyesPopScript);
@@ -3559,9 +3559,9 @@ void scKibomboGabombaSeesJewel(void)
                           SPRITE_COLOR_DARK);
     fdScriptWait(120);
     scKibomboWarriorsPanic();
-    syGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
-    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syImportScriptSetExitRequest(
+    slGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
+    slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_SOUTH);
 }
 
@@ -3575,7 +3575,7 @@ void scKibomboGabombaResponds(void)
                           SPRITE_COLOR_WHITE);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_RIGHT_EYE),
                           SPRITE_COLOR_WHITE);
-    sySynch(8);
+    slSynch(8);
     fdActorGetById(ACTOR_STATUE_LEFT_EYE)->update =
         (OBJECT_UPDATE)scKibomboFlashSprite;
     fdActorGetById(ACTOR_STATUE_RIGHT_EYE)->update =
@@ -3584,16 +3584,16 @@ void scKibomboGabombaResponds(void)
     fdScriptSetMessageId((Sint32)MsgLookTheGreat);
     // "Look! The Great Gabomba has responded to our gift!"
     fdScriptShowMessageThenWait(ACTOR_AKAFUBU, 0, 20);
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     scKibomboSetStatueTongue(1, STATUE_TONGUE_IN_MOUTH);
     fdScriptWait(20);
-    sySoundPlay(SE_WAVE);
-    sySetEvent(scKibomboRaiseEmbers, EVENT_PASS_TICK);
+    slSoundPlay(SE_WAVE);
+    slSetEvent(scKibomboRaiseEmbers, EVENT_PASS_TICK);
     fdScriptWait(120);
     scKibomboWarriorsPanic();
-    syGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
-    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syImportScriptSetExitRequest(
+    slGameFlagSet(FLAG_GABOMBA_BACK_FROM_CEREMONY);
+    slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_EYES_SOUTH);
 }
 
@@ -3612,12 +3612,12 @@ void scKibomboGabombaRespondsToGift(void)
                           SPRITE_COLOR_WHITE);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_RIGHT_EYE),
                           SPRITE_COLOR_WHITE);
-    sySynch(8);
+    slSynch(8);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_LEFT_EYE),
                           SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_STATUE_RIGHT_EYE),
                           SPRITE_COLOR_NORMAL);
-    sySynch(8);
+    slSynch(8);
     fdActorShowEmoteById(ACTOR_AKAFUBU, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdScriptSetMessageId((Sint32)MsgLookTheGreatGabomba);
     // "Look! The Great Gabomba has responded to our gift!"
@@ -3625,21 +3625,21 @@ void scKibomboGabombaRespondsToGift(void)
     fdScriptPlaySound(SE_STATUE_STIRS);
     scKibomboSetStatueTongue(1, STATUE_TONGUE_IN_MOUTH);
     fdScriptWait(20);
-    sySoundPlay(SE_CART_ROLL);
+    slSoundPlay(SE_CART_ROLL);
     actor->scaleY = toFIXED(1) / 10;
     fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_STATUE_TONGUE),
                                 toFIXED(264),
                                 toFIXED(24),
                                 toFIXED(308));
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimationById(ACTOR_STATUE_TONGUE, 3);
     for (i = 0; i < 64; i++)
     {
         actor->scaleY  += toFIXED(1) / 64;
         actor->y.fixed += toFIXED(1) / 8;
-        sySynch(1);
+        slSynch(1);
     }
-    sySoundPlay(SE_STOP_EXIT_SE);
+    slSoundPlay(SE_STOP_EXIT_SE);
     if (KibomboBlackCrystal != 0)
     {
         ACTOR *gift       = KibomboBlackCrystal;
@@ -3650,11 +3650,11 @@ void scKibomboGabombaRespondsToGift(void)
             do
             {
                 KibomboBlackCrystal->y.fixed -= toFIXED(1) / 2;
-                sySynch(1);
+                slSynch(1);
             } while (KibomboBlackCrystal->y.fixed > toFIXED(36));
         }
     }
-    sySoundPlay(SE_CRUNCH);
+    slSoundPlay(SE_CRUNCH);
     if (KibomboBlackCrystal != 0)
     {
         KibomboBlackCrystal->motionFlags = 0;
@@ -3663,14 +3663,14 @@ void scKibomboGabombaRespondsToGift(void)
             KibomboBlackCrystal->y.fixed += toFIXED(6);
             actor->scaleY                -= toFIXED(1) / 8;
             actor->y.fixed               -= toFIXED(1) / 2;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorSetPosAndResetMotion(KibomboBlackCrystal, 0, 0, 0);
         for (i = 0; i < 4; i++)
         {
             actor->scaleY  -= toFIXED(1) / 8;
             actor->y.fixed -= toFIXED(1) / 2;
-            sySynch(1);
+            slSynch(1);
         }
     }
     fdActorSetPos(ACTOR_STATUE_TONGUE, 0, 0);
@@ -3682,17 +3682,17 @@ void scKibomboGabombaRespondsToGift(void)
     fdScriptPlaySound(SE_STATUE_STIRS);
     scKibomboSetStatueMouth(1, 1);
     scKibomboSetStatueTongue(1, STATUE_TONGUE_IN_MOUTH);
-    sySoundPlay(SE_WATER);
+    slSoundPlay(SE_WATER);
     fdActorSetPosAndResetMotion(fdActorGetById(ACTOR_STATUE_TONGUE),
                                 toFIXED(264),
                                 toFIXED(24),
                                 toFIXED(308));
-    sySynch(1);
+    slSynch(1);
     for (i = 0; i < 8; i++)
     {
         actor->scaleY  += toFIXED(1) / 8;
         actor->y.fixed += toFIXED(1) / 2;
-        sySynch(1);
+        slSynch(1);
     }
     fdEffectSetAttached(ACTOR_AKAFUBU,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -3713,8 +3713,8 @@ void scKibomboGabombaRespondsToGift(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syGameFlagSet(FLAG_GABOMBA_RESPONDED);
-    syImportScriptSetExitRequest(
+    slGameFlagSet(FLAG_GABOMBA_RESPONDED);
+    slImportScriptSetExitRequest(
         KIBOMBO_STATUE_GROUNDS_CEREMONY_TO_GABOMBA_STATUE_CHAMBER_IDOL_NORTH);
 }
 
@@ -3729,14 +3729,14 @@ void scKibomboCeremonyEnds(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraMoveTo(384, CAMERA_KEEP, 601, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetHorizontalPosAndAngleWithTerrain(
         MainRoutineStateWork.leaderActorId,
         toFIXED(370),
         toFIXED(636),
         FACING_NORTH);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdPaletteFadeSetSource(0, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_SEPIA, 0);
@@ -3757,7 +3757,7 @@ void scKibomboCeremonyEnds(void)
     fdActorSetAnimationAndWait(ACTOR_AKAFUBU_AT_HOME, ANIM_NOD);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(60);
+    slSynch(60);
     fdActorSetAnimationAndWait(ACTOR_KRADEN_AT_HOME, ANIM_NOD);
     fdScriptSetMessageId((Sint32)MsgRightWellI);
     // "Right... Well, I guess that's that!"
@@ -3837,7 +3837,7 @@ void scKibomboCeremonyEnds(void)
     state->transitionFrame = 16;
     state->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    syGameFlagSet(FLAG_GABOMBA_CEREMONY_ENDED);
+    slGameFlagSet(FLAG_GABOMBA_CEREMONY_ENDED);
     fdScriptEnd();
 }
 
@@ -3896,10 +3896,10 @@ void scKibomboInitVillageByDay(void)
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_FLAME), 0);
     fdActorGetById(ACTOR_FLAME)->scaleY = toFIXED(1) / 2;
     scKibomboInitVillage();
-    syGameFlagClear(FLAG_KIBOMBO_AT_CEREMONY);
+    slGameFlagClear(FLAG_KIBOMBO_AT_CEREMONY);
     fdActorDisableById(ACTOR_SIGNAL_FIRE);
     fdActorSetAnimationById(ACTOR_SIGNAL_FIRE, 2);
-    sySetEvent(scKibomboRaiseSmoke, EVENT_PASS_TICK);
+    slSetEvent(scKibomboRaiseSmoke, EVENT_PASS_TICK);
     scKibomboLightSignalFire();
 }
 
@@ -3917,7 +3917,7 @@ void scKibomboInitCeremony(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    returning = syGameFlagGet(FLAG_KEEP_PARTY_POSITION);
+    returning = slGameFlagGet(FLAG_KEEP_PARTY_POSITION);
     if (!returning)
     {
         actor->motionFlags  = returning;
@@ -3926,7 +3926,7 @@ void scKibomboInitCeremony(void)
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_FLAME), 0);
         fdActorSetSpritePriority(ACTOR_FLAME, 1);
         if (MainRoutineStateWork.entrance == ENTRANCE_CEREMONY_AFTER_DEFEAT
-            && syGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
+            && slGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
         {
             unit     = gmUnitGet(PIERS);
             unit->hp = unit->hpMax;
@@ -3934,12 +3934,12 @@ void scKibomboInitCeremony(void)
             UNIT_UPDATE_GAUGES(unit);
             unit->poison = 0;
             unit->haunt  = 0;
-            syGameFlagSet(FLAG_KIBOMBO_PIERS_STAYED_BEHIND);
-            syGameFlagClear(FLAG_KIBOMBO_PIERS_WITH_PARTY);
+            slGameFlagSet(FLAG_KIBOMBO_PIERS_STAYED_BEHIND);
+            slGameFlagClear(FLAG_KIBOMBO_PIERS_WITH_PARTY);
             fdPartyRemoveMemberRestored(PIERS);
         }
     }
-    syGameFlagSet(FLAG_KIBOMBO_FIRES_FLICKER);
+    slGameFlagSet(FLAG_KIBOMBO_FIRES_FLICKER);
     KibomboFireColors[0] = *(Uint16 *)&BG_PLTT[FIRE_COLOR_FIRST];
     KibomboFireColors[1] = *(Uint16 *)&BG_PLTT[VILLAGE_FIRE_COLOR_SECOND];
     KibomboFireColors[2] = *(Uint16 *)&BG_PLTT[VILLAGE_FIRE_COLOR_THIRD];
@@ -3955,26 +3955,26 @@ void scKibomboInitCeremony(void)
                           0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_CANDLESTICK_AT_SOUTHEAST_DOOR),
                           0);
-    syGameFlagSet(FLAG_KIBOMBO_DOORS_SHUT);
+    slGameFlagSet(FLAG_KIBOMBO_DOORS_SHUT);
     actor              = fdActorGetById(ACTOR_DOOR_BLOCK);
     actor->motionFlags = 0;
     actor->y.fixed     = 0;
     scActorHide(ACTOR_DOOR_BLOCK);
     fdActorSetSpritePriority(ACTOR_CANDLESTICK_AT_NORTHWEST_DOOR, 3);
-    if (syGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
+    if (slGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
     {
         fdActorSetPos(ACTOR_WOMAN_NO_PUSHING, 0, 0);
         fdActorSetPos(ACTOR_AFRAID_MAN, 0, 0);
         fdActorSetPos(ACTOR_MAN_WHO_KNEW_OEIA, 0, 0);
         fdActorSetPos(ACTOR_GIRL_WHO_HOPES, 302, 172);
     }
-    syGameFlagSet(FLAG_KIBOMBO_AT_CEREMONY);
+    slGameFlagSet(FLAG_KIBOMBO_AT_CEREMONY);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     {
         Sint32 priority = EVENT_PASS_TICK;
 
-        sySetEvent(scKibomboFlickerVillageFires, priority);
+        slSetEvent(scKibomboFlickerVillageFires, priority);
     }
     fdScriptEnd();
 }
@@ -3985,35 +3985,35 @@ void scKibomboInitStatueGrounds(void)
 {
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_WEST_CANDLESTICK), 0);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_EAST_CANDLESTICK), 0);
-    if (!syGameFlagGet(FLAG_GABOMBA_RESPONDED))
+    if (!slGameFlagGet(FLAG_GABOMBA_RESPONDED))
         scKibomboCreateBlackCrystal();
     scKibomboHideGroundsBlocks();
-    if (!syGameFlagGet(FLAG_SAW_THE_GROUNDS_CEREMONY))
-        syGameFlagSet(FLAG_KIBOMBO_PUDDLE_FROZEN);
+    if (!slGameFlagGet(FLAG_SAW_THE_GROUNDS_CEREMONY))
+        slGameFlagSet(FLAG_KIBOMBO_PUDDLE_FROZEN);
     fdFlagBlockPlaceAll(KibomboFrozenPuddle);
     fdActorSetSpritePriority(ACTOR_PUDDLE, 2);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_GROUNDS_PILLAR), 0);
     fdActorGetById(ACTOR_GROUNDS_PILLAR)->motionFlags = 0;
-    if (syGameFlagGet(FLAG_KIBOMBO_PILLAR_MOVED_FOR_PIERS))
+    if (slGameFlagGet(FLAG_KIBOMBO_PILLAR_MOVED_FOR_PIERS))
     {
         scFieldActorSetPosAndResetMotion(fdActorGetById(ACTOR_GROUNDS_PILLAR),
                                          toFIXED(104),
                                          0,
                                          toFIXED(296));
         fdMapGridCopyMetatileAttributes(5, 18, 1, 1, 6, 18);
-        sySynch(10);
+        slSynch(10);
     }
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
-    if (syGameFlagGet(FLAG_KIBOMBO_VENT_UNCOVERED))
+    if (slGameFlagGet(FLAG_KIBOMBO_VENT_UNCOVERED))
         scKibomboUncoverVent();
-    if (syGameFlagGet(FLAG_NORTH_MARK_UNCOVERED))
+    if (slGameFlagGet(FLAG_NORTH_MARK_UNCOVERED))
         scKibomboUncoverNorthMark();
-    if (syGameFlagGet(FLAG_SOUTH_MARK_UNCOVERED))
+    if (slGameFlagGet(FLAG_SOUTH_MARK_UNCOVERED))
         scKibomboUncoverSouthMark();
-    if (syGameFlagGet(FLAG_WEST_MARK_UNCOVERED))
+    if (slGameFlagGet(FLAG_WEST_MARK_UNCOVERED))
         scKibomboUncoverWestMark();
-    if (syGameFlagGet(FLAG_EAST_MARK_UNCOVERED))
+    if (slGameFlagGet(FLAG_EAST_MARK_UNCOVERED))
         scKibomboUncoverEastMark();
     fdActorDisableById(ACTOR_STATUE_LEFT_EYE);
     fdActorDisableById(ACTOR_STATUE_RIGHT_EYE);
@@ -4041,12 +4041,12 @@ void scKibomboInitStatueGroundsByDay(void)
     Sint16 entrance;
 
     scKibomboInitStatueGrounds();
-    if (syGameFlagGet(FLAG_GABOMBA_RESPONDED))
+    if (slGameFlagGet(FLAG_GABOMBA_RESPONDED))
     {
         scKibomboSetStatueMouth(1, 0);
         scKibomboSetStatueTongue(1, STATUE_TONGUE_TO_THE_GROUND_BY_DAY);
     }
-    sySynch(1);
+    slSynch(1);
     entrance = MainRoutineStateWork.entrance;
     if (entrance == ENTRANCE_STATUE_SHUT)
     {
@@ -4084,19 +4084,19 @@ void scKibomboInitStatueGroundsCeremony(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    syGameFlagSet(FLAG_SAW_THE_GROUNDS_CEREMONY);
-    syGameFlagSet(FLAG_KIBOMBO_FIRES_FLICKER);
+    slGameFlagSet(FLAG_SAW_THE_GROUNDS_CEREMONY);
+    slGameFlagSet(FLAG_KIBOMBO_FIRES_FLICKER);
     KibomboFireColors[0] = *(Uint16 *)&BG_PLTT[FIRE_COLOR_FIRST];
     KibomboFireColors[1] = *(Uint16 *)&BG_PLTT[GROUNDS_FIRE_COLOR_SECOND];
     KibomboFireColors[2] = *(Uint16 *)&BG_PLTT[GROUNDS_FIRE_COLOR_THIRD];
     KibomboFireColors[3] = *(Uint16 *)&BG_PLTT[GROUNDS_FIRE_COLOR_FOURTH];
     scKibomboInitStatueGrounds();
-    if (syGameFlagGet(FLAG_GABOMBA_RESPONDED))
+    if (slGameFlagGet(FLAG_GABOMBA_RESPONDED))
     {
         scKibomboSetStatueMouth(1, 1);
         scKibomboSetStatueTongue(1, STATUE_TONGUE_OUT_BY_FIRELIGHT);
     }
-    sySynch(1);
+    slSynch(1);
     switch (MainRoutineStateWork.entrance)
     {
         case KIBOMBO_STATUE_GROUNDS_CEREMONY_FROM_GABOMBA_STATUE_EYES_NORTH_A:
@@ -4126,21 +4126,21 @@ void scKibomboInitStatueGroundsCeremony(void)
     fdActorSetSpritePriority(ACTOR_KRADEN, 2);
     fdActorSetSpritePriority(ACTOR_JENNA, 2);
     fdActorSetSpritePriority(ACTOR_SHEBA, 2);
-    if (syGameFlagGet(FLAG_KIBOMBO_PIERS_WITH_PARTY))
+    if (slGameFlagGet(FLAG_KIBOMBO_PIERS_WITH_PARTY))
         fdActorSetPos(ACTOR_PIERS, 0, 0);
-    else if (syGameFlagGet(FLAG_KIBOMBO_PIERS_STAYED_BEHIND))
+    else if (slGameFlagGet(FLAG_KIBOMBO_PIERS_STAYED_BEHIND))
     {
         fdActorSetPosAndFacing(
             ACTOR_PIERS, toFIXED(304), toFIXED(88), FACING_SOUTHEAST);
     }
-    if (syGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
+    if (slGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
     {
         scKibomboSetStatueTongue(1, STATUE_TONGUE_TO_THE_GROUND_BY_FIRELIGHT);
         fdActorSetPos(ACTOR_AKAFUBU, 0, 0);
     }
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
+    slSetEvent(scKibomboFlickerCeremonyFires, EVENT_PASS_TICK);
     for (i = 0;
          i <= ACTOR_WARRIOR_EIGHTH_FROM_WEST - ACTOR_WARRIOR_FIRST_FROM_WEST;
          i++)
@@ -4151,9 +4151,9 @@ void scKibomboInitStatueGroundsCeremony(void)
 
         *retain                 = composeOffScreen;
     }
-    if (syGameFlagGet(FLAG_KIBOMBO_CEREMONY_BEGUN))
+    if (slGameFlagGet(FLAG_KIBOMBO_CEREMONY_BEGUN))
     {
-        if (!syGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
+        if (!slGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
             scKibomboWarriorsBow();
     }
     else if (MainRoutineStateWork.entrance
@@ -4196,7 +4196,7 @@ void scKibomboInitStatueFace(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    syGameFlagSet(FLAG_KIBOMBO_FIRES_FLICKER);
+    slGameFlagSet(FLAG_KIBOMBO_FIRES_FLICKER);
     KibomboFireColors[0] = *(Uint16 *)&BG_PLTT[STATUE_FIRE_COLOR_FIRST];
     KibomboFireColors[1] = *(Uint16 *)&BG_PLTT[STATUE_FIRE_COLOR_SECOND];
     KibomboFireColors[2] = *(Uint16 *)&BG_PLTT[STATUE_FIRE_COLOR_THIRD];
@@ -4224,7 +4224,7 @@ void scKibomboInitStatueFace(void)
     {
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
-        sySetEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
+        slSetEvent(scKibomboFlickerStatueFires, EVENT_PASS_TICK);
         fdScriptEnd();
     }
 }
@@ -4261,10 +4261,10 @@ void scKibomboInitHouses(void)
     if (MainRoutineStateWork.entrance
         == KIBOMBO_HOUSES_FROM_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
+        if (slGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
         {
             fdActorSetPos(ACTOR_KRADEN_AT_HOME, 0, 0);
-            if (syGameFlagGet(FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU))
+            if (slGameFlagGet(FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU))
             {
                 fdActorSetPosAndFacing(ACTOR_AKAFUBU_AT_HOME,
                                        toFIXED(434),
@@ -4285,7 +4285,7 @@ void scKibomboInitHouses(void)
         }
     }
 #if ACHING_BACK_MAN_STAYS_PUT
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         actor           = fdActorGetById(ACTOR_MAN_WITH_ACHING_BACK);
         actor->x.fixed -= toFIXED(14);
@@ -4301,7 +4301,7 @@ void scKibomboInitHouses(void)
     actor->z.fixed                         += toFIXED(8);
     fdActorSetAnimationById(ACTOR_MAN_WITH_ACHING_BACK, 6);
     if (MainRoutineStateWork.entrance == KIBOMBO_HOUSES_AKAFUBUS_LADDER_FOOT)
-        syGameFlagSet(FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU);
+        slGameFlagSet(FLAG_KIBOMBO_LEFT_HOME_OF_AKAFUBU);
 }
 
 // Felix walks west off the ledge by the inn in the south east of the village,

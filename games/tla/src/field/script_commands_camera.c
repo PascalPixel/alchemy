@@ -27,7 +27,7 @@ void fdCameraMoveWithinMapBounds(FIXED  requestedX,
     posY        = requestedY;
     panning     = pan;
     posZ        = requestedZ;
-    state       = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    state       = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     actor       = state->camera;
     map         = RamHeapSlots->mapGrid;
     // Keep the screen inside the map: the view centre stays 120 pixels from
@@ -71,7 +71,7 @@ void fdCameraMoveWithinMapBounds(FIXED  requestedX,
     if (panning == 0)
     {
         SET_ACTOR_POSITION(actor, posX, posY, posZ);
-        sySynch(1U);
+        slSynch(1U);
         if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
         {
             fdMapGridCenterOnFollowedPointStub();
@@ -107,7 +107,7 @@ void fdCameraMoveToActor(Sint32 actorId, Sint32 pan)
 // camera to arrive, then 2 ticks more.
 void fdCameraWaitForArrival(void)
 {
-    fdActorWaitForMoveStub(((FIELD_STATE *)syHeapSlotAllocateEWRAM(
+    fdActorWaitForMoveStub(((FIELD_STATE *)slHeapSlotAllocateEWRAM(
                                 HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))
                                ->camera);
     fdScriptWait(2);
@@ -117,7 +117,7 @@ void fdCameraWaitForArrival(void)
 // view centres on.
 ACTOR *fdCameraGetActor(void)
 {
-    return ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    return ((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                    sizeof(FIELD_STATE)))
         ->camera;
 }
@@ -128,7 +128,7 @@ UNUSED void fdCameraFollow(ACTOR *target, Sint32 keepCurrentPos)
 {
     ACTOR *camera;
 
-    camera = ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    camera = ((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                      sizeof(FIELD_STATE)))
                  ->camera;
     if (target != NULL)

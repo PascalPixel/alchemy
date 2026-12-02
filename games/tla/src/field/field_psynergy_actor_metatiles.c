@@ -153,14 +153,14 @@ ACTOR *fdLeaderFindActorAhead(void)
     pos[0] = leader->x.fixed;
     pos[1] = leader->y.fixed;
     pos[2] = leader->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), angle * FACING_STEP, pos);
+    slVectorAddPolarOffset(toFIXED(16), angle * FACING_STEP, pos);
     found = fdActorFindAtMetatile(pos, 1);
     if (found != NULL)
         return found;
     pos[0] = leader->x.fixed;
     pos[1] = leader->y.fixed;
     pos[2] = leader->z.fixed;
-    syVectorAddPolarOffset(toFIXED(32), angle * FACING_STEP, pos);
+    slVectorAddPolarOffset(toFIXED(32), angle * FACING_STEP, pos);
     found = fdActorFindAtMetatile(pos, 1);
     if (found != NULL)
         return found;
@@ -217,7 +217,7 @@ void fdEffectSpriteInit(EFFECT_SPR *sprite,
 
     if (sprite == NULL)
         return;
-    syWordsFillEntry(sprite, sizeof(*sprite), 0);
+    slWordsFillEntry(sprite, sizeof(*sprite), 0);
     sprite->scaleX = toFIXED(1);
     sprite->scaleY = toFIXED(1);
     sprite->depth  = OAM_DEPTH_FRONT;
@@ -272,7 +272,7 @@ void fdEffectSpriteDraw(EFFECT_SPR *sprite)
         transform.angle  = sprite->angle;
         transform.scaleX = scaleX >> 8;
         transform.scaleY = scaleY >> 8;
-        matrix           = syOAMMatrixAllocateFromTransform(&transform);
+        matrix           = slOAMMatrixAllocateFromTransform(&transform);
         affineMode       = OAM_AFFINE_ON;
     }
 
@@ -308,16 +308,16 @@ void fdEffectSpriteDraw(EFFECT_SPR *sprite)
     }
     else
     {
-        FIXED  sin        = sySin(sprite->angle);
-        FIXED  cos        = syCos(sprite->angle);
+        FIXED  sin        = slSin(sprite->angle);
+        FIXED  cos        = slCos(sprite->angle);
         Sint32 halfWidth  = sprite->width * scaleX / 2;
         Sint32 halfHeight = sprite->height * scaleY / 2;
-        FIXED  cornerX    = syMulFX(cos, halfWidth) - syMulFX(sin, halfWidth);
-        FIXED  cornerY    = syMulFX(cos, halfHeight) + syMulFX(sin, halfHeight);
+        FIXED  cornerX    = slMulFX(cos, halfWidth) - slMulFX(sin, halfWidth);
+        FIXED  cornerY    = slMulFX(cos, halfHeight) + slMulFX(sin, halfHeight);
         Sint32 pivotX     = scaleX * sprite->pivotX;
         Sint32 pivotY     = sprite->pivotY * scaleY;
-        Sint32 turnedX    = syMulFX(cos, pivotX) - syMulFX(sin, pivotY);
-        Sint32 turnedY    = syMulFX(cos, pivotY) + syMulFX(sin, pivotX);
+        Sint32 turnedX    = slMulFX(cos, pivotX) - slMulFX(sin, pivotY);
+        Sint32 turnedY    = slMulFX(cos, pivotY) + slMulFX(sin, pivotX);
 
         left              = width / 2 + FIXEDtoINT(turnedX - cornerX);
         top               = height / 2 + FIXEDtoINT(turnedY - cornerY);
@@ -334,7 +334,7 @@ void fdEffectSpriteDraw(EFFECT_SPR *sprite)
     sprite->oam.y          = screenY;
     sprite->oam.affineMode = affineMode;
     sprite->oam.matrix     = matrix;
-    syOAMAddSpriteAtDepthClamped(sprite, sprite->depth);
+    slOAMAddSpriteAtDepthClamped(sprite, sprite->depth);
 }
 
 // Places sprite at the screen position of world position and draws it.

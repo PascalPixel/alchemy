@@ -74,7 +74,7 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
         marker = fdWorldMapPlaceGetMarker(place);
 
         if (marker != WORLD_MAP_MARKER_NONE && marker != WORLD_MAP_MARKER_SHIP
-            && syGameFlagGet(flag))
+            && slGameFlagGet(flag))
         {
             Sint32 sx       = MAP_SCREEN_X(place->x);
             Sint32 sy       = MAP_SCREEN_Y(place->z);
@@ -121,7 +121,7 @@ void fdMapScreenStepToPlace(Sint32 *screenX, Sint32 *screenY, Sint32 step)
 
                     if (marker != WORLD_MAP_MARKER_NONE
                         && marker != WORLD_MAP_MARKER_SHIP
-                        && syGameFlagGet(flag))
+                        && slGameFlagGet(flag))
                     {
                         place = next;
                         break;
@@ -242,11 +242,11 @@ void fdMapScreenUpdateMarkers(void)
         y        = MapScreenGlideTargetY;
         dx       = (x - state->x) / toFIXED(1);
         dz       = (y - state->z) / toFIXED(1);
-        distance = toFIXED(sySquartIWRAM(dx * dx + dz * dz));
+        distance = toFIXED(slSquartIWRAM(dx * dx + dz * dz));
         dx       = x - state->x;
         dz       = y - state->z;
         if (distance < toFIXED(64))
-            distance = sySquartFX(syMulFX(dx, dx) + syMulFX(dz, dz));
+            distance = slSquartFX(slMulFX(dx, dx) + slMulFX(dz, dz));
         step = distance / 4;
         if (step > toFIXED(8))
             step = toFIXED(8);
@@ -261,8 +261,8 @@ void fdMapScreenUpdateMarkers(void)
         {
             if (distance > step)
             {
-                dx = syMulFX(syDivFX(distance, dx), step);
-                dz = syMulFX(syDivFX(distance, dz), step);
+                dx = slMulFX(slDivFX(distance, dx), step);
+                dz = slMulFX(slDivFX(distance, dz), step);
             }
             state->x += dx;
             state->z += dz;
@@ -276,7 +276,7 @@ void fdMapScreenUpdateMarkers(void)
             pos[0] = state->x;
             pos[1] = 0;
             pos[2] = state->z;
-            syVectorAddPolarOffset(state->speed, angle, pos);
+            slVectorAddPolarOffset(state->speed, angle, pos);
             if (pos[0] < toFIXED(WORLD_MAP_CURSOR_MIN_X))
                 pos[0] = toFIXED(WORLD_MAP_CURSOR_MIN_X);
             if (pos[0] > toFIXED(WORLD_MAP_CURSOR_MAX_X))
@@ -321,7 +321,7 @@ void fdMapScreenUpdateMarkers(void)
                 continue;
             if (tile == WORLD_MAP_MARKER_SHIP)
             {
-                if (!syGameFlagGet(FLAG_SHIP_CAN_SAIL))
+                if (!slGameFlagGet(FLAG_SHIP_CAN_SAIL))
                     continue;
                 if (MainRoutineStateWork.ownerOverride != 0)
                     continue;
@@ -333,7 +333,7 @@ void fdMapScreenUpdateMarkers(void)
             }
             else
             {
-                if (!syGameFlagGet(flags))
+                if (!slGameFlagGet(flags))
                     continue;
                 always = 1;
                 placeX = MAP_SCREEN_X(place->x);
@@ -372,7 +372,7 @@ void fdMapScreenUpdateMarkers(void)
             nearestY        = placeY;
         }
         if (always != 0 || (TickCount & 15) <= 7)
-            syOAMAddSpriteAtDepthClamped(marker++, MAP_SCREEN_MARKER_DEPTH);
+            slOAMAddSpriteAtDepthClamped(marker++, MAP_SCREEN_MARKER_DEPTH);
     } while (++i, place++, i < MAP_SCREEN_PLACE_COUNT);
 
     if (PerWork.data == 0)
@@ -387,11 +387,11 @@ void fdMapScreenUpdateMarkers(void)
             }
             else
             {
-                angle  = syAtan(nearestY - cursorY, nearestX - cursorX);
+                angle  = slAtan(nearestY - cursorY, nearestX - cursorX);
                 pos[0] = state->x;
                 pos[1] = 0;
                 pos[2] = state->z;
-                syVectorAddPolarOffset(state->speed, (Uint16)angle, pos);
+                slVectorAddPolarOffset(state->speed, (Uint16)angle, pos);
                 state->x = pos[0];
                 state->z = pos[2];
             }
@@ -418,7 +418,7 @@ void fdMapScreenUpdateMarkers(void)
             marker->x = WORLD_MAP_SCALE(nearestX) - 2;
             marker->y = WORLD_MAP_SCALE(nearestY) - 2;
         }
-        syOAMAddSpriteAtDepthClamped(marker, MAP_SCREEN_MARKER_DEPTH);
+        slOAMAddSpriteAtDepthClamped(marker, MAP_SCREEN_MARKER_DEPTH);
     }
 
     marker = &MapScreenCursorMarker;
@@ -433,7 +433,7 @@ void fdMapScreenUpdateMarkers(void)
         marker->x = WORLD_MAP_SCALE(cursorX) - MAP_SCREEN_CURSOR_LEFT;
         marker->y = WORLD_MAP_SCALE(cursorY) + 1;
     }
-    syOAMAddSpriteAtDepthClamped(marker, MAP_SCREEN_MARKER_DEPTH);
+    slOAMAddSpriteAtDepthClamped(marker, MAP_SCREEN_MARKER_DEPTH);
 
     if (state->shown != nearest)
     {
@@ -569,8 +569,8 @@ void fdMapScreenDraw(void)
         x        = 0;
         z        = 0;
     }
-    graphics = syResourceGetTableEntry(resource);
-    syDMAXCopy((Uint8 *)graphics + graphics[0],
+    graphics = slResourceGetTableEntry(resource);
+    slDMAXCopy((Uint8 *)graphics + graphics[0],
                (void *)BG_PLTT,
                DMA_COPY_WORDS(120),
                REG_DMA3);
@@ -602,11 +602,11 @@ void fdMapScreenDraw(void)
         z    = (column & (BG_SCREEN_WIDTH - 1)) + unwrapped * BG_SCREEN_WIDTH;
         tile = (z + MAP_SCREEN_MAP_START) % MAP_SCREEN_TILES
              + MAP_SCREEN_FIRST_TILE;
-        syDecompressTaggedLZ((Uint8 *)graphics + graphics[unwrapped + 1],
+        slDecompressTaggedLZ((Uint8 *)graphics + graphics[unwrapped + 1],
                              buf + bufRow * IMAGE_ROW_BYTES);
         for (i = 0; i < IMAGE_DRAWN_COLUMNS; i++)
         {
-            syDMAXCopy(buf + metatile * TILE_SIZE_8BPP,
+            slDMAXCopy(buf + metatile * TILE_SIZE_8BPP,
                        (void *)(VRAM + tile * TILE_SIZE_8BPP),
                        DMA_COPY_WORDS(TILE_SIZE_8BPP / 4),
                        REG_DMA3);
@@ -634,7 +634,7 @@ void fdMapScreenDrawRow(Uint32 column, Sint32 row)
 
     if (MapScreenZoomed != 0)
         resource = RESOURCE_WORLD_MAP_PICTURE;
-    graphics  = syResourceGetTableEntry(resource);
+    graphics  = slResourceGetTableEntry(resource);
     unwrapped = row;
     if (row >= MAP_SCREEN_TILE_ROWS)
         row -= MAP_SCREEN_TILE_ROWS;
@@ -642,7 +642,7 @@ void fdMapScreenDrawRow(Uint32 column, Sint32 row)
     tile     = (column & (BG_SCREEN_WIDTH - 1)) + row * BG_SCREEN_WIDTH;
     tile     = (tile + MAP_SCREEN_MAP_START) % MAP_SCREEN_TILES
          + MAP_SCREEN_FIRST_TILE;
-    syDecompressTaggedLZ((Uint8 *)graphics + graphics[unwrapped + 1],
+    slDecompressTaggedLZ((Uint8 *)graphics + graphics[unwrapped + 1],
                          RamMapMetatileBuffer + row * IMAGE_ROW_BYTES);
     // In every edition but the Japanese the copy stops at the image's last
     // column instead of running past it.
@@ -653,7 +653,7 @@ void fdMapScreenDrawRow(Uint32 column, Sint32 row)
     for (i = 0; i < BG_SCREEN_WIDTH; i++)
     {
 #endif
-        syDMAXCopy(RamMapMetatileBuffer + metatile * TILE_SIZE_8BPP,
+        slDMAXCopy(RamMapMetatileBuffer + metatile * TILE_SIZE_8BPP,
                    (void *)(VRAM + tile * TILE_SIZE_8BPP),
                    DMA_COPY_WORDS(TILE_SIZE_8BPP / 4),
                    REG_DMA3);
@@ -684,7 +684,7 @@ void fdMapScreenDrawColumn(Sint32 column, Sint32 row)
              % MAP_SCREEN_TILES;
         metatile *= TILE_SIZE_8BPP;
         tile     *= TILE_SIZE_8BPP;
-        syDMAXCopy(RamMapMetatileBuffer + metatile,
+        slDMAXCopy(RamMapMetatileBuffer + metatile,
                    (Uint8 *)(VRAM + MAP_SCREEN_FIRST_TILE * TILE_SIZE_8BPP)
                        + tile,
                    DMA_COPY_WORDS(TILE_SIZE_8BPP / 4),
@@ -729,12 +729,12 @@ void fdMapScreenUpdateScroll(void)
     {
         dx       = (x - SCROLL_X) / toFIXED(1);
         dy       = (y - SCROLL_Y) / toFIXED(1);
-        distance = toFIXED(sySquartIWRAM(dx * dx + dy * dy));
+        distance = toFIXED(slSquartIWRAM(dx * dx + dy * dy));
         dx       = x - SCROLL_X;
         dy       = y - SCROLL_Y;
         // Near the target the whole-pixel distance is too coarse.
         if (distance < toFIXED(64))
-            distance = sySquartFX(syMulFX(dx, dx) + syMulFX(dy, dy));
+            distance = slSquartFX(slMulFX(dx, dx) + slMulFX(dy, dy));
         step = distance / 4;
         if (step > toFIXED(8))
             step = toFIXED(8);
@@ -742,8 +742,8 @@ void fdMapScreenUpdateScroll(void)
         {
             if (distance > step)
             {
-                dx = syMulFX(syDivFX(distance, dx), step);
-                dy = syMulFX(syDivFX(distance, dy), step);
+                dx = slMulFX(slDivFX(distance, dx), step);
+                dy = slMulFX(slDivFX(distance, dy), step);
             }
             x = SCROLL_X + dx;
             y = SCROLL_Y + dy;
@@ -836,7 +836,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
             layer++;
         }
         actorSystem->suspended = 1;
-        sySynch(1);
+        slSynch(1);
         view->viewHeld = 1;
         do
         {
@@ -853,10 +853,10 @@ Sint32 fdMapScreenShow(Sint32 mode)
         field->transition      = 0;
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syInitEvent();
+        slInitEvent();
         mnWindowSystemInitFieldStub();
         actorSystem->suspended = 1;
-        sySynch(1);
+        slSynch(1);
         blend = REG_BLDALPHA;
         // BG1's map numbers the image's tiles as fdWorldMapLoadGraphics does,
         // two a word: from the fifth row, then on round.
@@ -901,15 +901,15 @@ Sint32 fdMapScreenShow(Sint32 mode)
     {
         MapScreenZoomed = zoomed;
         fdMapScreenDraw();
-        sySynch(1);
+        slSynch(1);
         IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(6)
                        | BGCNT_SIZE(2),
                    &REG_BG1CNT);
         IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON
                        | DISPCNT_OBJ_ON,
                    &REG_DISPCNT);
-        if ((syGameFlagGet(FLAG_WORLD_MAP_LEFT)
-             || syGameFlagGet(FLAG_LEADER_OFF_MAP_SCREEN))
+        if ((slGameFlagGet(FLAG_WORLD_MAP_LEFT)
+             || slGameFlagGet(FLAG_LEADER_OFF_MAP_SCREEN))
             && !msgShown)
         {
             mnFieldMessageShowStub((Sint32)MsgNotOnMap, FIELD_MESSAGE_ZOOM);
@@ -924,7 +924,7 @@ Sint32 fdMapScreenShow(Sint32 mode)
             fdMapScreenUpdateScroll();
             fdMapScreenUpdateMarkers();
             input = keys;
-            sySynch(1);
+            slSynch(1);
             if ((input->repeat & KEY_START) && gliding == 0)
             {
                 fdMapScreenGetLeaderPoint(&screenX, &screenY);
@@ -1037,7 +1037,7 @@ done:
     if (mode != MAP_SCREEN_LOOK || field->mode != ACTOR_SYSTEM_WORLD_MAP)
     {
         field->exit = EXIT_KEEP_DESTINATION;
-        syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+        slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
     }
     else
     {
@@ -1076,7 +1076,7 @@ void                         fdWorldMapZoomOutWhileLHeld(void)
         fdLeaderStopMoving();
         fdWorldMapStartZoom(toFIXED(8) / 13, 6);
         while (PerWork.data & KEY_L)
-            sySynch(1);
+            slSynch(1);
         party = &MainRoutineStateWork;
 
         // DEAD: both arms alike; the ROM keeps the test and both calls.

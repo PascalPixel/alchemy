@@ -60,7 +60,7 @@ typedef struct BATTLE_COMMAND_ROW_STATE
     Sint32                  commandKinds[6];
 } BATTLE_COMMAND_ROW_STATE;
 
-// A sprite as the summary screen queues it (syOAMAddSpriteAtDepth): the depth
+// A sprite as the summary screen queues it (slOAMAddSpriteAtDepth): the depth
 // queue's link, then its OAM attributes as words or as fields.
 typedef struct SUMMARY_OAM
 {

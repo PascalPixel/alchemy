@@ -323,8 +323,8 @@ static Bool scMogallForestTryJumpLeaderTo(FIELD_POS *pos)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
         leader->speedLimit    = toFIXED(3);
         leader->acceleration  = toFIXED(2);
@@ -368,7 +368,7 @@ static void scMogallForestHopActorToWithSpeedFX(Sint32 actorId,
     actor = fdActorGet(actorId);
     fdActorSetSpritePriority(actorId, 1);
     fdActorSetSpeed(actorId, 3);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     actor->velocityY = verticalSpeed;
     actor->gravity   = toFIXED(1) / 2;
     actor->bounce    = 0;
@@ -395,15 +395,15 @@ static void scMogallForestSpawnPuffRing(Sint32 actorId)
     Uint32         direction;
 
     actor = fdActorGet(actorId);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     options.priority = 1;
     // Seventeen puffs a sixteenth of a turn apart, the first and last together,
     // spread a third wider east to west.
     for (direction = 0; direction <= TRIG_TURN / FACING_STEP; direction++)
     {
-        velocity.x  = syCos(direction * FACING_STEP);
+        velocity.x  = slCos(direction * FACING_STEP);
         velocity.y  = 0;
-        velocity.z  = sySin(direction * FACING_STEP);
+        velocity.z  = slSin(direction * FACING_STEP);
         velocity.x += velocity.x / 3;
         fdEffectSpawn(actor->x.fixed,
                       toFIXED(16),
@@ -544,7 +544,7 @@ static void scMogallForestFirstAreaPushLog(void)
             fdScriptWait(45);
             fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG,
                                 MOGALL_FOREST_LOG_FALLING_IN);
-            sySoundPlay(SE_LOG_FALL);
+            slSoundPlay(SE_LOG_FALL);
             fdActorSetSpritePriority(ACTOR_FIRST_AREA_RIVER_LOG, 1);
             fdActorGet(ACTOR_FIRST_AREA_RIVER_LOG)->priorityFlags =
                 ACTOR_PRIORITY_UNDERFOOT;
@@ -601,13 +601,13 @@ static void scMogallForestFirstAreaJumpSouth(void)
                             MOGALL_FOREST_LOG_STEPPED_ON);
         leader->y.fixed      -= toFIXED(1);
         leader->groundHeight -= toFIXED(1);
-        sySynch(2);
+        slSynch(2);
         leader->y.fixed      -= toFIXED(1);
         leader->groundHeight -= toFIXED(1);
-        sySynch(10);
+        slSynch(10);
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
-        sySynch(4);
+        slSynch(4);
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
         leader->motionFlags   = savedMotionFlags;
@@ -687,7 +687,7 @@ static void scMogallForestFirstAreaApeAttacks(void)
     fdActorStartRepeatedMotion(ACTOR_FIRST_AREA_ATTACKING_APE, 2);
     fdActorShowEmote(
         ACTOR_FIRST_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdScriptWait(60);
 
     scMogallForestHopActorTo(ACTOR_FIRST_AREA_ATTACKING_APE,
@@ -785,7 +785,7 @@ static void scMogallForestSecondAreaPushLog(void)
             fdScriptWait(30);
             fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG,
                                 MOGALL_FOREST_LOG_FALLING_IN);
-            sySoundPlay(SE_LOG_FALL);
+            slSoundPlay(SE_LOG_FALL);
 
             fdActorGet(ACTOR_SECOND_AREA_RIVER_LOG)->priorityFlags =
                 ACTOR_PRIORITY_UNDERFOOT;
@@ -1054,7 +1054,7 @@ static void scMogallForestThirdAreaPushLog(void)
             fdActorSetDestinationOffsetById(probe.actorSlot, 18, 6);
             fdScriptWait(30);
             fdActorSetAnimation(probe.actorSlot, MOGALL_FOREST_LOG_FALLING_IN);
-            sySoundPlay(SE_LOG_FALL);
+            slSoundPlay(SE_LOG_FALL);
             fdActorGet(probe.actorSlot)->priorityFlags =
                 ACTOR_PRIORITY_UNDERFOOT;
         }
@@ -1094,15 +1094,15 @@ static void scMogallForestThirdAreaJumpWest(void)
 
         leader->y.fixed      -= toFIXED(1);
         leader->groundHeight -= toFIXED(1);
-        sySynch(2);
+        slSynch(2);
 
         leader->y.fixed      -= toFIXED(1);
         leader->groundHeight -= toFIXED(1);
-        sySynch(10);
+        slSynch(10);
 
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
-        sySynch(4);
+        slSynch(4);
 
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
@@ -1186,7 +1186,7 @@ static void scMogallForestThirdAreaApeAttacks(void)
     fdActorStartRepeatedMotion(ACTOR_THIRD_AREA_ATTACKING_APE, 2);
     fdActorShowEmote(
         ACTOR_THIRD_AREA_ATTACKING_APE, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 0);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdScriptWait(60);
     scMogallForestHopActorTo(ACTOR_THIRD_AREA_ATTACKING_APE,
                              fdActorGet(ACTOR_PARTY_LEADER)->x.part[0].integer,
@@ -1418,9 +1418,9 @@ static void scMogallForestKillerApeAttacks(void)
     for (directionIndex = 0; directionIndex <= TRIG_TURN / FACING_STEP;
          directionIndex++)
     {
-        velocity.x  = syCos(directionIndex * FACING_STEP);
+        velocity.x  = slCos(directionIndex * FACING_STEP);
         velocity.y  = 0;
-        velocity.z  = sySin(directionIndex * FACING_STEP);
+        velocity.z  = slSin(directionIndex * FACING_STEP);
         velocity.x += velocity.x / 2;
         fdEffectSpawn(actor->x.fixed,
                       0,
@@ -1434,7 +1434,7 @@ static void scMogallForestKillerApeAttacks(void)
     fdScriptWait(30);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
-    sySoundPlay(SE_BOSS_ROAR);
+    slSoundPlay(SE_BOSS_ROAR);
     fdActorRunRepeatedMotion(ACTOR_THIRD_AREA_EAST_APE, 2);
     fdScriptWait(20);
     // It leaps at Isaac, and the battle begins.
@@ -1496,7 +1496,7 @@ Sint32 scInit(void)
                 if (fdScriptGetFlag(FLAG_MOGALL_FOREST_FIRST_APE_SEEN) == 0)
                 {
                     fdScriptStart();
-                    sySynch(1);
+                    slSynch(1);
                     fdActorSetSpriteColorById(ACTOR_FIRST_AREA_NORTH_APE,
                                               SPRITE_COLOR_GRB);
                     fdActorSetPos(ACTOR_FIRST_AREA_NORTH_APE, 92, 120);
@@ -1550,7 +1550,7 @@ Sint32 scInit(void)
                 {
                     fdActorGet(ACTOR_NUT)->y.fixed = toFIXED(32);
                 }
-                sySynch(1);
+                slSynch(1);
                 fdActorSetPos(ACTOR_NUT, 632, 440);
                 if (gmFlagGet(FLAG_MOGALL_FOREST_NUT_CAUGHT) == 0)
                 {
@@ -1569,7 +1569,7 @@ Sint32 scInit(void)
                     scPushedActorBlockFootprint(ACTOR_FIRST_AREA_RIVER_LOG);
                     break;
                 }
-                sySynch(1);
+                slSynch(1);
                 fdActorSetPos(ACTOR_FIRST_AREA_RIVER_LOG, 528, 408);
                 fdActorSetAnimation(ACTOR_FIRST_AREA_RIVER_LOG,
                                     MOGALL_FOREST_LOG_IN_RIVER);
@@ -1614,7 +1614,7 @@ Sint32 scInit(void)
                 }
                 else
                 {
-                    sySynch(1);
+                    slSynch(1);
                     fdActorSetPos(ACTOR_SECOND_AREA_RIVER_LOG, 552, 510);
                     fdActorSetAnimation(ACTOR_SECOND_AREA_RIVER_LOG,
                                         MOGALL_FOREST_LOG_IN_RIVER);
@@ -1639,7 +1639,7 @@ Sint32 scInit(void)
                     1,
                     1,
                     METATILE_BEHAVIOR_WALL);
-                sySynch(1);
+                slSynch(1);
                 fdActorSetSpriteColorById(ACTOR_SECOND_AREA_ROCK,
                                           SPRITE_COLOR_GREY);
                 fdActorGet(ACTOR_SECOND_AREA_LOG)->collisionFlags |=
@@ -1672,7 +1672,7 @@ Sint32 scInit(void)
             case MOGALL_FOREST_KILLER_APE_STUMPS_CHEST:
             case MOGALL_FOREST_KILLER_APE_STUMPS_NORTHWEST_CLEARING:
             case MOGALL_FOREST_KILLER_APE_STUMPS_RIVER:
-                sySynch(1);
+                slSynch(1);
                 if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_ATTACKING_APE_OUT)
                     == 0)
                 {
@@ -1716,7 +1716,7 @@ Sint32 scInit(void)
                     METATILE_BEHAVIOR_WALL);
                 fdActorSetSpriteColorById(ACTOR_THIRD_AREA_NORTH_ROCK,
                                           SPRITE_COLOR_GREY);
-                sySynch(1);
+                slSynch(1);
                 fdActorGet(ACTOR_THIRD_AREA_LOG)->collisionFlags |=
                     ACTOR_NOT_TARGETED;
                 scPushedActorBlockFootprint(ACTOR_THIRD_AREA_LOG);
@@ -1741,7 +1741,7 @@ Sint32 scInit(void)
                 }
                 else
                 {
-                    sySynch(1);
+                    slSynch(1);
                     fdActorSetAnimation(ACTOR_THIRD_AREA_NORTH_RIVER_LOG,
                                         MOGALL_FOREST_LOG_IN_RIVER);
                     fdActorSetPos(ACTOR_THIRD_AREA_NORTH_RIVER_LOG, 698, 398);
@@ -1761,7 +1761,7 @@ Sint32 scInit(void)
                 }
                 else
                 {
-                    sySynch(1);
+                    slSynch(1);
                     fdActorSetAnimation(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG,
                                         MOGALL_FOREST_LOG_IN_RIVER);
                     fdActorSetPos(ACTOR_THIRD_AREA_SOUTH_RIVER_LOG, 666, 550);
@@ -1780,7 +1780,7 @@ Sint32 scInit(void)
                     METATILE_BEHAVIOR_WALL);
                 fdActorSetSpriteColorById(ACTOR_THIRD_AREA_SOUTH_ROCK,
                                           SPRITE_COLOR_GREY);
-                sySynch(1);
+                slSynch(1);
                 fdActorGet(ACTOR_THIRD_AREA_NORTH_RIVER_LOG)->collisionFlags |=
                     ACTOR_NOT_TARGETED;
                 if (gmFlagGet(FLAG_MOGALL_FOREST_THIRD_AREA_EAST_APE_OUT) == 0)

@@ -14,12 +14,12 @@
 
 // One OAM entry in a sprite list: the arrow that waits for the player to
 // advance a battle message. The playback pushes it each tick it waits
-// (syOAMAddSpriteAtDepth), and the three halfwords after the link are OAM
+// (slOAMAddSpriteAtDepth), and the three halfwords after the link are OAM
 // attributes 0 to 2 as bit-fields.
 typedef struct ADVANCE_ARROW_SPR
 {
     struct ADVANCE_ARROW_SPR *next;         // The depth slot's next entry, set
-                                            // by syOAMAddSpriteAtDepth.
+                                            // by slOAMAddSpriteAtDepth.
     Uint16                    y       : 8;  // Pixels; bobs with a sine of the
                                             // tick count.
     Uint16                    flags   : 8;  // Attribute 0's high byte: 0xa0, a

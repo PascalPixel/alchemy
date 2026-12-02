@@ -42,7 +42,7 @@ UNREAD_RESULT fdWorldMapStepZoom(void)
     Sint32          delta;
     Sint32          zoom;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    if (((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                 sizeof(FIELD_STATE)))
             ->camera->paused
         != 0)
@@ -55,12 +55,12 @@ UNREAD_RESULT fdWorldMapStepZoom(void)
     zoom = *from
          + delta * perspective->zoomTransitionStep
                / perspective->zoomTransitionTicks;
-    perspective->distance = syMulFX(perspective->farPlane, zoom);
+    perspective->distance = slMulFX(perspective->farPlane, zoom);
     ScanlinePitch         = perspective->pitch + 1;
     if (perspective->zoomTransitionStep == perspective->zoomTransitionTicks)
     {
         perspective->zoomTransitionTicks = 0;
-        syCloseEvent((EVENT_FUNC)fdWorldMapStepZoom);
+        slCloseEvent((EVENT_FUNC)fdWorldMapStepZoom);
     }
 }
 
@@ -70,19 +70,19 @@ void fdWorldMapStartZoom(FIXED zoom, Sint32 ticks)
     WORLD_MAP_VIEW *perspective = MapGridState[0];
     FIXED           inverse;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    if (((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                 sizeof(FIELD_STATE)))
             ->mode
         != ACTOR_SYSTEM_WORLD_MAP)
         return;
     {
-        inverse = syDivFX(zoom, toFIXED(1)); // 1 / zoom
+        inverse = slDivFX(zoom, toFIXED(1)); // 1 / zoom
     }
     perspective->prevZoom            = perspective->zoom;
     perspective->zoom                = inverse;
     perspective->zoomTransitionTicks = ticks;
     perspective->zoomTransitionStep  = 0;
-    sySetEvent((EVENT_FUNC)fdWorldMapStepZoom, EVENT_PASS_TICK + 20);
+    slSetEvent((EVENT_FUNC)fdWorldMapStepZoom, EVENT_PASS_TICK + 20);
 }
 
 // Waits for a zoom transition to end (on the World Map only, at most 300
@@ -92,7 +92,7 @@ void fdScriptWaitForZoomTransition(void)
     Sint32          ticks;
     WORLD_MAP_VIEW *perspective = MapGridState[0];
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    if (((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                 sizeof(FIELD_STATE)))
             ->mode
         == ACTOR_SYSTEM_WORLD_MAP)
@@ -103,7 +103,7 @@ void fdScriptWaitForZoomTransition(void)
             for (; ticks < 300 && perspective->zoomTransitionTicks != 0;
                  ticks++)
             {
-                sySynch(1);
+                slSynch(1);
             }
         }
     }
@@ -124,7 +124,7 @@ UNREAD_RESULT fdEffectCopyWatchedActorPos(ACTOR *actor)
         actor->y.fixed =
             host->y.fixed
             + toFIXED(
-                (Sint8)syResourceGetMetadataRecordStub(
+                (Sint8)slResourceGetMetadataRecordStub(
                     (Sint16)fdFindActorPlacement(actor->hostActorId)->sprite)
                     ->spriteTop)
             + toFIXED(8);
@@ -144,7 +144,7 @@ void fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
 
     if ((emote & EMOTE_BUBBLE_MASK) == EMOTE_LIGHT_BULB)
     {
-        sySoundPlayStub(SE_CHIME);
+        slSoundPlayStub(SE_CHIME);
     }
 
     target = fdActorLookup(actorId);

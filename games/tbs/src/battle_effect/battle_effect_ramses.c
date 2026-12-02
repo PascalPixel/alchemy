@@ -52,7 +52,7 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
     PLTT_BACKDROP       = 0;
     BG_PLTT[1]          = 0;
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_FILL);
     btEffectShowLivingTargets(state->args);
     // The statue, its fist and wrist, then six rocks.
@@ -79,7 +79,7 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
               | WININ_WIN1_BG2 | WININ_WIN1_CLR;
     REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
     REG_WIN1V = WIN_RANGE(BATTLE_VIEW_TOP, BATTLE_VIEW_BOTTOM);
-    sySynch(1);
+    slSynch(1);
     btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_DESERT_BACKDROP, 0);
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_CLEAR);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
@@ -94,7 +94,7 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *rock  = &state->particles[i];
 
-        rock->x         = toFIXED(syRandom() & 127);
+        rock->x         = toFIXED(slRandom() & 127);
         rock->y         = i * -toFIXED(16);
         rock->velocityX = 0;
         rock->velocityY = 0;
@@ -110,13 +110,13 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
          frame++)
     {
         if (frame == 94)
-            sySoundPlayStub(SE_SWITCH_MECHANISM);
+            slSoundPlayStub(SE_SWITCH_MECHANISM);
         if (frame == 136)
-            sySoundPlayStub(SE_SWITCH_MECHANISM);
+            slSoundPlayStub(SE_SWITCH_MECHANISM);
         if (frame == 178)
-            sySoundPlayStub(SE_SWITCH_MECHANISM);
+            slSoundPlayStub(SE_SWITCH_MECHANISM);
         if (frame == RAMSES_STRIKE_TICK)
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         scale = unitScale;
         if (frame >= 96 && frame <= 251)
             state->shakeFrame = 1;
@@ -134,8 +134,8 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
         // The fist circles.
         if (frame < RAMSES_FIRST_SLAM)
         {
-            fist.x = sySin(frame * (TRIG_TURN / 128)) * 16 + toFIXED(156);
-            fist.y = syCos(frame * (TRIG_TURN / 128)) * 16 + toFIXED(92);
+            fist.x = slSin(frame * (TRIG_TURN / 128)) * 16 + toFIXED(156);
+            fist.y = slCos(frame * (TRIG_TURN / 128)) * 16 + toFIXED(92);
         }
         // Then it slams down three times, throwing up dust.
         if (frame <= 196)
@@ -156,9 +156,9 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
 
                         puff->x         = toFIXED(64);
                         puff->y         = toFIXED(96);
-                        puff->velocityX = ((syRandom() & 255) - 127) << 10;
-                        puff->velocityY = ((syRandom() & 255) - 127) << 10;
-                        puff->variant   = syRandom() & 15;
+                        puff->velocityX = ((slRandom() & 255) - 127) << 10;
+                        puff->velocityY = ((slRandom() & 255) - 127) << 10;
+                        puff->variant   = slRandom() & 15;
                     }
                 }
                 if (frame >= start + 20 && frame < start + 36)
@@ -216,9 +216,9 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
 
                             puff->x         = rock->x / 2;
                             puff->y         = rock->y - toFIXED(32);
-                            puff->velocityX = ((syRandom() & 255) - 127) << 10;
-                            puff->velocityY = ((syRandom() & 255) - 127) << 10;
-                            puff->variant   = syRandom() & 15;
+                            puff->velocityX = ((slRandom() & 255) - 127) << 10;
+                            puff->velocityY = ((slRandom() & 255) - 127) << 10;
+                            puff->variant   = slRandom() & 15;
                         }
                     }
                     else if (frame <= 199)
@@ -278,13 +278,13 @@ void btEffectRunRamses(BATTLE_EFFECT_PARM *args)
                 Sint32    speed;
                 Sint32    angle;
 
-                speed            = (syRandom() & 0x3ff) + 32;
-                angle            = syRandom() & TRIG_ANGLE_MASK;
+                speed            = (slRandom() & 0x3ff) + 32;
+                angle            = slRandom() & TRIG_ANGLE_MASK;
                 spark->x         = toFIXED(32);
                 spark->y         = toFIXED(92);
-                spark->velocityX = sySin(angle) * speed >> 7;
-                spark->velocityY = -(syCos(angle) * speed << 1) >> 7;
-                spark->variant   = (syRandom() & 15) + 32;
+                spark->velocityX = slSin(angle) * speed >> 7;
+                spark->velocityY = -(slCos(angle) * speed << 1) >> 7;
+                spark->variant   = (slRandom() & 15) + 32;
             }
         }
         // Sparks shrink as they die.

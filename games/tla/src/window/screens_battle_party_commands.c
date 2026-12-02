@@ -50,7 +50,7 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
     // byte.
     slot    &= 0xff;
     current  = battle->partyUnits[slot];
-    sySoundPlayStub(SE_MENU_CONFIRM);
+    slSoundPlayStub(SE_MENU_CONFIRM);
     for (;;)
     {
         newId = battle->partyUnits[slot] = owners[selection];
@@ -58,7 +58,7 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
         {
             battle->partyUnits[slot] = current;
             result                   = -1;
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             break;
         }
         // Japanese also takes A on the first tick, before the first preview has
@@ -74,10 +74,10 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
             // no one standing is refused.
             if (btUnitListLivingIdsStub(BATTLE_SIDE_MASK_PARTY, 0) == 0)
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
                 continue;
             }
-            sySoundPlayStub(SE_CHIME);
+            slSoundPlayStub(SE_CHIME);
             menu->swappedUnit  = current;
             menu->swappedPlace = slot;
             for (i = 0; i < 8; i++)
@@ -92,13 +92,13 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
         if (PerWork.repeat & KEY_LEFT)
         {
             selection = (selection + count - 1) % count;
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             redraw = TRUE;
         }
         else if (PerWork.repeat & KEY_RIGHT)
         {
             selection = (selection + 1) % count;
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             redraw = TRUE;
         }
         if (redraw)
@@ -125,14 +125,14 @@ Sint32 mnBattlePartyChooseReserve(Sint32 slot)
             btHighlightSetModesStub(selected, HIGHLIGHT_PULSE);
             mnPartyStatusHighlightMembers(selected);
         }
-        sySynch(1);
+        slSynch(1);
     }
     selected[0] = BATTLE_UNIT_LIST_END;
     btHighlightSetModesStub(selected, HIGHLIGHT_OFF);
     mnPartyStatusHighlightMembers(selected);
     mnPartyStatusDraw(RamHeapSlots->battleState->partyStatus);
     btObjectPutStub();
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -149,7 +149,7 @@ Sint32 mnBattlePartySplitChoosers(Uint16                *ready,
                                   BATTLE_ACTION_RECORD **cursor,
                                   Sint32                *forcedCount)
 {
-    Uint16               *unitIds = syHeapAllocateEWRAM(9);
+    Uint16               *unitIds = slHeapAllocateEWRAM(9);
     BATTLE_ACTION_RECORD *entries = *cursor;
     Sint32 count      = btUnitListLivingStub(BATTLE_SIDE_MASK_PARTY, unitIds);
     Sint32 readyCount = 0;

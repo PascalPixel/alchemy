@@ -46,7 +46,7 @@ void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z)
                         IO_WRITE_HALFWORD);
     sprite->image.objectMode  = OBJ_MODE_SEMI_TRANSPARENT;
     sprite->shadow.objectMode = OBJ_MODE_SEMI_TRANSPARENT;
-    sySoundPlay(SE_COLOSSO_WARRIOR_APPEAR);
+    slSoundPlay(SE_COLOSSO_WARRIOR_APPEAR);
     for (i = 0; i < BLEND_WEIGHT_MAX; i += 2)
     {
         actor->scaleX = i * (toFIXED(1) / 16) + toFIXED(1) / 16;
@@ -56,7 +56,7 @@ void scColossoFadeInWarrior(Sint32 id, Sint32 x, Sint32 z)
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
                             ((BLEND_WEIGHT_MAX - 1 - i) << 8) | (i + 1),
                             IO_WRITE_HALFWORD);
-        sySynch(1);
+        slSynch(1);
     }
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
                         BLEND_ALPHA(BLEND_WEIGHT_MAX, 0),
@@ -111,7 +111,7 @@ void scColossoRestoreWarrior(Sint32 id)
     fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
     fdActorSelectAnimation(actor, ANIM_STILL);
     fdActorSelectAnimation(actor, ANIM_STAND);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Stops the actor where it is: no velocity and no destination.
@@ -196,7 +196,7 @@ static void               scColossoUpdatePointer(void)
         *dest++ =
             (y - 8) | OBJ_X(x - 8) | size | ColossoPointerFlip * OBJ_HFLIP;
         *dest = tile | OBJ_PRIORITY(1);
-        syOAMAddSpriteAtDepth(oam, OAM_DEPTH_FRONT);
+        slOAMAddSpriteAtDepth(oam, OAM_DEPTH_FRONT);
     }
     else if (ColossoPointerBlink >= POINTER_BLINK_TICKS)
     {
@@ -216,7 +216,7 @@ void scColossoShowPointer(Uint32 x, Uint32 y, Uint32 style)
     ColossoPointerBlink = 0;
     ColossoPointerSteps = 0;
 
-    sySetTickEvent(scColossoUpdatePointer, EVENT_PASS_TICK);
+    slSetTickEvent(scColossoUpdatePointer, EVENT_PASS_TICK);
 }
 
 // Glides the pointer to screen pixel (x, y) over duration ticks.
@@ -229,14 +229,14 @@ void scColossoMovePointer(Uint32 x, Uint32 y, Uint32 duration)
     ColossoPointerSteps              = duration;
     ColossoPointerStep               = 0;
 
-    sySetTickEvent(scColossoUpdatePointer, EVENT_PASS_TICK);
+    slSetTickEvent(scColossoUpdatePointer, EVENT_PASS_TICK);
 }
 
 // Hides the pointer and frees its VRAM block.
 void scColossoHidePointer(void)
 {
-    syCloseEvent(scColossoUpdatePointer);
-    syVRAMCacheFreeEntry(ColossoPointerSlot);
+    slCloseEvent(scColossoUpdatePointer);
+    slVRAMCacheFreeEntry(ColossoPointerSlot);
     ColossoPointerSlot = -1;
 }
 

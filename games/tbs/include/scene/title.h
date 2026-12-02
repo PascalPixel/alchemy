@@ -6,11 +6,11 @@
 
 #include "types.h"
 
-// One sprite of the logo's lettering, as syOAMAddSpriteAtDepth queues it.
+// One sprite of the logo's lettering, as slOAMAddSpriteAtDepth queues it.
 // scTitleUpdateSpriteReveal rewrites every entry each tick.
 typedef struct TITLE_SPR
 {
-    Uint32 attribute[3]; // [0] the queue link syOAMAddSpriteAtDepth writes; [1]
+    Uint32 attribute[3]; // [0] the queue link slOAMAddSpriteAtDepth writes; [1]
                          // OAM attribute 0 (y, mode and shape) in the low half
                          // and attribute 1 (x) in the high half; [2] attribute
                          // 2 (the tile, and the palette).

@@ -106,8 +106,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
     {
         for (j = 0; j != CANVAS_SIZE; j++)
         {
-            Sint32 a    = syRandom() & (CANVAS_SIZE - 1);
-            Sint32 b    = syRandom() & (CANVAS_SIZE - 1);
+            Sint32 a    = slRandom() & (CANVAS_SIZE - 1);
+            Sint32 b    = slRandom() & (CANVAS_SIZE - 1);
             Uint8 *to   = &order[i * CANVAS_SIZE + b];
             Uint8 *from = &order[i * CANVAS_SIZE + a];
             Uint8  t    = *to;
@@ -137,23 +137,23 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         if (i <= 4)
         {
             vine->x = i * 20;
-            vine->y = (syRandom() & 7) + 104;
+            vine->y = (slRandom() & 7) + 104;
         }
         else
         {
             vine->x = i * 20 - 90;
-            vine->y = (syRandom() & 7) + 108;
+            vine->y = (slRandom() & 7) + 108;
         }
-        vine->velocityY = (syRandom() & 7) + 4;
-        vine->variant   = (syRandom() & 15) + 16;
+        vine->velocityY = (slRandom() & 7) + 4;
+        vine->variant   = (slRandom() & 15) + 16;
     }
     for (i = 0; i != CYBELE_SPARKS; i++)
     {
         PARTICLE *spark = &state->particles[CYBELE_FIRST_SPARK + i];
 
-        spark->x        = (syRandom() & 63) + 32;
-        spark->y        = (syRandom() & 31) + 64;
-        spark->variant  = -(syRandom() & 7) - 8;
+        spark->x        = (slRandom() & 63) + 32;
+        spark->y        = (slRandom() & 31) + 64;
+        spark->variant  = -(slRandom() & 7) - 8;
     }
     for (i = 0; i != CYBELE_THORNS; i++)
     {
@@ -161,7 +161,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 
         thorn->x         = toFIXED(128);
         thorn->y         = toFIXED(64);
-        thorn->velocityX = -((syRandom() & 255) + 200) << 9;
+        thorn->velocityX = -((slRandom() & 255) + 200) << 9;
         thorn->velocityY = 0;
         thorn->variant   = 0;
     }
@@ -176,7 +176,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         // A or B skips the vines straight to the drop.
         if ((PerRepeat & (KEY_A | KEY_B)) != 0 && frame > 190 && frame <= 285)
         {
-            syWordsClear(canvas, CANVAS_BYTES);
+            slWordsClear(canvas, CANVAS_BYTES);
             frame = 286;
         }
         if (frame == 224)
@@ -186,15 +186,15 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         if (frame == 31)
         {
             state->shakeFrame = 8;
-            sySoundPlayStub(SE_GATE_MOVE);
+            slSoundPlayStub(SE_GATE_MOVE);
             EFFECT_FOR_EACH_TARGET(i, state->args)
             btMotionApplyKnockbackStub(state->args->targets[i],
                                        KNOCKBACK_BOUNCE);
         }
         if (frame == 72)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         if (frame == 140)
-            sySoundPlayStub(SE_SWITCH_MECHANISM);
+            slSoundPlayStub(SE_SWITCH_MECHANISM);
 
         // Cybele settles, and her mouth opens as the thorns fly and shuts
         // again.
@@ -248,11 +248,11 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *chip  = &state->particles[CYBELE_FIRST_CHIP + i];
 
-                chip->x         = toFIXED(syRandom() % 96);
-                chip->y         = INTtoFIXED((syRandom() & 7) + 88);
-                chip->velocityX = ((syRandom() & 255) - 128) << 11;
-                chip->velocityY = -(syRandom() & 255) << 11;
-                chip->variant   = -(syRandom() & 15) - 16;
+                chip->x         = toFIXED(slRandom() % 96);
+                chip->y         = INTtoFIXED((slRandom() & 7) + 88);
+                chip->velocityX = ((slRandom() & 255) - 128) << 11;
+                chip->velocityY = -(slRandom() & 255) << 11;
+                chip->variant   = -(slRandom() & 15) - 16;
             }
             REG_BG2X = 0;
         }
@@ -362,10 +362,10 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     chip->velocityY += toFIXED(1) / 4;
                     if ((chip->y < 0 || chip->y > toFIXED(120)) && frame <= 159)
                     {
-                        chip->x         = toFIXED(syRandom() % 96);
-                        chip->y         = INTtoFIXED((syRandom() & 7) + 88);
-                        chip->velocityX = ((syRandom() & 255) - 128) << 11;
-                        chip->velocityY = -(syRandom() & 255) << 11;
+                        chip->x         = toFIXED(slRandom() % 96);
+                        chip->y         = INTtoFIXED((slRandom() & 7) + 88);
+                        chip->velocityX = ((slRandom() & 255) - 128) << 11;
+                        chip->velocityY = -(slRandom() & 255) << 11;
                     }
                 }
                 chip->variant++;
@@ -418,8 +418,8 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
 
                     if (spark->variant == 0)
                     {
-                        spark->x = screen.x + (syRandom() & 15) - 8;
-                        spark->y = screen.y + (syRandom() & 15) - 40;
+                        spark->x = screen.x + (slRandom() & 15) - 8;
+                        spark->y = screen.y + (slRandom() & 15) - 40;
                     }
                     if (spark->variant >= 0 && spark->variant <= 4)
                     {
@@ -437,7 +437,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     }
                     spark->variant++;
                     if (frame <= 199 && spark->variant == 5)
-                        spark->variant = -(syRandom() & 7);
+                        spark->variant = -(slRandom() & 7);
                 }
             }
         }
@@ -523,7 +523,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                                     TINT_KEEP,
                                     i,
                                     8);
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
                 state->shakeFrame = 8;
             }
         }
@@ -562,9 +562,9 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
                     SET_POSITION(
                         dust, actor->x.fixed, toFIXED(20), actor->z.fixed);
                     SET_VELOCITY(dust,
-                                 (sySin(j * CYBELE_DUST_SPREAD) * 4),
-                                 (syRandom() & 0x7fff) + toFIXED(1),
-                                 (syCos(j * CYBELE_DUST_SPREAD) * 4));
+                                 (slSin(j * CYBELE_DUST_SPREAD) * 4),
+                                 (slRandom() & 0x7fff) + toFIXED(1),
+                                 (slCos(j * CYBELE_DUST_SPREAD) * 4));
                     dust->variant = 0;
                 }
             }
@@ -642,7 +642,7 @@ void btEffectRunCybele(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
     btEffectRunImpactBurst(SUMMON_FORMATION_CYBELE, toFIXED(128), height);

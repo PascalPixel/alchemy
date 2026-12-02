@@ -58,7 +58,7 @@ void mnIconMenuDrawIcons(void)
     transform.scaleX = pulseScale;
     transform.scaleY = pulseScale;
     transform.angle  = 0;
-    affineIndex      = syOAMMatrixAllocateFromTransform(&transform);
+    affineIndex      = slOAMMatrixAllocateFromTransform(&transform);
     // Pulse only the selection; the other icons keep their normal OAM shape.
     for (index = 0; index < iconMenuState->count; index++, entry++)
     {
@@ -104,7 +104,7 @@ void mnIconMenuDrawIcons(void)
             *word      = tileOffset >> 5;
             drawLayer  = OAM_DEPTH_WINDOW + 5;
         }
-        syOAMAddSpriteAtDepth(entry, drawLayer);
+        slOAMAddSpriteAtDepth(entry, drawLayer);
     }
     // Window 1 widens around the selected icon on the lines it overhangs, below
     // it on the top row and above it on the bottom one, then covers the row's
@@ -172,9 +172,9 @@ void *mnIconMenuOpen(void)
 {
     void *state;
     state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_MENU, sizeof(ICON_MENU_STATE));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_MENU, sizeof(ICON_MENU_STATE));
     DMA_FILL32(0, state, sizeof(ICON_MENU_STATE));
-    sySetEvent(mnIconMenuDrawIcons, EVENT_PASS_TICK - 10);
+    slSetEvent(mnIconMenuDrawIcons, EVENT_PASS_TICK - 10);
     return state;
 }
 
@@ -188,7 +188,7 @@ void mnIconMenuClose(void)
     ICON_MENU_STATE *state;
 
     state = IconMenuStateWork;
-    syCloseEvent(mnIconMenuDrawIcons);
+    slCloseEvent(mnIconMenuDrawIcons);
     labelWindow = state->window;
     if (labelWindow != 0)
     {
@@ -196,10 +196,10 @@ void mnIconMenuClose(void)
     }
     for (i = 0; i < state->count; i++)
     {
-        syVRAMCacheFreeEntry(state->entries[i].slot);
+        slVRAMCacheFreeEntry(state->entries[i].slot);
     }
-    syHeapSlotRelease(HEAP_SLOT_ICON_MENU);
-    sySynch(1U);
+    slHeapSlotRelease(HEAP_SLOT_ICON_MENU);
+    slSynch(1U);
 }
 
 // Selects an icon position with wrapped directional input. A returns the
@@ -221,32 +221,32 @@ redraw:
     mnTextDrawMessageAsTiles(resource, state->window, 0, 0);
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         if (PerPush & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             return state->selection;
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             return -1;
         }
         if (PerPush & KEY_START)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             return -1;
         }
         if ((PerRepeat & KEY_LEFT) || (PerRepeat & KEY_UP))
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             state->selection--;
             if (state->selection < 0)
                 state->selection = state->count - 1;
         }
         else if ((PerRepeat & KEY_RIGHT) || (PerRepeat & KEY_DOWN))
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             state->selection++;
             if (state->selection >= state->count)
                 state->selection = 0;
@@ -310,19 +310,19 @@ Sint32 mnIconMenuAnimateTo(Sint32 start, Sint32 goal)
         stepDelays = MenuSelectionStepDelays;
         difference = selection - goal;
         distance   = mnAbsoluteDifference(difference, selection, goal);
-        sySynch(stepDelays[distance] + delay);
+        slSynch(stepDelays[distance] + delay);
 
         if (pos == goal)
             break;
 
         state->selection += step;
-        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         delay  = 0;
         pos   += step;
     }
 
-    sySynch(48);
-    sySoundPlayStub(SE_MENU_CONFIRM);
+    slSynch(48);
+    slSoundPlayStub(SE_MENU_CONFIRM);
     return goal;
 }
 
@@ -331,12 +331,12 @@ Sint32 mnIconMenuAnimateTo(Sint32 start, Sint32 goal)
 void mnCommandIconLoadIntoSlot(Sint32 slot, Sint32 index)
 {
     Sint32  size        = COMMAND_ICON_BYTES;
-    void   *buf         = syHeapAllocate(size);
-    Uint16 *offsetTable = syResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
+    void   *buf         = slHeapAllocate(size);
+    Uint16 *offsetTable = slResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
 
-    syDecompressByteLZ((void *)((Uint32)offsetTable + offsetTable[index]), buf);
-    syVRAMCacheLoad(slot, size, buf);
-    syHeapRelease(buf);
+    slDecompressByteLZ((void *)((Uint32)offsetTable + offsetTable[index]), buf);
+    slVRAMCacheLoad(slot, size, buf);
+    slHeapRelease(buf);
 }
 
 // Appends a command icon if fewer than ICON_MENU_MAX_ICONS are present. It
@@ -356,7 +356,7 @@ void mnIconMenuAddIcon(Sint32 icon)
     {
         state->count++;
         entry = &state->entries[index];
-        slot  = syVRAMCacheFindFreeEntry();
+        slot  = slVRAMCacheFindFreeEntry();
         mnCommandIconLoadIntoSlot(slot, icon);
         entry->x                   = index * 24 + 32;
         entry->y                   = y;
@@ -763,7 +763,7 @@ Sint32 mnIconMenuChooseSendOption(Sint32 menu)
 #endif
     if (menu != SEND_OPTION_TRANSFER_METHOD)
     {
-        sySetEvent(mnPasswordLevelDrawHelp, EVENT_PASS_TICK - 10);
+        slSetEvent(mnPasswordLevelDrawHelp, EVENT_PASS_TICK - 10);
         state->drawnSelection = -1;
         window                = mnWindowCreate(PASSWORD_LEVEL_WINDOW_X,
                                 0,
@@ -797,7 +797,7 @@ Sint32 mnIconMenuChooseSendOption(Sint32 menu)
     }
     else
     {
-        sySetEvent(mnTransferMethodDrawHelp, EVENT_PASS_TICK - 10);
+        slSetEvent(mnTransferMethodDrawHelp, EVENT_PASS_TICK - 10);
         state->drawnSelection = -1;
         window                = mnWindowCreate(TRANSFER_METHOD_WINDOW_X,
                                 0,
@@ -817,14 +817,14 @@ Sint32 mnIconMenuChooseSendOption(Sint32 menu)
     }
     result = mnIconMenuRun(0);
     if (menu != SEND_OPTION_TRANSFER_METHOD)
-        syCloseEvent(mnPasswordLevelDrawHelp);
+        slCloseEvent(mnPasswordLevelDrawHelp);
     else
-        syCloseEvent(mnTransferMethodDrawHelp);
+        slCloseEvent(mnTransferMethodDrawHelp);
     mnWindowSpritePrepareForRedraw(*upper);
     mnWindowSpritePrepareForRedraw(state->lowerWindow);
     mnWindowClose(*upper, 2);
     mnWindowClose(state->lowerWindow, 2);
-    sySynch(1);
+    slSynch(1);
     mnIconMenuClose();
     return result;
 }

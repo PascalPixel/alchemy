@@ -1,5 +1,5 @@
 @ The resource directory: every packed file of the ROM by number, which
-@ syResourceGetTableEntry looks up. A named row gives ResourceIdNAME its number,
+@ slResourceGetTableEntry looks up. A named row gives ResourceIdNAME its number,
 @ which C reads at link time (resource_ids.h); a row of 0 is unused.
 @ A row's number is its place, so a row added or moved renumbers every row
 @ after it, and everything naming a resource by its symbol follows.

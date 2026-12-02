@@ -330,14 +330,14 @@ static void scWestLunpaCaveGateDrawPropped(void)
         pillar->priorityFlags = ACTOR_PRIORITY_AUTOMATIC;
     }
     fdMapGridCopyMetatiles(41, 87, 2, 5, 21, 59);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(3, 93, 1, 1, 24, 62);
     fdMapGridCopyMetatiles(1, 94, 1, 1, 21, 55);
     fdMapGridCopyMetatiles(43, 87, 2, 5, 21, 58);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(41, 87, 2, 5, 21, 58);
-    sySynch(4);
-    sySynch(4);
+    slSynch(4);
+    slSynch(4);
     fdMapGridCopyMetatileAttributes(21, 11, 2, 2, 21, 13);
     fdMapGridCopyMetatileAttributes(21, 11, 1, 1, 22, 15);
     fdMapGridCopyMetatileAttributes(19, 17, 1, 1, 21, 14);
@@ -359,9 +359,9 @@ static void scWestLunpaCaveFreezeGatePuddle(void)
     }
     if (fdScriptGetFlag(FLAG_WEST_LUNPA_CAVE_GATE_RAISED) == 0)
     {
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         scWestLunpaCaveGateDrawPropped();
-        sySoundPlay(MUS_PUZZLE_SOLVED);
+        slSoundPlay(MUS_PUZZLE_SOLVED);
         gmFlagSet(FLAG_WEST_LUNPA_CAVE_GATE_RAISED);
     }
 }
@@ -381,22 +381,22 @@ static void scWestLunpaCaveGateLower(void)
     if (gmFlagGet(FLAG_WEST_LUNPA_CAVE_GATE_RAISED) != 0)
     {
         fdMapGridCopyMetatiles(41, 86, 2, 6, 21, 57);
-        sySynch(4);
+        slSynch(4);
         fdMapGridCopyMetatiles(43, 86, 2, 6, 21, 57);
-        sySynch(4);
+        slSynch(4);
         fdMapGridCopyMetatiles(41, 86, 2, 6, 21, 58);
-        sySynch(4);
+        slSynch(4);
         fdMapGridCopyMetatiles(43, 86, 2, 6, 21, 58);
-        sySynch(4);
+        slSynch(4);
     }
     fdMapGridCopyMetatiles(2, 93, 1, 1, 24, 62);
     fdMapGridCopyMetatiles(2, 94, 1, 1, 21, 55);
     fdMapGridCopyMetatiles(41, 86, 2, 6, 21, 59);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(1, 93, 1, 1, 24, 62);
     fdMapGridCopyMetatiles(3, 94, 1, 1, 21, 55);
     fdMapGridCopyMetatiles(43, 86, 2, 6, 21, 59);
-    sySynch(4);
+    slSynch(4);
     fdActorSetSpritePriority(ACTOR_GATE_PUDDLE, GATE_PILLAR_PRIORITY);
     fdMapGridCopyMetatileAttributes(19, 17, 1, 1, 22, 15);
 }
@@ -412,7 +412,7 @@ static void scWestLunpaCaveFlipLoweringSwitch(void)
         if (gmFlagGet(FLAG_WEST_LUNPA_CAVE_GATE_PUDDLE_FROZEN) == 0)
         {
             mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-            sySoundPlay(SE_GATE_MOVE);
+            slSoundPlay(SE_GATE_MOVE);
             scWestLunpaCaveGateLower();
             gmFlagSet(FLAG_WEST_LUNPA_CAVE_GATE_LOWERED);
             gmFlagClear(FLAG_WEST_LUNPA_CAVE_GATE_RAISED);
@@ -424,11 +424,11 @@ static void scWestLunpaCaveFlipLoweringSwitch(void)
 static void scWestLunpaCaveGateRaise(void)
 {
     fdMapGridCopyMetatiles(41, 87, 2, 5, 21, 59);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(2, 93, 1, 1, 24, 62);
     fdMapGridCopyMetatiles(2, 94, 1, 1, 21, 55);
     fdMapGridCopyMetatiles(43, 87, 2, 5, 21, 58);
-    sySynch(4);
+    slSynch(4);
     fdMapGridCopyMetatiles(3, 93, 1, 1, 24, 62);
     fdMapGridCopyMetatiles(1, 94, 1, 1, 21, 55);
     fdMapGridCopyMetatiles(41, 87, 2, 5, 21, 58);
@@ -447,7 +447,7 @@ static void scWestLunpaCaveFlipRaisingSwitch(void)
         if (fdScriptGetFlag(FLAG_WEST_LUNPA_CAVE_GATE_RAISED) == 0)
         {
             mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-            sySoundPlay(SE_GATE_MOVE);
+            slSoundPlay(SE_GATE_MOVE);
             scWestLunpaCaveGateRaise();
             gmFlagSet(FLAG_WEST_LUNPA_CAVE_GATE_RAISED);
             gmFlagClear(FLAG_WEST_LUNPA_CAVE_GATE_LOWERED);
@@ -597,9 +597,9 @@ static void scWestLunpaCaveHoldReunion(void)
     fdActorFaceDirection(ACTOR_BUNZA, FACING_EAST, 0);
     fdActorSetAnimation(ACTOR_BUNZA, ANIM_STAND);
     fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -1203,7 +1203,7 @@ static void scWestLunpaCaveRideWagon(void)
     fdActorWalkTo(ACTOR_PARTY_LEADER, 168, 640);
     fdScriptWait(60);
     fdScriptFinishScreenTransition();
-    syImportScriptSetExitRequest(WEST_LUNPA_CAVE_BY_WAGON);
+    slImportScriptSetExitRequest(WEST_LUNPA_CAVE_BY_WAGON);
 }
 
 // Draws the gate and the ice pillars as the party left them.

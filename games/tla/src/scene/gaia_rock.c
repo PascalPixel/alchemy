@@ -482,10 +482,10 @@ void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
     FIXED  dx;
     FIXED  dz;
 
-    radius          = syRandom() + toFIXED(2);
+    radius          = slRandom() + toFIXED(2);
     angle           = effect->facing;
-    dx              = syMulFX(radius, syCos(angle));
-    dz              = syMulFX(radius, sySin(angle));
+    dx              = slMulFX(radius, slCos(angle));
+    dz              = slMulFX(radius, slSin(angle));
     effect->x      += dx;
     effect->z      += dz;
     effect->facing -= TRIG_TURN / 4096;
@@ -494,9 +494,9 @@ void scGaiaRockCircleLeaf(ORBIT_EFFECT *effect)
         effect->pause--;
         effect->facing += TRIG_TURN / 32;
     }
-    else if (syRandomBelow(32) == 0)
+    else if (slRandomBelow(32) == 0)
     {
-        effect->pause = syRandomBelow(16) + 8;
+        effect->pause = slRandomBelow(16) + 8;
     }
     if (++effect->timer == 71)
         fdActorStartScript((ACTOR *)effect, GaiaRockLeafScript);
@@ -521,9 +521,9 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
             pos[0] = src->x;
             pos[1] = src->y + i * (toFIXED(4) / 5) + toFIXED(4);
             pos[2] = src->z;
-            radius = syRandom();
+            radius = slRandom();
             scFieldVectorAddPolarOffsetFX(
-                radius * 5 + toFIXED(3), syRandom(), pos);
+                radius * 5 + toFIXED(3), slRandom(), pos);
             effect = (ORBIT_EFFECT *)Value4((Sint32 (*)())fdActorSpawn,
                                             SPRITE_LEAF,
                                             pos[0],
@@ -536,7 +536,7 @@ Sint32 scGaiaRockSpawnCirclingLeaves(ORBIT_EFFECT *src)
                 effect->pause         = 0;
                 effect->gravity       = toFIXED(1) / 10;
                 effect->velocityY     = toFIXED(3);
-                effect->facing        = syRandom();
+                effect->facing        = slRandom();
                 effect->priorityFlags = 0;
                 fdActorSetSpritePriorityDirect((ACTOR *)effect, 2);
             }
@@ -642,7 +642,7 @@ Sint32 scInit(void)
         ACTOR_PRIORITY_IGNORES_RISES;
     if (MainRoutineStateWork.next == SCENE_GAIA_ROCK_ENTRANCE)
     {
-        sySetEvent((Sint32)scGaiaRockStatueBlowsWind, EVENT_PASS_TICK);
+        slSetEvent((Sint32)scGaiaRockStatueBlowsWind, EVENT_PASS_TICK);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE, 1);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE + 1, 1);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE + 2, 1);
@@ -651,7 +651,7 @@ Sint32 scInit(void)
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE + 5, 1);
         Call2((void (*)())fdHangingVinePlace, ACTOR_FIRST_VINE + 6, 1);
         fdHangingVinePlace(ACTOR_FIRST_VINE + 7, 1);
-        if (syGameFlagGet(FLAG_FIRST_PILLAR_DROPPED))
+        if (slGameFlagGet(FLAG_FIRST_PILLAR_DROPPED))
         {
             actor              = fdActorGetById(ACTOR_FIRST_PILLAR);
             actor->motionFlags = 0;
@@ -662,7 +662,7 @@ Sint32 scInit(void)
         }
         actor                = fdActorGetById(ACTOR_SECOND_PILLAR);
         actor->priorityFlags = 0;
-        if (syGameFlagGet(FLAG_SECOND_PILLAR_DROPPED))
+        if (slGameFlagGet(FLAG_SECOND_PILLAR_DROPPED))
         {
             actor->motionFlags = 0;
             actor->x.fixed     = toFIXED(648);
@@ -671,7 +671,7 @@ Sint32 scInit(void)
             fdMapGridCopyMetatileAttributes(33, 102, 1, 2, 37, 102);
             fdMapGridCopyMetatileAttributes(27, 44, 1, 1, 40, 46);
         }
-        else if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        else if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             if (FIELD_HALF_METATILE(actor->x.fixed) != 75)
             {
@@ -683,8 +683,8 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatileAttributes(38, 46, 1, 1, 39, 46);
             }
         }
-        if (syGameFlagGet(FLAG_SERPENT_SLAIN)
-            && !syGameFlagGet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
+        if (slGameFlagGet(FLAG_SERPENT_SLAIN)
+            && !slGameFlagGet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT))
         {
             fdActorSetPos(ACTOR_SUSA, 798, 800);
             // He lies across metatiles (49, 49) and (50, 49), in front of the
@@ -726,21 +726,21 @@ Sint32 scInit(void)
         {
             scGaiaRockStartWallCues();
         }
-        if (syGameFlagGet(FLAG_LOWEST_STONE_HEAD_OUT))
+        if (slGameFlagGet(FLAG_LOWEST_STONE_HEAD_OUT))
         {
             scStoneHeadPlace(ACTOR_LOWEST_STONE_HEAD,
                              toFIXED(764),
                              -toFIXED(391),
                              toFIXED(424));
         }
-        if (syGameFlagGet(FLAG_MIDDLE_STONE_HEAD_OUT))
+        if (slGameFlagGet(FLAG_MIDDLE_STONE_HEAD_OUT))
         {
             scStoneHeadPlace(ACTOR_MIDDLE_STONE_HEAD,
                              toFIXED(789),
                              -toFIXED(248),
                              toFIXED(424));
         }
-        if (syGameFlagGet(FLAG_HIGHEST_STONE_HEAD_OUT))
+        if (slGameFlagGet(FLAG_HIGHEST_STONE_HEAD_OUT))
         {
             scStoneHeadPlace(ACTOR_HIGHEST_STONE_HEAD,
                              toFIXED(778),
@@ -793,7 +793,7 @@ Sint32 scPrepareMap(void)
 // Starts scGaiaRockCueWallMetatile each tick.
 void scGaiaRockStartWallCues(void)
 {
-    sySetTickEvent(scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
+    slSetTickEvent(scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
 }
 
 SCENE_ENTRANCE SceneEntrances[] = {

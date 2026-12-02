@@ -237,7 +237,7 @@ extern CUE    TundariaTowerBurstBroochCues[];
 // battle.
 void          scTundariaTowerFightReflux(void)
 {
-    syGameFlagSet(FLAG_FIGHTING_REFLUX);
+    slGameFlagSet(FLAG_FIGHTING_REFLUX);
     fdScriptRequestDjinnBattle(ACTOR_REFLUX, DJINNI_REFLUX);
 }
 
@@ -260,7 +260,7 @@ void scTundariaTowerSetColumnMetatile(ACTOR *actor)
     Sint32 height = METATILE_HEIGHT_STEPS(
         fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed));
 
-    if (syGameFlagGet(actor->flag))
+    if (slGameFlagGet(actor->flag))
     {
         overheadAttributes &= ~METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0);
         groundAttributes   &= ~MAP_METATILE_JUMP;
@@ -305,7 +305,7 @@ void scTundariaTowerSetUpIceColumns(Uint16 *table)
 
         fdActorSetSpriteFlags(object, 0);
         fdActorSelectAnimation(object,
-                               (Uint16)animation + syGameFlagGet((Uint16)flag));
+                               (Uint16)animation + slGameFlagGet((Uint16)flag));
         object->motionFlags     = 0;
         object->collisionFlags &= ~ACTOR_SOLID;
         object->timer           = flag;
@@ -366,7 +366,7 @@ void scTundariaTowerParchLeftWater(void)
     fdScriptStart();
     fdMapGridCopyMetatileAttributes(19, 55, 7, 8, 24, 46);
     fdMapGridCopyMetatilesTo(24, 102, 24, 110, 7, 8);
-    syGameFlagSet(FLAG_LEFT_WATER_PARCHED);
+    slGameFlagSet(FLAG_LEFT_WATER_PARCHED);
     fdScriptEnd();
 }
 
@@ -377,7 +377,7 @@ void scTundariaTowerParchRightWater(void)
     fdScriptStart();
     fdMapGridCopyMetatileAttributes(37, 55, 7, 8, 32, 46);
     fdMapGridCopyMetatilesTo(32, 102, 32, 110, 7, 8);
-    syGameFlagSet(FLAG_RIGHT_WATER_PARCHED);
+    slGameFlagSet(FLAG_RIGHT_WATER_PARCHED);
     fdScriptEnd();
 }
 
@@ -418,7 +418,7 @@ void scTundariaTowerOpenDoor(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorWaitForMoveById(state->leaderActorId);
-    syImportScriptSetExitRequest(*door);
+    slImportScriptSetExitRequest(*door);
     fdScriptEnd();
 }
 
@@ -452,16 +452,16 @@ void scTundariaTowerScatterIceChips(VECTOR3 *pos, Sint32 count, FIXED scale)
     options.update       = scTundariaTowerAdvanceIceChip;
     for (i = 0; i != count; i++)
     {
-        options.rotation  = (syRandom() & 15) << 12;
-        velocityX         = syRandom() & 15;
+        options.rotation  = (slRandom() & 15) << 12;
+        velocityX         = slRandom() & 15;
         velocityX        -= 8;
         velocityX        *= toFIXED(1) / 4;
-        velocityY         = syRandom() & 15;
+        velocityY         = slRandom() & 15;
         velocityY        += 8;
         velocityY        *= toFIXED(1) / 4;
-        x                 = pos->x - toFIXED(syRandom() & 31) + toFIXED(15);
+        x                 = pos->x - toFIXED(slRandom() & 31) + toFIXED(15);
         scFieldEffectSpawn(x,
-                           pos->y + toFIXED(syRandom() & 15),
+                           pos->y + toFIXED(slRandom() & 15),
                            pos->z,
                            velocityX,
                            velocityY,
@@ -509,8 +509,8 @@ void scTundariaTowerSparkleCenterProng(ACTOR *actor)
 
     if (phase == 0)
     {
-        dx           = (syRandom() & 15) - 8;
-        dy           = syRandom() & 7;
+        dx           = (slRandom() & 15) - 8;
+        dy           = slRandom() & 7;
         options.type = SPRITE_SPARKLE;
         scFieldEffectSpawn(actor->x.fixed + (toFIXED(dx)),
                            actor->y.fixed + (INTtoFIXED(dy - 8)),
@@ -531,7 +531,7 @@ void scTundariaTowerFreeCenterProng(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    syGameFlagSet(FLAG_CRYSTAL_BROKEN);
+    slGameFlagSet(FLAG_CRYSTAL_BROKEN);
     fdMapGridCopyMetatileAttributes(11, 22, 3, 2, 20, 22);
     actor->gravity     = toFIXED(1) / 2;
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -554,7 +554,7 @@ void scTundariaTowerExamineCrystal(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     mnFieldMessageShow(MsgThereSSomething, 1);
-    if (syGameFlagGet(FLAG_TUNDARIA_TOWER_BURST_BROOCH))
+    if (slGameFlagGet(FLAG_TUNDARIA_TOWER_BURST_BROOCH))
     {
         FIELD_STATE *state = RamHeapSlots->fieldState;
 
@@ -584,7 +584,7 @@ void          scTundariaTowerRefluxAppears(void)
     scTundariaTowerFadeFrom(toFIXED(1), 0);
     fdPaletteFadeSetTarget(RGB_WHITE, 0);
     fdPaletteFadeStartInterpolation(2);
-    sySoundPlay(SE_WATER);
+    slSoundPlay(SE_WATER);
     fdMapGridSetShake(5, 7, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdScriptWait(2);
@@ -595,7 +595,7 @@ void          scTundariaTowerRefluxAppears(void)
     fdActorSetDestination(ACTOR_REFLUX, 424, 536);
     scTundariaTowerStartEffectScript(actor, TundariaTowerRefluxSpinScript);
     fdActorWaitForMoveById(ACTOR_REFLUX);
-    syGameFlagSet(FLAG_REFLUX_APPEARED);
+    slGameFlagSet(FLAG_REFLUX_APPEARED);
     fdActorWatchAndSetScript(ACTOR_REFLUX, MainRoutineStateWork.leaderActorId);
     scMapMetatileSetAttributes(
         MAPGRID_LAYER_GROUND,
@@ -632,8 +632,8 @@ void scTundariaTowerShrinkIceColumn(Sint32 stage, Sint32 tick)
         options.priority     = 0;
         options.targetScaleY = toFIXED(1) / 2;
         options.targetScaleX = toFIXED(1) / 2;
-        options.rotation     = (syRandom() & 15) << 12;
-        velocityX            = ((syRandom() & 15) - 8) << 13;
+        options.rotation     = (slRandom() & 15) << 12;
+        velocityX            = ((slRandom() & 15) - 8) << 13;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed - toFIXED(tick * 3) + toFIXED(16),
                            actor->z.fixed,
@@ -648,7 +648,7 @@ void scTundariaTowerShrinkIceColumn(Sint32 stage, Sint32 tick)
     if (stage == POUND_STAGE_LANDED)
     {
         actor->scaleY = toFIXED(1);
-        syGameFlagSet(actor->flag);
+        slGameFlagSet(actor->flag);
         scTundariaTowerSetColumnMetatile(fdActorGetById(effectState->targetId));
         fdMapGridCopyMetatileTilesIndicesRect(67,
                                               23,
@@ -700,7 +700,7 @@ void scTundariaTowerJumpDownSlide(void)
     fdMapGridSetMetatileHeight(
         FIELD_METATILE_ORIGIN(19), FIELD_METATILE_ORIGIN(57), 0, -12);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->bounce = 0;
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         TUNDARIA_TOWER_ICE_COLUMNS_TO_TUNDARIA_TOWER_REFLUX_SOUTH);
     fdScriptEnd();
 }
@@ -766,7 +766,7 @@ void scTundariaTowerSlidePillar(Sint32 casterId, Sint32 targetId)
                              toFIXED(dz * 16) + actor->z.fixed);
         fdCameraFollowActor(actorId, 1);
         fdActorWaitForMove(actor);
-        sySynch(1);
+        slSynch(1);
     }
     actor->x.fixed =
         FIELD_HALF_METATILE_ORIGIN(FIELD_HALF_METATILE(actor->x.fixed) | 1);
@@ -795,7 +795,7 @@ void scTundariaTowerSetDownPillar(void)
         actor->layer       = MAPGRID_LAYER_OVERHEAD;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         scActorWaitUntilLanded(actor);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         scActorWaitUntilLanded(actor);
         actor->motionFlags = 0;
         actor->layer       = MAPGRID_LAYER_GROUND;
@@ -804,10 +804,10 @@ void scTundariaTowerSetDownPillar(void)
     if (MainRoutineStateWork.next == SCENE_TUNDARIA_TOWER_PILLARS)
     {
         if (FIELD_HALF_METATILE(actor->x.fixed) == 27)
-            syGameFlagSet(FLAG_FIRST_LEDGE_PILLAR_SET);
+            slGameFlagSet(FLAG_FIRST_LEDGE_PILLAR_SET);
         if (FIELD_HALF_METATILE(actor->x.fixed) == 25
-            && syGameFlagGet(FLAG_FIRST_LEDGE_PILLAR_SET))
-            syGameFlagSet(FLAG_SECOND_LEDGE_PILLAR_SET);
+            && slGameFlagGet(FLAG_FIRST_LEDGE_PILLAR_SET))
+            slGameFlagSet(FLAG_SECOND_LEDGE_PILLAR_SET);
     }
     fdScriptEnd();
 }
@@ -818,7 +818,7 @@ void scTundariaTowerSetDownPillar(void)
 void scTundariaTowerEndRevealHiddenWay(void)
 {
     fdBlendScriptResume();
-    syGameFlagClear(FLAG_HIDDEN_WAY_REVEALED);
+    slGameFlagClear(FLAG_HIDDEN_WAY_REVEALED);
     if (MainRoutineStateWork.entrance
             >= TUNDARIA_TOWER_PILLARS_TUNDARIA_TOWER_BURST_BROOCH_NORTH
         && MainRoutineStateWork.entrance <= PILLARS_MIRROR_ROOM_FOOT)
@@ -847,7 +847,7 @@ void scTundariaTowerEndRevealHiddenWay(void)
 void scTundariaTowerRevealHiddenWay(void)
 {
     fdBlendScriptSuspend();
-    syGameFlagSet(FLAG_HIDDEN_WAY_REVEALED);
+    slGameFlagSet(FLAG_HIDDEN_WAY_REVEALED);
     if (MainRoutineStateWork.entrance
             >= TUNDARIA_TOWER_PILLARS_TUNDARIA_TOWER_BURST_BROOCH_NORTH
         && MainRoutineStateWork.entrance <= PILLARS_MIRROR_ROOM_FOOT)
@@ -893,7 +893,7 @@ void scTundariaTowerBurstMirrorWall(Sint32 stage)
             fdMapGridCopyMetatileTilesIndicesRect(18, 97, 6, 97, 3, 4);
             fdMapGridCopyMetatileTilesIndicesRect(82, 34, 70, 34, 3, 2);
             fdMapGridCopyMetatileAttributes(7, 36, 1, 1, 7, 35);
-            syGameFlagSet(FLAG_MIRROR_WALL_BURST);
+            slGameFlagSet(FLAG_MIRROR_WALL_BURST);
             break;
         case BURST_STAGE_SMALL_BLAST:
             pos.x = toFIXED(120);
@@ -926,13 +926,13 @@ void scTundariaTowerBurstBrownWall(Sint32 stage, Sint32 tick)
     if (tick == 0)
     {
         scTundariaTowerStartFallingRocks();
-        syCloseEvent(scTundariaTowerUpdateBrownWallMetatile);
+        slCloseEvent(scTundariaTowerUpdateBrownWallMetatile);
     }
     if (stage == BURST_STAGE_DYING_DOWN)
     {
         fdMapGridCopyMetatileTilesIndicesRect(13, 26, 13, 16, 3, 3);
         fdMapGridCopyMetatileAttributes(13, 26, 3, 3, 13, 16);
-        syGameFlagSet(FLAG_BROWN_WALL_BURST);
+        slGameFlagSet(FLAG_BROWN_WALL_BURST);
     }
     if (stage == BURST_STAGE_SMALL_BLAST)
         scRockSpawn(toFIXED(232), toFIXED(16), toFIXED(280), 2);
@@ -981,7 +981,7 @@ void scTundariaTowerReflectLeader(ACTOR *actor)
     {
         REG_BG2CNT &= (Uint16)~BGCNT_PRIORITY(3);
         REG_BG2CNT |= BGCNT_PRIORITY(2);
-        if (syGameFlagGet(FLAG_HIDDEN_WAY_REVEALED))
+        if (slGameFlagGet(FLAG_HIDDEN_WAY_REVEALED))
         {
             actor->z.fixed = 0;
             actor->x.fixed = 0;
@@ -1043,7 +1043,7 @@ void                              scTundariaTowerLandFromSlide(void)
     fdScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -1051,7 +1051,7 @@ void                              scTundariaTowerLandFromSlide(void)
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
     options.palette     = 7;
@@ -1064,12 +1064,12 @@ void                              scTundariaTowerLandFromSlide(void)
         FIXED velocity[3];
 
         angle        = i * (TRIG_TURN / DUST_RING_PUFFS);
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
-        velocity[2] += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+        velocity[0] += slRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
+        velocity[2] += slRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,
@@ -1081,7 +1081,7 @@ void                              scTundariaTowerLandFromSlide(void)
                            &options);
         i++;
     } while (i <= DUST_RING_PUFFS);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdEffectSetAttached(MainRoutineStateWork.leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
@@ -1140,13 +1140,13 @@ Sint32        scInit(void)
             case CENTER_PRONG_HALL_NORTH_DOORWAY:
             case CENTER_PRONG_LEFT_POOL_DOOR:
             case CENTER_PRONG_RIGHT_POOL_DOOR:
-                if (syGameFlagGet(FLAG_LEFT_WATER_PARCHED))
+                if (slGameFlagGet(FLAG_LEFT_WATER_PARCHED))
                     scTundariaTowerParchLeftWater();
-                if (syGameFlagGet(FLAG_RIGHT_WATER_PARCHED))
+                if (slGameFlagGet(FLAG_RIGHT_WATER_PARCHED))
                     scTundariaTowerParchRightWater();
                 break;
             case CENTER_PRONG_CRYSTAL_CHAMBER:
-                flag = syGameFlagGet(FLAG_CENTER_PRONG_TAKEN);
+                flag = slGameFlagGet(FLAG_CENTER_PRONG_TAKEN);
                 if (flag == 0)
                 {
                     actor = fdActorGetById(ACTOR_FROZEN_CENTER_PRONG);
@@ -1157,7 +1157,7 @@ Sint32        scInit(void)
                     actor->groundHeight   = toFIXED(8);
                     actor->y.fixed        = toFIXED(8);
                     fdActorSetItemIcon(actor, ITEM_CENTER_PRONG);
-                    if (syGameFlagGet(FLAG_CRYSTAL_BROKEN))
+                    if (slGameFlagGet(FLAG_CRYSTAL_BROKEN))
                     {
                         fdMapGridCopyMetatilesTo(31, 85, 20, 85, 3, 4);
                         fdMapGridCopyMetatileAttributes(11, 22, 3, 2, 20, 22);
@@ -1167,7 +1167,7 @@ Sint32        scInit(void)
                         fdActorSetPos(ACTOR_FROZEN_CENTER_PRONG, 0, 0);
                     }
                 }
-                else if (syGameFlagGet(FLAG_CRYSTAL_BROKEN))
+                else if (slGameFlagGet(FLAG_CRYSTAL_BROKEN))
                 {
                     fdMapGridCopyMetatilesTo(31, 85, 20, 85, 3, 4);
                     fdMapGridCopyMetatileAttributes(11, 22, 3, 2, 20, 22);
@@ -1183,9 +1183,9 @@ Sint32        scInit(void)
             // The sliding puzzle's part of the map.
             case REFLUX_PUZZLE_ROOM_DOORWAY:
             case REFLUX_FROM_SLIDE:
-                if (!syGameFlagGet(FLAG_DJINNI(DJINNI_REFLUX)))
+                if (!slGameFlagGet(FLAG_DJINNI(DJINNI_REFLUX)))
                 {
-                    if (!syGameFlagGet(FLAG_REFLUX_APPEARED))
+                    if (!slGameFlagGet(FLAG_REFLUX_APPEARED))
                     {
                         fdActorSetPos(ACTOR_REFLUX, 344, 536);
                         scMapMetatileSetAttributes(
@@ -1201,7 +1201,7 @@ Sint32        scInit(void)
                             33,
                             METATILE_ATTRIBUTES(METATILE_BEHAVIOR_WALL, 0));
                     }
-                    else if (!syGameFlagGet(FLAG_FIGHTING_REFLUX))
+                    else if (!slGameFlagGet(FLAG_FIGHTING_REFLUX))
                     {
                         scMapMetatileSetAttributes(
                             MAPGRID_LAYER_GROUND,
@@ -1212,7 +1212,7 @@ Sint32        scInit(void)
                     fdActorWatchAndSetScript(
                         ACTOR_REFLUX, MainRoutineStateWork.leaderActorId);
                 }
-                if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
+                if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION)
                     && MainRoutineStateWork.entrance == REFLUX_FROM_SLIDE)
                     scTundariaTowerLandFromSlide();
                 break;
@@ -1245,10 +1245,10 @@ Sint32        scInit(void)
             case TUNDARIA_TOWER_PILLARS_TUNDARIA_TOWER_ICE_COLUMNS_NORTH:
             case TUNDARIA_TOWER_PILLARS_TUNDARIA_TOWER_ICE_COLUMNS_SOUTHWEST:
                 scTundariaTowerSetUpIceColumns(TundariaTowerPillarsColumns);
-                if (syGameFlagGet(FLAG_FIRST_LEDGE_PILLAR_SET))
+                if (slGameFlagGet(FLAG_FIRST_LEDGE_PILLAR_SET))
                 {
                     fdActorSetPos(ACTOR_FIRST_LEDGE_PILLAR, 216, 136);
-                    if (syGameFlagGet(FLAG_SECOND_LEDGE_PILLAR_SET))
+                    if (slGameFlagGet(FLAG_SECOND_LEDGE_PILLAR_SET))
                         fdActorSetPos(ACTOR_SECOND_LEDGE_PILLAR, 200, 136);
                 }
                 fdActorPlaceBlocks(TundariaTowerPillarsBlocks);
@@ -1256,7 +1256,7 @@ Sint32        scInit(void)
                 break;
             case TUNDARIA_TOWER_PILLARS_TUNDARIA_TOWER_CENTER_PRONG_NORTH:
             case TUNDARIA_TOWER_PILLARS_TUNDARIA_TOWER_CENTER_PRONG_SOUTH:
-                if (syGameFlagGet(FLAG_MIRROR_WALL_BURST))
+                if (slGameFlagGet(FLAG_MIRROR_WALL_BURST))
                 {
                     fdMapGridCopyMetatilesTo(18, 97, 6, 97, 3, 4);
                     fdMapGridCopyMetatilesTo(82, 34, 70, 34, 3, 2);
@@ -1287,22 +1287,22 @@ Sint32        scInit(void)
             }
             break;
             case PILLARS_FROM_SLIDE:
-                if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+                if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     scTundariaTowerLandFromSlide();
                 break;
         }
     }
     else if (scene == SCENE_TUNDARIA_TOWER_BURST_BROOCH)
     {
-        syGameFlagSet(FLAG_RETREAT_BLOCKED);
-        if (syGameFlagGet(FLAG_BROWN_WALL_BURST))
+        slGameFlagSet(FLAG_RETREAT_BLOCKED);
+        if (slGameFlagGet(FLAG_BROWN_WALL_BURST))
         {
             fdMapGridCopyMetatilesTo(13, 26, 13, 16, 3, 3);
             fdMapGridCopyMetatileAttributes(13, 26, 3, 3, 13, 16);
         }
         else
         {
-            sySetEvent(scTundariaTowerUpdateBrownWallMetatile, EVENT_PASS_TICK);
+            slSetEvent(scTundariaTowerUpdateBrownWallMetatile, EVENT_PASS_TICK);
         }
         fdActorPlaceBlocks(TundariaTowerBurstBroochPillar);
     }
@@ -1348,9 +1348,9 @@ void scDustScatter(Sint32 spread)
     {
         {
             // Each piece starts 0 to 13 pixels lower than the leader.
-            FIXED y = leader->y.fixed - ((syRandomBelow(14)) << 16);
+            FIXED y = leader->y.fixed - ((slRandomBelow(14)) << 16);
 
-            effect  = (FIELD_EFFECT *)syImportActorCreate(
+            effect  = (FIELD_EFFECT *)slImportActorCreate(
                 SPRITE_DUST_CLOUD,
                 i * toFIXED(2) + leader->x.fixed - toFIXED(8),
                 y - toFIXED(2),
@@ -1370,8 +1370,8 @@ void scDustScatter(Sint32 spread)
             if (spread != 0)
             {
                 effect->velocity.x =
-                    syMulFX(syCos(i * DEGtoANG(45)), toFIXED(6) / 5);
-                effect->velocity.z = sySin(i * DEGtoANG(45));
+                    slMulFX(slCos(i * DEGtoANG(45)), toFIXED(6) / 5);
+                effect->velocity.z = slSin(i * DEGtoANG(45));
             }
             else
             {
@@ -1379,8 +1379,8 @@ void scDustScatter(Sint32 spread)
                 effect->velocity.z = spread;
             }
             effect->velocity.y =
-                -(syRandomBelow(toFIXED(1) / 4) + (toFIXED(3) / 8));
-            effect->spin = syRandomBelow(TRIG_TURN / 128) - (TRIG_TURN / 256);
+                -(slRandomBelow(toFIXED(1) / 4) + (toFIXED(3) / 8));
+            effect->spin = slRandomBelow(TRIG_TURN / 128) - (TRIG_TURN / 256);
             effect->scaleRateX = -(toFIXED(1) / 32);
             effect->scaleRateY = -(toFIXED(3) / 128);
             effect->update     = scEffectAdvanceMotionAtLeaderPriority;
@@ -1401,7 +1401,7 @@ void scDustBurst(void)
         for (i = 0; i <= DUST_RING_PUFFS; i++)
         {
             FIELD_EFFECT *effect =
-                ((FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD,
+                ((FIELD_EFFECT *)slImportActorCreate(SPRITE_DUST_CLOUD,
                                                      leader->x.fixed,
                                                      leader->y.fixed,
                                                      leader->z.fixed));
@@ -1418,15 +1418,15 @@ void scDustBurst(void)
                 fdActorSelectAnimation(effect, 2);
                 scTundariaTowerStartEffectScript(effect, DustBurstScript);
                 angle               = i * (TRIG_TURN / DUST_RING_PUFFS);
-                effect->velocity.x  = syCos(angle);
+                effect->velocity.x  = slCos(angle);
                 effect->velocity.y  = 0;
-                effect->velocity.z  = sySin(angle);
+                effect->velocity.z  = slSin(angle);
                 effect->velocity.x += effect->velocity.x >> 1;
                 effect->velocity.x +=
-                    syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
+                    slRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
                 effect->velocity.z +=
-                    syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-                effect->spin = syRandomBelow(TRIG_TURN / 16) - (TRIG_TURN / 32);
+                    slRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+                effect->spin = slRandomBelow(TRIG_TURN / 16) - (TRIG_TURN / 32);
                 effect->scaleRateX = 0;
                 effect->scaleRateY = 0;
                 effect->update     = scEffectAdvanceMotionAtLeaderPriority;
@@ -1449,15 +1449,15 @@ void scDustBurst(void)
 // sprites, marks each rock idle and starts the event that spawns them.
 void scTundariaTowerStartFallingRocks(void)
 {
-    ROCK_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
+    ROCK_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
     Sint32      resource;
     Sint32      tile;
     ROCK       *rock;
     EFFECT_SPR *sprite;
     Sint32      i;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
-    resource        = syVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
+    resource        = slVRAMCacheFindFreeEntry();
     tile            = mnVRAMLoad(resource, sizeof(state->tiles), state);
     state->tileBase = tile;
     state->resource = resource;
@@ -1474,7 +1474,7 @@ void scTundariaTowerStartFallingRocks(void)
         rock++;
     }
     state->next = 0;
-    sySetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
+    slSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
 // Stops the falling rocks and frees their pictures and state.
@@ -1482,9 +1482,9 @@ void scTundariaTowerEndFallingRocks(void)
 {
     ROCK_STATE *state = RamHeapSlots->menuState;
 
-    syCloseEvent(scParticleUpdateFalling);
-    syVRAMCacheFreeEntry(state->resource);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slCloseEvent(scParticleUpdateFalling);
+    slVRAMCacheFreeEntry(state->resource);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // clang-format off

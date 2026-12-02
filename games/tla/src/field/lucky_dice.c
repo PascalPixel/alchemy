@@ -74,7 +74,7 @@ const Sint16 LuckyDiceFaceHeights[] = {147, 80, 15, -42, -95, -32767};
 Sint32       fdLuckyDiceStart(void)
 {
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP;
-    sySoundPlayStub(MUS_ALHAFRA);
+    slSoundPlayStub(MUS_ALHAFRA);
     fdLuckyDiceRun();
     return 0;
 }
@@ -97,16 +97,16 @@ void fdCameraResetViewDefaults(void)
     camera->followEye      = 0;
 
     // The eye sits `distance` behind the target along the camera's view.
-    syInitMatrix();
-    syMatrixTranslateVector(&camera->focus[0]);
-    syRotY(camera->yaw);
-    syRotX(camera->pitch);
+    slInitMatrix();
+    slMatrixTranslateVector(&camera->focus[0]);
+    slRotY(camera->yaw);
+    slRotX(camera->pitch);
 
     SET_VECTOR(offset, 0, 0, camera->distance);
-    syCalcPoint(offset, camera->eye);
+    slCalcPoint(offset, camera->eye);
 
-    nearPlane = syDivFX(toFIXED(250), toFIXED(3) / 4);
-    sySetScreenDist(toFIXED(250), nearPlane, toFIXED(32767));
+    nearPlane = slDivFX(toFIXED(250), toFIXED(3) / 4);
+    slSetScreenDist(toFIXED(250), nearPlane, toFIXED(32767));
 }
 
 // Unused: multiplies two 8.8 fixed-point values, rounding toward zero.
@@ -330,15 +330,15 @@ void fdLuckyDiceRun(void)
     Sint32          pairCount;
     Sint16          affineScale;
 
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, 1550);
-    spritePalette = syHeapSlotAllocate(
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, 1550);
+    spritePalette = slHeapSlotAllocate(
         HEAP_SLOT_BATTLE_CANVAS, DICE_SPRITES_PALETTE_COLORS * sizeof(Uint16));
-    diceState = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, 31612);
-    sprites   = syHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP, 1556);
-    camera    = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(*camera));
-    syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
+    diceState = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, 31612);
+    sprites   = slHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP, 1556);
+    camera    = slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(*camera));
+    slResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
     fdCameraResetViewDefaults();
-    syInitEvent();
+    slInitEvent();
     OamCopyEnabled = 0;
 
     // Fill BG1's map (screen block 6) with a 30-tile-wide picture, then load
@@ -354,33 +354,33 @@ void fdLuckyDiceRun(void)
         }
     }
 
-    resourceAddr = (Sint32)syResourceGetTableEntry(RESOURCE_LUCKY_DICE_BOARD);
-    syDMAXCopy((void *)resourceAddr,
+    resourceAddr = (Sint32)slResourceGetTableEntry(RESOURCE_LUCKY_DICE_BOARD);
+    slDMAXCopy((void *)resourceAddr,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(DICE_BOARD_PALETTE_COLORS / 2),
                REG_DMA3);
-    syDMAXCopy((void *)BG_PLTT,
+    slDMAXCopy((void *)BG_PLTT,
                bgPalette,
                DMA_COPY_WORDS(sizeof bgPalette / 4),
                REG_DMA3);
     resourceAddr += DICE_BOARD_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapMetatileBuffer);
-    syDMAXCopy(RamMapMetatileBuffer,
+    slDMAXCopy(RamMapMetatileBuffer,
                (void *)BG_CHAR_BLOCK(1),
                DMA_COPY_WORDS(9600),
                REG_DMA3);
-    resourceAddr = (Sint32)syResourceGetTableEntry(RESOURCE_LUCKY_DICE_SPRITES);
-    syDMAXCopy((void *)resourceAddr,
+    resourceAddr = (Sint32)slResourceGetTableEntry(RESOURCE_LUCKY_DICE_SPRITES);
+    slDMAXCopy((void *)resourceAddr,
                spritePalette,
                DMA_COPY_WORDS(DICE_SPRITES_PALETTE_COLORS / 2),
                REG_DMA3);
-    syDMAXCopy((void *)resourceAddr,
+    slDMAXCopy((void *)resourceAddr,
                (void *)OBJ_PLTT,
                DMA_COPY_WORDS(DICE_SPRITES_PALETTE_COLORS / 2),
                REG_DMA3);
     resourceAddr += DICE_SPRITES_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ((const void *)resourceAddr, RamMapMetatileBuffer);
-    syDMAXCopy(RamMapMetatileBuffer,
+    slDMAXCopy(RamMapMetatileBuffer,
                (void *)OBJ_VRAM0,
                DMA_COPY_WORDS(7936),
                REG_DMA3);
@@ -425,21 +425,21 @@ void fdLuckyDiceRun(void)
     // places, and a throw the speeds.
     for (index = 0; index != DICE_COUNT; index++)
     {
-        diceState->particles[index].x         = ((syRandom() & 127) - 64) << 16;
-        diceState->particles[index].y         = (syRandom() & 31) << 16;
-        diceState->particles[index].z         = ((syRandom() & 127) - 64) << 16;
-        diceState->particles[index].velocityX = ((syRandom() & 127) - 64) << 14;
-        diceState->particles[index].velocityY = ((syRandom() & 31) + 32) << 12;
-        diceState->particles[index].velocityZ = ((syRandom() & 127) - 64) << 14;
+        diceState->particles[index].x         = ((slRandom() & 127) - 64) << 16;
+        diceState->particles[index].y         = (slRandom() & 31) << 16;
+        diceState->particles[index].z         = ((slRandom() & 127) - 64) << 16;
+        diceState->particles[index].velocityX = ((slRandom() & 127) - 64) << 14;
+        diceState->particles[index].velocityY = ((slRandom() & 31) + 32) << 12;
+        diceState->particles[index].velocityZ = ((slRandom() & 127) - 64) << 14;
         diceState->particles[index].variant   = 0;
         spinRate[index]                       = DICE_THROW_SPIN;
     }
     numbers[0] = numbers[1] = numbers[2] = numbers[3] = 0;
     flashTimer[0] = flashTimer[1] = 0;
-    luckyNumbers[0]               = syRandom() % DICE_FACE_COUNT;
+    luckyNumbers[0]               = slRandom() % DICE_FACE_COUNT;
     do
     {
-        luckyNumbers[1] = syRandom() % DICE_FACE_COUNT;
+        luckyNumbers[1] = slRandom() % DICE_FACE_COUNT;
     } while (luckyNumbers[0] == luckyNumbers[1]);
     diceState->particles[0].x = toFIXED(40);
     diceState->particles[0].y = toFIXED(96);
@@ -483,8 +483,8 @@ void fdLuckyDiceRun(void)
                                          frame * (toFIXED(1) / DICE_FADE_TICKS),
                                          BG_PLTT_COLORS);
         }
-        syInitMatrix();
-        syLookAtLoad(camera->eye, camera->focus);
+        slInitMatrix();
+        slLookAtLoad(camera->eye, camera->focus);
 
         // The fixed sprites: the Perfect Bonus sign with its times 3 and times
         // 5, and the two lucky numbers beside them.
@@ -526,7 +526,7 @@ void fdLuckyDiceRun(void)
             {
                 if (resultTimer == index * DICE_NUMBER_REVEAL_TICKS)
                 {
-                    sySoundPlayStub(SE_LUCKY_DICE_NUMBER);
+                    slSoundPlayStub(SE_LUCKY_DICE_NUMBER);
                 }
                 if (resultTimer >= index * DICE_NUMBER_REVEAL_TICKS)
                 {
@@ -615,7 +615,7 @@ void fdLuckyDiceRun(void)
             }
             if (resultTimer >= DICE_RESULT_TICKS && (PerWork.repeat & KEY_A))
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 if (winnings > 0)
                 {
                     state       = LUCKY_DICE_PAYOUT;
@@ -712,13 +712,13 @@ void fdLuckyDiceRun(void)
             }
             if (PerWork.repeat & KEY_B)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 mnWindowCloseStub(sprites->helpWindow, 1);
                 break;
             }
             if (PerWork.repeat & KEY_A)
             {
-                sySoundPlayStub(SE_LUCKY_DICE_THROW);
+                slSoundPlayStub(SE_LUCKY_DICE_THROW);
                 mnWindowCloseStub(sprites->helpWindow, 1);
                 state = LUCKY_DICE_ROLL;
                 bet   = gmPartyGetAverageLevelStub() * DICE_BET_PER_LEVEL;
@@ -743,11 +743,11 @@ void fdLuckyDiceRun(void)
                         rollingDie->z = -toFIXED(180);
                         rollingDie->y = toFIXED(96);
                     }
-                    rollingDie->velocityX = ((syRandom() & 127) - 64) << 12;
-                    rollingDie->velocityY = ((syRandom() & 15) + 48) << 13;
+                    rollingDie->velocityX = ((slRandom() & 127) - 64) << 12;
+                    rollingDie->velocityY = ((slRandom() & 15) + 48) << 13;
                     rollingDie->velocityZ =
-                        (((syRandom() & 63) + 140) << 12) + rollingDie->y / 6;
-                    rollingDie->variant = syRandom() % DICE_ROLL_TURN;
+                        (((slRandom() & 63) + 140) << 12) + rollingDie->y / 6;
+                    rollingDie->variant = slRandom() % DICE_ROLL_TURN;
                     spinRate[index]     = DICE_THROW_SPIN;
                 }
             }
@@ -762,10 +762,10 @@ void fdLuckyDiceRun(void)
             diceState->particles[1].x = -toFIXED(40);
             diceState->particles[1].y = toFIXED(96);
             diceState->particles[1].z = -toFIXED(160);
-            luckyNumbers[0]           = syRandom() % DICE_FACE_COUNT;
+            luckyNumbers[0]           = slRandom() % DICE_FACE_COUNT;
             do
             {
-                luckyNumbers[1] = syRandom() % DICE_FACE_COUNT;
+                luckyNumbers[1] = slRandom() % DICE_FACE_COUNT;
             } while (luckyNumbers[0] == luckyNumbers[1]);
         }
 
@@ -795,7 +795,7 @@ void fdLuckyDiceRun(void)
             Sint32 dieY;
 
             rollingDie = &diceState->particles[drawOrder[index]];
-            syConvert3Dto2D((const FIXED *)rollingDie, screen);
+            slConvert3Dto2D((const FIXED *)rollingDie, screen);
             if (screen[2] < DICE_NEAREST_DEPTH)
             {
                 screen[2] = DICE_NEAREST_DEPTH;
@@ -834,7 +834,7 @@ void fdLuckyDiceRun(void)
         {
             for (index = 0; index != DICE_COUNT; index++)
             {
-                syConvert3Dto2D((const FIXED *)&diceState->particles[index],
+                slConvert3Dto2D((const FIXED *)&diceState->particles[index],
                                 screen);
                 x = screen[0]
                   - 8 * AFFINE_SCALE_ONE
@@ -868,7 +868,7 @@ void fdLuckyDiceRun(void)
             groundPoint[0] = rollingDie->x;
             groundPoint[1] = 0;
             groundPoint[2] = rollingDie->z;
-            syConvert3Dto2D(groundPoint, screen);
+            slConvert3Dto2D(groundPoint, screen);
             // A shadow shrinks as its die rises.
             depth = screen[2];
             if (depth < DICE_NEAREST_DEPTH)
@@ -925,7 +925,7 @@ void fdLuckyDiceRun(void)
                             <= DICE_TOUCH_DISTANCE * DICE_TOUCH_DISTANCE - 1)
                         {
                             separation =
-                                sySquartIWRAM(separationX * separationX
+                                slSquartIWRAM(separationX * separationX
                                               + separationY * separationY
                                               + separationZ * separationZ);
                             // Touching dice push each other apart, half a pixel
@@ -982,7 +982,7 @@ void fdLuckyDiceRun(void)
                     rollingDie->y = 0;
                     rollingDie->velocityY =
                         -rollingDie->velocityY * 48 / DAMPING_SCALE;
-                    if ((syRandom() & 3) == 0)
+                    if ((slRandom() & 3) == 0)
                     {
                         Sint32 bounceVelocityX;
                         Sint32 bounceVelocityZ;
@@ -990,14 +990,14 @@ void fdLuckyDiceRun(void)
                         bounceVelocityX = rollingDie->velocityX >> 8;
                         bounceVelocityZ = rollingDie->velocityZ >> 8;
                         bounceSpeed =
-                            sySquartIWRAM(bounceVelocityX * bounceVelocityX
+                            slSquartIWRAM(bounceVelocityX * bounceVelocityX
                                           + bounceVelocityZ * bounceVelocityZ)
                             * 56 / DAMPING_SCALE;
-                        bounceAngle = syRandom() & TRIG_ANGLE_MASK;
+                        bounceAngle = slRandom() & TRIG_ANGLE_MASK;
                         rollingDie->velocityX =
-                            sySin(bounceAngle) * bounceSpeed >> 8;
+                            slSin(bounceAngle) * bounceSpeed >> 8;
                         rollingDie->velocityZ =
-                            syCos(bounceAngle) * bounceSpeed >> 8;
+                            slCos(bounceAngle) * bounceSpeed >> 8;
                     }
                     else
                     {
@@ -1103,7 +1103,7 @@ void fdLuckyDiceRun(void)
                                                  (Sint32)sprites->coinsWindow,
                                                  0,
                                                  0);
-                    sySoundPlayStub(MUS_SUPER_LUCKY);
+                    slSoundPlayStub(MUS_SUPER_LUCKY);
                 }
                 else
                 {
@@ -1141,9 +1141,9 @@ void fdLuckyDiceRun(void)
                             (Sint32)sprites->coinsWindow,
                             0,
                             0);
-                        flashTimer[syRandom() & 1] = DICE_FLASH_TICKS;
+                        flashTimer[slRandom() & 1] = DICE_FLASH_TICKS;
                         resultKind                 = DICE_RESULT_TWO_PAIR;
-                        sySoundPlayStub(MUS_LUCKY);
+                        slSoundPlayStub(MUS_LUCKY);
                     }
                     if (pairCount == 3)
                     {
@@ -1154,9 +1154,9 @@ void fdLuckyDiceRun(void)
                             (Sint32)sprites->coinsWindow,
                             0,
                             0);
-                        flashTimer[syRandom() & 1] = DICE_FLASH_TICKS;
+                        flashTimer[slRandom() & 1] = DICE_FLASH_TICKS;
                         resultKind                 = DICE_RESULT_TRIPLE;
-                        sySoundPlayStub(MUS_VERY_LUCKY);
+                        slSoundPlayStub(MUS_VERY_LUCKY);
                     }
                 }
             }
@@ -1191,8 +1191,8 @@ void fdLuckyDiceRun(void)
             sprites->oam[index * 4 + 3].attr2 |= OBJ_AFFINE_PARAMETER(affineD);
         }
 
-        syDMAXCopy(sprites->oam, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
-        sySynch(1);
+        slDMAXCopy(sprites->oam, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+        slSynch(1);
         frame++;
     }
 
@@ -1204,11 +1204,11 @@ void fdLuckyDiceRun(void)
             spritePalette, (Uint16 *)OBJ_PLTT, scale, OBJ_PLTT_COLORS);
         fdLuckyDiceScaleRGB555Buffer(
             bgPalette, (Uint16 *)BG_PLTT, scale, BG_PLTT_COLORS);
-        sySynch(1);
+        slSynch(1);
     }
-    syHeapSlotRelease(HEAP_SLOT_CAMERA);
-    syHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_CAMERA);
+    slHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }

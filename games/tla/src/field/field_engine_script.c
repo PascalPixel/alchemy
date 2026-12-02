@@ -30,13 +30,13 @@ void fdScriptUpdateDebugSkip(void)
     }
 }
 
-// Waits the requested ticks through sySynch(), unless debug fast-forward
+// Waits the requested ticks through slSynch(), unless debug fast-forward
 // (fdScriptUpdateDebugSkip) is on: the wait scripts use.
 void fdScriptWait(Sint32 ticks)
 {
     if (FieldStateWork->fastForward == 0 && ticks != 0)
     {
-        sySynch(ticks);
+        slSynch(ticks);
     }
 }
 
@@ -77,11 +77,11 @@ void fdScriptStart(void)
     state->unusedAfterMsg        = -1;
     state->unusedBeforeCamera[0] = -1;
     state->unusedBeforeCamera[1] = -1;
-    sySetEvent((Sint32)fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
+    slSetEvent((Sint32)fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
     // XXX (no evidence): what flag 0x132 means; every script start in both
     // games clears it, and nothing in either game's code, tables or cleared
     // ranges of flags sets or reads it.
-    syGameFlagClear(0x132);
+    slGameFlagClear(0x132);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
         state->speaker            = party->leaderActorId;
@@ -95,7 +95,7 @@ void fdScriptStart(void)
 // (gmFlagRefreshLureCap).
 void fdScriptEnd(void)
 {
-    syCloseEvent((Uint32)fdScriptUpdateDebugSkip);
+    slCloseEvent((Uint32)fdScriptUpdateDebugSkip);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
         if (party->ownerOverride == 0)
@@ -123,7 +123,7 @@ ACTOR *fdScriptResetLeaderAndWait(Sint32 table)
 {
     fdScriptNoOperationHook();
     fdActorResetForLeader(table);
-    sySynch(1);
+    slSynch(1);
     return fdActorLookup(fdPartyGetLeaderActor());
 }
 
@@ -179,7 +179,7 @@ Sint32 fdPartyCheckShortcut(Uint32 shortcut)
 
     if (member > ALLY_MAX)
         return SHORTCUT_NO_SUCH_MEMBER;
-    if (syGameFlagGet(FLAG_IN_PARTY(member)) == 0)
+    if (slGameFlagGet(FLAG_IN_PARTY(member)) == 0)
         return SHORTCUT_MEMBER_AWAY;
     if (gmUnitKnowsPsynergyStub(member, ability) == 0)
         return SHORTCUT_NOT_LEARNED;
@@ -324,7 +324,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
         gmUnitRefreshPsynergyStub(member);
         gmUnitCalculateStub(member);
         owner = gmPartyInventoryAddStub(item);
-        sySoundPlayStub(MUS_TREASURE_FOUND);
+        slSoundPlayStub(MUS_TREASURE_FOUND);
         if (owner == MainRoutineStateWork.leaderActorId)
         {
             mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
@@ -348,7 +348,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
     }
     // There was room: "Felix got <item>.", and "Felix gave <item> to <member>."
     // when someone other than the leader carries it.
-    sySoundPlayStub(MUS_TREASURE_FOUND);
+    slSoundPlayStub(MUS_TREASURE_FOUND);
     mnMessageArgumentPushStub(item, MESSAGE_ARGUMENT_ITEM);
     mnFieldMessageShowStub((Sint32)&MsgItemReceived,
                            FIELD_MESSAGE_ZOOM
@@ -395,7 +395,7 @@ void fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation)
 
         for (ticks = 0; ticks <= 89; ticks++)
         {
-            sySynch(1);
+            slSynch(1);
             if (animation != sprite->lastNo)
             {
                 break;
@@ -423,9 +423,9 @@ Sint32 fdScriptAskYesNoWithActorAnimation(Sint32 actor, Sint32 forceBottom)
     Sint32       answer;
 
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch((MESSAGE_SPEED_FAST - MainRoutineStateWork.msgSpeed) * 3);
+    slSynch((MESSAGE_SPEED_FAST - MainRoutineStateWork.msgSpeed) * 3);
 
     if (forceBottom == 0)
     {
@@ -497,7 +497,7 @@ Sint32 fdScriptPickUpItem(Sint32 actor, Sint32 item, Sint32 flag)
     fdItemDisplayShowItem(item, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
     fdPartyInventoryGiveItem(item, 0);
     if (flag != -1)
-        syGameFlagSet(flag);
+        slGameFlagSet(flag);
     return 0;
 }
 
@@ -506,7 +506,7 @@ Sint32 fdScriptPickUpItem(Sint32 actor, Sint32 item, Sint32 flag)
 void fdPartyLearnAbility(Sint32 unit, Sint32 ability)
 {
     gmUnitLearnPsynergyStub(unit, ability);
-    sySoundPlayStub(MUS_TREASURE_FOUND);
+    slSoundPlayStub(MUS_TREASURE_FOUND);
     mnMessageArgumentPushStub(unit, MESSAGE_ARGUMENT_ACTOR);
     mnMessageArgumentPushStub(ability, MESSAGE_ARGUMENT_ABILITY);
     // "<member> learned <ability>."
@@ -539,7 +539,7 @@ void fdScriptFinishScreenTransition(void)
 // (transitionFrame).
 void fdScriptWaitTransitionTicks(void)
 {
-    sySynch(FieldStateWork->transitionFrame);
+    slSynch(FieldStateWork->transitionFrame);
 }
 
 // Makes the script leave for the given entrance of the given scene: raises the

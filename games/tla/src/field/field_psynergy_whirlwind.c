@@ -37,9 +37,9 @@ void fdEffectSpawnRadialParticleRing(MOTION_OBJECT *origin)
     for (i = 0; i <= RADIAL_RING_STEPS; i++)
     {
         angle       = i * (TRIG_TURN / RADIAL_RING_STEPS);
-        velocity[0] = syCos(angle) * 3 / 2;
+        velocity[0] = slCos(angle) * 3 / 2;
         velocity[1] = 0;
-        sine        = sySin(angle);
+        sine        = slSin(angle);
         velocity[2] = sine;
         fdEffectSpawnResident(origin->x,
                               origin->y,
@@ -63,10 +63,10 @@ void fdEffectWanderAroundAnchor(ACTOR *effect)
     FIXED  dx;
     FIXED  dz;
 
-    radius           = syRandom() + toFIXED(2);
+    radius           = slRandom() + toFIXED(2);
     angle            = effect->facing;
-    dx               = syMulFX(radius, syCos(angle));
-    dz               = syMulFX(radius, sySin(angle));
+    dx               = slMulFX(radius, slCos(angle));
+    dz               = slMulFX(radius, slSin(angle));
     effect->x.fixed += dx;
     effect->z.fixed += dz;
     // A small backwards drift, a 4096th of a turn a tick.
@@ -76,9 +76,9 @@ void fdEffectWanderAroundAnchor(ACTOR *effect)
         effect->turnTicks--;
         effect->facing += TRIG_TURN / 32;
     }
-    else if (syRandomBelow(32) == 0)
+    else if (slRandomBelow(32) == 0)
     {                                              // one chance in 32
-        effect->turnTicks = syRandomBelow(16) + 8; // 8 to 23 ticks
+        effect->turnTicks = slRandomBelow(16) + 8; // 8 to 23 ticks
     }
     if (++effect->swirlTicks == WHIRLWIND_WANDER_TICKS)
         fdActorStartScriptStub(effect, FieldEffectReleaseScript);
@@ -99,8 +99,8 @@ void fdEffectCircleAnchor(ACTOR *effect)
     anchor           = &effect->watchedActor->actor;
     radius           = WHIRLWIND_ORBIT_RADIUS;
     angle            = effect->facing;
-    dx               = syMulFX(radius, syCos(angle));
-    dz               = syMulFX(radius, sySin(angle));
+    dx               = slMulFX(radius, slCos(angle));
+    dz               = slMulFX(radius, slSin(angle));
     effect->x.fixed  = anchor->x.fixed + dx;
     effect->z.fixed  = anchor->z.fixed + dz;
     effect->facing  += WHIRLWIND_ORBIT_ANGLE_STEP;
@@ -111,7 +111,7 @@ void fdEffectCircleAnchor(ACTOR *effect)
         effect->turnTicks  = 0;
         effect->gravity    = toFIXED(1) / 10;
         effect->velocityY  = toFIXED(3);
-        effect->facing     = syRandom();
+        effect->facing     = slRandom();
     }
 }
 
@@ -198,18 +198,18 @@ void fdPsynergyWhirlwind(void)
             step * (toFIXED(21) / 20) / WHIRLWIND_TRAVEL_TICKS + toFIXED(1) / 4;
         orb->scaleX = scale;
         orb->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         step++;
     } while (step < ticks);
     orb->scaleX = toFIXED(17) / 10;
     orb->scaleY = toFIXED(13) / 10;
-    sySoundPlayStub(SE_RUSH);
+    slSoundPlayStub(SE_RUSH);
 
     if (kind == ORB_PLAIN)
     {
         fdActorSelectAnimationStub(orb, 1);
-        sySynch(30);
-        sySoundPlayStub(SE_WHOOSH);
+        slSynch(30);
+        slSoundPlayStub(SE_WHOOSH);
         fdActorWaitForTrackEndStub(orb);
         fdActorReleaseStub(orb);
     }
@@ -217,7 +217,7 @@ void fdPsynergyWhirlwind(void)
     {
         // Sixteen leaves, one every six ticks, 4 pixels above the orb and 0.8
         // higher each, 3 to 8 pixels out, circle it while the target shrinks.
-        sySynch(20);
+        slSynch(20);
         if (target != 0)
             target->update = (OBJECT_UPDATE)fdWhirlwindUpdateTarget;
         for (i = 0; i < WHIRLWIND_LEAF_COUNT; i++)
@@ -228,8 +228,8 @@ void fdPsynergyWhirlwind(void)
                          orb->x.fixed,
                          orb->y.fixed + i * (toFIXED(4) / 5) + toFIXED(4),
                          orb->z.fixed);
-            distance = syRandom() * 5 + toFIXED(3);
-            syVectorAddPolarOffset(distance, syRandom(), &pos);
+            distance = slRandom() * 5 + toFIXED(3);
+            slVectorAddPolarOffset(distance, slRandom(), &pos);
             leaf = fdActorSpawn(SPRITE_LEAF, pos.x, pos.y, pos.z);
             if (leaf != 0)
             {
@@ -237,21 +237,21 @@ void fdPsynergyWhirlwind(void)
                 leaf->watchedActor = (FIELD_OBJECT *)orb;
                 leaf->swirlTicks   = 0;
                 leaf->turnTicks    = 0;
-                leaf->facing       = syRandom();
+                leaf->facing       = slRandom();
             }
-            sySynch(6);
+            slSynch(6);
         }
-        sySynch(20);
-        sySynch(120);
+        slSynch(20);
+        slSynch(120);
         fdActorSelectAnimationStub(orb, 1);
-        sySynch(30);
-        sySoundPlayStub(SE_WHOOSH);
+        slSynch(30);
+        slSoundPlayStub(SE_WHOOSH);
         fdActorWaitForTrackEndStub(orb);
         fdActorReleaseStub(orb);
     }
     else if (kind == ORB_WANDER || kind == ORB_HANDOFF)
     {
-        sySynch(5);
+        slSynch(5);
         fdActorSelectAnimationStub(orb, 1);
         if (kind == ORB_WANDER)
         {
@@ -265,9 +265,9 @@ void fdPsynergyWhirlwind(void)
                              orb->x.fixed,
                              orb->y.fixed + i * (toFIXED(4) / 5) + toFIXED(4),
                              orb->z.fixed);
-                distance  = syRandom() * 5;
+                distance  = slRandom() * 5;
                 distance += toFIXED(3);
-                syVectorAddPolarOffset(distance, syRandom(), &pos);
+                slVectorAddPolarOffset(distance, slRandom(), &pos);
                 leaf = fdActorSpawn(SPRITE_LEAF, pos.x, pos.y, pos.z);
                 if (leaf != 0)
                 {
@@ -276,7 +276,7 @@ void fdPsynergyWhirlwind(void)
                     leaf->turnTicks  = 0;
                     leaf->gravity    = toFIXED(1) / 10;
                     leaf->velocityY  = toFIXED(3);
-                    leaf->facing     = syRandom();
+                    leaf->facing     = slRandom();
                 }
             }
         }
@@ -298,7 +298,7 @@ void fdWhirlwindUpdateSpentOrb(ACTOR *actor)
     if (actor->timer == 80)
     {
         actor->update = 0;
-        sySoundPlayStub(SE_WHOOSH);
+        slSoundPlayStub(SE_WHOOSH);
     }
     actor->timer++;
 }

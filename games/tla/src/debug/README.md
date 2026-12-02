@@ -8,7 +8,7 @@ Camelot's developers did not have to sail from Idejima to Mars Lighthouse each
 time a room needed testing. Their scene selector, flag editor, palette editor,
 battle cheats, four hidden boot starts, and 12 test rooms all remain inside the
 game behind one global byte, `DebugMode`. Inside `system/system_start_up.c`,
-`syInit()` clears it to `0`, and only an unreachable sprite viewer ever sets it.
+`slInit()` clears it to `0`, and only an unreachable sprite viewer ever sets it.
 
 The two tables below list every `DebugMode` button shortcut across the game and
 describe the five debug overlays stored here. An overview of how `DebugMode` is

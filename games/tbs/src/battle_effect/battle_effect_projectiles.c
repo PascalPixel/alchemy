@@ -70,9 +70,9 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
         case ELEMENT_MARS: sheetId = RESOURCE_MARS_DJINN_SMALL_SHEET; break;
         default          : sheetId = RESOURCE_JUPITER_DJINN_SMALL_SHEET; break;
     }
-    resource = syResourceGetTableEntry(sheetId);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
-    syDecompressTaggedLZ(resource + SHEET_PALETTE_BYTES, state->sheet);
+    resource = slResourceGetTableEntry(sheetId);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    slDecompressTaggedLZ(resource + SHEET_PALETTE_BYTES, state->sheet);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, motes, 0, 0);
     if (side == EFFECT_SIDE_PARTY)
     {
@@ -97,12 +97,12 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
     for (i = 0; i != ENTRANCE_SPARK_SLOTS; i++)
     {
         PARTICLE *spark = &PARTICLES[i];
-        Sint32    angle = syRandom() & TRIG_ANGLE_MASK;
-        Sint32    speed = (syRandom() & 255) + 128;
+        Sint32    angle = slRandom() & TRIG_ANGLE_MASK;
+        Sint32    speed = (slRandom() & 255) + 128;
 
-        SET_POSITION(spark, 0, INTtoFIXED((syRandom() & 31) + 20), 0);
+        SET_POSITION(spark, 0, INTtoFIXED((slRandom() & 31) + 20), 0);
         SET_VELOCITY(
-            spark, (sySin(angle) * speed) >> 5, 0, (syCos(angle) * speed) >> 5);
+            spark, (slSin(angle) * speed) >> 5, 0, (slCos(angle) * speed) >> 5);
         spark->variant = 0;
     }
     EFFECT_START_TRANSFER(
@@ -135,7 +135,7 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
         if (frame > 75)
             REG_BLDALPHA = EFFECT_BLEND_CANVAS(168 - frame * 2);
         if (frame == 8)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         EFFECT_VIEW_FROM_CAMERA(camera);
         if (frame >= 6 && frame <= 45)
         {
@@ -143,7 +143,7 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
             center[1] += step[1];
             center[2] += step[2];
         }
-        syMatrixTranslateVector(center);
+        slMatrixTranslateVector(center);
         if (frame == 0)
             btEffectTintBattler(
                 state->args->user, SPRITE_COLOR_WHITE, TINT_KEEP, TINT_KEEP, 0);
@@ -161,26 +161,26 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
             {
                 Sint32 size;
 
-                syPushMatrix();
+                slPushMatrix();
                 switch (i & 3)
                 {
                     case SPIN_YAW:
-                        syRotY(frame * ((i + 8) * (TRIG_TURN / 2048)));
+                        slRotY(frame * ((i + 8) * (TRIG_TURN / 2048)));
                         break;
                     case SPIN_PITCH:
-                        syRotX(-frame * ((i + 8) * (TRIG_TURN / 2048)));
+                        slRotX(-frame * ((i + 8) * (TRIG_TURN / 2048)));
                         break;
                     case SPIN_ROLL:
-                        syRotZ(-frame * ((i + 8) * (TRIG_TURN / 2048)));
+                        slRotZ(-frame * ((i + 8) * (TRIG_TURN / 2048)));
                         break;
                     case SPIN_PITCH_AND_ROLL:
-                        syRotX(-frame * ((i + 8) * (TRIG_TURN / 2048)));
-                        syRotZ(-frame * ((i + 8) * (TRIG_TURN / 2048)));
+                        slRotX(-frame * ((i + 8) * (TRIG_TURN / 2048)));
+                        slRotZ(-frame * ((i + 8) * (TRIG_TURN / 2048)));
                         break;
                 }
                 btProjectionPoint(&spark->x, &pos);
                 pos.x >>= 1;
-                syPopMatrix();
+                slPopMatrix();
                 CLAMP(pos.depth,
                       ENTRANCE_SPARK_DEPTH_NEAR,
                       ENTRANCE_SPARK_DEPTH_FAR);
@@ -212,7 +212,7 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
         // The Djinni sways over the goal.
         if (frame >= 54 && frame <= 69)
         {
-            SET_VECTOR(point, (sySin(frame * (TRIG_TURN / 64)) * 4), 0, 0);
+            SET_VECTOR(point, (slSin(frame * (TRIG_TURN / 64)) * 4), 0, 0);
             btProjectionPoint(point, &pos);
             *outX   = pos.x;
             *outY   = pos.y;
@@ -230,14 +230,14 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
                 PARTICLE *mote  = &state->particles[i];
-                Sint32    angle = syRandom() & TRIG_ANGLE_MASK;
-                Sint32    speed = (syRandom() & 255) + 128;
+                Sint32    angle = slRandom() & TRIG_ANGLE_MASK;
+                Sint32    speed = (slRandom() & 255) + 128;
 
                 mote->x         = *outX << 15;
                 mote->y         = toFIXED(*outY);
-                mote->velocityX = (sySin(angle) * speed) >> 6;
-                mote->velocityY = (syCos(angle) * speed) >> 5;
-                mote->variant   = (syRandom() & 15) + 8;
+                mote->velocityX = (slSin(angle) * speed) >> 6;
+                mote->velocityY = (slCos(angle) * speed) >> 5;
+                mote->variant   = (slRandom() & 15) + 8;
             }
         }
         if (frame >= ENTRANCE_TICKS)
@@ -263,11 +263,11 @@ void btEffectRunDjinniEntrance(BATTLE_EFFECT_PARM *args,
         }
         EFFECT_PRESENT_CANVAS(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectDarkenBackgroundStep);
-    syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    syWordsClear(canvas, CANVAS_BYTES);
+    slCloseEvent(btEffectDarkenBackgroundStep);
+    slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slWordsClear(canvas, CANVAS_BYTES);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
 }
 
@@ -530,8 +530,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (mode == PROJECTILE_VOLLEY_CUTTING_EDGE)
         {
             const void *palette =
-                syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
-            syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+                slResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
+            slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
         }
         btResourceLoadAndDecompress(RESOURCE_WIND_STREAK_SHEET,
                                     state->sheet
@@ -542,8 +542,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (mode == PROJECTILE_VOLLEY_CUTTING_EDGE)
         {
             const void *palette =
-                syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
-            syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+                slResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
+            slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
         }
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -557,8 +557,8 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else if (mode == PROJECTILE_VOLLEY_CRAZY_VOICE)
     {
-        syWordsCopy(BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_SLASH_COMET_SHEET),
+        slWordsCopy(BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_SLASH_COMET_SHEET),
                     SHEET_PALETTE_BYTES);
         btResourceLoadAndDecompress(
             RESOURCE_PROJECTILE_VOLLEY_IMAGE, state->sheet, 0, 0);
@@ -589,7 +589,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     0);
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     user  = btObjectGetStub(state->args->user)->actor;
     shots = (ProjectileVolleyModes[mode][PROJECTILE_VOLLEY_SHOTS]);
@@ -618,21 +618,21 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 shot->x        = user->x.fixed;
                 if (mode == PROJECTILE_VOLLEY_SLEET)
                     shot->y =
-                        user->y.fixed + toFIXED(syRandom() & 15) + toFIXED(58);
+                        user->y.fixed + toFIXED(slRandom() & 15) + toFIXED(58);
                 else if (mode == PROJECTILE_VOLLEY_ICE_BLESSING)
                     shot->y = user->y.fixed + height / 2;
                 else if (mode == PROJECTILE_VOLLEY_HEAT_WAVE)
                     shot->y = user->y.fixed + height / 2;
                 else if (mode == PROJECTILE_VOLLEY_BLIZZARD)
                     shot->y = user->y.fixed + height / 2
-                            + toFIXED(16 - (syRandom() & 31));
+                            + toFIXED(16 - (slRandom() & 31));
                 else if (mode == PROJECTILE_VOLLEY_WING_FLUTTER
                          || mode == PROJECTILE_VOLLEY_WING_BEAT)
                     shot->y = user->y.fixed + height / 2
-                            + toFIXED(16 - (syRandom() & 31));
+                            + toFIXED(16 - (slRandom() & 31));
                 else if (mode == PROJECTILE_VOLLEY_WING_STROKE)
                     shot->y = user->y.fixed + height / 2
-                            + toFIXED(32 - (syRandom() & 63));
+                            + toFIXED(32 - (slRandom() & 63));
                 else if (mode == PROJECTILE_VOLLEY_CUTTING_EDGE)
                     shot->y = user->y.fixed + height / 2;
                 else
@@ -641,22 +641,22 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 shot->velocityX = (target->x.fixed - shot->x) / steps;
                 if (mode == PROJECTILE_VOLLEY_SLEET)
                     shot->velocityY =
-                        (Sint32)(target->y.fixed + toFIXED(syRandom() & 63)
+                        (Sint32)(target->y.fixed + toFIXED(slRandom() & 63)
                                  - shot->y - toFIXED(12))
                         / steps;
                 else if (mode == PROJECTILE_VOLLEY_IMPACT_COMETS)
                     shot->velocityY =
-                        (Sint32)(target->y.fixed + toFIXED(syRandom() & 7)
+                        (Sint32)(target->y.fixed + toFIXED(slRandom() & 7)
                                  - shot->y + toFIXED(22))
                         / steps;
                 else if (mode == PROJECTILE_VOLLEY_BLIZZARD)
                     shot->velocityY =
                         (Sint32)(target->y.fixed
-                                 + toFIXED(64 - (syRandom() & 63)) - shot->y)
+                                 + toFIXED(64 - (slRandom() & 63)) - shot->y)
                         / steps;
                 else if (mode == PROJECTILE_VOLLEY_ICE_BLESSING)
                     shot->velocityY =
-                        (Sint32)(target->y.fixed + toFIXED(syRandom() & 31)
+                        (Sint32)(target->y.fixed + toFIXED(slRandom() & 31)
                                  - shot->y + toFIXED(4))
                         / steps;
                 else if (mode == PROJECTILE_VOLLEY_WING_FLUTTER
@@ -667,12 +667,12 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 else if (mode == PROJECTILE_VOLLEY_HEAT_WAVE)
                     shot->velocityY =
                         (Sint32)(target->y.fixed + targetHeight / 2
-                                 + toFIXED(syRandom() & 15) - shot->y)
+                                 + toFIXED(slRandom() & 15) - shot->y)
                         / steps;
                 else
                     shot->velocityY =
                         (Sint32)(target->y.fixed + targetHeight
-                                 - toFIXED(syRandom() & 15) - shot->y)
+                                 - toFIXED(slRandom() & 15) - shot->y)
                         / steps;
                 shot->velocityZ = (target->z.fixed - shot->z) / steps;
                 shot->variant   = 0;
@@ -694,7 +694,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (mode == PROJECTILE_VOLLEY_HEAT_WAVE)
             {
                 if (frame == 4)
-                    sySoundPlayStub(SE_WHOOSH);
+                    slSoundPlayStub(SE_WHOOSH);
                 if (frame == 32)
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
             }
@@ -712,9 +712,9 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // The prelude's small Djinni circles, then rises away.
             if (state->args->prelude == 1)
             {
-                Sint32 x = FIXEDtoINT(-sySin(frame * (TRIG_TURN / 32)) * 4)
+                Sint32 x = FIXEDtoINT(-slSin(frame * (TRIG_TURN / 32)) * 4)
                          + screenX / 2 - 10;
-                Sint32 y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 2)
+                Sint32 y = FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 2)
                          + screenY - 24;
 
                 if (frame > 69)
@@ -742,7 +742,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         y,
                         SMALL_DJINNI_WIDTH,
                         SMALL_DJINNI_HEIGHT);
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
 
             EFFECT_VIEW_FROM_CAMERA(camera);
@@ -777,10 +777,10 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     particle->x = toFIXED(pos.x);
                                     particle->y = toFIXED(pos.y);
                                     particle->velocityX =
-                                        ((syRandom() & 255) - 128) << 11;
+                                        ((slRandom() & 255) - 128) << 11;
                                     particle->velocityY =
-                                        ((syRandom() & 255) - 128) << 11;
-                                    particle->variant = (syRandom() & 7) + 32;
+                                        ((slRandom() & 255) - 128) << 11;
+                                    particle->variant = (slRandom() & 7) + 32;
                                     trailsOrShift++;
                                     if (trailsOrShift == 2)
                                         break;
@@ -831,17 +831,17 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                          && soundCooldown == 0)
                                 {
                                     soundCooldown = 8;
-                                    sySoundPlayStub(SE_WATER);
+                                    slSoundPlayStub(SE_WATER);
                                 }
                                 // The hit: a flash, a shake, and the target
                                 // flinches.
                                 if (mode == PROJECTILE_VOLLEY_CRAZY_VOICE)
                                 {
                                     // Pellets bounce off, up or down.
-                                    Sint32 kick = ((syRandom() & 31) + 32)
+                                    Sint32 kick = ((slRandom() & 31) + 32)
                                                << 12;
 
-                                    if (syRandom() & 1)
+                                    if (slRandom() & 1)
                                         shot->velocityY += kick;
                                     else
                                         shot->velocityY -= kick;
@@ -885,13 +885,13 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                         particle->x = toFIXED(pos.x);
                                         particle->y = toFIXED(pos.y);
                                         particle->velocityX =
-                                            ((syRandom() & 255) - 128)
+                                            ((slRandom() & 255) - 128)
                                             << trailsOrShift;
                                         particle->velocityY =
-                                            ((syRandom() & 255) - 128)
+                                            ((slRandom() & 255) - 128)
                                             << trailsOrShift;
                                         particle->variant =
-                                            (syRandom() & 7) + 16;
+                                            (slRandom() & 7) + 16;
                                         spawned++;
                                         if (spawned
                                             == (ProjectileVolleyModes
@@ -923,7 +923,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 pos.y - ProjectileVolleyCometHeights[comet],
                                 PROJECTILE_VOLLEY_COMET_WIDTH,
                                 ProjectileVolleyCometHeights[comet]);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                             if (state->args->side == EFFECT_SIDE_PARTY)
                                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                                     EFFECT_CLIP_BOUNDS
@@ -941,7 +941,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 pos.y,
                                 PROJECTILE_VOLLEY_COMET_WIDTH,
                                 ProjectileVolleyCometHeights[comet]);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         }
                         else if (mode == PROJECTILE_VOLLEY_SHURIKEN)
                         {
@@ -1046,7 +1046,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 flash->y - ProjectileVolleyFlashRises[step],
                                 ProjectileVolleyFlashWidths[step],
                                 ProjectileVolleyFlashHeights[step]);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                                 EFFECT_CLIP_BOUNDS
                                                     | COMPOSITE_FLIP,
@@ -1060,7 +1060,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     - ProjectileVolleyFlashRises[step],
                                 ProjectileVolleyFlashWidths[step],
                                 ProjectileVolleyFlashHeights[step]);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         }
                         else
                         {
@@ -1076,7 +1076,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 flash->y - ProjectileVolleyFlashWidths[step],
                                 ProjectileVolleyFlashHeights[step],
                                 ProjectileVolleyFlashWidths[step]);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                                 EFFECT_CLIP_BOUNDS
                                                     | COMPOSITE_FLIP,
@@ -1091,7 +1091,7 @@ void btEffectRunProjectileVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 flash->y,
                                 ProjectileVolleyFlashHeights[step],
                                 ProjectileVolleyFlashWidths[step]);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         }
                         flash->z++;
                         if (flash->z == 12)
@@ -1197,7 +1197,7 @@ void btEffectSetApproachMotion(Sint32 id, Sint32 targetId, Sint32 ticks)
     Sint32         stepZ       = dz >> 8;
     Sint32         speed;
 
-    speed                = sySquartIWRAM(stepX * stepX + stepZ * stepZ);
+    speed                = slSquartIWRAM(stepX * stepX + stepZ * stepZ);
     speed                = (speed << 8) / ticks;
     actor->acceleration  = speed;
     actor->speedLimit    = speed;

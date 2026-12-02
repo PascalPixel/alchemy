@@ -25,12 +25,12 @@ void mnTextScrollCanvasUp(Sint32 step)
     {
         Uint32 *column = base + n * CANVAS_COLUMN_WORDS;
 
-        syDMAXCopy(
+        slDMAXCopy(
             column + CANVAS_KEPT_ROWS + shift,
             column + CANVAS_KEPT_ROWS,
             DMA_COPY_WORDS(CANVAS_COLUMN_WORDS - CANVAS_KEPT_ROWS - shift),
             REG_DMA3);
-        syWordsFill(column + (CANVAS_COLUMN_WORDS - shift), shift * 4, 0);
+        slWordsFill(column + (CANVAS_COLUMN_WORDS - shift), shift * 4, 0);
     }
 }
 
@@ -302,7 +302,7 @@ Sint32 mnMessageType(MESSAGE *msg)
                     msg->lineSpacing = TEXT_DEFAULT_LINE_SPACING;
                     mnMessageApplyStyle(msg);
 #endif
-                    syVRAMCacheFreeEntry(state->glyphResource);
+                    slVRAMCacheFreeEntry(state->glyphResource);
                     state->glyphResource = NO_GLYPH_RESOURCE;
                     break;
 
@@ -460,7 +460,7 @@ Sint32 mnMessageType(MESSAGE *msg)
                     {
                         if (code != TEXT_SPACE)
                         {
-                            sySoundPlayStub(state->voiceSound + (code & 3));
+                            slSoundPlayStub(state->voiceSound + (code & 3));
                             state->voiceCountdown = voiceGap;
                         }
                     }

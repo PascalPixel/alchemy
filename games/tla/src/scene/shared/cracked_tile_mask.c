@@ -3,7 +3,7 @@
 // lists the metatiles its map watches in its own CrackedTiles. While he drops
 // through the tile (scCrackedTileFall), the mask is drawn into the OBJ window,
 // where no sprite shows, so that he sinks out of sight through the hole. The
-// including file names its overlay's import of syOAMAddSpriteAtDepth
+// including file names its overlay's import of slOAMAddSpriteAtDepth
 // (METATILE_PUSH_SLOT_ENTRY).
 
 #include "field/field_engine_functions.h"

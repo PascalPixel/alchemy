@@ -34,7 +34,7 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     if (index > ENEMY_ID_MAX - ENEMY_ID_FIRST)
         return FALSE;
     unit = gmUnitGet(unitId);
-    syWordsClear(unit, BATTLE_UNIT_SIZE);
+    slWordsClear(unit, BATTLE_UNIT_SIZE);
     if (index >= ENEMY_DEFINITION_COUNT)
         index = 0;
     enemy                 = &EnemyDefinitions[index];

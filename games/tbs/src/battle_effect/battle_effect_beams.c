@@ -56,12 +56,12 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     kind        = args->kind;
     state->args = args;
     unit        = gmUnitGetStub(args->user);
-    sySynch(1);
+    slSynch(1);
     btEffectConfigureEffectDisplay();
     btEffectSetupCanvasTileMap();
     REG_BG1CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(31);
-    sySynch(1);
+    slSynch(1);
     if (kind == BEAM_ARC_A_INVERTED)
     {
         if (state->args->side == EFFECT_SIDE_ENEMIES)
@@ -111,7 +111,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         draw[0]                  = blitters[HEAP_SLOT_RAM_CODE];
         draw[1]                  = blitters[HEAP_SLOT_RAM_CODE_PAIRED];
     }
-    sySynch(1);
+    slSynch(1);
     if (kind == BEAM_WAVE)
     {
         btResourceLoadAndDecompress(RESOURCE_WAVE_SHEET, state->sheet, 1, 1);
@@ -139,14 +139,14 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     // A monster's slash takes the Mars Djinni's colours, the party's the
     // crescent's.
     if (state->args->user > PIERS)
-        syWordsCopy(BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
+        slWordsCopy(BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
                     SHEET_PALETTE_BYTES);
     else
-        syWordsCopy(BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_CRESCENT_SHEET),
+        slWordsCopy(BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_CRESCENT_SHEET),
                     SHEET_PALETTE_BYTES);
-    sySynch(1);
+    slSynch(1);
     btResourceLoadAndDecompress(RESOURCE_BLUE_GLOW_SHEET, sheet, 0, 0);
     btResourceLoadAndDecompress(
         RESOURCE_YELLOW_ORB_SHEET, RamMapGridMetatileBuffer, 1, 0);
@@ -166,7 +166,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
     anchor.x          += scrollX;
     BgScrollWork[1].x  = scrollX;
     BgScrollWork[1].y  = BEAM_CANVAS_SCROLL_Y;
-    sySynch(1);
+    slSynch(1);
     // Sparks fly from the target, mostly rising.
     target = btObjectGetStub(state->args->targets[0])->actor;
     half   = btUnitGetEffectHeightStub(state->args->targets[0]) / 2;
@@ -177,9 +177,9 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         SET_POSITION(
             spark, target->x.fixed, target->y.fixed + half, target->z.fixed);
         SET_VELOCITY(spark,
-                     (syRandom() & 255) << 10,
-                     ((syRandom() & 255) - 32) << 10,
-                     ((syRandom() & 255) - 127) << 10);
+                     (slRandom() & 255) << 10,
+                     ((slRandom() & 255) - 32) << 10,
+                     ((slRandom() & 255) - 127) << 10);
         if (spark->x > 0)
             spark->velocityX = -spark->velocityX;
         spark->velocityX = -spark->velocityX;
@@ -289,7 +289,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
 
                 if (size > 0)
                 {
-                    syConvert3Dto2D(&spark->x,
+                    slConvert3Dto2D(&spark->x,
                                     fdScreenPointCoordinates(&screen));
                     screen.x  += scrollX;
                     size     >>= 3;
@@ -308,7 +308,7 @@ void btEffectRunAttackSlash(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
     btEffectHideBg1AndRestoreBackdrop();
@@ -355,7 +355,7 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     state->args = args;
     btCameraSetViewAtPairMidpointStub(
         args->user, args->firstTarget, CRITICAL_HIT_ZOOM);
-    sySynch(1);
+    slSynch(1);
     btEffectSetupCanvasTileMap();
     REG_BG1CNT = BGCNT_PRIORITY(0) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(31);
@@ -383,26 +383,26 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     }
     btCameraSetViewAtPairMidpointStub(
         state->args->user, state->args->firstTarget, CRITICAL_HIT_ZOOM);
-    sySynch(1);
+    slSynch(1);
     btResourceLoadAndDecompress(
         RESOURCE_STAR_BURST_SHEET, state->imageStorage, 1, 0);
     btCameraSetViewAtPairMidpointStub(
         state->args->user, state->args->firstTarget, CRITICAL_HIT_ZOOM);
-    sySynch(1);
+    slSynch(1);
     btResourceLoadAndDecompress(
         RESOURCE_CRESCENT_SHEET, RamMapGridMetatileBuffer, 1, 1);
     // A monster's crescent takes the Mars Djinni's colours.
     if (state->args->user > PIERS)
-        syWordsCopy(BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
+        slWordsCopy(BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_MARS_DJINN_SMALL_SHEET),
                     SHEET_PALETTE_BYTES);
     btCameraSetViewAtPairMidpointStub(
         state->args->user, state->args->firstTarget, CRITICAL_HIT_ZOOM);
-    sySynch(1);
+    slSynch(1);
     btResourceLoadAndDecompress(RESOURCE_BLUE_GLOW_SHEET, sheet, 0, 0);
     btCameraSetViewAtPairMidpointStub(
         state->args->user, state->args->firstTarget, CRITICAL_HIT_ZOOM);
-    sySynch(1);
+    slSynch(1);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
 
     // The gathering.
@@ -413,11 +413,11 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
         {
             PARTICLE *mote = &state->particles[i];
 
-            SET_POSITION(mote, (syRandom() & 63) + 16, 0, 0);
+            SET_POSITION(mote, (slRandom() & 63) + 16, 0, 0);
             SET_VELOCITY(mote,
-                         syRandom() & TRIG_ANGLE_MASK,
-                         syRandom() & TRIG_ANGLE_MASK,
-                         syRandom() & TRIG_ANGLE_MASK);
+                         slRandom() & TRIG_ANGLE_MASK,
+                         slRandom() & TRIG_ANGLE_MASK,
+                         slRandom() & TRIG_ANGLE_MASK);
         }
         fdActorSetAnimationSpeedStub(actor, 0);
         velocityX    = actor->velocityX;
@@ -434,8 +434,8 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
         BgScrollWork[1].y = BEAM_CANVAS_SCROLL_Y;
         state->fadeFrame  = BACKGROUND_DARKEN_TICKS;
         state->fadeStep   = 0;
-        sySetEvent(btEffectDarkenBackgroundStep, EVENT_PASS_TICK);
-        sySoundPlayStub(SE_POWER_UP);
+        slSetEvent(btEffectDarkenBackgroundStep, EVENT_PASS_TICK);
+        slSoundPlayStub(SE_POWER_UP);
         for (frame = 0; frame != BEAM_TICKS; frame++)
         {
             btCameraSetViewAtPairMidpointStub(
@@ -448,10 +448,10 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 size = (i & 1) + 5;
 
-                    syInitMatrix();
-                    syRotZ(mote->velocityZ);
-                    syRotX(mote->velocityX);
-                    syRotY(mote->velocityY);
+                    slInitMatrix();
+                    slRotZ(mote->velocityZ);
+                    slRotX(mote->velocityX);
+                    slRotY(mote->velocityY);
                     btProjectionPoint(&mote->x, &screen);
                     screen.x += 64;
                     screen.y  = screen.y + screenPos.y + 24;
@@ -468,7 +468,7 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
             }
             EFFECT_PRESENT_CANVAS(state);
         }
-        syCloseEvent(btEffectDarkenBackgroundStep);
+        slCloseEvent(btEffectDarkenBackgroundStep);
         fdActorSetAnimationSpeedStub(actor, ANIM_STEP_NORMAL);
         SET_VELOCITY(actor, velocityX, velocityY, velocityZ);
         actor->acceleration = acceleration;
@@ -476,8 +476,8 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
     }
 
     // The strike.
-    syWordsClear(canvas, CANVAS_BYTES);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slWordsClear(canvas, CANVAS_BYTES);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     REG_BG1CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(0) | BGCNT_256_COLORS
@@ -503,9 +503,9 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
         SET_POSITION(
             spark, target->x.fixed, target->y.fixed + half, target->z.fixed);
         SET_VELOCITY(spark,
-                     (syRandom() & 255) << 10,
-                     (syRandom() & 255) << 10,
-                     ((syRandom() & 255) - 127) << 10);
+                     (slRandom() & 255) << 10,
+                     (slRandom() & 255) << 10,
+                     ((slRandom() & 255) - 127) << 10);
         if (spark->x > 0)
             spark->velocityX = -spark->velocityX;
         spark->variant = i + BEAM_SPARK_LIFE;
@@ -578,14 +578,14 @@ void btEffectRunCriticalHit(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
     battle            = BattleStateWork;
     for (frame = 0; frame != 7; frame++)
     {
         btBackgroundSetPaletteLevelStub(battle->bg, 6 - frame);
-        sySynch(1);
+        slSynch(1);
     }
     btEffectHideBg1AndRestoreBackdrop();
 }

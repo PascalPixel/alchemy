@@ -25,7 +25,7 @@ void scWhirlwindCarryLeaderLower(void)
             i += toFIXED(0.1);
         actor->facing         = (Uint8)TickCount * FACING_STEP;
         actor->priorityFlags ^= ACTOR_PRIORITY_UNDERFOOT << (TickCount & 1);
-        sySynch(1);
+        slSynch(1);
     }
     state->glow     = 1;
     state->glowHeld = 1;
@@ -54,14 +54,14 @@ void scWhirlwindCarryLeaderLower(void)
     while (i <= 59 && actor->y.fixed > actor->groundHeight + toFIXED(16))
     {
         i++;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptPlaySound(SE_LANDING_THUD);
     i = 0;
     while (i <= 59 && actor->velocityY != 0)
     {
         i++;
-        sySynch(1);
+        slSynch(1);
     }
     scFieldActorWaitForMove(shadow);
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=

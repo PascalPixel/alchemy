@@ -8,7 +8,7 @@ WINDOW *mnMessageShowAndWait(Sint32 msg, Sint32 x, Sint32 y)
 
     result = mnMessageOpenWindow(msg, x, y, 1);
     while (mnMessageAllTyped() == 0)
-        sySynch(1);
+        slSynch(1);
     return result;
 }
 
@@ -37,10 +37,10 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
 
     state        = WINDOW_STATE;
     // One 1 KB entry for the selected icon's 32x32, 256-colour sprite.
-    iconSlot     = syVRAMCacheAllocateEntry(COMMAND_ICON_BYTES);
+    iconSlot     = slVRAMCacheAllocateEntry(COMMAND_ICON_BYTES);
     stripDirty   = 1;
     standbyCount = 0;
-    selectionUi  = syHeapAllocateEWRAM(sizeof(*selectionUi));
+    selectionUi  = slHeapAllocateEWRAM(sizeof(*selectionUi));
     // No icon colour placed yet; the shared palette starts at BG entry 1.
     for (i = 0; i < ICON_PALETTE_COLORS; i++)
         selectionUi->palette.slot[i] = ICON_PALETTE_SLOT_UNSET;
@@ -121,8 +121,8 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
     }
     // BG1 shows the icons: behind the other layers above line 136, in front
     // from there down (mnCommandRowPutBg1Behind).
-    sySetEvent(mnCommandRowPutBg1Behind, EVENT_PASS_VBLANK);
-    syIntFunction(IRQ_VCOUNT, COMMAND_ROW_TOP * 8, mnCommandRowPutBg1InFront);
+    slSetEvent(mnCommandRowPutBg1Behind, EVENT_PASS_VBLANK);
+    slIntFunction(IRQ_VCOUNT, COMMAND_ROW_TOP * 8, mnCommandRowPutBg1InFront);
 
     for (;;)
     {
@@ -238,7 +238,7 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
                 selectionUi->commandKinds[selectionUi->selectedIndex]);
         }
         selectionUi->affineIndex =
-            syOAMMatrixAllocateFromTransform(&selectionUi->affine);
+            slOAMMatrixAllocateFromTransform(&selectionUi->affine);
         // Only the selected icon is drawn as a sprite: double-size affine (mode
         // 3), on layer 241, moved with the pulse. The others are BG1 tiles.
         for (entryIndex = 0; entryIndex < selectionUi->iconCount; entryIndex++)
@@ -250,7 +250,7 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
                 entry->sprite.oam.f.affine      = 3;
                 entry->sprite.oam.f.x = entry->posX + pulseScale * 7 / 512 - 14;
                 entry->sprite.oam.f.y = entry->posY + pulseScale * 3 / 256 - 20;
-                syOAMAddSpriteAtDepth(entry, OAM_DEPTH_WINDOW + 1);
+                slOAMAddSpriteAtDepth(entry, OAM_DEPTH_WINDOW + 1);
             }
             else
             {
@@ -335,19 +335,19 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
         }
         if (mode != COMMAND_ROW_PARTY && (keys & KEY_B))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             command = COMMAND_ROW_CANCELLED;
             break;
         }
         if (repeat & (KEY_DOWN | KEY_RIGHT))
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectionUi->selectedIndex =
                 (selectionUi->selectedIndex + 1) % selectionUi->iconCount;
         }
         else if (repeat & (KEY_UP | KEY_LEFT))
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectionUi->selectedIndex =
                 (selectionUi->selectedIndex + selectionUi->iconCount - 1)
                 % selectionUi->iconCount;
@@ -359,12 +359,12 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
             break;
         }
         // BG1 on while the row is open; the exit below turns it off again.
-        syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
+        slIOWriteQueueStore16((Uint32)&REG_DISPCNT,
                               DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
                                   | DISPCNT_BG0_ON | DISPCNT_BG1_ON
                                   | DISPCNT_BG2_ON | DISPCNT_OBJ_ON);
         state->holdTilemapUpload = 0;
-        sySynch(1);
+        slSynch(1);
     }
     if (mode != COMMAND_ROW_PARTY)
         BattleMenuStateWork->commandSelection[1] = selectionUi->selectedIndex;
@@ -372,7 +372,7 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
         BattleMenuStateWork->commandSelection[0] = selectionUi->selectedIndex;
     // Every icon names the same entry, so it is released once per icon.
     for (entryIndex = 0; entryIndex < selectionUi->iconCount; entryIndex++)
-        syVRAMCacheFreeEntry(selectionUi->entries[entryIndex].resource);
+        slVRAMCacheFreeEntry(selectionUi->entries[entryIndex].resource);
     state->holdTilemapUpload = 1;
     mnWindowClose(selectionUi->window, 1);
     // Cover the strip again: seven panels of WINDOW_TILE_COMMAND_PANEL from
@@ -397,16 +397,16 @@ Sint32 mnBattleCommandRowRun(Sint32 mode)
     }
     // Restore the normal BG1 handler after clearing the command strip.
     state->dirty = 1;
-    sySynch(1);
-    syCloseEvent(mnCommandRowPutBg1Behind);
-    syIntFunction(IRQ_VCOUNT, 0, 0);
+    slSynch(1);
+    slCloseEvent(mnCommandRowPutBg1Behind);
+    slIntFunction(IRQ_VCOUNT, 0, 0);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                             | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
                         IO_WRITE_HALFWORD);
-    syHeapRelease(selectionUi);
+    slHeapRelease(selectionUi);
     state->holdTilemapUpload = 0;
-    sySynch(1);
+    slSynch(1);
     return command;
 }
 

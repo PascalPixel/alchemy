@@ -463,12 +463,12 @@ static void scColosseumSatrageMatchKnockDownLog(void)
     fdScriptSetFlag(FLAG_LOG_KNOCKED_DOWN);
     log->acceleration = toFIXED(1) / 10;
     log->speedLimit   = toFIXED(6) / 5;
-    sySoundPlay(SE_TOPPLE);
+    slSoundPlay(SE_TOPPLE);
     scFieldActorSetMoveTarget(log, 336, 10, 264);
     for (rotationStep = 0, fallTicks = 0; fallTicks < 10; fallTicks++)
     {
         sprite->rotation -= rotationStep;
-        sySynch(1);
+        slSynch(1);
         rotationStep += FALL_SPIN_ACCELERATION;
     }
     scFieldActorSetMoveTarget(log, 330, -16, 264);
@@ -477,12 +477,12 @@ static void scColosseumSatrageMatchKnockDownLog(void)
          settleTicks++)
     {
         sprite->rotation -= settleRotationStep;
-        sySynch(1);
+        slSynch(1);
         settleRotationStep += FALL_SPIN_ACCELERATION;
     }
     fdActorWaitForMove(log);
     fdScriptWait(2);
-    sySoundPlay(SE_LOG_FALL);
+    slSoundPlay(SE_LOG_FALL);
     sprite->rotation = 0;
     fdActorSetAnimation(ACTOR_FALLING_LOG, FALLING_LOG_ANIMATION_FALLEN);
     log->x.fixed   = toFIXED(336);
@@ -580,9 +580,9 @@ static void scColosseumSatrageMatchMoveRidingLog(Sint32 logId,
     {
         fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH);
     }
-    sySoundPlay(SE_LOG_PUSH);
+    slSoundPlay(SE_LOG_PUSH);
     fdActorWaitForMove(rider);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_SETTLE);
     fdScriptEnd();
 }
@@ -667,7 +667,7 @@ static void scColosseumSatrageMatchRollLogToMetatile(Sint32 logId,
     fdScriptWait(6);
     fdActorSetAnimation(pusher, ANIM_WALK);
     // The camera follows the log.
-    fdActorStartCamera(((FIELD_STATE *)syHeapSlotAllocateEWRAM(
+    fdActorStartCamera(((FIELD_STATE *)slHeapSlotAllocateEWRAM(
                             HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))
                            ->camera,
                        (Sint32)log);
@@ -677,12 +677,12 @@ static void scColosseumSatrageMatchRollLogToMetatile(Sint32 logId,
                                 pusherActor->x.fixed + offsetX,
                                 0,
                                 pusherActor->z.fixed + offsetZ);
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorWaitForMove(pusherActor);
     fdActorSelectAnimation(pusherActor, ANIM_STAND);
     fdActorWaitForMove(log);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
     fdActorSelectAnimation(log, LOG_ANIMATION_AT_REST);
     fdScriptWait(15);
     fdScriptEnd();
@@ -894,7 +894,7 @@ static void scColosseumSatrageMatchResetLifts(void)
 {
     ColosseumSatrageMatchLiftTimer  = 0;
     ColosseumSatrageMatchLiftsApart = 0;
-    syCloseEvent(scColosseumSatrageMatchUpdateLifts);
+    slCloseEvent(scColosseumSatrageMatchUpdateLifts);
     fdActorSetPos(ACTOR_FIRST_LIFT, 936, 216);
     fdActorSetPos(ACTOR_FIRST_LIFT + 1, 968, 216);
     fdActorSetPos(ACTOR_FIRST_LIFT + 2, 1000, 216);
@@ -906,7 +906,7 @@ static void scColosseumSatrageMatchResetLifts(void)
 // Starts the shifting floor's lifts moving again.
 static void scColosseumSatrageMatchStartLifts(void)
 {
-    sySetTickEvent(scColosseumSatrageMatchUpdateLifts, EVENT_PASS_TICK + 5);
+    slSetTickEvent(scColosseumSatrageMatchUpdateLifts, EVENT_PASS_TICK + 5);
     gmFlagClear(FLAG_FIELD_HANDLING_REQUESTS);
 }
 
@@ -916,13 +916,13 @@ static void scColosseumSatrageMatchWaitForLiftsLinedUp(void)
 {
     Sint32 elapsedTicks;
 
-    sySynch(10);
+    slSynch(10);
 
     elapsedTicks = 0;
     while (ColosseumSatrageMatchLiftsApart != 0
            || ColosseumSatrageMatchLiftTimer != LIFT_LINED_UP_TICK)
     {
-        sySynch(1);
+        slSynch(1);
         elapsedTicks++;
         if (elapsedTicks >= DEMONSTRATION_TIMEOUT_TICKS)
         {
@@ -944,10 +944,10 @@ static void scColosseumSatrageMatchHaltLifts(void)
         ColosseumSatrageMatchLiftTimer = 0;
     }
 
-    sySynch(30);
-    sySynch(1);
+    slSynch(30);
+    slSynch(1);
 
-    syCloseEvent(scColosseumSatrageMatchUpdateLifts);
+    slCloseEvent(scColosseumSatrageMatchUpdateLifts);
 
     fdMapGridCopyMetatileAttributes(58, 28, 7, 1, 58, 13);
     fdMapGridCopyMetatileAttributes(57, 11, 1, 1, 58, 11);
@@ -1116,8 +1116,8 @@ Sint32 scInit(void)
             actor->speedLimit   = toFIXED(1) / 2;
             actor->acceleration = toFIXED(1) / 5;
         }
-        sySetTickEvent(scColosseumSatrageMatchUpdateLifts, EVENT_PASS_TICK + 5);
-        sySetEventFlags(scColosseumSatrageMatchUpdateLifts,
+        slSetTickEvent(scColosseumSatrageMatchUpdateLifts, EVENT_PASS_TICK + 5);
+        slSetEventFlags(scColosseumSatrageMatchUpdateLifts,
                         EVENT_FLAG_KEEP_RUNNING);
     }
     fdActorSetAnimation(ACTOR_OPPONENT, WARRIOR_ANIMATION_FIGHTING_STANCE);
@@ -1145,7 +1145,7 @@ Sint32 scInit(void)
             fdActorReleaseById(ACTOR_BOARD_WALK_ATTENDANT);
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
             {
-                sySoundPlay(SOUND_FADE_OUT_BGM);
+                slSoundPlay(SOUND_FADE_OUT_BGM);
                 scColossoControlCharacterAlone(ISAAC);
                 scColossoPlaceFriendsAtCheeringSpots();
                 scColossoShowOpeningLettering(FINALS_MATCH);
@@ -1157,7 +1157,7 @@ Sint32 scInit(void)
                 RESOURCE_SATRAGE_OPPONENT_PATH);
             break;
         case COLOSSEUM_SATRAGE_MATCH_FROM_COLOSSEUM_EAST:
-            sySetTickEvent(scColossoRaiseTakePlaceOnPsynergy, EVENT_PASS_TICK);
+            slSetTickEvent(scColossoRaiseTakePlaceOnPsynergy, EVENT_PASS_TICK);
             fdActorReleaseById(ACTOR_PRIZE_A);
             fdActorReleaseById(ACTOR_PRIZE_B);
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
@@ -1176,12 +1176,12 @@ Sint32 scInit(void)
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_WON:
             scColossoRestoreMatchResult(FINALS_MATCH);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 COLOSSEUM_SATRAGE_MATCH_TO_COLOSSEUM_NORTH);
             break;
         case COLOSSEUM_SATRAGE_MATCH_AFTER_MATCH_LOST:
             scColossoRestoreMatchResult(-FINALS_MATCH);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 COLOSSEUM_SATRAGE_MATCH_TO_BABI_PALACE);
             break;
     }
@@ -1494,7 +1494,7 @@ scColosseumSatrageMatchDemonstrateLogPush(Sint32 logId, Sint32 x, Sint32 z)
     fdScriptWait(6);
     log->speedLimit   = toFIXED(1) / 2;
     log->acceleration = toFIXED(1) / 5;
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(log, LOG_ANIMATION_ROLL_WEST);
     scFieldActorSetMoveTargetFX(log, x, 0, z);
     fdScriptWait(6);
@@ -1509,8 +1509,8 @@ scColosseumSatrageMatchDemonstrateLogPush(Sint32 logId, Sint32 x, Sint32 z)
     fdActorSelectAnimation(pusherActor, ANIM_STAND);
     fdActorWaitForMove(log);
     fdActorSelectAnimation(log, LOG_ANIMATION_AT_REST);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
     fdScriptWait(15);
 }
 
@@ -1600,9 +1600,9 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
     void               *graphics;
     Sint32              vramSlot;
 
-    state    = syHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE,
+    state    = slHeapSlotAllocateEWRAM(HEAP_SLOT_COLOSSO_RACE,
                                     sizeof(COLOSSO_RACE_STATE));
-    graphics = syHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
+    graphics = slHeapAllocateEWRAM(GAUGE_TILE_COUNT * TILE_SIZE_4BPP);
 
     state->gauge.playerActorId      = leaderId;
     state->gauge.opponentActorId    = opponentId;
@@ -1628,14 +1628,14 @@ void scColosseumSatrageMatchStartRaceGauge(Sint32 leaderId,
 
     scFieldDecompressTaggedLZ(ColossoGaugeGraphics, graphics);
 
-    vramSlot               = syVRAMCacheFindFreeEntry();
+    vramSlot               = slVRAMCacheFindFreeEntry();
     state->gauge.vramBlock = vramSlot;
-    syVRAMCacheLoad(
+    slVRAMCacheLoad(
         (Sint16)vramSlot, GAUGE_TILE_COUNT * TILE_SIZE_4BPP, graphics);
 
-    sySetTickEvent(scColossoDrawGauge, EVENT_PASS_TICK - 10);
+    slSetTickEvent(scColossoDrawGauge, EVENT_PASS_TICK - 10);
 
-    syHeapRelease(graphics);
+    slHeapRelease(graphics);
 }
 
 // Decodes Satrage's recorded path and sets him running it, as
@@ -1645,7 +1645,7 @@ static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
     COLOSSO_RACE_STATE *state    = HEAP_SLOT_BLOCK(HEAP_SLOT_COLOSSO_RACE);
     PATH_RECORDER      *recorder = (PATH_RECORDER *)SceneLocalState;
 
-    scFieldDecompressTaggedLZ(syResourceGetTableEntry(pathResource),
+    scFieldDecompressTaggedLZ(slResourceGetTableEntry(pathResource),
                               state->path);
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
@@ -1655,7 +1655,7 @@ static void scColosseumSatrageMatchStartOpponentPath(Sint32 pathResource)
         recorder->still     = 0;
         recorder->pathIndex = 0;
     }
-    sySetTickEvent(scColossoUpdatePathOpponent, EVENT_PASS_TICK + 5);
+    slSetTickEvent(scColossoUpdatePathOpponent, EVENT_PASS_TICK + 5);
 }
 
 #include "shared/colosso_map_state.c"

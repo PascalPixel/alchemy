@@ -386,7 +386,7 @@ static inline void scBilibinCaveMeltFrostBack(Sint32 actorId)
     fdScriptStart();
     fdActorSetSpriteColorById(actorId, SPRITE_COLOR_NORMAL);
     fdScriptWait(40);
-    sySoundPlay(SE_HIDDEN_PASSAGE_OPEN);
+    slSoundPlay(SE_HIDDEN_PASSAGE_OPEN);
     fdActorSetAnimationAndWait(actorId, PUDDLE_ANIMATION_MELT);
     fdScriptEnd();
 }
@@ -458,7 +458,7 @@ static void scBilibinCaveUpdateThirdPuddleFromTorches(void)
         {
             fdScriptStart();
             fdScriptWait(40);
-            sySoundPlay(SE_HIDDEN_PASSAGE_OPEN);
+            slSoundPlay(SE_HIDDEN_PASSAGE_OPEN);
             destMetatileX = 36;
             fdActorSetAnimationAndWait(ACTOR_THIRD_PUDDLE,
                                        PUDDLE_ANIMATION_MELT);
@@ -476,7 +476,7 @@ static void scBilibinCaveUpdateThirdPuddleFromTorches(void)
         {
             fdScriptStart();
             fdScriptWait(40);
-            sySoundPlay(SE_SHIMMER);
+            slSoundPlay(SE_SHIMMER);
             destMetatileX = 36;
             fdActorSetAnimationAndWait(ACTOR_THIRD_PUDDLE,
                                        PUDDLE_ANIMATION_FREEZE);
@@ -712,8 +712,8 @@ static void scBilibinCavePushTorch(void)
         return;
 
     fdActorSelectAnimation(leader, ANIM_PUSH);
-    sySynch(15);
-    sySoundPlay(SE_PUSH);
+    slSynch(15);
+    slSoundPlay(SE_PUSH);
 
     target->speedLimit   = toFIXED(1) / 5;
     target->acceleration = toFIXED(1) / 5;

@@ -163,44 +163,44 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
     btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, state->sheet, 1, 1);
     if (mode == TARGET_MOTES_TAINT)
     {
-        palette = syResourceGetTableEntry(RESOURCE_LIME_PALETTE);
+        palette = slResourceGetTableEntry(RESOURCE_LIME_PALETTE);
     }
     else if (mode == TARGET_MOTES_PINK_SMOKE)
     {
-        palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
     }
     else if (mode == TARGET_MOTES_DELUDE)
     {
-        palette = syResourceGetTableEntry(RESOURCE_CYAN_PALETTE);
+        palette = slResourceGetTableEntry(RESOURCE_CYAN_PALETTE);
     }
     else if (mode == TARGET_MOTES_PARALYZE)
     {
-        palette = syResourceGetTableEntry(RESOURCE_BLAST_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_BLAST_SHEET);
     }
     else if (mode == TARGET_MOTES_HEARTRENDER)
     {
-        palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
     }
     else if (mode == TARGET_MOTES_MYSTIC_FLAME)
     {
         btResourceLoadAndDecompress(
             RESOURCE_GLOW_ORB_SHEET, state->sheet, 1, 0);
-        palette = syResourceGetTableEntry(RESOURCE_GLOW_ORB_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_GLOW_ORB_SHEET);
     }
     else if (mode == TARGET_MOTES_DEMON_FIRE)
     {
         count = DEMON_FIRE_ORBS;
         btResourceLoadAndDecompress(
             RESOURCE_GLOW_ORB_SHEET, state->sheet, 1, 0);
-        palette = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
     }
     else
     {
         count = DROWN_DROPS;
         btResourceLoadAndDecompress(RESOURCE_VORTEX_SHEET, state->sheet, 1, 0);
-        palette = syResourceGetTableEntry(RESOURCE_VORTEX_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_VORTEX_SHEET);
     }
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     if (mode == TARGET_MOTES_HEARTRENDER)
         btResourceLoadAndDecompress(RESOURCE_HEART_SHEET, state->sheet, 1, 1);
     if (mode == TARGET_MOTES_PARALYZE)
@@ -216,16 +216,16 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         if (TARGET_MOTES_START_WIDE(mode))
         {
             SET_POSITION(mote,
-                         ((syRandom() & 0xff) - 127) << 15,
-                         ((syRandom() & 0xff) - 127) << 14,
-                         ((syRandom() & 0xff) - 127) << 15);
+                         ((slRandom() & 0xff) - 127) << 15,
+                         ((slRandom() & 0xff) - 127) << 14,
+                         ((slRandom() & 0xff) - 127) << 15);
         }
         else
         {
             SET_POSITION(mote,
-                         ((syRandom() & 0xff) - 127) << 13,
-                         ((syRandom() & 0xff) - 255) << 13,
-                         ((syRandom() & 0xff) - 127) << 13);
+                         ((slRandom() & 0xff) - 127) << 13,
+                         ((slRandom() & 0xff) - 255) << 13,
+                         ((slRandom() & 0xff) - 127) << 13);
         }
         mote->variant = 0;
     }
@@ -237,10 +237,10 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         total = state->args->targetCount * TARGET_MOTES_STAGGER
               + TARGET_MOTES_RUN_ON;
     if (TARGET_MOTES_RIPPLE(mode))
-        sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+        slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame != total; frame++)
     {
@@ -272,7 +272,7 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         for (i = 0; i != DISPLAY_HEIGHT; i++)
             *row++ = CANVAS_WAVE_BG2X(
                 toFIXED(4)
-                - sySin(frame * (TRIG_TURN / 16) + i * (TRIG_TURN / 32)) * 4);
+                - slSin(frame * (TRIG_TURN / 16) + i * (TRIG_TURN / 32)) * 4);
 
         EFFECT_FOR_EACH_TARGET(member, state->args)
         {
@@ -291,16 +291,16 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     Sint32 x;
                     Sint32 y;
 
-                    angle  = syRandom() & TRIG_ANGLE_MASK;
-                    radius = (syRandom() & 31) + 4;
-                    x = base.x / 2 + (FIXEDtoINT(sySin(angle) * radius) >> 1)
+                    angle  = slRandom() & TRIG_ANGLE_MASK;
+                    radius = (slRandom() & 31) + 4;
+                    x = base.x / 2 + (FIXEDtoINT(slSin(angle) * radius) >> 1)
                       - (BattleEffectGlintPictureWidths[frame & 3] >> 1);
-                    y = base.y - FIXEDtoINT(syCos(angle) * radius)
+                    y = base.y - FIXEDtoINT(slCos(angle) * radius)
                       - (BattleEffectGlintPictureHeights[frame & 3] >> 1);
                     EFFECT_LOAD_BLITTER(
                         HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS
-                            | TargetMotesGlintFlips[syRandom() & 3],
+                            | TargetMotesGlintFlips[slRandom() & 3],
                         COMPOSITE_LIGHTEN);
                     EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(
                         canvas,
@@ -310,7 +310,7 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         y + 16,
                         BattleEffectGlintPictureWidths[frame & 3],
                         BattleEffectGlintPictureHeights[frame & 3]);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 }
             }
             EFFECT_LOAD_BLITTER(
@@ -322,13 +322,13 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
             draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, actor->x.fixed, toFIXED(20), actor->z.fixed);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (frame > member * TARGET_MOTES_STAGGER)
             {
-                syRotY(frame * (TRIG_TURN / 128));
+                slRotY(frame * (TRIG_TURN / 128));
                 if (mode <= TARGET_MOTES_PINK_SMOKE
                     || mode == TARGET_MOTES_HEARTRENDER)
-                    syRotX(frame * (TRIG_TURN / 128));
+                    slRotX(frame * (TRIG_TURN / 128));
                 for (i = 0; i != count; i++)
                 {
                     PARTICLE *mote =
@@ -341,7 +341,7 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         Sint32 yy = (mote->y >> 8) * (mote->y >> 8);
                         Sint32 zz = (mote->z >> 8) * (mote->z >> 8);
 
-                        distance  = sySquartIWRAM(xx + yy + zz) >> 9;
+                        distance  = slSquartIWRAM(xx + yy + zz) >> 9;
                         if (distance != 0 && mote->variant < TARGET_MOTES_CYCLE)
                         {
                             Sint32 picture = mote->variant / 4;
@@ -401,9 +401,9 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                 {
                                     SET_POSITION(
                                         mote,
-                                        ((syRandom() & 0xff) - 127) << 13,
-                                        ((syRandom() & 0xff) - 255) << 12,
-                                        ((syRandom() & 0xff) - 127) << 13);
+                                        ((slRandom() & 0xff) - 127) << 13,
+                                        ((slRandom() & 0xff) - 255) << 12,
+                                        ((slRandom() & 0xff) - 127) << 13);
                                 }
                             }
                         }
@@ -428,9 +428,9 @@ void btEffectRunTargetMotes(BATTLE_EFFECT_PARM *args, Uint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     if (TARGET_MOTES_RIPPLE(mode))
-        syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+        slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     btEffectEndCanvasLayer();
 }
 
@@ -491,17 +491,17 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
     for (particleIndex = 0; particleIndex != SLEEP_SEEDED; particleIndex++)
     {
         current            = &sheep[particleIndex];
-        current->x         = INTtoFIXED((syRandom() & 63) + 32);
+        current->x         = INTtoFIXED((slRandom() & 63) + 32);
         current->y         = -toFIXED(32);
-        current->velocityY = syRandom() & 0; // a random number drawn for
+        current->velocityY = slRandom() & 0; // a random number drawn for
                                              // nothing
-        current->z         = syRandom() & 3;
-        current->variant   = syRandom() & 255;
+        current->z         = slRandom() & 3;
+        current->variant   = slRandom() & 255;
     }
     if (state->args->side == EFFECT_SIDE_PARTY)
         REG_BG2X = -(NARROW_CANVAS_PARTY_X << 8);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
     for (tick = 0; tick != SLEEP_TICKS; tick++)
     {
         BATTLE_CAMERA *camera = BattleCameraWork;
@@ -515,7 +515,7 @@ void btEffectRunSleep(BATTLE_EFFECT_PARM *args)
             target = btObjectGetStub(state->args->targets[targetIndex])->actor;
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(anchor, target->x.fixed, toFIXED(40), target->z.fixed);
-            syMatrixTranslateVector(anchor);
+            slMatrixTranslateVector(anchor);
             if (tick == targetIndex * SLEEP_TARGET_STAGGER + SLEEP_ASLEEP_TICK)
                 btEffectTintBattler(state->args->targets[targetIndex],
                                     SPRITE_COLOR_NORMAL,
@@ -621,11 +621,11 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
     state->transferMode  = CANVAS_COPY_AND_CLEAR;
     state->transferValue = 0;
     draw[0]              = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     // Each flame starts at a random point of its flicker.
     EFFECT_FOR_EACH_TARGET(i, state->args)
     {
-        state->particles[i].variant = syRandom() & 63;
+        state->particles[i].variant = slRandom() & 63;
     }
     for (frame = 0; frame != (state->args->targetCount << 5) + 32; frame++)
     {
@@ -642,7 +642,7 @@ void btEffectRunCurse(BATTLE_EFFECT_PARM *args)
                 start = i * CURSE_STAGGER;
                 if (frame == start)
                 {
-                    sySoundPlayStub(SE_CRACK);
+                    slSoundPlayStub(SE_CRACK);
                 }
                 if (frame >= start && frame < start + CURSE_CANDLE_TICKS)
                 {

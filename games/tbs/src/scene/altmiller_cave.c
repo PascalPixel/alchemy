@@ -527,7 +527,7 @@ static void scAltmillerCaveInitDarkness(void)
 
     fieldState->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fieldState->transitionFrame = 24;
-    sySynch(1);
+    slSynch(1);
     fdScreenTransitionStartHeldWindow(WINDOW_TRANSITION_LEADER_LOW);
     state        = ScreenTransitionStateWork;
     state->value = ALTMILLER_CAVE_LIGHT_STEPS;
@@ -605,7 +605,7 @@ static void scAltmillerCaveStartRetreat(void)
         0, original->x.fixed, original->y.fixed, original->z.fixed);
     if (replacement != NULL)
     {
-        syDMAXCopy(
+        slDMAXCopy(
             original, replacement, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
         original->update            = 0;
         effectState->caster         = replacement;
@@ -710,14 +710,14 @@ static void scAltmillerCaveHopOverPuddle(void)
     {
         Sint32 angle = FACING_SIXTEENTH(actor->facing);
 
-        syVectorAddPolarOffset(toFIXED(32), angle, dest.coordinates);
+        slVectorAddPolarOffset(toFIXED(32), angle, dest.coordinates);
     }
     if (scFieldActorCheckMovementCollision(actor, &dest.pos) == 0)
     {
         fdScriptStart();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         actor->speedLimit    = toFIXED(3);
         actor->acceleration  = toFIXED(2);
@@ -761,7 +761,7 @@ scAltmillerCavePlaceLight(Sint32 actorId, Sint32 radius, Sint32 angle)
 
     coordinates[0] = centreX;
     coordinates[2] = centreHeight;
-    syVectorAddPolarOffset(radius, angle, coordinates);
+    slVectorAddPolarOffset(radius, angle, coordinates);
     light->x.fixed = coordinates[0];
     light->y.fixed = coordinates[2];
     light->z.fixed = depth;
@@ -813,7 +813,7 @@ static void scAltmillerCaveSpinLights(void)
     else if (phase == WHEEL_STOPPING)
     {
         Sint32 chosenLight = CAVE_SIGNED_STATE(CAVE_CHOSEN_LIGHT);
-        Sint32 chosenAngle = syMathDivide(chosenLight * TRIG_TURN, LIGHT_COUNT);
+        Sint32 chosenAngle = slMathDivide(chosenLight * TRIG_TURN, LIGHT_COUNT);
         Sint16 fromTop     = wheel->angle - chosenAngle - DEGtoANG(90);
 
         if (fromTop > -WHEEL_LOW_SPEED && fromTop < WHEEL_LOW_SPEED)
@@ -837,7 +837,7 @@ static void scAltmillerCaveSpinLights(void)
         if (AltmillerCaveLightWheel->travel > TRIG_TURN * 3 / 16)
         {
             AltmillerCaveLightWheel->travel = 0;
-            sySoundPlay(SE_CLICK);
+            slSoundPlay(SE_CLICK);
         }
     }
     AltmillerCaveLightWheel->ticks++;
@@ -888,11 +888,11 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
         if (rock == ACTOR_BLUE_ROCK)
         {
             state = PUZZLE_LEFT_ROCK_TURNED;
-            sySoundPlay(SE_CHIME);
+            slSoundPlay(SE_CHIME);
         }
         else
         {
-            sySoundPlay(SE_MENU_ERROR);
+            slSoundPlay(SE_MENU_ERROR);
         }
         CAVE_STATE(CAVE_ROUNDS_MATCHED) = 0;
     }
@@ -900,20 +900,20 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
     {
         if (rock == ACTOR_BLUE_ROCK)
         {
-            sySoundPlay(SE_CHIME);
+            slSoundPlay(SE_CHIME);
         }
         else if (rock == ACTOR_RED_ROCK)
         {
             // The lights grow in one by one, each with SE_LIGHT_APPEAR.
             state = PUZZLE_LIGHTS_SHOWN;
-            sySoundPlay(SE_CHIME);
-            sySynch(30);
+            slSoundPlay(SE_CHIME);
+            slSynch(30);
             angle = AltmillerCaveLightWheel->angle;
             for (i = 0; i < LIGHT_COUNT; i++)
             {
                 scAltmillerCavePlaceLight(
                     ACTOR_FIRST_LIGHT + i, toFIXED(24), angle);
-                sySoundPlay(SE_LIGHT_APPEAR);
+                slSoundPlay(SE_LIGHT_APPEAR);
                 actor         = fdActorGet(ACTOR_FIRST_LIGHT + i);
                 actor->scaleX = 0;
                 scale         = toFIXED(2) / 5;
@@ -921,17 +921,17 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
                 {
                     actor->scaleY = scale;
                     actor->scaleX = scale;
-                    sySynch(1);
+                    slSynch(1);
                     scale += toFIXED(3) / 64;
                 } while (actor->scaleX < toFIXED(1));
                 angle -= DEGtoANG(72);
             }
-            sySynch(30);
+            slSynch(30);
             correctRock = 1;
         }
         else
         {
-            sySoundPlay(SE_MENU_ERROR);
+            slSoundPlay(SE_MENU_ERROR);
             state = PUZZLE_START;
         }
     }
@@ -941,27 +941,27 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
         {
             // The wrong rock: the lights shrink away.
             state = PUZZLE_START;
-            sySoundPlay(SE_MENU_ERROR);
-            sySynch(30);
+            slSoundPlay(SE_MENU_ERROR);
+            slSynch(30);
             for (i = 0; i < LIGHT_COUNT; i++)
             {
                 actor = fdActorGet(ACTOR_FIRST_LIGHT + i);
-                sySoundPlay(SE_LIGHT_APPEAR);
+                slSoundPlay(SE_LIGHT_APPEAR);
                 for (scale  = actor->scaleX; actor->scaleX > toFIXED(2) / 5;
                      scale -= toFIXED(3) / 64)
                 {
                     actor->scaleY = scale;
                     actor->scaleX = scale;
-                    sySynch(1);
+                    slSynch(1);
                 }
                 fdActorSetPos(ACTOR_FIRST_LIGHT + i, 0, 0);
             }
         }
         else
         {
-            sySoundPlay(SE_CHIME);
+            slSoundPlay(SE_CHIME);
             correctRock = 1;
-            sySynch(30);
+            slSynch(30);
         }
     }
     puzzle  = &CAVE_STATE(CAVE_PUZZLE);
@@ -973,20 +973,20 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
 
         // One of the four others: 1 to 4 lights on from the last.
         puzzle[CAVE_CHOSEN_LIGHT - CAVE_PUZZLE] =
-            ((Sint8)((syRandomBelow(4)) + prevLight + 1) + 5) % 5;
+            ((Sint8)((slRandomBelow(4)) + prevLight + 1) + 5) % 5;
         AltmillerCaveLightWheel->phase  = WHEEL_SPEEDING_UP;
         AltmillerCaveLightWheel->ticks  = 0;
         AltmillerCaveLightWheel->speed  = TRIG_TURN / 128;
         AltmillerCaveLightWheel->travel = TRIG_TURN * 3 / 16;
-        sySetTickEvent(scAltmillerCaveSpinLights, EVENT_PASS_TICK);
+        slSetTickEvent(scAltmillerCaveSpinLights, EVENT_PASS_TICK);
         if (rounds <= 2)
         {
             while (AltmillerCaveLightWheel->phase != WHEEL_STOPPED)
             {
-                sySynch(1);
+                slSynch(1);
             }
-            sySynch(10);
-            sySoundPlay(SE_CHIME);
+            slSynch(10);
+            slSoundPlay(SE_CHIME);
         }
         else
         {
@@ -995,7 +995,7 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
             *puzzle = PUZZLE_SOLVED;
             while (AltmillerCaveLightWheel->phase != WHEEL_SLOWING)
             {
-                sySynch(1);
+                slSynch(1);
             }
             AltmillerCaveLightWheel->phase = WHEEL_SLOWING;
             AltmillerCaveLightWheel->ticks = 0;
@@ -1003,7 +1003,7 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
             fdScriptWait(20);
             fdMapGridSetShake(4, 4, 1);
             AltmillerCaveLightWheel->phase = WHEEL_STOPPED;
-            sySoundPlay(SE_WARP);
+            slSoundPlay(SE_WARP);
             radius = toFIXED(24);
             angle  = AltmillerCaveLightWheel->angle;
             do
@@ -1019,16 +1019,16 @@ static void scAltmillerCaveTurnRock(Sint32 rock)
                 }
                 radius -= toFIXED(1) / 5;
                 angle  += WHEEL_TOP_SPEED;
-                sySynch(1);
+                slSynch(1);
             } while (radius > 0);
             for (i = 0; i < LIGHT_COUNT; i++)
             {
                 fdActorSetPos(ACTOR_FIRST_LIGHT + i, 0, 0);
             }
             scAltmillerCaveReleaseWallBurst();
-            sySoundPlay(MUS_PUZZLE_SOLVED);
+            slSoundPlay(MUS_PUZZLE_SOLVED);
         }
-        syCloseEvent(scAltmillerCaveSpinLights);
+        slCloseEvent(scAltmillerCaveSpinLights);
     }
 }
 
@@ -1094,7 +1094,7 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     fdScriptWait(30);
     fdActorRunRepeatedMotion(ACTOR_INVISIBLE_BABI, 2);
     fdScriptWait(60);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     actor->sprite->rotation = 0;
     fdActorJump(ACTOR_INVISIBLE_BABI, 10, 70);
     for (i = 0; i < 30; i++)
@@ -1115,7 +1115,7 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
         fdActorSetPos(ACTOR_BABI, x, z);
     }
     actor->sprite->flags = 0;
-    sySoundPlay(MUS_BABIS_THEME);
+    slSoundPlay(MUS_BABIS_THEME);
     fdActorSetSpeed(ACTOR_BABI, 0.8);
     fdActorWalkByAndWait(ACTOR_BABI, 32, 32);
     fdActorFaceDirection(ACTOR_BABI, FACING_SOUTH, 0);
@@ -1136,7 +1136,7 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_STAND);
     fdActorSetAnimation(ACTOR_MIA, ANIM_STAND);
     fdActorSetAnimation(ACTOR_IVAN, ANIM_STAND);
-    sySynch(1);
+    slSynch(1);
     scAltmillerCaveFacePartyNorth();
     fdScriptWait(30);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
@@ -1404,7 +1404,7 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     {
         IO_WRITE16(ALTMILLER_CAVE_DARKNESS_BLEND, &REG_BLDCNT);
         REG_BLDALPHA = BLEND_ALPHA(evb, eva);
-        sySynch(7);
+        slSynch(7);
     }
     {
         Uint16 *slot  = (Uint16 *)&state->outsideLayers;
@@ -1746,7 +1746,7 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
     {
         IO_WRITE16(ALTMILLER_CAVE_DARKNESS_BLEND, &REG_BLDCNT);
         REG_BLDALPHA = BLEND_ALPHA(eva, evb);
-        sySynch(7);
+        slSynch(7);
     }
     state->value = ALTMILLER_CAVE_LIGHT_STEPS;
     {
@@ -1755,7 +1755,7 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
 
         *slot         = value;
     }
-    sySynch(1);
+    slSynch(1);
     IO_WRITE16(ALTMILLER_CAVE_DARKNESS_BLEND, &REG_BLDCNT);
     IO_WRITE16(ALTMILLER_CAVE_DARK_ALPHA, &REG_BLDALPHA);
     fdCameraMoveToActorById(ACTOR_PARTY_LEADER, 1);
@@ -1876,7 +1876,7 @@ static void scAltmillerCaveRestoreBabiAndInviteParty(void)
         fdScriptWait(30);
         fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_WINCE, 70);
     }
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(ACTOR_GARET, 1.2);
     fdActorSetSpeed(ACTOR_IVAN, 1.2);
     fdActorSetSpeed(ACTOR_MIA, 1.2);
@@ -1897,7 +1897,7 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     Sint32 line;
 
     gmFlagSet(FLAG_MET_INVISIBLE_BABI);
-    sySoundPlay(MUS_CAVE_THEME);
+    slSoundPlay(MUS_CAVE_THEME);
     fdScriptStart();
     fdEndBusyAndReveal();
     fdScriptSetMessageId(MsgAltmillerSee);
@@ -2183,7 +2183,7 @@ static void scAltmillerCaveMeetInvisibleBabi(void)
     fdActorSetAnimation(ACTOR_GARET, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdScriptWait(30);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(ACTOR_GARET, 1.2);
     fdActorSetSpeed(ACTOR_IVAN, 1.2);
     fdActorSetSpeed(ACTOR_MIA, 1.2);
@@ -2517,7 +2517,7 @@ static void scAltmillerCaveUpdateWallFragment(FIELD_PARTICLE *fragment)
         pos[2]        = startZ;
         fragment->x   = startX;
         pos[0]        = startX;
-        syVectorAddPolarOffset(toFIXED(120), syRandomNext(), pos);
+        slVectorAddPolarOffset(toFIXED(120), slRandomNext(), pos);
         fragment->targetX         = pos[0];
         fragment->targetZ         = pos[2];
         fragment->acceleration    = toFIXED(5);
@@ -2525,7 +2525,7 @@ static void scAltmillerCaveUpdateWallFragment(FIELD_PARTICLE *fragment)
         fragment->turnStepLimited = 0;
         fragment->state++;
         if ((FrameCount & 3) == 0)
-            sySoundPlay(SE_HEAVY_IMPACT);
+            slSoundPlay(SE_HEAVY_IMPACT);
     }
     else if (fragment->state == 1)
     {
@@ -2568,19 +2568,19 @@ static void scAltmillerCaveReleaseWallBurst(void)
         fdParticleInit(fragment, SPRITE_PARTICLE, pos.x, pos.z);
         fdParticleSetCallback(fragment, scAltmillerCaveUpdateWallFragment);
         fdParticleSetAnimation(fragment, PARTICLE_ANIMATION_FLICKER);
-        fdSpriteSetAnimationColorModes(fragment->sprite, syRandomBelow(7));
-        scale = syMathDivideUnsigned(syRandomNext(), 3) + toFIXED(3) / 2;
+        fdSpriteSetAnimationColorModes(fragment->sprite, slRandomBelow(7));
+        scale = slMathDivideUnsigned(slRandomNext(), 3) + toFIXED(3) / 2;
         fragment->scaleY = scale;
         fragment->scaleX = scale;
-        sySynch(1);
+        slSynch(1);
         fragment++;
     }
-    sySynch(80);
+    slSynch(80);
     fdMapGridCopyMetatilesLayered(41, 55, 3, 2, 30, 55);
     fdMapGridCopyMetatileAttributes(42, 8, 1, 1, 31, 8);
-    sySynch(50);
+    slSynch(50);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    sySynch(30);
+    slSynch(30);
     for (fragmentIndex = 0;
          fragmentIndex < (Sint32)ARRAY_COUNT(effectState->particles);
          fragmentIndex++)

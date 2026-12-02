@@ -228,7 +228,7 @@ void                       scWorldMapWatchVenusLighthouseCollapse(void);
             party = &MainRoutineStateWork;                                     \
             if (party->encounterSteps >= state->encounterThreshold * 9 / 10)   \
             {                                                                  \
-                if (syRandom() < 32768)                                        \
+                if (slRandom() < 32768)                                        \
                 {                                                              \
                     fdScriptRequestDjinnBattle(actorId, djinni);               \
                     state->encounterBias = 0;                                  \
@@ -251,7 +251,7 @@ void                       scWorldMapWatchVenusLighthouseCollapse(void);
                 if (party->encounterSteps                                      \
                     >= state->encounterThreshold * 9 / 10)                     \
                 {                                                              \
-                    if (syRandom() < 32768)                                    \
+                    if (slRandom() < 32768)                                    \
                     {                                                          \
                         fdScriptRequestDjinnBattle(actorId, djinni);           \
                         state->encounterBias = 0;                              \
@@ -344,7 +344,7 @@ void scWorldMapCircleEcho(BOBBING_MARKER *marker)
     {
         angle           = &marker->angle;
         marker->x.fixed = toFIXED(10120);
-        y               = syMathMulFX(sySin(*angle << 3), toFIXED(4));
+        y               = slMathMulFX(slSin(*angle << 3), toFIXED(4));
         z               = toFIXED(8356);
 
         rise            = toFIXED(16);
@@ -523,7 +523,7 @@ void scWorldMapBoardShip(void)
     ACTOR       *ship;
     Sint32       ahead, dx, dz, distanceSquared;
 
-    if (syGameFlagGet(FLAG_SHIP_CAN_SAIL) == 0)
+    if (slGameFlagGet(FLAG_SHIP_CAN_SAIL) == 0)
         return;
     ahead  = fdFindNearbyTalkTarget(MainRoutineStateWork.leaderActorId);
     leader = fdActorGet(MainRoutineStateWork.leaderActorId);
@@ -543,7 +543,7 @@ void scWorldMapBoardShip(void)
     MainRoutineStateWork.shipFacing = ship->facing;
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-    sySynch(6);
+    slSynch(6);
     fdScriptPlaySound(SE_JUMP);
     fdActorSetSpriteFlags(leader, 0);
     fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
@@ -555,7 +555,7 @@ void scWorldMapBoardShip(void)
     scFieldActorSetMoveTargetFX(leader, ship->x.fixed, 0, ship->z.fixed);
     scFieldActorWaitForMove(leader);
     fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-    sySynch(6);
+    slSynch(6);
     leader->groundHeight = 0;
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
     fdChooseMusic();
@@ -585,7 +585,7 @@ void scWorldMapLeaveShip(void)
     pos[0] = ship->x.fixed;
     pos[1] = ship->y.fixed;
     pos[2] = ship->z.fixed;
-    syVectorAddPolarOffset(toFIXED(24), ship->facing, pos);
+    slVectorAddPolarOffset(toFIXED(24), ship->facing, pos);
     blocked = 0;
     block   = &blocks->blocks[(pos[0] / toFIXED(WORLD_MAP_METATILE_PIXELS)
                              & WORLD_MAP_VIEW_METATILES - 1)
@@ -640,7 +640,7 @@ void scWorldMapLeaveShip(void)
         leader->motionFlags             = 0;
         fdActorSetSpriteFlags(leader, 0);
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
+        slSynch(6);
         fdScriptPlaySound(SE_JUMP);
         fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
         leader->speedLimit   = toFIXED(3);
@@ -651,7 +651,7 @@ void scWorldMapLeaveShip(void)
         scFieldActorSetMoveTargetFX(leader, pos[0], 0, pos[2]);
         scFieldActorWaitForMove(leader);
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
+        slSynch(6);
         fdScriptEnd();
         fdChooseMusic();
         gmPlayMusic();
@@ -724,7 +724,7 @@ void scWorldMapRefuseToRunAway(void)
             scFieldWorldMapStartZoom(toFIXED(7) / 5, 6);
             fdActorPlaceOnActor(ACTOR_JENNA,
                                 MainRoutineStateWork.leaderActorId);
-            sySynch(1);
+            slSynch(1);
             fdActorWalkToAndWait(ACTOR_JENNA, (x << 4) + 24, (z << 4) - 12);
             fdActorFaceDirection(ACTOR_JENNA, southwest, 0);
             fdActorFaceDirectionAndWait(MainRoutineStateWork.leaderActorId,
@@ -735,7 +735,7 @@ void scWorldMapRefuseToRunAway(void)
             fdScriptShowMessage(ACTOR_JENNA, 0);
             fdWorldMapReloadPendingAreaGraphics();
             scActorJoinLeader(ACTOR_JENNA);
-            sySynch(1);
+            slSynch(1);
             fdActorWalkToAndWait(
                 MainRoutineStateWork.leaderActorId, 7312, 8192);
             scFieldWorldMapStartZoom(toFIXED(1), 6);
@@ -747,7 +747,7 @@ void scWorldMapRefuseToRunAway(void)
             scFieldWorldMapStartZoom(toFIXED(7) / 5, 6);
             fdActorPlaceOnActor(ACTOR_JENNA,
                                 MainRoutineStateWork.leaderActorId);
-            sySynch(1);
+            slSynch(1);
             x       <<= 4;
             besideZ   = (z << 4) - 12;
             fdActorWalkToAndWait(ACTOR_JENNA, x + 24, besideZ);
@@ -779,13 +779,13 @@ void scWorldMapRefuseToRunAway(void)
             fdScriptShowMessage(ACTOR_JENNA, 0);
             fdWorldMapReloadPendingAreaGraphics();
             scActorJoinLeader(ACTOR_JENNA);
-            sySynch(1);
+            slSynch(1);
             fdActorWalkToAndWait(
                 MainRoutineStateWork.leaderActorId, 7312, 8192);
             fdScriptSetFlag(FLAG_JENNA_POINTED_TO_CONTIGO);
             scFieldWorldMapStartZoom(toFIXED(1), 6);
         }
-        sySynch(8);
+        slSynch(8);
         fdScriptEnd();
     }
     else
@@ -811,7 +811,7 @@ enum
 // (CUE_SUBJECT_OWN_EFFECT).
 void scWorldMapGazeIntoPond(void)
 {
-    Sint32 roll = syRandomBelow(16);
+    Sint32 roll = slRandomBelow(16);
 
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -824,7 +824,7 @@ void scWorldMapGazeIntoPond(void)
         ACTOR       *actor = fdActorGet(scFieldPartyGetLeaderActor());
         UNIT        *unit  = gmUnitGet(MainRoutineStateWork.leaderActorId);
         Sint32       amount =
-            (((unit->level * syRandom()) << 1) >> 16) + SCOOPED_COINS + 1;
+            (((unit->level * slRandom()) << 1) >> 16) + SCOOPED_COINS + 1;
         FIXED pos[3];
 
         // "There are some coins in the shallows!"
@@ -933,8 +933,8 @@ Sint32        scInit(void)
 {
     FIELD_STATE *state;
 
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0
-        && syGameFlagGet(FLAG_SHIP_CAN_SAIL) != 0
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0
+        && slGameFlagGet(FLAG_SHIP_CAN_SAIL) != 0
         && MainRoutineStateWork.ownerOverride == 0
         && MainRoutineStateWork.shipX != 0)
     {
@@ -948,34 +948,34 @@ Sint32        scInit(void)
     }
     if (MainRoutineStateWork.ownerOverride != 0)
         scFieldWorldMapStartZoom(toFIXED(1), 1);
-    syGameFlagSet(FLAG_RETREAT_BLOCKED);
+    slGameFlagSet(FLAG_RETREAT_BLOCKED);
     state = RamHeapSlots->fieldState;
     state->transition =
         SCENE_TRANSITION(TRANSITION_CENTRE_LINE, CENTRE_LINE_STEADY);
     state->transitionFrame = 16;
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(8);
-    syGameFlagClear(FLAG_SHOW_AREA_NAME);
+    slGameFlagClear(FLAG_SHOW_AREA_NAME);
     scWorldMapStartPlacedActors();
-    if (syGameFlagGet(FLAG_ALHAFRA_SHIP_GONE))
+    if (slGameFlagGet(FLAG_ALHAFRA_SHIP_GONE))
         fdSetWorldMapWindowMetatileTile(0, 240, 336, 288);
-    if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT))
+    if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT))
     {
         fdSetWorldMapWindowMetatileTile(0, 224, 208, 256);
         fdSetWorldMapWindowMetatileTile(16, 224, 224, 256);
     }
-    if (syGameFlagGet(FLAG_GOLDEN_BOOTS_ON_MAP))
+    if (slGameFlagGet(FLAG_GOLDEN_BOOTS_ON_MAP))
         scWorldMapShowGoldenBoots();
     switch (MainRoutineStateWork.entrance)
     {
         case WORLD_MAP_GAIA_ROCK_ENTRANCE:
-            if (syGameFlagGet(FLAG_SERPENT_SLAIN))
-                syGameFlagSet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT);
+            if (slGameFlagGet(FLAG_SERPENT_SLAIN))
+                slGameFlagSet(FLAG_SUSA_ASKED_ABOUT_THE_SERPENT);
             break;
         case WORLD_MAP_MADRA:
         case WORLD_MAP_BANDIT_BEATEN:
         case WORLD_MAP_BANDIT_LOST:
-            if (syGameFlagGet(FLAG_BANDIT_ON_WORLD_MAP))
+            if (slGameFlagGet(FLAG_BANDIT_ON_WORLD_MAP))
                 scWorldMapFightBanditAndThieves(MainRoutineStateWork.entrance);
             break;
         case WORLD_MAP_IDEJIMA_DRIFTING: scWorldMapShowIdejimaDrifting(); break;
@@ -984,9 +984,9 @@ Sint32        scInit(void)
             break;
         case WORLD_MAP_LOHO:
             if (!fdScriptGetFlag(FLAG_SHIP_CARRIES_CANNON)
-                && syGameFlagGet(FLAG_LOHO_WALL_BREACHED) != 0)
+                && slGameFlagGet(FLAG_LOHO_WALL_BREACHED) != 0)
             {
-                syGameFlagSet(FLAG_SHIP_CARRIES_CANNON);
+                slGameFlagSet(FLAG_SHIP_CARRIES_CANNON);
                 scWorldMapDeliverLohoCannon();
             }
             break;
@@ -996,7 +996,7 @@ Sint32        scInit(void)
         case WORLD_MAP_DRIFT_NORTH: scWorldMapDriftNorthOfContinent(); break;
         case WORLD_MAP_PIERS_DJINN: gmPartyGivePiersDjinn(); break;
         case WORLD_MAP_DAILA_SOUTH:
-            if (syGameFlagGet(FLAG_DJINNI(DJINNI_ECHO)) == 0)
+            if (slGameFlagGet(FLAG_DJINNI(DJINNI_ECHO)) == 0)
             {
                 fdActorSetScript(ACTOR_ECHO, WorldMapEchoScript);
                 scWorldMapMeetEcho();
@@ -1012,7 +1012,7 @@ Sint32        scInit(void)
             scFieldActorSetSpriteColor(fdActorGetById(ACTOR_PIERS),
                                        SPRITE_COLOR_HIDDEN);
             fdActorSetPos(ACTOR_PIERS, 7277, 7300);
-            sySynch(1);
+            slSynch(1);
             scFieldScriptSetMessageId((Sint32)MsgIVeHeard);
             // "I've heard tales of this..."
             fdScriptShowMessage(ACTOR_PIERS, 0);
@@ -1034,8 +1034,8 @@ Sint32        scInit(void)
                                    WORLD_MAP_NORTHERN_REACHES_NORTH);
             break;
         case WORLD_MAP_DEBUG_SAILING:
-            syGameFlagSet(FLAG_DEBUG_STEPS_OFF);
-            syGameFlagSet(FLAG_DEBUG_ARRIVAL);
+            slGameFlagSet(FLAG_DEBUG_STEPS_OFF);
+            slGameFlagSet(FLAG_DEBUG_ARRIVAL);
             break;
     }
     return 0;
@@ -1590,7 +1590,7 @@ void scWorldMapMeetEcho(void)
         scFieldActorShowEmote(owner, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         djinni->userValue = 1;
         fdActorFaceActorById(ACTOR_ECHO, owner, 0);
-        sySynch(16);
+        slSynch(16);
         flag = fdScriptGetFlag(FLAG_ALREADY_KNOWS_DJINN);
         fdScriptSetMessageId(TUTORIAL_SET_MESSAGE(flag, MsgHey));
         fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
@@ -1609,11 +1609,11 @@ void scWorldMapMeetEcho(void)
         {
             djinni->scaleX += toFIXED(1) / 32;
             djinni->scaleY += toFIXED(1) / 32;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorFaceActorById(ACTOR_ECHO, owner, 0);
         fdActorFaceActorById(owner, ACTOR_ECHO, 0);
-        sySynch(16);
+        slSynch(16);
         djinni->update = 0;
         fdActorSetSpriteColorMode(djinni, SPRITE_COLOR_NORMAL);
         djinni->gravity = toFIXED(1);
@@ -1660,7 +1660,7 @@ void scWorldMapMeetEcho(void)
         while (i >= 0)
         {
             djinni->facing += FACING_STEP;
-            sySynch(1);
+            slSynch(1);
             i--;
         }
         fdActorSetAnimationById(owner, ANIM_STAND);
@@ -1672,7 +1672,7 @@ void scWorldMapMeetEcho(void)
         while (i >= 0)
         {
             djinni->facing += FACING_STEP;
-            sySynch(1);
+            slSynch(1);
             i--;
         }
         fdActorSetAnimationById(owner, ANIM_LEADER_LEAN_BACK);
@@ -1721,7 +1721,7 @@ void scWorldMapMeetEcho(void)
         fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
     joined:
         mnMessageArgumentPush(ABILITY_ECHO, MESSAGE_ARGUMENT_ABILITY);
-        sySoundPlay(MUS_A_NEW_ALLY);
+        slSoundPlay(MUS_A_NEW_ALLY);
         mnFieldMessageShow(TUTORIAL_MESSAGE(MsgTheVenusDjinni), 3);
         fdScriptSetMessageId(TUTORIAL_MESSAGE(MsgTheVenusDjinni + 1));
         fdActorJump(ACTOR_ECHO, 2, 20);
@@ -1729,9 +1729,9 @@ void scWorldMapMeetEcho(void)
         if (fdScriptAskYesNoWithActorAnimation(owner, 0) == 1)
             goto refused;
         if (fdScriptGetFlag(FLAG_ALREADY_KNOWS_DJINN))
-            sySoundPlay(MUS_CHILDRENS_SONG);
+            slSoundPlay(MUS_CHILDRENS_SONG);
         else
-            sySoundPlay(MUS_BRIGGS_STEALS_SHIP);
+            slSoundPlay(MUS_BRIGGS_STEALS_SHIP);
         goto tutorial;
     }
     fdScriptStart();
@@ -1752,7 +1752,7 @@ void scWorldMapMeetEcho(void)
     fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
     fdActorRunRepeatedMotion(ACTOR_ECHO, 2);
     fdScriptShowMessageAndWait(ACTOR_ECHO, 0);
-    sySoundPlay(SE_MENU_CURSOR_MOVE);
+    slSoundPlay(SE_MENU_CURSOR_MOVE);
     mnAnimateSelectionToEntry(0, 2);
     fdScriptSetFlag(FLAG_DJINN_LESSON_PART_A);
     fdScriptClearFlag(FLAG_DJINN_LESSON_PART_B);
@@ -1813,14 +1813,14 @@ void          scWorldMapSpawnCollapseDust(void)
     FIXED      z;
     Sint32     scale;
 
-    x    = toFIXED(syRandomBelow(40));
-    z    = toFIXED(syRandomBelow(30));
+    x    = toFIXED(slRandomBelow(40));
+    z    = toFIXED(slRandomBelow(30));
     dust = (scFieldActorCreate(
         SPRITE_DUST_CLOUD, x + toFIXED(1976), 0, z + toFIXED(7260)));
     if (dust != NULL)
     {
         sprite           = dust->sprite;
-        scale            = syRandomBelow(toFIXED(1) / 2) + toFIXED(6) / 5;
+        scale            = slRandomBelow(toFIXED(1) / 2) + toFIXED(6) / 5;
         sprite->flags    = 0;
         sprite->priority = 2;
         motionFlags      = &dust->motionFlags;
@@ -1880,7 +1880,7 @@ void scWorldMapWatchVenusLighthouseCollapse(void)
     fdPaletteFadeApplySource(RGB_WHITE, 0);
     fdPaletteFadeApplyTarget(toFIXED(1), 0);
     fdPaletteFadeInterpolate(60);
-    sySetTickEvent(scWorldMapSpawnCollapseDust, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapSpawnCollapseDust, EVENT_PASS_TICK);
     fdMapGridSetShake(5, 5, 1);
     scFieldScriptWait(30);
     fdMapGridSetShake(7, 6, 1);
@@ -1906,12 +1906,12 @@ void scWorldMapWatchVenusLighthouseCollapse(void)
     fdActorSetAnimation(ACTOR_JENNA, ANIM_COLLAPSE);
     fdActorSetAnimation(ACTOR_IDEJIMA_KRADEN, ANIM_KRADEN_THROWN_FLAT);
     fdActorSetAnimation(ACTOR_ALEX, ANIM_ALEX_BOW);
-    sySynch(4);
+    slSynch(4);
     fdScriptPlaySound(SE_CRASH);
     scWorldMapSplitIdejima(32, 128, 32, 0);
-    sySynch(4);
+    slSynch(4);
     scWorldMapSplitIdejima(64, 128, 32, 0);
-    sySynch(4);
+    slSynch(4);
     fdCameraMoveTo(2052, CAMERA_KEEP, 7553, 1);
     fdCameraWaitForArrival();
     fdWorldMapFreeze();
@@ -1923,9 +1923,9 @@ void scWorldMapWatchVenusLighthouseCollapse(void)
     fdWorldMapReloadPendingAreaGraphics();
     fdMapGridSetShake(3, 3, 1);
     scWorldMapSplitIdejima(96, 128, 32, 0);
-    sySynch(20);
+    slSynch(20);
     scWorldMapSplitIdejima(0, 160, 32, 0);
-    sySynch(20);
+    slSynch(20);
     scWorldMapSplitIdejima(32, 160, 32, 0);
     fdCameraMoveTo(2148, CAMERA_KEEP, 7553, 1);
     fdCameraWaitForArrival();
@@ -1964,16 +1964,16 @@ void          scWorldMapSpawnIdejimaWake(void)
     spray->scaleX = toFIXED(1) / 2;
     spray->scaleY = toFIXED(1) / 2;
     sprite        = spray->sprite;
-    if (syRandomBelow(2))
+    if (slRandomBelow(2))
     {
-        FIXED back      = (syRandomBelow(48)) << 16;
+        FIXED back      = (slRandomBelow(48)) << 16;
 
         spray->x.fixed -= back >> 1;
         spray->z.fixed -= back;
     }
     else
     {
-        offset          = syRandomBelow(32) << 16;
+        offset          = slRandomBelow(32) << 16;
         spray->x.fixed += offset;
         offset          = (Sint32)offset >> 1;
         spray->z.fixed += offset;
@@ -2002,7 +2002,7 @@ void          scWorldMapShowIdejimaDrifting(void)
     actor->scaleX = toFIXED(12) / 10;
     actor->scaleY = toFIXED(12) / 10;
     scScriptCameraFollowActor(ACTOR_DRIFTING_IDEJIMA, 1);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
                                SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
@@ -2010,7 +2010,7 @@ void          scWorldMapShowIdejimaDrifting(void)
     fdActorSetSpeed(ACTOR_DRIFTING_IDEJIMA, 0.4);
     actor->timer = 0;
     fdActorSetScript(ACTOR_DRIFTING_IDEJIMA, WorldMapIdejimaDriftScript);
-    sySetTickEvent(scWorldMapSpawnIdejimaWake, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapSpawnIdejimaWake, EVENT_PASS_TICK);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 1);
     FieldStateWork->transitionFrame = 32;
@@ -2039,7 +2039,7 @@ void scWorldMapDriftNorthOfContinent(void)
     island->scaleX = toFIXED(12) / 10;
     island->scaleY = toFIXED(12) / 10;
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
                                SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 0);
@@ -2087,7 +2087,7 @@ void scWorldMapDriftNorthOfContinent(void)
         view->yaw                         -= TRIG_TURN / 512;
         view->pitch                       += TRIG_TURN / 512;
         fdActorGet(ACTOR_IDEJIMA)->scaleY += -(toFIXED(3) / 256);
-        sySynch(1);
+        slSynch(1);
     }
     fdWorldMapFreeze();
     fdScriptSetFlag(FLAG_SCENE_TEMP(0x00));
@@ -2106,7 +2106,7 @@ void scWorldMapDriftNorthOfContinent(void)
     scFieldWorldMapStartZoom(toFIXED(3) / 5, 1);
     view->yaw   = 0;
     view->pitch = -DEGtoANG(45);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(3655, CAMERA_KEEP, 7632, 0);
     fdWorldMapUpdateCurrentTileBlock();
     fdActorSetPos(ACTOR_IDEJIMA_KRADEN, 3690, 7616);
@@ -2117,7 +2117,7 @@ void scWorldMapDriftNorthOfContinent(void)
     scFieldActorSetSpriteColor(fdActorGet(MainRoutineStateWork.leaderActorId),
                                SPRITE_COLOR_NORMAL);
     fdActorSetSpriteFlags(fdActorGet(MainRoutineStateWork.leaderActorId), 1);
-    sySynch(1);
+    slSynch(1);
     fdWorldMapFreeze();
     fdActorSetAttachedEffect(ACTOR_JENNA,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -2157,7 +2157,7 @@ void scWorldMapShowAirsRockFromAlhafra(void)
     fdCameraSetSpeed(4);
     fdCameraMoveTo(11890, CAMERA_KEEP, 10090, 1);
     while (PerWork.data == 0)
-        sySynch(1);
+        slSynch(1);
     fdScriptSetDestination(SCENE_ALHAFRA_MANOR,
                            ALHAFRA_MANOR_FROM_WORLD_MAP_VIEW);
 }
@@ -2305,7 +2305,7 @@ void scWorldMapTakeOff(void)
 {
     Sint32 x, z, i;
 
-    if (syGameFlagGet(FLAG_SHIP_FLIES) == 0)
+    if (slGameFlagGet(FLAG_SHIP_FLIES) == 0)
         return;
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -2444,8 +2444,8 @@ void scWorldMapTakeOff(void)
 // takes one of the eight colour modes at random.
 Sint32 scWorldMapChangeSparkleColor(ACTOR *actor)
 {
-    if (syRandom() < 16384)
-        fdActorSetSpriteColorMode(actor, syRandomBelow(8));
+    if (slRandom() < 16384)
+        fdActorSetSpriteColorMode(actor, slRandomBelow(8));
     return 0;
 }
 
@@ -2488,7 +2488,7 @@ void scWorldMapCarryPartyToAquaRock(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->acceleration =
         toFIXED(1) / 8;
     fdActorGet(MainRoutineStateWork.leaderActorId)->speedLimit = toFIXED(2);
-    sySynch(5);
+    slSynch(5);
     scFieldWorldMapStartZoom(toFIXED(3) / 4, 60);
     fdScriptStartScreenTransition();
     fdActorMoveToAndWait(MainRoutineStateWork.leaderActorId, 14537, 8577);
@@ -2611,7 +2611,7 @@ void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
 {
     Uint8 *buf;
 
-    sySynch(1);
+    slSynch(1);
     fdScriptClearFlag(FLAG_KEEP_PARTY_POSITION);
     FieldStateWork->transition                                        = 0;
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind = 0;
@@ -2624,9 +2624,9 @@ void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
         fdScriptPlaySound(SE_RUMBLE);
     }
     fdWorldMapFreeze();
-    buf = syHeapAllocateEWRAM(16384);
-    syDecompressTaggedLZ(WorldMapPackedTiles, buf);
-    syDecompressTaggedLZ(WorldMapPackedPictures,
+    buf = slHeapAllocateEWRAM(16384);
+    slDecompressTaggedLZ(WorldMapPackedTiles, buf);
+    slDecompressTaggedLZ(WorldMapPackedPictures,
                          buf + PICTURE_FIRST_TILE * TILE_SIZE_4BPP);
     IO_WRITE_QUEUE_PUSH(
         (Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
@@ -2636,7 +2636,7 @@ void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
         PICTURE_TILES,
         (Uint32)buf,
         DMA_COPY_WORDS(PICTURE_FIRST_TILE * TILE_SIZE_4BPP / 4));
-    sySetTickEvent(scWorldMapUpdateTransitionBlend, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapUpdateTransitionBlend, EVENT_PASS_TICK);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdScriptPlaySound(SE_GLITTER);
@@ -2691,7 +2691,7 @@ void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
         WorldMapBlend = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
         scFieldScriptWait(45);
         scFieldCloseEvent(scWorldMapUpdateTransitionBlend);
-        syPrintClear();
+        slPrintClear();
         scQueueIOWrite16((Uint32)&REG_BLDALPHA, WorldMapBlend);
         scQueueIOWrite16((Uint32)&REG_BLDCNT, 0);
     }
@@ -2706,11 +2706,11 @@ void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
         WorldMapBlend = BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
         scFieldScriptWait(45);
         scFieldCloseEvent(scWorldMapUpdateTransitionBlend);
-        syPrintClear();
+        slPrintClear();
         scQueueIOWrite16((Uint32)&REG_BLDALPHA, WorldMapBlend);
         scQueueIOWrite16((Uint32)&REG_BLDCNT, 0);
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     fdScriptSetFlag(FLAG_SKIP_SCENE_CHANGE_SOUND);
 }
 
@@ -2721,15 +2721,15 @@ void scWorldMapPlayLighthouseTransition(Sint32 lighthouse)
 // up.
 void scWorldMapLoadTidalWave(Sint32 unused)
 {
-    Uint8 *buf = syHeapAllocateEWRAM(16384);
+    Uint8 *buf = slHeapAllocateEWRAM(16384);
     Uint8 *pictures;
     Uint32 x;
     Sint32 y, i, scrollX;
     Uint16 scrollY;
 
-    syDecompressTaggedLZ(WorldMapPackedTilesB, buf);
+    slDecompressTaggedLZ(WorldMapPackedTilesB, buf);
     pictures = buf + 8192;
-    syDecompressTaggedLZ(WorldMapPackedPicturesB, pictures);
+    slDecompressTaggedLZ(WorldMapPackedPicturesB, pictures);
     IO_WRITE_QUEUE_PUSH((Uint32)&BG_PLTT_COLOR(PICTURE_PALETTE, 0),
                         (Uint32)WorldMapPalettesB,
                         DMA_COPY_HALFWORDS(PALETTE_COLORS));
@@ -2758,29 +2758,29 @@ void scWorldMapLoadTidalWave(Sint32 unused)
         scrollY           = -y / 128 + 352;
         BgScrollWork[0].x = scrollX;
         BgScrollWork[0].y = scrollY;
-        sySynch(1);
+        slSynch(1);
         y += 352;
         x += 17;
     }
     fdScriptPlaySound(SE_SCATTER);
-    sySynch(120);
+    slSynch(120);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     // FAKEMATCH(dead): scrollY cleared, never read again.
     scrollY                    = 0;
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(1);
     scQueueIOWrite16((Uint32)&REG_BLDALPHA, BLEND_ALPHA(0, BLEND_WEIGHT_MAX));
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(0, 0);
     fdPaletteFadeInterpolate(60);
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    sySynch(60);
+    slSynch(60);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
-    sySynch(120);
+    slSynch(120);
     RamHeapSlots->actorSystem->suspended = 1;
-    sySynch(1);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slSynch(1);
+    slWindowLoadGraphics();
+    slPrintClear();
     scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                             MainRoutineStateWork.windowBrightness);
     BgScrollWork[0].x = 0;
@@ -2851,7 +2851,7 @@ void scWorldMapSpawnTwinSparks(ACTOR *parent)
             {
                 fdSpriteStartAnimation(sprite, 0);
                 sprite->flags = 0;
-                syVRAMCacheFreeEntry(sprite->slot);
+                slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = state->vramBlock;
                 sprite->retainCacheEntry = 1;
                 sprite->tile = (VramCacheEntries[sprite->slot].offset >> 5)

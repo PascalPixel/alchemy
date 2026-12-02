@@ -412,7 +412,7 @@ static void scColosseumAzartMatchResetBrokenBridge(void)
 
     ColosseumAzartMatchBridgeTimer = 0;
     task                           = scColosseumAzartMatchUpdateBrokenBridge;
-    syCloseEvent(task);
+    slCloseEvent(task);
     task();
 }
 
@@ -420,7 +420,7 @@ static void scColosseumAzartMatchResetBrokenBridge(void)
 static void scColosseumAzartMatchStartBrokenBridge(void)
 {
     ColosseumAzartMatchBridgeTimer = BRIDGE_SWINGS_DOWN_TICK;
-    sySetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
+    slSetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
 }
 
 // Waits, for at most one cycle of the Broken Bridge, until it lies down far
@@ -429,11 +429,11 @@ static void scColosseumAzartMatchWaitForBridgeOpening(void)
 {
     Sint32 i;
 
-    sySynch(10);
+    slSynch(10);
     for (i = 0; i < BRIDGE_CYCLE_TICKS
                 && ColosseumAzartMatchBridgeTimer != BRIDGE_DEMONSTRATION_TICK;
          i++)
-        sySynch(1);
+        slSynch(1);
 }
 
 // Gives the metatile a stone pillar stands on the square to hop to, so its top
@@ -563,10 +563,10 @@ scColosseumAzartMatchMoveRidingLog(Sint32 logId, Sint32 offsetX, Sint32 offsetZ)
     {
         fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_ROLL_EAST_OR_SOUTH);
     }
-    sySoundPlay(SE_LOG_PUSH);
+    slSoundPlay(SE_LOG_PUSH);
     fdActorWaitForMove(rider);
     fdActorSelectAnimation(log, FLOATING_LOG_ANIMATION_SETTLE);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdScriptEnd();
 }
 
@@ -693,13 +693,13 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     fdScriptWait(6);
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 5;
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorSelectAnimation(actor, PIPE_ANIMATION_ROLLING);
     scFieldActorSetMoveTargetFX(
         actor, actor->x.fixed - toFIXED(48), 0, actor->z.fixed);
     fdScriptWait(6);
     fdActorSetAnimation(leaderId, ANIM_WALK);
-    fdActorStartCamera(((FIELD_STATE *)syHeapSlotAllocateEWRAM(
+    fdActorStartCamera(((FIELD_STATE *)slHeapSlotAllocateEWRAM(
                             HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))
                            ->camera,
                        (Sint32)actor);
@@ -710,8 +710,8 @@ static void scColosseumAzartMatchPushPipeworksPipe(void)
     fdActorSetAnimation(leaderId, ANIM_STAND);
     fdActorWaitForMove(actor);
     fdActorSelectAnimation(actor, PIPE_ANIMATION_STILL);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
     fdScriptWait(15);
     fdScriptEnd();
     // The pipe's column of wall, (37, 7..10), moves to where it now lies, and
@@ -847,7 +847,7 @@ Sint32 scInit(void)
     actor->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
     fdMapGridCopyMetatileAttributes(
         HOP_SQUARE_COLUMN, HOP_SQUARE_ROW, 1, 1, column, 12);
-    sySetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
+    slSetTickEvent(scColosseumAzartMatchUpdateBrokenBridge, EVENT_PASS_TICK);
     actor        = fdActorGet(ACTOR_GROWTH_PLANT);
     actor->layer = 1;
     if (gmFlagGet(FLAG_PLANT_GROWN))
@@ -918,7 +918,7 @@ Sint32 scInit(void)
             fdActorReleaseById(ACTOR_LUMBER_ATTENDANT);
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
             {
-                sySoundPlay(SOUND_FADE_OUT_BGM);
+                slSoundPlay(SOUND_FADE_OUT_BGM);
                 scColossoControlCharacterAlone(ISAAC);
                 scColossoPlaceFriendsAtCheeringSpots();
                 scColosseumAzartMatchSetLayerOnVineMetatile(ACTOR_GARET);
@@ -932,7 +932,7 @@ Sint32 scInit(void)
             scColossoStartOpponent(RESOURCE_AZART_OPPONENT_PATH);
             break;
         case COLOSSEUM_AZART_MATCH_FROM_COLOSSEUM_WEST:
-            sySetTickEvent(scColossoRaiseTakePlaceOnPsynergy, EVENT_PASS_TICK);
+            slSetTickEvent(scColossoRaiseTakePlaceOnPsynergy, EVENT_PASS_TICK);
             fdActorReleaseById(ACTOR_PRIZE_A);
             fdActorReleaseById(ACTOR_PRIZE_B);
             if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
@@ -951,12 +951,12 @@ Sint32 scInit(void)
             break;
         case COLOSSEUM_AZART_MATCH_AFTER_MATCH_WON:
             scColossoRestoreMatchResult(1);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 COLOSSEUM_AZART_MATCH_TO_COLOSSEUM_EAST);
             break;
         case COLOSSEUM_AZART_MATCH_AFTER_MATCH_LOST:
             scColossoRestoreMatchResult(-1);
-            syImportScriptSetExitRequest(COLOSSEUM_AZART_MATCH_TO_BABI_PALACE);
+            slImportScriptSetExitRequest(COLOSSEUM_AZART_MATCH_TO_BABI_PALACE);
             break;
     }
     return 0;
@@ -1204,7 +1204,7 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             // "See the water pipes? They actually form a kind of scale."
             fdScriptShowMessage(attendant, 0);
             scColossoHidePointer();
-            sySynch(2);
+            slSynch(2);
             scColosseumAzartMatchSetPipeHeight(fdActorGet(ACTOR_PIPE_WEST),
                                                toFIXED(8));
             eastPan = fdActorGet(ACTOR_PIPE_EAST);
@@ -1229,7 +1229,7 @@ static void scColosseumAzartMatchTalkToPipeworksAttendant(Sint32 attendant)
             // stage."
             fdScriptShowMessage(attendant, 0);
             scColossoHidePointer();
-            sySynch(2);
+            slSynch(2);
             fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
             scColossoRepeatStageNumber(attendant, STAGE_PIPEWORKS);
         }

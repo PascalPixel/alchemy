@@ -39,7 +39,7 @@ void fdPaletteFadeCalculateSteps(Sint16 *src,
         {
             srcChannel    = *src;
             targetChannel = *target;
-            *step         = syIntegerDivide(targetChannel - srcChannel, ticks);
+            *step         = slIntegerDivide(targetChannel - srcChannel, ticks);
             src++;
             target++;
             step++;
@@ -76,7 +76,7 @@ void fdPaletteFadeUpdate(void)
     }
     else
     {
-        syWordsCopy(state->current, state->target, sizeof(state->current));
+        slWordsCopy(state->current, state->target, sizeof(state->current));
         state->duration = 0;
     }
 
@@ -147,7 +147,7 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
         *dest++ = BLUE_CHANNEL(mode);
         *dest++ = GREEN_CHANNEL(mode);
         *dest++ = RED_CHANNEL(mode);
-        syDMAXCopy(dest - 3,
+        slDMAXCopy(dest - 3,
                    dest,
                    DMA_COPY_HALFWORDS(((colorCount - 1) * 6) >> 1),
                    REG_DMA3);
@@ -164,7 +164,7 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
                     red     = RED_CHANNEL_DOUBLED(color);
                     green   = GREEN_CHANNEL_QUADRUPLED(color);
                     blue    = BLUE_CHANNEL(color);
-                    color   = syIntegerDivide(red + green + blue, 7);
+                    color   = slIntegerDivide(red + green + blue, 7);
                     *dest++ = color;
                     *dest++ = color;
                     *dest++ = color;
@@ -176,7 +176,7 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
                 {
                     color = *src++;
                     red   = RGB_RED(color);
-                    color = syIntegerDivide(red + RGB_GREEN(color)
+                    color = slIntegerDivide(red + RGB_GREEN(color)
                                                 + RGB_BLUE(color),
                                             SEPIA_SHADE_DIVISOR);
                     red   = color * 4 + 5;
@@ -346,7 +346,7 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
             red      = RED_CHANNEL_DOUBLED(color);
             green    = GREEN_CHANNEL_QUADRUPLED(color);
             blue     = BLUE_CHANNEL(color);
-            color    = syIntegerDivide(red + green + blue, CUSTOM_TINT_DIVISOR);
+            color    = slIntegerDivide(red + green + blue, CUSTOM_TINT_DIVISOR);
             red      = color * tintRed;
             green    = color * tintGreen;
             blue     = color * tintBlue;
@@ -378,13 +378,13 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
             color = *src++;
             red   = RGB_RED(color);
             color =
-                syIntegerDivide((red + RGB_GREEN(color) + RGB_BLUE(color)) << 4,
+                slIntegerDivide((red + RGB_GREEN(color) + RGB_BLUE(color)) << 4,
                                 tintRed + tintGreen + tintBlue);
-            blendedRed   = syMulFX(toFIXED((color * tintRed) >> 4),
+            blendedRed   = slMulFX(toFIXED((color * tintRed) >> 4),
                                  (Sint32)toFIXED(tintRed) >> 4);
-            blendedGreen = syMulFX(toFIXED((color * tintGreen) >> 4),
+            blendedGreen = slMulFX(toFIXED((color * tintGreen) >> 4),
                                    (Sint32)toFIXED(tintGreen) >> 4);
-            blendedBlue  = syMulFX(toFIXED((color * tintBlue) >> 4),
+            blendedBlue  = slMulFX(toFIXED((color * tintBlue) >> 4),
                                   (Sint32)toFIXED(tintBlue) >> 4);
             blendedRed =
                 fdPaletteFadeClampChannel(FIXEDtoINT((Uint32)blendedRed));
@@ -414,7 +414,7 @@ void fdPaletteFadeBuild(Uint32 mode, Uint16 *src, Uint16 *dest, Sint32 half)
         // colours of three halfwords in.
         if (half == PALETTES_SPRITES)
             mode += COLOR_HALF * 3 * sizeof(Uint16);
-        syDMAXCopy((const void *)mode,
+        slDMAXCopy((const void *)mode,
                    dest,
                    DMA_COPY_WORDS((colorCount * 6) >> 2),
                    REG_DMA3);
@@ -427,26 +427,26 @@ void fdPaletteFadeInit(void)
 {
     PALETTE_FADE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_FADE, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_FADE, sizeof(*state));
     DMA_FILL32(0, state, sizeof(*state));
-    syDMAXCopy((void *)BG_PLTT,
+    slDMAXCopy((void *)BG_PLTT,
                &state->palette[0],
                DMA_COPY_WORDS(COLOR_HALF / 2),
                REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT,
+    slDMAXCopy((void *)OBJ_PLTT,
                &state->palette[COLOR_HALF],
                DMA_COPY_WORDS(COLOR_HALF / 2),
                REG_DMA3);
     fdPaletteFadeBuild(
         PALETTE_TINT_NONE, state->palette, state->target, PALETTES_ALL);
-    sySetEvent(fdPaletteFadeUpdate, EVENT_PASS_TICK + 15);
+    slSetEvent(fdPaletteFadeUpdate, EVENT_PASS_TICK + 15);
 }
 
 // Stops the palette fade and frees it.
 void fdPaletteFadeRelease(void)
 {
-    syCloseEvent(&fdPaletteFadeUpdate);
-    syHeapSlotRelease(HEAP_SLOT_PALETTE_FADE);
+    slCloseEvent(&fdPaletteFadeUpdate);
+    slHeapSlotRelease(HEAP_SLOT_PALETTE_FADE);
 }
 
 // Sets the colours the buffer moves toward (see fdPaletteFadeBuild); does

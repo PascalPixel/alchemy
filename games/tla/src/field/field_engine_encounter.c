@@ -19,7 +19,7 @@ void fdWorldMapMarkPlaceVisited(Sint32 id, Sint32 variant)
             continue;
         if (entry->visitEntrance != -1 && variant != entry->visitEntrance)
             continue;
-        syGameFlagSet(FLAG_PLACE_VISITED(entry->place));
+        slGameFlagSet(FLAG_PLACE_VISITED(entry->place));
         break;
     }
 }
@@ -60,7 +60,7 @@ void fdEncounterSelectMapZones(Sint32 useRules)
                 continue;
             if (rule->entrance != -1 && rule->entrance != entrance)
                 continue;
-            if (rule->flags != -1 && syGameFlagGet(rule->flags))
+            if (rule->flags != -1 && slGameFlagGet(rule->flags))
                 continue;
             first  = rule->groundZone;
             second = rule->secondZone;
@@ -110,7 +110,7 @@ Sint32 fdEncounterResolveWorldMapZoneAndBackdrop(void *pos)
             continue;
         if (rule->environment != -1 && rule->environment != environment)
             continue;
-        if (rule->flags != -1 && syGameFlagGet(rule->flags) == 0)
+        if (rule->flags != -1 && slGameFlagGet(rule->flags) == 0)
             continue;
         zone = rule->zone;
         break;
@@ -141,10 +141,10 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
 #if FIX_UNINITIALIZED_READ
     entry = EncounterZones + zone;
 #endif
-    if (syGameFlagGet(FLAG_IGNORE_ENCOUNTER_CHECKS) == 0)
+    if (slGameFlagGet(FLAG_IGNORE_ENCOUNTER_CHECKS) == 0)
     {
-        if (syGameFlagGet(FLAG_NO_ENCOUNTERS) != 0
-            || syGameFlagGet(FLAG_NO_ENCOUNTERS_IN_AREA) != 0)
+        if (slGameFlagGet(FLAG_NO_ENCOUNTERS) != 0
+            || slGameFlagGet(FLAG_NO_ENCOUNTERS_IN_AREA) != 0)
             return 0;
         if (zone == 0)
             return 0;
@@ -170,11 +170,11 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
         bias  = state->encounterBias;
         if (bias == 0)
         {
-            Sint32 a             = syRandom();
-            Sint32 b             = syRandom();
-            Sint32 c             = syRandom();
+            Sint32 a             = slRandom();
+            Sint32 b             = slRandom();
+            Sint32 c             = slRandom();
 
-            bias                 = (a - b + c - (Sint32)syRandom()) / 2;
+            bias                 = (a - b + c - (Sint32)slRandom()) / 2;
             state->encounterBias = bias;
         }
         // The rate and the bias divide the step, so a higher rate (a party
@@ -182,8 +182,8 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
         // is 16 / (16 * rate + 16 * (rate - 1) * bias), that is 1 / (rate +
         // (rate - 1) * bias) with bias a 16.16 fraction from -1 to 1.
         step =
-            syDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
-        total = MainRoutineStateWork.encounterSteps += syMulFX(step, steps);
+            slDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
+        total = MainRoutineStateWork.encounterSteps += slMulFX(step, steps);
         if (total < state->encounterThreshold)
             return 0;
     }
@@ -195,7 +195,7 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
         sum += entry->weights[i];
     if (sum == 0)
         return 0;
-    pick = syRandomBelow(sum);
+    pick = slRandomBelow(sum);
     for (i = 0; i < (Sint32)ARRAY_COUNT(entry->weights); i++)
     {
         pick -= entry->weights[i];
@@ -266,7 +266,7 @@ void fdChooseMusic(void)
                 continue;
             if (rule->entrance != -1 && rule->entrance != entrance)
                 continue;
-            if (rule->flags != -1 && syGameFlagGet(rule->flags) == 0)
+            if (rule->flags != -1 && slGameFlagGet(rule->flags) == 0)
                 continue;
             music = rule->music;
             break;
@@ -277,7 +277,7 @@ void fdChooseMusic(void)
                 continue;
             if (rule->entrance != -1 && rule->entrance != entrance)
                 continue;
-            if (rule->flags != -1 && syGameFlagGet(rule->flags) == 0)
+            if (rule->flags != -1 && slGameFlagGet(rule->flags) == 0)
                 continue;
             music = rule->music;
             break;
@@ -360,7 +360,7 @@ void fdWorldMapSetReturnForScene(Sint32 scene, Sint32 entrance)
 {
     const Sint16 *rule = SceneReturnRules;
 
-    if (syGameFlagGet(FLAG_SHIP_CAN_SAIL) == 0)
+    if (slGameFlagGet(FLAG_SHIP_CAN_SAIL) == 0)
         return;
     for (; rule[0] != -1; rule += 8)
     {
@@ -382,7 +382,7 @@ void fdWorldMapSetReturnLeavingScene(Sint32 scene, Sint32 entrance)
 {
     const Sint16 *rule = SceneReturnRules;
 
-    if (syGameFlagGet(FLAG_SHIP_CAN_SAIL) == 0)
+    if (slGameFlagGet(FLAG_SHIP_CAN_SAIL) == 0)
         return;
     MainRoutineStateWork.ownerOverride = 0;
     for (; rule[0] != -1; rule += 8)
@@ -436,7 +436,7 @@ void fdBattleBackgroundSelectForMap(void)
         } while (entry != 0 && entry != target);
     }
     if (backdrop == RESOURCE_DRAGON_HALL_B_BACKDROP
-        && syGameFlagGet(FLAG_MARS_LIGHTHOUSE_THAWED))
+        && slGameFlagGet(FLAG_MARS_LIGHTHOUSE_THAWED))
         backdrop = RESOURCE_DRAGON_HALL_A_BACKDROP;
     MainRoutineStateWork.battleBg = backdrop;
 }
@@ -506,7 +506,7 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
     Uint16        music;
     Uint16        value;
 
-    if (syGameFlagGet(FLAG_LINK_BATTLE))
+    if (slGameFlagGet(FLAG_LINK_BATTLE))
     {
         music = SOUND_KEEP_BGM;
     }
@@ -526,7 +526,7 @@ void fdEncounterSelectBattleMusic(Sint32 zone, Sint32 slot)
     if (music == 0)
     {
         if (MainRoutineStateWork.ownerOverride != 0
-            && !syGameFlagGet(FLAG_SHIP_FLIES))
+            && !slGameFlagGet(FLAG_SHIP_FLIES))
             music = MUS_BATTLE_ON_THE_SEA;
         else if (fdPartyIsInFrontRow(FELIX))
             music = MUS_BATTLE_THE_LOST_AGE;

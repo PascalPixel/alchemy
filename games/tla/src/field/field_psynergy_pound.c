@@ -64,8 +64,8 @@ void fdPsynergyUpdatePound(void)
                 >> 5;
             Sint32 blue = RGB(0, 0, RGB_LEVEL_MAX);
 
-            red         = sySin(angle) * CANVAS_SHINE_SWING;
-            green = sySin((INTtoFIXED(((Uint32)canvas->drawnFrame >> 1) + i)
+            red         = slSin(angle) * CANVAS_SHINE_SWING;
+            green = slSin((INTtoFIXED(((Uint32)canvas->drawnFrame >> 1) + i)
                            + toFIXED(9))
                           >> 5)
                   * CANVAS_SHINE_SWING;
@@ -101,7 +101,7 @@ void fdPsynergyUpdatePound(void)
                 canvas->scaleY = toFIXED(1) / 8;
                 fdMapGridSetScreenShakeStub(
                     toFIXED(13) / 10, toFIXED(13) / 10, toFIXED(1));
-                sySoundPlayStub(SE_POUND);
+                slSoundPlayStub(SE_POUND);
                 state->sparkles = 1;
                 state->landed   = POUND_STAGE_LANDED;
             }
@@ -183,7 +183,7 @@ void fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z);
 void fdPsynergyPound(void)
 {
     POUND_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(POUND_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(POUND_STATE));
     FIELD_EFFECT_STATE      *scene  = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field  = RamHeapSlots->fieldState;
     ACTOR                   *child  = scene->target;
@@ -213,7 +213,7 @@ void fdPsynergyPound(void)
     if (child == NULL)
     {
         SET_POSITION(scene, caster->x.fixed, caster->y.fixed, caster->z.fixed);
-        syVectorAddPolarOffset(lift, scene->angle, &scene->x);
+        slVectorAddPolarOffset(lift, scene->angle, &scene->x);
     }
     else if (child->motionFlags & ACTOR_FLOATS)
     {
@@ -253,7 +253,7 @@ void fdPsynergyPound(void)
     }
 
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     fist         = fdActorSpawn(SPRITE_POUND_FIST, 0, 0, 0);
     state->actor = fist;
     if (fist != NULL)
@@ -290,13 +290,13 @@ void fdPsynergyPound(void)
         fdCameraWorldToScreen(pos);
         canvas->x = (Sint16)FIXEDtoINT(pos[0]);
         canvas->y = (Sint16)FIXEDtoINT(pos[2]);
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GLOW_DISC),
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_GLOW_DISC),
                              RamHeapSlots->battleCanvas);
         canvas->command = CANVAS_UPLOAD;
 
         IWRAM_FILL_WORDS(state, size, 0);
-        glowEntry = syVRAMCacheFindFreeEntry();
-        glowTile  = syVRAMCacheLoad(glowEntry, size, state);
+        glowEntry = slVRAMCacheFindFreeEntry();
+        glowTile  = slVRAMCacheLoad(glowEntry, size, state);
         glow      = &state->glow;
         fdEffectSpriteInit(glow, 32, 32, OBJ_SIZE_64X64, glowTile);
         glow->oam.priority  = 0;
@@ -311,26 +311,26 @@ void fdPsynergyPound(void)
         glow->x = pos[0];
         glow->y = pos[2];
 
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GOLD_STAR),
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_GOLD_STAR),
                              state);
-        starEntry = syVRAMCacheFindFreeEntry();
-        starTile  = syVRAMCacheLoad(starEntry, 256, state);
+        starEntry = slVRAMCacheFindFreeEntry();
+        starTile  = slVRAMCacheLoad(starEntry, 256, state);
         for (j = 0, particle = state->particles; j < POUND_SPARK_COUNT;
              j++, particle++)
         {
             sprite  = &state->sprites[j];
-            speed   = syRandom() * 18 / 10;
+            speed   = slRandom() * 18 / 10;
             speed  += toFIXED(5) / 2;
-            angle   = j * (DEGtoANG(30)) + (syRandom() >> 5);
+            angle   = j * (DEGtoANG(30)) + (slRandom() >> 5);
             pos[0]  = scene->x;
             pos[1]  = scene->y;
             pos[2]  = scene->z;
-            syVectorAddPolarOffset(toFIXED(4), angle, pos);
+            slVectorAddPolarOffset(toFIXED(4), angle, pos);
             fdCameraWorldToScreen(pos);
             particle->x         = pos[0];
             particle->y         = pos[2];
-            particle->velocityX = syMulFX(syCos(angle), speed);
-            particle->velocityY = syMulFX(sySin(angle), speed);
+            particle->velocityX = slMulFX(slCos(angle), speed);
+            particle->velocityY = slMulFX(slSin(angle), speed);
             particle->timer     = -j;
             fdEffectSpriteInit(sprite, 8, 8, OBJ_SIZE_16X16, starTile);
             sprite->oam.fullColor = 1;
@@ -339,30 +339,30 @@ void fdPsynergyPound(void)
             sprite->depth         = OAM_DEPTH_WINDOW;
             sprite->scaleY = sprite->scaleX = toFIXED(4) / 5;
         }
-        sySynch(1);
+        slSynch(1);
         fdPsynergyGrowFromCaster(fist, scene->x, scene->y + lift, scene->z);
         fdActorSelectAnimationStub(fist, 1);
-        sySynch(15);
+        slSynch(15);
         for (riseTicks = 0; riseTicks < 25; riseTicks++)
         {
             fist->y.fixed += toFIXED(1) / 2;
-            sySynch(1);
+            slSynch(1);
         }
-        sySynch(15);
+        slSynch(15);
         state->state    = POUND_FALLS;
         state->timer    = 0;
         state->sparkles = 0;
         if (!inReach)
         {
-            sySetEvent(fdPoundSinkFist, EVENT_PASS_TICK);
+            slSetEvent(fdPoundSinkFist, EVENT_PASS_TICK);
             while (state->state != FIELD_PSYNERGY_FINISHED)
-                sySynch(1);
-            syCloseEvent(fdPoundSinkFist);
+                slSynch(1);
+            slCloseEvent(fdPoundSinkFist);
             for (j = 0; j < POUND_SHATTER_PIECES; j++)
                 fdBattleEffectSpawnScatterParticle(
                     fist->x.fixed, fist->y.fixed, fist->z.fixed);
-            sySoundPlayStub(SE_MENU_ERROR);
-            sySynch(1);
+            slSoundPlayStub(SE_MENU_ERROR);
+            slSynch(1);
         }
         else
         {
@@ -370,11 +370,11 @@ void fdPsynergyPound(void)
                 fdFindPsynergyCue(PSYNERGY_CUE(PSYNERGY_PHASE_ACTS),
                                   scene->fieldPsynergy,
                                   fdSelectPsynergyTarget(scene->fieldPsynergy));
-            sySetEvent(fdPsynergyUpdatePound, EVENT_PASS_TICK);
+            slSetEvent(fdPsynergyUpdatePound, EVENT_PASS_TICK);
             frame = 0;
             while (state->state != FIELD_PSYNERGY_FINISHED)
             {
-                sySynch(1);
+                slSynch(1);
                 scene->stage = state->landed;
                 scene->frame = frame;
                 if (field->mode != ACTOR_SYSTEM_WORLD_MAP
@@ -386,19 +386,19 @@ void fdPsynergyPound(void)
                 }
                 fdRunPsynergyScript(pending, state->landed, frame++);
             }
-            syCloseEvent(fdPsynergyUpdatePound);
-            sySynch(10);
-            sySoundPlayStub(SE_MENU_ERROR);
+            slCloseEvent(fdPsynergyUpdatePound);
+            slSynch(10);
+            slSoundPlayStub(SE_MENU_ERROR);
             fdPsynergyShrinkToCaster(
                 fist, fist->x.fixed, fist->y.fixed, fist->z.fixed);
         }
         fdActorReleaseStub(fist);
-        syVRAMCacheFreeEntry(starEntry);
-        syVRAMCacheFreeEntry(glowEntry);
+        slVRAMCacheFreeEntry(starEntry);
+        slVRAMCacheFreeEntry(glowEntry);
         fdBattleEffectEndCanvasSprite();
     }
     fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // The pictures fdPictureShiftColumnsByWave shifts, 32 pixels square.
@@ -415,10 +415,10 @@ void fdPictureShiftColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
     Sint32 column;
     Sint32 row;
 
-    syWordsClear(dest, WAVE_PICTURE_SIZE * WAVE_PICTURE_SIZE);
+    slWordsClear(dest, WAVE_PICTURE_SIZE * WAVE_PICTURE_SIZE);
     for (column = 0; column < width; column++)
     {
-        FIXED wave = sySin(column * (TRIG_TURN / 8)) * 8 + toFIXED(8);
+        FIXED wave = slSin(column * (TRIG_TURN / 8)) * 8 + toFIXED(8);
 
         for (row = 0; row < height; row++)
         {

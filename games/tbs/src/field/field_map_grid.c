@@ -137,16 +137,16 @@ void fdTileMapConvertBuffer(void)
     Uint8             *savedMetatiles;
     TILEMAP_CONVERT_FN convertGrid;
 
-    savedMetatiles = syHeapAllocateEWRAM(MAPGRID_BYTE_PLANES_BYTES);
-    syWordsCopy(
+    savedMetatiles = slHeapAllocateEWRAM(MAPGRID_BYTE_PLANES_BYTES);
+    slWordsCopy(
         savedMetatiles, RamMapGridMetatileBuffer, MAPGRID_BYTE_PLANES_BYTES);
     RAM_CODE_LOAD(
         convertGrid, fdTileConvertMapGrid, fdTileConvertMapGridCodeSize);
     convertGrid((Uint8 *)MapGridMetatileBuffer + MAPGRID_BYTE_PLANES_BYTES,
                 RamMapGridMetatileBuffer,
                 savedMetatiles);
-    syHeapRelease(convertGrid);
-    syHeapRelease(savedMetatiles);
+    slHeapRelease(convertGrid);
+    slHeapRelease(savedMetatiles);
 }
 
 // Copies one tile column of a metatile's tiles into a BG map: its top and
@@ -209,7 +209,7 @@ typedef struct MAP_LAYER
 // A layout's header: the camera's bounds, the layers' priorities, tile bases
 // and setup, and the offsets from the header's start of its packed tiles,
 // shapes, tilemap, tileset animation, blend script and treasure spots (packed
-// for syDecompressTaggedLZ, except markers which are read in place).
+// for slDecompressTaggedLZ, except markers which are read in place).
 typedef struct MAP_HEADER
 {
     Uint8     cameraBounds[4]; // camera bounds in 8-pixel tiles: left, top,
@@ -232,7 +232,7 @@ typedef struct MAP_HEADER
 
 // One of a layout's resources, from its row of MapsWork.
 #define MAPGRID_RESOURCE(offset)                                               \
-    syResourceGetTableEntry((offset) + (Uint32)RESOURCE_EMPTY_MAP)
+    slResourceGetTableEntry((offset) + (Uint32)RESOURCE_EMPTY_MAP)
 
 // Loads layout index from MapsWork: its metatile tiles, shapes, metatiles,
 // tileset animations, blend script and treasure spots; sets up the three
@@ -258,32 +258,32 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     // Hide the map layers and sprites while their memory is replaced.
     REG_DISPCNT &= ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
                      | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON);
-    syScreenFadeFromBlack(0);
+    slScreenFadeFromBlack(0);
     mapResources = (MAP_RESOURCES *)&MapsWork[index];
-    grid         = syHeapSlotAllocateEWRAM(HEAP_SLOT_MAP_GRID,
+    grid         = slHeapSlotAllocateEWRAM(HEAP_SLOT_MAP_GRID,
                                    sizeof(MAP_GRID_SCROLL_STATE));
-    syWordsClear(grid, sizeof(MAP_GRID_SCROLL_STATE));
+    slWordsClear(grid, sizeof(MAP_GRID_SCROLL_STATE));
     mapHeader = MAPGRID_RESOURCE(mapResources->header);
     // The header's offsets count from the header itself.
     packed    = (Uint8 *)mapHeader + mapHeader->metatileTiles;
     fdTileMapDecodeStagedBuffer(
-        syDecompressTaggedLZ(packed, RamMapGridMetatileBuffer + 1));
+        slDecompressTaggedLZ(packed, RamMapGridMetatileBuffer + 1));
     packed = (Uint8 *)mapHeader + mapHeader->shapes;
-    syDecompressTaggedLZ(packed, RamMapGridShapes);
+    slDecompressTaggedLZ(packed, RamMapGridShapes);
     packed = (Uint8 *)mapHeader + mapHeader->metatiles;
-    syDecompressTaggedLZ(packed, RamMapGridMetatileBuffer);
+    slDecompressTaggedLZ(packed, RamMapGridMetatileBuffer);
     fdTileMapConvertBuffer();
     // The tileset animation and blend scripts are optional (offset 0).
     if (mapHeader->animation != 0)
     {
         packed = (Uint8 *)mapHeader + mapHeader->animation;
-        syDecompressTaggedLZ(packed, MAPGRID_ANIMATION_SCRIPT);
+        slDecompressTaggedLZ(packed, MAPGRID_ANIMATION_SCRIPT);
         fdTilesetAnimationStartAll((const Uint16 *)MAPGRID_ANIMATION_SCRIPT);
     }
     if (mapHeader->blend != 0)
     {
         packed = (Uint8 *)mapHeader + mapHeader->blend;
-        syDecompressTaggedLZ(packed, MAPGRID_BLEND_SCRIPT);
+        slDecompressTaggedLZ(packed, MAPGRID_BLEND_SCRIPT);
         fdBlendScriptStart((Uint16 *)MAPGRID_BLEND_SCRIPT);
     }
     // The treasure spot list is not decoded: fdPlaceTreasureSpots reads it in
@@ -327,8 +327,8 @@ Sint32 fdMapGridLoadMap(Sint32 index)
         // metatile is 2x2 tiles, 128 metatiles to a row).
         layer->metatiles         = (MAP_GRID_METATILE *)RamMapGridMetatileBuffer
                          + (y / 2) * MAPGRID_SIZE + x / 2;
-        layer->x = syMulFX(*viewX, scaleX) + offsetX;
-        layer->y = syMulFX(*viewY, scaleY) + offsetY;
+        layer->x = slMulFX(*viewX, scaleX) + offsetX;
+        layer->y = slMulFX(*viewY, scaleY) + offsetY;
         layerSrc++;
         layer++;
     }
@@ -361,31 +361,31 @@ Sint32 fdMapGridLoadMap(Sint32 index)
         // One 16 KB buffer takes each resource in turn: the palette, the three
         // 16 KB tilesets, and last the tileset animations' tiles, which decode
         // straight to MapGridAnimationTiles.
-        graphicsBuf = syHeapAllocate(BG_CHAR_SIZE);
+        graphicsBuf = slHeapAllocate(BG_CHAR_SIZE);
         if (graphicsBuf != NULL)
         {
             // Colour 0 of BG palette 0 is the backdrop; it survives the new
             // palette.
             backdrop = *(Sint16 *)PLTT;
-            syDecompressTaggedLZ(MAPGRID_RESOURCE(mapResources->palette),
+            slDecompressTaggedLZ(MAPGRID_RESOURCE(mapResources->palette),
                                  graphicsBuf);
             *(Sint16 *)graphicsBuf = backdrop;
             // These four copies call the IWRAM function at its fixed address,
-            // not through syWordsCopy.
-            syWordsCopyEntry((void *)BG_PLTT, graphicsBuf, MAP_PALETTE_BYTES);
-            syDecompressMoveToFrontLZ(MAPGRID_RESOURCE(mapResources->tiles[0]),
+            // not through slWordsCopy.
+            slWordsCopyEntry((void *)BG_PLTT, graphicsBuf, MAP_PALETTE_BYTES);
+            slDecompressMoveToFrontLZ(MAPGRID_RESOURCE(mapResources->tiles[0]),
                                       graphicsBuf);
-            syWordsCopyEntry(BG_CHAR_BLOCK(1), graphicsBuf, BG_CHAR_SIZE);
-            syDecompressMoveToFrontLZ(MAPGRID_RESOURCE(mapResources->tiles[1]),
+            slWordsCopyEntry(BG_CHAR_BLOCK(1), graphicsBuf, BG_CHAR_SIZE);
+            slDecompressMoveToFrontLZ(MAPGRID_RESOURCE(mapResources->tiles[1]),
                                       graphicsBuf);
-            syWordsCopyEntry(BG_CHAR_BLOCK(2), graphicsBuf, BG_CHAR_SIZE);
-            syDecompressMoveToFrontLZ(MAPGRID_RESOURCE(mapResources->tiles[2]),
+            slWordsCopyEntry(BG_CHAR_BLOCK(2), graphicsBuf, BG_CHAR_SIZE);
+            slDecompressMoveToFrontLZ(MAPGRID_RESOURCE(mapResources->tiles[2]),
                                       graphicsBuf);
-            syWordsCopyEntry(BG_CHAR_BLOCK(3), graphicsBuf, BG_CHAR_SIZE);
-            syDecompressMoveToFrontLZ(
+            slWordsCopyEntry(BG_CHAR_BLOCK(3), graphicsBuf, BG_CHAR_SIZE);
+            slDecompressMoveToFrontLZ(
                 MAPGRID_RESOURCE(mapResources->animationTiles),
                 MapGridAnimationTiles);
-            syHeapRelease(graphicsBuf);
+            slHeapRelease(graphicsBuf);
         }
     }
     // Only BG0, the windows, is shown here; fdScreenTransitionStart ORs
@@ -395,7 +395,7 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     REG_BLDCNT = control;
     control    = DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP;
     IO_WRITE16(control, &REG_DISPCNT);
-    sySetEvent(fdMapGridUpdateLayerScroll, EVENT_PASS_TICK + 5);
+    slSetEvent(fdMapGridUpdateLayerScroll, EVENT_PASS_TICK + 5);
     return 2;
 }
 
@@ -529,26 +529,26 @@ void fdMapGridUpdateLayerScroll(void)
     // shakeDecay for the next tick.
     if (grid->shakeX != 0)
     {
-        Sint32 shakeRollA     = syRandom();
-        Sint32 shakeRollB     = syRandom();
+        Sint32 shakeRollA     = slRandom();
+        Sint32 shakeRollB     = slRandom();
         Sint32 shakeAmplitude = grid->shakeX;
-        baseX        += syMulFX(shakeAmplitude, shakeRollA - shakeRollB);
-        grid->shakeX  = syMulFX(shakeAmplitude, grid->shakeDecay);
+        baseX        += slMulFX(shakeAmplitude, shakeRollA - shakeRollB);
+        grid->shakeX  = slMulFX(shakeAmplitude, grid->shakeDecay);
     }
     if (grid->shakeY != 0)
     {
-        Sint32 shakeRollA     = syRandom();
-        Sint32 shakeRollB     = syRandom();
+        Sint32 shakeRollA     = slRandom();
+        Sint32 shakeRollB     = slRandom();
         FIXED  shakeAmplitude = grid->shakeY;
-        baseY        += syMulFX(shakeAmplitude, shakeRollA - shakeRollB);
-        grid->shakeY  = syMulFX(shakeAmplitude, grid->shakeDecay);
+        baseY        += slMulFX(shakeAmplitude, shakeRollA - shakeRollB);
+        grid->shakeY  = slMulFX(shakeAmplitude, grid->shakeDecay);
     }
     grid->view[0] = baseX;
     grid->view[1] = baseY;
     for (layerIndex = 0; layerIndex < 3; layerIndex++, layer++)
     {
-        baseX = syMulFX(grid->view[0], layer->scaleX);
-        baseY = syMulFX(grid->view[1], layer->scaleY);
+        baseX = slMulFX(grid->view[0], layer->scaleX);
+        baseY = slMulFX(grid->view[1], layer->scaleY);
         // A drifting layer wraps at its period: maskX and maskY are in 8-pixel
         // tiles, and the mask keeps the pixel and fraction bits below them.
         if (layer->speedX != 0)
@@ -616,8 +616,8 @@ void fdMapGridSetCameraCenter(FIXED x, FIXED y)
             Uint32 srcRow, srcColumn, screenRowOffset, screenColumnOffset,
                 metatileTilesRow, metatileTilesColumn;
 
-            x = syMulFX(grid->view[0], layer->scaleX);
-            y = syMulFX(grid->view[1], layer->scaleY);
+            x = slMulFX(grid->view[0], layer->scaleX);
+            y = slMulFX(grid->view[1], layer->scaleY);
             if (layer->speedX)
             {
                 layer->phaseX += layer->speedX;
@@ -798,7 +798,7 @@ void fdMapGridPlayMapEdit(Uint16 *steps, Sint32 destX, Uint32 destY)
 
         fdMapGridCopyMetatileTilesRect(
             srcX, (Uint16)srcY, destX, destY, (Uint16)width, (Uint16)height);
-        sySynch((Uint16)delay);
+        slSynch((Uint16)delay);
     }
 }
 

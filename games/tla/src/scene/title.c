@@ -21,7 +21,7 @@ extern Sint16 TitleVramBlock;
 static void   scTitleRevealScreen(Sint32 unused);
 static void   scTitleLoadBackground(void);
 
-// One sprite of the logo's lettering, as syOAMAddSpriteAtDepthClamped queues
+// One sprite of the logo's lettering, as slOAMAddSpriteAtDepthClamped queues
 // it. scTitleUpdateSpriteReveal rewrites every entry each tick.
 typedef struct TITLE_SPR
 {
@@ -84,10 +84,10 @@ Sint32 scInit(void)
         scTitleRevealScreen(0);
         // After 120 ticks, the logo waits up to 3600 ticks (a minute) for a key
         // press.
-        sySynch(120);
+        slSynch(120);
         for (waitTicks = 0; waitTicks < 3600; waitTicks++)
         {
-            sySynch(1);
+            slSynch(1);
             if (PerWork.push != 0)
                 break;
         }
@@ -100,14 +100,14 @@ Sint32 scInit(void)
         // "Ages ago, or so the stories / tell, the power of Alchemy..."
         mnCreditsRun(CREDITS_MODE_STORY_CRAWL);
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-        syScreenFadeToBlack(60);
-        syScreenFadeWait();
+        slScreenFadeToBlack(60);
+        slScreenFadeWait();
         fdScriptWait(240);
         fdScriptPlaySound(MUS_SILENCE);
         fdScriptSetDestination(SCENE_TITLE, TITLE_PROLOGUE);
         return 0;
     }
-    syResourceReservedNoOperation(RESOURCE_TITLE_STUBS);
+    slResourceReservedNoOperation(RESOURCE_TITLE_STUBS);
     if (MainRoutineStateWork.entrance == TITLE_START)
     {
         for (;;)
@@ -125,11 +125,11 @@ Sint32 scInit(void)
                 if (mnTitleShowTitleScreen(TRUE) == 0)
                 {
                     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-                    syScreenFadeToBlack(30);
-                    syScreenFadeWait();
+                    slScreenFadeToBlack(30);
+                    slScreenFadeWait();
                     for (waitTicks = 0; waitTicks <= 119; waitTicks++)
                     {
-                        sySynch(1);
+                        slSynch(1);
                         if (PerWork.push != 0)
                             break;
                     }
@@ -163,8 +163,8 @@ Sint32 scInit(void)
         }
     }
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-    syScreenFadeToBlack(30);
-    syScreenFadeWait();
+    slScreenFadeToBlack(30);
+    slScreenFadeWait();
     fdScriptWait(60);
     fdScriptPlaySound(MUS_SILENCE);
     return 0;
@@ -190,22 +190,22 @@ void scTitleLoadSprites(Sint32 unused)
     // The decoded data opens with its 16-colour palette, then 40 4-bit tiles of
     // lettering.
     decodedSprites =
-        syHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
+        slHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
     if (TitleVramBlock == -1)
-        TitleVramBlock = syVRAMCacheFindFreeEntry();
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED),
+        TitleVramBlock = slVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED),
                          decodedSprites);
-    syDMAXCopy(decodedSprites,
+    slDMAXCopy(decodedSprites,
                (void *)&OBJ_PLTT_COLOR(TO_BE_CONTINUED_PALETTE, 0),
                DMA_COPY_WORDS(PALETTE_COLORS / 2),
                REG_DMA3);
-    syVRAMCacheLoad(TitleVramBlock,
+    slVRAMCacheLoad(TitleVramBlock,
                     40 * TILE_SIZE_4BPP,
                     decodedSprites + PALETTE_COLORS * 2);
     dma3 = (volatile Sint32 *)REG_DMA3;
     while (dma3[2] & DMA_BUSY)
         ;
-    syHeapRelease(decodedSprites);
+    slHeapRelease(decodedSprites);
 }
 
 // The event that queues the logo's lettering sprites each tick, revealing them
@@ -245,7 +245,7 @@ void scTitleUpdateSpriteReveal(void)
         if (revealAge <= 2 && (TickCount & 1))
             revealAge = 0;
         if (revealAge != 0)
-            syOAMAddSpriteAtDepthClamped(sprite++, OAM_DEPTH_FRONT);
+            slOAMAddSpriteAtDepthClamped(sprite++, OAM_DEPTH_FRONT);
         tileIndex += 2;
     }
     TitleRevealTick++;
@@ -261,7 +261,7 @@ static void scTitleRevealScreen(Sint32 unused)
     fdScriptWait(30);
     TitleRevealTick = 0;
     scTitleLoadSprites(0);
-    sySetEvent(scTitleUpdateSpriteReveal, EVENT_PASS_TICK);
+    slSetEvent(scTitleUpdateSpriteReveal, EVENT_PASS_TICK);
     // Show BG0, BG2 and the sprites. BG1 to BG3 start fully darkened, so the
     // logo on BG2 is black; the semi-transparent lettering is blended onto the
     // layers under it at full weight.
@@ -285,7 +285,7 @@ static void scTitleRevealScreen(Sint32 unused)
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY,
                             BLEND_FADE_MAX - brightnessStep,
                             IO_WRITE_HALFWORD);
-        sySynch(3);
+        slSynch(3);
     }
     FieldStateWork->transition      = 0;
     FieldStateWork->transitionFrame = 1;
@@ -309,18 +309,18 @@ static void scTitleLoadBackground(void)
     Sint32     blankTile;
 
     resourceId = RESOURCE_LOGO_ON_BLACK;
-    syScreenFadeToBlack(0);
+    slScreenFadeToBlack(0);
     REG_BG2CNT        = LOGO_BGCNT;
     BgScrollWork[2].y = 0;
     blankTile         = LOGO_BLANK_TILE;
-    encodedGraphics   = syResourceGetTableEntry(resourceId);
-    syDMAXCopy(encodedGraphics,
+    encodedGraphics   = slResourceGetTableEntry(resourceId);
+    slDMAXCopy(encodedGraphics,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2),
                REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ(encodedGraphics, RamMapMetatileBuffer);
-    syDMAXCopy((void *)RamMapMetatileBuffer,
+    slDMAXCopy((void *)RamMapMetatileBuffer,
                LOGO_TILES,
                DMA_COPY_WORDS(30 * 20 * TILE_SIZE_8BPP / 4),
                REG_DMA3);
@@ -340,7 +340,7 @@ static void scTitleLoadBackground(void)
         bgScroll->x = 0;
         bgScroll++;
     }
-    syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+    slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
     ((MAP_STATE *)RamHeapSlots->mapGrid)->dispcnt =
         DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
 }

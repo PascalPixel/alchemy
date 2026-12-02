@@ -34,7 +34,7 @@ void btPartySwapInReserves(void)
     if (count > reserveCount)
         count = reserveCount;
     btHighlightSetModes(frontLine, HIGHLIGHT_FADE_OUT);
-    sySynch(32);
+    slSynch(32);
     for (i = 0; i < count; i++)
     {
         Sint32         fallenId      = battle->partyUnits[i];
@@ -59,14 +59,14 @@ void btPartySwapInReserves(void)
     mnPartyStatusDrawStub(RamHeapSlots->battleState->partyStatus);
     btObjectPut();
     btHighlightSetModes(reserves, HIGHLIGHT_FADE_IN);
-    sySynch(32);
+    slSynch(32);
 }
 
 // Allocates the battle camera and sets its starting view.
 void btCameraCreate(void)
 {
     BATTLE_CAMERA *camera =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
     Sint32 *focus = camera->focus;
 
     SET_VECTOR(focus, 0, toFIXED(64), 0);
@@ -133,7 +133,7 @@ void btPlayFormChange(Sint32 formationId)
 // when Echo's tutorial begins sets it.
 Sint32 btTutorialGetDjinnGiveMessage(void)
 {
-    if (syGameFlagGet(FLAG_ALREADY_KNOWS_DJINN))
+    if (slGameFlagGet(FLAG_ALREADY_KNOWS_DJINN))
         return (Sint32)MsgDjinnGiveTutorialB;
     return (Sint32)MsgDjinnGiveTutorialA;
 }
@@ -158,41 +158,41 @@ Sint32 btRun(Sint32 formationId)
     Uint32                   actingUnit;
     Sint16                   sound;
 
-    camera = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
-    battle = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, sizeof(BATTLE_STATE));
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, ENEMY_UNITS_SIZE);
-    background = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_BACKGROUND,
+    camera = slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
+    battle = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, sizeof(BATTLE_STATE));
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, ENEMY_UNITS_SIZE);
+    background = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_BACKGROUND,
                                          sizeof(BATTLE_BACKGROUND_STATE));
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_UNUSED, 640);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_UNUSED, 640);
     result = 0;
-    syWordsClearEntry(RamHeapSlots->enemyUnits, ENEMY_UNITS_SIZE);
-    syInitEvent();
+    slWordsClearEntry(RamHeapSlots->enemyUnits, ENEMY_UNITS_SIZE);
+    slInitEvent();
     background->targetYaw               = YAW_PARTY_ACTION;
     background->ticks                   = 0;
     background->keepRange               = 1;
     background->unusedAfterKeepRange[0] = 0;
     background->unusedAfterKeepRange[1] = 0;
     REG_DISPCNT                         = DISPCNT_MODE_1;
-    syGameFlagSet(FLAG_IN_BATTLE);
+    slGameFlagSet(FLAG_IN_BATTLE);
     // XXX (no evidence): what flag 0x169 marks; it is set as every battle
     // starts, as The Broken Seal's, and no code of either game reads it, so
     // nothing the game does shows what it means.
-    syGameFlagSet(0x169);
-    syInitMatrix();
+    slGameFlagSet(0x169);
+    slInitMatrix();
 
     IWRAM_FILL_WORDS(camera, sizeof(BATTLE_CAMERA), 0);
-    syWordsFillEntry(battle, sizeof(BATTLE_STATE), 0);
+    slWordsFillEntry(battle, sizeof(BATTLE_STATE), 0);
     battle->arrowTiles = -1;
     battle->formation  = formationId;
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE,
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE,
                             sizeof(BATTLE_MESSAGE_STATE));
     IWRAM_FILL_WORDS(RamHeapSlots->battleMsg, sizeof(BATTLE_MESSAGE_STATE), 0);
     battle->bg = fdBattleBackgroundGetSelectedStub();
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES, 3584);
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS, 1536);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES, 3584);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS, 1536);
     fdActorSystemInitStub(ACTOR_SYSTEM_BATTLE);
     // The Djinn lesson's battle loads the glyph tiles too.
-    if (syGameFlagGet(FLAG_DJINN_LESSON) != 0)
+    if (slGameFlagGet(FLAG_DJINN_LESSON) != 0)
         mnWindowSystemInitBattleStub(TRUE);
     else
         mnWindowSystemInitBattleStub(FALSE);
@@ -200,7 +200,7 @@ Sint32 btRun(Sint32 formationId)
     btCameraCreate();
     enemyCount = btFormationBuildEnemyList(battle->formation);
 
-    if (syGameFlagGet(FLAG_LINK_BATTLE) != 0)
+    if (slGameFlagGet(FLAG_LINK_BATTLE) != 0)
     {
         battle->isLink = 1;
         SET_BATTLE_TYPE(BATTLE_TYPE_LINK);
@@ -212,7 +212,7 @@ Sint32 btRun(Sint32 formationId)
         {
             if ((LinkStatusWork & LINK_BOTH_CONNECTED) == LINK_BOTH_CONNECTED)
                 break;
-            sySynch(1);
+            slSynch(1);
             linkWaitTicks++;
             if (linkWaitTicks > LINK_MAX_MISSED_TICKS)
             {
@@ -226,25 +226,25 @@ Sint32 btRun(Sint32 formationId)
             *enemyUnitDest++ = ActorSpriteSlots[copyIndex];
         // The enemies are the opponent's party, as many as the link lobby
         // stored.
-        enemyCount = syGameFlagGetByte(FLAG_LINK_PARTY_COUNT);
+        enemyCount = slGameFlagGetByte(FLAG_LINK_PARTY_COUNT);
         btPartyAssignOpponentSlots();
         battle->layout = FORMATION_LAYOUT_SHUFFLED;
     }
-    sySetEvent(btCameraUpdate, EVENT_PASS_TICK - 1);
+    slSetEvent(btCameraUpdate, EVENT_PASS_TICK - 1);
 
     sound = MainRoutineStateWork.battleMusic;
     if (sound != 0)
     {
-        sySoundPlayStub(sound);
-        if (syGameFlagGet(FLAG_LINK_BATTLE) != 0)
+        slSoundPlayStub(sound);
+        if (slGameFlagGet(FLAG_LINK_BATTLE) != 0)
         {
-            sySoundPlayStub(MUS_TEST_YOUR_SKILLS);
-            sySoundLoadReverbCode(SOUND_REVERB_NONE);
+            slSoundPlayStub(MUS_TEST_YOUR_SKILLS);
+            slSoundLoadReverbCode(SOUND_REVERB_NONE);
         }
     }
     else
     {
-        sySoundPlayStub(MUS_BATTLE_THE_LOST_AGE);
+        slSoundPlayStub(MUS_BATTLE_THE_LOST_AGE);
     }
 
     btUnitCollect();
@@ -269,10 +269,10 @@ Sint32 btRun(Sint32 formationId)
     btPartyBattleSetupNoOperation(1);
     REG_BLDCNT = 0;
     btSpoilsClear();
-    battle->arrowTiles  = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+    battle->arrowTiles  = slVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
 
     battle->firstStrike = FIRST_STRIKE_NONE;
-    if (syGameFlagGet(FLAG_DJINN_LESSON) != 0)
+    if (slGameFlagGet(FLAG_DJINN_LESSON) != 0)
     {
         battle->firstStrike = FIRST_STRIKE_PARTY;
     }
@@ -292,7 +292,7 @@ Sint32 btRun(Sint32 formationId)
     btTransitionRun(enemyCount, formationId);
     background->keepRange = 0;
     CpuLoadDisplayEnabled = 0;
-    sySetEvent(btObjectUpdateSpritePriorities, EVENT_PASS_TICK);
+    slSetEvent(btObjectUpdateSpritePriorities, EVENT_PASS_TICK);
 
     for (turn = 1;; turn++)
     {
@@ -312,14 +312,14 @@ Sint32 btRun(Sint32 formationId)
         background->ticks     = 60;
         mnPartyStatusDrawStub(battle->partyStatus);
 
-        syWordsClearEntry(battle->actions, sizeof(battle->actions));
-        syVRAMCacheFreeEntry(battle->arrowTiles);
-        if (syGameFlagGet(FLAG_AUTO_BATTLE) == 0)
+        slWordsClearEntry(battle->actions, sizeof(battle->actions));
+        slVRAMCacheFreeEntry(battle->arrowTiles);
+        if (slGameFlagGet(FLAG_AUTO_BATTLE) == 0)
             actionCount = btGatherActions(battle->actions);
         else
             actionCount = btAutoBattleBuildActions(battle->actions);
         battle->arrowTiles =
-            syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+            slVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
         mnPartyStatusDrawStub(battle->partyStatus);
         if (actionCount < 0)
             goto aborted;
@@ -329,7 +329,7 @@ Sint32 btRun(Sint32 formationId)
             actingUnit            = battle->actions[i].unitId;
             battle->counterUnitId = -1;
             battle->ceaseFire     = 0;
-            if (syGameFlagGet(FLAG_AUTO_BATTLE) == 0)
+            if (slGameFlagGet(FLAG_AUTO_BATTLE) == 0)
             {
                 if (btStagingDispatchAction(&battle->actions[i],
                                             i == 0 ? 10 : 0)
@@ -419,9 +419,9 @@ Sint32 btRun(Sint32 formationId)
         }
         else
         {
-            sySynch(20);
+            slSynch(20);
         }
-        if (syGameFlagGet(FLAG_DJINN_LESSON) == 0)
+        if (slGameFlagGet(FLAG_DJINN_LESSON) == 0)
             continue;
 
         // "See! What did I tell you? When you unleashed me, I used my special
@@ -432,9 +432,9 @@ Sint32 btRun(Sint32 formationId)
                                          4,
                                          MESSAGE_WINDOW_ZOOM);
         while (mnMessageAllTypedStub() == 0)
-            sySynch(1);
+            slSynch(1);
         mnWindowCloseStub(window, 1);
-        sySynch(1);
+        slSynch(1);
         // "After being unleashed, we Djinn will then stand by, ready to be
         // summoned back again..."
         window = mnMessageOpenWindowStub(btTutorialGetDjinnGiveMessage()
@@ -444,7 +444,7 @@ Sint32 btRun(Sint32 formationId)
                                          MESSAGE_WINDOW_ZOOM);
         btMessageWaitForAdvanceAt(44, 24);
         mnWindowCloseStub(window, 1);
-        sySynch(1);
+        slSynch(1);
     }
 
 won:
@@ -453,13 +453,13 @@ won:
          && formationId != FORMATION_KARST_AND_AGATIO_B))
     {
         if (formationId != FORMATION_DOOM_DRAGON_C
-            && syGameFlagGet(FLAG_DJINN_LESSON) == 0)
+            && slGameFlagGet(FLAG_DJINN_LESSON) == 0)
         {
             if (battle->isLink != 0)
-                sySoundPlayStub(MUS_VICTORY);
+                slSoundPlayStub(MUS_VICTORY);
             if (battle->spoils.defeated != 0)
             {
-                sySoundPlayStub(MUS_VICTORY);
+                slSoundPlayStub(MUS_VICTORY);
                 if (battle->defeatState <= DEFEAT_SEVERAL)
                 {
                     // The first defeated enemy's name for the message, with no
@@ -478,21 +478,21 @@ won:
             }
             btAwardSpoils();
         }
-        sySoundPlayStub(SOUND_FADE_OUT_BGM);
+        slSoundPlayStub(SOUND_FADE_OUT_BGM);
     }
-    syScreenFadeToBlack(30);
-    syScreenFadeWait();
+    slScreenFadeToBlack(30);
+    slScreenFadeWait();
     result = battle->spoils.defeated;
     goto finished;
 
 aborted:
     // The link broke, or no actions could be gathered.
     btClearSerialTransferPayload();
-    sySuspendEvent(0);
+    slSuspendEvent(0);
     REG_DISPCNT = DISPCNT_MODE_1;
     result      = battle->spoils.defeated;
     // The Battle Arena then reports the link lost.
-    syGameFlagSet(FLAG_LINK_BATTLE_BROKE);
+    slGameFlagSet(FLAG_LINK_BATTLE_BROKE);
     goto finished;
 
 party_lost:
@@ -505,7 +505,7 @@ party_lost:
         // has been defeated!".
         if (formationId != FORMATION_KARST_AND_AGATIO_C)
         {
-            sySoundPlayStub(MUS_DEFEATED);
+            slSoundPlayStub(MUS_DEFEATED);
             mnMessageArgumentClearAllStub();
             if (btPartyPrepareMembers(0) == 1)
                 mnBattleMessageShowAndWaitStub((Sint32)MsgGoesDownInDefeat);
@@ -513,17 +513,17 @@ party_lost:
                 mnBattleMessageShowAndWaitStub((Sint32)MsgPartyDefeated);
             btMessageWaitForAdvance();
         }
-        sySoundPlayStub(SOUND_FADE_OUT_BGM);
+        slSoundPlayStub(SOUND_FADE_OUT_BGM);
     }
-    syScreenFadeToBlack(30);
+    slScreenFadeToBlack(30);
     result = BATTLE_OUTCOME_LOST;
-    syScreenFadeWait();
+    slScreenFadeWait();
     goto finished;
 
 fled:
-    sySoundPlayStub(SOUND_FADE_OUT_BGM);
-    syScreenFadeToBlack(30);
-    syScreenFadeWait();
+    slSoundPlayStub(SOUND_FADE_OUT_BGM);
+    slScreenFadeToBlack(30);
+    slScreenFadeWait();
     result = BATTLE_OUTCOME_FLED;
 
 finished:
@@ -534,7 +534,7 @@ finished:
     btTurnEndNoOperation();
     btDjinnRecoveryCountDown();
     SET_BATTLE_TYPE(BATTLE_TYPE_NORMAL);
-    syCloseEvent(btObjectUpdateSpritePriorities);
+    slCloseEvent(btObjectUpdateSpritePriorities);
     btBackgroundFree();
     return result;
 }
@@ -614,7 +614,7 @@ Sint32 btEnemyList(Sint16 *unitIds)
     count  = 0;
     if (output != NULL)
     {
-        if (syGameFlagGet(FLAG_LINK_BATTLE) != 0)
+        if (slGameFlagGet(FLAG_LINK_BATTLE) != 0)
             limit = LINK_PARTY_SIZE;
         id     = FIRST_ENEMY_UNIT;
         limit += FIRST_ENEMY_UNIT;
@@ -652,7 +652,7 @@ Sint32 btUnitListLiving(Sint32 sideMask, Uint16 *unitIds)
     output        = unitIds;
     livingCount   = 0;
     enemyCapacity = ENEMY_BATTLE_SIZE;
-    if (syGameFlagGet(FLAG_LINK_BATTLE) != 0)
+    if (slGameFlagGet(FLAG_LINK_BATTLE) != 0)
     {
         enemyCapacity = LINK_PARTY_SIZE;
     }
@@ -730,7 +730,7 @@ Sint32 btUnitListLivingWithReserve(Sint32 sideMask, Uint16 *unitIds)
     output        = unitIds;
     livingCount   = 0;
     enemyCapacity = ENEMY_BATTLE_SIZE;
-    if (syGameFlagGet(FLAG_LINK_BATTLE) != 0)
+    if (slGameFlagGet(FLAG_LINK_BATTLE) != 0)
     {
         enemyCapacity = LINK_PARTY_SIZE;
     }

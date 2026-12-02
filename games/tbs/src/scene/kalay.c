@@ -356,15 +356,15 @@ static Sint32 scKalayUpdateWaitingTourist(ACTOR *actor)
 
     if (actor->userValue == 0)
     {
-        action = syRandomBelow(8);
+        action = slRandomBelow(8);
         switch (action)
         {
             case 0: fdActorSelectAnimation(actor, ANIM_NOD); break;
             case 1: fdActorSelectAnimation(actor, ANIM_SHAKE_HEAD); break;
             case 3:
-            case 4: actor->facing += syRandomBelow(32768); break;
+            case 4: actor->facing += slRandomBelow(32768); break;
         }
-        nextTimer        = syRandomBelow(80);
+        nextTimer        = slRandomBelow(80);
         actor->userValue = nextTimer;
     }
     if (actor->userValue != 0)
@@ -638,7 +638,7 @@ static void scKalayOpenDoorAndExit(void)
     }
     cue  = &state->stepCue;
     door = *cue - 1;
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     {
         Sint32 x = KalayDoorMetatiles[door].x;
         Sint32 y = KalayDoorMetatiles[door].y;
@@ -650,7 +650,7 @@ static void scKalayOpenDoorAndExit(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -8);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(*cue);
+    slImportScriptSetExitRequest(*cue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -659,11 +659,11 @@ static void scKalayOpenDoorAndExit(void)
 // The palace door swings open in two pictures, five ticks apart, with a thump.
 static inline void scKalayAnimatePalaceDoor(void)
 {
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridCopyMetatilesTo(36, 23, 43, 12, 2, 2);
-    sySynch(5);
+    slSynch(5);
     fdMapGridCopyMetatilesTo(39, 23, 43, 12, 2, 2);
-    sySynch(5);
+    slSynch(5);
 }
 
 // Walking north into the door of Hammet Palace opens it with a thump, and Isaac
@@ -677,7 +677,7 @@ static void scKalayEnterPalace(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -8);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(HAMMET_PALACE_GROUNDS_HAMMET_PALACE);
+    slImportScriptSetExitRequest(HAMMET_PALACE_GROUNDS_HAMMET_PALACE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -714,11 +714,11 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetPos(ACTOR_BLUE_HAIRED_TOURIST, 332, 264);
         fdActorSetPos(ACTOR_OURANOS, 332, 280);
         fdActorSetPos(ACTOR_SECOND_GUIDE, 364, 272);
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
         fdMessageSetVoiceFromActor(ACTOR_HEAD_GUIDE);
         // "OK! Are we all listening? Let's stop right here."
         mnFieldMessageShowCentered(MsgKalayOkListeningLets, 1, 0);
-        sySoundPlay(MUS_TRY_YOUR_LUCK);
+        slSoundPlay(MUS_TRY_YOUR_LUCK);
         fdScriptWait(10);
         fdActorRunRepeatedMotion(ACTOR_PARTY_LEADER, 2);
         if (state->stepCue == KALAY_WORLD_MAP)
@@ -759,7 +759,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorFaceDirection(ACTOR_HEAD_GUIDE, FACING_EAST, 0);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (last->timer == 0);
         fdScriptWait(40);
         fdActorRunRepeatedMotion(ACTOR_CHEF_TOURIST, 2);
@@ -901,7 +901,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorFaceDirection(ACTOR_HEAD_GUIDE, FACING_EAST, 0);
         fdScriptWait(240);
         fdActorStop(ACTOR_CHEF_TOURIST);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceDirection(ACTOR_CHEF_TOURIST, FACING_WEST, 10);
         fdActorShowEmote(
             ACTOR_CHEF_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
@@ -910,7 +910,7 @@ static void scKalayWatchTourGroupDeparture(void)
         scKalayStartTouristWaiting(ACTOR_CHEF_TOURIST);
         fdScriptWait(80);
         fdActorStop(ACTOR_TOURIST_IN_GREEN);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceDirection(
             ACTOR_TOURIST_IN_GREEN, FACING_NORTH_NORTHEAST, 20);
         fdActorRunRepeatedMotion(ACTOR_TOURIST_IN_GREEN, 2);
@@ -919,7 +919,7 @@ static void scKalayWatchTourGroupDeparture(void)
         scKalayStartTouristWaiting(ACTOR_TOURIST_IN_GREEN);
         fdScriptWait(160);
         fdActorStop(ACTOR_BALD_TOURIST);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceDirection(ACTOR_BALD_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
         fdActorShowEmote(
             ACTOR_BALD_TOURIST, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
@@ -928,17 +928,17 @@ static void scKalayWatchTourGroupDeparture(void)
         scKalayStartTouristWaiting(ACTOR_BALD_TOURIST);
         fdScriptWait(80);
         fdActorStop(ACTOR_FAIR_HAIRED_TOURIST);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceDirection(
             ACTOR_FAIR_HAIRED_TOURIST, FACING_NORTH_NORTHWEST, 10);
         fdActorRunRepeatedMotion(ACTOR_FAIR_HAIRED_TOURIST, 1);
         fdScriptSetMessageId(msg + 6);
         // "Come on! Why aren't we leaving yet?"
         fdScriptShowMessageThenWait(ACTOR_FAIR_HAIRED_TOURIST, 0, 10);
-        syCloseEvent(scKalayUpdatePacingGuides);
+        slCloseEvent(scKalayUpdatePacingGuides);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
-        sySynch(1);
+        slSynch(1);
         fdActorGet(ACTOR_HEAD_GUIDE)->timer   = 0;
         fdActorGet(ACTOR_SECOND_GUIDE)->timer = 0;
         fdActorSetSpeed(ACTOR_HEAD_GUIDE, 0.8);
@@ -946,7 +946,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideStopScript);
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalaySecondGuideStopScript);
         fdActorStop(ACTOR_BROWN_HAIRED_TOURIST);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceDirection(
             ACTOR_BROWN_HAIRED_TOURIST, FACING_SOUTH_SOUTHWEST, 10);
         msg += 5;
@@ -958,13 +958,13 @@ static void scKalayWatchTourGroupDeparture(void)
         scKalayStartTouristWaiting(ACTOR_FAIR_HAIRED_TOURIST);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (fdActorGet(ACTOR_HEAD_GUIDE)->timer == 0
                  || fdActorGet(ACTOR_SECOND_GUIDE)->timer != 1);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayHeadGuideReturnScript);
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalaySecondGuideReturnScript);
         fdActorStop(ACTOR_TOURIST_WITH_SWORD);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceDirection(
             ACTOR_TOURIST_WITH_SWORD, FACING_SOUTH_SOUTHWEST, 10);
         fdActorRunRepeatedMotion(ACTOR_TOURIST_WITH_SWORD, 1);
@@ -976,7 +976,7 @@ static void scKalayWatchTourGroupDeparture(void)
         scKalayStartTouristWaiting(ACTOR_TOURIST_WITH_SWORD);
         fdActorStop(ACTOR_OURANOS);
         fdActorStop(ACTOR_BLUE_HAIRED_TOURIST);
-        sySynch(1);
+        slSynch(1);
         fdActorShowEmote(ACTOR_OURANOS, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 40);
         fdActorShowEmote(
             ACTOR_BLUE_HAIRED_TOURIST, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
@@ -1009,7 +1009,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorStop(ACTOR_OURANOS);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
-        sySynch(1);
+        slSynch(1);
         fdActorJump(ACTOR_CHEF_TOURIST, 2, 0);
         fdActorJump(ACTOR_TOURIST_IN_GREEN, 2, 0);
         fdActorJump(ACTOR_BROWN_HAIRED_TOURIST, 2, 0);
@@ -1116,7 +1116,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorStop(ACTOR_OURANOS);
         fdActorStop(ACTOR_HEAD_GUIDE);
         fdActorStop(ACTOR_SECOND_GUIDE);
-        sySynch(1);
+        slSynch(1);
         fdActorSetScript(ACTOR_HEAD_GUIDE, KalayTourGroupLeaveScript);
         fdActorSetScript(ACTOR_CHEF_TOURIST, KalayTourGroupLeaveScript);
         fdActorSetScript(ACTOR_TOURIST_IN_GREEN, KalayTourGroupLeaveScript);
@@ -1131,12 +1131,12 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetScript(ACTOR_SECOND_GUIDE, KalayTourGroupLeaveScript);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (fdActorGet(ACTOR_SECOND_GUIDE)->timer != 1);
         fdScriptWait(80);
         // The late tourist finds that the rest of the group has already left.
         fdActorSetPos(ACTOR_LATE_TOURIST, 340, 274);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpeed(ACTOR_LATE_TOURIST, 1);
         fdActorWalkToAndWait(ACTOR_LATE_TOURIST, 224, 274);
         fdActorFaceDirection(ACTOR_LATE_TOURIST, FACING_EAST, 40);
@@ -1166,7 +1166,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorSetScript(ACTOR_LATE_TOURIST, KalayTourGroupLeaveScript);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (fdActorGet(ACTOR_LATE_TOURIST)->timer != 1);
         fdActorSetPos(ACTOR_LATE_TOURIST, 359, 314);
         fdActorGet(ACTOR_LATE_TOURIST)->facing = FACING_NORTH_NORTHEAST;
@@ -1182,7 +1182,7 @@ static void scKalayWatchTourGroupDeparture(void)
         fdActorReleaseById(ACTOR_BALD_TOURIST);
         fdActorReleaseById(ACTOR_BLUE_HAIRED_TOURIST);
         fdActorReleaseById(ACTOR_OURANOS);
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
         if (state->stepCue == KALAY_WORLD_MAP)
         {
             fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 224, 458);
@@ -1198,8 +1198,8 @@ static void scKalayWatchTourGroupDeparture(void)
     }
     else
     {
-        sySoundPlay(SE_MAP_EXIT);
-        syImportScriptSetExitRequest(state->stepCue);
+        slSoundPlay(SE_MAP_EXIT);
+        slImportScriptSetExitRequest(state->stepCue);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
     }
@@ -1253,8 +1253,8 @@ static void scKalayFixLeaderPriority(void)
 // Catch in Kalay pulls in the Nut circling there, until it is caught.
 static void scKalayCatchTownNut(void)
 {
-    syCloseEvent(scKalayUpdateNutOrbit);
-    sySynch(1);
+    slCloseEvent(scKalayUpdateNutOrbit);
+    slSynch(1);
     fdActorSetPos(ACTOR_TOWN_NUT, 0, 0);
     gmFlagSet(FLAG_KALAY_TOWN_NUT_CAUGHT);
     fdItemDisplayShowItem(ITEM_NUT,
@@ -1345,15 +1345,15 @@ static void scKalayPrepareTown(void)
         nut->y                 = toFIXED(10);
         nut->frozen            = 1;
         glyph =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_NUT);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         nut->orbitAngle   = 0;
         nut->orbitCenterX = nut->x;
         nut->orbitCenterY = nut->y;
         nut->orbitCenterZ = nut->z;
-        sySetTickEvent(scKalayUpdateNutOrbit, EVENT_PASS_TICK);
+        slSetTickEvent(scKalayUpdateNutOrbit, EVENT_PASS_TICK);
     }
 }
 
@@ -1404,7 +1404,7 @@ static void scKalayPrepareTunnelPassage(void)
         fdMapGridCopyMetatileAttributes(8, 11, 2, 1, 8, 10);
         fdMapGridCopyMetatilesTo(8, 12, 8, 11, 2, 1);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
     if (MainRoutineStateWork.entrance
         <= KALAY_TUNNEL_PASSAGE_LONG_PATH_NORTHEAST_ROOM)
@@ -1476,7 +1476,7 @@ static void scKalayPrepareTunnelTreasureRoom(void)
     }
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FIRST_STATUE), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SECOND_STATUE), 0);
-    sySetTickEvent(scKalayUpdateTunnelStatues, EVENT_PASS_TICK);
+    slSetTickEvent(scKalayUpdateTunnelStatues, EVENT_PASS_TICK);
     // Once the tunnel is open, the man who waited for it stands here and the
     // barred gate beside him stands open.
     if (gmFlagGet(FLAG_KALAY_TUNNEL_OPEN) != 0)
@@ -1602,7 +1602,7 @@ static void scKalayStartTouristWaiting(Sint32 actorId)
 
     actor            = fdActorGet(actorId);
     actor->timer     = actorId;
-    random           = syRandomNext();
+    random           = slRandomNext();
     actor->userValue = (random * 5) >> 12;
     fdActorStartScript(actor, KalayWaitingTouristScript);
 }
@@ -1613,7 +1613,7 @@ static void scKalayStartGuidesPacing(void)
     KalayPacingStep = 0;
     fdActorSetSpeed(ACTOR_HEAD_GUIDE, 1.6);
     fdActorSetSpeed(ACTOR_SECOND_GUIDE, 1.6);
-    sySetTickEvent(scKalayUpdatePacingGuides, EVENT_PASS_TICK);
+    slSetTickEvent(scKalayUpdatePacingGuides, EVENT_PASS_TICK);
 }
 
 // Event: the guides take turns, each counting the tourists and then pacing, one
@@ -1668,9 +1668,9 @@ static void scKalayIvanMeetsPalaceGuards(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 192, 342);
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(0.2);
     fdCameraMoveTo(192, CAMERA_KEEP, 252, 1);
     FieldStateWork->transitionFrame = 40;
@@ -1681,7 +1681,7 @@ static void scKalayIvanMeetsPalaceGuards(void)
     fdActorSetSpeed(ACTOR_SECOND_PALACE_GUARD, 1);
     fdActorGet(ACTOR_PALACE_GUARD)->facing        = FACING_SOUTH_SOUTHEAST;
     fdActorGet(ACTOR_SECOND_PALACE_GUARD)->facing = FACING_SOUTH_SOUTHWEST;
-    sySynch(1);
+    slSynch(1);
     fdActorGet(ACTOR_PALACE_GUARD)->steeringFlags        &= ~ACTOR_FACES_MOTION;
     fdActorGet(ACTOR_SECOND_PALACE_GUARD)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkTo(ACTOR_PALACE_GUARD, 184, 232);
@@ -1868,7 +1868,7 @@ static void scKalayIvanMeetsPalaceGuards(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         HAMMET_PALACE_GROUNDS_TO_HAMMET_PALACE_LAYANAS_ROOM);
     fdScriptEnd();
 }
@@ -1884,17 +1884,17 @@ static void scKalayHammetReturnsToPalace(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdActorSetPos(ACTOR_WAGON, 440, 522);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_WAGON), 0);
     fdCameraMoveTo(440, CAMERA_KEEP, 522, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdCameraSetSpeed(1.6);
     fdCameraMoveTo(440, CAMERA_KEEP, 400, 1);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdActorSetSpeed(ACTOR_WAGON, 1.6);
     fdActorWalkToAndWait(ACTOR_WAGON, 440, 400);
     fdCameraSetSpeed(0.75);
@@ -1902,7 +1902,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorSetSpeed(ACTOR_WAGON, 0.8);
     fdActorWalkToAndWait(ACTOR_WAGON, 440, 300);
     fdActorSetAnimation(ACTOR_WAGON, LARGE_WAGON_ANIMATION_STILL);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(40);
     fdActorSetSpeed(ACTOR_BUNZA, 0.8);
     fdActorSetPos(ACTOR_BUNZA, 439, 306);
@@ -1929,7 +1929,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 40);
     // Each of the party looks about on its own while they talk, the first time
     // after a random 0 to 79 ticks.
-    fdActorGet(ACTOR_PARTY_LEADER)->userValue = syRandomBelow(80);
+    fdActorGet(ACTOR_PARTY_LEADER)->userValue = slRandomBelow(80);
     fdActorSetScript(ACTOR_PARTY_LEADER, KalayPartyLookAboutScript);
     fdActorJump(ACTOR_BUNZA, 2, 20);
     fdActorSetAnimationAndWait(ACTOR_BUNZA, ANIM_NOD);
@@ -1963,9 +1963,9 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_MIA, FACING_NORTH, 40);
-    fdActorGet(ACTOR_GARET)->userValue = syRandomBelow(80);
-    fdActorGet(ACTOR_IVAN)->userValue  = syRandomBelow(80);
-    fdActorGet(ACTOR_MIA)->userValue   = syRandomBelow(80);
+    fdActorGet(ACTOR_GARET)->userValue = slRandomBelow(80);
+    fdActorGet(ACTOR_IVAN)->userValue  = slRandomBelow(80);
+    fdActorGet(ACTOR_MIA)->userValue   = slRandomBelow(80);
     fdActorSetScript(ACTOR_GARET, KalayPartyLookAboutScript);
     fdActorSetScript(ACTOR_IVAN, KalayPartyLookAboutScript);
     fdActorSetScript(ACTOR_MIA, KalayPartyLookAboutScript);
@@ -1981,7 +1981,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorStop(ACTOR_GARET);
     fdActorStop(ACTOR_IVAN);
     fdActorStop(ACTOR_MIA);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_IVAN, FACING_NORTH, 10);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
@@ -2107,7 +2107,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorFaceDirection(ACTOR_TUNNEL_GUARD, FACING_NORTH, 10);
     fdActorRunRepeatedMotion(ACTOR_TUNNEL_GUARD, 2);
     // The guard opens the passage and Hammet goes in.
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdMapGridCopyMetatilesTo(71, 60, 76, 11, 2, 1);
     fdMapGridCopyMetatileAttributes(71, 60, 2, 1, 16, 11);
     fdScriptWait(20);
@@ -2131,7 +2131,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorGet(ACTOR_WAGON)->facing = FACING_SOUTH;
     fdCameraMoveTo(380, CAMERA_KEEP, 280, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(10);
+    slSynch(10);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
@@ -2156,7 +2156,7 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 439, 312);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 439, 306);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdActorSetSpeed(ACTOR_WAGON, 0.8);
     fdCameraSetSpeed(1);
     fdCameraMoveTo(440, CAMERA_KEEP, 420, 1);
@@ -2166,13 +2166,13 @@ static void scKalayHammetReturnsToPalace(void)
     fdActorSetSpeed(ACTOR_WAGON, 1.6);
     fdActorWalkToAndWait(ACTOR_WAGON, 440, 500);
     fdActorWalkTo(ACTOR_WAGON, 440, 600);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     state                  = FieldStateWork;
     state->transitionFrame = 24;
     state->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(KALAY_TUNNEL_ENTRANCE_WORLD_MAP_SOUTH);
+    slImportScriptSetExitRequest(KALAY_TUNNEL_ENTRANCE_WORLD_MAP_SOUTH);
     fdScriptEnd();
 }
 
@@ -2203,8 +2203,8 @@ static void scKalayPushTunnelStatue(void)
         if (scFieldActorCheckMovementCollision(statue, &dest) <= 0)
         {
             fdActorSelectAnimation(leader, ANIM_PUSH);
-            sySynch(15);
-            sySoundPlay(SE_PUSH);
+            slSynch(15);
+            slSoundPlay(SE_PUSH);
             statue->speedLimit   = toFIXED(1) / 5;
             statue->acceleration = toFIXED(1) / 5;
             scFieldActorSetMoveTargetFX(statue, dest.x, dest.y, dest.z);
@@ -2455,7 +2455,7 @@ static void scKalayUpdateTunnelStatues(void)
         {
             // The running water fades out, and the draining sounds.
             fdQueueMusic(-1);
-            sySoundPlay(SE_WATER_DRAIN);
+            slSoundPlay(SE_WATER_DRAIN);
             gmFlagSet(FLAG_TUNNEL_FIRST_PARTICLES_SOUNDED);
         }
         scKalaySpawnTunnelParticle(
@@ -2468,7 +2468,7 @@ static void scKalayUpdateTunnelStatues(void)
         if (!fdScriptGetFlag(FLAG_TUNNEL_SECOND_PARTICLES_SOUNDED))
         {
             fdQueueMusic(-1);
-            sySoundPlay(SE_WATER_DRAIN);
+            slSoundPlay(SE_WATER_DRAIN);
             gmFlagSet(FLAG_TUNNEL_SECOND_PARTICLES_SOUNDED);
         }
         scKalaySpawnTunnelParticle(secondStatue->x.fixed,
@@ -2487,7 +2487,7 @@ static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
     particle =
         scFieldActorCreate(SPRITE_DUST_PUFF,
                            x - toFIXED(8),
-                           toFIXED(syRandomBelow(8)) + height + toFIXED(16),
+                           toFIXED(slRandomBelow(8)) + height + toFIXED(16),
                            z);
     if (particle != NULL)
     {
@@ -2496,8 +2496,8 @@ static void scKalaySpawnTunnelParticle(Sint32 x, Sint32 height, Sint32 z)
         fdActorSetSpriteColor(particle, SPRITE_COLOR_BLUE_TINT);
         fdActorSetSpriteFlags(particle, 0);
         // It drifts up to a pixel left and up to three up or down each tick.
-        particle->velocityX = toFIXED((syRandomBelow(2)) - 1);
-        particle->velocityY = toFIXED((syRandomBelow(6)) - 3);
+        particle->velocityX = toFIXED((slRandomBelow(2)) - 1);
+        particle->velocityY = toFIXED((slRandomBelow(6)) - 3);
         particle->timer     = 20;
         particle->frozen    = 1;
         fdActorSelectAnimation(particle, DUST_PUFF_ANIMATION_QUICK);
@@ -2510,16 +2510,16 @@ static void scKalayUpdateNutOrbit(void)
 {
     ORBITING_MAP_ACTOR *nut = (ORBITING_MAP_ACTOR *)fdActorGet(ACTOR_TOWN_NUT);
     SPR                *sprite = (SPR *)nut->sprite;
-    FIXED               offset = sySin(nut->orbitAngle) * 2;
+    FIXED               offset = slSin(nut->orbitAngle) * 2;
 
     if (offset > 0)
     {
         offset = -offset;
     }
-    nut->x           = nut->orbitCenterX + syCos(nut->orbitAngle) * 2;
+    nut->x           = nut->orbitCenterX + slCos(nut->orbitAngle) * 2;
     nut->y           = nut->orbitCenterY + offset;
-    sprite->rotation = syCos(nut->orbitAngle + DEGtoANG(180)) >> 3;
-    nut->orbitAngle += syRandomBelow(512) + syRandomBelow(512) + TRIG_TURN / 64;
+    sprite->rotation = slCos(nut->orbitAngle + DEGtoANG(180)) >> 3;
+    nut->orbitAngle += slRandomBelow(512) + slRandomBelow(512) + TRIG_TURN / 64;
 }
 
 // Frost on the puddle in the drained west pool of the Kalay Tunnel freezes it

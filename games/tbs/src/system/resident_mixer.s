@@ -1,4 +1,4 @@
-@ Resident IWRAM sound mixer and word-copy helper (`syIWRAMWordsCopy`).
+@ Resident IWRAM sound mixer and word-copy helper (`slIWRAMWordsCopy`).
 @
 @ The mixer patches its code templates in place through pc-relative stores, and its normalize
 @ code stores the clip mask into SoundMixerClipped the same way.
@@ -10,7 +10,7 @@
 @ Why IwramSoundReverbCode is assembly:
 @ Line 520, stmia r0!, {r1, r2, r3, r4}: GCC 2.95.2 writes back only lists that start at r0,
 @ and register pairs.
-@ Why syIWRAMWordsCopy is assembly:
+@ Why slIWRAMWordsCopy is assembly:
 @ Line 590, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
 .syntax unified
 .text
@@ -510,7 +510,7 @@ SoundMixerClipped:
 	str	fp, [r5, #1584]
 	ldr	fp, [r5]
 	str	r7, [r5], #4
-@ Reverb pass overwritten at runtime by `sySoundLoadReverbCode`.
+@ Reverb pass overwritten at runtime by `slSoundLoadReverbCode`.
 	.global IwramSoundReverbCode
 IwramSoundReverbCode:
 	reverb_lane r4, 16
@@ -582,8 +582,8 @@ IwramSoundReverbCode:
 .L_audio_mix_workspace:
 	.space	1424, 0
 
-	.global syIWRAMWordsCopy
-syIWRAMWordsCopy:
+	.global slIWRAMWordsCopy
+slIWRAMWordsCopy:
 	push	{r5, r6, r7, r8, r9}
 	ands	ip, r2, #224
 	rsb	ip, ip, #240

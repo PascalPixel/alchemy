@@ -342,8 +342,8 @@ static void scVaultCavePushPillarAhead(void)
         return;
     }
     fdActorSelectAnimation(leader, ANIM_PUSH);
-    sySynch(15);
-    sySoundPlay(SE_PUSH_STEP);
+    slSynch(15);
+    slSoundPlay(SE_PUSH_STEP);
     pillar->speedLimit   = toFIXED(1) / 5;
     pillar->acceleration = toFIXED(1) / 5;
     scFieldActorSetMoveTargetFX(pillar, dest.x, dest.y, dest.z);
@@ -351,7 +351,7 @@ static void scVaultCavePushPillarAhead(void)
     leader->acceleration = toFIXED(1) / 5;
     scFieldActorSetMoveTargetFX(leader, dest.x, dest.y, dest.z);
     fdActorWaitForMove(pillar);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     pillar->x.fixed   = dest.x;
     pillar->z.fixed   = dest.z;
     pillar->velocityX = 0;
@@ -419,7 +419,7 @@ static inline void scVaultCaveCompleteSouthernSwitch(void)
     if (scVaultCaveIsSouthernPillarOnSwitch() != 0)
     {
         gmFlagSet(FLAG_VAULT_CAVE_SOUTH_PILLAR_ON_SWITCH);
-        sySoundPlay(MUS_PUZZLE_SOLVED);
+        slSoundPlay(MUS_PUZZLE_SOLVED);
         scVaultCaveApplySouthernSwitchMetatiles();
     }
 }
@@ -494,7 +494,7 @@ static inline void scVaultCaveCompleteNorthernSwitch(void)
         {
             if (gmFlagGet(FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK) == 0)
             {
-                sySoundPlay(MUS_PUZZLE_SOLVED);
+                slSoundPlay(MUS_PUZZLE_SOLVED);
                 scVaultCaveApplyNorthernSwitchMetatiles();
                 gmFlagSet(FLAG_VAULT_CAVE_NORTH_PILLAR_ON_SWITCH);
             }
@@ -711,11 +711,11 @@ static void scVaultCaveRunRumble(void)
     }
     fdMapGridSetShake(3, 3, 1);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    sySoundPlay(SE_RUSH);
+    slSoundPlay(SE_RUSH);
     // The water churns, its layer drifting by 0.04 to 0.07 of a pixel a tick.
     for (frame = 0; frame < 480; frame++)
     {
-        Uint32 scrollDrift = syRandomBelow(2048);
+        Uint32 scrollDrift = slRandomBelow(2048);
 
         layer->phaseY =
             (double)layer->phaseY - (4718.592 - (double)scrollDrift);
@@ -732,7 +732,7 @@ static void scVaultCaveRunRumble(void)
     upperFadeBits = fadeLevel << BLUE_SHIFT;
     for (; frame <= 69; frame++)
     {
-        syIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
+        slIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
                               upperFadeBits | (fadeLevel << GREEN_SHIFT)
                                   | lowFadeLevel);
         fdScriptWait(1);
@@ -743,7 +743,7 @@ static void scVaultCaveRunRumble(void)
         }
     }
     fdMapGridCopyMetatiles(19, 83, 15, 8, 19, 91);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdMapGridCenterOnFollowedPoint();
     fdMapGridWaitForShakeToSettle();
     fdScriptEnd();
@@ -765,13 +765,13 @@ static void scVaultCaveFlipSwitch(void)
         mnFieldMessageShow(MSGNO(MsgFieldFlippedSwitch), 1);
         gmFlagSet(FLAG_VAULT_CAVE_SWITCH_FLIPPED);
         destColumn = 92;
-        sySoundPlay(SE_SWITCH);
+        slSoundPlay(SE_SWITCH);
         fdMapGridCopyMetatiles(107, 27, 1, 1, destColumn, 27);
         fdScriptWait(39);
         fdMapGridCopyMetatiles(108, 27, 1, 1, destColumn, 27);
         fdScriptWait(50);
         destColumn = 25;
-        sySoundPlay(SE_SWITCH_MECHANISM);
+        slSoundPlay(SE_SWITCH_MECHANISM);
         fdMapGridCopyMetatiles(1, 24, 1, 2, destColumn, 27);
         fdScriptWait(40);
         fdMapGridCopyMetatiles(2, 24, 1, 2, destColumn, 27);
@@ -852,7 +852,7 @@ static void scVaultCaveUpdateTimedDrops(void)
                     drop->gravity   = 0;
                     drop->velocityY = 0;
                     drop->paused    = 0;
-                    sySoundPlay(SE_DRIP);
+                    slSoundPlay(SE_DRIP);
                 }
             }
         }
@@ -864,17 +864,17 @@ static void scVaultCaveUpdateTimedDrops(void)
             if (fdScriptGetFlag(FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK) == 0)
             {
                 gmFlagSet(FLAG_VAULT_CAVE_NORTH_PILLAR_STRUCK);
-                sySoundPlay(SE_DUST_PUFF);
+                slSoundPlay(SE_DUST_PUFF);
             }
             else
             {
-                sySoundPlay(SE_DRIP);
+                slSoundPlay(SE_DRIP);
             }
         }
         if (scVaultCaveCatchDropOnActor(ACTOR_PILLAR_SOUTH_OF_NORTHERN_SWITCH)
             != 0)
         {
-            sySoundPlay(SE_DRIP);
+            slSoundPlay(SE_DRIP);
         }
     }
 }
@@ -892,7 +892,7 @@ static void scVaultCaveUpdateRandomDrops(void)
     {
         if ((++VaultCaveDropTicks & 63) == 0)
         {
-            VaultCaveSelectedDrop = syMathRemainderUnsigned(syRandomNext(), 6);
+            VaultCaveSelectedDrop = slMathRemainderUnsigned(slRandomNext(), 6);
             drop = fdActorGet(VaultCaveSelectedDrop + ACTOR_FIRST_WATER_DROP);
             drop->gravity = toFIXED(1) / 25;
         }
@@ -915,7 +915,7 @@ static void scVaultCaveUpdateRandomDrops(void)
                 drop->y.fixed   = toFIXED(255);
                 drop->gravity   = 0;
                 drop->velocityY = 0;
-                sySoundPlay(SE_DRIP);
+                slSoundPlay(SE_DRIP);
             }
             else
             {
@@ -930,7 +930,7 @@ static void scVaultCaveUpdateRandomDrops(void)
                 drop->gravity   = frozen;
                 drop->velocityY = frozen;
                 drop->y.fixed   = toFIXED(255);
-                sySoundPlay(SE_DRIP);
+                slSoundPlay(SE_DRIP);
             }
         }
     }
@@ -947,7 +947,7 @@ scVaultCaveOffsetActorRadially(ACTOR *actor, Sint32 radius, Sint32 angle)
         return;
     }
     SET_VECTOR(dest, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(radius, angle, dest);
+    slVectorAddPolarOffset(radius, angle, dest);
     scFieldActorSetMoveTargetFX(actor, dest[0], dest[1], dest[2]);
 }
 
@@ -967,9 +967,9 @@ static void scVaultCaveSpawnSplash(ACTOR *src)
         drop->scaleX         = toFIXED(11) / 20;
         drop->motionFlags    = ACTOR_FALLS;
         drop->velocityY      = -toFIXED(1);
-        drop->speedLimit     = syRandomNext() + toFIXED(4) / 5;
+        drop->speedLimit     = slRandomNext() + toFIXED(4) / 5;
         drop->collisionFlags = ACTOR_SOLID;
-        scVaultCaveOffsetActorRadially(drop, toFIXED(32), syRandomNext());
+        scVaultCaveOffsetActorRadially(drop, toFIXED(32), slRandomNext());
         drop->wait = 8;
         fdActorStartScript(drop, VaultCaveSplashScript);
     }
@@ -993,7 +993,7 @@ static void scVaultCaveStartRandomDrops(void)
         actorSlot++;
     }
 
-    sySetTickEvent(scVaultCaveUpdateRandomDrops, EVENT_PASS_TICK);
+    slSetTickEvent(scVaultCaveUpdateRandomDrops, EVENT_PASS_TICK);
 }
 
 // Readies the room of three flame pillars' drops of water and starts them
@@ -1017,7 +1017,7 @@ static void scVaultCaveStartTimedDrops(void)
         actorSlot++;
     } while (dropIndex <= 3);
 
-    sySetTickEvent(scVaultCaveUpdateTimedDrops, EVENT_PASS_TICK);
+    slSetTickEvent(scVaultCaveUpdateTimedDrops, EVENT_PASS_TICK);
 }
 
 // Arriving in any room of Vault Cave restores the room's puzzles and actors. It
@@ -1042,13 +1042,13 @@ Sint32 scInit(void)
                 else
                 {
                     fdMapGridCopyMetatiles(108, 27, 1, 1, 92, 27);
-                    sySynch(1);
+                    slSynch(1);
                     fdMapGridCopyMetatiles(19, 83, 15, 8, 19, 91);
-                    sySynch(1);
+                    slSynch(1);
                     fdMapGridCopyMetatiles(2, 24, 1, 2, 25, 27);
                 }
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
                 break;
             case VAULT_CAVE_PASSAGE_VAULT_REVISIT:
                 gmFlagClear(FLAG_VAULT_CAVE_SWITCH_FLIPPED);
@@ -1118,7 +1118,7 @@ Sint32 scInit(void)
                                         PUDDLE_ANIMATION_PILLAR);
                     scVaultCaveFreezeFarEastPuddle();
                 }
-                sySetTickEvent(scVaultCaveUpdatePuddlePriorities,
+                slSetTickEvent(scVaultCaveUpdatePuddlePriorities,
                                EVENT_PASS_TICK);
                 break;
             case VAULT_CAVE_VAMBRACE_VAULT_CAVE_PASSAGE_SOUTH:

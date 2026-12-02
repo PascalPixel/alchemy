@@ -125,9 +125,9 @@ void fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size)
 
     if (decode == NULL)
     {
-        syDMAXCopy(
+        slDMAXCopy(
             BattleEffectDecodePictureCode,
-            syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,
+            slHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,
                                (Sint32)BattleEffectDecodePictureBlockSize),
             DMA_COPY_WORDS((Uint32)(BattleEffectDecodePictureCopyEnd
                                     - BattleEffectDecodePictureCode)
@@ -137,15 +137,15 @@ void fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size)
         decoderLoaded = 0;
     }
 
-    syWordsClearEntry(buf, size);
+    slWordsClearEntry(buf, size);
     if (src->format == PICTURE_FORMAT_TAGGED_LZ)
     {
-        syDecompressTaggedLZ(src->pictures[src->picture], buf);
+        slDecompressTaggedLZ(src->pictures[src->picture], buf);
     }
     else if (src->format == PICTURE_FORMAT_COMPRESSED)
     {
         const void *stream =
-            syDecompressSpritePicture(src->pictures[src->picture], buf);
+            slDecompressSpritePicture(src->pictures[src->picture], buf);
 
         if (stream != NULL)
             decode(stream, buf, 0);
@@ -156,7 +156,7 @@ void fdPsynergyDecodePicture(PICTURE_SOURCE *src, void *buf, Sint32 size)
     }
 
     if (!decoderLoaded)
-        syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+        slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
 }
 
 #undef ACTOR_FIRST_LAYER
@@ -173,10 +173,10 @@ void fdPictureSinkColumnsByWave(Uint8 *src, Uint8 *dest, Sint32 phase)
     Sint32 column;
     Sint32 row;
 
-    syWordsClear(dest, SAND_PICTURE_SIZE * SAND_PICTURE_SIZE);
+    slWordsClear(dest, SAND_PICTURE_SIZE * SAND_PICTURE_SIZE);
     for (column = 0; column < width; column++)
     {
-        Sint32 wave = sySin(column * (TRIG_TURN / 8)) * 8 + toFIXED(8);
+        Sint32 wave = slSin(column * (TRIG_TURN / 8)) * 8 + toFIXED(8);
 
         for (row = 0; row < height; row++)
         {
@@ -254,19 +254,19 @@ void fdSandSpawnGrain(EFFECT_SPR              *sprite,
     if (high)
     {
         pos[1] = y + toFIXED(2);
-        syVectorAddPolarOffset(toFIXED(2), syRandom(), pos);
+        slVectorAddPolarOffset(toFIXED(2), slRandom(), pos);
     }
     else
     {
-        syVectorAddPolarOffset(toFIXED(4), syRandom(), pos);
+        slVectorAddPolarOffset(toFIXED(4), slRandom(), pos);
     }
     SET_POSITION(particle, pos[0], pos[1], pos[2]);
     pos[2] = 0;
     pos[0] = 0;
     if (high)
-        syVectorAddPolarOffset(toFIXED(0.2), syRandom(), pos);
+        slVectorAddPolarOffset(toFIXED(0.2), slRandom(), pos);
     else
-        syVectorAddPolarOffset(toFIXED(0.8), syRandom(), pos);
+        slVectorAddPolarOffset(toFIXED(0.8), slRandom(), pos);
     particle->velocityX = pos[0];
     particle->velocityY = 0;
     particle->velocityZ = pos[2];
@@ -327,7 +327,7 @@ void fdSpriteSetFirstAnimationColorModeStub(void *animation, Sint32 value);
 void fdPsynergyEndSand(void)
 {
     SAND_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
     FIELD_EFFECT_STATE      *effect = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field  = RamHeapSlots->fieldState;
     Sint32                   pictureEntry;
@@ -347,10 +347,10 @@ void fdPsynergyEndSand(void)
     fdPsynergyMarkWorldMapTilesUsed();
     MainRoutineStateWork.sandActive = 0;
     fdActorSetOthersPaused(owner, 1, 0);
-    syCloseEvent(fdPsynergyWatchSandGround);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A), state);
-    particleEntry  = syVRAMCacheFindFreeEntry();
-    particleTiles  = syVRAMCacheLoad(particleEntry, 2048, state);
+    slCloseEvent(fdPsynergyWatchSandGround);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_DUST_PUFF_A), state);
+    particleEntry  = slVRAMCacheFindFreeEntry();
+    particleTiles  = slVRAMCacheLoad(particleEntry, 2048, state);
     i              = 0;
     particle       = state->grains;
     delay          = 0;
@@ -381,22 +381,22 @@ void fdPsynergyEndSand(void)
     owner->facing = DEGtoANG(90);
     fdActorSelectAnimationStub(owner, 0);
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
-    sySynch(1);
+    slSynch(1);
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_NORMAL);
     fdPsynergyDecodePicture(((SPR *)owner->sprite)->entries[0],
                             state->picture,
                             sizeof(state->picture));
     fdSpriteSetFirstAnimationColorModeStub(owner->sprite, SPRITE_COLOR_HIDDEN);
-    pictureEntry = syVRAMCacheFindFreeEntry();
-    sprite       = syVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
+    pictureEntry = slVRAMCacheFindFreeEntry();
+    sprite       = slVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
     fdSandInitLeaderSprite(&state->leader, sprite);
-    sySynch(1);
+    slSynch(1);
 
     frame = 0;
     for (; frame < 78; frame++)
     {
         if (frame == 0)
-            sySoundPlayStub(SE_SAND_END);
+            slSoundPlayStub(SE_SAND_END);
         if (frame <= 64)
         {
             fdPictureSinkColumnsByWave(
@@ -418,7 +418,7 @@ void fdPsynergyEndSand(void)
             fdActorSetSpriteFlagsStub(fdActorGetById(effect->casterId),
                                       SPRITE_FLAG_SHADOW);
             fdCameraFollowActor(effect->casterId, 1);
-            sySoundPlayStub(SE_SAND_EMERGE);
+            slSoundPlayStub(SE_SAND_EMERGE);
             if (field->mode == ACTOR_SYSTEM_WORLD_MAP)
             {
                 MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WORLD_MAP;
@@ -447,12 +447,12 @@ void fdPsynergyEndSand(void)
             particleSprite++;
             particle++;
         }
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetOthersPaused(owner, 0, ANIM_STEP_NORMAL);
-    syVRAMCacheFreeEntry(pictureEntry);
-    syVRAMCacheFreeEntry(particleEntry);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slVRAMCacheFreeEntry(pictureEntry);
+    slVRAMCacheFreeEntry(particleEntry);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Sand cast on a target: runs fdPsynergySand.
@@ -469,7 +469,7 @@ void fdPsynergySandOnTarget(void)
 void fdPsynergySand(void)
 {
     SAND_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SAND_STATE));
     FIELD_EFFECT_STATE      *effect = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field  = RamHeapSlots->fieldState;
     ACTOR                   *owner;
@@ -502,10 +502,10 @@ void fdPsynergySand(void)
         else
             field->standing = 0;
         fdPsynergyFadeToCastColor();
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
                              state);
-        particleEntry = syVRAMCacheFindFreeEntry();
-        particleTiles = syVRAMCacheLoad(particleEntry, 2048, state);
+        particleEntry = slVRAMCacheFindFreeEntry();
+        particleTiles = slVRAMCacheLoad(particleEntry, 2048, state);
         i             = 0;
         particle      = state->grains;
         delay         = -12;
@@ -524,25 +524,25 @@ void fdPsynergySand(void)
         fdActorSetPosAndResetMotionStub(
             owner, owner->x.fixed, owner->y.fixed, owner->z.fixed);
         *motionFlags = 0;
-        sySynch(2);
+        slSynch(2);
         for (frame = 0; frame < 40; frame++)
         {
             if (frame > 0)
                 owner->y.fixed += toFIXED(9) / 40;
             if (frame & 31)
-                sySoundPlayStub(SE_SPIRAL);
+                slSoundPlayStub(SE_SPIRAL);
             owner->facing += DEGtoANG(45);
-            sySynch(1);
+            slSynch(1);
         }
         owner->facing = DEGtoANG(90);
-        sySynch(1);
+        slSynch(1);
         fdPsynergyDecodePicture(
             (PICTURE_SOURCE *)((SPR *)owner->sprite)->entries[0],
             state->picture,
             sizeof(state->picture));
-        pictureEntry = syVRAMCacheFindFreeEntry();
+        pictureEntry = slVRAMCacheFindFreeEntry();
         pictureTiles =
-            syVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
+            slVRAMCacheLoad(pictureEntry, sizeof(state->picture), NULL);
         fdSandInitLeaderSprite(&state->leader, pictureTiles);
         frame = 15;
         for (; frame <= 92; frame++)
@@ -569,7 +569,7 @@ void fdPsynergySand(void)
                 fdSpriteSetFirstAnimationColorModeStub(owner->sprite,
                                                        SPRITE_COLOR_HIDDEN);
             if (frame == 45)
-                sySoundPlayStub(SE_WHOOSH);
+                slSoundPlayStub(SE_WHOOSH);
             if (frame == 60)
             {
                 fdActorSetFirstSpriteAnimationStub(owner, SPRITE_SAND_RIPPLE);
@@ -585,7 +585,7 @@ void fdPsynergySand(void)
             if (frame == 61)
                 fdSpriteSetFirstAnimationColorModeStub(owner->sprite,
                                                        SPRITE_COLOR_NORMAL);
-            sySynch(1);
+            slSynch(1);
         }
         if (field->mode == ACTOR_SYSTEM_WORLD_MAP)
             MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WORLD_SAND;
@@ -596,13 +596,13 @@ void fdPsynergySand(void)
         field->sandTrailPriority        = 3;
         MainRoutineStateWork.sandActive = 1;
         if (field->standing == 0)
-            sySetEvent(fdPsynergyWatchSandGround, EVENT_PASS_TICK);
+            slSetEvent(fdPsynergyWatchSandGround, EVENT_PASS_TICK);
         fdActorSetOthersPaused(owner, 0, ANIM_STEP_NORMAL);
-        syVRAMCacheFreeEntry(pictureEntry);
-        syVRAMCacheFreeEntry(particleEntry);
+        slVRAMCacheFreeEntry(pictureEntry);
+        slVRAMCacheFreeEntry(particleEntry);
         fdPsynergyFadeFromCastColor();
     }
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
     if (field->standing != 0)
         fdPsynergyEndSand();
 }

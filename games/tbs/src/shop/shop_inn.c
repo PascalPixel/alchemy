@@ -129,14 +129,14 @@ void mnInnPlaySleep(Sint32 roomPrice)
     state->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     state->transitionFrame = 60;
-    sySynch(20);
+    slSynch(20);
     fdScriptFinishScreenTransitionStub();
     fdScriptWaitTransitionTicksStub();
-    sySoundPlayStub(MUS_OVERNIGHT_AT_THE_INN);
+    slSoundPlayStub(MUS_OVERNIGHT_AT_THE_INN);
     mnSoundWaitForJingle();
-    sySynch(10);
+    slSynch(10);
     fdScriptStartScreenTransitionStub();
     fdScriptWaitTransitionTicksStub();
-    sySynch(30);
+    slSynch(30);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
 }

@@ -377,7 +377,7 @@ void fdActorWaitForAnimationChange(Uint32 actorId)
         saved  = sprite->lastNo;
         for (elapsedTicks = 0; elapsedTicks < 90; elapsedTicks++)
         {
-            sySynch(1);
+            slSynch(1);
             if (saved != sprite->lastNo)
             {
                 break;
@@ -413,11 +413,11 @@ void fdActorJump(Uint32 actorId, Sint32 speed, Sint32 ticks)
         actor->velocityY    = toFIXED(speed);
         if (speed > 5)
         {
-            sySoundPlayStub(SE_HIGH_JUMP);
+            slSoundPlayStub(SE_HIGH_JUMP);
         }
         else
         {
-            sySoundPlayStub(SE_JUMP);
+            slSoundPlayStub(SE_JUMP);
         }
         fdScriptWait(ticks);
     }
@@ -501,7 +501,7 @@ void fdEffectSpawnDustPuff(ACTOR *src, Sint32 color)
     if (actor != 0)
     {
         sprite = actor->sprite;
-        switch (syRandom() & 1)
+        switch (slRandom() & 1)
         {
             case 1:
                 fdActorSelectAnimationStub(actor, 2);
@@ -522,9 +522,9 @@ void fdEffectSpawnDustPuff(ACTOR *src, Sint32 color)
         // toFIXED(1) / 10 (0.1 pixel): z is -0.5 to -1.4, x -1.4 to 1.4 in
         // steps of 0.2.
         actor->motionFlags       = 0;
-        speed                    = syRandom() % 10 + 5;
+        speed                    = slRandom() % 10 + 5;
         actor->acceleration      = -(toFIXED(1) / 10) * speed;
-        speed                    = syRandom() % 15 - 7;
+        speed                    = slRandom() % 15 - 7;
         speed                  <<= 1;
         actor->speedLimit        = toFIXED(1) / 10 * speed;
         actor->timer             = 0;
@@ -555,9 +555,9 @@ void fdActorJumpDownLedge(Sint32 actorId, Uint32 pose, Sint32 dustColor)
     startZ = actor->z.fixed;
     if (actor != 0)
     {
-        sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+        slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
         fdActorSelectAnimationStub(actor, pose);
-        sySynch(10);
+        slSynch(10);
 
         // Hop up and forward 12 pixels.
         fdActorSelectAnimationStub(actor, ANIM_STAND);
@@ -565,11 +565,11 @@ void fdActorJumpDownLedge(Sint32 actorId, Uint32 pose, Sint32 dustColor)
         actor->velocityY    = toFIXED(4);
         fdActorSetMoveTargetStub(
             actor, actor->x.fixed, actor->y.fixed, startZ + toFIXED(12));
-        sySynch(6);
+        slSynch(6);
 
         // Turn and sink, raising dust, in free flight: no motion flags, so it
         // neither falls nor follows the ground.
-        sySoundPlayStub(SE_FLOOR_SWITCH);
+        slSoundPlayStub(SE_FLOOR_SWITCH);
         // From here pose counts ticks.
         fdActorFaceDirectionById(actorId, FACING_SOUTH_SOUTHWEST, 0);
         actor->motionFlags = 0;
@@ -578,7 +578,7 @@ void fdActorJumpDownLedge(Sint32 actorId, Uint32 pose, Sint32 dustColor)
             nextY          = actor->y.fixed - toFIXED(2);
             actor->y.fixed = nextY;
             actor->targetY = nextY;
-            sySynch(1);
+            slSynch(1);
             if ((dustColor != -1) && (pose & 1))
             {
                 fdEffectSpawnDustPuff(actor, dustColor);
@@ -596,9 +596,9 @@ void fdActorJumpDownLedge(Sint32 actorId, Uint32 pose, Sint32 dustColor)
                        && actor->y.fixed > actor->groundHeight;
              pose++)
         {
-            sySynch(1);
+            slSynch(1);
         }
-        sySynch(2);
+        slSynch(2);
         fdPlayQueuedMusic();
     }
 }
@@ -614,7 +614,7 @@ void fdActorFaceActorById(Sint32 firstId, Sint32 secondId, Sint32 ticks)
     second = fdActorLookup(secondId);
     if (first != 0 && second != 0)
     {
-        first->facing = syAtan(second->z.fixed - first->z.fixed,
+        first->facing = slAtan(second->z.fixed - first->z.fixed,
                                second->x.fixed - first->x.fixed);
         fdScriptWait(ticks);
     }
@@ -645,7 +645,7 @@ void fdActorTurnPairToFaceEachOther(ACTOR *first, ACTOR *second)
 
     if (first == NULL || second == NULL)
         return;
-    firstTargetAngle  = (Uint16)syAtan(second->z.fixed - first->z.fixed,
+    firstTargetAngle  = (Uint16)slAtan(second->z.fixed - first->z.fixed,
                                       second->x.fixed - first->x.fixed);
     // The second actor faces the opposite way, half a turn round.
     secondTargetAngle = firstTargetAngle + DEGtoANG(180);
@@ -682,7 +682,7 @@ void fdActorTurnPairToFaceEachOther(ACTOR *first, ACTOR *second)
         }
         if (actorsTurning == 0)
             break;
-        sySynch(1);
+        slSynch(1);
     }
 }
 

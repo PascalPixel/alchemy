@@ -42,10 +42,10 @@ void fdFlagBlockPlaceAllMarkingEdges(ACTOR_FLAG *list)
                                     - toFIXED(MAPGRID_METATILE_PIXELS),
                                 actor->layer,
                                 actor->groundHeight);
-        if (syGameFlagGet(flag))
+        if (slGameFlagGet(flag))
         {
             fdActorSelectAnimationStub(actor, PUDDLE_ANIMATION_FROZEN);
-            syGameFlagClear(flag);
+            slGameFlagClear(flag);
         }
         else
         {
@@ -81,7 +81,7 @@ void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
         Uint8  animation = ((SPR *)actor->sprite)->lastNo;
         Uint16 flag      = list->flags;
 
-        if (syGameFlagGet(flag))
+        if (slGameFlagGet(flag))
         {
             if (animation != PUDDLE_ANIMATION_FROZEN)
                 change = 1;
@@ -110,15 +110,15 @@ void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
                 actor->layer, actor->x.fixed, actor->z.fixed));
 
             state->movedBlock = actor;
-            if (syGameFlagGet(flag))
+            if (slGameFlagGet(flag))
             {
                 height -= METATILE_HEIGHT_STEPS(toFIXED(32));
-                syGameFlagClear(flag);
+                slGameFlagClear(flag);
             }
             else
             {
                 height += METATILE_HEIGHT_STEPS(toFIXED(32));
-                syGameFlagSet(flag);
+                slGameFlagSet(flag);
             }
             if ((actor->x.fixed | actor->z.fixed) != 0)
             {
@@ -126,7 +126,7 @@ void fdFlagBlockApplyFlags(ACTOR_FLAG *list)
                 metatiles += slot;
                 shapes    += slot;
                 *shapes    = fdMapShapeFindOrAdd(actor->layer, kind, height);
-                if (syGameFlagGet(flag))
+                if (slGameFlagGet(flag))
                 {
                     Sint32 bits;
 

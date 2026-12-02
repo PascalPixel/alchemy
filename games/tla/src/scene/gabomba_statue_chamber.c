@@ -228,14 +228,14 @@ void scGabombaStatueChamberStatueSpeaks(void)
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 2);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 2);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     *color = RGB_WHITE;
-    sySynch(1);
+    slSynch(1);
     state = RamHeapSlots->fieldState;
     mnFieldMessageShowCentered((Sint16)state->msg++, 0, 2);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 2);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
 }
 
@@ -260,17 +260,17 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(MUS_JUPITER_LIGHTHOUSE);
-    sySoundPlay(SE_POWER_UP);
+    slSoundPlay(MUS_JUPITER_LIGHTHOUSE);
+    slSoundPlay(SE_POWER_UP);
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 2);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 2);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, 1);
     fdPaletteFadeSetTarget(PALETTE_TINT_BLEND | RGB(8, 8, 12), 1);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(40);
-    sySoundPlay(SE_GABOMBA_VOICE);
-    sySynch(1);
+    slSynch(40);
+    slSoundPlay(SE_GABOMBA_VOICE);
+    slSynch(1);
     if (GabombaStatueChamberShownItem != 0)
     {
         for (i = 0; i < CRYSTAL_RISE_TICKS; i++)
@@ -280,7 +280,7 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
                                  EMOTE_IN_FRONT | EMOTE_EXCLAMATION,
                                  0);
             GabombaStatueChamberShownItem->y.fixed += toFIXED(1) / 2;
-            sySynch(1);
+            slSynch(1);
         }
         GabombaStatueChamberShownItem->motionFlags = ACTOR_FLOATS;
     }
@@ -291,7 +291,7 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
         MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     fdActorPlaceOnActor(ACTOR_CHAMBER_KRADEN,
                         MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_CHAMBER_KRADEN, 0.8);
     fdActorWalkToAndWait(ACTOR_CHAMBER_KRADEN, 364, 124);
     fdActorFaceDirection(ACTOR_CHAMBER_KRADEN, FACING_NORTH_NORTHEAST, 0);
@@ -330,10 +330,10 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdActorFaceDirectionById(ACTOR_CHAMBER_AKAFUBU, FACING_SOUTH_SOUTHEAST, 20);
     actor         = fdActorGet(ACTOR_WITCH_DOCTOR);
     actor->facing = fdActorGet(ACTOR_CHAMBER_AKAFUBU)->facing;
-    sySynch(1);
+    slSynch(1);
     fdActorPlaceOnActor(ACTOR_WITCH_DOCTOR, ACTOR_CHAMBER_AKAFUBU);
     fdActorSetPos(ACTOR_CHAMBER_AKAFUBU, 0, 0);
-    sySoundPlay(SE_CHIME);
+    slSoundPlay(SE_CHIME);
     fdActorSetAnimationById(ACTOR_WITCH_DOCTOR,
                             ANIM_WITCH_DOCTOR_FEATHERS_GLEAM);
     fdScriptWait(60);
@@ -342,7 +342,7 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
     fdScriptWait(40);
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
-    sySoundPlay(SE_CHIME);
+    slSoundPlay(SE_CHIME);
     fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, ANIM_WITCH_DOCTOR_GOWN_GLEAMS);
     fdScriptWait(60);
     fdActorSetAnimationById(ACTOR_WITCH_DOCTOR, ANIM_STAND);
@@ -401,15 +401,15 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
         volatile Uint16 *color = (volatile Uint16 *)&CENTERED_TEXT_COLOR;
 
         fdPaletteFadeStartInterpolation(10);
-        sySynch(10);
+        slSynch(10);
         *color = RGB_WHITE;
-        sySynch(1);
+        slSynch(1);
     }
     // "Yes! You! You, looking around there!"
     mnFieldMessageShowCentered((Sint16)(FieldStateWork->msg)++, 0, 2);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 2);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_AT_REST);
     fdActorFaceDirection(
         MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
@@ -482,32 +482,32 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdScriptShowMessageAndWait(ACTOR_CHAMBER_KRADEN, 0);
     // "Follow that path, and you will find a cavern..."
     scGabombaStatueChamberStatueSpeaks();
-    sySoundPlay(MUS_SILENCE);
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(MUS_SILENCE);
+    slSoundPlay(SE_SHIMMER);
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_IDOL_WORKING_POWER);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HOLE_COVER), SPRITE_COLOR_WHITE);
     fdActorSetPos(ACTOR_HOLE_COVER, 424, 104);
     fdPaletteFadeSetTarget(RGB_WHITE, 0);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(40);
+    slSynch(40);
     scGabombaStatueChamberOpenSecondHole();
     fdActorSetPos(ACTOR_HOLE_COVER, 0, 0);
     fdScriptWait(1);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 2);
     fdPaletteFadeSetTarget(PALETTE_TINT_BLEND | RGB(8, 8, 12), 1);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     // "But now, I shall sleep...until the time comes when I must anoint a..."
     scGabombaStatueChamberStatueSpeaks();
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 1);
     fdPaletteFadeStartInterpolation(20);
-    sySynch(20);
+    slSynch(20);
     GabombaStatueChamberShownItem->motionFlags =
         ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(10);
-    sySoundPlay(SE_STAR_BOUNCE);
+    slSoundPlay(SE_STAR_BOUNCE);
     fdScriptWait(40);
-    sySoundPlay(MUS_INSIDE_THE_GABOMBA_STATUE);
+    slSoundPlay(MUS_INSIDE_THE_GABOMBA_STATUE);
     fdScriptWait(40);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_SOUTHEAST, 0);
@@ -605,7 +605,7 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdScriptWait(40);
     fdPaletteFadeSetTarget(0, 0);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(64);
+    slSynch(64);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
     FieldStateWork->transitionFrame = 10;
@@ -617,14 +617,14 @@ void scGabombaStatueChamberGabombaNamesWitchDoctor(void)
     fdActorSystemSuspendProjectionAndShowSprites();
     mnFieldMessageShowCentered(MsgCarriedTheMessage, 0, 3);
     fdActorSystemResumeProjectionAndHideLayers();
-    syGameFlagSet(FLAG_GABOMBA_MESSAGE_CARRIED);
-    syGameFlagClear(FLAG_KIBOMBO_AT_CEREMONY);
-    syGameFlagClear(FLAG_GABOMBA_CEREMONY_UNDER_WAY);
+    slGameFlagSet(FLAG_GABOMBA_MESSAGE_CARRIED);
+    slGameFlagClear(FLAG_KIBOMBO_AT_CEREMONY);
+    slGameFlagClear(FLAG_GABOMBA_CEREMONY_UNDER_WAY);
     MainRoutineStateWork.retreatScene    = SCENE_KIBOMBO;
     MainRoutineStateWork.retreatEntrance = KIBOMBO_WORLD_MAP;
     MainRoutineStateWork.restartScene    = SCENE_KIBOMBO_HOUSES;
     MainRoutineStateWork.restartEntrance = KIBOMBO_HOUSES_KIBOMBO_NORTHEAST;
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_TO_KIBOMBO_HOUSES);
 }
 
@@ -652,10 +652,10 @@ void scGabombaStatueChamberDropIntoHole(Sint32 x, Sint32 z)
     fdActorWaitForMove(actor);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
                             ANIM_LEADER_CLIMB);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks north into the hole in the small idol's chamber, in the narrow
@@ -727,13 +727,13 @@ void scGabombaStatueChamberRideLiftBackUp(void)
         upper->offsetY += toFIXED(1);
     }
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 328, 184);
     fdScriptWait(20);
-    sySoundPlay(SE_MATERIALIZE);
+    slSoundPlay(SE_MATERIALIZE);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     for (; i != 0; i--)
     {
@@ -748,14 +748,14 @@ void scGabombaStatueChamberRideLiftBackUp(void)
         }
         lower->offsetY += -toFIXED(1);
         upper->offsetY += -toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
-    sySoundPlay(SE_STOP_EXIT_SE);
-    sySynch(1);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_STOP_EXIT_SE);
+    slSynch(1);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdScriptWait(20);
-    syGameFlagSet(FLAG_LEADER_ON_LIFT);
+    slGameFlagSet(FLAG_LEADER_ON_LIFT);
     fdScriptEnd();
 }
 
@@ -782,7 +782,7 @@ void scGabombaStatueChamberRideLiftDown(void)
     fdActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
     fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
                                        FACING_SOUTH);
-    sySoundPlay(SE_MATERIALIZE);
+    slSoundPlay(SE_MATERIALIZE);
     step = 1;
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     for (i = 0; i <= LIFT_TRAVEL - 1; i++)
@@ -797,16 +797,16 @@ void scGabombaStatueChamberRideLiftDown(void)
         }
         lower->offsetY += toFIXED(1);
         upper->offsetY += toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
-    sySoundPlay(SE_STOP_EXIT_SE);
-    sySynch(1);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_STOP_EXIT_SE);
+    slSynch(1);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdScriptWait(20);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->layer = 1;
-    syGameFlagSet(FLAG_LEADER_ON_LIFT);
-    syGameFlagSet(FLAG_LIFT_DOWN);
+    slGameFlagSet(FLAG_LEADER_ON_LIFT);
+    slGameFlagSet(FLAG_LIFT_DOWN);
     fdScriptEnd();
 }
 
@@ -815,7 +815,7 @@ void scGabombaStatueChamberRideLiftDown(void)
 // has left it, so that stepping back on carries him down again.
 void scGabombaStatueChamberStepOffLift(void)
 {
-    syGameFlagClear(FLAG_LEADER_ON_LIFT);
+    slGameFlagClear(FLAG_LEADER_ON_LIFT);
 }
 
 // As Felix walks up the path of the final chamber towards the idol (metatiles
@@ -844,7 +844,7 @@ void scGabombaStatueChamberAkafubuReachesChamber(void)
     fdActorSetAnimationAndWait(ACTOR_CHAMBER_AKAFUBU, ANIM_SHAKE_HEAD);
     // "I do not know..."
     fdScriptShowMessageAndWait(ACTOR_CHAMBER_AKAFUBU, 0);
-    syGameFlagSet(FLAG_AKAFUBU_REACHED_CHAMBER);
+    slGameFlagSet(FLAG_AKAFUBU_REACHED_CHAMBER);
     fdScriptEnd();
 }
 
@@ -868,7 +868,7 @@ void scGabombaStatueChamberKeepItemWithIdol(ACTOR *actor)
         Uint8  clear                  = 0;                                     \
                                                                                \
         GabombaStatueChamberShownItem = item =                                 \
-            syImportActorCreate(SPRITE_UNSEEN_MARKER, x, toFIXED(18), z);      \
+            slImportActorCreate(SPRITE_UNSEEN_MARKER, x, toFIXED(18), z);      \
         if (item != NULL)                                                      \
         {                                                                      \
             sprite                  = item->sprite;                            \
@@ -880,13 +880,13 @@ void scGabombaStatueChamberKeepItemWithIdol(ACTOR *actor)
             item->update            = scGabombaStatueChamberKeepItemWithIdol;  \
             sprite->flags           = clear;                                   \
             sprite->count           = clear;                                   \
-            icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,                 \
+            icon = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,                 \
                                       sizeof(ICON_TRANSFER));                  \
             mnIconDrawItem(itemId);                                            \
-            syVRAMCacheLoad(sprite->slot,                                      \
+            slVRAMCacheLoad(sprite->slot,                                      \
                             ICON_TILE_BYTES,                                   \
                             ((ICON_TRANSFER *)icon)->tiles);                   \
-            syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);                        \
+            slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);                        \
         }                                                                      \
     }
 
@@ -955,7 +955,7 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     scFieldActorSetPosAndResetMotion(
         fdActorGetById(ACTOR_BLACK_CRYSTAL), toFIXED(392), 0, toFIXED(268));
-    sySynch(1);
+    slSynch(1);
     leader = MainRoutineStateWork.leaderActorId;
     fdActorSetPosAndFacing(
         leader, toFIXED(360), toFIXED(184), westSideFacing = FACING_NORTHEAST);
@@ -978,13 +978,13 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
         sprite->palette            = 0;
         sprite->priority           = 1;
         crystal->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
-        block = (Uint8 *)syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+        block = (Uint8 *)slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                             sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_BLACK_CRYSTAL);
-        syVRAMCacheLoad(sprite->slot,
+        slVRAMCacheLoad(sprite->slot,
                         ICON_TILE_BYTES,
                         (Sint32)((ICON_TRANSFER *)block)->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
     scGabombaStatueChamberUnrollTongue();
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
@@ -1005,10 +1005,10 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
     fdScriptShowMessageAndWait(ACTOR_JENNA, 0);
     scFieldActorSetPosAndResetMotion(
         fdActorGetById(ACTOR_BLACK_CRYSTAL), toFIXED(392), 0, toFIXED(340));
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeSetTarget(PALETTE_TINT_SEPIA, 0);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(40);
+    slSynch(40);
     fdActorSetAnimationById(ACTOR_LEFT_DRUM, ANIM_DRUM_TURNING);
     fdActorSetAnimationById(ACTOR_RIGHT_DRUM, ANIM_DRUM_TURNING);
     fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId,
@@ -1037,12 +1037,12 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
     fdActorStop(ACTOR_SHEBA);
     fdActorStop(ACTOR_PIERS);
     fdActorStop(ACTOR_KRADEN);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_BLACK_CRYSTAL, 0, 0);
     fdScriptWait(20);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(40);
+    slSynch(40);
     gmPlayMusic();
     fdActorShowEmoteById(ACTOR_KRADEN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 40);
     // "It vanished into that hole!"
@@ -1072,17 +1072,17 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
     // "There must be a room on the other side of this statue..."
     fdScriptShowMessageAndWait(SPEAKER_WINDOW_ABOVE | ACTOR_KRADEN, 0);
     fdActorSetAnimationAndWait(MainRoutineStateWork.leaderActorId, ANIM_NOD);
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     {
         Sint32 turn = FACING_NORTH_NORTHEAST;
         fdActorSetHorizontalPosAndAngleWithTerrain(
             ACTOR_AKAFUBU, toFIXED(400), toFIXED(320), turn);
     }
-    sySynch(1);
+    slSynch(1);
     // "Who... Who are you!?"
     fdScriptShowMessageAndWait(ACTOR_AKAFUBU, 0);
     fdActorSetAnimationById(ACTOR_SHEBA, ANIM_STAND);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_SOUTH, 0);
@@ -1154,8 +1154,8 @@ void scGabombaStatueChamberWhereIsTheOrb(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syImportScriptSetExitRequest(
+    slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    slImportScriptSetExitRequest(
         GABOMBA_STATUE_CHAMBER_IDOL_GABOMBA_STATUE_EYES_EAST);
 }
 
@@ -1173,10 +1173,10 @@ void scGabombaStatueChamberAkafubuOffersToHelp(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     scGabombaStatueChamberUnrollTongue();
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetPosAndFacing(MainRoutineStateWork.leaderActorId,
                            toFIXED(360),
                            toFIXED(216),
@@ -1191,7 +1191,7 @@ void scGabombaStatueChamberAkafubuOffersToHelp(void)
     fdActorSetPosAndFacing(
         ACTOR_AKAFUBU, toFIXED(392), toFIXED(200), FACING_NORTH_NORTHWEST);
     heap = RamHeapSlots;
-    sySynch(1);
+    slSynch(1);
     ((FIELD_STATE *)heap->fieldState)->transition =
         SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
@@ -1220,9 +1220,9 @@ void scGabombaStatueChamberAkafubuOffersToHelp(void)
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_AKAFUBU, 0);
     fdActorSetAnimationAndWait(ACTOR_AKAFUBU, ANIM_NOD);
     fdActorWalkToAndWait(ACTOR_AKAFUBU, 392, 140);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_AKAFUBU, 0, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorShowEmoteById(ACTOR_JENNA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
     fdActorFaceDirection(ACTOR_JENNA, FACING_WEST, 0);
     // "Do you think Akafubu will really return the orb to us?" Yes: "Maybe we
@@ -1323,13 +1323,13 @@ void scGabombaStatueChamberInitIdol(void)
     fdActorDisableById(ACTOR_SEATED_IDOL);
     fdActorDisableById(ACTOR_LEFT_DRUM);
     fdActorDisableById(ACTOR_RIGHT_DRUM);
-    sySynch(1);
-    if (syGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
+    slSynch(1);
+    if (slGameFlagGet(FLAG_AKAFUBU_OFFERED_HELP))
     {
         scGabombaStatueChamberUnrollTongue();
         scGabombaStatueChamberUncoverPassage();
         fdActorSetPos(ACTOR_SEATED_IDOL, 424, 152);
-        sySynch(1);
+        slSynch(1);
         scGabombaStatueChamberShowDragonsEye();
     }
     else
@@ -1356,8 +1356,8 @@ void scGabombaStatueChamberInitIdol(void)
         if (routine->entrance
             == GABOMBA_STATUE_CHAMBER_IDOL_KIBOMBO_STATUE_GROUNDS)
         {
-            syGameFlagClear(FLAG_GABOMBA_RETREAT_TO_ENTRANCE);
-            syGameFlagSet(FLAG_GABOMBA_RETREAT_TO_IDOL);
+            slGameFlagClear(FLAG_GABOMBA_RETREAT_TO_ENTRANCE);
+            slGameFlagSet(FLAG_GABOMBA_RETREAT_TO_IDOL);
         }
     }
 }
@@ -1367,9 +1367,9 @@ void scGabombaStatueChamberInitIdol(void)
 // final chamber.
 void scGabombaStatueChamberInitLift(void)
 {
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
-        if (syGameFlagGet(FLAG_LIFT_DOWN))
+        if (slGameFlagGet(FLAG_LIFT_DOWN))
         {
             MAP_STATE *map   = RamHeapSlots->mapGrid;
             MAP_LAYER *front = &map->layers[0];
@@ -1393,7 +1393,7 @@ void scGabombaStatueChamberInitLift(void)
                 back->offsetY  += toFIXED(1);
             }
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
         }
     }
     else if (MainRoutineStateWork.entrance
@@ -1415,7 +1415,7 @@ void scGabombaStatueChamberInitWitchDoctor(void)
         fdActorSetSpritePriority(i + ACTOR_FIRST_DOOR_HALF, 2);
     fdActorDisableById(ACTOR_SEATED_IDOL);
     fdActorGetById(ACTOR_SEATED_IDOL)->y.fixed = 0;
-    if (syGameFlagGet(FLAG_GABOMBA_MESSAGE_CARRIED))
+    if (slGameFlagGet(FLAG_GABOMBA_MESSAGE_CARRIED))
     {
         scGabombaStatueChamberOpenSecondHole();
         fdActorSetPos(ACTOR_CHAMBER_AKAFUBU, 0, 0);
@@ -1429,13 +1429,13 @@ void scGabombaStatueChamberInitWitchDoctor(void)
     if (MainRoutineStateWork.entrance
         == GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR_GABOMBA_CATACOMBS_TELEPORTERS)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
+        if (slGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
         {
             MainRoutineStateWork.retreatScene = SCENE_GABOMBA_STATUE_ENTRANCE;
             MainRoutineStateWork.retreatEntrance =
                 GABOMBA_STATUE_ENTRANCE_KIBOMBO_STATUE_GROUNDS;
         }
-        else if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))
+        else if (slGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))
         {
             MainRoutineStateWork.retreatScene =
                 SCENE_GABOMBA_STATUE_CHAMBER_IDOL;

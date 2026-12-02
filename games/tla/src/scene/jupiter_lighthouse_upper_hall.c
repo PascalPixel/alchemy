@@ -199,7 +199,7 @@ void scJupiterLighthousePlacePushedBlock(Sint32 unused, Sint32 id)
         for (frame = 0; frame < 16; frame++)
         {
             actor->y.fixed += toFIXED(2);
-            sySynch(1);
+            slSynch(1);
         }
         scActorRaiseFromMetatile(id);
         fdScriptSetFlag(FLAG_UPPER_HALL_SOCKET_BLOCK_RAISED);
@@ -231,8 +231,8 @@ void scOrbUpdate(ACTOR *self)
     FIXED  x;
     FIXED  z;
 
-    self->x.fixed  = center->x.fixed + syCos(angle) * (self->speedLimit + 3);
-    sine           = sySin(angle);
+    self->x.fixed  = center->x.fixed + slCos(angle) * (self->speedLimit + 3);
+    sine           = slSin(angle);
     z              = center->z.fixed;
     x              = self->x.fixed;
     z             += sine * 2;
@@ -259,7 +259,7 @@ void scOrbSpawnRising(void)
     {
         Uint32 random;
 
-        random = syRandom();
+        random = slRandom();
         effect = scFieldActorCreate(
             SPRITE_PARTICLE,
             center->x.fixed,
@@ -271,7 +271,7 @@ void scOrbSpawnRising(void)
     {
         Uint32 random;
 
-        random = syRandom();
+        random = slRandom();
         effect = scFieldActorCreate(
             SPRITE_PARTICLE,
             center->x.fixed,
@@ -285,12 +285,12 @@ void scOrbSpawnRising(void)
         fdActorStartScript(effect, OrbRisingScript);
         scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
         effect->motionFlags = 0;
-        angle               = syRandom() & 0xffff000;
+        angle               = slRandom() & 0xffff000;
         effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = (OBJECT_UPDATE)scOrbUpdate;
         effect->speedLimit =
-            sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+            slSin((Uint32)(slRandom() * 65535) >> 20) * 24 >> 16;
         sprite->flags    = 0;
         sprite->priority = 1;
     }
@@ -374,13 +374,13 @@ void scJupiterLighthouseActivateTheLighthouse(void)
     scJupiterLighthouseStartSparkRing(from, to);
     JupiterLighthouseSparksPerTick = 0;
     JupiterLighthouseSparkSoundOn  = 1;
-    sySetTickEvent(scJupiterLighthouseFeedSparkRing, EVENT_PASS_TICK);
+    slSetTickEvent(scJupiterLighthouseFeedSparkRing, EVENT_PASS_TICK);
     for (i = 0; i < RING_PULSES; i++)
     {
         JupiterLighthouseSparksPerTick = 0;
-        sySynch((RING_PULSES - i) / 2);
+        slSynch((RING_PULSES - i) / 2);
         JupiterLighthouseSparksPerTick = 1;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(1, 1, 1);
@@ -392,26 +392,26 @@ void scJupiterLighthouseActivateTheLighthouse(void)
     scFieldScriptWait(40);
     scJupiterLighthouseBringInBeam(ACTOR_LOWER_BEAM);
     scJupiterLighthouseBringInBeam(ACTOR_UPPER_BEAM);
-    sySetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
+    slSetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
     fdScriptPlaySound(SE_CLATTER);
     fdMapGridSetShake(6, 6, 1);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24), 0);
     fdPaletteFadeInterpolate(60);
-    sySynch(60);
+    slSynch(60);
     fdScriptPlaySound(SE_CLATTER);
-    sySynch(30);
+    slSynch(30);
     fdScriptPlaySound(SE_CLATTER);
-    sySynch(30);
+    slSynch(30);
     fdScriptPlaySound(SE_CLATTER);
-    sySynch(30);
+    slSynch(30);
     fdMapGridCopyMetatilesLayered(58, 99, 3, 3, 41, 99);
     fdMapGridCopyMetatilesLayered(123, 32, 1, 5, 106, 32);
     scJupiterLighthouseLoadPalettes(LIGHTHOUSE_PALETTES_KEEP_COPIES);
     fdScriptPlaySound(SE_CLATTER);
-    sySynch(30);
+    slSynch(30);
     leader->timer = 3;
-    sySynch(1);
+    slSynch(1);
     leader->update = 0;
     fdActorSetAnimationSpeed(leader, ANIM_STEP_NORMAL);
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
@@ -445,7 +445,7 @@ void scJupiterLighthouseActivateTheLighthouse(void)
         second->y.fixed += toFIXED(2);
         third->y.fixed  += toFIXED(2);
         fourth->y.fixed += toFIXED(2);
-        sySynch(1);
+        slSynch(1);
     }
     scActorRaiseFromMetatile(ACTOR_FIRST_RISING_BLOCK);
     scActorRaiseFromMetatile(ACTOR_FIRST_RISING_BLOCK + 1);
@@ -492,7 +492,7 @@ void          scJupiterLighthouseHearTheVoice(void)
 // Stepping out of the center: the voice speaks again next time.
 void scJupiterLighthouseLeaveTheCenter(void)
 {
-    syGameFlagClear(FLAG_VOICE_HEARD);
+    slGameFlagClear(FLAG_VOICE_HEARD);
 }
 
 // Alex appears out of a shower of rising sparks.
@@ -521,9 +521,9 @@ void scJupiterLighthouseAlexAppears(void)
         {
             // A whole pixel from 12 west of Alex to 11 east, and up to 31 over
             // the 32 above his feet.
-            random = syRandom();
+            random = slRandom();
             x = actor->x.fixed + toFIXED(FIXEDtoINT(random * 24)) - toFIXED(12);
-            randomY = syRandom();
+            randomY = slRandom();
             y       = actor->y.fixed;
             scFieldEffectSpawn(x,
                                y + toFIXED(FIXEDtoINT(randomY << 5))
@@ -553,7 +553,7 @@ void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
     fdBattleEffectSetObjectUpdateMode(fdActorGet(healer),
                                       CASTER_LOOK_CYCLING_COLORS);
     fdScriptPlaySound(SE_ASCEND);
-    sySynch(50);
+    slSynch(50);
     fdScriptPlaySound(MUS_RECOVERING_AFTER_COMBAT);
     for (frame = 0; frame < 120; frame++)
     {
@@ -566,7 +566,7 @@ void scJupiterLighthouseHealTarget(Sint32 healer, Sint32 target)
         scFieldActorSetSpriteColor(fdActorGet(target),
                                    (frame & 4) ? SPRITE_COLOR_WHITE
                                                : SPRITE_COLOR_NORMAL);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGet(target)->facing = FACING_NORTH;
     scFieldActorSetSpriteColor(fdActorGet(target), SPRITE_COLOR_NORMAL);
@@ -703,7 +703,7 @@ Sint32 scInit(void)
         // The floor as the activation left it.
         fdMapGridCopyMetatilesLayered(58, 99, 3, 3, 41, 99);
         fdMapGridCopyMetatilesLayered(123, 32, 1, 5, 106, 32);
-        sySetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
+        slSetTickEvent(scOrbSpawnRising, EVENT_PASS_TICK);
     }
     return 0;
 }
@@ -813,11 +813,11 @@ void scJupiterLighthouseUpdateSparkRing(void)
             continue;
         pos[0] = state->from[0]
                + (state->to[0] - state->from[0]) * spark->age / duration
-               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration))
+               + slSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration))
                      * spark->dx;
         pos[1] = state->from[1]
                + (state->to[1] - state->from[1]) * spark->age / duration
-               + sySin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration))
+               + slSin((Sint32)((spark->age * (TRIG_TURN / 2)) / duration))
                      * spark->dy;
         pos[2] = state->from[2]
                + (state->to[2] - state->from[2]) * spark->age / duration;
@@ -846,11 +846,11 @@ void scJupiterLighthouseAddSparks(Sint32 count)
         do
         {
             spark           = &state->sparks[state->next];
-            angle           = ((syRandom() * 3) >> 2) + DEGtoANG(135);
+            angle           = ((slRandom() * 3) >> 2) + DEGtoANG(135);
             radius          = toFIXED(64);
-            duration        = syRandomBelow(16) + 16;
-            spark->dx       = FIXEDtoINT(syMulFX(syCos(angle), radius));
-            spark->dy       = FIXEDtoINT(-syMulFX(sySin(angle), radius));
+            duration        = slRandomBelow(16) + 16;
+            spark->dx       = FIXEDtoINT(slMulFX(slCos(angle), radius));
+            spark->dy       = FIXEDtoINT(-slMulFX(slSin(angle), radius));
             spark->duration = duration;
             spark->age      = 0;
             state->next++;
@@ -865,7 +865,7 @@ void scJupiterLighthouseAddSparks(Sint32 count)
 void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
 {
     SPARK_RING_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SPARK_RING_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(SPARK_RING_STATE));
     ACTOR      *leader = fdActorGet(MainRoutineStateWork.leaderActorId);
     EFFECT_SPR *sprite;
     SPARK      *spark;
@@ -879,9 +879,9 @@ void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
     state->to[0]   = to[0];
     state->to[1]   = to[1];
     state->to[2]   = to[2];
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
                          state);
-    entry            = syVRAMCacheFindFreeEntry();
+    entry            = slVRAMCacheFindFreeEntry();
     tile             = mnVRAMLoad(entry, sizeof(state->tiles), state);
     state->tile      = tile;
     state->vramEntry = entry;
@@ -904,7 +904,7 @@ void scJupiterLighthouseStartSparkRing(const Sint32 *from, const Sint32 *to)
 
         state->next      = firstSlot;
     }
-    sySetTickEvent(scJupiterLighthouseUpdateSparkRing, EVENT_PASS_TICK);
+    slSetTickEvent(scJupiterLighthouseUpdateSparkRing, EVENT_PASS_TICK);
 }
 
 // Stops the spark ring and frees its pictures and state.
@@ -913,8 +913,8 @@ void scJupiterLighthouseEndSparkRing(void)
     SPARK_RING_STATE *state = RamHeapSlots->menuState;
 
     scFieldCloseEvent(scJupiterLighthouseUpdateSparkRing);
-    syVRAMCacheFreeEntry(state->vramEntry);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(state->vramEntry);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 #include "shared/light_sprites_draw.c"
@@ -941,7 +941,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -961,7 +961,7 @@ void scFieldEffectSpawn(Sint32                x,
 
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

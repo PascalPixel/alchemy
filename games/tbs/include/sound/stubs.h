@@ -7,12 +7,12 @@
 #include "types.h"
 
 void   m4aSoundMainStub(void);
-void   sySoundInitStub(void);
-void   sySoundPlayStub(Sint32 id);
-void   sySoundUpdateBGMRampsStub(void);
-void   sySoundSetBGMTempoStub(Uint16 tempoScale);
-Sint32 sySoundGetBGMRestoreDelayStub(void);
-Sint32 sySoundGetCurrentBGMStub(void);
-void   sySoundWaitForBGMRestoreStub(void);
+void   slSoundInitStub(void);
+void   slSoundPlayStub(Sint32 id);
+void   slSoundUpdateBGMRampsStub(void);
+void   slSoundSetBGMTempoStub(Uint16 tempoScale);
+Sint32 slSoundGetBGMRestoreDelayStub(void);
+Sint32 slSoundGetCurrentBGMStub(void);
+void   slSoundWaitForBGMRestoreStub(void);
 
 #endif

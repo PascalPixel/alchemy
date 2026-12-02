@@ -72,8 +72,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, pixels, 0, 0);
     if (args->variant == EFFECT_VARIANT_STRONGER)
     {
-        syWordsCopyEntry((void *)BG_PLTT,
-                         syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
+        slWordsCopyEntry((void *)BG_PLTT,
+                         slResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
                          SHEET_PALETTE_BYTES);
         state->transferValue = CANVAS_FADE_HALF;
         EFFECT_LOAD_BLITTER(
@@ -89,7 +89,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     }
     state->transferMode = CANVAS_COPY_AND_FADE;
     draw[0]             = RamHeapSlots->ramCode;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     // The run, most of the way to the target.
     userObject   = btObjectGetStub(args->user);
@@ -109,7 +109,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     user->steeringFlags = ACTOR_FACES_MOTION;
     user->acceleration  = toFIXED(2);
     user->speedLimit    = toFIXED(8);
-    sySynch(20);
+    slSynch(20);
 
     for (frame = 0; frame != DEATH_PLUNGE_TICKS; frame++)
     {
@@ -169,8 +169,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                 {
                     Sint32 angle = i * (TRIG_TURN / DEATH_PLUNGE_RING_FLASHES);
                     Sint32 rx    = screen.x
-                              + (FIXEDtoINT(sySin(angle) * (frame - 46) * 2));
-                    Sint32 ry = (FIXEDtoINT(syCos(angle) * (frame - 46) * 2))
+                              + (FIXEDtoINT(slSin(angle) * (frame - 46) * 2));
+                    Sint32 ry = (FIXEDtoINT(slCos(angle) * (frame - 46) * 2))
                               - frame + 100;
 
                     draw[0](canvas,
@@ -197,10 +197,10 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
 
                     burst->x         = toFIXED(targetScreen.x / 2);
                     burst->y         = INTtoFIXED(targetScreen.y - 16);
-                    angle            = syRandom();
-                    force            = (syRandom() & 255) + 64;
-                    burst->velocityX = (sySin(angle) * force) >> 6;
-                    burst->velocityY = (syCos(angle) * force) >> 5;
+                    angle            = slRandom();
+                    force            = (slRandom() & 255) + 64;
+                    burst->velocityX = (slSin(angle) * force) >> 6;
+                    burst->velocityY = (slCos(angle) * force) >> 5;
                     burst->variant   = -i / 4;
                     burst++;
                 }
@@ -229,7 +229,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
         if (args->variant == EFFECT_VARIANT_STRONGER)
         {
             // The rings swell from DEATH_PLUNGE_BURST_TICK.
-            vertices = syHeapAllocateEWRAM(512);
+            vertices = slHeapAllocateEWRAM(512);
             model    = btRenderAllocateModelList(1);
             if (frame >= DEATH_PLUNGE_BURST_TICK)
             {
@@ -256,21 +256,21 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                     for (i = 0, angle = DEGtoANG(45); i != DEATH_LEAP_RINGS;
                          angle += DEGtoANG(90), i++)
                     {
-                        syInitMatrix();
-                        syTranslate(INTtoFIXED(targetScreen.x / 2 - 64),
+                        slInitMatrix();
+                        slTranslate(INTtoFIXED(targetScreen.x / 2 - 64),
                                     toFIXED(32),
                                     0);
-                        syScale(scale, scale, scale);
-                        syRotZ(angle);
-                        syRotX(-TRIG_TURN / 16);
+                        slScale(scale, scale, scale);
+                        slRotZ(angle);
+                        slRotX(-TRIG_TURN / 16);
                         btRenderTransformVertices(
                             BattleEffectGroundSquareCorners, vertices, 4);
                         btRenderDrawModelList(model);
                     }
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
 
         // Both turn right side up again.
@@ -292,7 +292,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                 EFFECT_SHOW_DAMAGE(SE_CRASH);
         }
         if (frame == 0)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         if (frame == 0)
             state->shakeFrame = 6;
         if (frame == DEATH_PLUNGE_STRIKE_TICK - 1)

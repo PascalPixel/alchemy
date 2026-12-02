@@ -110,10 +110,10 @@ void scAncientLemuriaRockTheStatue(ACTOR *actor)
     FIELD_SPR *sprite = actor->sprite;
     Sint16     time   = actor->timer++;
 
-    sprite->rotation  = syMulFX(
-        sySin(time * (TRIG_TURN / RIME_STATUE_ROCK_TICKS)), TRIG_TURN / 256);
+    sprite->rotation  = slMulFX(
+        slSin(time * (TRIG_TURN / RIME_STATUE_ROCK_TICKS)), TRIG_TURN / 256);
     if ((time & (RIME_STATUE_ROCK_TICKS - 1)) == 0)
-        sySoundPlay(SE_SWITCH);
+        slSoundPlay(SE_SWITCH);
 }
 
 // The rocking statue stands still.
@@ -180,8 +180,8 @@ void scAncientLemuriaFinishMovingStatue(Sint32 unused, Sint32 id)
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
 
     if (x == 8 && z == 36)
-        syGameFlagSet(FLAG_BLUE_STATUE_MOVED);
-    if (syGameFlagGet(FLAG_BLUE_STATUE_MOVED))
+        slGameFlagSet(FLAG_BLUE_STATUE_MOVED);
+    if (slGameFlagGet(FLAG_BLUE_STATUE_MOVED))
         scAncientLemuriaMeetTheLemurians();
 }
 
@@ -219,7 +219,7 @@ void scAncientLemuriaCycloneRevealsRime(void)
         if (actor->scaleX < toFIXED(1))
             actor->scaleX += toFIXED(5) / 128;
         actor->scaleY = actor->scaleX;
-        sySynch(1);
+        slSynch(1);
     }
     actor->facing = FACING_SOUTH_SOUTHEAST;
     actor->scaleY = toFIXED(1);
@@ -306,11 +306,11 @@ void scAncientLemuriaTremorShakesOutRime(void)
 
     if (fdScriptGetFlag(FLAG_RIME_OUT_OF_THE_STATUE))
         return;
-    if (!syGameFlagGet(FLAG_RIME_REVEALED))
+    if (!slGameFlagGet(FLAG_RIME_REVEALED))
         return;
     actor = fdActorGetById(ACTOR_RIME);
-    syGameFlagSet(FLAG_RIME_OUT_OF_THE_STATUE);
-    syGameFlagClear(FLAG_RIME_IN_THE_STATUE);
+    slGameFlagSet(FLAG_RIME_OUT_OF_THE_STATUE);
+    slGameFlagClear(FLAG_RIME_IN_THE_STATUE);
     scAncientLemuriaStillTheStatue(ACTOR_RIMES_STATUE);
     fdActorSetPos(ACTOR_RIME, 270, 184);
     actor->y.fixed = toFIXED(22);
@@ -325,7 +325,7 @@ void scAncientLemuriaTremorShakesOutRime(void)
         if (actor->scaleX < toFIXED(1))
             actor->scaleX += toFIXED(5) / 128;
         actor->scaleY = actor->scaleX;
-        sySynch(1);
+        slSynch(1);
     }
     actor->facing = FACING_SOUTH_SOUTHEAST;
     actor->scaleY = toFIXED(1);
@@ -340,11 +340,11 @@ void scAncientLemuriaHeadForTheDock(void)
 {
     ACTOR *actor;
 
-    if (!syGameFlagGet(FLAG_BLUE_STATUE_MOVED)
-        || syGameFlagGet(FLAG_MET_KING_HYDROS))
+    if (!slGameFlagGet(FLAG_BLUE_STATUE_MOVED)
+        || slGameFlagGet(FLAG_MET_KING_HYDROS))
     {
-        sySoundPlay(SE_MAP_EXIT);
-        syImportScriptSetExitRequest(ANCIENT_LEMURIA_LEMURIA_DOCK_EAST_A);
+        slSoundPlay(SE_MAP_EXIT);
+        slImportScriptSetExitRequest(ANCIENT_LEMURIA_LEMURIA_DOCK_EAST_A);
     }
     else
     {
@@ -355,7 +355,7 @@ void scAncientLemuriaHeadForTheDock(void)
         fdActorFaceDirectionById(ACTOR_FELIX, FACING_NORTH, 0);
         fdActorWaitForMoveById(ACTOR_KRADEN);
         fdScriptWait(20);
-        if (syGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
+        if (slGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
         {
             fdScriptSetMessageId(MsgLemuriaStayExploring);
             // "Lost already, Felix? That's the way to the boat dock! You
@@ -431,12 +431,12 @@ Sint32 scInit(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    sySetEvent(scAncientLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
+    slSetEvent(scAncientLemuriaCycleWaterColors, EVENT_PASS_VBLANK);
     if (MainRoutineStateWork.entrance != ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY)
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
     else
-        syGameFlagSet(FLAG_SHOW_AREA_NAME);
-    if (syGameFlagGet(FLAG_BLUE_STATUE_MOVED))
+        slGameFlagSet(FLAG_SHOW_AREA_NAME);
+    if (slGameFlagGet(FLAG_BLUE_STATUE_MOVED))
     {
         fdActorSetPos(ACTOR_BLUE_STATUE, 136, 584);
         fdActorSetPos(ACTOR_LEMURIAN, 0, 0);
@@ -445,8 +445,8 @@ Sint32 scInit(void)
     if (fdScriptGetFlag(FLAG_RIME_OUT_OF_THE_STATUE))
         fdActorSetPos(ACTOR_RIME, 312, 184);
     if (MainRoutineStateWork.entrance == ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY
-        && !syGameFlagGet(FLAG_RIME_OUT_OF_THE_STATUE)
-        && syGameFlagGet(FLAG_RIME_REVEALED))
+        && !slGameFlagGet(FLAG_RIME_OUT_OF_THE_STATUE)
+        && slGameFlagGet(FLAG_RIME_REVEALED))
     {
         fdActorGetById(ACTOR_RIMES_STATUE)->update =
             scAncientLemuriaRockTheStatue;
@@ -463,16 +463,16 @@ Sint32 scPrepareMap(void)
     Sint32 entrance = MainRoutineStateWork.entrance;
 
     if (entrance == ANCIENT_LEMURIA_AT_NORTHEAST_GATEWAY)
-        syGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
+        slGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
     else if (entrance == ANCIENT_LEMURIA_LEMURIA_DOCK_EAST_A)
-        syGameFlagClear(FLAG_LEMURIA_OTHER_WAY_IN);
+        slGameFlagClear(FLAG_LEMURIA_OTHER_WAY_IN);
     else if (entrance == ANCIENT_LEMURIA_LEMURIA)
-        syGameFlagClear(FLAG_LEMURIA_OTHER_WAY_IN);
+        slGameFlagClear(FLAG_LEMURIA_OTHER_WAY_IN);
     else if (entrance == ANCIENT_LEMURIA_AT_SOUTHEAST_CORNER)
-        syGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
+        slGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
     else if (entrance == ANCIENT_LEMURIA_FROM_LEMURIA_DOCK_EAST_B)
-        syGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
-    if (syGameFlagGet(FLAG_LEMURIA_OTHER_WAY_IN))
+        slGameFlagSet(FLAG_LEMURIA_OTHER_WAY_IN);
+    if (slGameFlagGet(FLAG_LEMURIA_OTHER_WAY_IN))
     {
         fdMapGridCopyDrawnPicturesRect(38, 47, 26, 12, 8, 47);
         fdMapGridCopyDrawnPicturesRect(102, 47, 26, 12, 72, 47);

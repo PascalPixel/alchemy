@@ -183,22 +183,22 @@ static void dbIncreaseItemAndLevelRunLevelEditor(void)
         if ((PerPush & KEY_START) != 0 || (PerPush & KEY_SELECT) != 0)
         {
             dbIncreaseItemAndLevelRaisePartyLevels(5);
-            sySoundPlay(MUS_SUPER_LUCKY);
+            slSoundPlay(MUS_SUPER_LUCKY);
             redraw = 1;
         }
 
         if ((PerPush & KEY_A) != 0)
         {
             dbIncreaseItemAndLevelRaisePartyLevels(1);
-            sySoundPlay(MUS_LUCKY);
+            slSoundPlay(MUS_LUCKY);
             redraw = 1;
         }
 
         if ((PerPush & KEY_B) != 0)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             mnWindowSpriteRedrawSavedRect(window);
-            sySynch(1);
+            slSynch(1);
             mnWindowClose(window, 1);
 
             gmUnitCalculate(ISAAC);
@@ -208,7 +208,7 @@ static void dbIncreaseItemAndLevelRunLevelEditor(void)
             return;
         }
 
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -228,7 +228,7 @@ static void dbIncreaseItemAndLevelSelectItem(void)
     entryCount     = DEBUG_ITEM_COUNT;
     seekDirection  = 0;
     selectedItemId = 1;
-    sySoundPlay(SE_MENU_CONFIRM);
+    slSoundPlay(SE_MENU_CONFIRM);
     redraw = 1;
     window = mnWindowCreate(0, 0, 30, 7, WINDOW_FLAG_INSTANT);
     details =
@@ -236,16 +236,16 @@ static void dbIncreaseItemAndLevelSelectItem(void)
     // Lend HIGHLIGHT_PALETTE to the item icons, as
     // mnPaletteLoadIconsIntoHighlight does: sprite palette 0 into it, then the
     // window's background colour over its TEXT_BACKGROUND_COLOR.
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
         REG_DMA3);
-    sySynch(1);
+    slSynch(1);
     while (1)
     {
         if (redraw)
@@ -282,14 +282,14 @@ static void dbIncreaseItemAndLevelSelectItem(void)
         {
             if (gmPartyInventoryAdd(selectedItemId) == -1)
             {
-                sySoundPlay(SE_MENU_CANCEL);
+                slSoundPlay(SE_MENU_CANCEL);
                 break;
             }
-            sySoundPlay(SE_NOTE_HIGH);
+            slSoundPlay(SE_NOTE_HIGH);
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             break;
         }
         if (PerRepeat & KEY_UP)
@@ -297,42 +297,42 @@ static void dbIncreaseItemAndLevelSelectItem(void)
             seekDirection = -1;
             selectedItemId--;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_DOWN)
         {
             seekDirection = 1;
             selectedItemId++;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_RIGHT)
         {
             seekDirection   = 1;
             selectedItemId += DEBUG_BROWSER_ROW_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_LEFT)
         {
             seekDirection   = -1;
             selectedItemId -= DEBUG_BROWSER_ROW_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_R)
         {
             seekDirection   = 1;
             selectedItemId += DEBUG_BROWSER_PAGE_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_L)
         {
             seekDirection   = -1;
             selectedItemId -= DEBUG_BROWSER_PAGE_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         // Step on past numbers with no item, in the direction moved.
         if (seekDirection == -1)
@@ -362,10 +362,10 @@ static void dbIncreaseItemAndLevelSelectItem(void)
                 goto ahead;
         }
         seekDirection = 0;
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowSpriteRedrawSavedRect(window);
-    sySynch(1);
+    slSynch(1);
     mnWindowClose(window, 1);
     mnWindowClose(details, 1);
 }
@@ -389,20 +389,20 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
     entryCount        = DEBUG_ABILITY_COUNT;
     seekDirection     = 0;
     selectedAbilityId = 1;
-    sySoundPlay(SE_MENU_CONFIRM);
+    slSoundPlay(SE_MENU_CONFIRM);
     redraw = 1;
     window = mnWindowCreate(0, 0, 30, 12, WINDOW_FLAG_INSTANT);
     // Lend HIGHLIGHT_PALETTE to the icons, as the item browser does.
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
         REG_DMA3);
-    sySynch(1);
+    slSynch(1);
     while (1)
     {
         if (redraw)
@@ -427,7 +427,7 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             break;
         }
         if (PerRepeat & KEY_UP)
@@ -435,42 +435,42 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
             seekDirection = -1;
             selectedAbilityId--;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_DOWN)
         {
             seekDirection = 1;
             selectedAbilityId++;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_RIGHT)
         {
             seekDirection      = 1;
             selectedAbilityId += DEBUG_BROWSER_ROW_STEP;
             redraw             = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_LEFT)
         {
             seekDirection      = -1;
             selectedAbilityId -= DEBUG_BROWSER_ROW_STEP;
             redraw             = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_R)
         {
             seekDirection      = 1;
             selectedAbilityId += DEBUG_BROWSER_PAGE_STEP;
             redraw             = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_L)
         {
             seekDirection      = -1;
             selectedAbilityId -= DEBUG_BROWSER_PAGE_STEP;
             redraw             = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         // Step on past numbers with no ability, in the direction moved.
         if (seekDirection == -1)
@@ -500,10 +500,10 @@ UNUSED static void dbIncreaseItemAndLevelSelectAbility(void)
                 goto ahead;
         }
         seekDirection = 0;
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowSpriteRedrawSavedRect(window);
-    sySynch(1);
+    slSynch(1);
     mnWindowClose(window, 1);
 #    if !FIX_UNINITIALIZED_READ
     // UB: details is never created, but the browser closes it.
@@ -518,7 +518,7 @@ UNUSED static void dbIncreaseItemAndLevelRequestExit(void)
 {
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 1);
     FieldStateWork->transitionFrame = 24;
-    syImportScriptSetExitRequest();
+    slImportScriptSetExitRequest();
 }
 
 // Sets up the room: the window transition in, the level editor's size, and what
@@ -530,8 +530,8 @@ Sint32 scInit(void)
     fdActorGetById(ACTOR_LEVEL_EDITOR)->scaleY = LEVEL_EDITOR_SCALE;
     fdActorGetById(ACTOR_LEVEL_EDITOR)->scaleX = LEVEL_EDITOR_SCALE;
 #if DEBUG_ABILITY_BROWSER_AND_EMOTE_BUBBLES
-    syImportActorSetAnimation(ACTOR_ELLIPSIS_BUBBLE, EMOTE_ELLIPSIS);
-    syImportActorSetAnimation(ACTOR_WINCE_BUBBLE, EMOTE_WINCE);
+    slImportActorSetAnimation(ACTOR_ELLIPSIS_BUBBLE, EMOTE_ELLIPSIS);
+    slImportActorSetAnimation(ACTOR_WINCE_BUBBLE, EMOTE_WINCE);
 #endif
     return 0;
 }
@@ -543,8 +543,8 @@ Sint32 scInit(void)
 static void dbIncreaseItemAndLevelRunMotionTest(void)
 {
     fdScriptStart();
-    syImportActorSetAnimation(ACTOR_PORTRAIT_BROWSER, ANIM_WALK);
-    syImportActorSetAnimation(ACTOR_LEVEL_EDITOR, ANIM_SHAKE_HEAD);
+    slImportActorSetAnimation(ACTOR_PORTRAIT_BROWSER, ANIM_WALK);
+    slImportActorSetAnimation(ACTOR_LEVEL_EDITOR, ANIM_SHAKE_HEAD);
     fdActorWaitForAnimationChange(ACTOR_PORTRAIT_BROWSER);
     fdActorSetPos(ACTOR_LEVEL_EDITOR, 312, 416);
     fdScriptEnd();

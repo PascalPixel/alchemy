@@ -260,7 +260,7 @@ SPR *fdSpriteShareVRAMCacheEntry(SPR *srcSprite, SPR *sharedSprite)
         }
         else
         {
-            syVRAMCacheFreeEntry(sprite->slot);
+            slVRAMCacheFreeEntry(sprite->slot);
             sprite->slot             = sharedSprite->slot;
             sprite->retainCacheEntry = 1;
             sprite                   = sharedSprite;

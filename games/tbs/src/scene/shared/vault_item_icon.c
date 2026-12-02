@@ -20,9 +20,9 @@ void scVaultPlaceItemIcon(Sint32 item, FIXED x, FIXED y, FIXED z)
         actor->motionFlags       = clear;
         actor->retainSpriteCache = 1;
         icon =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItem(item);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
 }

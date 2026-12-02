@@ -7,9 +7,9 @@ void fdActorDropAndWait(ACTOR *actor)
     *flags       = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (actor->velocityY != 0);
-    sySoundPlay(SE_THUMP);
-    sySynch(10);
+    slSoundPlay(SE_THUMP);
+    slSynch(10);
     *flags = 0;
 }

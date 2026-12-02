@@ -116,26 +116,26 @@ void mnWindowDrawZoomBorder(void *windowArg, Sint32 savePos)
     stage                  = window->zoomStage;
     duration               = window->duration;
     remaining              = duration - stage;
-    // syDivFX(d, v) is v / d in 16.16 fixed point: the left edge moves in by
+    // slDivFX(d, v) is v / d in 16.16 fixed point: the left edge moves in by
     // stage / duration of half the width, and the width is (duration - stage) /
     // duration of the whole, twice that half; the same for the top and the
     // height.
     scratch.scaledPart     = toFIXED(stage * window->width);
     scratch.scaledDuration = toFIXED(2 * duration);
-    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    scratch.result     = slDivFX(scratch.scaledDuration, scratch.scaledPart);
     x                  = FIXEDtoINT(scratch.result) + window->x;
 
     scratch.scaledPart = toFIXED(remaining * window->width);
-    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    scratch.result     = slDivFX(scratch.scaledDuration, scratch.scaledPart);
     width              = FIXEDtoINT_TWICE(scratch.result);
 
     scratch.scaledPart = toFIXED(stage * window->height);
     scratch.scaledDuration = toFIXED(2 * window->duration);
-    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    scratch.result     = slDivFX(scratch.scaledDuration, scratch.scaledPart);
     y                  = FIXEDtoINT(scratch.result) + window->y;
 
     scratch.scaledPart = toFIXED(remaining * window->height);
-    scratch.result     = syDivFX(scratch.scaledDuration, scratch.scaledPart);
+    scratch.result     = slDivFX(scratch.scaledDuration, scratch.scaledPart);
     height             = FIXEDtoINT_TWICE(scratch.result);
 
     mnWindowDrawBorder(x, y, width, height);
@@ -307,13 +307,13 @@ void mnWindowSystemStartFieldUpdate(void)
 
     // The glyph tiles, reserved with nothing to load.
     state->glyphTiles =
-        syVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
+        slVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
     state->letterSpacing = TEXT_DEFAULT_LETTER_SPACING;
     state->lineSpacing   = TEXT_DEFAULT_LINE_SPACING;
     state->outline       = TEXT_STYLE_PLAIN;
     state->colour        = TEXT_DEFAULT_COLOR;
     state->textBufEnd    = 0;
-    sySetEvent(mnWindowSystemUpdate, EVENT_PASS_TICK);
+    slSetEvent(mnWindowSystemUpdate, EVENT_PASS_TICK);
 }
 
 // Resets the text style and starts the per-tick window update
@@ -325,13 +325,13 @@ void mnWindowSystemStartBattleUpdate(Sint32 loadGlyphTiles)
 
     if (loadGlyphTiles != 0)
         state->glyphTiles =
-            syVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
+            slVRAMCacheLoad(VRAM_CACHE_ENTRY_GLYPH_TILES, GLYPH_TILES_SIZE, 0);
     state->letterSpacing = TEXT_DEFAULT_LETTER_SPACING;
     state->lineSpacing   = TEXT_DEFAULT_LINE_SPACING;
     state->outline       = TEXT_STYLE_PLAIN;
     state->colour        = TEXT_DEFAULT_COLOR;
     state->textBufEnd    = 0;
-    sySetEvent(mnWindowSystemUpdate, EVENT_PASS_TICK);
+    slSetEvent(mnWindowSystemUpdate, EVENT_PASS_TICK);
 }
 
 // Closes the battle message window at once, if one is open, and forgets it, so
@@ -406,8 +406,8 @@ void mnBattleMessageShowAndWait(Sint32 msg)
 {
     mnBattleMessageOpen(msg);
     while (mnMessageAllTyped() == 0)
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
 }
 
 // Types a message into an open window from its top left, keeping the window's
@@ -568,7 +568,7 @@ void mnFieldMessageShow(Sint32 msg, Sint32 flags)
     {
         while (mnMessageAllTyped() == 0)
         {
-            sySynch(1);
+            slSynch(1);
         }
 
         if (flags & FIELD_MESSAGE_HOLD_UPLOAD)
@@ -581,7 +581,7 @@ void mnFieldMessageShow(Sint32 msg, Sint32 flags)
             mnWindowClose(window, zoom);
             while (mnWindowIsClosed(window) == 0)
             {
-                sySynch(1);
+                slSynch(1);
             }
         }
     }
@@ -589,7 +589,7 @@ void mnFieldMessageShow(Sint32 msg, Sint32 flags)
     state->waitingForSound = 0;
     state->voiceSound      = 0;
     state->voiceCountdown  = 0;
-    sySynch(3);
+    slSynch(3);
 }
 
 // The window system's per-tick event: windows, then messages, then sprite

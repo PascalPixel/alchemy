@@ -11,14 +11,14 @@
 // slot `slot`, through a 1 KB staging block in HEAP_SLOT_TILE_SCRATCH.
 void mnTitleLoad(Sint32 picture, Sint32 slot)
 {
-    void *stagingBuf = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    void *stagingBuf = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     const Uint8 *resource = MenuTitlePictures[picture];
 
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syDecompressByteLZ(resource, stagingBuf);
-        syVRAMCacheLoad(slot, 512, stagingBuf);
-        syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+        slDecompressByteLZ(resource, stagingBuf);
+        slVRAMCacheLoad(slot, 512, stagingBuf);
+        slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     }
 }
 
@@ -31,7 +31,7 @@ WINDOW_SPR *mnTitleCreate(Sint32 picture, WINDOW *window, Sint32 x, Sint32 y)
     WINDOW_SPR *first;
     WINDOW_SPR *second;
 
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     if (slot >= VRAM_CACHE_ENTRY_COUNT)
         return NULL;
 
@@ -69,17 +69,17 @@ void mnTitleBob(WINDOW_SPR *sprite)
 void mnCommandIconLoad(Sint32 icon, Sint32 slot, Sint32 remap)
 {
     Sint32  size        = COMMAND_ICON_BYTES;
-    void   *buf         = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, size);
-    Uint16 *offsetTable = syResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
+    void   *buf         = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, size);
+    Uint16 *offsetTable = slResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
 
     if (slot < VRAM_CACHE_ENTRY_COUNT)
     {
-        syDecompressByteLZ((void *)((Uint32)offsetTable + offsetTable[icon]),
+        slDecompressByteLZ((void *)((Uint32)offsetTable + offsetTable[icon]),
                            buf);
         if (remap != 0)
             fdSpriteColorRemapPixelsStub(buf, 3 * COMMAND_ICON_TILE_ROW_BYTES);
-        syVRAMCacheLoad(slot, size, buf);
-        syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+        slVRAMCacheLoad(slot, size, buf);
+        slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     }
 }
 
@@ -91,7 +91,7 @@ WINDOW_SPR *mnCommandIconCreate(
     Sint32      slot;
     WINDOW_SPR *sprite;
 
-    slot   = syVRAMCacheFindFreeEntry();
+    slot   = slVRAMCacheFindFreeEntry();
     sprite = NULL;
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
@@ -118,7 +118,7 @@ void mnWindowSpritePulse(WINDOW_SPR *sprite)
         transform.scaleY = scale;
         transform.angle  = 0;
         sprite->sprite.oam.matrix =
-            syOAMMatrixAllocateFromTransform(&transform);
+            slOAMMatrixAllocateFromTransform(&transform);
         // Affine mode 3 doubles the sprite's box, so it moves up and left by 16
         // pixels (-16 in the 16-bit x and 8-bit y) to keep its centre.
         sprite->sprite.oam.affineMode = 3;
@@ -162,7 +162,7 @@ UNREAD_RESULT mnRangeIconBuildTiles(void)
                 + patternIndex * RANGE_PATTERN_PAIR_WORDS;
             Sint32 row;
 
-            syWordsFill(tile, 64, TEXT_CANVAS_BACKGROUND_WORD);
+            slWordsFill(tile, 64, TEXT_CANVAS_BACKGROUND_WORD);
             for (row = 1; row <= 7; row++)
             {
                 Sint32 srcPattern = patternIndex;
@@ -351,10 +351,10 @@ Sint32 mnStatusIconLoadIntoSlot(Sint32 resource, Sint32 index)
     Sint32         result;
     ICON_TRANSFER *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
     mnIconDrawMiscellaneous(resource);
-    result = syVRAMCacheReload(index, (Sint32)state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    result = slVRAMCacheReload(index, (Sint32)state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
 
@@ -366,11 +366,11 @@ Sint32 mnItemIconLoadIntoSlot(Sint32 resource, Sint32 index)
     Sint32         result;
     ICON_TRANSFER *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
     mnItemIconCompose(resource,
                       ICON_COUNT_ABOVE_ONE | ICON_EQUIPPED | ICON_BROKEN);
-    result = syVRAMCacheReload(index, (Sint32)state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    result = slVRAMCacheReload(index, (Sint32)state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
 
@@ -384,11 +384,11 @@ Sint32 mnAbilityIconLoadIntoSlot(Sint32 resource, Sint32 index)
     Sint32         result;
     ICON_TRANSFER *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(*state));
     slot  = index;
     mnAbilityBuildIconTiles(resource, 0, &slot, &tile, 1);
-    result = syVRAMCacheReload(index, (Sint32)state->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    result = slVRAMCacheReload(index, (Sint32)state->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
 
@@ -437,7 +437,7 @@ UNUSED void mnIconDecompress(ICON_TRANSFER *state)
                        TileDecompress4bppCodeSize);
     ((void (*)(const void *, Uint8 *))((HEAP_STATE *)HeapSlots)
          ->slots[HEAP_SLOT_RAM_CODE_TEMP])(state->encoded, state->input);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
 }
 
 // How the link timer's heading is drawn: Spanish and French at a pixel offset
@@ -469,16 +469,16 @@ WINDOW *mnLinkCreateCountdownLabelWindow(void)
 Sint32 mnCommandIconReloadSlot(Sint32 slotIndex, Sint32 icon)
 {
     ICON_TRANSFER *buf =
-        syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
-    Uint16 *offsetTable = syResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
+        slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    Uint16 *offsetTable = slResourceGetTableEntry(RESOURCE_COMMAND_ICONS);
     Uint8 **encoded     = &buf->encoded;
     void   *packedIcon  = (void *)((Uint32)offsetTable + offsetTable[icon]);
     Sint32  result;
 
     *encoded = packedIcon;
-    syDecompressByteLZ(packedIcon, buf);
-    result = syVRAMCacheReload(slotIndex, (Sint32)buf);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slDecompressByteLZ(packedIcon, buf);
+    result = slVRAMCacheReload(slotIndex, (Sint32)buf);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return result;
 }
 
@@ -506,11 +506,11 @@ void mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette,
     Sint32         i;
     Uint32         index;
 
-    decoded = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*decoded));
-    icons   = syResourceGetTableEntry((Uint32)RESOURCE_COMMAND_ICONS);
+    decoded = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*decoded));
+    icons   = slResourceGetTableEntry((Uint32)RESOURCE_COMMAND_ICONS);
     decoded->encoded = icons + ((Uint16 *)icons)[icon];
-    syDecompressByteLZ(decoded->encoded, decoded);
-    remapped = syHeapAllocate(COMMAND_ICON_BYTES);
+    slDecompressByteLZ(decoded->encoded, decoded);
+    remapped = slHeapAllocate(COMMAND_ICON_BYTES);
     src      = decoded->input;
     dest     = remapped;
     for (i = 0; i < COMMAND_ICON_BYTES; i++)
@@ -528,12 +528,12 @@ void mnBattleCommandRowLoadIconTiles(ICON_PALETTE *palette,
         }
         *dest++ = palette->slot[index];
     }
-    syDMAXCopy(remapped,
+    slDMAXCopy(remapped,
                BG_CHAR_BLOCK(1) + tile * TILE_SIZE_8BPP,
                DMA_COPY_WORDS(COMMAND_ICON_BYTES / 4),
                REG_DMA3);
-    syHeapRelease(remapped);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slHeapRelease(remapped);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 }
 
 // Loads the command row's icon `index` as command icon `icon`: as BG1 tiles
@@ -580,7 +580,7 @@ void mnCommandRowPutBg1InFront(void)
 UNUSED void mnGraphicsInstallBg1VCountHandler(void)
 {
     IO_WRITE16(0, &REG_BG0VOFS);
-    syIntFunction(IRQ_VCOUNT, COMMAND_ROW_TOP * 8, mnCommandRowPutBg1InFront);
+    slIntFunction(IRQ_VCOUNT, COMMAND_ROW_TOP * 8, mnCommandRowPutBg1InFront);
 }
 
 #undef COMMAND_ICON_TILE_ROW_BYTES

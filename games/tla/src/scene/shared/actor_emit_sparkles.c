@@ -11,8 +11,8 @@ void scActorEmitSparkles(ACTOR *actor)
         sparkle.palette  = SPRITE_COLOR_WHITE;
         sparkle.type     = SPRITE_SPARKLE;
         sparkle.priority = 1;
-        pos[0]           = actor->x.fixed + toFIXED((syRandom() & 31) - 16);
-        pos[1] = actor->y.fixed + toFIXED(syRandom() & 31) + toFIXED(8);
+        pos[0]           = actor->x.fixed + toFIXED((slRandom() & 31) - 16);
+        pos[1] = actor->y.fixed + toFIXED(slRandom() & 31) + toFIXED(8);
         pos[2] = actor->z.fixed;
         scFieldEffectSpawn(pos[0],
                            pos[1],

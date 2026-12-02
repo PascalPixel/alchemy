@@ -46,17 +46,17 @@ Sint32 btRun(Sint32 enemyGroup)
     volatile Uint32          fill;
 
     // The battle's state, all in EWRAM.
-    camera = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
-    battle = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, sizeof(BATTLE_STATE));
+    camera = slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
+    battle = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, sizeof(BATTLE_STATE));
     enemyUnits =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, ENEMY_UNITS_SIZE);
-    view = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_BACKGROUND,
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_ENEMY_UNITS, ENEMY_UNITS_SIZE);
+    view = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_BACKGROUND,
                                    sizeof(BATTLE_BACKGROUND_STATE));
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_UNUSED, 640);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_UNUSED, 640);
     focus  = camera->focus;
     result = 0;
-    syWordsClear(enemyUnits, ENEMY_UNITS_SIZE);
-    syInitEvent();
+    slWordsClear(enemyUnits, ENEMY_UNITS_SIZE);
+    slInitEvent();
     // The opening transition owns the background until it is over.
     view->ticks                   = 0;
     view->targetYaw               = YAW_PARTY_ACTION;
@@ -69,18 +69,18 @@ Sint32 btRun(Sint32 enemyGroup)
     // starts, as The Lost Age's is, and no code of either game reads or clears
     // it, so nothing the game does shows what it means.
     gmFlagSetStub(0x169);
-    syInitMatrix();
+    slInitMatrix();
 
     DMA_FILL32_CELL(fill, 0, camera, sizeof(BATTLE_CAMERA));
     DMA_FILL32_CELL(fill, 0, battle, sizeof(BATTLE_STATE));
     battle->arrowTiles = -1;
     battle->formation  = enemyGroup;
-    display            = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE,
+    display            = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MESSAGE,
                                       sizeof(BATTLE_MESSAGE_STATE));
     DMA_FILL32_CELL(fill, 0, display, sizeof(BATTLE_MESSAGE_STATE));
     battle->bg = fdBattleBackgroundGetSelectedStub();
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES, 3584);
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS, 1536);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES, 3584);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS, 1536);
     fdActorSystemInitStub(ACTOR_SYSTEM_BATTLE);
     if (gmFlagGetStub(FLAG_DJINN_LESSON) != 0)
         mnWindowSystemInitBattleStub(1);
@@ -110,7 +110,7 @@ Sint32 btRun(Sint32 enemyGroup)
         {
             if ((LinkStatusWork & LINK_BOTH_CONNECTED) == LINK_BOTH_CONNECTED)
                 break;
-            sySynch(1);
+            slSynch(1);
             linkWaitTicks++;
             if (linkWaitTicks > LINK_MAX_MISSED_TICKS)
             {
@@ -126,7 +126,7 @@ Sint32 btRun(Sint32 enemyGroup)
         btPartyAssignOpponentSlots();
         battle->layout = FORMATION_LAYOUT_SHUFFLED;
     }
-    sySetEvent(btCameraUpdate, EVENT_PASS_TICK - 1);
+    slSetEvent(btCameraUpdate, EVENT_PASS_TICK - 1);
 
     // The battle music: the music an event or encounter set for this battle.
     // Every battle piece plays on the music's one player (MUSIC_PLAYER_BGM),
@@ -136,17 +136,17 @@ Sint32 btRun(Sint32 enemyGroup)
     sound = MainRoutineStateWork.battleMusic;
     if (sound != 0)
     {
-        sySoundPlayStub(sound);
+        slSoundPlayStub(sound);
         if (gmFlagGetStub(FLAG_LINK_BATTLE) != 0)
         {
-            sySoundPlayStub(MUS_TEST_YOUR_SKILLS);
-            sySoundLoadReverbCode(SOUND_REVERB_NONE);
+            slSoundPlayStub(MUS_TEST_YOUR_SKILLS);
+            slSoundLoadReverbCode(SOUND_REVERB_NONE);
         }
     }
     else
     {
-        sySoundPlayStub(MUS_SWORN_ENEMIES_STAND_IN_YOUR_WAY);
-        sySoundPlayStub(MUS_COLOSSEUM_FINALS);
+        slSoundPlayStub(MUS_SWORN_ENEMIES_STAND_IN_YOUR_WAY);
+        slSoundPlayStub(MUS_COLOSSEUM_FINALS);
     }
 
     // The units, the windows and the background.
@@ -169,7 +169,7 @@ Sint32 btRun(Sint32 enemyGroup)
     REG_BLDCNT = 0;
     btSpoilsClear();
     // The advance arrow's tiles, taken again each turn.
-    battle->arrowTiles  = syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+    battle->arrowTiles  = slVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
 
     // A random encounter may open with a first strike (1 in 16) or a surprise
     // (1 in 32 of the rest); the Djinn tutorial always strikes first.
@@ -190,7 +190,7 @@ Sint32 btRun(Sint32 enemyGroup)
     btTransitionRun(enemyCount, enemyGroup);
     view->keepRange       = 0;
     CpuLoadDisplayEnabled = 0;
-    sySetEvent(btObjectUpdateSpritePriorities, EVENT_PASS_TICK);
+    slSetEvent(btObjectUpdateSpritePriorities, EVENT_PASS_TICK);
 
     // The turns.
     for (;;)
@@ -208,25 +208,25 @@ Sint32 btRun(Sint32 enemyGroup)
         mnPartyStatusDrawStub(battle->partyStatus);
 
         // Every unit's action for the turn, in action order.
-        syWordsClear(battle->actions, sizeof(battle->actions));
-        syVRAMCacheFreeEntry(battle->arrowTiles);
+        slWordsClear(battle->actions, sizeof(battle->actions));
+        slVRAMCacheFreeEntry(battle->arrowTiles);
         if (gmFlagGetStub(FLAG_AUTO_BATTLE) == 0)
         {
             // DEAD: the heap's free IWRAM and EWRAM measured and dropped,
             // before and after the commands are chosen and around each action;
             // the ROM keeps the calls.
-            syHeapGetRemainingIWRAM();
-            syHeapGetRemainingEWRAM();
+            slHeapGetRemainingIWRAM();
+            slHeapGetRemainingEWRAM();
             actionCount = btGatherActions(battle->actions);
-            syHeapGetRemainingIWRAM();
-            syHeapGetRemainingEWRAM();
+            slHeapGetRemainingIWRAM();
+            slHeapGetRemainingEWRAM();
         }
         else
         {
             actionCount = btAutoBattleBuildActions(battle->actions);
         }
         battle->arrowTiles =
-            syVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
+            slVRAMCacheAllocateEntry(ADVANCE_ARROW_PICTURE_BYTES);
         mnPartyStatusDrawStub(battle->partyStatus);
         if (actionCount < 0)
             goto aborted;
@@ -236,8 +236,8 @@ Sint32 btRun(Sint32 enemyGroup)
         for (i = 0; i < actionCount; i++)
         {
             actingUnit = battle->actions[i].unitId;
-            syHeapGetRemainingIWRAM();
-            syHeapGetRemainingEWRAM();
+            slHeapGetRemainingIWRAM();
+            slHeapGetRemainingEWRAM();
             if (gmFlagGetStub(FLAG_AUTO_BATTLE) == 0)
             {
                 if (btStagingDispatchAction(&battle->actions[i],
@@ -250,8 +250,8 @@ Sint32 btRun(Sint32 enemyGroup)
                 if (btAutoBattleRunAction(&battle->actions[i]) == 1)
                     goto fled;
             }
-            syHeapGetRemainingIWRAM();
-            syHeapGetRemainingEWRAM();
+            slHeapGetRemainingIWRAM();
+            slHeapGetRemainingEWRAM();
             if (btUnitListLiving(BATTLE_SIDE_MASK_PARTY, 0) == 0)
                 goto party_lost;
             if (btUnitListLiving(BATTLE_SIDE_MASK_ENEMIES, 0) == 0)
@@ -276,7 +276,7 @@ Sint32 btRun(Sint32 enemyGroup)
         }
         else
         {
-            sySynch(20);
+            slSynch(20);
         }
         if (gmFlagGetStub(FLAG_DJINN_LESSON) == 0)
             continue;
@@ -286,16 +286,16 @@ Sint32 btRun(Sint32 enemyGroup)
         tutorialWindow = mnMessageOpenWindowStub(
             MsgTutorialUnleashed, 0, 4, MESSAGE_WINDOW_ZOOM);
         while (mnMessageAllTypedStub() == 0)
-            sySynch(1);
+            slSynch(1);
         mnWindowCloseStub(tutorialWindow, 1);
-        sySynch(1);
+        slSynch(1);
         // "After being unleashed, we Djinn will then stand by to be
         // summoned..."
         tutorialWindow = mnMessageOpenWindowStub(
             MsgTutorialStandby, 10, 4, MESSAGE_WINDOW_ZOOM);
         btMessageWaitForAdvanceAt(92, 24);
         mnWindowCloseStub(tutorialWindow, 1);
-        sySynch(1);
+        slSynch(1);
     }
 
 won:
@@ -305,10 +305,10 @@ won:
     if (gmFlagGetStub(FLAG_DJINN_LESSON) == 0)
     {
         if (battle->isLink != 0)
-            sySoundPlayStub(MUS_VICTORY);
+            slSoundPlayStub(MUS_VICTORY);
         if (battle->spoils.defeated != 0)
         {
-            sySoundPlayStub(MUS_VICTORY);
+            slSoundPlayStub(MUS_VICTORY);
             if (battle->defeatState <= DEFEAT_SEVERAL)
             {
                 gmBattleUnitSetStub(FIRST_ENEMY_UNIT,
@@ -323,16 +323,16 @@ won:
         }
         btAwardSpoils();
     }
-    sySoundPlayStub(SOUND_FADE_OUT_BGM);
-    syScreenFadeToBlack(30);
-    syScreenFadeWait();
+    slSoundPlayStub(SOUND_FADE_OUT_BGM);
+    slScreenFadeToBlack(30);
+    slScreenFadeWait();
     result = battle->spoils.defeated;
     goto finished;
 
 aborted:
     // The link broke, or no actions could be gathered.
     btClearSerialTransferPayload();
-    sySuspendEvent(0);
+    slSuspendEvent(0);
     REG_DISPCNT = DISPCNT_MODE_1;
     result      = battle->spoils.defeated;
     gmFlagSetStub(FLAG_AREA_TEMP(0xe8));
@@ -342,7 +342,7 @@ party_lost:
     // "X goes down in defeat..." for a lone party member, else "X's party has
     // been defeated!".
     btClearSerialTransferPayload();
-    sySoundPlayStub(MUS_DEFEATED);
+    slSoundPlayStub(MUS_DEFEATED);
     mnMessageArgumentClearAllStub();
     mnMessageArgumentPushStub(MainRoutineStateWork.party[0],
                               MESSAGE_ARGUMENT_ACTOR);
@@ -351,16 +351,16 @@ party_lost:
     else
         mnBattleMessageShowAndWaitStub(MsgPartyDefeated);
     btMessageWaitForAdvance();
-    sySoundPlayStub(SOUND_FADE_OUT_BGM);
-    syScreenFadeToBlack(30);
+    slSoundPlayStub(SOUND_FADE_OUT_BGM);
+    slScreenFadeToBlack(30);
     result = BATTLE_OUTCOME_LOST;
-    syScreenFadeWait();
+    slScreenFadeWait();
     goto finished;
 
 fled:
-    sySoundPlayStub(SOUND_FADE_OUT_BGM);
-    syScreenFadeToBlack(30);
-    syScreenFadeWait();
+    slSoundPlayStub(SOUND_FADE_OUT_BGM);
+    slScreenFadeToBlack(30);
+    slScreenFadeWait();
     result = BATTLE_OUTCOME_FLED;
 
 finished:
@@ -370,7 +370,7 @@ finished:
     btTurnEndNoOperation();
     btDjinnRecoveryCountDown();
     SET_BATTLE_TYPE(BATTLE_TYPE_NORMAL);
-    syCloseEvent(btObjectUpdateSpritePriorities);
+    slCloseEvent(btObjectUpdateSpritePriorities);
     btBackgroundFree();
     return result;
 }

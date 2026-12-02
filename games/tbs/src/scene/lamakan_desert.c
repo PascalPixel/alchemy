@@ -338,7 +338,7 @@ static UNREAD_RESULT scLamakanDesertKickUpSand(ACTOR *actor)
 
     if ((TickCount & 7) == 0)
     {
-        sySoundPlay(SE_FOOTSTEP);
+        slSoundPlay(SE_FOOTSTEP);
     }
     phase = TickCount & 15;
     if (phase != 0)
@@ -445,8 +445,8 @@ static void scLamakanDesertLeaveForTheWorldMap(void)
             gmFlagSet(FLAG_HSU_RESCUED);
         }
     }
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(LAMAKAN_DESERT_CAVE_TO_WORLD_MAP);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(LAMAKAN_DESERT_CAVE_TO_WORLD_MAP);
     fdScriptEnd();
 }
 
@@ -642,7 +642,7 @@ static void scLamakanDesertComplainAboutHeat(Sint32 mark)
 
     for (tries = 0; tries <= 2; tries++)
     {
-        member = syRandomBelow(3);
+        member = slRandomBelow(3);
         flag   = member + FLAG_GARET_COMPLAINED;
         if (gmFlagGet(flag) == 0)
         {
@@ -727,7 +727,7 @@ static Sint32 scLamakanDesertPixelsToOasis(const Sint32 *pos,
     Sint32 squaredDeltaZ = dz * dz;
     Sint32 squaredDeltaX = dx * dx;
 
-    return sySquartIWRAM(squaredDeltaX + squaredDeltaZ);
+    return slSquartIWRAM(squaredDeltaX + squaredDeltaZ);
 }
 
 // Stepping into an oasis in Lamakan Desert, which only Reveal shows in its ring
@@ -799,10 +799,10 @@ static void scLamakanDesertBatheInOasis(void)
     scFieldActorSetMoveTargetFX(
         fdActorGet(ACTOR_PARTY_LEADER), oases[nearest], 0, oases[nearest + 1]);
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(6);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     scActorWaitBelowHeight(leader, fdActorGet(ACTOR_PARTY_LEADER)->y.fixed);
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     {
         ACTOR *bather         = fdActorGet(ACTOR_PARTY_LEADER);
 
@@ -847,7 +847,7 @@ static void scLamakanDesertBatheInOasis(void)
                     ticks = 1;
                 }
             }
-            sySynch(1);
+            slSynch(1);
         } while (ticks != 0);
     }
 
@@ -871,8 +871,8 @@ static void scLamakanDesertBatheInOasis(void)
                           | EFFECT_SCALE_TO_TARGET,
                       &splashOut);
     }
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_JUMP);
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(6);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdScriptWait(10);
@@ -949,7 +949,7 @@ static void scHeatGaugeCountStep(void)
                       actor->y.fixed + toFIXED(2),
                       actor->z.fixed,
                       0,
-                      (syRandomBelow(5)) * (toFIXED(1) / 10),
+                      (slRandomBelow(5)) * (toFIXED(1) / 10),
                       phase,
                       EFFECT_USE_SPIN | EFFECT_USE_START_SCALE
                           | EFFECT_SCRIPT_MEDIUM,
@@ -1070,13 +1070,13 @@ static void scLamakanDesertSlipDownSand(void)
     if (phase == 0)
     {
         params.spin = FIELD_EFFECT_RANDOM_SPIN();
-        x           = actor->x.fixed + toFIXED(syRandomBelow(12)) - toFIXED(6);
+        x           = actor->x.fixed + toFIXED(slRandomBelow(12)) - toFIXED(6);
         fdEffectSpawn(x,
                       actor->y.fixed,
                       actor->z.fixed,
                       0,
                       phase,
-                      (syRandomBelow(5)) * (toFIXED(1) / 10)
+                      (slRandomBelow(5)) * (toFIXED(1) / 10)
                           + 5 * (toFIXED(1) / 10),
                       EFFECT_USE_SPIN,
                       &params);
@@ -1091,10 +1091,10 @@ static void scLamakanDesertSlipDownSand(void)
         fdActorWaitForMove(actor);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (actor->y.fixed != actor->groundHeight);
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(3);
+        slSynch(3);
         return;
     }
     // Probe ahead and on both diagonals before advancing actor and camera.
@@ -1177,7 +1177,7 @@ static void scLamakanDesertMeetManticore(void)
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
     fdScriptWait(30);
 
-    sySoundPlay(SE_BOSS_ROAR);
+    slSoundPlay(SE_BOSS_ROAR);
     fdActorRunRepeatedMotion(ACTOR_MANTICORE, 2);
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_MANTICORE, 2.5);
@@ -1201,7 +1201,7 @@ Sint32 scInit(void)
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
         scHeatGaugeStart();
-        sySetTickEvent(scHeatGaugeRaiseQuarterCues, EVENT_PASS_TICK);
+        slSetTickEvent(scHeatGaugeRaiseQuarterCues, EVENT_PASS_TICK);
         if (MainRoutineStateWork.next == SCENE_LAMAKAN_DESERT_EAST)
         {
             SAVE_SECRET(EAST_SECRET_OASIS_NORTH, 22, 7);
@@ -1295,7 +1295,7 @@ static void scHeatGaugeDraw(void)
     {
         if (++HeatGaugeShown == 1)
         {
-            syDMAXCopy(HeatGaugePalette,
+            slDMAXCopy(HeatGaugePalette,
                        (void *)&OBJ_PLTT_COLOR(HEAT_GAUGE_PALETTE, 0),
                        DMA_COPY_HALFWORDS(16),
                        REG_DMA3);
@@ -1304,7 +1304,7 @@ static void scHeatGaugeDraw(void)
     shown = HeatGaugeShown;
     if (shown == 0)
     {
-        syVRAMCacheReleaseVRAM(HeatGaugeVramSlot);
+        slVRAMCacheReleaseVRAM(HeatGaugeVramSlot);
         return;
     }
 
@@ -1324,8 +1324,8 @@ static void scHeatGaugeDraw(void)
         }
     }
 
-    buf = syHeapAllocate(sizeof(HeatGaugeTileBuffer));
-    syDMAXCopy(HeatGaugePalette, buf, DMA_COPY_HALFWORDS(16), REG_DMA3);
+    buf = slHeapAllocate(sizeof(HeatGaugeTileBuffer));
+    slDMAXCopy(HeatGaugePalette, buf, DMA_COPY_HALFWORDS(16), REG_DMA3);
     colors = (Sint16 *)buf + HEAT_GAUGE_TINTED_COLOR;
     color  = colors;
     for (i = HEAT_GAUGE_TINTED_COLOR;
@@ -1364,9 +1364,9 @@ static void scHeatGaugeDraw(void)
     palette =
         (Uint32 *)&OBJ_PLTT_COLOR(HEAT_GAUGE_PALETTE, HEAT_GAUGE_TINTED_COLOR);
     word = (Uint32 *)(buf + HEAT_GAUGE_TINTED_COLOR * sizeof(Uint16));
-    syIOWriteQueueStore32((Uint32)palette++, *word++);
-    syIOWriteQueueStore32((Uint32)palette++, *word++);
-    syIOWriteQueueStore32((Uint32)palette++, *word++);
+    slIOWriteQueueStore32((Uint32)palette++, *word++);
+    slIOWriteQueueStore32((Uint32)palette++, *word++);
+    slIOWriteQueueStore32((Uint32)palette++, *word++);
 
     HeatGaugeLevel = MainRoutineStateWork.hazardSteps * HEAT_GAUGE_LEVELS
                    / MainRoutineStateWork.hazardLimit;
@@ -1387,7 +1387,7 @@ static void scHeatGaugeDraw(void)
     // The gauge's tiles, two 8-pixel columns of 4-bit pixels: paint the tube
     // black from its top down to the heat level, then close it with the top's
     // first row.
-    syDMAXCopy(HeatGaugeTileBuffer,
+    slDMAXCopy(HeatGaugeTileBuffer,
                buf,
                DMA_COPY_WORDS(sizeof(HeatGaugeTileBuffer) / 4),
                REG_DMA3);
@@ -1425,7 +1425,7 @@ static void scHeatGaugeDraw(void)
         }
         bar++;
     }
-    syVRAMCacheLoad(HeatGaugeVramSlot, HEAT_GAUGE_TILE_BYTES, buf);
+    slVRAMCacheLoad(HeatGaugeVramSlot, HEAT_GAUGE_TILE_BYTES, buf);
 
     // Four 16x32 sprites down the screen's left edge and the 16x16 cap at the
     // gauge's foot.
@@ -1443,25 +1443,25 @@ static void scHeatGaugeDraw(void)
         sprite->oam.word.attr01 = OBJ_X(x) | y | attributes;
         sprite->oam.word.attr23 =
             tile | OBJ_PRIORITY(1) | OBJ_PALETTE(HEAT_GAUGE_PALETTE);
-        syOAMAddSpriteAtDepth(((Uint8 *)HeatGaugeSprites + offset),
+        slOAMAddSpriteAtDepth(((Uint8 *)HeatGaugeSprites + offset),
                               OAM_DEPTH_FRONT);
         sprite++;
         tile   += 8;
         offset += sizeof(*sprite);
         y      += 32;
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // Loads the gauge's tiles, claims VRAM for them and starts drawing it.
 void scHeatGaugeStart(void)
 {
     scFieldDecompressTaggedLZ(HeatGaugeTiles, HeatGaugeTileBuffer);
-    HeatGaugeVramSlot = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(HeatGaugeVramSlot, HEAT_GAUGE_TILE_BYTES, 0);
+    HeatGaugeVramSlot = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(HeatGaugeVramSlot, HEAT_GAUGE_TILE_BYTES, 0);
     HeatGaugeShown = 0;
     HeatGaugeHeld  = 0;
-    sySetTickEvent(scHeatGaugeDraw, EVENT_PASS_TICK - 10);
+    slSetTickEvent(scHeatGaugeDraw, EVENT_PASS_TICK - 10);
 }
 
 // While held (1), the gauge stays on screen.

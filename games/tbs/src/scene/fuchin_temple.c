@@ -242,7 +242,7 @@ static Sint32 scFuchinTempleClearScriptedActorSpriteFlags(ACTOR *actor)
 static UNREAD_RESULT scFuchinTempleFaceLeader(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
-    actor->facing = syAtan(leader->z.fixed - actor->z.fixed,
+    actor->facing = slAtan(leader->z.fixed - actor->z.fixed,
                            leader->x.fixed - actor->x.fixed);
 #if !FIX_FUNCTION_SIGNATURES
     return 0;
@@ -394,7 +394,7 @@ static void scFuchinTempleMonkLetsPartyIntoGrotto(void)
     // The monk leaps aside and lands in a splash.
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 168, 392);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
-    sySoundPlay(SE_WATER);
+    slSoundPlay(SE_WATER);
     fdActorGet(ACTOR_FALLS_MONK)->velocityY = toFIXED(20);
     fdActorGet(ACTOR_FALLS_MONK)->gravity   = toFIXED(4);
     fdActorSetSpeed(ACTOR_FALLS_MONK, 3);
@@ -402,7 +402,7 @@ static void scFuchinTempleMonkLetsPartyIntoGrotto(void)
     fdActorWaitForMoveById(ACTOR_FALLS_MONK);
     fdActorGet(ACTOR_FALLS_MONK)->gravity = toFIXED(1);
     fdActorFaceDirection(ACTOR_FALLS_MONK, FACING_EAST, 0);
-    sySoundPlay(SE_WATER);
+    slSoundPlay(SE_WATER);
     // Three white puffs, with only the colour option set.
     options.palette = SPRITE_COLOR_WHITE;
     fdEffectSpawn(monk->x.fixed,
@@ -490,7 +490,7 @@ static void scFuchinTempleNyunpaOffersTest(void)
         fdScriptWait(5);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
         fdActorGet(ACTOR_NYUNPA)->paused = 0;
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         fdActorGet(ACTOR_NYUNPA)->velocityY = toFIXED(8);
         fdActorSetAnimation(ACTOR_NYUNPA, ANIM_STAND);
         fdScriptWait(30);
@@ -509,7 +509,7 @@ static void scFuchinTempleNyunpaOffersTest(void)
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 168, 504);
         fdScriptWait(5);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 20);
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         fdActorGet(ACTOR_NYUNPA)->paused    = declinedBefore;
         fdActorGet(ACTOR_NYUNPA)->velocityY = toFIXED(8);
         fdActorSetAnimation(ACTOR_NYUNPA, ANIM_STAND);
@@ -672,7 +672,7 @@ static void scFuchinTempleTalkToJumpingStudent(void)
     fdActorGet(ACTOR_JUMPING_STUDENT)->paused = 0;
     while (fdActorGet(ACTOR_JUMPING_STUDENT)->y.fixed > 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     fdActorGet(ACTOR_JUMPING_STUDENT)->y.fixed   = 0;
     fdActorGet(ACTOR_JUMPING_STUDENT)->targetY   = ACTOR_NO_TARGET;
@@ -739,15 +739,15 @@ static void scFuchinTempleKnockTreeDownWest(void)
     {
         angle                  = turnStep * FACING_STEP;
         tree->sprite->rotation = angle;
-        sySynch((turnStep - TREE_FALLEN_WEST_STEP) * 2);
-        tree->x.fixed += syCos(angle) * 6;
-        tree->z.fixed += sySin(angle) * 6;
+        slSynch((turnStep - TREE_FALLEN_WEST_STEP) * 2);
+        tree->x.fixed += slCos(angle) * 6;
+        tree->z.fixed += slSin(angle) * 6;
     }
 
     tree->y.fixed = toFIXED(18);
     tree->targetY = toFIXED(18);
 
-    sySoundPlay(SE_TOPPLE);
+    slSoundPlay(SE_TOPPLE);
 
     fdEffectSpawn(tree->x.fixed - toFIXED(12),
                   tree->y.fixed,
@@ -789,14 +789,14 @@ static void scFuchinTempleKnockTreeDownEast(void)
     {
         angle                  = turnStep * FACING_STEP;
         tree->sprite->rotation = angle;
-        sySynch((TREE_FALLEN_EAST_STEP - turnStep) * 2);
-        tree->x.fixed -= syCos(angle) * 6;
-        tree->z.fixed -= sySin(angle) * 6;
+        slSynch((TREE_FALLEN_EAST_STEP - turnStep) * 2);
+        tree->x.fixed -= slCos(angle) * 6;
+        tree->z.fixed -= slSin(angle) * 6;
     }
     tree->y.fixed = toFIXED(18);
     tree->targetY = toFIXED(18);
     tree->scaleX  = -toFIXED(4) / 5;
-    sySoundPlay(SE_TOPPLE);
+    slSoundPlay(SE_TOPPLE);
     fdEffectSpawn(tree->x.fixed - toFIXED(12),
                   tree->y.fixed,
                   tree->z.fixed + toFIXED(8),
@@ -832,7 +832,7 @@ static void scFuchinTempleKnockTreeDownNorth(void)
     Sint32 delay     = 8;
     do
     {
-        sySynch(delay);
+        slSynch(delay);
         tree->z.fixed -= toFIXED(1);
         tree->targetZ  = ACTOR_NO_TARGET;
         stepIndex++;
@@ -842,7 +842,7 @@ static void scFuchinTempleKnockTreeDownNorth(void)
         Uint8 rotation         = 0;
 
         tree->sprite->rotation = rotation;
-        sySoundPlay(SE_TOPPLE);
+        slSoundPlay(SE_TOPPLE);
         fdEffectSpawn(tree->x.fixed,
                       tree->y.fixed,
                       tree->z.fixed - toFIXED(8),
@@ -892,7 +892,7 @@ static void scFuchinTempleKnockTreeDownSouth(void)
     delay     = 8;
     do
     {
-        sySynch(delay);
+        slSynch(delay);
         tree->z.fixed += toFIXED(1);
         tree->targetZ  = ACTOR_NO_TARGET;
         stepIndex++;
@@ -902,7 +902,7 @@ static void scFuchinTempleKnockTreeDownSouth(void)
     tree->sprite->rotation  = 0;
     tree->z.fixed          += toFIXED(24);
     tree->targetZ           = ACTOR_NO_TARGET;
-    sySoundPlay(SE_TOPPLE);
+    slSoundPlay(SE_TOPPLE);
 
     fdEffectSpawn(tree->x.fixed,
                   tree->y.fixed,
@@ -948,7 +948,7 @@ static inline void scFuchinTempleSetTreeUpAgain(void)
     fdActorGet(ACTOR_TRAINING_TREE)->targetY          = ACTOR_NO_TARGET;
     fdActorGet(ACTOR_TRAINING_TREE)->scaleX           = toFIXED(4) / 5;
     fdActorGet(ACTOR_TRAINING_TREE)->sprite->rotation = DEGtoANG(180);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
 }
 
 // The student by the tree walks round to the fallen trunk, on the side away
@@ -1259,7 +1259,7 @@ static void scFuchinTempleFeizhiLeavesForHsu(void)
     fdActorWalkToAndWait(ACTOR_MESSENGER_STUDENT, 308, 248);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHEAST, 0);
     fdActorFaceDirection(ACTOR_MESSENGER_STUDENT, FACING_NORTH, 20);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(FuchinTempleFehsDoorOpens, 78, 13);
     fdActorRunRepeatedMotion(ACTOR_MESSENGER_STUDENT, 2);
     fdScriptWait(20);
@@ -1298,7 +1298,7 @@ static void scFuchinTempleFeizhiLeavesForHsu(void)
     fdActorWaitForMoveById(ACTOR_FEH);
     fdActorFaceDirection(ACTOR_FEH, FACING_SOUTH_SOUTHWEST, 0);
     fdActorWaitForMoveById(ACTOR_FEIZHI);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     fdMapGridAnimateMetatiles(FuchinTempleFehsDoorCloses, 78, 13);
     // "Feizhi! Wait!"
     fdScriptShowMessageThenWait(ACTOR_FEH, 0, 20);
@@ -1756,7 +1756,7 @@ static void scFuchinTempleFehSeesChi(void)
     fdActorGet(ACTOR_TRAINING_TREE)->targetY = ACTOR_NO_TARGET;
     actor                                    = fdActorGet(ACTOR_TRAINING_TREE);
     actor->sprite->rotation                  = DEGtoANG(180);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
     fdScriptWait(40);
     fdActorWalkToAndWait(ACTOR_TREE_STUDENT, 216, 152);
     fdActorFaceDirection(ACTOR_TREE_STUDENT, FACING_SOUTH, 30);
@@ -1793,13 +1793,13 @@ static void scFuchinTempleOpenLockedDoor(void)
     }
     else
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         fdMapGridAnimateMetatiles(FuchinTempleFehsDoorOpens, 78, 13);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 306, 248);
         fdActorWalkTo(ACTOR_PARTY_LEADER, 304, 216);
         fdScriptWait(20);
-        syImportScriptSetExitRequest(LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE);
+        slImportScriptSetExitRequest(LACQUER_ROOMS_A_FEHS_SCHOOL_HOUSE);
         fdScriptEnd();
     }
 }
@@ -1867,14 +1867,14 @@ static void scFuchinTempleSpawnGrottoEntryParticle(void)
 
     // One drop in seven is tinted.
     options.palette = SPRITE_COLOR_WHITE;
-    colorRoll       = syRandomBelow(7);
+    colorRoll       = slRandomBelow(7);
     if ((colorRoll & 7) == 0)
         options.palette = SPRITE_COLOR_BRG;
 
     options.startScaleX = toFIXED(7) / 10;
     options.startScaleY = toFIXED(4) / 5;
 
-    fallSpeed           = syRandomBelow(8) * (toFIXED(1) / 5);
+    fallSpeed           = slRandomBelow(8) * (toFIXED(1) / 5);
 
     fdEffectSpawn(leader->x.fixed + toFIXED(8 - (TickCount & 15)),
                   leader->y.fixed + toFIXED(24),
@@ -1920,19 +1920,19 @@ static void scFuchinTempleEnterWaterfallGrotto(void)
 
     fdScriptStart();
     particleTask = scFuchinTempleSpawnGrottoEntryParticle;
-    sySetTickEvent(particleTask, EVENT_PASS_TICK);
+    slSetTickEvent(particleTask, EVENT_PASS_TICK);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.2);
     FieldStateWork->transitionFrame = 60;
     fdScriptFinishScreenTransition();
-    sySoundPlay(SE_CAST);
+    slSoundPlay(SE_CAST);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -6);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-    syCloseEvent(particleTask);
+    slCloseEvent(particleTask);
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         FUCHIN_TEMPLE_GROUNDS_FUCHIN_FALLS_CAVE_ENTRANCE);
     fdScriptEnd();
 }
@@ -1941,8 +1941,8 @@ static void scFuchinTempleEnterWaterfallGrotto(void)
 // the grounds outside.
 static void scFuchinTempleLeaveTemple(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(LACQUER_ROOMS_A_FUCHIN_TEMPLE_GROUNDS);
 }
 
 // Isaac walks north into the temple's door, metatile (18, 18): it opens with a
@@ -1950,7 +1950,7 @@ static void scFuchinTempleLeaveTemple(void)
 static void scFuchinTempleEnterTemple(void)
 {
     fdScriptStart();
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridAnimateMetatiles(FuchinTempleTempleDoorOpens, 77, 8);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -1958,7 +1958,7 @@ static void scFuchinTempleEnterTemple(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -16);
     fdScriptWait(16);
-    syImportScriptSetExitRequest(FUCHIN_TEMPLE_GROUNDS_LACQUER_ROOMS_A);
+    slImportScriptSetExitRequest(FUCHIN_TEMPLE_GROUNDS_LACQUER_ROOMS_A);
     fdScriptEnd();
 }
 
@@ -1981,7 +1981,7 @@ static void scFuchinTempleNyunpaTeachesKi(void)
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
     fdActorGet(ACTOR_NYUNPA)->paused = 0;
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     fdActorGet(ACTOR_NYUNPA)->velocityY = toFIXED(8);
     fdActorSetAnimation(ACTOR_NYUNPA, ANIM_STAND);
     fdScriptSetMessageId(MsgXianExcellentIsaac);
@@ -2904,7 +2904,7 @@ static void scFuchinTempleStartMindReadDemonstration(Sint32 caster,
     effectState->announceName = 0;
     fdPsynergyStartCast();
     fdPsynergyRunHandler(FIELD_PSYNERGY_HANDLER_ON_TARGET);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Finishes the demonstration's Mind Read and lowers the caster's hands.
@@ -2934,7 +2934,7 @@ static void scFuchinTempleSpawnNyunpasParticles(void)
         fdScriptWait(10);
         if (crescentIndex & 1)
         {
-            sySoundPlay(SE_PSYNERGY_START);
+            slSoundPlay(SE_PSYNERGY_START);
         }
         fdEffectSpawn(nyunpa->x.fixed,
                       nyunpa->y.fixed,
@@ -2978,14 +2978,14 @@ static void scFuchinTempleAnimateRevealLesson(void)
     FIXED          sparkleY;
     Sint32         riseSpeed;
 
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     fdActorGet(ACTOR_HAMA)->update = scFuchinTempleGlowRedAndBlue;
     fdScriptWait(40);
     fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(20, 2, 23), PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
     fdScriptWait(40);
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     fdActorGet(ACTOR_IVAN)->update = scFuchinTempleGlowRedAndBlue;
     fdScriptWait(120);
     hama             = fdActorGet(ACTOR_HAMA);
@@ -2997,11 +2997,11 @@ static void scFuchinTempleAnimateRevealLesson(void)
     {
         if ((sparkleIndex & 3) == 0)
         {
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
         }
-        sparkleX  = hama->x.fixed + toFIXED(syRandomBelow(48)) - toFIXED(12);
-        sparkleY  = hama->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16);
-        riseSpeed = syRandomBelow(4) * (toFIXED(1) / 2) + toFIXED(1) / 2;
+        sparkleX  = hama->x.fixed + toFIXED(slRandomBelow(48)) - toFIXED(12);
+        sparkleY  = hama->y.fixed + toFIXED(slRandomBelow(32)) - toFIXED(16);
+        riseSpeed = slRandomBelow(4) * (toFIXED(1) / 2) + toFIXED(1) / 2;
         fdEffectSpawn(sparkleX,
                       sparkleY,
                       hama->z.fixed,
@@ -3011,9 +3011,9 @@ static void scFuchinTempleAnimateRevealLesson(void)
                       EFFECT_USE_TYPE | EFFECT_USE_PRIORITY
                           | EFFECT_USE_PALETTE,
                       &options);
-        sySynch(2);
+        slSynch(2);
     }
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(SE_SHIMMER);
     fdScriptWait(30);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);

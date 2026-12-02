@@ -69,14 +69,14 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
             (const Uint16 *)(FontKanjiGlyphs + index * (FONT_GLYPH_ROWS * 2));
         width = KANJI_WIDTH;
     }
-    syWordsClearEntry(pixels, GLYPH_PIXELS_SIZE);
+    slWordsClearEntry(pixels, GLYPH_PIXELS_SIZE);
 #else
     secondIndex  = GLYPH_PAIR_SECOND(code);
     code        &= TEXT_LAST_FONT_CODE;
     firstIndex   = code - TEXT_SPACE;
     glyph        = (const Uint8 *)FontGlyphs + firstIndex * sizeof(GLYPH);
     width        = ((const GLYPH *)glyph)->width;
-    syWordsClearEntry(pixels, GLYPH_PIXELS_SIZE);
+    slWordsClearEntry(pixels, GLYPH_PIXELS_SIZE);
     glyph = (const Uint8 *)((const GLYPH *)glyph)->rows;
 #endif
     // The shadow is colour 1; while Mind Read shows thoughts
@@ -94,50 +94,50 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
 #if (LANGUAGE == LANGUAGE_JAPANESE)
     if (state->outline == TEXT_STYLE_OUTLINED)
     {
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(2, 3), shadowColour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(2, 3), shadowColour);
         if (mark != NULL)
         {
-            syDecompressBitRuns(mark, pixels + GLYPH_PIXEL(8, 1), shadowColour);
-            syDecompressBitRuns(mark, pixels + GLYPH_PIXEL(9, 1), shadowColour);
+            slDecompressBitRuns(mark, pixels + GLYPH_PIXEL(8, 1), shadowColour);
+            slDecompressBitRuns(mark, pixels + GLYPH_PIXEL(9, 1), shadowColour);
         }
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 2), colour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 2), colour);
         if (mark != NULL)
         {
             pixel = pixels + 7;
-            syDecompressBitRuns(mark, pixel, colour);
-            syDecompressBitRuns(mark, pixel + 1, colour);
+            slDecompressBitRuns(mark, pixel, colour);
+            slDecompressBitRuns(mark, pixel + 1, colour);
             width++;
         }
         width++;
     }
     else
     {
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
         if (mark != NULL)
-            syDecompressBitRuns(mark, pixels + GLYPH_PIXEL(8, 1), shadowColour);
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
+            slDecompressBitRuns(mark, pixels + GLYPH_PIXEL(8, 1), shadowColour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
         if (mark != NULL)
         {
             pixel = pixels + 7;
-            syDecompressBitRuns(mark, pixel, colour);
+            slDecompressBitRuns(mark, pixel, colour);
             width++;
         }
     }
 #else
     if (state->outline == TEXT_STYLE_OUTLINED)
     {
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(2, 3), shadowColour);
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 2), colour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(2, 3), shadowColour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 2), colour);
         width++;
     }
     else
     {
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
-        syDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(1, 3), shadowColour);
+        slDecompressBitRuns(glyph, pixels + GLYPH_PIXEL(0, 2), colour);
     }
     if ((Uint16)secondIndex != 0)
     {
@@ -147,10 +147,10 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
         if (state->outline == TEXT_STYLE_OUTLINED)
         {
             Uint8 *dest = pixels + width;
-            syDecompressBitRuns(glyph, dest + GLYPH_PIXEL(1, 3), shadowColour);
-            syDecompressBitRuns(glyph, dest + GLYPH_PIXEL(2, 3), shadowColour);
-            syDecompressBitRuns(glyph, dest + GLYPH_PIXEL(0, 2), colour);
-            syDecompressBitRuns(glyph, dest + GLYPH_PIXEL(1, 2), colour);
+            slDecompressBitRuns(glyph, dest + GLYPH_PIXEL(1, 3), shadowColour);
+            slDecompressBitRuns(glyph, dest + GLYPH_PIXEL(2, 3), shadowColour);
+            slDecompressBitRuns(glyph, dest + GLYPH_PIXEL(0, 2), colour);
+            slDecompressBitRuns(glyph, dest + GLYPH_PIXEL(1, 2), colour);
             secondWidth += 1;
         }
         else
@@ -158,9 +158,9 @@ Sint32 mnTextDrawGlyphPair(Sint32 code, Uint32 *out)
             Uint8 *dest = pixels + width;
             Uint8 *p;
             p = dest + GLYPH_PIXEL(1, 3);
-            syDecompressBitRuns(glyph, p, shadowColour);
+            slDecompressBitRuns(glyph, p, shadowColour);
             p = dest + GLYPH_PIXEL(0, 2);
-            syDecompressBitRuns(glyph, p, colour);
+            slDecompressBitRuns(glyph, p, colour);
         }
         width += secondWidth;
     }
@@ -527,8 +527,8 @@ Uint8 *mnStringFormatNumber(Uint8 *buf, Sint32 input, Sint32 width)
     for (offset = NUMBER_DIGITS; offset != 0; offset--)
     {
         buf[offset] =
-            syMathUnsignedMultiplyHighAdd(value, RECIPROCAL_OF(10), -10) + '0';
-        value = syMathUnsignedMultiplyHigh(value, RECIPROCAL_OF(10));
+            slMathUnsignedMultiplyHighAdd(value, RECIPROCAL_OF(10), -10) + '0';
+        value = slMathUnsignedMultiplyHigh(value, RECIPROCAL_OF(10));
     }
 
     offset                 = 0;

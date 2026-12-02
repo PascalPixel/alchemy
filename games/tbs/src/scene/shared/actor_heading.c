@@ -9,8 +9,8 @@ static Sint32 scLookAboutRandomly(ACTOR *actor)
 
     if (actor->userValue == 0)
     {
-        actor->facing    += syRandomBelow(32768);
-        nextTimer         = syRandomBelow(80);
+        actor->facing    += slRandomBelow(32768);
+        nextTimer         = slRandomBelow(80);
         actor->userValue  = nextTimer;
     }
     if (actor->userValue != 0)

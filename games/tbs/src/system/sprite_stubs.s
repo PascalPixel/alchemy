@@ -2,4 +2,4 @@
 	.include "games/tbs/src/system/stub.inc"
 	.global StubsResource
 StubsResource:
-	export_stub syResourceGetMetadataRecord
+	export_stub slResourceGetMetadataRecord

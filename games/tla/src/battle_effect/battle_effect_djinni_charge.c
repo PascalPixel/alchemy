@@ -179,11 +179,11 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 if (mode == DJINNI_CHARGE_CANNON)
                 {
-                    sySoundPlayStub(SE_CRASH);
+                    slSoundPlayStub(SE_CRASH);
                 }
             }
-            syInitMatrix();
-            syLookAtLoad(camera->eye, camera->focus);
+            slInitMatrix();
+            slLookAtLoad(camera->eye, camera->focus);
 
             if (mode == DJINNI_CHARGE_CORE)
             {
@@ -240,7 +240,7 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         / DAMPING_SCALE;
                     if (frame == 31)
                     {
-                        sySoundPlayStub(SE_ITEM_BREAK);
+                        slSoundPlayStub(SE_ITEM_BREAK);
                     }
                 }
                 else if (frame <= 45)
@@ -274,7 +274,7 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     }
                     else
                     {
-                        sySoundPlayStub(SE_ITEM_BREAK);
+                        slSoundPlayStub(SE_ITEM_BREAK);
                         state->shakeFrame = 2;
                     }
                     btEffectTintBattler(args->targets[0],
@@ -291,14 +291,14 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         }
                         SET_POSITION(
                             p, target->x, target->y + toFIXED(5), target->z);
-                        p->velocityX = ((syRandom() & 511) + 256) << 10;
+                        p->velocityX = ((slRandom() & 511) + 256) << 10;
                         if (args->side == EFFECT_SIDE_PARTY)
                         {
                             p->velocityX = -p->velocityX;
                         }
-                        p->velocityY = ((syRandom() & 511) + 256) << 9;
+                        p->velocityY = ((slRandom() & 511) + 256) << 9;
                         p->velocityZ = 0;
-                        p->variant   = (syRandom() & 15) + 16;
+                        p->variant   = (slRandom() & 15) + 16;
                         if (++thrown == DJINNI_CHARGE_STRIKE_DEBRIS)
                         {
                             break;
@@ -336,21 +336,21 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         p = &state->particles[i];
                         SET_POSITION(
                             p, target->x, target->y + toFIXED(10), target->z);
-                        angle = (syRandom() & 0x7fff) - DEGtoANG(90);
+                        angle = (slRandom() & 0x7fff) - DEGtoANG(90);
                         // DEAD: both arms alike; the ROM keeps the test and
                         // both calls.
                         if (i >= DJINNI_CHARGE_FIRST_BURST)
                         {
-                            speed = (syRandom() & 511) + 256;
+                            speed = (slRandom() & 511) + 256;
                         }
                         else
                         {
-                            speed = (syRandom() & 511) + 256;
+                            speed = (slRandom() & 511) + 256;
                         }
-                        p->velocityX = (sySin(angle) * speed) >> 6;
-                        p->velocityY = (syCos(angle) * speed) >> 6;
+                        p->velocityX = (slSin(angle) * speed) >> 6;
+                        p->velocityY = (slCos(angle) * speed) >> 6;
                         p->velocityZ = 0;
-                        p->variant   = (syRandom() & 15) + 16;
+                        p->variant   = (slRandom() & 15) + 16;
                     }
                 }
             }
@@ -503,10 +503,10 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                          row != DJINNI_CHARGE_FIREBALL_RINGS;
                          angle += DJINNI_CHARGE_FIREBALL_RING_TURN, row++)
                     {
-                        Sint32 y      = FIXEDtoINT(-syCos(angle)
+                        Sint32 y      = FIXEDtoINT(-slCos(angle)
                                               * DJINNI_CHARGE_FIREBALL_RADIUS);
                         Sint32 radius = FIXEDtoINT(
-                            sySin(angle) * DJINNI_CHARGE_FIREBALL_RADIUS);
+                            slSin(angle) * DJINNI_CHARGE_FIREBALL_RADIUS);
                         MODEL_VERTEX *vertex = (MODEL_VERTEX *)cells;
                         Sint32        k;
 
@@ -517,7 +517,7 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 k
                                 * (TRIG_TURN
                                    / DJINNI_CHARGE_FIREBALL_RING_VERTICES);
-                            Sint32        x = FIXEDtoINT(sySin(turn) * radius);
+                            Sint32        x = FIXEDtoINT(slSin(turn) * radius);
                             MODEL_VERTEX *corner =
                                 &vertex
                                     [row * DJINNI_CHARGE_FIREBALL_RING_VERTICES
@@ -525,31 +525,31 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                             corner->y = y;
                             corner->x = x;
-                            corner->z = FIXEDtoINT(syCos(turn) * radius);
+                            corner->z = FIXEDtoINT(slCos(turn) * radius);
                         }
                     }
                 }
                 texture.logWidth  = 5;
                 texture.logHeight = 5;
                 texture.pixels    = state->sheet;
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X / 2;
-                syMatrixTranslateVector(focus);
-                syTranslate(0, toFIXED(16), 0);
+                slMatrixTranslateVector(focus);
+                slTranslate(0, toFIXED(16), 0);
                 if (args->side == EFFECT_SIDE_ENEMIES)
                 {
-                    syRotZ(DJINNI_CHARGE_FIREBALL_TILT);
+                    slRotZ(DJINNI_CHARGE_FIREBALL_TILT);
                 }
                 else
                 {
-                    syRotZ(TRIG_TURN - DJINNI_CHARGE_FIREBALL_TILT);
+                    slRotZ(TRIG_TURN - DJINNI_CHARGE_FIREBALL_TILT);
                 }
                 scale = toFIXED(5) / 8;
                 if (frame > 31)
                 {
                     scale = frame * (toFIXED(1) / 64) + toFIXED(1) / 8;
                 }
-                syMatrixScaleUniform(scale);
+                slMatrixScaleUniform(scale);
                 if (frame > 3)
                 {
                     Sint32 shade = frame * 4 - 80;
@@ -575,14 +575,14 @@ void btEffectRunDjinniCharge(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     btRenderDrawModelList(model);
                 }
                 ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
-                syHeapRelease(model);
+                slHeapRelease(model);
             }
             btCameraShake(8, 8);
             EFFECT_END_TICK(state);
         }
         fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-        syCloseEvent(btEffectTransferCanvas);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slCloseEvent(btEffectTransferCanvas);
     }
     btEffectEndCanvasLayer();
 }

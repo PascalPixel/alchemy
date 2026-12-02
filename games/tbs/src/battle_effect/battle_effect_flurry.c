@@ -166,9 +166,9 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
             break;
         default: paletteId = RESOURCE_EMBER_STREAK_SHEET; break;
     }
-    palette = syResourceGetTableEntry(paletteId);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
-    sySynch(1);
+    palette = slResourceGetTableEntry(paletteId);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    slSynch(1);
 
     btProjectionScaledUnit(state->args->targets[0], &targetPos);
     EFFECT_START_TRANSFER(
@@ -185,9 +185,9 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                      target->y.fixed + toFIXED(25),
                      target->z.fixed);
         SET_VELOCITY(mote,
-                     (syRandom() & 255) << 12,
-                     ((syRandom() & 255) - 127) << 12,
-                     ((syRandom() & 255) - 127) << 12);
+                     (slRandom() & 255) << 12,
+                     ((slRandom() & 255) - 127) << 12,
+                     ((slRandom() & 255) - 127) << 12);
         if (mote->x > 0)
             mote->velocityX = -mote->velocityX;
         mote->variant = -1; // ticks left (negative: not out yet)
@@ -272,7 +272,7 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
             if (frame == start + 2)
             {
                 if (FlurryStyles[mode][FLURRY_FLASH] == 1)
-                    syWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(47));
+                    slWordsFill(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(47));
                 btEffectTintBattler(state->args->targets[0],
                                     SPRITE_COLOR_WHITE,
                                     POSE_DAMAGE,
@@ -291,11 +291,11 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         btMotionApplyKnockbackStub(state->args->targets[0],
                                                    KNOCKBACK_JOLT);
                     state->shakeFrame = 4;
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                 }
                 for (j = 0; j != FlurryStyles[mode][FLURRY_MOTES]; j++)
                     PARTICLES[i * FLURRY_MOTES_PER_STRIKE + j].variant =
-                        (syRandom() & 7) + 15;
+                        (slRandom() & 7) + 15;
             }
             if (frame >= start + 2 && frame < start + 14)
                 draw[0](canvas,
@@ -346,7 +346,7 @@ void btEffectRunFlurry(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btCameraShake(8, 8);
         EFFECT_END_TICK(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

@@ -51,7 +51,7 @@ Sint16 mnDebugSceneSelectRun(void)
     mnArrowCreate(&arrow, &arrowSlot);
 
     while (PerWork.data != 0)
-        sySynch(1);
+        slSynch(1);
 
     for (;;)
     {
@@ -75,7 +75,7 @@ Sint16 mnDebugSceneSelectRun(void)
                       DEBUG_SCENE_SELECTOR_COLON_X,
                       field * 14 + DEBUG_SCENE_SELECTOR_FIRST_ROW_Y);
         scene = result;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -204,7 +204,7 @@ Sint32 mnDebugFlagEditorRun(void)
     mnArrowCreate(&cursorSprite, &cursorSlot);
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         change = mnDebugFlagEditorHandleInput(window, &page, cursor);
         // B closes the table; a change of flag or page redraws it.
         if (change == -1)
@@ -280,7 +280,7 @@ void mnDebugFlagEditorDrawTable(Sint32 window, Sint32 page)
 
         for (i = 0; i < DEBUG_FLAGS_PER_ROW; i++)
         {
-            Sint32 set = syGameFlagGet(flag);
+            Sint32 set = slGameFlagGet(flag);
             bits[i]    = (set != 0) + '0';
             flag++;
         }
@@ -302,10 +302,10 @@ Sint32 mnDebugFlagEditorHandleInput(Sint32 window, Sint32 *page, Sint32 *cursor)
     {
         Sint32 flag = ((*page << 4) + *row << 4) + cursor[0];
 
-        if (syGameFlagGet(flag))
-            syGameFlagClear(flag);
+        if (slGameFlagGet(flag))
+            slGameFlagClear(flag);
         else
-            syGameFlagSet(flag);
+            slGameFlagSet(flag);
         return 1;
     }
     if ((PerWork.push & KEY_B) || (PerWork.repeat & KEY_SELECT))
@@ -369,7 +369,7 @@ UNUSED void mnReservedNoOperation(void)
 // The flag is FLAG_DJINN_FIRST + DJINN_PER_ELEMENT * element + index.
 void mnDjinnSetFoundFlagAndAdd(Sint32 member, Sint32 element, Sint32 index)
 {
-    syGameFlagSet((element * DJINN_PER_ELEMENT) + index + FLAG_DJINN_FIRST);
+    slGameFlagSet((element * DJINN_PER_ELEMENT) + index + FLAG_DJINN_FIRST);
     gmDjinnGiveStub(member, element, index);
 } // The Pause menu's choices, a tilemap palette-bit rectangle, and the debug
   // browsers of icons and
@@ -392,13 +392,13 @@ again:
         return -1;
     if (selection == PAUSE_MENU_SAVE_QUEST)
     {
-        if (syGameFlagGet(FLAG_CANNOT_SAVE_HERE))
+        if (slGameFlagGet(FLAG_CANNOT_SAVE_HERE))
         {
             // "Cannot save here"
             mnFieldMessageShow((Sint32)MsgCannotSaveHere, FIELD_MESSAGE_ZOOM);
             goto again;
         }
-        if (syGameFlagGet(FLAG_NO_PLACE_TO_SAVE))
+        if (slGameFlagGet(FLAG_NO_PLACE_TO_SAVE))
         {
             // "This is no place for that!"
             mnFieldMessageShow((Sint32)MsgNoPlaceForThat, FIELD_MESSAGE_ZOOM);
@@ -518,7 +518,7 @@ Sint32 mnDebugBrowserIcons(void)
     kind                                 = 0;
     redraw                               = TRUE;
     RamHeapSlots->actorSystem->suspended = redraw;
-    sySynch(1);
+    slSynch(1);
 
     while (1)
     {
@@ -586,14 +586,14 @@ Sint32 mnDebugBrowserIcons(void)
                 }
                 else
                 {
-                    slot = syVRAMCacheFindFreeEntry();
+                    slot = slVRAMCacheFindFreeEntry();
                     mnIconBuildMiscellaneousIconTiles(i, 0, slot);
                     mnWindowSpriteCreate(
                         slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
                 }
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowClose(window, 2);
     RamHeapSlots->actorSystem->suspended = 0;
@@ -675,10 +675,10 @@ Sint32 mnDebugBrowserPortraits(void)
             mnTextDrawMessageAsTiles(
                 index + (Sint32)MsgNamesMasterPoi, window, 24, 0);
         }
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowClose((WINDOW *)window, 2);
     mnWindowClose((WINDOW *)portrait, 2);
-    sySynch(1);
+    slSynch(1);
     return 0;
 }

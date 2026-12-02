@@ -257,7 +257,7 @@ void scLemurianShipDeckBobDeck(void)
 {
     MAP_LAYER *layer          = fdMapGridGetLayer(0);
     ACTOR     *actor          = scScriptCameraGetActor();
-    Sint32     offset         = sySin(LemurianShipDeckBobPhase) >> 2;
+    Sint32     offset         = slSin(LemurianShipDeckBobPhase) >> 2;
 
     actor->y.fixed           += offset;
     layer->offsetY           += offset;
@@ -296,7 +296,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(342, 48, 408, 0);
-    sySynch(1);
+    slSynch(1);
     scLemurianShipDeckHideWing();
     scLemurianShipDeckPlaceFacing(MainRoutineStateWork.leaderActorId,
                                   toFIXED(552),
@@ -312,15 +312,15 @@ void scLemurianShipDeckTakeTheTiller(void)
     scLemurianShipDeckPlaceFacing(
         ACTOR_JENNA, toFIXED(546), toFIXED(440), FACING_SOUTH);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetScript(ACTOR_JENNA, LemurianShipDeckJennaLooksAround);
     fdActorSetScript(ACTOR_SHEBA, LemurianShipDeckShebaLooksAround);
     fdActorSetScript(ACTOR_KRADEN, LemurianShipDeckKradenLooksAround);
     fdScriptStartScreenTransition();
     LemurianShipDeckWaveScroll = 0;
-    sySetTickEvent(scLemurianShipDeckScrollWaves, EVENT_PASS_TICK);
+    slSetTickEvent(scLemurianShipDeckScrollWaves, EVENT_PASS_TICK);
     LemurianShipDeckBobPhase = 0;
-    sySetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
+    slSetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
     fdCameraSetSpeed(0.8);
     fdCameraMoveTo(542, 44, 396, 1);
     fdCameraWaitForArrival();
@@ -340,7 +340,7 @@ void scLemurianShipDeckTakeTheTiller(void)
     scFieldActorStop(ACTOR_JENNA);
     scFieldActorStop(ACTOR_KRADEN);
     scFieldActorStop(ACTOR_SHEBA);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_KRADEN, FACING_SOUTH_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_JENNA, FACING_NORTH, 0);
@@ -461,7 +461,7 @@ void scLemurianShipDeckHoldOnToTiller(void)
 #if !BOB_DECK_DEAD_CALL_DROPPED
     // FAKEMATCH(dead): a call that never runs.
     if (0)
-        sySetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
+        slSetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
 #endif
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
@@ -477,13 +477,13 @@ void scLemurianShipDeckHoldOnToTiller(void)
     scFieldActorLaunchFromLeader(ACTOR_PIERS, -4, 24, FACING_NORTHEAST);
     scLemurianShipDeckHideWing();
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     LemurianShipDeckWaveScroll = 0;
-    sySetTickEvent(scLemurianShipDeckScrollWaves, EVENT_PASS_TICK);
+    slSetTickEvent(scLemurianShipDeckScrollWaves, EVENT_PASS_TICK);
     LemurianShipDeckBobPhase = 0;
-    sySetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
+    slSetTickEvent(scLemurianShipDeckBobDeck, EVENT_PASS_TICK);
     fdActorShowEmote(ACTOR_SHEBA, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     fdActorFaceDirectionAndWait(ACTOR_SHEBA, FACING_SOUTH);
     scFieldScriptWait(10);
@@ -808,7 +808,7 @@ void scLemurianShipDeckKradenGoesToFindShip(void)
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
         fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceDirection(
             MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdActorSetSpeed(ACTOR_KRADEN, 0.8);
@@ -844,7 +844,7 @@ void scLemurianShipDeckKradenGoesToFindShip(void)
 // toward Kraden's going to find a ship.
 void scLemurianShipDeckStepBesideEastOfDoor(void)
 {
-    syGameFlagClear(FLAG_STANDING_EAST_OF_DOOR);
+    slGameFlagClear(FLAG_STANDING_EAST_OF_DOOR);
 }
 
 // An event: as Piers opens the cabin door, sparkles drift in from around the
@@ -855,7 +855,7 @@ void scLemurianShipDeckEmitSparkle(void)
     ACTOR *actor;
 
     SET_VECTOR(pos, toFIXED(360), toFIXED(64), toFIXED(424));
-    scFieldVectorAddPolarOffset(32, syRandom(), pos);
+    scFieldVectorAddPolarOffset(32, slRandom(), pos);
     actor = scFieldActorCreate(SPRITE_GLINT, pos[0], pos[1], pos[2]);
     if (actor != NULL)
     {
@@ -872,7 +872,7 @@ void scLemurianShipDeckEmitSparkle(void)
 // The Black Crystal, drawn from its item icon, as an actor on the deck.
 ACTOR *scLemurianShipDeckCreateBlackCrystal(void)
 {
-    ACTOR *actor = (ACTOR *)syImportActorCreate(
+    ACTOR *actor = (ACTOR *)slImportActorCreate(
         SPRITE_UNSEEN_MARKER, toFIXED(360), toFIXED(64), toFIXED(424));
     Uint8     *buf = 0;
     FIELD_SPR *sprite;
@@ -887,10 +887,10 @@ ACTOR *scLemurianShipDeckCreateBlackCrystal(void)
     actor->retainSpriteCache = ACTOR_KEEP_SPRITE_VRAM;
     sprite->flags            = 0;
     sprite->count            = 0;
-    buf = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    buf = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItem(ITEM_BLACK_CRYSTAL);
-    syVRAMCacheLoad(sprite->slot, 128, ((ICON_TRANSFER *)buf)->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slVRAMCacheLoad(sprite->slot, 128, ((ICON_TRANSFER *)buf)->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return actor;
 }
 
@@ -914,7 +914,7 @@ void scLemurianShipDeckReturnToShip(void)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
     fdActorSetSpeed(ACTOR_PIERS, 1.6);
     fdActorWalkToAndWait(ACTOR_PIERS, 412, 424);
@@ -942,7 +942,7 @@ void scLemurianShipDeckReturnToShip(void)
     scFieldScriptWait(20);
     fdScriptPlaySound(SE_SHIMMER);
     sparkles = scLemurianShipDeckEmitSparkle;
-    sySetEvent(sparkles, EVENT_PASS_TICK);
+    slSetEvent(sparkles, EVENT_PASS_TICK);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
     fdPaletteFadeInterpolate(20);
     scFieldScriptWait(20);

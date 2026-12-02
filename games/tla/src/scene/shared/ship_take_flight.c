@@ -14,7 +14,7 @@ void scShipTakeFlight(void)
         if (behavior != 0
             && scSceneCueFindActiveRecord(CUE_STEP, behavior) != 0)
             break;
-        sySynch(1);
+        slSynch(1);
     }
     scActorSetFlightMode(ship, SHIP_IN_FLIGHT);
 }

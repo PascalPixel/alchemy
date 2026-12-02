@@ -63,17 +63,17 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
     {
         seed    = &state->particles[k];
         // A first roll, never read.
-        x       = syRandom() & 31;
+        x       = slRandom() & 31;
         seed->y = -toFIXED(64);
         if (args->side == EFFECT_SIDE_PARTY)
         {
-            x               = INTtoFIXED((syRandom() & 31) + 80);
-            seed->velocityX = (syRandom() & 63) << 12;
+            x               = INTtoFIXED((slRandom() & 31) + 80);
+            seed->velocityX = (slRandom() & 63) << 12;
         }
         else
         {
-            x               = INTtoFIXED((syRandom() & 31) + 8);
-            seed->velocityX = -(syRandom() & 63) << 12;
+            x               = INTtoFIXED((slRandom() & 31) + 8);
+            seed->velocityX = -(slRandom() & 63) << 12;
         }
         seed->x         = x - seed->velocityX * 18;
         seed->velocityY = 0;
@@ -169,8 +169,8 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
                                                   - PRISM_SHARD_MIDDLE_X)
                                      + crystal->x;
                             shard->y = toFIXED(PrismShardStarts[j * 2 + 1]);
-                            shard->velocityX = ((syRandom() & 127) - 64) << 11;
-                            shard->velocityY = -(syRandom() & 127) << 11;
+                            shard->velocityX = ((slRandom() & 127) - 64) << 11;
+                            shard->velocityY = -(slRandom() & 127) << 11;
                             if (i & 1)
                             {
                                 shard->velocityX *= 2;
@@ -180,7 +180,7 @@ void btEffectRunPrism(BATTLE_EFFECT_PARM *args)
                             shard->variant = 0;
                         }
                         state->shakeFrame = 8;
-                        sySoundPlayStub(SE_CLATTER);
+                        slSoundPlayStub(SE_CLATTER);
                         EFFECT_FOR_EACH_TARGET(j, args)
                         btEffectTintBattler(args->targets[j],
                                             SPRITE_COLOR_WHITE,
@@ -230,9 +230,9 @@ void btEffectUpdatePhasePalette(Sint32 frame,
     Sint32 index;
 
     phase       = frame * (TRIG_TURN / 64);
-    redOffset   = FIXEDtoINT_TWICE(sySin(phase + redPhase) * PHASE_PEAK);
-    greenOffset = FIXEDtoINT_TWICE(sySin(phase + greenPhase) * PHASE_PEAK);
-    blueOffset  = FIXEDtoINT_TWICE(sySin(phase + bluePhase) * PHASE_PEAK);
+    redOffset   = FIXEDtoINT_TWICE(slSin(phase + redPhase) * PHASE_PEAK);
+    greenOffset = FIXEDtoINT_TWICE(slSin(phase + greenPhase) * PHASE_PEAK);
+    blueOffset  = FIXEDtoINT_TWICE(slSin(phase + bluePhase) * PHASE_PEAK);
 
     palette[0]  = 0;
     for (index = 1; index != PHASE_RAMP_COLORS; index++)
@@ -253,7 +253,7 @@ void btEffectUpdatePhasePalette(Sint32 frame,
     }
 
     // Entry 0, black, goes to colour 1, so canvas level n shows entry n - 1.
-    syWordsCopy((void *)&BG_PLTT_COLOR(0, 1), palette, sizeof(palette));
+    slWordsCopy((void *)&BG_PLTT_COLOR(0, 1), palette, sizeof(palette));
 }
 
 #undef PHASE_RAMP_COLORS

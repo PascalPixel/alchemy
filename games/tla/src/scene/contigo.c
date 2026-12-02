@@ -441,7 +441,7 @@ void scContigoFreedDjinniJoinsParty(void)
     fdDjinnJoinParty(ACTOR_SHINE,
                      DJINNI_SHINE / DJINN_PER_ELEMENT,
                      DJINNI_INDEX(DJINNI_SHINE));
-    syGameFlagSet(FLAG_SHINE_CAUGHT);
+    slGameFlagSet(FLAG_SHINE_CAUGHT);
 }
 
 #include "shared/position_distance.c"
@@ -545,10 +545,10 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     {
         if (MainRoutineStateWork.entrance == CONTIGO_SHOPS_CONTIGO_NORTH)
         {
-            if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
+            if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
                 return ContigoShopsPlacements;
-            if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
-                && syGameFlagGet(FLAG_REUNION_AT_CONTIGO) == 0)
+            if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
+                && slGameFlagGet(FLAG_REUNION_AT_CONTIGO) == 0)
                 return ContigoShopsPlacementsReunion;
         }
         return ContigoShopsPlacementsBeforeReunion;
@@ -667,11 +667,11 @@ void scContigoWhirlLeaf(ACTOR *effect)
     FIXED  dx;
     FIXED  dz;
 
-    // syRandom is 0 to 1 in 16.16, so 2 to 3 pixels.
-    radius           = syRandom() + toFIXED(2);
+    // slRandom is 0 to 1 in 16.16, so 2 to 3 pixels.
+    radius           = slRandom() + toFIXED(2);
     angle            = effect->facing;
-    dx               = syMulFX(radius, syCos(angle));
-    dz               = syMulFX(radius, sySin(angle));
+    dx               = slMulFX(radius, slCos(angle));
+    dz               = slMulFX(radius, slSin(angle));
     effect->x.fixed += dx;
     effect->z.fixed += dz;
     // A small backwards drift, a 4096th of a turn a tick.
@@ -681,9 +681,9 @@ void scContigoWhirlLeaf(ACTOR *effect)
         effect->turnTicks--;
         effect->facing += TRIG_TURN / 32;
     }
-    else if (syRandomBelow(32) == 0)
+    else if (slRandomBelow(32) == 0)
     {                                              // one chance in 32
-        effect->turnTicks = syRandomBelow(16) + 8; // 8 to 23 ticks
+        effect->turnTicks = slRandomBelow(16) + 8; // 8 to 23 ticks
     }
     if (++effect->swirlTicks == 101)
         fdActorRelease(effect);
@@ -703,11 +703,11 @@ void scContigoRaiseLeaves(void)
             fdActorSetSpriteFlags(actor, 0);
             actor->update      = scContigoWhirlLeaf;
             actor->motionFlags = 0;
-            actor->swirlTicks  = -(Sint32)(syRandomBelow(16)) * 2 + 20;
+            actor->swirlTicks  = -(Sint32)(slRandomBelow(16)) * 2 + 20;
             actor->turnTicks   = 0;
             actor->gravity     = toFIXED(1) / 10;
             actor->velocityY   = toFIXED(3);
-            actor->facing      = syRandom();
+            actor->facing      = slRandom();
         }
     }
 }
@@ -726,7 +726,7 @@ void scContigoBabyThinks(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+    if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
         // "The baby's forehead is furrowed, like it's thinking."
         mnFieldMessageShow((Sint32)MsgContigoTheBabysForeheadIsFurrowedLike,
                            FIELD_MESSAGE_ZOOM);
@@ -741,7 +741,7 @@ void scContigoBabyThinks(void)
     fdBattleEffectStartArcEffect();
     fdBattleEffectSetObjectUpdateMode(fdActorGetById(ACTOR_BABY),
                                       CASTER_LOOK_CYCLING_COLORS);
-    effect = syImportActorCreate(SPRITE_WHIRLWIND, x, 0, z);
+    effect = slImportActorCreate(SPRITE_WHIRLWIND, x, 0, z);
     if (effect != 0)
     {
         fdActorSetSpriteFlags(effect, 0);
@@ -753,12 +753,12 @@ void scContigoBabyThinks(void)
         {
             effect->scaleX += toFIXED(1) / 40;
             effect->scaleY += toFIXED(1) / 40;
-            sySynch(1);
+            slSynch(1);
         }
     }
-    sySetEvent(scContigoRaiseLeaves, EVENT_PASS_TICK);
+    slSetEvent(scContigoRaiseLeaves, EVENT_PASS_TICK);
     fdScriptWait(120);
-    syCloseEvent(scContigoRaiseLeaves);
+    slCloseEvent(scContigoRaiseLeaves);
     if (effect != 0)
     {
         for (i = 0; i < 28; i++)
@@ -766,7 +766,7 @@ void scContigoBabyThinks(void)
             effect->scaleX  -= toFIXED(1) / 40;
             effect->scaleY  -= toFIXED(1) / 40;
             effect->y.fixed += toFIXED(1) / 2;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorRelease(effect);
     }
@@ -776,7 +776,7 @@ void scContigoBabyThinks(void)
     fdBattleEffectEndArcEffect();
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(16);
-    if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+    if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
         // "Goo goo. Gaa gaa... Waaa!"
         fdScriptSetMessageId((Sint32)MsgContigoGooGooGaaGaaWaaa);
     else
@@ -832,7 +832,7 @@ void scContigoTalkToItemMerchant(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
             // "It's always such a letdown when you finish off a major event
             // like..."
             fdScriptSetMessageId((Sint32)MsgContigoItsAlwaysSuchALetdown);
@@ -858,7 +858,7 @@ void scContigoTalkToWeaponMerchant(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
             // "A cannon? Yeah, I think I heard something about a town up in..."
             fdScriptSetMessageId((Sint32)MsgContigoACannonYeahIThink);
         else
@@ -883,7 +883,7 @@ void scContigoTalkToArmorMerchant(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
             // "Now that the wings are finished, I doubt anyone will be buying
             // any..."
             fdScriptSetMessageId((Sint32)MsgContigoNowThatTheWingsAre);
@@ -909,11 +909,11 @@ void scContigoTalkToInnkeeper(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
             // "All of our work and all of our celebration are finally at an
             // end...."
             fdScriptSetMessageId((Sint32)MsgContigoAllOfOurWorkAnd);
-        else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT))
+        else if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT))
             // "You have to hurry! I think the ship from the geoglyphs is going
             // to..."
             fdScriptSetMessageId((Sint32)MsgContigoYouHaveToHurryI);
@@ -939,11 +939,11 @@ void scContigoTalkToHealer(void)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
             // "It was a miracle that made all of the legends of the Anemos
             // come..."
             fdScriptSetMessageId((Sint32)MsgContigoItWasAMiracleThat);
-        else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT))
+        else if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT))
             // "A flying ship... Surely, it must be a miracle. I'll have to
             // study..."
             fdScriptSetMessageId((Sint32)MsgContigoAFlyingShipSurelyIt);
@@ -1136,11 +1136,11 @@ void scContigoTalkToDoubtingBoy(void)
         fdActorFaceActorById(ACTOR_BOY_DOUBTING_THE_LEGENDS,
                              MainRoutineStateWork.leaderActorId,
                              0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
             // "I've seen a lot of weird things lately... Maybe I ought to
             // listen..."
             fdScriptSetMessageId((Sint32)MsgContigoIveSeenALotOf);
-        else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
+        else if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
             // "That crater behind the village is supposed to be where the city
             // of..."
             fdScriptSetMessageId((Sint32)MsgContigoThatCraterBehindTheVillage);
@@ -1151,11 +1151,11 @@ void scContigoTalkToDoubtingBoy(void)
     }
     else
     {
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
             // "Wait... The city of Anemos flew up into the sky? All right,
             // that's..."
             fdScriptSetMessageId((Sint32)MsgContigoWaitTheCityOfAnemos);
-        else if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
+        else if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
             // "Cities flying up into the sky? I don't buy that for a second!"
             fdScriptSetMessageId((Sint32)MsgContigoCitiesFlyingUpIntoThe);
         else
@@ -1187,7 +1187,7 @@ void scContigoTalkAboutTheShip(void)
     {
         fdActorFaceActorById(
             ACTOR_GIRL_ON_THE_SHIP, MainRoutineStateWork.leaderActorId, 0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
             // "It wasn't what I expected, but seeing the ship take off was
             // still..."
             fdScriptSetMessageId((Sint32)MsgContigoItWasntWhatIExpected);
@@ -1198,7 +1198,7 @@ void scContigoTalkAboutTheShip(void)
     }
     else
     {
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
             // "All of those legends did nothing but build up people's..."
             fdScriptSetMessageId((Sint32)MsgContigoAllOfThoseLegendsDid);
         else
@@ -1272,7 +1272,7 @@ void scContigoScatterWeedsOverBrambleSeed(void)
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
     scContigoCopyTouchedMetatiles(16, 37, 1, 1, 17, 37, 0);
-    if (syGameFlagGet(FLAG_CONTIGO_BRAMBLE_SEED_TAKEN) == 0)
+    if (slGameFlagGet(FLAG_CONTIGO_BRAMBLE_SEED_TAKEN) == 0)
     {
         fdActorSetPos(ACTOR_BRAMBLE_SEED, 280, 664);
         if (FIELD_METATILE(leader->x.fixed) == 17
@@ -1378,7 +1378,7 @@ void scContigoScatterWeedPatchBottomRow(void)
 void scContigoWidenCameraBounds(void)
 {
     fdSetCameraBounds(0, toFIXED(512), toFIXED(880), toFIXED(1024));
-    syGameFlagSet(FLAG_WHOLE_VILLAGE_IN_VIEW);
+    slGameFlagSet(FLAG_WHOLE_VILLAGE_IN_VIEW);
 }
 
 // Nothing visible happens when Felix walks back north from the village's south
@@ -1388,7 +1388,7 @@ void scContigoWidenCameraBounds(void)
 void scContigoNarrowCameraBounds(void)
 {
     fdSetCameraBounds(0, toFIXED(512), toFIXED(512), toFIXED(1024));
-    syGameFlagClear(FLAG_WHOLE_VILLAGE_IN_VIEW);
+    slGameFlagClear(FLAG_WHOLE_VILLAGE_IN_VIEW);
 }
 
 // The cue scContigoScoopForSalt raises once Salt has popped up, which runs
@@ -1403,14 +1403,14 @@ typedef enum CONTIGO_RAISED_CUE
 // pops up there, turns to Felix and joins the party.
 void scContigoScoopForSalt(void)
 {
-    if (!syGameFlagGet(FLAG_DJINNI(DJINNI_SALT)))
+    if (!slGameFlagGet(FLAG_DJINNI(DJINNI_SALT)))
     {
         FIELD_STATE *state = RamHeapSlots->fieldState;
 
         fdScriptStart();
         fdScriptEndLastingPsynergy(1);
         fdActorSetPos(ACTOR_SALT, 664, 952);
-        sySynch(1);
+        slSynch(1);
         fdActorFaceActorById(ACTOR_SALT, MainRoutineStateWork.leaderActorId, 0);
         state->raisedCue = RAISED_SALT_FOUND;
         fdScriptEnd();
@@ -1458,16 +1458,16 @@ void scContigoForceFreesDjinni(void)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdActorSetPos(ACTOR_SHINE, 56, 698);
-    sySynch(1);
+    slSynch(1);
     options.priority = 2;
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridSetShake(1, 2, 1);
     for (i = 0; i <= DUST_RING_PUFFS; i++)
     {
         angle        = i * (TRIG_TURN / DUST_RING_PUFFS);
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] / 3;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed,
@@ -1496,7 +1496,7 @@ void scContigoForceFreesDjinni(void)
     fdActorTurnToFaceEachOther(
         MainRoutineStateWork.leaderActorId, ACTOR_SHINE, 0);
     fdScriptWait(10);
-    syGameFlagSet(FLAG_SHINE_FREED);
+    slGameFlagSet(FLAG_SHINE_FREED);
     fdScriptEnd();
 }
 
@@ -1653,9 +1653,9 @@ void scContigoOfferLuckyWheels(Sint32 returning)
     fdScriptSetMessageId((Sint32)MsgContigoStepRightUpAndEnjoy);
     // "Step right up and enjoy yourself."
     fdScriptShowMessageAndWait(ACTOR_LUCKY_WHEELS_ATTENDANT, 0);
-    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
-    sySynch(1);
+    slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    slGameFlagSet(FLAG_LEFT_FOR_A_GAME);
+    slSynch(1);
     fdScriptLeaveFor(ENGINE_LUCKY_WHEELS, 0);
     fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE,
                                       ENTRANCE_FROM_LUCKY_WHEELS);
@@ -1674,11 +1674,11 @@ Sint32 scContigoSelectLuckyWheelsPrize(Sint32 icon)
     if (icon < 0)
         return 0;
     if (icon == WHEELS_ICON_MOON)
-        icon = (Sint32)(syRandomBelow(WHEELS_PRIZE_ICONS));
+        icon = (Sint32)(slRandomBelow(WHEELS_PRIZE_ICONS));
     state  = &MainRoutineStateWork;
     cursor = state->wheelsPrizeCursors[icon];
     variant =
-        (cursor + (Sint32)(syRandomBelow(2)) + 4) % WHEELS_PRIZES_PER_ICON;
+        (cursor + (Sint32)(slRandomBelow(2)) + 4) % WHEELS_PRIZES_PER_ICON;
     state->wheelsPrizeCursors[icon] = variant;
     // The icon's three prizes start at icon * WHEELS_PRIZES_PER_ICON.
     index                           = icon * 2;
@@ -1731,9 +1731,9 @@ void scContigoOfferLuckyDice(void)
         fdActorTableSnapshot();
         // "OK! Then take the dice."
         fdScriptShowMessageAndWait(ACTOR_LUCKY_DICE_ATTENDANT, 0);
-        syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-        syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
-        sySynch(1);
+        slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+        slGameFlagSet(FLAG_LEFT_FOR_A_GAME);
+        slSynch(1);
         fdScriptLeaveFor(ENGINE_LUCKY_DICE, 0);
         fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE,
                                           ENTRANCE_FROM_LUCKY_DICE);
@@ -1785,9 +1785,9 @@ void scContigoOfferSuperLuckyDice(void)
         fdActorTableSnapshot();
         // "OK, then let 'em roll!"
         fdScriptShowMessageAndWait(ACTOR_SUPER_LUCKY_DICE_ATTENDANT, 0);
-        syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-        syGameFlagSet(FLAG_LEFT_FOR_A_GAME);
-        sySynch(1);
+        slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+        slGameFlagSet(FLAG_LEFT_FOR_A_GAME);
+        slSynch(1);
         fdScriptLeaveFor(ENGINE_SUPER_LUCKY_DICE, 0);
         fdScriptSetAfterBattleDestination(SCENE_CONTIGO_LUCKY_DICE,
                                           ENTRANCE_FROM_SUPER_LUCKY_DICE);
@@ -1821,7 +1821,7 @@ void scContigoOpenSanctumDoor(Sint32 srcX,
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     {
         Sint32 width  = 1;
         Sint32 height = 2;
@@ -1835,8 +1835,8 @@ void scContigoOpenSanctumDoor(Sint32 srcX,
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetMovementTypeById(MainRoutineStateWork.leaderActorId,
                                ContigoEnterSanctumDoorScript);
-    sySynch(12);
-    sySoundPlay(SE_MAP_EXIT);
+    slSynch(12);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
 }
@@ -1847,7 +1847,7 @@ void scContigoOpenSanctumDoor(Sint32 srcX,
 void scContigoEnterSanctumWestDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 42, 13);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         CONTIGO_GEOGLYPH_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTH);
 }
 
@@ -1856,7 +1856,7 @@ void scContigoEnterSanctumWestDoor(void)
 UNUSED void scContigoEnterSanctumMiddleDoor(void)
 {
     scContigoOpenSanctumDoor(27, 4, 48, 12);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         CONTIGO_GEOGLYPH_ANEMOS_INNER_SANCTUM_DULLAHAN_NORTHEAST);
 }
 
@@ -1866,7 +1866,7 @@ UNUSED void scContigoEnterSanctumMiddleDoor(void)
 void scContigoEnterSanctumEastDoor(void)
 {
     scContigoOpenSanctumDoor(27, 0, 54, 13);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         CONTIGO_GEOGLYPH_ANEMOS_INNER_SANCTUM_DULLAHAN_SOUTH);
 }
 
@@ -1893,7 +1893,7 @@ void scContigoTheReunion(void)
     hamma = fdActorGetById(ACTOR_HAMMA);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorWatchAndSetScript(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
@@ -1909,7 +1909,7 @@ void scContigoTheReunion(void)
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_JENNA, 0.8);
     fdActorSetSpeed(ACTOR_PIERS, 0.8);
     fdActorSetSpeed(ACTOR_KRADEN, 0.8);
@@ -1924,7 +1924,7 @@ void scContigoTheReunion(void)
     fdActorStop(ACTOR_IVAN);
     fdActorStop(ACTOR_HAMMA);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySoundPlay(MUS_JOURNEY_TO_SAVE_THE_WORLD);
+    slSoundPlay(MUS_JOURNEY_TO_SAVE_THE_WORLD);
     fdScriptWait(20);
     fdActorSetAnimationAndWait(ACTOR_ISAAC, ANIM_NOD);
     fdScriptSetMessageId((Sint32)MsgGladYouKeptYourPromise);
@@ -2168,12 +2168,12 @@ void scContigoTheReunion(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHEAST, 0);
     scFieldActorShowEmote(ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 0);
     scFieldActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 20);
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_HAMMA), SPRITE_COLOR_HIDDEN);
     angle = FACING_NORTH_NORTHWEST;
     fdActorSetHorizontalPosAndAngleWithTerrain(
         ACTOR_HAMMA, toFIXED(160), toFIXED(466), angle);
-    sySynch(1);
+    slSynch(1);
     // "Now that we know all of this, shouldn't we be going?"
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
     fdActorWatchAndSetScript(MainRoutineStateWork.leaderActorId, ACTOR_HAMMA);
@@ -2203,7 +2203,7 @@ void scContigoTheReunion(void)
     fdActorStop(ACTOR_GARET);
     fdActorStop(ACTOR_MIA);
     fdActorStop(ACTOR_IVAN);
-    sySoundPlay(MUS_REUNITING_WITH_HAMA);
+    slSoundPlay(MUS_REUNITING_WITH_HAMA);
     fdActorSetAnimationAndWait(ACTOR_HAMMA, ANIM_NOD);
     // "Hello again..."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
@@ -2364,7 +2364,7 @@ void scContigoTheReunion(void)
     fdActorSetAnimationById(ACTOR_HAMMA, ANIM_NOD);
     // "I must leave you now, but we will meet at the inlet."
     fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdCameraMoveTo(180, CAMERA_KEEP, 410, 1);
     fdActorWalkToAndWait(ACTOR_HAMMA, 160, 466);
     fdActorSetPos(ACTOR_HAMMA, 0, 0);
@@ -2458,7 +2458,7 @@ void scContigoTheReunion(void)
     fdActorSetMovementTypeById(ACTOR_SHEBA, ContigoJoinLeaderScript);
     fdActorSetMovementTypeAndWaitById(ACTOR_PIERS, ContigoJoinLeaderScript);
     gmPartyAddIsaacsParty();
-    syGameFlagSet(FLAG_REUNION_AT_CONTIGO);
+    slGameFlagSet(FLAG_REUNION_AT_CONTIGO);
     fdScriptEnd();
 }
 
@@ -2471,7 +2471,7 @@ extern Uint32 ContigoLeaderVisitsScript[];
 // is lit.
 void          scContigoReturnToNewHome(void)
 {
-    if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
+    if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS))
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -2481,7 +2481,7 @@ void          scContigoReturnToNewHome(void)
         fdActorWalkToAndWait(MainRoutineStateWork.leaderActorId, 158, 394);
         fdActorFaceDirection(ACTOR_HAMMA, FACING_SOUTH_SOUTHWEST, 0);
         fdActorPlaceOnActor(ACTOR_IVAN, MainRoutineStateWork.leaderActorId);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpeed(ACTOR_IVAN, 0.8);
         fdActorWalkToAndWaitById(ACTOR_IVAN, 144, 374);
         fdActorFaceDirectionAndWait(ACTOR_IVAN, FACING_NORTHEAST);
@@ -2538,7 +2538,7 @@ void          scContigoReturnToNewHome(void)
         // "Our world is falling into ruin..."
         fdScriptShowMessageAndWait(ACTOR_HAMMA, 0);
         fdActorPlaceOnActor(ACTOR_ISAAC, MainRoutineStateWork.leaderActorId);
-        sySynch(1);
+        slSynch(1);
         scFieldActorShowEmote(
             ACTOR_ISAAC, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorSetSpeed(ACTOR_ISAAC, 1.2);
@@ -2550,7 +2550,7 @@ void          scContigoReturnToNewHome(void)
             ACTOR_HAMMA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
         fdActorFaceDirection(ACTOR_HAMMA, FACING_SOUTH_SOUTHEAST, 0);
         fdActorPlaceOnActor(ACTOR_KRADEN, MainRoutineStateWork.leaderActorId);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.8);
         fdActorSetMovementTypeById(MainRoutineStateWork.leaderActorId,
                                    ContigoLeaderVisitsScript);
@@ -2784,7 +2784,7 @@ void          scContigoReturnToNewHome(void)
         fdActorSetMovementTypeById(ACTOR_ISAAC, ContigoRejoinLeaderScript);
         fdActorSetMovementTypeAndWaitById(ACTOR_KRADEN,
                                           ContigoRejoinLeaderScript);
-        syGameFlagSet(FLAG_HAMMA_WELCOMED_PARTY);
+        slGameFlagSet(FLAG_HAMMA_WELCOMED_PARTY);
         fdScriptEnd();
     }
 }
@@ -2832,12 +2832,12 @@ void scContigoInitVillage(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_BOY_DOUBTING_THE_LEGENDS);
 
-    sySetEvent(scContigoKeepPriorityWithLeader, EVENT_PASS_TICK);
+    slSetEvent(scContigoKeepPriorityWithLeader, EVENT_PASS_TICK);
     actor->sceneCount = CHILD_BOY;
     actor->sceneByte  = CHILD_WALKING;
     actor->update     = scContigoPauseWhenFaced;
-    if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
-        && syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) == 0)
+    if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
+        && slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) == 0)
     {
         fdActorStop(ACTOR_GIRL_ON_THE_SHIP);
         fdActorSetPos(ACTOR_GIRL_ON_THE_SHIP, 0, 0);
@@ -2851,8 +2851,8 @@ void scContigoInitVillage(void)
         actor->sceneByte  = CHILD_WALKING;
         actor->update     = scContigoPauseWhenFaced;
     }
-    if (syGameFlagGet(FLAG_SHINE_FREED) != 0
-        && syGameFlagGet(FLAG_SHINE_CAUGHT) == 0)
+    if (slGameFlagGet(FLAG_SHINE_FREED) != 0
+        && slGameFlagGet(FLAG_SHINE_CAUGHT) == 0)
     {
         fdActorSetPos(ACTOR_SHINE, 32, 708);
     }
@@ -2861,7 +2861,7 @@ void scContigoInitVillage(void)
         fdActorSetSpriteColor(fdActorGetById(ACTOR_SHINE), SPRITE_COLOR_HIDDEN);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_SHINE), 0);
     }
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {
         switch (MainRoutineStateWork.entrance)
         {
@@ -2869,19 +2869,19 @@ void scContigoInitVillage(void)
             case CONTIGO_CONTIGO_SHOPS_SOUTH:
             case CONTIGO_CONTIGO_SHOPS_SOUTHWEST:
             case CONTIGO_CONTIGO_LUCKY_DICE_SOUTHWEST:
-                syGameFlagSet(FLAG_WHOLE_VILLAGE_IN_VIEW);
+                slGameFlagSet(FLAG_WHOLE_VILLAGE_IN_VIEW);
                 break;
             default:
                 fdSetCameraBounds(0, toFIXED(512), toFIXED(512), toFIXED(1024));
                 break;
         }
     }
-    if (syGameFlagGet(FLAG_WHOLE_VILLAGE_IN_VIEW) != 0)
+    if (slGameFlagGet(FLAG_WHOLE_VILLAGE_IN_VIEW) != 0)
     {
         fdSetCameraBounds(0, toFIXED(512), toFIXED(880), toFIXED(1024));
         fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 0);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
     scPaletteSetColorsFade(TeleportCirclePaletteSlots,
                            TeleportCircleColors,
@@ -2895,7 +2895,7 @@ void scContigoInitVillage(void)
 void scContigoInitGeoglyph(void)
 {
     scContigoShrinkActor(ACTOR_SIGN);
-    if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
+    if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0)
     {
         fdMapGridCopyMetatileAttributes(44, 40, 8, 3, 44, 36);
         fdActorSetPos(ACTOR_WING_FRAME_A, 0, 0);
@@ -2918,7 +2918,7 @@ void scContigoInitGeoglyph(void)
         fdActorSetPos(ACTOR_WING_WORKER_B, 0, 0);
         fdActorSetPos(ACTOR_WING_WORKER_C, 0, 0);
         fdActorSetPos(ACTOR_WING_WORKER_D, 0, 0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) == 0)
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) == 0)
         {
             fdActorSetPos(ACTOR_WING_WORKER_A, 0, 0);
             fdActorSetPos(ACTOR_MAN_ON_THE_GEOGLYPH, 0, 0);
@@ -2930,7 +2930,7 @@ void scContigoInitGeoglyph(void)
         {
             fdActorGetById(ACTOR_WING_WORKER_A)->facing =
                 FACING_NORTH_NORTHEAST;
-            sySynch(1);
+            slSynch(1);
         }
     }
     else
@@ -2949,22 +2949,22 @@ void scContigoInitShops(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (MainRoutineStateWork.entrance == CONTIGO_SHOPS_CONTIGO_NORTH)
     {
-        if (syGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
-            && syGameFlagGet(FLAG_REUNION_AT_CONTIGO) == 0)
+        if (slGameFlagGet(FLAG_JUPITER_BEACON_LIT) != 0
+            && slGameFlagGet(FLAG_REUNION_AT_CONTIGO) == 0)
             scContigoTheReunion();
     }
     else if (MainRoutineStateWork.entrance == CONTIGO_SHOPS_ATTEKA_INLET_GEODE)
     {
-        syGameFlagClear(FLAG_SHOW_AREA_NAME);
+        slGameFlagClear(FLAG_SHOW_AREA_NAME);
     }
     else
     {
         fdActorSetAnimationById(ACTOR_BABY, 2);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_BABY), 0);
-        if (syGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
+        if (slGameFlagGet(FLAG_SET_OUT_WITH_WINGS) != 0)
             fdActorSetMovementTypeById(ACTOR_OLD_MAN_ON_HESPERIA,
                                        ContigoShiverScript);
-        if (syGameFlagGet(FLAG_REUNION_AT_CONTIGO) != 0)
+        if (slGameFlagGet(FLAG_REUNION_AT_CONTIGO) != 0)
         {
             fdActorSetPos(ACTOR_WORN_OUT_WORKER, 0, 0);
             fdActorSetPos(ACTOR_WORKER_ON_THE_PROPHECIES, 0, 0);
@@ -2988,11 +2988,11 @@ static inline void scContigoReportCoinChange(void)
     if (coinChange > 0)
     {
         if (coinChange >= LUCKY_DICE_LARGE_WIN)
-            sySoundPlay(MUS_SUPER_LUCKY);
+            slSoundPlay(MUS_SUPER_LUCKY);
         else if (coinChange >= LUCKY_DICE_MEDIUM_WIN)
-            sySoundPlay(MUS_VERY_LUCKY);
+            slSoundPlay(MUS_VERY_LUCKY);
         else
-            sySoundPlay(MUS_LUCKY);
+            slSoundPlay(MUS_LUCKY);
         fdScriptWait(20);
         fdScriptSetMessageId(COIN_WON_MESSAGE);
         mnMessageArgumentPush(coinChange, MESSAGE_ARGUMENT_NUMBER);
@@ -3036,7 +3036,7 @@ void scContigoInitLuckyDice(void)
         SPRITE_COLOR_BGR);
     if (!fdScriptGetFlag(FLAG_LEFT_FOR_A_GAME))
         return;
-    syGameFlagClear(FLAG_LEFT_FOR_A_GAME);
+    slGameFlagClear(FLAG_LEFT_FOR_A_GAME);
     // The dice games come back here to report the change in the party's coins.
     if (MainRoutineStateWork.entrance == ENTRANCE_FROM_SUPER_LUCKY_DICE)
     {
@@ -3132,7 +3132,7 @@ void scContigoRaiseSparkle(ACTOR *actor)
     {
         if ((*count & (RING_INTERVAL - 1)) == 0)
         {
-            sySoundPlay(SE_RISING_RINGS);
+            slSoundPlay(SE_RISING_RINGS);
             state->heights[state->nextPair]  = 0;
             state->nextPair                 ^= 1;
         }
@@ -3142,7 +3142,7 @@ void scContigoRaiseSparkle(ACTOR *actor)
         if (state->heights[0] >= RING_CLIMB && state->heights[1] >= RING_CLIMB)
         {
             fdActorSetSpriteColorMode(actor, SPRITE_COLOR_NORMAL);
-            syVRAMCacheFreeEntry(state->vramEntry);
+            slVRAMCacheFreeEntry(state->vramEntry);
             actor->update = 0;
             return;
         }
@@ -3151,7 +3151,7 @@ void scContigoRaiseSparkle(ACTOR *actor)
     for (i = 0; i < 2; i++)
     {
         // Its size: half a turn of sine over the climb.
-        sine = sySin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
+        sine = slSin(state->heights[i] * (DEGtoANG(180) / RING_CLIMB));
         if (state->heights[i] >= 0)
         {
             if (state->heights[i] < RING_CLIMB)
@@ -3197,8 +3197,8 @@ void scContigoStartSparkle(ACTOR *actor, SPARKLE_STATE *state)
     Sint32      row;
     Sint32      column;
 
-    state->vramEntry = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(state->vramEntry, 256, LightRingTiles);
+    state->vramEntry = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(state->vramEntry, 256, LightRingTiles);
     state->nextPair     = 0;
     state->heights[0]   = RING_NOT_STARTED;
     state->heights[1]   = RING_NOT_STARTED;

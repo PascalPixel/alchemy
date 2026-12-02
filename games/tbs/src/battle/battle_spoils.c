@@ -59,7 +59,7 @@ static __inline__ Sint32 btEnemyCalculateCoinReward(UNIT         *unit,
     Sint32 minimumBonus;
 
     for (rollIndex = 0; rollIndex < (Uint8)(unit->level / 10U) + 1; rollIndex++)
-        bonus += syRandom16Below(6) + 1;
+        bonus += slRandom16Below(6) + 1;
     base         = *reward;
     minimumBonus = base * 3 / 10;
     if (bonus < minimumBonus)
@@ -78,7 +78,7 @@ static __inline__ Sint32 btEnemyCalculateExperienceReward(UNIT         *unit,
     Sint32 minimumBonus;
 
     for (rollIndex = 0; rollIndex < (Uint8)(unit->level / 10U) + 1; rollIndex++)
-        bonus += syRandom16Below(4) + 1;
+        bonus += slRandom16Below(4) + 1;
     base         = *reward;
     minimumBonus = base * 3 / 10;
     if (bonus < minimumBonus)
@@ -203,7 +203,7 @@ void btAwardSpoils(void)
     // Experience and level ups: each party member is copied before every level
     // it may gain, so that what the level brought can be read against the copy.
     count         = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, units);
-    beforeLevelUp = syHeapAllocateEWRAM(sizeof(UNIT));
+    beforeLevelUp = slHeapAllocateEWRAM(sizeof(UNIT));
     {
         Sint32 unitIndex;
 
@@ -213,10 +213,10 @@ void btAwardSpoils(void)
 
             unit              = gmUnitGetStub(unitId);
             unit->experience += spoils->experience;
-            while (syWordsCopy(beforeLevelUp, unit, sizeof(UNIT)),
+            while (slWordsCopy(beforeLevelUp, unit, sizeof(UNIT)),
                    gmUnitTryLevelUpStub(unitId, &gains) != 0)
             {
-                sySoundPlayStub(MUS_LEVEL_UP);
+                slSoundPlayStub(MUS_LEVEL_UP);
                 mnMessageArgumentClearAllStub();
                 mnMessageArgumentPushStub(unit->classId,
                                           MESSAGE_ARGUMENT_CLASS);
@@ -252,7 +252,7 @@ void btAwardSpoils(void)
                             mnMessageArgumentPushStub(
                                 encodedAbility & PSYNERGY_ABILITY_MASK,
                                 MESSAGE_ARGUMENT_ABILITY);
-                            sySoundPlayStub(SE_CAST);
+                            slSoundPlayStub(SE_CAST);
                             mnBattleMessageShowAndWaitStub(MsgAbilityMastered);
                             btMessageWaitForAdvance();
                         }
@@ -303,7 +303,7 @@ void btAwardSpoils(void)
             }
         }
     }
-    syHeapRelease(beforeLevelUp);
+    slHeapRelease(beforeLevelUp);
     if (spoils->coins != 0)
     {
         mnMessageArgumentPushStub(spoils->coins, MESSAGE_ARGUMENT_NUMBER);

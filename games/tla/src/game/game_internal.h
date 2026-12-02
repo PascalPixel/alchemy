@@ -57,7 +57,7 @@ enum
 };
 
 // Scratch for gmUnitLevelUp, which takes it from EWRAM first
-// (syHeapAllocateEWRAM) and frees it before returning.
+// (slHeapAllocateEWRAM) and frees it before returning.
 typedef struct LEVEL_UP_STATE
 {
     Sint32                      classIndex; // the unit's class, written and not

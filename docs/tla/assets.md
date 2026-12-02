@@ -73,7 +73,7 @@ assets are registered in the 2,048-row resource directory.
 
 ![Felix scoops under a puddle in Daila: watch the Psy Crystal rise as the treasure jingle ducks Daila's music](https://alchemy.pascalpixel.com/tla/guides/field/scoop.gif)
 
-All audio is routed through `sySoundPlay` in `sound/sound.c`, which takes a
+All audio is routed through `slSoundPlay` in `sound/sound.c`, which takes a
 numeric ID from `include/sounds.h`:
 
 | Range     | Kind                      | Behaviour                                                                                     |
@@ -83,8 +83,8 @@ numeric ID from `include/sounds.h`:
 | `100–699` | **Sound effect** (`SE_*`) | Plays over music and jingles                                                                  |
 | `700+`    | **TLA Music** (`MUS_*`)   | 31 additional looping BGM tracks added above the SFX band so shared IDs stay aligned with TBS |
 
-Every `sySoundPlay` call marks the ID in a **heard-track bitfield**
-(`sySoundFlagSet`) that drives the Battle Arena lobby's sound test
+Every `slSoundPlay` call marks the ID in a **heard-track bitfield**
+(`slSoundFlagSet`) that drives the Battle Arena lobby's sound test
 (`L + R + Select` unlocks all tracks). Beneath `sound.c` are the reconstructed
 **MusicPlayer2000 (`m4a`)** routines matching the driver linked into the
 cartridge (shared in `games/common/sdk/sound/` plus five TLA-specific files in
@@ -110,7 +110,7 @@ the system library's `r4`-scratch ABI.
   ship gains wings, or take the standard battle theme from the character leading
   the front row (`MUS_BATTLE_THE_LOST_AGE` with Felix,
   `MUS_BATTLE_THE_BROKEN_SEAL` with Isaac, `MUS_BATTLE_JENNA` with Jenna).
-- **VBlank jingle ducking (`sySoundUpdateBGMRamps`):** A jingle drops BGM volume
+- **VBlank jingle ducking (`slSoundUpdateBGMRamps`):** A jingle drops BGM volume
   to `0` while the music continues to play unheard, then raises the volume again
   over VBlank frames once it has finished. The track advances as though it had
   been audible throughout, and holds exact tempo during slowdown.

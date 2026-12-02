@@ -44,7 +44,7 @@ messages. For everything else:
 | A map's tiles, heights, or chests                        | `src/map/<place>/` (`grid_*.tsv`, `spots.tsv`)                                                                   |
 | Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h` |
 
-Execution order from power-on begins at `syInit` in
+Execution order from power-on begins at `slInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
 `gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c).
 
@@ -52,7 +52,7 @@ Execution order from power-on begins at `syInit` in
 
 | Folder                                      | Division                                           | Owns                                                                                                                                                                         |
 | ------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`system/`](system/README.md)               | [The system library](../../../docs/tbs/engine.md)  | Boot, `sySynch()`, 20-slot events, heaps, OAM and VRAM caches, matrices, decompressors, overlays, flash saving, link cable, ROM header, resource directory, and IWRAM mixer  |
+| [`system/`](system/README.md)               | [The system library](../../../docs/tbs/engine.md)  | Boot, `slSynch()`, 20-slot events, heaps, OAM and VRAM caches, matrices, decompressors, overlays, flash saving, link cable, ROM header, resource directory, and IWRAM mixer  |
 | [`game/`](game/README.md)                   | [RPG Data & Rules](../../../docs/tbs/rpg-data.md)  | `gmMainRoutineRun`, all 7 RPG data tables, `UNIT` stat recalculation, classes, Djinn, levels, 4,096 game flags, rare counters, and shared combat math                        |
 | [`field/`](field/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md) | `fdEngineRun`, 12 field requests, 64 actors and `SC_*` scripts, collision, field Psynergy, the World Map, random encounters, Lucky Dice, and Lucky Wheels                    |
 | [`scene/`](scene/README.md)                 | [World, Scenes & Maps](../../../docs/tbs/world.md) | 93 gameplay scene overlays (`entry.s` 6-stub table), cues, exits, entrances, cutscenes, Title, File Screen, Clear Data passwords, and Battle Arena                           |
@@ -63,7 +63,7 @@ Execution order from power-on begins at `syInit` in
 | [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | Call-stack field menu (Psynergy, Djinn, Item, Status), live-copy Djinn preview, Flint tutorial, `title_intro.c`, and `credits.c`                                             |
 | [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tbs/ui.md) | Weapon, armour, and item shops (`shop_stock.c`), sanctums, inns, and the full-pack item picker                                                                               |
 | [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tbs/assets.md)    | Indexed PNGs and `.tsv` tables for sprites, monsters, tilesets, battle backgrounds, effects, fonts, and UI                                                                   |
-| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tbs/assets.md)    | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs (over `games/common/sdk/sound/` and `games/tbs/sound/`)                                                    |
+| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tbs/assets.md)    | `slSoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs (over `games/common/sdk/sound/` and `games/tbs/sound/`)                                                    |
 | [`debug/`](debug/README.md)                 | [Debug Mode](../../../docs/tbs/debug.md)           | 3 debug overlays covering 10 test rooms (`TEST0`–`TEST7`, `GET_ITEM`, `MENU`)                                                                                                |
 
 ## How the files are cut
@@ -92,6 +92,6 @@ Execution order from power-on begins at `syInit` in
   July 2000 GCC 2.96 snapshot) and `-fcall-used-r4`. ARM C compiles with GCC
   2.95.2, and the reconstructed flash and audio routines in
   [`games/common/sdk/`](../../common/sdk/README.md) use `old_agbcc`. Functions
-  take two-letter owner prefixes (`sy`, `gm`, `fd`, `sc`, `bt`, `mn`, `db`),
+  take two-letter owner prefixes (`sl`, `gm`, `fd`, `sc`, `bt`, `mn`, `db`),
   types are `UPPER_SNAKE_CASE`, globals are `PascalCase`, and locals and fields
   are `camelCase` ([CONTRIBUTING.md](../../../CONTRIBUTING.md#names)).

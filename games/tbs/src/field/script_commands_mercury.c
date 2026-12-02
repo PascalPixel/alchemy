@@ -33,23 +33,23 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     fdEffectInitSlots();
     effectState = FieldEffectStateWork;
     mnShopSaveAndTintFieldPaletteStub(PALETTE_TINT_CUSTOM | RGB(4, 4, 16));
-    sySynch(30);
+    slSynch(30);
     // Unpause the Djinni, so its script and motion run.
     djinni->paused = 0;
-    sySoundPlayStub(SE_NOTE_LOW);
+    slSoundPlayStub(SE_NOTE_LOW);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySoundPlayStub(SE_NOTE_HIGH);
+    slSoundPlayStub(SE_NOTE_HIGH);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySynch(20);
+    slSynch(20);
 
     // Three hops, at 3, 5 and 7 pixels a tick.
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 3, 14);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 5, 16);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 7, 18);
-    sySynch(20);
+    slSynch(20);
 
     // Eight afterimages of the same sprite at 15/16 size, each closing half the
     // distance to the one before it every tick, sharing one VRAM cache entry,
@@ -86,27 +86,27 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     // afterimages, and free their shared VRAM cache entry
     // (VRAM_CACHE_ENTRY_COUNT is none).
     sharedSlot = sharedSprite->slot;
-    sySoundPlayStub(SE_HIGH_JUMP);
+    slSoundPlayStub(SE_HIGH_JUMP);
     djinni->motionFlags = 0;
     for (i = 0; i < 15; i++)
     {
         djinni->y.fixed += toFIXED(8);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorReleaseStub(djinni);
     list = copies;
     for (i = 0; i < MERCURY_AFTERIMAGE_MAX; i++)
         fdActorReleaseStub(*list++);
     if (sharedSlot != VRAM_CACHE_ENTRY_COUNT)
-        syVRAMCacheFreeEntry(sharedSlot);
-    sySynch(10);
+        slVRAMCacheFreeEntry(sharedSlot);
+    slSynch(10);
     fdActorFaceDirectionById(
         MainRoutineStateWork.leaderActorId, FACING_SOUTH, 0);
-    sySynch(20);
+    slSynch(20);
     fdActorSelectAnimationStub(
         fdActorGetById(MainRoutineStateWork.leaderActorId),
         ANIM_LEADER_ARMS_RAISED);
-    sySynch(20);
+    slSynch(20);
 
     // The droplets (SPRITE_DROPLET), one a tick, from where the Djinni was on
     // screen (fdEffectUpdateRandomTargetParticle moves them).
@@ -123,12 +123,12 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
         fdParticleSetAnimation(effect, 7);
         fdSpriteSetAnimationColorModesStub(effect->sprite,
                                            SPRITE_COLOR_BLUE_TINT);
-        sySynch(1);
+        slSynch(1);
         effect++;
     }
 
     // After 120 ticks every droplet still in use takes its last fall.
-    sySynch(120);
+    slSynch(120);
     for (i = 0; i < PSYNERGY_EFFECT_SLOT_COUNT; i++)
     {
         if (effectState->particles[i].active)
@@ -136,7 +136,7 @@ void fdDjinnRunMercuryJoinEffect(Sint32 djinniId)
     }
 
     // Restore the colours.
-    sySynch(50);
+    slSynch(50);
     mnShopRestoreFieldPaletteStub();
     fdEffectReleaseSlots();
 }

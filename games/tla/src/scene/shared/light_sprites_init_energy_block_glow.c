@@ -2,14 +2,14 @@
 // starts drawing the lit actors (none yet), large, each at its own priority.
 void scLightSpritesInitEnergyBlockGlow(void)
 {
-    Uint8 *buf = syHeapCallAlternatePool(syHeapAllocate, 2048);
+    Uint8 *buf = slHeapCallAlternatePool(slHeapAllocate, 2048);
 
-    syWordsClearEntry(LightSpriteActors, sizeof(LightSpriteActors));
-    syDecompressTaggedLZ(FieldEnergyBlockGlowTiles, buf);
-    LightSpriteTile = syVRAMCacheFindFreeEntry();
+    slWordsClearEntry(LightSpriteActors, sizeof(LightSpriteActors));
+    slDecompressTaggedLZ(FieldEnergyBlockGlowTiles, buf);
+    LightSpriteTile = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(LightSpriteTile, 2048, buf);
-    syHeapRelease(buf);
-    sySetTickEvent(scLightSpritesDraw, EVENT_PASS_TICK);
+    slHeapRelease(buf);
+    slSetTickEvent(scLightSpritesDraw, EVENT_PASS_TICK);
     LightSpriteCount    = 0;
     LightSpritesLarge   = 1;
     LightSpritePriority = -1;

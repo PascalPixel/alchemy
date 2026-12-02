@@ -110,7 +110,7 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     blit[0]    = draw;
     // FAKEMATCH(temporary): the orange palette's id in a local.
     orangeBase = RESOURCE_ORANGE_PALETTE_B - 4;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     circles = (Sint16 *)(state->sheet + TRIDENT_DISC_TABLE);
     btResourceLoadAndDecompress(RESOURCE_TORNADO_SHEET, state->sheet, 1, 0);
     // FAKEMATCH(dead): offset set to the cell buffer's address, which the disc
@@ -153,19 +153,19 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     btResourceLoadAndDecompress(
         RESOURCE_BILLOW_TEXTURE, RamMapMetatileBuffer + TRIDENT_BILLOW, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sprites, 0, 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_VIOLET_PALETTE_F),
                      SHEET_PALETTE_BYTES);
     for (i = 0, p = state->particles; i != TRIDENT_PARTICLES; i++, p++)
     {
         Sint32 radius = i * 2;
-        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+        Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
 
         // DEAD: each place and life is set again, at tick 12 and as its disc is
         // thrown or its flash starts, before anything reads it; the ROM keeps
         // the stores, and the random draws move the random sequence.
-        p->x          = sySin(angle) * radius;
-        p->y          = -(syCos(angle) * radius);
+        p->x          = slSin(angle) * radius;
+        p->y          = -(slCos(angle) * radius);
         p->variant    = i / 2 + 25;
     }
     btEffectGetTargetsMidpoint(&middle);
@@ -175,8 +175,8 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
     {
         if (frame == 0)
         {
-            syWordsCopyEntry((void *)BG_PLTT,
-                             syResourceGetTableEntry(palette),
+            slWordsCopyEntry((void *)BG_PLTT,
+                             slResourceGetTableEntry(palette),
                              SHEET_PALETTE_BYTES);
         }
         if (frame > 76)
@@ -224,19 +224,19 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 0)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         if (frame == 4)
         {
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
         }
         if (frame == 16)
         {
-            sySoundPlayStub(SE_SCATTER);
+            slSoundPlayStub(SE_SCATTER);
         }
         if (frame == TRIDENT_STRIKE_TICK)
         {
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         }
 
         // The Trident drops into place, 16 pixels a tick, and stays until the
@@ -306,26 +306,26 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                 }
                 if (p->variant == 0)
                 {
-                    Sint32 angle   = syRandom() & 0x7fff;
+                    Sint32 angle   = slRandom() & 0x7fff;
                     Sint32 heading = angle + DEGtoANG(90);
-                    Sint32 speed   = (syRandom() & 511) + 512;
+                    Sint32 speed   = (slRandom() & 511) + 512;
                     FIXED  sine;
 
-                    sine   = sySin(heading) * speed;
+                    sine   = slSin(heading) * speed;
                     x      = toFIXED(centerX);
                     p->x   = (sine >> 4) + x;
-                    p->y   = ((syCos(heading) * speed) >> 3) + toFIXED(104);
+                    p->y   = ((slCos(heading) * speed) >> 3) + toFIXED(104);
                     angle += TRIG_TURN * 3 / 4;
-                    p->velocityX = (sySin(angle) * speed) >> 9;
-                    p->velocityY = (syCos(angle) * speed) >> 8;
-                    p->velocityZ = (syRandom() & 7) + 4;
+                    p->velocityX = (slSin(angle) * speed) >> 9;
+                    p->velocityY = (slCos(angle) * speed) >> 8;
+                    p->velocityZ = (slRandom() & 7) + 4;
                 }
                 // A disc swells and shrinks over its life, half a turn of a
                 // sine.
                 if ((Uint32)p->variant < TRIDENT_DISC_TICKS)
                 {
                     Sint32 diameter =
-                        (FIXEDtoINT(sySin(p->variant * (TRIG_TURN / 64))
+                        (FIXEDtoINT(slSin(p->variant * (TRIG_TURN / 64))
                                     * p->velocityZ))
                         * 2;
                     Sint32 index = diameter - 2;
@@ -353,7 +353,7 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
         {
             Sint32 scale;
 
-            vertices          = syHeapAllocateEWRAM(1024);
+            vertices          = slHeapAllocateEWRAM(1024);
             model             = btRenderAllocateModelList(1);
             texture.logWidth  = 7;
             texture.logHeight = 7;
@@ -390,13 +390,13 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                     continue;
                 }
                 model->shade = shade;
-                syInitMatrix();
-                syTranslate(INTtoFIXED(centerX - 64),
+                slInitMatrix();
+                slTranslate(INTtoFIXED(centerX - 64),
                             toFIXED(TridentRingHeights[i]),
                             0);
-                syScale(scale, scale * 2, scale);
+                slScale(scale, scale * 2, scale);
                 model->scrollU = ((frame + i * 5) & 7) << 4;
-                syRotX(TRIDENT_RING_TILT);
+                slRotX(TRIDENT_RING_TILT);
                 btRenderTransformVertices(
                     BattleEffectCylinderCorners, vertices, 32);
                 btRenderDrawModelList(model);
@@ -454,22 +454,22 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                     texture.pixels = state->sheet
                                    + x * PICTURE_BYTES(JAGGED_STREAK)
                                    + TRIDENT_JAGGED_STREAKS;
-                    syInitMatrix();
-                    syTranslate(INTtoFIXED(centerX - 64), toFIXED(32), 0);
-                    syRotZ(spinner->z);
+                    slInitMatrix();
+                    slTranslate(INTtoFIXED(centerX - 64), toFIXED(32), 0);
+                    slRotZ(spinner->z);
                     if (i & 1)
                     {
-                        syRotY(DEGtoANG(180));
+                        slRotY(DEGtoANG(180));
                     }
                     spinner->z += spinner->velocityZ;
-                    syScale(toFIXED(2), toFIXED(1) + 10000, toFIXED(1));
+                    slScale(toFIXED(2), toFIXED(1) + 10000, toFIXED(1));
                     btRenderTransformVertices(
                         TridentProngCorners + x * 4, vertices, 4);
                     btRenderDrawModelList(model);
                 }
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
 
         // The strike: flashes, half along the Trident's length and half thrown
@@ -485,12 +485,12 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                      i != TRIDENT_PARTICLES;
                      i++, p++)
                 {
-                    Sint32 angle = syRandom();
-                    Sint32 speed = (syRandom() & 511) + 512;
+                    Sint32 angle = slRandom();
+                    Sint32 speed = (slRandom() & 511) + 512;
                     Sint32 velocityY;
 
-                    p->velocityX = (sySin(angle) * speed) >> 8;
-                    velocityY    = (syCos(angle) * speed) >> 7;
+                    p->velocityX = (slSin(angle) * speed) >> 8;
+                    velocityY    = (slCos(angle) * speed) >> 7;
                     p->velocityY = velocityY;
                     if (i >= TRIDENT_PARTICLES / 2)
                     {
@@ -501,21 +501,21 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                     else
                     {
                         p->x       = x;
-                        p->y       = toFIXED(syRandom() % 104);
+                        p->y       = toFIXED(slRandom() % 104);
                         p->variant = -i / 4;
                     }
                 }
                 for (i = 0, p = TRIDENT_SPARKS; i != TRIDENT_SPARK_COUNT;
                      i++, p++)
                 {
-                    Sint32 angle = (syRandom() & 0x7fff) + DEGtoANG(90);
-                    Sint32 speed = (syRandom() & 511) + 512;
+                    Sint32 angle = (slRandom() & 0x7fff) + DEGtoANG(90);
+                    Sint32 speed = (slRandom() & 511) + 512;
 
                     p->x         = x;
                     p->y         = toFIXED(100);
-                    p->velocityX = (sySin(angle) * speed) >> 6;
-                    p->velocityY = (syCos(angle) * speed) >> 5;
-                    p->variant   = (syRandom() & 15) + 16;
+                    p->velocityX = (slSin(angle) * speed) >> 6;
+                    p->velocityY = (slCos(angle) * speed) >> 5;
+                    p->variant   = (slRandom() & 15) + 16;
                 }
             }
             for (i = 0, drawn = state->particles; i != TRIDENT_PARTICLES;
@@ -567,12 +567,12 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != 4; i++)
             {
                 Sint32 k     = i & 3;
-                Sint32 angle = syRandom();
-                Sint32 x     = centerX + (FIXEDtoINT(sySin(angle) << 3))
+                Sint32 angle = slRandom();
+                Sint32 x     = centerX + (FIXEDtoINT(slSin(angle) << 3))
                          - (BattleEffectGlintPictureWidths[k] >> 1);
-                Sint32 y = (i << 5) + (FIXEDtoINT(syCos(angle) << 4))
+                Sint32 y = (i << 5) + (FIXEDtoINT(slCos(angle) << 4))
                          - (BattleEffectGlintPictureHeights[k] >> 1);
-                Uint32 flip = syRandom();
+                Uint32 flip = slRandom();
 
                 EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                     TridentGlintFlips[flip & 3]
@@ -585,14 +585,14 @@ void btEffectRunTrident(BATTLE_EFFECT_PARM *args)
                     y,
                     BattleEffectGlintPictureWidths[k],
                     BattleEffectGlintPictureHeights[k]);
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
         btCameraShake(16, 16);
         EFFECT_END_TICK(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     for (i = 0; i != TRIDENT_SPRITES; i++)
     {
         fdSpriteDestroyStub(state->sprites[i]);

@@ -12,7 +12,7 @@ void scActorGrowUp(ACTOR *actor)
         fdActorRelease(actor);
         return;
     }
-    amplitude       = sySin(frame * (DEGtoANG(180) / 32));
+    amplitude       = slSin(frame * (DEGtoANG(180) / 32));
     actor->scaleX   = amplitude;
     actor->scaleY   = amplitude;
 

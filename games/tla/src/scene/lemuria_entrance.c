@@ -271,7 +271,7 @@ void scLemuriaEntranceShowLineWithPortrait(Sint32 speaker, Sint32 ticks)
           MESSAGE_WINDOW_VOICE(voice) | MESSAGE_WINDOW_UNREAD);
     portrait = mnPortraitOpenWindow(character, 0, portrait, 5);
     while (mnMessageAllTyped() == 0)
-        sySynch(1);
+        slSynch(1);
     scFieldScriptWait(ticks);
     mnWindowClose(portrait, 2);
     mnMessageCloseFinishedWindows();

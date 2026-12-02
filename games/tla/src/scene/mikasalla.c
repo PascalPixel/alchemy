@@ -156,7 +156,7 @@ void            scMikasallaEnterDoor(void)
         fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -8);
         fdScriptWait(10);
     }
-    syImportScriptSetExitRequest(*exit);
+    slImportScriptSetExitRequest(*exit);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -311,7 +311,7 @@ void scMikasallaClimbDownLadder(void)
     fdActorSetAnimation(ACTOR_FELIX, ANIM_LEADER_CLIMB);
     fdScriptWait(10);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
     fdScriptEnd();
 }
 

@@ -137,10 +137,10 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     for (i = 0; i != GROWING_COLUMNS; i++)
     {
         setup         = &((GROWING_COLUMN *)state->particles)[i];
-        x             = (GrowthColumnX[i] + (7 & syRandom())) - 4;
+        x             = (GrowthColumnX[i] + (7 & slRandom())) - 4;
         setup->y      = i / 2 + 108;
         setup->x      = x;
-        height        = (63 & syRandom()) + 55;
+        height        = (63 & slRandom()) + 55;
         setup->height = height;
         limit         = GrowthHeightLimits[i % 3];
         if (limit < height)
@@ -234,7 +234,7 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         {
                             if (!(i & 1))
                             {
-                                sySoundPlayStub(SE_IMPACT);
+                                slSoundPlayStub(SE_IMPACT);
                             }
                             btEffectTintBattler(state->args->targets[n],
                                                 SPRITE_COLOR_WHITE,
@@ -258,8 +258,8 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                         if (dust->variant == -1)
                         {
-                            dust->x = ((syRandom() & 0xf) + column->x) - 8;
-                            dust->y = (syRandom() & 0xf) + 80;
+                            dust->x = ((slRandom() & 0xf) + column->x) - 8;
+                            dust->y = (slRandom() & 0xf) + 80;
                             dust->variant = 0;
                             break;
                         }
@@ -370,7 +370,7 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
     {
         if (tick == 32)
         {
-            sySoundPlayStub(SE_CRACK);
+            slSoundPlayStub(SE_CRACK);
             EFFECT_FOR_EACH_TARGET(i, state->args)
             btEffectTintBattler(state->args->targets[i],
                                 SPRITE_COLOR_WHITE,
@@ -454,7 +454,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
     state->transferMode  = CANVAS_COPY_AND_CLEAR;
     state->transferValue = 0;
     drawFlip             = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     tickCount = ThornCounts[state->args->variant] * 8 + 56;
 
     for (i = 0; i != PARTICLE_POOL_COUNT; i++)
@@ -556,14 +556,14 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
                 // Dust puffs beside the thorn.
                 if (tick < start + 3)
                 {
-                    Sint32    y = (syRandom() & 31) + 72;
+                    Sint32    y = (slRandom() & 31) + 72;
                     PARTICLE *puff;
                     for (j = 0; j != THORN_DUST; j++)
                     {
                         puff = &PARTICLES[j];
                         if (puff->variant == -1)
                         {
-                            puff->x = ThornX[i] + (syRandom() & 31) + 32;
+                            puff->x = ThornX[i] + (slRandom() & 31) + 32;
                             if (puff->x > 96)
                             {
                                 puff->x = 96;
@@ -579,7 +579,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
             {
                 if (tick == start + 4)
                 {
-                    sySoundPlayStub(SE_WATER);
+                    slSoundPlayStub(SE_WATER);
                     btEffectTintBattler(state->args->targets[j],
                                         SPRITE_COLOR_WHITE,
                                         POSE_DAMAGE,

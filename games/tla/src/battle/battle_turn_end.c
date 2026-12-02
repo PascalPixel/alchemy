@@ -579,7 +579,7 @@ void btProcessTurnEnd(void)
                         btPlaybackPush(PLAYBACK_MESSAGE,
                                        (Uint32)&MsgDjinnIsSet);
                         btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
-                        sySoundPlayStub(SE_POWER_UP);
+                        slSoundPlayStub(SE_POWER_UP);
                         if (btUnitIsListed(unitId))
                         {
                             fdActorSelectAnimationStub(
@@ -675,7 +675,7 @@ void btProcessTurnEnd(void)
                             mnBattleMessageShowAndWaitStub(
                                 (Sint32)&MsgHpRecover);
                         }
-                        sySoundPlayStub(SE_NOTE_HIGH);
+                        slSoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
                     }
                     if (unit->ppRegen != 0 && unit->pp != unit->ppMax)
@@ -699,7 +699,7 @@ void btProcessTurnEnd(void)
                             mnBattleMessageShowAndWaitStub(
                                 (Sint32)&MsgPpRecover);
                         }
-                        sySoundPlayStub(SE_NOTE_HIGH);
+                        slSoundPlayStub(SE_NOTE_HIGH);
                         btMessageWaitForAdvance();
                     }
                 }
@@ -946,8 +946,8 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
         UNIT  *before;
         Sint32 i;
 
-        before = syHeapAllocateEWRAM(sizeof(UNIT));
-        syWordsCopyEntry(before, unit, sizeof(UNIT));
+        before = slHeapAllocateEWRAM(sizeof(UNIT));
+        slWordsCopyEntry(before, unit, sizeof(UNIT));
         for (i = 0; i < ELEMENT_COUNT; i++)
         {
             // A summon's boost to an element is how many of its Djinn the
@@ -972,7 +972,7 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
                 // "...'s Earth Power rises by ...!", then Water, Fire and Wind.
                 btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)MsgEarthPowerUp + i);
                 btPlaybackPush(PLAYBACK_REFRESH_UNIT, unitId);
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
                 fdActorSelectAnimationStub(btObjectGet(unitId)->object,
                                            POSE_CAST);
                 fdActorSetAnimationSpeedStub(
@@ -981,7 +981,7 @@ void btUnitProcessActionEnd(BATTLE_PLAN *plan)
                 btPlaybackWaitForReady();
             }
         }
-        syHeapRelease(before);
+        slHeapRelease(before);
     }
     if (battleContinues != 0 && btObjectGet(unitId)->object != 0)
     {

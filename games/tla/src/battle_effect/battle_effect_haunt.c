@@ -25,22 +25,22 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
     canvas = RamHeapSlots->battleCanvas;
     btEffectStartCanvasLayer(0);
     btResourceLoadAndDecompress(RESOURCE_SKULL_SHEET, state->sheet, 1, 1);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET),
                      SHEET_PALETTE_BYTES);
     btEffectBuildCanvasBlitters(0, draw);
-    sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_DARKEN, CANVAS_FILL_WORD(4));
 
     // Scatter every spirit up to 64 pixels from its centre.
     for (i = 0; i != HAUNT_SCATTERED; i++)
     {
         SET_POSITION(&PARTICLES[i],
-                     ((syRandom() & 255) - 127) << 15,
-                     ((syRandom() & 255) - 127) << 15,
-                     ((syRandom() & 255) - 127) << 15);
+                     ((slRandom() & 255) - 127) << 15,
+                     ((slRandom() & 255) - 127) << 15,
+                     ((slRandom() & 255) - 127) << 15);
     }
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame != args->targetCount * 32 + 64; frame++)
     {
@@ -56,13 +56,13 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
                 *row++ = CANVAS_WAVE_BG2X(
-                    toFIXED(6) - sySin((frame + i) * (TRIG_TURN / 32)) * 6);
+                    toFIXED(6) - slSin((frame + i) * (TRIG_TURN / 32)) * 6);
         }
         else
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
                 *row++ =
-                    CANVAS_WAVE_BG2X(sySin((frame + i) * (TRIG_TURN / 32)) * 6);
+                    CANVAS_WAVE_BG2X(slSin((frame + i) * (TRIG_TURN / 32)) * 6);
         }
 
         EFFECT_FOR_EACH_TARGET(k, args)
@@ -72,10 +72,10 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
             // Spin the spirits about a point 20 pixels above the target.
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, target->x, toFIXED(20), target->z);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (frame > k * 32)
             {
-                syRotX(frame << 9);
+                slRotX(frame << 9);
                 if (frame == k * 32 + 32)
                     btEffectTintBattler(args->targets[k],
                                         SPRITE_COLOR_WHITE,
@@ -94,7 +94,7 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
                         Sint32 x        = (spirit->x >> 8) * (spirit->x >> 8);
                         Sint32 y        = (spirit->y >> 8) * (spirit->y >> 8);
                         Sint32 z        = (spirit->z >> 8) * (spirit->z >> 8);
-                        Sint32 distance = sySquartIWRAM(x + y + z) >> 8;
+                        Sint32 distance = slSquartIWRAM(x + y + z) >> 8;
 
                         if (distance != 0)
                         {
@@ -119,8 +119,8 @@ void btEffectRunHaunt(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+    slCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }
@@ -162,7 +162,7 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
                         BLITTER_MAX);
     draw[1] = RamHeapSlots->ramCodePaired;
-    sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     if (args->side == EFFECT_SIDE_PARTY)
     {
@@ -188,13 +188,13 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
                 *row++ = CANVAS_WAVE_BG2X(
-                    toFIXED(8) - sySin((frame + i) * (TRIG_TURN / 64)) * 8);
+                    toFIXED(8) - slSin((frame + i) * (TRIG_TURN / 64)) * 8);
         }
         else
         {
             for (i = 0; i != DISPLAY_HEIGHT; i++)
                 *row++ =
-                    CANVAS_WAVE_BG2X(sySin((frame + i) * (TRIG_TURN / 64)) * 8)
+                    CANVAS_WAVE_BG2X(slSin((frame + i) * (TRIG_TURN / 64)) * 8)
                     - (NARROW_CANVAS_PARTY_X << 8);
         }
 
@@ -228,10 +228,10 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
                     spin = frame * (TRIG_TURN / 128)
                          + i * (TRIG_TURN / ORBITING_SPIRALS);
                     x = (screen.x
-                         + FIXEDtoINT(sySin(spin) * ORBITING_SPIRALS_RADIUS))
+                         + FIXEDtoINT(slSin(spin) * ORBITING_SPIRALS_RADIUS))
                       + offsetX;
                     y = screen.y
-                      + FIXEDtoINT(syCos(spin) * ORBITING_SPIRALS_RADIUS);
+                      + FIXEDtoINT(slCos(spin) * ORBITING_SPIRALS_RADIUS);
                     half = frame / 16;
                     draw[half & 1](canvas,
                                    state->sheet
@@ -247,8 +247,8 @@ void btEffectRunUnusedOrbitingSpirals(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+    slCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }

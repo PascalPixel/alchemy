@@ -189,7 +189,7 @@ Sint32 gmUnitRefreshPsynergy(Sint32 unitId)
 }
 
 // Scratch for gmUnitLevelUp, which takes it from EWRAM first
-// (syHeapAllocateEWRAM) and frees it before returning.
+// (slHeapAllocateEWRAM) and frees it before returning.
 typedef struct LEVEL_UP_STATE
 {
     Sint32                      classIndex; // the unit's class, written and not
@@ -376,7 +376,7 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
     Sint32          level;
 
     unit              = gmUnitGet(unitId);
-    state             = syHeapAllocateEWRAM(sizeof(LEVEL_UP_STATE));
+    state             = slHeapAllocateEWRAM(sizeof(LEVEL_UP_STATE));
     state->classIndex = unit->classId;
     level             = unit->level;
     state->level      = level;
@@ -412,30 +412,30 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
         CLAMP(growthBand, 0, GROWTH_POINTS - 2);
         growthDifference =
             state->growth->hp[growthBand + 1] - state->growth->hp[growthBand];
-        gains->hp += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+        gains->hp += (slRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
                    / GROWTH_BAND_LEVELS;
         growthDifference =
             state->growth->pp[growthBand + 1] - state->growth->pp[growthBand];
-        gains->pp += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+        gains->pp += (slRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
                    / GROWTH_BAND_LEVELS;
         growthDifference = state->growth->attack[growthBand + 1]
                          - state->growth->attack[growthBand];
         gains->attack +=
-            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+            (slRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
             / GROWTH_BAND_LEVELS;
         growthDifference = state->growth->defense[growthBand + 1]
                          - state->growth->defense[growthBand];
         gains->defense +=
-            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+            (slRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
             / GROWTH_BAND_LEVELS;
         growthDifference = state->growth->agility[growthBand + 1]
                          - state->growth->agility[growthBand];
         gains->agility +=
-            (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+            (slRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
             / GROWTH_BAND_LEVELS;
         growthDifference = state->growth->luck[growthBand + 1]
                          - state->growth->luck[growthBand];
-        gains->luck += (syRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
+        gains->luck += (slRandom16Below(GROWTH_BAND_LEVELS) + growthDifference)
                      / GROWTH_BAND_LEVELS;
         // Commit the six gains before rebuilding Psynergy and derived stats.
         unit->baseHp          += gains->hp;
@@ -451,7 +451,7 @@ LEVEL_UP_RESULT *gmUnitLevelUp(Sint32 unitId, LEVEL_UP_RESULT *gains)
         gmUnitRefreshPsynergy(unitId);
         gmUnitCalculate(unitId);
     }
-    syHeapRelease(state);
+    slHeapRelease(state);
     return gains;
 }
 

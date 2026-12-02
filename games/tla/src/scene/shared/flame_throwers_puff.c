@@ -40,13 +40,13 @@ void scFlameThrowersPuff(void)
         actor = entry->actor;
         if (actor == 0)
             continue;
-        paused = syGameFlagGet(FLAG_MENU_OPEN);
+        paused = slGameFlagGet(FLAG_MENU_OPEN);
         if (field->psynergy != 0)
             paused |= 1;
         pausedMark  = &actor->paused;
         *pausedMark = paused;
         if (state->runsDuringPsynergy != 0)
-            *pausedMark = syGameFlagGet(FLAG_MENU_OPEN);
+            *pausedMark = slGameFlagGet(FLAG_MENU_OPEN);
         dx        = actor->x.fixed - cameraX;
         y         = actor->y.fixed - height;
         dz        = actor->z.fixed - cameraZ - height;

@@ -6,15 +6,15 @@
 // system_internal.h holds what every part shares (its includes); the code is in
 // the files under system/, included here in the order it has in the ROM, cut
 // where The Broken Seal's parts are. Where to start:
-// - power-up: syInit (system_start_up.c);
-// - ticks: sySynch() and the VBlank handler (system_frame.c), events
+// - power-up: slInit (system_start_up.c);
+// - ticks: slSynch() and the VBlank handler (system_frame.c), events
 //   (system_event.c);
 // - the screen: fades (system_screen_fade.c), sprite depth slots
 //   (system_oam.c), sprite VRAM (system_vram_cache.c);
 // - memory: the heap (system_heap.c);
-// - 3D: syMatrixRotateTranslate and syConvert3Dto2D (system_matrix.c);
-// - saving: syBupWritePart and syBupReadPart (system_bup.c);
-// - the link cable: sySerialInit (system_serial.c).
+// - 3D: slMatrixRotateTranslate and slConvert3Dto2D (system_matrix.c);
+// - saving: slBupWritePart and slBupReadPart (system_bup.c);
+// - the link cable: slSerialInit (system_serial.c).
 
 #include "system_internal.h"
 #include "system_start_up.c"

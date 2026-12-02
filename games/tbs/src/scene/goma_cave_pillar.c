@@ -288,16 +288,16 @@ static inline void scGomaCavePillarDropStumpFragment(void)
     Sint32 randomX, style, speedBand, fallingSpeed;
 
     stump         = fdActorGet(ACTOR_STUMP);
-    randomX       = syRandomNext();
+    randomX       = slRandomNext();
     fixedX        = stump->x.fixed;
     fixedX       += toFIXED((Uint32)randomX * 12 >> 16);
     heightSrc     = fdActorGetById(ACTOR_STUMP);
     fixedZ        = fdActorGet(ACTOR_STUMP)->z.fixed;
     fixedZ       += toFIXED(6);
-    speedBand     = syRandomBelow(5);
+    speedBand     = slRandomBelow(5);
     // speedBand tenths of a pixel a tick.
     fallingSpeed  = speedBand * -toFIXED(0.1);
-    style         = syRandomBelow(2);
+    style         = slRandomBelow(2);
     scGomaCavePillarSpawnFragment(
         fixedX, heightSrc->y.fixed, fixedZ, 0, fallingSpeed, style, PLANE_XY);
 }
@@ -350,8 +350,8 @@ static void scGomaCavePillarPushStumpOver(void)
         fdActorSetPos(ACTOR_MASK_FOR_STUMP, 414, 240);
         fdScriptWait(10);
         // Dust falls while the stump rocks on the edge.
-        sySetTickEvent(scGomaCavePillarDropStumpFragments, EVENT_PASS_TICK);
-        sySoundPlay(SE_RUMBLE);
+        slSetTickEvent(scGomaCavePillarDropStumpFragments, EVENT_PASS_TICK);
+        slSoundPlay(SE_RUMBLE);
         fdActorSetDestinationOffset(ACTOR_STUMP, 1, 0);
         fdActorWaitForMoveById(ACTOR_STUMP);
         fdScriptWait(10);
@@ -362,19 +362,19 @@ static void scGomaCavePillarPushStumpOver(void)
         fdScriptWait(3);
         // It tips over the edge.
         fdActorSetSpeedAndAcceleration(ACTOR_STUMP, 2.5, 0.25);
-        sySoundPlay(SE_STOP_ACTION_SE);
+        slSoundPlay(SE_STOP_ACTION_SE);
         fdActorSetDestination(ACTOR_STUMP, 416, 200);
         fdActorSetSpriteFlags(fdActorGet(ACTOR_STUMP), 0);
-        syCloseEvent(scGomaCavePillarDropStumpFragments);
+        slCloseEvent(scGomaCavePillarDropStumpFragments);
         fdScriptWait(12);
-        sySoundPlay(SE_STONE_GRIND);
-        fixedX = fdActorGet(ACTOR_STUMP)->x.fixed + toFIXED(syRandomBelow(12));
+        slSoundPlay(SE_STONE_GRIND);
+        fixedX = fdActorGet(ACTOR_STUMP)->x.fixed + toFIXED(slRandomBelow(12));
         heightSrc    = fdActorGet(ACTOR_STUMP);
         fixedZ       = fdActorGet(ACTOR_STUMP)->z.fixed + toFIXED(6);
-        speedBand    = syRandomBelow(5);
+        speedBand    = slRandomBelow(5);
         // A last piece of dust, falling speedBand tenths of a pixel a tick.
         fallingSpeed = speedBand * -toFIXED(0.1);
-        style        = syRandomBelow(2);
+        style        = slRandomBelow(2);
         scGomaCavePillarSpawnFragment(fixedX,
                                       heightSrc->y.fixed,
                                       fixedZ,
@@ -386,7 +386,7 @@ static void scGomaCavePillarPushStumpOver(void)
         // It lands below. Once the shake has died down, the squares either side
         // of the narrow gap at metatile (22, 12) become ones Isaac jumps across
         // it from.
-        sySoundPlay(SE_CAST);
+        slSoundPlay(SE_CAST);
         fdMapGridSetShake(5, 5, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdMapGridWaitForShakeToSettle();
@@ -412,7 +412,7 @@ static void scGomaCavePillarSettleEastPillar(void)
         fdActorGet(ACTOR_EAST_PILLAR)->y.fixed = -toFIXED(2);
         fdActorGet(ACTOR_EAST_PILLAR)->targetY =
             fdActorGet(ACTOR_EAST_PILLAR)->y.fixed;
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         scGomaCavePillarSpawnFragment(fdActorGet(ACTOR_EAST_PILLAR)->x.fixed,
                                       fdActorGet(ACTOR_EAST_PILLAR)->y.fixed,
                                       fdActorGet(ACTOR_EAST_PILLAR)->z.fixed,
@@ -504,8 +504,8 @@ static void scGomaCavePillarJumpGapWest(void)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
         leader->speedLimit    = toFIXED(3);
         leader->acceleration  = toFIXED(2);
@@ -558,7 +558,7 @@ static void scGomaCavePillarWatchForgeJoin(void)
 // gone for good (FLAG_GOMA_CAVE_WITNESS_LEFT).
 static void scGomaCavePillarWitnessCheersForgeCaught(void)
 {
-    syCloseEvent(scGomaCavePillarWatchForgeJoin);
+    slCloseEvent(scGomaCavePillarWatchForgeJoin);
     fdScriptStart();
     fdActorShowEmote(ACTOR_WITNESS, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 30);
     fdActorRunRepeatedMotion(ACTOR_WITNESS, 2);
@@ -644,7 +644,7 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.pendingDjinni != 0)
     {
         GomaCavePillarWitnessTicks = 0;
-        sySetTickEvent(scGomaCavePillarWatchForgeJoin, EVENT_PASS_TICK);
+        slSetTickEvent(scGomaCavePillarWatchForgeJoin, EVENT_PASS_TICK);
     }
     return 0;
 }

@@ -153,9 +153,9 @@ void scCavernsPlaceAngaraBlocks(const Sint16 *data)
                                    FIELD_METATILE(actor->z.fixed),
                                    metatile | MAP_METATILE_JUMP);
     }
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
-        sySynch(1);
+        slSynch(1);
         leader->y.fixed = leader->groundHeight = fdMapGetTerrainHeight(
             leader->layer, leader->x.fixed, leader->z.fixed);
         leader->velocityY = 0;
@@ -258,7 +258,7 @@ void scCavernsStartMovingAngaraBlock(void)
         pos[0] = leader->x.fixed;
         pos[1] = leader->y.fixed;
         pos[2] = leader->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), angle, pos);
+        slVectorAddPolarOffset(toFIXED(16), angle, pos);
         while (*ids != ACTOR_LIST_END)
         {
             actor = fdActorGetById(*ids);
@@ -367,7 +367,7 @@ void scCavernsFinishMovingAngaraBlock(void)
         actor->layer       = 2;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         actor->bounce      = 0;
-        sySynch(1);
+        slSynch(1);
         kind =
             fdMapGridGetMetatileBehaviorAt(2, actor->x.fixed, actor->z.fixed);
         if (kind != 0)
@@ -383,19 +383,19 @@ void scCavernsFinishMovingAngaraBlock(void)
                 0,
                 actor->z.fixed + FIELD_METATILE_ORIGIN(sum),
                 SPRITE_YELLOW_BLOCK);
-            sySoundPlay(SE_DUST_PUFF);
+            slSoundPlay(SE_DUST_PUFF);
             scActorWaitUntilLanded(actor);
             scActorWaitUntilLanded(actor);
             actor->x.fixed = actor->y.fixed = actor->z.fixed = 0;
             fdActorRelease(spawned);
-            sySynch(1);
+            slSynch(1);
             REG_BLDCNT = 0;
         }
         else
         {
             scActorWaitUntilLanded(actor);
             scActorWaitUntilLanded(actor);
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_THUMP);
             options.palette     = SPRITE_COLOR_WHITE;
             options.priority    = 2;
             options.update      = scCavernsDriftDust;
@@ -405,13 +405,13 @@ void scCavernsFinishMovingAngaraBlock(void)
             do
             {
                 angle        = i * (TRIG_TURN / DUST_RING_PUFFS);
-                velocity[0]  = syCos(angle) * 2;
+                velocity[0]  = slCos(angle) * 2;
                 velocity[1]  = 0;
-                velocity[2]  = sySin(angle) * 2;
+                velocity[2]  = slSin(angle) * 2;
                 velocity[0] += velocity[0] >> 1;
-                velocity[0] += (Uint16)(syRandom() * 3 >> 2) - (toFIXED(3) / 8);
+                velocity[0] += (Uint16)(slRandom() * 3 >> 2) - (toFIXED(3) / 8);
                 velocity[2] +=
-                    (Uint16)(syRandom() * 3 >> 3) - (toFIXED(3) / 16);
+                    (Uint16)(slRandom() * 3 >> 3) - (toFIXED(3) / 16);
                 // FAKEMATCH(dead): sum, never read again, assigned the flags
                 // * inside the call's arguments.
                 scFieldEffectSpawn(
@@ -439,7 +439,7 @@ void scCavernsFinishMovingAngaraBlock(void)
             actor->update     = (OBJECT_UPDATE)scCavernsLayerLeaderByTopBlock;
             actor->sceneCount = 1;
             other->sceneCount = 1;
-            syGameFlagSet(FLAG_ANGARA_BLOCK_ON_TOP);
+            slGameFlagSet(FLAG_ANGARA_BLOCK_ON_TOP);
         }
     }
     height = METATILE_HEIGHT_STEPS(
@@ -557,8 +557,8 @@ Bool scCavernsJumpAcross(ACTOR *actor, FIELD_COORDINATE *pos)
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         actor->speedLimit    = toFIXED(3);
         actor->acceleration  = toFIXED(2);
@@ -654,9 +654,9 @@ void scCavernsWalkIntoPassage(void)
     fdActorSetDestinationOffsetById(ACTOR_FELIX, 0, 16);
     fdActorWaitForMoveById(ACTOR_FELIX);
     fdActorSetAnimationById(ACTOR_FELIX, ANIM_LEADER_CLIMB_DOWN_FROM_TOP);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptWait(14);
-    syImportScriptSetExitRequest(value);
+    slImportScriptSetExitRequest(value);
 }
 
 // Walking east into one of Osenia Cavern's holes in the floor (metatile (8,
@@ -702,7 +702,7 @@ void scCavernsScoopOseniaPassage(Sint32 mode)
     if (mode == SCOOP_STAGE_DUG)
     {
         scCavernsOpenOseniaPassage();
-        syGameFlagSet(FLAG_OSENIA_CAVERN_SCOOPED);
+        slGameFlagSet(FLAG_OSENIA_CAVERN_SCOOPED);
     }
     return;
 }
@@ -732,7 +732,7 @@ void scCavernsParchAttekaWater(void)
     fdMapGridCopyMetatileAttributes(31, 43, 9, 11, 48, 47);
     fdMapGridCopyMetatilesTo(30, 110, 48, 110, 9, 13);
     fdMapGridCopyMetatileAttributes(52, 110, 1, 1, 52, 111);
-    syGameFlagSet(FLAG_ATTEKA_CAVERN_PARCHED);
+    slGameFlagSet(FLAG_ATTEKA_CAVERN_PARCHED);
     fdScriptEnd();
     return;
 }
@@ -787,12 +787,12 @@ void scCavernsOpenAngaraDoor(void)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdScriptWait(10);
     fdMapGridCopyMetatilesTo(7, 94, 6, 94, 1, 2);
     fdScriptWait(16);
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(METATILE_BEHAVIOR_HAURUS_DOOR);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(METATILE_BEHAVIOR_HAURUS_DOOR);
     fdScriptEnd();
 }
 

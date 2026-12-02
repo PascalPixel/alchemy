@@ -27,7 +27,7 @@ void fdSpriteWaitForTrackEnd(SPR *sprite)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 i++;
                 if (i > TRACK_END_WAIT_TICKS - 1)
                     break;
@@ -109,7 +109,7 @@ void fdSpriteDissolveRun(Uint8 *sprite)
         fdSpriteDissolveStep(sprite, step + 2);
         fdSpriteDissolveStep(sprite, step + 3);
         step += 4;
-        sySynch(1);
+        slSynch(1);
     } while (step <= DISSOLVE_STEPS - 1);
 }
 
@@ -143,7 +143,7 @@ void fdSpriteDissolveRunMany(Uint8 **sprites, Sint32 count)
                 fdSpriteDissolveStep(*spriteCursor++, fourthDissolveStep);
             } while (spritesRemaining != 0);
         }
-        sySynch(1U);
+        slSynch(1U);
     }
 }
 
@@ -190,9 +190,9 @@ void fdActorSystemInit(Sint32 mode)
     // The fill word DMA_FILL32_CELL reads its zero from, one for both fills.
     volatile Uint32     zero;
 
-    system = syHeapSlotAllocateEWRAM(HEAP_SLOT_ACTOR_SYSTEM, sizeof(*system));
+    system = slHeapSlotAllocateEWRAM(HEAP_SLOT_ACTOR_SYSTEM, sizeof(*system));
     pool =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_ACTORS, ACTOR_COUNT * sizeof(*pool));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_ACTORS, ACTOR_COUNT * sizeof(*pool));
     fdActorSystemConfigure(mode);
     DMA_FILL32_CELL(zero, 0, pool, ACTOR_COUNT * sizeof(*pool));
     DMA_FILL32_CELL(zero, 0, system, sizeof(*system));
@@ -200,17 +200,17 @@ void fdActorSystemInit(Sint32 mode)
     // carriers, and their sprites are placed last.
     if (mode == ACTOR_SYSTEM_BATTLE)
     {
-        sySetEvent(fdActorUpdateAllMotion, EVENT_PASS_TICK + 10);
+        slSetEvent(fdActorUpdateAllMotion, EVENT_PASS_TICK + 10);
     }
     else
     {
-        sySetEvent(fdActorUpdateAllOnField, EVENT_PASS_TICK + 11);
-        sySetEvent(fdActorMoveWithCarriers, EVENT_PASS_TICK + 10);
+        slSetEvent(fdActorUpdateAllOnField, EVENT_PASS_TICK + 11);
+        slSetEvent(fdActorMoveWithCarriers, EVENT_PASS_TICK + 10);
     }
     if (mode == ACTOR_SYSTEM_WORLD_MAP || mode == ACTOR_SYSTEM_BATTLE)
-        sySetEvent(fdActorSystemProjectSprites, EVENT_PASS_TICK);
+        slSetEvent(fdActorSystemProjectSprites, EVENT_PASS_TICK);
     else
-        sySetEvent(fdActorSystemPlaceSprites, EVENT_PASS_TICK);
+        slSetEvent(fdActorSystemPlaceSprites, EVENT_PASS_TICK);
     system->edge = OUTLINE_EDGE_COLOR;
     system->fill = 0;
 }
@@ -317,7 +317,7 @@ ACTOR *fdActorCreate(Sint32 encodedSprite, FIXED x, FIXED y, FIXED z)
                 actor->spriteStorageKind = createKind;
                 actor->sprite            = spriteSlots;
                 zero                     = 0;
-                syDMAXCopy(&zero, spriteSlots, DMA_FILL_WORDS(4), REG_DMA3);
+                slDMAXCopy(&zero, spriteSlots, DMA_FILL_WORDS(4), REG_DMA3);
                 sprite = fdSpriteCreate(encodedSprite);
                 if (sprite != NULL)
                 {
@@ -532,7 +532,7 @@ void fdActorStartMovementModeScript(ACTOR *actor)
         case LEADER_MOVEMENT_SHIP       : script = ActorSailScript; break;
         case LEADER_MOVEMENT_FLYING_SHIP: script = ActorFlyScript; break;
         case LEADER_MOVEMENT_WORLD_SAND:
-            sySynch(1);
+            slSynch(1);
             script = ActorSandOnWorldMapScript;
             break;
         case LEADER_MOVEMENT_HOVER  : script = ActorHoverScript; break;
@@ -575,7 +575,7 @@ void fdActorWaitForScriptEnd(ACTOR *actor)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             waitedTicks++;
             if (waitedTicks >= ACTOR_WAIT_TICKS_MAX)
                 break;
@@ -652,10 +652,10 @@ void fdActorSetItemIcon(ACTOR *owner, Sint32 id)
     if (sprite == 0)
         return;
     transfer =
-        syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+        slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItemStub(id);
-    tile = syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, transfer->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    tile = slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, transfer->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     sprite->count           = 0;
     sprite->dirty           = 0;
     sprite->width           = 16;
@@ -693,11 +693,11 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
 {
     Uint16 dispcnt;
 
-    sySuspendEvent(fdActorSystemPlaceSprites);
-    sySuspendEvent(fdActorSystemProjectSprites);
+    slSuspendEvent(fdActorSystemPlaceSprites);
+    slSuspendEvent(fdActorSystemProjectSprites);
     fdPaletteFadeSetTargetStub(toFIXED(1), 1);
     fdPaletteFadeStartInterpolationStub(1);
-    sySynch(1);
+    slSynch(1);
     dispcnt = REG_DISPCNT;
     REG_DISPCNT =
         (dispcnt & (Uint16)~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON))
@@ -707,8 +707,8 @@ void fdActorSystemSuspendProjectionAndShowSprites(void)
 // Places the actors' sprites again, and hides BG1-3 and the sprites.
 void fdActorSystemResumeProjectionAndHideLayers(void)
 {
-    syResumeEvent(fdActorSystemPlaceSprites);
-    syResumeEvent(fdActorSystemProjectSprites);
+    slResumeEvent(fdActorSystemPlaceSprites);
+    slResumeEvent(fdActorSystemProjectSprites);
     REG_DISPCNT &=
         ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON);
 }

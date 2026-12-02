@@ -44,7 +44,7 @@ void fdPsynergyForce(void)
     effectState = FieldEffectStateWork;
     target      = effectState->target;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSoundPlayStub(SE_PSYNERGY_START);
     effect = effectState->particles;
 
     for (i = 0; i < FORCE_FLASHES; i++)
@@ -59,7 +59,7 @@ void fdPsynergyForce(void)
                                            SPRITE_COLOR_BLUE_TINT);
         effect->scaleY = toFIXED(7) / 10;
         effect->scaleX = toFIXED(7) / 10;
-        sySynch(2);
+        slSynch(2);
         effect++;
     }
 
@@ -69,7 +69,7 @@ void fdPsynergyForce(void)
     pos.x  = caster->x.fixed;
     pos.y  = caster->y.fixed + PSYNERGY_EFFECT_HEIGHT;
     pos.z  = caster->z.fixed;
-    syVectorAddPolarOffset(toFIXED(8), effectState->angle, (FIXED *)&pos);
+    slVectorAddPolarOffset(toFIXED(8), effectState->angle, (FIXED *)&pos);
     projectile = fdActorSpawn(SPRITE_MOVE_HAND, pos.x, pos.y, pos.z);
     if (projectile == NULL)
     {
@@ -92,11 +92,11 @@ void fdPsynergyForce(void)
             scale              += toFIXED(5) / 256;
             projectile->scaleY  = scale;
             projectile->scaleX  = scale;
-            sySynch(1);
+            slSynch(1);
             scale = projectile->scaleX;
         } while (scale < toFIXED(1));
     }
-    sySynch(3);
+    slSynch(3);
 
     // Three afterimages, sharing one set of graphics.
     sharedSprite = NULL;
@@ -130,7 +130,7 @@ void fdPsynergyForce(void)
         pos.x  = caster->x.fixed;
         pos.y  = caster->y.fixed + PSYNERGY_EFFECT_HEIGHT;
         pos.z  = caster->z.fixed;
-        syVectorAddPolarOffset(toFIXED(56), effectState->angle, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(56), effectState->angle, (FIXED *)&pos);
     }
     else
     {
@@ -145,7 +145,7 @@ void fdPsynergyForce(void)
         copy = copies[i];
         if (copy != NULL)
         {
-            sySynch(3);
+            slSynch(3);
             fdActorSetMoveTargetStub(copy, pos.x, pos.y, pos.z);
             // From the shared script's SC_SYNC: released once it arrives.
             fdActorStartScriptStub(copy, FieldEffectSharedParticleScript + 1);
@@ -154,7 +154,7 @@ void fdPsynergyForce(void)
 
     // Wait, at most 60 ticks, for the fist's script to end.
     for (i = 0; i < 60 && projectile->script != NULL; i++)
-        sySynch(1);
+        slSynch(1);
 
     // Push what was hit 16 pixels, at 1 pixel a tick, if nothing is in the way:
     // the ground there must be within a step (fdMapGridCheckCollision 0) and
@@ -166,7 +166,7 @@ void fdPsynergyForce(void)
         pos.x = target->x.fixed;
         pos.y = target->y.fixed;
         pos.z = target->z.fixed;
-        syVectorAddPolarOffset(toFIXED(16), effectState->angle, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(16), effectState->angle, (FIXED *)&pos);
         if (fdMapGridCheckCollisionStub(target, (FIELD_POS *)&pos)
                 == COLLISION_NONE
             && fdActorScriptCheckOverlapStub(target, (Sint32 *)&pos) == 0)
@@ -182,12 +182,12 @@ void fdPsynergyForce(void)
     if (event != NULL)
         fdRunPsynergyScript(
             event, MainRoutineStateWork.leaderActorId, eventTarget);
-    sySynch(10);
+    slSynch(10);
     fdPsynergyFadeFromCastColor();
-    sySynch(20);
+    slSynch(20);
     // VRAM_CACHE_ENTRY_COUNT means no entry to free.
     if (resourceSlot != VRAM_CACHE_ENTRY_COUNT)
-        syVRAMCacheFreeEntry(resourceSlot);
+        slVRAMCacheFreeEntry(resourceSlot);
 }
 
 #undef FORCE_FLASHES

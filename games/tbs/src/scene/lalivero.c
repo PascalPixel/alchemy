@@ -238,7 +238,7 @@ static void scLaliveroEnterDoor(void)
     Sint32 y    = LaliveroDoorMetatiles[door][1];
 
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = ACTOR_FALLS;
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     if (door == METATILE_BEHAVIOR_LALIVERO_SANCTUM_GATE)
     {
         fdMapGridAnimateMetatiles(LaliveroGateOpenSteps, (Uint16)x, (Uint16)y);
@@ -251,7 +251,7 @@ static void scLaliveroEnterDoor(void)
     }
     fdScriptWait(10);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-    syImportScriptSetExitRequest(door);
+    slImportScriptSetExitRequest(door);
 }
 
 // Stepping onto the hatch in the flat roof of Faran's house (metatile (6, 18))
@@ -264,7 +264,7 @@ static void scLaliveroEnterDoorway(void)
     Sint32       exit      = *cue;
 
     state->transitionFrame = MAP_TRANSITION_TICKS;
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
 }
 
 // On the first visit to Lalivero, walking in through the south gate with Iodem,
@@ -562,7 +562,7 @@ static void scLaliveroIodemGivesBlackOrb(void)
     fdActorGet(ACTOR_IODEM)->motionFlags = ACTOR_FALLS;
     fdActorSetSpritePriority(ACTOR_IODEM, 2);
     fdMapGridCopyMetatilesLayered(34, 0, 1, 2, 4, 18);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdScriptWait(20);
     fdActorSetPos(ACTOR_IODEM, 72, 312);
 #if IODEM_DOOR_WALK_RESET
@@ -577,7 +577,7 @@ static void scLaliveroIodemGivesBlackOrb(void)
 #endif
     // The door shuts.
     fdMapGridCopyMetatilesLayered(32, 0, 1, 2, 4, 18);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     fdScriptWait(20);
     // "Thank you for waiting for me."
     fdScriptShowMessage(ACTOR_IODEM, 0);
@@ -765,14 +765,14 @@ static void scLaliveroIodemGivesBlackOrb(void)
     fdActorFaceDirection(ACTOR_IODEM, FACING_NORTH, 0);
     fdScriptWait(20);
     fdMapGridCopyMetatilesLayered(34, 0, 1, 2, 4, 18);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdScriptWait(10);
     fdActorWalkByAndWait(ACTOR_IODEM, 0, -16);
     fdActorSetPos(ACTOR_IODEM, 0, 0);
     fdScriptWait(10);
     // The door shuts.
     fdMapGridCopyMetatilesLayered(32, 0, 1, 2, 4, 18);
-    sySoundPlay(SE_DOOR_CLOSE);
+    slSoundPlay(SE_DOOR_CLOSE);
     fdScriptWait(50);
     // The others are eager to sail, then walk back into the leader.
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
@@ -952,10 +952,10 @@ Sint32 scInit(void)
     sprite->count            = 0;
     sprite->image.fullColor  = 0;
     sprite->image.palette    = 0;
-    icon = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    icon = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItem(ITEM_BLACK_ORB);
-    syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 
     if (gmFlagGet(FLAG_VENUS_LIGHTHOUSE_PARTY_RETURNED))
     {

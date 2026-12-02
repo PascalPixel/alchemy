@@ -80,10 +80,10 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
             PARTICLE *flash  = &state->particles[column * RAGNAROK_FLASHES + i];
 
             Sint32    radius = i * 2;
-            Sint32    angle  = syRandom() & TRIG_ANGLE_MASK;
+            Sint32    angle  = slRandom() & TRIG_ANGLE_MASK;
 
-            flash->x         = sySin(angle) * radius;
-            flash->y         = -(syCos(angle) * radius);
+            flash->x         = slSin(angle) * radius;
+            flash->y         = -(slCos(angle) * radius);
             flash->variant   = i / 2 + RAGNAROK_FLASH_LIFE;
         }
 
@@ -94,14 +94,14 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
             Sint32    speed;
             Sint32    angle;
 
-            speed = (syRandom() & 0x1ff) + 32;
-            angle = syRandom() & TRIG_ANGLE_MASK;
+            speed = (slRandom() & 0x1ff) + 32;
+            angle = slRandom() & TRIG_ANGLE_MASK;
             spark->x =
                 toFIXED(RagnarokStrikeColumns[state->args->side][column]);
             spark->y         = toFIXED(88);
-            spark->velocityX = (sySin(angle) * speed) >> 6;
-            spark->velocityY = -(syCos(angle) * speed * 2) >> 6;
-            spark->variant   = (syRandom() & 7) + 32;
+            spark->velocityX = (slSin(angle) * speed) >> 6;
+            spark->velocityY = -(slCos(angle) * speed * 2) >> 6;
+            spark->variant   = (slRandom() & 7) + 32;
         }
     }
 
@@ -112,7 +112,7 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
     {
         if (frame == 4)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         if (frame == 8)
         {
@@ -120,7 +120,7 @@ void btEffectRunRagnarok(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 18)
         {
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         }
         if (frame == RAGNAROK_DAMAGE_TICK)
         {

@@ -10,7 +10,7 @@ void fdBattleEffectWaitForArcGroups(void)
 
     while (state->age[0] < ARC_GROUP_TICKS || state->age[1] < ARC_GROUP_TICKS)
     {
-        sySynch(1);
+        slSynch(1);
         i++;
         if (i >= ARC_GROUPS_WAIT_TICKS)
             return;
@@ -101,7 +101,7 @@ void fdBattleEffectUpdateArcEffect(void)
 
     for (group = 0; group < 2; group++)
     {
-        FIXED scale = sySin(state->age[group] * (TRIG_TURN / 64));
+        FIXED scale = slSin(state->age[group] * (TRIG_TURN / 64));
 
         if (state->age[group] < 0)
             continue;
@@ -145,15 +145,15 @@ void fdBattleEffectUpdateArcEffect(void)
 void fdBattleEffectStartArcEffect(void)
 {
     ARC_EFFECT_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_ARC_EFFECT, sizeof(*state));
+        slHeapSlotAllocate(HEAP_SLOT_ARC_EFFECT, sizeof(*state));
 
-    state->resource = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(state->resource, 256, FieldEffectSparkTiles);
+    state->resource = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(state->resource, 256, FieldEffectSparkTiles);
     state->group  = 0;
     state->age[0] = ARC_GROUP_UNSPAWNED;
     state->age[1] = ARC_GROUP_UNSPAWNED;
     state->target = 0;
-    sySetEvent((Sint32)fdBattleEffectUpdateArcEffect, EVENT_PASS_TICK);
+    slSetEvent((Sint32)fdBattleEffectUpdateArcEffect, EVENT_PASS_TICK);
 }
 
 // Ends the swelling arcs: frees their tiles and their state, and stops their
@@ -162,7 +162,7 @@ void fdBattleEffectEndArcEffect(void)
 {
     ARC_EFFECT_STATE *state = RamHeapSlots->arcEffect;
 
-    syVRAMCacheFreeEntry(state->resource);
-    syCloseEvent((Uint32)fdBattleEffectUpdateArcEffect);
-    syHeapSlotRelease(HEAP_SLOT_ARC_EFFECT);
+    slVRAMCacheFreeEntry(state->resource);
+    slCloseEvent((Uint32)fdBattleEffectUpdateArcEffect);
+    slHeapSlotRelease(HEAP_SLOT_ARC_EFFECT);
 }

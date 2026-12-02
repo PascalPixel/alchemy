@@ -32,15 +32,15 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     direction = FACING_NEAREST_CARDINAL(
         fdActorGetById(MainRoutineStateWork.leaderActorId)->facing);
     fdScriptStart();
-    sySynch(10);
-    sySoundPlayStub(SE_NOTE_LOW);
+    slSynch(10);
+    slSoundPlayStub(SE_NOTE_LOW);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySoundPlayStub(SE_NOTE_HIGH);
+    slSoundPlayStub(SE_NOTE_HIGH);
     fdActorRunRepeatedMotion(djinniId, 1);
     back = direction + DEGtoANG(180);
-    sySynch(20);
+    slSynch(20);
     fdActorFaceDirectionById(djinniId, back, 0);
-    sySynch(10);
+    slSynch(10);
     // Sprite priority 0, over every background, until the end.
     djinni->sprite->image.priority           = 0;
     djinni->facing                           = back;
@@ -50,18 +50,18 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     // Hop 16 pixels away from the leader, three times.
     distance                                 = toFIXED(16);
     fdActorSetTargetPosFromMagnitudeAngle(djinni, distance, direction);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 4, 0);
     fdActorWaitForMoveStub(djinni);
     fdActorSetTargetPosFromMagnitudeAngle(djinni, distance, direction);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 4, 0);
     fdActorWaitForMoveStub(djinni);
     fdActorSetTargetPosFromMagnitudeAngle(djinni, distance, direction);
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     fdActorJump(djinniId, 4, 0);
     fdActorWaitForMoveStub(djinni);
-    sySynch(20);
+    slSynch(20);
 
     // Afterimages of the same sprite at AFTERIMAGE_SCALE, each closing half the
     // distance to the one before it every tick, tinted by the Djinni's sprite.
@@ -107,9 +107,9 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     // freeze wherever it is, landed or not.
     fdActorSetTargetPosFromMagnitudeAngle(
         djinni, toFIXED(64), direction + DEGtoANG(180));
-    sySoundPlayStub(SE_WHOOSH);
+    slSoundPlayStub(SE_WHOOSH);
     fdActorJump(djinniId, 12, 0);
-    sySynch(24);
+    slSynch(24);
     djinni->motionFlags = 0;
     djinni->velocityX   = 0;
     djinni->velocityZ   = 0;
@@ -296,7 +296,7 @@ void fdDjinnResolvePending(Sint32 shown)
                         && found->condition - FLAG_DJINN_FIRST
                                == flag - DJINNI_BATTLE_SCRIPT_FIRST)
                     {
-                        sySynch(40);
+                        slSynch(40);
                         fdDjinnJoinParty(actorId, element, index);
                         break;
                     }
@@ -320,9 +320,9 @@ void fdEffectInitSlots(void)
     void *state;
 
     state =
-        syHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(FIELD_EFFECT_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(FIELD_EFFECT_STATE));
     DMA_FILL32(0, state, sizeof(FIELD_EFFECT_STATE));
-    sySetEvent(fdEffectUpdateAllSlots, EVENT_PASS_TICK);
+    slSetEvent(fdEffectUpdateAllSlots, EVENT_PASS_TICK);
 }
 
 // Stops the field effect sprites: removes their event, frees every slot still
@@ -333,15 +333,15 @@ void fdEffectReleaseSlots(void)
     FIELD_PARTICLE     *effect;
     Sint32              i;
 
-    syCloseEvent(fdEffectUpdateAllSlots);
+    slCloseEvent(fdEffectUpdateAllSlots);
     for (i = 0; i < PSYNERGY_EFFECT_SLOT_COUNT; i++)
     {
         effect = &effectState->particles[i];
         if (effect->active != 0)
             fdParticleFree(effect);
     }
-    syHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
-    sySynch(1);
+    slHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
+    slSynch(1);
 }
 
 // Per-tick update: spins an actor 1/8 turn a tick.
@@ -428,7 +428,7 @@ void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
     }
     pos.x = particle->originX;
     pos.z = particle->originZ;
-    syVectorAddPolarOffset(toFIXED(particle->orbitRadius),
+    slVectorAddPolarOffset(toFIXED(particle->orbitRadius),
                            particle->orbitAngle * (TRIG_TURN / 32),
                            (FIXED *)&pos);
     particle->x = pos.x;

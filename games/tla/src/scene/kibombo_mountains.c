@@ -299,13 +299,13 @@ void          scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
             metatile = FIELD_METATILE(dog->z.fixed);
             if (metatile == DOG_PILLAR_METATILE_Z - 1)
             {
-                sySoundPlay(SE_VOICE_ANIMAL_B);
+                slSoundPlay(SE_VOICE_ANIMAL_B);
                 dog->z.fixed = toFIXED(440);
             }
             else if (metatile == DOG_PILLAR_METATILE_Z
                      || metatile == DOG_PILLAR_METATILE_Z + 1)
             {
-                sySoundPlay(SE_VOICE_ANIMAL_C);
+                slSoundPlay(SE_VOICE_ANIMAL_C);
                 dog->z.fixed = toFIXED(472);
             }
             if (pillar->z.fixed < dog->z.fixed)
@@ -349,7 +349,7 @@ void          scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
             }
             else
             {
-                syWordsCopy(&saved, guard, sizeof(saved));
+                slWordsCopy(&saved, guard, sizeof(saved));
                 fdActorResetTargetsAndVelocity(ACTOR_LOWER_GUARD);
                 scFieldActorJump(ACTOR_LOWER_GUARD, 4, 0);
                 scFieldScriptWait(30);
@@ -359,7 +359,7 @@ void          scKibomboMountainsDropOffLedge(Sint32 unused, Sint32 id)
                 scFieldScriptWait(60);
                 fdActorSetAnimationAndWait(ACTOR_LOWER_GUARD, ANIM_SHAKE_HEAD);
                 scFieldScriptWait(20);
-                syWordsCopy(guard, &saved, sizeof(saved));
+                slWordsCopy(guard, &saved, sizeof(saved));
                 fdMapGridCopyMetatileAttributes(53, 35, 1, 1, 53, 36);
                 fdScriptSetFlag(FLAG_GUARD_CRATE_DROPPED);
             }
@@ -399,7 +399,7 @@ void scKibomboMountainsTremorDropsBone(void)
 // the opening behind it leads into the small cavern.
 void scKibomboMountainsBlowAwayBush(void)
 {
-    syGameFlagSet(FLAG_KIBOMBO_BUSH_BLOWN_AWAY);
+    slGameFlagSet(FLAG_KIBOMBO_BUSH_BLOWN_AWAY);
 }
 
 // Felix walks west off the edge at metatile (43, 30) in the north room and
@@ -559,20 +559,20 @@ Sint32 scInit(void)
         fdActorGetById(ACTOR_UNSEEN_MARKER)->priorityFlags |=
             ACTOR_PRIORITY_UNDERFOOT;
         fdActorGetById(ACTOR_SPROUT)->collisionFlags = 0;
-        if (syGameFlagGet(FLAG_SPROUT_GROWN))
+        if (slGameFlagGet(FLAG_SPROUT_GROWN))
         {
             fdMapCopyMetatileAttributeRect(30, 35, 1, 1, 28, 34);
             fdMapCopyMetatileAttributeRect(30, 34, 1, 1, 28, 33);
         }
-        if (syGameFlagGet(FLAG_NORTH_ROOM_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_NORTH_ROOM_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(24, 32, 1, 1, 22, 32);
-        if (syGameFlagGet(FLAG_DOG_PILLAR_DROPPED))
+        if (slGameFlagGet(FLAG_DOG_PILLAR_DROPPED))
             fdMapGridCopyMetatileAttributes(49, 28, 1, 1, 47, 28);
         else
             fdActorSetSpritePriority(ACTOR_DOG_PILLAR, 1);
-        if (syGameFlagGet(FLAG_GUARD_CRATE_DROPPED))
+        if (slGameFlagGet(FLAG_GUARD_CRATE_DROPPED))
             fdMapGridCopyMetatileAttributes(53, 35, 1, 1, 53, 36);
-        flag = syGameFlagGet(FLAG_DOG_EATING_BONE);
+        flag = slGameFlagGet(FLAG_DOG_EATING_BONE);
         if (flag == 0)
         {
             ACTOR *lift;
@@ -592,7 +592,7 @@ Sint32 scInit(void)
                                          | ATTACHED_EFFECT_ATTACH);
         }
         fdActorShowItemIconById(ACTOR_BONE, ITEM_BONE);
-        if (syGameFlagGet(FLAG_KIBOMBO_BUSH_BLOWN_AWAY))
+        if (slGameFlagGet(FLAG_KIBOMBO_BUSH_BLOWN_AWAY))
             fdActorSetPos(ACTOR_CAVERN_BUSH, 0, 0);
         else
             fdActorGetById(ACTOR_CAVERN_BUSH)->scaleY = toFIXED(5) / 4;
@@ -606,11 +606,11 @@ Sint32 scInit(void)
                          FLAG_KIBOMBO_ROPE_TIED,
                          ACTOR_WEST_ROPE_POST,
                          ACTOR_EAST_ROPE_POST);
-        if (syGameFlagGet(FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_SOUTH_ROOM_FIRST_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(6, 16, 1, 1, 4, 16);
-        if (syGameFlagGet(FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_SOUTH_ROOM_SECOND_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(8, 30, 1, 1, 10, 30);
-        if (syGameFlagGet(FLAG_KIBOMBO_FIRST_PILLAR_DROPPED))
+        if (slGameFlagGet(FLAG_KIBOMBO_FIRST_PILLAR_DROPPED))
         {
             actor = fdActorGetById(ACTOR_FIRST_DROPPED_PILLAR);
             fdActorSetPos(ACTOR_FIRST_DROPPED_PILLAR, 72, 456);
@@ -621,7 +621,7 @@ Sint32 scInit(void)
             actor->y.fixed      = height;
             fdMapGridCopyMetatileAttributes(3, 28, 1, 1, 4, 28);
         }
-        if (syGameFlagGet(FLAG_KIBOMBO_SECOND_PILLAR_DROPPED))
+        if (slGameFlagGet(FLAG_KIBOMBO_SECOND_PILLAR_DROPPED))
         {
             actor = fdActorGetById(ACTOR_SECOND_DROPPED_PILLAR);
             fdActorSetPos(ACTOR_SECOND_DROPPED_PILLAR, 456, 488);
@@ -638,7 +638,7 @@ Sint32 scInit(void)
         scKibomboMountainsSetCrateMetatile(ACTOR_EAST_CRATE, 8, 17);
         scKibomboMountainsSetCrateMetatile(ACTOR_LOWER_WEST_CRATE, 22, 33);
         scKibomboMountainsSetCrateMetatile(ACTOR_LOWER_EAST_CRATE, 22, 33);
-        if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
+        if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION)
             && MainRoutineStateWork.entrance == ENTRANCE_CAUGHT)
             scKibomboMountainsGuardsTurnPartyBack();
     }
@@ -699,7 +699,7 @@ void scKibomboMountainsGuardsReport(void)
     fdScriptShowMessage(ACTOR_SECOND_GUARD, 0);
     scFieldActorWatchAndSetScript(ACTOR_SECOND_GUARD,
                                   MainRoutineStateWork.leaderActorId);
-    sySynch(30);
+    slSynch(30);
     // "If anyone interrupts Akafubu's ceremony, he will hold you
     // responsible..."
     fdScriptShowMessage(ACTOR_SECOND_GUARD, 0);

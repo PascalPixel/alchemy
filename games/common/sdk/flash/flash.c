@@ -107,7 +107,7 @@ s32 SetFlashTimerIntr(u8 timerIndex, void (**callback)(void))
     if (timerIndex > 3)
         return 1;
     FlashTimerNum = timerIndex;
-    // Each timer's counter, syREGTMnCNTL, is 4 bytes after the one before.
+    // Each timer's counter, slREGTMnCNTL, is 4 bytes after the one before.
     FlashTimerReg = (u16 *)((u32)&REG_TM0CNT_L + FlashTimerNum * 4);
     *callback     = FlashTimerIntr;
     return 0;

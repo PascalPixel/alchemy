@@ -363,25 +363,25 @@ inPlace:
     fdActorWaitForMoveById(ACTOR_MAGMA_BALL);
     fdActorSetPos(ACTOR_MAGMA_BALL, 0, 0);
     fdMapGridSetShake(7, 7, 1);
-    table = (LOHO_SPARK *)syHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT
+    table = (LOHO_SPARK *)slHeapAllocateEWRAM(EXPLOSION_SPARK_COUNT
                                               * sizeof(LOHO_SPARK));
     {
-        void *buf = syHeapAllocate(4096);
+        void *buf = slHeapAllocate(4096);
 
-        sheet     = syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION);
-        syDecompressTaggedLZ(sheet, buf);
-        entry = syVRAMCacheFindFreeEntry();
-        tiles = syVRAMCacheLoad(entry, 1024, buf);
-        syHeapRelease(buf);
+        sheet     = slResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION);
+        slDecompressTaggedLZ(sheet, buf);
+        entry = slVRAMCacheFindFreeEntry();
+        tiles = slVRAMCacheLoad(entry, 1024, buf);
+        slHeapRelease(buf);
     }
     // Each spark waits up to 31 ticks to appear.
     timer = &table->age;
     for (i = 0; i < EXPLOSION_SPARK_COUNT; i++)
     {
-        *timer  = -(syRandom() << 5 >> 16);
+        *timer  = -(slRandom() << 5 >> 16);
         timer  += sizeof(LOHO_SPARK) / sizeof(Sint32);
     }
-    syDMAXCopy((const void *)(Sint32)FieldExplosionPalette,
+    slDMAXCopy((const void *)(Sint32)FieldExplosionPalette,
                (void *)&OBJ_PLTT_COLOR(EXPLOSION_SPARK_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
@@ -393,7 +393,7 @@ inPlace:
         }
         if (i == 30)
         {
-            syScreenFadeToWhite(90);
+            slScreenFadeToWhite(90);
             fdScriptPlaySound(SE_RUMBLE);
         }
         spark = table;
@@ -403,27 +403,27 @@ inPlace:
             {
                 spark->sprite.words[0]     = OBJ_SIZE_16X16;
                 spark->sprite.words[1]     = 0;
-                spark->sprite.oam.x        = syRandomBelow(96) + 72;
-                spark->sprite.oam.y        = syRandom() >> 10;
+                spark->sprite.oam.x        = slRandomBelow(96) + 72;
+                spark->sprite.oam.y        = slRandom() >> 10;
                 spark->sprite.oam.palette  = EXPLOSION_SPARK_PALETTE;
                 spark->sprite.oam.priority = 0;
             }
             if (spark->age >= 0)
             {
                 spark->sprite.oam.tile = tiles + (spark->age >> 2) * 4;
-                syOAMAddSpriteAtDepthClamped(spark, EXPLOSION_SPARK_DEPTH);
+                slOAMAddSpriteAtDepthClamped(spark, EXPLOSION_SPARK_DEPTH);
             }
             spark->age++;
             if (spark->age >= EXPLOSION_SPARK_TICKS)
             {
-                spark->age = -(syRandomBelow(7));
+                spark->age = -(slRandomBelow(7));
             }
             spark++;
         } while ((Sint32)spark <= (Sint32)&table[EXPLOSION_SPARK_COUNT - 1]);
-        sySynch(1);
+        slSynch(1);
     }
-    syVRAMCacheFreeEntry(entry);
-    syHeapRelease(table);
+    slVRAMCacheFreeEntry(entry);
+    slHeapRelease(table);
     fdCameraMoveTo(488, CAMERA_KEEP, 390, 1);
     fdActorSetPosAndFacing(
         ACTOR_MINER_AT_HIS_SPOT, toFIXED(248), toFIXED(480), FACING_EAST);
@@ -431,7 +431,7 @@ inPlace:
     fdMapGridSetShake(0, 0, 1);
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(180);
-    syScreenFadeFromWhite(120);
+    slScreenFadeFromWhite(120);
     fdScriptSetMessageId((Sint32)MsgLohoIsEveryoneAllRight);
     fdScriptWait(120);
     fdActorRunRepeatedMotion(ACTOR_MINER_PUZZLED_BY_THE_CANNON, 2);
@@ -895,7 +895,7 @@ void scLohoOpenDoorAndEnter(void)
     fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -4);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptWait(6);
-    syImportScriptSetExitRequest(*cue);
+    slImportScriptSetExitRequest(*cue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -912,7 +912,7 @@ void scLohoEnterDoor(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdActorSetDestinationOffset(MainRoutineStateWork.leaderActorId, 0, -4);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Felix climbs down the ladder through the hatch on the stone platform north of
@@ -943,7 +943,7 @@ void scLohoClimbDownLadder(void)
     fdActorSetAnimation(ACTOR_FELIX, ANIM_LEADER_CLIMB);
     fdScriptWait(14);
     fdScriptPlaySound(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(cue);
+    slImportScriptSetExitRequest(cue);
     fdScriptEnd();
 }
 

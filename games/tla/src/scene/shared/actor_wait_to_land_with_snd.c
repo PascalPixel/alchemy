@@ -9,13 +9,13 @@ void scActorWaitToLandWithSound(Sint32 id, Sint32 sound)
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     while (ticks != 0)
     {
-        sySynch(1);
+        slSynch(1);
         ticks--;
         if (actor->velocityY == 0)
             break;
     }
     if (sound != 0)
         fdScriptPlaySound(sound);
-    sySynch(10);
+    slSynch(10);
     actor->motionFlags = 0;
 }

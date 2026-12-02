@@ -149,7 +149,7 @@ void btDebugBattleViewMessages(void)
     }
     unit->name[UNIT_NAME_LENGTH] = 0;
     mnWindowSystemInitFieldStub();
-    sySoundPlayStub(MUS_EMPTY);
+    slSoundPlayStub(MUS_EMPTY);
     for (;;)
     {
         index = 0;
@@ -181,7 +181,7 @@ void btDebugBattleViewMessages(void)
                 msg       = DEBUG_SECOND_RANGE_FIRST;
                 msgWindow = mnMessageOpenWindowStub(index + msg, 2, 2, 4);
             }
-            sySynch(10);
+            slSynch(10);
 
             // Wait for a key that picks another message, or for A once the
             // message has been shown in full.
@@ -219,7 +219,7 @@ void btDebugBattleViewMessages(void)
                     break;
                 if (mnMessageAllTypedStub() != 0 && (PerRepeat & KEY_A))
                     break;
-                sySynch(1);
+                slSynch(1);
             }
             mnWindowCloseAllStub(1);
             // Close the window and clear its page arrow.
@@ -246,11 +246,11 @@ void btDebugBattleRunMenu(void)
 
     gmMainRoutineStateInitDefaultsStub();
 restart:
-    syWindowLoadGraphics();
-    syPrintClear();
-    syInitEvent();
-    syHeapInit();
-    syVRAMCacheReset();
+    slWindowLoadGraphics();
+    slPrintClear();
+    slInitEvent();
+    slHeapInit();
+    slVRAMCacheReset();
     gmFlagSetStub(FLAG_AUTO_BATTLE);
     encounter = DEBUG_FIRST_ENCOUNTER;
     if (PerData & KEY_DOWN)
@@ -261,7 +261,7 @@ restart:
         for (;;)
         {
             gmFlagClearStub(FLAG_CHILDHOOD);
-            sySynch(1);
+            slSynch(1);
             for (;;)
             {
                 if (PerRepeat & KEY_RIGHT)
@@ -293,7 +293,7 @@ restart:
                     btDebugParamSetLoad(set);
                     loadedSet = set;
                 }
-                sySynch(1);
+                slSynch(1);
             }
             // A fights; Down still held makes it a link battle.
             if (PerData & KEY_DOWN)
@@ -305,11 +305,11 @@ restart:
             gmFlagSetStub(FLAG_DEBUG_BATTLE);
             btRun(encounter);
             // Rebuild what the battle replaced, then return to the chooser.
-            syWindowLoadGraphics();
-            syPrintClear();
-            syInitEvent();
-            syHeapInit();
-            syVRAMCacheReset();
+            slWindowLoadGraphics();
+            slPrintClear();
+            slInitEvent();
+            slHeapInit();
+            slVRAMCacheReset();
         }
     }
     // Without Down: the same auto battle, over and over.

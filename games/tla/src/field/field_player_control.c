@@ -45,7 +45,7 @@ typedef enum FIELD_SHORTCUT_KIND
 #define PROBE_CLEAR(check, actor, radius, heading, position)                   \
     (SET_POSITION(                                                             \
          position, (actor)->x.fixed, (actor)->y.fixed, (actor)->z.fixed),      \
-     syVectorAddPolarOffset(radius, heading, position),                        \
+     slVectorAddPolarOffset(radius, heading, position),                        \
      check(actor, position) == 0)
 // The four probes beside heading, FIELD_PROBE_ANGLE and 45 degrees to each
 // side, made in probe: true when all four are open, so the actor moving along
@@ -134,7 +134,7 @@ Sint32 fdActorUpdateWalkingControl(ACTOR *actor)
     // DEAD: collision is already 0 here; the ROM keeps its clearing.
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
+    slVectorAddPolarOffset(FIELD_PROBE_RADIUS, angle, &pos);
     if (actor->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
     {
         onPlatform = FALSE;
@@ -220,7 +220,7 @@ blocked:
 
 push_actors:
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(
+    slVectorAddPolarOffset(
         toFIXED(FIELD_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
     for (angleIndex = ACTOR_COUNT - 1; angleIndex >= 0; angleIndex--, other++)
@@ -242,16 +242,16 @@ push_actors:
         {
             Uint16 direction;
 
-            direction = syAtan(other->z.fixed - actor->z.fixed,
+            direction = slAtan(other->z.fixed - actor->z.fixed,
                                other->x.fixed - actor->x.fixed);
             SET_POSITION(
                 &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-            syVectorAddPolarOffset(toFIXED(1) / 4, direction, &testPos);
+            slVectorAddPolarOffset(toFIXED(1) / 4, direction, &testPos);
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
                 SET_POSITION(
                     &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(FIELD_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
@@ -259,7 +259,7 @@ push_actors:
                                  other->x.fixed,
                                  other->y.fixed,
                                  other->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
+                    slVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
                                            direction + FIELD_PROBE_ANGLE,
                                            &testPos);
                     // The same probe is tested twice.
@@ -270,12 +270,12 @@ push_actors:
                                      other->x.fixed,
                                      other->y.fixed,
                                      other->z.fixed);
-                        syVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
+                        slVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
                                                direction - FIELD_PROBE_ANGLE,
                                                &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
-                            syVectorAddPolarOffset(toFIXED(1) / 4,
+                            slVectorAddPolarOffset(toFIXED(1) / 4,
                                                    direction,
                                                    (POS *)&other->x.fixed);
                             other->targetX  = ACTOR_NO_TARGET;
@@ -354,7 +354,7 @@ Sint32 fdRequestShortcut(Uint32 assignment)
     Uint32       kind    = assignment >> FIELD_SHORTCUT_KIND_SHIFT;
     Sint32       request = assignment & FIELD_SHORTCUT_ID_MASK;
 
-    if (syGameFlagGet(FLAG_MENUS_RAISE_CUE) != 0)
+    if (slGameFlagGet(FLAG_MENUS_RAISE_CUE) != 0)
     {
         state->raisedCue = FIELD_RAISED_CUE_MENUS;
     }
@@ -468,7 +468,7 @@ void fdActorSpawnWaterSplash(ACTOR *actor, Sint32 wading)
                             actor->z.fixed);
     sprite  = actor->sprite;
     if (!(actor->footprintSide & 1))
-        sySoundPlayStub(SE_WADE);
+        slSoundPlayStub(SE_WADE);
     if (created != NULL)
     {
         SPR_LAYER_VIEW *child = created->sprite;
@@ -543,7 +543,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
     }
     collision = 0;
     SET_POSITION(&pos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(FIELD_PROBE_RADIUS, (Uint16)angle, &pos);
+    slVectorAddPolarOffset(FIELD_PROBE_RADIUS, (Uint16)angle, &pos);
     if (actor->priorityFlags & ACTOR_PRIORITY_WALKS_ON_PLATFORMS)
     {
         // Standing on another actor a metatile below: the step is clear when
@@ -551,10 +551,10 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         // still one.
 #if PLATFORM_STEP_TESTS_BOTH_SIDES
         SET_POSITION(&testPos, pos.x, pos.y, pos.z);
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             toFIXED(2), (Uint16)angle + DEGtoANG(90), &testPos);
         SET_POSITION(&contact, pos.x, pos.y, pos.z);
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             toFIXED(2), (Uint16)angle - DEGtoANG(90), &contact);
 #endif
         angleIndex = 0;
@@ -653,7 +653,7 @@ push_actors:
     // Push the movable actors just ahead a quarter pixel further, when they
     // have room; any other solid actor there blocks the step.
     SET_POSITION(&contact, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-    syVectorAddPolarOffset(
+    slVectorAddPolarOffset(
         toFIXED(FIELD_PUSH_REACH), (Uint16)heading, &contact);
     other = (ACTOR *)RamHeapSlots->actors;
     for (angleIndex = 0; angleIndex < ACTOR_COUNT; angleIndex++, other++)
@@ -673,17 +673,17 @@ push_actors:
             continue;
         if ((other->collisionFlags & ACTOR_PUSHABLE) && other->paused == 0)
         {
-            direction = syAtan(other->z.fixed - actor->z.fixed,
+            direction = slAtan(other->z.fixed - actor->z.fixed,
                                other->x.fixed - actor->x.fixed);
             SET_POSITION(
                 &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
             heading = direction;
-            syVectorAddPolarOffset(toFIXED(1) / 4, direction, &testPos);
+            slVectorAddPolarOffset(toFIXED(1) / 4, direction, &testPos);
             if (!fdActorScriptCheckOverlap(other, &testPos.x))
             {
                 SET_POSITION(
                     &testPos, other->x.fixed, other->y.fixed, other->z.fixed);
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(FIELD_PUSHED_PROBE), direction, &testPos);
                 if (!fdMapGridCheckCollision(other, &testPos))
                 {
@@ -691,7 +691,7 @@ push_actors:
                                  other->x.fixed,
                                  other->y.fixed,
                                  other->z.fixed);
-                    syVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
+                    slVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
                                            direction + FIELD_PROBE_ANGLE,
                                            &testPos);
                     // The same probe is tested twice.
@@ -702,12 +702,12 @@ push_actors:
                                      other->x.fixed,
                                      other->y.fixed,
                                      other->z.fixed);
-                        syVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
+                        slVectorAddPolarOffset(toFIXED(FIELD_PUSHED_PROBE),
                                                direction - FIELD_PROBE_ANGLE,
                                                &testPos);
                         if (!fdMapGridCheckCollision(other, &testPos))
                         {
-                            syVectorAddPolarOffset(toFIXED(1) / 4,
+                            slVectorAddPolarOffset(toFIXED(1) / 4,
                                                    direction,
                                                    (POS *)&other->x.fixed);
                             other->targetX  = ACTOR_NO_TARGET;
@@ -772,11 +772,11 @@ record_step:
         FIXED speed;
 
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = collision;
         actor->velocityZ = collision;
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             speed, (Uint16)heading, (POS *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;

@@ -42,9 +42,9 @@ void fdEffectUpdateDouseDrop(ACTOR *drop)
             splash->scaleX      = toFIXED(1) / 2;
             splash->motionFlags = ACTOR_FALLS;
             splash->velocityY   = toFIXED(1);
-            splash->speedLimit  = syRandom() + toFIXED(6) / 5;
+            splash->speedLimit  = slRandom() + toFIXED(6) / 5;
             fdActorSetTargetPosFromMagnitudeAngle(
-                splash, toFIXED(32), syRandom());
+                splash, toFIXED(32), slRandom());
             splash->wait = 6;
             fdActorStartScriptStub(splash, FieldEffectSharedParticleScript);
         }
@@ -58,8 +58,8 @@ void fdEffectUpdateDriftingFallActor(ACTOR *particle)
     Sint32 drift;
 
     particle->y.fixed -= toFIXED(3) / 10;
-    drift              = syRandom();
-    particle->x.fixed += drift - syRandom();
+    drift              = slRandom();
+    particle->x.fixed += drift - slRandom();
     if (particle->y.fixed <= particle->groundHeight)
     {
         fdActorStartScriptStub(particle, FieldEffectSharedParticleScript);
@@ -93,13 +93,13 @@ void fdPsynergyDouse(void)
     if (cloud == 0)
         return;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     // No target: 16 pixels in front of the caster, at the ground's height.
     if (effectState->target == 0)
     {
         effectState->x = caster->x.fixed;
         effectState->z = caster->z.fixed;
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             toFIXED(16), effectState->angle, (FIXED *)&effectState->x);
         effectState->y = fdMapGridGetTerrainHeightStub(
             MAPGRID_LAYER_GROUND, effectState->x, effectState->z);
@@ -127,9 +127,9 @@ void fdPsynergyDouse(void)
         scale         = fdEffectInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         cloud->scaleX = scale;
         cloud->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(10);
+    slSynch(10);
 
     if ((Sint8)effectState->lit == 0)
     {
@@ -143,11 +143,11 @@ void fdPsynergyDouse(void)
             pos.x = cloud->x.fixed;
             pos.y = cloud->y.fixed;
             pos.z = cloud->z.fixed;
-            syVectorAddPolarOffset(
-                syRandom() * 5 + toFIXED(3), syRandom(), (FIXED *)&pos);
+            slVectorAddPolarOffset(
+                slRandom() * 5 + toFIXED(3), slRandom(), (FIXED *)&pos);
             if (step == count - 1)
             {
-                sySynch(25);
+                slSynch(25);
                 pos.x = cloud->x.fixed;
                 pos.y = cloud->y.fixed;
                 pos.z = cloud->z.fixed;
@@ -159,10 +159,10 @@ void fdPsynergyDouse(void)
                 particle->update       = fdEffectUpdateDouseDrop;
                 particle->motionFlags  = ACTOR_FALLS;
             }
-            sySoundPlayStub(SE_WATER);
-            sySynch(6);
+            slSoundPlayStub(SE_WATER);
+            slSynch(6);
         }
-        sySynch(10);
+        slSynch(10);
     }
     else
     {
@@ -177,8 +177,8 @@ void fdPsynergyDouse(void)
             pos.x = cloud->x.fixed;
             pos.y = cloud->y.fixed;
             pos.z = cloud->z.fixed;
-            syVectorAddPolarOffset(
-                syRandom() * 5 + toFIXED(3), syRandom(), (FIXED *)&pos);
+            slVectorAddPolarOffset(
+                slRandom() * 5 + toFIXED(3), slRandom(), (FIXED *)&pos);
             particle = fdActorSpawn(SPRITE_PARTICLE, pos.x, pos.y, pos.z);
             if (particle != 0)
             {
@@ -188,9 +188,9 @@ void fdPsynergyDouse(void)
                 fdActorSelectAnimationStub(particle, 8);
                 fdActorSetSpriteColorModeStub(particle, SPRITE_COLOR_WHITE);
             }
-            sySynch(6);
+            slSynch(6);
         }
-        sySynch(70);
+        slSynch(70);
     }
 
     // Shrink back to a quarter on the way back to the caster.
@@ -206,7 +206,7 @@ void fdPsynergyDouse(void)
         scale         = fdEffectInterpolate(toFIXED(1) / 4, toFIXED(1), step);
         cloud->scaleX = scale;
         cloud->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         step++;
     } while (step < steps);
     fdActorReleaseStub(cloud);

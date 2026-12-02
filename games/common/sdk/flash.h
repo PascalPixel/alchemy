@@ -134,7 +134,7 @@ extern u16  FlashSavedIme;
 extern u8   FlashTimeoutFlag;
 // The timer, 0 to 3, the SDK's flash library times its operations with.
 extern u8   FlashTimerNum;
-// The chip's program function (FlashSetupInfo.program), which syBupWriteSector
+// The chip's program function (FlashSetupInfo.program), which slBupWriteSector
 // calls.
 extern u16  (*ProgramFlashSectorWork)(u16 sector, u8 *source);
 // Bytes left of the sector being programmed.

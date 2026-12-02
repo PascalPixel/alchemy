@@ -2,47 +2,47 @@
 
 // Decompresses the halfword LZ stream at `src` to `dest`, with a copy of the
 // ARM decoder on the stack.
-void syDecompressHalfwords(const void *src, void *dest)
+void slDecompressHalfwords(const void *src, void *dest)
 {
-    Uint8 routine[(Uint32)syDecompressHalfwordsCodeSize];
+    Uint8 routine[(Uint32)slDecompressHalfwordsCodeSize];
 
-    syDMAXCopy((const void *)syDecompressHalfwordLZ,
+    slDMAXCopy((const void *)slDecompressHalfwordLZ,
                routine,
-               DMA_COPY_WORDS((Uint32)syDecompressHalfwordsCodeSize >> 2),
+               DMA_COPY_WORDS((Uint32)slDecompressHalfwordsCodeSize >> 2),
                REG_DMA3);
     ((void (*)(const void *, void *))routine)(src, dest);
 }
 
 // Decompresses the tagged LZ data at `src` to `dest` with a heap copy of its
 // ARM decoder, and returns what the decoder returns.
-Sint32 syDecompressTaggedLZ(const void *src, void *dest)
+Sint32 slDecompressTaggedLZ(const void *src, void *dest)
 {
     Sint32 (*routine)(const void *, void *);
     Sint32 result;
 
     RAM_CODE_LOAD(
-        routine, syDecompressTaggedLZArmCode, syDecompressTaggedLZCodeSize);
+        routine, slDecompressTaggedLZArmCode, slDecompressTaggedLZCodeSize);
     result = routine(src, dest);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
     return result;
 }
 
-// As syDecompressTaggedLZ, with the move-to-front LZ decoder.
-Sint32 syDecompressMoveToFrontLZ(const void *src, void *dest)
+// As slDecompressTaggedLZ, with the move-to-front LZ decoder.
+Sint32 slDecompressMoveToFrontLZ(const void *src, void *dest)
 {
     Sint32 (*routine)(const void *, void *);
     Sint32 result;
 
     RAM_CODE_LOAD(routine,
-                  syDecompressMoveToFrontLZCommandsCode,
+                  slDecompressMoveToFrontLZCommandsCode,
                   DecompressMoveToFrontLzCommandsCodeSize);
     result = routine(src, dest);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
     return result;
 }
 
-// As syDecompressTaggedLZ, with the byte LZ decoder.
-Sint32 syDecompressByteLZ(const void *src, void *dest)
+// As slDecompressTaggedLZ, with the byte LZ decoder.
+Sint32 slDecompressByteLZ(const void *src, void *dest)
 {
     Sint32 (*routine)(const void *, void *);
     Sint32 result;
@@ -50,6 +50,6 @@ Sint32 syDecompressByteLZ(const void *src, void *dest)
     RAM_CODE_LOAD(
         routine, ResourceDecodeByteLzCode, ResourceDecodeByteLzCodeSize);
     result = routine(src, dest);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
     return result;
 }

@@ -110,7 +110,7 @@ void fdMapGridWaitForShakeToSettle(void)
              || grid->shakeY > MAPGRID_SHAKE_SETTLE_MAX_AMPLITUDE);
          waitedTicks++)
     {
-        sySynch(1);
+        slSynch(1);
     }
     // A zero decay makes the next view update's shake its last.
     grid->shakeDecay = 0;
@@ -136,7 +136,7 @@ void fdTileMapDrawRowsFromRam(const WORLD_MAP_AFFINE_PAIR *lines, Uint8 *pixels)
     RAM_CODE_LOAD(routine, fdRenderDrawMapCode, fdRenderDrawMapCodeSize);
     routine(
         lines, pixels, WORLD_MAP_TILE_SET(2), maps + WORLD_MAP_TILE_MAP_BYTES);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
 }
 
 // Rebuilds the ground plane's scanline terms when the world map pitch changes.
@@ -160,8 +160,8 @@ void fdWorldMapBuildScanlineTable(FIXED               pitchSlope,
     groundPoint[0]      = pos[0];
     groundPoint[1]      = groundHeight;
     groundPoint[2]      = pos[2];
-    syCalcPoint(groundPoint, cameraPoint);
-    horizon = cameraPoint[1] - syMulFX(cameraPoint[2], pitchSlope);
+    slCalcPoint(groundPoint, cameraPoint);
+    horizon = cameraPoint[1] - slMulFX(cameraPoint[2], pitchSlope);
     focus   = -ProjectionWork.focal;
     for (line = 0; line < DISPLAY_HEIGHT; line++)
     {
@@ -169,11 +169,11 @@ void fdWorldMapBuildScanlineTable(FIXED               pitchSlope,
 
         // The line's ray slope: its offset from the projection's centre line
         // over the focal length; later the vertical term.
-        slope = syDivFX(focus, (ProjectionWork.centerY - line) * toFIXED(1));
+        slope = slDivFX(focus, (ProjectionWork.centerY - line) * toFIXED(1));
         difference = slope - pitchSlope;
         if (difference == 0)
             difference = 1;
-        scale = syDivFX(difference, horizon);
+        scale = slDivFX(difference, horizon);
         // A negative scale is a line below the horizon, whose ray meets the
         // ground; the lines above it are sky and get zeros.
         if (scale < 0)
@@ -181,21 +181,21 @@ void fdWorldMapBuildScanlineTable(FIXED               pitchSlope,
             // The width scale is half the line's scale over the focal length,
             // and the depth is stored halved.
             scanline->scale =
-                syDivFX(ProjectionWork.focal, syMulFX(-scale, toFIXED(1) / 2));
-            slope        = syMulFX(scale, slope);
+                slDivFX(ProjectionWork.focal, slMulFX(-scale, toFIXED(1) / 2));
+            slope        = slMulFX(scale, slope);
             horizontal   = (cameraPoint[2] - scale) >> 4;
             slope       -= cameraPoint[1];
-            squaredSum   = syMulFX(horizontal, horizontal);
+            squaredSum   = slMulFX(horizontal, horizontal);
             slope      >>= 4;
-            squaredSum  += syMulFX(slope, slope);
+            squaredSum  += slMulFX(slope, slope);
             {
                 // The root of a 16.16 square comes back in 8.8, and the terms
                 // were taken in sixteenths.
-                Sint32 groundDistance = sySquartIWRAM(squaredSum) << (8 + 4);
+                Sint32 groundDistance = slSquartIWRAM(squaredSum) << (8 + 4);
 
                 if (slope < 0)
                     groundDistance = -groundDistance;
-                scanline->depth = syMulFX(groundDistance, toFIXED(1) / 2);
+                scanline->depth = slMulFX(groundDistance, toFIXED(1) / 2);
             }
         }
         else

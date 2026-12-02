@@ -6,7 +6,7 @@ rooms across three scene overlays.
 
 ## How `DebugMode` is gated
 
-Inside `syInit()` in `games/tbs/src/system/system_start_up.c`, boot code clears
+Inside `slInit()` in `games/tbs/src/system/system_start_up.c`, boot code clears
 one global byte before the main routine starts:
 
 ```c

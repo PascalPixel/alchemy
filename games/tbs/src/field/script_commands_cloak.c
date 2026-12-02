@@ -75,8 +75,8 @@ void fdPsynergyEndCloak(void)
     sprite = actor->sprite;
     entry  = sprite->entries[0];
 
-    sySoundPlayStub(SE_CAST);
-    syCloseEvent(fdPsynergyCheckCloakTile);
+    slSoundPlayStub(SE_CAST);
+    slCloseEvent(fdPsynergyCheckCloakTile);
     fdActorSelectAnimationStub(actor, ANIM_STILL);
     actor->update = 0;
 
@@ -85,10 +85,10 @@ void fdPsynergyEndCloak(void)
         entry->colorMode = SPRITE_COLOR_WHITE;
         sprite->dirty    = 1;
         sprite->flags    = SPRITE_FLAG_OUTLINED;
-        sySynch(2);
+        slSynch(2);
         sprite->dirty = 1;
         sprite->flags = 0;
-        sySynch(2);
+        slSynch(2);
     }
 
     for (i = 0; i < 5; ++i)
@@ -96,10 +96,10 @@ void fdPsynergyEndCloak(void)
         entry->colorMode = SPRITE_COLOR_WHITE;
         sprite->dirty    = 1;
         sprite->flags    = 0;
-        sySynch(2);
+        slSynch(2);
         entry->colorMode = SPRITE_COLOR_NORMAL;
         sprite->dirty    = 1;
-        sySynch(2);
+        slSynch(2);
     }
 
     sprite->flags                = SPRITE_FLAG_SHADOW;
@@ -112,7 +112,7 @@ void fdPsynergyResumeCloakCheck(void)
 {
     if (MainRoutineStateWork.cloaked != 0)
     {
-        sySetEvent(fdPsynergyCheckCloakTile, EVENT_PASS_TICK);
+        slSetEvent(fdPsynergyCheckCloakTile, EVENT_PASS_TICK);
     }
 }
 
@@ -127,7 +127,7 @@ void fdPsynergyStartCloak(void)
     Uint32         n;
     void           (*check)(void);
 
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSoundPlayStub(SE_PSYNERGY_START);
     fdActorSelectAnimationStub(leader, ANIM_STILL);
     leader->update = 0;
     for (n = 0; n <= 9; n++)
@@ -135,10 +135,10 @@ void fdPsynergyStartCloak(void)
         entry->colorMode = SPRITE_COLOR_WHITE;
         sprite->dirty    = 1;
         sprite->flags    = SPRITE_FLAG_OUTLINED;
-        sySynch(2);
+        slSynch(2);
         sprite->dirty = 1;
         sprite->flags = 0;
-        sySynch(2);
+        slSynch(2);
     }
     n                = 0;
     entry->colorMode = n;
@@ -147,7 +147,7 @@ void fdPsynergyStartCloak(void)
     // Check the metatile at once: off a Cloak metatile, unhide and drop the
     // request the check just raised (n is 0 here).
     check            = fdPsynergyCheckCloakTile;
-    sySetEvent(check, EVENT_PASS_TICK);
+    slSetEvent(check, EVENT_PASS_TICK);
     MainRoutineStateWork.cloaked = 1;
     check();
     if (state->psynergy == CLOAK_END)

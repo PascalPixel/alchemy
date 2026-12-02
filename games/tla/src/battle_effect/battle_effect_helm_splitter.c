@@ -72,13 +72,13 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                                     state->sheet + HELM_SPLITTER_SPARK_PICTURES,
                                     1,
                                     1);
-        syWordsCopyEntry((void *)BG_PLTT,
-                         syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
+        slWordsCopyEntry((void *)BG_PLTT,
+                         slResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                          SHEET_PALETTE_BYTES);
         state->transferValue = CANVAS_FADE_THREE_QUARTERS;
     }
     state->transferMode = CANVAS_COPY_AND_FADE;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectBuildCanvasBlitters(args->side, draw);
 
     // No spark is alive yet.
@@ -176,8 +176,8 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                  != args->variant * HELM_SPLITTER_SPARKS + HELM_SPLITTER_SPARKS;
                  i++)
             {
-                Sint32 force = (syRandom() & 255) + 256;
-                Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
+                Sint32 force = (slRandom() & 255) + 256;
+                Sint32 angle = slRandom() & TRIG_ANGLE_MASK;
 
                 spark        = &sparks[i];
                 if (args->variant == EFFECT_VARIANT_BASIC)
@@ -185,9 +185,9 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
                 else
                     spark->x = toFIXED(pos.x / 2);
                 spark->y         = toFIXED(80);
-                spark->velocityX = (sySin(angle) * force) >> 7;
-                spark->velocityY = -(syCos(angle) * force) >> 6;
-                spark->variant   = (syRandom() & 15) + 16;
+                spark->velocityX = (slSin(angle) * force) >> 7;
+                spark->velocityY = -(slCos(angle) * force) >> 6;
+                spark->variant   = (slRandom() & 15) + 16;
             }
         }
 

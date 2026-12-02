@@ -36,7 +36,7 @@
 // Copies BattleTransitionCurtainTiles' tile n - 1, by DMA, into the curtain's
 // tile n.
 #define COPY_CURTAIN_TILE(n)                                                   \
-    syDMAXCopy(BattleTransitionCurtainTiles + ((n) - 1) * TILE_SIZE_4BPP,      \
+    slDMAXCopy(BattleTransitionCurtainTiles + ((n) - 1) * TILE_SIZE_4BPP,      \
                CURTAIN_TILE(n),                                                \
                DMA_COPY_WORDS(TILE_SIZE_4BPP / 4),                             \
                REG_DMA3)
@@ -78,14 +78,14 @@ Sint32 btTransitionRunMosaicFadeOut(void)
     Sint32           mosaicSize;
     volatile Uint16 *registerCursor;
 
-    syIORead16(&REG_BG0CNT, &bg0cnt);
+    slIORead16(&REG_BG0CNT, &bg0cnt);
     REG_BG0CNT     = bg0cnt | BGCNT_MOSAIC;
     registerCursor = &REG_BG0CNT;
-    syIORead16(++registerCursor, &bg1cnt);
+    slIORead16(++registerCursor, &bg1cnt);
     *registerCursor = bg1cnt | BGCNT_MOSAIC;
-    syIORead16(++registerCursor, &bg2cnt);
+    slIORead16(++registerCursor, &bg2cnt);
     *registerCursor = bg2cnt | BGCNT_MOSAIC;
-    syIORead16(++registerCursor, &bg3cnt);
+    slIORead16(++registerCursor, &bg3cnt);
     *registerCursor  = bg3cnt | BGCNT_MOSAIC;
     registerCursor  += &REG_BLDCNT - &REG_BG3CNT;
     *registerCursor  = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
@@ -93,19 +93,19 @@ Sint32 btTransitionRunMosaicFadeOut(void)
                     | BLDCNT_TGT2_BG2 | BLDCNT_TGT2_BG3 | BLDCNT_TGT2_OBJ
                     | BLDCNT_TGT2_BD;
 
-    syScreenFadeToBlack(16);
+    slScreenFadeToBlack(16);
     for (mosaicSize = 0; mosaicSize <= MOSAIC_SIZE_MAX; mosaicSize++)
     {
-        syRandom();
-        syRandom();
-        syRandom();
-        syRandom();
+        slRandom();
+        slRandom();
+        slRandom();
+        slRandom();
         REG_MOSAIC = (mosaicSize << 8) | mosaicSize;
-        sySynch(1);
+        slSynch(1);
     }
 
     REG_DISPCNT = DISPCNT_MODE_1;
-    sySynch(4);
+    slSynch(4);
     REG_BG0CNT = bg0cnt;
     REG_BG1CNT = bg1cnt;
     REG_BG2CNT = bg2cnt;
@@ -135,7 +135,7 @@ void btTransitionBuildAffineTilemap(void *tilemap)
         *words++  = tiles;
         tiles    += AFFINE_MAP_ENTRIES(4, 4, 4, 4);
     }
-    syWordsFill(words, BACKGROUND_AFFINE_MAP_BYTES - BACKGROUND_TILES, -1);
+    slWordsFill(words, BACKGROUND_AFFINE_MAP_BYTES - BACKGROUND_TILES, -1);
 }
 
 // Builds BG1's flat map of the same picture, in screen block 31: four rows of
@@ -147,9 +147,9 @@ void btTransitionBuildFlatTilemap(Sint32 *dest)
     Sint32 entry;
     Uint32 index;
 
-    syWordsFill(dest, 4 * MAP_ROW_BYTES, -1);
+    slWordsFill(dest, 4 * MAP_ROW_BYTES, -1);
     dest += 4 * MAP_ROW_WORDS;
-    syWordsFill(dest, 2 * MAP_ROW_BYTES, WINDOW_TILE_PAIR(BG1_EDGE_TILE));
+    slWordsFill(dest, 2 * MAP_ROW_BYTES, WINDOW_TILE_PAIR(BG1_EDGE_TILE));
     entry  = TILE_PAIR(BACKGROUND_BG1_FIRST_TILE);
     dest  += 2 * MAP_ROW_WORDS;
     index  = 0;
@@ -159,7 +159,7 @@ void btTransitionBuildFlatTilemap(Sint32 *dest)
         *dest++  = entry;
         entry   += TILE_PAIR_STEP;
     } while (index < BACKGROUND_TILE_ROWS * MAP_ROW_WORDS);
-    syWordsFill(dest, 10 * MAP_ROW_BYTES, WINDOW_TILE_PAIR(BG1_EDGE_TILE));
+    slWordsFill(dest, 10 * MAP_ROW_BYTES, WINDOW_TILE_PAIR(BG1_EDGE_TILE));
 }
 
 // Copies this tick's BG2CNT word and starts the HBlank DMA of the BG2 lines and
@@ -174,11 +174,11 @@ void btBackgroundShowZoomedPage(void)
         records = RamHeapSlots->battleScanlines;
         record  = records->lines[records->page];
         IO_WRITE16(record[0], &REG_BG2CNT);
-        syDMAXCopy(record + 1,
+        slDMAXCopy(record + 1,
                    (void *)&REG_BG2CNT,
                    DMA_HBLANK_HALFWORD_PER_LINE,
                    &REG_DMA0SAD);
-        syDMAXCopy(
+        slDMAXCopy(
             &records->affine, (void *)&REG_BG2PA, DMA_COPY_WORDS(4), REG_DMA3);
     }
 }
@@ -190,7 +190,7 @@ void btTransitionUploadTileVariant(void)
     Uint32 variant = *(Sint32 *)RamHeapSlots->battleEntryTimer - 1;
 
     if (variant < TRANSITION_CURTAIN_VARIANTS * TRANSITION_VARIANT_TICKS)
-        syDMAXCopy(BattleTransitionCurtainVariants
+        slDMAXCopy(BattleTransitionCurtainVariants
                        + variant / TRANSITION_VARIANT_TICKS * TILE_SIZE_4BPP,
                    CURTAIN_TILE(0),
                    DMA_COPY_WORDS(TILE_SIZE_4BPP / 4),
@@ -287,7 +287,7 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
 
     heap     = RamHeapSlots;
     battleBg = heap->battleBg;
-    timer    = syHeapSlotAllocate(HEAP_SLOT_BATTLE_ENTRY_TIMER, 4);
+    timer    = slHeapSlotAllocate(HEAP_SLOT_BATTLE_ENTRY_TIMER, 4);
     if ((Uint32)(formationId - FORMATION_DOOM_DRAGON_A)
         > FORMATION_DOOM_DRAGON_C - FORMATION_DOOM_DRAGON_A)
     {
@@ -339,7 +339,7 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
                                // btCameraSetRange keeps it
         BgScrollWork[0].y = y;
         BgScrollWork[1].y = y;
-        sySynch(1);
+        slSynch(1);
         // Both windows cover the battle view above the status window, lines 0
         // to 135.
         REG_WIN0H = WIN_RANGE(0, DISPLAY_WIDTH);
@@ -350,34 +350,34 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
                   | WININ_WIN0_OBJ | WININ_WIN0_CLR | WININ_WIN1_BG0
                   | WININ_WIN1_BG2 | WININ_WIN1_OBJ | WININ_WIN1_CLR;
         REG_WINOUT = WINOUT_WIN01_BG0 | WINOUT_WIN01_CLR | WINOUT_WINOBJ_ALL;
-        syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
+        slIOWriteQueueStore16((Uint32)&REG_DISPCNT,
                               DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
                                   | DISPCNT_BG0_ON | DISPCNT_BG1_ON
                                   | DISPCNT_BG2_ON | DISPCNT_OBJ_ON
                                   | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON);
         btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL + TRANSITION_OPEN_TICKS);
         *timer = 0;
-        sySetEvent(btTransitionAdvanceOpening, EVENT_PASS_TICK);
-        sySetEvent(btTransitionDrawRows, EVENT_PASS_VBLANK);
-        syIntFunction(
+        slSetEvent(btTransitionAdvanceOpening, EVENT_PASS_TICK);
+        slSetEvent(btTransitionDrawRows, EVENT_PASS_VBLANK);
+        slIntFunction(
             IRQ_VCOUNT, TRANSITION_BG0_BAND, btTransitionResetBg0Scroll);
         BgScrollWork[0].y = y;
-        sySynch(1);
+        slSynch(1);
         mnPartyStatusCreateWindowStub(RamHeapSlots->battleState->partyStatus);
-        sySynch(20);
-        syIOWriteQueueClearBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(2));
-        syIOWriteQueueSetBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(0));
+        slSynch(20);
+        slIOWriteQueueClearBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(2));
+        slIOWriteQueueSetBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(0));
         // Karst and Agatio's battles open with no announcement.
         if ((Uint32)(formationId - FORMATION_KARST_AND_AGATIO_A)
                 <= FORMATION_KARST_AND_AGATIO_C - FORMATION_KARST_AND_AGATIO_A
             || formationId == FORMATION_KARST_AND_AGATIO_VS_ISAAC)
-            sySynch(60);
+            slSynch(60);
         else
             btIntroAnnounceEncounter(enemyCount);
-        syCloseEvent(btTransitionAdvanceOpening);
-        syCloseEvent(btTransitionDrawRows);
+        slCloseEvent(btTransitionAdvanceOpening);
+        slCloseEvent(btTransitionDrawRows);
         BgScrollWork[0].y = 0;
-        syIntFunction(IRQ_VCOUNT, 0, 0);
+        slIntFunction(IRQ_VCOUNT, 0, 0);
     }
     else
     {
@@ -403,7 +403,7 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
                             DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP
                                 | DISPCNT_WIN0_ON | DISPCNT_WIN1_ON,
                             IO_WRITE_HALFWORD);
-        sySynch(1);
+        slSynch(1);
         {
             Sint32  background = RESOURCE_SERPENT_STARS_BACKDROP;
             Uint16 *slot       = &battle->bg;
@@ -421,13 +421,13 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
             btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL);
             *timer = firstTick;
         }
-        syIntFunction(
+        slIntFunction(
             IRQ_VCOUNT, TRANSITION_BG0_BAND, btTransitionResetBg0Scroll);
-        sySynch(1);
-        sySynch(20);
+        slSynch(1);
+        slSynch(20);
         mnPartyStatusCreateWindowStub(RamHeapSlots->battleState->partyStatus);
-        syIOWriteQueueClearBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(2));
-        syIOWriteQueueSetBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(0));
+        slIOWriteQueueClearBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(2));
+        slIOWriteQueueSetBits16((Uint32)&REG_BG0CNT, BGCNT_PRIORITY(0));
         REG_BLDCNT   = BLEND_SPRITES_OVER_ALL;
         count        = btUnitListIds(BATTLE_SIDE_MASK_BOTH, shown);
         shown[count] = BATTLE_UNIT_LIST_END;
@@ -438,22 +438,22 @@ void btTransitionRun(Sint32 enemyCount, Sint32 formationId)
         for (i = 0; i != BLEND_WEIGHT_MAX; i++)
         {
             REG_BLDALPHA = BLEND_ALPHA(i, BLEND_WEIGHT_MAX);
-            sySynch(1);
+            slSynch(1);
         }
         for (i = 0; i != count; i++)
             btHighlightSetSpriteMode(shown[i], SPRITE_OPAQUE);
         btIntroAnnounceEncounter(enemyCount);
         BgScrollWork[0].y = 0;
-        sySynch(1);
-        syIntFunction(IRQ_VCOUNT, 0, 0);
+        slSynch(1);
+        slIntFunction(IRQ_VCOUNT, 0, 0);
     }
-    syIntFunction(IRQ_VCOUNT, 0, 0);
+    slIntFunction(IRQ_VCOUNT, 0, 0);
     REG_BG1CNT = BATTLE_BG1CNT;
-    sySynch(1);
+    slSynch(1);
     REG_BG1CNT         = BATTLE_BG1CNT;
     REG_BG0CNT        &= ~BGCNT_PRIORITY(2);
     BgScrollWork[1].x  = 8;
     REG_DISPCNT        = DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                 | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_ENTRY_TIMER);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_ENTRY_TIMER);
 }

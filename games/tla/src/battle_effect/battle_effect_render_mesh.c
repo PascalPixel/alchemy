@@ -62,7 +62,7 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
     // From here on, the count of words: three to a point.
     vertexCount *= 3;
     for (i = 0; i != vertexCount; i += 3)
-        syCalcPoint(&vertices[i], &vertices[i]);
+        slCalcPoint(&vertices[i], &vertices[i]);
 
     for (i = 0; i != faceCount; i++)
     {
@@ -73,12 +73,12 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
         cy  = ax + 7;
         ay  = ax + 1;
         by  = ax + 4;
-        mul = syMulFX;
-        syDMAXCopy(
+        mul = slMulFX;
+        slDMAXCopy(
             &vertices[faces[i].corner[0]], ax, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].corner[1]], bx, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].corner[2]], cx, DMA_COPY_WORDS(3), REG_DMA3);
 
         // The z of the edges' cross product: negative for a face turned away.
@@ -119,9 +119,9 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
             middle = FIXEDtoINT(ax[4]);
             bottom = FIXED_INTEGER_PART(ax[7]);
             if (top != middle)
-                slopeA = syDivFX(ax[4] - ax[1], ax[3] - ax[0]);
+                slopeA = slDivFX(ax[4] - ax[1], ax[3] - ax[0]);
             if (top != bottom)
-                slopeB = syDivFX(ax[7] - ax[1], ax[6] - ax[0]);
+                slopeB = slDivFX(ax[7] - ax[1], ax[6] - ax[0]);
 
             // The upper half, between the short edge and the long one.
             edgeB = ax[0];
@@ -135,7 +135,7 @@ UNUSED void btRenderFillMesh(Sint32 vertexCount, Sint32 faceCount)
 
             // The lower half, from the middle corner.
             if (middle != bottom)
-                slopeA = syDivFX(ax[7] - ax[4], ax[6] - ax[3]);
+                slopeA = slDivFX(ax[7] - ax[4], ax[6] - ax[3]);
             edgeA = ax[3];
             for (row = middle; row != bottom; row++)
             {
@@ -189,21 +189,21 @@ typedef struct MESH_POLYGON
 // The texture steps along a scanline, from the middle corner's row.
 #define STEP_RIGHTWARD()                                                       \
     {                                                                          \
-        width = DIFF_ABS(ax[3] - ax[0] - syMulFX(dxB, ax[4] - ax[1]));         \
+        width = DIFF_ABS(ax[3] - ax[0] - slMulFX(dxB, ax[4] - ax[1]));         \
         dudx =                                                                 \
-            syDivFX(width, uv[1][0] - uv[0][0] - syMulFX(duB, ax[4] - ax[1])); \
+            slDivFX(width, uv[1][0] - uv[0][0] - slMulFX(duB, ax[4] - ax[1])); \
         dvdx =                                                                 \
-            syDivFX(width, uv[1][1] - uv[0][1] - syMulFX(dvB, ax[4] - ax[1])); \
+            slDivFX(width, uv[1][1] - uv[0][1] - slMulFX(dvB, ax[4] - ax[1])); \
         XOR_SWAP(duA, duB);                                                    \
         XOR_SWAP(dvA, dvB);                                                    \
     }
 #define STEP_LEFTWARD()                                                        \
     {                                                                          \
-        width = DIFF_ABS(syMulFX(dxB, ax[4] - ax[1]) - (ax[3] - ax[0]));       \
-        dudx  = syDivFX(width,                                                 \
-                       syMulFX(duB, ax[4] - ax[1]) - (uv[1][0] - uv[0][0]));  \
-        dvdx  = syDivFX(width,                                                 \
-                       syMulFX(dvB, ax[4] - ax[1]) - (uv[1][1] - uv[0][1]));  \
+        width = DIFF_ABS(slMulFX(dxB, ax[4] - ax[1]) - (ax[3] - ax[0]));       \
+        dudx  = slDivFX(width,                                                 \
+                       slMulFX(duB, ax[4] - ax[1]) - (uv[1][0] - uv[0][0]));  \
+        dvdx  = slDivFX(width,                                                 \
+                       slMulFX(dvB, ax[4] - ax[1]) - (uv[1][1] - uv[0][1]));  \
     }
 
 // Unused: nothing calls it. Transforms vertexCount vertices (16.16 x, y, z in
@@ -236,7 +236,7 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
     canvas       = RamHeapSlots->battleCanvas;
     vertexCount *= 3;
     for (i = 0; i != vertexCount; i += 3)
-        syCalcPoint(&vertices[i], &vertices[i]);
+        slCalcPoint(&vertices[i], &vertices[i]);
 
     for (i = 0; i != faceCount; i++)
     {
@@ -247,18 +247,18 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
         cy = &vertices[vertexCount + 7];
         ay = &vertices[vertexCount + 1];
         by = &vertices[vertexCount + 4];
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].vertex[0]], ax, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].vertex[1]], bx, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].vertex[2]], cx, DMA_COPY_WORDS(3), REG_DMA3);
 
         // Back faces are skipped.
-        if (syMulFX(*bx - *ax, *cy - *ay) - syMulFX(*cx - *ax, *by - *ay) >= 0)
+        if (slMulFX(*bx - *ax, *cy - *ay) - slMulFX(*cx - *ax, *by - *ay) >= 0)
         {
             state = RamHeapSlots->battleEffect;
-            syDMAXCopy(uvs[i], uv, DMA_COPY_WORDS(6), REG_DMA3);
+            slDMAXCopy(uvs[i], uv, DMA_COPY_WORDS(6), REG_DMA3);
             *ax += toFIXED(64);
             *ay += toFIXED(64);
             *bx += toFIXED(64);
@@ -303,17 +303,17 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
             {
                 Sint32 height = ax[4] - ax[1];
 
-                dxA           = syDivFX(height, ax[3] - ax[0]);
-                duA           = syDivFX(height, uv[1][0] - uv[0][0]);
-                dvA           = syDivFX(height, uv[1][1] - uv[0][1]);
+                dxA           = slDivFX(height, ax[3] - ax[0]);
+                duA           = slDivFX(height, uv[1][0] - uv[0][0]);
+                dvA           = slDivFX(height, uv[1][1] - uv[0][1]);
             }
             if (top != bottom)
             {
                 Sint32 height = ax[7] - ax[1];
 
-                dxB           = syDivFX(height, ax[6] - ax[0]);
-                duB           = syDivFX(height, uv[2][0] - uv[0][0]);
-                dvB           = syDivFX(height, uv[2][1] - uv[0][1]);
+                dxB           = slDivFX(height, ax[6] - ax[0]);
+                duB           = slDivFX(height, uv[2][0] - uv[0][0]);
+                dvB           = slDivFX(height, uv[2][1] - uv[0][1]);
             }
             xB = xA = ax[0];
             uA = uB = uv[0][0];
@@ -346,7 +346,7 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
             {
                 Sint32 height = ax[7] - ax[4];
 
-                dxA           = syDivFX(height, ax[6] - ax[3]);
+                dxA           = slDivFX(height, ax[6] - ax[3]);
                 if (ax[3] >= ax[6])
                 {
                     duB = duA;
@@ -354,8 +354,8 @@ UNUSED void btRenderDrawTexturedMesh(Sint32 vertexCount,
                     uB  = uA;
                     vB  = vA;
                 }
-                duA = syDivFX(height, uv[2][0] - uv[1][0]);
-                dvA = syDivFX(height, uv[2][1] - uv[1][1]);
+                duA = slDivFX(height, uv[2][0] - uv[1][0]);
+                dvA = slDivFX(height, uv[2][1] - uv[1][1]);
                 xA  = ax[3];
                 uA  = uv[1][0];
                 vA  = uv[1][1];
@@ -415,7 +415,7 @@ UNUSED void btRenderDrawMeshWireframe(Sint32 vertexCount, Sint32 faceCount)
 
     vertexCount *= 3;
     for (i = 0; i != vertexCount; i += 3)
-        syCalcPoint(&vertices[i], &vertices[i]);
+        slCalcPoint(&vertices[i], &vertices[i]);
 
     // The three corners of each face are copied after the vertices.
     for (i = 0; i != faceCount; i++)
@@ -427,15 +427,15 @@ UNUSED void btRenderDrawMeshWireframe(Sint32 vertexCount, Sint32 faceCount)
         Sint32 *y0 = x0 + 1;
         Sint32 *y1 = x0 + 4;
 
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].corner[0]], x0, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].corner[1]], x1, DMA_COPY_WORDS(3), REG_DMA3);
-        syDMAXCopy(
+        slDMAXCopy(
             &vertices[faces[i].corner[2]], x2, DMA_COPY_WORDS(3), REG_DMA3);
 
         // The z of the edges' cross product: negative for a face turned away.
-        facing = syMulFX(*x1 - *x0, *y2 - *y0) - syMulFX(*x2 - *x0, *y1 - *y0);
+        facing = slMulFX(*x1 - *x0, *y2 - *y0) - slMulFX(*x2 - *x0, *y1 - *y0);
         if (facing >= 0)
         {
             color  = faces[i].color;

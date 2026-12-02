@@ -207,7 +207,7 @@ static UNREAD_RESULT scAlpineCrossingLeaderFaceFeizhi(ACTOR *leader)
     ACTOR *feizhi;
 
     feizhi         = fdActorGet(ACTOR_FEIZHI);
-    leader->facing = syAtan(feizhi->z.fixed - leader->z.fixed,
+    leader->facing = slAtan(feizhi->z.fixed - leader->z.fixed,
                             feizhi->x.fixed - leader->x.fixed);
 #if !FIX_FUNCTION_SIGNATURES
     return 0;
@@ -300,7 +300,7 @@ static void scLamaTempleTalkToChiMonk(void)
 // open with a thump, and Isaac steps through into Hama's room.
 static void scLamaTempleEnterHamasRoom(void)
 {
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridAnimateMetatiles(LamaTempleDoorOpenMetatiles, DOOR_X, DOOR_Y);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -308,7 +308,7 @@ static void scLamaTempleEnterHamasRoom(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -16);
     fdScriptWait(16);
-    syImportScriptSetExitRequest(LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM);
+    slImportScriptSetExitRequest(LAMA_TEMPLE_LACQUER_ROOMS_A_HAMAS_ROOM);
 }
 
 // Hama thanks the party in front of her temple door once they have freed Hsu,
@@ -437,12 +437,12 @@ static void scLamaTempleRunHamasFarewell(void)
     fdActorFaceDirection(ACTOR_TEMPLE_HAMA, FACING_NORTH, 30);
     // The door slides open with SE_THUMP, Hama walks through, and it slides
     // shut.
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridAnimateMetatiles(LamaTempleDoorOpenMetatiles, DOOR_X, DOOR_Y);
     fdActorSetSpeed(ACTOR_TEMPLE_HAMA, 0.8);
     fdActorWalkToAndWait(ACTOR_TEMPLE_HAMA, 136, 136);
     fdActorSetPos(ACTOR_TEMPLE_HAMA, 0, 0);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridAnimateMetatiles(LamaTempleDoorCloseMetatiles, DOOR_X, DOOR_Y);
     fdScriptWait(60);
     fdPlayQueuedMusic();
@@ -789,7 +789,7 @@ static void scAlpineCrossingLiftBoulder(void)
     fdActorSetAnimation(ACTOR_HAMA, ANIM_HAMA_PULL);
     fdActorSetAnimation(ACTOR_FEIZHI, ANIM_FEIZHI_PULL);
     fdScriptWait(20);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetDestinationOffset(ACTOR_HAMA, 2, 0);
     fdActorSetDestinationOffset(ACTOR_HSU, 2, 0);
     fdActorSetDestinationOffset(ACTOR_FEIZHI, 2, 0);
@@ -798,7 +798,7 @@ static void scAlpineCrossingLiftBoulder(void)
     fdActorSetAnimation(ACTOR_HAMA, ANIM_HAMA_PULL);
     fdActorSetAnimation(ACTOR_FEIZHI, ANIM_FEIZHI_PULL);
     fdScriptWait(20);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetDestinationOffset(ACTOR_HAMA, 4, 0);
     fdActorSetDestinationOffset(ACTOR_HSU, 4, 0);
     fdActorSetDestinationOffset(ACTOR_FEIZHI, 4, 0);
@@ -825,7 +825,7 @@ static void scAlpineCrossingLiftBoulder(void)
     fdActorSetAnimation(ACTOR_HAMA, ANIM_HAMA_PULL);
     fdActorSetAnimation(ACTOR_FEIZHI, ANIM_FEIZHI_PULL);
     fdScriptWait(20);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetDestinationOffset(ACTOR_HAMA, 2, 0);
     fdActorSetDestinationOffset(ACTOR_HSU, 2, 0);
     fdActorSetDestinationOffset(ACTOR_FEIZHI, 2, 0);
@@ -834,7 +834,7 @@ static void scAlpineCrossingLiftBoulder(void)
     fdActorSetAnimation(ACTOR_HAMA, ANIM_HAMA_PULL);
     fdActorSetAnimation(ACTOR_FEIZHI, ANIM_FEIZHI_PULL);
     fdScriptWait(20);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetDestinationOffset(ACTOR_HAMA, 4, 0);
     fdActorSetDestinationOffset(ACTOR_HSU, 4, 0);
     fdActorSetDestinationOffset(ACTOR_FEIZHI, 4, 0);
@@ -878,7 +878,7 @@ static void scAlpineCrossingLiftBoulder(void)
     gmFlagSet(FLAG_HSU_RESCUED);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    syImportScriptSetExitRequest(ALPINE_CROSSING_TO_LAMA_TEMPLE);
+    slImportScriptSetExitRequest(ALPINE_CROSSING_TO_LAMA_TEMPLE);
 }
 
 // Searching the signpost beside the road west of the east entrance (metatile
@@ -960,7 +960,7 @@ static void scAlpineCrossingFreezePuddle(void)
     fdMapGridCopyMetatileAttributes(55, 16, 1, 1, 56, 18);
     fdMapGridCopyMetatileAttributes(55, 16, 1, 1, 20, 18);
 
-    sySynch(1);
+    slSynch(1);
     gmFlagSet(FLAG_ALPINE_CROSSING_PUDDLE_FROZEN);
     fdActorSetSpritePriority(ACTOR_PUDDLE, 2);
     fdScriptEnd();

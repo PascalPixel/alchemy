@@ -17,9 +17,9 @@ void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
 
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     state                      = RamHeapSlots->battleEffect;
     state->args                = args;
     state->framesSinceTransfer = 1;
@@ -64,9 +64,9 @@ void btEffectRunSummon(BATTLE_EFFECT_PARM *args)
             case SUMMON_EFFECT_METEOR_BLOW: btEffectRunMeteorBlow(args); break;
         }
     }
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
 // Runs an ordinary battle effect from BattleEffectHandlers, with the sprite
@@ -75,16 +75,16 @@ void btEffectRunFromTable(BATTLE_EFFECT_PARM *args)
 {
     BATTLE_EFFECT_STATE *state;
 
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_SHEET, MOTE_SET_BYTES);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, BATTLE_EFFECT_STATE_SIZE);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     state                      = RamHeapSlots->battleEffect;
     state->args                = args;
     state->framesSinceTransfer = 1;
     BattleEffectHandlers[args->kind - 1](args);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }
 
 // Builds window 0's right edge for every line and restarts the DMA that writes
@@ -119,7 +119,7 @@ void btEffectBuildWindowEdgeTable(void)
         channel[DMA_CONTROL_HALF] &= (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
         channel[DMA_CONTROL_HALF] &= (Uint16)~DMA_ENABLE;
         (void)channel[DMA_CONTROL_HALF];
-        syDMAXCopy(WINDOW_EDGE_LINES,
+        slDMAXCopy(WINDOW_EDGE_LINES,
                    (void *)&REG_WIN0H,
                    DMA_HBLANK_HALFWORD_PER_LINE,
                    (volatile Uint32 *)channel);
@@ -156,13 +156,13 @@ void btEffectSetupBlendedDisplay(void)
         BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKENED_LEVEL);
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
     IWRAM_FILL_WORDS((void *)BG_CHAR_BLOCK(1), CANVAS_BYTES, 0);
-    sySynch(1);
+    slSynch(1);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     REG_BLDCNT   = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
                | BLDCNT_TGT2_ALL;
     REG_DISPCNT            = EFFECT_DISPCNT;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-    sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
 }
 
 // Tints one unit's battle object and sets its pose, for every sprite it is made

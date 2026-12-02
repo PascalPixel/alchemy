@@ -26,7 +26,7 @@ void scFieldEffectSpawn(Sint32                x,
                         const EFFECT_OPTIONS *options);
 // Stops the leader where it stands (fdLeaderStopMoving, through the overlay's
 // own import row).
-void syImportLeaderStopMoving(void);
+void slImportLeaderStopMoving(void);
 
 void scRockSpawn(Sint32 x, Sint32 y, Sint32 z, Sint32 ticks);
 

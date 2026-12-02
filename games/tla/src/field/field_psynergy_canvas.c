@@ -243,26 +243,26 @@ void fdBattleEffectUploadCanvas(void)
     switch (state->command)
     {
         case CANVAS_UPLOAD:
-            syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
+            slDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
             break;
         case CANVAS_UPLOAD_AND_CLEAR:
-            syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
-            syWordsFill(canvas, CANVAS_SPRITE_BYTES, 0);
+            slDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
+            slWordsFill(canvas, CANVAS_SPRITE_BYTES, 0);
             break;
         case CANVAS_UPLOAD_AND_DARKEN_ONE_LEVEL:
-            syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
+            slDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
             fdColorBufferDarkenOneLevel(canvas, CANVAS_SPRITE_BYTES);
             break;
         case CANVAS_UPLOAD_AND_DARKEN_TWO_LEVELS:
-            syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
+            slDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
             fdColorBufferDarkenTwoLevels(canvas, CANVAS_SPRITE_BYTES);
             break;
         case CANVAS_UPLOAD_AND_DARKEN_FOUR_LEVELS:
-            syDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
+            slDMAXCopy(canvas, tiles, CANVAS_DMA, REG_DMA3);
             fdColorBufferDarkenFourLevels(canvas, CANVAS_SPRITE_BYTES);
             break;
         case CANVAS_UPLOAD_TO_BG:
-            syDMAXCopy(canvas,
+            slDMAXCopy(canvas,
                        BG_VRAM,
                        DMA_COPY_WORDS(CANVAS_SPRITE_BYTES * 2 / 4),
                        REG_DMA3);
@@ -338,9 +338,9 @@ void fdBattleEffectStartCanvasSprite(void)
 {
     WIN_STATE        *windowState = (WIN_STATE *)RamHeapSlots->windowState;
     CANVAS_SPR_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_CANVAS_SPRITE, sizeof(*state));
+        slHeapSlotAllocate(HEAP_SLOT_CANVAS_SPRITE, sizeof(*state));
     Uint8 *canvas =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_SPRITE_BYTES);
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_SPRITE_BYTES);
     Uint16 *map;
     Sint32  y;
     Sint32  x;
@@ -355,14 +355,14 @@ void fdBattleEffectStartCanvasSprite(void)
     state->scaleY   = toFIXED(1);
     state->priority = 1;
     state->depth    = CANVAS_SPRITE_DEPTH;
-    syWordsFillEntry(canvas, CANVAS_SPRITE_BYTES, 0);
-    syDMAXCopy(canvas,
+    slWordsFillEntry(canvas, CANVAS_SPRITE_BYTES, 0);
+    slDMAXCopy(canvas,
                OBJ_VRAM + state->tile * TILE_SIZE,
                DMA_COPY_WORDS(CANVAS_SPRITE_BYTES / 4),
                REG_DMA3);
 
     // Where each pixel of the canvas sits in its 8x8 tiles.
-    map = syHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP,
+    map = slHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP,
                                   CANVAS_WIDTH * CANVAS_WIDTH * sizeof(Uint16));
     for (y = 0; y < CANVAS_WIDTH; y++)
     {
@@ -374,20 +374,20 @@ void fdBattleEffectStartCanvasSprite(void)
         }
     }
 
-    sySetEvent(fdBattleEffectDrawCanvasSprite, EVENT_PASS_TICK);
-    sySetEvent(fdBattleEffectUploadCanvas, EVENT_PASS_VBLANK - 20);
+    slSetEvent(fdBattleEffectDrawCanvasSprite, EVENT_PASS_TICK);
+    slSetEvent(fdBattleEffectUploadCanvas, EVENT_PASS_VBLANK - 20);
 }
 
 // Ends the canvas sprite: stops its draw and upload callbacks, waits a tick and
 // frees its sprite state, canvas and pixel map.
 void fdBattleEffectEndCanvasSprite(void)
 {
-    syCloseEvent(fdBattleEffectDrawCanvasSprite);
-    syCloseEvent(fdBattleEffectUploadCanvas);
-    sySynch(1);
-    syHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_CANVAS_SPRITE);
+    slCloseEvent(fdBattleEffectDrawCanvasSprite);
+    slCloseEvent(fdBattleEffectUploadCanvas);
+    slSynch(1);
+    slHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_CANVAS_SPRITE);
 }
 
 // The sparks that circle an actor as it appears.
@@ -423,7 +423,7 @@ typedef struct APPEAR_SPARKS_STATE
 // shows again, and the sparks stop coming APPEAR_SPAWN_TICKS later.
 void fdActorAppearInSparks(Sint32 actorId)
 {
-    APPEAR_SPARKS_STATE *state = syHeapSlotAllocate(
+    APPEAR_SPARKS_STATE *state = slHeapSlotAllocate(
         HEAP_SLOT_BATTLE_EFFECT, sizeof(APPEAR_SPARKS_STATE));
     Sint32       phase;
     Sint32       entry;
@@ -439,9 +439,9 @@ void fdActorAppearInSparks(Sint32 actorId)
     Sint32       frame;
     Sint32       pos[3];
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SPARKLE_FADE), state);
-    entry = syVRAMCacheFindFreeEntry();
-    tiles = syVRAMCacheLoad(entry, sizeof(state->picture), state);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_SPARKLE_FADE), state);
+    entry = slVRAMCacheFindFreeEntry();
+    tiles = slVRAMCacheLoad(entry, sizeof(state->picture), state);
 
     i     = 0;
     spark = state->sparks;
@@ -474,8 +474,8 @@ void fdActorAppearInSparks(Sint32 actorId)
         {
             for (i = spawning; i != 0; i--)
             {
-                Sint32 circleAngle = syRandom();
-                Sint32 radius      = syRandom() * 6 + toFIXED(12);
+                Sint32 circleAngle = slRandom();
+                Sint32 radius      = slRandom() * 6 + toFIXED(12);
 
                 spark              = &state->sparks[next];
 
@@ -483,7 +483,7 @@ void fdActorAppearInSparks(Sint32 actorId)
                 spark->x           = actor->x.fixed;
                 spark->y           = actor->y.fixed + toFIXED(20);
                 spark->z           = actor->z.fixed;
-                syVectorAddPolarOffset(syRandom(), circleAngle, &spark->x);
+                slVectorAddPolarOffset(slRandom(), circleAngle, &spark->x);
                 next++;
                 spark->angle   = circleAngle;
                 spark->radius  = radius;
@@ -504,7 +504,7 @@ void fdActorAppearInSparks(Sint32 actorId)
                     pos[0]             = spark->x;
                     pos[1]             = spark->y;
                     pos[2]             = spark->z;
-                    syVectorAddPolarOffset(radius, circleAngle, pos);
+                    slVectorAddPolarOffset(radius, circleAngle, pos);
                     if (pos[2] > actor->z.fixed)
                         sprite->depth = depth + 2;
                     else
@@ -552,11 +552,11 @@ void fdActorAppearInSparks(Sint32 actorId)
                     phase = PHASE_DONE;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         frame++;
     } while (phase != PHASE_DONE);
-    syVRAMCacheFreeEntry(entry);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slVRAMCacheFreeEntry(entry);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Updates one field particle: counts its age, runs its callback (after any
@@ -601,8 +601,8 @@ void fdParticleDraw(FIELD_PARTICLE *object)
     offset = 0;
     if (object->flags & FIELD_PARTICLE_LIFTED_BY_Z)
         offset = toFIXED(PARTICLE_FRONT_LIFT) - object->z;
-    scale[0] = syMulFX(object->scaleX, sprite->scale);
-    scale[1] = syMulFX(object->scaleY, sprite->scale);
+    scale[0] = slMulFX(object->scaleX, sprite->scale);
+    scale[1] = slMulFX(object->scaleY, sprite->scale);
     SET_VECTOR(pos, object->x, offset, object->z + offset);
     pos[3] = 0;
     if (object->x > -toFIXED(32) && object->x < toFIXED(272)
@@ -634,16 +634,16 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
     {
         ix       = dx / toFIXED(1);
         iz       = dz / toFIXED(1);
-        distance = toFIXED(sySquartIWRAM(ix * ix + iz * iz));
+        distance = toFIXED(slSquartIWRAM(ix * ix + iz * iz));
         if (distance < toFIXED(128))
-            distance = sySquartFX(syMulFX(dx, dx) + syMulFX(dz, dz));
+            distance = slSquartFX(slMulFX(dx, dx) + slMulFX(dz, dz));
         if (distance <= toFIXED(8))
         {
             fdParticleSetPos(effect, effect->targetX, effect->targetZ);
             return;
         }
     }
-    angle = syAtan(dz, dx);
+    angle = slAtan(dz, dx);
     if (effect->turnStepLimited != 0)
     {
         heading = effect->heading;
@@ -669,8 +669,8 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
         speed = effect->speedMax;
     angle          = (Sint16)facing;
     effect->speed  = speed;
-    effect->x     += syMulFX(syCos(angle), speed);
-    effect->z     += syMulFX(sySin(angle), speed);
+    effect->x     += slMulFX(slCos(angle), speed);
+    effect->z     += slMulFX(slSin(angle), speed);
 }
 
 // Whether a particle that stops at its target is still on its way there.
@@ -739,7 +739,7 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, Sint32 z)
     effect->updateMotion    = 1;
     effect->render          = 1;
     effect->active          = 1;
-    effect->randomValue     = syRandom();
+    effect->randomValue     = slRandom();
     effect->flags           = FIELD_PARTICLE_LIFTED_BY_Z;
     fdParticleSetAnimation(effect, 1);
 }

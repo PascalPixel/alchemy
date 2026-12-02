@@ -111,9 +111,9 @@ static void dbMenuTestShowMessageAndWait(Sint32 msgId)
         msgId, 5, 0, MESSAGE_WINDOW_FIXED_X | MESSAGE_WINDOW_UNREAD);
     while (mnMessageAllTyped() == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(1);
+    slSynch(1);
 }
 
 // Browses sample dialogue with A/Down and Up; B closes the window.
@@ -150,7 +150,7 @@ static void dbMenuTestBrowseMessageRange(Sint32 msgId, Sint32 msgCount)
             }
             if (PerData == 0)
             {
-                sySynch(1);
+                slSynch(1);
             }
             else
             {
@@ -664,23 +664,23 @@ static void dbMenuTestSelectItem(void)
     Sint32  itemCount;
 
     itemCount = DEBUG_ITEM_COUNT;
-    sySoundPlay(SE_MENU_CONFIRM);
+    slSoundPlay(SE_MENU_CONFIRM);
     window         = mnWindowCreate(0, 0, 30, 7, WINDOW_FLAG_INSTANT);
     details        = mnWindowCreate(0, 8, 13, 10, WINDOW_FLAG_INSTANT);
     selectedItemId = 1;
     redraw         = 1;
     // Lend HIGHLIGHT_PALETTE to the item icons, as the Increase item and level
     // room's browser does.
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (const void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
         REG_DMA3);
-    sySynch(1);
+    slSynch(1);
     while (1)
     {
         if (redraw)
@@ -712,56 +712,56 @@ static void dbMenuTestSelectItem(void)
         {
             if (gmPartyInventoryAdd(selectedItemId) == -1)
             {
-                sySoundPlay(SE_MENU_CANCEL);
+                slSoundPlay(SE_MENU_CANCEL);
                 break;
             }
-            sySoundPlay(SE_NOTE_HIGH);
+            slSoundPlay(SE_NOTE_HIGH);
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             break;
         }
         if (PerRepeat & KEY_UP)
         {
             selectedItemId--;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_DOWN)
         {
             selectedItemId++;
             redraw = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_RIGHT)
         {
             selectedItemId += DEBUG_BROWSER_ROW_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_LEFT)
         {
             selectedItemId -= DEBUG_BROWSER_ROW_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_R)
         {
             selectedItemId += DEBUG_BROWSER_PAGE_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_L)
         {
             selectedItemId -= DEBUG_BROWSER_PAGE_STEP;
             redraw          = 1;
-            sySoundPlay(SE_MENU_CURSOR_MOVE);
+            slSoundPlay(SE_MENU_CURSOR_MOVE);
         }
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowSpriteRedrawSavedRect(window);
-    sySynch(1);
+    slSynch(1);
     mnWindowClose(window, 1);
     mnWindowClose(details, 1);
 }

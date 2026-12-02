@@ -35,7 +35,7 @@ Sint32 fdPartyGetCharacterSprite(Sint32 character)
             sprite = SPRITE_WINGED_SHIP_SMALL;
             if (MainRoutineStateWork.mapId != SCENE_CLEAR)
                 sprite = SPRITE_WINGED_SHIP;
-            if (syGameFlagGet(FLAG_SHIP_FLIES))
+            if (slGameFlagGet(FLAG_SHIP_FLIES))
                 sprite++;
         }
     }
@@ -146,7 +146,7 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
                     spriteSlot               = sprite->slot;
                     sprite                   = actor->sprite;
                     sprite->retainCacheEntry = 1;
-                    syVRAMCacheFreeEntry(sprite->slot);
+                    slVRAMCacheFreeEntry(sprite->slot);
                     sprite->slot = spriteSlot;
                 }
             }
@@ -171,7 +171,7 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
                     SPR_ANIMATION *layer = sprite->entries[i];
 
                     if (layer != NULL)
-                        layer->timer = (syRandom() * 5) >> 15;
+                        layer->timer = (slRandom() * 5) >> 15;
                 }
                 sprite->dirty = 1;
             }
@@ -190,8 +190,8 @@ void fdScriptSpawnActorTable(ACTOR_PLACE *entry, Sint32 slot)
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
             {
                 actor->motionFlags &= ~ACTOR_FOLLOWS_TERRAIN;
-                if (!syGameFlagGet(FLAG_ISAAC_WEARS_TUNIC))
-                    sprite->scale = syMulFX(sprite->scale, toFIXED(3) / 4);
+                if (!slGameFlagGet(FLAG_ISAAC_WEARS_TUNIC))
+                    sprite->scale = slMulFX(sprite->scale, toFIXED(3) / 4);
             }
             else
             {
@@ -386,8 +386,8 @@ void fdAssignViewFlags(VIEWED_PLACEMENT *entry)
 {
     MAP_STATE *view = RamHeapSlots->mapGrid;
 
-    syGameFlagClear(FLAG_IN_VIEW);
-    syGameFlagSet(FLAG_OUT_OF_VIEW);
+    slGameFlagClear(FLAG_IN_VIEW);
+    slGameFlagSet(FLAG_OUT_OF_VIEW);
     while (entry->sprite != -1)
     {
         Sint32 x;
@@ -460,7 +460,7 @@ void fdActorTableSnapshot(void)
         if (actor == NULL)
             continue;
         *indices++ = i;
-        syDMAXCopy(actor, copy, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
+        slDMAXCopy(actor, copy, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
         if (actor->spriteStorageKind == ACTOR_SPRITE_ONE)
         {
             sprite    = actor->sprite;
@@ -512,7 +512,7 @@ void fdActorRestore(void)
         if (actor != NULL)
         {
             sprite = actor->sprite;
-            syDMAXCopy(
+            slDMAXCopy(
                 copy, actor, DMA_COPY_WORDS(sizeof(ACTOR) / 4), REG_DMA3);
             actor->sprite = sprite;
             fdActorSelectAnimationStub(actor, *animations);

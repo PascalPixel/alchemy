@@ -46,7 +46,7 @@ typedef struct TELEPORT_WHIRL_STATE
 void fdTeleportPlayWhirl(void)
 {
     Sint32                pos[3];
-    TELEPORT_WHIRL_STATE *teleportWhirlState = syHeapSlotAllocate(
+    TELEPORT_WHIRL_STATE *teleportWhirlState = slHeapSlotAllocate(
         HEAP_SLOT_BATTLE_EFFECT, sizeof(*teleportWhirlState));
     ACTOR       *actor = fdActorLookup(fdPartyGetLeaderActor());
     WHIRL_SPARK *spark;
@@ -61,10 +61,10 @@ void fdTeleportPlayWhirl(void)
     Sint32       frame;
     FIXED        radius;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
                          teleportWhirlState);
-    entry = syVRAMCacheFindFreeEntry();
-    tiles = syVRAMCacheLoad(entry, 1024, teleportWhirlState);
+    entry = slVRAMCacheFindFreeEntry();
+    tiles = slVRAMCacheLoad(entry, 1024, teleportWhirlState);
     for (i = 0, spark = teleportWhirlState->sparks; i < WHIRL_COUNT;
          i++, spark++)
     {
@@ -81,8 +81,8 @@ void fdTeleportPlayWhirl(void)
         sprite->depth         = OAM_DEPTH_WINDOW;
         spark->age            = -1;
     }
-    sySoundPlayStub(SE_SPARKLE_FALL);
-    sySynch(20);
+    slSoundPlayStub(SE_SPARKLE_FALL);
+    slSynch(20);
     actor->scaleX = 0;
     actor->scaleY = 0;
     fdActorSetSpriteFlagsStub(actor, 0);
@@ -99,14 +99,14 @@ void fdTeleportPlayWhirl(void)
             i      = count;
             do
             {
-                angle      = syRandom();
+                angle      = slRandom();
                 spark      = &teleportWhirlState->sparks[next];
                 spark->age = 0;
                 SET_POSITION(spark,
                              actor->x.fixed,
-                             actor->y.fixed + syRandom() * 20,
+                             actor->y.fixed + slRandom() * 20,
                              actor->z.fixed);
-                syVectorAddPolarOffset(syRandom() << 3, angle, &spark->x);
+                slVectorAddPolarOffset(slRandom() << 3, angle, &spark->x);
                 next++;
                 spark->angle   = angle;
                 spark->radius  = radius;
@@ -128,7 +128,7 @@ void fdTeleportPlayWhirl(void)
                     pos[0]             = spark->x;
                     pos[1]             = spark->y;
                     pos[2]             = spark->z;
-                    syVectorAddPolarOffset(sparkRadius, circleAngle, pos);
+                    slVectorAddPolarOffset(sparkRadius, circleAngle, pos);
                     fdCameraWorldToScreen(pos);
                     sprite->x = pos[0];
                     sprite->y = pos[2];
@@ -180,11 +180,11 @@ void fdTeleportPlayWhirl(void)
                     state = FIELD_PSYNERGY_FINISHED;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         frame++;
     } while (state != FIELD_PSYNERGY_FINISHED);
-    syVRAMCacheFreeEntry(entry);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slVRAMCacheFreeEntry(entry);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
     fdPsynergyMarkWorldMapTilesUsed();
 }
 
@@ -205,7 +205,7 @@ typedef struct TELEPORT_SPARKS_STATE
 // faster as sparks burst from it, shrinks away and is hidden.
 void fdTeleportPlaySparks(void)
 {
-    TELEPORT_SPARKS_STATE *teleportSparksState = syHeapSlotAllocate(
+    TELEPORT_SPARKS_STATE *teleportSparksState = slHeapSlotAllocate(
         HEAP_SLOT_BATTLE_EFFECT, sizeof(*teleportSparksState));
     Sint32                   owner = fdPartyGetLeaderActor();
     ACTOR                   *actor = fdActorLookup(fdPartyGetLeaderActor());
@@ -222,12 +222,12 @@ void fdTeleportPlaySparks(void)
     Sint32                   frame;
     Sint32                   age;
 
-    sySynch(20);
+    slSynch(20);
     fdPsynergyFadeToCastColor();
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_COLOURED_ORBS),
                          teleportSparksState);
-    entry = syVRAMCacheFindFreeEntry();
-    tiles = syVRAMCacheLoad(entry, 1024, teleportSparksState);
+    entry = slVRAMCacheFindFreeEntry();
+    tiles = slVRAMCacheLoad(entry, 1024, teleportSparksState);
     for (i = 0, particle = teleportSparksState->particles;
          i < TELEPORT_SPARK_COUNT;
          i++, particle++)
@@ -245,20 +245,20 @@ void fdTeleportPlaySparks(void)
         sprite->depth         = OAM_DEPTH_WINDOW;
         particle->timer       = -1;
     }
-    sySynch(10);
+    slSynch(10);
     fdActorFaceDirectionById(owner, FACING_SOUTH, 0);
-    sySynch(20);
+    slSynch(20);
     fdActorSelectAnimationStub(actor, ANIM_LEADER_ARMS_RAISED);
     actor->update = fdActorCycleSpriteColors;
-    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
-    sySynch(30);
-    sySoundPlayStub(SE_SHIMMER);
+    slSoundPlayStub(SE_PSYNERGY_SPARKLE);
+    slSynch(30);
+    slSoundPlayStub(SE_SHIMMER);
     fdActorSelectAnimationStub(actor, ANIM_NOD);
     for (spin = 0, frame  = 0; frame < TELEPORT_SPIN_TICKS;
          frame++, spin   += TELEPORT_SPIN_ACCELERATION)
     {
         actor->facing += spin + FACING_STEP;
-        sySynch(1);
+        slSynch(1);
     }
 
     count = 2;
@@ -269,21 +269,21 @@ void fdTeleportPlaySparks(void)
     {
         for (i = 0; i < count; i++)
         {
-            angle           = syRandom();
+            angle           = slRandom();
             particle        = &teleportSparksState->particles[next];
             particle->timer = 0;
             SET_POSITION(particle,
                          actor->x.fixed,
-                         actor->y.fixed + syRandom() * 20,
+                         actor->y.fixed + slRandom() * 20,
                          actor->z.fixed);
-            syVectorAddPolarOffset(syRandom() << 3, angle, &particle->x);
+            slVectorAddPolarOffset(slRandom() << 3, angle, &particle->x);
             if (next & 1)
             {
                 particle->velocityX = 0;
                 particle->velocityY = -toFIXED(4);
                 particle->velocityZ = 0;
-                syVectorAddPolarOffset(
-                    (syRandom() << 2) + toFIXED(4),
+                slVectorAddPolarOffset(
+                    (slRandom() << 2) + toFIXED(4),
                     angle,
                     &teleportSparksState->particles[next].velocityX);
             }
@@ -292,8 +292,8 @@ void fdTeleportPlaySparks(void)
                 particle->velocityX = 0;
                 particle->velocityY = toFIXED(5);
                 particle->velocityZ = 0;
-                syVectorAddPolarOffset(
-                    (syRandom() << 2) + toFIXED(4),
+                slVectorAddPolarOffset(
+                    (slRandom() << 2) + toFIXED(4),
                     angle,
                     &teleportSparksState->particles[next].velocityX);
             }
@@ -329,7 +329,7 @@ void fdTeleportPlaySparks(void)
         {
             case SPARKS_BURST:
                 if (frame == 10)
-                    sySoundPlayStub(SE_KOLIMA_BRIDGE_POST);
+                    slSoundPlayStub(SE_KOLIMA_BRIDGE_POST);
                 actor->facing += DEGtoANG(45);
                 if (frame == 40)
                     count = 3;
@@ -361,11 +361,11 @@ void fdTeleportPlaySparks(void)
                     state = FIELD_PSYNERGY_FINISHED;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         frame++;
     } while (state != FIELD_PSYNERGY_FINISHED);
-    syVRAMCacheFreeEntry(entry);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slVRAMCacheFreeEntry(entry);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Runs fdTeleportPlaySparks, fades the palettes back to the saved ones and
@@ -374,7 +374,7 @@ void fdTeleportPlaySparksAndFade(void)
 {
     fdTeleportPlaySparks();
     fdPsynergyFadeFromCastColor();
-    sySynch(10);
+    slSynch(10);
 }
 
 // Teleport cast on a target: does nothing.

@@ -111,7 +111,7 @@ void btEffectRunSwirlSwipe(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             else
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
                 btEffectTintBattler(
                     args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 4);
             }
@@ -175,7 +175,7 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
     REG_BG2X = (64 - middle.x) << 8;
     btResourceLoadAndDecompress(RESOURCE_SPIDER_WEB_SHEET, state->sheet, 1, 1);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
-    sySoundPlayStub(SE_CRACK);
+    slSoundPlayStub(SE_CRACK);
     blend = &REG_BLDALPHA;
 
     tick  = 0;
@@ -194,19 +194,19 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
         flags = EFFECT_CLIP_BOUNDS;
         LOAD_QUARTER(flags);
         DRAW_QUARTER(33, 41);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X;
         LOAD_QUARTER(flags);
         DRAW_QUARTER(64, 41);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y;
         LOAD_QUARTER(flags);
         DRAW_QUARTER(33, 72);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP;
         LOAD_QUARTER(flags);
         DRAW_QUARTER(64, 72);
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
 
         // Every target flashes at tick 10, and the damage shows at 32 with a
         // crack.
@@ -223,11 +223,11 @@ void btEffectRunSpiderWeb(BATTLE_EFFECT_PARM *args)
 
     // Both canvases are cleared, and Impair's effect follows: the targets'
     // Defense drops.
-    syCloseEvent(btEffectTransferCanvas);
-    syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-    syWordsClear(canvas, CANVAS_VIEW_BYTES);
+    slCloseEvent(btEffectTransferCanvas);
+    slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
+    slWordsClear(canvas, CANVAS_VIEW_BYTES);
     args->prelude = 0;
-    syCloseEvent(btEffectDarkenBackgroundStep);
+    slCloseEvent(btEffectDarkenBackgroundStep);
     btEffectRunImpair(args);
 }
 

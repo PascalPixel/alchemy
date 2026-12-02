@@ -191,7 +191,7 @@ void scIzumoFinishMovingStone(void)
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
 
     fdActorPlaceMovedBlock();
-    sySoundPlay(SE_WATER);
+    slSoundPlay(SE_WATER);
     if (x == STONE_IN_PLACE_METATILE_X && z == STONE_METATILE_Z)
     {
         if (fdFlagIsSet(FLAG_REVEALING))
@@ -257,7 +257,7 @@ const Uint32 *scGetExits(void)
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+    if (slGameFlagGet(FLAG_SERPENT_SLAIN))
         return IzumoActorPlacementsOnceTheSerpentIsSlain;
     return IzumoActorPlacements;
 }
@@ -278,7 +278,7 @@ void scIzumoScatterWeedsOverFirstAntidote(void)
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
     scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
-    if (!syGameFlagGet(FLAG_IZUMO_FIRST_ANTIDOTE))
+    if (!slGameFlagGet(FLAG_IZUMO_FIRST_ANTIDOTE))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
               FIELD_TREASURE_ACTOR,
@@ -311,7 +311,7 @@ void scIzumoScatterWeedsOverSecondAntidote(void)
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
     scFieldTileCopiesCopyTouchedMetatiles(53, 5, 8, 9, 23, 30, 0);
-    if (!syGameFlagGet(FLAG_IZUMO_SECOND_ANTIDOTE))
+    if (!slGameFlagGet(FLAG_IZUMO_SECOND_ANTIDOTE))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
               FIELD_TREASURE_ACTOR + 1,
@@ -372,7 +372,7 @@ void scIzumoScatterWeedsOverLuckyMedal(void)
     ACTOR *actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
     scFieldTileCopiesCopyTouchedMetatiles(42, 0, 6, 2, 9, 18, 0);
-    if (!syGameFlagGet(FLAG_IZUMO_LUCKY_MEDAL))
+    if (!slGameFlagGet(FLAG_IZUMO_LUCKY_MEDAL))
     {
         Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
               FIELD_TREASURE_ACTOR + 2,
@@ -426,7 +426,7 @@ void scIzumoEnterDoor(void)
         MainRoutineStateWork.leaderActorId, toFIXED(1) / 2, toFIXED(1) / 4);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scIzumoSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -435,7 +435,7 @@ void scIzumoEnterDoor(void)
 
 const CUE *scGetCues(void)
 {
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+    if (slGameFlagGet(FLAG_SERPENT_SLAIN))
         return IzumoCuesOnceTheSerpentIsSlain;
     return IzumoCues;
 }
@@ -574,7 +574,7 @@ void scIzumoRotateWaterColors(void)
 // there, blocking it.
 void scIzumoStopThePartyToThankThem(void)
 {
-    syGameFlagSet(FLAG_STOPPED_TO_THANK_THE_PARTY);
+    slGameFlagSet(FLAG_STOPPED_TO_THANK_THE_PARTY);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId(MsgFelixWait);
@@ -632,7 +632,7 @@ void scIzumoStopThePartyToThankThem(void)
         fdScriptShowMessageAndWait(ACTOR_SUSA, 0);
         fdActorSetSpritePriority(ACTOR_SUSA, 3);
         fdActorGetById(ACTOR_SUSA)->motionFlags |= ACTOR_FALLS;
-        syGameFlagSet(FLAG_SUSA_WAITS);
+        slGameFlagSet(FLAG_SUSA_WAITS);
     }
     else
     {
@@ -686,8 +686,8 @@ void scIzumoTellTheCloudBrandLegend(void)
     fdActorWalkToById(ACTOR_SUSA, 200, 208);
     fdActorWaitForMoveById(ACTOR_SUSA);
     fdActorSetHorizontalPosWithTerrain(ACTOR_SUSA, 0, 0);
-    syGameFlagSet(FLAG_TOKEN_OFFERED);
-    syGameFlagClear(FLAG_SUSA_WAITS);
+    slGameFlagSet(FLAG_TOKEN_OFFERED);
+    slGameFlagClear(FLAG_SUSA_WAITS);
 }
 
 // Talking to Susa in his doorway, or reading his mind: he offers his token of
@@ -697,7 +697,7 @@ void scIzumoTellTheCloudBrandLegend(void)
 // dragons is never shown.
 void scIzumoOfferATokenOfGratitude(void)
 {
-    if (!syGameFlagGet(FLAG_TOKEN_OFFERED))
+    if (!slGameFlagGet(FLAG_TOKEN_OFFERED))
     {
         const Uint8 *msg;
 
@@ -738,11 +738,11 @@ void scIzumoOfferATokenOfGratitude(void)
 // doorway while his thanks are refused.
 Sint32 scInit(void)
 {
-    syGameFlagClear(FLAG_SUSA_WAITS);
+    slGameFlagClear(FLAG_SUSA_WAITS);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    sySetEvent(scIzumoRotateWaterColors, EVENT_PASS_VBLANK);
+    slSetEvent(scIzumoRotateWaterColors, EVENT_PASS_VBLANK);
     fdActorPlaceBlocks(IzumoStonesToMove);
-    if (syGameFlagGet(FLAG_SERPENT_SLAIN))
+    if (slGameFlagGet(FLAG_SERPENT_SLAIN))
     {
         fdActorGetById(ACTOR_OKUNI)->steeringFlags = STEERING_KEEP_FACING;
         fdActorSetAnimationById(ACTOR_DANCER_A, ANIM_DANCE);
@@ -753,15 +753,15 @@ Sint32 scInit(void)
         fdActorSetAnimationById(ACTOR_DANCER_E, ANIM_OLD_MAN_DANCE);
         fdActorSetAnimationById(ACTOR_DANCER_F, ANIM_DANCE);
         if (MainRoutineStateWork.entrance == IZUMO_IZUMO_ROOMS_NORTH
-            && syGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
-            && !syGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY)
-            && !syGameFlagGet(FLAG_TOKEN_OFFERED))
+            && slGameFlagGet(FLAG_IZUMO_RECOGNIZED_THE_HEROES)
+            && !slGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY)
+            && !slGameFlagGet(FLAG_TOKEN_OFFERED))
         {
             fdScriptStartScreenTransition();
             scIzumoStopThePartyToThankThem();
         }
-        if (syGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY)
-            && !syGameFlagGet(FLAG_TOKEN_OFFERED))
+        if (slGameFlagGet(FLAG_STOPPED_TO_THANK_THE_PARTY)
+            && !slGameFlagGet(FLAG_TOKEN_OFFERED))
         {
             Call3((void (*)())fdActorSetHorizontalPosWithTerrain,
                   ACTOR_SUSA,
@@ -769,7 +769,7 @@ Sint32 scInit(void)
                   toFIXED(216));
             fdActorSetSpritePriority(ACTOR_SUSA, 3);
             fdActorGetById(ACTOR_SUSA)->motionFlags |= ACTOR_FALLS;
-            syGameFlagSet(FLAG_SUSA_WAITS);
+            slGameFlagSet(FLAG_SUSA_WAITS);
         }
     }
     fdActorSetSpritePriority(ACTOR_PORCH_WOMAN, 3);
@@ -793,8 +793,8 @@ void scIzumoRevealTheStoneCircle(void)
     Sint32 x     = FIELD_METATILE(actor->x.fixed);
     Sint32 z     = FIELD_METATILE(actor->z.fixed);
 
-    syGameFlagSet(FLAG_REVEALING);
-    if (syGameFlagGet(FLAG_STONE_IN_PLACE))
+    slGameFlagSet(FLAG_REVEALING);
+    if (slGameFlagGet(FLAG_STONE_IN_PLACE))
     {
         scIzumoOpenTheWayDown();
         if (x == CIRCLE_CENTER_METATILE_X && z == CIRCLE_CENTER_METATILE_Z)
@@ -810,7 +810,7 @@ void scIzumoRevealTheStoneCircle(void)
 // As Reveal fades the way down in the ring's centre is hidden again.
 void scIzumoHideTheStoneCircle(void)
 {
-    syGameFlagClear(FLAG_REVEALING);
+    slGameFlagClear(FLAG_REVEALING);
     scIzumoHideTheWayDown();
 }
 
@@ -827,7 +827,7 @@ void scIzumoDescendIntoTheRuins(void)
     fdActorWaitForMoveById(ACTOR_FELIX);
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_FELIX), 0);
 #if IZUMO_RUINS_DESCENT_SOUND
-    sySoundPlay(SE_STAIRS_DOWN);
+    slSoundPlay(SE_STAIRS_DOWN);
 #endif
     fdActorSetDestinationOffsetById(ACTOR_FELIX, 0, 16);
     fdActorWaitForMoveById(ACTOR_FELIX);

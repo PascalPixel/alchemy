@@ -14,7 +14,7 @@
 // type, its map and its attributes.
 typedef struct SCENE
 {
-    Sint16 resourceId; // the overlay syOverlayLoad loads into OverlayArea
+    Sint16 resourceId; // the overlay slOverlayLoad loads into OverlayArea
     Sint8  area;       // The area: entering a new one clears the
                        // FLAG_AREA_TEMP(n) flags and the step counters and
                        // moves Retreat's destination (gmArrive).

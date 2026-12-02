@@ -22,8 +22,8 @@ Two of Camelot's design choices underlie the rest of the codebase:
 1. **Cold-start engines:** Walking around a town, fighting a battle, and playing
    Lucky Dice never occupy RAM at the same time. The main routine clears the
    heap before every engine and starts the next one from a cold state.
-2. **One blocking tick function (`sySynch`):** Rather than splitting cutscenes
-   and menus into large state machines, foreground C calls `sySynch(1)` in a
+2. **One blocking tick function (`slSynch`):** Rather than splitting cutscenes
+   and menus into large state machines, foreground C calls `slSynch(1)` in a
    loop. Meanwhile, a short list of per-tick callbacks moves actors, scrolls
    maps, and types dialogue one frame at a time.
 

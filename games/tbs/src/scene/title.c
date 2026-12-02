@@ -81,24 +81,24 @@ Sint32 scInit(void)
         // "To Be Continued": after 120 ticks the logo waits up to 3600 ticks (a
         // minute) for a key press.
         fdActorGet(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
-        sySoundPlay(MUS_TO_BE_CONTINUED);
+        slSoundPlay(MUS_TO_BE_CONTINUED);
         scTitleRevealScreen(0);
-        sySynch(120);
+        slSynch(120);
         for (waitTicks = 0; waitTicks < 3600 && PerPush == 0; waitTicks++)
-            sySynch(1);
+            slSynch(1);
         fdScriptSetDestination(SCENE_TITLE, TITLE_AFTER_RUN);
         return 0;
     }
     if (MainRoutineStateWork.entrance == TITLE_FROM_LEMURIAN_SHIP)
     {
-        sySoundPlay(MUS_THE_BROKEN_SEAL_ENDING);
+        slSoundPlay(MUS_THE_BROKEN_SEAL_ENDING);
         // The staff credits (mnCreditsRun).
-        syImportCreditsRun(0);
-        sySoundPlay(SOUND_FADE_OUT_BGM);
-        syScreenFadeToBlack(60);
-        syScreenFadeWait();
+        slImportCreditsRun(0);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
+        slScreenFadeToBlack(60);
+        slScreenFadeWait();
         fdScriptWait(240);
-        sySoundPlay(MUS_SILENCE);
+        slSoundPlay(MUS_SILENCE);
         fdScriptSetDestination(SCENE_FILE_SCREEN, FILE_SCREEN_FROM_TITLE);
         return 0;
     }
@@ -106,34 +106,34 @@ Sint32 scInit(void)
     // below go through, and does nothing with it (system/system_start_up.c).
     // XXX (no evidence): what the call once did; the stub is empty in every
     // edition, so only an earlier build of the game would show.
-    syResourceReservedNoOperation(RESOURCE_TITLE_STUBS);
+    slResourceReservedNoOperation(RESOURCE_TITLE_STUBS);
     if (MainRoutineStateWork.entrance == TITLE_AFTER_RUN)
     {
         for (;;)
         {
-            sySoundPlay(MUS_SILENCE);
+            slSoundPlay(MUS_SILENCE);
             // The publisher's logo, then the Camelot logo
             // (mnTitleShowCamelotLogo).
             mnTitleShowPublisherLogo(0);
-            syImportTitleShowCamelotLogo(0);
+            slImportTitleShowCamelotLogo(0);
             // With no save file (or no backup memory) there is no title intro.
             if (mnSaveScanFileSummaries() > 0)
             {
-                sySoundPlay(MUS_MAIN_THEME_TITLE);
+                slSoundPlay(MUS_MAIN_THEME_TITLE);
                 // mnTitleShowTitleScreen with its prompt returns 0 when a
                 // minute passes without A or Start: fade out and start again
                 // from the logos.
                 if (mnTitleShowTitleScreen(1) == 0)
                 {
-                    sySoundPlay(SOUND_FADE_OUT_BGM);
-                    syScreenFadeToBlack(30);
-                    syScreenFadeWait();
+                    slSoundPlay(SOUND_FADE_OUT_BGM);
+                    slScreenFadeToBlack(30);
+                    slScreenFadeWait();
                     waitTicks = 0;
                     if (PerData == 0)
                     {
                         do
                         {
-                            sySynch(1);
+                            slSynch(1);
                             if (++waitTicks > 119)
                                 break;
                         } while (PerData == 0);
@@ -149,17 +149,17 @@ Sint32 scInit(void)
     {
         // TITLE_FROM_VALE_PLAZA: the intro without its prompt holds the title
         // five seconds.
-        sySoundPlay(MUS_THE_PASSAGE_OF_TIME);
+        slSoundPlay(MUS_THE_PASSAGE_OF_TIME);
         mnTitleShowTitleScreen(0);
         gmPartyEndChildhood();
         fdScriptSetDestination(SCENE_VALE, VALE_FROM_TITLE);
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
     }
-    sySoundPlay(SOUND_FADE_OUT_BGM);
-    syScreenFadeToBlack(30);
-    syScreenFadeWait();
+    slSoundPlay(SOUND_FADE_OUT_BGM);
+    slScreenFadeToBlack(30);
+    slScreenFadeWait();
     fdScriptWait(60);
-    sySoundPlay(MUS_SILENCE);
+    slSoundPlay(MUS_SILENCE);
     return 0;
 }
 
@@ -185,13 +185,13 @@ static void scTitleLoadSprites(Sint32 unused)
     || LANGUAGE == LANGUAGE_FRENCH || LANGUAGE == LANGUAGE_ITALIAN
     Uint8 *encodedGraphics;
 
-    decodedSprites = syHeapAllocateEWRAM(DISPLAY_WIDTH * DISPLAY_HEIGHT);
+    decodedSprites = slHeapAllocateEWRAM(DISPLAY_WIDTH * DISPLAY_HEIGHT);
     encodedGraphics =
-        syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED_LETTERING);
+        slResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED_LETTERING);
     if (TitleVramBlock == -1)
-        TitleVramBlock = syVRAMCacheFindFreeEntry();
+        TitleVramBlock = slVRAMCacheFindFreeEntry();
     // The resource opens with its colours, before its compressed data.
-    syDMAXCopy(encodedGraphics,
+    slDMAXCopy(encodedGraphics,
                (void *)OBJ_PLTT,
                DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2),
                REG_DMA3);
@@ -208,13 +208,13 @@ static void scTitleLoadSprites(Sint32 unused)
     // The decoded data opens with its 16-colour palette, then 40 4-bit tiles of
     // lettering.
     decodedSprites =
-        syHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
+        slHeapAllocateEWRAM(PALETTE_COLORS * 2 + 40 * TILE_SIZE_4BPP);
     if (TitleVramBlock == -1)
-        TitleVramBlock = syVRAMCacheFindFreeEntry();
+        TitleVramBlock = slVRAMCacheFindFreeEntry();
     scFieldDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED_LETTERING),
+        slResourceGetTableEntry(RESOURCE_TO_BE_CONTINUED_LETTERING),
         decodedSprites);
-    syDMAXCopy(decodedSprites,
+    slDMAXCopy(decodedSprites,
                (void *)&OBJ_PLTT_COLOR(LETTERING_PALETTE, 0),
                DMA_COPY_WORDS(PALETTE_COLORS / 2),
                REG_DMA3);
@@ -225,7 +225,7 @@ static void scTitleLoadSprites(Sint32 unused)
     dma3 = REG_DMA3;
     while (dma3[2] & DMA_BUSY)
         ;
-    syHeapRelease(decodedSprites);
+    slHeapRelease(decodedSprites);
 }
 
 // The event that queues the "To Be Continued" lettering each tick, writing it
@@ -273,7 +273,7 @@ static void scTitleUpdateSpriteReveal(void)
             if (revealAge <= 2 && (TickCount & 1))
                 revealAge = 0;
             if (revealAge != 0)
-                syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_FRONT);
+                slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_FRONT);
             sprite++;
             tileIndex += 2;
         }
@@ -304,7 +304,7 @@ static void scTitleUpdateSpriteReveal(void)
         if (revealAge <= 2 && (TickCount & 1))
             revealAge = 0;
         if (revealAge != 0)
-            syOAMAddSpriteAtDepth(sprite++, OAM_DEPTH_FRONT);
+            slOAMAddSpriteAtDepth(sprite++, OAM_DEPTH_FRONT);
         tileIndex += 2;
     }
 #endif
@@ -321,7 +321,7 @@ static void scTitleRevealScreen(Sint32 unused)
     fdScriptWait(30);
     TitleRevealTick = 0;
     scTitleLoadSprites(0);
-    sySetTickEvent(scTitleUpdateSpriteReveal, EVENT_PASS_TICK);
+    slSetTickEvent(scTitleUpdateSpriteReveal, EVENT_PASS_TICK);
     // Show BG0, BG2 and the sprites. BG1 to BG3 start fully darkened, so the
     // logo on BG2 is black; the semi-transparent lettering is blended onto the
     // layers under it at full weight.
@@ -345,7 +345,7 @@ static void scTitleRevealScreen(Sint32 unused)
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDY,
                             BLEND_FADE_MAX - brightnessStep,
                             IO_WRITE_HALFWORD);
-        sySynch(3);
+        slSynch(3);
     }
     FieldStateWork->transition      = 0;
     FieldStateWork->transitionFrame = 1;
@@ -368,17 +368,17 @@ static void scTitleLoadBackground(void)
     Sint32       offscreenTile = OFFSCREEN_TILE;
 
     resourceId                 = RESOURCE_GOLDEN_SUN_LOGO;
-    syScreenFadeToBlack(0);
+    slScreenFadeToBlack(0);
     REG_BG2CNT        = LOGO_BGCNT;
     BgScrollWork[2].y = 0;
-    encodedGraphics   = syResourceGetTableEntry(resourceId);
-    syDMAXCopy(encodedGraphics,
+    encodedGraphics   = slResourceGetTableEntry(resourceId);
+    slDMAXCopy(encodedGraphics,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(LOGO_PALETTE_COLORS / 2),
                REG_DMA3);
     encodedGraphics += LOGO_PALETTE_COLORS * 2;
     scFieldDecompressTaggedLZ(encodedGraphics, RamMapGridMetatileBuffer);
-    syDMAXCopy((void *)RamMapGridMetatileBuffer,
+    slDMAXCopy((void *)RamMapGridMetatileBuffer,
                LOGO_TILES,
                DMA_COPY_WORDS(9600),
                REG_DMA3);
@@ -398,7 +398,7 @@ static void scTitleLoadBackground(void)
         bgScroll->x = 0;
         bgScroll++;
     }
-    syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+    slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
     ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->flags =
         DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
 }

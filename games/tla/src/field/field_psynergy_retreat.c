@@ -54,10 +54,10 @@ void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
         effect->z = effect->originZ = pos.z + toFIXED(8);
 
         // Up the screen, within 1/8 turn either way.
-        spread                      = syRandom();
-        syVectorAddPolarOffset(toFIXED(120),
+        spread                      = slRandom();
+        slVectorAddPolarOffset(toFIXED(120),
                                FIXEDtoINT(spread * (TRIG_TURN / 8))
-                                   - syRandomBelow(TRIG_TURN / 8)
+                                   - slRandomBelow(TRIG_TURN / 8)
                                    + FACING_NORTH,
                                &pos);
 
@@ -69,7 +69,7 @@ void fdRetreatUpdateSpark(FIELD_PARTICLE *effect)
         effect->state++;
 
         if ((TickCount & 2) != 0)
-            sySoundPlayStub(SE_GLITTER);
+            slSoundPlayStub(SE_GLITTER);
     }
     else if (state == RETREAT_PARTICLE_FLYING)
     {
@@ -98,21 +98,21 @@ void fdPsynergyRetreat(void)
     fdScriptStart();
     fdCameraMoveWithinMapBounds(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdPsynergyFadeToCastColor();
-    sySynch(10);
+    slSynch(10);
     fdActorFaceDirectionById(effectState->casterId, FACING_SOUTH, 0);
-    sySynch(30);
+    slSynch(30);
     actor->update = (OBJECT_UPDATE)fdActorCycleSpriteColors;
-    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
+    slSoundPlayStub(SE_PSYNERGY_SPARKLE);
     fdActorSelectAnimationStub(actor, ANIM_LEADER_ARMS_RAISED);
-    sySynch(40);
+    slSynch(40);
 
     // Start spinning.
-    sySoundPlayStub(SE_SHIMMER);
+    slSoundPlayStub(SE_SHIMMER);
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
     fdActorSelectAnimationStub(actor, 3);
     actor->update = (OBJECT_UPDATE)fdEffectUpdateSpinAngle;
     actor->timer  = 0;
-    sySynch(70);
+    slSynch(70);
 
     // Start shrinking, and send particles from where it is on screen.
     fdActorSetSpriteFlagsStub(actor, 0);
@@ -131,15 +131,15 @@ void fdPsynergyRetreat(void)
         fdParticleInit(effect, SPRITE_PARTICLE, pos.x, pos.z);
         fdParticleSetCallback(effect, fdRetreatUpdateSpark);
         fdParticleSetAnimation(effect, ANIM_PARTICLE_TWINKLE);
-        fdSpriteSetAnimationColorModesStub(effect->sprite, syRandomBelow(7));
-        scale          = (syRandom() >> 1) + toFIXED(6) / 5; // 1.2 to 1.7
+        fdSpriteSetAnimationColorModesStub(effect->sprite, slRandomBelow(7));
+        scale          = (slRandom() >> 1) + toFIXED(6) / 5; // 1.2 to 1.7
         effect->scaleY = scale;
         effect->scaleX = scale;
-        sySynch(1);
+        slSynch(1);
         i++;
         effect++;
     } while (i < PSYNERGY_EFFECT_SLOT_COUNT);
-    sySynch(70);
+    slSynch(70);
 
     // The flying particles vanish once they arrive.
     i      = 0;
@@ -151,9 +151,9 @@ void fdPsynergyRetreat(void)
         i++;
         effect++;
     } while (i < PSYNERGY_EFFECT_SLOT_COUNT);
-    sySynch(40);
+    slSynch(40);
     fdPsynergyFadeFromCastColor();
     actor->scaleX  = 0;
     actor->y.fixed = actor->groundHeight;
-    sySynch(10);
+    slSynch(10);
 }

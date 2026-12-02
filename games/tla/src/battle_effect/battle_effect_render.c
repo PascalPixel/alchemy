@@ -14,7 +14,7 @@ UNUSED void btRenderRunFillMeshKernel(Sint32 vertexCount, Sint32 faceCount)
     RAM_CODE_LOAD(
         routine, btRenderFillMeshKernel, btRenderFillMeshKernelCodeSize);
     routine(vertexCount, faceCount);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
 }
 
 // Copies the ARM vertex kernel into a heap block and runs it: count packed
@@ -28,10 +28,10 @@ void btRenderTransformVertices(const void *corners,
     RAM_CODE_LOAD(
         routine, btRenderTransformKernel, btRenderTransformKernelCodeSize);
     routine(corners, vertices, count);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
 }
 
-// Projects count model vertices through syConvert3Dto2D into screen
+// Projects count model vertices through slConvert3Dto2D into screen
 // coordinates.
 void btRenderProjectVertices(MODEL_VERTEX     *vertices,
                              PROJECTED_VERTEX *screen,
@@ -45,7 +45,7 @@ void btRenderProjectVertices(MODEL_VERTEX     *vertices,
                    toFIXED(vertices->x),
                    toFIXED(vertices->y),
                    toFIXED(vertices->z));
-        syConvert3Dto2D(point, point);
+        slConvert3Dto2D(point, point);
         screen->x     = point[0];
         screen->y     = point[1];
         screen->depth = point[2];
@@ -68,7 +68,7 @@ typedef struct POOL_ENTRY
 // Allocates count model entries plus a cleared one that ends the list.
 RENDER_MODEL *btRenderAllocateModelList(Sint32 count)
 {
-    POOL_ENTRY *entries = syHeapAllocateEWRAM((count + 1) * sizeof(POOL_ENTRY));
+    POOL_ENTRY *entries = slHeapAllocateEWRAM((count + 1) * sizeof(POOL_ENTRY));
     Sint32      i;
 
     for (i = 0; i < count + 1; i++)
@@ -88,13 +88,13 @@ Bool btRenderCopyTextureToIWRAM(TEXTURE *src, TEXTURE *copy)
     Uint32 pixels;
     Sint32 misalign;
 
-    if (syHeapGetRemainingIWRAM() < size + 8)
+    if (slHeapGetRemainingIWRAM() < size + 8)
         return FALSE;
     *(Uint16 *)copy = *(Uint16 *)src;
-    copy->pixels    = syHeapAllocate(size + 8);
+    copy->pixels    = slHeapAllocate(size + 8);
     pixels          = (Uint32)src->pixels;
     misalign        = pixels & 3;
-    syWordsCopyEntry(
+    slWordsCopyEntry(
         copy->pixels, (void *)(pixels - misalign), (size + misalign + 3) & -4);
     copy->pixels = (Uint8 *)copy->pixels + misalign;
     return TRUE;
@@ -108,8 +108,8 @@ typedef void (*MODEL_KERNEL)(RENDER_MODEL *model);
 // Copies a kernel whose DMA control is a word of its own.
 #define LOAD_KERNEL_WORDS(to, code, bytes, words)                              \
     {                                                                          \
-        (to) = syHeapAllocate((Uint32)(bytes));                                \
-        syDMAXCopy(                                                            \
+        (to) = slHeapAllocate((Uint32)(bytes));                                \
+        slDMAXCopy(                                                            \
             (code), (to), DMA_COPY_WORDS(0) + (Uint32)(words), REG_DMA3);      \
     }
 
@@ -136,7 +136,7 @@ void btRenderDrawModelList(RENDER_MODEL *model)
     {
         texture = model->texture;
         if (model->kind != lastKind && code != NULL)
-            syHeapRelease(code);
+            slHeapRelease(code);
         if (model->kind == MODEL_END)
             break;
         switch (model->kind)
@@ -231,7 +231,7 @@ void btRenderDrawModelList(RENDER_MODEL *model)
         lastKind = model->kind;
         if (model->texture == &copy)
         {
-            syHeapRelease((void *)((Uint32)model->texture->pixels & ~3));
+            slHeapRelease((void *)((Uint32)model->texture->pixels & ~3));
             model->texture = texture;
         }
         model++;

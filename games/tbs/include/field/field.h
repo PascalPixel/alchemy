@@ -134,7 +134,7 @@ extern const Uint16 HeatGaugePalette[16];
 // The sprite picture decoder, ARM code run from a copy in
 // HEAP_SLOT_TICK_SCRATCH.
 extern Uint8        fdRenderDecodePicture[];
-// The statue scene's three scrolling strips, packed (syDecompressByteLZ).
+// The statue scene's three scrolling strips, packed (slDecompressByteLZ).
 extern Uint8        SolSanctumStatueSpriteRowsGraphics[];
 // The six large things' sprite animations, which pick their rectangles in
 // PushedActorRectangles; each scene with them defines its own.
@@ -184,7 +184,7 @@ extern const Uint8  FieldEffectQuadrantModes[];
 // FLAG_PSYNERGY_TINT flags (fdPsynergyFadeToCastColor).
 extern const Sint32 FieldPsynergyCastColors[];
 extern const Sint16 WeatherRainSplashFrames[];
-// The ground particles' 16 by 16 tiles, packed (syDecompressByteLZ).
+// The ground particles' 16 by 16 tiles, packed (slDecompressByteLZ).
 extern const Uint8  WeatherParticleTiles[];
 
 // The first five 256-byte colour tables of SPR_COL_MODE, indexed by pixel.
@@ -259,7 +259,7 @@ typedef enum ANIMATION_FACING_KIND
 typedef enum SPR_PICTURE_CODEC
 {
     SPRITE_PICTURE_RAW       = 0,
-    SPRITE_PICTURE_TAGGED_LZ = 1, // syDecompressTaggedLZ's format
+    SPRITE_PICTURE_TAGGED_LZ = 1, // slDecompressTaggedLZ's format
     SPRITE_PICTURE_LZ        = 3  // LZ-compressed
 } SPR_PICTURE_CODEC;
 

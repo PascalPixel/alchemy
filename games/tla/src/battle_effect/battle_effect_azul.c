@@ -163,8 +163,8 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
     // The water's colour for each line streams in by DMA, armed early in each
     // VBlank ahead of the canvas transfer: in a pass the higher rank runs
     // first.
-    sySetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmPaletteHBlankDMA, EVENT_PASS_VBLANK + 126);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     battle       = RamHeapSlots->battleState;
     meshVertices = (MODEL_VERTEX *)state->sheet;
     faces        = (AZUL_FACE *)(state->sheet + AZUL_FACES);
@@ -179,7 +179,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         {
             for (n = 0; n < BATTLE_BACKGROUND_WIDTH * 8; n += 8 * 8)
             {
-                syWordsCopyEntry(
+                slWordsCopyEntry(
                     cells,
                     (void *)(BG_CHAR_BLOCK(2)
                              + ((i / 8 * BATTLE_BACKGROUND_WIDTH + (i & 7)) * 8
@@ -204,14 +204,14 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             cells   += 2;
         }
     }
-    sySynch(1);
+    slSynch(1);
     btEffectCreateSprites(AZUL_SERPENT_OBJECTS, SPRITE_AZUL, 1);
     for (i = 0; i != AZUL_BODY_COPIES; i++)
     {
         sprite =
             btEffectSpriteAcquire(32, 32, OBJ_SIZE_32X32 | OBJ_256_COLORS, 0);
         state->sprites[i + AZUL_SERPENT_OBJECTS] = sprite;
-        syWordsCopyEntry(sprite,
+        slWordsCopyEntry(sprite,
                          state->sprites[AZUL_BODY_SEGMENT + (i & 3)],
                          offsetof(SPR, lastNo));
         ((SPR *)state->sprites[i])->image.priority = 1;
@@ -227,7 +227,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         if ((PerWork.repeat & (KEY_A | KEY_B)) && tick >= AZUL_BUBBLES_TICK
             && tick < AZUL_BURST_TICK)
         {
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             EFFECT_PRESENT_CANVAS(state);
             tick         = AZUL_BURST_TICK;
@@ -334,11 +334,11 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 particle = &state->particles[AZUL_PARTS];
                 for (; i != AZUL_BUBBLE_COUNT; i++, particle++)
                 {
-                    particle->x         = INTtoFIXED((syRandom() & 63) + 32);
-                    particle->y         = INTtoFIXED((syRandom() & 15) + 120);
-                    particle->velocityX = ((syRandom() & mask) - 16) << 13;
-                    particle->velocityY = ((syRandom() & mask) - 63) << 12;
-                    particle->variant = FIXEDtoINT(syCos(i * (TRIG_TURN / 128))
+                    particle->x         = INTtoFIXED((slRandom() & 63) + 32);
+                    particle->y         = INTtoFIXED((slRandom() & 15) + 120);
+                    particle->velocityX = ((slRandom() & mask) - 16) << 13;
+                    particle->velocityY = ((slRandom() & mask) - 63) << 12;
+                    particle->variant = FIXEDtoINT(slCos(i * (TRIG_TURN / 128))
                                                    * AZUL_BUBBLE_DELAY)
                                       - AZUL_BUBBLE_DELAY;
                 }
@@ -349,7 +349,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             {
                 if (particle->variant >= 0)
                 {
-                    FIXED sway = sySin(tick * (TRIG_TURN / 64)
+                    FIXED sway = slSin(tick * (TRIG_TURN / 64)
                                        + i * AZUL_BUBBLE_PHASE_STEP);
 
                     blit(canvas,
@@ -565,15 +565,15 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             velocity.y = velocity.y * 56 / DAMPING_SCALE;
             if (tick < AZUL_DART_TICK)
             {
-                pos.x = (sySin(tick << 9) << 4) + base.x;
+                pos.x = (slSin(tick << 9) << 4) + base.x;
                 x     = pos.x;
-                pos.y = (syCos(tick << 9) << 3) + base.y;
+                pos.y = (slCos(tick << 9) << 3) + base.y;
                 y     = pos.y;
             }
             else
             {
-                x = base.x + (sySin(tick << 9) << 4);
-                y = (syCos(tick << 9) << 3) + base.y;
+                x = base.x + (slSin(tick << 9) << 4);
+                y = (slCos(tick << 9) << 3) + base.y;
             }
             for (i = 0; i != AZUL_SWIMMING_OBJECTS; i++)
             {
@@ -596,26 +596,26 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         }
         if (tick == AZUL_SPHERE_TICK)
         {
-            sySoundPlayStub(SE_SPIN);
+            slSoundPlayStub(SE_SPIN);
         }
         if (tick == AZUL_DART_TICK)
         {
-            sySoundPlayStub(SE_LAUNCH);
+            slSoundPlayStub(SE_LAUNCH);
         }
         if (tick == AZUL_SWIRL_TICK)
         {
-            sySoundPlayStub(SE_WAVE_HIGH);
+            slSoundPlayStub(SE_WAVE_HIGH);
         }
         if (tick == 7)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
         // The battlefield shatters into shards.
         if (tick == AZUL_SHATTER_TICK)
         {
             const Uint8 *piece;
 
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
             i        = 0;
             particle = state->particles;
             piece    = AzulPartPoints[0];
@@ -634,8 +634,8 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 dy                  = cy - AZUL_SHATTER_CENTER;
                 particle->velocityX = dx * (toFIXED(1) / 16);
                 particle->velocityY = dy * (toFIXED(1) / 64);
-                particle->velocityZ = ((syRandom() & 127) << 2) + 512;
-                if (syRandom() & 1)
+                particle->velocityZ = ((slRandom() & 127) << 2) + 512;
+                if (slRandom() & 1)
                 {
                     particle->velocityZ = -particle->velocityZ;
                 }
@@ -679,7 +679,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                                              1,
                                              0,
                                              0,
-                                             (syRandom() << 1) + toFIXED(1),
+                                             (slRandom() << 1) + toFIXED(1),
                                              100);
                     actor->verticalMotionStrength = 0;
                 }
@@ -703,7 +703,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         // The shards tumble away until the serpent swims in.
         if (shatterTick < AZUL_SWIM_TICK - AZUL_SHATTER_TICK)
         {
-            vertices          = syHeapAllocateEWRAM(32);
+            vertices          = slHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
             texture.logWidth  = 8;
             texture.logHeight = 7;
@@ -716,27 +716,27 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             {
                 particle    = &state->particles[i];
                 model->mesh = &faces[i * 3];
-                syInitMatrix();
-                syTranslate(
+                slInitMatrix();
+                slTranslate(
                     particle->x - toFIXED(64), particle->y - toFIXED(64), 0);
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
                 switch (i & 3)
                 {
                     case 0:
-                        syRotX(particle->z);
-                        syRotZ(particle->z);
+                        slRotX(particle->z);
+                        slRotZ(particle->z);
                         break;
                     case 1:
-                        syRotX(particle->z);
-                        syRotZ(-particle->z);
+                        slRotX(particle->z);
+                        slRotZ(-particle->z);
                         break;
                     case 2:
-                        syRotX(particle->z);
-                        syRotY(particle->z);
+                        slRotX(particle->z);
+                        slRotY(particle->z);
                         break;
                     case 3:
-                        syRotZ(particle->z);
-                        syRotY(-particle->z);
+                        slRotZ(particle->z);
+                        slRotY(-particle->z);
                         break;
                 }
                 btRenderTransformVertices(&meshVertices[i * 4], vertices, 4);
@@ -747,8 +747,8 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 }
                 btRenderDrawModelList(model);
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
         // The sphere's rings, and the foam, rune and ring textures.
         if (tick == AZUL_SPHERE_TICK)
@@ -766,8 +766,8 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                  offset += AZUL_SPHERE_RING_VERTICES * sizeof(MODEL_VERTEX),
                  k++)
             {
-                Sint32 y      = FIXEDtoINT(-syCos(angle) * AZUL_SPHERE_RADIUS);
-                Sint32 radius = FIXEDtoINT(sySin(angle) * AZUL_SPHERE_RADIUS);
+                Sint32 y      = FIXEDtoINT(-slCos(angle) * AZUL_SPHERE_RADIUS);
+                Sint32 radius = FIXEDtoINT(slSin(angle) * AZUL_SPHERE_RADIUS);
                 MODEL_VERTEX *v;
 
                 j = 0;
@@ -777,11 +777,11 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                     SET_POSITION(
                         v,
                         FIXEDtoINT(
-                            sySin(j * (TRIG_TURN / AZUL_SPHERE_RING_VERTICES))
+                            slSin(j * (TRIG_TURN / AZUL_SPHERE_RING_VERTICES))
                             * radius),
                         y,
                         FIXEDtoINT(
-                            syCos(j * (TRIG_TURN / AZUL_SPHERE_RING_VERTICES))
+                            slCos(j * (TRIG_TURN / AZUL_SPHERE_RING_VERTICES))
                             * radius));
                     v++;
                 }
@@ -862,7 +862,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                     blit(canvas, cells, 30, y, width, height);
                     alternateBlit(canvas, cells, 46, y, width, height);
                 }
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
             if (tick < AZUL_BURST_TICK)
             {
@@ -883,12 +883,12 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 model->shade             = shade;
                 model->scrollU           = shade;
                 model->scrollV           = shade;
-                syInitMatrix();
-                syTranslate(pos.x / 2 - toFIXED(68), pos.y - toFIXED(80), 0);
-                syScale(scale, scale * 2, scale);
-                syTranslate(-toFIXED(40), 0, 0);
-                syRotX(tick * (TRIG_TURN / 64));
-                syRotY(tick * (TRIG_TURN / 64));
+                slInitMatrix();
+                slTranslate(pos.x / 2 - toFIXED(68), pos.y - toFIXED(80), 0);
+                slScale(scale, scale * 2, scale);
+                slTranslate(-toFIXED(40), 0, 0);
+                slRotX(tick * (TRIG_TURN / 64));
+                slRotY(tick * (TRIG_TURN / 64));
                 btRenderTransformVertices(sphere, meshVertices, 256);
                 btRenderDrawModelList(model);
                 // As the serpent darts off, a blue ring (FireRingTexture, seen
@@ -912,10 +912,10 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                         model->mesh              = BattleEffectLargeSquareMesh;
                         scratchTexture.logHeight = 7;
                         model->shade             = shade;
-                        syInitMatrix();
-                        syTranslate(toFIXED(44), 0, 0);
-                        syRotY(AZUL_RING_TURN);
-                        syMatrixScaleUniform(size);
+                        slInitMatrix();
+                        slTranslate(toFIXED(44), 0, 0);
+                        slRotY(AZUL_RING_TURN);
+                        slMatrixScaleUniform(size);
                         btRenderTransformVertices(
                             BattleEffectSquareCorners, meshVertices, 4);
                         btRenderDrawModelList(model);
@@ -932,15 +932,15 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                         RamMapMetatileBuffer + AZUL_TEXTURES;
                     model->shade = shade;
                     model->mesh  = BattleEffectSquareMesh;
-                    syInitMatrix();
-                    syTranslate(-toFIXED(16), pos.y - toFIXED(80), 0);
-                    syScale(size >> 1, size, size >> 1);
-                    syRotZ(tick * (TRIG_TURN / 32));
+                    slInitMatrix();
+                    slTranslate(-toFIXED(16), pos.y - toFIXED(80), 0);
+                    slScale(size >> 1, size, size >> 1);
+                    slRotZ(tick * (TRIG_TURN / 32));
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, meshVertices, 4);
                     btRenderDrawModelList(model);
                 }
-                syHeapRelease(model);
+                slHeapRelease(model);
             }
         }
         // The sphere bursts into drops that fall and bounce.
@@ -953,15 +953,15 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
                 for (i = 0; i != AZUL_DROPS; i++, drop++)
                 {
                     Sint32 angle = i * (TRIG_TURN / AZUL_DROPS);
-                    Sint32 r     = syRandom() & 127;
+                    Sint32 r     = slRandom() & 127;
                     Sint32 vy;
 
-                    drop->velocityX = sySin(angle) * r >> 5;
-                    vy              = syCos(angle) * r >> 4;
+                    drop->velocityX = slSin(angle) * r >> 5;
+                    vy              = slCos(angle) * r >> 4;
                     drop->x         = drop->velocityX * 6 + toFIXED(48);
                     drop->y         = vy * 5;
                     drop->velocityY = vy;
-                    drop->variant   = (syRandom() & 31) + 32;
+                    drop->variant   = (slRandom() & 31) + 32;
                 }
             }
             particle = (PARTICLE *)MapGridMetatileBuffer;
@@ -992,7 +992,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         {
             btBackgroundLoadStub(
                 BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKEN_TICKS);
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             IO_WRITE_QUEUE_PUSH(
                 (Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
@@ -1000,7 +1000,7 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
             {
                 EFFECT_STRIKE_TARGET(args, i, 16, KNOCKBACK_HURL);
             }
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
             state->shakeFrame = 16;
         }
         if (tick == AZUL_DAMAGE_TICK)
@@ -1021,9 +1021,9 @@ void btEffectRunAzul(BATTLE_EFFECT_PARM *args)
         }
         EFFECT_PRESENT_CANVAS(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
-    syCloseEvent(btEffectArmPaletteHBlankDMA);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectArmPaletteHBlankDMA);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     for (i = 0; i != AZUL_OBJECTS; i++)
     {
         fdSpriteDestroyStub(state->sprites[i]);

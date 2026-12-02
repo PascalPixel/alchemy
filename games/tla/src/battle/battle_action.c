@@ -223,7 +223,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
         return ACTION_NOTHING_TO_SHOW;
 
     // Debug: hold R to defeat all enemies, or R and Select the whole party.
-    if (DebugMode && syGameFlagGet(FLAG_DEBUG_BATTLE_KEYS)
+    if (DebugMode && slGameFlagGet(FLAG_DEBUG_BATTLE_KEYS)
         && (PerWork.data & KEY_R))
     {
         Bool   enemy = TRUE;
@@ -563,7 +563,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                     btPlaybackPush(PLAYBACK_DRAW_STATUS, 0);
                     btPlaybackPush(PLAYBACK_MESSAGE, (Uint32)&MsgDjinnIsSet);
                     btPlaybackPush(PLAYBACK_REFRESH_UNIT, request->unitId);
-                    sySoundPlayStub(SE_POWER_UP);
+                    slSoundPlayStub(SE_POWER_UP);
                     fdActorSelectAnimationStub(
                         btObjectGet(request->unitId)->object, POSE_CAST);
                     fdActorSetAnimationSpeedStub(
@@ -580,9 +580,9 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
                 mnMessageArgumentPushStub(request->unitId,
                                           MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(abilityId, MESSAGE_ARGUMENT_ABILITY);
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
                 mnBattleMessageShowAndWaitStub((Sint32)&MsgDjinnInRecovery);
-                sySynch(60);
+                slSynch(60);
                 return ACTION_REPORTED;
             }
             // Unleash the set Djinni; it goes on standby.
@@ -704,7 +704,7 @@ Sint32 btActionRunBuild(BATTLE_ACTION_RECORD *request, BATTLE_PLAN *plan)
             if ((gmBattleRandomStub() & 31) == 0)
                 plan->targetMultiplier[0] = 0;
         } while (0);
-        if (syGameFlagGet(FLAG_DJINN_LESSON))
+        if (slGameFlagGet(FLAG_DJINN_LESSON))
             plan->targetMultiplier[0] = 0;
         // Critical hit: one chance in 32, or else the equipment's unleash bonus
         // in 200ths, against a 16-bit roll.

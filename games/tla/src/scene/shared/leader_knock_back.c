@@ -59,7 +59,7 @@ Sint32 KNOCK_BACK(void)
                         actor->velocityZ = 0;
                         break;
                     }
-                    sySynch(1);
+                    slSynch(1);
                 }
                 break;
             }
@@ -107,7 +107,7 @@ Sint32 KNOCK_BACK(void)
                                                        other->radius - 2)
                                >= 0)
                     {
-                        sySynch(1);
+                        slSynch(1);
                         goto done;
                     }
                 }
@@ -130,7 +130,7 @@ Sint32 KNOCK_BACK(void)
                     off = -toFIXED(1);
                 actor->z.fixed = z - off;
                 state->active  = 0;
-                sySynch(1);
+                slSynch(1);
             }
         }
 #if KNOCK_BACK_STOPS_AT_ACTORS

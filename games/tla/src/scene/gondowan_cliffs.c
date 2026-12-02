@@ -220,7 +220,7 @@ void scGondowanCliffsWaitToLand(ACTOR *actor, Sint32 height)
 
     while (count != 0)
     {
-        sySynch(1);
+        slSynch(1);
         count--;
         if (actor->y.fixed <= height)
             break;
@@ -256,10 +256,10 @@ void scGondowanCliffsLeapStumpIntoWater(Sint32 mode, Sint32 id)
         actor->collisionFlags = 0;
         for (i = 0; i <= 17; i++)
         {
-            sySynch(1);
+            slSynch(1);
             sprite            = actor->sprite;
             sprite->rotation -= TRIG_TURN / 256;
-            actor->x.fixed -= syCos(((FIELD_SPR *)actor->sprite)->rotation) / 2;
+            actor->x.fixed -= slCos(((FIELD_SPR *)actor->sprite)->rotation) / 2;
             actor->targetX  = ACTOR_NO_TARGET;
         }
         actor->update = scGondowanCliffsSpinStump;
@@ -340,7 +340,7 @@ void scGondowanCliffsFreezeSecondPuddle(void)
 // weeds gone and opens the cave's exit.
 void scGondowanCliffsBlowAwayWeeds(void)
 {
-    syGameFlagSet(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN);
+    slGameFlagSet(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN);
 }
 
 // Scoop on the patch of yellow sand beside the dog at the east end, metatile
@@ -455,10 +455,10 @@ void scGondowanCliffsSetUpPass(void)
     fdTightropeInit();
     fdTightropePlace(
         0, ACTOR_PASS_TIGHTROPE_POST_A, ACTOR_PASS_TIGHTROPE_POST_B);
-    syWordsCopy((Sint32)GondowanCliffsSavedWaterColors,
+    slWordsCopy((Sint32)GondowanCliffsSavedWaterColors,
                 (Sint32)&BG_PLTT_COLOR(0, FIRST_WATER_COLOR),
                 sizeof(GondowanCliffsSavedWaterColors));
-    sySetTickEvent(scGondowanCliffsCycleWaterColors, EVENT_PASS_TICK);
+    slSetTickEvent(scGondowanCliffsCycleWaterColors, EVENT_PASS_TICK);
 }
 
 // Coming back to the cliffs after meeting Piers in Kibombo, before the ceremony
@@ -545,8 +545,8 @@ Sint32 scInit(void)
         scGondowanCliffsSetUpPass();
         return 0;
     }
-    if (syGameFlagGet(FLAG_KIBOMBO_PIERS_MET)
-        && !syGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
+    if (slGameFlagGet(FLAG_KIBOMBO_PIERS_MET)
+        && !slGameFlagGet(FLAG_GABOMBA_CEREMONY_ENDED))
     {
         scGondowanCliffsTurnBackToHelpPiers();
         return 0;
@@ -560,22 +560,22 @@ Sint32 scInit(void)
                     FLAG_GONDOWAN_CLIFFS_ROPE_LASHED,
                     ACTOR_ROPE_POST_A,
                     ACTOR_ROPE_POST_B);
-        if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+        if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
         {
             fdTightropeInit();
             fdTightropePlace(0, ACTOR_TIGHTROPE_POST_A, ACTOR_TIGHTROPE_POST_B);
         }
-        if (syGameFlagGet(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN))
+        if (slGameFlagGet(FLAG_GONDOWAN_CLIFFS_WEEDS_BLOWN))
             fdActorSetPos(ACTOR_WEEDS, 0, 0);
         else
             fdActorGetById(ACTOR_WEEDS)->scaleY = toFIXED(5) / 4;
-        if (syGameFlagGet(FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GONDOWAN_CLIFFS_FIRST_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(79, 28, 1, 1, 81, 28);
-        if (syGameFlagGet(FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GONDOWAN_CLIFFS_SECOND_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(115, 35, 1, 1, 117, 35);
         scGeyserStart(0, GEYSER_FIRST_TERRAIN);
         scGeyserAdd(0, ACTOR_GEYSER, 0, 0, GEYSER_MAX_HEIGHT);
-        if (syGameFlagGet(FLAG_GONDOWAN_CLIFFS_GEYSER_DUG))
+        if (slGameFlagGet(FLAG_GONDOWAN_CLIFFS_GEYSER_DUG))
         {
             actor = fdActorGetById(ACTOR_GEYSER);
             fdMapGridCopyMetatilesLayered(124, 1, 1, 1, 119, 43);
@@ -585,7 +585,7 @@ Sint32 scInit(void)
             actor->groundHeight = height;
         }
         fdActorSetAnimation(ACTOR_DOG, DOG_ANIMATION_LYING);
-        if (syGameFlagGet(FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER))
+        if (slGameFlagGet(FLAG_GONDOWAN_CLIFFS_STUMP_IN_WATER))
         {
             fdMapGridCopyMetatileAttributes(74, 31, 1, 1, 74, 33);
             fdActorSetPos(ACTOR_STUMP, 1193, 530);
@@ -598,10 +598,10 @@ Sint32 scInit(void)
         {
             fdActorGetById(ACTOR_STUMP)->collisionFlags |= ACTOR_NEAR_PSYNERGY;
         }
-        syWordsCopyEntry(((Uint8 *)GondowanCliffsSavedWaterColors),
+        slWordsCopyEntry(((Uint8 *)GondowanCliffsSavedWaterColors),
                          (void *)&BG_PLTT_COLOR(0, FIRST_WATER_COLOR),
                          sizeof(GondowanCliffsSavedWaterColors));
-        sySetTickEvent(scGondowanCliffsCycleWaterColors, EVENT_PASS_TICK);
+        slSetTickEvent(scGondowanCliffsCycleWaterColors, EVENT_PASS_TICK);
         ((MAP_GROUND_EFFECTS *)RamHeapSlots->mapGrid)->wading = 1;
     }
     return 0;

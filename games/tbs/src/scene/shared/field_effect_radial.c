@@ -21,12 +21,12 @@ static void scFieldEffectSpawnNineRadialEffects(Sint32 actorId)
     for (sixteenth = 0; sixteenth <= TRIG_TURN / FACING_STEP; sixteenth += 2)
     {
         angle       = sixteenth * FACING_STEP;
-        velocity.x  = syCos(angle);
+        velocity.x  = slCos(angle);
         velocity.y  = 0;
-        z           = sySin(angle);
+        z           = slSin(angle);
         x           = velocity.x;
         velocity.z  = z;
-        x          += syMathDivide(x, 3);
+        x          += slMathDivide(x, 3);
         velocity.x  = x;
         fdEffectSpawn(actor->x.fixed,
                       actor->y.fixed,

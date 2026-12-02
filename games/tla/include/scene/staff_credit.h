@@ -10,10 +10,10 @@
 struct ACTOR;
 
 // Queues a halfword register write for the next VBlank: the picture layer's own
-// call of syIOWriteQueueStore16, an inline over it as script.h's are.
+// call of slIOWriteQueueStore16, an inline over it as script.h's are.
 static inline void scQueueIOWrite16(Uint32 addr, Uint32 value)
 {
-    syIOWriteQueueStore16(addr, value);
+    slIOWriteQueueStore16(addr, value);
 }
 
 // The picture layer drawn over the map on background 0: its tiles start at tile

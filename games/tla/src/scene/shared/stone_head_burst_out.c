@@ -31,12 +31,12 @@ void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
             Sint32 scale;
 
             fdActorStartScript(rock, DebrisScript);
-            angle              = syRandom();
-            speed              = syRandom();
-            size               = syRandom();
+            angle              = slRandom();
+            speed              = slRandom();
+            size               = slRandom();
             scale              = (size >> 1) + toFIXED(1) / 8;
-            rock->velocityY    = syMulFX(speed * 8, syCos(angle));
-            rock->velocityX    = syMulFX(speed * 8, sySin(angle));
+            rock->velocityY    = slMulFX(speed * 8, slCos(angle));
+            rock->velocityX    = slMulFX(speed * 8, slSin(angle));
             rock->acceleration = 0;
             rock->scaleX       = scale;
             rock->scaleY       = scale;
@@ -56,7 +56,7 @@ void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
     leader->gravity     = toFIXED(33) / 100;
     for (frame = 0; frame < 180; frame++)
     {
-        sySynch(1);
+        slSynch(1);
         if (leader->y.fixed <= leader->groundHeight)
             break;
     }
@@ -66,16 +66,16 @@ void scStoneHeadBurstOut(Sint32 id, Sint32 flag)
                              ATTACHED_EFFECT_REMOVE);
     fdActorSelectAnimation(leader, ANIM_LEADER_STILL);
     fdMapGridSetShake(1, 4, 1);
-    sySynch(10);
+    slSynch(10);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-    sySynch(20);
+    slSynch(20);
     fdCameraMoveToFX(leader->x.fixed, leader->y.fixed, leader->z.fixed, 1);
     fdCameraWaitForArrival();
     scFieldScriptWait(20);
     fdActorSetSpriteFlags(leader, SPRITE_FLAG_SHADOW);
     fdActorSelectAnimation(leader, ANIM_STAND);
     leader->velocityY = toFIXED(4);
-    sySynch(20);
+    slSynch(20);
     MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
     fdScriptEnd();
     fdScriptSetFlag(flag);

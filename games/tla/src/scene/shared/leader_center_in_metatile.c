@@ -15,7 +15,7 @@ void scLeaderCenterInMetatile(void)
         MainRoutineStateWork.leaderActorId,
         x * MAPGRID_METATILE_PIXELS + MAPGRID_METATILE_PIXELS / 2,
         z * MAPGRID_METATILE_PIXELS + MAPGRID_METATILE_PIXELS / 2);
-    sySynch(1);
+    slSynch(1);
     scFieldActorSetPosAndResetMotion(actor,
                                      FIELD_METATILE_CENTER(x),
                                      actor->y.fixed,

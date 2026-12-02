@@ -247,12 +247,12 @@ void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
         target[1] = toFIXED(144);
         target[2] = toFIXED(576);
     }
-    sySetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
+    slSetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
     scScriptCameraFollowActor(owner, 1);
     for (frame = 0; frame < 36; frame++)
     {
         leader->y.fixed += -toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
     leader->scaleX = toFIXED(1);
     leader->scaleY = toFIXED(1);
@@ -269,13 +269,13 @@ void scJupiterLighthouseCycloneDropsLeader(Sint32 kind)
         effect->x.fixed  = leader->x.fixed;
         effect->y.fixed  = leader->y.fixed + -toFIXED(6);
         effect->z.fixed  = leader->z.fixed;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSelectAnimation(effect, 6);
     for (frame = 0; frame < 15; frame++)
     {
         leader->facing += DEGtoANG(45);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorRelease(effect);
     fdActorSetSpriteFlags(fdActorGet(owner), SPRITE_FLAG_SHADOW);
@@ -315,7 +315,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
         target[1] = toFIXED(144);
         target[2] = toFIXED(576);
     }
-    sySetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
+    slSetTickEvent(scJupiterLighthouseDrawGlow, EVENT_PASS_TICK);
     scScriptCameraFollowActor(owner, 1);
     leader->scaleX = toFIXED(1);
     leader->scaleY = toFIXED(1);
@@ -332,7 +332,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
         effect->x.fixed  = leader->x.fixed;
         effect->y.fixed  = leader->y.fixed + -toFIXED(6);
         effect->z.fixed  = leader->z.fixed;
-        sySynch(1);
+        slSynch(1);
     }
     leader->scaleX = 0;
     effect->scaleX = 0;
@@ -340,7 +340,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
     {
         leader->y.fixed += toFIXED(1);
         effect->y.fixed += toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
     effect->scaleX = toFIXED(1) / 2;
     effect->scaleY = toFIXED(3) / 4;
@@ -348,7 +348,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
     {
         effect->scaleX += toFIXED(1) / 32;
         effect->scaleY += toFIXED(1) / 128;
-        sySynch(1);
+        slSynch(1);
     }
     effect->scaleX = toFIXED(3) / 2;
     effect->scaleY = toFIXED(1);
@@ -360,7 +360,7 @@ void scJupiterLighthouseCycloneLiftsLeader(Sint32 kind)
         leader->facing += DEGtoANG(45);
         leader->scaleX += toFIXED(1) / 32;
         leader->scaleY  = leader->scaleX;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorRelease(effect);
     fdActorSetSpriteFlags(fdActorGet(owner), SPRITE_FLAG_SHADOW);
@@ -440,7 +440,7 @@ void scJupiterLighthouseRideTheBeam(void)
             angle           = actor->facing;
             angle          += TRIG_TURN * 3 / 32;
             actor->facing   = angle;
-            sySynch(2);
+            slSynch(2);
         }
         scFieldScriptSetExitRequest(
             JUPITER_LIGHTHOUSE_CENTRAL_ROOM_TO_JUPITER_LIGHTHOUSE_LOCKED_DOORS);
@@ -478,12 +478,12 @@ void scJupiterLighthouseDropEnergyBlock(Sint32 unused, Sint32 id)
     if (actor->groundHeight
         != fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed))
     {
-        sySynch(2);
+        slSynch(2);
         for (frame = 0;
              frame <= 29
              && (actor->y.fixed > actor->groundHeight || actor->velocityY != 0);
              frame++)
-            sySynch(1);
+            slSynch(1);
         fdScriptPlaySound(SE_THUMP);
     }
     if (FIELD_METATILE(actor->x.fixed) == CENTRAL_ROOM_GAP_METATILE_X
@@ -552,7 +552,7 @@ void scJupiterLighthouseRaiseSocketBlock(Sint32 unused, Sint32 id)
         for (frame = 0; frame < 16; frame++)
         {
             actor->y.fixed += toFIXED(2);
-            sySynch(1);
+            slSynch(1);
         }
         scActorRaiseFromMetatile(id);
         fdScriptSetFlag(FLAG_CENTRAL_ROOM_SOCKET_BLOCK_RAISED);
@@ -597,7 +597,7 @@ void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
     Sint16 height = actor->beamClimb;
 
     SET_ACTOR_POSITION(actor,
-                       syMulFX(syCos(angle), actor->speedLimit) + toFIXED(214),
+                       slMulFX(slCos(angle), actor->speedLimit) + toFIXED(214),
                        (height * toFIXED(3)) + toFIXED(8),
                        toFIXED(680));
     // Back at the floor, the spark's animation starts over; past 340 pixels up
@@ -606,7 +606,7 @@ void scJupiterLighthouseCircleTheBeam(ACTOR *actor)
         fdActorSelectAnimation(actor, 7);
     if (actor->y.fixed > toFIXED(340))
         actor->beamClimb = -1;
-    if (sySin(angle) < 0)
+    if (slSin(angle) < 0)
         ((FIELD_SPR *)actor->sprite)->priority = 1;
     else
         ((FIELD_SPR *)actor->sprite)->priority = 2;
@@ -627,10 +627,10 @@ void scJupiterLighthouseSpawnBeamParticles(void)
         actor                = (scFieldActorCreate(SPRITE_PARTICLE, 0, 0, 0));
         actor->motionFlags   = 0;
         actor->priorityFlags = 0;
-        actor->speedLimit    = (syRandom() << 2) + toFIXED(6);
-        actor->acceleration  = syRandomBelow(2048) + DEGtoANG(45) / 4;
+        actor->speedLimit    = (slRandom() << 2) + toFIXED(6);
+        actor->acceleration  = slRandomBelow(2048) + DEGtoANG(45) / 4;
         actor->update        = scJupiterLighthouseCircleTheBeam;
-        actor->beamAngle     = syRandom();
+        actor->beamAngle     = slRandom();
         actor->beamClimb     = phase;
         fdActorSetSpriteFlags(actor, 0);
         scFieldActorSetSpriteColor(actor, SPRITE_COLOR_RBG);
@@ -775,7 +775,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"

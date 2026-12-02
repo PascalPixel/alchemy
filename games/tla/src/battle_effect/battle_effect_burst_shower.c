@@ -93,7 +93,7 @@ void btEffectArmBg2AffineHBlankDMA(void)
     channel[DMA_CONTROL_HALF]  = control & (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
     channel[DMA_CONTROL_HALF] &= (Uint16)~DMA_ENABLE;
     (void)channel[DMA_CONTROL_HALF];
-    syDMAXCopy(state->bg2xLines,
+    slDMAXCopy(state->bg2xLines,
                (void *)&REG_BG2X,
                DMA_HBLANK_WORD_PER_LINE,
                (volatile Uint32 *)channel);
@@ -110,7 +110,7 @@ void btEffectArmBg1HBlankDMA(void)
     channel[DMA_CONTROL_HALF]  = control & (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
     channel[DMA_CONTROL_HALF] &= (Uint16)~DMA_ENABLE;
     (void)channel[DMA_CONTROL_HALF];
-    syDMAXCopy(state->bg2xLines,
+    slDMAXCopy(state->bg2xLines,
                (void *)&REG_BG1HOFS,
                DMA_HBLANK_WORD_PER_LINE,
                (volatile Uint32 *)channel);
@@ -444,8 +444,8 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 *cell = value - MUSIC_NOTE_DIMMING;
         }
         if (mode == BURST_SHOWER_MODE_DJINNFEST)
-            syWordsCopy((void *)BG_PLTT,
-                        syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+            slWordsCopy((void *)BG_PLTT,
+                        slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                         SHEET_PALETTE_BYTES);
     }
     else if (mode == BURST_SHOWER_MODE_GRAVEL_BLOW)
@@ -466,8 +466,8 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                     state->sheet + BURST_SHOWER_PICTURE,
                                     1,
                                     1);
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     }
     else if (mode == BURST_SHOWER_MODE_DARKSOL_GASP)
@@ -489,15 +489,15 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
     else if (mode == BURST_SHOWER_MODE_HEAT_KISS)
     {
         btResourceLoadAndDecompress(RESOURCE_HEART_SHEET, state->sheet, 1, 1);
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     }
     else if (mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
     {
         btResourceLoadAndDecompress(RESOURCE_SMOKE_SHEET, state->sheet, 1, 0);
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     }
     else if (mode == BURST_SHOWER_MODE_CHAR)
@@ -510,10 +510,10 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             for (j = 0; j != SMOKE_PUFF_HOLES(i); j++)
                 state
                     ->sheet[BURST_SHOWER_PICTURE + i * PICTURE_BYTES(SMOKE_PUFF)
-                            + syRandom() % PICTURE_BYTES(SMOKE_PUFF)] = 0;
+                            + slRandom() % PICTURE_BYTES(SMOKE_PUFF)] = 0;
         }
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     }
     else if (mode == BURST_SHOWER_MODE_TOXIC_BREATH
@@ -535,12 +535,12 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             }
         }
         if (mode == BURST_SHOWER_MODE_TOXIC_BREATH)
-            syWordsCopy((void *)BG_PLTT,
-                        syResourceGetTableEntry(RESOURCE_LIME_PALETTE),
+            slWordsCopy((void *)BG_PLTT,
+                        slResourceGetTableEntry(RESOURCE_LIME_PALETTE),
                         SHEET_PALETTE_BYTES);
         else
-            syWordsCopy((void *)BG_PLTT,
-                        syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET),
+            slWordsCopy((void *)BG_PLTT,
+                        slResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET),
                         SHEET_PALETTE_BYTES);
     }
     else
@@ -574,7 +574,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         for (j = 0; j != FLASH_BURST_HOLES(i); j++)
                             state->sheet[BURST_SHOWER_PICTURE
                                          + i * PICTURE_BYTES(FLASH_BURST)
-                                         + (syRandom()
+                                         + (slRandom()
                                             & (PICTURE_BYTES(FLASH_BURST)
                                                - 1))] = 0;
                     }
@@ -593,46 +593,46 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     {
                         REG_BLDCNT = 0;
                         palette =
-                            syResourceGetTableEntry(RESOURCE_ROCK_SPIRE_SHEET);
+                            slResourceGetTableEntry(RESOURCE_ROCK_SPIRE_SHEET);
                     }
                     else
                     {
                         palette =
-                            syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B);
+                            slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B);
                     }
                     break;
                 case BURST_SHOWER_MODE_FLASH:
                     palette =
-                        syResourceGetTableEntry(RESOURCE_FLASH_BURST_SHEET);
+                        slResourceGetTableEntry(RESOURCE_FLASH_BURST_SHEET);
                     break;
                 case BURST_SHOWER_MODE_ICE:
-                    palette = syResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
+                    palette = slResourceGetTableEntry(RESOURCE_ICE_BLOCK_SHEET);
                     break;
                 case BURST_SHOWER_MODE_SPRAY:
                 case BURST_SHOWER_MODE_TYPHOON_BLOW:
                     palette =
-                        syResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
+                        slResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
                     break;
                 case BURST_SHOWER_MODE_PINK:
-                    palette = syResourceGetTableEntry(RESOURCE_PINK_PALETTE);
+                    palette = slResourceGetTableEntry(RESOURCE_PINK_PALETTE);
                     break;
                 case BURST_SHOWER_MODE_PETRA:
-                    palette = syResourceGetTableEntry(RESOURCE_BLAST_SHEET);
+                    palette = slResourceGetTableEntry(RESOURCE_BLAST_SHEET);
                     break;
                 case BURST_SHOWER_MODE_AGING_GAS:
-                    palette = syResourceGetTableEntry(RESOURCE_GREY_PALETTE_A);
+                    palette = slResourceGetTableEntry(RESOURCE_GREY_PALETTE_A);
                     break;
                 case BURST_SHOWER_MODE_FIRE_DANCE:
                     palette =
-                        syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B);
+                        slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B);
                     break;
                 default:
                     palette =
-                        syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+                        slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
                     break;
             }
             if (palette != NULL)
-                syWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
+                slWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
         }
     }
 
@@ -656,7 +656,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     EFFECT_FREE_PARTICLES(i, state->particles, 64);
     {
         Sint32        showerTicks;
@@ -763,9 +763,9 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 PARTICLE *mote = &PARTICLES[i];
 
                 SET_POSITION(mote, object->x, object->y + half, object->z);
-                mote->velocityX = ((syRandom() & 0xff) - 128) << 10;
-                mote->velocityY = ((syRandom() & 0xff) - 128) << 10;
-                mote->velocityZ = ((syRandom() & 0xff) - 128) << 10;
+                mote->velocityX = ((slRandom() & 0xff) - 128) << 10;
+                mote->velocityY = ((slRandom() & 0xff) - 128) << 10;
+                mote->velocityZ = ((slRandom() & 0xff) - 128) << 10;
                 mote->variant   = 0;
             }
         }
@@ -785,9 +785,9 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             {
                 if (mode == BURST_SHOWER_MODE_FUGUE
                     || mode == BURST_SHOWER_MODE_DJINNFEST)
-                    sySoundPlayStub(MUS_VERY_LUCKY);
+                    slSoundPlayStub(MUS_VERY_LUCKY);
                 else
-                    sySoundPlayStub(SE_WHOOSH);
+                    slSoundPlayStub(SE_WHOOSH);
             }
             if (mode == BURST_SHOWER_MODE_PETRA)
             {
@@ -816,9 +816,9 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             // is never seen: only Gravel Blow's 64 ticks would reach it.
             if (args->prelude == 1)
             {
-                Sint32 x = (FIXEDtoINT(-sySin(tick * (TRIG_TURN / 32)) * 4))
+                Sint32 x = (FIXEDtoINT(-slSin(tick * (TRIG_TURN / 32)) * 4))
                          + origin[0] / 2 - SMALL_DJINNI_WIDTH / 2;
-                Sint32 y = (FIXEDtoINT(syCos(tick * (TRIG_TURN / 32)) * 2))
+                Sint32 y = (FIXEDtoINT(slCos(tick * (TRIG_TURN / 32)) * 2))
                          + origin[1] - 24;
 
                 if (tick > 56)
@@ -864,11 +864,11 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             else
             {
                 // Launch a shot at a point near this tick's target.
-                aim.x = targets[target].x + (syRandom() & 31) - 16;
+                aim.x = targets[target].x + (slRandom() & 31) - 16;
                 if (mode == BURST_SHOWER_MODE_FUGUE
                     || mode == BURST_SHOWER_MODE_DJINNFEST
                     || mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
-                    aim.y = targets[target].y + (syRandom() & 127) - 32;
+                    aim.y = targets[target].y + (slRandom() & 127) - 32;
                 else if (mode == BURST_SHOWER_MODE_TOXIC_BREATH
                          || mode == BURST_SHOWER_MODE_BLACK_ICE
                          || mode == BURST_SHOWER_MODE_HEAT_KISS
@@ -876,20 +876,20 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                          || mode == BURST_SHOWER_MODE_DARKSOL_GASP
                          || mode == BURST_SHOWER_MODE_FURY
                          || mode == BURST_SHOWER_MODE_TYPHOON_BLOW)
-                    aim.y = targets[target].y + (syRandom() & 127) - 64;
+                    aim.y = targets[target].y + (slRandom() & 127) - 64;
                 else if (mode == BURST_SHOWER_MODE_CHAR)
-                    aim.y = targets[target].y + syRandom() % 96 - 32;
+                    aim.y = targets[target].y + slRandom() % 96 - 32;
                 else if (mode == BURST_SHOWER_MODE_FIRE_DANCE)
                 {
                     // The random height is thrown away; Fire Dance's shots
                     // weave.
-                    aim.y = targets[target].y + (syRandom() & 255) - 192;
+                    aim.y = targets[target].y + (slRandom() & 255) - 192;
                     aim.y = targets[target].y
-                          + (FIXEDtoINT(sySin(tick * (TRIG_TURN / 16)) << 8))
+                          + (FIXEDtoINT(slSin(tick * (TRIG_TURN / 16)) << 8))
                           - 128;
                 }
                 else
-                    aim.y = targets[target].y + (syRandom() & 63) - 16;
+                    aim.y = targets[target].y + (slRandom() & 63) - 16;
                 launchTicks = AGING_GAS_BURSTS;
                 if (mode != BURST_SHOWER_MODE_AGING_GAS)
                     launchTicks = BURST_SHOWER_BURSTS;
@@ -974,7 +974,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                     {
                         Sint32 y =
                             shot->y
-                            + (sySin((i * 2 + tick) * (TRIG_TURN / 32)) << 5);
+                            + (slSin((i * 2 + tick) * (TRIG_TURN / 32)) << 5);
 
                         pair[1](
                             canvas,
@@ -1008,7 +1008,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 }
                 else if (mode == BURST_SHOWER_MODE_FIRE_DANCE_PHOENIX)
                 {
-                    FIXED  wobble = sySin((i * 2 + tick) * (TRIG_TURN / 32));
+                    FIXED  wobble = slSin((i * 2 + tick) * (TRIG_TURN / 32));
                     Sint32 y;
                     picture = age >> 2;
                     y       = FIXEDtoINT(shot->y + (wobble << 5));
@@ -1100,16 +1100,16 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             Sint32 y;
                             Uint32 flip;
 
-                            angle  = syRandom() & TRIG_ANGLE_MASK;
-                            x      = FIXEDtoINT(sySin(angle) << 4);
+                            angle  = slRandom() & TRIG_ANGLE_MASK;
+                            x      = FIXEDtoINT(slSin(angle) << 4);
                             x     += targets[i].x / 2;
                             x -= BattleEffectGlintPictureWidths[picture] >> 1;
-                            y  = FIXEDtoINT(syCos(angle) << 4);
+                            y  = FIXEDtoINT(slCos(angle) << 4);
                             y += targets[i].y;
                             y -= BattleEffectGlintPictureHeights[picture] >> 1;
 
                             EFFECT_RELEASE_BLITTERS();
-                            flip = syRandom();
+                            flip = slRandom();
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                                 BurstShowerGlintFlips[flip & 3]
                                                     | EFFECT_CLIP_BOUNDS,
@@ -1122,7 +1122,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                 y,
                                 BattleEffectGlintPictureWidths[picture],
                                 BattleEffectGlintPictureHeights[picture]);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                             btEffectBuildCanvasBlitters(args->side, pair);
                         }
                     }
@@ -1230,8 +1230,8 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 object = btObjectGetStub(args->user)->object;
                 half   = btUnitGetEffectHeightStub(args->user) / 2;
                 camera = RamHeapSlots->cameraState;
-                syInitMatrix();
-                syLookAtLoad(camera->eye, camera->focus);
+                slInitMatrix();
+                slLookAtLoad(camera->eye, camera->focus);
                 for (i = 0; i != AGING_GAS_DRAWN_MOTES; i++)
                 {
                     PARTICLE *mote   = &PARTICLES[i];
@@ -1270,17 +1270,17 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Uint32 mode)
             EFFECT_PRESENT_CANVAS(state);
         }
 
-        syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectTransferCanvas);
         EFFECT_RELEASE_BLITTERS();
         if (mode == BURST_SHOWER_MODE_FIRE_DANCE
             || mode == BURST_SHOWER_MODE_DESERT_GASP
             || mode == BURST_SHOWER_MODE_HEAT_KISS)
         {
             // Hand over to the canvas effect: clear both canvases first.
-            syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-            syWordsClear(canvas, CANVAS_VIEW_BYTES);
+            slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
+            slWordsClear(canvas, CANVAS_VIEW_BYTES);
             args->prelude = 0;
-            syCloseEvent(btEffectDarkenBackgroundStep);
+            slCloseEvent(btEffectDarkenBackgroundStep);
             if (mode == BURST_SHOWER_MODE_DESERT_GASP)
                 btEffectRunImpair(args);
             else

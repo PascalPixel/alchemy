@@ -103,9 +103,9 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
 
     REG_DISPCNT &= ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
                      | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON);
-    syScreenFadeFromBlack(0);
+    slScreenFadeFromBlack(0);
     perspective =
-        syHeapSlotAllocate(HEAP_SLOT_MAP_GRID, sizeof(WORLD_MAP_VIEW));
+        slHeapSlotAllocate(HEAP_SLOT_MAP_GRID, sizeof(WORLD_MAP_VIEW));
     DMA_FILL32_CELL(fill, 0, perspective, sizeof(WORLD_MAP_VIEW));
     perspective->view[0] = 0;
     perspective->view[1] = 0;
@@ -114,20 +114,20 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     perspective->limitX  = toFIXED(16352);
     perspective->limitY  = toFIXED(16352);
     perspective->script  = NULL;
-    perspective->tiles   = syResourceGetTableEntry(RESOURCE_PERSPECTIVE_DATA_A);
+    perspective->tiles   = slResourceGetTableEntry(RESOURCE_PERSPECTIVE_DATA_A);
     IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_TGT1_BG3
                    | BLDCNT_TGT1_OBJ | BLDCNT_EFFECT_LIGHTEN | BLDCNT_TGT2_ALL,
                &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(16, 16), &REG_BLDALPHA);
     REG_BLDY = 0;
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(RESOURCE_DEFAULT_MAP_METATILES),
         MapGridMetatileBuffer);
     perspective->shownLayers = DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
                              | DISPCNT_BG3_ON | DISPCNT_OBJ_ON;
     perspective->wideTiles = WORLD_MAP_WIDE_TILES;
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_DEFAULT_MAP_ENTRANCES), MapScene);
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(RESOURCE_DEFAULT_MAP_ENTRANCES), MapScene);
     IO_WRITE16(BGCNT_PRIORITY(2) | BGCNT_CHAR_BASE(2) | BGCNT_SCREEN_BASE(8)
                    | BGCNT_WRAP | BGCNT_SIZE(2),
                &REG_BG3CNT);
@@ -149,8 +149,8 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     REG_BG3X = 0;
     IO_WRITE16(0, &REG_BG3Y);
 
-    camera = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
-    affineState           = syHeapSlotAllocate(HEAP_SLOT_WORLD_MAP_AFFINE,
+    camera = slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, sizeof(BATTLE_CAMERA));
+    affineState           = slHeapSlotAllocate(HEAP_SLOT_WORLD_MAP_AFFINE,
                                      sizeof(WORLD_MAP_AFFINE_STATE));
     affinePages           = affineState->pages;
     farPlane              = toFIXED(510);
@@ -166,24 +166,24 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     // centre is 120 by 96, as on the layered maps.
     ProjectionWork.centerX           = DISPLAY_WIDTH / 2;
     ProjectionWork.centerY           = 96;
-    sySetScreenDist(farPlane, farPlane >> 1, farPlane << 1);
+    slSetScreenDist(farPlane, farPlane >> 1, farPlane << 1);
     SET_VECTOR(cameraPos, 0, 0, 0);
-    syInitMatrix();
-    syMatrixTranslateVector(cameraPos);
-    syRotY(perspective->yaw);
-    syRotX(perspective->pitch);
+    slInitMatrix();
+    slMatrixTranslateVector(cameraPos);
+    slRotY(perspective->yaw);
+    slRotX(perspective->pitch);
     {
         POINT eyeOffset;
 
         SET_VECTOR(eyeOffset, 0, 0, farPlane);
-        syCalcPoint(eyeOffset, camera->eye);
-        syInitMatrix();
-        syLookAtLoad(camera->eye, cameraPos);
+        slCalcPoint(eyeOffset, camera->eye);
+        slInitMatrix();
+        slLookAtLoad(camera->eye, cameraPos);
         RAM_CODE_LOAD_SLOT(HEAP_SLOT_RAM_CODE,
                            fdWorldMapUpdateAffineLinesCode,
                            fdWorldMapUpdateAffineLinesCodeSize);
         fdWorldMapBuildScanlineTable(
-            syDivFX(syCos(perspective->pitch), sySin(perspective->pitch)),
+            slDivFX(slCos(perspective->pitch), slSin(perspective->pitch)),
             cameraPos,
             affineState->scanlines);
         ScanlineAngle = 0;
@@ -197,17 +197,17 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
         // eighth of a turn) and yaw 0, with the eye one pixel beyond the
         // distance.
         SET_VECTOR(cameraPos, 0, 0, 0);
-        syInitMatrix();
+        slInitMatrix();
         perspective->pitch = TRIG_TURN * 7 / 8;
         perspective->yaw   = 0;
-        syInitMatrix();
-        syMatrixTranslateVector(cameraPos);
-        syRotY(perspective->yaw);
-        syRotX(perspective->pitch);
+        slInitMatrix();
+        slMatrixTranslateVector(cameraPos);
+        slRotY(perspective->yaw);
+        slRotX(perspective->pitch);
         if (perspective->fixedEye == 0)
         {
             SET_VECTOR(eyeOffset, 0, 0, perspective->distance + toFIXED(1));
-            syCalcPoint(eyeOffset, camera->eye);
+            slCalcPoint(eyeOffset, camera->eye);
         }
     }
     REG_MOSAIC = 0;
@@ -220,8 +220,8 @@ UNREAD_RESULT fdWorldMapInitPerspective(void)
     BgScrollWork[3].y         = 0;
     perspective->windowTop    = 0;
     perspective->windowBottom = DISPLAY_HEIGHT - 1;
-    sySetEvent(fdWorldMapUpdateView, EVENT_PASS_TICK + 5);
-    sySetEvent(fdWorldMapApplyAffinePage, EVENT_PASS_VBLANK);
+    slSetEvent(fdWorldMapUpdateView, EVENT_PASS_TICK + 5);
+    slSetEvent(fdWorldMapApplyAffinePage, EVENT_PASS_VBLANK);
     // Each grid metatile starts on the tile of its own number.
     for (tileIndex = 0;
          tileIndex < WORLD_MAP_TILES_ACROSS * WORLD_MAP_TILES_ACROSS;
@@ -337,7 +337,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
     Sint32              row;
     Sint32              column;
 
-    buf         = syHeapAllocate(BG_PLTT_SIZE);
+    buf         = slHeapAllocate(BG_PLTT_SIZE);
     perspective = (WORLD_MAP_VIEW *)RamHeapSlots->mapGrid;
     block       = &((WORLD_MAP_METATILE *)
                   RamMapBlocks)[((x / toFIXED(WORLD_MAP_METATILE_PIXELS))
@@ -352,54 +352,54 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
         WorldMapGraphicsResources[fdWorldMapGetRegionGroupGraphics(region)];
     perspective->resources = resources;
     backdropColor          = WORLD_MAP_BG_PALETTE[0];
-    syDecompressByteLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
+    slDecompressByteLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_PALETTE]), buf);
     *(Sint16 *)buf = backdropColor;
-    syDMAXCopy(buf,
+    slDMAXCopy(buf,
                (void *)BG_PLTT,
                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS / 2),
                REG_DMA3);
     fdPaletteFadeLoadPaletteStub(buf);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_ANIMATION]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_ANIMATION]),
         MAPGRID_ANIMATION_SCRIPT);
     fdTilesetAnimationStartAll((const Uint16 *)MAPGRID_ANIMATION_SCRIPT);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_METATILE_ATTRIBUTES]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_METATILE_ATTRIBUTES]),
         RamMapCollision);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_1]),
         RamBgTileBuffer);
-    syDMAXCopy(RamBgTileBuffer,
+    slDMAXCopy(RamBgTileBuffer,
                BG_CHAR_BLOCK(2),
                DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                REG_DMA3);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_2]),
         WORLD_MAP_TILE_SET(1));
-    syDMAXCopy(WORLD_MAP_TILE_SET(1),
+    slDMAXCopy(WORLD_MAP_TILE_SET(1),
                BG_CHAR_BLOCK(2) + WORLD_MAP_TILE_SET_BYTES,
                DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                REG_DMA3);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_3]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_3]),
         WORLD_MAP_TILE_SET(2));
-    syDMAXCopy(WORLD_MAP_TILE_SET(2),
+    slDMAXCopy(WORLD_MAP_TILE_SET(2),
                BG_CHAR_BLOCK(3),
                DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                REG_DMA3);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_4]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_4]),
         WORLD_MAP_TILE_SET(3));
-    syDMAXCopy(WORLD_MAP_TILE_SET(3),
+    slDMAXCopy(WORLD_MAP_TILE_SET(3),
                BG_CHAR_BLOCK(3) + WORLD_MAP_TILE_SET_BYTES,
                DMA_COPY_WORDS(WORLD_MAP_TILE_SET_BYTES / 4),
                REG_DMA3);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_5]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_5]),
         MapGridAnimationTiles);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(resources[WORLD_MAP_SET_TILES_6]),
         &WorldMapStateWork);
     // BG1's map (screen block 5) is filled with the window tiles' black tile,
     // and screen block 6 numbers the map screen image's tiles in rows, two a
@@ -436,7 +436,7 @@ void fdWorldMapLoadGraphics(Sint32 x, Sint32 z)
             tilePair       += TILE_PAIR_STEP;
         }
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // HBlank setup each VBlank on the world map: copies the first scanline's BG2
@@ -474,7 +474,7 @@ void fdWorldMapApplyAffinePage(void)
         *affineRegisters++ = *affineSrc++;
         *affineRegisters++ = *affineSrc++;
         *affineRegisters   = *affineSrc++;
-        syDMAXCopy(affineSrc,
+        slDMAXCopy(affineSrc,
                    (void *)&REG_BG2PA,
                    (DMA_ENABLE | DMA_START_HBLANK | DMA_REPEAT | DMA_32BIT
                     | DMA_DEST_RELOAD)
@@ -619,23 +619,23 @@ void fdWorldMapUpdateView(void)
 
         if (perspective->shakeX != 0)
         {
-            Sint32 shakeDifference  = syRandom();
+            Sint32 shakeDifference  = slRandom();
 
-            shakeDifference        -= syRandom();
-            shakeOffsetX  = syMulFX(perspective->shakeX, shakeDifference);
+            shakeDifference        -= slRandom();
+            shakeOffsetX  = slMulFX(perspective->shakeX, shakeDifference);
             x            += shakeOffsetX;
             perspective->shakeX =
-                syMulFX(perspective->shakeX, perspective->shakeDecay);
+                slMulFX(perspective->shakeX, perspective->shakeDecay);
         }
         if (perspective->shakeY != 0)
         {
-            Sint32 shakeDifference  = syRandom();
+            Sint32 shakeDifference  = slRandom();
 
-            shakeDifference        -= syRandom();
-            shakeOffsetY  = syMulFX(perspective->shakeY, shakeDifference);
+            shakeDifference        -= slRandom();
+            shakeOffsetY  = slMulFX(perspective->shakeY, shakeDifference);
             y            += shakeOffsetY;
             perspective->shakeY =
-                syMulFX(perspective->shakeY, perspective->shakeDecay);
+                slMulFX(perspective->shakeY, perspective->shakeDecay);
         }
         tileColumn = x / toFIXED(16);
         tileRow    = y / toFIXED(16);
@@ -669,25 +669,25 @@ void fdWorldMapUpdateView(void)
     }
     ProjectionWork.centerX = DISPLAY_WIDTH / 2;
     ProjectionWork.centerY = 96;
-    sySetScreenDist(farPlane, eyeDistance / 2, eyeDistance * 2);
-    syInitMatrix();
-    syMatrixTranslateVector(cameraPos);
-    syRotY(perspective->yaw);
-    syRotX(perspective->pitch);
+    slSetScreenDist(farPlane, eyeDistance / 2, eyeDistance * 2);
+    slInitMatrix();
+    slMatrixTranslateVector(cameraPos);
+    slRotY(perspective->yaw);
+    slRotX(perspective->pitch);
     if (perspective->fixedEye == 0)
     {
         SET_VECTOR(eyeOffset, 0, 0, eyeDistance + toFIXED(1));
-        syCalcPoint(eyeOffset, camera->eye);
+        slCalcPoint(eyeOffset, camera->eye);
     }
-    syInitMatrix();
-    syLookAtLoad(camera->eye, cameraPos);
+    slInitMatrix();
+    slLookAtLoad(camera->eye, cameraPos);
     if (ScanlinePitch != perspective->pitch)
     {
-        FIXED cosine = syCos(perspective->pitch);
-        FIXED sine   = sySin(perspective->pitch);
+        FIXED cosine = slCos(perspective->pitch);
+        FIXED sine   = slSin(perspective->pitch);
 
         fdWorldMapBuildScanlineTable(
-            syDivFX(cosine, sine), cameraPos, affineState->scanlines);
+            slDivFX(cosine, sine), cameraPos, affineState->scanlines);
         ScanlineAngle = 0;
         ScanlinePitch = perspective->pitch;
     }

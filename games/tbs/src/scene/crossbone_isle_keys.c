@@ -433,7 +433,7 @@ static UNREAD_RESULT scCrossboneIsleKeysFaceBaneTowardLeader(ACTOR *actor)
 {
     ACTOR *leader = fdActorGet(ACTOR_PARTY_LEADER);
 
-    actor->facing = syAtan(leader->z.fixed - actor->z.fixed,
+    actor->facing = slAtan(leader->z.fixed - actor->z.fixed,
                            leader->x.fixed - actor->x.fixed);
     RETURN_UNREAD(0);
 }
@@ -459,7 +459,7 @@ static void scCrossboneIsleKeysBaneFirstEscape(void)
         fdActorRunRepeatedMotion(ACTOR_BANE, 2);
         fdScriptWait(20);
         fdActorSetSpeed(ACTOR_BANE, 1);
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         fdActorGet(ACTOR_BANE)->velocityY = toFIXED(8);
         fdActorWalkToAndWait(ACTOR_BANE, 584, 680);
         fdActorFaceDirection(ACTOR_BANE, FACING_SOUTH, 20);
@@ -495,7 +495,7 @@ static void scCrossboneIsleKeysBaneSecondEscape(void)
             fdActorRunRepeatedMotion(ACTOR_BANE, 2);
             fdScriptWait(20);
             fdActorSetSpeed(ACTOR_BANE, 1);
-            sySoundPlay(SE_JUMP);
+            slSoundPlay(SE_JUMP);
             fdActorGet(ACTOR_BANE)->velocityY = toFIXED(10);
             fdActorWalkToAndWait(ACTOR_BANE, 584, 664);
             fdActorFaceDirection(ACTOR_BANE, FACING_SOUTH, 20);
@@ -509,7 +509,7 @@ static void scCrossboneIsleKeysBaneSecondEscape(void)
             fdActorWalkToAndWait(ACTOR_BANE, 744, 664);
             fdActorWalkToAndWait(ACTOR_BANE, 824, 664);
             fdScriptWait(10);
-            sySoundPlay(SE_BANE_ESCAPE);
+            slSoundPlay(SE_BANE_ESCAPE);
             fdMapGridSetShake(4, 2, 1);
             fdScriptWait(20);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -548,7 +548,7 @@ static void scCrossboneIsleKeysBaneLastEscape(void)
         djinni                   = fdActorGet(ACTOR_BANE);
         djinni->sprite->rotation = 0;
         fdActorSetAnimationSpeed(djinni, ANIM_STEP_NORMAL);
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         fdActorGet(ACTOR_BANE)->velocityY = toFIXED(8);
         fdActorFaceDirection(ACTOR_BANE, FACING_WEST, 30);
         fdActorSetAttachedEffect(
@@ -556,7 +556,7 @@ static void scCrossboneIsleKeysBaneLastEscape(void)
         fdActorRunRepeatedMotion(ACTOR_BANE, 2);
         fdScriptWait(20);
         fdActorSetSpeed(ACTOR_BANE, 1);
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         fdActorGet(ACTOR_BANE)->velocityY = toFIXED(4);
         fdActorWalkToAndWait(ACTOR_BANE, 880, 680);
         fdScriptWait(10);
@@ -668,7 +668,7 @@ static void scCrossboneIsleKeysOpenBlueDoor(Sint32 passageInfo)
 
     if (passageInfo & PASSAGE_PLAY_OPENING)
     {
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(2, 2, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdMapGridCopyMetatiles(BLUE_DOOR_HALF_OPEN_COLUMN,
@@ -677,7 +677,7 @@ static void scCrossboneIsleKeysOpenBlueDoor(Sint32 passageInfo)
                                3,
                                metatileColumn,
                                40);
-        sySynch(40);
+        slSynch(40);
     }
     fdMapGridCopyMetatiles(
         BLUE_DOOR_OPEN_COLUMN, DOOR_PICTURE_ROW, 1, 3, metatileColumn, 40);
@@ -693,12 +693,12 @@ static void scCrossboneIsleKeysOpenRedDoor(Sint32 passageInfo)
 {
     if ((passageInfo & PASSAGE_PLAY_OPENING) != 0)
     {
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         fdMapGridSetShake(2, 2, 1);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdMapGridCopyMetatiles(
             RED_DOOR_HALF_OPEN_COLUMN, DOOR_PICTURE_ROW, 1, 3, 70, 49);
-        sySynch(60);
+        slSynch(60);
     }
     fdMapGridCopyMetatiles(
         RED_DOOR_OPEN_COLUMN, DOOR_PICTURE_ROW, 1, 3, 70, 49);
@@ -929,7 +929,7 @@ static void scCrossboneIsleKeysFirstStatuePushesLeaderBack(void)
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.9);
     fdActorSetSpeed(ACTOR_FIRST_STATUE, 1.9);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
@@ -941,7 +941,7 @@ static void scCrossboneIsleKeysFirstStatuePushesLeaderBack(void)
     fdActorSetDestinationOffset(
         ACTOR_PARTY_LEADER, 0, FIRST_STATUE_SHOVE_PIXELS);
     fdScriptWait(4);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdActorSetDestinationOffset(
         ACTOR_FIRST_STATUE, 0, FIRST_STATUE_FOLLOW_PIXELS);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
@@ -983,7 +983,7 @@ static void scCrossboneIsleKeysSecondStatuePushesLeaderBack(void)
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.7);
     fdActorSetSpeed(ACTOR_SECOND_STATUE, 1.7);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
@@ -993,7 +993,7 @@ static void scCrossboneIsleKeysSecondStatuePushesLeaderBack(void)
     }
     fdActorWaitForMoveById(ACTOR_SECOND_STATUE);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, STATUE_SHOVE_PIXELS);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdScriptWait(4);
     fdActorSetDestinationOffset(ACTOR_SECOND_STATUE, 0, 16);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
@@ -1021,7 +1021,7 @@ static void scCrossboneIsleKeysTrackStatueColumn(Sint32 statueIndex)
         return;
 
     fdActorSetSpeed(statueId, 4.5);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdActorSetDestination(statueId, (column << 4) + 8, 360);
 
     CrossboneIsleKeysStatueColumns[statueIndex] = column;
@@ -1073,7 +1073,7 @@ static void scCrossboneIsleKeysThirdStatuePushesLeaderBack(void)
         fdScriptStart();
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.7);
         fdActorSetSpeed(ACTOR_THIRD_STATUE, 1.7);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         leader = fdActorGet(ACTOR_PARTY_LEADER);
         if (leader != NULL)
         {
@@ -1084,7 +1084,7 @@ static void scCrossboneIsleKeysThirdStatuePushesLeaderBack(void)
         fdActorWaitForMoveById(ACTOR_THIRD_STATUE);
         fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, STATUE_SHOVE_PIXELS);
         fdScriptWait(4);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         fdActorSetDestinationOffset(ACTOR_THIRD_STATUE, 0, 16);
         fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
         fdActorSetDestination(ACTOR_THIRD_STATUE, 264, 360);
@@ -1107,7 +1107,7 @@ static void scCrossboneIsleKeysFourthStatuePushesLeaderBack(void)
         fdScriptStart();
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.7);
         fdActorSetSpeed(ACTOR_FOURTH_STATUE, 1.7);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         if (fdActorGet(ACTOR_PARTY_LEADER)->x.fixed / toFIXED(16)
             > fdActorGet(ACTOR_FOURTH_STATUE)->x.fixed / toFIXED(16))
         {
@@ -1129,7 +1129,7 @@ static void scCrossboneIsleKeysFourthStatuePushesLeaderBack(void)
         fdActorWaitForMoveById(ACTOR_FOURTH_STATUE);
         fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, STATUE_SHOVE_PIXELS);
         fdScriptWait(4);
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         fdActorSetDestinationOffset(ACTOR_FOURTH_STATUE, 0, 16);
         fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
         fdActorSetDestination(ACTOR_FOURTH_STATUE, 344, 360);
@@ -1173,7 +1173,7 @@ static void scCrossboneIsleKeysFifthStatuePushesLeaderBack(void)
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.7);
     fdActorSetSpeed(ACTOR_FIFTH_STATUE, 1.7);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if (leader != NULL)
     {
@@ -1183,7 +1183,7 @@ static void scCrossboneIsleKeysFifthStatuePushesLeaderBack(void)
     }
     fdActorWaitForMoveById(ACTOR_FIFTH_STATUE);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, STATUE_SHOVE_PIXELS);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdActorSetDestinationOffset(ACTOR_FIFTH_STATUE, 0, 16);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdActorSetDestination(ACTOR_FIFTH_STATUE, 312, 232);
@@ -1451,7 +1451,7 @@ static void scCrossboneIsleKeysPushFirstPillar(void)
 // channel, where the chest's examine cue takes its place.
 static void scCrossboneIsleKeysReleaseSecondPillarChest(void)
 {
-    syCloseEvent(scCrossboneIsleKeysFollowSecondPillar);
+    slCloseEvent(scCrossboneIsleKeysFollowSecondPillar);
     fdActorSetPos(ACTOR_SECOND_PILLAR_CHEST, 0, 0);
     if (gmFlagGet(FLAG_CROSSBONE_ISLE_BANE_JUMPED_EAST_FROM_LADDER) != 0)
     {
@@ -1765,7 +1765,7 @@ UNUSED static void scCrossboneIsleKeysUnusedRedrawKeyActors(void)
 // opened.
 static void scCrossboneIsleKeysInitKeys(void)
 {
-    sySynch(1);
+    slSynch(1);
     scColossoShowItemIcon(ACTOR_RED_KEY, ITEM_RED_KEY);
     scColossoShowItemIcon(ACTOR_FOURTH_BLUE_KEY, ITEM_BLUE_KEY);
     scColossoShowItemIcon(ACTOR_THIRD_BLUE_KEY, ITEM_BLUE_KEY);
@@ -1823,11 +1823,11 @@ static void scCrossboneIsleKeysInitStatues(void)
     fdActorGet(ACTOR_THIRD_STATUE)->scaleX          = toFIXED(7) / 10;
     fdActorGet(ACTOR_FOURTH_STATUE)->scaleX         = toFIXED(7) / 10;
     fdActorGet(ACTOR_FIFTH_STATUE)->scaleX          = toFIXED(7) / 10;
-    sySetOrUpdateTickEvent(scCrossboneIsleKeysCheckFifthStatueCue,
+    slSetOrUpdateTickEvent(scCrossboneIsleKeysCheckFifthStatueCue,
                            EVENT_PASS_TICK);
-    sySetOrUpdateTickEvent(scCrossboneIsleKeysCheckSecondStatueCue,
+    slSetOrUpdateTickEvent(scCrossboneIsleKeysCheckSecondStatueCue,
                            EVENT_PASS_TICK);
-    sySetTickEvent(scCrossboneIsleKeysCheckFirstStatueCue, EVENT_PASS_TICK);
+    slSetTickEvent(scCrossboneIsleKeysCheckFirstStatueCue, EVENT_PASS_TICK);
     IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL,
                &REG_BLDCNT);
     IO_WRITE16(BLEND_ALPHA(7, 6), &REG_BLDALPHA);
@@ -1842,9 +1842,9 @@ static void scCrossboneIsleKeysInitBane(void)
     ACTOR *djinni;
 
     fdActorGet(ACTOR_SECOND_PILLAR_CHEST)->motionFlags = 0;
-    sySetOrUpdateTickEvent(scCrossboneIsleKeysFollowSecondPillar,
+    slSetOrUpdateTickEvent(scCrossboneIsleKeysFollowSecondPillar,
                            EVENT_PASS_TICK);
-    sySetTickEvent(scCrossboneIsleKeysUpdatePillarPriorities, EVENT_PASS_TICK);
+    slSetTickEvent(scCrossboneIsleKeysUpdatePillarPriorities, EVENT_PASS_TICK);
     fdTreasureSpotSetPos(TREASURE_SPOT_DEMON_AXE, 0, 0);
     if (gmFlagGet(FLAG_CROSSBONE_ISLE_DEMON_AXE) != 0)
     {

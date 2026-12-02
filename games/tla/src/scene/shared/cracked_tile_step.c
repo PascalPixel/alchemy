@@ -25,8 +25,8 @@ Bool scCrackedTileStep(void)
                 break;
             state->current = i;
             scCrackedTileFall(state, entry);
-            syGameFlagSetByte(state->flagByte, x);
-            syGameFlagSetByte(state->flagByte + 8, z);
+            slGameFlagSetByte(state->flagByte, x);
+            slGameFlagSetByte(state->flagByte + 8, z);
             return TRUE;
         }
     }

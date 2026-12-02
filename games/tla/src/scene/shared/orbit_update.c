@@ -14,14 +14,14 @@ Bool scOrbitUpdate(ORBIT *object)
     FIXED z;
 
     object->angle += object->speed;
-    object->x      = syIWRAMMulFX(syCos(object->angle), object->orbitRadius);
-    z              = syIWRAMMulFX(sySin(object->angle), object->orbitRadius);
+    object->x      = slIWRAMMulFX(slCos(object->angle), object->orbitRadius);
+    z              = slIWRAMMulFX(slSin(object->angle), object->orbitRadius);
     object->x     += object->centreX;
     object->z      = (z >> 1) + object->centreZ;
     if (object->growth != ORBIT_GROWTH_FULL && (TickCount & 1))
     {
         object->orbitRadius =
-            object->growth * sySin(object->phase * ORBIT_PHASE_UNIT);
+            object->growth * slSin(object->phase * ORBIT_PHASE_UNIT);
         object->growth += ORBIT_GROWTH_STEP;
     }
     if (object->speed == 0)

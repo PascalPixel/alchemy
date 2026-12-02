@@ -503,7 +503,7 @@ static void scValePlazaUsePsynergyStone(void)
 {
     fdScriptStart();
     mnFieldMessageShow(MsgValeCheckedThePsynergyStone, 1);
-    sySoundPlay(SE_RECOVERY);
+    slSoundPlay(SE_RECOVERY);
     fdPartyAddPp(PP_RESTORED_BY_STONE, 0);
     fdScriptWait(10);
     mnFieldMessageShow(MsgValePartyPpRestored, 1);
@@ -637,14 +637,14 @@ static void scValePlazaDemonstratePsynergy(void)
         {
             scValePlazaFlashPsynergyPalette(
                 fdActorGet(ACTOR_STRONGMAN_SHOWING_PSYNERGY));
-            sySynch(1);
+            slSynch(1);
         }
-        sySetTickEvent(scValePlazaUpdateShowingStrongmanPsynergy,
+        slSetTickEvent(scValePlazaUpdateShowingStrongmanPsynergy,
                        EVENT_PASS_TICK);
-        sySoundPlay(SE_TREMOR);
+        slSoundPlay(SE_TREMOR);
         for (frame = 0; frame != 180; frame++)
         {
-            if (syMathRemainderUnsigned(frame, TREMOR_STEP_TICKS) == 0)
+            if (slMathRemainderUnsigned(frame, TREMOR_STEP_TICKS) == 0)
             {
                 if ((1 & shakes) != 0)
                 {
@@ -658,9 +658,9 @@ static void scValePlazaDemonstratePsynergy(void)
             }
             fdScriptWait(1);
         }
-        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
-        syCloseEvent(scValePlazaUpdateShowingStrongmanPsynergy);
-        sySynch(1);
+        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
+        slCloseEvent(scValePlazaUpdateShowingStrongmanPsynergy);
+        slSynch(1);
         scEndScriptPsynergy();
         fdActorSetSpriteColorById(ACTOR_STRONGMAN_SHOWING_PSYNERGY,
                                   SPRITE_COLOR_NORMAL);
@@ -762,11 +762,11 @@ static void scValePlazaBoyLiftsSmallRock(void)
     {
         scValePlazaFlashPsynergyPalette(
             fdActorGet(ACTOR_STORM_ROCK_LIFTING_BOY));
-        sySynch(1);
+        slSynch(1);
     }
-    sySetOrUpdateTickEvent(scValePlazaUpdateRockLiftingBoyPsynergy,
+    slSetOrUpdateTickEvent(scValePlazaUpdateRockLiftingBoyPsynergy,
                            EVENT_PASS_TICK);
-    sySetTickEvent(scValePlazaUpdateSmallRockPalette, EVENT_PASS_TICK);
+    slSetTickEvent(scValePlazaUpdateSmallRockPalette, EVENT_PASS_TICK);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHWEST, 10);
     // The rock floats up a little each tick, kept from falling back.
     rock              = fdActorGet(ACTOR_STORM_SMALL_ROCK);
@@ -775,13 +775,13 @@ static void scValePlazaBoyLiftsSmallRock(void)
     for (frame = 0; frame < 40; frame++)
     {
         rock->y.fixed += toFIXED(3) / 32;
-        sySynch(1);
+        slSynch(1);
     }
     rock->motionFlags = savedMotionFlags;
-    syCloseEvent(scValePlazaUpdateRockLiftingBoyPsynergy);
-    syCloseEvent(scValePlazaUpdateSmallRockPalette);
-    sySynch(1);
-    sySoundPlay(SE_RATTLE);
+    slCloseEvent(scValePlazaUpdateRockLiftingBoyPsynergy);
+    slCloseEvent(scValePlazaUpdateSmallRockPalette);
+    slSynch(1);
+    slSoundPlay(SE_RATTLE);
     fdActorSetSpriteColorById(ACTOR_STORM_ROCK_LIFTING_BOY,
                               SPRITE_COLOR_NORMAL);
     fdActorSetSpriteColorById(ACTOR_STORM_SMALL_ROCK, SPRITE_COLOR_NORMAL);
@@ -857,7 +857,7 @@ static void scValePlazaPsynergyStoneIsGone(void)
     fdScriptShowMessage(ACTOR_AFTER_KALAY_HUT_OWNER, 0);
     gmFlagSet(FLAG_VALE_PSYNERGY_STONE_GONE_TOLD);
     fdActorStop(ACTOR_AFTER_KALAY_HUT_OWNER);
-    sySynch(1);
+    slSynch(1);
     fdActorSetScript(ACTOR_AFTER_KALAY_HUT_OWNER,
                      ValePlazaHutOwnerSearchActions);
     fdScriptEnd();
@@ -872,7 +872,7 @@ static inline void scValePlazaOpenDoorAndWalkThrough(Sint32 metatileX,
                                                      Sint32 x,
                                                      Sint32 z)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValePlazaDoorOpens, metatileX, metatileZ);
     fdActorWalkTo(ACTOR_PARTY_LEADER, x, z);
 }
@@ -896,11 +896,11 @@ static void scValePlazaOpenNorthHouseDoor(void)
 // COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST).
 static void scValePlazaOpenNortheastDoor(void)
 {
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridCopyMetatilesTo(0, 63, 51, 8, 2, 2);
-    sySynch(10);
+    slSynch(10);
     fdMapGridCopyMetatilesTo(2, 63, 51, 8, 2, 2);
-    sySynch(10);
+    slSynch(10);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 352, 306);
     fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 3);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 352, 296);
@@ -955,7 +955,7 @@ static void scValePlazaOpenInnDoor(void)
 // (metatiles (0, 20..21)), back to the river and the rest of the village.
 static void scValePlazaLeaveThroughWestPassage(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scValeRequestBackdropExit(VALE_PLAZA_VALE);
 }
 
@@ -966,7 +966,7 @@ static void scValePlazaLeaveThroughTownGate(void)
 {
     if (gmFlagGet(FLAG_VALE_PARTY_LEFT) != 0)
     {
-        sySoundPlay(SE_MAP_EXIT);
+        slSoundPlay(SE_MAP_EXIT);
         scValeRequestBackdropExit(VALE_PLAZA_WORLD_MAP);
     }
 }
@@ -1014,7 +1014,7 @@ Sint32 scInit(void)
     {
         case VALE_PLAZA_DEBUG_CHILDHOOD:
             gmFlagSet(FLAG_CHILDHOOD);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 VALE_PLAZA_TO_COTTAGE_ROOMS_B_SOUTHEAST);
             return 0;
         case VALE_PLAZA_DEBUG_STORY_FLAGS:
@@ -1037,7 +1037,7 @@ Sint32 scInit(void)
         fdMapGridCopyMetatilesTo(97, 2, 80, 5, 2, 2);
         fdMapGridCopyMetatilesTo(42, 53, 42, 54, 3, 1);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
     else
     {
@@ -1065,7 +1065,7 @@ Sint32 scInit(void)
                 fdMapGridCopyMetatilesTo(92, 2, 80, 5, 2, 2);
                 fdMapGridCopyMetatilesTo(42, 53, 42, 54, 3, 1);
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
             }
         }
         if (MainRoutineStateWork.entrance == VALE_PLAZA_FROM_SANCTUM)
@@ -1339,19 +1339,19 @@ static void scValePlazaMeetSurvivingTravelers(void)
     camera = fdCameraGetActor();
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     // The screen opens on the storm at the west path, where Isaac comes in from
     // the river; the music fades out as he walks up and hears the first
     // traveler.
     fdCameraMoveTo(64, 144, 350, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptAddPartyMember(GARET, 0);
     fdScriptStartScreenTransition();
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdWeatherResumeLightning();
     fdActorSetPos(ACTOR_FIRST_TRAVELER, 105, 267);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.2);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 93, 343);
     fdScriptSetMessageId(MsgValeOnlyTwoSurvived);
@@ -1359,7 +1359,7 @@ static void scValePlazaMeetSurvivingTravelers(void)
     fdScriptShowMessage(ACTOR_FIRST_TRAVELER, 0);
     // The ominous music starts; the camera rises to the travelers and the
     // second traveler walks in.
-    sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
+    slSoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
     camera->motionFlags = 0;
     fdCameraSetSpeed(3);
     fdCameraMoveTo(109, 176, 281, 1);
@@ -1419,7 +1419,7 @@ static void scValePlazaFightTravelers(void)
     fdActorSetSpriteColorById(ACTOR_STORM_GARET, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_STORM_GARET), 0);
     fdActorSetPos(ACTOR_STORM_GARET, 0, 331);
-    sySynch(1);
+    slSynch(1);
     // "Isaac! Wait!"
     fdScriptShowMessage(SPEAKER_PORTRAIT_LEFT | ACTOR_STORM_GARET, 0);
     fdActorShowEmote(
@@ -1532,13 +1532,13 @@ static void scValePlazaTravelersLeaveAfterBattle(void)
 
     // The screen opens on Isaac and Garet lying beaten in the storm, the
     // travelers standing over them.
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(64, 144, 350, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 48, 346);
     fdActorSetPos(ACTOR_STORM_GARET, 78, 358);
     fdActorSetPos(ACTOR_FIRST_TRAVELER, 103, 342);
@@ -1587,18 +1587,18 @@ static void scValePlazaTravelersLeaveAfterBattle(void)
     // slowly out.
     fdWeatherStopLightning();
     fdWeatherLastLightning();
-    sySynch(20);
+    slSynch(20);
     fdWeatherLastLightning();
-    sySynch(60);
+    slSynch(60);
     fdWeatherLastLightning();
-    sySynch(20);
+    slSynch(20);
     fdWeatherStopLightning();
     fdScriptWait(40);
     FieldStateWork->transitionFrame = 120;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagClear(FLAG_VALE_STORM);
-    syImportScriptSetExitRequest(VALE_PLAZA_TO_TITLE);
+    slImportScriptSetExitRequest(VALE_PLAZA_TO_TITLE);
     fdScriptEnd();
 }
 
@@ -1620,7 +1620,7 @@ static void scValePlazaDepartForQuest(void)
     fdMapGridCopyMetatilesTo(42, 53, 42, 54, 3, 1);
     fdCameraMoveTo(180, 16, 618, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FAREWELL_YOUNG_MAN), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FAREWELL_FAIR_HAIRED_WOMAN), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FAREWELL_FIRST_STRONGMAN), 0);
@@ -1682,7 +1682,7 @@ static void scValePlazaDepartForQuest(void)
     fdScriptWait(10);
     fdActorSetSpeed(ACTOR_FAREWELL_DOG, 2.4);
     fdActorSetPos(ACTOR_FAREWELL_DOG, 110, 744);
-    sySynch(2);
+    slSynch(2);
     fdActorSetAnimation(ACTOR_FAREWELL_DOG, ANIM_NOD);
     fdActorSetScript(ACTOR_FAREWELL_DOG, ValePlazaFarewellDogActions);
     fdScriptWait(40);
@@ -1772,7 +1772,7 @@ static void scValePlazaDepartForQuest(void)
         fdActorSetPosFX(ACTOR_FAREWELL_CAT, actor->x.fixed, actor->z.fixed);
     }
     priorityFlags = (Uint8)~ACTOR_PRIORITY_AUTOMATIC;
-    sySynch(2);
+    slSynch(2);
     fdActorGetById(ACTOR_FAREWELL_DOG)->priorityFlags &= priorityFlags;
     fdActorGetById(ACTOR_FAREWELL_CAT)->priorityFlags &= priorityFlags;
     fdActorSetSpritePriority(ACTOR_FAREWELL_DOG, 2);
@@ -2025,7 +2025,7 @@ static void scValePlazaDepartForQuest(void)
     fdScriptWaitTransitionTicks();
     fdActorStop(ACTOR_PARTY_LEADER);
     fdActorStop(ACTOR_GARET);
-    syImportScriptSetExitRequest(VALE_PLAZA_WORLD_MAP);
+    slImportScriptSetExitRequest(VALE_PLAZA_WORLD_MAP);
     fdScriptEnd();
 }
 
@@ -2066,7 +2066,7 @@ static void scValePlazaCyclePsynergyPaletteAndSpawnEffects(ACTOR *actor)
 {
     if ((TickCount & 1) != 0)
     {
-        Sint32 palette = syMathRemainderUnsigned(TickCount >> 1, 6);
+        Sint32 palette = slMathRemainderUnsigned(TickCount >> 1, 6);
         fdActorSetColorMode(actor, palette);
     }
     if ((TickCount & 15) == 0)
@@ -2081,7 +2081,7 @@ static void scValePlazaCyclePsynergyPalette(ACTOR *actor)
 {
     if ((TickCount & 1) != 0)
     {
-        Sint32 palette = syMathRemainderUnsigned(TickCount >> 1, 6);
+        Sint32 palette = slMathRemainderUnsigned(TickCount >> 1, 6);
         fdActorSetColorMode(actor, palette);
     }
 }
@@ -2098,7 +2098,7 @@ static void scValePlazaSpawnEffectPair(ACTOR *parent)
     FIELD_EFFECT_STATE *effectState = FieldEffectStateWork;
     Sint32              i;
 
-    sySoundPlay(SE_PSYNERGY_SPARKLE);
+    slSoundPlay(SE_PSYNERGY_SPARKLE);
     for (i = 0; i < 2; ++i)
     {
         child   = scFieldActorCreate(SPRITE_GOLDEN_RINGS,
@@ -2117,7 +2117,7 @@ static void scValePlazaSpawnEffectPair(ACTOR *parent)
             {
                 fdSpriteStartAnimation(sprite, 0);
                 sprite->flags = 0;
-                syVRAMCacheFreeEntry(sprite->slot);
+                slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = effectState->tileSlot;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =
@@ -2229,7 +2229,7 @@ static void scValePlazaSetProgressFlagsAndExit(void)
     gmFlagSet(FLAG_TRET_DEFEATED);
     gmFlagSet(FLAG_KOLIMA_CURSE_LIFTED);
 #endif
-    syImportScriptSetExitRequest(VALE_PLAZA_TO_BILIBIN);
+    slImportScriptSetExitRequest(VALE_PLAZA_TO_BILIBIN);
 }
 
 // clang-format off

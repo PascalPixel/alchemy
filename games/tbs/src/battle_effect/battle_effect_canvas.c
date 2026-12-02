@@ -17,32 +17,32 @@ void btEffectTransferCanvas(void)
         switch (state->transferMode)
         {
             case CANVAS_COPY:
-                syWordsCopy(BG_CHAR_BLOCK(1), src, CANVAS_BYTES);
+                slWordsCopy(BG_CHAR_BLOCK(1), src, CANVAS_BYTES);
                 break;
             case CANVAS_COPY_AND_CLEAR:
-                syWordsCopy(BG_CHAR_BLOCK(1), src, CANVAS_BYTES);
-                syWordsFill(src, CANVAS_BYTES, state->transferValue);
+                slWordsCopy(BG_CHAR_BLOCK(1), src, CANVAS_BYTES);
+                slWordsFill(src, CANVAS_BYTES, state->transferValue);
                 break;
             case CANVAS_COPY_AND_FADE:
                 if (state->transferValue == CANVAS_FADE_HALF)
                 {
-                    syColorBufferHalve(
+                    slColorBufferHalve(
                         src, (void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
                 }
                 else
                 {
-                    syColorBufferScaleThreeQuarters(
+                    slColorBufferScaleThreeQuarters(
                         src, (void *)BG_CHAR_BLOCK(1), CANVAS_BYTES);
                 }
                 break;
             case CANVAS_COPY_AND_DARKEN:
-                syColorBufferDarken(src,
+                slColorBufferDarken(src,
                                     state->transferValue,
                                     (void *)BG_CHAR_BLOCK(1),
                                     CANVAS_BYTES);
                 break;
             case CANVAS_COPY_AND_BRIGHTEN:
-                syColorBufferBrighten(src,
+                slColorBufferBrighten(src,
                                       state->transferValue,
                                       (void *)BG_CHAR_BLOCK(1),
                                       CANVAS_BYTES);
@@ -77,26 +77,26 @@ void btEffectTransferFullScreenImage(void)
     switch (transferMode)
     {
         case CANVAS_COPY:
-            syWordsCopy(BG_CHAR_BLOCK(2), src, BATTLE_BACKGROUND_BYTES);
+            slWordsCopy(BG_CHAR_BLOCK(2), src, BATTLE_BACKGROUND_BYTES);
             break;
         case CANVAS_COPY_AND_CLEAR:
-            syWordsCopy(BG_CHAR_BLOCK(2), src, BATTLE_BACKGROUND_BYTES);
-            syWordsFill(src, BATTLE_BACKGROUND_BYTES, state->transferValue);
+            slWordsCopy(BG_CHAR_BLOCK(2), src, BATTLE_BACKGROUND_BYTES);
+            slWordsFill(src, BATTLE_BACKGROUND_BYTES, state->transferValue);
             break;
         case CANVAS_COPY_AND_FADE:
             if (state->transferValue == CANVAS_FADE_HALF)
             {
-                syColorBufferHalve(
+                slColorBufferHalve(
                     src, (void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES);
             }
             else
             {
-                syColorBufferScaleThreeQuarters(
+                slColorBufferScaleThreeQuarters(
                     src, (void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES);
             }
             break;
         case CANVAS_COPY_AND_DARKEN:
-            syColorBufferDarken(src,
+            slColorBufferDarken(src,
                                 state->transferValue,
                                 (void *)BG_CHAR_BLOCK(2),
                                 BATTLE_BACKGROUND_BYTES);
@@ -160,7 +160,7 @@ void btEffectClearTintTimers(void)
 {
     BATTLE_EFFECT_STATE *state = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
 
-    syWordsClear(state->actorTimers, sizeof state->actorTimers);
+    slWordsClear(state->actorTimers, sizeof state->actorTimers);
 }
 
 // Counts down each target's flash timer and gives it its own palette back when
@@ -204,17 +204,17 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
 
     btEffectClearTintTimers();
     display->secondMode = BATTLE_BACKGROUND_FIXED;
-    sySynch(1);
+    slSynch(1);
     REG_BLDCNT = 0;
     IO_WRITE_QUEUE_PUSH(
         (Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
-    sySynch(1);
+    slSynch(1);
 
     btBackgroundSetModeStub(BATTLE_BACKGROUND_FIXED, battle->bg, 0);
     state->fadeFrame = 0;
     state->fadeStep  = 0;
-    sySetEvent(btEffectDarkenBackgroundStep, EVENT_PASS_TICK);
+    slSetEvent(btEffectDarkenBackgroundStep, EVENT_PASS_TICK);
 
     // Change BG2's settings while it is hidden.
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -222,7 +222,7 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
                             | DISPCNT_BG1_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                             | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
-    sySynch(1);
+    slSynch(1);
     REG_BG2CNT = bgControl | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -232,7 +232,7 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
                         IO_WRITE_HALFWORD);
     btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
     display->secondMode = BATTLE_BACKGROUND_NONE;
-    sySynch(1);
+    slSynch(1);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
     EFFECT_SET_CANVAS_AFFINE();
@@ -251,12 +251,12 @@ void btEffectStartCanvasLayer(Sint32 bgControl)
             EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset);
         }
 
-        syWordsClear(canvas, CANVAS_BYTES);
-        syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
+        slWordsClear(canvas, CANVAS_BYTES);
+        slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
         state->shakeFrame = 0;
         state->savedBg1X  = BgScrollWork[1].x;
         state->savedBg1Y  = BgScrollWork[1].y;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -274,24 +274,24 @@ void btEffectOpenCanvasLayer(Sint32 bgControl)
 
     btEffectClearTintTimers();
     display->secondMode = BATTLE_BACKGROUND_FIXED;
-    sySynch(1);
+    slSynch(1);
     REG_BLDCNT = 0;
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                             | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
                         IO_WRITE_HALFWORD);
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
-    sySynch(1);
+    slSynch(1);
     btBackgroundSetModeStub(
         BATTLE_BACKGROUND_FIXED, battle->bg, BATTLE_BACKGROUND_FADE_RESTORE);
     state->fadeFrame = BACKGROUND_DARKEN_TICKS;
     state->fadeStep  = 0;
-    sySetEvent(btEffectDarkenBackgroundStep, EVENT_PASS_TICK);
+    slSetEvent(btEffectDarkenBackgroundStep, EVENT_PASS_TICK);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
                         DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                             | DISPCNT_BG1_ON | DISPCNT_OBJ_ON,
                         IO_WRITE_HALFWORD);
-    sySynch(1);
+    slSynch(1);
     REG_BG2CNT = bgControl | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7);
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -300,7 +300,7 @@ void btEffectOpenCanvasLayer(Sint32 bgControl)
                         IO_WRITE_HALFWORD);
     btCameraSetViewStub(0, 0, 0, BATTLE_ZOOM_NORMAL);
     display->secondMode = BATTLE_BACKGROUND_NONE;
-    sySynch(1);
+    slSynch(1);
 
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
@@ -311,7 +311,7 @@ void btEffectOpenCanvasLayer(Sint32 bgControl)
     REG_WINOUT = EFFECT_WINOUT;
     IO_WRITE_QUEUE_PUSH(
         (Uint32)&REG_DISPCNT, EFFECT_DISPCNT, IO_WRITE_HALFWORD);
-    sySynch(1);
+    slSynch(1);
 
     {
         Sint32 offset = 0;
@@ -321,9 +321,9 @@ void btEffectOpenCanvasLayer(Sint32 bgControl)
             EFFECT_WRITE_CANVAS_MAP_ROW(row, column, offset);
         }
 
-        syWordsClear(canvas, CANVAS_BYTES);
-        syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
-        sySynch(1);
+        slWordsClear(canvas, CANVAS_BYTES);
+        slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
+        slSynch(1);
     }
 }
 
@@ -362,15 +362,15 @@ void btEffectEndCanvasLayer(void)
     BATTLE_STATE        *battle = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE);
     Sint32               i;
 
-    sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
     BgScrollWork[1].x      = state->savedBg1X;
     BgScrollWork[1].y      = state->savedBg1Y;
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
     REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7);
-    syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    syCloseEvent(btEffectDarkenBackgroundStep);
+    slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slCloseEvent(btEffectDarkenBackgroundStep);
     // This overwrites the saved y restored above, so BG1 is always left at
     // BATTLE_BACKGROUND_SCROLL_Y.
     BgScrollWork[1].y = BATTLE_BACKGROUND_SCROLL_Y;
@@ -380,20 +380,20 @@ void btEffectEndCanvasLayer(void)
                             | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
     REG_BLDCNT = 0;
-    sySynch(1);
+    slSynch(1);
 
     // The zoomed background comes back with 7 taken off each colour channel,
     // then brightens from the darkened level back to its own colours over eight
     // ticks.
     btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 7);
-    sySynch(1);
+    slSynch(1);
     for (i = 0; i != BACKGROUND_DARKENED_LEVEL / BACKGROUND_RESTORE_STEP; i++)
     {
         btBackgroundSetPaletteLevelStub(battle->bg,
                                         BACKGROUND_DARKENED_LEVEL
                                             - BACKGROUND_RESTORE_STEP
                                             - i * BACKGROUND_RESTORE_STEP);
-        sySynch(1);
+        slSynch(1);
     }
 
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_DISPCNT,
@@ -401,7 +401,7 @@ void btEffectEndCanvasLayer(void)
                             | DISPCNT_BG2_ON | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON
                             | DISPCNT_WIN1_ON,
                         IO_WRITE_HALFWORD);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Hides BG1 and the windows and starts bringing the battle background's colours
@@ -416,12 +416,12 @@ void btEffectHideBg1AndRestoreBackdrop(void)
                       ->secondMode;
     battle      = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE);
     *secondMode = BATTLE_BACKGROUND_FIXED;
-    syIOWriteQueueStore16((Uint32)&REG_DISPCNT,
+    slIOWriteQueueStore16((Uint32)&REG_DISPCNT,
                           DISPCNT_MODE_1 | DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON
                               | DISPCNT_BG2_ON | DISPCNT_OBJ_ON);
-    sySynch(1);
+    slSynch(1);
     btBackgroundSetModeStub(BATTLE_BACKGROUND_ZOOMED, battle->bg, 0);
-    sySynch(1);
+    slSynch(1);
 }
 
 // BG1's map while it shows the canvas at its own size: the battle's own BG1
@@ -465,9 +465,9 @@ void btEffectSetupCanvasTileMap(void)
     layer->secondMode = BATTLE_BACKGROUND_NONE;
     // A blank tile, then the rows above the canvas, from the first one BG1
     // shows, which show nothing.
-    syWordsClear(BG_CHAR_BLOCK(0) + CANVAS_BG1_BLANK_TILE * TILE_SIZE_8BPP,
+    slWordsClear(BG_CHAR_BLOCK(0) + CANVAS_BG1_BLANK_TILE * TILE_SIZE_8BPP,
                  TILE_SIZE_8BPP);
-    syWordsFill(BG1_MAP_ROW(BATTLE_BACKGROUND_SCROLL_Y / 8),
+    slWordsFill(BG1_MAP_ROW(BATTLE_BACKGROUND_SCROLL_Y / 8),
                 (CANVAS_BG1_TOP_ROW - BATTLE_BACKGROUND_SCROLL_Y / 8)
                     * MAP_ROW_BYTES,
                 -1);
@@ -495,9 +495,9 @@ void btEffectSetupCanvasTileMap(void)
               | WININ_WIN1_OBJ | WININ_WIN1_CLR;
     REG_WINOUT   = EFFECT_WINOUT;
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CANVAS_BLEND_LEVEL);
-    syWordsClear(canvas, CANVAS_BYTES);
-    syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    sySynch(1);
+    slWordsClear(canvas, CANVAS_BYTES);
+    slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slSynch(1);
 }
 
 // Draws a line on the canvas, keeping the brighter colour where it crosses what

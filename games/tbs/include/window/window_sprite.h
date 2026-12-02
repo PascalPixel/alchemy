@@ -65,7 +65,7 @@ typedef struct OAM_DATA
     Uint16 high;
 } OAM_DATA;
 
-// A sprite as the depth queue takes it: syOAMAddSpriteAtDepth writes the link
+// A sprite as the depth queue takes it: slOAMAddSpriteAtDepth writes the link
 // to the next sprite queued at the same depth, and the OAM attributes follow.
 typedef struct QUEUED_SPR
 {
@@ -83,7 +83,7 @@ typedef enum WINDOW_SPR_KIND
 } WINDOW_SPR_KIND;
 
 // A window sprite: a sprite in a window's sprite list (a character, an icon or
-// a portrait), with its VRAM cache slot, depth slot (syOAMAddSpriteAtDepth:
+// a portrait), with its VRAM cache slot, depth slot (slOAMAddSpriteAtDepth:
 // higher draws in front; glyphs use 254) and OAM attributes.
 typedef struct WINDOW_SPR
 {

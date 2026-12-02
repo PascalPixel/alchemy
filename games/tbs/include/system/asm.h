@@ -13,10 +13,10 @@
 // src/system/README.md says what that rests on. That asm is tagged a fake match
 // too, as every asm in the game's C is.
 //
-// - system.h: BiosHalt and BiosStop, syDMAXCopy, syCallReturnIp (syMulFX),
-//   syUnitMatrix and syUnitMatrixCurrentInline
-// - system/mul_fx.h: syMulFXArm
-// - src/system/system_internal.h: syStackPointerGet and syStackPointerSet
+// - system.h: BiosHalt and BiosStop, slDMAXCopy, slCallReturnIp (slMulFX),
+//   slUnitMatrix and slUnitMatrixCurrentInline
+// - system/mul_fx.h: slMulFXArm
+// - src/system/system_internal.h: slStackPointerGet and slStackPointerSet
 
 // Registers and calls C cannot name
 

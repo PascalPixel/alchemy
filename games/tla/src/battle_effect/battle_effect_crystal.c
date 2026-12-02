@@ -50,7 +50,7 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
     canvas      = RamHeapSlots->battleCanvas;
     discOffsets = (Uint16 *)(state->sheet + CRYSTAL_DISC_OFFSETS);
     cells       = MapGridMetatileBuffer;
-    syWordsClear(cells, 32768);
+    slWordsClear(cells, 32768);
     for (offset = 0, i = 0, size = 2; i != CRYSTAL_DISCS; size += 2, i++)
     {
         // Each disc is drawn after the one before it in the map cell buffer.
@@ -73,8 +73,8 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
                                     + CRYSTAL_VENUS_DJINN_SMALL_PICTURES,
                                 1,
                                 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_BLAST_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_BLAST_SHEET),
                      SHEET_PALETTE_BYTES);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(CRYSTAL_BLEND_LEVEL);
     if (args->side == EFFECT_SIDE_PARTY)
@@ -95,7 +95,7 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
 
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-        sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+        slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
         camera = RamHeapSlots->cameraState;
         target = btObjectGetStub(args->targets[0])->object;
 
@@ -110,17 +110,17 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
                 for (i = 0, orb = state->particles; i != CRYSTAL_ORBS;
                      i++, orb++)
                 {
-                    Sint32 angle  = syRandom();
-                    Sint32 radius = (syRandom() & 63) + 80;
+                    Sint32 angle  = slRandom();
+                    Sint32 radius = (slRandom() & 63) + 80;
 
                     SET_POSITION(orb,
-                                 target->x + ((sySin(angle) * radius) >> 1),
+                                 target->x + ((slSin(angle) * radius) >> 1),
                                  toFIXED(8),
-                                 (syCos(angle) * radius) >> 1);
-                    orb->velocityX = syRandom();
+                                 (slCos(angle) * radius) >> 1);
+                    orb->velocityX = slRandom();
                     orb->velocityY =
-                        (syRandom() & (toFIXED(1) - 1)) + toFIXED(4);
-                    orb->velocityZ = (syRandom() & 7) + 4;
+                        (slRandom() & (toFIXED(1) - 1)) + toFIXED(4);
+                    orb->velocityZ = (slRandom() & 7) + 4;
                     orb->variant   = -1;
                 }
             }
@@ -129,16 +129,16 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
                 REG_BLDALPHA =
                     EFFECT_BLEND_CANVAS(CRYSTAL_TICKS * 2 - frame * 2);
             }
-            syInitMatrix();
-            syLookAtLoad(camera->eye, camera->focus);
+            slInitMatrix();
+            slLookAtLoad(camera->eye, camera->focus);
 
             // The small Djinni dives, swaying, onto the target, drawn twice
             // over its first four ticks.
             if (frame <= 19)
             {
-                Sint32 x = (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * 8))
+                Sint32 x = (FIXEDtoINT(slSin(frame * (TRIG_TURN / 32)) * 8))
                          + center[0] / 2 - 10;
-                Sint32 y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4))
+                Sint32 y = (FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 4))
                          + center[1] - 24;
 
                 y += frame * 3;
@@ -175,7 +175,7 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
                         btEffectPosProjectPoint(&orb->x, &screen);
                         screen.x >>= 1;
                         width      = orb->velocityZ;
-                        width += FIXEDtoINT(sySin(orb->velocityX) * width / 2);
+                        width += FIXEDtoINT(slSin(orb->velocityX) * width / 2);
                         orb->velocityX += toFIXED(1) / 64;
                         width          *= 2;
                         if ((Uint32)(width - 2) <= 61)
@@ -188,8 +188,8 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
                             // -1; the ROM keeps the test and the jitter.
                             if (orb->variant == 0)
                             {
-                                x += (syRandom() & 7) - 4;
-                                y += (syRandom() & 7) - 4;
+                                x += (slRandom() & 7) - 4;
+                                y += (slRandom() & 7) - 4;
                             }
                             btCanvasBlitMirroredQuarters(
                                 (Uint8 *)((Sint16)discOffsets[disc]
@@ -207,17 +207,17 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
             {
                 if (frame == i * 4 + 64)
                 {
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                     btEffectTintBattler(
                         args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 24);
                 }
             }
 
             // The cog, spinning and growing from tick 16.
-            syInitMatrix();
+            slInitMatrix();
             ProjectionWork.centerY = 104;
             {
-                void         *vertices = syHeapAllocateEWRAM(32);
+                void         *vertices = slHeapAllocateEWRAM(32);
                 RENDER_MODEL *model    = btRenderAllocateModelList(1);
 
                 model->kind            = MODEL_SHADED_MAX;
@@ -236,18 +236,18 @@ void btEffectRunCrystal(BATTLE_EFFECT_PARM *args)
                         scale = CRYSTAL_COG_SCALE_MAX;
                     }
                     model->shade = 0;
-                    syRotX(-CRYSTAL_COG_TILT);
-                    syTranslate(INTtoFIXED(center[0] / 2 - CANVAS_SIZE / 2),
+                    slRotX(-CRYSTAL_COG_TILT);
+                    slTranslate(INTtoFIXED(center[0] / 2 - CANVAS_SIZE / 2),
                                 toFIXED(40),
                                 0);
-                    syMatrixScaleUniform(scale >> 1);
-                    syRotY(frame * (TRIG_TURN / 128));
+                    slMatrixScaleUniform(scale >> 1);
+                    slRotY(frame * (TRIG_TURN / 128));
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
-                syHeapRelease(model);
-                syHeapRelease(vertices);
+                slHeapRelease(model);
+                slHeapRelease(vertices);
             }
             ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
             ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;

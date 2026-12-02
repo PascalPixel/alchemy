@@ -48,7 +48,7 @@ Sint32 fdActorMoveTowardTarget(ACTOR *actor)
         pixelsX  = deltaX / toFIXED(1);
         deltaZ   = target->z.fixed - actor->z.fixed;
         pixelsZ  = deltaZ / toFIXED(1);
-        distance = sySquartIWRAM(pixelsX * pixelsX + pixelsZ * pixelsZ);
+        distance = slSquartIWRAM(pixelsX * pixelsX + pixelsZ * pixelsZ);
         step     = actor->followDistance;
         if (distance >= step)
         {
@@ -81,7 +81,7 @@ Sint32 fdActorTurnTowardWatchedActor(ACTOR *actor)
     {
         // Clear ACTOR_FACES_MOTION, so moving does not turn it away again.
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
-        targetAngle           = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+        targetAngle           = (Uint16)slAtan(target->z.fixed - actor->z.fixed,
                                      target->x.fixed - actor->x.fixed);
         currentAngle          = actor->facing;
         turnStep              = targetAngle - currentAngle;
@@ -173,10 +173,10 @@ ACTOR *fdActorFindNearestFacingTarget(ACTOR *self, Sint32 sprite)
         }
         pixelX   = (entry->x.fixed - self->x.fixed) / toFIXED(1);
         pixelZ   = (entry->z.fixed - self->z.fixed) / toFIXED(1);
-        distance = sySquartIWRAM(pixelX * pixelX + pixelZ * pixelZ);
+        distance = slSquartIWRAM(pixelX * pixelX + pixelZ * pixelZ);
         if (distance >= nearestDistance)
             continue;
-        angle = (Uint16)syAtan(entry->z.fixed - self->z.fixed,
+        angle = (Uint16)slAtan(entry->z.fixed - self->z.fixed,
                                entry->x.fixed - self->x.fixed);
         if (distance > FACING_TARGET_NEAR)
         {

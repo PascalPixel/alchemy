@@ -98,7 +98,7 @@ void mnDjinnFiguresInitTopRow(void)
         menu->figureFacings[i] = FACING_SOUTH;
     }
     menu->figuresShown = 1;
-    sySetEvent(mnDjinnFiguresUpdateTopRow, EVENT_PASS_TICK);
+    slSetEvent(mnDjinnFiguresUpdateTopRow, EVENT_PASS_TICK);
 }
 
 // Destroys the four Djinn figures and stops placing them.
@@ -115,7 +115,7 @@ void mnDjinnFiguresReleaseTopRow(void)
             menu->figures[i] = NULL;
         }
     }
-    syCloseEvent(mnDjinnFiguresUpdateTopRow);
+    slCloseEvent(mnDjinnFiguresUpdateTopRow);
 }
 
 // Replaces Djinn figure `index` with a Djinni of element `kind`
@@ -182,7 +182,7 @@ void mnIconPushSlots(void)
         slot = menu->menuIcons;
         for (i = 0; i < CHARACTER_AILMENT_COUNT; i++)
         {
-            syOAMAddSpriteAtDepth(slot, OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepth(slot, OAM_DEPTH_WINDOW);
             slot++;
         }
     }
@@ -203,7 +203,7 @@ void          mnIconLoadSlots(void)
 
     for (i = 0; i < CHARACTER_AILMENT_COUNT; i++)
     {
-        entry = syVRAMCacheFindFreeEntry();
+        entry = slVRAMCacheFindFreeEntry();
         if (entry < VRAM_CACHE_ENTRY_COUNT)
         {
             Uint32 *attributes;
@@ -219,7 +219,7 @@ void          mnIconLoadSlots(void)
         slot++;
     }
     menu->menuIconsShown = ICON_SHOWN;
-    sySetEvent(mnIconPushSlots, EVENT_PASS_TICK + 10);
+    slSetEvent(mnIconPushSlots, EVENT_PASS_TICK + 10);
 }
 
 // Stops drawing the five status icons and frees their VRAM cache slots.
@@ -229,10 +229,10 @@ void mnIconReleaseSlots(void)
     Uint16          *resource;
     Sint32           i;
 
-    syCloseEvent(mnIconPushSlots);
+    slCloseEvent(mnIconPushSlots);
     resource = menu->menuIconSlots;
     for (i = 0; i < CHARACTER_AILMENT_COUNT; i++)
-        syVRAMCacheFreeEntry(*resource++);
+        slVRAMCacheFreeEntry(*resource++);
 }
 
 // Moves status icon `index` to screen position (x, y).

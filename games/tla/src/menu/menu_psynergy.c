@@ -28,18 +28,18 @@ Sint32 mnPsynergyMenuRun(void)
     Sint32 member;
     Sint32 result;
 
-    menu = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    menu = slHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
-    savedTiles = syHeapAllocateEWRAM(MENU_SAVED_TILE_BYTES);
+    savedTiles = slHeapAllocateEWRAM(MENU_SAVED_TILE_BYTES);
 #endif
     RamHeapSlots->actorSystem->suspended = 1;
     mnWindowDrawBorderStub(0, 0, 30, 20);
-    sySynch(1);
+    slSynch(1);
     mnInitState(0);
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
     mnSuspendFieldEvents();
-    syWordsCopy(savedTiles, (void *)BG_CHAR_BLOCK(1), MENU_SAVED_TILE_BYTES);
-    syWordsFill(
+    slWordsCopy(savedTiles, (void *)BG_CHAR_BLOCK(1), MENU_SAVED_TILE_BYTES);
+    slWordsFill(
         (void *)BG_CHAR_BLOCK(1), MENU_SAVED_TILE_BYTES, PIXELS_4BPP(3));
     mnTextUseExtraTilesStub(1);
 #endif
@@ -70,18 +70,18 @@ Sint32 mnPsynergyMenuRun(void)
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 1;
     mnItemMenuClose();
     mnWindowDrawBorderStub(0, 0, 30, 20);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
     RamHeapSlots->actorSystem->suspended = 0;
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    syWordsCopy((void *)BG_CHAR_BLOCK(1), savedTiles, MENU_SAVED_TILE_BYTES);
+    slWordsCopy((void *)BG_CHAR_BLOCK(1), savedTiles, MENU_SAVED_TILE_BYTES);
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 0;
-    syHeapRelease(savedTiles);
-    sySynch(1);
+    slHeapRelease(savedTiles);
+    slSynch(1);
     mnResumeFieldEvents();
 #endif
-    sySynch(1);
+    slSynch(1);
     mnWindowEraseBorderRectStub(0, 0, 30, 20);
     ((WIN_STATE *)RamHeapSlots->windowState)->holdTilemapUpload = 0;
     fdPartyClearUnusableShortcutsStub();
@@ -162,7 +162,7 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
     menu      = RamHeapSlots->menuState;
     useResult = 0;
 
-    while (done == 0 && syGameFlagGet(FLAG_MENU_START_PRESSED) == 0)
+    while (done == 0 && slGameFlagGet(FLAG_MENU_START_PRESSED) == 0)
     {
         switch (step)
         {
@@ -195,7 +195,7 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
             // Choose one of their Psynergy; in the shortcut modes, set it as
             // the L or R shortcut and start again.
             case PSYNERGY_STEP_LIST:
-                sySynch(1);
+                slSynch(1);
                 // DEAD: gmUnitGet's result is not used; the ROM keeps the call.
                 gmUnitGet(menu->memberIds[0]);
                 if (menu->psynergyCount == 0)
@@ -325,7 +325,7 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
                 }
                 else
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                     mnWindowSpriteClearListStub(menu->infoWindow);
                     mnItemMenuShowMessage(menu->useResult
                                               + (Sint32)MsgItemUseResult,
@@ -357,7 +357,7 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
         }
     }
 
-    if (syGameFlagGet(FLAG_MENU_START_PRESSED) != 0)
+    if (slGameFlagGet(FLAG_MENU_START_PRESSED) != 0)
         useResult = -1;
     return useResult;
 }
@@ -425,7 +425,7 @@ Sint32 mnPsynergyMenuSelectPartySlot(Sint32 partySlot)
     result = mnPsynergyMenuSelectMember(menu->memberTable, actions);
     icon   = menu->sideIcon[partySlot];
     mnIconShow(icon);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -469,7 +469,7 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused)
             ICON_KIND_ITEM, 0, menu->shortcutWindow, 0, result);
         menu->cursorIcon->motion = ICON_HIDDEN;
     }
-    while (!syGameFlagGet(FLAG_MENU_START_PRESSED))
+    while (!slGameFlagGet(FLAG_MENU_START_PRESSED))
     {
         if (redraw)
         {
@@ -484,10 +484,10 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused)
             if (redraw == 2)
             {
                 mnCreatePartyFigures(selection / 4 * 4);
-                sySynch(1);
+                slSynch(1);
             }
             mnMarkChosenMember(menu->auxiliaryWindow, selection, count);
-            if (!syGameFlagGet(FLAG_INFO_WINDOW_HOLDS_MESSAGE) && !shown)
+            if (!slGameFlagGet(FLAG_INFO_WINDOW_HOLDS_MESSAGE) && !shown)
             {
                 mnWindowSpriteClearListStub(menu->infoWindow);
 #if LANGUAGE != LANGUAGE_JAPANESE
@@ -499,20 +499,20 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused)
             }
             else
             {
-                syGameFlagClear(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
+                slGameFlagClear(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
             }
         }
         mnCursorPos((selection % 4) * 24 - 10, 16);
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_A)
         {
             if (menu->psynergyCount)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = ownerIds[selection];
                 break;
             }
-            sySoundPlayStub(SE_MENU_ERROR);
+            slSoundPlayStub(SE_MENU_ERROR);
         }
         if ((PerWork.push & KEY_L) || (PerWork.push & KEY_R))
         {
@@ -521,25 +521,25 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *ownerIds, Uint16 *unused)
                 menu->mode = PSYNERGY_MODE_SET_L;
             else
                 menu->mode = PSYNERGY_MODE_SET_R;
-            actions    = syHeapAllocate(32 * sizeof(Uint16));
+            actions    = slHeapAllocate(32 * sizeof(Uint16));
             fieldCount = mnPsynergyMenuCollectActions(
                 unit, actions, PSYNERGY_LIST_SHORTCUTS);
-            syHeapRelease(actions);
+            slHeapRelease(actions);
             shortcutCount = fieldCount;
             if (shortcutCount == 0)
             {
                 menu->mode = shortcutCount;
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             }
             else
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 break;
             }
         }
         if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -599,7 +599,7 @@ Sint32 mnPsynergyMenuSelectTarget(Sint32 browseOnly)
     gmUnitGet(menu->memberTable[menu->tabIndex[0]]);
     redraw = 2;
     mnCursorSlide(selection * 24 - 10, 16);
-    while (!syGameFlagGet(FLAG_MENU_START_PRESSED))
+    while (!slGameFlagGet(FLAG_MENU_START_PRESSED))
     {
         if (redraw)
         {
@@ -619,10 +619,10 @@ Sint32 mnPsynergyMenuSelectTarget(Sint32 browseOnly)
                 if (redraw == 2)
                 {
                     mnCreatePartyFigures(selection / 4 * 4);
-                    sySynch(1);
+                    slSynch(1);
                 }
                 mnMarkChosenMember(menu->auxiliaryWindow, selection, count);
-                if (!syGameFlagGet(FLAG_INFO_WINDOW_HOLDS_MESSAGE) && !shown)
+                if (!slGameFlagGet(FLAG_INFO_WINDOW_HOLDS_MESSAGE) && !shown)
                 {
                     // The Japanese release clears the info window; in every
                     // edition but the Japanese it redraws the window's saved
@@ -652,21 +652,21 @@ Sint32 mnPsynergyMenuSelectTarget(Sint32 browseOnly)
                 }
                 else
                 {
-                    syGameFlagClear(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
+                    slGameFlagClear(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
                 }
             }
         }
         mnCursorPos((selection % 4) * 24 - 10, 16);
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = menu->memberTable[selection];
             break;
         }
         if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -675,7 +675,7 @@ Sint32 mnPsynergyMenuSelectTarget(Sint32 browseOnly)
     icon = menu->sideIcon[1];
     mnIconShow(icon);
     icon->motion = ICON_HIDDEN;
-    sySynch(1);
+    slSynch(1);
     menu->tabIndex[1]    = selection;
     menu->selectedMember = menu->memberTable[selection];
     menu->memberIds[1]   = menu->memberTable[selection];
@@ -1043,7 +1043,7 @@ mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST *state)
     combined             += state->row;
     state->selectedIndex  = combined;
 
-    if (syGameFlagGet(FLAG_INFO_WINDOW_HOLDS_MESSAGE) == 0)
+    if (slGameFlagGet(FLAG_INFO_WINDOW_HOLDS_MESSAGE) == 0)
     {
         // As in the item list: the Japanese release clears the info window, and
         // in every edition but the Japanese it redraws the window's saved
@@ -1053,7 +1053,7 @@ mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST *state)
 #else
         mnWindowSpriteClearListStub(menu->infoWindow);
 #endif
-        sySynch(1);
+        slSynch(1);
 
         combined = state->selectedIndex;
         if (menu->psynergies[combined] != 0)
@@ -1071,7 +1071,7 @@ mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST *state)
             // In the German, Spanish, French and Italian editions the menu
             // waits a tick after drawing it.
 #if PSYNERGY_LIST_WAITS_AFTER_DESCRIPTION
-            sySynch(1);
+            slSynch(1);
 #endif
         }
     }
@@ -1081,9 +1081,9 @@ mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST *state)
         // FLAG_INFO_WINDOW_HOLDS_MESSAGE, so a kept message keeps the
         // descriptions away until another screen clears it.
 #if FIX_KEPT_MESSAGE_FLAG_CLEAR
-        syGameFlagClear(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
+        slGameFlagClear(FLAG_INFO_WINDOW_HOLDS_MESSAGE);
 #else
-        syGameFlagClear(FLAG_SCENE_TEMP(0xff));
+        slGameFlagClear(FLAG_SCENE_TEMP(0xff));
 #endif
     }
 
@@ -1101,7 +1101,7 @@ mnPsynergyMenuShowSelectedRow(Sint32 window, Sint32 *scratch, PAGED_LIST *state)
         }
     }
 
-    sySynch(1);
+    slSynch(1);
     return 1;
 }
 
@@ -1246,7 +1246,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
     window = menu->listWindow;
     done   = FALSE;
 
-    while (done == 0 && !syGameFlagGet(FLAG_MENU_START_PRESSED))
+    while (done == 0 && !slGameFlagGet(FLAG_MENU_START_PRESSED))
     {
         owner = gmUnitGet(menu->memberIds[paneIndex]);
         if (menu->mode != PSYNERGY_MODE_USE)
@@ -1261,7 +1261,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
         redraw                            = TRUE;
         menu->sideIcon[paneIndex]->motion = ICON_SHOWN;
 
-        while (!syGameFlagGet(FLAG_MENU_START_PRESSED))
+        while (!slGameFlagGet(FLAG_MENU_START_PRESSED))
         {
             mnCursorPos(PSYNERGY_LIST_CURSOR_X, state.row * 16 + 36);
 
@@ -1276,7 +1276,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                 if (redraw != 0)
                 {
                     redraw = FALSE;
-                    sySynch(1);
+                    slSynch(1);
                     mnPsynergyMenuDrawPage(window, 0, &state);
                 }
                 mnPsynergyMenuShowSelectedRow(window, scratch, &state);
@@ -1295,7 +1295,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                                                ANIM_STAND);
             }
 
-            sySynch(1);
+            slSynch(1);
             prev = state.selectedIndex;
 
             if ((PerWork.data & KEY_SELECT) == 0)
@@ -1325,11 +1325,11 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                         & PSYNERGY_ABILITY_MASK);
                     if (ability->fieldPsynergy == 0)
                     {
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                     }
                     else
                     {
-                        sySoundPlayStub(SE_NOTE_MID);
+                        slSoundPlayStub(SE_NOTE_MID);
                         shortcutHelp  = 1;
                         menu->flags  |= PSYNERGY_MENU_SHORTCUT_HELP;
                         mnWindowClearInteriorTilesStub(window, 0, 88, 120, 96);
@@ -1351,7 +1351,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
             {
                 if (menu->mode != PSYNERGY_MODE_USE)
                 {
-                    sySoundPlayStub(SE_PSYNERGY_START);
+                    slSoundPlayStub(SE_PSYNERGY_START);
                     result = menu->psynergies[state.selectedIndex];
                     done   = TRUE;
                     break;
@@ -1362,7 +1362,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                             menu->psynergies[state.selectedIndex])
                         != 0)
                     {
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                         continue;
                     }
                     ability = gmAbilityGetDefinitionStub(
@@ -1370,11 +1370,11 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                         & PSYNERGY_ABILITY_MASK);
                     if (ability->ppCost > owner->pp)
                     {
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                     }
                     else
                     {
-                        sySoundPlayStub(SE_NOTE_LOW);
+                        slSoundPlayStub(SE_NOTE_LOW);
                         result = menu->psynergies[state.selectedIndex];
                         done   = TRUE;
                         break;
@@ -1384,7 +1384,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
 
             if (PerWork.push & KEY_B)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = -1;
                 done   = TRUE;
                 break;
@@ -1398,7 +1398,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                 listMode   = menu->mode != PSYNERGY_MODE_USE
                                ? PSYNERGY_LIST_SHORTCUTS
                                : PSYNERGY_LIST_FIELD;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 menu->selectedIndexByMember[menu->memberIds[paneIndex]] =
                     state.selectedIndex;
                 do
@@ -1420,7 +1420,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                 mnMarkChosenMember(menu->auxiliaryWindow, member, ownerCount);
                 menu->pageArrows[0]->motion = ICON_HIDDEN;
                 menu->pageArrows[1]->motion = ICON_HIDDEN;
-                sySynch(1);
+                slSynch(1);
                 mnStatusPanelDraw(menu->statusWindow,
                                   menu->memberTable[member],
                                   0,
@@ -1436,7 +1436,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                 }
                 else if (mnPsynergyMenuSetShortcut(
                              menu->memberIds[paneIndex],
@@ -1444,7 +1444,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                              PSYNERGY_SHORTCUT_L)
                          != 0)
                 {
-                    sySoundPlayStub(SE_PSYNERGY_START);
+                    slSoundPlayStub(SE_PSYNERGY_START);
                     result     = menu->psynergies[state.selectedIndex];
                     menu->mode = PSYNERGY_MODE_SET_L;
                     done       = TRUE;
@@ -1459,7 +1459,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                 }
                 else if (mnPsynergyMenuSetShortcut(
                              menu->memberIds[paneIndex],
@@ -1467,7 +1467,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
                              PSYNERGY_SHORTCUT_R)
                          != 0)
                 {
-                    sySoundPlayStub(SE_PSYNERGY_START);
+                    slSoundPlayStub(SE_PSYNERGY_START);
                     result     = menu->psynergies[state.selectedIndex];
                     menu->mode = PSYNERGY_MODE_SET_R;
                     done       = TRUE;
@@ -1483,9 +1483,9 @@ Sint32 mnPsynergyMenuRunList(Sint32 paneIndex)
     menu->selectedIndexByMember[menu->memberIds[paneIndex]] =
         state.selectedIndex;
     menu->sideAction[paneIndex] = result;
-    if (syGameFlagGet(FLAG_MENU_START_PRESSED) != 0)
+    if (slGameFlagGet(FLAG_MENU_START_PRESSED) != 0)
         result = -1;
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 

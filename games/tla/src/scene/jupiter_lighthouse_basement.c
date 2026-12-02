@@ -85,7 +85,7 @@ Sint16 LightSpritePriority   BSS_DATA;
 METATILE_TARGET CrackedTiles BSS_DATA;
 // Sets a map metatile's ground height (fdMapGridSetMetatileHeight, through the
 // overlay's import).
-void                         syImportMapGridSetMetatileHeight(Sint32 x,
+void                         slImportMapGridSetMetatileHeight(Sint32 x,
                                                               Sint32 z,
                                                               Sint32 layer,
                                                               Sint32 height);
@@ -174,7 +174,7 @@ void scJupiterLighthouseScatterFarWeeds(void)
 // the grounds before the lighthouse.
 void scJupiterLighthouseTeleportToEntrance(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_BASEMENT_JUPITER_LIGHTHOUSE_ENTRANCE);
 }
 
@@ -182,7 +182,7 @@ void scJupiterLighthouseTeleportToEntrance(void)
 // lighthouse's ground floor, inside its gates.
 void scJupiterLighthouseTeleportToGroundFloor(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_BASEMENT_JUPITER_LIGHTHOUSE_GROUND_FLOOR);
 }
 
@@ -199,15 +199,15 @@ const CUE *scGetCues(void)
 // it is), swelling slowly or quickly as its lifetime is long or short.
 void scJupiterLighthouseRestartSpark(ACTOR *actor)
 {
-    if (syRandom() & 0xff)
+    if (slRandom() & 0xff)
     {
         FIXED  pos[3];
         Sint32 radius;
         Sint32 angle;
 
         SET_VECTOR(pos, toFIXED(200), toFIXED(-32), toFIXED(164));
-        radius = syRandom();
-        angle  = syRandom();
+        radius = slRandom();
+        angle  = slRandom();
         scFieldVectorAddPolarOffsetFX((radius << 5) + toFIXED(8), angle, pos);
         SET_ACTOR_POSITION(actor, pos[0], pos[1], pos[2]);
     }
@@ -243,7 +243,7 @@ void scJupiterLighthouseUpdateSpark(ACTOR *actor)
     if (actor->moteTicksLeft == 0)
         scJupiterLighthouseRestartSpark(actor);
     actor->moteTicksLeft--;
-    actor->x.fixed += syCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed)
+    actor->x.fixed += slCos((FIXEDtoINT_FOUR_TIMES(actor->z.fixed)
                              + FIXEDtoINT_TWICE(actor->y.fixed))
                             * (TRIG_TURN / 256))
                     / 2;
@@ -354,7 +354,7 @@ void scActorRaiseFromMetatile(Sint32 id)
     actor->priorityFlags |= ACTOR_PRIORITY_PLATFORM;
     height =
         fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
-    syImportMapGridSetMetatileHeight(
+    slImportMapGridSetMetatileHeight(
         actor->x.fixed, actor->z.fixed, 0, METATILE_HEIGHT_STEPS(height) + 6);
     fdMapGridSetMetatileAttributesAt(
         actor->x.fixed, actor->z.fixed, 0, MAP_METATILE_JUMP);
@@ -391,7 +391,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"

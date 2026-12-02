@@ -109,7 +109,7 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
 
         if (tick == 0)
         {
-            syWordsFillEntry(canvas,
+            slWordsFillEntry(canvas,
                              CANVAS_VIEW_BYTES,
                              CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             btResourceLoadAndDecompress(
@@ -168,7 +168,7 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
 
         if (tick == 8)
         {
-            syWordsFillEntry(canvas,
+            slWordsFillEntry(canvas,
                              CANVAS_VIEW_BYTES,
                              CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             // The particles are scattered here, but all are still free and each
@@ -177,8 +177,8 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             particle = state->particles;
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
-                particle->x = syRandom() % 216 - 96;
-                particle->y = syRandom() % 216;
+                particle->x = slRandom() % 216 - 96;
+                particle->y = slRandom() % 216;
                 particle++;
             }
         }
@@ -191,7 +191,7 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
         // Tick 84: the caster charges at the target.
         if (tick == 84)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
             fdActorSelectAnimationStub(caster, POSE_LEAP);
             fdActorSetAnimationSpeedStub(caster, ANIM_STEP_NORMAL * 3);
             btEffectSetApproachMotion(args->user, args->targets[0], 7, 80);
@@ -203,28 +203,28 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
         {
             PARTICLE *shard;
 
-            syWordsFillEntry(canvas,
+            slWordsFillEntry(canvas,
                              CANVAS_VIEW_BYTES,
                              CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
             btEffectTintBattler(
                 args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
             state->shakeFrame = 8;
             shard             = ODYSSEY_SHARDS;
             for (i = 0; i != ODYSSEY_SHARD_COUNT; i++)
             {
-                Sint32 speed = (syRandom() & 0x1ff) + 32;
-                Sint32 angle = syRandom() & 0x7fff;
+                Sint32 speed = (slRandom() & 0x1ff) + 32;
+                Sint32 angle = slRandom() & 0x7fff;
 
                 if (args->side == EFFECT_SIDE_PARTY)
                     angle += DEGtoANG(180);
                 shard->x         = toFIXED(to.x / 2);
                 shard->y         = toFIXED(to.y);
-                shard->velocityX = (sySin(angle) * speed) >> 6;
-                shard->velocityY = -(syCos(angle) * speed) >> 5;
-                shard->z         = syRandom();
-                shard->velocityZ = (syRandom() & 0x3ff) + toFIXED(1) / 64;
-                shard->variant   = (syRandom() & 0x3fff) + toFIXED(1) / 8;
+                shard->velocityX = (slSin(angle) * speed) >> 6;
+                shard->velocityY = -(slCos(angle) * speed) >> 5;
+                shard->z         = slRandom();
+                shard->velocityZ = (slRandom() & 0x3ff) + toFIXED(1) / 64;
+                shard->variant   = (slRandom() & 0x3fff) + toFIXED(1) / 8;
                 shard++;
             }
         }
@@ -268,7 +268,7 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                     64,
                     ODYSSEY_COLOSSAL_SWORD_WIDTH,
                     ODYSSEY_COLOSSAL_SWORD_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
         }
 
         // Until tick 89: the sparks of the swords' hits, shrinking.
@@ -304,14 +304,14 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             if (tick
                 == i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_TICK
                        + ODYSSEY_SWORD_PLUNGE_TICKS / 2)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (tick == i * ODYSSEY_SWORD_INTERVAL + ODYSSEY_SWORD_HIT_TICK)
             {
                 for (k = 0; k != ODYSSEY_SWORD_SPARKS; k++)
                 {
                     PARTICLE *spark;
-                    Sint32    speed = (syRandom() & 255) + 128;
-                    Sint32    angle = syRandom() & 0x3fff;
+                    Sint32    speed = (slRandom() & 255) + 128;
+                    Sint32    angle = slRandom() & 0x3fff;
 
                     if (args->side == EFFECT_SIDE_ENEMIES)
                     {
@@ -333,11 +333,11 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                                           + k];
                     spark->x         = toFIXED(to.x / 2);
                     spark->y         = toFIXED(to.y);
-                    spark->velocityX = (sySin(angle) * speed) >> 6;
-                    spark->velocityY = -(syCos(angle) * speed) >> 5;
-                    spark->variant   = (syRandom() & 7) + 17;
+                    spark->velocityX = (slSin(angle) * speed) >> 6;
+                    spark->velocityY = -(slCos(angle) * speed) >> 5;
+                    spark->variant   = (slRandom() & 7) + 17;
                 }
-                sySoundPlayStub(SE_IMPACT);
+                slSoundPlayStub(SE_IMPACT);
                 btEffectTintBattler(
                     args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 64);
                 state->shakeFrame = 4;
@@ -391,11 +391,11 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                         ODYSSEY_SWORD_WIDTH,
                         ODYSSEY_SWORD_HEIGHT);
                 if (i == 1)
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             }
         }
 
-        projected         = syHeapAllocateEWRAM(32);
+        projected         = slHeapAllocateEWRAM(32);
         model             = btRenderAllocateModelList(1);
         pixels            = MapGridMetatileBuffer;
         texture.logWidth  = 7;
@@ -412,7 +412,7 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             // Two rings of light flash out from the caster (ticks 2 and 8).
             start = i * 6 + 2;
             if (tick == start)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (tick >= start && tick < i * 6 + 2 + ODYSSEY_RING_TICKS)
             {
                 Sint32 age   = tick - start;
@@ -425,11 +425,11 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                     Sint32 scale = age * (toFIXED(1) / 4) + toFIXED(1) / 4;
 
                     model->shade = shade;
-                    syInitMatrix();
-                    syTranslate(INTtoFIXED(from.x / 2 - 64), 0, 0);
-                    syScale(scale, scale * 2, scale);
-                    syRotX(OdysseyFlashPitches[i]);
-                    syRotY(OdysseyFlashYaws[i]);
+                    slInitMatrix();
+                    slTranslate(INTtoFIXED(from.x / 2 - 64), 0, 0);
+                    slScale(scale, scale * 2, scale);
+                    slRotX(OdysseyFlashPitches[i]);
+                    slRotY(OdysseyFlashYaws[i]);
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, projected, 4);
                     btRenderDrawModelList(model);
@@ -439,7 +439,7 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             // Rings of light close in on the caster, who flashes white.
             start = i * 8 + ODYSSEY_GATHER_TICK;
             if (tick == i * 8 + 68)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (tick == i * 8 + 72)
             {
                 // FAKEMATCH(temporary): none, 0 held in a local; as 0 at its
@@ -457,11 +457,11 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                 Sint32 scale = toFIXED(3) - (tick - start) * (toFIXED(1) / 4);
 
                 model->shade = 0;
-                syInitMatrix();
-                syTranslate(INTtoFIXED(from.x / 2 - 64), 0, 0);
-                syScale(scale, scale * 2, scale);
-                syRotX(OdysseyFlashPitches[i]);
-                syRotY(OdysseyFlashYaws[i]);
+                slInitMatrix();
+                slTranslate(INTtoFIXED(from.x / 2 - 64), 0, 0);
+                slScale(scale, scale * 2, scale);
+                slRotX(OdysseyFlashPitches[i]);
+                slRotY(OdysseyFlashYaws[i]);
                 btRenderTransformVertices(
                     BattleEffectSquareCorners, projected, 4);
                 btRenderDrawModelList(model);
@@ -483,11 +483,11 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                     FIXED scale  = age * (toFIXED(1) / 4) + toFIXED(1) / 4;
 
                     model->shade = shade;
-                    syInitMatrix();
-                    syTranslate(INTtoFIXED(to.x / 2 - 64), 0, 0);
-                    syScale(scale, scale * 2, scale);
-                    syRotX(OdysseyFlashPitches[i]);
-                    syRotY(OdysseyFlashYaws[i]);
+                    slInitMatrix();
+                    slTranslate(INTtoFIXED(to.x / 2 - 64), 0, 0);
+                    slScale(scale, scale * 2, scale);
+                    slRotX(OdysseyFlashPitches[i]);
+                    slRotY(OdysseyFlashYaws[i]);
                     btRenderTransformVertices(
                         BattleEffectSquareCorners, projected, 4);
                     btRenderDrawModelList(model);
@@ -517,16 +517,16 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
             {
                 color[0]     = (i & 7) + ODYSSEY_SHARD_LEVEL;
                 model->shade = (long)color;
-                syInitMatrix();
+                slInitMatrix();
                 x      = particle->x;
                 y      = particle->y;
                 center = -toFIXED(64);
-                syTranslate(x + center, y + center, 0);
-                syScale(particle->variant * 3,
+                slTranslate(x + center, y + center, 0);
+                slScale(particle->variant * 3,
                         particle->variant * 6,
                         particle->variant);
-                syRotX(particle->z);
-                syRotY(particle->z);
+                slRotX(particle->z);
+                slRotY(particle->z);
                 btRenderTransformVertices(
                     BattleEffectTriangleCorners, projected, 3);
                 btRenderDrawModelList(model);
@@ -534,8 +534,8 @@ void btEffectRunOdyssey(BATTLE_EFFECT_PARM *args)
                 particle++;
             }
         }
-        syHeapRelease(model);
-        syHeapRelease(projected);
+        slHeapRelease(model);
+        slHeapRelease(projected);
 
         btCameraApplyVerticalShake(8);
         EFFECT_END_TICK(state);
@@ -606,19 +606,19 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
     // take EmberStreakSheet's colours), drawn into the canvas.
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     sheetDraw[0] = RamHeapSlots->ramCode;
-    palette      = syResourceGetTableEntry(RESOURCE_CLOUD_SWIRL_SHEET);
-    syWordsCopy((void *)&BG_PLTT_COLOR(6, 0), palette, SHEET_PALETTE_BYTES);
+    palette      = slResourceGetTableEntry(RESOURCE_CLOUD_SWIRL_SHEET);
+    slWordsCopy((void *)&BG_PLTT_COLOR(6, 0), palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet);
-    palette = syResourceGetTableEntry(RESOURCE_EMBER_STREAK_SHEET);
-    syWordsCopy((void *)&BG_PLTT_COLOR(6, 0), palette, SHEET_PALETTE_BYTES);
+    slDecompressTaggedLZ(palette, state->sheet);
+    palette = slResourceGetTableEntry(RESOURCE_EMBER_STREAK_SHEET);
+    slWordsCopy((void *)&BG_PLTT_COLOR(6, 0), palette, SHEET_PALETTE_BYTES);
     for (i = 0; i != CANVAS_BYTES; i++)
         state->sheet[i] += SWIRL_FIRST_COLOR;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     sheetDraw[0](canvas, state->sheet, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
     EFFECT_PRESENT_CANVAS(state);
-    syCloseEvent(btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
 
     // The swirl itself in the canvas (colour 0 made 1, so none is clear),
     // copied twice side by side into the map buffer.
@@ -638,12 +638,12 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
             HEAP_SLOT_RAM_CODE, 8, 7, clipAndCopy, clipAndCopy);
     }
     draw = RamHeapSlots->ramCode;
-    sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
     transition->busy = enabled;
     draw(cells, canvas, 0, 0, CANVAS_SIZE, CANVAS_SIZE);
     draw(cells, canvas, CANVAS_SIZE, 0, CANVAS_SIZE, CANVAS_SIZE);
     state->transferPending = enabled;
-    sySynch(1);
+    slSynch(1);
 
     for (tick = 0; tick != SWIRL_MAX_TICKS; tick++)
     {
@@ -653,7 +653,7 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
             break;
 
         if (tick == 0)
-            syWordsFillEntry(
+            slWordsFillEntry(
                 (void *)BG_PLTT, SHEET_PALETTE_BYTES, COLOR_PAIR(RGB_WHITE));
         if (tick > 119)
             btPaletteBrightenBgEntries(-1, -1, -1);
@@ -663,33 +663,33 @@ void btEffectRunCloudSwirl(BATTLE_EFFECT_PARM *args)
 
         // BG2 turns a 1024th of a turn a tick. Its steps are 8.8, so the 16.16
         // centre is scaled by Q_8_8(1) for the products to come out 16.16.
-        sine   = sySin(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
-        cosine = syCos(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
+        sine   = slSin(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
+        cosine = slCos(tick * (TRIG_TURN / 1024)) / SWIRL_STEP_DIVISOR;
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PA, cosine, IO_WRITE_HALFWORD);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PB, sine, IO_WRITE_HALFWORD);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PC, -sine, IO_WRITE_HALFWORD);
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2PD, cosine, IO_WRITE_HALFWORD);
         IO_WRITE_QUEUE_PUSH(
             (Uint32)&REG_BG2X,
-            (syMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), cosine)
-             + syMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), sine)
+            (slMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), cosine)
+             + slMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), sine)
              + toFIXED(CANVAS_SIZE / 2))
                 >> 8,
             IO_WRITE_WORD);
         IO_WRITE_QUEUE_PUSH(
             (Uint32)&REG_BG2Y,
-            (syMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), -sine)
-             + syMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), cosine)
+            (slMulFX(toFIXED(-SWIRL_CENTER_X) * Q_8_8(1), -sine)
+             + slMulFX(toFIXED(-SWIRL_CENTER_Y) * Q_8_8(1), cosine)
              + toFIXED(CANVAS_SIZE / 2))
                 >> 8,
             IO_WRITE_WORD);
-        sySynch(1);
+        slSynch(1);
     }
 
     BgScrollWork[1].x = savedScrollX;
     transition->busy  = 0;
-    syCloseEvent(btEffectTransferFullScreenImage);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferFullScreenImage);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }
 
@@ -771,7 +771,7 @@ void btIrisWipeScreen(Uint8 side, Uint8 speed, void (*midpoint)(void))
         if (i == half && midpoint != NULL)
             midpoint();
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
 }
 
 // Unused: sets the colour mode of each running animation layer of a sprite and
@@ -917,7 +917,7 @@ void btIrisRestoreBattle(void)
     transition->busy       = 0;
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-    syPaletteLoadBasicSpriteColors();
+    slPaletteLoadBasicSpriteColors();
     btBackgroundLoadStub(
         BATTLE_BACKGROUND_FIXED, battle->bg, BACKGROUND_DARKEN_TICKS);
 }

@@ -147,14 +147,14 @@ void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
         && FIELD_METATILE(actor->z.fixed) == PILLAR_GAP_Z)
     {
         fdScriptSetFlag(FLAG_PILLAR_IN_GAP);
-        sySynch(10);
+        slSynch(10);
         fdScriptPlaySound(SE_HEAVY_IMPACT);
         i = 0;
         if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 i++;
                 if (i > PILLAR_LANDING_TICKS - 1)
                     break;
@@ -243,7 +243,7 @@ Sint32 scPrepareMap(void)
 
 #include "shared/scene_set_arrival_flags.c"
 
-void          syGameFlagSetByte(Sint32 flag, Sint32 value);
+void          slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 extern Sint32 PaletteCyclePausesInScripts;
 
@@ -332,7 +332,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"

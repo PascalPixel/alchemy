@@ -183,11 +183,11 @@ void scDailaEnterDoor(void)
     fdActorSetSpeed(MainRoutineStateWork.leaderActorId, 0.5);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 2);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags = 0;
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -6);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -216,7 +216,7 @@ void scDailaTalkBeenBefore(void)
 {
     Sint32 msg;
 
-    if (syGameFlagGet(FLAG_DAILA_ASKED_IF_BEEN_BEFORE) == 0)
+    if (slGameFlagGet(FLAG_DAILA_ASKED_IF_BEEN_BEFORE) == 0)
     {
         fdScriptStart();
         fdScriptEndLastingPsynergy(0);
@@ -238,7 +238,7 @@ void scDailaTalkBeenBefore(void)
             fdScriptSetMessageId(msg + 2);
         }
         fdScriptShowMessageAndWait(ACTOR_VILLAGER_ASKING_IF_BEEN_BEFORE, 0);
-        syGameFlagSet(FLAG_DAILA_ASKED_IF_BEEN_BEFORE);
+        slGameFlagSet(FLAG_DAILA_ASKED_IF_BEEN_BEFORE);
         fdScriptEnd();
     }
     else
@@ -424,11 +424,11 @@ void scDailaMeetAlex(void)
 {
     Sint32 msg;
 
-    if (syGameFlagGet(FLAG_DAILA_MET_ALEX))
+    if (slGameFlagGet(FLAG_DAILA_MET_ALEX))
         return;
-    if (syGameFlagGet(FLAG_MADRA_GATE_INSPECTED))
+    if (slGameFlagGet(FLAG_MADRA_GATE_INSPECTED))
         return;
-    if (syGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
+    if (slGameFlagGet(FLAG_IN_PARTY(ACTOR_PIERS)))
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -605,7 +605,7 @@ void scDailaMeetAlex(void)
     scActorJoinLeader(ACTOR_SHEBA);
     scActorJoinLeader(ACTOR_KRADEN);
     fdScriptEnd();
-    syGameFlagSet(FLAG_DAILA_MET_ALEX);
+    slGameFlagSet(FLAG_DAILA_MET_ALEX);
 }
 
 // Parch on a puddle dries it for the visit: the puddle disappears, its flag is
@@ -618,7 +618,7 @@ void scDailaMeetAlex(void)
         fdScriptEndLastingPsynergy(0);                                         \
         fdMapGridCopyMetatileAttributes(fromX, y, 1, 1, toX, y);               \
         fdActorSetPos(actor, 0, 0);                                            \
-        syGameFlagSet(flag);                                                   \
+        slGameFlagSet(flag);                                                   \
         fdScriptEnd();                                                         \
     }
 
@@ -701,7 +701,7 @@ Sint32 scInit(void)
         fdFlagBlockPlaceAll(DailaRoomsPillarFrozenFlags);
     fdActorSetSpritePriority(ACTOR_ITEM_SHOPKEEPER, 1);
     if (MainRoutineStateWork.next == SCENE_DAILA
-        && syGameFlagGet(FLAG_DAILA_PSY_CRYSTAL_DUG) == 0)
+        && slGameFlagGet(FLAG_DAILA_PSY_CRYSTAL_DUG) == 0)
         fdActorSetWideSprite(ACTOR_PSY_CRYSTAL, TREASURE_SPOT_PUT_AWAY);
     return 0;
 }
@@ -710,17 +710,17 @@ Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_DAILA)
     {
-        if (syGameFlagGet(FLAG_DAILA_FIRST_PUDDLE_PARCHED))
+        if (slGameFlagGet(FLAG_DAILA_FIRST_PUDDLE_PARCHED))
             fdMapGridCopyMetatileAttributes(10, 19, 1, 1, 11, 19);
-        if (syGameFlagGet(FLAG_DAILA_SECOND_PUDDLE_PARCHED))
+        if (slGameFlagGet(FLAG_DAILA_SECOND_PUDDLE_PARCHED))
             fdMapGridCopyMetatileAttributes(25, 20, 1, 1, 26, 20);
-        if (syGameFlagGet(FLAG_DAILA_THIRD_PUDDLE_PARCHED))
+        if (slGameFlagGet(FLAG_DAILA_THIRD_PUDDLE_PARCHED))
             fdMapGridCopyMetatileAttributes(28, 23, 1, 1, 29, 23);
-        if (syGameFlagGet(FLAG_DAILA_FOURTH_PUDDLE_PARCHED))
+        if (slGameFlagGet(FLAG_DAILA_FOURTH_PUDDLE_PARCHED))
             fdMapGridCopyMetatileAttributes(17, 11, 1, 1, 18, 11);
-        if (syGameFlagGet(FLAG_DAILA_FIFTH_PUDDLE_PARCHED))
+        if (slGameFlagGet(FLAG_DAILA_FIFTH_PUDDLE_PARCHED))
             fdMapGridCopyMetatileAttributes(30, 17, 1, 1, 31, 17);
-        if (syGameFlagGet(FLAG_DAILA_SIXTH_PUDDLE_PARCHED))
+        if (slGameFlagGet(FLAG_DAILA_SIXTH_PUDDLE_PARCHED))
             fdMapGridCopyMetatileAttributes(16, 23, 1, 1, 17, 23);
     }
     return 0;

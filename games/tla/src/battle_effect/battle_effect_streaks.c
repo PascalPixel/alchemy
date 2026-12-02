@@ -151,8 +151,8 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
         case STREAK_STYLE_CYAN  :
         default                 : resource = RESOURCE_CYAN_PALETTE; break;
     }
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(resource),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(resource),
                      SHEET_PALETTE_BYTES);
     // Each transfer halves the canvas, leaving a trail.
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
@@ -190,7 +190,7 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // ticks fade out.
             for (k = 0; k != DISPLAY_HEIGHT; k++)
                 *row++ = CANVAS_WAVE_BG2X(
-                    toFIXED(8) - sySin((frame + k) * (TRIG_TURN / 16)) * 2);
+                    toFIXED(8) - slSin((frame + k) * (TRIG_TURN / 16)) * 2);
             if (frame > totalTicks - 16)
                 REG_BLDALPHA = EFFECT_BLEND_CANVAS(totalTicks - frame);
 
@@ -201,13 +201,13 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (frame == k * STREAK_TARGET_DELAY)
                 {
                     if (mode == STREAK_STYLE_LIME)
-                        sySoundPlayStub(SE_SHRIEK);
+                        slSoundPlayStub(SE_SHRIEK);
                     if (mode == STREAK_STYLE_VIOLET)
-                        sySoundPlayStub(SE_STONE_GRIND);
+                        slSoundPlayStub(SE_STONE_GRIND);
                     if (mode == STREAK_STYLE_RED)
-                        sySoundPlayStub(SE_BOSS_ROAR);
+                        slSoundPlayStub(SE_BOSS_ROAR);
                     if (mode == STREAK_STYLE_CYAN)
-                        sySoundPlayStub(SE_ITEM_BREAK);
+                        slSoundPlayStub(SE_ITEM_BREAK);
                 }
                 if (frame >= k * STREAK_TARGET_DELAY)
                 {
@@ -302,7 +302,7 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         if (frame == k * STREAK_TARGET_DELAY + 24)
                         {
-                            sySoundPlayStub(SE_IMPACT);
+                            slSoundPlayStub(SE_IMPACT);
                             if (k == 0)
                                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
                             btEffectTintBattler(args->targets[k],
@@ -434,8 +434,8 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
         resource = RESOURCE_EARTH_WALL_SHEET;
     else
         resource = RESOURCE_GREEN_PALETTE;
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(resource),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(resource),
                      SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -453,32 +453,32 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (mode == MOTE_FOUNTAIN_SLAVER)
         {
             if (args->side == EFFECT_SIDE_ENEMIES)
-                angle = (syRandom() & 0x7fff) + DEGtoANG(180);
+                angle = (slRandom() & 0x7fff) + DEGtoANG(180);
             else
-                angle = syRandom() & 0x7fff;
-            speed   = (syRandom() & 0x3ff) + 2048;
-            mote->y = src->y + (syRandom() << 4) + toFIXED(5);
+                angle = slRandom() & 0x7fff;
+            speed   = (slRandom() & 0x3ff) + 2048;
+            mote->y = src->y + (slRandom() << 4) + toFIXED(5);
         }
         else
         {
-            angle   = syRandom();
-            speed   = (syRandom() & 0x3ff) + 32;
+            angle   = slRandom();
+            speed   = (slRandom() & 0x3ff) + 32;
             mote->y = src->y + toFIXED(5);
         }
         mote->x         = src->x;
         mote->z         = src->z;
-        mote->velocityX = sySin(angle) * speed >> 8;
+        mote->velocityX = slSin(angle) * speed >> 8;
         if (mode == MOTE_FOUNTAIN_SLAVER)
         {
-            mote->velocityY = ((syRandom() & 255) + 128) << 10;
-            mote->velocityZ = -(syCos(angle) * speed) >> 9;
+            mote->velocityY = ((slRandom() & 255) + 128) << 10;
+            mote->velocityZ = -(slCos(angle) * speed) >> 9;
         }
         else
         {
-            mote->velocityY = ((syRandom() & 255) - 32) << 9;
-            mote->velocityZ = -(syCos(angle) * speed << 1) >> 8;
+            mote->velocityY = ((slRandom() & 255) - 32) << 9;
+            mote->velocityZ = -(slCos(angle) * speed << 1) >> 8;
         }
-        mote->variant = (syRandom() & 31) + 48;
+        mote->variant = (slRandom() & 31) + 48;
         if (mode == MOTE_FOUNTAIN_HEALING)
         {
             mote->velocityX /= 2;
@@ -493,7 +493,7 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         EFFECT_VIEW_FROM_CAMERA(camera);
         if (mode == MOTE_FOUNTAIN_SLAVER && frame == 0)
-            sySoundPlayStub(SE_CURSE);
+            slSoundPlayStub(SE_CURSE);
 
         for (i = 0; i != MOTE_VISIBLE_COUNT; i++)
         {
@@ -505,7 +505,7 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // Motes wobble and grow as they near the camera.
                 point[0] =
                     mote->x
-                    + sySin((i * 4 + mote->variant) * (TRIG_TURN / 64)) * 16;
+                    + slSin((i * 4 + mote->variant) * (TRIG_TURN / 64)) * 16;
                 point[1] = mote->y;
                 point[2] = mote->z;
                 btEffectPosProjectPoint(point, &pos);
@@ -564,7 +564,7 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 if (frame == i * 8 + 48)
                 {
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                     EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
                     btEffectTintBattler(
                         args->targets[i], SPRITE_COLOR_WHITE, TINT_KEEP, i, 8);
@@ -574,14 +574,14 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     if (mode == MOTE_FOUNTAIN_SLAVER)
     {
         // Clear the canvas and run Impair's effect on the targets.
-        syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-        syWordsClear(canvas, CANVAS_VIEW_BYTES);
-        syCloseEvent(btEffectDarkenBackgroundStep);
+        slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
+        slWordsClear(canvas, CANVAS_VIEW_BYTES);
+        slCloseEvent(btEffectDarkenBackgroundStep);
         btEffectRunImpair(args);
     }
     else

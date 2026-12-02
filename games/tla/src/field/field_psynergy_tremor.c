@@ -60,7 +60,7 @@ void fdSpriteSetAnimationSpeedStub(void *sprite, Sint32 value);
 void fdPsynergyTremorOnTarget(void)
 {
     TREMOR_STATE *tremorState =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*tremorState));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(*tremorState));
     FIELD_EFFECT_STATE      *scene        = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field        = RamHeapSlots->fieldState;
     ACTOR                   *target       = scene->target;
@@ -82,10 +82,10 @@ void fdPsynergyTremorOnTarget(void)
         || targetSprite->width * targetSprite->height <= PICTURE_MAX_PIXELS)
     {
         fdPsynergyFadeToCastColor();
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SHAKE_TILES),
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_SHAKE_TILES),
                              tremorState->picture);
-        tiles = syVRAMCacheFindFreeEntry();
-        tile  = syVRAMCacheLoad(tiles, 64, tremorState->picture);
+        tiles = slVRAMCacheFindFreeEntry();
+        tile  = slVRAMCacheLoad(tiles, 64, tremorState->picture);
         for (i = 0, particle = tremorState->particles; i < SHAKE_SPRITE_COUNT;
              i++, particle++)
         {
@@ -108,7 +108,7 @@ void fdPsynergyTremorOnTarget(void)
         }
         fdViewMoveStart(VIEW_MOVE_X);
         fdViewMoveSaveNearbySprites();
-        sySynch(10);
+        slSynch(10);
 
         shown      = -1;
         width      = targetSprite->width;
@@ -121,7 +121,7 @@ void fdPsynergyTremorOnTarget(void)
         do
         {
             if ((frameCount & 15) == 15)
-                sySoundPlayStub(SE_JUMP);
+                slSoundPlayStub(SE_JUMP);
 
             // Shake the gathered objects' sprites with the view.
             if (field->mode == ACTOR_SYSTEM_MAP)
@@ -134,7 +134,7 @@ void fdPsynergyTremorOnTarget(void)
                     if (amplitude > SWAY_SHAKE)
                         sprite->rotation =
                             rotation
-                            + syMulFX(sySin(phase * SHAKE_STEP),
+                            + slMulFX(slSin(phase * SHAKE_STEP),
                                       (amplitude - SWAY_SHAKE)
                                           / STRONG_SHAKE_PIXELS_PER_TURN);
                     else
@@ -185,7 +185,7 @@ void fdPsynergyTremorOnTarget(void)
             if (showing == -1 && shown >= 0)
                 shown -= 2;
 
-            sySynch(1);
+            slSynch(1);
             ticks++;
             frameCount++;
         } while (state != SWAY_DONE);
@@ -197,10 +197,10 @@ void fdPsynergyTremorOnTarget(void)
         }
         fdViewMoveEnd();
         fdViewMoveRestoreNearbySprites();
-        syVRAMCacheFreeEntry(tiles);
+        slVRAMCacheFreeEntry(tiles);
         fdPsynergyFadeFromCastColor();
     }
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 #undef STRONG_SWAY_PEAK
@@ -226,7 +226,7 @@ void fdPsynergyTremor(void)
 {
     // Tremor's state's size, though the sway holds only the view move.
     VIEW_MOVE_STATE *viewMoveState =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(TREMOR_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(TREMOR_STATE));
     FIELD_EFFECT_STATE *scene = RamHeapSlots->fieldEffectState;
     FIELD_STATE        *field = RamHeapSlots->fieldState;
     Sint32              frameCount;
@@ -240,7 +240,7 @@ void fdPsynergyTremor(void)
     fdBattleEffectSetObjectUpdateMode(scene->caster, CASTER_LOOK_NORMAL);
     fdViewMoveStart(VIEW_MOVE_X);
     fdViewMoveSaveNearbySprites();
-    sySynch(10);
+    slSynch(10);
 
     phase      = 0;
     frameCount = 0;
@@ -250,7 +250,7 @@ void fdPsynergyTremor(void)
     do
     {
         if ((frameCount & 15) == 15)
-            sySoundPlayStub(SE_JUMP);
+            slSoundPlayStub(SE_JUMP);
 
         // Shake the gathered objects' sprites with the view.
         if (field->mode == ACTOR_SYSTEM_MAP)
@@ -263,7 +263,7 @@ void fdPsynergyTremor(void)
                 if (amplitude > 0)
                     sprite->rotation =
                         rotation
-                        + syMulFX(sySin(phase * SHAKE_STEP),
+                        + slMulFX(slSin(phase * SHAKE_STEP),
                                   amplitude / SHAKE_PIXELS_PER_TURN);
                 else
                     sprite->rotation = rotation;
@@ -310,7 +310,7 @@ void fdPsynergyTremor(void)
                     state = SWAY_DONE;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         ticks++;
         frameCount++;
     } while (state != SWAY_DONE);
@@ -318,7 +318,7 @@ void fdPsynergyTremor(void)
     fdViewMoveEnd();
     fdViewMoveRestoreNearbySprites();
     fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Moves rows 1 to rows - 2 of a buffer down one row by DMA, dropping the last,
@@ -331,11 +331,11 @@ void fdBattleEffectShiftRowsDown(Uint8 *base, Sint32 stride, Sint32 rows)
 
     for (i = rows - 1; i != 1; i--)
     {
-        syDMAXCopy(src, dest, DMA_COPY_WORDS(stride / 4), REG_DMA3);
+        slDMAXCopy(src, dest, DMA_COPY_WORDS(stride / 4), REG_DMA3);
         src  -= stride;
         dest -= stride;
     }
-    syWordsFillEntry(base, stride, 0);
+    slWordsFillEntry(base, stride, 0);
 }
 
 #undef SHAKE_SPRITE_COUNT

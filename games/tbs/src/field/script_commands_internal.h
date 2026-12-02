@@ -158,7 +158,7 @@ static inline void fdEffectInitFallingFragment(ACTOR *fragment)
         pos.z   = effectState->z;                                              \
         pair[0] = spawn(pos.x + toFIXED(32), pos.y, pos.z, FACING_WEST);       \
         pair[1] = spawn(pos.x - toFIXED(32), pos.y, pos.z, FACING_EAST);       \
-        sySynch(15);                                                           \
+        slSynch(15);                                                           \
         walk = pair;                                                           \
         for (n = 0; n < 2; n++)                                                \
         {                                                                      \
@@ -168,7 +168,7 @@ static inline void fdEffectInitFallingFragment(ACTOR *fragment)
                     object, toFIXED(24), object->facing);                      \
         }                                                                      \
         fdActorWaitForMoveStub(pair[0]);                                       \
-        sySoundPlayStub(SE_HEAVY_IMPACT);                                      \
+        slSoundPlayStub(SE_HEAVY_IMPACT);                                      \
         for (n = 0; n < CLAP_SPARKLE_COUNT; n++)                               \
         {                                                                      \
             pos.x  = effectState->x;                                           \
@@ -178,12 +178,12 @@ static inline void fdEffectInitFallingFragment(ACTOR *fragment)
             if (object != 0)                                                   \
             {                                                                  \
                 fdActorStartScriptStub(object, FieldEffectFragmentScript);     \
-                object->speedLimit   = syRandom() + toFIXED(2);                \
+                object->speedLimit   = slRandom() + toFIXED(2);                \
                 object->acceleration = toFIXED(2);                             \
                 object->motionFlags  = 0;                                      \
-                distance             = syRandom() * 24 + toFIXED(8);           \
+                distance             = slRandom() * 24 + toFIXED(8);           \
                 fdActorSetTargetPosFromMagnitudeAngle(                         \
-                    object, distance, syRandom());                             \
+                    object, distance, slRandom());                             \
             }                                                                  \
         }                                                                      \
         fdActorReleaseStub(pair[0]);                                           \

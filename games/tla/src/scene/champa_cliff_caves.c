@@ -344,7 +344,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     Sint32 scene;
 
-    if (syGameFlagGet(FLAG_CHAMPA_AVIMANDER_BEATEN))
+    if (slGameFlagGet(FLAG_CHAMPA_AVIMANDER_BEATEN))
     {
         scene = MainRoutineStateWork.next;
         if (scene == SCENE_CHAMPA_CLIFF_CAVES_LOWER)
@@ -358,7 +358,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
     }
     else
     {
-        if (syGameFlagGet(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
+        if (slGameFlagGet(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
         {
             scene = MainRoutineStateWork.next;
             if (scene == SCENE_CHAMPA_CLIFF_CAVES_LOWER)
@@ -397,7 +397,7 @@ void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit,
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags =
         ACTOR_FALLS;
@@ -409,7 +409,7 @@ void scChampaCliffCavesOpenDoorAndEnter(const DOOR_EDIT *edit,
     else
         fdActorSetDestinationOffset(id, 0, -8);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(door);
+    slImportScriptSetExitRequest(door);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -436,7 +436,7 @@ void scChampaCliffCavesObabaAsksForBriggs(void)
     fdActorWalkToAndWaitById(MainRoutineStateWork.leaderActorId, 168, 424);
     fdActorFaceDirectionAndRefreshById(MainRoutineStateWork.leaderActorId,
                                        FACING_EAST);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
     fdActorGetById(ACTOR_OBABA)->motionFlags = 0;
     fdActorSetPos(ACTOR_OBABA, 184, 408);
@@ -465,7 +465,7 @@ void scChampaCliffCavesObabaAsksForBriggs(void)
     fdActorSetPos(ACTOR_OBABA, 0, 0);
     edit = &ChampaCliffCavesCloseDoor;
     fdMapGridPlayMapEdit(edit->ticks, edit->x, edit->z);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
 }
 
 // Talking to the woman standing in the doorway of her home at the west end of
@@ -608,19 +608,19 @@ Sint32 scInit(void)
             party->entrance       = ENTRANCE_FORGE_ROOM;
             scChampaCliffCavesObabaMournsSalamander();
         }
-        if (syGameFlagGet(FLAG_TRIDENT_FORGED)
-            && !syGameFlagGet(FLAG_TRIDENT_TAKEN))
+        if (slGameFlagGet(FLAG_TRIDENT_FORGED)
+            && !slGameFlagGet(FLAG_TRIDENT_TAKEN))
         {
             scFieldActorShowItemIconById(ACTOR_HELD_ITEM, ITEM_TRIDENT);
             fdActorSetPos(ACTOR_HELD_ITEM, 664, 232);
             fdActorGetById(ACTOR_HELD_ITEM)->motionFlags = ACTOR_FLOATS;
         }
-        if (syGameFlagGet(FLAG_TRIDENT_FORGED))
+        if (slGameFlagGet(FLAG_TRIDENT_FORGED))
             fdActorSetPos(ACTOR_OBABA, 664, 200);
     }
     else if (party->next == SCENE_CHAMPA_CLIFF_CAVES_UPPER)
     {
-        if (syGameFlagGet(FLAG_CHAMPA_AVIMANDER_BEATEN))
+        if (slGameFlagGet(FLAG_CHAMPA_AVIMANDER_BEATEN))
         {
             fdActorSetAnimationById(ACTOR_BRIGGS_IN_BED, 11);
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_BRIGGS_IN_BED), 0);
@@ -716,7 +716,7 @@ void scChampaCliffCavesFadeColors(Uint16 *from, Uint16 *to, Sint32 ticks)
                     blue);
             offset += 2;
         }
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -907,14 +907,14 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
         fdActorSetSpritePriority(ACTOR_HELD_ITEM, 1);
         fdActorSetSpeed(ACTOR_HELD_ITEM, 1);
         fdActorSetDestinationOffsetById(ACTOR_HELD_ITEM, 0, 40);
-        sySoundPlay(SE_FALL);
+        slSoundPlay(SE_FALL);
         fdScriptWait(34);
         landing[0] = thrown->x.fixed;
         landing[1] = thrown->y.fixed;
         landing[2] = thrown->z.fixed;
         fdActorSetPos(ACTOR_HELD_ITEM, 0, 0);
         fdScriptWait(20);
-        sySoundPlay(SE_HEAVY_IMPACT);
+        slSoundPlay(SE_HEAVY_IMPACT);
         scChampaCliffCavesFadeColors(dark, pale, 12);
         scChampaCliffCavesFadeColors(pale, dark, 48);
         fdScriptWait(10);
@@ -933,13 +933,13 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     fdScriptWait(20);
     fdActorSetAnimationById(ACTOR_OBABA, 7);
     fdScriptWait(60);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorShowEmote(ACTOR_OBABA, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     // "That's funny... Nothing happened."
     scFieldScriptShowMessageThenWait(
         SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdScriptWait(20);
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(SE_SHIMMER);
     scChampaCliffCavesFadeColors(dark, pale, 48);
     fdActorStartRepeatedMotion(MainRoutineStateWork.leaderActorId, 3);
     fdActorSetAttachedEffect(MainRoutineStateWork.leaderActorId,
@@ -951,7 +951,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     scChampaCliffCavesLightForge(glow);
     fdActorSetAnimationById(ACTOR_OBABA, ANIM_STAND);
     fdActorJump(ACTOR_FELIX, 6, 0);
-    sySoundPlay(SE_TABLET_RISE);
+    slSoundPlay(SE_TABLET_RISE);
     fdActorGetById(ACTOR_FELIX)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorWalkByAndWait(ACTOR_FELIX, -12, -12);
     fdScriptWait(1);
@@ -966,11 +966,11 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
         SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
     fdMapGridSetShake(4, 4, 1);
     scChampaCliffCavesRaiseColumn(glow);
-    sySoundPlay(SE_TABLET_RISE);
+    slSoundPlay(SE_TABLET_RISE);
     fdScriptWait(10);
     fdActorJump(ACTOR_OBABA, 6, 15);
     fdActorJump(ACTOR_OBABA, 6, 23);
-    sySoundPlay(SE_TABLET_RISE);
+    slSoundPlay(SE_TABLET_RISE);
     fdScriptWait(10);
     // "Something's happening! Is that...the legendary trident?"
     fdScriptShowMessageThenWait(SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
@@ -988,7 +988,7 @@ void                  scChampaCliffCavesObabaForgesTrident(Sint32 value)
     scChampaCliffCavesFlareAndDieDown();
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     while (thrown->y.fixed > 0)
-        sySynch(1);
+        slSynch(1);
     thrown->gravity     = toFIXED(1);
     thrown->y.fixed     = 0;
     thrown->motionFlags = ACTOR_FLOATS;
@@ -1047,17 +1047,17 @@ chosen:
     {
         if (!fdScriptGetFlag(FLAG_OBABA_SAW_FIRST_PRONG))
         {
-            syGameFlagSet(FLAG_OBABA_SAW_FIRST_PRONG);
+            slGameFlagSet(FLAG_OBABA_SAW_FIRST_PRONG);
             scChampaCliffCavesObabaSeesAWeapon(item);
         }
         else if (!fdScriptGetFlag(FLAG_OBABA_SAW_SECOND_PRONG))
         {
-            syGameFlagSet(FLAG_OBABA_SAW_SECOND_PRONG);
+            slGameFlagSet(FLAG_OBABA_SAW_SECOND_PRONG);
             scChampaCliffCavesObabaAsksForSecondPiece(item);
         }
         else if (!fdScriptGetFlag(FLAG_TRIDENT_FORGED))
         {
-            syGameFlagSet(FLAG_TRIDENT_FORGED);
+            slGameFlagSet(FLAG_TRIDENT_FORGED);
             scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
             scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
             scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
@@ -1077,11 +1077,11 @@ chosen:
         // nothing to fear from the sea.", "Yes, there's no doubt about it.
         // Those must truly be fragments of the legendary trident." and "The
         // trident seems to have some amazing power..."
-        if (!syGameFlagGet(FLAG_OBABA_SAW_FIRST_PRONG))
+        if (!slGameFlagGet(FLAG_OBABA_SAW_FIRST_PRONG))
             fdScriptSetMessageId((Sint32)MsgIMeanIt);
-        else if (!syGameFlagGet(FLAG_OBABA_SAW_SECOND_PRONG))
+        else if (!slGameFlagGet(FLAG_OBABA_SAW_SECOND_PRONG))
             fdScriptSetMessageId((Sint32)MsgTheLegendSaysThat);
-        else if (!syGameFlagGet(FLAG_TRIDENT_FORGED))
+        else if (!slGameFlagGet(FLAG_TRIDENT_FORGED))
             fdScriptSetMessageId((Sint32)MsgYesThereS);
         else
             fdScriptSetMessageId((Sint32)MsgTheTridentSeems);
@@ -1121,7 +1121,7 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptSetMessageId((Sint32)MsgBackForMore);
         // "Back for more?"
         scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
-        sySoundPlay(MUS_CONFRONTATION);
+        slSoundPlay(MUS_CONFRONTATION);
         fdCameraMoveTo(664, CAMERA_KEEP, 256, 1);
         fdCameraWaitForArrival();
         fdScriptWait(5);
@@ -1142,7 +1142,7 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptSetMessageId((Sint32)MsgHoldItRight);
         // "Hold it right there!"
         scFieldScriptShowMessageThenWait(ACTOR_BRIGGS, 0, 5);
-        sySoundPlay(MUS_CONFRONTATION);
+        slSoundPlay(MUS_CONFRONTATION);
         fdActorFaceDirectionById(
             MainRoutineStateWork.leaderActorId, FACING_EAST, 0);
         fdCameraMoveTo(664, CAMERA_KEEP, 256, 1);
@@ -1269,7 +1269,7 @@ void scChampaCliffCavesFightAvimander(void)
         // "Heart of the earth, fury of the forge's flames, grant me power!"
         scFieldScriptShowMessageThenWait(
             SPEAKER_PORTRAIT_RIGHT | ACTOR_OBABA, 0, 5);
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
         scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(208), 0, -4);
         scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(224), 0, -4);
         scFieldMapGridSetMetatileHeight(toFIXED(656), toFIXED(240), 0, -4);
@@ -1278,7 +1278,7 @@ void scChampaCliffCavesFightAvimander(void)
         actor->motionFlags  = ACTOR_FALLS;
         actor->groundHeight = -toFIXED(999);
         fdActorJump(ACTOR_SALAMANDER, 10, 0);
-        sySoundPlay(SE_ENEMY_CRY);
+        slSoundPlay(SE_ENEMY_CRY);
         fdActorSetSpritePriority(ACTOR_SALAMANDER, 1);
         fdActorSetSpeed(ACTOR_SALAMANDER, 3);
         fdActorWalkToById(ACTOR_SALAMANDER, 644, 248);
@@ -1287,7 +1287,7 @@ void scChampaCliffCavesFightAvimander(void)
         fdScriptWait(50);
         fdMapGridSetShake(2, 2, 1);
         fdScriptWait(70);
-        sySoundPlay(SE_BOSS_ROAR);
+        slSoundPlay(SE_BOSS_ROAR);
         fdScriptWait(25);
         color =
             (const Uint16 *)&BG_PLTT_COLOR(FORGE_PALETTE, FORGE_FIRST_COLOR);
@@ -1305,12 +1305,12 @@ void scChampaCliffCavesFightAvimander(void)
         fiery[4] = *color++;
         scChampaCliffCavesFadeColors(dark, fiery, 48);
         fdScriptWait(20);
-        sySoundPlay(SE_TABLET_RISE);
+        slSoundPlay(SE_TABLET_RISE);
         pos.x = toFIXED(662);
         pos.y = 0;
         pos.z = toFIXED(238);
         scChampaCliffCavesStartForgeFire(&pos);
-        sySoundPlay(SE_BEAST_CRY);
+        slSoundPlay(SE_BEAST_CRY);
         fdActorSetPos(ACTOR_AVIMANDER, 664, 248);
         actor->gravity      = toFIXED(1);
         actor->motionFlags  = ACTOR_FALLS;
@@ -1320,7 +1320,7 @@ void scChampaCliffCavesFightAvimander(void)
         actor->update       = (Sint32)ChampaCliffCavesGrowThrownSlowly;
         actor->scaleY       = toFIXED(1) / 4;
         fdActorJump(ACTOR_AVIMANDER, 11, 0);
-        sySoundPlay(SE_BEAST_CRY);
+        slSoundPlay(SE_BEAST_CRY);
         fdActorSetSpeed(ACTOR_AVIMANDER, 3.2);
         fdActorWalkToAndWait(ACTOR_AVIMANDER, 584, 248);
         fdScriptSetDefeatDestination(SCENE_CHAMPA_CLIFF_CAVES_FORGE,
@@ -1955,7 +1955,7 @@ void          scChampaCliffCavesObabaMournsSalamander(void)
             ACTOR_KRADEN, leader->x.part[0].integer, leader->z.part[0].integer);
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
-    syGameFlagSet(FLAG_CHAMPA_AVIMANDER_BEATEN);
+    slGameFlagSet(FLAG_CHAMPA_AVIMANDER_BEATEN);
     fdScriptEnd();
 }
 
@@ -1981,7 +1981,7 @@ enum
 void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
 {
     FLASH_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(FLASH_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(FLASH_STATE));
     ACTOR      *actor = fdActorGetById(id);
     Sint32      slot;
     Sint32      tile;
@@ -1997,19 +1997,19 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
             Sint32 angle   = actor->facing;
             angle         += DEGtoANG(45);
             actor->facing  = angle;
-            sySynch(1);
+            slSynch(1);
         }
     }
-    sySynch(2);
+    slSynch(2);
     actor->scaleX = 0;
     fdActorSetSpriteFlags(actor, 0);
-    syDMAXCopy(FieldExplosionPalette,
+    slDMAXCopy(FieldExplosionPalette,
                (void *)&OBJ_PLTT_COLOR(FLASH_PALETTE, 0),
                DMA_COPY_HALFWORDS(PALETTE_COLORS),
                REG_DMA3);
-    syDecompressTaggedLZ(
-        syResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
-    slot   = syVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(
+        slResourceGetTableEntry(RESOURCE_FIELD_EFFECT_EXPLOSION), state);
+    slot   = slVRAMCacheFindFreeEntry();
     tile   = mnVRAMLoad(slot, sizeof(state->tiles), state);
     sprite = &state->sprite;
     scFieldEffectSpriteInit(sprite, 8, 16, OBJ_SIZE_16X16, tile);
@@ -2029,7 +2029,7 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
         sprite->scaleY = toFIXED(2);
         sprite->y      = z + toFIXED(10);
     }
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     for (frame = 0; frame <= 71; frame++)
     {
         sprite = &state->sprite;
@@ -2044,11 +2044,11 @@ void scChampaCliffCavesStartFlash(Sint32 id, Sint32 mode)
             case 62: sprite->oam.index = tile + 7 * FLASH_PICTURE_TILES; break;
         }
         fdEffectSpriteDraw(sprite);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetPos(id, 0, 0);
-    syVRAMCacheFreeEntry(slot);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(slot);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // Loads the forge's glow, a glowing disc, into the fire's state, its picture
@@ -2062,7 +2062,7 @@ void scChampaCliffCavesLoadGlow(void)
     Sint32                    entry;
     Sint32                    vram;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_GLOW_DISC), state);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_GLOW_DISC), state);
     for (i = 0, tile = state->tiles; i < (Sint32)sizeof(state->tiles);
          tile++, i++)
     {
@@ -2071,8 +2071,8 @@ void scChampaCliffCavesLoadGlow(void)
             *tile = (*tile & PIXEL_ROW_COLOR_MASK)
                   + GLOW_CYCLED_ROW * PALETTE_COLORS;
     }
-    entry            = syVRAMCacheFindFreeEntry();
-    vram             = syVRAMCacheLoad(entry, 64 * 64, state);
+    entry            = slVRAMCacheFindFreeEntry();
+    vram             = slVRAMCacheLoad(entry, 64 * 64, state);
     state->glowEntry = entry;
     state->glowVram  = vram;
     sprite           = &state->glow;
@@ -2096,7 +2096,7 @@ void scChampaCliffCavesLoadColumn(void)
     Sint32                    entry;
     Sint32                    vram;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FIRE_COLUMN), state);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_FIRE_COLUMN), state);
     for (i = 0, tile = state->tiles; i < (Sint32)sizeof(state->tiles);
          i++, tile++)
     {
@@ -2105,8 +2105,8 @@ void scChampaCliffCavesLoadColumn(void)
             *tile = (*tile & PIXEL_ROW_COLOR_MASK)
                   + GLOW_CYCLED_ROW * PALETTE_COLORS;
     }
-    entry              = syVRAMCacheFindFreeEntry();
-    vram               = syVRAMCacheLoad(entry, 32 * 64, state);
+    entry              = slVRAMCacheFindFreeEntry();
+    vram               = slVRAMCacheLoad(entry, 32 * 64, state);
     state->columnEntry = entry;
     state->columnVram  = vram;
     sprite             = &state->column;
@@ -2139,8 +2139,8 @@ void scChampaCliffCavesDrawForgeFire(void)
     for (i = 0; i < GLOW_COLORS; i++)
     {
         Sint32 red   = RGB_LEVEL_MAX;
-        Sint32 green = sySin((state->frame + i) * (TRIG_TURN / 32)) * 6;
-        Sint32 blue  = sySin((state->frame / 2 + i) * (TRIG_TURN / 32)
+        Sint32 green = slSin((state->frame + i) * (TRIG_TURN / 32)) * 6;
+        Sint32 blue  = slSin((state->frame / 2 + i) * (TRIG_TURN / 32)
                             + TRIG_TURN * 9 / 32)
                     * 3;
         Sint32 color;
@@ -2191,7 +2191,7 @@ void scChampaCliffCavesDrawForgeFire(void)
 void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
     Sint32 ticks;
     Sint32 state;
 
@@ -2202,7 +2202,7 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
     scChampaCliffCavesLoadColumn();
     champaCliffCavesState->frame = 0;
     ticks                        = 0;
-    sySetEvent(scChampaCliffCavesDrawForgeFire, EVENT_PASS_TICK);
+    slSetEvent(scChampaCliffCavesDrawForgeFire, EVENT_PASS_TICK);
     fdMapGridSetShake(4, 4, 1);
     state = 0;
     do
@@ -2243,7 +2243,7 @@ void scChampaCliffCavesStartForgeFire(const Sint32 *pos)
                 }
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         ticks++;
     } while (state != GLOW_DONE);
 }
@@ -2287,21 +2287,21 @@ UNUSED void scChampaCliffCavesPutOutForgeFire(void)
                     state = GLOW_DONE;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         ticks++;
     } while (state != GLOW_DONE);
-    syCloseEvent(scChampaCliffCavesDrawForgeFire);
+    slCloseEvent(scChampaCliffCavesDrawForgeFire);
     fdMapGridSetShake(0, 0, 0);
-    syVRAMCacheFreeEntry(champaCliffCavesState->glowEntry);
-    syVRAMCacheFreeEntry(champaCliffCavesState->columnEntry);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slVRAMCacheFreeEntry(champaCliffCavesState->glowEntry);
+    slVRAMCacheFreeEntry(champaCliffCavesState->columnEntry);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // The forge lights at a spot: the glow alone grows to full size.
 void scChampaCliffCavesLightForge(const VECTOR3 *origin)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
     Sint32 state;
 
     champaCliffCavesState->pos[0] = origin->x;
@@ -2311,8 +2311,8 @@ void scChampaCliffCavesLightForge(const VECTOR3 *origin)
     champaCliffCavesState->columnScale         = 0;
     champaCliffCavesState->columnTrailingScale = 0;
     champaCliffCavesState->frame               = 0;
-    sySetEvent(scChampaCliffCavesDrawForgeFire, EVENT_PASS_TICK);
-    sySoundPlay(SE_DJINNI_SET);
+    slSetEvent(scChampaCliffCavesDrawForgeFire, EVENT_PASS_TICK);
+    slSoundPlay(SE_DJINNI_SET);
     state = 0;
     do
     {
@@ -2325,7 +2325,7 @@ void scChampaCliffCavesLightForge(const VECTOR3 *origin)
                 state                            = GLOW_DONE;
             }
         }
-        sySynch(1);
+        slSynch(1);
     } while (state != GLOW_DONE);
 }
 
@@ -2333,12 +2333,12 @@ void scChampaCliffCavesLightForge(const VECTOR3 *origin)
 void scChampaCliffCavesRaiseColumn(void)
 {
     CHAMPA_CLIFF_CAVES_STATE *champaCliffCavesState =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(CHAMPA_CLIFF_CAVES_STATE));
     Sint32 state;
 
     scChampaCliffCavesLoadColumn();
-    sySetEvent(scChampaCliffCavesDrawForgeFire, EVENT_PASS_TICK);
-    sySoundPlay(SE_CLATTER);
+    slSetEvent(scChampaCliffCavesDrawForgeFire, EVENT_PASS_TICK);
+    slSoundPlay(SE_CLATTER);
     state = 0;
     do
     {
@@ -2361,7 +2361,7 @@ void scChampaCliffCavesRaiseColumn(void)
                 }
                 break;
         }
-        sySynch(1);
+        slSynch(1);
     } while (state != GLOW_DONE);
 }
 
@@ -2410,13 +2410,13 @@ void scChampaCliffCavesFlareAndDieDown(void)
                     state = GLOW_DONE;
                 break;
         }
-        sySynch(1);
+        slSynch(1);
         time++;
     } while (state != GLOW_DONE);
-    syCloseEvent(scChampaCliffCavesDrawForgeFire);
-    syVRAMCacheFreeEntry(champaCliffCavesState->glowEntry);
-    syVRAMCacheFreeEntry(champaCliffCavesState->columnEntry);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slCloseEvent(scChampaCliffCavesDrawForgeFire);
+    slVRAMCacheFreeEntry(champaCliffCavesState->glowEntry);
+    slVRAMCacheFreeEntry(champaCliffCavesState->columnEntry);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
 }
 
 // The three prongs Obaba throws into her forge, in turn.

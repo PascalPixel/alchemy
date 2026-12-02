@@ -225,7 +225,7 @@ A function’s name begins with a two-letter subsystem prefix, followed by
 
 | Prefix | Subsystem                                                      |
 | ------ | -------------------------------------------------------------- |
-| `sy`   | System library and sound (`system/`, `sound/`)                 |
+| `sl`   | System library and sound (`system/`, `sound/`)                 |
 | `bt`   | Battle engine and battle effects (`battle/`, `battle_effect/`) |
 | `fd`   | Field engine (`field/`)                                        |
 | `mn`   | Menus, windows, and shops (`window/`, `menu/`, `shop/`)        |
@@ -233,8 +233,8 @@ A function’s name begins with a two-letter subsystem prefix, followed by
 | `sc`   | Scene scripts (`scene/`)                                       |
 | `db`   | Debug scenes (`debug/`)                                        |
 
-Where SGL defines the same routine, the system library uses SGL’s name with `sy`
-in place of `sl` (`sySetEvent`, `sySynch`, `syRotX`; see
+The system library keeps SGL’s prefix, `sl`, and where SGL defines the same
+routine, SGL’s own name (`slSetEvent`, `slSynch`, `slRotX`; see
 [`games/tbs/src/system/README.md`](games/tbs/src/system/README.md#sgl-lineage-and-call-reference)).
 
 - **Globals and tables:** `PascalCase` (`TickCount`, `Formations`)
@@ -245,7 +245,7 @@ in place of `sl` (`sySetEvent`, `sySynch`, `syRotX`; see
   abbreviations (`ptr`, `buf`, `src`, `dest`, `len`, `str`, `msg`, `init`,
   `min`, `max`, `num`, `tmp`, `err`, `ctx`, `args`, `info`, `pos`, `prev`,
   `addr`, `param`, `config`, and the loop counters `i`/`j`/`k`). Hardware and
-  format abbreviations stay in capitals (`syIRQLock`, `syDecompressByteLZ`), and
+  format abbreviations stay in capitals (`slIRQLock`, `slDecompressByteLZ`), and
   the BIOS calls and the development kit’s libraries keep their own names.
 - **Order:** The linker places a global with no starting value by a hash of its
   name, so renaming one can move it; a name is chosen that keeps the ROM’s
@@ -346,8 +346,8 @@ still to be written, and its comment says so, since matching C is the only proof
 that it was C: `grep -rn "C still to be written" games`.
 
 Assembly is in `.s` files, or inline in the system library function that does
-the work, in the header that declares it (`syDMAXCopy`, `syUnitMatrix`,
-`syMulFXArm`, `BiosStop`), as SGL’s headers have it. Assembly that is present
+the work, in the header that declares it (`slDMAXCopy`, `slUnitMatrix`,
+`slMulFXArm`, `BiosStop`), as SGL’s headers have it. Assembly that is present
 only to steer the compiler, such as a local pinned to a register or a statement
 that emits nothing, is a fake match: the `ASM_` macros in
 `include/system/asm.h`.

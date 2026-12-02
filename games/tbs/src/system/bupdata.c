@@ -3,7 +3,7 @@
 
 #include "system.h"
 
-// The signature that marks a save part: syBupInitState counts a sector as a
+// The signature that marks a save part: slBupInitState counts a sector as a
 // save only when its first seven bytes match it.
 const Uint8  BupSignature[]       = "CAMELOT";
 // The sector header's first eight bytes: the signature, then a part id byte

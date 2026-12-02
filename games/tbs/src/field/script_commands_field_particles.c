@@ -39,8 +39,8 @@ void fdParticleDraw(FIELD_PARTICLE *particle)
     offset = 0;
     if (particle->flags & FIELD_PARTICLE_SORTED_IN_FRONT)
         offset = toFIXED(508) - particle->z;
-    scale.x          = syMulFX(particle->scaleX, sprite->scale);
-    scale.y          = syMulFX(particle->scaleY, sprite->scale);
+    scale.x          = slMulFX(particle->scaleX, sprite->scale);
+    scale.y          = slMulFX(particle->scaleY, sprite->scale);
     pos.x            = particle->x;
     pos.height       = offset;
     pos.y            = particle->z + offset;
@@ -76,17 +76,17 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
     {
         pixelX   = deltaX / toFIXED(1);
         pixelZ   = deltaZ / toFIXED(1);
-        distance = toFIXED(sySquartIWRAM(pixelX * pixelX + pixelZ * pixelZ));
+        distance = toFIXED(slSquartIWRAM(pixelX * pixelX + pixelZ * pixelZ));
         if (distance < toFIXED(128))
             distance =
-                sySquartFX(syMulFX(deltaX, deltaX) + syMulFX(deltaZ, deltaZ));
+                slSquartFX(slMulFX(deltaX, deltaX) + slMulFX(deltaZ, deltaZ));
         if (distance <= toFIXED(8))
         {
             fdParticleSetPos(effect, effect->targetX, effect->targetZ);
             return;
         }
     }
-    angle = syAtan(deltaZ, deltaX);
+    angle = slAtan(deltaZ, deltaX);
     if (effect->turnStepLimited != 0)
     {
         heading = effect->heading;
@@ -112,8 +112,8 @@ void fdParticleUpdateMotion(FIELD_PARTICLE *effect)
         speed = effect->speedMax;
     angle          = facing;
     effect->speed  = speed;
-    effect->x     += syMulFX(syCos(angle), speed);
-    effect->z     += syMulFX(sySin(angle), speed);
+    effect->x     += slMulFX(slCos(angle), speed);
+    effect->z     += slMulFX(slSin(angle), speed);
 }
 
 // Returns 1 while a field effect sprite that stops at its target still has one
@@ -185,7 +185,7 @@ void fdParticleInit(FIELD_PARTICLE *effect, Sint32 kind, Sint32 x, FIXED z)
     effect->updateMotion    = 1;
     effect->render          = 1;
     effect->active          = 1;
-    effect->randomValue     = syRandom();
+    effect->randomValue     = slRandom();
     effect->flags           = FIELD_PARTICLE_SORTED_IN_FRONT;
     fdParticleSetAnimation(effect, 1);
 }

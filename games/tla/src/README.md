@@ -45,7 +45,7 @@ messages alike. Everything else is found as follows:
 | A map's tiles, terrain flags, heights, or items          | `src/map/<place>/` (`grid_*.tsv`, `shape_grid.tsv`, `points.tsv`)                                                                                   |
 | Numeric IDs for flags, sounds, scenes, items, or sprites | [`../include/`](../include): `flags.h`, `sounds.h`, `scene_ids.h`, `item_ids.h`, `ability_ids.h`, `sprite_ids.h`                                    |
 
-Read in execution order from power-on, the game begins at `syInit` in
+Read in execution order from power-on, the game begins at `slInit` in
 [`system/system_start_up.c`](system/system_start_up.c), which hands off to
 `gmMainRoutineRun` in [`game/main_routine.c`](game/main_routine.c).
 
@@ -53,7 +53,7 @@ Read in execution order from power-on, the game begins at `syInit` in
 
 | Folder                                      | Division                                           | Owns                                                                                                                                                                                                                            |
 | ------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`system/`](system/README.md)               | [The system library](../../../docs/tla/engine.md)  | Boot, caller-stack `sySynch()`, 24-slot swapped-pass events, `RamHeapSlots`, `system_flags.c`, OAM and VRAM, matrices, overlays, 12 KB flash saving, link cable, 2,048-row resource directory, 528-sample-per-frame IWRAM mixer |
+| [`system/`](system/README.md)               | [The system library](../../../docs/tla/engine.md)  | Boot, caller-stack `slSynch()`, 24-slot swapped-pass events, `RamHeapSlots`, `system_flags.c`, OAM and VRAM, matrices, overlays, 12 KB flash saving, link cable, 2,048-row resource directory, 528-sample-per-frame IWRAM mixer |
 | [`game/`](game/README.md)                   | [RPG Data & Rules](../../../docs/tla/rpg-data.md)  | `gmMainRoutineRun`, expanded RPG data tables (516 items, 734 abilities, 380 enemies, 244 classes, 72 named Djinn, 29 summons), `UNIT` recalculation, 8-member party, rare counters, shared combat math                          |
 | [`field/`](field/README.md)                 | [World, Scenes & Maps](../../../docs/tla/world.md) | `fdEngineRun` (step and push before battle), carrier-rider physics, movement-mode scripts, 12 new field Psynergies, World Map and Lemurian Ship, encounters, Lucky Dice, Lucky Wheels, and Super Lucky Dice                     |
 | [`scene/`](scene/README.md)                 | [World, Scenes & Maps](../../../docs/tla/world.md) | 109 gameplay scene overlays (`entry.s` 7-stub table adding `scPrepareMap`), cues, `EXIT_FLAG_NONE` exits, cutscenes, Clear Data transfer, Battle Arena                                                                          |
@@ -64,7 +64,7 @@ Read in execution order from power-on, the game begins at `syInit` in
 | [`menu/`](menu/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md) | Paginated 8-member field menu with convenience shortcuts, live-copy Djinn preview, Echo tutorial, `title_intro.c`, `credits.c` (prologue crawl and ending scroll)                                                               |
 | [`shop/`](shop/README.md)                   | [Dialogue, Menus & Shops](../../../docs/tla/ui.md) | Shops and General Stores (`shop_tables.c`), sanctums, inns, Sunshine's Forge (`shop_forge.c`), item picker (reused by Naribwe's fortune teller)                                                                                 |
 | [`graphics/`](graphics/README.md)           | [Graphics & Sound](../../../docs/tla/assets.md)    | Indexed PNGs and `.tsv` tables (sprites, monsters, tilesets, standalone palettes, battle backgrounds, summon textures, fonts, UI)                                                                                               |
-| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tla/assets.md)    | `sySoundPlay` (`700+` BGM, heard-track bitfield, 4-player SFX fallback), BGM ramps, debug sound test, plus TLA driver overrides in [`sound/sdk/`](sound/sdk)                                                                    |
+| [`sound/`](sound/README.md)                 | [Graphics & Sound](../../../docs/tla/assets.md)    | `slSoundPlay` (`700+` BGM, heard-track bitfield, 4-player SFX fallback), BGM ramps, debug sound test, plus TLA driver overrides in [`sound/sdk/`](sound/sdk)                                                                    |
 | [`debug/`](debug/README.md)                 | [Debug Mode](../../../docs/tla/debug.md)           | 5 debug overlays covering 12 test rooms (`TEST0`–`TEST7`, `level.c`, `shop_test.c`, `psynergy_test.c`, `psynergy_test_2.c`)                                                                                                     |
 
 ## How the files are cut
@@ -90,6 +90,6 @@ Read in execution order from power-on, the game begins at `syInit` in
   address accessed through `RamHeapSlots` (such as `RamHeapSlots->fieldState`),
   and all system declarations are in
   [`../include/system.h`](../include/system.h). Functions take two-letter
-  prefixes (`sy`, `gm`, `fd`, `sc`, `bt`, `mn`, `db`), types use
+  prefixes (`sl`, `gm`, `fd`, `sc`, `bt`, `mn`, `db`), types use
   `UPPER_SNAKE_CASE`, globals use `PascalCase`, and locals and fields use
   `camelCase` ([CONTRIBUTING.md](../../../CONTRIBUTING.md#names)).

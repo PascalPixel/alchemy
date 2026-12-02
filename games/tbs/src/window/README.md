@@ -22,7 +22,7 @@ UI, and a full file map. The conceptual architecture is described in
 - **Window capacity (`window_windows.c`):** `WINDOW_COUNT` is **12** in `tbs-ja`
   and **8** in international editions. `mnWindowSystemUpdate` steps border
   zooms, advances up to 3 active messages per tick, and queues the tilemap
-  without ever calling `sySynch()`.
+  without ever calling `slSynch()`.
 - **Message decoding (`window_decode.c`, `message_decode.s`):** Unpacks Huffman
   strings from [`../../text/`](../../text) into a **512-entry 16-bit ring
   buffer** (`textBuf`). As it decodes, it resolves state blanks

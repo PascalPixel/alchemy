@@ -136,7 +136,7 @@ typedef enum EFFECT_DURATION
 // EFFECT_SCRIPT_MASK picks from. The scene names EFFECT_SET_MODE and
 // EFFECT_SET_SCRIPT itself.
 #define EFFECT_SPAWN               scFieldEffectSpawn
-#define EFFECT_CREATE              syImportActorCreate
+#define EFFECT_CREATE              slImportActorCreate
 #define EFFECT_SCRIPTS             FieldEffectDurationScripts
 
 // A drifting effect loses a FIELD_EFFECT_DRAG_X-th of its x speed and a

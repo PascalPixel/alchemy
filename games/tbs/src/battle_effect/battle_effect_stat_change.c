@@ -178,12 +178,12 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                                     1,
                                     1);
         if (mode == STAT_BOOST_GRANITE)
-            syWordsCopy(BG_PLTT,
-                        syResourceGetTableEntry(RESOURCE_VENUS_DJINN_SHEET),
+            slWordsCopy(BG_PLTT,
+                        slResourceGetTableEntry(RESOURCE_VENUS_DJINN_SHEET),
                         SHEET_PALETTE_BYTES);
         else
-            syWordsCopy(BG_PLTT,
-                        syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
+            slWordsCopy(BG_PLTT,
+                        slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
                         SHEET_PALETTE_BYTES);
     }
     else if (mode == STAT_BOOST_ZEPHYR)
@@ -202,14 +202,14 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
             btResourceLoadAndDecompress(
                 RESOURCE_SHIELD_SHEET, state->sheet + STAT_BOOST_PICTURE, 1, 0);
         if (mode == STAT_BOOST_IMPACT)
-            palette = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+            palette = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
         else if (mode == STAT_BOOST_WARD || mode == STAT_BOOST_ZEPHYR)
-            palette = syResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET);
+            palette = slResourceGetTableEntry(RESOURCE_JUPITER_DJINN_SHEET);
         else if (mode == STAT_BOOST_GUARD)
-            palette = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+            palette = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
         else
-            palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
-        syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+            palette = slResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
+        slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     }
     if (mode == STAT_BOOST_GRANITE)
         btResourceLoadAndDecompress(
@@ -228,9 +228,9 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
         PARTICLE *flare = &PARTICLES[i];
 
         SET_POSITION(flare,
-                     (syRandom() % 200 - 100) << 14,
-                     (syRandom() % 200 - 100) << 15,
-                     (syRandom() % 200 - 100) << 14);
+                     (slRandom() % 200 - 100) << 14,
+                     (slRandom() % 200 - 100) << 15,
+                     (slRandom() % 200 - 100) << 14);
         flare->variant = 0;
     }
 
@@ -249,12 +249,12 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
     REG_BG2X             = canvasShiftX << 8;
     state->transferMode  = CANVAS_COPY_AND_FADE;
     state->transferValue = CANVAS_FADE_HALF;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     if (state->args->side == EFFECT_SIDE_PARTY)
         drawFlags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X;
     else
         drawFlags = EFFECT_CLIP_BOUNDS;
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame
                     != state->args->targetCount * STAT_BOOST_TARGET_DELAY
@@ -270,11 +270,11 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
         // for its first four ticks it is drawn added as well.
         if (state->args->prelude == 1)
         {
-            Sint32 x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32))
+            Sint32 x = FIXEDtoINT(slSin(frame * (TRIG_TURN / 32))
                                   * STAT_BOOST_DJINNI_SWAY)
                      + originX + canvasShiftX - DJINNI_WIDTH / 2;
             Sint32 y =
-                FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4) + originY - 24;
+                FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 4) + originY - 24;
 
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
                                 drawFlags ^ COMPOSITE_FLIP_X,
@@ -310,10 +310,10 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
 
             if (frame
                 == member * STAT_BOOST_TARGET_DELAY + STAT_BOOST_SPRITE_TICK)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, actor->x.fixed, height, actor->z.fixed);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (frame == member * STAT_BOOST_TARGET_DELAY + 48)
                 btEffectTintBattler(state->args->targets[member],
                                     SPRITE_COLOR_WHITE,
@@ -332,7 +332,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 draw[1] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED);
                 if (mode == STAT_BOOST_IMPACT)
                 {
-                    syRotX(-frame * STAT_BOOST_FLARE_SPIN);
+                    slRotX(-frame * STAT_BOOST_FLARE_SPIN);
                 }
                 else if (mode == STAT_BOOST_GUARD)
                 {
@@ -340,12 +340,12 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                 }
                 else if (mode == STAT_BOOST_WARD)
                 {
-                    syRotY(frame * STAT_BOOST_FLARE_SPIN);
+                    slRotY(frame * STAT_BOOST_FLARE_SPIN);
                 }
                 else
                 {
-                    syRotY(frame * STAT_BOOST_FLARE_SPIN);
-                    syRotZ(frame * STAT_BOOST_FLARE_SPIN);
+                    slRotY(frame * STAT_BOOST_FLARE_SPIN);
+                    slRotZ(frame * STAT_BOOST_FLARE_SPIN);
                 }
                 for (i = 0; i != STAT_BOOST_TARGET_FLARES; i++)
                 {
@@ -357,7 +357,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         Sint32 xx       = (flare->x >> 8) * (flare->x >> 8);
                         Sint32 yy       = (flare->y >> 8) * (flare->y >> 8);
                         Sint32 zz       = (flare->z >> 8) * (flare->z >> 8);
-                        Sint32 distance = sySquartIWRAM(xx + yy + zz) >> 9;
+                        Sint32 distance = slSquartIWRAM(xx + yy + zz) >> 9;
 
                         if (distance != 0)
                         {
@@ -409,7 +409,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                         screen.y - GLOW_ORB_HEIGHT / 2,
                         GLOW_ORB_WIDTH,
                         GLOW_ORB_HEIGHT);
-                syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
             }
 
             if (mode == STAT_BOOST_IMPACT)
@@ -433,7 +433,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             screen.y - DAGGER_HEIGHT / 2,
                             DAGGER_WIDTH,
                             DAGGER_HEIGHT);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                 }
             }
             else if (mode == STAT_BOOST_GRANITE || mode == STAT_BOOST_FLASH)
@@ -458,7 +458,7 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             screen.y - VIOLET_STREAK_HEIGHT / 2,
                             VIOLET_STREAK_WIDTH,
                             VIOLET_STREAK_HEIGHT);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                 }
             }
             else if (mode == STAT_BOOST_ZEPHYR)
@@ -517,14 +517,14 @@ void btEffectRunStatBoost(BATTLE_EFFECT_PARM *args, Uint32 mode)
                             screen.y - SHIELD_HEIGHT / 2,
                             SHIELD_WIDTH,
                             SHIELD_HEIGHT);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                 }
             }
         }
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -603,8 +603,8 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
         paletteId = RESOURCE_GLOW_ORB_SHEET;
     else
         paletteId = RESOURCE_PINK_BURST_SHEET;
-    syWordsCopy(
-        BG_PLTT, syResourceGetTableEntry(paletteId), SHEET_PALETTE_BYTES);
+    slWordsCopy(
+        BG_PLTT, slResourceGetTableEntry(paletteId), SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_STAT_REDUCTION_SHARD_SHEET,
                                 state->sheet + STAT_REDUCTION_SHARD_PICTURES,
                                 0,
@@ -643,7 +643,7 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
         Sint32    radius = 192;
         Sint32    angle;
 
-        angle    = syRandom() & TRIG_ANGLE_MASK;
+        angle    = slRandom() & TRIG_ANGLE_MASK;
         shard->x = 0;
         if (mode == STAT_REDUCTION_DULL)
         {
@@ -661,9 +661,9 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
             shard->velocityX = toFIXED(2);
         else
             shard->velocityX = -toFIXED(2);
-        shard->velocityY = ((syCos(angle) * radius) >> 6) + toFIXED(1);
-        shard->velocityZ = (sySin(angle) * radius) >> 6;
-        shard->variant   = syRandom() & 0xff;
+        shard->velocityY = ((slCos(angle) * radius) >> 6) + toFIXED(1);
+        shard->velocityZ = (slSin(angle) * radius) >> 6;
+        shard->variant   = slRandom() & 0xff;
     }
 
     btEffectBuildCanvasBlitters(state->args->side, blitters);
@@ -699,7 +699,7 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 EFFECT_VIEW_FROM_CAMERA(camera);
                 SET_VECTOR(point, actor->x.fixed, toFIXED(20), actor->z.fixed);
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                syMatrixTranslateVector(point);
+                slMatrixTranslateVector(point);
                 SET_VECTOR(origin, 0, 0, 0);
                 btProjectionPoint(origin, &screen);
                 x = screen.x + xOffset;
@@ -729,7 +729,7 @@ void btEffectRunStatReduction(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     SHIELD_HEIGHT);
                 }
                 if (targetFrame == 24)
-                    sySoundPlayStub(SE_CRACK);
+                    slSoundPlayStub(SE_CRACK);
                 if (targetFrame >= 24 && targetFrame <= 60)
                 {
                     Sint32 level;

@@ -234,7 +234,7 @@ static void scVaultRevisitGreetWarriorGuy(void)
     // "I'm so glad you came back to Vault!"
     fdScriptShowMessageThenWait(ACTOR_BOY_ROUND_THE_WELL, 0, 10);
     actor->facing = facing;
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
     actor->villagerFlags = VILLAGER_IS_BOY;
     gmFlagSet(FLAG_VAULT_REVISIT_BOY_ROUND_THE_WELL_SPOKE);
@@ -258,7 +258,7 @@ static void scVaultRevisitWishEldersWereBrave(void)
     // "I wish Vault's elders were as brave as you!"
     fdScriptShowMessageThenWait(ACTOR_GIRL_ROUND_THE_WELL, 0, 10);
     actor->facing = originalFacing;
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
     actor->villagerFlags = 0;
 }
@@ -427,7 +427,7 @@ static void scVaultRevisitJumpActorToAndWait(Sint32 actorId,
     fdActorSetPos(actorId, x, z);
     for (ticks = TICKS_PER_SECOND; ticks != 0; --ticks)
     {
-        sySynch(1);
+        slSynch(1);
         if ((FIXEDtoINT(jumpingActor->velocityY)) == 0)
             break;
     }
@@ -442,7 +442,7 @@ static void scVaultRevisitJumpActorToAndWait(Sint32 actorId,
 static void scVaultRevisitRingBell(void)
 {
     fdScriptStart();
-    sySoundPlay(SE_BELL);
+    slSoundPlay(SE_BELL);
     fdScriptWait(40);
     if (fdScriptGetFlag(FLAG_VAULT_SAP_CALLED_BY_BELL) == 0)
     {
@@ -596,7 +596,7 @@ Sint32 scInit(void)
     // for; nothing refers to it again, and every pixel of it is transparent.
     scPlaceHiddenActor(128, 0, 420, SPRITE_CRATE);
     fdMapGridCopyMetatilesTo(45, 41, 8, 45, 3, 3);
-    sySynch(1);
+    slSynch(1);
     fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->update =
         (void (*)(ACTOR *))scVaultUpdateWalkingVillager;
     fdActorGet(ACTOR_BOY_ROUND_THE_WELL)->villagerFlags = VILLAGER_IS_BOY;

@@ -34,7 +34,7 @@ void fdPsynergyCatch(void)
         target.x = caster->x.fixed;
         target.y = caster->y.fixed + toFIXED(32);
         target.z = caster->z.fixed;
-        syVectorAddPolarOffset(toFIXED(32), effectState->angle, &target.x);
+        slVectorAddPolarOffset(toFIXED(32), effectState->angle, &target.x);
     }
     else
     {
@@ -49,7 +49,7 @@ void fdPsynergyCatch(void)
     if (hand == NULL)
         return;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     hand->facing      = caster->facing;
     hand->speedLimit  = toFIXED(13) / 10;
     hand->motionFlags = 0;
@@ -70,36 +70,36 @@ void fdPsynergyCatch(void)
         scale        = fdEffectInterpolate(toFIXED(1), toFIXED(1) / 4, step);
         hand->scaleX = scale;
         hand->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         step++;
     } while (step < steps);
-    sySynch(10);
+    slSynch(10);
     fdActorSelectAnimationStub(hand, MOVE_HAND_ANIMATION_CLENCH);
-    sySynch(15);
+    slSynch(15);
 
     // Press down 2 pixels a tick for 10 ticks.
     for (i = 0; i < 10; i++)
     {
         hand->y.fixed -= toFIXED(2);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSelectAnimationStub(hand, MOVE_HAND_ANIMATION_FIST);
-    sySoundPlayStub(SE_WATER);
+    slSoundPlayStub(SE_WATER);
     // As the hand presses down, the caught actor vanishes: (-9, -9) pixels is
     // just off the map's corner, where no view reaches.
     if (caught != NULL)
         fdActorSetPosAndResetMotionStub(
             caught, -toFIXED(9), caught->y.fixed, -toFIXED(9));
-    sySynch(20);
+    slSynch(20);
 
     // Rise 1.5 pixels a tick for 13 ticks.
     for (i = 0; i < 13; i++)
     {
         hand->y.fixed += toFIXED(3) / 2;
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(10);
-    sySoundPlayStub(SE_MENU_ERROR);
+    slSynch(10);
+    slSoundPlayStub(SE_MENU_ERROR);
 
     // Shrink back to the caster.
     step = 0;
@@ -115,7 +115,7 @@ void fdPsynergyCatch(void)
         scale        = fdEffectInterpolate(toFIXED(1) / 4, toFIXED(1), step);
         hand->scaleX = scale;
         hand->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
         step++;
     } while (step < steps);
     fdActorReleaseStub(hand);

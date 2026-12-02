@@ -352,8 +352,8 @@ void                 scShamanVillageTalkToInnkeeper(void);
 
 extern const Sint32 *FieldEffectDurationScripts[];
 
-#define EFFECT_SET_MODE   syImportActorSelectAnimation
-#define EFFECT_SET_SCRIPT syImportActorStartScript
+#define EFFECT_SET_MODE   slImportActorSelectAnimation
+#define EFFECT_SET_SCRIPT slImportActorStartScript
 #include "shared/field_effect_spawn.c"
 
 #undef EFFECT_SET_MODE
@@ -491,10 +491,10 @@ void scShamanVillageSpiralSpark(ACTOR *actor)
     radius         += toFIXED(12);
     actor->x.fixed =
         actor->bounce
-        + syMulFX(syCos((step & 0xff) * (TRIG_TURN / 32)), radius) * 2;
+        + slMulFX(slCos((step & 0xff) * (TRIG_TURN / 32)), radius) * 2;
     actor->z.fixed =
         actor->sceneWord
-        + syMulFX(sySin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
+        + slMulFX(slSin((actor->speedLimit & 0xff) * (TRIG_TURN / 32)), radius);
     actor->y.fixed += actor->gravity;
     actor->speedLimit++;
     scFieldActorSetSpriteColor(actor,
@@ -542,19 +542,19 @@ void          scShamanVillageBlowAwaySand(void)
     Uint32  i;
     Uint32  j;
 
-    buf          = syHeapAllocate(1664);
+    buf          = slHeapAllocate(1664);
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_WHIRLWIND_TILES),
                          buf);
-    syDMAXCopy(buf,
+    slDMAXCopy(buf,
                BG_CHAR_BLOCK(3) + WHIRLWIND_TOP_TILE * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(WHIRLWIND_ROW_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
-    syDMAXCopy((Uint8 *)buf + WHIRLWIND_ROW_TILES * TILE_SIZE_4BPP,
+    slDMAXCopy((Uint8 *)buf + WHIRLWIND_ROW_TILES * TILE_SIZE_4BPP,
                BG_CHAR_BLOCK(3) + WHIRLWIND_BOTTOM_TILE * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(WHIRLWIND_ROW_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     fdActorSetSpritePriority(ACTOR_TWISTER_ROCK, 1);
     IO_WRITE16(BGCNT_SCREEN_BASE(4) | BGCNT_CHAR_BASE(3) | BGCNT_PRIORITY(1),
@@ -564,8 +564,8 @@ void          scShamanVillageBlowAwaySand(void)
     DMA_FILL16(WHIRLWIND_FILL_TILE,
                WINDOW_TILEMAP_VRAM,
                DISPLAY_TILE_HEIGHT * BG_SCREEN_WIDTH * sizeof(Uint16));
-    buf = syHeapAllocate(576);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHIRLWIND_MAP), buf);
+    buf = slHeapAllocate(576);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_WHIRLWIND_MAP), buf);
     for (i = 0, metatile = buf; i != WHIRLWIND_MAP_WIDTH * WHIRLWIND_MAP_HEIGHT;
          i++, metatile++)
     {
@@ -580,12 +580,12 @@ void          scShamanVillageBlowAwaySand(void)
     // 6.
     for (metatile = buf, i  = 0; i != WHIRLWIND_MAP_HEIGHT;
          i++, metatile     += WHIRLWIND_MAP_WIDTH)
-        syDMAXCopy(metatile,
+        slDMAXCopy(metatile,
                    WINDOW_TILEMAP_VRAM + 15
                        + i * BG_SCREEN_WIDTH * sizeof(Uint16),
                    DMA_COPY_WORDS(WHIRLWIND_MAP_WIDTH / 2),
                    REG_DMA3);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     fdScriptPlaySound(SE_GLITTER);
     fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = SPRITE_COLOR_BLUE_TINT;
     fdActorGetById(ACTOR_TWISTER_ROCK)->flickerShift = 1;
@@ -594,7 +594,7 @@ void          scShamanVillageBlowAwaySand(void)
     {
         if ((TickCount & 3) == 0)
         {
-            spark = (ACTOR *)syImportActorCreate(
+            spark = (ACTOR *)slImportActorCreate(
                 SPRITE_PARTICLE,
                 fdActorGetById(ACTOR_TWISTER_ROCK)->x.fixed,
                 fdActorGetById(ACTOR_TWISTER_ROCK)->y.fixed,
@@ -607,9 +607,9 @@ void          scShamanVillageBlowAwaySand(void)
             spark->bounce         = spark->x.fixed;
             spark->gravity        = toFIXED(3) / 2;
             spark->sceneWord      = spark->z.fixed;
-            spark->speedLimit     = syRandom() & 0xffff;
-            syImportActorSelectAnimation((ACTOR *)spark, 7);
-            syImportActorStartScript((ACTOR *)spark, FieldEffectMediumScript);
+            spark->speedLimit     = slRandom() & 0xffff;
+            slImportActorSelectAnimation((ACTOR *)spark, 7);
+            slImportActorStartScript((ACTOR *)spark, FieldEffectMediumScript);
             fdActorSetSpriteFlags(spark, 0);
             scFieldActorSetSpriteColor(spark, SPRITE_COLOR_RBG);
             spark->update = scShamanVillageSpiralSpark;
@@ -621,7 +621,7 @@ void          scShamanVillageBlowAwaySand(void)
     fdCameraSetSpeed(1);
     fdCameraMoveTo(168, CAMERA_KEEP, 424, 1);
     fdCameraWaitForArrival();
-    sySetEvent(scShamanVillageWaveWhirlwindLines, EVENT_PASS_VBLANK);
+    slSetEvent(scShamanVillageWaveWhirlwindLines, EVENT_PASS_VBLANK);
     fdScriptPlaySound(SE_RUSH);
     REG_BLDALPHA  = BLEND_ALPHA(0, BLEND_WEIGHT_MAX - 1);
     REG_BLDCNT    = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
@@ -631,7 +631,7 @@ void          scShamanVillageBlowAwaySand(void)
     do
     {
         REG_BLDALPHA = ((BLEND_WEIGHT_MAX - 1 - (i >> 2)) << 8) | (i >> 2);
-        fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = syRandom() & 7;
+        fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = slRandom() & 7;
         i++;
         fdScriptWait(1);
     } while (i != 64);
@@ -645,12 +645,12 @@ void          scShamanVillageBlowAwaySand(void)
     fdMapGridCopyMetatilesTo(2, 83, 36, 64, 16, 16);
     fdMapGridCopyMetatilesTo(64, 64, 2, 83, 16, 16);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
-    sySetEvent(scShamanVillageDriftSandLayer, EVENT_PASS_TICK);
+    slSetEvent(scShamanVillageDriftSandLayer, EVENT_PASS_TICK);
     i = 0;
     do
     {
         REG_BLDALPHA = ((BLEND_WEIGHT_MAX - (i >> 2)) << 8) | (i >> 2);
-        fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = syRandom() & 7;
+        fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = slRandom() & 7;
         i++;
         fdScriptWait(1);
     } while (i != 68);
@@ -665,7 +665,7 @@ void          scShamanVillageBlowAwaySand(void)
         fdMapGridCopyMetatilesTo(45, 90, 4, 19, width, height);
     }
     IO_WRITE16(BGCNT_SCREEN_BASE(6) | BGCNT_PRIORITY(2), &REG_BG2CNT);
-    syDMAXCopy(
+    slDMAXCopy(
         BG_SCREEN_BLOCK(5), BG_SCREEN_BLOCK(6), DMA_COPY_WORDS(512), REG_DMA3);
     REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, 0);
     REG_BLDCNT   = BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_BG1
@@ -689,11 +689,11 @@ void          scShamanVillageBlowAwaySand(void)
                 velocity[2]      = -toFIXED(2);
                 velocity[1]      = 0;
                 {
-                    FIXED x = toFIXED(syRandom() & 127) + toFIXED(104);
+                    FIXED x = toFIXED(slRandom() & 127) + toFIXED(104);
 
                     scFieldEffectSpawn(x,
                                        0,
-                                       toFIXED(472 - (syRandom() & 127)),
+                                       toFIXED(472 - (slRandom() & 127)),
                                        velocity[0],
                                        velocity[1],
                                        velocity[2],
@@ -703,11 +703,11 @@ void          scShamanVillageBlowAwaySand(void)
                 }
             }
             REG_BLDALPHA = ((j >> 2) << 8) | (BLEND_WEIGHT_MAX - (j >> 2));
-            fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = syRandom() & 7;
-            sySynch(1);
+            fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = slRandom() & 7;
+            slSynch(1);
             j++;
         } while (j != 64);
-        syDMAXCopy(BG_SCREEN_BLOCK(5),
+        slDMAXCopy(BG_SCREEN_BLOCK(5),
                    BG_SCREEN_BLOCK(6),
                    DMA_COPY_WORDS(512),
                    REG_DMA3);
@@ -734,11 +734,11 @@ void          scShamanVillageBlowAwaySand(void)
     do
     {
         REG_BLDALPHA = ((i >> 2) << 8) | (BLEND_WEIGHT_MAX - (i >> 2));
-        fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = syRandom() & 7;
+        fdActorGetById(ACTOR_TWISTER_ROCK)->flickerColor = slRandom() & 7;
         i++;
         fdScriptWait(1);
     } while (i != 68);
-    syCloseEvent(scShamanVillageDriftSandLayer);
+    slCloseEvent(scShamanVillageDriftSandLayer);
     REG_BG1CNT &= ~BGCNT_PRIORITY(3);
     REG_BG1CNT |= BGCNT_PRIORITY(1);
     // The wind drops: the sand layer's own metatiles come back.
@@ -755,17 +755,17 @@ void          scShamanVillageBlowAwaySand(void)
         REG_BLDALPHA = (level << 8) | (BLEND_WEIGHT_MAX - level);
         fdScriptWait(1);
     }
-    syCloseEvent(scShamanVillageWaveWhirlwindLines);
+    slCloseEvent(scShamanVillageWaveWhirlwindLines);
     fdActorGetById(ACTOR_TWISTER_ROCK)->flickerShift = 0;
-    sySynch(30);
+    slSynch(30);
     fdActorGetById(ACTOR_TWISTER_ROCK)->update = (void *)0;
     scFieldActorSetSpriteColor(fdActorGetById(ACTOR_TWISTER_ROCK),
                                SPRITE_COLOR_GREY);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(60);
     REG_BLDCNT = 0;
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                             MainRoutineStateWork.windowBrightness);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->priorityFlags &=
@@ -776,7 +776,7 @@ void          scShamanVillageBlowAwaySand(void)
         ACTOR_PRIORITY_AUTOMATIC;
     REG_DISPCNT |= DISPCNT_BG2_ON;
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
     {
@@ -1166,10 +1166,10 @@ void scShamanVillageTalkToGeneralStorekeeper(void)
 void scShamanVillageHopFortuneTeller(void)
 {
     fdActorStop(ACTOR_FORTUNE_TELLER);
-    sySynch(1);
+    slSynch(1);
     fdActorJump(ACTOR_FORTUNE_TELLER, 4, 20);
     fdScriptPlaySound(SE_SPLASH);
-    sySynch(2);
+    slSynch(2);
     fdActorRunScriptAndWait(ACTOR_FORTUNE_TELLERS_FLAME,
                             ShamanVillageHopFortuneTellerScript);
 }
@@ -1329,14 +1329,14 @@ void scShamanVillageExplainTrialRules(void)
     fdActorWalkTo(ACTOR_WEST_KNIGHT, 184, 128);
     fdActorWalkToAndWait(ACTOR_EAST_KNIGHT, 264, 128);
     fdActorSetAnimation(ACTOR_WEST_KNIGHT, 1);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_WEST_KNIGHT, 0, 0);
     fdActorSetPos(ACTOR_EAST_KNIGHT, 0, 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_TRIAL_RULES_HEARD);
     fdScriptSetFlag(FLAG_KEEP_MUSIC_HELD);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         SHAMAN_VILLAGE_TRIAL_GROUNDS_TO_TRIAL_ROAD_STAGES_D);
 }
 
@@ -1510,7 +1510,7 @@ extern Uint32 ShamanVillageWalkToRightStartScript[];
         fdActorSetScript(rightRunner, ShamanVillageWalkToRightStartScript);    \
         do                                                                     \
         {                                                                      \
-            sySynch(1);                                                        \
+            slSynch(1);                                                        \
         } while (leader->sceneByte == 0 || moapa->sceneByte == 0);             \
         scShamanVillageCountDownToStart();                                     \
         fdCameraSetSpeed(0.8);                                                 \
@@ -1520,13 +1520,13 @@ extern Uint32 ShamanVillageWalkToRightStartScript[];
         fdActorWalkTo(leftRunner, 184, 128);                                   \
         fdActorWalkToAndWait(rightRunner, 264, 128);                           \
         fdActorSetAnimation(leftRunner, ANIM_STAND);                           \
-        sySynch(1);                                                            \
+        slSynch(1);                                                            \
         fdActorSetPos(leftRunner, 0, 0);                                       \
         fdActorSetPos(rightRunner, 0, 0);                                      \
         fdScriptFinishScreenTransition();                                      \
         fdScriptWaitTransitionTicks();                                         \
         gmInventorySnapshotSave();                                             \
-        syImportScriptSetExitRequest(exit);                                    \
+        slImportScriptSetExitRequest(exit);                                    \
     }
 
 // The left path, metatiles (10, 13) to (12, 13).
@@ -1577,10 +1577,10 @@ void scShamanVillageDropPillar(void)
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (actor->velocityY != 0);
         fdScriptPlaySound(SE_THUMP);
-        sySynch(10);
+        slSynch(10);
         actor->motionFlags = 0;
         fdMapGridCopyMetatileAttributes(PILLAR_BRIDGE_ATTRIBUTES_METATILE_X,
                                         PILLAR_BRIDGE_METATILE_Z,
@@ -1588,7 +1588,7 @@ void scShamanVillageDropPillar(void)
                                         1,
                                         PILLAR_BRIDGE_METATILE_X,
                                         PILLAR_BRIDGE_METATILE_Z);
-        sySynch(1);
+        slSynch(1);
         fdScriptSetFlag(FLAG_SHAMAN_VILLAGE_PILLAR_BRIDGE_DROPPED);
         fdScriptEnd();
     }
@@ -1625,7 +1625,7 @@ void scShamanVillageMeetMoapa(void)
     fdActorWalkToAndWait(ACTOR_MOAPA, 120, 208);
     fdActorPlaceOnActor(ACTOR_WEST_KNIGHT, ACTOR_MOAPA);
     fdActorPlaceOnActor(ACTOR_EAST_KNIGHT, ACTOR_MOAPA);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_WEST_KNIGHT, 0.8);
     fdActorSetSpeed(ACTOR_EAST_KNIGHT, 0.8);
     fdActorWalkTo(ACTOR_WEST_KNIGHT, 104, 212);
@@ -1679,7 +1679,7 @@ void scShamanVillageMeetMoapa(void)
 // The Shaman's Rod's icon, held up over Felix's head.
 ACTOR *scShamanVillageCreateRodIcon(void)
 {
-    ACTOR         *actor    = ((ACTOR *)syImportActorCreate(
+    ACTOR         *actor    = ((ACTOR *)slImportActorCreate(
         SPRITE_UNSEEN_MARKER, toFIXED(120), toFIXED(64), toFIXED(264)));
     ICON_TRANSFER *transfer = NULL;
 
@@ -1696,10 +1696,10 @@ ACTOR *scShamanVillageCreateRodIcon(void)
         sprite->flags            = 0;
         sprite->count            = 0;
         transfer =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_SHAMANS_ROD);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, transfer->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, transfer->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
     return actor;
 }
@@ -1722,7 +1722,7 @@ void          scShamanVillageShowShamansRod(void)
     angle = FACING_NORTH;
     ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId))->facing =
         angle;
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(0.8);
     ((ACTOR *)fdCameraGetActor())->motionFlags = 0;
     fdCameraMoveTo(120, 40, 246, 1);
@@ -1747,7 +1747,7 @@ void          scShamanVillageShowShamansRod(void)
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_KRADEN, 1.6);
     fdActorSetSpeed(ACTOR_PIERS, 1.6);
     fdActorSetSpeed(ACTOR_JENNA, 1.6);
@@ -1895,14 +1895,14 @@ void          scShamanVillageShowShamansRod(void)
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (westKnight->sceneByte == 0);
     fdActorStop(MainRoutineStateWork.leaderActorId);
     fdActorStop(ACTOR_KRADEN);
     fdActorStop(ACTOR_PIERS);
     fdActorStop(ACTOR_JENNA);
     fdActorStop(ACTOR_SHEBA);
-    sySynch(1);
+    slSynch(1);
     gmPlayMusic();
     fdCameraSetSpeed(3.2);
     fdCameraMoveTo(120, CAMERA_KEEP, 260, 1);
@@ -2142,8 +2142,8 @@ commands:
                 ShamanVillageLetteringWait = *ShamanVillageLetteringCursor++;
                 break;
             case LETTERING_END:
-                syCloseEvent(scShamanVillageUpdateLettering);
-                syVRAMCacheFreeEntry(ShamanVillageLetteringVramEntry[0]);
+                slCloseEvent(scShamanVillageUpdateLettering);
+                slVRAMCacheFreeEntry(ShamanVillageLetteringVramEntry[0]);
                 return;
         }
         goto commands;
@@ -2205,7 +2205,7 @@ commands:
         state.angle  = 0;
         state.scaleX = scale;
         state.scaleY = scale;
-        matrix       = (Sint16)syOAMMatrixAllocateFromTransform(&state);
+        matrix       = (Sint16)slOAMMatrixAllocateFromTransform(&state);
     }
     ShamanVillageLetteringX += speed;
     centerX                  = ShamanVillageLetteringX / LETTERING_SUBPIXELS;
@@ -2226,7 +2226,7 @@ commands:
                     *write++ = OBJ_X(x) | y | flags | OBJ_AFFINE_MATRIX(matrix)
                              | LETTERING_OBJ_MODE;
                     *write++ = LETTERING_ATTRIBUTES | tile;
-                    syOAMAddSpriteAtDepth(sprite++, LETTERING_DEPTH);
+                    slOAMAddSpriteAtDepth(sprite++, LETTERING_DEPTH);
                 }
                 tile += 8;
             }
@@ -2248,7 +2248,7 @@ commands:
                              | LETTERING_OBJ_MODE;
                     *write++ = LETTERING_ATTRIBUTES
                              | (tile + ShamanVillageLetteringTileOffset);
-                    syOAMAddSpriteAtDepth(sprite++, LETTERING_DEPTH);
+                    slOAMAddSpriteAtDepth(sprite++, LETTERING_DEPTH);
                 }
                 tile += 8;
             }
@@ -2271,7 +2271,7 @@ commands:
                              | LETTERING_OBJ_MODE;
                     *write++ = LETTERING_ATTRIBUTES
                              | (tile + ShamanVillageLetteringTileOffset);
-                    syOAMAddSpriteAtDepth(sprite++, LETTERING_DEPTH);
+                    slOAMAddSpriteAtDepth(sprite++, LETTERING_DEPTH);
                 }
                 tile += 8;
             }
@@ -2290,7 +2290,7 @@ commands:
                          | LETTERING_OBJ_MODE;
                 *write++ = LETTERING_ATTRIBUTES
                          | (tile + ShamanVillageLetteringTileOffset);
-                syOAMAddSpriteAtDepth(sprite, LETTERING_DEPTH);
+                slOAMAddSpriteAtDepth(sprite, LETTERING_DEPTH);
             }
             break;
 #endif
@@ -2306,7 +2306,7 @@ commands:
                          | LETTERING_OBJ_MODE;
                 *write++ = LETTERING_ATTRIBUTES
                          | (tile + ShamanVillageLetteringTileOffset);
-                syOAMAddSpriteAtDepth(sprite, LETTERING_DEPTH);
+                slOAMAddSpriteAtDepth(sprite, LETTERING_DEPTH);
             }
             break;
     }
@@ -2327,7 +2327,7 @@ void scShamanVillageStartLettering(Sint32 shape, Sint32 secondHalf)
     ShamanVillageLetteringMode       = shape;
     ShamanVillageLetteringTileOffset = secondHalf << 4;
 
-    sySetEvent(scShamanVillageUpdateLettering, EVENT_PASS_TICK);
+    slSetEvent(scShamanVillageUpdateLettering, EVENT_PASS_TICK);
 
     script = (Sint32)ShamanVillageLetteringTitleScript;
     if (shape == LETTERING_SHAPE_DIGIT)
@@ -2380,22 +2380,22 @@ void scShamanVillageLoadLettering(Sint32 picture)
     // BUG: this holds seven pictures of the sprite sheet's eight, so decoding
     // the sprite sheet writes 1024 bytes past the block.
 #if FIX_SHAMAN_VILLAGE_LETTERING_OVERRUN
-    LETTERING_SHEET *sheet = syHeapAllocateEWRAM(sizeof(LETTERING_SHEET));
+    LETTERING_SHEET *sheet = slHeapAllocateEWRAM(sizeof(LETTERING_SHEET));
 #else
     LETTERING_SHEET *sheet =
-        syHeapAllocateEWRAM((224 + LETTERING_PALETTE_ROWS) * 32);
+        slHeapAllocateEWRAM((224 + LETTERING_PALETTE_ROWS) * 32);
 #endif
     DMA_REGISTERS volatile *dma;
     Sint32                  palette;
 
     if (ShamanVillageLetteringVramEntry[0] == -1)
-        ShamanVillageLetteringVramEntry[0] = syVRAMCacheFindFreeEntry();
+        ShamanVillageLetteringVramEntry[0] = slVRAMCacheFindFreeEntry();
     palette = ShamanVillageLetteringPaletteOffsets[picture];
     if (picture == LETTERING_PICTURE_WIN_LOSE_FOR_LOSS)
         picture = LETTERING_PICTURE_WIN_LOSE;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LETTERING_BANNER),
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LETTERING_BANNER),
                          sheet);
-    syDMAXCopy(sheet->palettes[0] + palette,
+    slDMAXCopy(sheet->palettes[0] + palette,
                (void *)&OBJ_PLTT_COLOR(LETTERING_PALETTE, 0),
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -2405,7 +2405,7 @@ void scShamanVillageLoadLettering(Sint32 picture)
     dma = (DMA_REGISTERS volatile *)REG_DMA3;
     while ((Sint32)dma->control < 0)
         ;
-    syHeapRelease(sheet);
+    slHeapRelease(sheet);
 }
 
 // The count of 3, 2, 1 and `GO` before the race up Trial Road, after which the
@@ -2462,7 +2462,7 @@ void scShamanVillageShebaClearsSand(void)
     fdActorPlaceOnActor(ACTOR_JENNA, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_PIERS, MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_SHEBA, MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_SHEBA, FACING_NORTH, 0);
     fdActorSetSpeed(ACTOR_KRADEN, 1);
     fdActorSetSpeed(ACTOR_PIERS, 1);
@@ -2735,7 +2735,7 @@ void scShamanVillageShebaClearsSand(void)
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (*done == 0);
     fdActorStop(MainRoutineStateWork.leaderActorId);
     fdActorStop(ACTOR_KRADEN);
@@ -2773,7 +2773,7 @@ void scShamanVillageShebaClearsSand(void)
     ((ACTOR *)fdActorGetById(ACTOR_JENNA))->update  = NULL;
     ((ACTOR *)fdActorGetById(ACTOR_PIERS))->update  = NULL;
     ((ACTOR *)fdActorGetById(ACTOR_SHEBA))->update  = NULL;
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_SHEBA, 1);
     fdActorSetScript(ACTOR_PIERS, ShamanVillageReturnToLeaderAtSandScript);
     fdActorSetScript(ACTOR_SHEBA, ShamanVillageReturnToLeaderAtSandScript);
@@ -2842,11 +2842,11 @@ void scShamanVillageEnterDoor(Sint32 srcX,
     }
     fdActorSetScript(MainRoutineStateWork.leaderActorId,
                      LeaderWalkThroughDoorScript);
-    sySynch(12);
+    slSynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks north into the inn's door, beside the INN sign in the south-west
@@ -2899,7 +2899,7 @@ void scShamanVillageEnterMoapasHouse(void)
         fdScriptPlaySound(SE_MAP_EXIT);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             SHAMAN_VILLAGE_SHAMAN_VILLAGE_HOUSES_NORTHWEST);
     }
     else
@@ -2921,9 +2921,9 @@ void scShamanVillageRestartTrial(void)
     fdActorSetPos(ACTOR_EAST_KNIGHT, 0, 0);
     ((ACTOR *)fdActorGetById(ACTOR_MOAPA))->facing = FACING_NORTH;
     fdCameraMoveTo(224, CAMERA_KEEP, 182, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     angle = FACING_SOUTH;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -3013,9 +3013,9 @@ void scShamanVillageSuggestQuitting(void)
     ((ACTOR *)fdActorGetById(ACTOR_WEST_KNIGHT))->facing = FACING_WEST;
     ((ACTOR *)fdActorGetById(ACTOR_EAST_KNIGHT))->facing = FACING_WEST;
     fdCameraMoveTo(224, CAMERA_KEEP, 280, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
@@ -3069,7 +3069,7 @@ void scShamanVillageSetUpTrialGrounds(void)
             ACTOR_EAST_KNIGHT, toFIXED(216), toFIXED(536), FACING_SOUTH);
         fdActorSetPosAndFacing(
             ACTOR_WEST_KNIGHT, toFIXED(120), toFIXED(536), FACING_SOUTH);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetAnimation(ACTOR_FIRST_TORCH, 2);
     fdActorSetAnimation(ACTOR_FIRST_TORCH + 1, 2);
@@ -3123,14 +3123,14 @@ void scShamanVillageSetUpNorthEnd(void)
             FIELD_METATILE_CENTER(PILLAR_BRIDGE_METATILE_X),
             toFIXED(32),
             FIELD_METATILE_CENTER(PILLAR_BRIDGE_METATILE_Z));
-        sySynch(1);
+        slSynch(1);
         fdMapGridCopyMetatileAttributes(PILLAR_BRIDGE_ATTRIBUTES_METATILE_X,
                                         PILLAR_BRIDGE_METATILE_Z,
                                         1,
                                         1,
                                         PILLAR_BRIDGE_METATILE_X,
                                         PILLAR_BRIDGE_METATILE_Z);
-        sySynch(10);
+        slSynch(10);
     }
     if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_SHAMANS_ROD_SHOWN))
     {
@@ -3156,7 +3156,7 @@ void scShamanVillageSetUpNorthEnd(void)
 // it for SMOKE_TICKS.
 void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
 {
-    ACTOR *actor = ((ACTOR *)syImportActorCreate(SPRITE_DUST_CLOUD, x, y, z));
+    ACTOR *actor = ((ACTOR *)slImportActorCreate(SPRITE_DUST_CLOUD, x, y, z));
 
     if (actor != NULL)
     {
@@ -3173,7 +3173,7 @@ void scShamanVillageSpawnSmoke(Sint32 x, Sint32 y, Sint32 z)
         // Its ticks left, which scSmokeDrift counts down.
         *(Sint32 *)&actor->watchedActor = SMOKE_TICKS;
         actor->update                   = scSmokeDrift;
-        syImportActorSelectAnimation(actor, 5);
+        slImportActorSelectAnimation(actor, 5);
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);
     }
 }
@@ -3225,7 +3225,7 @@ void scShamanVillageSetUpVillage(void)
             fdActorSetPos(ACTOR_MOAPA, 120, 208);
             fdActorSetPos(ACTOR_WEST_KNIGHT, 104, 212);
             fdActorSetPos(ACTOR_EAST_KNIGHT, 136, 212);
-            sySynch(1);
+            slSynch(1);
         }
     }
     if (fdScriptGetFlag(FLAG_SHAMAN_VILLAGE_MOAPAS_DOOR_OPEN))
@@ -3289,7 +3289,7 @@ void scShamanVillageSetUpHouses(void)
                             ANIM_LEADER_LIE_ON_BACK);
         fdActorSetSpriteFlags(
             ((ACTOR *)fdActorGetById(MainRoutineStateWork.leaderActorId)), 0);
-        sySynch(1);
+        slSynch(1);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
         fdScriptWait(20);
@@ -3297,7 +3297,7 @@ void scShamanVillageSetUpHouses(void)
         // held key.
         for (i = 0; i < 60; i++)
         {
-            sySynch(1);
+            slSynch(1);
             if (PerWork.data != 0)
                 break;
         }
@@ -3306,7 +3306,7 @@ void scShamanVillageSetUpHouses(void)
         fdScriptWait(10);
         for (i = 0; i < 30; i++)
         {
-            sySynch(1);
+            slSynch(1);
             if (PerWork.data != 0)
                 break;
         }
@@ -3341,7 +3341,7 @@ void scShamanVillageSetUpSanctum(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     if (fdScriptGetFlag(FLAG_MOAPA_BEATEN))
     {
-        sySetEvent(scShamanVillageLayerSanctumActors, EVENT_PASS_TICK);
+        slSetEvent(scShamanVillageLayerSanctumActors, EVENT_PASS_TICK);
     }
     else
     {

@@ -114,7 +114,7 @@ kneel pose and `"goes down!"` instead of an enemy dissolve animation.
 ![In Kolima, Isaac collects the Venus Djinni Granite; watch the room reload afterward with Granite gone because its game flag is now set](https://alchemy.pascalpixel.com/guides/game/djinni-flag.gif)
 
 World persistence is held in **4,096 boolean flags** (`GameFlags`), accessed
-through `syGameFlag*` in `game/game_flags.c`. Two special 256-bit slices clear
+through `slGameFlag*` in `game/game_flags.c`. Two special 256-bit slices clear
 themselves automatically so dungeon puzzles need no manual reset scripts:
 
 - **Scene temp flags (256 bits):** Cleared automatically on every scene load.
@@ -129,5 +129,5 @@ themselves automatically so dungeon puzzles need no manual reset scripts:
 
 - **[Game logic & tables (`games/tbs/src/game/`)](../../games/tbs/src/game/README.md):**
   File map, exact row counts for all seven `*_table.c` files,
-  `gmMainRoutineRun`, `gmUnitCalculate`, `gmClassDetermine`, `syGameFlag*`, and
+  `gmMainRoutineRun`, `gmUnitCalculate`, `gmClassDetermine`, `slGameFlag*`, and
   combat math.

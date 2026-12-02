@@ -555,7 +555,7 @@ Sint32 mnScreensReturnZero(void);
 // cancelling answers No.
 Sint32 mnYesNoMenuRunAt(Sint32 x, Sint32 y, Sint32 selection);
 // Loads the pointing hand cursor's tiles into a free VRAM slot and returns the
-// slot, which the caller frees with syVRAMCacheFreeEntry.
+// slot, which the caller frees with slVRAMCacheFreeEntry.
 Sint32 mnPointingHandLoadIntoFreeSlot(void);
 // Decodes message and returns its text's width and height in pixels.
 void   mnTextMeasureMessage(Sint32 msg, Sint32 *width, Sint32 *height);
@@ -1240,7 +1240,7 @@ typedef enum PAUSE_MENU_ENTRY
 
 // The bob of a prompt or cursor: up and down by up to 2 pixels, a sine every 16
 // ticks.
-#define CURSOR_BOB_Y()                  (sySin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
+#define CURSOR_BOB_Y()                  (slSin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
 
 // mnMessageOpenWindow's packed argument: the speaker's voice in bits 16 to 27,
 // above the window options.

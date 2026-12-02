@@ -371,7 +371,7 @@ void scAlhafranCaveSetUpCave(void)
     fdActorGet(MainRoutineStateWork.leaderActorId)->priorityFlags |=
         ACTOR_PRIORITY_IGNORES_RISES;
     map->wading = MAP_WADING_UPPER_LEVEL;
-    sySetTickEvent(scAlhafranCaveCheckUpperLevel, EVENT_PASS_TICK);
+    slSetTickEvent(scAlhafranCaveCheckUpperLevel, EVENT_PASS_TICK);
     if (fdScriptGetFlag(FLAG_BRIDGE_METATILES_RAISED))
         scAlhafranCaveRaiseBridgeMetatiles();
     actor              = fdActorGet(ACTOR_CAVE_FIRST_BRIDGE);
@@ -590,9 +590,9 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     ACTOR *effect;
     FIXED  pos[3];
 
-    if (syGameFlagGet(FLAG_BRIGGS_CAUGHT) == 0)
+    if (slGameFlagGet(FLAG_BRIGGS_CAUGHT) == 0)
         return;
-    if (syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED) == 1)
+    if (slGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED) == 1)
         return;
     fdScriptSetFlag(FLAG_FAMILY_VISITED_BRIGGS);
     fdScriptStart();
@@ -821,7 +821,7 @@ void scAlhafranCaveChauchaAndEoleoVisit(void)
     // "WAHHH!"
     scFieldScriptShowMessageThenWait(ACTOR_EOLEO, 0, 20);
     AlhafranCaveIdleEventTick = 0;
-    sySetTickEvent(scAlhafranCaveIdleEvent, EVENT_PASS_TICK);
+    slSetTickEvent(scAlhafranCaveIdleEvent, EVENT_PASS_TICK);
     fdActorShowEmote(ACTOR_GUARD, EMOTE_IN_FRONT | EMOTE_WINCE, 30);
     // "I don't know why he's crying! You're his mother! Can't you do..."
     scFieldScriptShowMessageThenWait(ACTOR_GUARD, 0, 10);

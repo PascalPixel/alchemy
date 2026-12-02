@@ -97,8 +97,8 @@
 #include "src/system/overlay/overlay.ld"
 #else
 OUTPUT_ARCH(arm)
-ENTRY(syEntry)
-DecompressMoveToFrontLzCommandsCodeSize = syResourceExecuteTransfer - syDecompressMoveToFrontLZCommands;
+ENTRY(slEntry)
+DecompressMoveToFrontLzCommandsCodeSize = slResourceExecuteTransfer - slDecompressMoveToFrontLZCommands;
 RenderDecodePictureCodeSize = fdTileMapDrawRows - fdRenderDecodePicture;
 fdActorUpdateAllCodeSize = fdDecompressLZ - fdActorUpdateAll;
 mnScanlineWindowBuildEdgesCodeSize = mnTileDecompress4bpp - mnScanlineWindowBuildEdges;
@@ -654,7 +654,7 @@ SECTIONS
         "*/games/tbs/src/system/overlay/overlays.list.o"(.rodata)
     } > ROM
     IwramResidentRom = LOADADDR(.iwram_resident);
-    sySoundMainRAMRom = LOADADDR(.iwram_mixer) + 1;
+    slSoundMainRAMRom = LOADADDR(.iwram_mixer) + 1;
     MixerCallViaR3Rom = LOADADDR(.iwram_mixer) + (MixerCallViaR3 - ADDR(.iwram_mixer));
     /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) }
 }

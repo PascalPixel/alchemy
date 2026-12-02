@@ -76,7 +76,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
     menu->memberY[menu->selectedColumn[0]] = 32;
 
     mnWindowSpriteClearListStub(menu->listWindow);
-    sySynch(1);
+    slSynch(1);
     mnWindowCloseIfOpen(&menu->helpWindow, 1);
     mnWindowUpdateOrCreate(&menu->helpWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
 
@@ -104,9 +104,9 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
 
         // Room for 48 of mnPsynergyListDifference's entries, as
         // mnDjinnMenuDrawStatPreview has.
-        differenceState = syHeapAllocateEWRAM(96);
+        differenceState = slHeapAllocateEWRAM(96);
         size            = sizeof(*originalUnit);
-        originalUnit    = syHeapAllocateEWRAM(size);
+        originalUnit    = slHeapAllocateEWRAM(size);
         secondElement   = 0;
         secondIndex     = 0;
         memberId        = menu->shownMember[0];
@@ -115,7 +115,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         firstWasSet     = (Uint16)(menu->pairEntries[0] & DJINN_ENTRY_IS_SET);
 
         unit            = gmUnitGetStub(memberId);
-        syWordsCopy(originalUnit, unit, size);
+        slWordsCopy(originalUnit, unit, size);
         gmDjinnPutOnStandbyStub(memberId, firstElement, firstIndex);
         if (mode == DJINN_COMPARE_TRADE)
         {
@@ -134,11 +134,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                                                  differenceState,
                                                  &gainedCount,
                                                  &lostCount);
-        syWordsCopy(unit, originalUnit, size);
+        slWordsCopy(unit, originalUnit, size);
 
         memberId = menu->shownMember[1];
         unit     = gmUnitGetStub(memberId);
-        syWordsCopy(originalUnit, unit, size);
+        slWordsCopy(originalUnit, unit, size);
         if (mode == DJINN_COMPARE_TRADE)
         {
             gmDjinnPutOnStandbyStub(memberId, secondElement, secondIndex);
@@ -154,9 +154,9 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                                                  differenceState,
                                                  &gainedCount,
                                                  &lostCount);
-        syWordsCopy(unit, originalUnit, size);
-        syHeapRelease(originalUnit);
-        syHeapRelease(differenceState);
+        slWordsCopy(unit, originalUnit, size);
+        slHeapRelease(originalUnit);
+        slHeapRelease(differenceState);
     }
     else if (mode == DJINN_COMPARE_STANDBY || mode == DJINN_COMPARE_SET)
     {
@@ -170,15 +170,15 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         Sint32  lostCount;
         Sint32  gainedCount;
 
-        differenceState = syHeapAllocateEWRAM(96);
-        originalUnit    = syHeapAllocateEWRAM(sizeof(*originalUnit));
+        differenceState = slHeapAllocateEWRAM(96);
+        originalUnit    = slHeapAllocateEWRAM(sizeof(*originalUnit));
         firstMemberId   = menu->shownMember[0];
         firstElement    = menu->pairElement[0];
         firstIndex      = menu->pairIndex[0] & DJINN_ENTRY_INDEX;
         applySecond     = (mode == DJINN_COMPARE_SET);
 
         unit            = gmUnitGetStub(firstMemberId);
-        syWordsCopy(originalUnit, unit, sizeof(*originalUnit));
+        slWordsCopy(originalUnit, unit, sizeof(*originalUnit));
         gmDjinnPutOnStandbyStub(firstMemberId, firstElement, firstIndex);
         if (applySecond != 0)
         {
@@ -190,11 +190,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                                                  differenceState,
                                                  &gainedCount,
                                                  &lostCount);
-        syWordsCopy(unit, originalUnit, sizeof(*originalUnit));
+        slWordsCopy(unit, originalUnit, sizeof(*originalUnit));
         pageCounts[1] = pageCounts[0];
         page          = DJINN_COMPARE_PAGE_GIVER;
-        syHeapRelease(originalUnit);
-        syHeapRelease(differenceState);
+        slHeapRelease(originalUnit);
+        slHeapRelease(differenceState);
     }
 
     // Psynergy entries to pages of five.
@@ -334,7 +334,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
 
             size =
                 DJINN_TUTORIAL_COVERED_ROWS * BG_SCREEN_WIDTH * sizeof(Uint16);
-            saved                    = syHeapAllocateEWRAM(size);
+            saved                    = slHeapAllocateEWRAM(size);
             pressedKeys              = 0;
             repeatedKeys             = 0;
             backdrop->tutorialTimer += 1;
@@ -357,7 +357,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                     {
                         WINDOW *window;
 
-                        syWordsCopy(saved, state->tilemap, size);
+                        slWordsCopy(saved, state->tilemap, size);
                         // "Setting a Djinni changes your attributes and maybe
                         // even your class."
                         window =
@@ -370,10 +370,10 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                         MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
                         while (mnMessageAllTypedStub() == 0)
                         {
-                            sySynch(1);
+                            slSynch(1);
                         }
                         mnWindowCloseStub(window, 1);
-                        syWordsCopy(state->tilemap, saved, size);
+                        slWordsCopy(state->tilemap, saved, size);
                         mnWindowMarkVisibleTextTilesStub();
                         state->dirty            = 1;
                         redraw                  = 1;
@@ -387,7 +387,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                     {
                         WINDOW *window;
 
-                        syWordsCopy(saved, state->tilemap, size);
+                        slWordsCopy(saved, state->tilemap, size);
                         // "When your class changes, the Psynergy you can use
                         // may also change."
                         window = mnMessageOpenWindowStub(
@@ -400,13 +400,13 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                         MainRoutineStateWork.msgSpeed = MESSAGE_SPEED_NORMAL;
                         while (mnMessageAllTypedStub() == 0)
                         {
-                            sySynch(1);
+                            slSynch(1);
                         }
                         mnWindowCloseStub(window, 1);
-                        syWordsCopy(state->tilemap, saved, size);
+                        slWordsCopy(state->tilemap, saved, size);
                         mnWindowMarkVisibleTextTilesStub();
                         state->dirty = 1;
-                        sySynch(1);
+                        slSynch(1);
                         redraw                  = 1;
                         backdrop->tutorialTimer = 0;
                         backdrop->tutorialStep  = DJINN_TUTORIAL_SET_PREVIEW;
@@ -415,7 +415,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                     break;
                 default: break;
             }
-            syHeapRelease(saved);
+            slHeapRelease(saved);
         }
 
         // The help names what R shows next: `R: <giver>'s Psy` on
@@ -447,7 +447,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             mnWindowSpritePrepareForRedrawStub(menu->secondWindow);
             if ((redraw >> 1) != 0)
             {
-                sySynch(1);
+                slSynch(1);
             }
 
             if (mode == DJINN_COMPARE_SET)
@@ -591,8 +591,8 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
 
             // DEAD: step never reaches DJINN_PREVIEW_HOP_TICKS, so the modulo
             // leaves it as it is; the ROM keeps its division.
-            rise = -syMulFX(DJINN_PREVIEW_HOP_SINE_HEIGHT,
-                            sySin((step % DJINN_PREVIEW_HOP_TICKS)
+            rise = -slMulFX(DJINN_PREVIEW_HOP_SINE_HEIGHT,
+                            slSin((step % DJINN_PREVIEW_HOP_TICKS)
                                   * (DEGtoANG(180) / DJINN_PREVIEW_HOP_TICKS)));
             if (rise < -DJINN_PREVIEW_HOP_HEIGHT)
             {
@@ -639,11 +639,11 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             tile        = (void *)DJINN_CHANGE_ARROW_VRAM;
             if ((frame & 4) != 0)
             {
-                syWordsCopy(tile, MenuChangeArrowTile, 32);
+                slWordsCopy(tile, MenuChangeArrowTile, 32);
             }
             else
             {
-                syWordsFill(tile, 32, fill);
+                slWordsFill(tile, 32, fill);
             }
         }
 
@@ -654,19 +654,19 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 result = DJINN_RESULT_CONFIRMED;
                 break;
             }
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = DJINN_RESULT_BACK;
             break;
         }
         if ((pressedKeys & KEY_START) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = DJINN_RESULT_START;
             break;
         }
         else if ((pressedKeys & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = DJINN_RESULT_BACK;
             break;
         }
@@ -676,7 +676,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
             {
                 page   = ((page + 1) % 3);
                 redraw = 2;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
         }
         else if ((repeatedKeys & KEY_LEFT) != 0)
@@ -686,8 +686,8 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
                 selectedPages[page]--;
                 selectedPages[page] =
                     mnWrapIndex(selectedPages[page], pageCounts[page]);
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 redraw = 1;
             }
         }
@@ -695,26 +695,26 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
         {
             if (page <= DJINN_COMPARE_PAGE_RECEIVER)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 selectedPages[page]++;
                 redraw = 1;
                 selectedPages[page] =
                     mnWrapIndex(selectedPages[page], pageCounts[page]);
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     // Restore the ordinary list drawing events and close the preview sides; the
     // figures grow in again from phase 0.
     mnDjinnFiguresSetSlotPhase(0, 0);
     mnDjinnFiguresSetSlotPhase(1, 0);
-    sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
+    slSetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
 
     WINDOW_STATE->holdTilemapUpload = 1;
     mnWindowCloseIfOpen(&menu->helpWindow, 1);
-    sySynch(1);
+    slSynch(1);
     mnWindowUpdateOrCreate(
         &menu->helpWindow, 13, 0, 17, 5, WINDOW_FLAG_INSTANT);
     mnWindowCloseIfOpen((WINDOW **)&menu->window, 1);
@@ -727,7 +727,7 @@ Sint32 mnDjinnMenuRunPreview(Uint32 mode)
 #endif
     mnWindowSpriteRedrawSavedRectStub(menu->statusWindow);
     WINDOW_STATE->holdTilemapUpload = 0;
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -769,17 +769,17 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
     for (side = 0; side < 4; side++)
         menu->memberY[side] = MENU_FIGURE_HIDDEN_Y;
     mnWindowSpriteClearListStub(menu->listWindow);
-    sySynch(1);
+    slSynch(1);
     // Count the party member's Psynergy by diffing their list with itself;
     // saved, room for a copy of the unit, is taken and given back unused.
     pageCounts[1] = pageCounts[0] = 1;
-    listedActions                 = syHeapAllocateEWRAM(96);
-    saved                         = syHeapAllocateEWRAM(sizeof(UNIT));
+    listedActions                 = slHeapAllocateEWRAM(96);
+    saved                         = slHeapAllocateEWRAM(sizeof(UNIT));
     unit                          = gmUnitGetStub(menu->shownMember[0]);
     pageCounts[1] = pageCounts[0] = mnPsynergyListDifference(
         unit->psynergy, unit->psynergy, listedActions, &gained, &lost);
-    syHeapRelease(saved);
-    syHeapRelease(listedActions);
+    slHeapRelease(saved);
+    slHeapRelease(listedActions);
     pageCounts[0] = (pageCounts[0] - 1) / 6 + 1;
     if (pageCounts[0] == 0)
         pageCounts[0] = 1;
@@ -872,22 +872,22 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
         if ((frame & 3) == 0)
         {
             if (frame & 4)
-                syWordsCopy(
+                slWordsCopy(
                     (void *)DJINN_CHANGE_ARROW_VRAM, MenuChangeArrowTile, 32);
             else
-                syWordsFill((void *)DJINN_CHANGE_ARROW_VRAM,
+                slWordsFill((void *)DJINN_CHANGE_ARROW_VRAM,
                             32,
                             TEXT_CANVAS_BACKGROUND_WORD);
         }
         if (pressedKeys & KEY_START)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = DJINN_RESULT_START;
             break;
         }
         if (pressedKeys & (KEY_A | KEY_B | KEY_R | KEY_L))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = DJINN_RESULT_BACK;
             break;
         }
@@ -896,25 +896,25 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
             selectedPages[side]--;
             selectedPages[side] =
                 mnWrapIndex(selectedPages[side], pageCounts[side]);
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            syInputResetKeyRepeat();
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slInputResetKeyRepeat();
             redraw = TRUE;
         }
         else if (repeatedKeys & KEY_RIGHT)
         {
             selectedPages[side]++;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            syInputResetKeyRepeat();
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slInputResetKeyRepeat();
             redraw = TRUE;
             selectedPages[side] =
                 mnWrapIndex(selectedPages[side], pageCounts[side]);
         }
-        sySynch(1);
+        slSynch(1);
     }
-    sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
+    slSetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
     WINDOW_STATE->holdTilemapUpload = 1;
     mnWindowCloseIfOpen(&menu->helpWindow, 1);
-    sySynch(1);
+    slSynch(1);
     mnWindowUpdateOrCreate(
         &menu->helpWindow, 13, 0, 17, 5, WINDOW_FLAG_INSTANT);
     mnWindowCloseIfOpen(leftWindowSlot, 1);
@@ -927,7 +927,7 @@ Sint32 mnDjinnMenuShowMemberStatus(void)
 #endif
     mnWindowSpriteRedrawSavedRectStub(menu->statusWindow);
     WINDOW_STATE->holdTilemapUpload = 0;
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 

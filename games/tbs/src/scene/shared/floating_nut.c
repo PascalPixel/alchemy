@@ -9,15 +9,15 @@
 static Sint32 scUpdateFloatingNut(ORBITING_MAP_ACTOR *nut)
 {
     SPR  *sprite = (SPR *)nut->sprite;
-    FIXED dip    = sySin(nut->orbitAngle) * 2;
+    FIXED dip    = slSin(nut->orbitAngle) * 2;
 
     if (dip > 0)
         dip = -dip;
-    nut->x           = nut->orbitCenterX + syCos(nut->orbitAngle) * 2;
+    nut->x           = nut->orbitCenterX + slCos(nut->orbitAngle) * 2;
     nut->y           = nut->orbitCenterY + dip;
-    sprite->rotation = syCos(nut->orbitAngle + DEGtoANG(180)) / 8;
+    sprite->rotation = slCos(nut->orbitAngle + DEGtoANG(180)) / 8;
     // The pace: a sixty-fourth of a turn and two random steps under 1/128 each.
-    nut->orbitAngle += syRandomBelow(512) + syRandomBelow(512) + TRIG_TURN / 64;
+    nut->orbitAngle += slRandomBelow(512) + slRandomBelow(512) + TRIG_TURN / 64;
     return 0;
 }
 
@@ -46,10 +46,10 @@ void scFloatNut(Sint32 id)
     actor->priorityFlags &= ~ACTOR_PRIORITY_AUTOMATIC;
     actor->frozen         = 1;
 
-    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+    glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     mnIconDrawItem(ITEM_NUT);
-    syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 
     actor->orbitCenterX      = actor->x;
     actor->orbitAngle        = 0;

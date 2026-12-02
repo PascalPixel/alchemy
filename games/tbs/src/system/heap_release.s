@@ -1,18 +1,18 @@
-@ Why syHeapSlotRelease is assembly:
+@ Why slHeapSlotRelease is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: its beq (line 20) uses
 @ lsrs r3, r1, #22's flags with no compare.
-@ Why syHeapRelease is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: syHeapSlotRelease also loads its
+@ Why slHeapRelease is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: slHeapSlotRelease also loads its
 @ pool word, .L_heap_heads, reaching over its own bx lr.
-@ The two zero bytes before syHeapRelease are this file's own fill: its .balign 4, 0 word-aligns
-@ syHeapRelease after the 22-byte syHeapSlotRelease.
+@ The two zero bytes before slHeapRelease are this file's own fill: its .balign 4, 0 word-aligns
+@ slHeapRelease after the 22-byte slHeapSlotRelease.
 .syntax unified
 .text
 	.balign 2
 	.thumb
-	.global syHeapSlotRelease
+	.global slHeapSlotRelease
 	.thumb_func
-syHeapSlotRelease:
+slHeapSlotRelease:
 	ldr	r4, .L_heap_heads
 	lsls	r0, r0, #2
 	ldr	r1, [r0, r4]
@@ -27,9 +27,9 @@ syHeapSlotRelease:
 	bx	lr
 
 	.balign 4, 0
-	.global syHeapRelease
+	.global slHeapRelease
 	.thumb_func
-syHeapRelease:
+slHeapRelease:
 	ldr	r4, .L_heap_heads
 	movs	r1, #4
 	lsrs	r2, r0, #22
@@ -39,9 +39,9 @@ syHeapRelease:
 .L_heap_heads:
 	.4byte	HeapSlots
 
-@ Why syStopOnGamePakRemoved is assembly:
+@ Why slStopOnGamePakRemoved is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: when (IE & IF & 0x2000) is zero,
-@ its final bne (line 67) falls into Thumb syInit while the CPU is still in ARM mode.
+@ its final bne (line 67) falls into Thumb slInit while the CPU is still in ARM mode.
 @ Only DE and ES contain these eight ARM instructions, with no pool; The Lost
 @ Age keeps this routine, after a halt loop, in every edition.
 	.ifdef TBS_EDITION_DE
@@ -54,8 +54,8 @@ syHeapRelease:
 @ On a cartridge interrupt, stop the sound and halt.
 	.balign 4
 	.arm
-	.global syStopOnGamePakRemoved
-syStopOnGamePakRemoved:
+	.global slStopOnGamePakRemoved
+slStopOnGamePakRemoved:
 	mov	ip, #0x04000000
 	add	r3, ip, #0x200
 	ldr	r2, [r3]

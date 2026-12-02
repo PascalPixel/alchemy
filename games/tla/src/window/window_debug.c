@@ -37,18 +37,18 @@ void mnDebugSoundTestStepCursor(void)
 // Allocates the sound test's state and starts its cursor event.
 void mnDebugSoundTestInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+    void *state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
                                           sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
-    sySetEvent(mnDebugSoundTestStepCursor, EVENT_PASS_TICK);
+    slSetEvent(mnDebugSoundTestStepCursor, EVENT_PASS_TICK);
 }
 
 // Stops the sound test's cursor event and frees its state.
 void mnDebugSoundTestRelease(void)
 {
-    syCloseEvent(mnDebugSoundTestStepCursor);
-    syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
+    slCloseEvent(mnDebugSoundTestStepCursor);
+    slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
 // Opens the sound test's window and places the cursor on its first row.
@@ -90,7 +90,7 @@ UNUSED Sint32 mnDebugSoundTestRun(void)
     mnDebugSoundTestInit();
     state  = RamHeapSlots->settingsMenu;
     window = mnDebugSoundTestOpen();
-    sySynch(1);
+    slSynch(1);
     do
     {
         if (redraw != 0)
@@ -119,20 +119,20 @@ UNUSED Sint32 mnDebugSoundTestRun(void)
                             (window->y << 3) + (cursor << 4) + 12,
                             3);
         }
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_B)
             break;
         if (PerWork.push & KEY_A)
         {
             if (cursor == SOUND_TEST_PRESET)
-                sySoundLoadReverbCode(test.values[SOUND_TEST_PRESET]);
+                slSoundLoadReverbCode(test.values[SOUND_TEST_PRESET]);
             else
-                sySoundPlayStub(test.values[cursor]);
+                slSoundPlayStub(test.values[cursor]);
         }
         if (PerWork.push & KEY_START)
         {
-            sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
-            sySoundPlayStub(MUS_SILENCE);
+            slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+            slSoundPlayStub(MUS_SILENCE);
         }
         if (PerWork.repeat & KEY_R)
         {
@@ -167,7 +167,7 @@ UNUSED Sint32 mnDebugSoundTestRun(void)
     } while (1);
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugSoundTestRelease();
-    sySynch(1);
+    slSynch(1);
     return 0;
 }
 
@@ -182,18 +182,18 @@ void mnDebugMenuStepCursor(void)
 // Allocates the debug menu's state and starts its cursor event.
 void mnDebugMenuInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+    void *state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
                                           sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
-    sySetEvent(mnDebugMenuStepCursor, EVENT_PASS_TICK);
+    slSetEvent(mnDebugMenuStepCursor, EVENT_PASS_TICK);
 }
 
 // Stops the debug menu's cursor event and frees its state.
 void mnDebugMenuRelease(void)
 {
-    syCloseEvent(mnDebugMenuStepCursor);
-    syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
+    slCloseEvent(mnDebugMenuStepCursor);
+    slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
 // Opens the debug menu's window: its five rows, from "Full PP and Money"
@@ -230,7 +230,7 @@ UNUSED Sint32 mnDebugMenuRun(Sint32 index)
 
     mnDebugMenuInit();
     state = RamHeapSlots->settingsMenu;
-    sySynch(1);
+    slSynch(1);
     moved  = -1;
     window = mnDebugMenuOpen();
     while (1)
@@ -250,34 +250,34 @@ UNUSED Sint32 mnDebugMenuRun(Sint32 index)
                 mnCursorSetStub(&state->cursor, x, y, 3);
             moved = 0;
         }
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             index = -1;
             break;
         }
         if (PerWork.push & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
         if (PerWork.repeat & KEY_UP)
         {
             index--;
             moved = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_DOWN)
         {
             index++;
             moved = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugMenuRelease();
-    sySynch(1);
+    slSynch(1);
     return index;
 }
 
@@ -298,9 +298,9 @@ void mnDebugWarpJupiter(void)
 // still blocking it; Felix holds the Large Bread. To Alhafra.
 void mnDebugWarpArafura2(void)
 {
-    syGameFlagSet(FLAG_BRIGGS_CAUGHT);
-    syGameFlagClear(FLAG_ALHAFRA_MAST_CLEARED);
-    syGameFlagSet(FLAG_MAYOR_ARRIVED_AT_THE_SHIP);
+    slGameFlagSet(FLAG_BRIGGS_CAUGHT);
+    slGameFlagClear(FLAG_ALHAFRA_MAST_CLEARED);
+    slGameFlagSet(FLAG_MAYOR_ARRIVED_AT_THE_SHIP);
     gmInventoryAddItemStub(FELIX, ITEM_LARGE_BREAD);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
@@ -318,9 +318,9 @@ void mnDebugWarpEnergySample(void)
 // Preset 3, "Arafura3": as Arafura2 with the mast cleared. To eastern Alhafra.
 void mnDebugWarpArafura3(void)
 {
-    syGameFlagSet(FLAG_BRIGGS_CAUGHT);
-    syGameFlagSet(FLAG_ALHAFRA_MAST_CLEARED);
-    syGameFlagSet(FLAG_MAYOR_ARRIVED_AT_THE_SHIP);
+    slGameFlagSet(FLAG_BRIGGS_CAUGHT);
+    slGameFlagSet(FLAG_ALHAFRA_MAST_CLEARED);
+    slGameFlagSet(FLAG_MAYOR_ARRIVED_AT_THE_SHIP);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -336,7 +336,7 @@ void mnDebugWarpChampa2(void)
     gmPartyInventoryAddStub(ITEM_RIGHT_PRONG);
     gmPartyInventoryAddStub(ITEM_LEFT_PRONG);
     gmPartyInventoryAddStub(ITEM_CENTER_PRONG);
-    syGameFlagSet(FLAG_BRIGGS_SAILED_FROM_ALHAFRA);
+    slGameFlagSet(FLAG_BRIGGS_SAILED_FROM_ALHAFRA);
     {
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
@@ -349,10 +349,10 @@ void mnDebugWarpChampa2(void)
 // beaten on the Trial Road. To the Shaman Village inn.
 void mnDebugWarpKaoruSpecial4(void)
 {
-    syGameFlagSet(FLAG_MOAPA_BEATEN);
-    syGameFlagSet(FLAG_SHAMAN_VILLAGE_SAND_CLEARED);
-    syGameFlagSet(FLAG_SHAMAN_VILLAGE_SHAMANS_ROD_SHOWN);
-    syGameFlagSet(FLAG_SHAMAN_VILLAGE_MOAPA_MET);
+    slGameFlagSet(FLAG_MOAPA_BEATEN);
+    slGameFlagSet(FLAG_SHAMAN_VILLAGE_SAND_CLEARED);
+    slGameFlagSet(FLAG_SHAMAN_VILLAGE_SHAMANS_ROD_SHOWN);
+    slGameFlagSet(FLAG_SHAMAN_VILLAGE_MOAPA_MET);
     fdScriptSetDestinationStub(
         SCENE_SHAMAN_VILLAGE_HOUSES,
         SHAMAN_VILLAGE_HOUSES_FROM_TRIAL_ROAD_SUMMIT_EAST_A);
@@ -362,13 +362,13 @@ void mnDebugWarpKaoruSpecial4(void)
 // grateful, saving barred. To Prox.
 void mnDebugWarpKaoruSpecial3(void)
 {
-    syGameFlagSet(FLAG_TRANSFERRED_VISITED_SICK_DORA);
-    syGameFlagSet(FLAG_CANNOT_SAVE_HERE);
-    syGameFlagSet(FLAG_THANKED_FOR_BEACON);
-    syGameFlagSet(FLAG_MARS_BEACON_LIT);
-    syGameFlagSet(FLAG_HEARD_OF_PARENTS);
-    syGameFlagSet(FLAG_CLAN_SPOKE_OF_LIGHTHOUSE);
-    syGameFlagSet(FLAG_MET_PUELLE);
+    slGameFlagSet(FLAG_TRANSFERRED_VISITED_SICK_DORA);
+    slGameFlagSet(FLAG_CANNOT_SAVE_HERE);
+    slGameFlagSet(FLAG_THANKED_FOR_BEACON);
+    slGameFlagSet(FLAG_MARS_BEACON_LIT);
+    slGameFlagSet(FLAG_HEARD_OF_PARENTS);
+    slGameFlagSet(FLAG_CLAN_SPOKE_OF_LIGHTHOUSE);
+    slGameFlagSet(FLAG_MET_PUELLE);
     fdScriptSetDestinationStub(SCENE_PROX, PROX_PROX_SOUTH_GATE);
 }
 
@@ -399,18 +399,18 @@ void mnDebugWarpStepCursor(void)
 // Allocates the debug warp menu's state and starts its cursor event.
 void mnDebugWarpInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+    void *state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
                                           sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
-    sySetEvent(mnDebugWarpStepCursor, EVENT_PASS_TICK);
+    slSetEvent(mnDebugWarpStepCursor, EVENT_PASS_TICK);
 }
 
 // Stops the debug warp menu's cursor event and frees its state.
 void mnDebugWarpRelease(void)
 {
-    syCloseEvent(mnDebugWarpStepCursor);
-    syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
+    slCloseEvent(mnDebugWarpStepCursor);
+    slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
 // Opens the debug warp menu's window: nine preset names 16 pixels apart, with a
@@ -463,7 +463,7 @@ UNUSED Sint32 mnDebugWarpRun(Sint32 index)
 
     mnDebugWarpInit();
     state = RamHeapSlots->settingsMenu;
-    sySynch(1);
+    slSynch(1);
     // -1 places the cursor at once; 1 slides it to a new row.
     moved  = -1;
     window = mnDebugWarpOpen();
@@ -483,35 +483,35 @@ UNUSED Sint32 mnDebugWarpRun(Sint32 index)
                 mnCursorSetStub(&state->cursor, x, y, 3);
             moved = 0;
         }
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             index = -1;
             break;
         }
         if (PerWork.push & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
         if (PerWork.repeat & KEY_UP)
         {
             index--;
             moved = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         down = KEY_DOWN;
         if (PerWork.repeat & down)
         {
             index++;
             moved = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugWarpRelease();
-    sySynch(1);
+    slSynch(1);
     if (index != -1)
         DebugWarpPresets[index].warp();
     return index;
@@ -528,18 +528,18 @@ void mnDebugShortcutStepCursor(void)
 // Allocates the shortcut grid's state and starts its cursor event.
 void mnDebugShortcutInit(void)
 {
-    void *state = syHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
+    void *state = slHeapSlotAllocateEWRAM(HEAP_SLOT_SETTINGS_MENU,
                                           sizeof(SETTINGS_MENU_STATE));
 
     DMA_FILL32(0, state, sizeof(SETTINGS_MENU_STATE));
-    sySetEvent(mnDebugShortcutStepCursor, EVENT_PASS_TICK);
+    slSetEvent(mnDebugShortcutStepCursor, EVENT_PASS_TICK);
 }
 
 // Stops the shortcut grid's cursor event and frees its state.
 void mnDebugShortcutRelease(void)
 {
-    syCloseEvent(mnDebugShortcutStepCursor);
-    syHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
+    slCloseEvent(mnDebugShortcutStepCursor);
+    slHeapSlotRelease(HEAP_SLOT_SETTINGS_MENU);
 }
 
 // Draws an ability's name in the shortcut grid; ability 0, an empty place,
@@ -626,7 +626,7 @@ UNUSED Sint32 mnDebugShortcutRun(void)
 
     mnDebugShortcutInit();
     state = RamHeapSlots->settingsMenu;
-    sySynch(1);
+    slSynch(1);
     // Until a button is pressed, -1 places the cursor at once and 1 slides it
     // to a new place.
     result = -1;
@@ -651,28 +651,28 @@ UNUSED Sint32 mnDebugShortcutRun(void)
                 mnCursorSetStub(&state->cursor, x, y, 3);
             result = 0;
         }
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         if (PerWork.push & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = DEBUG_SHORTCUT_FIELD;
             break;
         }
         if (PerWork.push & KEY_L)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = DEBUG_SHORTCUT_L;
             break;
         }
         if (PerWork.push & KEY_R)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = DEBUG_SHORTCUT_R;
             break;
         }
@@ -680,30 +680,30 @@ UNUSED Sint32 mnDebugShortcutRun(void)
         {
             column--;
             result = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_RIGHT)
         {
             column++;
             result = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_UP)
         {
             row--;
             result = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         if (PerWork.repeat & KEY_DOWN)
         {
             row++;
             result = 1;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
     }
     mnWindowClose(window, WINDOW_FLAG_INSTANT);
     mnDebugShortcutRelease();
-    sySynch(1);
+    slSynch(1);
     if (result != -1)
     {
         events  = RamHeapSlots->fieldState;

@@ -836,7 +836,7 @@ void mnWindowSystemStartBattleUpdate(Sint32 loadGlyphTiles);
 
 // The bob of a prompt or cursor: up and down by up to 2 pixels, a sine every 16
 // ticks.
-#define CURSOR_BOB_Y()                  (sySin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
+#define CURSOR_BOB_Y()                  (slSin(TickCount * (TRIG_TURN / 16)) / (toFIXED(1) / 2))
 
 // mnMessageOpenWindow's packed argument: the speaker's voice in bits 16 to 27,
 // above the window options.

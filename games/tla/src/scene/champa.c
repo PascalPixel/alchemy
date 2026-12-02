@@ -725,7 +725,7 @@ void scChampaCycleWaterfallPalettes(void)
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    sySetTickEvent(scChampaCycleWaterfallPalettes, EVENT_PASS_VBLANK);
+    slSetTickEvent(scChampaCycleWaterfallPalettes, EVENT_PASS_VBLANK);
     fdTilesetAnimationPause(SANCTUM_DOOR_ANIMATION);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_WEST_FLAG), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_EAST_FLAG), 0);
@@ -857,7 +857,7 @@ void scChampaShowTwoMessages(Sint32 first,
     if (delay != 0)
     {
         while (!mnMessageAllTyped())
-            sySynch(delay);
+            slSynch(delay);
     }
     mnMessageOpenWindow((Sint16)event->msg++,
                         secondX,
@@ -865,8 +865,8 @@ void scChampaShowTwoMessages(Sint32 first,
                         MESSAGE_WINDOW_VOICE(fdSpeakerGetVoice(secondSprite)));
     mnPortraitOpenWindow(secondSprite, 0, secondPortraitX, secondPortraitY);
     while (!mnMessageAllTyped())
-        sySynch(1);
-    sySynch(1);
+        slSynch(1);
+    slSynch(1);
 }
 
 // Closes the two windows scChampaShowTwoMessages opened.
@@ -886,7 +886,7 @@ void scChampaCloseTwoMessages(Sint32 first, Sint32 second)
 // on the bridge on its way back out.
 void scChampaWalkIntoTheVillage(void)
 {
-    syGameFlagSet(FLAG_WALKED_INTO_THE_VILLAGE);
+    slGameFlagSet(FLAG_WALKED_INTO_THE_VILLAGE);
 }
 
 // Shows the speaker's message by its actor (fdMessageShowAtActor).

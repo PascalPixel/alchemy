@@ -68,7 +68,7 @@ void fdActorSystemPlaceSprites(void)
             {
                 SPR *frozen = actor->sprite;
 
-                syVRAMCacheReleaseVRAM(frozen->slot);
+                slVRAMCacheReleaseVRAM(frozen->slot);
                 frozen->dirty = kind;
                 continue;
             }
@@ -217,8 +217,8 @@ void fdActorSystemPlaceSprites(void)
                     METATILE_LAYER(metatiles, actor->x.fixed, actor->z.fixed);
                 if (layerPlusOne != 0)
                     *standingLayer = layerPlusOne - 1;
-                scale.x            = syMulFX(actor->scaleX, sprite->scale);
-                scale.y            = syMulFX(actor->scaleY, sprite->scale);
+                scale.x            = slMulFX(actor->scaleX, sprite->scale);
+                scale.y            = slMulFX(actor->scaleY, sprite->scale);
                 point.x            = dx;
                 point.height       = actor->y.fixed - originY;
                 point.y            = dz - originY;
@@ -244,7 +244,7 @@ void fdActorSystemPlaceSprites(void)
                 else
                     fdRenderApplyProjectedPlacement(
                         sprite,
-                        sySpritePlacementValues(&point),
+                        slSpritePlacementValues(&point),
                         scale.values,
                         actor->facing);
                 continue;
@@ -256,7 +256,7 @@ void fdActorSystemPlaceSprites(void)
             else if (!(actor->retainSpriteCache & ACTOR_KEEP_SPRITE_VRAM)
                      && !sprite->retainCacheEntry)
             {
-                syVRAMCacheReleaseVRAM(sprite->slot);
+                slVRAMCacheReleaseVRAM(sprite->slot);
                 sprite->dirty = 1;
             }
         }
@@ -270,13 +270,13 @@ void fdActorSystemPlaceSprites(void)
 
                 if (actor->retainSpriteCache == 0 && !frozen->retainCacheEntry)
                 {
-                    syVRAMCacheReleaseVRAM(frozen->slot);
+                    slVRAMCacheReleaseVRAM(frozen->slot);
                     frozen->dirty = kind;
                 }
             }
         }
     }
-    syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
 }
 
 // The fixed camera, on the World Map and in battle: each tick it places every
@@ -299,7 +299,7 @@ void fdActorPlaceSprites(ACTOR *actor, Sint32 angle)
     void        **sprites;
     Sint32        remaining;
 
-    if (syGameFlagGet(FLAG_CHOOSING_COMMANDS))
+    if (slGameFlagGet(FLAG_CHOOSING_COMMANDS))
         scale = ActorSpriteFullScale;
     switch (actor->spriteStorageKind & ACTOR_SPRITE_KIND_MASK)
     {
@@ -350,20 +350,20 @@ void fdActorSystemProjectSprites(void)
         eye = camera->followEye;
     if (camera->followPos != NULL)
         target = camera->followPos;
-    angle        = (Sint16)syAtan(FIXEDtoINT(eye->x - target->x),
+    angle        = (Sint16)slAtan(FIXEDtoINT(eye->x - target->x),
                            FIXEDtoINT(eye->z - target->z));
     system->used = 0;
-    if (syGameFlagGet(FLAG_CHOOSING_COMMANDS))
+    if (slGameFlagGet(FLAG_CHOOSING_COMMANDS))
     {
-        syInitMatrix();
+        slInitMatrix();
         angle -= DEGtoANG(45);
-        syMultiMatrixEntry(CameraFixedViewMatrix);
-        syLookAt((Sint32 *)eye, (Sint32 *)target);
+        slMultiMatrixEntry(CameraFixedViewMatrix);
+        slLookAt((Sint32 *)eye, (Sint32 *)target);
     }
     else
     {
-        syMatrixRewindStack();
-        syLookAtLoad((Sint32 *)eye, (Sint32 *)target);
+        slMatrixRewindStack();
+        slLookAtLoad((Sint32 *)eye, (Sint32 *)target);
     }
     actor  = RamHeapSlots->actors;
     actor += ACTOR_COUNT - 1;
@@ -373,5 +373,5 @@ void fdActorSystemProjectSprites(void)
         if (((Uint16 *)&actor->script)[1] != 0)
             fdActorPlaceSprites(actor, angle);
     }
-    syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
 }

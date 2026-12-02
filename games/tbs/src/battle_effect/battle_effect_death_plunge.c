@@ -44,7 +44,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     state->transferMode  = CANVAS_COPY_AND_FADE;
     state->transferValue = CANVAS_FADE_THREE_QUARTERS;
     draw[0]              = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     // The run, most of the way to the target.
     first  = btObjectGetStub(state->args->user);
     second = btObjectGetStub(state->args->targets[0]);
@@ -65,7 +65,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
     user->steeringFlags = 1;
     user->acceleration  = toFIXED(2);
     user->speedLimit    = toFIXED(8);
-    sySynch(20);
+    slSynch(20);
     for (tick = 0; tick != DEATH_PLUNGE_TICKS; tick++)
     {
         BATTLE_CAMERA *camera = BattleCameraWork;
@@ -132,8 +132,8 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
                 Sint32 flashY;
 
                 angle  = i * (TRIG_TURN / DEATH_PLUNGE_RING_FLASHES);
-                flashX = screen.x + FIXEDtoINT(sySin(angle) * (tick - 46));
-                flashY = FIXEDtoINT(syCos(angle) * (tick - 46)) - tick + 100;
+                flashX = screen.x + FIXEDtoINT(slSin(angle) * (tick - 46));
+                flashY = FIXEDtoINT(slCos(angle) * (tick - 46)) - tick + 100;
                 draw[0](canvas,
                         state->sheet
                             + (tick - 56) / 2 * PICTURE_BYTES(FLASH_BURST),
@@ -157,7 +157,7 @@ void btEffectRunDeathPlunge(BATTLE_EFFECT_PARM *args)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         if (tick == 0)
         {
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
             state->shakeFrame = 6;
         }
         if (tick == 53)

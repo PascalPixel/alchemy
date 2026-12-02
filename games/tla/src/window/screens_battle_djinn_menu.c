@@ -66,8 +66,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
     state           = (WIN_STATE *)RamHeapSlots->windowState;
     previewWindow   = NULL;
     drawnRow        = -1;
-    cursorSlot      = syVRAMCacheAllocateEntry(128);
-    djinnEntries    = syHeapAllocateEWRAM(84 * sizeof(*djinnEntries));
+    cursorSlot      = slVRAMCacheAllocateEntry(128);
+    djinnEntries    = slHeapAllocateEWRAM(84 * sizeof(*djinnEntries));
     djinnCount      = 0;
     drawnFirstEntry = drawnRow;
     encodedDjinn    = 0;
@@ -427,7 +427,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
         navigation = BattleMenuStateWork;
         if (navigation->timer == 0 || (pressed & KEY_B))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             encodedDjinn = -1;
             break;
         }
@@ -461,7 +461,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                                           BATTLE_MENU_MESSAGE_CAPACITY);
                     mnTextDrawWideStringAtOffset(msgText, msgWindow, 0, 4);
                 }
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             }
             else
             {
@@ -474,7 +474,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
         {
             if (repeated & KEY_DOWN)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow++;
                 if (selectedRow == BATTLE_LIST_ROWS
                     || firstEntry + selectedRow == djinnCount)
@@ -483,7 +483,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             }
             else if (repeated & KEY_UP)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 selectedRow--;
                 if (selectedRow < 0)
                 {
@@ -539,7 +539,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                     {
                         if (repeated & KEY_RIGHT)
                         {
-                            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                             previewPage++;
                             if (previewPage > previewPages)
                                 previewPage = 1;
@@ -547,7 +547,7 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                         }
                         else if (repeated & KEY_LEFT)
                         {
-                            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                             previewPage--;
                             if (previewPage <= 0)
                                 previewPage = previewPages;
@@ -568,8 +568,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             }
             else if (repeated & KEY_RIGHT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 if (firstEntry + BATTLE_LIST_ROWS >= djinnCount)
                 {
                     if (firstEntry != 0)
@@ -592,8 +592,8 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
             }
             else if (repeated & KEY_LEFT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-                syInputResetKeyRepeat();
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slInputResetKeyRepeat();
                 if (firstEntry != 0)
                 {
                     firstEntry  -= BATTLE_LIST_ROWS;
@@ -614,11 +614,11 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
         }
 
         MENU_PLACE_CURSOR(cursorPos, listWindow, selectedRow, 2, sprite);
-        sprite->oam.f.tile = syVRAMCacheReload(cursorSlot, PointingHandTiles);
+        sprite->oam.f.tile = slVRAMCacheReload(cursorSlot, PointingHandTiles);
         sprite->oam.f.x    = cursorPos.x + ((TickCount & 4) >> 1) - 6;
         sprite->oam.f.y    = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         if (djinnCount != 0)
-            syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
+            slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
 
         partyStatus = RamHeapSlots->partyStatus;
         blinkPhase  = TickCount & 4;
@@ -642,23 +642,23 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
         }
         if (TickCount & 4)
         {
-            syWordsCopyEntry((void *)DJINN_MENU_ARROW_VRAM,
+            slWordsCopyEntry((void *)DJINN_MENU_ARROW_VRAM,
                              DjinnMenuBlinkTile,
                              TILE_SIZE_4BPP);
-            syWordsCopyEntry((void *)(DJINN_MENU_ARROW_VRAM + TILE_SIZE_4BPP),
+            slWordsCopyEntry((void *)(DJINN_MENU_ARROW_VRAM + TILE_SIZE_4BPP),
                              DjinnMenuBlinkTile,
                              TILE_SIZE_4BPP);
         }
         else
         {
-            syWordsFillEntry((void *)DJINN_MENU_ARROW_VRAM,
+            slWordsFillEntry((void *)DJINN_MENU_ARROW_VRAM,
                              TILE_SIZE_4BPP,
                              TEXT_CANVAS_BACKGROUND_WORD);
-            syWordsCopyEntry((void *)(DJINN_MENU_ARROW_VRAM + TILE_SIZE_4BPP),
+            slWordsCopyEntry((void *)(DJINN_MENU_ARROW_VRAM + TILE_SIZE_4BPP),
                              DjinnMenuBlinkTile,
                              TILE_SIZE_4BPP);
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     {
@@ -671,14 +671,14 @@ Sint32 mnBattleDjinnMenuRun(Sint32 member, Sint32 unused)
                                   4,
                                   WINDOW_PALETTE);
     }
-    syVRAMCacheFreeEntry(cursorSlot);
+    slVRAMCacheFreeEntry(cursorSlot);
     mnWindowClose(msgWindow, 1);
     mnWindowClose(previewWindow, 1);
     mnWindowClose(listWindow, 1);
     mnWindowMarkVisibleTextTiles();
     mnTextUseExtraTiles(0);
-    syHeapRelease(djinnEntries);
-    sySynch(1);
+    slHeapRelease(djinnEntries);
+    slSynch(1);
     return encodedDjinn;
 }
 

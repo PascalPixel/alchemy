@@ -86,15 +86,15 @@ static void    scColossoLoadLettering(Sint32 id)
 
     // Room for the palettes and seven pictures: Go!, the eighth, unpacks past
     // the block's end into the free EWRAM after it.
-    buf = syHeapAllocateEWRAM(COLOSSO_PALETTE_BYTES
+    buf = slHeapAllocateEWRAM(COLOSSO_PALETTE_BYTES
                               + 7 * COLOSSO_LETTERING_PICTURE_BYTES);
     if (ColossoLetteringSlot == -1)
-        ColossoLetteringSlot = syVRAMCacheFindFreeEntry();
+        ColossoLetteringSlot = slVRAMCacheFindFreeEntry();
     paletteOffset = ColossoLetteringPaletteOffsets[id];
     if (id == COLOSSO_PICTURE_WIN_LOSE_FOR_LOSS)
         id = COLOSSO_PICTURE_WIN_LOSE;
-    scFieldDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LETTERING), buf);
-    syDMAXCopy(buf + paletteOffset,
+    scFieldDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LETTERING), buf);
+    slDMAXCopy(buf + paletteOffset,
                (void *)&OBJ_PLTT_COLOR(COLOSSO_LETTERING_PALETTE, 0),
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -102,8 +102,8 @@ static void    scColossoLoadLettering(Sint32 id)
                COLOSSO_LETTERING_PICTURE_BYTES,
                (Uint8 *)((id * COLOSSO_LETTERING_PICTURE_BYTES) + (Sint32)buf
                          + COLOSSO_PALETTE_BYTES));
-    syDMAWait(DMA3);
-    syHeapRelease(buf);
+    slDMAWait(DMA3);
+    slHeapRelease(buf);
 }
 
 // The lettering's event: run its script, move, scale and fade it, and draw it
@@ -155,8 +155,8 @@ commands:
                     ColossoLetteringTimer = *ColossoLetteringScript++;
                     break;
                 case COLOSSO_LETTERING_END:
-                    syCloseEvent(scColossoUpdateLettering);
-                    syVRAMCacheFreeEntry(ColossoLetteringSlot);
+                    slCloseEvent(scColossoUpdateLettering);
+                    slVRAMCacheFreeEntry(ColossoLetteringSlot);
                     return;
             }
         }
@@ -211,7 +211,7 @@ commands:
     transform.angle  = 0;
     transform.scaleX = scale;
     transform.scaleY = scale;
-    matrix           = (Sint16)syOAMMatrixAllocateFromTransform(&transform);
+    matrix           = (Sint16)slOAMMatrixAllocateFromTransform(&transform);
     ColossoLetteringPosition += speed;
     centerX = ColossoLetteringPosition / COLOSSO_LETTERING_SUBPIXELS;
     switch (ColossoLetteringMode)
@@ -236,7 +236,7 @@ commands:
                              | OBJ_DOUBLE_SIZE | OBJ_AFFINE;
                     *write++ = tile | OBJ_PRIORITY(1)
                              | OBJ_PALETTE(COLOSSO_LETTERING_PALETTE);
-                    syOAMAddSpriteAtDepth(sprite++, COLOSSO_LETTERING_DEPTH);
+                    slOAMAddSpriteAtDepth(sprite++, COLOSSO_LETTERING_DEPTH);
                 }
                 tile += 8;
             }
@@ -263,7 +263,7 @@ commands:
                     *write++ = (tile + ColossoLetteringParameter)
                              | OBJ_PRIORITY(1)
                              | OBJ_PALETTE(COLOSSO_LETTERING_PALETTE);
-                    syOAMAddSpriteAtDepth(sprite++, COLOSSO_LETTERING_DEPTH);
+                    slOAMAddSpriteAtDepth(sprite++, COLOSSO_LETTERING_DEPTH);
                 }
                 tile += 8;
             }
@@ -291,7 +291,7 @@ commands:
                     *write++ = (tile + ColossoLetteringParameter)
                              | OBJ_PRIORITY(1)
                              | OBJ_PALETTE(COLOSSO_LETTERING_PALETTE);
-                    syOAMAddSpriteAtDepth(sprite++, COLOSSO_LETTERING_DEPTH);
+                    slOAMAddSpriteAtDepth(sprite++, COLOSSO_LETTERING_DEPTH);
                 }
                 tile += 8;
             }
@@ -311,7 +311,7 @@ commands:
                          | OBJ_AFFINE;
                 *write++ = (tile + ColossoLetteringParameter) | OBJ_PRIORITY(1)
                          | OBJ_PALETTE(COLOSSO_LETTERING_PALETTE);
-                syOAMAddSpriteAtDepth(sprite, COLOSSO_LETTERING_DEPTH);
+                slOAMAddSpriteAtDepth(sprite, COLOSSO_LETTERING_DEPTH);
             }
             break;
 #endif
@@ -328,7 +328,7 @@ commands:
                          | OBJ_AFFINE;
                 *write++ = (tile + ColossoLetteringParameter) | OBJ_PRIORITY(1)
                          | OBJ_PALETTE(COLOSSO_LETTERING_PALETTE);
-                syOAMAddSpriteAtDepth(sprite, COLOSSO_LETTERING_DEPTH);
+                slOAMAddSpriteAtDepth(sprite, COLOSSO_LETTERING_DEPTH);
             }
             break;
     }

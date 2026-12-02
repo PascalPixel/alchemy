@@ -72,7 +72,7 @@ static inline Sint32 gmPartyGiveItem(Sint32 item, Sint32 flags)
 // when there's no room.
 static inline Sint32 mnVRAMLoad(Sint32 block, Sint32 size, const void *data)
 {
-    return syVRAMCacheLoad(block, size, data);
+    return slVRAMCacheLoad(block, size, data);
 }
 
 // Puts an actor on the leader and sends it walking off by (dx, dz), then starts
@@ -86,11 +86,11 @@ static inline void scFieldActorLaunchFromLeader(Sint32 actorId,
 }
 
 // Moves a point radius, in 16.16 fixed point, along a heading on the ground
-// plane (syVectorAddPolarOffset).
+// plane (slVectorAddPolarOffset).
 static inline void
 scFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, FIXED *probe)
 {
-    syVectorAddPolarOffset(radius, heading, probe);
+    slVectorAddPolarOffset(radius, heading, probe);
 }
 
 // Moves a point a radius in whole pixels along a heading:
@@ -232,7 +232,7 @@ static inline void scFieldActorStop(Sint32 actorId)
 // Requests the exit the field leaves the scene by.
 static inline void scFieldScriptSetExitRequest(Sint32 exit)
 {
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
 }
 
 // Holds the script until an actor has reached its destination

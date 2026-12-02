@@ -37,20 +37,20 @@ void scGaugeDraw(Sint32 progress)
     if (kind + level == GaugeShown)
         return;
     GaugeShown = kind + level;
-    syWordsClear((Sint32)(GaugeTiles), (Sint32)(GAUGE_SIZE));
+    slWordsClear((Sint32)(GaugeTiles), (Sint32)(GAUGE_SIZE));
     if (kind == GAUGE_EMPTY)
     {
-        syWordsCopyLinked(
+        slWordsCopyLinked(
             GaugeTiles, GaugeSourceTiles[GAUGE_EMPTY_BAR], 4 * TILE_SIZE_4BPP);
     }
     else
     {
         if (kind == GAUGE_SHOWN)
-            syWordsCopyLinked(GaugeTiles,
+            slWordsCopyLinked(GaugeTiles,
                               GaugeSourceTiles[GAUGE_DARK_BAR],
                               4 * TILE_SIZE_4BPP);
         else
-            syWordsCopyLinked(GaugeTiles,
+            slWordsCopyLinked(GaugeTiles,
                               GaugeSourceTiles[GAUGE_EMPTY_BAR],
                               4 * TILE_SIZE_4BPP);
         // Whole tiles of the lit bar first, then the rest a pixel at a time.
@@ -58,14 +58,14 @@ void scGaugeDraw(Sint32 progress)
         count = level;
         if (count >= GAUGE_TILE_PIXELS)
         {
-            syWordsCopyLinked(
+            slWordsCopyLinked(
                 GaugeTiles, GaugeSourceTiles[GAUGE_LIT_BAR], TILE_SIZE_4BPP);
             base   = GAUGE_TILE_PIXELS;
             count -= GAUGE_TILE_PIXELS;
         }
         if (level >= 2 * GAUGE_TILE_PIXELS)
         {
-            syWordsCopyLinked(GaugeTiles[1],
+            slWordsCopyLinked(GaugeTiles[1],
                               GaugeSourceTiles[GAUGE_LIT_BAR + 1],
                               TILE_SIZE_4BPP);
             count  = level;
@@ -74,7 +74,7 @@ void scGaugeDraw(Sint32 progress)
         }
         if (level >= 3 * GAUGE_TILE_PIXELS)
         {
-            syWordsCopyLinked(GaugeTiles[2],
+            slWordsCopyLinked(GaugeTiles[2],
                               GaugeSourceTiles[GAUGE_LIT_BAR + 2],
                               TILE_SIZE_4BPP);
             count  = level;
@@ -83,7 +83,7 @@ void scGaugeDraw(Sint32 progress)
         }
         if (level > GAUGE_LEVELS)
         {
-            syWordsCopyLinked(GaugeTiles[3],
+            slWordsCopyLinked(GaugeTiles[3],
                               GaugeSourceTiles[GAUGE_LIT_BAR + 3],
                               TILE_SIZE_4BPP);
             base  = 0;
@@ -145,7 +145,7 @@ void scGaugeUpdate(void)
     }
     scGaugeDraw(gmPartyGetPpRatio());
     attributes = OBJ_SIZE_32X16;
-    Call2((void (*)())syConvert3Dto2D,
+    Call2((void (*)())slConvert3Dto2D,
           (Sint32)(&leader->x.fixed),
           (Sint32)(screen));
     // The 32 by 16 gauge, centred 32 pixels above the leader.
@@ -157,25 +157,25 @@ void scGaugeUpdate(void)
         *oam++   = (y | OBJ_X(x)) | attributes;
     }
     *oam = tile | OBJ_PRIORITY(1);
-    syOAMAddSpriteAtDepthClamped(GaugeSprite, OAM_DEPTH_FRONT);
+    slOAMAddSpriteAtDepthClamped(GaugeSprite, OAM_DEPTH_FRONT);
 }
 
 // Sets up the gauge.
 void scGaugeInit(void)
 {
-    syDecompressTaggedLZ(WorldMapPackedTilesC, GaugeSourceTiles);
-    GaugeVram = syVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(WorldMapPackedTilesC, GaugeSourceTiles);
+    GaugeVram = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(GaugeVram, GAUGE_SIZE, 0);
     GaugeShown     = -1;
     GaugeCountdown = GAUGE_DRAIN_TICKS;
-    sySetTickEvent(scGaugeUpdate, EVENT_PASS_TICK - 10);
+    slSetTickEvent(scGaugeUpdate, EVENT_PASS_TICK - 10);
 }
 
 // Takes the gauge down.
 void scGaugeEnd(void)
 {
-    syDecompressTaggedLZ(WorldMapPackedTilesC, GaugeSourceTiles);
-    syVRAMCacheFreeEntry(GaugeVram);
+    slDecompressTaggedLZ(WorldMapPackedTilesC, GaugeSourceTiles);
+    slVRAMCacheFreeEntry(GaugeVram);
     GaugeShown = -1;
     scFieldCloseEvent(scGaugeUpdate);
 }

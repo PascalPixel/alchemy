@@ -54,7 +54,7 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     state           = RamHeapSlots->windowState;
     drawnRow        = -1;
     drawnFirstEntry = -1;
-    cursorHandle    = (Sint16)syVRAMCacheAllocateEntry(128);
+    cursorHandle    = (Sint16)slVRAMCacheAllocateEntry(128);
     description     = mnWindowCreate(0,
                                  4,
                                  30,
@@ -82,10 +82,10 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     }
     for (index = 0; index < 4; index++)
     {
-        Sint32 slot               = syVRAMCacheAllocateEntry(128);
+        Sint32 slot               = slVRAMCacheAllocateEntry(128);
 
         iconSlots[index]          = slot;
-        sprites[index].oam.f.tile = syVRAMCacheReload(slot, VRAM_CACHE_CLEAR);
+        sprites[index].oam.f.tile = slVRAMCacheReload(slot, VRAM_CACHE_CLEAR);
     }
 
     count = gmSummonListLearnedStub(learnedSummons);
@@ -281,15 +281,15 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         for (index = 0; index <= 3; index++)
         {
             if (visibleSummons[index] != 0)
-                syOAMAddSpriteAtDepth(&sprites[index], OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepth(&sprites[index], OAM_DEPTH_WINDOW);
         }
 
         MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, sprite);
         sprite->oam.f.tile =
-            syVRAMCacheReload((Uint16)cursorHandle, PointingHandTiles);
+            slVRAMCacheReload((Uint16)cursorHandle, PointingHandTiles);
         sprite->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
         sprite->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
-        syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
+        slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
 
         {
             Sint32 element, palette, blink;
@@ -357,13 +357,13 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         }
         if (BattleMenuStateWork->timer == 0 || (pressed & KEY_B))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         if (repeated & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectedRow++;
             if (selectedRow == 4 || firstEntry + selectedRow == count)
                 selectedRow = 0;
@@ -371,7 +371,7 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         }
         else if (repeated & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectedRow--;
             if (selectedRow < 0)
             {
@@ -384,8 +384,8 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         }
         else if (repeated & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            syInputResetKeyRepeat();
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slInputResetKeyRepeat();
             if (firstEntry + 4 >= count)
             {
                 if (firstEntry != 0)
@@ -408,8 +408,8 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         }
         else if (repeated & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            syInputResetKeyRepeat();
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slInputResetKeyRepeat();
             if (firstEntry != 0)
             {
                 firstEntry  -= 4;
@@ -427,17 +427,17 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
                 }
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
 
-    sySynch(1);
+    slSynch(1);
     for (index = 0; index < 4; index++)
-        syVRAMCacheFreeEntry(iconSlots[index]);
-    syVRAMCacheFreeEntry((Uint16)cursorHandle);
+        slVRAMCacheFreeEntry(iconSlots[index]);
+    slVRAMCacheFreeEntry((Uint16)cursorHandle);
     mnWindowClose(counts, 1);
     mnWindowClose(description, 1);
     mnWindowClose(window, 1);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 

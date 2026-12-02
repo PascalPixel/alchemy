@@ -365,7 +365,7 @@ void scLemuriaTalkToSpoiledChild(void)
     fdScriptEnd();
     actor->timer  = 0;
     actor->facing = facing;
-    sySynch(1);
+    slSynch(1);
 }
 
 // Felix talks to the other walking child in the west of the town: the child
@@ -399,7 +399,7 @@ void scLemuriaTalkToLonelyChild(void)
     fdScriptEnd();
     actor->timer  = 0;
     actor->facing = facing;
-    sySynch(1);
+    slSynch(1);
 }
 
 // Felix casts Cyclone on the lone clump of weeds at the foot of the cliff below
@@ -820,7 +820,7 @@ void scLemuriaStartRippleDMA(void)
     dma[5] &= ~DMA_ENABLE;
     lines++;
     (void)dma[5];
-    syDMAXCopy(lines,
+    slDMAXCopy(lines,
                (void *)&REG_BG2HOFS,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)dma);
@@ -847,7 +847,7 @@ void scLemuriaFillRippleLines(void)
 
     for (*count = 0; *count != DISPLAY_HEIGHT; (*count)++)
     {
-        sine = sySin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
+        sine = slSin((*count + (Uint8)TickCount + FIXEDtoINT(layer->y)) << 9);
         v[0] = sine;
         *lines++ =
             FIXEDtoINT(layer->x) + (sine >> RIPPLE_SWAY_SHIFT) + *count % 3 - 1;
@@ -862,9 +862,9 @@ void scLemuriaStartRipple(void)
     Sint32 priority;
 
     priority = EVENT_PASS_TICK;
-    sySetTickEvent(scLemuriaFillRippleLines, priority);
+    slSetTickEvent(scLemuriaFillRippleLines, priority);
     priority = EVENT_PASS_VBLANK;
-    sySetTickEvent(scLemuriaStartRippleDMA, priority);
+    slSetTickEvent(scLemuriaStartRippleDMA, priority);
 }
 
 // Sets up the town: the water's colours cycling, the two children walking

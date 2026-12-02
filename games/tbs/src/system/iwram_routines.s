@@ -1,44 +1,44 @@
 @ Resident IWRAM math, fill, matrix, division, and sprite-decompression
-@ routines (`syIWRAMMulFXReturnIp` through `syIWRAMDecompress`).
+@ routines (`slIWRAMMulFXReturnIp` through `slIWRAMDecompress`).
 @
-@ CurrentMatrix is data placed inside this code, which syIWRAMTransformVector and
-@ syIWRAMMultiMatrix read through a pc-relative adr. The divide core returns the quotient in r0
+@ CurrentMatrix is data placed inside this code, which slIWRAMTransformVector and
+@ slIWRAMMultiMatrix read through a pc-relative adr. The divide core returns the quotient in r0
 @ and the remainder in r1.
-@ Why syIWRAMMulFXReturnIp is assembly:
+@ Why slIWRAMMulFXReturnIp is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it returns through
 @ add ip, ip, #1; bx ip.
-@ Why syIWRAMMulFX is assembly:
+@ Why slIWRAMMulFX is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: the orr reads the low half that
 @ smull r2, r0 leaves in r2.
-@ Why syIWRAMDivFX is assembly:
+@ Why slIWRAMDivFX is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it keeps r4 live across a bl,
 @ though -fcall-used-r4 makes r4 call-clobbered.
-@ Why syIWRAMWordsClear is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into syIWRAMWordsFill.
-@ Why syIWRAMWordsFill is assembly:
+@ Why slIWRAMWordsClear is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into slIWRAMWordsFill.
+@ Why slIWRAMWordsFill is assembly:
 @ Line 106, add pc, pc, ip, lsr #3: GCC 2.95.2 adds into pc only for -fpic.
-@ Why syIWRAMSquart is assembly:
+@ Why slIWRAMSquart is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: movs r1, r0 then bxmi lr.
-@ Why syIWRAMExpandBitRuns is assembly:
+@ Why slIWRAMExpandBitRuns is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: its bcc and bcs use the carry of
 @ lsls.
-@ Why syIWRAMTransformVector is assembly:
+@ Why slIWRAMTransformVector is assembly:
 @ Line 178, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal or umlal pattern.
-@ Why syIWRAMMultiMatrix is assembly:
+@ Why slIWRAMMultiMatrix is assembly:
 @ Line 212, smlal r8, r9, r5, r3: GCC 2.95.2 has no smlal or umlal pattern.
-@ Why syIWRAMSignedDivide is assembly:
+@ Why slIWRAMSignedDivide is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it calls into .L_divide_core,
 @ branches by bcc on the carry of lsrs and returns by bx ip.
-@ Why syIWRAMSignedRemainder is assembly:
+@ Why slIWRAMSignedRemainder is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it calls into .L_divide_core and
 @ reads its r1 result.
-@ Why syIWRAMUnsignedRemainder is assembly:
+@ Why slIWRAMUnsignedRemainder is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it reads the divide's r1 result
 @ and returns by bx ip.
-@ Why syIWRAMUnsignedDivide is assembly:
+@ Why slIWRAMUnsignedDivide is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: its callers enter .L_divide_core
 @ partway through it.
-@ Why syIWRAMDecompress is assembly:
+@ Why slIWRAMDecompress is assembly:
 @ Line 319, push {r5, r6, r7}: GCC 2.95.2 always pushes lr with saved registers.
 	.include "games/tbs/include/edition.inc"
 .syntax unified
@@ -60,39 +60,39 @@
 	div_step \shift
 .endm
 
-	.global syIWRAMMulFXReturnIp
-syIWRAMMulFXReturnIp:
+	.global slIWRAMMulFXReturnIp
+slIWRAMMulFXReturnIp:
 	smull	r2, r0, r1, r0
 	lsl	r0, r0, #16
 	orr	r0, r0, r2, lsr #16
 	add	ip, ip, #1
 	bx	ip
 
-	.global syIWRAMMulFX
-syIWRAMMulFX:
+	.global slIWRAMMulFX
+slIWRAMMulFX:
 	smull	r2, r0, r1, r0
 	lsl	r0, r0, #16
 	orr	r0, r0, r2, lsr #16
 	bx	lr
 
-	.global syIWRAMDivFX
-syIWRAMDivFX:
+	.global slIWRAMDivFX
+slIWRAMDivFX:
 	stmfd	sp!, {lr}
 	mov	r4, r1
 	mov	r1, r0
 	mov	r0, #0x40000000
-	bl	syIWRAMSignedDivide
+	bl	slIWRAMSignedDivide
 	smull	r3, r0, r4, r0
 	ldmfd	sp!, {lr}
 	lsl	r0, r0, #18
 	orr	r0, r0, r3, lsr #14
 	bx	lr
 
-	.global syIWRAMWordsClear
-syIWRAMWordsClear:
+	.global slIWRAMWordsClear
+slIWRAMWordsClear:
 	mov	r2, #0
-	.global syIWRAMWordsFill
-syIWRAMWordsFill:
+	.global slIWRAMWordsFill
+slIWRAMWordsFill:
 	push	{r5, r6, r7, r8, r9}
 	mov	r3, r2
 	mov	r4, r2
@@ -120,8 +120,8 @@ syIWRAMWordsFill:
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
 
-	.global syIWRAMSquart
-syIWRAMSquart:
+	.global slIWRAMSquart
+slIWRAMSquart:
 	movs	r1, r0
 	mov	r0, #0
 	bxmi	lr
@@ -139,8 +139,8 @@ syIWRAMSquart:
 	bne	.L_sqrt_coarse
 	bx	lr
 
-	.global syIWRAMExpandBitRuns
-syIWRAMExpandBitRuns:
+	.global slIWRAMExpandBitRuns
+slIWRAMExpandBitRuns:
 	.ifeq EDITION_INTERNATIONAL
 	add	ip, r0, #24
 	.else
@@ -165,8 +165,8 @@ syIWRAMExpandBitRuns:
 	bne	.L_expand_halfword
 	bx	lr
 
-	.global syIWRAMTransformVector
-syIWRAMTransformVector:
+	.global slIWRAMTransformVector
+slIWRAMTransformVector:
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
 	ldm	r0, {r2, r3, r4}
 	adr	r0, .L_current_matrix
@@ -196,8 +196,8 @@ syIWRAMTransformVector:
 	pop	{r5, r6, r7, r8, r9, sl, fp, lr}
 	bx	lr
 
-	.global syIWRAMMultiMatrix
-syIWRAMMultiMatrix:
+	.global slIWRAMMultiMatrix
+slIWRAMMultiMatrix:
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
 	sub	sp, sp, #36
 	mov	r4, sp
@@ -243,8 +243,8 @@ CurrentMatrix:
 	.4byte	1 << 16, 0, 0, 0
 	.4byte	1 << 16, 0, 0, 0
 
-	.global syIWRAMSignedDivide
-syIWRAMSignedDivide:
+	.global slIWRAMSignedDivide
+slIWRAMSignedDivide:
 	eor	ip, r0, r1
 	movs	r2, r1
 	rsbmi	r2, r2, #0
@@ -257,8 +257,8 @@ syIWRAMSignedDivide:
 	rsb	r0, r0, #0
 	bx	ip
 
-	.global syIWRAMSignedRemainder
-syIWRAMSignedRemainder:
+	.global slIWRAMSignedRemainder
+slIWRAMSignedRemainder:
 	stmfd	sp!, {lr}
 	eor	ip, r0, r1
 	movs	r2, r1
@@ -273,15 +273,15 @@ syIWRAMSignedRemainder:
 	ldmfd	sp!, {lr}
 	bx	lr
 
-	.global syIWRAMUnsignedRemainder
-syIWRAMUnsignedRemainder:
+	.global slIWRAMUnsignedRemainder
+slIWRAMUnsignedRemainder:
 	mov	ip, lr
-	bl	syIWRAMUnsignedDivide
+	bl	slIWRAMUnsignedDivide
 	mov	r0, r1
 	bx	ip
 
-	.global syIWRAMUnsignedDivide
-syIWRAMUnsignedDivide:
+	.global slIWRAMUnsignedDivide
+slIWRAMUnsignedDivide:
 	mov	r2, r1
 	mov	r1, r0
 	mov	r0, #0
@@ -310,8 +310,8 @@ syIWRAMUnsignedDivide:
 	subcs	r1, r1, r2
 	bx	lr
 
-	.global syIWRAMDecompress
-syIWRAMDecompress:
+	.global slIWRAMDecompress
+slIWRAMDecompress:
 	ldrb	r2, [r0], #1
 	ldrb	r3, [r0], #1
 	orrs	r2, r2, r3, lsl #8

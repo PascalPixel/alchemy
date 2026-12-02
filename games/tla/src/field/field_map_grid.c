@@ -136,19 +136,19 @@ void fdTileMapConvertBuffer(void)
     Uint32              size;
 
     size  = MAPGRID_BYTE_PLANES_BYTES;
-    saved = syHeapAllocateEWRAM(size);
-    syWordsCopy(saved, RamMapMetatileBuffer, size);
+    saved = slHeapAllocateEWRAM(size);
+    slWordsCopy(saved, RamMapMetatileBuffer, size);
     RAM_CODE_LOAD(routine, fdRenderConvertMapCode, fdRenderConvertMapCodeSize);
     routine(((Uint8 *)MapGridMetatileBuffer + MAPGRID_BYTE_PLANES_BYTES),
             RamMapMetatileBuffer,
             saved);
-    syHeapRelease(routine);
-    syHeapRelease(saved);
+    slHeapRelease(routine);
+    slHeapRelease(saved);
 }
 
 // A layout's resource, counted in MapsWork from the empty map.
 #define MAPGRID_RESOURCE(offset)                                               \
-    syResourceGetTableEntry((offset) + RESOURCE_EMPTY_MAP)
+    slResourceGetTableEntry((offset) + RESOURCE_EMPTY_MAP)
 
 // Decodes the palette resource of a map's header row (its second halfword) and
 // copies its 224 colors to destination, keeping the current backdrop color in
@@ -160,12 +160,12 @@ void fdMapCopyPalette(Sint32 map, void *dest)
     Sint16               backdrop;
 
     entry    = &MapsWork[map];
-    buf      = syHeapAllocate(BG_PLTT_SIZE);
+    buf      = slHeapAllocate(BG_PLTT_SIZE);
     backdrop = *(Sint16 *)BG_PLTT;
-    syDecompressTaggedLZ(MAPGRID_RESOURCE(entry->palette), buf);
+    slDecompressTaggedLZ(MAPGRID_RESOURCE(entry->palette), buf);
     buf[0] = backdrop;
-    syDMAXCopy(buf, dest, DMA_COPY_WORDS(MAP_PALETTE_BYTES / 4), REG_DMA3);
-    syHeapRelease(buf);
+    slDMAXCopy(buf, dest, DMA_COPY_WORDS(MAP_PALETTE_BYTES / 4), REG_DMA3);
+    slHeapRelease(buf);
 }
 
 // Loads layout index from MapsWork: its metatile tiles, collision (cleared to
@@ -192,37 +192,37 @@ Sint32 fdMapGridLoadMap(Sint32 index)
 
     REG_DISPCNT &= ~(DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
                      | DISPCNT_OBJ_ON | DISPCNT_WIN0_ON);
-    syScreenFadeFromBlack(0);
+    slScreenFadeFromBlack(0);
     sceneResources = (MAP_RESOURCES *)&MapsWork[index];
     // A field map's state ends after its three layers; the world map's goes on.
-    map = syHeapSlotAllocateEWRAM(HEAP_SLOT_MAP_GRID, MAPGRID_FIELD_STATE_SIZE);
-    syWordsClearEntry(map, MAPGRID_FIELD_STATE_SIZE);
+    map = slHeapSlotAllocateEWRAM(HEAP_SLOT_MAP_GRID, MAPGRID_FIELD_STATE_SIZE);
+    slWordsClearEntry(map, MAPGRID_FIELD_STATE_SIZE);
     sceneHeader = (MAP_HEADER *)MAPGRID_RESOURCE(sceneResources->header);
     encodedData = (Uint8 *)sceneHeader + sceneHeader->metatileTiles;
     fdTileMapDecodeStagedBuffer(
-        syDecompressTaggedLZ(encodedData, RamMapMetatileBuffer + 1));
+        slDecompressTaggedLZ(encodedData, RamMapMetatileBuffer + 1));
     DMA_FILL32(-1, RamMapCollision, MAPGRID_SHAPE_TABLE_BYTES);
     encodedData = (Uint8 *)sceneHeader + sceneHeader->collision;
-    syDecompressTaggedLZ(encodedData, RamMapCollision);
+    slDecompressTaggedLZ(encodedData, RamMapCollision);
     encodedData = (Uint8 *)sceneHeader + sceneHeader->metatiles;
-    syDecompressTaggedLZ(encodedData, RamMapMetatileBuffer);
+    slDecompressTaggedLZ(encodedData, RamMapMetatileBuffer);
     fdTileMapConvertBuffer();
     encodedData = (Uint8 *)sceneHeader + sceneHeader->shapes;
-    syDecompressTaggedLZ(encodedData, MapShapeGrid);
+    slDecompressTaggedLZ(encodedData, MapShapeGrid);
     if (sceneHeader->animation != 0)
     {
         encodedData = (Uint8 *)sceneHeader + sceneHeader->animation;
-        syDecompressTaggedLZ(encodedData, MAPGRID_ANIMATION_SCRIPT);
+        slDecompressTaggedLZ(encodedData, MAPGRID_ANIMATION_SCRIPT);
         fdTilesetAnimationStartAll((const Uint16 *)MAPGRID_ANIMATION_SCRIPT);
     }
     if (sceneHeader->blend != 0)
     {
         encodedData = (Uint8 *)sceneHeader + sceneHeader->blend;
-        syDecompressTaggedLZ(encodedData, MAPGRID_BLEND_SCRIPT);
+        slDecompressTaggedLZ(encodedData, MAPGRID_BLEND_SCRIPT);
         fdBlendScriptStart((Uint16 *)MAPGRID_BLEND_SCRIPT);
     }
     encodedData = (Uint8 *)sceneHeader + sceneHeader->script;
-    syDecompressTaggedLZ(encodedData,
+    slDecompressTaggedLZ(encodedData,
                          RamMapCollision + MAPGRID_SHAPE_TABLE_BYTES);
     map->minX         = toFIXED(sceneHeader->cameraBounds[0] * 8);
     map->minZ         = toFIXED(sceneHeader->cameraBounds[1] * 8);
@@ -272,8 +272,8 @@ Sint32 fdMapGridLoadMap(Sint32 index)
         layer->scaleX       = scaleX;
         layer->originX      = x;
         layer->terrainIds   = shapeGrid + metatile;
-        layer->x            = syMulFX(*viewX, scaleX) + layer->offsetX;
-        layer->y            = syMulFX(*viewY, layer->scaleY) + layer->offsetY;
+        layer->x            = slMulFX(*viewX, scaleX) + layer->offsetX;
+        layer->y            = slMulFX(*viewY, layer->scaleY) + layer->offsetY;
         layerSrc++;
         layer++;
     }
@@ -293,33 +293,33 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     IO_WRITE16(map->enabled[2] | BGCNT_CHAR_BASE(sceneHeader->charBase[2])
                    | BGCNT_SCREEN_BASE(7),
                &REG_BG1CNT);
-    if (syGameFlagGet(FLAG_KEEP_LAYER_GRAPHICS) != 0)
+    if (slGameFlagGet(FLAG_KEEP_LAYER_GRAPHICS) != 0)
     {
-        syGameFlagClear(FLAG_KEEP_LAYER_GRAPHICS);
+        slGameFlagClear(FLAG_KEEP_LAYER_GRAPHICS);
     }
     else
     {
-        graphicsBuf = syHeapAllocate(BG_CHAR_SIZE);
+        graphicsBuf = slHeapAllocate(BG_CHAR_SIZE);
         if (graphicsBuf != NULL)
         {
             backdrop = *(Sint16 *)BG_PLTT;
-            syDecompressTaggedLZ(MAPGRID_RESOURCE(sceneResources->palette),
+            slDecompressTaggedLZ(MAPGRID_RESOURCE(sceneResources->palette),
                                  graphicsBuf);
             *(Sint16 *)graphicsBuf = backdrop;
-            syWordsCopyEntry((void *)BG_PLTT, graphicsBuf, MAP_PALETTE_BYTES);
-            syDecompressMoveToFrontLZ(
+            slWordsCopyEntry((void *)BG_PLTT, graphicsBuf, MAP_PALETTE_BYTES);
+            slDecompressMoveToFrontLZ(
                 MAPGRID_RESOURCE(sceneResources->tiles[0]), graphicsBuf);
-            syWordsCopyEntry(BG_CHAR_BLOCK(1), graphicsBuf, BG_CHAR_SIZE);
-            syDecompressMoveToFrontLZ(
+            slWordsCopyEntry(BG_CHAR_BLOCK(1), graphicsBuf, BG_CHAR_SIZE);
+            slDecompressMoveToFrontLZ(
                 MAPGRID_RESOURCE(sceneResources->tiles[1]), graphicsBuf);
-            syWordsCopyEntry(BG_CHAR_BLOCK(2), graphicsBuf, BG_CHAR_SIZE);
-            syDecompressMoveToFrontLZ(
+            slWordsCopyEntry(BG_CHAR_BLOCK(2), graphicsBuf, BG_CHAR_SIZE);
+            slDecompressMoveToFrontLZ(
                 MAPGRID_RESOURCE(sceneResources->tiles[2]), graphicsBuf);
-            syWordsCopyEntry(BG_CHAR_BLOCK(3), graphicsBuf, BG_CHAR_SIZE);
-            syDecompressMoveToFrontLZ(
+            slWordsCopyEntry(BG_CHAR_BLOCK(3), graphicsBuf, BG_CHAR_SIZE);
+            slDecompressMoveToFrontLZ(
                 MAPGRID_RESOURCE(sceneResources->animationTiles),
                 MapGridAnimationTiles);
-            syHeapRelease(graphicsBuf);
+            slHeapRelease(graphicsBuf);
         }
     }
     displayFlags = 0;
@@ -327,7 +327,7 @@ Sint32 fdMapGridLoadMap(Sint32 index)
     REG_BLDCNT   = displayFlags;
     displayFlags = DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP;
     IO_WRITE16(displayFlags, &REG_DISPCNT);
-    sySetEvent(fdMapGridUpdateLayerScroll, EVENT_PASS_TICK + 5);
+    slSetEvent(fdMapGridUpdateLayerScroll, EVENT_PASS_TICK + 5);
     return 2;
 }
 
@@ -576,19 +576,19 @@ void fdMapGridUpdateLayerScroll(void)
         baseY = maxY;
     if (map->shakeX != 0)
     {
-        Sint32 shakeRoll  = syRandom();
+        Sint32 shakeRoll  = slRandom();
 
-        shakeRoll        -= syRandom();
-        baseX            += syMulFX(map->shakeX, shakeRoll);
-        map->shakeX       = syMulFX(map->shakeX, map->shakeDecay);
+        shakeRoll        -= slRandom();
+        baseX            += slMulFX(map->shakeX, shakeRoll);
+        map->shakeX       = slMulFX(map->shakeX, map->shakeDecay);
     }
     if (map->shakeY != 0)
     {
-        Sint32 shakeRoll  = syRandom();
+        Sint32 shakeRoll  = slRandom();
 
-        shakeRoll        -= syRandom();
-        baseY            += syMulFX(map->shakeY, shakeRoll);
-        map->shakeY       = syMulFX(map->shakeY, map->shakeDecay);
+        shakeRoll        -= slRandom();
+        baseY            += slMulFX(map->shakeY, shakeRoll);
+        map->shakeY       = slMulFX(map->shakeY, map->shakeDecay);
     }
     // The view scrolls up or down at most 16 pixels a tick.
     {
@@ -606,8 +606,8 @@ void fdMapGridUpdateLayerScroll(void)
     map->view[1] = baseY;
     for (layerIndex = 0; layerIndex <= 2; layerIndex++, layer++)
     {
-        baseX = syMulFX(map->view[0], layer->scaleX);
-        baseY = syMulFX(map->view[1], layer->scaleY);
+        baseX = slMulFX(map->view[0], layer->scaleX);
+        baseY = slMulFX(map->view[1], layer->scaleY);
         if (layer->speedX != 0)
         {
             layer->phaseX += layer->speedX;
@@ -699,8 +699,8 @@ void fdMapGridSetCameraCenter(FIXED x, FIXED y)
             Uint32 srcRow, srcColumn, screenRowOffset, screenColumnOffset,
                 metatileTilesRow, metatileTilesColumn;
 
-            x = syMulFX(map->view[0], layer->scaleX);
-            y = syMulFX(map->view[1], layer->scaleY);
+            x = slMulFX(map->view[0], layer->scaleX);
+            y = slMulFX(map->view[1], layer->scaleY);
             if (layer->speedX)
             {
                 layer->phaseX += layer->speedX;
@@ -870,7 +870,7 @@ void fdMapGridPlayMapEdit(const Uint16 *steps, Sint32 destX, Uint32 destY)
 
         fdMapGridCopyMetatileTilesIndicesRect(
             srcX, (Uint16)srcY, destX, destY, (Uint16)width, (Uint16)height);
-        sySynch((Uint16)delay);
+        slSynch((Uint16)delay);
     }
 }
 
@@ -1102,7 +1102,7 @@ void fdMapApplySetFlagEdits(void)
         entry = (Uint16)fdMapReadEditU16(&cursor);
         if (((entry + 1) & MAP_EDITS_END) == 0)
             return;
-        if (syGameFlagGet(entry & MAP_EDIT_FLAG_MASK) != 0)
+        if (slGameFlagGet(entry & MAP_EDIT_FLAG_MASK) != 0)
         {
             srcX   = *cursor++;
             srcY   = *cursor++;
@@ -1139,7 +1139,7 @@ Uint32 fdMapReadEditU16(Uint8 **cursor)
 void fdMapSetFlagAndApplyEdits(Sint32 flag)
 {
     flag &= MAP_EDIT_FLAG_MASK;
-    syGameFlagSet(flag);
+    slGameFlagSet(flag);
     fdMapApplyFlagEdits(flag, 0);
 }
 
@@ -1148,7 +1148,7 @@ void fdMapSetFlagAndApplyEdits(Sint32 flag)
 void fdMapSetFlagAndApplyAttributeEdits(Sint32 flag)
 {
     flag &= MAP_EDIT_FLAG_MASK;
-    syGameFlagSet(flag);
+    slGameFlagSet(flag);
     fdMapApplyFlagEdits(flag, 1);
 }
 
@@ -1220,10 +1220,10 @@ void fdMapLoadMetatilesAndShapes(void)
         ((const MAP_RESOURCES *)MapsWork)[MainRoutineStateWork.mapId].header);
 
     src = (Uint8 *)header + header->metatiles;
-    syDecompressTaggedLZ(src, RamMapMetatileBuffer);
+    slDecompressTaggedLZ(src, RamMapMetatileBuffer);
     fdTileMapConvertBuffer();
     src = (Uint8 *)header + header->shapes;
-    syDecompressTaggedLZ(src, MapShapeGrid);
+    slDecompressTaggedLZ(src, MapShapeGrid);
 }
 
 // Loads world map tile `tile` into quarter (x & 1, y & 1) of a layer's
@@ -1251,14 +1251,14 @@ Sint32 fdWorldMapWriteLayerMetatileTile(
         return 0;
     *shownQuarter = tile;
     decodedTile =
-        syHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH,
+        slHeapSlotAllocate(HEAP_SLOT_TILE_SCRATCH,
                            WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES
                                * sizeof(WORLD_MAP_METATILE));
     if (tileOffsets[tile] != 0)
-        syDecompressByteLZ((Uint8 *)tileOffsets + tileOffsets[tile],
+        slDecompressByteLZ((Uint8 *)tileOffsets + tileOffsets[tile],
                            decodedTile);
     else
-        syWordsClearEntry(decodedTile,
+        slWordsClearEntry(decodedTile,
                           WORLD_MAP_TILE_METATILES * WORLD_MAP_TILE_METATILES
                               * sizeof(WORLD_MAP_METATILE));
 
@@ -1272,7 +1272,7 @@ Sint32 fdWorldMapWriteLayerMetatileTile(
               * (WORLD_MAP_TILE_METATILES * sizeof(WORLD_MAP_METATILE));
     for (rowIndex = 0; rowIndex < WORLD_MAP_TILE_METATILES; rowIndex++)
     {
-        syDMAXCopy(srcTiles,
+        slDMAXCopy(srcTiles,
                    quarterMetatiles,
                    DMA_COPY_WORDS(WORLD_MAP_TILE_METATILES),
                    REG_DMA3);
@@ -1316,7 +1316,7 @@ Sint32 fdWorldMapWriteLayerMetatileTile(
                 2 * (WORLD_MAP_TILE_MAP_WIDTH / 2) - WORLD_MAP_TILE_METATILES;
         }
     }
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     return 1;
 }
 

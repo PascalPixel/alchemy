@@ -62,12 +62,12 @@ Sint32 mnItemMenuRun(void)
 
     // Open the menu over the field, which stops moving.
 #if ITEM_MENU_EXTRA_TEXT_TILES
-    backup = syHeapAllocateEWRAM(size);
+    backup = slHeapAllocateEWRAM(size);
 #endif
-    screen = syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    screen = slHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
-    sySynch(1);
+    slSynch(1);
     mnInitState(0);
     screen->partyCount = gmPartyListMembersStub(screen->memberIds);
     mnItemMenuInit(0, 3, 0, 7);
@@ -79,8 +79,8 @@ Sint32 mnItemMenuRun(void)
 #if ITEM_MENU_EXTRA_TEXT_TILES
     // Save the window tiles the menu draws over, and fill them with colour 3.
     mnSuspendFieldEvents();
-    syWordsCopy(backup, BG_CHAR_BLOCK(1), size);
-    syWordsFill(BG_CHAR_BLOCK(1), size, PIXELS_4BPP(3));
+    slWordsCopy(backup, BG_CHAR_BLOCK(1), size);
+    slWordsFill(BG_CHAR_BLOCK(1), size, PIXELS_4BPP(3));
     mnTextUseExtraTilesStub(1);
 #endif
 
@@ -103,18 +103,18 @@ Sint32 mnItemMenuRun(void)
     mnItemMenuClose();
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
     mnIconMenuReleaseArrows();
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
     ActorSystemStateWork->suspended = 0;
 #if ITEM_MENU_EXTRA_TEXT_TILES
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    syWordsCopy(BG_CHAR_BLOCK(1), backup, size);
+    slWordsCopy(BG_CHAR_BLOCK(1), backup, size);
     WINDOW_STATE->holdTilemapUpload = 0;
-    syHeapRelease(backup);
-    sySynch(1);
+    slHeapRelease(backup);
+    slSynch(1);
     mnResumeFieldEvents();
 #endif
-    sySynch(1);
+    slSynch(1);
     mnWindowEraseBorderRectStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
     WINDOW_STATE->holdTilemapUpload = 0;
     fdPartyClearUnusableShortcutsStub();
@@ -479,7 +479,7 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                     mnItemMenuRefreshMember(menu->sideMember[0], 0);
                     menu->selectedItemIcon->motion = ICON_HIDDEN;
                     menu->sideIcons[0]->motion     = ICON_HIDDEN;
-                    sySynch(1);
+                    slSynch(1);
                     mnWindowSpriteClearListStub(menu->descriptionWindow);
                     mnItemMenuShowMessage(MsgDroppedIt, ITEM_MODAL_SHORT_X, 13);
                     menu->completionFlag = 1;
@@ -607,7 +607,7 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                 }
                 mnItemMenuRefreshMember(menu->sideMember[1], 1);
                 menu->sideIcons[0]->motion = ICON_HIDDEN;
-                sySynch(1);
+                slSynch(1);
                 // Say how it went: the receiver's stack was full, the item was
                 // given, or it was given and equipped (mnItemMenuConfirmEquip
                 // returned 0).
@@ -633,7 +633,7 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                         item = gmItemGetDefinitionStub(menu->selectedItems[0]);
                         if ((item->flags & ITEM_CURSED) != 0)
                         {
-                            sySoundPlayStub(SE_CURSE);
+                            slSoundPlayStub(SE_CURSE);
                             mnWindowSpriteClearListStub(
                                 menu->descriptionWindow);
                             // "You were cursed!"
@@ -667,10 +667,10 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                 // roll back.
                 srcUnit    = gmUnitGetStub(menu->sideMember[0]);
                 targetUnit = gmUnitGetStub(menu->sideMember[1]);
-                srcCopy    = syHeapAllocate(BATTLE_UNIT_SIZE);
-                targetCopy = syHeapAllocate(BATTLE_UNIT_SIZE);
-                syWordsCopyLinked(srcCopy, srcUnit, BATTLE_UNIT_SIZE);
-                syWordsCopyLinked(targetCopy, targetUnit, BATTLE_UNIT_SIZE);
+                srcCopy    = slHeapAllocate(BATTLE_UNIT_SIZE);
+                targetCopy = slHeapAllocate(BATTLE_UNIT_SIZE);
+                slWordsCopyLinked(srcCopy, srcUnit, BATTLE_UNIT_SIZE);
+                slWordsCopyLinked(targetCopy, targetUnit, BATTLE_UNIT_SIZE);
                 // Take both whole stacks out, one item at a time (at most
                 // INVENTORY_STACK_MAX): gmInventoryRemoveStub returns
                 // INVENTORY_REMOVE_LAST for the last one and
@@ -747,11 +747,11 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                     menu->selectedSlots[0] = result;
                     targetQuantity--;
                 }
-                sySynch(1);
+                slSynch(1);
                 if (transferFailed == 1)
                 {
-                    syWordsCopy(srcUnit, srcCopy, BATTLE_UNIT_SIZE);
-                    syWordsCopy(targetUnit, targetCopy, BATTLE_UNIT_SIZE);
+                    slWordsCopy(srcUnit, srcCopy, BATTLE_UNIT_SIZE);
+                    slWordsCopy(targetUnit, targetCopy, BATTLE_UNIT_SIZE);
                     mnWindowSpriteClearListStub(menu->descriptionWindow);
                     mnItemMenuShowMessage(
                         MsgCannotTrade, ITEM_CANNOT_TRADE_X, 14);
@@ -791,7 +791,7 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                                 gmItemGetDefinitionStub(menu->selectedItems[0]);
                             if ((item->flags & ITEM_CURSED) != 0)
                             {
-                                sySoundPlayStub(SE_CURSE);
+                                slSoundPlayStub(SE_CURSE);
                                 mnWindowSpriteClearListStub(
                                     menu->descriptionWindow);
                                 // "You were cursed!"
@@ -805,8 +805,8 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                         }
                     }
                 }
-                syHeapRelease(targetCopy);
-                syHeapRelease(srcCopy);
+                slHeapRelease(targetCopy);
+                slHeapRelease(srcCopy);
                 fdPartyClearUnusableShortcutsStub();
                 step = ITEM_STEP_MEMBER;
                 break;
@@ -837,7 +837,7 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                 menu->itemCount            = mnItemMenuCollectItems(
                     gmUnitGetStub(menu->sideMember[0]), menu->items, 0);
                 mnItemMenuDrawIcons(menu->items, 0);
-                sySynch(1);
+                slSynch(1);
                 mnItemMenuDrawEquipPreview(menu->sideMember[0],
                                            menu->selectedSlots[0],
                                            0,
@@ -847,7 +847,7 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                 item = gmItemGetDefinitionStub(menu->selectedItems[0]);
                 if ((item->flags & ITEM_CURSED) != 0)
                 {
-                    sySoundPlayStub(SE_CURSE);
+                    slSoundPlayStub(SE_CURSE);
                     mnWindowSpriteClearListStub(menu->descriptionWindow);
                     // "You were cursed!"
                     mnItemMenuShowMessage(
@@ -866,7 +866,7 @@ mnItemMenuRunCommands(Sint32 *memberOut, Sint32 *targetOut, Sint32 *itemOut)
                 menu->itemCount            = mnItemMenuCollectItems(
                     gmUnitGetStub(menu->sideMember[0]), menu->items, 0);
                 mnItemMenuDrawIcons(menu->items, 0);
-                sySynch(1);
+                slSynch(1);
                 // Show the stats as they are without it.
                 menu->equipPreview = 1;
                 mnItemMenuDrawEquipPreview(menu->sideMember[0],
@@ -931,7 +931,7 @@ Sint32 mnItemMenuUse(void)
 
     if (result == -1)
     {
-        sySoundPlayStub(SE_MENU_ERROR);
+        slSoundPlayStub(SE_MENU_ERROR);
         mnWindowSpriteClearListStub(menu->descriptionWindow);
         mnItemMenuShowMessage(
             menu->msgOffset + MsgItemUseResult, result, result);
@@ -1073,7 +1073,7 @@ void mnItemMenuClose(void)
     menu = MenuState;
     mnReleasePartyFigures();
     mnItemMenuHideAllIcons();
-    sySynch(1);
+    slSynch(1);
     cursor         = menu->cursor;
     cursor->motion = ICON_HIDDEN;
     mnWindowCloseIfOpen(&menu->mainWindow, 1);
@@ -1114,7 +1114,7 @@ Sint32 mnItemMenuSelectMember(Sint32 side)
     menu->itemCount = mnItemMenuCollectItems(unit, menu->items, 0);
     result = mnItemMenuRunMemberSelection(menu->memberIds, menu->items);
     mnIconShow(menu->sideIcons[side]);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -1199,7 +1199,7 @@ Sint32 mnItemMenuRunMemberSelection(Uint16 *memberIds, Uint16 *items)
                 menu->memberY[memberIndex] = MENU_MEMBER_Y;
             menu->memberY[selection] = MENU_MEMBER_RAISED_Y;
         }
-        sySynch(1);
+        slSynch(1);
         // L + A sorts, cycling through the four sort orders.
         if (PerPush & KEY_A)
         {
@@ -1209,22 +1209,22 @@ Sint32 mnItemMenuRunMemberSelection(Uint16 *memberIds, Uint16 *items)
                 mnItemMenuSort(unit->inventory, sortMode);
                 sortMode++;
                 mnItemMenuRefreshMember(memberIds[selection], 0);
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
             }
             else if (mnItemMenuCountItems(memberIds[selection]))
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = memberIds[selection];
                 break;
             }
             else
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             }
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -1240,13 +1240,13 @@ Sint32 mnItemMenuRunMemberSelection(Uint16 *memberIds, Uint16 *items)
         }
         if (PerRepeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selection--;
             redraw = TRUE;
         }
         if (PerRepeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selection++;
             redraw = TRUE;
         }
@@ -1292,7 +1292,7 @@ Sint32 mnItemMenuSelectTarget(Sint32 mode)
     mnWindowSetBounds(window, 13, 5, 17, 12);
     mnWindowSpriteRedrawSavedRectStub((void *)menu->itemWindow);
     gmUnitGetStub(menu->memberIds[menu->sideIndex[0]]);
-    sySetEvent(mnEquipmentMenuUpdateCompatibilityIndicators, EVENT_PASS_TICK);
+    slSetEvent(mnEquipmentMenuUpdateCompatibilityIndicators, EVENT_PASS_TICK);
     while (!gmFlagGetStub(FLAG_MENU_START_PRESSED))
     {
         if (redraw)
@@ -1395,33 +1395,33 @@ Sint32 mnItemMenuSelectTarget(Sint32 mode)
             }
         }
         mnCursorPos(MENU_MEMBER_CURSOR_X(memberIndex), 16);
-        sySynch(1);
+        slSynch(1);
         if (PerPush & KEY_A)
         {
             if (mode == ITEM_TARGET_GIVE && memberIndex == menu->sideIndex[0])
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
                 continue;
             }
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = menu->memberIds[memberIndex];
             break;
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         if (PerRepeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             memberIndex--;
             redraw = TRUE;
         }
         if (PerRepeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             redraw = TRUE;
             memberIndex++;
         }
@@ -1432,7 +1432,7 @@ Sint32 mnItemMenuSelectTarget(Sint32 mode)
     mnIconShow(targetMarker);
     targetMarker->motion = ICON_HIDDEN;
     mnEquipmentMenuStopCompatibilityIndicators();
-    sySynch(1);
+    slSynch(1);
     menu->sideIndex[1]   = memberIndex;
     menu->selectedMember = menu->memberIds[memberIndex];
     menu->sideMember[1]  = menu->memberIds[memberIndex];
@@ -1490,7 +1490,7 @@ void mnEquipmentMenuStopCompatibilityIndicators(void)
             memberIndex++;
         } while (memberIndex < menu->partyCount);
     }
-    syCloseEvent(&mnEquipmentMenuUpdateCompatibilityIndicators);
+    slCloseEvent(&mnEquipmentMenuUpdateCompatibilityIndicators);
 }
 
 // Returns TRUE for the items that raise a stat for good (Apple, Hard Nut, Mint
@@ -1706,8 +1706,8 @@ void mnItemMenuDrawEquipPreview(Sint32 member,
                 // put back.
                 unit   = gmUnitGetStub(target);
                 size   = BATTLE_UNIT_SIZE;
-                member = (Sint32)syHeapAllocate(size);
-                syWordsCopy((void *)member, unit, size);
+                member = (Sint32)slHeapAllocate(size);
+                slWordsCopy((void *)member, unit, size);
                 // With room made, add the item unequipped and preview it in its
                 // new slot; otherwise the panel shows target's status without a
                 // preview.
@@ -1736,8 +1736,8 @@ void mnItemMenuDrawEquipPreview(Sint32 member,
                     mnStatusPanelDraw(
                         menu->statusWindow, target, slot, panelStyle);
                 }
-                syWordsCopy(unit, (void *)member, size);
-                syHeapRelease((void *)member);
+                slWordsCopy(unit, (void *)member, size);
+                slHeapRelease((void *)member);
             }
             break;
         case ITEM_TYPE_PSYNERGY:
@@ -1753,8 +1753,8 @@ void mnItemMenuDrawEquipPreview(Sint32 member,
 
                 unit = gmUnitGetStub(target);
                 size = BATTLE_UNIT_SIZE;
-                buf  = syHeapAllocate(size);
-                syWordsCopy(buf, unit, size);
+                buf  = slHeapAllocate(size);
+                slWordsCopy(buf, unit, size);
                 previewSlot = mnInventoryMakeRoom(target);
                 if (previewSlot != 0)
                 {
@@ -1779,8 +1779,8 @@ void mnItemMenuDrawEquipPreview(Sint32 member,
                     mnStatusPanelDraw(
                         menu->statusWindow, target, slot, panelStyle);
                 }
-                syWordsCopy(unit, buf, size);
-                syHeapRelease(buf);
+                slWordsCopy(unit, buf, size);
+                slHeapRelease(buf);
             }
             break;
     }
@@ -1978,7 +1978,7 @@ Sint32 mnItemMenuChooseCommand(void)
                                            menu->sideMember[0]);
                 if (commandIndex == ITEM_COMMAND_GIVE)
                 {
-                    sySetEvent(&mnEquipmentMenuUpdateCompatibilityIndicators,
+                    slSetEvent(&mnEquipmentMenuUpdateCompatibilityIndicators,
                                EVENT_PASS_TICK);
                 }
             }
@@ -2005,13 +2005,13 @@ Sint32 mnItemMenuChooseCommand(void)
 #else
         mnCursorPos(ITEM_COMMAND_CURSOR_X(column), ITEM_COMMAND_CURSOR_Y(row));
 #endif
-        sySynch(1);
+        slSynch(1);
 
         if ((PerPush & KEY_A) != 0)
         {
             if (commandStates[commandIndex] == ITEM_COMMAND_STATE_DISABLED)
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             }
             else
             {
@@ -2019,19 +2019,19 @@ Sint32 mnItemMenuChooseCommand(void)
                 // rest the confirm.
                 switch (commandIndex)
                 {
-                    case ITEM_COMMAND_USE: sySoundPlayStub(SE_NOTE_MID); break;
+                    case ITEM_COMMAND_USE: slSoundPlayStub(SE_NOTE_MID); break;
                     case ITEM_COMMAND_EQUIP:
-                        sySoundPlayStub(SE_NOTE_HIGH);
+                        slSoundPlayStub(SE_NOTE_HIGH);
                         break;
                     case ITEM_COMMAND_DETAILS:
                     case ITEM_COMMAND_GIVE:
                     case ITEM_COMMAND_DROP:
-                        sySoundPlayStub(SE_MENU_CONFIRM);
+                        slSoundPlayStub(SE_MENU_CONFIRM);
                         break;
                     case ITEM_COMMAND_REMOVE:
-                        sySoundPlayStub(SE_ITEM_REMOVE);
+                        slSoundPlayStub(SE_ITEM_REMOVE);
                         break;
-                    default: sySoundPlayStub(SE_MENU_CONFIRM); break;
+                    default: slSoundPlayStub(SE_MENU_CONFIRM); break;
                 }
                 menu->listMode = commandIndex;
                 break;
@@ -2039,7 +2039,7 @@ Sint32 mnItemMenuChooseCommand(void)
         }
         if ((PerPush & KEY_B) != 0)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             commandIndex   = -1;
             menu->listMode = commandIndex;
             break;
@@ -2049,25 +2049,25 @@ Sint32 mnItemMenuChooseCommand(void)
         {
             row    -= 1;
             redraw  = TRUE;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         else if ((PerRepeat & KEY_DOWN) != 0)
         {
             row    += 1;
             redraw  = TRUE;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         else if ((PerRepeat & KEY_RIGHT) != 0)
         {
             column += 1;
             redraw  = TRUE;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         else if ((PerRepeat & KEY_LEFT) != 0)
         {
             column -= 1;
             redraw  = TRUE;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
     }
 
@@ -2268,15 +2268,15 @@ void mnItemMenuTryBreak(void)
     ITEM_MENU_STATE *menu;
 
     menu = MenuState;
-    // One time in eight: 8192 of syRandom's 65536 values.
+    // One time in eight: 8192 of slRandom's 65536 values.
     if ((gmItemGetDefinitionStub(INVENTORY_ITEM_ID_MASK
                                  & menu->selectedItems[0])
              ->useType
          == ITEM_USE_MAY_BREAK)
-        && (syRandom() < 8192U))
+        && (slRandom() < 8192U))
     {
         gmInventoryBreakStub(menu->sideMember[0], menu->selectedSlots[0]);
-        sySoundPlayStub(SE_ITEM_BREAK);
+        slSoundPlayStub(SE_ITEM_BREAK);
         mnItemMenuShowMessage(MsgItemBroke, 0, -1);
 #if LANGUAGE == LANGUAGE_JAPANESE
         mnWindowSpriteRedrawSavedRectStub(menu->descriptionWindow);
@@ -2325,14 +2325,14 @@ Sint32 mnItemMenuShowDetails(Sint32 inventoryEntry)
     // Hide the party figures (without their placement event they are not drawn)
     // and the status panel's portrait (the state's cursor), which the window
     // covers, meanwhile.
-    syCloseEvent(mnPlacePartyFigures);
+    slCloseEvent(mnPlacePartyFigures);
 
     {
         WINDOW_SPR *cursor = menu->cursor;
         cursor->motion     = ICON_HIDDEN;
     }
     mnPaletteLoadIconsIntoHighlight();
-    sySynch(1);
+    slSynch(1);
 
     for (;;)
     {
@@ -2364,12 +2364,12 @@ Sint32 mnItemMenuShowDetails(Sint32 inventoryEntry)
             page    += 1;
             changed  = TRUE;
         }
-        sySynch(1);
+        slSynch(1);
     }
 
     // Close the window and bring the menu back.
     mnWindowSpriteRedrawSavedRectStub(window);
-    sySynch(1);
+    slSynch(1);
     mnWindowCloseStub((void *)window, 1);
     mnWindowSpriteRedrawSavedRectStub(menu->mainWindow);
     mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
@@ -2377,7 +2377,7 @@ Sint32 mnItemMenuShowDetails(Sint32 inventoryEntry)
     {
         Sint32 priority = EVENT_PASS_TICK;
 
-        sySetEvent(mnPlacePartyFigures, priority);
+        slSetEvent(mnPlacePartyFigures, priority);
     }
 
     // The Japanese window, 13 tiles wide, leaves the command grid at tile 13
@@ -2771,7 +2771,7 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
     ITEM_MENU_STATE *menu = MenuState;
     // 1 KB of HEAP_SLOT_TILE_SCRATCH to draw the dial's digits in, released
     // before returning.
-    void       *tiles = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    void       *tiles = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
     WINDOW     *window;
     WINDOW_SPR *rightDial;
 
@@ -2788,11 +2788,11 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
     memberCount = mnItemMenuGetItemQuantity(
         menu->sideMember[0], menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK);
     // Two dial sprites, left and right of the number.
-    block = syVRAMCacheFindFreeEntry();
+    block = slVRAMCacheFindFreeEntry();
     // VRAM_CACHE_ENTRY_COUNT: no free VRAM block, and no dial.
     if (block != VRAM_CACHE_ENTRY_COUNT)
     {
-        syVRAMCacheLoad(block, 256, 0);
+        slVRAMCacheLoad(block, 256, 0);
         mnWindowSpriteCreateStub(
             block, WINDOW_SPRITE_SIZE_32X8, window, 48, 32);
         rightDial = mnWindowSpriteCreateStub(
@@ -2808,7 +2808,7 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
                 mnWindowSpriteRedrawSavedRectStub(window);
                 mnTextDrawMessageAsTilesStub(
                     MsgGiveHowMany, window, ITEM_GIVE_ASK_X, ITEM_GIVE_ASK_Y);
-                syDMAXCopy(
+                slDMAXCopy(
                     MenuQuantityTiles, tiles, DMA_COPY_WORDS(64), REG_DMA3);
                 mnQuantityBarFillStub(
                     INVENTORY_STACK_MAX, QUANTITY_BAR_OUT_OF_REACH, tiles);
@@ -2818,7 +2818,7 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
                 mnQuantityBarFillStub(
                     baseQuantity + quantity + 1, QUANTITY_BAR_CHOSEN, tiles);
                 mnQuantityBarFillStub(baseQuantity, QUANTITY_BAR_HELD, tiles);
-                syVRAMCacheLoad(block, 256, tiles);
+                slVRAMCacheLoad(block, 256, tiles);
                 mnTextDrawNumberInWindowStub(quantity + 1, 2, window, 32, 32);
                 mnTextDrawMessageAsTilesStub(
                     (menu->selectedItems[0] & INVENTORY_ITEM_ID_MASK)
@@ -2854,13 +2854,13 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
             // A confirms, B backs out, Left and Right change the number.
             if (PerPush & KEY_A)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 break;
             }
             if (PerPush & KEY_B)
             {
                 quantity = -1;
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 break;
             }
             mnCursorPos(ITEM_GIVE_CURSOR_X, 40);
@@ -2868,20 +2868,20 @@ Sint32 mnItemMenuSelectGiveQuantity(Sint32 baseQuantity,
             {
                 quantity--;
                 changed = 1;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
             if (PerRepeat & KEY_RIGHT)
             {
                 quantity++;
                 changed = 1;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
     mnWindowSpriteRedrawSavedRectStub(window);
     mnWindowSpriteClearListStub((void *)window);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     menu->selectedItemIcon->motion = ICON_HIDDEN;
     if (gmFlagGetStub(FLAG_MENU_START_PRESSED))
         quantity = -1;
@@ -2947,12 +2947,12 @@ Sint32 mnItemMenuConfirmDrop(Sint32 item)
         }
         if (PerPush & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             break;
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             selection = 1;
             break;
         }
@@ -2961,15 +2961,15 @@ Sint32 mnItemMenuConfirmDrop(Sint32 item)
         {
             selection--;
             changed = TRUE;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
         if (PerRepeat & KEY_DOWN)
         {
             selection++;
             changed = TRUE;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         }
-        sySynch(1);
+        slSynch(1);
     }
     if (gmFlagGetStub(FLAG_MENU_START_PRESSED))
     {
@@ -2996,8 +2996,8 @@ Sint32 mnItemMenuConfirmEquip(Sint32 unused)
     slot   = menu->selectedSlots[1];
     member = menu->sideMember[1];
     mnItemMenuDrawEquipPreview(member, slot, 0, member);
-    saved = syHeapAllocate(BATTLE_UNIT_SIZE);
-    syWordsCopy(saved, unit, BATTLE_UNIT_SIZE);
+    saved = slHeapAllocate(BATTLE_UNIT_SIZE);
+    slWordsCopy(saved, unit, BATTLE_UNIT_SIZE);
     window = menu->questionWindow;
     // Equip it now; INVENTORY_EQUIP_REFUSED or INVENTORY_EQUIP_STUCK means it
     // cannot be equipped.
@@ -3034,12 +3034,12 @@ Sint32 mnItemMenuConfirmEquip(Sint32 unused)
             }
             if (PerPush & KEY_A)
             {
-                sySoundPlayStub(SE_NOTE_HIGH); // the Equip sound
+                slSoundPlayStub(SE_NOTE_HIGH); // the Equip sound
                 break;
             }
             if (PerPush & KEY_B)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 selection = 1;
                 break;
             }
@@ -3054,7 +3054,7 @@ Sint32 mnItemMenuConfirmEquip(Sint32 unused)
 #endif
                 selection--;
                 changed = TRUE;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
 #if LANGUAGE != LANGUAGE_JAPANESE
             if (PerRepeat & KEY_RIGHT)
@@ -3065,17 +3065,17 @@ Sint32 mnItemMenuConfirmEquip(Sint32 unused)
 #endif
                 selection++;
                 changed = TRUE;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
     if (gmFlagGetStub(FLAG_MENU_START_PRESSED))
         selection = 1;
     // No: put the party member back as they were.
     if (selection == 1)
-        syWordsCopy(unit, saved, BATTLE_UNIT_SIZE);
-    syHeapRelease(saved);
+        slWordsCopy(unit, saved, BATTLE_UNIT_SIZE);
+    slHeapRelease(saved);
     gmUnitCalculateStub(menu->sideMember[1]);
     gmUnitRefreshPsynergyStub(menu->sideMember[1]);
     return selection;
@@ -3086,13 +3086,13 @@ Sint32 mnItemMenuConfirmEquip(Sint32 unused)
 void mnLoadStatArrows(void)
 {
     ITEM_MENU_STATE *menu  = MenuState;
-    Sint32           block = syVRAMCacheFindFreeEntry();
+    Sint32           block = slVRAMCacheFindFreeEntry();
 
     menu->resourceSlots[0] = block;
-    syVRAMCacheLoad(block, 128, MenuArrowTiles);
-    block                  = syVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(block, 128, MenuArrowTiles);
+    block                  = slVRAMCacheFindFreeEntry();
     menu->resourceSlots[1] = block;
-    syVRAMCacheLoad(block, 128, MenuSmallDownArrowTiles);
+    slVRAMCacheLoad(block, 128, MenuSmallDownArrowTiles);
 }
 
 // Fills result with the item list of the party member in side index: their
@@ -3150,7 +3150,7 @@ Sint32 mnItemMenuShowSelectedRow(WINDOW     *window,
     pageState->selectedIndex  = index;
 
     MENU_RESET_DESCRIPTION_WINDOW(menu->descriptionWindow);
-    sySynch(1);
+    slSynch(1);
 
     index = pageState->selectedIndex;
     if (menu->items[index] != 0)
@@ -3182,7 +3182,7 @@ Sint32 mnItemMenuShowSelectedRow(WINDOW     *window,
         }
     }
 
-    sySynch(1);
+    slSynch(1);
     return 1;
 }
 
@@ -3306,7 +3306,7 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
                 }
                 if (redraw != 0)
                 {
-                    sySynch(1);
+                    slSynch(1);
                     mnItemMenuDrawListPage(window, 0, &state);
                     if (sideIndex == 0)
                     {
@@ -3358,7 +3358,7 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
                 }
             }
 
-            sySynch(1);
+            slSynch(1);
             prev  = state.selectedIndex;
             moved = mnPagedListHandleInput(
                 0, state.entryCount, LIST_PAGE_SIZE, &state.row, &state.page);
@@ -3378,14 +3378,14 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
 
             if ((PerPush & KEY_A) != 0 && menu->items[state.selectedIndex] != 0)
             {
-                sySoundPlayStub(SE_NOTE_LOW); // the item choice sound
+                slSoundPlayStub(SE_NOTE_LOW); // the item choice sound
                 result = menu->items[state.selectedIndex];
                 done   = TRUE;
                 break;
             }
             if ((PerPush & KEY_B) != 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = -1;
                 done   = TRUE;
                 break;
@@ -3396,12 +3396,12 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
             {
                 if (sideIndex == 1)
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
-                    sySynch(1);
+                    slSoundPlayStub(SE_MENU_ERROR);
+                    slSynch(1);
                 }
                 else
                 {
-                    sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                    slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                     menu->selectedIndexByMember[menu->sideMember[sideIndex]] =
                         state.selectedIndex;
                     member = menu->sideIndex[sideIndex];
@@ -3445,7 +3445,7 @@ Sint32 mnItemMenuRunList(Sint32 sideIndex)
     {
         result = -1;
     }
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 

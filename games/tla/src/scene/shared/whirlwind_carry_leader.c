@@ -31,7 +31,7 @@ void fdWhirlwindCarryLeader(void)
         // As he spins he is drawn now under the wind, now over it.
         p              = &actor->priorityFlags;
         *p            ^= ACTOR_PRIORITY_UNDERFOOT << (TickCount & 1);
-        sySynch(1);
+        slSynch(1);
     }
     state->glow     = 1;
     state->glowHeld = 1;
@@ -61,7 +61,7 @@ void fdWhirlwindCarryLeader(void)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             frame++;
             if (frame >= 60)
                 break;
@@ -73,7 +73,7 @@ void fdWhirlwindCarryLeader(void)
     {
         do
         {
-            sySynch(1);
+            slSynch(1);
             frame++;
             if (frame >= 60)
                 break;

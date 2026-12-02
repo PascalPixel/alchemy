@@ -12,5 +12,5 @@ static void scValeRequestBackdropExit(Sint32 exitNumber)
     state                  = FieldStateWork;
     state->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     state->transitionFrame = MAP_TRANSITION_TICKS;
-    syImportScriptSetExitRequest(exitNumber);
+    slImportScriptSetExitRequest(exitNumber);
 }

@@ -223,7 +223,7 @@ Sint32 scInit(void)
     if (MainRoutineStateWork.next == SCENE_MERCURY_LIGHTHOUSE_AERIE)
     {
         gmFlagSet(FLAG_RETREAT_BLOCKED);
-        sySetTickEvent(scMercuryLighthouseAerieFlickerBeacon, EVENT_PASS_TICK);
+        slSetTickEvent(scMercuryLighthouseAerieFlickerBeacon, EVENT_PASS_TICK);
         fdActorSetSpritePriority(ACTOR_PARTY_LEADER, 1);
         fdActorSetSpritePriority(ACTOR_GARET, 1);
         fdActorSetSpritePriority(ACTOR_IVAN, 1);
@@ -280,7 +280,7 @@ Sint32 scInit(void)
                     lift->offsetY = toFIXED(1024);
                 }
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
                 fdMapGridCopyMetatilesTo(4, 70, 4, 74, 5, 4);
                 fdActorSetPos(ACTOR_LIFT_STATUE, 0, 0);
                 if (!gmFlagGet(FLAG_KEEP_PARTY_POSITION))
@@ -316,12 +316,12 @@ static void scMercuryLighthouseAeriePartyArrives(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_IVAN), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_MIA), 0);
     fdCameraMoveTo(304, CAMERA_KEEP, 120, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
-    sySoundPlay(SE_RUMBLE);
+    slSynch(1);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(5, 5, 1);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
@@ -429,14 +429,14 @@ static void scMercuryLighthouseAerieJumpToNextPlatform(void)
                  (actor->x.fixed & FIELD_METATILE_MASK) + toFIXED(8),
                  actor->y.fixed,
                  (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8));
-    syVectorAddPolarOffset(toFIXED(32), angle, (FIXED *)&pos);
+    slVectorAddPolarOffset(toFIXED(32), angle, (FIXED *)&pos);
     if (scFieldActorCheckMovementCollision(actor, &pos) == 0)
     {
         gmFlagClear(FLAG_ON_PLATFORM);
         scMercuryLighthouseAerieFloatPlatforms();
         fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
         actor->speedLimit    = toFIXED(3);
         actor->acceleration  = toFIXED(2);
@@ -476,19 +476,19 @@ static void scMercuryLighthouseAerieLandOnPlatform(void)
         platform->y.fixed     -= toFIXED(3);
         leader->y.fixed       -= toFIXED(3);
         leader->groundHeight  -= toFIXED(3);
-        sySynch(2);
+        slSynch(2);
         platform->y.fixed    -= toFIXED(2);
         leader->y.fixed      -= toFIXED(2);
         leader->groundHeight -= toFIXED(2);
-        sySynch(10);
+        slSynch(10);
         platform->y.fixed    += toFIXED(2);
         leader->y.fixed      += toFIXED(2);
         leader->groundHeight += toFIXED(2);
-        sySynch(4);
+        slSynch(4);
         platform->y.fixed    += toFIXED(2);
         leader->y.fixed      += toFIXED(2);
         leader->groundHeight += toFIXED(2);
-        sySynch(4);
+        slSynch(4);
         platform->y.fixed    += toFIXED(1);
         leader->y.fixed      += toFIXED(1);
         leader->groundHeight += toFIXED(1);
@@ -549,7 +549,7 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     {
         fdActorSetPosFX(ACTOR_MIA, actor->x.fixed, actor->z.fixed);
     }
-    sySynch(1);
+    slSynch(1);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 344, 232);
     fdActorWalkTo(ACTOR_GARET, 328, 232);
     fdActorWalkTo(ACTOR_IVAN, 344, 248);
@@ -658,7 +658,7 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     fdActorSetAnimation(ACTOR_MIA, ANIM_MIA_HEAD_BOWED);
     // "I have failed in the one duty placed upon me... This is..."
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 60);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetPos(ACTOR_JENNA, 216, 200);
     // "Isaac! Garet!"
     fdScriptShowMessageThenWait(ACTOR_JENNA, 0, 20);
@@ -685,7 +685,7 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_FELIX, 1);
     fdScriptWait(20);
-    sySoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
+    slSoundPlay(MUS_CHANCE_MEETING_WITH_SWORN_ENEMIES);
     // "So it's you, Isaac!"
     fdScriptShowMessageThenWait(ACTOR_FELIX, 0, 20);
     fdActorRunRepeatedMotion(ACTOR_MENARDI, 1);
@@ -893,7 +893,7 @@ static void scMercuryLighthouseAerieConfrontSaturos(void)
     fdScriptWait(40);
     fdActorSetSpeedAndAcceleration(ACTOR_MENARDI, 3, 2);
     fdActorGet(ACTOR_MENARDI)->velocityY = toFIXED(4);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     fdActorGet(ACTOR_MENARDI)->motionFlags &= ACTOR_JUMP_KEEPS_MOTION;
     fdActorSetSpriteFlags(fdActorGet(ACTOR_MENARDI), 0);
     fdActorGet(ACTOR_FIRST_LIFT_PLATFORM)->motionFlags = ACTOR_FLOATS;
@@ -1046,9 +1046,9 @@ static void scMercuryLighthouseAerieAlexAppears(void)
     fdActorSetAnimation(ACTOR_SATUROS, SATUROS_ANIMATION_LIE);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SATUROS), 0);
     fdCameraMoveTo(336, CAMERA_KEEP, 208, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
 
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
@@ -1077,13 +1077,13 @@ static void scMercuryLighthouseAerieAlexAppears(void)
     // "I... I meant nothing..."
     fdScriptShowMessageThenWait(ACTOR_SATUROS, 0, 30);
     fdActorSetPos(ACTOR_ALEX, 312, 112);
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     // "I shall tell you what he means..."
     fdScriptShowMessageThenWait(ACTOR_ALEX, 0, 20);
     fdActorShowEmote(ACTOR_MIA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 60);
     // "That voice! Could it be?"
     fdScriptShowMessageThenWait(ACTOR_MIA, 0, 30);
-    sySoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
+    slSoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
     fdCameraSetSpeed(0.8);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(336, CAMERA_KEEP, 168, 1);
@@ -1387,7 +1387,7 @@ static void scMercuryLighthouseAerieAlexAppears(void)
         lift          = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->layers[2];
         lift->offsetY = toFIXED(896);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
         fdActorGet(ACTOR_LIFT_STATUE)->motionFlags = 0;
         fdActorSetPos(ACTOR_LIFT_STATUE, 104, 264);
         fdActorGet(ACTOR_LIFT_STATUE)->y.fixed = -toFIXED(32);
@@ -1514,7 +1514,7 @@ static void scMercuryLighthouseAerieAlexAppears(void)
     scMercuryLighthouseAerieLowerLift();
     fdActorSetSpritePriority(ACTOR_FIRST_LIFT_PLATFORM, 1);
     fdActorSetSpritePriority(ACTOR_SECOND_LIFT_PLATFORM, 1);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdCameraMoveTo(336, CAMERA_KEEP, 216, 1);
     fdCameraWaitForArrival();
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_SHAKE_HEAD);
@@ -1671,7 +1671,7 @@ static void scMercuryLighthouseAerieAlexAppears(void)
         lift->offsetY = toFIXED(1024);
     }
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdMapGridCopyMetatilesTo(4, 70, 4, 74, 5, 4);
     gmFlagSet(FLAG_MERCURY_LIGHTHOUSE_AERIE_ALEX_APPEARED);
     gmFlagSet(FLAG_SATUROS_BEATEN_AT_MERCURY);
@@ -1692,7 +1692,7 @@ static void scMercuryLighthouseAerieCallLift(void)
     fdScriptStart();
     lift->offsetY = toFIXED(896);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorGet(ACTOR_LIFT_STATUE)->motionFlags = 0;
     fdActorSetPos(ACTOR_LIFT_STATUE, 104, 264);
     fdActorGet(ACTOR_LIFT_STATUE)->y.fixed = -toFIXED(32);
@@ -1729,7 +1729,7 @@ static void scMercuryLighthouseAerieRideLiftDown(void)
     fdActorSetSpritePriority(ACTOR_SECOND_LIFT_PLATFORM, 0);
     scMercuryLighthouseAerieLowerLift();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         MERCURY_LIGHTHOUSE_AERIE_TO_MERCURY_LIGHTHOUSE_EXTERIOR);
     fdScriptEnd();
 }
@@ -1746,7 +1746,7 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpOut(void)
 
     left  = fdActorGet(ACTOR_SATUROS);
     right = fdActorGet(ACTOR_ALEX);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorSetSpriteColorById(ACTOR_SATUROS, SPRITE_COLOR_BLINK);
     fdActorSetSpriteColorById(ACTOR_ALEX, SPRITE_COLOR_BLINK);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SATUROS), 0);
@@ -1761,12 +1761,12 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpOut(void)
         fdScriptWait(1);
         if (frame & 1)
         {
-            r  = toFIXED(syRandomBelow(24));
+            r  = toFIXED(slRandomBelow(24));
             x  = left->x.fixed;
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          left->y.fixed + toFIXED(syRandomBelow(32))
+                          left->y.fixed + toFIXED(slRandomBelow(32))
                               - toFIXED(16),
                           left->z.fixed,
                           0,
@@ -1778,12 +1778,12 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpOut(void)
         }
         else
         {
-            r  = toFIXED(syRandomBelow(24));
+            r  = toFIXED(slRandomBelow(24));
             x  = right->x.fixed;
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          right->y.fixed + toFIXED(syRandomBelow(32))
+                          right->y.fixed + toFIXED(slRandomBelow(32))
                               - toFIXED(16),
                           right->z.fixed,
                           0,
@@ -1810,7 +1810,7 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpIn(void)
 
     left  = fdActorGet(ACTOR_SATUROS);
     right = fdActorGet(ACTOR_ALEX);
-    sySoundPlay(SE_WARP);
+    slSoundPlay(SE_WARP);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_SATUROS), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_ALEX), 0);
     options.priority    = 1;
@@ -1823,12 +1823,12 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpIn(void)
         fdScriptWait(1);
         if (frame & 1)
         {
-            r  = toFIXED(syRandomBelow(24));
+            r  = toFIXED(slRandomBelow(24));
             x  = left->x.fixed;
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          left->y.fixed + toFIXED(syRandomBelow(32))
+                          left->y.fixed + toFIXED(slRandomBelow(32))
                               + toFIXED(32),
                           left->z.fixed,
                           0,
@@ -1840,12 +1840,12 @@ static void scMercuryLighthouseAerieSaturosAndAlexWarpIn(void)
         }
         else
         {
-            r  = toFIXED(syRandomBelow(24));
+            r  = toFIXED(slRandomBelow(24));
             x  = right->x.fixed;
             x += r;
             x -= toFIXED(12);
             fdEffectSpawn(x,
-                          right->y.fixed + toFIXED(syRandomBelow(32))
+                          right->y.fixed + toFIXED(slRandomBelow(32))
                               + toFIXED(32),
                           right->z.fixed,
                           0,
@@ -1923,7 +1923,7 @@ static void scMercuryLighthouseAerieLowerLift(void)
         fdActorGet(ids[i])->motionFlags = 0;
         n++;
     }
-    sySoundPlay(SE_LIFT);
+    slSoundPlay(SE_LIFT);
     for (i = 0; i < LIFT_DOWN_TICKS; i++)
     {
         lift->offsetY -= speed;
@@ -1936,7 +1936,7 @@ static void scMercuryLighthouseAerieLowerLift(void)
             speed += toFIXED(1) / 10;
         if (speed >= toFIXED(3) / 2)
             speed = toFIXED(3) / 2;
-        sySynch(1);
+        slSynch(1);
     }
     for (i = 0; i < n; i++)
         fdActorGet(ids[i])->motionFlags = 0;
@@ -1965,7 +1965,7 @@ static void scMercuryLighthouseAerieRaiseLift(void)
         fdActorGet(ids[i])->motionFlags = 0;
         n++;
     }
-    sySoundPlay(SE_LIFT);
+    slSoundPlay(SE_LIFT);
     for (i = 0; i < LIFT_UP_TICKS; i++)
     {
         lift->offsetY += speed;
@@ -1978,11 +1978,11 @@ static void scMercuryLighthouseAerieRaiseLift(void)
             speed -= toFIXED(1) / 5;
         if (speed < toFIXED(1) / 20)
             speed = toFIXED(1) / 20;
-        sySynch(1);
+        slSynch(1);
     }
     lift->offsetY = toFIXED(1024);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(2);
+    slSynch(2);
 }
 
 // Unused: Alex casts Ply on the lift's statue.
@@ -2019,8 +2019,8 @@ static void scMercuryLighthouseAerieUpdateBeaconSpark(ACTOR *spark)
     beacon         = (ACTOR *)spark->watchedActor;
     angle          = spark->timer;
     spark->x.fixed = beacon->x.fixed
-                   + syCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
-    spark->z.fixed  = (sySin(angle) << 4) + toFIXED(144);
+                   + slCos(angle) * (spark->speedLimit + SPARK_ORBIT_RADIUS);
+    spark->z.fixed  = (slSin(angle) << 4) + toFIXED(144);
     spark->targetX  = spark->x.fixed;
     spark->targetZ  = spark->z.fixed;
     spark->timer   -= 512;
@@ -2040,18 +2040,18 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
 
     beacon = fdActorGet(ACTOR_BEACON);
     grid   = MapGridState[0];
-    height = toFIXED(syRandomBelow(48));
+    height = toFIXED(slRandomBelow(48));
     if ((Sint16)FIXEDtoINT(grid->view[1]) <= BEACON_SHOWN_VIEW_TOP)
     {
         if (TickCount & 1)
         {
-            syImportActorSetPos(ACTOR_BEACON, toFIXED(304), toFIXED(144));
+            slImportActorSetPos(ACTOR_BEACON, toFIXED(304), toFIXED(144));
             scale                            = toFIXED(1);
             fdActorGet(ACTOR_BEACON)->scaleX = scale;
         }
         else
         {
-            syImportActorSetPos(ACTOR_BEACON, toFIXED(304), toFIXED(151));
+            slImportActorSetPos(ACTOR_BEACON, toFIXED(304), toFIXED(151));
             scale                            = toFIXED(13) / 10;
             fdActorGet(ACTOR_BEACON)->scaleX = scale;
         }
@@ -2084,13 +2084,13 @@ static void scMercuryLighthouseAerieFlickerBeacon(void)
     fdActorStartScript(spark, BeaconSparkScript);
     fdActorSetSpriteColor(spark, SPRITE_COLOR_BGR);
     spark->motionFlags  = cycleTick;
-    angle               = syRandomNext() & 0x0ffff000;
+    angle               = slRandomNext() & 0x0ffff000;
     spark->timer        = angle;
     spark->userValue    = cycleTick;
     spark->watchedActor = (ACTOR_OR_EFFECT *)beacon;
     spark->update       = scMercuryLighthouseAerieUpdateBeaconSpark;
     spark->speedLimit =
-        FIXEDtoINT(sySin((height & 0xfffff) >> 4) * SPARK_ORBIT_BULGE);
+        FIXEDtoINT(slSin((height & 0xfffff) >> 4) * SPARK_ORBIT_BULGE);
     sprite->flags          = 0;
     sprite->image.priority = beacon->sprite->image.priority;
 }

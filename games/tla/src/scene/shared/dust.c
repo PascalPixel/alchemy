@@ -14,7 +14,7 @@ void          scDustScatter(Sint32 spread)
 
     for (i = 0; i <= 7; i++)
     {
-        y      = leader->y.fixed - toFIXED(syRandomBelow(14));
+        y      = leader->y.fixed - toFIXED(slRandomBelow(14));
         effect = (FIELD_EFFECT *)scFieldActorCreate(
             SPRITE_DUST_CLOUD,
             i * toFIXED(2) + leader->x.fixed - toFIXED(8),
@@ -33,8 +33,8 @@ void          scDustScatter(Sint32 spread)
             if (spread != 0)
             {
                 effect->velocity.x =
-                    syMulFX(syCos(i * DEGtoANG(45)), toFIXED(6) / 5);
-                effect->velocity.z = sySin(i * DEGtoANG(45));
+                    slMulFX(slCos(i * DEGtoANG(45)), toFIXED(6) / 5);
+                effect->velocity.z = slSin(i * DEGtoANG(45));
             }
             else
             {
@@ -42,8 +42,8 @@ void          scDustScatter(Sint32 spread)
                 effect->velocity.z = spread;
             }
             effect->velocity.y =
-                -(syRandomBelow(toFIXED(1) / 4) + toFIXED(3) / 8);
-            effect->spin = syRandomBelow(TRIG_TURN / 128) - TRIG_TURN / 256;
+                -(slRandomBelow(toFIXED(1) / 4) + toFIXED(3) / 8);
+            effect->spin = slRandomBelow(TRIG_TURN / 128) - TRIG_TURN / 256;
             effect->scaleRateX = -(toFIXED(1) / 32);
             effect->scaleRateY = -(toFIXED(3) / 128);
             effect->update     = scEffectAdvanceMotionAtLeaderPriority;
@@ -79,15 +79,15 @@ void          scDustBurst(void)
             fdActorSetSpriteFlags((ACTOR *)effect, 0);
             fdActorSelectAnimation((ACTOR *)effect, 2);
             fdActorStartScript(effect, DustBurstScript);
-            effect->velocity.x  = syCos(i * (TRIG_TURN / DUST_RING_PUFFS));
+            effect->velocity.x  = slCos(i * (TRIG_TURN / DUST_RING_PUFFS));
             effect->velocity.y  = 0;
-            effect->velocity.z  = sySin(i * (TRIG_TURN / DUST_RING_PUFFS));
+            effect->velocity.z  = slSin(i * (TRIG_TURN / DUST_RING_PUFFS));
             effect->velocity.x += effect->velocity.x >> 1;
             effect->velocity.x +=
-                syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
+                slRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
             effect->velocity.z +=
-                syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
-            effect->spin       = syRandomBelow(TRIG_TURN / 16) - TRIG_TURN / 32;
+                slRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+            effect->spin       = slRandomBelow(TRIG_TURN / 16) - TRIG_TURN / 32;
             effect->scaleRateX = 0;
             effect->scaleRateY = 0;
             effect->update     = scEffectAdvanceMotionAtLeaderPriority;

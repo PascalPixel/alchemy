@@ -523,7 +523,7 @@ void scGaiaRockInsideRaiseDust(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     actor->y.fixed             = toFIXED(130);
     actor->gravity             = toFIXED(1) / 2;
     actor->bounce              = 0;
@@ -545,13 +545,13 @@ void scGaiaRockInsideRaiseDust(void)
         FIXED  cosine;
 
         angle        = i * FACING_STEP;
-        cosine       = syCos(angle);
+        cosine       = slCos(angle);
         velocity[0]  = cosine;
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += (syRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
-        velocity[2] += (syRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
+        velocity[0] += (slRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
+        velocity[2] += (slRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed,
                            actor->z.fixed,
@@ -626,7 +626,7 @@ Sint32 scGaiaRockInsideCaskRights(void)
 // jumps back to an eighth.
 void scGaiaRockInsideFlickerPour(ACTOR *actor)
 {
-    Uint32 random = syRandom();
+    Uint32 random = slRandom();
     Sint32 scale  = actor->scaleX;
     Sint32 bias;
     Sint32 limit;
@@ -635,7 +635,7 @@ void scGaiaRockInsideFlickerPour(ACTOR *actor)
     scale         += FIXEDtoINT(random << 12);
     scale         += bias;
     actor->scaleX  = scale;
-    actor->scaleY  = actor->scaleY + syRandomBelow(4096) + bias;
+    actor->scaleY  = actor->scaleY + slRandomBelow(4096) + bias;
     scale          = actor->scaleX;
     limit          = toFIXED(1) / 16 - 1;
     if (scale <= limit)
@@ -738,10 +738,10 @@ Sint32 scGaiaRockInsideCaskBursts(void)
                 fdActorSelectAnimation(dust, 1);
                 fdActorStartScript(dust, GaiaRockInsideBurstScript);
                 ((FIELD_SPR *)dust->sprite)->priority = 1;
-                dust->bounce       = syCos(syRandomBelow(8) << 14) >> 1;
-                dust->sceneWord    = sySin(syRandomBelow(8) << 14) >> 1;
+                dust->bounce       = slCos(slRandomBelow(8) << 14) >> 1;
+                dust->sceneWord    = slSin(slRandomBelow(8) << 14) >> 1;
                 dust->gravity      = 0;
-                dust->spin         = syRandomBelow(512) - 256;
+                dust->spin         = slRandomBelow(512) - 256;
                 dust->speedLimit   = 0;
                 dust->acceleration = 0;
                 dust->update       = scEffectAdvanceMotionAtLeaderPriority;
@@ -902,7 +902,7 @@ void scGaiaRockInsidePlantPointsTheWay(Sint32 unused, Uint32 id)
     actor->collisionFlags = 1;
     fdScriptSetFlag(FLAG_MAZE_PLANT_POINTED(*current));
     fdScriptSetFlag(FLAG_PLANT_POINTING);
-    sySynch(20);
+    slSynch(20);
 }
 
 // Felix casts Cyclone on the cross of five bushes south-east of the east face
@@ -948,10 +948,10 @@ void scGaiaRockInsideCycloneClearsTwinAltarsBushes(void)
     }
 }
 
-// Whether a game flag is set (syGameFlagGet).
+// Whether a game flag is set (slGameFlagGet).
 static __inline__ Sint32 scGameFlagTest(Sint32 flag)
 {
-    return syGameFlagGet(flag);
+    return slGameFlagGet(flag);
 }
 
 // A Mad Plant leaps out at the leader (fdMadPlantLeapAtLeader).
@@ -1022,7 +1022,7 @@ void scGaiaRockInsideCycloneClearsCobweb(void)
     Sint32 toX  = 117;
     Sint32 row  = 20;
     scFieldCycloneCopyTouchedMetatiles(104, row, 1, size, size, toX, row);
-    if (syGameFlagGet(FLAG_ALTAR_FELL))
+    if (slGameFlagGet(FLAG_ALTAR_FELL))
         return;
     count = 0;
     for (i = 0; i < (Sint16)ARRAY_COUNT(GaiaRockInsideCobwebMetatiles); i++)
@@ -1095,7 +1095,7 @@ void scGaiaRockInsideSaveSusa(void)
     FIELD_SPR     *sprite          = actor->sprite;
     SPR_ANIMATION *spriteAnimation = sprite->record;
 
-    syWordsCopyEntry(&GaiaRockInsideSavedSusa, actor, sizeof(ACTOR));
+    slWordsCopyEntry(&GaiaRockInsideSavedSusa, actor, sizeof(ACTOR));
     GaiaRockInsideSavedSusaAnimationStep = spriteAnimation->step;
     GaiaRockInsideSavedSusaAnimation     = sprite->lastNo;
     {
@@ -1146,7 +1146,7 @@ void scGaiaRockInsideRestoreSusa(void)
         walker->paused = 0;
         fdActorSetAnimationSpeed(walker, ANIM_STEP_NORMAL);
     }
-    syWordsCopyEntry(actor, &GaiaRockInsideSavedSusa, sizeof(ACTOR));
+    slWordsCopyEntry(actor, &GaiaRockInsideSavedSusa, sizeof(ACTOR));
     fdActorSetAnimation(ACTOR_SUSA, GaiaRockInsideSavedSusaAnimation);
     fdActorSetAnimationSpeed(actor, GaiaRockInsideSavedSusaAnimationStep);
 }
@@ -1313,14 +1313,14 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
     // touches.
     UNUSED Sint32 unused[3];
 
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdScriptWait(30);
     fdCameraSetSpeed(0.5);
     fdCameraMoveWithinMapBounds(toFIXED(tablet->x.part[0].integer),
                                 toFIXED(tablet->y.part[0].integer),
                                 toFIXED(tablet->z.part[0].integer),
                                 1);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(2, 2, 1);
     fdPaletteFadeSetSource(PALETTE_TINT_NONE, 0);
     fdPaletteFadeSetTarget(PALETTE_TINT_WARM, 1);
@@ -1329,18 +1329,18 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
     tablet->acceleration = toFIXED(1) / 5;
     tablet->speedLimit   = toFIXED(1) / 5;
     fdActorSetMovementTypeById(tabletId, LessonTabletRiseScript);
-    sySoundPlay(SE_TABLET_RISE);
+    slSoundPlay(SE_TABLET_RISE);
     fdScriptWait(45);
     fdActorConfigureSpriteColor(tabletId, SPRITE_COLOR_BLINK);
     REG_BLDALPHA = BLEND_ALPHA(8, 16);
     REG_BLDCNT   = BLDCNT_TGT1_OBJ | BLDCNT_TGT2_ALL;
     for (i = 0; i != TABLET_RISING_SPARKS; i++)
     {
-        ACTOR *spark = syImportActorCreate(
+        ACTOR *spark = slImportActorCreate(
             SPRITE_PARTICLE, tablet->x.fixed, tablet->y.fixed, tablet->z.fixed);
-        sySoundPlay(SE_GLITTER);
-        spark->x.fixed      += toFIXED((syRandom() & 31) - 16);
-        spark->y.fixed      += toFIXED((syRandom() & 15) - 8);
+        slSoundPlay(SE_GLITTER);
+        spark->x.fixed      += toFIXED((slRandom() & 31) - 16);
+        spark->y.fixed      += toFIXED((slRandom() & 15) - 8);
         spark->speedLimit    = toFIXED(8);
         spark->acceleration  = toFIXED(1) / 5;
         spark->motionFlags   = 0;
@@ -1351,24 +1351,24 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
         fdActorSetBlendMode(spark, 1);
         fdActorStartScript(spark, GaiaRockInsideRisingSparkScript);
         REG_BLDALPHA = BLEND_ALPHA(4, 16);
-        sySynch(2);
+        slSynch(2);
         REG_BLDALPHA = BLEND_ALPHA(10, 16);
-        sySynch(2);
+        slSynch(2);
         REG_BLDALPHA = BLEND_ALPHA(16, 16);
-        sySynch(2);
+        slSynch(2);
         REG_BLDALPHA = BLEND_ALPHA(10, 16);
-        sySynch(2);
+        slSynch(2);
     }
     REG_BLDALPHA = BLEND_ALPHA(8, 16);
-    sySynch(30);
+    slSynch(30);
     for (i = 0; i != LEARN_SPARKS; i++)
     {
         ACTOR *spark = scFieldActorCreate(
             SPRITE_PARTICLE, adept->x.fixed, adept->y.fixed, adept->z.fixed);
-        sySoundPlay(SE_SPARKS);
+        slSoundPlay(SE_SPARKS);
         angle               = &spark->circleAngle;
-        *angle              = (syRandom() & 0x7fff) + DEGtoANG(180);
-        spark->circleTurn   = ((i & 1) * 2 - 1) << ((syRandom() & 3) + 9);
+        *angle              = (slRandom() & 0x7fff) + DEGtoANG(180);
+        spark->circleTurn   = ((i & 1) * 2 - 1) << ((slRandom() & 3) + 9);
         spark->motionFlags  = 0;
         spark->sceneWord    = toFIXED(122);
         spark->watchedActor = (FIELD_OBJECT *)adept;
@@ -1390,10 +1390,10 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
             adept->speedLimit   = toFIXED(1) / 5;
             fdActorSetMovementTypeById(adeptId, LessonAdeptRiseScript);
         }
-        sySynch(LEARN_SPARK_INTERVAL);
+        slSynch(LEARN_SPARK_INTERVAL);
     }
-    sySoundPlay(SE_SHIMMER);
-    sySynch(16);
+    slSoundPlay(SE_SHIMMER);
+    slSynch(16);
     for (i = 2; i != ORBIT_HALF_TURN; i += 2)
     {
         ACTOR *spark =
@@ -1401,7 +1401,7 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
                                adept->x.fixed,
                                adept->y.fixed + toFIXED(i) - toFIXED(8),
                                adept->z.fixed);
-        spark->circleAngle   = syRandom();
+        spark->circleAngle   = slRandom();
         spark->circleTurn    = TRIG_TURN / 32;
         spark->sceneCount    = i;
         spark->sceneByte     = 1;
@@ -1417,25 +1417,25 @@ void scGaiaRockInsideFelixLearnsSand(Sint32 tabletId, Sint32 adeptId)
         fdActorSetBlendMode(spark, 1);
         fdActorStartScript(spark, LessonSeekingSparkScript);
     }
-    sySoundPlay(SE_SHIMMER);
-    sySynch(50);
+    slSoundPlay(SE_SHIMMER);
+    slSynch(50);
     fdPaletteFadeSetTarget(RGB_WHITE, 0);
     fdPaletteFadeStartInterpolation(8);
-    sySynch(16);
+    slSynch(16);
     fdMapGridSetShake(0, 0, 0);
     fdActorConfigureSpriteColor(tabletId, 0);
     fdActorConfigureSpriteColor(adeptId, 0);
-    sySoundPlay(SE_FLASH);
+    slSoundPlay(SE_FLASH);
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeStartInterpolation(80);
     fdActorSetMovementTypeById(tabletId, LessonTabletSettleScript);
     fdActorSetMovementTypeById(adeptId, LessonAdeptSettleScript);
     adept->update = scActorEmitSparkles;
-    sySynch(120);
+    slSynch(120);
     adept->update = 0;
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmPlayMusic();
-    sySynch(1);
+    slSynch(1);
 }
 
 // Felix searches the slate that rose beside the slain Serpent ("Wielder of
@@ -1488,13 +1488,13 @@ void scGaiaRockInsideReadSandTablet(void)
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     scFieldMapGridWaitForShakeToSettle();
     fdBlendScriptSuspend();
-    syIORead16(&REG_BLDALPHA, &level);
+    slIORead16(&REG_BLDALPHA, &level);
     level &= BLEND_ALPHA_TOP_MASK;
     while (level != 0)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level--;
-        sySynch(1);
+        slSynch(1);
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
     scGaiaRockInsideFelixLearnsSand(ACTOR_SAND_TABLET, ACTOR_FELIX);
@@ -1506,7 +1506,7 @@ void scGaiaRockInsideReadSandTablet(void)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level++;
-        sySynch(1);
+        slSynch(1);
     }
     fdBlendScriptResume();
     fdActorSetPos(ACTOR_SAND_TABLET, 0, 0);
@@ -1570,9 +1570,9 @@ void scGaiaRockInsideRingOfDust(void)
         {
             Sint32 angle  = i * FACING_STEP;
 
-            velocity[0]   = syCos(angle);
+            velocity[0]   = slCos(angle);
             velocity[1]   = 0;
-            velocity[2]   = sySin(angle);
+            velocity[2]   = slSin(angle);
             velocity[0]  += velocity[0] / 3;
             scFieldEffectSpawn(toFIXED(464),
                                toFIXED(-32),
@@ -1609,11 +1609,11 @@ void scGaiaRockInsideRaiseSandTablet(void)
     Uint16 level;
     Sint32 i;
 
-    if (syGameFlagGet(FLAG_SAND_TABLET_RAISED)
-        || syGameFlagGet(FLAG_LEARNED_SAND))
+    if (slGameFlagGet(FLAG_SAND_TABLET_RAISED)
+        || slGameFlagGet(FLAG_LEARNED_SAND))
         return;
     tablet = fdActorGet(ACTOR_SAND_TABLET);
-    syIORead16(&REG_BLDALPHA, &level);
+    slIORead16(&REG_BLDALPHA, &level);
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     fdMapGridSetShake(10, 10, 1);
@@ -1624,7 +1624,7 @@ void scGaiaRockInsideRaiseSandTablet(void)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level--;
-        sySynch(1);
+        slSynch(1);
     }
     REG_DISPCNT &= ~DISPCNT_BG1_ON;
     scFieldScriptWait(30);
@@ -1655,7 +1655,7 @@ void scGaiaRockInsideRaiseSandTablet(void)
     {
         REG_BLDALPHA = level | BLEND_ALPHA(0, 16);
         level++;
-        sySynch(1);
+        slSynch(1);
     }
     fdBlendScriptResume();
     fdScriptEnd();
@@ -1807,7 +1807,7 @@ void scGaiaRockInsidePlaceDollOnEntranceAltar(void)
     fdScriptPlaySound(SE_STATUE_STIRS);
     fdActorSetAnimation(ACTOR_ENTRANCE_WEST_FACE, 5);
     fdActorSetAnimation(ACTOR_ENTRANCE_EAST_FACE, 5);
-    sySynch(30);
+    slSynch(30);
     fdActorSetAnimation(ACTOR_ENTRANCE_WEST_FACE, 2);
     fdActorSetAnimation(ACTOR_ENTRANCE_EAST_FACE, 2);
     scFieldScriptWait(30);
@@ -1819,9 +1819,9 @@ void scGaiaRockInsidePlaceDollOnEntranceAltar(void)
     {
         for (i = 0; i < FACE_TREMBLE_TICKS; i++)
         {
-            westFace->velocityY = syRandom();
-            eastFace->velocityY = syRandom();
-            sySynch(1);
+            westFace->velocityY = slRandom();
+            eastFace->velocityY = slRandom();
+            slSynch(1);
         }
         fdActorSetSpeedAndAcceleration(ACTOR_ENTRANCE_WEST_FACE, 0.25, 0.05);
         fdActorSetSpeedAndAcceleration(ACTOR_ENTRANCE_EAST_FACE, 0.25, 0.05);
@@ -1829,15 +1829,15 @@ void scGaiaRockInsidePlaceDollOnEntranceAltar(void)
         fdActorSetDestinationOffset(ACTOR_ENTRANCE_EAST_FACE, -24, 0);
         for (i = 0; i < FACE_SLIDE_TICKS_MAX && westFace->arrivalAxis != 0; i++)
         {
-            westFace->velocityY = syRandom();
-            eastFace->velocityY = syRandom();
-            sySynch(1);
+            westFace->velocityY = slRandom();
+            eastFace->velocityY = slRandom();
+            slSynch(1);
         }
         for (i = 0; i < FACE_SETTLE_TICKS; i++)
         {
-            westFace->velocityY = syRandom();
-            eastFace->velocityY = syRandom();
-            sySynch(1);
+            westFace->velocityY = slRandom();
+            eastFace->velocityY = slRandom();
+            slSynch(1);
         }
         fdMapGridCopyMetatiles(119, 31, 1, 2, 89, 40);
         fdMapGridCopyMetatiles(119, 31, 1, 2, 100, 40);
@@ -1847,9 +1847,9 @@ void scGaiaRockInsidePlaceDollOnEntranceAltar(void)
     {
         for (i = 0; i < FACE_TREMBLE_LONG_TICKS; i++)
         {
-            westFace->velocityY = syRandom();
-            eastFace->velocityY = syRandom();
-            sySynch(1);
+            westFace->velocityY = slRandom();
+            eastFace->velocityY = slRandom();
+            slSynch(1);
         }
         scFieldScriptWait(30);
     }
@@ -1887,7 +1887,7 @@ void scGaiaRockInsidePlaceDollOnWestAltar(void)
     fdScriptEndLastingPsynergy(0);
     // "Felix placed a doll on the altar."
     mnFieldMessageShow((Sint32)MsgGaiaRockInsidePlacedADollOnThe, 1);
-    sySoundPlay(SE_DOLL_PLACED);
+    slSoundPlay(SE_DOLL_PLACED);
     fdActorSetSpritePriorityDirect(doll, 1);
     fdActorPlaceOnActor(ACTOR_TWIN_ALTARS_DOLL,
                         MainRoutineStateWork.leaderActorId);
@@ -1897,20 +1897,20 @@ void scGaiaRockInsidePlaceDollOnWestAltar(void)
     fdScriptWait(45);
     fdActorFaceActorById(
         ACTOR_WEST_FACE, MainRoutineStateWork.leaderActorId, 0);
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     fdActorSetAnimationById(ACTOR_WEST_FACE, 5);
-    sySynch(30);
+    slSynch(30);
     fdActorSetAnimationById(ACTOR_WEST_FACE, 2);
     fdScriptWait(30);
     fdActorSetAnimationById(ACTOR_WEST_FACE, 3);
     fdScriptWait(40);
-    sySoundPlay(SE_TABLET_RISE_HIGH);
-    if (!syGameFlagGet(FLAG_WEST_ALTAR_SUNBEAM))
+    slSoundPlay(SE_TABLET_RISE_HIGH);
+    if (!slGameFlagGet(FLAG_WEST_ALTAR_SUNBEAM))
     {
         for (i = 0; i < FACE_TREMBLE_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
         fdActorSetSpeedAndAcceleration(ACTOR_WEST_FACE, 0.25, 0.05);
         fdActorSetDestinationOffsetById(ACTOR_WEST_FACE, 24, 0);
@@ -1921,8 +1921,8 @@ void scGaiaRockInsidePlaceDollOnWestAltar(void)
         {
             do
             {
-                face->velocityY = syRandom();
-                sySynch(1);
+                face->velocityY = slRandom();
+                slSynch(1);
                 if (++i >= FACE_SLIDE_TICKS_MAX)
                     break;
             } while (face->arrivalAxis != 0);
@@ -1930,10 +1930,10 @@ void scGaiaRockInsidePlaceDollOnWestAltar(void)
         fdMapGridCopyMetatiles(2, 93, 1, 5, 28, 85);
         for (i = 0; i < FACE_SETTLE_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
-        sySoundPlay(SE_EYES_GLOW);
+        slSoundPlay(SE_EYES_GLOW);
         fdActorSetAnimationById(ACTOR_WEST_FACE, 4);
         fdScriptWait(30);
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -1944,17 +1944,17 @@ void scGaiaRockInsidePlaceDollOnWestAltar(void)
         doll->velocityY = toFIXED(6);
         fdActorWaitForMoveById(ACTOR_TWIN_ALTARS_DOLL);
         fdActorSetPos(ACTOR_TWIN_ALTARS_DOLL, 0, 0);
-        if (!syGameFlagGet(FLAG_SERPENT_SLAIN))
+        if (!slGameFlagGet(FLAG_SERPENT_SLAIN))
         {
-            syGameFlagSet(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW);
+            slGameFlagSet(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW);
             fdScriptWait(30);
             fdActorTableSnapshot();
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_MAZE);
         }
         else
         {
-            syGameFlagSet(FLAG_WEST_ALTAR_SUNBEAM);
+            slGameFlagSet(FLAG_WEST_ALTAR_SUNBEAM);
             fdScriptEnd();
         }
     }
@@ -1962,8 +1962,8 @@ void scGaiaRockInsidePlaceDollOnWestAltar(void)
     {
         for (i = 0; i < FACE_TREMBLE_LONG_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
         fdScriptWait(30);
         fdActorSetAnimationById(ACTOR_WEST_FACE, 4);
@@ -1996,7 +1996,7 @@ void scGaiaRockInsidePlaceDollOnEastAltar(void)
     fdScriptEndLastingPsynergy(0);
     // "Felix placed a doll on the altar."
     mnFieldMessageShow((Sint32)MsgGaiaRockInsidePlacedADollOnThe, 1);
-    sySoundPlay(SE_DOLL_PLACED);
+    slSoundPlay(SE_DOLL_PLACED);
     fdActorSetSpritePriorityDirect(doll, 1);
     fdActorPlaceOnActor(ACTOR_TWIN_ALTARS_DOLL,
                         MainRoutineStateWork.leaderActorId);
@@ -2006,20 +2006,20 @@ void scGaiaRockInsidePlaceDollOnEastAltar(void)
     fdScriptWait(45);
     fdActorFaceActorById(
         ACTOR_EAST_FACE, MainRoutineStateWork.leaderActorId, 0);
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     fdActorSetAnimationById(ACTOR_EAST_FACE, 5);
-    sySynch(30);
+    slSynch(30);
     fdActorSetAnimationById(ACTOR_EAST_FACE, 2);
     fdScriptWait(30);
     fdActorSetAnimationById(ACTOR_EAST_FACE, 3);
     fdScriptWait(40);
-    sySoundPlay(SE_TABLET_RISE_HIGH);
-    if (!syGameFlagGet(FLAG_EAST_ALTAR_SUNBEAM))
+    slSoundPlay(SE_TABLET_RISE_HIGH);
+    if (!slGameFlagGet(FLAG_EAST_ALTAR_SUNBEAM))
     {
         for (i = 0; i < FACE_TREMBLE_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
         fdActorSetSpeedAndAcceleration(ACTOR_EAST_FACE, 0.25, 0.05);
         fdActorSetDestination(ACTOR_EAST_FACE, 608, 352);
@@ -2030,8 +2030,8 @@ void scGaiaRockInsidePlaceDollOnEastAltar(void)
         {
             do
             {
-                face->velocityY = syRandom();
-                sySynch(1);
+                face->velocityY = slRandom();
+                slSynch(1);
                 if (++i >= FACE_SLIDE_TICKS_MAX)
                     break;
             } while (face->arrivalAxis != 0);
@@ -2039,10 +2039,10 @@ void scGaiaRockInsidePlaceDollOnEastAltar(void)
         fdMapGridCopyMetatiles(2, 93, 1, 5, 36, 85);
         for (i = 0; i < FACE_SETTLE_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
-        sySoundPlay(SE_EYES_GLOW);
+        slSoundPlay(SE_EYES_GLOW);
         fdActorSetAnimationById(ACTOR_EAST_FACE, 4);
         fdScriptWait(30);
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -2053,17 +2053,17 @@ void scGaiaRockInsidePlaceDollOnEastAltar(void)
         doll->velocityY = toFIXED(6);
         fdActorWaitForMoveById(ACTOR_TWIN_ALTARS_DOLL);
         fdActorSetPos(ACTOR_TWIN_ALTARS_DOLL, 0, 0);
-        if (!syGameFlagGet(FLAG_SERPENT_SLAIN))
+        if (!slGameFlagGet(FLAG_SERPENT_SLAIN))
         {
-            syGameFlagSet(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW);
+            slGameFlagSet(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW);
             fdScriptWait(30);
             fdActorTableSnapshot();
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 GAIA_ROCK_INSIDE_TWIN_ALTARS_TO_GAIA_ROCK_INSIDE_MAZE);
         }
         else
         {
-            syGameFlagSet(FLAG_EAST_ALTAR_SUNBEAM);
+            slGameFlagSet(FLAG_EAST_ALTAR_SUNBEAM);
             fdScriptEnd();
         }
     }
@@ -2071,8 +2071,8 @@ void scGaiaRockInsidePlaceDollOnEastAltar(void)
     {
         for (i = 0; i < FACE_TREMBLE_LONG_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
         fdScriptWait(30);
         fdActorSetAnimationById(ACTOR_EAST_FACE, 4);
@@ -2107,7 +2107,7 @@ void scGaiaRockInsidePlaceDollOnCobwebAltar(void)
     fdScriptEndLastingPsynergy(0);
     // "Felix placed a doll on the altar."
     mnFieldMessageShow((Sint32)MsgGaiaRockInsidePlacedADollOnThe, 1);
-    sySoundPlay(SE_DOLL_PLACED);
+    slSoundPlay(SE_DOLL_PLACED);
     fdActorSetSpritePriorityDirect(doll, 1);
     fdActorPlaceOnActor(ACTOR_COBWEB_DOLL, MainRoutineStateWork.leaderActorId);
     fdActorSetDestination(ACTOR_COBWEB_DOLL, 336, 396);
@@ -2116,20 +2116,20 @@ void scGaiaRockInsidePlaceDollOnCobwebAltar(void)
     fdScriptWait(45);
     fdActorFaceActorById(
         ACTOR_COBWEB_FACE, MainRoutineStateWork.leaderActorId, 0);
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     fdActorSetAnimationById(ACTOR_COBWEB_FACE, 5);
-    sySynch(30);
+    slSynch(30);
     fdActorSetAnimationById(ACTOR_COBWEB_FACE, 2);
     fdScriptWait(30);
     fdActorSetAnimationById(ACTOR_COBWEB_FACE, 3);
     fdScriptWait(40);
-    sySoundPlay(SE_TABLET_RISE_HIGH);
-    if (!syGameFlagGet(FLAG_COBWEB_ROOM_SUNBEAM))
+    slSoundPlay(SE_TABLET_RISE_HIGH);
+    if (!slGameFlagGet(FLAG_COBWEB_ROOM_SUNBEAM))
     {
         for (i = 0; i < FACE_TREMBLE_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
         fdActorSetSpeedAndAcceleration(ACTOR_COBWEB_FACE, 0.25, 0.05);
         fdActorSetDestinationOffset(ACTOR_COBWEB_FACE, -16, 0);
@@ -2140,8 +2140,8 @@ void scGaiaRockInsidePlaceDollOnCobwebAltar(void)
         {
             do
             {
-                face->velocityY = syRandom();
-                sySynch(1);
+                face->velocityY = slRandom();
+                slSynch(1);
                 if (++i >= FACE_SLIDE_TICKS_MAX)
                     break;
             } while (face->arrivalAxis != 0);
@@ -2149,10 +2149,10 @@ void scGaiaRockInsidePlaceDollOnCobwebAltar(void)
         fdMapGridCopyMetatiles(1, 85, 1, 4, 25, 85);
         for (i = 0; i < FACE_SETTLE_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
-        sySoundPlay(SE_EYES_GLOW);
+        slSoundPlay(SE_EYES_GLOW);
         fdActorSetAnimationById(ACTOR_COBWEB_FACE, 4);
         fdScriptWait(30);
         leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
@@ -2163,17 +2163,17 @@ void scGaiaRockInsidePlaceDollOnCobwebAltar(void)
         doll->velocityY = toFIXED(6);
         fdActorWaitForMoveById(ACTOR_COBWEB_DOLL);
         fdActorSetPos(ACTOR_COBWEB_DOLL, 0, 0);
-        if (!syGameFlagGet(FLAG_SERPENT_SLAIN))
+        if (!slGameFlagGet(FLAG_SERPENT_SLAIN))
         {
-            syGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW);
+            slGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW);
             fdScriptWait(30);
             fdActorTableSnapshot();
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 GAIA_ROCK_INSIDE_COBWEB_TO_GAIA_ROCK_INSIDE_MAZE_B);
         }
         else
         {
-            syGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM);
+            slGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM);
             fdScriptEnd();
         }
     }
@@ -2181,8 +2181,8 @@ void scGaiaRockInsidePlaceDollOnCobwebAltar(void)
     {
         for (i = 0; i < FACE_TREMBLE_LONG_TICKS; i++)
         {
-            face->velocityY = syRandom();
-            sySynch(1);
+            face->velocityY = slRandom();
+            slSynch(1);
         }
         fdScriptWait(30);
         fdActorSetAnimationById(ACTOR_COBWEB_FACE, 4);
@@ -2234,7 +2234,7 @@ Sint32 scGaiaRockInsideRecordStumpSpots(void)
     {
         Sint8 spots = firstIndex | secondIndex << 4;
 
-        return syGameFlagSetByte(FLAG_STUMP_SPOTS, spots);
+        return slGameFlagSetByte(FLAG_STUMP_SPOTS, spots);
     }
 }
 
@@ -2414,7 +2414,7 @@ void scGaiaRockInsideStartPlatforms(Uint8 animation)
             scGaiaRockInsideReadyPlatform(id, animation);
         }
     }
-    sySetTickEvent(scGaiaRockInsideSwayPlatforms, EVENT_PASS_TICK);
+    slSetTickEvent(scGaiaRockInsideSwayPlatforms, EVENT_PASS_TICK);
 }
 
 // Draws the beams of sunlight let into the lair, pale shafts slanting down from
@@ -2424,13 +2424,13 @@ void scGaiaRockInsideStartPlatforms(Uint8 animation)
 // the sides that changes with what each shows.
 void scGaiaRockInsideDrawSunbeams(void)
 {
-    Uint8  cobwebRoomBeam  = syGameFlagGet(FLAG_COBWEB_ROOM_SUNBEAM);
-    Uint8  eastAltarBeam   = syGameFlagGet(FLAG_EAST_ALTAR_SUNBEAM);
-    Sint32 westAltarBeam   = syGameFlagGet(FLAG_WEST_ALTAR_SUNBEAM);
+    Uint8  cobwebRoomBeam  = slGameFlagGet(FLAG_COBWEB_ROOM_SUNBEAM);
+    Uint8  eastAltarBeam   = slGameFlagGet(FLAG_EAST_ALTAR_SUNBEAM);
+    Sint32 westAltarBeam   = slGameFlagGet(FLAG_WEST_ALTAR_SUNBEAM);
     Sint8  cobwebRoomShown = cobwebRoomBeam;
     Sint8  eastAltarShown  = eastAltarBeam;
     Uint8  westSum         = westAltarBeam + cobwebRoomShown;
-    Sint32 bushesBeam      = syGameFlagGet(FLAG_BUSHES_SUNBEAM);
+    Sint32 bushesBeam      = slGameFlagGet(FLAG_BUSHES_SUNBEAM);
     Uint8  eastSum         = eastAltarShown + bushesBeam;
     Sint8  westBeams       = westSum;
     Sint8  eastBeams       = eastSum;
@@ -2540,49 +2540,49 @@ Sint32 scInit(void)
                 Sint32 ending = EXIT_NO_SUNBEAM;
                 if (fdScriptGetFlag(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW))
                 {
-                    syGameFlagClear(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW);
-                    syGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM);
+                    slGameFlagClear(FLAG_COBWEB_ROOM_SUNBEAM_TO_SHOW);
+                    slGameFlagSet(FLAG_COBWEB_ROOM_SUNBEAM);
                     ending = GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_COBWEB;
                 }
                 if (fdScriptGetFlag(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW))
                 {
-                    syGameFlagClear(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW);
-                    syGameFlagSet(FLAG_WEST_ALTAR_SUNBEAM);
+                    slGameFlagClear(FLAG_WEST_ALTAR_SUNBEAM_TO_SHOW);
+                    slGameFlagSet(FLAG_WEST_ALTAR_SUNBEAM);
                     ending =
                         GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_B;
                 }
                 if (fdScriptGetFlag(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW))
                 {
-                    syGameFlagClear(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW);
-                    syGameFlagSet(FLAG_EAST_ALTAR_SUNBEAM);
+                    slGameFlagClear(FLAG_EAST_ALTAR_SUNBEAM_TO_SHOW);
+                    slGameFlagSet(FLAG_EAST_ALTAR_SUNBEAM);
                     ending =
                         GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_C;
                 }
                 if (fdScriptGetFlag(FLAG_BUSHES_SUNBEAM_TO_SHOW))
                 {
-                    syGameFlagClear(FLAG_BUSHES_SUNBEAM_TO_SHOW);
-                    syGameFlagSet(FLAG_BUSHES_SUNBEAM);
+                    slGameFlagClear(FLAG_BUSHES_SUNBEAM_TO_SHOW);
+                    slGameFlagSet(FLAG_BUSHES_SUNBEAM);
                     ending =
                         GAIA_ROCK_INSIDE_MAZE_TO_GAIA_ROCK_INSIDE_TWIN_ALTARS_D;
                 }
-                sySoundPlay(SE_EYES_GLOW);
+                slSoundPlay(SE_EYES_GLOW);
                 scGaiaRockInsideDrawSunbeams();
                 fdScriptWait(15);
                 fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_ROARING);
-                sySoundPlay(SE_SEA_OF_TIME_OPENS);
+                slSoundPlay(SE_SEA_OF_TIME_OPENS);
                 fdMapGridSetShake(2, 2, 1);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
                 fdScriptWait(120);
                 fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_DRINKING);
                 fdScriptWait(60);
-                syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-                syImportScriptSetExitRequest(ending);
+                slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+                slImportScriptSetExitRequest(ending);
             }
         }
         if (MainRoutineStateWork.entrance >= ENTRANCE_LAIR
             && MainRoutineStateWork.entrance <= ENTRANCE_SERPENT_BEATEN)
         {
-            syGameFlagSet(FLAG_RETREAT_BLOCKED);
+            slGameFlagSet(FLAG_RETREAT_BLOCKED);
             if (fdScriptGetFlag(FLAG_SERPENT_SLAIN))
             {
                 fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_STONE);
@@ -2601,7 +2601,7 @@ Sint32 scInit(void)
 
             if (!fdScriptGetFlag(FLAG_SERPENT_SLAIN))
             {
-                sySoundPlay(MUS_BATTLE_WITH_FLAME_DRAGON);
+                slSoundPlay(MUS_BATTLE_WITH_FLAME_DRAGON);
                 found = scFieldPartyInventoryFindMember(ITEM_DANCING_IDOL);
                 if (found != -1)
                 {
@@ -2635,9 +2635,9 @@ Sint32 scInit(void)
                     {
                         susa    = fdActorGetById(ACTOR_SUSA);
                         serpent = fdActorGetById(ACTOR_SERPENT);
-                        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
-                        syGameFlagSet(FLAG_SUSA_ATTACKED_SERPENT);
-                        syGameFlagSet(FLAG_MET_SUSA);
+                        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
+                        slGameFlagSet(FLAG_SUSA_ATTACKED_SERPENT);
+                        slGameFlagSet(FLAG_MET_SUSA);
                         fdScriptStart();
                         fdScriptEndLastingPsynergy(0);
                         fdActorSetPos(ACTOR_CASK, 0, 0);
@@ -2690,7 +2690,7 @@ Sint32 scInit(void)
                         row    = 19;
                         fdMapGridCopyDrawnPicturesRect(
                             85, 76, 5, 2, column, row);
-                        sySoundPlay(SE_CRUMBLE);
+                        slSoundPlay(SE_CRUMBLE);
                         fdPaletteFadeSetTarget(RGB_WHITE, 0);
                         fdPaletteFadeStartInterpolation(10);
                         fdScriptWait(10);
@@ -2727,7 +2727,7 @@ Sint32 scInit(void)
                         susa->velocityY = toFIXED(6);
                         fdActorSetAnimationById(ACTOR_SUSA, ANIM_SUSA_SLASH);
                         fdScriptWait(10);
-                        sySoundPlay(SE_CRUMBLE);
+                        slSoundPlay(SE_CRUMBLE);
                         {
                             ACTOR *a          = fdActorGetById(ACTOR_SUSA);
                             mask             &= a->steeringFlags;
@@ -2744,7 +2744,7 @@ Sint32 scInit(void)
                         fdScriptWait(15);
                         fdActorSetAnimationSpeed(serpent, 0);
                         fdScriptWait(15);
-                        sySoundPlay(SE_SPLASH_SMALL);
+                        slSoundPlay(SE_SPLASH_SMALL);
                         actor = scFieldActorCreate(SPRITE_DUST_CLOUD,
                                                    toFIXED(488),
                                                    -toFIXED(16),
@@ -2760,7 +2760,7 @@ Sint32 scInit(void)
                             ACTOR_SUSA, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
                         fdScriptWait(55);
                         fdScriptWait(5);
-                        sySoundPlay(SE_WHOOSH);
+                        slSoundPlay(SE_WHOOSH);
                         actor = scFieldActorCreate(SPRITE_FIREBALL,
                                                    toFIXED(488),
                                                    -toFIXED(16),
@@ -2779,7 +2779,7 @@ Sint32 scInit(void)
                         fdScriptWait(10);
                         fdActorSetAnimationSpeed(serpent, ANIM_STEP_NORMAL);
                         fdScriptWait(10);
-                        sySoundPlay(SE_IMPACT);
+                        slSoundPlay(SE_IMPACT);
                         actor->x.fixed = 0;
                         actor->z.fixed = 0;
                         fdMapGridSetScreenShake(fast, fast, toFIXED(1));
@@ -2791,7 +2791,7 @@ Sint32 scInit(void)
                             dz = -8;
                             if ((i & 1) == 0)
                                 dz = 8;
-                            shards[i] = (ACTOR *)syImportActorCreate(
+                            shards[i] = (ACTOR *)slImportActorCreate(
                                 SPRITE_FLAME_PUFF,
                                 toFIXED(456) + toFIXED(dx),
                                 -toFIXED(32),
@@ -2854,13 +2854,13 @@ Sint32 scInit(void)
             volatile Uint16 alpha;
             Sint32          i;
 
-            sySoundPlay(MUS_IZUMO);
+            slSoundPlay(MUS_IZUMO);
             flag = fdScriptGetFlag(FLAG_SERPENT_SLAIN);
             if (flag == 0)
             {
                 fdScriptStart();
                 fdScriptEndLastingPsynergy(0);
-                syGameFlagSet(FLAG_SERPENT_SLAIN);
+                slGameFlagSet(FLAG_SERPENT_SLAIN);
                 fdScriptSetMessageId((Sint32)MsgFieldItLooksLikeTheDragon);
                 fdActorSetPos(ACTOR_CASK, 0, 0);
                 fdActorSetAnimationById(ACTOR_SERPENT, ANIM_SERPENT_ROARING);
@@ -2917,12 +2917,12 @@ Sint32 scInit(void)
                 fdScriptWait(10);
                 susa->velocityY = toFIXED(6);
                 fdScriptWait(10);
-                sySoundPlay(SE_CRUMBLE);
+                slSoundPlay(SE_CRUMBLE);
                 susa->paused = 1;
                 fdPaletteFadeApplyTarget(RGB_WHITE, 0);
                 fdPaletteFadeStartInterpolation(10);
                 fdScriptWait(10);
-                sySoundPlay(SE_SEA_OF_TIME_OPENS);
+                slSoundPlay(SE_SEA_OF_TIME_OPENS);
                 fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
                 fdPaletteFadeStartInterpolation(10);
                 fdScriptWait(10);
@@ -2990,7 +2990,7 @@ Sint32 scInit(void)
                 fdActorWalkToById(*owner, 488, 376);
                 fdActorWaitForMoveById(*owner);
                 fdMapGridSetShakeFX(toFIXED(5), toFIXED(5), toFIXED(1));
-                sySoundPlay(SE_TREMOR);
+                slSoundPlay(SE_TREMOR);
                 fdScriptWait(30);
                 fdActorShowEmoteById(
                     *owner, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -3000,14 +3000,14 @@ Sint32 scInit(void)
                 other = fdActorGetById(ACTOR_SAND_TABLET);
                 alpha = REG_BLDALPHA;
                 fdMapGridSetShakeFX(toFIXED(10), toFIXED(10), toFIXED(1));
-                sySoundPlay(SE_TREMOR);
+                slSoundPlay(SE_TREMOR);
                 fdBlendScriptSuspend();
                 alpha = *(Uint8 *)&alpha;
                 while (alpha != 0)
                 {
                     REG_BLDALPHA = alpha | BLEND_ALPHA(0, 16);
                     alpha        = alpha - 1;
-                    sySynch(1);
+                    slSynch(1);
                 }
                 REG_DISPCNT &= (Uint16)~DISPCNT_BG1_ON;
                 fdScriptWait(30);
@@ -3021,13 +3021,13 @@ Sint32 scInit(void)
                     other->z.fixed += -toFIXED(1);
                     fdScriptWait(2);
                 }
-                syGameFlagSet(FLAG_SAND_TABLET_RAISED);
+                slGameFlagSet(FLAG_SAND_TABLET_RAISED);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
                 actor->x.fixed = 0;
                 actor->z.fixed = 0;
                 fdScriptWait(1);
                 fdActorRelease(actor);
-                sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+                slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
                 fdScriptWait(30);
                 REG_DISPCNT |= DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON
                              | DISPCNT_BG3_ON;
@@ -3038,7 +3038,7 @@ Sint32 scInit(void)
                 {
                     REG_BLDALPHA = alpha | BLEND_ALPHA(0, 16);
                     alpha++;
-                    sySynch(1);
+                    slSynch(1);
                 }
                 fdBlendScriptResume();
                 fdScriptEnd();
@@ -3217,14 +3217,14 @@ Sint32 scInit(void)
             actor->y.fixed += toFIXED(128);
             for (; ticks != 0; ticks--)
             {
-                sySynch(1);
+                slSynch(1);
                 if (actor->velocityY > -1)
                     break;
             }
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_THUMP);
             fdScriptWait(30);
-            syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-            syImportScriptSetExitRequest(
+            slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+            slImportScriptSetExitRequest(
                 GAIA_ROCK_INSIDE_TWIN_ALTARS_GAIA_ROCK_INSIDE_COBWEB_SOUTHEAST_A);
         }
         if (!fdScriptGetFlag(FLAG_ALTAR_FELL))
@@ -3348,11 +3348,11 @@ Sint32 scPrepareMap(void)
             }
             scGaiaRockInsideDrawMazeRoom();
             step = &PathWork->current;
-            if (*step == 3 && !syGameFlagGet(FLAG_MIMIC_CHEST_LEFT_OUT))
+            if (*step == 3 && !slGameFlagGet(FLAG_MIMIC_CHEST_LEFT_OUT))
                 fdActorSetPos(ACTOR_MIMIC_CHEST, 104, 88);
             if (*step == 9)
                 fdActorSetPos(ACTOR_RUSTY_MACE_CHEST, 104, 72);
-            if (syGameFlagGet(FLAG_MAZE_PLANT_POINTED(*step)))
+            if (slGameFlagGet(FLAG_MAZE_PLANT_POINTED(*step)))
             {
                 ACTOR *plant          = fdActorGetById(ACTOR_ARROW_PLANT);
                 Uint32 angle          = scGaiaRockInsideGetMazeWayOn();
@@ -3363,7 +3363,7 @@ Sint32 scPrepareMap(void)
                                           ? (void *)scGaiaRockInsidePulseUpDownArrow
                                           : (void *)scGaiaRockInsidePulseSidewaysArrow;
                 plant->collisionFlags = 1;
-                syGameFlagSet(FLAG_PLANT_POINTING);
+                slGameFlagSet(FLAG_PLANT_POINTING);
             }
         }
         else if (MainRoutineStateWork.entrance >= ENTRANCE_LAIR)
@@ -3380,13 +3380,13 @@ Sint32 scPrepareMap(void)
             layer->scaleX     = toFIXED(1);
             layer->scaleY     = toFIXED(1);
             layer->maskY      = MAPGRID_ROW_MASK;
-            layer->x = syMulFX(((MAP_STATE *)map)->view[0], layer->scaleX)
+            layer->x = slMulFX(((MAP_STATE *)map)->view[0], layer->scaleX)
                      + layer->offsetX;
-            layer->y = syMulFX(((MAP_STATE *)map)->view[1], layer->scaleY)
+            layer->y = slMulFX(((MAP_STATE *)map)->view[1], layer->scaleY)
                      + layer->offsetY;
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
-            syWordsCopy(MAPGRID_BLEND_SCRIPT,
+            slSynch(1);
+            slWordsCopy(MAPGRID_BLEND_SCRIPT,
                         GaiaRockInsideLairBlendScript,
                         sizeof(GaiaRockInsideLairBlendScript));
             fdBlendScriptStart((Uint16 *)MAPGRID_BLEND_SCRIPT);
@@ -3469,14 +3469,14 @@ void scGaiaRockInsideLayMaze(Sint32 seed)
     saved = RandWork;
     path  = PathWork;
     steps = path->steps;
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         return;
-    if (syGameFlagGet(FLAG_MAZE_LAID))
+    if (slGameFlagGet(FLAG_MAZE_LAID))
         return;
     RandWork = seed;
 restart:
-    grid = syHeapCallAlternatePool(syHeapAllocateEWRAM, sizeof *grid);
-    syWordsClearEntry(grid, sizeof *grid);
+    grid = slHeapCallAlternatePool(slHeapAllocateEWRAM, sizeof *grid);
+    slWordsClearEntry(grid, sizeof *grid);
     // Marks the grid's border, rows and columns 0 and GRID_WIDTH; step counts
     // along them here, before the walk numbers its steps, and southOffset is a
     // byte offset along row GRID_WIDTH. BUG: this runs 29 times, so row 28 and
@@ -3516,7 +3516,7 @@ restart:
                 goto restart;
             nx        = x;
             ny        = y;
-            direction = syRandomBelow(4);
+            direction = slRandomBelow(4);
             if (direction == MAZE_SOUTH
                 && (step == 1 || step == MAZE_STEPS - 1))
                 continue;
@@ -3693,7 +3693,7 @@ restart:
     steps[MAZE_STEPS].next[MAZE_NORTH] = MAZE_EXIT;
     steps[1].next[MAZE_SOUTH]          = MAZE_BACK;
     path->current                      = 1;
-    syHeapRelease(grid);
+    slHeapRelease(grid);
     fdScriptSetFlag(FLAG_MAZE_LAID);
     RandWork = saved;
 }
@@ -3816,7 +3816,7 @@ void scGaiaRockInsideBlankLayer(Sint32 layer, Sint32 keep)
 // Starts scGaiaRockCueWallMetatile each tick.
 void scGaiaRockInsideStartWallCues(void)
 {
-    sySetTickEvent((Sint32)scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
+    slSetTickEvent((Sint32)scGaiaRockCueWallMetatile, EVENT_PASS_TICK);
 }
 
 // clang-format off

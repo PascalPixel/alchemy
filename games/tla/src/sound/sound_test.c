@@ -1,6 +1,6 @@
 // The sound test, which nothing in the game calls; the heard-sound flags the
 // link lobby offers its tunes by; and the fixed 31536 Hz output rate the game
-// sets at start-up. Linked after sySoundPlay's object, with the BIOS sound call
+// sets at start-up. Linked after slSoundPlay's object, with the BIOS sound call
 // between them.
 
 #include "sound/sound.h"
@@ -9,7 +9,7 @@
 
 // Unused: the sound test's own empty function, as
 // games/common/sdk/sound/sound.c keeps UnusedDummyFunc; nothing calls it.
-void sySoundTestUnusedDummyFunction(void)
+void slSoundTestUnusedDummyFunction(void)
 {
 }
 
@@ -23,8 +23,8 @@ static const SOUND_TEST_SOUNDS SoundTestSounds = {
 // (music, jingles, sound effects), Left and Right step its sound by 1 and L and
 // R by 10, A plays it, B silences the music and Start fades it, and Select
 // fades the action sounds and steps the reverb code, from SOUND_REVERB_LONG,
-// which this game's sySoundLoadReverbCode ignores.
-void sySoundTestRun(void)
+// which this game's slSoundLoadReverbCode ignores.
+void slSoundTestRun(void)
 {
     SOUND_TEST_SOUNDS sounds;
     Sint32            reverbCode;
@@ -35,7 +35,7 @@ void sySoundTestRun(void)
     selector   = 0;
     reverbCode = SOUND_REVERB_LONG;
     // Clears the build stamp's first word, as The Broken Seal's test does.
-    // Nothing in either game reads the stamp once syCopyBuildStamp has written
+    // Nothing in either game reads the stamp once slCopyBuildStamp has written
     // it at power-on, so nothing on screen changes.
     IO_WRITE32(0, &BuildStampWork[0]);
     SoundVBlankStateWork.soundTestActive = 1;
@@ -57,7 +57,7 @@ void sySoundTestRun(void)
         if (PerWork.repeat & KEY_SELECT)
         {
             reverbCode = (reverbCode + 1) % 5;
-            sySoundLoadReverbCode(reverbCode);
+            slSoundLoadReverbCode(reverbCode);
         }
         if (PerWork.repeat & KEY_R)
             sounds.sound[selector] += 10;
@@ -78,21 +78,21 @@ void sySoundTestRun(void)
                 selector++;
         }
         if (PerWork.repeat & KEY_A)
-            sySoundPlay(sounds.sound[selector]);
+            slSoundPlay(sounds.sound[selector]);
         if (PerWork.repeat & KEY_B)
-            sySoundPlay(MUS_SILENCE);
+            slSoundPlay(MUS_SILENCE);
         if (PerWork.repeat & KEY_START)
-            sySoundPlay(SOUND_FADE_OUT_BGM);
+            slSoundPlay(SOUND_FADE_OUT_BGM);
         if (PerWork.repeat & KEY_SELECT)
-            sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+            slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
 
-        sySynch(1);
+        slSynch(1);
     }
 }
 
 // Unused: replaces SoundCommandMask, or flips the bits named with
 // AUDIO_COMMAND_TOGGLE. Nothing calls it and nothing reads the mask.
-void sySoundUpdateCommandMask(Uint32 command)
+void slSoundUpdateCommandMask(Uint32 command)
 {
     Uint32 toggle  = command & AUDIO_COMMAND_TOGGLE;
 
@@ -103,9 +103,9 @@ void sySoundUpdateCommandMask(Uint32 command)
         SoundCommandMask = command;
 }
 
-// Returns the music sySoundPlay last started: MUS_SILENCE before any and after
+// Returns the music slSoundPlay last started: MUS_SILENCE before any and after
 // a fade.
-Uint16 sySoundGetCurrentBGM(void)
+Uint16 slSoundGetCurrentBGM(void)
 {
     return CurrentBgm;
 }
@@ -118,7 +118,7 @@ enum
 
 // Returns sound `sound`'s bit in SoundFlags, one bit for each of the
 // SOUND_FLAG_COUNT sound ids.
-Bool sySoundFlagTest(Sint32 sound)
+Bool slSoundFlagTest(Sint32 sound)
 {
     Sint32 mask;
     Uint8 *bytes;
@@ -132,7 +132,7 @@ Bool sySoundFlagTest(Sint32 sound)
 }
 
 // Sets sound `sound`'s bit in SoundFlags.
-void sySoundFlagSet(Sint32 sound)
+void slSoundFlagSet(Sint32 sound)
 {
     Sint32 mask;
     Uint8 *bytes;
@@ -144,7 +144,7 @@ void sySoundFlagSet(Sint32 sound)
 }
 
 // Clears sound `sound`'s bit in SoundFlags.
-void sySoundFlagClear(Sint32 sound)
+void slSoundFlagClear(Sint32 sound)
 {
     Sint32 mask;
     Uint8 *bytes;
@@ -155,7 +155,7 @@ void sySoundFlagClear(Sint32 sound)
     bytes[sound] = (Uint8)(bytes[sound] & ~mask);
 }
 
-// The fixed output rate sySoundInit sets for the whole game.
+// The fixed output rate slSoundInit sets for the whole game.
 enum
 {
     SOUND_FIXED_RATE               = 31536, // Samples a second:
@@ -168,7 +168,7 @@ enum
 // SOUND_FIXED_SAMPLES_PER_VBLANK samples a frame, keeping mode's rate nibble,
 // clears the two PCM buffers and points DMA 1 and 2 at them, then restarts
 // timer 0 as the screen's last line begins.
-void sySoundSetFixedSampleFrequency(Uint32 mode)
+void slSoundSetFixedSampleFrequency(Uint32 mode)
 {
     struct SoundInfo *work = SOUND_INFO_PTR;
     Uint32            samples;
@@ -193,7 +193,7 @@ void sySoundSetFixedSampleFrequency(Uint32 mode)
                &REG_TM0CNT_L);
     buf = MixerPcmBuffer;
     // Each channel's buffer here is twice the driver's own.
-    syWordsClear(buf, 4 * SOUND_PCM_BUFFER_SIZE);
+    slWordsClear(buf, 4 * SOUND_PCM_BUFFER_SIZE);
     m4aSoundVSyncOn();
     REG_DMA1SAD  = (Uint32)buf;
     buf         += 2 * SOUND_PCM_BUFFER_SIZE;

@@ -4,7 +4,7 @@ void scQuestionMarkPop(FIXED x, FIXED y, FIXED z, Uint16 rotation, Sint32 ticks)
     ACTOR *mark;
     SPR   *sprite;
 
-    mark = syImportActorCreate(SPRITE_EMOTE, x, y, z);
+    mark = slImportActorCreate(SPRITE_EMOTE, x, y, z);
     if (mark != 0)
     {
         sprite = mark->sprite;

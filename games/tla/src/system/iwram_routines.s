@@ -1,44 +1,44 @@
 @ Each Thumb entry is the bx pc of arm_entry or arm_entry_fallthrough (stub.inc); the reasons below
 @ are for the ARM bodies. CurrentMatrix is data placed inside this code, which
-@ syIWRAMTransformVector and syIWRAMMultiMatrix read through a pc-relative adr. The divide core
+@ slIWRAMTransformVector and slIWRAMMultiMatrix read through a pc-relative adr. The divide core
 @ returns the quotient in r0 and the remainder in r1.
 @
-@ Why syIWRAMMulFX is assembly:
+@ Why slIWRAMMulFX is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: the orr (line 67) reads the low
 @ half that smull (line 65) left in r2.
-@ Why syIWRAMDivFX is assembly:
+@ Why slIWRAMDivFX is assembly:
 @ Line 71, push {r1, lr}: GCC 2.95.2 pushes r0-r3 only alone, to spill a variadic function's
 @ arguments.
-@ Why syIWRAMWordsClear is assembly:
-@ Not shown to be assembly; C still to be written. May prove it: it falls into syIWRAMWordsFill
+@ Why slIWRAMWordsClear is assembly:
+@ Not shown to be assembly; C still to be written. May prove it: it falls into slIWRAMWordsFill
 @ (line 83).
-@ Why syIWRAMWordsFill is assembly:
+@ Why slIWRAMWordsFill is assembly:
 @ Line 94, add pc, pc, ip, lsr #3: GCC 2.95.2 adds into pc only for -fpic.
-@ Why syIWRAMSquart is assembly:
+@ Why slIWRAMSquart is assembly:
 @ Not shown to be assembly; C still to be written.
-@ Why syIWRAMExpandBitRuns is assembly:
+@ Why slIWRAMExpandBitRuns is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: bcc (line 140) and bcs (line 145)
 @ use the carry of lsls r3.
-@ Why syIWRAMTransformVector is assembly:
+@ Why slIWRAMTransformVector is assembly:
 @ Line 163, smlal r8, r9, r3, r5: GCC 2.95.2 has no smlal pattern.
-@ Why syIWRAMMultiMatrix is assembly:
+@ Why slIWRAMMultiMatrix is assembly:
 @ Line 200, smlalne r8, r9, r5, r2: GCC 2.95.2 has no smlal pattern.
-@ Why syIWRAMSignedRemainder is assembly:
+@ Why slIWRAMSignedRemainder is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into
-@ syIWRAMUnsignedRemainder, and its bmi enters .L_signed_rem_neg.
-@ Why syIWRAMUnsignedRemainder is assembly:
+@ slIWRAMUnsignedRemainder, and its bmi enters .L_signed_rem_neg.
+@ Why slIWRAMUnsignedRemainder is assembly:
 @ Line 273, arm_entry_fallthrough's andeq r4, r0, #120, 14 (stub.inc): as encodes a compiled
 @ 0x1e00000 as #30, 12.
-@ Why syIWRAMSignedDivide is assembly:
+@ Why slIWRAMSignedDivide is assembly:
 @ Not shown to be assembly; C still to be written. May prove it: it falls into
-@ syIWRAMUnsignedDivide, and its bmi enters .L_signed_divide_neg.
-@ Why syIWRAMUnsignedDivide is assembly:
+@ slIWRAMUnsignedDivide, and its bmi enters .L_signed_divide_neg.
+@ Why slIWRAMUnsignedDivide is assembly:
 @ Line 294, umulls r3, r0, r1, r3: GCC 2.95.2 prints umull, never umulls.
-@ Why syIWRAMDecompress is assembly:
+@ Why slIWRAMDecompress is assembly:
 @ Line 333, push {r5, r6, r7}: GCC 2.95.2 always pushes lr with saved registers.
-@ Why syIWRAMWordsCopy is assembly:
+@ Why slIWRAMWordsCopy is assembly:
 @ Line 377, add pc, pc, ip, lsr #2: GCC 2.95.2 adds into pc only for -fpic.
-@ Why syHalt is assembly:
+@ Why slHalt is assembly:
 @ Line 399, svc 0x00030000: GCC 2.95.2 has no swi pattern.
 	.include "games/tla/include/edition.inc"
 	.include "games/tla/src/system/stub.inc"
@@ -61,26 +61,26 @@
 	.endm
 
 	.section .text,"ax",%progbits
-	arm_entry syIWRAMMulFX
+	arm_entry slIWRAMMulFX
 	smull	r2, r0, r1, r0
 	lsl	r0, r0, #16
 	orr	r0, r0, r2, lsr #16
 	bx	lr
 
-	arm_entry syIWRAMDivFX
+	arm_entry slIWRAMDivFX
 	push	{r1, lr}
 	mov	r1, r0
 	mov	r0, #0x40000000
-	bl	syIWRAMSignedDivide
+	bl	slIWRAMSignedDivide
 	pop	{r1, lr}
 	smull	r3, r0, r1, r0
 	lsl	r0, r0, #18
 	orr	r0, r0, r3, lsr #14
 	bx	lr
 
-	arm_entry syIWRAMWordsClear
+	arm_entry slIWRAMWordsClear
 	mov	r2, #0
-	arm_entry_fallthrough syIWRAMWordsFill
+	arm_entry_fallthrough slIWRAMWordsFill
 	push	{r5, r6, r7, r8, r9}
 	mov	r3, r2
 	mov	r4, r2
@@ -108,7 +108,7 @@
 	pop	{r5, r6, r7, r8, r9}
 	bx	lr
 
-	arm_entry syIWRAMSquart
+	arm_entry slIWRAMSquart
 	movs	r1, r0
 	mov	r0, #0
 	bxmi	lr
@@ -126,7 +126,7 @@
 	bne	.L_sqrt_coarse
 	bx	lr
 
-	arm_entry syIWRAMExpandBitRuns
+	arm_entry slIWRAMExpandBitRuns
 	.ifeq EDITION_INTERNATIONAL
 	add	ip, r0, #24
 	.else
@@ -151,7 +151,7 @@
 	bne	.L_expand_halfword
 	bx	lr
 
-	arm_entry syIWRAMTransformVector
+	arm_entry slIWRAMTransformVector
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
 	ldm	r0, {r2, r3, r4}
 	adr	r0, CurrentMatrix
@@ -181,7 +181,7 @@
 	pop	{r5, r6, r7, r8, r9, sl, fp, lr}
 	bx	lr
 
-	arm_entry syIWRAMMultiMatrix
+	arm_entry slIWRAMMultiMatrix
 	push	{r5, r6, r7, r8, r9, sl, fp, lr}
 	sub	sp, sp, #36
 	mov	r4, sp
@@ -267,19 +267,19 @@ CurrentMatrixTranslation:
 	ldmfd	sp!, {lr}
 	bx	lr
 
-	arm_entry syIWRAMSignedRemainder
+	arm_entry slIWRAMSignedRemainder
 	orrs	r3, r0, r1
 	bmi	.L_signed_rem_neg
-	arm_entry_fallthrough syIWRAMUnsignedRemainder
+	arm_entry_fallthrough slIWRAMUnsignedRemainder
 	mov	ip, lr
-	bl	syIWRAMUnsignedDivide
+	bl	slIWRAMUnsignedDivide
 	mov	r0, r1
 	bx	ip
 
-	arm_entry syIWRAMSignedDivide
+	arm_entry slIWRAMSignedDivide
 	orrs	r3, r0, r1
 	bmi	.L_signed_divide_neg
-	arm_entry_fallthrough syIWRAMUnsignedDivide
+	arm_entry_fallthrough slIWRAMUnsignedDivide
 	mov	r2, r1
 	mov	r1, r0
 	mov	r0, #0
@@ -325,7 +325,7 @@ CurrentMatrixTranslation:
 	subcs	r1, r1, r2
 	bx	lr
 
-	arm_entry syIWRAMDecompress
+	arm_entry slIWRAMDecompress
 	ldrb	r2, [r0], #1
 	ldrb	r3, [r0], #1
 	orrs	r2, r2, r3, lsl #8
@@ -370,7 +370,7 @@ CurrentMatrixTranslation:
 	mov	r0, #0
 	bx	lr
 
-	arm_entry syIWRAMWordsCopy
+	arm_entry slIWRAMWordsCopy
 	push	{r5, r6, r7, r8, r9}
 	ands	ip, r2, #224
 	rsb	ip, ip, #240
@@ -394,7 +394,7 @@ CurrentMatrixTranslation:
 	bx	lr
 
 	.arm
-	.global syHalt
-syHalt:
+	.global slHalt
+slHalt:
 	svc	0x00030000
-	b	syHalt
+	b	slHalt

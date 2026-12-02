@@ -118,7 +118,7 @@ void mnMessageDecodeRaw(Sint32 msg, Uint16 *text, Sint32 capacity)
     }
 done:
     if (original == NULL)
-        syHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
+        slHeapSlotRelease(HEAP_SLOT_MESSAGE_DECODER);
     *text = 0;
 }
 
@@ -186,7 +186,7 @@ void mnWindowCloseAll(void)
         } while (i != ARRAY_COUNT(state->msgs));
         if (done)
             break;
-        sySynch(1);
+        slSynch(1);
     }
 
     // Then the windows opened directly.
@@ -208,14 +208,14 @@ void mnWindowCloseAll(void)
 void mnWindowShowFlashFrame(WINDOW **window, Sint32 offset)
 {
     Uint8 *src =
-        (Uint8 *)syResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH) + offset;
+        (Uint8 *)slResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH) + offset;
     WINDOW *rect   = *window;
     Sint32  x      = rect->x;
     Sint32  y      = rect->y;
     Sint32  width  = rect->width;
     Sint32  height = rect->height;
 
-    syDMAXCopy(src,
+    slDMAXCopy(src,
                (void *)FLASH_PICTURE_VRAM,
                DMA_COPY_WORDS(FLASH_PICTURE_BYTES / 4),
                REG_DMA3);
@@ -250,7 +250,7 @@ void mnWindowStepSwellEffect(MESSAGE *msg)
         msg->countdown--;
         if (msg->countdown == 0)
         {
-            syDMAXCopy(syResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH),
+            slDMAXCopy(slResourceGetTableEntry(RESOURCE_WINDOW_BORDER_FLASH),
                        (void *)FLASH_PICTURE_VRAM,
                        DMA_COPY_WORDS(FLASH_PICTURE_BYTES / 4),
                        REG_DMA3);
@@ -325,7 +325,7 @@ Bool mnTextCheckPauseSkipped(MESSAGE *msg)
     WIN_STATE *state   = WINDOW_STATE;
     Bool       skipped = FALSE;
 
-    if (state->waitingForSound != 0 && sySoundGetBGMRestoreDelayStub() == 0)
+    if (state->waitingForSound != 0 && slSoundGetBGMRestoreDelayStub() == 0)
         skipped = TRUE;
     if (PerWork.data & (KEY_A | KEY_B | KEYS_SHOULDERS))
         skipped = TRUE;
@@ -349,7 +349,7 @@ Bool mnTextCheckTextDismissed(MESSAGE *msg)
     Bool       dismissed = FALSE;
     Uint32     pressedKeys;
 
-    if (state->waitingForSound != 0 && sySoundGetBGMRestoreDelayStub() == 0)
+    if (state->waitingForSound != 0 && slSoundGetBGMRestoreDelayStub() == 0)
         dismissed = TRUE;
     pressedKeys = PerWork.push;
     if (state->mindRead != 0)
@@ -394,7 +394,7 @@ void mnMessageCloseFinishedWindows(void)
         i++;
         msg++;
     } while (i != ARRAY_COUNT(WINDOW_STATE->msgs));
-    sySynch(10);
+    slSynch(10);
 }
 
 // Shows message `msg` centred across the screen and in its top 15 rows
@@ -433,12 +433,12 @@ void mnFieldMessageShowCentered(Sint32 msg, Sint32 style, Sint32 yOffset)
         else
         {
             while (mnMessageAllTyped() == 0)
-                sySynch(1);
+                slSynch(1);
             if (style != CENTERED_MESSAGE_BARE)
             {
                 mnWindowClose(window, FALSE);
                 while (mnWindowIsClosed(window) == 0)
-                    sySynch(1);
+                    slSynch(1);
             }
             else
                 mnWindowClose(window, TRUE);
@@ -668,7 +668,7 @@ void mnMessageFind(TEXT_READER *reader, Sint32 msg)
 
     RAM_CODE_LOAD(routine, TextLookupSymbolCode, TextLookupSymbolCodeSize);
     routine(reader, msg);
-    syHeapRelease(routine);
+    slHeapRelease(routine);
 }
 
 // Unused: the symbol decoder in C, as the copy run from RAM

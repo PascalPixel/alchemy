@@ -38,15 +38,15 @@ void fdWeatherUpdateRain(void)
             frame++;
             particle->shape = *(const Uint8 *)frame;
             particle->size  = *(const Uint8 *)(frame + 1);
-            syOAMAddSpriteAtDepth(particle, OAM_DEPTH_WINDOW);
+            slOAMAddSpriteAtDepth(particle, OAM_DEPTH_WINDOW);
         }
         if (particle->timer == 0)
         {
             Sint32 *leader = grid->origin;
 
             // A new spot up to 128 pixels either way of the leader.
-            x              = leader[0] + (syRandom() << 8) - toFIXED(128);
-            y              = leader[2] + (syRandom() << 8) - toFIXED(128);
+            x              = leader[0] + (slRandom() << 8) - toFIXED(128);
+            y              = leader[2] + (slRandom() << 8) - toFIXED(128);
             particle->posX = x;
             particle->posZ = y;
             particle->posY = toFIXED(
@@ -74,11 +74,11 @@ void fdWeatherUpdateLightning(void)
             if (state->enabled != 0)
             {
                 state->timer =
-                    syRandom16Below(400) - syRandom16Below(100) + 150;
+                    slRandom16Below(400) - slRandom16Below(100) + 150;
                 if (state->loud != 0)
-                    sySoundPlayStub(SE_THUNDER_LOUD);
+                    slSoundPlayStub(SE_THUNDER_LOUD);
                 else
-                    sySoundPlayStub(SE_THUNDER);
+                    slSoundPlayStub(SE_THUNDER);
             }
             // fall through
         case 5:
@@ -86,7 +86,7 @@ void fdWeatherUpdateLightning(void)
             // A tick after each flash: fade back to the dark colours over 12
             // ticks.
             fdPaletteFadeSetTarget((Sint32)state, 1);
-            syDMAXCopy(state->delta,
+            slDMAXCopy(state->delta,
                        target->delta,
                        DMA_COPY_WORDS(sizeof target->delta / 4),
                        REG_DMA3);

@@ -60,8 +60,8 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
 
             shard->x        = toFIXED(SpireShardOffsets[j * 2] + SpireRockX[i]);
             shard->y        = toFIXED(SpireShardOffsets[j * 2 + 1]);
-            shard->velocityX = ((syRandom() % 96) - 48) << 10;
-            shard->velocityY = -((syRandom() & 127) + 32) << 11;
+            shard->velocityX = ((slRandom() % 96) - 48) << 10;
+            shard->velocityY = -((slRandom() & 127) + 32) << 11;
             shard->z         = 32;
             shard->variant   = 0;
         }
@@ -84,7 +84,7 @@ void btEffectRunSpire(BATTLE_EFFECT_PARM *args)
                 if (i == 0)
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
                 else
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                 state->shakeFrame = 4;
             }
             // Its shards fly, each turning through its kind's three pictures,

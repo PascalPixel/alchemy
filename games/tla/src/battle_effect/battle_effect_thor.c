@@ -97,13 +97,13 @@
         {                                                                      \
             if (spark->variant == 0)                                           \
             {                                                                  \
-                Sint32 speed     = (syRandom() & 0x3ff) + 32;                  \
+                Sint32 speed     = (slRandom() & 0x3ff) + 32;                  \
                 Sint32 angle     = angleExpr;                                  \
                 spark->x         = startX;                                     \
                 spark->y         = startY;                                     \
-                spark->velocityX = (sySin(angle) * speed) >> 7;                \
-                spark->velocityY = -((syCos(angle) * speed) << 1) >> 7;        \
-                spark->variant   = (syRandom() & 7) + 32;                      \
+                spark->velocityX = (slSin(angle) * speed) >> 7;                \
+                spark->velocityY = -((slCos(angle) * speed) << 1) >> 7;        \
+                spark->variant   = (slRandom() & 7) + 32;                      \
                 if (++spawned == (max))                                        \
                 {                                                              \
                     break;                                                     \
@@ -180,8 +180,8 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
     state->scrollStepX    = 1;
     state->scrollStepY    = 0;
     view->busy            = 1;
-    sySetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_VBLANK);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectAdvanceScrollOnInterval, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     state->transferMode = CANVAS_COPY;
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_FILL);
     btBackgroundLoadStub(
@@ -211,8 +211,8 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
         }
     }
     REG_BG2CNT = BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS | BGCNT_SCREEN_BASE(7);
-    syWordsCopy((void *)BG_PLTT,
-                syResourceGetTableEntry(RESOURCE_BLAST_SHEET),
+    slWordsCopy((void *)BG_PLTT,
+                slResourceGetTableEntry(RESOURCE_BLAST_SHEET),
                 SHEET_PALETTE_BYTES);
 
     // First part (A or B skips it): the ring, the triangle and the beam.
@@ -222,15 +222,15 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
         count = frame * 2;
         if (frame == 16)
         {
-            sySoundPlayStub(SE_SPIN);
+            slSoundPlayStub(SE_SPIN);
         }
         if (frame == 132)
         {
-            sySoundPlayStub(SE_PSYNERGY_SPARKLE);
+            slSoundPlayStub(SE_PSYNERGY_SPARKLE);
         }
         if (frame == THOR_BEAM_TICK)
         {
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         }
         if (PerWork.repeat & (KEY_A | KEY_B))
         {
@@ -269,10 +269,10 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
             EFFECT_SET_TRANSFER(
                 state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
         }
-        sySetScreenDist(BATTLE_CAMERA_DISTANCE,
-                        syDivFX(BATTLE_CAMERA_DISTANCE, toFIXED(3) / 4),
+        slSetScreenDist(BATTLE_CAMERA_DISTANCE,
+                        slDivFX(BATTLE_CAMERA_DISTANCE, toFIXED(3) / 4),
                         BATTLE_FAR_DEPTH);
-        syInitMatrix();
+        slInitMatrix();
         if (frame > 128)
         {
             Sint32 sinkFrame = frame - 128;
@@ -286,11 +286,11 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
             {
                 size = 8;
             }
-            syMatrixTranslateVector(pos);
-            syRotX(-DEGtoANG(22.5));
-            syRotZ(DEGtoANG(180));
-            syRotX(DEGtoANG(180));
-            syRotY(sinkFrame * (TRIG_TURN / 16));
+            slMatrixTranslateVector(pos);
+            slRotX(-DEGtoANG(22.5));
+            slRotZ(DEGtoANG(180));
+            slRotX(DEGtoANG(180));
+            slRotY(sinkFrame * (TRIG_TURN / 16));
             if (frame > 150)
             {
                 // From the beam the ring spreads, from 37/64 of its size by
@@ -309,15 +309,15 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                            scale[0],
                            scale[0]);
             }
-            syMatrixScaleVector(scale);
+            slMatrixScaleVector(scale);
         }
         else
         {
             SET_VECTOR(pos, 0, 0, toFIXED(256));
-            syMatrixTranslateVector(pos);
-            syRotX(-DEGtoANG(22.5));
-            syRotZ(frame * (TRIG_TURN / 256));
-            syRotX(frame * (TRIG_TURN / 256));
+            slMatrixTranslateVector(pos);
+            slRotX(-DEGtoANG(22.5));
+            slRotZ(frame * (TRIG_TURN / 256));
+            slRotX(frame * (TRIG_TURN / 256));
         }
 
         // The three lines, drawn mote by mote from end to end.
@@ -348,12 +348,12 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                     {
                         Sint32 x =
                             screen[i * 2].x
-                            + syMulFX((screen[i * 2 + 1].x - screen[i * 2].x)
+                            + slMulFX((screen[i * 2 + 1].x - screen[i * 2].x)
                                           * j,
                                       toFIXED(1) / THOR_LINE_MOTES);
                         Sint32 y =
                             screen[i * 2].y
-                            + syMulFX((screen[i * 2 + 1].y - screen[i * 2].y)
+                            + slMulFX((screen[i * 2 + 1].y - screen[i * 2].y)
                                           * j,
                                       toFIXED(1) / THOR_LINE_MOTES);
                         EFFECT_DRAW_MOTE(blit[0], canvas, sprites, x, y, size);
@@ -399,8 +399,8 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 moteSize = size + 1;
                 point[0] =
-                    sySin(i * (TRIG_TURN / THOR_RING_MOTES)) * THOR_RING_RADIUS;
-                point[2] = -(syCos(i * (TRIG_TURN / THOR_RING_MOTES))
+                    slSin(i * (TRIG_TURN / THOR_RING_MOTES)) * THOR_RING_RADIUS;
+                point[2] = -(slCos(i * (TRIG_TURN / THOR_RING_MOTES))
                              * THOR_RING_RADIUS);
                 btEffectPosProjectPoint(point, &screen[0]);
                 screen[0].x =
@@ -416,7 +416,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                               moteSize,
                               moteSize * 2);
             }
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
         }
 
         // The beam, and the light fan falling down it.
@@ -465,7 +465,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                 (frame - THOR_BEAM_TICK) * THOR_BEAM_SPEED - 12,
                 THOR_LIGHT_FAN_WIDTH,
                 THOR_LIGHT_FAN_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
             flags = EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X;
             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED, flags, BLITTER_MAX);
             (RamHeapSlots->ramCodePaired)(
@@ -475,14 +475,14 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                 (frame - THOR_BEAM_TICK) * THOR_BEAM_SPEED - 12,
                 THOR_LIGHT_FAN_WIDTH,
                 THOR_LIGHT_FAN_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
         }
         EFFECT_PRESENT_CANVAS(state);
     }
 
     // Second part: the pillar, Thor and his bolts.
     view->busy = 0;
-    syCloseEvent(btEffectAdvanceScrollOnInterval);
+    slCloseEvent(btEffectAdvanceScrollOnInterval);
     btEffectSetupBlendedDisplay();
     btEffectShowLivingTargets(state->args);
     btEffectCreateSprites(THOR_SPRITES, SPRITE_THOR, 1);
@@ -494,8 +494,8 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                                 state->sheet + THOR_HAMMER_GLOW_PICTURE,
                                 1,
                                 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_CRYSTAL_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_CRYSTAL_SHEET),
                      SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_PALE_BLUE_GLOW_SHEET, sprites, 0, 0);
     REG_BLDALPHA = EFFECT_BLEND_ADD;
@@ -516,12 +516,12 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
         // change what is drawn later.
         for (i = 0; i != THOR_STRAY_PARTICLES; i++)
         {
-            state->particles[i].x       = (syRandom() & 31) - 16;
-            state->particles[i].y       = syRandom() & 63;
-            state->particles[i].variant = -(syRandom() & 15);
+            state->particles[i].x       = (slRandom() & 31) - 16;
+            state->particles[i].y       = slRandom() & 63;
+            state->particles[i].variant = -(slRandom() & 15);
         }
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-        sySoundPlayStub(SE_CRASH);
+        slSoundPlayStub(SE_CRASH);
 
         for (frame = 0; frame != THOR_STORM_TICKS; frame++)
         {
@@ -534,7 +534,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
             stormFrame = frame - THOR_BOLTS_TICK;
             if (stormFrame >= 0 && stormFrame <= 59 && !(frame & 7))
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
             }
             if (frame == 120)
             {
@@ -576,7 +576,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                                            i,
                                            toFIXED(pillarX),
                                            toFIXED(pillarY),
-                                           (syRandom() & 0x7fff) - DEGtoANG(90),
+                                           (slRandom() & 0x7fff) - DEGtoANG(90),
                                            THOR_PILLAR_SPARKS);
                         state->shakeFrame = 8;
                     }
@@ -599,7 +599,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                 {
                     if (frame == i * 8 + THOR_BOLTS_TICK)
                     {
-                        syWordsFillEntry(
+                        slWordsFillEntry(
                             canvas,
                             CANVAS_BYTES,
                             CANVAS_FILL_WORD(THOR_BOLT_FLASH_LEVEL));
@@ -611,8 +611,8 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                     {
                         if (frame < i * 2 + THOR_BOLTS_TICK + 2)
                         {
-                            Sint32 boltX = (syRandom() & 3) - 3;
-                            Sint32 boltY = (syRandom() & 3) + 32;
+                            Sint32 boltX = (slRandom() & 3) - 3;
+                            Sint32 boltY = (slRandom() & 3) + 32;
                             EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                                 EFFECT_CLIP_BOUNDS,
                                                 BLITTER_MAX);
@@ -623,7 +623,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                                 boltY,
                                 THOR_BOLT_WIDTH,
                                 THOR_BOLT_HEIGHT);
-                            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         }
                         if (frame == i * 2 + THOR_BOLTS_TICK)
                         {
@@ -631,14 +631,14 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                                                j,
                                                toFIXED(16),
                                                toFIXED(80),
-                                               syRandom() & TRIG_ANGLE_MASK,
+                                               slRandom() & TRIG_ANGLE_MASK,
                                                THOR_BOLT_SPARKS);
                             state->shakeFrame = 8;
                             for (j = 0; j != args->targetCount; j++)
                             {
                                 btEffectTintBattler(
                                     args->targets[j],
-                                    ThorTargetPalettes[syRandom() & 3],
+                                    ThorTargetPalettes[slRandom() & 3],
                                     POSE_DAMAGE,
                                     j,
                                     4);
@@ -649,10 +649,10 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                     }
                 }
                 {
-                    Sint32 radius = (syRandom() & 7) + 8;
-                    Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
-                    glowX         = FIXEDtoINT(sySin(angle) * radius) + 72;
-                    glowY         = 32 - FIXEDtoINT(syCos(angle) * radius);
+                    Sint32 radius = (slRandom() & 7) + 8;
+                    Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
+                    glowX         = FIXEDtoINT(slSin(angle) * radius) + 72;
+                    glowY         = 32 - FIXEDtoINT(slCos(angle) * radius);
                 }
                 btCanvasBlitMirroredQuarters(state->sheet
                                                  + THOR_HAMMER_GLOW_PICTURE,
@@ -666,13 +666,13 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                 {
                     if (spark->variant == 0)
                     {
-                        Sint32 speed     = (syRandom() & 63) + 64;
-                        Sint32 angle     = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 speed     = (slRandom() & 63) + 64;
+                        Sint32 angle     = slRandom() & TRIG_ANGLE_MASK;
                         spark->x         = toFIXED(glowX);
                         spark->y         = toFIXED(glowY);
-                        spark->velocityX = (sySin(angle) * speed) >> 7;
-                        spark->velocityY = -((syCos(angle) * speed) << 1) >> 7;
-                        spark->variant   = (syRandom() & 7) + 16;
+                        spark->velocityX = (slSin(angle) * speed) >> 7;
+                        spark->velocityY = -((slCos(angle) * speed) << 1) >> 7;
+                        spark->variant   = (slRandom() & 7) + 16;
                         if (++spawned == THOR_HAMMER_GLOW_SPARKS)
                         {
                             break;
@@ -712,7 +712,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                     }
                 }
             }
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 
             // Thor stands over the targets, then is pushed back.
             if (frame > 15)
@@ -744,13 +744,13 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                     Sint32 y;
                     Uint32 flip;
                     cell  = i & 3;
-                    angle = syRandom() & TRIG_ANGLE_MASK;
-                    x     = (FIXEDtoINT(sySin(angle) * THOR_CRACKLE_RADIUS_X))
+                    angle = slRandom() & TRIG_ANGLE_MASK;
+                    x     = (FIXEDtoINT(slSin(angle) * THOR_CRACKLE_RADIUS_X))
                       + thorScreenX
                       - (BattleEffectGlintPictureWidths[cell] >> 1);
-                    y = (FIXEDtoINT(syCos(angle) * THOR_CRACKLE_RADIUS_Y))
+                    y = (FIXEDtoINT(slCos(angle) * THOR_CRACKLE_RADIUS_Y))
                       - (BattleEffectGlintPictureHeights[cell] >> 1);
-                    flip = syRandom();
+                    flip = slRandom();
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         EFFECT_CLIP_BOUNDS
                                             | ThorCrackleFlips[flip & 3],
@@ -762,7 +762,7 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
                         y + 56,
                         BattleEffectGlintPictureWidths[cell],
                         BattleEffectGlintPictureHeights[cell]);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 }
             }
             if (frame <= 31)
@@ -776,8 +776,8 @@ void btEffectRunThor(BATTLE_EFFECT_PARM *args)
             EFFECT_END_TICK(state);
         }
 
-        syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-        syCloseEvent(btEffectTransferCanvas);
+        slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+        slCloseEvent(btEffectTransferCanvas);
         btEffectRunImpactBurst(SUMMON_FORMATION_THOR, thorX, thorY);
     }
     for (i = 0; i != THOR_SPRITES; i++)

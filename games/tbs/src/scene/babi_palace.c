@@ -689,7 +689,7 @@ static void scBabiPalaceWakeFromFinalsDream(void)
     fdScriptSetMessageId(MsgTolbiGetUp);
     fdActorGet(ACTOR_PARTY_LEADER)->spriteStorageKind     = ACTOR_SPRITE_NONE;
     fdActorGet(ACTOR_FINALS_ATTENDANT)->spriteStorageKind = ACTOR_SPRITE_NONE;
-    sySynch(1);
+    slSynch(1);
     REG_DISPCNT = DISPCNT_OBJ_ON | DISPCNT_BG0_ON | DISPCNT_OBJ_1D_MAP;
     // "Isaac! Get up, Isaac!"
     fdScriptShowMessage(-1, 0);
@@ -1019,7 +1019,7 @@ static void scBabiPalaceHearSoldiersReport(void)
     fdActorSetSpeed(ACTOR_SECOND_SOLDIER, 2);
     fdActorWalkTo(ACTOR_FIRST_SOLDIER, 528, 352);
     fdActorWalkToAndWait(ACTOR_SECOND_SOLDIER, 528, 368);
-    sySynch(3);
+    slSynch(3);
     fdActorSetAnimation(ACTOR_FIRST_SOLDIER, ANIM_STAND);
     fdScriptWait(30);
     fdScriptWait(10);
@@ -1328,7 +1328,7 @@ static void scBabiPalaceWakeAfterFinals(void)
     fieldState                  = FieldStateWork;
     fieldState->transition      = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fieldState->transitionFrame = 12;
-    sySynch(1);
+    slSynch(1);
     fdScreenTransitionStartHeldWindow(WINDOW_TRANSITION_LEADER);
     state                = ScreenTransitionStateWork;
     state->value         = 0;
@@ -1338,7 +1338,7 @@ static void scBabiPalaceWakeAfterFinals(void)
     fdScriptWaitTransitionTicks();
     for (step = 1; step <= 5; step++)
     {
-        sySynch(3);
+        slSynch(3);
         state->value = step;
     }
     fdScriptWait(40);
@@ -1346,7 +1346,7 @@ static void scBabiPalaceWakeAfterFinals(void)
     fdScriptWait(30);
     for (step = 5; step <= WAKE_WINDOW_OPEN; step++)
     {
-        sySynch(3);
+        slSynch(3);
         state->value = step;
     }
     state->outsideLayers = WINOUT_WIN01_ALL & ~WINOUT_WIN01_CLR;
@@ -1543,7 +1543,7 @@ static void scBabiPalaceWakeAfterFinals(void)
     fdScriptWait(30);
     while ((PerData & KEYS_DPAD) == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     fdActorJump(ACTOR_PARTY_LEADER, 6, 0);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.9);
@@ -1594,7 +1594,7 @@ static void scBabiPalaceWakeAfterFinals(void)
 // done, and sends Iodem with them, to meet at Gondowan Passage.
 static void scBabiPalaceMeetBabiAfterColosso(void)
 {
-    sySoundPlay(MUS_BABIS_THEME);
+    slSoundPlay(MUS_BABIS_THEME);
     fdScriptStart();
     fdScriptSetMessageId(MsgTolbiWaitingCompanions);
     fdScriptStartScreenTransition();
@@ -1760,7 +1760,7 @@ static void scBabiPalaceMeetBabiAfterColosso(void)
     fdScriptWait(20);
     fdActorSetSpeed(ACTOR_BABI, 1.6);
     fdActorWalkByAndWait(ACTOR_IODEM, 0, 16);
-    sySynch(2);
+    slSynch(2);
     fdActorFaceDirection(ACTOR_IODEM, FACING_SOUTHEAST, 0);
     fdScriptWait(10);
     // "Such insolence! Who do you think you are, to speak to Babi so?"
@@ -2647,7 +2647,7 @@ static void scBabiPalaceMeetBabiAfterColosso(void)
     fdActorSetAnimation(ACTOR_MIA, ANIM_NOD);
     fdActorSetAnimationAndWait(ACTOR_IVAN, ANIM_NOD);
     fdScriptWait(30);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(ACTOR_GARET, 1.2);
     fdActorSetSpeed(ACTOR_IVAN, 1.2);
     fdActorSetSpeed(ACTOR_MIA, 1.2);
@@ -2675,7 +2675,7 @@ static void scBabiPalaceLeaveThroughDoor(void)
 
     state = FieldStateWork;
     fdScriptStart();
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     if (state->stepCue == BABI_PALACE_CARPET_ROOM_MEETING_ROOM)
@@ -2700,7 +2700,7 @@ static void scBabiPalaceLeaveThroughDoor(void)
         }
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     scBabiPalacePauseDoorAnimations();
     fdScriptEnd();
 }
@@ -2711,11 +2711,11 @@ static void scBabiPalaceLeaveThroughAnimatedDoor(void)
 {
     fdScriptStart();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(BabiPalaceDoorMetatiles, 36, 10);
     fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -16);
     fdScriptWait(16);
-    syImportScriptSetExitRequest(BABI_PALACE_ENTRANCE_BABI_PALACE);
+    slImportScriptSetExitRequest(BABI_PALACE_ENTRANCE_BABI_PALACE);
     fdScriptEnd();
 }
 
@@ -2902,11 +2902,11 @@ Sint32 scInit(void)
                 sprite->image.fullColor  = 0;
                 sprite->image.palette    = 0;
                 // The icon's tiles are the 128 bytes of a 16 by 16 sprite.
-                glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+                glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                            sizeof(ICON_TRANSFER));
                 gmItemLoadIcon(ITEM_CLOAK_BALL);
                 mnVRAMLoad(sprite->slot, 128, glyph->tiles);
-                syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+                slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
             }
             if (MainRoutineStateWork.entrance
                     == BABI_PALACE_MEETING_ROOM_CARPET_ROOM

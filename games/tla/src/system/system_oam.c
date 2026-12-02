@@ -8,16 +8,16 @@ enum
 
 // Starts a new tick of sprites: frees the affine matrices and clears the masks
 // of the depth slots sprites are linked into, a bit a slot.
-void syOAMResetTick(void)
+void slOAMResetTick(void)
 {
     OamMatrixCount = 0;
-    syWordsClearEntry(OamDepthMasks, RENDER_DEPTH_SLOT_COUNT / 8);
+    slWordsClearEntry(OamDepthMasks, RENDER_DEPTH_SLOT_COUNT / 8);
 }
 
 // Hands out the next OAM affine matrix for a sprite drawn with `src`'s scale
 // and rotation and fills it in. Returns the matrix number, or the last
 // (OBJ_AFFINE_MATRIX_COUNT - 1) when all are taken.
-Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
+Sint32 slOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
 {
     OAM_MATRIX *matrix;
     Sint16     *coefficient;
@@ -44,7 +44,7 @@ Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
         Sint32 reciprocal;
         Sint32 xReciprocal;
 
-        reciprocal  = syIntegerDivide(toFIXED(1), yScale);
+        reciprocal  = slIntegerDivide(toFIXED(1), yScale);
         xReciprocal = reciprocal;
         if (xScale == -yScale)
             xReciprocal = -reciprocal;
@@ -59,8 +59,8 @@ Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
         FIXED sine;
         FIXED cosine;
 
-        sine         = sySin(angle);
-        cosine       = syCos(angle);
+        sine         = slSin(angle);
+        cosine       = slCos(angle);
         *coefficient = cosine / xScale;
         coefficient++;
         *coefficient = sine / xScale;
@@ -73,9 +73,9 @@ Sint32 syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
     return index;
 }
 
-// As syOAMAddSpriteAtDepth, with the depth clamped below OAM_DEPTH_WINDOW, so
+// As slOAMAddSpriteAtDepth, with the depth clamped below OAM_DEPTH_WINDOW, so
 // that the sprite stays behind the windows' sprites.
-void syOAMAddSpriteAtDepthClamped(void *entry, Sint32 slot)
+void slOAMAddSpriteAtDepthClamped(void *entry, Sint32 slot)
 {
     Uint8 *mask;
     void **buckets;
@@ -109,7 +109,7 @@ void syOAMAddSpriteAtDepthClamped(void *entry, Sint32 slot)
 
 // Links a sprite entry at the head of depth slot `slot`'s list (clamped to the
 // RENDER_DEPTH_SLOT_COUNT slots) for this tick, and marks the slot taken.
-void syOAMAddSpriteAtDepth(void *entry, Sint32 slot)
+void slOAMAddSpriteAtDepth(void *entry, Sint32 slot)
 {
     Uint8 *mask;
     void **head;

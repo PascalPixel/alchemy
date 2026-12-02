@@ -61,7 +61,7 @@ void fdPsynergyBlaze(void)
     Sint32 k;
     Sint32 mode;
 
-    state  = syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BLAZE_STATE));
+    state  = slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BLAZE_STATE));
     scene  = RamHeapSlots->fieldEffectState;
     event  = RamHeapSlots->fieldState;
     caster = scene->caster;
@@ -143,10 +143,10 @@ void fdPsynergyBlaze(void)
             actor->scaleX      = toFIXED(5) / 4;
             actor->scaleY      = toFIXED(5) / 4;
             fdActorSelectAnimationStub(actor, 2);
-            sySoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
-            sySynch(50);
+            slSoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
+            slSynch(50);
             fdActorReleaseStub(actor);
-            sySynch(10);
+            slSynch(10);
         }
     }
     else if (mode == BLAZE_FLICKER)
@@ -159,16 +159,16 @@ void fdPsynergyBlaze(void)
         {
             actor->motionFlags = mode;
             fdActorSelectAnimationStub(actor, 2);
-            sySoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
-            sySynch(45);
+            slSoundPlayStub(SE_SOL_SANCTUM_LIGHT_UP);
+            slSynch(45);
             fdActorReleaseStub(actor);
-            sySynch(10);
+            slSynch(10);
         }
     }
     else
     {
 
-        sySoundPlayStub(SE_RUSH);
+        slSoundPlayStub(SE_RUSH);
         fdBattleEffectSetObjectUpdateMode(scene->caster, CASTER_LOOK_NORMAL);
         state->angle       = scene->angle8;
         state->targetAngle = scene->angle8;
@@ -180,9 +180,9 @@ void fdPsynergyBlaze(void)
             case BLAZE_BLUE  : resourceId = RESOURCE_BLUE_FLAME_BURST; break;
             default          : resourceId = RESOURCE_RED_FLAME_BURST; break;
         }
-        syDecompressTaggedLZ(syResourceGetTableEntry(resourceId), state);
-        flameSlot        = syVRAMCacheFindFreeEntry();
-        tile             = syVRAMCacheLoad(flameSlot, 4096, state);
+        slDecompressTaggedLZ(slResourceGetTableEntry(resourceId), state);
+        flameSlot        = slVRAMCacheFindFreeEntry();
+        tile             = slVRAMCacheLoad(flameSlot, 4096, state);
         state->flameTile = tile;
         cursor.particle  = state->flameMotion;
         for (j = 0; j < BLAZE_FLAMES; j++)
@@ -197,10 +197,10 @@ void fdPsynergyBlaze(void)
             cursor.particle->timer = -1;
             cursor.particle++;
         }
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_DUST_PUFF_A),
                              state);
-        puffSlot        = syVRAMCacheFindFreeEntry();
-        tile            = syVRAMCacheLoad(puffSlot, 2048, state);
+        puffSlot        = slVRAMCacheFindFreeEntry();
+        tile            = slVRAMCacheLoad(puffSlot, 2048, state);
         state->puffTile = tile;
         cursor.particle = state->puffMotion;
         for (j = 0; j < BLAZE_FLAMES; j++)
@@ -216,12 +216,12 @@ void fdPsynergyBlaze(void)
             cursor.particle->timer          = -1;
             cursor.particle++;
         }
-        sySynch(1);
+        slSynch(1);
         state->emitting = 1;
-        sySetEvent(fdBlazeUpdateSpray, EVENT_PASS_TICK);
+        slSetEvent(fdBlazeUpdateSpray, EVENT_PASS_TICK);
         for (k = 0; k < BLAZE_SPRAY_TICKS; k++)
         {
-            sySynch(1);
+            slSynch(1);
             if (state->hit != 0)
             {
                 pending = fdFindPsynergyCue(
@@ -244,7 +244,7 @@ void fdPsynergyBlaze(void)
             if (PerWork.push & KEY_B)
                 break;
         }
-        sySoundPlayStub(SOUND_FADE_OUT_EXIT_SE);
+        slSoundPlayStub(SOUND_FADE_OUT_EXIT_SE);
         state->emitting = 0;
         for (k = 0; k < 60; k++)
         {
@@ -254,14 +254,14 @@ void fdPsynergyBlaze(void)
                 ;
             if (j == BLAZE_FLAMES)
                 break;
-            sySynch(1);
+            slSynch(1);
         }
-        syCloseEvent(fdBlazeUpdateSpray);
-        syVRAMCacheFreeEntry(flameSlot);
-        syVRAMCacheFreeEntry(puffSlot);
+        slCloseEvent(fdBlazeUpdateSpray);
+        slVRAMCacheFreeEntry(flameSlot);
+        slVRAMCacheFreeEntry(puffSlot);
     }
     fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 // Nonzero when the map blocks an actor at (x, z) on a layer at a height.

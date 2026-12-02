@@ -68,7 +68,7 @@ void btEffectRunQuake(BATTLE_EFFECT_PARM *args)
         RESOURCE_ROCK_WALL_SHEET, state->sheet + QUAKE_WALL_PICTURE, 1, 1);
 
     // Cut the strip of ground that caps each pillar from the battle background.
-    syWordsCopy(RamMapGridMetatileBuffer, BG_CHAR_BLOCK(2), 2 * BG_CHAR_SIZE);
+    slWordsCopy(RamMapGridMetatileBuffer, BG_CHAR_BLOCK(2), 2 * BG_CHAR_SIZE);
     for (row = 0; row != QUAKE_GROUND_HEIGHT; row++)
     {
         y = row + QUAKE_GROUND_Y;
@@ -98,7 +98,7 @@ void btEffectRunQuake(BATTLE_EFFECT_PARM *args)
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     heights           = (*(const ROCK_WALL_HEIGHTS *)&wallHeights);
     state->shakeFrame = 128;
-    sySoundPlayStub(SE_RUMBLE);
+    slSoundPlayStub(SE_RUMBLE);
 
     for (frame = 0;
          frame != QuakeTimings[state->args->variant][QUAKE_TIMING_TICKS];
@@ -129,7 +129,7 @@ void btEffectRunQuake(BATTLE_EFFECT_PARM *args)
                 // times by variant.
                 height =
                     FIXEDtoINT(heights.column[pillar]
-                               * sySin((frame - riseFrame) * (TRIG_TURN / 64)));
+                               * slSin((frame - riseFrame) * (TRIG_TURN / 64)));
                 if (height < 0)
                     height = -height;
                 top = QUAKE_PILLAR_FOOT - height;

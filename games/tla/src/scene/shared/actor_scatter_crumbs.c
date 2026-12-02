@@ -21,15 +21,15 @@ void scActorScatterCrumbs(ACTOR *actor)
         Sint32 a, b, c, d, e;
         FIXED  x, y, z;
 
-        a      = syRandom();
-        b      = syRandom();
+        a      = slRandom();
+        b      = slRandom();
         x      = actor->x.fixed + a * 16 - b * 16;
-        c      = syRandom();
-        d      = syRandom();
-        e      = syRandom();
+        c      = slRandom();
+        d      = slRandom();
+        e      = slRandom();
         z      = actor->z.fixed + d * 16 - e * 16;
         y      = c * 8 + actor->y.fixed + toFIXED(4);
-        object = (ACTOR *)syImportActorCreate(SPRITE_UNSEEN_MARKER, x, y, z);
+        object = (ACTOR *)slImportActorCreate(SPRITE_UNSEEN_MARKER, x, y, z);
         if (object != NULL)
         {
             Sint32 angle, radius;
@@ -38,15 +38,15 @@ void scActorScatterCrumbs(ACTOR *actor)
             SPR   *sprite;
             SPR   *src;
 
-            angle  = syRandom();
-            radius = syRandom() * 8;
-            sum    = syRandom() + syRandom();
+            angle  = slRandom();
+            radius = slRandom() * 8;
+            sum    = slRandom() + slRandom();
             scale  = (sum >> 2) + toFIXED(1) / 2;
             fdActorStartScript(object, CrumbsScript);
             fdActorSetSpriteFlags(object, 0);
             object->velocityY    = angle * 4 + toFIXED(2);
-            object->velocityZ    = syMulFX(radius, syCos(angle));
-            object->velocityX    = syMulFX(radius, sySin(angle));
+            object->velocityZ    = slMulFX(radius, slCos(angle));
+            object->velocityX    = slMulFX(radius, slSin(angle));
             object->gravity      = toFIXED(33) / 100;
             object->scaleX       = scale;
             object->scaleY       = scale;
@@ -54,7 +54,7 @@ void scActorScatterCrumbs(ACTOR *actor)
             object->bounce       = toFIXED(1) / 2;
             sprite               = object->sprite;
             src                  = ((ACTOR *)state->sharedFlame)->sprite;
-            syVRAMCacheFreeEntry(sprite->slot);
+            slVRAMCacheFreeEntry(sprite->slot);
             sprite->retainCacheEntry = 1;
             sprite->slot             = state->flameVramBlock;
             fdSpriteAnimationClear(sprite->entries[0]);

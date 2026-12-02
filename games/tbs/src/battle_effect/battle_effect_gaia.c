@@ -96,8 +96,8 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
 
     btResourceLoadAndDecompress(
         RESOURCE_EARTH_WALL_SHEET, RamMapGridMetatileBuffer, 1, 0);
-    syWordsCopy(BG_PLTT,
-                syResourceGetTableEntry(RESOURCE_GAIA_ORANGE_PALETTE),
+    slWordsCopy(BG_PLTT,
+                slResourceGetTableEntry(RESOURCE_GAIA_ORANGE_PALETTE),
                 SHEET_PALETTE_BYTES);
     color = &BG_PLTT[1];
     for (i = 0; i != SHEET_PALETTE_COLORS - 1; i++)
@@ -180,7 +180,7 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *rock = &state->particles[GAIA_FIRST_ROCK + i];
 
-        SET_POSITION(rock, (syRandom() & 15) + 88, 128, (syRandom() & 15) + 2);
+        SET_POSITION(rock, (slRandom() & 15) + 88, 128, (slRandom() & 15) + 2);
         SET_VELOCITY(rock, i, 1, toFIXED(1) / 2);
         rock->variant = GAIA_ROCKS * GAIA_ROCK_STAGGER - i * GAIA_ROCK_STAGGER;
     }
@@ -195,10 +195,10 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *dust  = &PARTICLES[i];
 
-        dust->x         = INTtoFIXED((syRandom() & 63) + wallX + 32);
-        dust->y         = INTtoFIXED((syRandom() & 7) + 96);
-        dust->velocityY = ((syRandom() & 63) + 32) << 13;
-        dust->variant   = syRandom() & 31;
+        dust->x         = INTtoFIXED((slRandom() & 63) + wallX + 32);
+        dust->y         = INTtoFIXED((slRandom() & 7) + 96);
+        dust->velocityY = ((slRandom() & 63) + 32) << 13;
+        dust->variant   = slRandom() & 31;
     }
     REG_BG2CNT = BGCNT_PRIORITY(1) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7);
@@ -207,11 +207,11 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
     for (frame = 0; frame != GAIA_TICKS; frame++)
     {
         if (frame == 0)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (frame == 40)
-            sySoundPlayStub(SE_RUMBLE);
+            slSoundPlayStub(SE_RUMBLE);
         if (frame == 96)
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         if (frame == 120)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
 
@@ -394,15 +394,15 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
                         {
                             if (frame >= GAIA_WALL_STAND_TICK)
                             {
-                                rock->z = (syRandom() & 7) + 8;
+                                rock->z = (slRandom() & 7) + 8;
                                 if (state->args->variant
                                     == EFFECT_VARIANT_BASIC)
-                                    rock->x = syRandom() % 96 + 42;
+                                    rock->x = slRandom() % 96 + 42;
                                 else if (state->args->variant
                                          == EFFECT_VARIANT_STRONGER)
-                                    rock->x = syRandom() % 112 + 34;
+                                    rock->x = slRandom() % 112 + 34;
                                 else
-                                    rock->x = syRandom() % 160 + 10;
+                                    rock->x = slRandom() % 160 + 10;
                             }
                             rock->y       = 128;
                             rock->variant = 8;
@@ -441,7 +441,7 @@ void btEffectRunGaia(BATTLE_EFFECT_PARM *args)
             btCameraShake(8, 8);
         EFFECT_END_TICK(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     for (i = 0; i != GAIA_ROCKS; i++)
         fdSpriteDestroyStub(state->sprites[i]);

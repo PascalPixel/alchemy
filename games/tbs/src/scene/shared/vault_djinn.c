@@ -13,7 +13,7 @@ static UNREAD_RESULT scVaultReturnIsaacsDjinni(void)
         != 0)
     {
         gmDjinnTransfer(IVAN, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT), ISAAC);
-        sySoundPlay(SE_RECOVERY);
+        slSoundPlay(SE_RECOVERY);
         gmUnitCalculate(ISAAC);
         gmUnitCalculate(IVAN);
     }

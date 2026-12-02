@@ -56,7 +56,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 kind)
         // second glyph after it.
         if (RamHeapSlots->battleMsg->window == window)
         {
-            font  = syResourceGetTableEntry(RESOURCE_SMALL_FONT);
+            font  = slResourceGetTableEntry(RESOURCE_SMALL_FONT);
             width = 3;
             if (character == ' ')
                 goto done;
@@ -74,7 +74,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 kind)
                 if (markCode != 0)
                     result += draw(window, markCode, x + result, y, font);
             }
-            syHeapRelease(draw);
+            slHeapRelease(draw);
             return result;
         }
 #else
@@ -87,18 +87,18 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 kind)
         // fetched it is left, its result unused.
         if (RamHeapSlots->battleMsg->window == window)
         {
-            syResourceGetTableEntry(RESOURCE_WINDOW_TILES);
+            slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
             width = 3;
             if (character == ' ')
                 goto done;
         }
-        font  = syResourceGetTableEntry(RESOURCE_WINDOW_TILES);
+        font  = slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
         width = 4;
         if (character != ' ')
         {
             RAM_CODE_LOAD(draw, mnGlyphDrawCode, mnGlyphDrawCodeSize);
             result = draw(window, character, x, y, font);
-            syHeapRelease(draw);
+            slHeapRelease(draw);
             return result;
         }
 #endif
@@ -163,7 +163,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 kind)
         {
             sprite = mnWindowSpriteGetSprite(windowSprite);
             if (state->glyphResource == NO_GLYPH_RESOURCE)
-                state->glyphResource = syVRAMCacheFindFreeEntry();
+                state->glyphResource = slVRAMCacheFindFreeEntry();
             sprite->oam.x = ((Uint16)window->x << 3)
                           + ((window->width - 2) << 3) + PAGE_ARROW_OFFSET_X;
             sprite->oam.y = ((Uint16)window->y << 3)
@@ -173,7 +173,7 @@ mnGlyphDraw(WINDOW *window, Sint32 character, Sint32 x, Sint32 y, Sint32 kind)
         {
             Uint16 *attribute;
 
-            syDMAXCopy(
+            slDMAXCopy(
                 tiles,
                 (void *)(OBJ_VRAM0
                          + (state->glyphTiles + firstTile) * TILE_SIZE_4BPP),
@@ -223,7 +223,7 @@ Sint32 mnGlyphDrawAsSprite(WINDOW *window, Sint32 character, Sint32 x, Sint32 y)
     windowSprite->motion = WINDOW_SPRITE_MOTION_STILL;
     windowSprite->kind   = WINDOW_SPRITE_PLAIN;
     width                = mnTextDrawGlyphPair(character, tiles);
-    syDMAXCopy(
+    slDMAXCopy(
         tiles,
         (void *)(OBJ_VRAM0 + (state->glyphTiles + firstTile) * TILE_SIZE_4BPP),
         DMA_COPY_WORDS(32),
@@ -251,7 +251,7 @@ void mnGlyphDrawToTiles(Sint32 character, void *dest)
     Uint8 buf[128];
 
     mnTextDrawGlyphPair(character, (Uint32 *)buf);
-    syDMAXCopy(buf, dest, DMA_COPY_WORDS(32), REG_DMA3);
+    slDMAXCopy(buf, dest, DMA_COPY_WORDS(32), REG_DMA3);
 }
 
 // Places a glyph sprite on the window at pixel (x, y) as mnGlyphDrawAsSprite
@@ -330,7 +330,7 @@ void mnWindowPutGlyph(
         windowSprite->motion = WINDOW_SPRITE_MOTION_PAGE_ARROW;
         sprite               = mnWindowSpriteGetSprite(windowSprite);
         if (state->glyphResource == NO_GLYPH_RESOURCE)
-            state->glyphResource = syVRAMCacheFindFreeEntry();
+            state->glyphResource = slVRAMCacheFindFreeEntry();
         sprite->oam.x =
             (window->x << 3) + ((window->width - 2) << 3) + PAGE_ARROW_OFFSET_X;
         sprite->oam.y = (window->y << 3) + ((window->height - 2) << 3)
@@ -495,7 +495,7 @@ void mnWindowSpriteUpdateScaleAnimation(WINDOW_SPR *windowSprite)
         effect.scaleX      = scale;
         effect.scaleY      = scale;
         effect.angle       = 0;
-        sprite->oam.matrix = syOAMMatrixAllocateFromTransform(&effect);
+        sprite->oam.matrix = slOAMMatrixAllocateFromTransform(&effect);
         if (scale > Q_8_8(1))
         {
             sprite->oam.affineMode = OAM_AFFINE_DOUBLE_SIZE;
@@ -611,7 +611,7 @@ void mnWindowSpriteUpdateAll(void)
                                 [phase * PAGE_ARROW_PICTURE_BYTES];
 
                         sprite->index =
-                            syVRAMCacheLoad(state->glyphResource,
+                            slVRAMCacheLoad(state->glyphResource,
                                             PAGE_ARROW_PICTURE_BYTES,
                                             tiles);
                         windowSprite->index = sprite->index;
@@ -632,12 +632,12 @@ void mnWindowSpriteUpdateAll(void)
                     {
                         sprite->x =
                             windowSprite->x
-                            + (Sint32)(((syRandomBelow(3)) + (syRandomBelow(3)))
+                            + (Sint32)(((slRandomBelow(3)) + (slRandomBelow(3)))
                                        >> 1)
                             - 1;
                         sprite->y =
                             windowSprite->y
-                            + (Sint32)(((syRandomBelow(3)) + (syRandomBelow(3)))
+                            + (Sint32)(((slRandomBelow(3)) + (slRandomBelow(3)))
                                        >> 1)
                             - 1;
                     }
@@ -655,7 +655,7 @@ void mnWindowSpriteUpdateAll(void)
                         effect.packed.scaleY = Q_8_8(2);
                         effect.packed.angle  = 0;
                         sprite->matrix =
-                            syOAMMatrixAllocateFromTransform(&effect.plain);
+                            slOAMMatrixAllocateFromTransform(&effect.plain);
                         sprite->affineMode = OAM_AFFINE_DOUBLE_SIZE;
                         sprite->x          = windowSprite->x - 5;
                         sprite->y          = windowSprite->y - 5;
@@ -682,14 +682,14 @@ void mnWindowSpriteUpdateAll(void)
                     windowSprite->animationStep += TRIG_TURN * 3 / 256;
                     effect.plain.angle           = windowSprite->animationStep;
                     sprite->matrix =
-                        syOAMMatrixAllocateFromTransform(&effect.plain);
+                        slOAMMatrixAllocateFromTransform(&effect.plain);
                     sprite->affineMode = OAM_AFFINE_ON;
                     sprite->x          = windowSprite->x
-                              - FIXEDtoINT_FOUR_TIMES(sySin(
+                              - FIXEDtoINT_FOUR_TIMES(slSin(
                                   effect.plain.angle + TRIG_TURN * 29 / 32))
                               - 2;
                     sprite->y = windowSprite->y
-                              - FIXEDtoINT_FOUR_TIMES(syCos(
+                              - FIXEDtoINT_FOUR_TIMES(slCos(
                                   effect.plain.angle + TRIG_TURN * 13 / 32))
                               - 2;
                     break;
@@ -756,7 +756,7 @@ void mnWindowSpriteUpdateAll(void)
             if (windowSprite->motion == WINDOW_SPRITE_MOTION_PAGE_ARROW)
             {
                 if (state->glyphResource != VRAM_CACHE_ENTRY_COUNT)
-                    syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_FRONT);
+                    slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_FRONT);
             }
             else if (windowSprite->motion == WINDOW_SPRITE_MOTION_ON_SCREEN)
             {
@@ -765,11 +765,11 @@ void mnWindowSpriteUpdateAll(void)
 
                 if ((Uint32)(x + 64) < DISPLAY_WIDTH + 64
                     && (Uint32)(y + 64) < DISPLAY_HEIGHT + 64)
-                    syOAMAddSpriteAtDepth(sprite, windowSprite->depth);
+                    slOAMAddSpriteAtDepth(sprite, windowSprite->depth);
             }
             else if (windowSprite->motion != WINDOW_SPRITE_MOTION_HIDDEN)
             {
-                syOAMAddSpriteAtDepth(sprite, windowSprite->depth);
+                slOAMAddSpriteAtDepth(sprite, windowSprite->depth);
             }
             windowSprite = windowSprite->next;
         }

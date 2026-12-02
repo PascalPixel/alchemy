@@ -70,7 +70,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = RGB(24, 0, 0);
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     // Setup: wipe the battle away in dark red, swap in the forest and wipe
     // back.
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_FILL);
@@ -80,7 +80,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_BG1
               | WININ_WIN1_BG2 | WININ_WIN1_CLR;
     REG_WIN0H = WIN_RANGE(0, 202);
-    sySynch(1);
+    slSynch(1);
     btBackgroundLoadStub(BATTLE_BACKGROUND_FIXED, RESOURCE_FOREST_BACKDROP, 0);
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_CLEAR);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
@@ -99,10 +99,10 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *fire  = &state->particles[i];
 
-        fire->x         = (syRandom() & 31) + 16;
-        fire->y         = INTtoFIXED((syRandom() & 31) + 48);
-        fire->velocityY = toFIXED((syRandom() & 31) - 16);
-        fire->variant   = syRandom() % 48 + 2;
+        fire->x         = (slRandom() & 31) + 16;
+        fire->y         = INTtoFIXED((slRandom() & 31) + 48);
+        fire->velocityY = toFIXED((slRandom() & 31) - 16);
+        fire->variant   = slRandom() % 48 + 2;
     }
 
     EFFECT_LOAD_BLITTER(
@@ -116,15 +116,15 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
     {
         wave = 0;
         if (frame == 0)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         if (frame == 26)
-            sySoundPlayStub(SE_RUMBLE);
+            slSoundPlayStub(SE_RUMBLE);
         if (frame == 40)
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         if (frame == 72)
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         if (frame == 104)
-            sySoundPlayStub(SE_CAST);
+            slSoundPlayStub(SE_CAST);
         if ((PerWork.repeat & (KEY_A | KEY_B)) != 0 && frame > 16)
             break;
 
@@ -165,7 +165,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                     (frame * (TRIG_TURN / 64) - DEGtoANG(45)) & TRIG_ANGLE_MASK;
                 if (angle > DEGtoANG(180))
                     angle -= DEGtoANG(180);
-                wave = FIXEDtoINT(sySin(angle) * height);
+                wave = FIXEDtoINT(slSin(angle) * height);
                 if ((frame & 31) == 8)
                     state->shakeFrame = 4;
             }
@@ -196,10 +196,10 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
             {
                 Sint32 angle = i * (TRIG_TURN / KIRIN_HOOP_MOTES);
                 Sint32 x =
-                    FIXEDtoINT(sySin(angle) * KIRIN_HOOP_HALF_WIDTH(grow + 4))
+                    FIXEDtoINT(slSin(angle) * KIRIN_HOOP_HALF_WIDTH(grow + 4))
                     + grow + 96;
                 Sint32 y =
-                    FIXEDtoINT(syCos(angle) * KIRIN_HOOP_HALF_HEIGHT(grow + 4))
+                    FIXEDtoINT(slCos(angle) * KIRIN_HOOP_HALF_HEIGHT(grow + 4))
                     + 64;
 
                 EFFECT_DRAW_MOTE(blit, canvas, sheet, x, y, size);
@@ -241,10 +241,10 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                 }
                 if (fire->x > 128 || fire->variant == 1)
                 {
-                    fire->x = (syRandom() & 31) + baseX + 172;
-                    fire->y = INTtoFIXED((syRandom() & 31) - wave + 56);
+                    fire->x = (slRandom() & 31) + baseX + 172;
+                    fire->y = INTtoFIXED((slRandom() & 31) - wave + 56);
                     fire->velocityY =
-                        ((syRandom() & 31) - 16) * (toFIXED(1) / 2);
+                        ((slRandom() & 31) - 16) * (toFIXED(1) / 2);
                 }
             }
         }
@@ -258,7 +258,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                 slide = KIRIN_BLOB_SLIDE_MAX;
             for (i = 0; i != 6; i++)
                 blit(canvas,
-                     state->sheet + (syRandom() & 3) * KIRIN_BLOB_BYTES,
+                     state->sheet + (slRandom() & 3) * KIRIN_BLOB_BYTES,
                      120 - slide,
                      i * 18,
                      FIRE_BLOB_WIDTH,
@@ -269,7 +269,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
         {
             state->shakeFrame--;
             BgScrollWork[1].y =
-                (syRandom() & 7) + BATTLE_BACKGROUND_SCROLL_Y - 4;
+                (slRandom() & 7) + BATTLE_BACKGROUND_SCROLL_Y - 4;
         }
         else
         {
@@ -298,7 +298,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != ARRAY_COUNT(hitRow); i++)
             hitRow[i] = 0;
         for (i = 0; i != ARRAY_COUNT(jitterRow); i++)
-            jitterRow[i] = syRandom() & 31;
+            jitterRow[i] = slRandom() & 31;
         for (i = 0; i != KIRIN_BURSTS_FREED * KIRIN_BURST_MOTES; i++)
             PARTICLES[i].variant = 0;
 
@@ -323,14 +323,14 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                     angle = frame * (TRIG_TURN / 32) + DEGtoANG(90);
                     if (angle > DEGtoANG(180))
                         angle -= DEGtoANG(180);
-                    rise = FIXEDtoINT(sySin(angle) * KIRIN_CHARGE_LEAP_HEIGHT);
+                    rise = FIXEDtoINT(slSin(angle) * KIRIN_CHARGE_LEAP_HEIGHT);
                 }
                 else
                 {
                     angle = frame * (TRIG_TURN / 32) + DEGtoANG(90);
                     if (angle > DEGtoANG(180))
                         angle -= DEGtoANG(180);
-                    rise = FIXEDtoINT(sySin(angle) * KIRIN_BOUND_HEIGHT);
+                    rise = FIXEDtoINT(slSin(angle) * KIRIN_BOUND_HEIGHT);
                 }
                 chargePlace.groundHeight = 0;
                 chargePlace.height       = toFIXED(255);
@@ -346,12 +346,12 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
             if (frame == 8)
             {
                 state->shakeFrame = 8;
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             }
             if (frame == 11)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             if (frame == 46)
-                sySoundPlayStub(SE_KIRIN);
+                slSoundPlayStub(SE_KIRIN);
 
             EFFECT_FOR_EACH_TARGET(i, args)
             {
@@ -375,16 +375,16 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                             burst->x = unit.x * (toFIXED(1) / 2);
                             burst->y = INTtoFIXED(unit.y - 16);
                             burst->velocityX =
-                                ((syRandom() & 255) - 128) * (toFIXED(1) / 64);
-                            up                = (syRandom() & 255) - 192;
+                                ((slRandom() & 255) - 128) * (toFIXED(1) / 64);
+                            up                = (slRandom() & 255) - 192;
                             burst->velocityY  = up * (toFIXED(1) / 32);
                             burst->x         += burst->velocityX * 4;
                             burst->y         += up * (toFIXED(1) / 8);
-                            burst->variant    = (syRandom() & 15) + 8;
+                            burst->variant    = (slRandom() & 15) + 8;
                         }
                         btMotionApplyKnockbackStub(args->targets[i],
                                                    KNOCKBACK_HOP);
-                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                        slSoundPlayStub(SE_HEAVY_IMPACT);
                     }
                 }
             }
@@ -410,7 +410,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
             }
 
             if (frame == 48)
-                sySoundPlayStub(SE_WHOOSH);
+                slSoundPlayStub(SE_WHOOSH);
             // The wall of fire slides off to the left and its smear dies away.
             if (frame > 40)
             {
@@ -420,7 +420,7 @@ void btEffectRunKirin(BATTLE_EFFECT_PARM *args)
                     state, CANVAS_COPY, CANVAS_FADE_THREE_QUARTERS);
                 for (i = 0; i != ARRAY_COUNT(jitterRow); i++)
                     blit(canvas,
-                         state->sheet + (syRandom() & 3) * KIRIN_BLOB_BYTES,
+                         state->sheet + (slRandom() & 3) * KIRIN_BLOB_BYTES,
                          jitterRow[i] - slide + 120,
                          i * 8 - 8,
                          FIRE_BLOB_WIDTH,

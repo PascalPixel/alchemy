@@ -236,14 +236,14 @@ void          scLemuriaSpringDrainSpring(void)
     for (i = 0; i < WATER_SHIFT_PIXELS; i++)
     {
         layer->offsetY -= toFIXED(1);
-        sySynch(4);
+        slSynch(4);
     }
     for (i = 0; i < 8; i++)
     {
         IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL,
                    &REG_BLDCNT);
         IO_WRITE16(LemuriaSpringAlphaSteps[i], &REG_BLDALPHA);
-        sySynch(8);
+        slSynch(8);
     }
 }
 
@@ -383,7 +383,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
                 fdScriptSetMessageId(msg + 1);
                 // "You don't have any coins!"
                 fdScriptShowMessage(-1, 0);
-                sySynch(1);
+                slSynch(1);
                 continue;
             }
         }
@@ -394,7 +394,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
                 fdScriptSetMessageId(msg + 2);
                 // "You have no Lucky Medals!"
                 fdScriptShowMessage(-1, 0);
-                sySynch(1);
+                slSynch(1);
                 continue;
             }
             if (gmPartyInventoryCountFreeSlots() == 0)
@@ -410,7 +410,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
         result = (Sint32)MsgLemuriaSpringToss;
         mnTextDrawMessageAsTiles(result, window, 0, 0);
         mnTextDrawMessageAsTiles(result + 1, window, 0, 8);
-        sySynch(5);
+        slSynch(5);
         fdScriptPlaySound(SE_TOLBI_SPRING_TOSS_PROMPT);
         for (;;)
         {
@@ -426,7 +426,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
                 result = cancelled;
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
         mnWindowClose(window, 2);
         break;
@@ -470,7 +470,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
                 fdScriptSetMessageId(msg + 1);
                 // "You don't have any coins!"
                 fdScriptShowMessage(-1, 0);
-                sySynch(1);
+                slSynch(1);
                 continue;
             }
             gmPartyAdjustCoins(-1);
@@ -482,7 +482,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
                 fdScriptSetMessageId(msg + 2);
                 // "You have no Lucky Medals!"
                 fdScriptShowMessage(-1, 0);
-                sySynch(1);
+                slSynch(1);
                 continue;
             }
             gmPartyInventoryRemove(ITEM_LUCKY_MEDAL);
@@ -499,7 +499,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
         result = (Sint32)MsgLemuriaSpringToss;
         mnTextDrawMessageAsTiles(result, window, 0, 0);
         mnTextDrawMessageAsTiles(result + 1, window, 0, 8);
-        sySynch(5);
+        slSynch(5);
         fdScriptPlaySound(SE_TOLBI_SPRING_TOSS_PROMPT);
         for (;;)
         {
@@ -515,7 +515,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
                 result = cancelled;
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
         mnWindowClose(window, 2);
         break;
@@ -567,7 +567,7 @@ Sint32 scLemuriaSpringRunSpringGame(void)
                                             + MEDAL_PRIZES_PER_RING;
                      prize++)
                     total += WEIGHT(prize);
-                prizeRoll = syRandomBelow(total);
+                prizeRoll = slRandomBelow(total);
                 for (prize = 0; prize < MEDAL_PRIZE_COUNT; prize++)
                 {
                     prizeRoll -= WEIGHT(prize);
@@ -796,7 +796,7 @@ void scLemuriaSpringUpdateTossSimulation(void)
                 deltaX   >>= 8;
                 deltaZ   >>= 8;
                 // BUG: an exact center position leaves a zero divisor below.
-                distance   = sySquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
+                distance   = slSquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
                 toss->velocity.x += (toFIXED(0.1) * deltaX) / distance;
                 toss->velocity.z += (toFIXED(0.1) * deltaZ) / distance;
                 toss->velocity.x =
@@ -1100,8 +1100,8 @@ void scLemuriaSpringUpdateTossSimulation(void)
                 fdActorSelectAnimation(
                     fdActorGetById(ACTOR_LEMURIA_SPRING_TURTLE_A),
                     ANIM_TURTLE_SWIM);
-                obstacle->pos.x = sySin(obstacle->heading) * 48 + toFIXED(112);
-                obstacle->pos.z = syCos(obstacle->heading) * 40 + toFIXED(72);
+                obstacle->pos.x = slSin(obstacle->heading) * 48 + toFIXED(112);
+                obstacle->pos.z = slCos(obstacle->heading) * 40 + toFIXED(72);
                 cycleFrame      = (Uint16)obstacle->heading + motionStep;
                 obstacle->heading      = cycleFrame;
                 obstacle->pauseOrPhase = obstacle->pauseOrPhase + 1;
@@ -1128,8 +1128,8 @@ void scLemuriaSpringUpdateTossSimulation(void)
             }
             else if (cycleFrame <= 383)
             {
-                obstacle->pos.x = sySin(obstacle->heading) * 52 + toFIXED(112);
-                obstacle->pos.z = syCos(obstacle->heading) * 24 + toFIXED(72);
+                obstacle->pos.x = slSin(obstacle->heading) * 52 + toFIXED(112);
+                obstacle->pos.z = slCos(obstacle->heading) * 24 + toFIXED(72);
                 obstacle->heading = obstacle->heading + motionStep;
                 fdActorSelectAnimation(
                     fdActorGetById(ACTOR_LEMURIA_SPRING_TURTLE_B),
@@ -1185,7 +1185,7 @@ void scLemuriaSpringUpdateTossSimulation(void)
                     Sint32 distance;
 
                     // BUG: coincident positions leave a zero divisor below.
-                    distance              = sySquartIWRAM(distanceSquared);
+                    distance              = slSquartIWRAM(distanceSquared);
                     toss->velocity.x      = -deltaX * speed / distance;
                     toss->velocity.z      = -deltaZ * speed / distance;
                     toss->attractionFrame = toss->attractionFrame - 100;
@@ -1357,7 +1357,7 @@ void scLemuriaSpringInitTossSimulation(void)
     fdActorSelectAnimation(fdActorGet(ACTOR_LEMURIA_SPRING_TURTLE_B),
                            ANIM_TURTLE_SWIM);
 
-    sySetTickEvent((EVENT_FUNC)scLemuriaSpringUpdateTossSimulation,
+    slSetTickEvent((EVENT_FUNC)scLemuriaSpringUpdateTossSimulation,
                    EVENT_PASS_TICK + 3);
 }
 
@@ -1420,7 +1420,7 @@ Sint32 scLemuriaSpringRunToss(Sint32 tossKind)
                     LEMURIA_SPRING_COIN_TRAIL(3), 1);
             }
         }
-        sySynch(1);
+        slSynch(1);
         if (LemuriaSpringTossEnded == 1)
             break;
     }

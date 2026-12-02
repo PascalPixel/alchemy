@@ -80,28 +80,28 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
                                   DJINNI_ANCHOR_OVER_TARGET,
                                   &djinniX,
                                   &djinniY);
-    palette = syResourceGetTableEntry(RESOURCE_EARTH_WALL_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    palette = slResourceGetTableEntry(RESOURCE_EARTH_WALL_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet);
-    palette = syResourceGetTableEntry(RESOURCE_CRESCENT_MOON_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+    slDecompressTaggedLZ(palette, state->sheet);
+    palette = slResourceGetTableEntry(RESOURCE_CRESCENT_MOON_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet + DJINN_BEAMS_MOTE_PICTURES);
+    slDecompressTaggedLZ(palette, state->sheet + DJINN_BEAMS_MOTE_PICTURES);
     if (element == ELEMENT_VENUS)
-        palette = syResourceGetTableEntry(RESOURCE_VENUS_DJINN_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_VENUS_DJINN_SHEET);
     else
-        palette = syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SHEET);
-    syWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
+        palette = slResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SHEET);
+    slWordsCopy(BG_PLTT, palette, SHEET_PALETTE_BYTES);
     palette += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(palette, state->sheet + DJINN_BEAMS_DJINNI_PICTURE);
+    slDecompressTaggedLZ(palette, state->sheet + DJINN_BEAMS_DJINNI_PICTURE);
 
     for (i = 0; i != DJINN_BEAMS_MOTES; i++)
     {
         PARTICLES[i].x       = 0;
         PARTICLES[i].y       = toFIXED(80);
-        PARTICLES[i].z       = (syRandom() | -32) << 14;
-        PARTICLES[i].variant = syRandom() & 255;
+        PARTICLES[i].z       = (slRandom() | -32) << 14;
+        PARTICLES[i].variant = slRandom() & 255;
     }
 
     REG_BG2PA = Q_8_8(1);
@@ -127,7 +127,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         BATTLE_CAMERA *camera = BattleCameraWork;
 
         if (tick == 64)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (tick == 80)
             EFFECT_SHOW_DAMAGE(0);
 
@@ -135,9 +135,9 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         if (state->args->prelude == 1)
         {
             Sint32 angle = tick * (TRIG_TURN / 32);
-            Sint32 x     = FIXEDtoINT(-sySin(angle) * DJINN_BEAMS_DJINNI_SWAY_X)
+            Sint32 x     = FIXEDtoINT(-slSin(angle) * DJINN_BEAMS_DJINNI_SWAY_X)
                      + djinniX + offsetX - DJINNI_WIDTH / 2;
-            Sint32 y = FIXEDtoINT(syCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y)
+            Sint32 y = FIXEDtoINT(slCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y)
                      + djinniY - 24;
 
             btEffectBuildCanvasBlitters(state->args->side ^ 1, draw);
@@ -174,7 +174,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
 
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, target->x.fixed, 0, target->z.fixed);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (tick > start)
             {
                 for (i = 0; i != DJINN_BEAMS_DRAWN_MOTES; i++)
@@ -189,7 +189,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
                         btProjectionPoint(mote, &screenPos);
                         screenPos.x += offsetX;
                         sway =
-                            FIXEDtoINT(sySin(mote->variant * (TRIG_TURN / 64))
+                            FIXEDtoINT(slSin(mote->variant * (TRIG_TURN / 64))
                                        * DJINN_BEAMS_MOTE_SWAY);
                         if (i & 1)
                             screenPos.x -= sway;
@@ -286,7 +286,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

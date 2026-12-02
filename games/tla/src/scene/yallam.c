@@ -225,7 +225,7 @@ Sint32 scYallamStopIfFacingNear(ACTOR *actor,
     actorPos  = &actor->x.fixed;
     if (scPosDistance(targetPos, actorPos) < range || force != 0)
     {
-        Uint32 angle  = (Uint16)syAtan(target->z.fixed - actor->z.fixed,
+        Uint32 angle  = (Uint16)slAtan(target->z.fixed - actor->z.fixed,
                                       *targetPos - *actorPos);
         Uint32 left   = FACING_SIXTEENTH(angle - FACING_STEP);
         Uint32 right  = FACING_SIXTEENTH(angle + FACING_STEP);
@@ -998,7 +998,7 @@ void scYallamResumeSongGame(void)
     actor->songCommand = YallamSavedSongGame[4].songCommand;
     actor->sceneCount  = YallamSavedSongGame[4].sceneCount;
     actor->sceneByte   = YallamSavedSongGame[4].sceneByte;
-    sySetTickEvent(scYallamUpdateSongGame, EVENT_PASS_TICK);
+    slSetTickEvent(scYallamUpdateSongGame, EVENT_PASS_TICK);
 }
 
 // Readies an actor to run the song game's path from its start.
@@ -1039,7 +1039,7 @@ void          scYallamShowSongGame(void)
     scFieldActorStop(ACTOR_GAME_CHILD);
     (fdActorGet(ACTOR_CIRCLES_CHILD))->update = 0;
     (fdActorGet(ACTOR_GAME_CHILD))->update    = 0;
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_CIRCLES_CHILD, 1.6);
     fdActorSetSpeed(ACTOR_GAME_CHILD, 1.6);
     fdActorSetScript(ACTOR_CIRCLES_CHILD, YallamCirclesChildGathers);
@@ -1064,7 +1064,7 @@ void          scYallamShowSongGame(void)
     fdActorSetScript(ACTOR_GAME_CHILD, YallamGameChildForms);
     fdActorRunScriptAndWait(ACTOR_STORY_CHILD, YallamStoryChildForms);
     fdActorSetPos(ACTOR_JENNA, 296, 872);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(
         MainRoutineStateWork.leaderActorId, FACING_NORTHEAST, 0);
     fdActorSetSpeed(ACTOR_JENNA, 1.2);
@@ -1101,33 +1101,33 @@ void          scYallamShowSongGame(void)
     scYallamStartRunner(ACTOR_CIRCLES_CHILD);
     scYallamStartRunner(ACTOR_STORY_CHILD);
     scYallamStartRunner(MainRoutineStateWork.leaderActorId);
-    sySetTickEvent(scYallamUpdateSongGame, EVENT_PASS_TICK);
+    slSetTickEvent(scYallamUpdateSongGame, EVENT_PASS_TICK);
     // "Go north past the twins, passing two swirls, run deasil twice 'round the
     // trunk."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_STARS_EAST);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "Haste without waste, and head to the east, past three to the north."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_STARS_RINGS);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run
     // north and go to the stars."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_MOON);
     actor->songCommand = SONG_GAME_HALT_AND_STAND;
-    sySynch(1);
+    slSynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a
     // watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1182,36 +1182,36 @@ void         scYallamSingMoonSong(void)
     scYallamResumeSongGame();
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_MOON_WEST);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "Face west from the stars and run straight past three swirls, then circle
     // 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_MOON_SOUTH);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "Haste without waste, and head to the south, then one swirl west."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_MOON_RINGS);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run
     // south and go for the moon."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_SUN);
     actor->songCommand = SONG_GAME_HALT_AND_STAND;
-    sySynch(1);
+    slSynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a
     // watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1268,36 +1268,36 @@ void         scYallamSingSunSong(void)
     scYallamResumeSongGame();
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_SUN_SOUTH);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "Face south from the moon and run straight through two swirls, then
     // circle 'round twice."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_SUN_WEST);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "Haste without waste, and head to the west, then six to the north."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_SUN_RINGS);
     actor->songCommand = SONG_GAME_HALT;
-    sySynch(1);
+    slSynch(1);
     // "There, run 'round thrice and wait for the waves. When they stop, run
     // north and go for the sun."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
     actor->songCommand = SONG_GAME_GO;
     do
-        sySynch(1);
+        slSynch(1);
     while (actor->songStep != SONG_STEP_END);
     actor->songCommand = SONG_GAME_HALT_AND_STAND;
-    sySynch(1);
+    slSynch(1);
     // "If you race full of folly and take the wrong way, you'll find yourself a
     // watery grave."
     fdScriptShowMessage(ACTOR_SONG_LEADER, 0);
@@ -1428,7 +1428,7 @@ void scYallamForceLogDown(void)
     for (i = 0; i < 16; i++)
     {
         sprite->rotation -= step;
-        sySynch(1);
+        slSynch(1);
         step += TOPPLE_SPIN_GAIN;
     }
     scFieldActorSetMoveTarget(actor, 168, 16, 184);
@@ -1436,7 +1436,7 @@ void scYallamForceLogDown(void)
     for (i = 0; i < 26; i++)
     {
         sprite->rotation -= step;
-        sySynch(1);
+        slSynch(1);
         step += TOPPLE_SPIN_GAIN;
     }
     scFieldActorWaitForMove(actor);

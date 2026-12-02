@@ -175,7 +175,7 @@ static Sint32 scKolimaFlashHitPsynergyFields(ACTOR *actor)
 // last few ticks of each twinkle, which lasts about 24 ticks at a random pace.
 static Sint32 scKolimaTwinkleGroundSparkle(ACTOR *actor)
 {
-    Sint32 randomValue  = syRandomNext();
+    Sint32 randomValue  = slRandomNext();
     Sint32 scaledRandom = randomValue * 100;
     Sint32 appearanceTimer =
         (Uint16)actor->timer + ((Uint32)scaledRandom >> 16);
@@ -354,7 +354,7 @@ static void scKolimaWalkThroughExit(Sint32 exitNumber)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, -8);
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-    syImportScriptSetExitRequest(exitNumber);
+    slImportScriptSetExitRequest(exitNumber);
 }
 
 // In Kolima, walking into one of the five doorways leads into the houses and
@@ -366,7 +366,7 @@ static void scKolimaEnterDoor(void)
     Sint32       y     = 0;
 
     fdScriptStart();
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     switch (state->stepCue)
     {
         case KOLIMA_TO_INN:
@@ -392,7 +392,7 @@ static void scKolimaEnterDoor(void)
             fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.5);
             fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 0, 8);
             FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-            syImportScriptSetExitRequest(KOLIMA_TO_HOUSE_NORTH);
+            slImportScriptSetExitRequest(KOLIMA_TO_HOUSE_NORTH);
             fdScriptEnd();
             return;
     }
@@ -438,11 +438,11 @@ static void scKolimaLowerBridge(void)
     fdActorSetSpeed(ACTOR_BRIDGE_VILLAGER, 2);
     fdActorJump(ACTOR_BRIDGE_VILLAGER, 2, 0);
     fdActorMoveToAndWait(ACTOR_BRIDGE_VILLAGER, 224, 197);
-    sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
+    slSoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdScriptWait(10);
     fdActorMoveToAndWait(ACTOR_BRIDGE_VILLAGER, 234, 200);
     fdScriptWait(10);
-    sySoundPlay(SE_KOLIMA_BRIDGE_POST);
+    slSoundPlay(SE_KOLIMA_BRIDGE_POST);
     fdScriptWait(30);
     // The drawbridge comes down in ever shorter steps.
     fdMapGridCopyMetatilesTo(91, 0, 72, 9, 5, 4);
@@ -454,7 +454,7 @@ static void scKolimaLowerBridge(void)
     fdScriptWait(6);
     fdMapGridCopyMetatilesTo(91, 13, 72, 9, 5, 6);
     fdScriptWait(3);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     // Pieces fly out where it lands, 4 pixels apart, thrown alternately left
     // and right.
     for (debrisIndex = 0; debrisIndex < BRIDGE_DEBRIS_PIECES; debrisIndex++)
@@ -467,7 +467,7 @@ static void scKolimaLowerBridge(void)
             debris->motionFlags = 0;
             fdActorSetSpriteFlags(debris, 0);
             debris->sprite->image.priority = 0;
-            debris->timer                  = (syRandomBelow(40)) + 40;
+            debris->timer                  = (slRandomBelow(40)) + 40;
             debris->velocityX = (toFIXED(debrisIndex & 3) + toFIXED(1)) >> 1;
             debris->velocityZ = toFIXED(1);
             if (debrisIndex & 1)
@@ -628,7 +628,7 @@ static void scKolimaWitnessForestCurse(void)
     fdCameraMoveTo(104, CAMERA_KEEP, 256, 0);
     fdMapGridCenterOnFollowedPoint();
     fdActorSetPos(ACTOR_PARTY_LEADER, 23, 247);
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
@@ -821,19 +821,19 @@ static void scKolimaWitnessForestCurse(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTH, 0);
     scKolimaFaceActorAndWait(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 20);
     scKolimaFaceActorAndWait(ACTOR_IVAN, FACING_NORTH, 10);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
-    sySoundPlay(SE_CURSE_FALL);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SE_CURSE_FALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     // The falling sparkles threaten to turn the party into trees as well.
     KolimaSparkleSoundOn = 1;
-    sySetTickEvent(scKolimaSpawnCurseSparkle, EVENT_PASS_TICK);
-    sySynch(20);
+    slSetTickEvent(scKolimaSpawnCurseSparkle, EVENT_PASS_TICK);
+    slSynch(20);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(16, 16, 20), PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(120);
-    sySynch(60);
+    slSynch(60);
     squashActions = KolimaPartySquashScript;
     fdActorSetScript(ACTOR_PARTY_LEADER, squashActions);
     fdActorSetScript(ACTOR_GARET, squashActions);
@@ -891,17 +891,17 @@ static void scKolimaWitnessForestCurse(void)
     fdActorSetAnimation(ACTOR_IVAN, ANIM_COLLAPSE);
     KolimaSparkleSoundOn = 0;
     fdScriptWait(160);
-    syCloseEvent(scKolimaSpawnCurseSparkle);
+    slCloseEvent(scKolimaSpawnCurseSparkle);
     fdScriptWait(120);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     KolimaCurseDustWidth  = 0;
     KolimaCurseDustOffset = toFIXED(128);
     KolimaCurseDustState  = KOLIMA_DUST_CLOSING;
-    sySetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
+    slSetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
     fdScriptWait(180);
-    sySoundPlay(MUS_FOREST_THEME);
+    slSoundPlay(MUS_FOREST_THEME);
     // "What is that? Something's falling from the sky!"
     scKolimaShowMessageAndWait(ACTOR_GARET, 80);
     // "It's sparkling! Could this be what turned those people into..."
@@ -957,8 +957,8 @@ static void scKolimaWitnessForestCurse(void)
     fdActorSetSpritePriority(ACTOR_IVAN, 3);
     fdActorSetSpritePriority(ACTOR_MIA, 3);
     KolimaPsynergyFieldHit = 0;
-    sySetTickEvent(scKolimaFlickerPsynergyFields, EVENT_PASS_TICK);
-    sySoundPlay(SE_SHIMMER);
+    slSetTickEvent(scKolimaFlickerPsynergyFields, EVENT_PASS_TICK);
+    slSoundPlay(SE_SHIMMER);
     fdActorGet(ACTOR_LEADER_PSYNERGY_FIELD)->priorityFlags &=
         ~ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetSpritePriority(ACTOR_LEADER_PSYNERGY_FIELD, 2);
@@ -985,15 +985,15 @@ static void scKolimaWitnessForestCurse(void)
     fdActorSetScript(ACTOR_GARET_PSYNERGY_FIELD, growFieldActions);
     while (KolimaCurseDustState != KOLIMA_DUST_CENTRED)
     {
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptWait(300);
-    syCloseEvent(scKolimaUpdateCurseDust);
+    slCloseEvent(scKolimaUpdateCurseDust);
     fdScriptWait(120);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     fdActorStop(ACTOR_LEADER_PSYNERGY_FIELD);
     fdActorStop(ACTOR_IVAN_PSYNERGY_FIELD);
     if (KolimaMiaInParty != 0)
@@ -1001,7 +1001,7 @@ static void scKolimaWitnessForestCurse(void)
         fdActorStop(ACTOR_MIA_PSYNERGY_FIELD);
     }
     fdActorStop(ACTOR_GARET_PSYNERGY_FIELD);
-    sySynch(1);
+    slSynch(1);
     shrinkFieldActions = KolimaPsynergyFieldShrinkActions;
     fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, shrinkFieldActions);
     fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, shrinkFieldActions);
@@ -1017,7 +1017,7 @@ static void scKolimaWitnessForestCurse(void)
     fdScriptOpenMessage(ACTOR_GARET, 0);
     fdActorSetPos(ACTOR_TRET, 87, 139);
     fdActorSetPos(ACTOR_LAUREL, 87, 139);
-    sySynch(1);
+    slSynch(1);
     if (fdScriptAskYesNoWithActorAnimation(ACTOR_TRET, 0) == 1)
     {
         FieldStateWork->msg++;
@@ -1236,14 +1236,14 @@ static void scKolimaWitnessForestCurse(void)
     // Yes: "Yeah! Let's start trying to master this power!" No: "You... You're
     // not really into this, are you?"
     fdScriptShowMessage(ACTOR_GARET, 0);
-    sySoundPlay(MUS_FOREST_THEME);
+    slSoundPlay(MUS_FOREST_THEME);
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(24, 16, 24), PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(60);
+    slSynch(60);
     KolimaCurseDustWidth  = 0;
     KolimaCurseDustOffset = toFIXED(128);
     KolimaCurseDustState  = KOLIMA_DUST_CLOSING;
-    sySetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
+    slSetTickEvent(scKolimaUpdateCurseDust, EVENT_PASS_TICK);
     fdScriptWait(80);
     fdActorStartRepeatedMotion(ACTOR_PARTY_LEADER, 2);
     fdActorStartRepeatedMotion(ACTOR_GARET, 2);
@@ -1270,7 +1270,7 @@ static void scKolimaWitnessForestCurse(void)
     fdActorSetSpritePriority(ACTOR_IVAN, 3);
     fdActorSetSpritePriority(ACTOR_MIA, 3);
     KolimaCurseDustState = KOLIMA_DUST_CLOSING_WIDE;
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(SE_SHIMMER);
     fdActorSetPos(ACTOR_LEADER_PSYNERGY_FIELD, 120, 248);
     growFieldActions = KolimaPsynergyFieldGrowActions;
     fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, growFieldActions);
@@ -1287,7 +1287,7 @@ static void scKolimaWitnessForestCurse(void)
     KolimaCurseDustState = KOLIMA_DUST_DRIFTING;
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (KolimaCurseDustState != KOLIMA_DUST_CENTRED);
     // Tret and Laurel, unseen, wonder at the party's immunity to the glamour.
     // "Hroom! Why? Why don't they turn into trees...?"
@@ -1400,17 +1400,17 @@ static void scKolimaWitnessForestCurse(void)
     fdScriptShowMessage(ACTOR_LAUREL, 0);
     // "It's no use, Laurel. Humans cannot be trusted! I shall die..."
     fdScriptShowMessage(ACTOR_TRET, 0);
-    syCloseEvent(scKolimaUpdateCurseDust);
+    slCloseEvent(scKolimaUpdateCurseDust);
     fdScriptWait(80);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(80);
+    slSynch(80);
     fdActorStop(ACTOR_LEADER_PSYNERGY_FIELD);
     fdActorStop(ACTOR_IVAN_PSYNERGY_FIELD);
     miaInParty = &KolimaMiaInParty;
     fdActorStop(ACTOR_MIA_PSYNERGY_FIELD);
     fdActorStop(ACTOR_GARET_PSYNERGY_FIELD);
-    sySynch(1);
+    slSynch(1);
     shrinkFieldActions = KolimaPsynergyFieldShrinkActions;
     fdActorSetScript(ACTOR_LEADER_PSYNERGY_FIELD, shrinkFieldActions);
     fdActorSetScript(ACTOR_IVAN_PSYNERGY_FIELD, shrinkFieldActions);
@@ -1609,7 +1609,7 @@ static void scKolimaWitnessForestCurse(void)
         }
     }
     // Reunite the party and remember that the first visit has played.
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdActorSetSpeed(ACTOR_GARET, 1.2);
     fdActorSetSpeed(ACTOR_IVAN, 1.2);
     fdActorSetSpeed(ACTOR_MIA, 1.2);
@@ -1682,7 +1682,7 @@ static void scKolimaSpawnCurseSparkle(void)
     }
     if (KolimaSparkleSoundOn != 0)
     {
-        sySoundPlay(SE_SPARKLE_FALL);
+        slSoundPlay(SE_SPARKLE_FALL);
     }
     sparkle =
         scFieldActorCreate(SPRITE_GOLDEN_RINGS, toFIXED(98), 0, toFIXED(105));
@@ -1718,7 +1718,7 @@ static Sint32 scKolimaBurstOnPsynergyField(ACTOR *actor)
                 && actor->z.fixed > toFIXED(194)
                 && actor->z.fixed < toFIXED(277)))
         {
-            sySoundPlay(SE_DRIP);
+            slSoundPlay(SE_DRIP);
             fdActorStartScript(actor, KolimaSparkleBurstScript);
             KolimaPsynergyFieldHit = 1;
         }
@@ -1734,7 +1734,7 @@ static Sint32 scKolimaBurstOnPsynergyField(ACTOR *actor)
                 && actor->z.fixed > toFIXED(241)
                 && actor->z.fixed < toFIXED(277)))
         {
-            sySoundPlay(SE_DRIP);
+            slSoundPlay(SE_DRIP);
             fdActorStartScript(actor, KolimaSparkleBurstScript);
             KolimaPsynergyFieldHit = 1;
         }
@@ -1754,7 +1754,7 @@ static void scKolimaRestoreBridgeState(void)
         fdActorSetPos(ACTOR_BRIDGE_VILLAGER, 0, 0);
         fdMapGridCopyMetatileAttributes(9, 17, 5, 1, 9, 18);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
     else
     {
@@ -1765,7 +1765,7 @@ static void scKolimaRestoreBridgeState(void)
         fdMapGridCopyMetatilesTo(91, 19, 72, 9, 5, 7);
         fdMapGridCopyMetatileAttributes(23, 11, 5, 7, 8, 11);
         fdMapGridCenterOnFollowedPoint();
-        sySynch(1);
+        slSynch(1);
     }
 }
 

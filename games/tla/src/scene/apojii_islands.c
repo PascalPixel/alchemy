@@ -377,16 +377,16 @@ void          scApojiiIslandsCycleFallsColors(void)
         return;
     if (ApojiiIslandsFallsCycleTick == -1)
     {
-        syWordsCopy(ApojiiIslandsFallsColors,
+        slWordsCopy(ApojiiIslandsFallsColors,
                     (void *)&BG_PLTT_COLOR(FALLS_PALETTE, 0),
                     sizeof(ApojiiIslandsFallsColors));
-        syWordsCopyEntry(ApojiiIslandsFallsCycled,
+        slWordsCopyEntry(ApojiiIslandsFallsCycled,
                          ApojiiIslandsFallsColors,
                          sizeof(ApojiiIslandsFallsCycled));
-        syWordsCopyEntry(ApojiiIslandsSprayColors,
+        slWordsCopyEntry(ApojiiIslandsSprayColors,
                          (void *)&BG_PLTT_COLOR(SPRAY_PALETTE, 0),
                          sizeof(ApojiiIslandsSprayColors));
-        syWordsCopyEntry(ApojiiIslandsSprayCycled,
+        slWordsCopyEntry(ApojiiIslandsSprayCycled,
                          ApojiiIslandsSprayColors,
                          sizeof(ApojiiIslandsSprayCycled));
         ApojiiIslandsFallsCycleTick = 0;
@@ -428,16 +428,16 @@ void          scApojiiIslandsCycleSeaColors(void)
         return;
     if (ApojiiIslandsSeaCycleTick == -1)
     {
-        syWordsCopy(ApojiiIslandsSeaColors,
+        slWordsCopy(ApojiiIslandsSeaColors,
                     (void *)&BG_PLTT_COLOR(VILLAGE_SEA_PALETTE, 0),
                     sizeof(ApojiiIslandsSeaColors));
-        syWordsCopyEntry(ApojiiIslandsSeaCycled,
+        slWordsCopyEntry(ApojiiIslandsSeaCycled,
                          ApojiiIslandsSeaColors,
                          sizeof(ApojiiIslandsSeaCycled));
-        syWordsCopyEntry(ApojiiIslandsShoreColors,
+        slWordsCopyEntry(ApojiiIslandsShoreColors,
                          (void *)&BG_PLTT_COLOR(SHORE_PALETTE, 0),
                          sizeof(ApojiiIslandsShoreColors));
-        syWordsCopyEntry(ApojiiIslandsShoreCycled,
+        slWordsCopyEntry(ApojiiIslandsShoreCycled,
                          ApojiiIslandsShoreColors,
                          sizeof(ApojiiIslandsShoreCycled));
         ApojiiIslandsSeaCycleTick = busy;
@@ -463,15 +463,15 @@ void          scApojiiIslandsCycleSeaColors(void)
 // Reveal holds the sea's colour cycle as it takes effect.
 void scApojiiIslandsPauseSeaColors(void)
 {
-    sySuspendEvent(scApojiiIslandsCycleSeaColors);
-    sySynch(3);
+    slSuspendEvent(scApojiiIslandsCycleSeaColors);
+    slSynch(3);
 }
 
 // The sea's colour cycle runs again as Reveal fades.
 void scApojiiIslandsResumeSeaColors(void)
 {
-    syResumeEvent(scApojiiIslandsCycleSeaColors);
-    sySynch(3);
+    slResumeEvent(scApojiiIslandsCycleSeaColors);
+    slSynch(3);
 }
 
 // The woken Aqua Stone's colours turn a step every other tick, in the sprite
@@ -483,7 +483,7 @@ void scApojiiIslandsCycleAquaStoneColors(void)
 
     if (ApojiiIslandsStoneCycleTick[0] == -1)
     {
-        syWordsCopyEntry(ApojiiIslandsStoneColors,
+        slWordsCopyEntry(ApojiiIslandsStoneColors,
                          (void *)&BG_PLTT_COLOR(STONE_PALETTE, 0),
                          sizeof(ApojiiIslandsStoneColors));
         ApojiiIslandsStoneCycleTick[0] = 0;
@@ -521,20 +521,20 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     actor->update = scActorFlashWhite;
-    sySoundPlay(SOUND_FADE_OUT_BGM);
-    sySynch(30);
-    sySoundPlay(MUS_AQUA_ROCK);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
+    slSynch(30);
+    slSoundPlay(MUS_AQUA_ROCK);
     fdGroundParticlesStart();
     scGroundParticlesSetAnchor(ACTOR_AQUA_STONE);
     fdQueueMusic(SE_AMBIENT_WATER);
     for (i = 0; i < 4; i++)
     {
-        fdPaletteFadeSetTarget(syRandom() & 0x7fff, 0);
+        fdPaletteFadeSetTarget(slRandom() & 0x7fff, 0);
         fdPaletteFadeStartInterpolation(15);
-        sySynch(10);
+        slSynch(10);
         fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
         fdPaletteFadeStartInterpolation(10);
-        sySynch(10);
+        slSynch(10);
     }
     fdActorTableSnapshot();
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDCNT,
@@ -544,9 +544,9 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
     IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
                         BLEND_ALPHA(0, BLEND_WEIGHT_MAX),
                         IO_WRITE_HALFWORD);
-    sySynch(1);
-    syCloseEvent(scApojiiIslandsCycleSeaColors);
-    sySetEvent(scApojiiIslandsCycleAquaStoneColors, EVENT_PASS_TICK);
+    slSynch(1);
+    slCloseEvent(scApojiiIslandsCycleSeaColors);
+    slSetEvent(scApojiiIslandsCycleAquaStoneColors, EVENT_PASS_TICK);
     scApojiiIslandsStartMetatileMarkers();
     scApojiiIslandsAddMetatileMarkers(METATILE_BEHAVIOR_SPRING, 0, 0);
     for (i = 1; i <= 6; i++)
@@ -554,10 +554,10 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
         IO_WRITE_QUEUE_PUSH((Uint32)&REG_BLDALPHA,
                             BLEND_ALPHA(i, BLEND_WEIGHT_MAX),
                             IO_WRITE_HALFWORD);
-        sySynch(4);
+        slSynch(4);
     }
-    syGameFlagSet(FLAG_APOJII_AQUA_STONE_DOUSED);
-    syGameFlagSet(FLAG_FATHER_SEES_THE_STONE);
+    slGameFlagSet(FLAG_APOJII_AQUA_STONE_DOUSED);
+    slGameFlagSet(FLAG_FATHER_SEES_THE_STONE);
     fdCameraSetSpeed(1);
     fdCameraMoveTo(360, CAMERA_KEEP, 328, 1);
     fdActorShowEmoteById(ACTOR_FATHER, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 20);
@@ -565,7 +565,7 @@ void scApojiiIslandsDouseAquaStone(Sint32 unused, Sint32 id)
     fdCameraMoveTo(440, CAMERA_KEEP, 376, 1);
     fdCameraWaitForArrival();
     fdCameraMoveTo(472, CAMERA_KEEP, 408, 1);
-    syImportScriptSetExitRequest(APOJII_ISLANDS_TO_WORLD_MAP_AQUA_ROCK);
+    slImportScriptSetExitRequest(APOJII_ISLANDS_TO_WORLD_MAP_AQUA_ROCK);
 }
 
 // Back in the village after Douse, the father who wished on the Aqua Stone
@@ -936,7 +936,7 @@ Sint32 scPrepareMap(void)
 // from the cave.
 void scApojiiIslandsInitHaze(void)
 {
-    sySetTickEvent(scApojiiIslandsCycleFallsColors, EVENT_PASS_TICK);
+    slSetTickEvent(scApojiiIslandsCycleFallsColors, EVENT_PASS_TICK);
     fdRopeInit();
     fdRopePlace(
         0, FLAG_HAZE_ROPE_TIED, ACTOR_FALLS_ROPE_POST, ACTOR_CLIFF_ROPE_POST);
@@ -1010,11 +1010,11 @@ UNUSED void scApojiiIslandsFlowWithStream(void)
             scFieldActorWaitForMove(leader);
             do
             {
-                sySynch(1);
+                slSynch(1);
             } while (leader->y.fixed != leader->groundHeight);
             scActorSpawnWadingSplash(leader);
             fdActorSelectAnimation(leader, ANIM_LEADER_SIT);
-            sySynch(3);
+            slSynch(3);
         }
         else
         {
@@ -1070,7 +1070,7 @@ enum
 
 // Copies two tiles of the map's pictures to the markers' tiles in sprite VRAM.
 #define COPY_TILES(fromTile, toTile)                                           \
-    syDMAXCopy((void *)(BG_CHAR_BLOCK(1) + (fromTile) * TILE_SIZE_4BPP),       \
+    slDMAXCopy((void *)(BG_CHAR_BLOCK(1) + (fromTile) * TILE_SIZE_4BPP),       \
                (void *)(offset + OBJ_VRAM0 + (toTile) * TILE_SIZE_4BPP),       \
                DMA_COPY_WORDS(2 * TILE_SIZE_4BPP / 4),                         \
                REG_DMA3)
@@ -1145,7 +1145,7 @@ void scApojiiIslandsDrawMetatileMarkers(void)
             *attribute++ = top | OBJ_X(left) | flip | OBJ_SIZE_16X16
                          | OBJ_MODE(OBJ_MODE_SEMI_TRANSPARENT);
             *attribute = palette | (tile + picture);
-            syOAMAddSpriteAtDepth(record->oam, 0);
+            slOAMAddSpriteAtDepth(record->oam, 0);
         }
     }
 }
@@ -1154,9 +1154,9 @@ void scApojiiIslandsDrawMetatileMarkers(void)
 // left empty, and starts drawing them each tick.
 void scApojiiIslandsStartMetatileMarkers(void)
 {
-    syWordsClearEntry(&ApojiiIslandsMetatileMarkers,
+    slWordsClearEntry(&ApojiiIslandsMetatileMarkers,
                       sizeof(METATILE_MARKER_SET));
-    ApojiiIslandsMetatileMarkers.block = syVRAMCacheFindFreeEntry();
+    ApojiiIslandsMetatileMarkers.block = slVRAMCacheFindFreeEntry();
     mnVRAMLoad(ApojiiIslandsMetatileMarkers.block,
                METATILE_MARKER_KINDS * MARKER_PICTURE_TILES * TILE_SIZE_4BPP,
                0);

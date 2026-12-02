@@ -32,7 +32,7 @@ Sint16 *fdSceneItemGetRows(void)
         if (header == 0)
             break;
         if ((header & (SCENE_ITEMS_HEADER - 1)) == scene
-            && (flag == -1 || !syGameFlagGet(flag)))
+            && (flag == -1 || !slGameFlagGet(flag)))
         {
             found = p;
             break;
@@ -82,7 +82,7 @@ void fdPlaceTreasureSpots(void)
         flag  = rows[1];
         item  = rows[2];
         rows += 3;
-        if ((type == CONTAINER_CHEST || flag == -1 || !syGameFlagGet(flag))
+        if ((type == CONTAINER_CHEST || flag == -1 || !slGameFlagGet(flag))
             && !fdSceneItemFindPos(id, pos))
         {
             buried = 0;
@@ -140,7 +140,7 @@ void fdPlaceTreasureSpots(void)
                 }
                 fdActorSelectAnimationStub(actor, ANIM_STAND);
                 fdActorSetSpriteFlagsStub(actor, 0);
-                if (syGameFlagGet(flag))
+                if (slGameFlagGet(flag))
                     fdActorSelectAnimationStub(actor, TREASURE_SPOT_CHEST_OPEN);
                 fdActorStartIdleStub(actor);
                 actor->homeX          = actor->x.fixed / toFIXED(1);
@@ -247,7 +247,7 @@ void fdActorReturnHome(Sint32 mode, Uint32 actorId, Sint32 flag)
         actor->z.fixed = 0;
     if (mode == RETURN_HOME_DUG_UP)
     {
-        syGameFlagSet(flag);
+        slGameFlagSet(flag);
         if (actor->x.fixed != 0)
             fdActorSetSquareSprite(actorId);
         actor->x.fixed = toFIXED(actor->homeX);
@@ -269,15 +269,15 @@ UNUSED void fdActorShakeAngle(Uint32 actorId)
     angle = actor->facing;
     for (i = 0; i < 16; i++)
     {
-        Uint32 a = syRandom();
-        Uint32 b = syRandom();
+        Uint32 a = slRandom();
+        Uint32 b = slRandom();
         Uint32 current;
 
         current         = actor->facing;
         b             >>= 4;
         a             >>= 4;
         actor->facing   = current + (a - b);
-        sySynch(1);
+        slSynch(1);
     }
     actor->facing = angle;
 }
@@ -288,8 +288,8 @@ void fdTreasureSpotCloseChest(Uint32 actorId)
 {
     fdActorSelectAnimationStub(fdActorLookup(actorId),
                                TREASURE_SPOT_CHEST_CLOSING);
-    sySoundPlayStub(SE_CHEST_CLOSE);
-    sySynch(12);
+    slSoundPlayStub(SE_CHEST_CLOSE);
+    slSynch(12);
 }
 
 // Makes the chest of the actor jump up as a mimic: after 18 ticks it takes
@@ -300,9 +300,9 @@ void fdTreasureSpotLaunchMimic(Uint32 actorId)
     ACTOR *actor;
 
     actor = fdActorLookup(actorId);
-    sySynch(18);
+    slSynch(18);
     fdActorSelectAnimationStub(actor, TREASURE_SPOT_CHEST_MIMIC);
-    sySoundPlayStub(SE_ENEMY_CRY);
+    slSoundPlayStub(SE_ENEMY_CRY);
     if (actor != 0)
     {
         actor->velocityY = toFIXED(8);
@@ -315,8 +315,8 @@ void fdTreasureSpotOpenChest(Uint32 actorId)
 {
     fdActorSelectAnimationStub(fdActorLookup(actorId),
                                TREASURE_SPOT_CHEST_OPENING);
-    sySoundPlayStub(SE_CHEST_OPEN);
-    sySynch(12);
+    slSoundPlayStub(SE_CHEST_OPEN);
+    slSynch(12);
 }
 
 // Shows the chest of the actor open, with no sound.
@@ -331,8 +331,8 @@ void fdTreasureSpotOpenEmptyChest(Uint32 actorId)
 {
     fdActorSelectAnimationStub(fdActorLookup(actorId),
                                TREASURE_SPOT_CHEST_OPENING_EMPTY);
-    sySoundPlayStub(SE_CHEST_OPEN);
-    sySynch(12);
+    slSoundPlayStub(SE_CHEST_OPEN);
+    slSynch(12);
 }
 
 // Returns the actor, or NULL.

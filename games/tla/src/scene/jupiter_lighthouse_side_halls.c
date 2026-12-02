@@ -178,7 +178,7 @@ void scJupiterLighthousePushColumnOffTheLedge(void)
         fdScriptSetFlag(FLAG_COLUMN_OFF_LEDGE);
         scFieldActorSetSpritePriority(ACTOR_LEDGE_COLUMN, 3);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        sySynch(5);
+        slSynch(5);
         fdScriptPlaySound(SE_HEAVY_IMPACT);
         actor->motionFlags = ACTOR_FALLS;
         for (i = 0, x = toFIXED(176); i <= 3; i++, x += toFIXED(16))
@@ -222,13 +222,13 @@ void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
     }
     if (placed)
     {
-        sySynch(10);
+        slSynch(10);
         fdScriptPlaySound(SE_HEAVY_IMPACT);
         for (i = 0; i < 30; i++)
         {
             if (actor->y.fixed <= actor->groundHeight && actor->velocityY == 0)
                 break;
-            sySynch(1);
+            slSynch(1);
         }
         actor->motionFlags = 0;
         fdMapGridSetMetatileHeight(actor->x.fixed, actor->z.fixed, 0, 0);
@@ -240,7 +240,7 @@ void scJupiterLighthouseFinishMovingPillar(Sint32 unused, Sint32 id)
 // locked doors, where they arrive in a ring.
 void scJupiterLighthouseLeaveByCyclone(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         JUPITER_LIGHTHOUSE_SIDE_HALLS_JUPITER_LIGHTHOUSE_LOCKED_DOORS_SOUTHWEST);
 }
 
@@ -354,7 +354,7 @@ Sint32 scPosFlatDistance(FIXED *a, FIXED *b)
     Sint32 dxsq = dx * dx;
     Sint32 dzsq = dz * dz;
 
-    return sySquartIWRAM(dxsq + dzsq);
+    return slSquartIWRAM(dxsq + dzsq);
 }
 
 extern Sint32 WhirlwindEndScript[];
@@ -429,7 +429,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -439,7 +439,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 
 #undef METATILE_PUSH_SLOT_ENTRY
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_drop_in.c"
 

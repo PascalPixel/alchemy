@@ -307,41 +307,41 @@ void   scJupiterLighthouseFlashSky(void)
     }
     REG_DISPCNT &= ~DISPCNT_BG0_ON;
     IO_WRITE16(BGCNT_SCREEN_BASE(LIGHTNING_SCREEN_BLOCK), &REG_BG0CNT);
-    buf = syHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
+    buf = slHeapAllocate(LIGHTNING_TILES * TILE_SIZE_4BPP);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LIGHTNING_TILES),
                          buf);
-    syDMAXCopy(buf,
+    slDMAXCopy(buf,
                (void *)BG_CHAR_BLOCK(0),
                DMA_COPY_WORDS(LIGHTNING_TILES * TILE_SIZE_4BPP / 4),
                REG_DMA3);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     DMA_FILL16(0, BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK), BG_SCREEN_SIZE);
-    buf = syHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
+    buf = slHeapAllocate(LIGHTNING_MAP_ROWS * LIGHTNING_MAP_COLUMNS
                          * sizeof(Uint16));
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_LIGHTNING_MAP), buf);
     p = buf;
     for (i = 0; i != LIGHTNING_MAP_COLUMNS * LIGHTNING_MAP_ROWS; i++)
         *p++ &= ~LIGHTNING_MAP_TILE_BASE_MASK;
     p = buf;
     for (i = 0; i != LIGHTNING_MAP_ROWS; i++)
     {
-        syDMAXCopy(p,
+        slDMAXCopy(p,
                    BG_SCREEN_BLOCK(LIGHTNING_SCREEN_BLOCK)
                        + i * BG_SCREEN_WIDTH * sizeof(Uint16),
                    DMA_COPY_WORDS(LIGHTNING_MAP_COLUMNS * sizeof(Uint16) / 4),
                    REG_DMA3);
         p += LIGHTNING_MAP_COLUMNS;
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     REG_BLDALPHA      = BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX);
     REG_BLDCNT        = BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     BgScrollWork[0].x = -104;
     BgScrollWork[0].y = 16;
-    sySynch(30);
+    slSynch(30);
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, 0);
     fdPaletteFadeApplyTarget(RGB_WHITE, 0);
     fdPaletteFadeInterpolate(1);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplySource(RGB_WHITE, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, 0);
     fdPaletteFadeInterpolate(8);
@@ -358,14 +358,14 @@ void   scJupiterLighthouseFlashSky(void)
     {
         REG_BLDALPHA =
             (BLEND_WEIGHT_MAX - (i >> 1)) | BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     scJupiterLighthouseLightPathToHoverPad();
     fdPaletteFadeApplySource(PALETTE_TINT_WARM, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
     fdPaletteFadeInterpolate(60);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     scFieldWindowColorApply(MainRoutineStateWork.windowHue,
                             MainRoutineStateWork.windowBrightness);
     REG_BLDALPHA       = BLEND_ALPHA(8, 16);
@@ -373,7 +373,7 @@ void   scJupiterLighthouseFlashSky(void)
     REG_DISPCNT       |= DISPCNT_BG0_ON;
     BgScrollWork[0].x  = 0;
     BgScrollWork[0].y  = 0;
-    sySynch(1);
+    slSynch(1);
     CpuLoadDisplayEnabled = 1;
     fdMapGridSetShake(0, 0, 0);
 }
@@ -419,13 +419,13 @@ void scJupiterLighthouseFinishMovingBlock(Sint32 unused, Sint32 id)
     {
         fdScriptSetFlag(FLAG_ENERGY_BLOCK_IN_GAP);
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-        sySynch(2);
+        slSynch(2);
         ticks = 0;
         if (actor->y.fixed > actor->groundHeight || actor->velocityY != 0)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 ticks++;
                 if (ticks > 29)
                     break;
@@ -523,14 +523,14 @@ void scJupiterLighthouseOpenFloor(void)
 
     if (fdScriptGetFlag(FLAG_JUPITER_LIGHTHOUSE_LID_LIFTED))
         return;
-    syGameFlagSet(FLAG_TRAPDOOR_OPEN);
+    slGameFlagSet(FLAG_TRAPDOOR_OPEN);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
     fdCameraMoveTo(776, CAMERA_KEEP, 208, 1);
     fdCameraWaitForArrival();
     fdScriptWait(6);
-    sySoundPlay(SE_FLOOR_SWITCH);
+    slSoundPlay(SE_FLOOR_SWITCH);
     fdMapGridCopyMetatilesLayered(49, 103, 4, 3, 49, 76);
     fdScriptWait(6);
     fdMapGridCopyMetatilesLayered(49, 106, 4, 3, 49, 76);
@@ -548,13 +548,13 @@ void scJupiterLighthouseOpenFloor(void)
     if (fdScriptGetFlag(FLAG_GRAY_BLOCK_DROPPED))
         spot = 0;
     if (spot != 0)
-        syGameFlagSet(FLAG_GRAY_BLOCK_DROPPED);
+        slGameFlagSet(FLAG_GRAY_BLOCK_DROPPED);
     if ((Uint32)(spot - 2) <= 1)
     {
         fdCameraSetSpeed(4);
         scScriptCameraFollowActor(ACTOR_GRAY_BLOCK, 1);
         fdCameraWaitForArrival();
-        sySoundPlay(SE_FALL);
+        slSoundPlay(SE_FALL);
         actor->gravity      = toFIXED(1) / 2;
         actor->motionFlags  = ACTOR_FALLS;
         actor->groundHeight = toFIXED(-80);
@@ -563,14 +563,14 @@ void scJupiterLighthouseOpenFloor(void)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 ticks++;
                 if (ticks > 29)
                     break;
             } while (actor->y.fixed > actor->groundHeight);
         }
         fdMapGridSetShake(3, 3, 0.95);
-        sySoundPlay(SE_HEAVY_IMPACT);
+        slSoundPlay(SE_HEAVY_IMPACT);
         actor->gravity   = toFIXED(1);
         actor->velocityY = toFIXED(6);
         fdActorSetSpeed(ACTOR_GRAY_BLOCK, 1.5);
@@ -584,7 +584,7 @@ void scJupiterLighthouseOpenFloor(void)
         actor->groundHeight = toFIXED(-240);
         fdScriptWait(80);
         fdMapGridSetShake(5, 5, 1);
-        sySoundPlay(SE_CLATTER);
+        slSoundPlay(SE_CLATTER);
         fdScriptWait(20);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdActorSetPos(ACTOR_GRAY_BLOCK, 0, 0);
@@ -596,7 +596,7 @@ void scJupiterLighthouseOpenFloor(void)
         fdCameraSetSpeed(4);
         scScriptCameraFollowActor(ACTOR_GRAY_BLOCK, 1);
         fdCameraWaitForArrival();
-        sySoundPlay(SE_FALL);
+        slSoundPlay(SE_FALL);
         actor->gravity      = toFIXED(1) / 2;
         actor->motionFlags  = ACTOR_FALLS;
         actor->groundHeight = toFIXED(-240);
@@ -604,7 +604,7 @@ void scJupiterLighthouseOpenFloor(void)
         fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
         fdScriptWait(60);
         fdMapGridSetShake(5, 5, 1);
-        sySoundPlay(SE_CLATTER);
+        slSoundPlay(SE_CLATTER);
         fdScriptWait(20);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdActorSetPos(ACTOR_GRAY_BLOCK, 0, 0);
@@ -713,7 +713,7 @@ Sint32 scJupiterLighthouseKeepGaretHanging(void)
             sprite->offsetY = 30;
             sprite->offsetX = -4;
             sprite->rotation =
-                sySin(TickCount * DEGtoANG(4)) / GARET_SWING_DIVISOR
+                slSin(TickCount * DEGtoANG(4)) / GARET_SWING_DIVISOR
                 - TRIG_TURN / 32;
         }
     }
@@ -724,7 +724,7 @@ Sint32 scJupiterLighthouseKeepGaretHanging(void)
 // random.
 Sint32 scJupiterLighthousePlayRandomBlowSound(void)
 {
-    switch (syRandom() & 7)
+    switch (slRandom() & 7)
     {
         case 0 : fdScriptPlaySound(SE_RECOVERY); break;
         case 1 : fdScriptPlaySound(SE_POWER_UP); break;
@@ -2023,7 +2023,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #define EFFECT_SET_SCRIPT fdActorStartScript
 #include "shared/field_effect_spawn.c"
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 #include "shared/cracked_tile_find.c"
 #include "shared/leader_center_in_metatile.c"
@@ -2038,7 +2038,7 @@ struct METATILE_TARGET_ENTRY;
 
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"

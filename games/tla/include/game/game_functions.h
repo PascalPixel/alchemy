@@ -169,7 +169,7 @@ Sint32 gmBattleCalculateRecovery(Sint32 power,
                                  Sint32 powerMultiplier);
 // Returns the row of enemy_table.c for `enemyId` (see ENEMY_ROW).
 const struct ENEMY_DEFINITION *gmEnemyGetDefinition(Sint32 enemyId);
-// The battle's random number generator, the same as syRandom with its own seed:
+// The battle's random number generator, the same as slRandom with its own seed:
 // returns bits 8 to 23 of the new seed.
 Uint32                         gmBattleRandom(void);
 // Gives a Djinni to a unit. Returns -1 when the unit holds

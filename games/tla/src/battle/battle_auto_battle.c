@@ -46,10 +46,10 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION_RECORD *entries)
         entry->unitId   = unitId;
         entry->priority = unit->agility >> 1;
         if (entry->priority != 0)
-            entry->priority += (Uint32)(syRandom() * unit->agility) >> 16;
+            entry->priority += (Uint32)(slRandom() * unit->agility) >> 16;
         entry->command = COMMAND_ATTACK;
         entry->param   = 0;
-        entry->target  = syRandomBelow(targetRange);
+        entry->target  = slRandomBelow(targetRange);
         count++;
         entry++;
     }
@@ -65,12 +65,12 @@ Sint32 btAutoBattleBuildActions(BATTLE_ACTION_RECORD *entries)
             if ((Sint16)entries[pos].priority
                 > (Sint16)entries[pos - 1].priority)
             {
-                syDMAXCopy(&entries[pos], &swap, DMA_COPY_WORDS(4), REG_DMA3);
-                syDMAXCopy(&entries[pos - 1],
+                slDMAXCopy(&entries[pos], &swap, DMA_COPY_WORDS(4), REG_DMA3);
+                slDMAXCopy(&entries[pos - 1],
                            &entries[pos],
                            DMA_COPY_WORDS(4),
                            REG_DMA3);
-                syDMAXCopy(
+                slDMAXCopy(
                     &swap, &entries[pos - 1], DMA_COPY_WORDS(4), REG_DMA3);
                 swaps++;
             }
@@ -136,11 +136,11 @@ Sint32 btAutoBattleRunAction(BATTLE_ACTION_RECORD *action)
                 return 1;
             break;
         case COMMAND_DEFEND:
-            sySynch(45);
+            slSynch(45);
             btAutoBattleShowDefend((Sint16 *)action);
             break;
         case COMMAND_ITEM:
-            sySynch(45);
+            slSynch(45);
             btAutoBattleRunAttackOrItem(action);
             break;
         case COMMAND_ATTACK:
@@ -183,15 +183,15 @@ Bool btFleePlayRun(BATTLE_ACTION_RECORD *action)
 
     (void)action;
     // Flee unless a roll below 16 comes up 0, 15 in 16.
-    if (syRandomBelow(16) != 0)
+    if (slRandomBelow(16) != 0)
     {
         partySize = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, partyMembers);
         for (memberSlot = 0; memberSlot != partySize; memberSlot++)
         {
             btMotionSetupEscapeObject(partyMembers[memberSlot]);
-            sySynch(8);
+            slSynch(8);
         }
-        sySynch(22);
+        slSynch(22);
         return TRUE;
     }
     mnBattleMessageShowAndWaitStub(MsgCannotEscape);
@@ -254,9 +254,9 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION_RECORD *action)
             action->unitId > FELIX ? YAW_BEHIND_ENEMIES : YAW_PARTY_ACTION;
         background->ticks = 60;
     }
-    sySynch(10);
+    slSynch(10);
     // A roll nothing uses, which still advances the random number generator.
-    syRandom();
+    slRandom();
     actorRecord = btObjectGet(actorId)->object;
 
     // The caster's side, taken as the side the target is not on, and the
@@ -280,14 +280,14 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION_RECORD *action)
 
     // Fade the caster's side out over 16 ticks, and close the party status
     // window.
-    sySynch(30);
+    slSynch(30);
     REG_BLDCNT = BLEND_SPRITES_OVER_ALL;
     for (index = 0; index != sideCount; index++)
         btHighlightSetSpriteMode(index + sideStart, SPRITE_SEMI_TRANSPARENT);
     for (index = 0; index != BLEND_WEIGHT_MAX; index++)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX - index, BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     mnPartyStatusDrawStub(PARTY_STATUS_CLOSED);
 
@@ -326,7 +326,7 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION_RECORD *action)
     btEffectRunSummonStub((Sint32 *)&context);
 
     // Bring every unit back and fade the caster's side in.
-    sySynch(10);
+    slSynch(10);
     btObjectPut();
     REG_BLDCNT = BLEND_SPRITES_OVER_ALL;
     for (index = 0; index != sideCount; index++)
@@ -334,12 +334,12 @@ Sint32 btAutoBattleRunPsynergy(BATTLE_ACTION_RECORD *action)
     for (index = 0; index != BLEND_WEIGHT_MAX; index++)
     {
         REG_BLDALPHA = BLEND_ALPHA(index, BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
     for (index = 0; index != sideCount; index++)
         btHighlightSetSpriteMode(index + sideStart, SPRITE_OPAQUE);
     btCameraSetView(0, 0, 0, BATTLE_ZOOM_NORMAL);
-    sySynch(3);
+    slSynch(3);
     return 0;
 }
 
@@ -354,12 +354,12 @@ UNUSED Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION_RECORD *action)
     if (RamHeapSlots->battleBg->targetYaw == YAW_PARTY_ACTION)
     {
         RamHeapSlots->battleBg->targetYaw = YAW_PARTY_ACTION;
-        sySynch(10);
+        slSynch(10);
     }
     else
     {
         RamHeapSlots->battleBg->targetYaw = YAW_PARTY_ACTION;
-        sySynch(30);
+        slSynch(30);
     }
 
     state.actor = action->unitId;
@@ -374,7 +374,7 @@ UNUSED Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION_RECORD *action)
     // only advances the random number generator.
     gmUnitGet(state.actor);
     gmUnitGet(state.actors[0]);
-    syRandom();
+    slRandom();
     mnMessageArgumentPushStub(state.actor, MESSAGE_ARGUMENT_ACTOR);
     mnBattleMessageShowAndWaitStub((Sint32)MsgActorAttacks);
     btMotionApproachTarget(state.actor, state.actors[0], 13, 0);
@@ -389,7 +389,7 @@ UNUSED Sint32 btAutoBattleRunApproachAttack(BATTLE_ACTION_RECORD *action)
         state.side = EFFECT_SIDE_ENEMIES;
     state.prelude = 0;
 
-    sySynch(4);
+    slSynch(4);
     btEffectRunByIdRangeStub(&state);
     btMotionReturnToSpot(state.actors[0]);
     btMotionReturnToSpot(state.actor);
@@ -414,13 +414,13 @@ Sint32 btAutoBattleRunAttackOrItem(BATTLE_ACTION_RECORD *action)
     if (background->targetYaw == targetYaw)
     {
         background->ticks = 40;
-        sySynch(40);
+        slSynch(40);
     }
     else
     {
         background->targetYaw = targetYaw;
         background->ticks     = 40;
-        sySynch(40);
+        slSynch(40);
     }
     state.kind        = action->param;
     state.range       = action->range;
@@ -565,7 +565,7 @@ void btMotionPlayFall(Sint32 unitId)
         entry            = animation->entries[0];
         entry->colorMode = SPRITE_COLOR_GREY;
         entry->picture   = SPRITE_PICTURE_NONE;
-        sySynch(4);
+        slSynch(4);
         fdSpriteDissolveRunStub(animation);
         btObjectMarkForRelease(unitId);
     }
@@ -603,5 +603,5 @@ Sint32 btAbilityReplaceDefeated(const BATTLE_ACTION_RECORD *action)
         return TARGET_SIDE_DEFEATED;
     }
 
-    return livingUnits[(Uint32)(syRandom() * livingCount) >> 16];
+    return livingUnits[(Uint32)(slRandom() * livingCount) >> 16];
 }

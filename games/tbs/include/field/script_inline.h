@@ -80,7 +80,7 @@ static inline void fdPsynergyCancel(void)
 // when there's no room.
 static inline Sint32 mnVRAMLoad(Sint32 block, Sint32 size, const void *data)
 {
-    return syVRAMCacheLoad(block, size, data);
+    return slVRAMCacheLoad(block, size, data);
 }
 
 // fdActorSetDestinationOffset, by a second inline over the same function.
@@ -90,11 +90,11 @@ scFieldActorSetDestinationOffset(Sint32 actorId, Sint32 xOffset, Sint32 zOffset)
     fdActorSetDestinationOffsetById(actorId, xOffset, zOffset);
 }
 
-// sySetTickEvent (system_call.h) under a second name.
-static inline Sint32 sySetOrUpdateTickEvent(EVENT_FUNC callback,
+// slSetTickEvent (system_call.h) under a second name.
+static inline Sint32 slSetOrUpdateTickEvent(EVENT_FUNC callback,
                                             Sint32     priority)
 {
-    return sySetTickEvent(callback, priority);
+    return slSetTickEvent(callback, priority);
 }
 
 // Changes the metatile behavior of the metatile at (x, y), in whole pixels,
@@ -134,11 +134,11 @@ static inline void scFieldActorWatchAndStartScript(Sint32        object,
 }
 
 // Moves a point radius, in 16.16 fixed point, along a heading on the ground
-// plane (syVectorAddPolarOffset).
+// plane (slVectorAddPolarOffset).
 static inline void
 scFieldVectorAddPolarOffsetFX(FIXED radius, Sint32 heading, FIELD_POS *probe)
 {
-    syVectorAddPolarOffset(radius, heading, (FIXED *)probe);
+    slVectorAddPolarOffset(radius, heading, (FIXED *)probe);
 }
 
 // Moves a point a radius in whole pixels along a heading:

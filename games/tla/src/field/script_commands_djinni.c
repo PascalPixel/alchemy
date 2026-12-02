@@ -75,37 +75,37 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     leader    = fdActorGetById(MainRoutineStateWork.leaderActorId);
     direction = (leader->facing + DEGtoANG(45)) & TRIG_TURN * 3 / 4;
     fdScriptStart();
-    sySynch(10);
-    sySoundPlayStub(SE_NOTE_LOW);
+    slSynch(10);
+    slSoundPlayStub(SE_NOTE_LOW);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySoundPlayStub(SE_NOTE_HIGH);
+    slSoundPlayStub(SE_NOTE_HIGH);
     fdActorRunRepeatedMotion(djinniId, 1);
-    sySynch(10);
+    slSynch(10);
     back = direction + DEGtoANG(180);
     fdActorFaceDirectionById(djinniId, back, 0);
-    sySynch(10);
+    slSynch(10);
     djinni->facing = back;
     fdActorShowEmoteById(djinniId, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 50);
     fdActorGetById(djinniId)->steeringFlags &= ~ACTOR_FACES_MOTION;
     djinni->motionFlags                      = ACTOR_FALLS;
     djinni->update = (OBJECT_UPDATE)fdEffectAdvanceSpinAngle;
 #if DJINNI_SPIN_JUMP_SOUNDS
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
 #endif
     djinni->gravity   = toFIXED(1) / 4;
     djinni->velocityY = toFIXED(9) / 2;
-    sySynch(33);
+    slSynch(33);
     ((SPR *)djinni->sprite)->image.priority = 0;
 #if DJINNI_SPIN_JUMP_SOUNDS
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
 #endif
     djinni->velocityY = toFIXED(4.8);
-    sySynch(35);
+    slSynch(35);
 #if DJINNI_SPIN_JUMP_SOUNDS
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
 #endif
     djinni->velocityY = toFIXED(4.9);
-    sySynch(38);
+    slSynch(38);
 
     djinni->update = NULL;
     djinni->facing = back;
@@ -153,14 +153,14 @@ void fdDjinnRunBattleStartHop(Sint32 djinniId)
     djinni->acceleration = toFIXED(0.3);
     fdActorSetTargetPosFromMagnitudeAngle(
         djinni, toFIXED(16), direction + DEGtoANG(180));
-    sySoundPlayStub(LEAP_SOUND);
+    slSoundPlayStub(LEAP_SOUND);
     fdActorJump(djinniId, 6, 5);
-    sySynch(24);
+    slSynch(24);
     for (i = 0; i < 120; i++)
     {
         if (ABS(djinni->y.fixed - leader->y.fixed) < toFIXED(20))
             break;
-        sySynch(1);
+        slSynch(1);
     }
     djinni->motionFlags = 0;
     djinni->velocityX   = 0;
@@ -196,10 +196,10 @@ void fdDjinnJoinParty(Sint32 actor, Sint32 element, Sint32 djinni)
             return;
         djinni = recorded - 1;
     }
-    if (syGameFlagGet(FLAG_DJINN_LESSON))
+    if (slGameFlagGet(FLAG_DJINN_LESSON))
     {
         owner = MainRoutineStateWork.leaderActorId;
-        syGameFlagSet(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinni));
+        slGameFlagSet(FLAG_DJINNI(element * DJINN_PER_ELEMENT + djinni));
     }
     else
     {
@@ -245,7 +245,7 @@ void fdDjinnRestoreActorAfterBattle(void)
     Sint32              id;
 
     scene &= raw;
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0 && flags == 0)
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION) != 0 && flags == 0)
     {
         flags  = scene & DJINN_NO_HOP;
         scene &= DJINN_PENDING_BATTLE_SCRIPT_MASK;
@@ -316,7 +316,7 @@ void fdDjinnResolvePending(Sint32 shown)
             if (state->engineResult > 0
                 && state->engineResult != BATTLE_OUTCOME_FLED)
                 return;
-            syGameFlagSet(
+            slGameFlagSet(
                 flag - (DJINNI_BATTLE_SCRIPT_FIRST - FLAG_DJINN_HIDING_FIRST));
             *pending = kind;
             return;
@@ -325,7 +325,7 @@ void fdDjinnResolvePending(Sint32 shown)
         {
             if (state->engineResult > 0
                 && state->engineResult != BATTLE_OUTCOME_FLED)
-                syGameFlagSet(flag);
+                slGameFlagSet(flag);
         }
         else
             return;
@@ -354,7 +354,7 @@ void fdDjinnResolvePending(Sint32 shown)
                         && found->condition - FLAG_DJINN_FIRST
                                == flag - DJINNI_BATTLE_SCRIPT_FIRST)
                     {
-                        sySynch(40);
+                        slSynch(40);
                         fdDjinnJoinParty(actor, element, index);
                         break;
                     }
@@ -383,9 +383,9 @@ void fdEffectInitSlots(void)
     void *state;
 
     state =
-        syHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(FIELD_EFFECT_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(FIELD_EFFECT_STATE));
     DMA_FILL32(0, state, sizeof(FIELD_EFFECT_STATE));
-    sySetEvent((Sint32)fdEffectUpdateAllSlots, EVENT_PASS_TICK);
+    slSetEvent((Sint32)fdEffectUpdateAllSlots, EVENT_PASS_TICK);
 }
 
 // Stops the field effect sprites: removes their event, frees every slot still
@@ -396,15 +396,15 @@ void fdEffectReleaseSlots(void)
     FIELD_PARTICLE     *slot;
     Sint32              i;
 
-    syCloseEvent(fdEffectUpdateAllSlots);
+    slCloseEvent(fdEffectUpdateAllSlots);
     for (i = 0; i < (Sint32)ARRAY_COUNT(scene->particles); i++)
     {
         slot = &scene->particles[i];
         if (slot->active != 0)
             fdParticleFree(slot);
     }
-    syHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
-    sySynch(1);
+    slHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
+    slSynch(1);
 }
 
 // Per-tick update of a joining Venus or Jupiter Djinni: spins it an eighth of a
@@ -477,7 +477,7 @@ void fdEffectRunAngledApproachPhases(FIELD_PARTICLE *particle)
     }
     pos.x = particle->originX;
     pos.z = particle->originZ;
-    syVectorAddPolarOffset(toFIXED(particle->orbitRadius),
+    slVectorAddPolarOffset(toFIXED(particle->orbitRadius),
                            particle->orbitAngle * (TRIG_TURN / 32),
                            &pos);
     particle->x = pos.x;

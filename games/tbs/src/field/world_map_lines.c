@@ -48,8 +48,8 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             (Uint16)StubsSystem.arcTan2.target(targetDeltaX >> 4, depth >> 4);
     }
     // The texture origin: the target at half scale.
-    originX = syMulFXArm(target->x, toFIXED(1) / 2);
-    originZ = syMulFXArm(target->z, toFIXED(1) / 2);
+    originX = slMulFXArm(target->x, toFIXED(1) / 2);
+    originZ = slMulFXArm(target->z, toFIXED(1) / 2);
     if (angle != ScanlineAngle)
     {
         // The camera turned: recompute every scanline's rotation terms.
@@ -67,11 +67,11 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             Sint32 affinePc;
 
             depth            = line->depth;
-            affinePa         = -FIXEDtoQ_8_8(syMulFXArm(widthScale, cosYaw));
+            affinePa         = -FIXEDtoQ_8_8(slMulFXArm(widthScale, cosYaw));
             horizontalOffset = (Sint16)affinePa;
             line->pa         = affinePa;
             affine->pa       = affinePa;
-            affinePc         = FIXEDtoQ_8_8(syMulFXArm(widthScale, sinYaw));
+            affinePc         = FIXEDtoQ_8_8(slMulFXArm(widthScale, sinYaw));
             line->pc         = affinePc;
             affine->pc       = affinePc;
             // FAKEMATCH(dead): the projection's centre read through its taken
@@ -89,8 +89,8 @@ void fdWorldMapUpdateAffineLines(VECTOR3               *eye,
             // The line's start: back from its centre by centerX pixels of the
             // line's step, then along the view by its depth.
             line->offsetX =
-                -(horizontalOffset + syMulFXArm(negativeSinYaw, depth));
-            line->offsetY = depthOffset + syMulFXArm(cosYaw, depth);
+                -(horizontalOffset + slMulFXArm(negativeSinYaw, depth));
+            line->offsetY = depthOffset + slMulFXArm(cosYaw, depth);
             affine->x     = (originX + line->offsetX) >> 8;
             affine->y     = (originZ + line->offsetY) >> 8;
             affine[1]     = affine[0];

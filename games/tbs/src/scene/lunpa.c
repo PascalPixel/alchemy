@@ -456,7 +456,7 @@ static void scLunpaRevealSecrets(void)
             actor->scaleY        = SPARKLE_SCALE_Y;
         }
     }
-    sySetTickEvent(scLunpaUpdateIcePillarDrawOrder, EVENT_PASS_TICK);
+    slSetTickEvent(scLunpaUpdateIcePillarDrawOrder, EVENT_PASS_TICK);
     gmFlagClear(FLAG_LUNPA_SECRETS_HIDDEN);
 }
 
@@ -485,7 +485,7 @@ static void scLunpaHideSecrets(void)
     fdActorSetAnimation(ACTOR_HIDDEN_PUDDLE, ANIM_STAND);
     fdActorGet(ACTOR_HIDDEN_PUDDLE)->update = NULL;
     fdActorSetColorMode(fdActorGet(ACTOR_HIDDEN_PUDDLE), 0);
-    syCloseEvent(scLunpaUpdateIcePillarDrawOrder);
+    slCloseEvent(scLunpaUpdateIcePillarDrawOrder);
     gmFlagSet(FLAG_LUNPA_SECRETS_HIDDEN);
 }
 
@@ -849,7 +849,7 @@ static void scLunpaEnterDoor(void)
             placedActor->motionFlags = 0;
         }
     }
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     doorIndex = state->stepCue - METATILE_BEHAVIOR_LUNPA_FIRST_HOME_DOOR;
     fdMapGridAnimateMetatiles(LunpaDoors[doorIndex].steps,
                               LunpaDoors[doorIndex].x,
@@ -862,7 +862,7 @@ static void scLunpaEnterDoor(void)
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -8);
         fdScriptWait(10);
     }
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -882,7 +882,7 @@ static void scLunpaEnterHiddenPassage(void)
             fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
             fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -8);
             fdScriptWait(13);
-            syImportScriptSetExitRequest(LUNPA_STONE_ROOMS);
+            slImportScriptSetExitRequest(LUNPA_STONE_ROOMS);
         }
     }
 }
@@ -898,12 +898,12 @@ static void scLunpaEnterFortress(void)
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
     fdActorWalkBy(ACTOR_PARTY_LEADER, 0, -8);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridCopyMetatiles(53, 4, 2, 2, 41, 4);
     fdScriptWait(10);
     fdMapGridCopyMetatiles(53, 6, 2, 2, 41, 4);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         LUNPA_FORTRESS_GATES_LUNPA_FORTRESS_GROUND_FLOOR);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -921,7 +921,7 @@ UNUSED static void scLunpaPlayRevealSound(void)
 {
     if (gmFlagGet(FLAG_LUNPA_SECRETS_HIDDEN) == 0)
     {
-        sySoundPlay(MUS_TREASURE_FOUND);
+        slSoundPlay(MUS_TREASURE_FOUND);
     }
 }
 
@@ -939,18 +939,18 @@ static void scLunpaPressHiddenSwitch(void)
         return;
     }
     fdActorSetPos(ACTOR_SWITCH_SPARKLE, 0, 0);
-    sySoundPlay(SE_HIDDEN_PASSAGE_OPEN);
-    sySynch(1);
+    slSoundPlay(SE_HIDDEN_PASSAGE_OPEN);
+    slSynch(1);
     scLunpaDrawHiddenPassagePicture(32, 45);
-    sySynch(10);
+    slSynch(10);
     scLunpaDrawHiddenPassagePicture(41, 45);
-    sySynch(10);
+    slSynch(10);
     scLunpaDrawHiddenPassagePicture(50, 45);
-    sySynch(10);
+    slSynch(10);
     scLunpaDrawHiddenPassagePicture(32, 49);
-    sySynch(10);
+    slSynch(10);
     scLunpaDrawHiddenPassagePicture(41, 49);
-    sySynch(10);
+    slSynch(10);
     gmFlagSet(FLAG_LUNPA_HIDDEN_PASSAGE_OPEN);
 }
 
@@ -1077,7 +1077,7 @@ static void scLunpaGuardsCatchParty(void)
     fdActorWaitForMoveById(ACTOR_RIGHT_GUARD);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdScriptEnd();
-    sySetTickEvent(scLunpaWatchForUncloakedParty, EVENT_PASS_TICK);
+    slSetTickEvent(scLunpaWatchForUncloakedParty, EVENT_PASS_TICK);
 }
 
 // Puts back the three metatiles (7, 11) to (9, 11) that Cloak and the guards at
@@ -1105,7 +1105,7 @@ static void scLunpaCloakFades(void)
     if (leader->x.fixed > toFIXED(104) && leader->x.fixed < toFIXED(240)
         && leader->z.fixed > toFIXED(160) && leader->z.fixed < toFIXED(248))
     {
-        syCloseEvent(scLunpaWatchForUncloakedParty);
+        slCloseEvent(scLunpaWatchForUncloakedParty);
 #if CLOAK_FADE_RAISES_SPOTTED_TRIGGER
         state->raisedCue = RAISED_PARTY_SPOTTED;
 #else
@@ -1129,7 +1129,7 @@ static void scLunpaWatchForUncloakedParty(void)
         && (leader->x.fixed >= toFIXED(144) && leader->x.fixed <= toFIXED(176))
         && leader->z.fixed >= toFIXED(168) && leader->z.fixed < toFIXED(176))
     {
-        syCloseEvent(scLunpaWatchForUncloakedParty);
+        slCloseEvent(scLunpaWatchForUncloakedParty);
         state->raisedCue = RAISED_PARTY_SPOTTED;
     }
 }
@@ -1144,8 +1144,8 @@ static void scLunpaKickUpLeaderDust(void)
     leader = fdActorGet(ACTOR_PARTY_LEADER);
     if ((TickCount & 15) == 0)
     {
-        dustAngle = (syRandomBelow(52)) * 64 + 230;
-        SET_VECTOR(dustVelocity, syCos(dustAngle) / 4, 0, sySin(dustAngle) / 2);
+        dustAngle = (slRandomBelow(52)) * 64 + 230;
+        SET_VECTOR(dustVelocity, slCos(dustAngle) / 4, 0, slSin(dustAngle) / 2);
         fdEffectSpawn(leader->x.fixed,
                       leader->y.fixed,
                       leader->z.fixed,
@@ -1187,22 +1187,22 @@ static void scLunpaGuardsThrowIsaacOut(void)
     fdActorWalkTo(ACTOR_RIGHT_GUARD, 168, 288);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_SHAKE_HEAD);
     fdActorSetDestination(ACTOR_PARTY_LEADER, 160, 296);
-    sySetTickEvent(scLunpaKickUpLeaderDust, EVENT_PASS_TICK);
+    slSetTickEvent(scLunpaKickUpLeaderDust, EVENT_PASS_TICK);
     fdScriptWait(1);
-    sySoundPlay(SE_SCUFFLE);
+    slSoundPlay(SE_SCUFFLE);
     fdScriptWait(20);
     fdActorSetSpritePriority(ACTOR_LEFT_GUARD, 3);
     fdActorSetSpritePriority(ACTOR_RIGHT_GUARD, 3);
-    sySoundPlay(SE_SCUFFLE);
+    slSoundPlay(SE_SCUFFLE);
     fdScriptWait(30);
     fdActorGet(ACTOR_LEFT_GUARD)->priorityFlags  |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorGet(ACTOR_RIGHT_GUARD)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_SHAKE_HEAD);
-    sySoundPlay(SE_SCUFFLE);
+    slSoundPlay(SE_SCUFFLE);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdActorSetAnimation(ACTOR_LEFT_GUARD, ANIM_STAND);
     fdActorSetAnimation(ACTOR_RIGHT_GUARD, ANIM_STAND);
-    syCloseEvent(scLunpaKickUpLeaderDust);
+    slCloseEvent(scLunpaKickUpLeaderDust);
     // Throw the leader down the steps, then wait for the first landing.
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags |= ACTOR_FALLS;
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY    = toFIXED(6);
@@ -1214,10 +1214,10 @@ static void scLunpaGuardsThrowIsaacOut(void)
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_SPRAWLED);
-    sySoundPlay(SE_LANDING_THUD);
+    slSoundPlay(SE_LANDING_THUD);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
-    sySetTickEvent(scLunpaKickUpLeaderDust, EVENT_PASS_TICK);
+    slSetTickEvent(scLunpaKickUpLeaderDust, EVENT_PASS_TICK);
     fdScriptWait(2);
     // A smaller second bounce ends with the guards' final warning.
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(3);
@@ -1230,7 +1230,7 @@ static void scLunpaGuardsThrowIsaacOut(void)
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(10);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
-    syCloseEvent(scLunpaKickUpLeaderDust);
+    slCloseEvent(scLunpaKickUpLeaderDust);
     fdScriptWait(50);
     fdScriptSetMessageId(MsgLunpaGuardForbidsReturn);
     // "And don't come back!"
@@ -1324,13 +1324,13 @@ Sint32 scInit(void)
         if (gmFlagGet(FLAG_DODONPA_LOCKED_UP) != 0
             && gmFlagGet(FLAG_LUNPA_CAVE_REUNION_SEEN) == 0)
         {
-            sySetTickEvent(scLunpaWatchForFortressApproach, EVENT_PASS_TICK);
+            slSetTickEvent(scLunpaWatchForFortressApproach, EVENT_PASS_TICK);
         }
 #if LUNPA_GATES_RELOAD_REAPPLIES_CLOAK
         if (MainRoutineStateWork.cloaked != 0)
             scLunpaCastCloak();
 #endif
-        sySetTickEvent(scLunpaWatchForUncloakedParty, EVENT_PASS_TICK);
+        slSetTickEvent(scLunpaWatchForUncloakedParty, EVENT_PASS_TICK);
         // The fortress's puzzles and beaten guards are reset.
         gmFlagClear(FLAG_LUNPA_FORTRESS_FIRST_SWITCH_IVY_BLOWN_AWAY);
         gmFlagClear(FLAG_LUNPA_FORTRESS_PASSAGE_IVY_BLOWN_AWAY);

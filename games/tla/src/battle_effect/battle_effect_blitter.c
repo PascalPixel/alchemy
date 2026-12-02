@@ -36,7 +36,7 @@ Sint32 btEffectLoadBlitter(Sint32 slot, Sint32 modeAndFlags)
         *dest++ = (word);                                                      \
     } while (0)
 #define COPY_FROM(from, n)                                                     \
-    syCopyWords(dest, from, n);                                                \
+    slCopyWords(dest, from, n);                                                \
     dest += (n)
 #define COPY(n)                                                                \
     do                                                                         \
@@ -47,20 +47,20 @@ Sint32 btEffectLoadBlitter(Sint32 slot, Sint32 modeAndFlags)
 #define COPY_LONG(n)                                                           \
     do                                                                         \
     {                                                                          \
-        syDMAXCopy(src, dest, control | (n), REG_DMA3);                        \
+        slDMAXCopy(src, dest, control | (n), REG_DMA3);                        \
         dest += (n);                                                           \
         src  += (n);                                                           \
     } while (0)
 #define COPY_DMA(from, n)                                                      \
-    syDMAXCopy(from, dest, DMA_COPY_WORDS(n), REG_DMA3);                       \
+    slDMAXCopy(from, dest, DMA_COPY_WORDS(n), REG_DMA3);                       \
     dest += (n)
 #define COPY_TWICE(from, n)                                                    \
     {                                                                          \
         const Uint32 *part    = (from);                                        \
         Uint32        control = DMA_COPY_WORDS(n);                             \
-        syDMAXCopy(part, dest, control, REG_DMA3);                             \
+        slDMAXCopy(part, dest, control, REG_DMA3);                             \
         dest += (n);                                                           \
-        syDMAXCopy(part, dest, control, REG_DMA3);                             \
+        slDMAXCopy(part, dest, control, REG_DMA3);                             \
         dest += (n);                                                           \
     }
 #define PUT_BRANCH(target)                                                     \
@@ -98,7 +98,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
     // FAKEMATCH(signature): dest, a Uint32 *, holds the blitter's size before
     // * it holds the allocation.
     dest = (Uint32 *)BLITTER_BYTES;
-    dest = syHeapSlotAllocate(slot, (Sint32)dest);
+    dest = slHeapSlotAllocate(slot, (Sint32)dest);
 
     // Block 1, the entry code.
     COPY(4);
@@ -384,7 +384,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
         // * under a test never true of a count of bytes.
         if (count < 0)
             count += 3;
-        syDMAXCopy(runCopy, dest, DMA_COPY_WORDS(count >> 2), REG_DMA3);
+        slDMAXCopy(runCopy, dest, DMA_COPY_WORDS(count >> 2), REG_DMA3);
         dest  += (Uint32)runSize / 4;
         // FAKEMATCH(dead): count set to 0, a store nothing reads.
         count  = 0;

@@ -877,8 +877,8 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // room's logs and their metatiles to rights.
 static inline void scFuchinFallsCaveFinishLogMove(void (*rebuildLogs)(void))
 {
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
-    sySynch(2);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSynch(2);
     rebuildLogs();
 }
 
@@ -887,12 +887,12 @@ static inline void scFuchinFallsCaveFinishLogMove(void (*rebuildLogs)(void))
 // to the east bank, by the doorway to Zephyr's room.
 static void scFuchinFallsCaveEntranceMoveFirstLogEast(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, 112, 0);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, 112, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
@@ -901,12 +901,12 @@ static void scFuchinFallsCaveEntranceMoveFirstLogEast(void)
 // bank, by the doorway from the Arctic Blade's room.
 static void scFuchinFallsCaveEntranceMoveFirstLogWest(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, -112, 0);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, -112, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ENTRANCE_FIRST_LOG_EAST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
@@ -915,11 +915,11 @@ static void scFuchinFallsCaveEntranceMoveFirstLogWest(void)
 // south shore, west of the tablet.
 static void scFuchinFallsCaveEntranceMoveSecondLogSouth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, 0, 64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
@@ -928,11 +928,11 @@ static void scFuchinFallsCaveEntranceMoveSecondLogSouth(void)
 // north side, where a passage leads up to the room's north half.
 static void scFuchinFallsCaveEntranceMoveSecondLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, 0, -64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ENTRANCE_SECOND_LOG_NORTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
@@ -941,11 +941,11 @@ static void scFuchinFallsCaveEntranceMoveSecondLogNorth(void)
 // shore, east of the tablet.
 static void scFuchinFallsCaveEntranceMoveThirdLogSouth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, 64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
@@ -954,11 +954,11 @@ static void scFuchinFallsCaveEntranceMoveThirdLogSouth(void)
 // with the chest, which holds a Mimic.
 static void scFuchinFallsCaveEntranceMoveThirdLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ENTRANCE_THIRD_LOG_NORTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildEntranceLogs();
 }
 
@@ -970,11 +970,11 @@ static void scFuchinFallsCaveEntranceMoveThirdLogNorth(void)
 // would lie across the way.
 static void scFuchinFallsCaveZephyrRoomMoveFirstLogToEastEnd(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, 144, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
@@ -983,12 +983,12 @@ static void scFuchinFallsCaveZephyrRoomMoveFirstLogToEastEnd(void)
 // below the stump.
 static void scFuchinFallsCaveZephyrRoomMoveFirstLogToWestEnd(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, -144, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_EAST_END);
     gmFlagSet(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_WEST_END);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
@@ -1000,11 +1000,11 @@ static void scFuchinFallsCaveZephyrRoomMoveFirstLogToWestEnd(void)
 // crosswise log at the south shore lands on the upright log.
 static void scFuchinFallsCaveZephyrRoomNudgeFirstLogWest(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, -14, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_FIRST_LOG_WEST_END);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
@@ -1016,7 +1016,7 @@ static void scFuchinFallsCaveZephyrRoomNudgeFirstLogWest(void)
 // log only goes back the one metatile to where it started.
 static void scFuchinFallsCaveZephyrRoomMoveFirstLogEast(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
 
     if (gmFlagGet(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH) != 0)
     {
@@ -1038,11 +1038,11 @@ static void scFuchinFallsCaveZephyrRoomMoveFirstLogEast(void)
 // it floats him across the pool to the south shore.
 static void scFuchinFallsCaveZephyrRoomMoveSecondLogSouth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, 0, 64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
@@ -1051,11 +1051,11 @@ static void scFuchinFallsCaveZephyrRoomMoveSecondLogSouth(void)
 // path down from the spiked floor.
 static void scFuchinFallsCaveZephyrRoomMoveSecondLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, 0, -64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_SECOND_LOG_SOUTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
@@ -1065,12 +1065,12 @@ static void scFuchinFallsCaveZephyrRoomMoveSecondLogNorth(void)
 // south end.
 static void scFuchinFallsCaveZephyrRoomMoveThirdLogSouth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, 144);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, 128);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_NORTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
@@ -1079,13 +1079,13 @@ static void scFuchinFallsCaveZephyrRoomMoveThirdLogSouth(void)
 // channel, past Zephyr's ledge, to the spiked floor below the north doorway.
 static void scFuchinFallsCaveZephyrRoomMoveThirdLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -96);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -96);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -80);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ZEPHYR_ROOM_THIRD_LOG_NORTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildZephyrRoomLogs();
 }
 
@@ -1098,7 +1098,7 @@ static void scFuchinFallsCaveZephyrRoomMoveThirdLogNorth(void)
 // the middle of the pool, below the stump, instead.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFirstLogWest(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
 
     if (gmFlagGet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_UPPER_STOP) != 0
         || gmFlagGet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE) != 0)
@@ -1122,7 +1122,7 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFirstLogWest(void)
 // the pool's east edge.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFirstLogEastFromMiddle(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_MIDDLE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, 48, 0);
@@ -1147,7 +1147,7 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFirstLogWestIfClear(void)
         return;
     }
 
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
 
     gmFlagSet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_MIDDLE);
@@ -1161,7 +1161,7 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFirstLogWestIfClear(void)
 // to its east edge.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFirstLogEastFromWestEnd(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_MIDDLE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, 96, 0);
@@ -1173,11 +1173,11 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFirstLogEastFromWestEnd(void)
 // him across to the pool's west side, by the doorway to the first room.
 static void scFuchinFallsCaveDragonsEyeRoomMoveSecondLogWest(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, -32, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_WEST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1186,11 +1186,11 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveSecondLogWest(void)
 // across to the pool's east side.
 static void scFuchinFallsCaveDragonsEyeRoomMoveSecondLogEast(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, 32, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_SECOND_LOG_WEST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1209,7 +1209,7 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveSecondLogEast(void)
 // where a log should rest.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogNorthFromSouthEnd(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     if (gmFlagGet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END) != 0)
     {
         scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -64);
@@ -1238,7 +1238,7 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogNorthFromSouthEnd(void)
 // otherwise all the way to the foot of the channel.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromNorthEnd(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
 
     if (gmFlagGet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END) != 0)
     {
@@ -1282,14 +1282,14 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromNorthEnd(void)
 // last metatile up to the head of the channel.
 static void scFuchinFallsCaveDragonsEyeRoomNudgeThirdLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -16);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1303,7 +1303,7 @@ static void scFuchinFallsCaveDragonsEyeRoomNudgeThirdLogNorth(void)
 // put back where it was, and Isaac is left on the lower log.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromUpperStop(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     if (gmFlagGet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_MIDDLE) != 0)
     {
         scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, 48);
@@ -1338,12 +1338,12 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromUpperStop(void)
 // the head of the channel.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogNorthFromMiddle(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1353,14 +1353,14 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogNorthFromMiddle(void)
 // metatile from the channel's head.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromMiddle(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, 64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1373,14 +1373,14 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromMiddle(void)
 // move sets that flag.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogNorthFromLowerStop(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, -80);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1394,14 +1394,14 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogNorthFromLowerStop(void)
 // name: the room's step table holds both.
 static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromLowerStop(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 0, 64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_NORTH_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_UPPER_STOP);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_LOWER_STOP);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1416,7 +1416,7 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveThirdLogSouthFromLowerStop(void)
 // hop west onto the stump and reach the stairs down to the Dragon's Eye.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
 
     if (gmFlagGet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FIRST_LOG_WEST_END) != 0
         || gmFlagGet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_THIRD_LOG_MIDDLE) != 0)
@@ -1463,7 +1463,7 @@ static void scFuchinFallsCaveClearFourthLogStops(void)
 // the upright log lies across the channel below it.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromNorthEnd(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, 128);
     scFuchinFallsCaveClearFourthLogStops();
     scFuchinFallsCaveFinishLogMove(scFuchinFallsCaveRebuildDragonsEyeRoomLogs);
@@ -1474,14 +1474,14 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromNorthEnd(void)
 // floats him one metatile further up.
 static void scFuchinFallsCaveDragonsEyeRoomNudgeFourthLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, -16);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_NORTH_END);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_UPPER_STOP);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_MIDDLE);
     gmFlagClear(FLAG_FUCHIN_FALLS_DRAGONS_EYE_ROOM_FOURTH_LOG_LOWER_STOP);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1490,11 +1490,11 @@ static void scFuchinFallsCaveDragonsEyeRoomNudgeFourthLogNorth(void)
 // floats him back to the foot of the channel.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromUpperStop(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, 112);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     scFuchinFallsCaveClearFourthLogStops();
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1503,11 +1503,11 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromUpperStop(void)
 // floats him back to the foot of the channel.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromMiddle(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, 64);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     scFuchinFallsCaveClearFourthLogStops();
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1526,11 +1526,11 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromMiddle(void)
 // never shows which.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorthFromLowerStop(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, 80);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     scFuchinFallsCaveClearFourthLogStops();
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1540,11 +1540,11 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorthFromLowerStop(void)
 // scFuchinFallsCaveDragonsEyeRoomMoveFourthLogNorthFromLowerStop says.
 static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromLowerStop(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FOURTH_LOG, 0, 48);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     scFuchinFallsCaveClearFourthLogStops();
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildDragonsEyeRoomLogs();
 }
 
@@ -1554,11 +1554,11 @@ static void scFuchinFallsCaveDragonsEyeRoomMoveFourthLogSouthFromLowerStop(void)
 // room's south half.
 static void scFuchinFallsCaveArcticBladeRoomMoveFirstLogSouth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, 0, 112);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_FIRST_LOG_SOUTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildArcticBladeRoomLogs();
 }
 
@@ -1567,11 +1567,11 @@ static void scFuchinFallsCaveArcticBladeRoomMoveFirstLogSouth(void)
 // north shore, below the stairs.
 static void scFuchinFallsCaveArcticBladeRoomMoveFirstLogNorth(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_FIRST_LOG, 0, -112);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_FIRST_LOG_SOUTH);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildArcticBladeRoomLogs();
 }
 
@@ -1584,11 +1584,11 @@ static void scFuchinFallsCaveArcticBladeRoomMoveFirstLogNorth(void)
 // shore it lies across the way.
 static void scFuchinFallsCaveArcticBladeRoomMoveSecondLogWest(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, -128, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_SECOND_LOG_WEST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildArcticBladeRoomLogs();
 }
 
@@ -1597,11 +1597,11 @@ static void scFuchinFallsCaveArcticBladeRoomMoveSecondLogWest(void)
 // shore.
 static void scFuchinFallsCaveArcticBladeRoomMoveSecondLogEast(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_SECOND_LOG, 128, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_SECOND_LOG_WEST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildArcticBladeRoomLogs();
 }
 
@@ -1611,11 +1611,11 @@ static void scFuchinFallsCaveArcticBladeRoomMoveSecondLogEast(void)
 // room's west bank.
 static void scFuchinFallsCaveArcticBladeRoomMoveThirdLogEast(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, 160, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagSet(FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_EAST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildArcticBladeRoomLogs();
 }
 
@@ -1624,11 +1624,11 @@ static void scFuchinFallsCaveArcticBladeRoomMoveThirdLogEast(void)
 // across to the west end.
 static void scFuchinFallsCaveArcticBladeRoomMoveThirdLogWest(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_THIRD_LOG, -160, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     gmFlagClear(FLAG_FUCHIN_FALLS_ARCTIC_BLADE_ROOM_THIRD_LOG_EAST);
-    sySynch(2);
+    slSynch(2);
     scFuchinFallsCaveRebuildArcticBladeRoomLogs();
 }
 
@@ -1733,10 +1733,10 @@ static void scImilLeaveFallsCave(void)
 {
     fdScriptStart();
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_SOUTH;
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(IMIL_FALLS_CAVE_IMIL);
+    slImportScriptSetExitRequest(IMIL_FALLS_CAVE_IMIL);
 }
 
 // Isaac steps onto the strip of ice between the doorway and Fever in Imil Falls
@@ -2157,7 +2157,7 @@ static void scImilFuchinFallsPrepareRoom(void)
                 fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(8, 8, 12),
                                          PALETTES_BG);
                 fdPaletteFadeStartInterpolation(1);
-                sySynch(1);
+                slSynch(1);
             }
         }
     }
@@ -2277,10 +2277,10 @@ static void scImilFuchinFallsPlaceDragonsEye(void)
         sprite->image.palette    = 0;
         actor->motionFlags       = clear;
         actor->retainSpriteCache = 1;
-        glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
+        glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
         mnIconDrawItem(ITEM_DRAGONS_EYE);
-        syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         ImilFuchinFallsDragonsEye = actor;
     }
 }
@@ -2414,9 +2414,9 @@ static void scFuchinFallsCaveBreatheDragonFire(void)
     options.targetScaleX = toFIXED(9) / 5;
     options.targetScaleY = toFIXED(9) / 5;
     if ((TickCount & 7) == 0)
-        sySoundPlay(SE_WHOOSH);
-    velocityX = -toFIXED(1) - toFIXED(syRandomBelow(2));
-    velocityY = -((syRandomBelow(3)) * (toFIXED(1) / 5));
+        slSoundPlay(SE_WHOOSH);
+    velocityX = -toFIXED(1) - toFIXED(slRandomBelow(2));
+    velocityY = -((slRandomBelow(3)) * (toFIXED(1) / 5));
     scImilFuchinFallsSpawnDust(toFIXED(308),
                                toFIXED(64),
                                toFIXED(222),
@@ -2440,8 +2440,8 @@ static void scFuchinFallsCaveLightDragonWithEye(void)
 {
     Uint32 pass;
 
-    sySoundPlay(MUS_SILENCE);
-    sySoundPlay(SE_GEM_SET);
+    slSoundPlay(MUS_SILENCE);
+    slSoundPlay(SE_GEM_SET);
     fdScriptStart();
     fdEndBusyAndReveal();
 
@@ -2450,7 +2450,7 @@ static void scFuchinFallsCaveLightDragonWithEye(void)
         fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(24, 24, 16),
                                  PALETTES_BG);
         fdPaletteFadeStartInterpolation(1);
-        sySynch(2);
+        slSynch(2);
         if (pass == 0)
         {
             fdMapGridCopyMetatilesTo(30, 8, 12, 8, 8, 7);
@@ -2459,24 +2459,24 @@ static void scFuchinFallsCaveLightDragonWithEye(void)
         fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(8, 8, 12),
                                  PALETTES_BG);
         fdPaletteFadeStartInterpolation(1);
-        sySynch(2);
+        slSynch(2);
     }
 
-    sySynch(30);
+    slSynch(30);
 
     // The dragon breathes fire while the room turns red.
-    sySetTickEvent(scFuchinFallsCaveBreatheDragonFire, EVENT_PASS_TICK);
-    sySynch(40);
+    slSetTickEvent(scFuchinFallsCaveBreatheDragonFire, EVENT_PASS_TICK);
+    slSynch(40);
     fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(16, 4, 4), PALETTES_BG);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(80);
-    syCloseEvent(scFuchinFallsCaveBreatheDragonFire);
-    sySynch(20);
+    slSynch(80);
+    slCloseEvent(scFuchinFallsCaveBreatheDragonFire);
+    slSynch(20);
 
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(80);
 
-    sySynch(80);
+    slSynch(80);
 
     gmFlagSet(FLAG_FUCHIN_FALLS_DRAGONS_EYE_SET);
     gmPartyInventoryDiscard(ITEM_DRAGONS_EYE);
@@ -2561,7 +2561,7 @@ static void scFuchinFallsCaveEndRevealLighting(void)
         fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(8, 8, 12),
                                  PALETTES_BG);
         fdPaletteFadeStartInterpolation(16);
-        sySynch(16);
+        slSynch(16);
     }
 }
 

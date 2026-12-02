@@ -11,8 +11,8 @@ void btEffectStepPaletteToResource(Sint32 resourceId)
     Uint16 *color = (Uint16 *)BG_PLTT;
     Sint32  i;
 
-    syWordsCopy(
-        target, syResourceGetTableEntry(resourceId), SHEET_PALETTE_BYTES);
+    slWordsCopy(
+        target, slResourceGetTableEntry(resourceId), SHEET_PALETTE_BYTES);
     target[0] = 0;
     for (i = 0; i != SHEET_PALETTE_COLORS; i++, color++)
     {
@@ -37,7 +37,7 @@ void btEffectStepPaletteToResource(Sint32 resourceId)
             blue--;
         target[i] = RGB(red, green, blue);
     }
-    syWordsCopy(BG_PLTT, target, SHEET_PALETTE_BYTES);
+    slWordsCopy(BG_PLTT, target, SHEET_PALETTE_BYTES);
 }
 
 // Clears the prelude image, stops its events and releases its blitters before
@@ -45,11 +45,11 @@ void btEffectStepPaletteToResource(Sint32 resourceId)
 static inline void btCastingImpactEndPrelude(BATTLE_EFFECT_STATE *state,
                                              void                *canvas)
 {
-    syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
-    syWordsClear(canvas, CANVAS_BYTES);
+    slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
+    slWordsClear(canvas, CANVAS_BYTES);
     state->args->prelude = 0;
-    syCloseEvent(btEffectDarkenBackgroundStep);
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectDarkenBackgroundStep);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
 }
 
@@ -391,7 +391,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     {
         state->transferValue = CANVAS_FADE_HALF;
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btProjectionScaledUnit(state->args->targets[0], &targetPos);
     btProjectionScaledUnit(state->args->user, &casterPos);
     btEffectBuildCanvasBlitters(state->args->side, blitters);
@@ -402,11 +402,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
     for (i = 0; i != CASTING_IMPACT_SPARKS; i++)
     {
         particle = &state->particles[i];
-        SET_POSITION(particle, (syRandom() & 63) + 32, 0, 0);
+        SET_POSITION(particle, (slRandom() & 63) + 32, 0, 0);
         SET_VELOCITY(particle,
-                     syRandom() & TRIG_ANGLE_MASK,
-                     syRandom() & TRIG_ANGLE_MASK,
-                     syRandom() & TRIG_ANGLE_MASK);
+                     slRandom() & TRIG_ANGLE_MASK,
+                     slRandom() & TRIG_ANGLE_MASK,
+                     slRandom() & TRIG_ANGLE_MASK);
     }
     // Stop the caster and place the Djinni overhead.
     fdActorSetAnimationSpeedStub(casterActor, 0);
@@ -429,7 +429,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
         casterActor->gravity      = 0;
         btProjectionScaledUnit(state->args->user, &casterPos);
         casterPos.x = casterPos.x / 2;
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
 
         // Phase 1, the gathering (CASTING_IMPACT_GATHER_TICKS).
         for (tick = 0; tick != CASTING_IMPACT_GATHER_TICKS; tick++)
@@ -444,10 +444,10 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         {
                             Sint32 size = 5;
-                            syInitMatrix();
-                            syRotZ(spark->velocityZ);
-                            syRotX(spark->velocityX);
-                            syRotY(spark->velocityY);
+                            slInitMatrix();
+                            slRotZ(spark->velocityZ);
+                            slRotX(spark->velocityX);
+                            slRotY(spark->velocityY);
                             btProjectionPoint(spark, &sparkScreen);
                             sparkScreen.x = sparkScreen.x / 2 + casterPos.x;
                             // Djinni kinds circle the caster's chest; the rest
@@ -538,8 +538,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             REG_BG2X             = (CANVAS_SIZE / 2 - targetPos.x) << 8;
             state->transferMode  = CANVAS_COPY_AND_CLEAR;
             state->transferValue = 0;
-            syWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
-            syWordsClear(canvas, CANVAS_BYTES);
+            slWordsClear(BG_CHAR_BLOCK(1), CANVAS_BYTES);
+            slWordsClear(canvas, CANVAS_BYTES);
             REG_BLDCNT = 0;
         }
         if (mode == CASTING_IMPACT_PSYPHON_SEAL)
@@ -625,16 +625,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (mode == CASTING_IMPACT_PSYPHON_SEAL)
                 {
                     SET_VELOCITY(particle,
-                                 ((syRandom() & 255) - 127) << 12,
-                                 ((syRandom() & 255) - 64) << 10,
-                                 ((syRandom() & 255) - 127) << 12);
+                                 ((slRandom() & 255) - 127) << 12,
+                                 ((slRandom() & 255) - 64) << 10,
+                                 ((slRandom() & 255) - 127) << 12);
                 }
                 else
                 {
                     SET_VELOCITY(particle,
-                                 ((syRandom() & 255) - 127) << 12,
-                                 ((syRandom() & 255) - 64) << 12,
-                                 ((syRandom() & 255) - 127) << 12);
+                                 ((slRandom() & 255) - 127) << 12,
+                                 ((slRandom() & 255) - 64) << 12,
+                                 ((slRandom() & 255) - 127) << 12);
                 }
                 particle->variant = i / 2 + CASTING_IMPACT_SPARK_LIFE;
             }
@@ -676,23 +676,23 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     || mode == CASTING_IMPACT_BARRAGE)
                 {
                     SET_VELOCITY(particle,
-                                 ((syRandom() & 255) - 127) << 11,
-                                 (syRandom() & 255) << 11,
-                                 ((syRandom() & 255) - 127) << 11);
+                                 ((slRandom() & 255) - 127) << 11,
+                                 (slRandom() & 255) << 11,
+                                 ((slRandom() & 255) - 127) << 11);
                 }
                 else if (mode == CASTING_IMPACT_ACID_BATH)
                 {
                     SET_VELOCITY(particle,
-                                 ((syRandom() & 255) - 127) << 11,
-                                 (syRandom() & 127) << 10,
-                                 ((syRandom() & 255) - 127) << 11);
+                                 ((slRandom() & 255) - 127) << 11,
+                                 (slRandom() & 127) << 10,
+                                 ((slRandom() & 255) - 127) << 11);
                 }
                 else
                 {
                     SET_VELOCITY(particle,
-                                 ((syRandom() & 255) - 127) << 10,
-                                 (syRandom() & 127) << 10,
-                                 ((syRandom() & 255) - 127) << 10);
+                                 ((slRandom() & 255) - 127) << 10,
+                                 (slRandom() & 127) << 10,
+                                 ((slRandom() & 255) - 127) << 10);
                 }
                 particle->variant = 0;
             }
@@ -704,7 +704,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             || mode == CASTING_IMPACT_HEAT_MIRAGE || mode == CASTING_IMPACT_MURK
             || mode == CASTING_IMPACT_BLINDING_SMOG)
         {
-            sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+            slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
         }
 
         // Unused: the last test, for impact mode 100, as in the Djinni's switch
@@ -765,7 +765,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     for (; i != DISPLAY_HEIGHT; i++)
                     {
                         Sint32 offset =
-                            CANVAS_WAVE_BG2X(base - sySin(phase) * 4);
+                            CANVAS_WAVE_BG2X(base - slSin(phase) * 4);
                         *scanline++  = offset;
                         phase       += TRIG_TURN / 32;
                     }
@@ -937,9 +937,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                      toFIXED(20),
                                      targetActor->z.fixed);
                         SET_VELOCITY(particle,
-                                     ((syRandom() & 255) - 128) << 10,
-                                     ((syRandom() & 255) - 128) << 10,
-                                     ((syRandom() & 255) - 128) << 10);
+                                     ((slRandom() & 255) - 128) << 10,
+                                     ((slRandom() & 255) - 128) << 10,
+                                     ((slRandom() & 255) - 128) << 10);
                         particle->variant = 0;
                     }
                 }
@@ -1010,16 +1010,16 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     for (i = 0; i != 3; i++)
                     {
                         Sint32 image = i & 3;
-                        Sint32 angle = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 angle = slRandom() & TRIG_ANGLE_MASK;
                         Sint32 imageX;
                         Sint32 imageY;
                         Sint32 drawFlags;
-                        imageX = FIXEDtoINT(sySin(angle) << 3) + targetPos.x / 2
+                        imageX = FIXEDtoINT(slSin(angle) << 3) + targetPos.x / 2
                                - BattleEffectGlintPictureWidths[image] / 2;
-                        imageY = FIXEDtoINT(syCos(angle) << 5)
+                        imageY = FIXEDtoINT(slCos(angle) << 5)
                                - BattleEffectGlintPictureHeights[image] / 2;
                         EFFECT_RELEASE_BLITTERS();
-                        drawFlags = syRandom();
+                        drawFlags = slRandom();
                         EFFECT_LOAD_BLITTER(
                             HEAP_SLOT_RAM_CODE_PAIRED,
                             CastingImpactGlintDrawFlags[drawFlags & 3]
@@ -1032,7 +1032,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             imageY + 56,
                             BattleEffectGlintPictureWidths[image],
                             BattleEffectGlintPictureHeights[image]);
-                        syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                        slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                         btEffectBuildCanvasBlitters(state->args->side,
                                                     blitters);
                     }
@@ -1090,7 +1090,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         fall + 47,
                         BLUE_FLAME_SPLASH_WIDTH,
                         BLUE_FLAME_SPLASH_HEIGHT);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                     if (tick == 8)
                     {
                         state->shakeFrame = tick;
@@ -1108,9 +1108,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                              toFIXED(20),
                                              targetActor->z.fixed);
                                 SET_VELOCITY(spark,
-                                             ((syRandom() & 255) - 127) << 12,
-                                             ((syRandom() & 255) - 64) << 10,
-                                             ((syRandom() & 255) - 127) << 12);
+                                             ((slRandom() & 255) - 127) << 12,
+                                             ((slRandom() & 255) - 64) << 10,
+                                             ((slRandom() & 255) - 127) << 12);
                                 spark->variant =
                                     i / 2 + CASTING_IMPACT_SPARK_LIFE;
                                 emitted++;
@@ -1141,13 +1141,13 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                                         48,
                                                         RUNE_HALF_WIDTH,
                                                         height);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                                         COMPOSITE_LIGHTEN);
                     EFFECT_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED)(
                         canvas, pictures, pairX, 48, RUNE_HALF_WIDTH, height);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
                 }
                 btEffectBuildCanvasBlitters(state->args->side, blitters);
             }
@@ -1228,8 +1228,8 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 Sint32 sway;
                 // Condemn's reaper and crescent. DEAD: a sine whose result is
                 // dropped; the ROM keeps the call.
-                sySin(tick * (TRIG_TURN / 128));
-                sway   = FIXEDtoINT(syCos(tick * (TRIG_TURN / 128)) << 2);
+                slSin(tick * (TRIG_TURN / 128));
+                sway   = FIXEDtoINT(slCos(tick * (TRIG_TURN / 128)) << 2);
                 // targetPos.y is in whole pixels, so the shift leaves 0 for any
                 // target on the screen: the sprites stand at a fixed height.
                 imageY = FIXEDtoINT(targetPos.y) + sway + 16;
@@ -1263,7 +1263,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         imageY + ReaperPictureY[1]);
                     if (tick == 4 || tick == 5)
                     {
-                        syWordsFill(canvas,
+                        slWordsFill(canvas,
                                     CANVAS_BYTES,
                                     CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                     }
@@ -1340,7 +1340,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 if (tick == 4 || tick == 5)
                 {
-                    syWordsFill(canvas,
+                    slWordsFill(canvas,
                                 CANVAS_BYTES,
                                 CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 }
@@ -1494,11 +1494,11 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     for (i = 0; i != CASTING_IMPACT_PARTICLE_COUNT; i++)
                     {
                         particle = &CASTING_IMPACT_PARTICLES[i];
-                        SET_POSITION(particle, (syRandom() & 127) + 32, 0, 0);
+                        SET_POSITION(particle, (slRandom() & 127) + 32, 0, 0);
                         SET_VELOCITY(particle,
-                                     syRandom() & TRIG_ANGLE_MASK,
-                                     syRandom() & TRIG_ANGLE_MASK,
-                                     syRandom() & TRIG_ANGLE_MASK);
+                                     slRandom() & TRIG_ANGLE_MASK,
+                                     slRandom() & TRIG_ANGLE_MASK,
+                                     slRandom() & TRIG_ANGLE_MASK);
                     }
                     // Chip 63's y, not its radius, is set to 159, so it flies
                     // up to 159 pixels off its line and the target gives the
@@ -1517,9 +1517,9 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         if (chip->x >= 0 && tick >= i / 2)
                         {
                             Sint32 image = i & 3;
-                            syInitMatrix();
-                            syRotX(chip->velocityX);
-                            syRotY(chip->velocityY);
+                            slInitMatrix();
+                            slRotX(chip->velocityX);
+                            slRotY(chip->velocityY);
                             btProjectionPoint(chip, &projected);
                             projected.x  = projected.x / 2 + targetPos.x / 2;
                             projected.y += targetPos.y + 32;
@@ -1535,7 +1535,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 && ((i & 7) == 0
                                     || i == CASTING_IMPACT_PARTICLE_COUNT - 1))
                             {
-                                sySoundPlayStub(SE_IMPACT);
+                                slSoundPlayStub(SE_IMPACT);
                                 btEffectTintBattler(state->args->targets[0],
                                                     SPRITE_COLOR_WHITE,
                                                     POSE_DAMAGE,
@@ -1690,7 +1690,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             }
             if (tick == 4)
             {
-                sySoundPlayStub(SE_HEAVY_IMPACT);
+                slSoundPlayStub(SE_HEAVY_IMPACT);
             }
             if (tick == 6)
             {
@@ -1761,7 +1761,7 @@ void btEffectRunCastingImpact(BATTLE_EFFECT_PARM *args, Sint32 mode)
             || mode == CASTING_IMPACT_BLINDING_SMOG
             || mode == CASTING_IMPACT_MURK)
         {
-            syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+            slCloseEvent(btEffectArmBg2AffineHBlankDMA);
         }
         EFFECT_FINISH_CANVAS();
     }

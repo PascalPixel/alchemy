@@ -3,7 +3,7 @@
 // (fdGroundParticlesDraw); the overlay's copy of fdEffectInitSparkles.
 void fdGroundParticlesStart(void)
 {
-    GROUND_PARTICLE_STATE *state = syHeapSlotAllocateEWRAM(
+    GROUND_PARTICLE_STATE *state = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_WEATHER, sizeof(GROUND_PARTICLE_STATE));
     WEATHER_PARTICLE *p = state->particles;
     Uint8            *buf;
@@ -13,15 +13,15 @@ void fdGroundParticlesStart(void)
 
     size = 0;
     zero = size;
-    syDMAXCopy((const void *)&zero,
+    slDMAXCopy((const void *)&zero,
                state,
                DMA_FILL_WORDS(sizeof(GROUND_PARTICLE_STATE) / 4),
                REG_DMA3);
-    buf = syHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
-    syDecompressByteLZ(FieldGroundTiles, buf);
-    state->entry    = syVRAMCacheFindFreeEntry();
+    buf = slHeapSlotAllocateEWRAM(HEAP_SLOT_TILE_SCRATCH, 1024);
+    slDecompressByteLZ(FieldGroundTiles, buf);
+    state->entry    = slVRAMCacheFindFreeEntry();
     state->tileBase = mnVRAMLoad(state->entry, 768, buf);
-    syHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TILE_SCRATCH);
     state->leader = (Sint32 *)size;
     i             = 0;
     do
@@ -39,5 +39,5 @@ void fdGroundParticlesStart(void)
         i++;
         p++;
     } while (i < ARRAY_COUNT(state->particles));
-    sySetTickEvent(fdGroundParticlesDraw, EVENT_PASS_TICK);
+    slSetTickEvent(fdGroundParticlesDraw, EVENT_PASS_TICK);
 }

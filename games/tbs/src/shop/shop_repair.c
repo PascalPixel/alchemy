@@ -77,26 +77,26 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
             }
             if ((PerPush & KEY_A) != 0)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = 0;
                 break;
             }
             if ((PerPush & KEY_B) != 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = -1;
                 break;
             }
             if ((PerRepeat & KEY_LEFT) != 0)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 slot--;
                 slot   = (slot + inventoryCount) % inventoryCount;
                 redraw = TRUE;
             }
             if ((PerRepeat & KEY_RIGHT) != 0)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 slot++;
                 slot   = (slot + inventoryCount) % inventoryCount;
                 redraw = TRUE;
@@ -108,7 +108,7 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
                     slot += INVENTORY_SLOTS;
                 while (slot >= inventoryCount)
                     slot -= SHOP_INVENTORY_COLUMNS;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
             }
             if ((PerRepeat & KEY_DOWN) != 0)
@@ -118,14 +118,14 @@ Sint32 mnShopSelectRepair(Sint32 unitId)
                     slot -= INVENTORY_SLOTS;
                 while (slot < 0)
                     slot += SHOP_INVENTORY_COLUMNS;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
             }
-            sySynch(1);
+            slSynch(1);
         }
 
         mnWindowCloseStub(descriptionWindow, 2);
-        sySynch(1);
+        slSynch(1);
         if (result != 0)
             break;
 
@@ -206,15 +206,15 @@ void mnShopRepairItem(Sint32 unitId, Sint32 slot)
     mnMessageCloseFinishedWindowsStub();
     // Six seconds of work: three clangs 110 ticks apart, then the menu's
     // confirm sound.
-    sySynch(10);
-    sySoundPlayStub(SE_BELL);
-    sySynch(110);
-    sySoundPlayStub(SE_BELL);
-    sySynch(110);
-    sySoundPlayStub(SE_BELL);
-    sySynch(110);
-    sySoundPlayStub(SE_MENU_CONFIRM);
-    sySynch(20);
+    slSynch(10);
+    slSoundPlayStub(SE_BELL);
+    slSynch(110);
+    slSoundPlayStub(SE_BELL);
+    slSynch(110);
+    slSoundPlayStub(SE_BELL);
+    slSynch(110);
+    slSoundPlayStub(SE_MENU_CONFIRM);
+    slSynch(20);
     unit->inventory[slot] = savedEntry;
     gmInventoryRepairStub(unitId, slot);
     gmPartyAdjustCoinsStub(-repairCost);

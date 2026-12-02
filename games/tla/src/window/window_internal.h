@@ -6,9 +6,9 @@
 // before the parts, and each part includes it too, so that a part read on its
 // own still resolves.
 
-// The window and screens objects call syOAMAddSpriteAtDepth in a form of their
+// The window and screens objects call slOAMAddSpriteAtDepth in a form of their
 // own, declared below.
-#define OWN_syOAMAddSpriteAtDepth
+#define OWN_slOAMAddSpriteAtDepth
 
 #include "battle/battle.h"
 #include "debug/debug.h"
@@ -61,7 +61,7 @@
 // screens objects' ROM code is compiled with no declaration in scope, as
 // against this form: no parameter list and an Sint32 result, where the
 // definition takes the entry and the slot and returns nothing.
-Sint32 syOAMAddSpriteAtDepth();
+Sint32 slOAMAddSpriteAtDepth();
 
 // The window animation a message can start (its window-state code): the
 // window's frame flashes as it swells, for the message's countdown.

@@ -222,7 +222,7 @@ void scGabombaCatacombsUncoverMint(void)
     ACTOR *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
 
     scFieldCycloneCopyTouchedMetatiles(22, 15, 0, 5, 5, 63, 52);
-    if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_MINT_TAKEN) == 0)
+    if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_MINT_TAKEN) == 0)
     {
         fdActorSetPos(FIELD_TREASURE_ACTOR, 392, 344);
         if (LEADER_ON_METATILE(leader, 24, 21))
@@ -236,7 +236,7 @@ void scGabombaCatacombsUncoverMint(void)
 void scGabombaCatacombsUncoverWestTeleportStone(void)
 {
     fdMapGridCopyMetatilesLayered(51, 83, 3, 1, 9, 65);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_WEST);
 }
 
@@ -246,7 +246,7 @@ void scGabombaCatacombsUncoverWestTeleportStone(void)
 void scGabombaCatacombsUncoverEastTeleportStone(void)
 {
     fdMapGridCopyMetatilesLayered(51, 83, 3, 1, 18, 66);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_EAST);
 }
 
@@ -259,7 +259,7 @@ void scGabombaCatacombsUncoverEastTeleportStone(void)
 // around the stone stay.
 void scGabombaCatacombsTakeSouthTeleportStone(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         GABOMBA_CATACOMBS_TELEPORTERS_TO_GABOMBA_CATACOMBS_MUD_SOUTH);
 }
 
@@ -379,7 +379,7 @@ void scGabombaCatacombsScatterTomegathericonWeeds(void)
 void scGabombaCatacombsUncoverMadPlant(void)
 {
     scFieldCycloneCopyTouchedMetatiles(7, 23, 0, 4, 5, 60, 56);
-    if (syGameFlagGet(FLAG_MAD_PLANT(0)) == 0)
+    if (slGameFlagGet(FLAG_MAD_PLANT(0)) == 0)
     {
         scGabombaCatacombsMadPlantLeaps(SPRITE_MAD_PLANT, 168, 424);
         MainRoutineStateWork.pendingDjinni = IF_FLAG_SET(FLAG_MAD_PLANT(0));
@@ -412,7 +412,7 @@ void scGabombaCatacombsFreezeFirstPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_FIRST_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(6, 23, 1, 1, 8, 23);
@@ -429,7 +429,7 @@ void scGabombaCatacombsFreezeSecondPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_SECOND_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 8, 15);
@@ -441,7 +441,7 @@ void scGabombaCatacombsFreezeThirdPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_THIRD_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 9, 16);
@@ -453,7 +453,7 @@ void scGabombaCatacombsFreezeFourthPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_FOURTH_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 8, 17);
@@ -465,7 +465,7 @@ void scGabombaCatacombsFreezeFifthPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_FIFTH_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 6, 17);
@@ -477,7 +477,7 @@ void scGabombaCatacombsFreezeSixthPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_SIXTH_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 5, 16);
@@ -489,7 +489,7 @@ void scGabombaCatacombsFreezeSeventhPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_SEVENTH_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 6, 15);
@@ -503,7 +503,7 @@ void scGabombaCatacombsFreezeStreamPuddle(void)
 {
     ACTOR *actor = fdActorGetById(ACTOR_STREAM_PUDDLE);
 
-    syGameFlagSet(FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN);
+    slGameFlagSet(FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN);
     actor->motionFlags   = 0;
     actor->priorityFlags = 0;
     fdMapGridCopyMetatileAttributes(15, 18, 1, 1, 17, 18);
@@ -554,7 +554,7 @@ void scGabombaCatacombsWadeStream(void)
 
     if ((TickCount & 7) == 0)
     {
-        splash = ((ACTOR *)syImportActorCreate(SPRITE_WADING_SPLASH,
+        splash = ((ACTOR *)slImportActorCreate(SPRITE_WADING_SPLASH,
                                                leader->x.fixed,
                                                leader->y.fixed + toFIXED(6),
                                                leader->z.fixed));
@@ -564,7 +564,7 @@ void scGabombaCatacombsWadeStream(void)
             fdActorSelectAnimation(splash, 1);
             fdActorStartScript(splash, GabombaCatacombsSplashScript);
         }
-        sySoundPlay(SE_WADE);
+        slSoundPlay(SE_WADE);
     }
     scGabombaCatacombsDriftWithStream(leader, toFIXED(17) / 20);
 }
@@ -605,18 +605,18 @@ void scGabombaCatacombsGabombaBestowsPower(void)
     fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(8, 8, 12), 1);
     fdPaletteFadeStartInterpolation(60);
     fdCameraMoveTo(168, CAMERA_KEEP, 158, 1);
-    sySoundPlay(MUS_JUPITER_LIGHTHOUSE);
+    slSoundPlay(MUS_JUPITER_LIGHTHOUSE);
     fdScriptWait(60);
     fdActorSetAnimationById(ACTOR_SEATED_IDOL, ANIM_SEATED_IDOL_GLOW);
-    sySoundPlay(SE_STATUE_STIRS);
+    slSoundPlay(SE_STATUE_STIRS);
     fdScriptWait(60);
     fdScriptSetMessageId((Sint32)MsgByReachingThis);
     TALK();
     fdActorSetPos(FIELD_TREASURE_ACTOR, 168, 152);
     treasure->motionFlags   = ACTOR_FALLS | ACTOR_FLOATS;
     treasure->groundHeight += toFIXED(16);
-    sySoundPlay(SE_SHIMMER);
-    glow = ((ACTOR *)syImportActorCreate(SPRITE_FIREBALL, 0, 0, 0));
+    slSoundPlay(SE_SHIMMER);
+    glow = ((ACTOR *)slImportActorCreate(SPRITE_FIREBALL, 0, 0, 0));
     fdActorStartScript(glow, FieldEffectMediumScript);
     fdActorSetSpriteColorMode(glow, SPRITE_COLOR_GRB);
     glow->motionFlags  = 0;
@@ -695,7 +695,7 @@ void scGabombaCatacombsGabombaBestowsPower(void)
     fdActorWaitForMoveById(ACTOR_KRADEN);
     fdActorSetPos(ACTOR_KRADEN, 0, 0);
     fdActorWaitForMoveById(ACTOR_KRADEN);
-    syGameFlagSet(FLAG_GABOMBA_BESTOWED_POWER);
+    slGameFlagSet(FLAG_GABOMBA_BESTOWED_POWER);
     // The cave's music and its light come back.
     gmPlayMusic();
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, 0);
@@ -790,12 +790,12 @@ Sint32      scInit(void)
         && (entrance = MainRoutineStateWork.entrance)
                == GABOMBA_CATACOMBS_TELEPORTERS_GABOMBA_STATUE_CHAMBER_WITCH_DOCTOR)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
+        if (slGameFlagGet(FLAG_GABOMBA_RETREAT_TO_ENTRANCE))
         {
             MainRoutineStateWork.retreatScene = SCENE_GABOMBA_STATUE_ENTRANCE;
             MainRoutineStateWork.retreatEntrance = entrance;
         }
-        else if (syGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))
+        else if (slGameFlagGet(FLAG_GABOMBA_RETREAT_TO_IDOL))
         {
             MainRoutineStateWork.retreatScene =
                 SCENE_GABOMBA_STATUE_CHAMBER_IDOL;
@@ -803,35 +803,35 @@ Sint32      scInit(void)
                 GABOMBA_STATUE_CHAMBER_IDOL_KIBOMBO_STATUE_GROUNDS;
         }
     }
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION)
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION)
         && MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_MUD
         && MainRoutineStateWork.entrance
                > GABOMBA_CATACOMBS_MUD_GABOMBA_CATACOMBS_HIDDEN_WALL)
         fdActorDescendInWhirlwind(MainRoutineStateWork.leaderActorId);
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_HIDDEN_WALL)
     {
-        if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIRST_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(6, 23, 1, 1, 8, 23);
-        if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_SECOND_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 8, 15);
-        if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_THIRD_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 9, 16);
-        if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_FOURTH_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 8, 17);
-        if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_FIFTH_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 6, 17);
-        if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_SIXTH_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 5, 16);
-        if (syGameFlagGet(FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN))
+        if (slGameFlagGet(FLAG_GABOMBA_CATACOMBS_SEVENTH_PUDDLE_FROZEN))
             fdMapGridCopyMetatileAttributes(0, 4, 1, 1, 6, 15);
     }
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_STREAM
-        && syGameFlagGet(FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN))
+        && slGameFlagGet(FLAG_GABOMBA_CATACOMBS_STREAM_PUDDLE_FROZEN))
         fdMapGridCopyMetatileAttributes(15, 18, 1, 1, 17, 18);
     if (MainRoutineStateWork.next == SCENE_GABOMBA_CATACOMBS_TOMEGATHERICON
-        && syGameFlagGet(FLAG_GABOMBA_BESTOWED_POWER)
-        && !syGameFlagGet(FLAG_TOMEGATHERICON_TAKEN)
-        && !syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        && slGameFlagGet(FLAG_GABOMBA_BESTOWED_POWER)
+        && !slGameFlagGet(FLAG_TOMEGATHERICON_TAKEN)
+        && !slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         treasure = fdActorGetById(FIELD_TREASURE_ACTOR);
         fdActorSetPos(FIELD_TREASURE_ACTOR, 168, 152);

@@ -93,11 +93,11 @@ void fdMapScreenInit(void)
     Uint32            tile;
     Uint32            cursorAttributes;
 
-    markerTiles = syHeapAllocateEWRAM(MAP_SCREEN_MARKER_ALLOCATION_SIZE);
+    markerTiles = slHeapAllocateEWRAM(MAP_SCREEN_MARKER_ALLOCATION_SIZE);
     state       = (MAP_SCREEN_STATE *)MapGridMetatileBuffer;
     entryWords  = (Uint32 *)state->markers;
     actor       = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    state->markerVramBlock = syVRAMCacheFindFreeEntry();
+    state->markerVramBlock = slVRAMCacheFindFreeEntry();
     DMA_FILL32(0, markerTiles, MAP_SCREEN_MARKER_TILE_BYTES);
     // Each marker tile holds one dot in its top-left corner, with a shadow in
     // colour 1 to its right and below (# the dot, + the shadow):
@@ -139,7 +139,7 @@ void fdMapScreenInit(void)
         MAP_SCREEN_MARKER_ROW(0, 15, 15, 1, 1);
     markerTiles[MAP_SCREEN_MARKER_NEAREST][4] =
         MAP_SCREEN_MARKER_ROW(0, 0, 1, 1, 0);
-    tileAttributes = syVRAMCacheLoad(state->markerVramBlock,
+    tileAttributes = slVRAMCacheLoad(state->markerVramBlock,
                                      MAP_SCREEN_MARKER_TILE_BYTES,
                                      markerTiles)
                    | OBJ_PRIORITY(1);
@@ -149,7 +149,7 @@ void fdMapScreenInit(void)
         *entryWords++ = 0;
         *entryWords++ = tileAttributes;
     }
-    syHeapRelease(markerTiles);
+    slHeapRelease(markerTiles);
     if (gmFlagGetStub(FLAG_WORLD_MAP_LEFT))
     {
         state->cursorX.fixed = toFIXED(MAP_SCREEN_WIDTH) / 2;
@@ -194,8 +194,8 @@ void fdMapScreenRelease(void)
 {
     MAP_SCREEN_STATE *state = (MAP_SCREEN_STATE *)MapGridMetatileBuffer;
 
-    syVRAMCacheFreeEntry(state->markerVramBlock);
-    syVRAMCacheFreeEntry(state->cursorVramBlock);
+    slVRAMCacheFreeEntry(state->markerVramBlock);
+    slVRAMCacheFreeEntry(state->cursorVramBlock);
     mnWindowCloseStub(state->nameWindow, 2);
 }
 
@@ -277,7 +277,7 @@ void fdMapScreenUpdateMarkers(void)
             pos.x = state->cursorX.fixed;
             pos.y = 0;
             pos.z = state->cursorY.fixed;
-            syVectorAddPolarOffset(state->cursorSpeed, angle, (FIXED *)&pos);
+            slVectorAddPolarOffset(state->cursorSpeed, angle, (FIXED *)&pos);
             if (pos.x < toFIXED(MAP_SCREEN_CURSOR_MIN_X))
                 pos.x = toFIXED(MAP_SCREEN_CURSOR_MIN_X);
             if (pos.x > toFIXED(MAP_SCREEN_CURSOR_MAX_X))
@@ -364,7 +364,7 @@ void fdMapScreenUpdateMarkers(void)
         }
         // Blink the current area for eight ticks out of sixteen.
         if (markerIndex != 0 || (TickCount & 15) <= 7)
-            syOAMAddSpriteAtDepth(marker++, y);
+            slOAMAddSpriteAtDepth(marker++, y);
     }
 #if MAP_SCREEN_CURSOR_SNAPS
     // With the d-pad released, the cursor moves onto the nearest marker.
@@ -382,11 +382,11 @@ void fdMapScreenUpdateMarkers(void)
             {
                 if (state->cursorSpeed < toFIXED(2))
                     state->cursorSpeed = toFIXED(2);
-                angle = syAtan(nearestY - cursorY, nearestX - cursorX);
+                angle = slAtan(nearestY - cursorY, nearestX - cursorX);
                 pos.x = state->cursorX.fixed;
                 pos.y = 0;
                 pos.z = state->cursorY.fixed;
-                syVectorAddPolarOffset(state->cursorSpeed, (Uint16)angle, &pos);
+                slVectorAddPolarOffset(state->cursorSpeed, (Uint16)angle, &pos);
                 state->cursorX.fixed = pos.x;
                 state->cursorY.fixed = pos.z;
                 if (state->cursorSpeed < MAP_SCREEN_CURSOR_MAX_SPEED)
@@ -409,14 +409,14 @@ void fdMapScreenUpdateMarkers(void)
         marker->tile       = tileBase + MAP_SCREEN_MARKER_NEAREST;
         marker->x          = nearestX - 2;
         marker->y          = nearestY - 2;
-        syOAMAddSpriteAtDepth(marker, nearestY);
+        slOAMAddSpriteAtDepth(marker, nearestY);
     }
 
     marker              = &state->markers[MAP_SCREEN_CURSOR_PART];
     marker->affineIndex = 0;
     marker->x           = cursorX - 17;
     marker->y           = cursorY + 1;
-    syOAMAddSpriteAtDepth(marker, MAP_SCREEN_CURSOR_DEPTH);
+    slOAMAddSpriteAtDepth(marker, MAP_SCREEN_CURSOR_DEPTH);
 
     // Redraw only when the selected marker changes, including to no marker.
     if (state->namedMarker != nearestMarker)
@@ -464,7 +464,7 @@ void fdMapScreenShow(Sint32 picture)
 {
     MAP_GRID_SCROLL_STATE *gridState = MapGridState[0];
     FIELD_STATE           *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     ACTOR_SYSTEM_STATE *menu     = HEAP_SLOT_BLOCK(HEAP_SLOT_ACTOR_SYSTEM);
     Sint32              resource = RESOURCE_WORLD_MAP_PICTURE;
     TILESET_ANIM       *layer;
@@ -489,22 +489,22 @@ void fdMapScreenShow(Sint32 picture)
         layer++;
     }
     menu->suspended = 1;
-    sySynch(1);
+    slSynch(1);
     {
         Sint16 blend = REG_BLDALPHA;
 
         // The image's BG colours, then its 240 by 160 pixels of 256 colours, a
         // byte each, decoded into the borrowed buffer and copied to BG1's
         // tiles.
-        graphics     = syResourceGetTableEntry(resource);
-        syDMAXCopy(graphics,
+        graphics     = slResourceGetTableEntry(resource);
+        slDMAXCopy(graphics,
                    (void *)BG_PLTT,
                    DMA_COPY_WORDS(MAP_SCREEN_PALETTE_BYTES / 4),
                    REG_DMA3);
         BG_PLTT[0] = 0;
-        syDecompressTaggedLZ(graphics + MAP_SCREEN_PALETTE_BYTES,
+        slDecompressTaggedLZ(graphics + MAP_SCREEN_PALETTE_BYTES,
                              MapGridMetatileBuffer);
-        syDMAXCopy(MapGridMetatileBuffer,
+        slDMAXCopy(MapGridMetatileBuffer,
                    BG_CHAR_BLOCK(0)
                        + WORLD_MAP_STILL_FIRST_TILE * TILE_SIZE_8BPP,
                    DMA_COPY_WORDS(MAP_SCREEN_WIDTH * MAP_SCREEN_HEIGHT / 4),
@@ -515,7 +515,7 @@ void fdMapScreenShow(Sint32 picture)
                        | DISPCNT_OBJ_1D_MAP,
                    &REG_DISPCNT);
         fdMapScreenInit();
-        sySetEvent(fdMapScreenUpdateMarkers, EVENT_PASS_TICK);
+        slSetEvent(fdMapScreenUpdateMarkers, EVENT_PASS_TICK);
         if (gmFlagGetStub(FLAG_WORLD_MAP_LEFT))
         {
             // "This place doesn't seem to be on the map..."
@@ -523,9 +523,9 @@ void fdMapScreenShow(Sint32 picture)
         }
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while ((PerRepeat & (KEY_A | KEY_B)) == 0);
-        syCloseEvent(fdMapScreenUpdateMarkers);
+        slCloseEvent(fdMapScreenUpdateMarkers);
         fdMapScreenRelease();
         IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
         fdWorldMapLoadAreaGraphicsStub();
@@ -596,20 +596,20 @@ void fdUpdateActorVisibilityBounds(void)
 void fdWorldMapZoomOutWhileLHeld(void)
 {
     FIELD_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
 
     if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        sySuspendOverlayEvents();
+        slSuspendOverlayEvents();
         fdUpdateActorVisibilityBounds();
         fdLeaderStopMoving();
         fdWorldMapStartZoom(toFIXED(8) / 13, 6);
         while (PerData & KEY_L)
         {
-            sySynch(1);
+            slSynch(1);
         }
         fdWorldMapStartZoom(toFIXED(1), 6);
-        syResumeOverlayEvents();
+        slResumeOverlayEvents();
     }
 }
 

@@ -158,16 +158,16 @@ void fdSuperLuckyDiceResetViewDefaults(void)
     camera->followEye      = 0;
 
     // The eye sits `distance` behind the focus along the camera's view.
-    syInitMatrix();
-    syMatrixTranslateVector(&camera->focus[0]);
-    syRotY(camera->yaw);
-    syRotX(camera->pitch);
+    slInitMatrix();
+    slMatrixTranslateVector(&camera->focus[0]);
+    slRotY(camera->yaw);
+    slRotX(camera->pitch);
 
     SET_VECTOR(offset, 0, 0, camera->distance);
-    syCalcPoint(offset, camera->eye);
+    slCalcPoint(offset, camera->eye);
 
-    nearPlane = syDivFX(toFIXED(250), toFIXED(3) / 4);
-    sySetScreenDist(toFIXED(250), nearPlane, toFIXED(32767));
+    nearPlane = slDivFX(toFIXED(250), toFIXED(3) / 4);
+    slSetScreenDist(toFIXED(250), nearPlane, toFIXED(32767));
 }
 
 // Copies count RGB555 colours from source to destination with each channel
@@ -226,7 +226,7 @@ void fdSuperLuckyDiceBrightenColors(Uint16 *src,
     Sint32 add;
     Uint32 i;
 
-    add = FIXEDtoINT(-syCos(angle) * GLOW_LEVELS) + GLOW_LEVELS;
+    add = FIXEDtoINT(-slCos(angle) * GLOW_LEVELS) + GLOW_LEVELS;
     for (i = 0; i != count; i++)
     {
         Sint32 r = RGB_RED(*src) + add;
@@ -459,10 +459,10 @@ typedef enum SUPER_LUCKY_DICE_STATE
             die->z            = 0;                                             \
             die->y            = toFIXED(96);                                   \
             die->x            = toFIXED(index * 24 - 108);                     \
-            die->velocityX    = ((syRandom() & 127) - 64) << 12;               \
-            die->velocityY    = ((syRandom() & 15) + 48) << 13;                \
-            die->velocityZ    = ((syRandom() & 127) + 64) << 13;               \
-            die->variant      = syRandom() % DICE_ROLL_TURN;                   \
+            die->velocityX    = ((slRandom() & 127) - 64) << 12;               \
+            die->velocityY    = ((slRandom() & 15) + 48) << 13;                \
+            die->velocityZ    = ((slRandom() & 127) + 64) << 13;               \
+            die->variant      = slRandom() % DICE_ROLL_TURN;                   \
             (spinRate)[index] = DICE_THROW_SPIN;                               \
         }                                                                      \
     }
@@ -545,13 +545,13 @@ void fdSuperLuckyDiceRun(void)
     Sint32         otherIndex;
     Sint32         digits;
 
-    spritePalette = syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, 512);
-    dice          = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, 31612);
-    sprites       = syHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP, 1556);
-    camera        = syHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, 76);
-    syResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
+    spritePalette = slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, 512);
+    dice          = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_EFFECT, 31612);
+    sprites       = slHeapSlotAllocateEWRAM(HEAP_SLOT_CANVAS_MAP, 1556);
+    camera        = slHeapSlotAllocateEWRAM(HEAP_SLOT_CAMERA, 76);
+    slResourceReservedNoOperation(RESOURCE_BATTLE_EFFECT_STUBS);
     fdSuperLuckyDiceResetViewDefaults();
-    syInitEvent();
+    slInitEvent();
     OamCopyEnabled = 0;
     metatileBuf    = MapGridMetatileBuffer;
 
@@ -572,73 +572,73 @@ void fdSuperLuckyDiceRun(void)
         }
     }
 
-    resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_DOME_PICTURE);
-    syDMAXCopy((void *)BG_PLTT, bgPalette, DMA_COPY_WORDS(128), REG_DMA3);
-    syDMAXCopy(resourceAddr,
+    resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_DOME_PICTURE);
+    slDMAXCopy((void *)BG_PLTT, bgPalette, DMA_COPY_WORDS(128), REG_DMA3);
+    slDMAXCopy(resourceAddr,
                bgPalette,
                DMA_COPY_WORDS(DOME_PALETTE_COLORS / 2),
                REG_DMA3);
     resourceAddr += DOME_PALETTE_COLORS * 2;
-    syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(
+    slDecompressTaggedLZ(resourceAddr, metatileBuf);
+    slDMAXCopy(
         metatileBuf, (void *)BG_CHAR_BLOCK(1), DMA_COPY_WORDS(9600), REG_DMA3);
-    resourceAddr = syResourceGetTableEntry(RESOURCE_DICE_FACES);
+    resourceAddr = slResourceGetTableEntry(RESOURCE_DICE_FACES);
     // Six palettes: the faces' DICE_FACES_PALETTE_COLORS colours, then 32 read
     // from the start of their tiles into palettes 4 and 5.
-    syDMAXCopy(resourceAddr,
+    slDMAXCopy(resourceAddr,
                spritePalette,
                DMA_COPY_WORDS(6 * PALETTE_COLORS / 2),
                REG_DMA3);
     resourceAddr += DICE_FACES_PALETTE_COLORS * 2;
-    syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(metatileBuf, (void *)OBJ_VRAM0, DMA_COPY_WORDS(1216), REG_DMA3);
+    slDecompressTaggedLZ(resourceAddr, metatileBuf);
+    slDMAXCopy(metatileBuf, (void *)OBJ_VRAM0, DMA_COPY_WORDS(1216), REG_DMA3);
     resourceAddr =
-        syResourceGetTableEntry(RESOURCE_SLOTS_SMALL_DOUBLE_UP_BANNER);
-    syDMAXCopy(resourceAddr,
+        slResourceGetTableEntry(RESOURCE_SLOTS_SMALL_DOUBLE_UP_BANNER);
+    slDMAXCopy(resourceAddr,
                spritePalette + DICE_PALETTE_SMALL_DOUBLE_UP * PALETTE_COLORS,
                DMA_COPY_WORDS(8),
                REG_DMA3);
     resourceAddr += PALETTE_BYTES;
-    syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(metatileBuf,
+    slDecompressTaggedLZ(resourceAddr, metatileBuf);
+    slDMAXCopy(metatileBuf,
                (void *)(OBJ_VRAM0 + SMALL_DOUBLE_UP_TILES * TILE_SIZE_4BPP),
                DMA_COPY_WORDS(128),
                REG_DMA3);
-    resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_FINAL_GAME_BANNER);
-    syDMAXCopy(resourceAddr,
+    resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_FINAL_GAME_BANNER);
+    slDMAXCopy(resourceAddr,
                spritePalette + DICE_PALETTE_FINAL_GAME * PALETTE_COLORS,
                DMA_COPY_WORDS(8),
                REG_DMA3);
     resourceAddr += PALETTE_BYTES;
-    syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(metatileBuf,
+    slDecompressTaggedLZ(resourceAddr, metatileBuf);
+    slDMAXCopy(metatileBuf,
                (void *)(OBJ_VRAM0 + FINAL_GAME_TILES * TILE_SIZE_4BPP),
                DMA_COPY_WORDS(256),
                REG_DMA3);
-    resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_ORANGE_DIGITS);
-    syDMAXCopy(resourceAddr,
+    resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_ORANGE_DIGITS);
+    slDMAXCopy(resourceAddr,
                spritePalette + DICE_PALETTE_ORANGE_DIGITS * PALETTE_COLORS,
                DMA_COPY_WORDS(8),
                REG_DMA3);
     resourceAddr += PALETTE_BYTES;
-    syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(metatileBuf,
+    slDecompressTaggedLZ(resourceAddr, metatileBuf);
+    slDMAXCopy(metatileBuf,
                (void *)(OBJ_VRAM0 + ORANGE_DIGIT_TILES * TILE_SIZE_4BPP),
                DMA_COPY_WORDS(640),
                REG_DMA3);
-    resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_TIMES_SIGN);
-    syDMAXCopy(resourceAddr,
+    resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_TIMES_SIGN);
+    slDMAXCopy(resourceAddr,
                spritePalette + DICE_PALETTE_TIMES_SIGN * PALETTE_COLORS,
                DMA_COPY_WORDS(8),
                REG_DMA3);
     resourceAddr += PALETTE_BYTES;
-    syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(metatileBuf,
+    slDecompressTaggedLZ(resourceAddr, metatileBuf);
+    slDMAXCopy(metatileBuf,
                (void *)(OBJ_VRAM0 + TIMES_SIGN_TILES * TILE_SIZE_4BPP),
                DMA_COPY_WORDS(96),
                REG_DMA3);
-    resourceAddr = syResourceGetTableEntry(RESOURCE_SLOTS_PINK_DIGITS);
-    syDMAXCopy(resourceAddr,
+    resourceAddr = slResourceGetTableEntry(RESOURCE_SLOTS_PINK_DIGITS);
+    slDMAXCopy(resourceAddr,
                spritePalette + DICE_PALETTE_PINK_DIGITS * PALETTE_COLORS,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -665,13 +665,13 @@ void fdSuperLuckyDiceRun(void)
             dest++;
         }
     }
-    syDMAXCopy(spritePalette + DICE_PALETTE_PALE_DIGITS * PALETTE_COLORS,
+    slDMAXCopy(spritePalette + DICE_PALETTE_PALE_DIGITS * PALETTE_COLORS,
                (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_PALE_DIGITS, 0),
                DMA_COPY_WORDS(8),
                REG_DMA3);
     resourceAddr += PALETTE_BYTES;
-    syDecompressTaggedLZ(resourceAddr, metatileBuf);
-    syDMAXCopy(metatileBuf,
+    slDecompressTaggedLZ(resourceAddr, metatileBuf);
+    slDMAXCopy(metatileBuf,
                (void *)(OBJ_VRAM0 + PINK_DIGIT_TILES * TILE_SIZE_4BPP),
                DMA_COPY_WORDS(320),
                REG_DMA3);
@@ -729,17 +729,17 @@ void fdSuperLuckyDiceRun(void)
             // two rolls still advance the random numbers); the ROM keeps its
             // stores.
             SET_POSITION(die,
-                         ((syRandom() & 127) - 64) << 16,
+                         ((slRandom() & 127) - 64) << 16,
                          0,
-                         ((syRandom() & 127) - 64) << 16);
+                         ((slRandom() & 127) - 64) << 16);
             SET_POSITION(die,
-                         sySin(index * DEGtoANG(90)) * DICE_START_RADIUS,
+                         slSin(index * DEGtoANG(90)) * DICE_START_RADIUS,
                          0,
-                         syCos(index * DEGtoANG(90)) * DICE_START_RADIUS);
-            die->velocityX = ((syRandom() & 127) - 64) << 14;
-            die->velocityY = ((syRandom() & 31) + 32) << 12;
-            die->velocityZ = ((syRandom() & 127) - 64) << 14;
-            die->variant = (syRandom() % DICE_FACE_COUNT) * DICE_ROLL_PER_FACE;
+                         slCos(index * DEGtoANG(90)) * DICE_START_RADIUS);
+            die->velocityX = ((slRandom() & 127) - 64) << 14;
+            die->velocityY = ((slRandom() & 31) + 32) << 12;
+            die->velocityZ = ((slRandom() & 127) - 64) << 14;
+            die->variant = (slRandom() % DICE_FACE_COUNT) * DICE_ROLL_PER_FACE;
             spinRate[index] = DICE_THROW_SPIN;
             numbers[index]  = 0;
             die++;
@@ -765,7 +765,7 @@ void fdSuperLuckyDiceRun(void)
         bet = MainRoutineStateWork.coins;
 #endif
     SHOW_BET();
-    sySoundPlayStub(MUS_SUPER_LUCKY_DICE);
+    slSoundPlayStub(MUS_SUPER_LUCKY_DICE);
 
     frame = 0;
     for (;;)
@@ -784,8 +784,8 @@ void fdSuperLuckyDiceRun(void)
                 frame * (toFIXED(1) / DICE_FADE_TICKS),
                 256);
         }
-        syInitMatrix();
-        syLookAtLoad(camera->eye, camera->focus);
+        slInitMatrix();
+        slLookAtLoad(camera->eye, camera->focus);
 
         if (state == SUPER_LUCKY_DICE_THROW)
         {
@@ -798,15 +798,15 @@ void fdSuperLuckyDiceRun(void)
                 }
                 if (PerWork.repeat & KEY_B)
                 {
-                    sySoundPlayStub(SE_MENU_CANCEL);
+                    slSoundPlayStub(SE_MENU_CANCEL);
                     mnWindowCloseStub(sprites->helpWindow, 1);
                     break;
                 }
                 if (PerWork.repeat & KEY_A)
                 {
-                    sySoundPlayStub(SE_LUCKY_DICE_THROW);
+                    slSoundPlayStub(SE_LUCKY_DICE_THROW);
                     mnWindowCloseStub(sprites->helpWindow, 1);
-                    sySoundPlayStub(SE_LUCKY_DICE_THROW);
+                    slSoundPlayStub(SE_LUCKY_DICE_THROW);
                     DICE_GAME_THROW(dice, spinRate);
                     bet = DICE_BET();
                     if ((Uint32)bet > MainRoutineStateWork.coins)
@@ -835,7 +835,7 @@ void fdSuperLuckyDiceRun(void)
             {
                 if (++timer == 16)
                 {
-                    sySoundPlayStub(SE_LUCKY_DICE_THROW);
+                    slSoundPlayStub(SE_LUCKY_DICE_THROW);
                     DICE_GAME_THROW(dice, spinRate);
                     state = SUPER_LUCKY_DICE_ROLL;
                 }
@@ -844,13 +844,13 @@ void fdSuperLuckyDiceRun(void)
             {
                 if (CANNOT_QUIT(hiLoGame))
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                 }
                 else
                 {
                     mnWindowCloseStub(sprites->helpWindow, 1);
                     OPEN_THROW_HELP();
-                    sySoundPlayStub(SE_MENU_CANCEL);
+                    slSoundPlayStub(SE_MENU_CANCEL);
                     state = SUPER_LUCKY_DICE_THROW;
                     // BUG: the hi-lo game and its total are kept, so the next
                     // throw, its bet paid anew, is judged as this hi-lo game
@@ -864,7 +864,7 @@ void fdSuperLuckyDiceRun(void)
             }
             else if (PerWork.repeat & KEY_A)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 timer = 1;
                 mnWindowCloseStub(sprites->helpWindow, 1);
                 // Unused: a guess before the first throw would pay its bet
@@ -889,7 +889,7 @@ void fdSuperLuckyDiceRun(void)
                 {
                     if (target == DICE_HIGHEST_TOTAL)
                     {
-                        sySoundPlayStub(SE_MENU_CANCEL);
+                        slSoundPlayStub(SE_MENU_CANCEL);
                     }
                     else
                     {
@@ -897,7 +897,7 @@ void fdSuperLuckyDiceRun(void)
                             msg = (Sint32)&MsgDiceGameHigher;
                         else
                             msg = (Sint32)&MsgDiceGameHigherAgain;
-                        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                         lower = 0;
                     }
                 }
@@ -905,7 +905,7 @@ void fdSuperLuckyDiceRun(void)
                 {
                     if (target == DICE_LOWEST_TOTAL)
                     {
-                        sySoundPlayStub(SE_MENU_CANCEL);
+                        slSoundPlayStub(SE_MENU_CANCEL);
                     }
                     else
                     {
@@ -913,7 +913,7 @@ void fdSuperLuckyDiceRun(void)
                             msg = (Sint32)&MsgDiceGameLower;
                         else
                             msg = (Sint32)&MsgDiceGameLowerAgain;
-                        sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                        slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                         lower = 1;
                     }
                 }
@@ -979,7 +979,7 @@ void fdSuperLuckyDiceRun(void)
                                    - 1)
                         {
                             separation =
-                                sySquartIWRAM(separationX * separationX
+                                slSquartIWRAM(separationX * separationX
                                               + separationY * separationY
                                               + separationZ * separationZ);
                             // UB: coincident dice divide by zero.
@@ -999,7 +999,7 @@ void fdSuperLuckyDiceRun(void)
                 }
                 wallX = FIXEDtoINT(die->x);
                 wallZ = FIXEDtoINT(die->z);
-                if (sySquartIWRAM(wallX * wallX + wallZ * wallZ)
+                if (slSquartIWRAM(wallX * wallX + wallZ * wallZ)
                     > DICE_DOME_RADIUS - 1)
                 {
                     if (die->x > 0)
@@ -1016,18 +1016,18 @@ void fdSuperLuckyDiceRun(void)
                 {
                     die->y         = 0;
                     die->velocityY = -die->velocityY * 48 / DAMPING_SCALE;
-                    if ((syRandom() & 3) == 0)
+                    if ((slRandom() & 3) == 0)
                     {
                         Sint32 speed;
                         Sint32 angle;
                         Sint32 speedX = die->velocityX >> 8;
                         Sint32 speedZ = die->velocityZ >> 8;
 
-                        speed = sySquartIWRAM(speedX * speedX + speedZ * speedZ)
+                        speed = slSquartIWRAM(speedX * speedX + speedZ * speedZ)
                               * 56 / DAMPING_SCALE;
-                        angle          = syRandom() & TRIG_ANGLE_MASK;
-                        die->velocityX = sySin(angle) * speed >> 8;
-                        die->velocityZ = syCos(angle) * speed >> 8;
+                        angle          = slRandom() & TRIG_ANGLE_MASK;
+                        die->velocityX = slSin(angle) * speed >> 8;
+                        die->velocityZ = slCos(angle) * speed >> 8;
                     }
                     else
                     {
@@ -1084,15 +1084,15 @@ void fdSuperLuckyDiceRun(void)
             // 40; a win moves on at tick 68, a loss at 90.
             timer++;
             if (timer == 24)
-                sySoundPlayStub(SE_JUMP);
+                slSoundPlayStub(SE_JUMP);
             if (timer == 70)
-                sySoundPlayStub(SE_CURSE);
+                slSoundPlayStub(SE_CURSE);
             if (timer == 40)
             {
                 if ((Uint32)resultKind > SUPER_LUCKY_DICE_RESULT_WIN)
-                    sySoundPlayStub(MUS_TEST_YOUR_SKILLS);
+                    slSoundPlayStub(MUS_TEST_YOUR_SKILLS);
                 else if (jingle != -1)
-                    sySoundPlayStub(jingle);
+                    slSoundPlayStub(jingle);
                 jingle = -1;
             }
             if (timer == 1)
@@ -1181,7 +1181,7 @@ void fdSuperLuckyDiceRun(void)
                     bet      = DICE_BET();
                     SHOW_BET();
                     multiplier = 0;
-                    sySoundPlayStub(MUS_SUPER_LUCKY_DICE);
+                    slSoundPlayStub(MUS_SUPER_LUCKY_DICE);
                     state = SUPER_LUCKY_DICE_THROW;
                     OPEN_THROW_HELP();
                     slide        = 0;
@@ -1231,8 +1231,8 @@ void fdSuperLuckyDiceRun(void)
                 if (PerWork.repeat & KEY_A)
                 {
                     mnWindowCloseStub(sprites->helpWindow, 1);
-                    sySoundPlayStub(MUS_SUPER_LUCKY_DICE);
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(MUS_SUPER_LUCKY_DICE);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     state = SUPER_LUCKY_DICE_THROW;
                     OPEN_THROW_HELP();
                     slide        = 0;
@@ -1242,7 +1242,7 @@ void fdSuperLuckyDiceRun(void)
                     SHOW_BET();
                     if (winnings > 0)
                     {
-                        sySoundPlayStub(SE_COIN_PAYOUT);
+                        slSoundPlayStub(SE_COIN_PAYOUT);
                         gmPartyAdjustCoinsStub(winnings);
                         SHOW_COINS();
                     }
@@ -1250,7 +1250,7 @@ void fdSuperLuckyDiceRun(void)
                 else if (winnings > 0)
                 {
                     if (--winnings == 0)
-                        sySoundPlayStub(SE_COIN_PAYOUT);
+                        slSoundPlayStub(SE_COIN_PAYOUT);
                     gmPartyAdjustCoinsStub(1);
                     SHOW_COINS();
                     bet--;
@@ -1263,7 +1263,7 @@ void fdSuperLuckyDiceRun(void)
             // Double Up and Cash Out slide in; A chooses, and Double Up plays
             // the next hi-lo game against this total.
             if (slide == 4)
-                sySoundPlayStub(SE_NOTE_HIGH);
+                slSoundPlayStub(SE_NOTE_HIGH);
             if (slide <= 7)
             {
                 slide++;
@@ -1316,16 +1316,16 @@ void fdSuperLuckyDiceRun(void)
             else if (PerWork.repeat & KEY_A)
             {
                 timer = 1;
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
             }
             else if ((PerWork.repeat & KEY_UP) && cashOut == 1)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 cashOut = 0;
             }
             else if ((PerWork.repeat & KEY_DOWN) && cashOut == 0)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 cashOut = 1;
             }
             if (cashOut == 0)
@@ -1346,41 +1346,41 @@ void fdSuperLuckyDiceRun(void)
             if (loadPictures == DICE_PICTURES_HIGHER_LOWER)
             {
                 resourceAddr =
-                    syResourceGetTableEntry(RESOURCE_SLOTS_HIGHER_BANNER);
-                syDMAXCopy(resourceAddr,
+                    slResourceGetTableEntry(RESOURCE_SLOTS_HIGHER_BANNER);
+                slDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(resourceAddr,
+                slDMAXCopy(resourceAddr,
                            spritePalette
                                + DICE_PALETTE_RELOADED_A * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
-                syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(metatileBuf,
+                slDecompressTaggedLZ(resourceAddr, metatileBuf);
+                slDMAXCopy(metatileBuf,
                            (void *)(OBJ_VRAM0 + HIGHER_TILES * TILE_SIZE_4BPP),
                            DMA_COPY_WORDS(384),
                            REG_DMA3);
                 resourceAddr =
-                    syResourceGetTableEntry(RESOURCE_SLOTS_LOWER_BANNER);
-                syDMAXCopy(resourceAddr,
+                    slResourceGetTableEntry(RESOURCE_SLOTS_LOWER_BANNER);
+                slDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(resourceAddr,
+                slDMAXCopy(resourceAddr,
                            spritePalette
                                + DICE_PALETTE_RELOADED_B * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
-                syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(metatileBuf,
+                slDecompressTaggedLZ(resourceAddr, metatileBuf);
+                slDMAXCopy(metatileBuf,
                            (void *)(OBJ_VRAM0 + LOWER_TILES * TILE_SIZE_4BPP),
                            DMA_COPY_WORDS(384),
                            REG_DMA3);
                 resourceAddr =
-                    syResourceGetTableEntry(RESOURCE_SLOTS_PINK_DIGITS);
+                    slResourceGetTableEntry(RESOURCE_SLOTS_PINK_DIGITS);
                 {
                     Uint16 *src;
                     Uint16 *dest;
@@ -1405,17 +1405,17 @@ void fdSuperLuckyDiceRun(void)
                         dest++;
                     }
                 }
-                syDMAXCopy(spritePalette
+                slDMAXCopy(spritePalette
                                + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(spritePalette
+                slDMAXCopy(spritePalette
                                + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(
+                slDMAXCopy(
                     spritePalette + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
                     spritePalette + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
                     DMA_COPY_WORDS(8),
@@ -1426,50 +1426,50 @@ void fdSuperLuckyDiceRun(void)
                 switch (resultKind)
                 {
                     case SUPER_LUCKY_DICE_RESULT_LOSE:
-                        resourceAddr = syResourceGetTableEntry(
+                        resourceAddr = slResourceGetTableEntry(
                             RESOURCE_SLOTS_YOU_LOSE_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_WIN:
-                        resourceAddr = syResourceGetTableEntry(
+                        resourceAddr = slResourceGetTableEntry(
                             RESOURCE_SLOTS_YOU_WIN_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_ONE_PAIR:
-                        resourceAddr = syResourceGetTableEntry(
+                        resourceAddr = slResourceGetTableEntry(
                             RESOURCE_SLOTS_ONE_PAIR_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_TWO_PAIR:
-                        resourceAddr = syResourceGetTableEntry(
+                        resourceAddr = slResourceGetTableEntry(
                             RESOURCE_SLOTS_TWO_PAIR_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_TRIPLE:
-                        resourceAddr = syResourceGetTableEntry(
+                        resourceAddr = slResourceGetTableEntry(
                             RESOURCE_SLOTS_TRIPLE_BANNER);
                         break;
                     case SUPER_LUCKY_DICE_RESULT_PERFECT:
-                        resourceAddr = syResourceGetTableEntry(
+                        resourceAddr = slResourceGetTableEntry(
                             RESOURCE_SLOTS_PERFECT_BANNER);
                         break;
                 }
-                syDMAXCopy(resourceAddr,
+                slDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_B, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
-                syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(
+                slDecompressTaggedLZ(resourceAddr, metatileBuf);
+                slDMAXCopy(
                     metatileBuf,
                     (void *)(OBJ_VRAM0 + RESULT_BANNER_TILES * TILE_SIZE_4BPP),
                     DMA_COPY_WORDS(1024),
                     REG_DMA3);
                 resourceAddr =
-                    syResourceGetTableEntry(RESOURCE_SLOTS_GREEN_DIGITS);
-                syDMAXCopy(resourceAddr,
+                    slResourceGetTableEntry(RESOURCE_SLOTS_GREEN_DIGITS);
+                slDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_A, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
-                syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(
+                slDecompressTaggedLZ(resourceAddr, metatileBuf);
+                slDMAXCopy(
                     metatileBuf,
                     (void *)(OBJ_VRAM0 + GREEN_DIGIT_TILES * TILE_SIZE_4BPP),
                     DMA_COPY_WORDS(1280),
@@ -1478,37 +1478,37 @@ void fdSuperLuckyDiceRun(void)
             else if (loadPictures == DICE_PICTURES_DOUBLE_UP)
             {
                 resourceAddr =
-                    syResourceGetTableEntry(RESOURCE_SLOTS_DOUBLE_UP_BANNER);
-                syDMAXCopy(resourceAddr,
+                    slResourceGetTableEntry(RESOURCE_SLOTS_DOUBLE_UP_BANNER);
+                slDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_C, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(resourceAddr,
+                slDMAXCopy(resourceAddr,
                            spritePalette
                                + DICE_PALETTE_RELOADED_C * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
-                syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(
+                slDecompressTaggedLZ(resourceAddr, metatileBuf);
+                slDMAXCopy(
                     metatileBuf,
                     (void *)(OBJ_VRAM0 + DOUBLE_UP_TILES * TILE_SIZE_4BPP),
                     DMA_COPY_WORDS(640),
                     REG_DMA3);
                 resourceAddr =
-                    syResourceGetTableEntry(RESOURCE_SLOTS_CASH_OUT_BANNER);
-                syDMAXCopy(resourceAddr,
+                    slResourceGetTableEntry(RESOURCE_SLOTS_CASH_OUT_BANNER);
+                slDMAXCopy(resourceAddr,
                            (void *)&OBJ_PLTT_COLOR(DICE_PALETTE_RELOADED_D, 0),
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
-                syDMAXCopy(resourceAddr,
+                slDMAXCopy(resourceAddr,
                            spritePalette
                                + DICE_PALETTE_RELOADED_D * PALETTE_COLORS,
                            DMA_COPY_WORDS(8),
                            REG_DMA3);
                 resourceAddr += PALETTE_BYTES;
-                syDecompressTaggedLZ(resourceAddr, metatileBuf);
-                syDMAXCopy(
+                slDecompressTaggedLZ(resourceAddr, metatileBuf);
+                slDMAXCopy(
                     metatileBuf,
                     (void *)(OBJ_VRAM0 + CASH_OUT_TILES * TILE_SIZE_4BPP),
                     DMA_COPY_WORDS(640),
@@ -1630,7 +1630,7 @@ void fdSuperLuckyDiceRun(void)
             x      = (timer > 0 && lower == 1) ? timer * 12 + CHOICE_COLUMN_X
                                                : CHOICE_COLUMN_X;
             wobble = lower == 0
-                       ? sySin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1))
+                       ? slSin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1))
                              >> CHOICE_BOB_SHIFT
                        : 0;
             left   = x + slide * 15;
@@ -1645,7 +1645,7 @@ void fdSuperLuckyDiceRun(void)
             x      = (timer > 0 && lower == 0) ? timer * 12 + CHOICE_COLUMN_X
                                                : CHOICE_COLUMN_X;
             wobble = lower == 1
-                       ? sySin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1))
+                       ? slSin(frame * (TRIG_TURN / 64) & (TRIG_TURN / 2 - 1))
                              >> CHOICE_BOB_SHIFT
                        : 0;
             left   = x + slide * 15;
@@ -1745,9 +1745,9 @@ void fdSuperLuckyDiceRun(void)
             {
                 angle  = slide * (TRIG_TURN / 16);
                 angle += TRIG_TURN / 16;
-                x = FIXEDtoINT(syCos(angle) * TOTAL_ARC_RADIUS_X) - (timer << 4)
+                x = FIXEDtoINT(slCos(angle) * TOTAL_ARC_RADIUS_X) - (timer << 4)
                   + 56;
-                y = TOTAL_Y - FIXEDtoINT(sySin(angle) * TOTAL_ARC_RADIUS_Y);
+                y = TOTAL_Y - FIXEDtoINT(slSin(angle) * TOTAL_ARC_RADIUS_Y);
             }
             else if (resultKind != SUPER_LUCKY_DICE_RESULT_LOSE)
             {
@@ -1758,16 +1758,16 @@ void fdSuperLuckyDiceRun(void)
                     Sint32 elapsed = timer - 68;
 
                     angle          = elapsed * (TRIG_TURN / 44);
-                    x = FIXEDtoINT(syCos(angle) * TOTAL_CIRCLE_RADIUS) + 52;
+                    x = FIXEDtoINT(slCos(angle) * TOTAL_CIRCLE_RADIUS) + 52;
                     y = TOTAL_Y
-                      - FIXEDtoINT(sySin(angle) * TOTAL_CIRCLE_RADIUS);
+                      - FIXEDtoINT(slSin(angle) * TOTAL_CIRCLE_RADIUS);
                 }
             }
             else if (timer > 67)
             {
                 doubled   = timer * 2;
                 swayWidth = doubled - 128;
-                x = FIXEDtoINT(sySin(timer * (TRIG_TURN / 16) - TRIG_TURN * 4)
+                x = FIXEDtoINT(slSin(timer * (TRIG_TURN / 16) - TRIG_TURN * 4)
                                * swayWidth)
                   + TOTAL_X;
                 doubled += timer;
@@ -1795,7 +1795,7 @@ void fdSuperLuckyDiceRun(void)
                 {
                     doubled   = timer * 2;
                     swayWidth = doubled - 136;
-                    bannerX   = FIXEDtoINT(sySin(timer * (TRIG_TURN / 16)
+                    bannerX   = FIXEDtoINT(slSin(timer * (TRIG_TURN / 16)
                                                - TRIG_TURN * 17 / 4)
                                          * swayWidth)
                             + RESULT_BANNER_X;
@@ -1844,7 +1844,7 @@ void fdSuperLuckyDiceRun(void)
             Sint32         y;
 
             die = &dice->particles[drawOrder[index]];
-            syConvert3Dto2D((const FIXED *)die, screen);
+            slConvert3Dto2D((const FIXED *)die, screen);
             if (screen[2] < DICE_NEAREST_DEPTH)
                 screen[2] = DICE_NEAREST_DEPTH;
             if (screen[2] > DICE_FARTHEST_DEPTH)
@@ -1889,7 +1889,7 @@ void fdSuperLuckyDiceRun(void)
                 groundPoint[0] = die->x;
                 groundPoint[1] = 0;
                 groundPoint[2] = die->z;
-                syConvert3Dto2D(groundPoint, screen);
+                slConvert3Dto2D(groundPoint, screen);
                 if (screen[2] < DICE_NEAREST_DEPTH)
                     screen[2] = DICE_NEAREST_DEPTH;
                 if (screen[2] > DICE_FARTHEST_DEPTH)
@@ -1948,9 +1948,9 @@ void fdSuperLuckyDiceRun(void)
             sprites->oam[index * 4 + 2].attr2 |= OBJ_AFFINE_PARAMETER(affineC);
             sprites->oam[index * 4 + 3].attr2 |= OBJ_AFFINE_PARAMETER(affineD);
         }
-        syDMAXCopy(
+        slDMAXCopy(
             sprites->oam, (void *)OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
-        sySynch(1);
+        slSynch(1);
         frame++;
     }
 
@@ -1967,11 +1967,11 @@ void fdSuperLuckyDiceRun(void)
             (Uint16 *)BG_PLTT,
             toFIXED(1) - index * (toFIXED(1) / DICE_FADE_TICKS),
             256);
-        sySynch(1);
+        slSynch(1);
     }
-    syHeapSlotRelease(HEAP_SLOT_CAMERA);
-    syHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_CAMERA);
+    slHeapSlotRelease(HEAP_SLOT_CANVAS_MAP);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }

@@ -86,7 +86,7 @@ boundary in the battle engine:
 
 - The **battle effect** (`battle_effect_*.c`) is foreground blocking C painting
   onto a **128×128 6-bit brightness canvas** with palette ramps and VBlank trail
-  decay while looping on `sySynch(1)`. It knows nothing about damage.
+  decay while looping on `slSynch(1)`. It knows nothing about damage.
 - The **playback queue** (`battle_playback.c`) is a tick-pass event that knows
   nothing about rocks or fire.
 

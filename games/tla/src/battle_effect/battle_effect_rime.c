@@ -60,7 +60,7 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btResourceLoadAndDecompress(RESOURCE_RUNE_SHEET, state->sheet, 1, 0);
 
         // The rune's half and its mirror make the seal.
-        syWordsClearEntry(state->sheet + RIME_SEAL_TEXTURE,
+        slWordsClearEntry(state->sheet + RIME_SEAL_TEXTURE,
                           RIME_SEAL_CLEARED_BYTES);
         for (row = 0; row != RUNE_HALF_HEIGHT; row++)
         {
@@ -96,7 +96,7 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     REG_BG2PA = Q_8_8(1);
     REG_BG2X  = (CANVAS_SIZE / 2 - center[0]) << 8;
     if (args->side == EFFECT_SIDE_ENEMIES)
@@ -119,10 +119,10 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 PARTICLE *star = &state->particles[i];
 
                 SET_POSITION(star,
-                             toFIXED((syRandom() & 31) - 16),
-                             toFIXED((syRandom() & 63) - 16),
-                             (syRandom() & 127) + 128);
-                star->velocityY = syRandom();
+                             toFIXED((slRandom() & 31) - 16),
+                             toFIXED((slRandom() & 63) - 16),
+                             (slRandom() & 127) + 128);
+                star->velocityY = slRandom();
                 star->variant   = -i * 2;
             }
         }
@@ -131,7 +131,7 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (mode == DJINNI_SIGN_RIME)
         {
             if (frame == 32)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
         }
         else
         {
@@ -151,7 +151,7 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 height = DJINNI_HEIGHT;
             blit[0](canvas,
                     state->sheet + DJINNI_SIGN_DJINNI_PICTURE,
-                    FIXEDtoINT(sySin(frame * (TRIG_TURN / 64))
+                    FIXEDtoINT(slSin(frame * (TRIG_TURN / 64))
                                * DJINNI_SIGN_DJINNI_SWAY)
                         + CANVAS_SIZE / 2 - DJINNI_WIDTH / 2,
                     center[1] - DJINNI_HEIGHT / 2,
@@ -159,9 +159,9 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     height);
         }
 
-        syInitMatrix();
+        slInitMatrix();
         ProjectionWork.centerY = 104;
-        vertices               = syHeapAllocateEWRAM(32);
+        vertices               = slHeapAllocateEWRAM(32);
         model                  = btRenderAllocateModelList(1);
         // 64x64: Rime's seal, or Haze's star.
         texture.logWidth       = 6;
@@ -193,16 +193,16 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     continue;
                 if (scale < toFIXED(1))
                     scale = toFIXED(1);
-                syInitMatrix();
-                syRotX(-DEGtoANG(90));
+                slInitMatrix();
+                slRotX(-DEGtoANG(90));
                 if (frame <= 31)
                 {
                     if (i == 0)
-                        syRotY((32 - frame) << 9);
+                        slRotY((32 - frame) << 9);
                     else
-                        syRotY((frame << 9) - DEGtoANG(90));
+                        slRotY((frame << 9) - DEGtoANG(90));
                 }
-                syScale(scale >> 1, scale >> 1, scale >> 1);
+                slScale(scale >> 1, scale >> 1, scale >> 1);
                 btRenderTransformVertices(
                     BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
@@ -219,20 +219,20 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
             for (i = 0, star = state->particles; i != HAZE_STARS; i++, star++)
             {
                 if (star->variant == 4 && (i & 3) == 0)
-                    sySoundPlayStub(SE_PSYNERGY_START);
+                    slSoundPlayStub(SE_PSYNERGY_START);
                 if (star->variant >= 0 && star->variant < HAZE_STAR_TICKS)
                 {
                     FIXED swell =
-                        sySin(star->variant * (TRIG_TURN / 32)) * star->z;
+                        slSin(star->variant * (TRIG_TURN / 32)) * star->z;
                     Sint32 size;
 
-                    syInitMatrix();
-                    syTranslate(star->x, star->y, 0);
+                    slInitMatrix();
+                    slTranslate(star->x, star->y, 0);
                     size = swell >> 8;
-                    syRotX(DEGtoANG(90));
-                    syRotY(frame << 9);
+                    slRotX(DEGtoANG(90));
+                    slRotY(frame << 9);
                     size /= 2;
-                    syScale(size, size, size);
+                    slScale(size, size, size);
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
@@ -240,16 +240,16 @@ void btEffectRunDjinniSign(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 star->variant++;
             }
         }
-        syHeapRelease(model);
-        syHeapRelease(vertices);
+        slHeapRelease(model);
+        slHeapRelease(vertices);
         ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
         ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
 
         EFFECT_END_TICK(state);
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

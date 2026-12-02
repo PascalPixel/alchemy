@@ -41,7 +41,7 @@ Sint32 mnForgeRollResult(Sint32 itemId)
     {
         for (i = 0; i < 8 && recipe->results[i] != 0; i++)
             total += recipe->weights[i];
-        roll = syRandomBelow(total);
+        roll = slRandomBelow(total);
         for (i = 0; i < 8 && recipe->results[i] != 0; i++)
         {
             roll -= recipe->weights[i];

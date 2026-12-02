@@ -253,7 +253,7 @@ void mnTextMeasureDecoded(Sint32  entryIndex,
                 // UB: with FLAG_SPREAD_LINES clear the line's count is never
                 // stored, and the spacing below reads what the stack held
                 // there.
-                if (syGameFlagGet(FLAG_SPREAD_LINES))
+                if (slGameFlagGet(FLAG_SPREAD_LINES))
                     lineSpacingCounts[lines] = count;
 #    if FIX_UNINITIALIZED_READ
                 else

@@ -16,28 +16,28 @@ extern Uint8  BgmFadeRequested;
 // its normalize step (resident_mixer.s) saturates the samples and stores the
 // clip mask (0x80008000) here. Only the unused sound test reads it.
 extern Sint32 SoundMixerClipped;
-// An EWRAM byte sySoundInit clears and nothing else names.
+// An EWRAM byte slSoundInit clears and nothing else names.
 extern Uint8  SoundUnreadByte;
 
 // The sound module's functions in the order of its stub table
 // (src/sound/stubs.s).
 void          m4aSoundMain(void);
-void          sySoundInit(void);
-void          sySoundPlay(Sint32 id);
-void          sySoundUpdateBGMRamps(void);
-void          sySoundSetBGMTempo(Uint16 tempoScale);
-void          sySoundSetBGMPitch(Uint16 pitch);
-void          sySoundSetBGMTempoPitchTarget(Uint16 targetScale, Uint16 step);
-void          sySoundSetBGMVolume(Sint16 volume);
-void          sySoundSetBGMVolumeTarget(Uint16 targetVolume, Uint16 step);
-Sint32        sySoundGetBGMRestoreDelay(void);
-void          sySoundTestRun(void);
-void          sySoundStopAllMusicPlayers(void);
-void          sySoundResumeAllMusicPlayers(void);
-void          sySoundUpdateCommandMask(Uint32 command);
-Sint32        sySoundGetCurrentBGM(void);
-void          sySoundWaitForBGMRestore(void);
+void          slSoundInit(void);
+void          slSoundPlay(Sint32 id);
+void          slSoundUpdateBGMRamps(void);
+void          slSoundSetBGMTempo(Uint16 tempoScale);
+void          slSoundSetBGMPitch(Uint16 pitch);
+void          slSoundSetBGMTempoPitchTarget(Uint16 targetScale, Uint16 step);
+void          slSoundSetBGMVolume(Sint16 volume);
+void          slSoundSetBGMVolumeTarget(Uint16 targetVolume, Uint16 step);
+Sint32        slSoundGetBGMRestoreDelay(void);
+void          slSoundTestRun(void);
+void          slSoundStopAllMusicPlayers(void);
+void          slSoundResumeAllMusicPlayers(void);
+void          slSoundUpdateCommandMask(Uint32 command);
+Sint32        slSoundGetCurrentBGM(void);
+void          slSoundWaitForBGMRestore(void);
 
-Sint32        sySoundGetReverbCode(Sint32 command);
+Sint32        slSoundGetReverbCode(Sint32 command);
 
 #endif

@@ -93,8 +93,8 @@ void fdQueueMusic(Sint32 soundId)
     {
         soundId = SOUND_FADE_OUT_ACTION_SE;
     }
-    sySoundPlayStub(SE_STOP_EXIT_SE);
-    sySoundPlayStub(soundId);
+    slSoundPlayStub(SE_STOP_EXIT_SE);
+    slSoundPlayStub(soundId);
 }
 
 // A script that does nothing.
@@ -112,7 +112,7 @@ void fdPlayQueuedMusic(void)
         Sint16 sound = state->queuedSound;
 
         if (sound != -1)
-            sySoundPlayStub(sound);
+            slSoundPlayStub(sound);
     }
 }
 
@@ -123,7 +123,7 @@ void fdScriptShowMessageAndOfferScoop(Sint32 msg)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     mnFieldMessageShowStub(msg, FIELD_MESSAGE_ZOOM);
-    syGameFlagClear(FLAG_NOTHING_HAPPENS);
+    slGameFlagClear(FLAG_NOTHING_HAPPENS);
     fdScriptEnd();
     if (gmPartyFindOwnerWithActionStub(ABILITY_SCOOP) != -1)
         FieldStateWork->fieldMenu = 1;
@@ -143,7 +143,7 @@ void fdActorPlaySoundInView(ACTOR *actor, Sint32 sound)
             - (actor->z.fixed - actor->y.fixed))
         > toFIXED(112))
         return;
-    sySoundPlayStub(sound);
+    slSoundPlayStub(sound);
 }
 
 // Counts one more weird answer Felix gives (MainRoutineStateWork.weirdAnswers).

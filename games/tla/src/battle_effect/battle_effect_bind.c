@@ -57,13 +57,13 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
     delays = RamHeapSlots->battleSheet;
     end    = 0;
     speed  = BLUE_RAMP_START_SPEED;
-    syWordsCopy(
+    slWordsCopy(
         BLUE_RAMP_PIXELS, (void *)BG_CHAR_BLOCK(2), BATTLE_BACKGROUND_BYTES);
     delayMask = 63;
     p         = delays;
     do
     {
-        *p++ = syRandom() & delayMask;
+        *p++ = slRandom() & delayMask;
     } while (p != delays + BATTLE_BACKGROUND_WIDTH);
     row = 0;
     for (i = 0; i != BLUE_RAMP_TICKS; i++)
@@ -98,10 +98,10 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
                 }
             }
         }
-        syWordsCopy((void *)BG_CHAR_BLOCK(2),
+        slWordsCopy((void *)BG_CHAR_BLOCK(2),
                     BLUE_RAMP_PIXELS,
                     BATTLE_BACKGROUND_BYTES);
-        sySynch(1);
+        slSynch(1);
         if (end > BLUE_RAMP_LAST_ROW)
             break;
     }
@@ -121,9 +121,9 @@ UNUSED void btEffectConvertBackgroundToBlueRamp(void)
             *pixels++ +=
                 (BLUE_RAMP_SECOND_PALETTE - BLUE_RAMP_PALETTE) * PALETTE_COLORS;
     }
-    syWordsCopy(
+    slWordsCopy(
         (void *)BG_CHAR_BLOCK(2), BLUE_RAMP_PIXELS, BATTLE_BACKGROUND_BYTES);
-    sySynch(1);
+    slSynch(1);
 }
 
 // A triangle of light spins and shrinks onto the first target, changing colour
@@ -185,7 +185,7 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
     btEffectPosProjectScaledBattler(args->targets[0], &anchor);
     shift    = CANVAS_SIZE / 2 - anchor.x;
     REG_BG2X = shift << 8;
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame != args->targetCount * 20 + 72; frame++)
     {
@@ -201,9 +201,9 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
             Sint32 x;
             Sint32 y;
 
-            x = FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * BIND_DJINNI_SWAY)
+            x = FIXEDtoINT(slSin(frame * (TRIG_TURN / 32)) * BIND_DJINNI_SWAY)
               + origin[0] + shift - DJINNI_WIDTH / 2;
-            y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4) + origin[1]
+            y = FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 4) + origin[1]
               - 24;
             btEffectBuildCanvasBlitters(args->side, draw);
             if (frame > 32)
@@ -242,8 +242,8 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
             memberFrame = frame - member * 8;
             if (memberFrame >= 0 && memberFrame < 96)
             {
-                syInitMatrix();
-                syLookAtLoad(camera->eye, camera->focus);
+                slInitMatrix();
+                slLookAtLoad(camera->eye, camera->focus);
                 vector[0] = object->x;
                 vector[1] = object->y;
                 vector[2] = object->z;
@@ -260,17 +260,17 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
                     {
                         point = &state->particles[member * BIND_SLOTS_PER_TARGET
                                                   + j];
-                        syInitMatrix();
+                        slInitMatrix();
                         if (memberFrame < BIND_RUNE_TICK)
                         {
                             scale[0] = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale[1] = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale[2] = toFIXED(21) / 8 - (memberFrame * 3 << 9);
-                            syMatrixScaleVector(scale);
-                            syRotZ((BIND_RUNE_TICK - memberFrame) << 9);
-                            syRotY((BIND_RUNE_TICK - memberFrame) << 9);
+                            slMatrixScaleVector(scale);
+                            slRotZ((BIND_RUNE_TICK - memberFrame) << 9);
+                            slRotY((BIND_RUNE_TICK - memberFrame) << 9);
                         }
-                        syRotZ(j * (DEGtoANG(120)));
+                        slRotZ(j * (DEGtoANG(120)));
                         btEffectPosProjectPoint(BindVertex,
                                                 (SCREEN_POINT *)vector);
                         point->velocityX = vector[0] + screen.x;
@@ -328,7 +328,7 @@ void btEffectRunBind(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -377,7 +377,7 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
     btEffectPosProjectScaledBattler(args->targets[0], &anchor);
     shift    = CANVAS_SIZE / 2 - anchor.x;
     REG_BG2X = shift << 8;
-    sySoundPlayStub(SE_SWIRL);
+    slSoundPlayStub(SE_SWIRL);
 
     for (frame = 0; frame != args->targetCount * 20 + 72; frame++)
     {
@@ -407,8 +407,8 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
             memberFrame = frame - member * 8;
             if (memberFrame >= 0 && memberFrame < 96)
             {
-                syInitMatrix();
-                syLookAtLoad(camera->eye, camera->focus);
+                slInitMatrix();
+                slLookAtLoad(camera->eye, camera->focus);
                 vector[0] = object->x;
                 vector[1] = object->y;
                 vector[2] = object->z;
@@ -425,17 +425,17 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
                     {
                         point = &state->particles[member * BIND_SLOTS_PER_TARGET
                                                   + j];
-                        syInitMatrix();
+                        slInitMatrix();
                         if (memberFrame < BIND_RUNE_TICK)
                         {
                             scale[0] = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale[1] = toFIXED(21) / 8 - (memberFrame * 3 << 9);
                             scale[2] = toFIXED(21) / 8 - (memberFrame * 3 << 9);
-                            syMatrixScaleVector(scale);
-                            syRotZ((BIND_RUNE_TICK - memberFrame) << 9);
-                            syRotY((BIND_RUNE_TICK - memberFrame) << 9);
+                            slMatrixScaleVector(scale);
+                            slRotZ((BIND_RUNE_TICK - memberFrame) << 9);
+                            slRotY((BIND_RUNE_TICK - memberFrame) << 9);
                         }
-                        syRotZ(j * (DEGtoANG(120)));
+                        slRotZ(j * (DEGtoANG(120)));
                         btEffectPosProjectPoint(BindTriangleStrikeVertex,
                                                 (SCREEN_POINT *)vector);
                         point->velocityX = vector[0] + screen.x;
@@ -493,7 +493,7 @@ void btEffectRunUnusedTriangleStrike(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

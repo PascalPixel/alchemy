@@ -2,7 +2,7 @@
 #define ALCHEMY_SOUND_DRIVER_SYMBOLS_H
 
 // What the game sets over the sound driver: the music's player, the sound
-// numbers sySoundPlay takes and their ranges, the music players by row, the
+// numbers slSoundPlay takes and their ranges, the music players by row, the
 // mixer's reverb codes, and the music's volume and tempo ramps.
 
 #include "sounds.h"
@@ -11,7 +11,7 @@
 
 struct MusicPlayerInfo;
 
-// sySoundUpdateCommandMask's command: the new SoundCommandMask, or with
+// slSoundUpdateCommandMask's command: the new SoundCommandMask, or with
 // AUDIO_COMMAND_TOGGLE the bits to flip in it. Nothing sends one.
 enum AudioCommandMask
 {
@@ -20,11 +20,11 @@ enum AudioCommandMask
 };
 
 // Rate 9, 31536 samples a second, as the rate bits of a sound mode word
-// (SOUND_MODE_FREQ): the rate sySoundInit fixes for the game (pret's
+// (SOUND_MODE_FREQ): the rate slSoundInit fixes for the game (pret's
 // SOUND_MODE_FREQ_31536).
 #define SOUND_MODE_FREQ_GAME 0x00090000
 
-// A sound for sySoundPlay: bits 11..0 the sound number, 15..12 flags.
+// A sound for slSoundPlay: bits 11..0 the sound number, 15..12 flags.
 // SOUND_FADE_OUT_BGM, SOUND_KEEP_BGM, SOUND_FADE_OUT_ACTION_SE and
 // SOUND_FADE_OUT_EXIT_SE are rows of the song table, in sounds.h.
 enum SoundControl
@@ -48,7 +48,7 @@ enum SoundControl
 // The music players by their row in MPlayTable (sound/music_player_table.c), as
 // a song table row names them (Song.slot). A sound on MUSIC_PLAYER_SE_LAST
 // takes the first idle player from there down to MUSIC_PLAYER_SE_FIRST, else
-// MUSIC_PLAYER_SE_LAST itself (sySoundPlay).
+// MUSIC_PLAYER_SE_LAST itself (slSoundPlay).
 enum MusicPlayerId
 {
     MUSIC_PLAYER_JINGLE    = 0, // MPlayInfoJingle
@@ -61,8 +61,8 @@ enum MusicPlayerId
                                 // MUSIC_PLAYER_SE_FIRST
 };
 
-// The mixer's reverb codes. sySoundLoadReverbCode loads none of them, and
-// sySoundGetReverbCode gives every music SOUND_REVERB_LONG.
+// The mixer's reverb codes. slSoundLoadReverbCode loads none of them, and
+// slSoundGetReverbCode gives every music SOUND_REVERB_LONG.
 enum SoundReverbCode
 {
     SOUND_REVERB_MONO,
@@ -84,7 +84,7 @@ struct SoundVBlankState
     Uint8 soundTestActive;   // Set while the sound test runs: the tick wait
                              // then leaves the update to the VBlank handler.
     Uint8 updating;          // Set while the tick wait runs the update: the
-                             // VBlank handler skips its own, and sySoundPlay
+                             // VBlank handler skips its own, and slSoundPlay
                              // ignores every sound.
 };
 

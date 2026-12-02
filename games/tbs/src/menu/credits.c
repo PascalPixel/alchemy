@@ -174,7 +174,7 @@ void           mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate)
         mnCreditsClearBuffer(alternate);
         return;
     }
-    resourceData = syResourceGetTableEntry(resourceId);
+    resourceData = slResourceGetTableEntry(resourceId);
     if (alternate == 0)
     {
         paletteOffset = 0;
@@ -197,7 +197,7 @@ void           mnCreditsLoadBackground(Uint32 resourceId, Sint32 alternate)
         resourceData + BATTLE_BACKGROUND_PALETTE_BYTES,
         tileDest,
         paletteOffset);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_TEMP);
 
     // Queue palette RAM writes for VBlank rather than transferring colours
     // during the active display.
@@ -254,8 +254,8 @@ Sint32 mnCreditsRun(void)
     CpuLoadDisplayEnabled = 0;
     DebugTextEnabled      = 0;
     IdleSleepEnabled      = 0;
-    syInitEvent();
-    sySetEvent(mnCreditsScrollBackgrounds, EVENT_PASS_VBLANK);
+    slInitEvent();
+    slSetEvent(mnCreditsScrollBackgrounds, EVENT_PASS_VBLANK);
     // Each layer owns its map, tiles and palette half.
     IO_WRITE16(DISPCNT_OBJ_1D_MAP, &REG_DISPCNT);
     mnCreditsBuildBackgroundTilemap(
@@ -278,7 +278,7 @@ Sint32 mnCreditsRun(void)
                &REG_BLDCNT);
     // Give the names a five-second lead before the first picture.
     mnCreditsInitTextSprites();
-    sySynch(300);
+    slSynch(300);
     // Alternate the hidden layer after each 64-tick crossfade.
     for (slide = 0;
          slide < sizeof(CreditsBackgrounds) / sizeof(CreditsBackgrounds[0]);
@@ -295,14 +295,14 @@ Sint32 mnCreditsRun(void)
             else
                 IO_WRITE16(((BLEND_WEIGHT_MAX - alpha) << 8) | alpha,
                            &REG_BLDALPHA);
-            sySynch(4);
+            slSynch(4);
         }
-        sySynch(267);
+        slSynch(267);
     }
     IO_WRITE16(0, &REG_BLDCNT);
     IO_WRITE16(DISPCNT_OBJ_1D_MAP | DISPCNT_OBJ_ON, &REG_DISPCNT);
-    syWindowLoadGraphics();
-    syPrintClear();
+    slWindowLoadGraphics();
+    slPrintClear();
     OamCopyEnabled = 1;
     return 0;
 }
@@ -324,7 +324,7 @@ extern Uint16 CreditsScrollPosition;
 // table and borrow them while flash operations are inactive: a sprite-buffer
 // pointer, the last rendered pixel position, and a zero/-1 end-of-text latch.
 // Borrowing them is harmless because the SDK's flash library sets them again
-// before it reads them: IdentifyFlash, which syBupInitState runs before each
+// before it reads them: IdentifyFlash, which slBupInitState runs before each
 // use of the save, writes FlashWork, ProgramFlashSectorWork and
 // WaitForFlashWriteWork, and each program function sets FlashNumRemainingBytes.
 // UB: the casts alias the flash declarations and store a pointer through a
@@ -1030,7 +1030,7 @@ void mnCreditsUpdateTextSprites(void)
                 tileIndex = 0;
         }
     }
-    syDMAXCopy(SCROLL_OBJECTS, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
+    slDMAXCopy(SCROLL_OBJECTS, OAM, DMA_COPY_WORDS(OAM_SIZE / 4), REG_DMA3);
     if (CREDITS_END_OF_TEXT == 0 && (FrameCount & 3) == 0)
         CreditsScrollPosition++;
 }
@@ -1070,7 +1070,7 @@ void mnCreditsInitTextSprites(void)
     Uint32          column;
 
     SCROLL_OBJECTS =
-        syHeapAllocateEWRAM(CREDITS_OAM_ENTRIES * sizeof(CREDITS_OAM_ENTRY));
+        slHeapAllocateEWRAM(CREDITS_OAM_ENTRIES * sizeof(CREDITS_OAM_ENTRY));
     // Solid border sprites immediately after the ring mask the partial text
     // rows at the top and bottom of the window.
     DMA_FILL32_CELL(dmaFill, 0, (void *)OBJ_VRAM0, CREDITS_RING_BYTES);
@@ -1121,8 +1121,8 @@ void mnCreditsInitTextSprites(void)
     CreditsScrollPosition      = 0;
     CREDITS_LAST_LINE_POSITION = 0;
     CREDITS_END_OF_TEXT        = 0;
-    sySetEvent(mnCreditsUpdateTextSprites, EVENT_PASS_VBLANK);
-    sySetEvent(mnCreditsDrawEnteringLine, EVENT_PASS_TICK);
+    slSetEvent(mnCreditsUpdateTextSprites, EVENT_PASS_VBLANK);
+    slSetEvent(mnCreditsDrawEnteringLine, EVENT_PASS_TICK);
     for (row = 0; row < CREDITS_RING_ROWS; row++)
         mnCreditsDrawLine(
             CreditsLines[0], row * CREDITS_LINE_TILES, CREDITS_ALIGN_CENTER);
@@ -1135,7 +1135,7 @@ void mnCreditsInitTextSprites(void)
 // Centers, right-aligns or left-aligns one credits line in a 192-pixel row.
 Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
 {
-    Uint8        *linePixels = syHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
+    Uint8        *linePixels = slHeapAllocateEWRAM(CREDITS_BUFFER_BYTES);
     Sint32        startX     = 0;
     Sint32        lineWidth  = CREDITS_LINE_PIXELS;
     const Uint8  *font       = CreditsFont;
@@ -1158,26 +1158,26 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
     if (text == NULL)
     {
         // BUG: the end marker is checked after allocation, leaking one line
-        // buffer. syHeapRelease rewinds this bump pool to the allocation's
+        // buffer. slHeapRelease rewinds this bump pool to the allocation's
         // start.
 #if FIX_CREDITS_LINE_LEAK
         if (linePixels != NULL)
-            syHeapRelease(linePixels);
+            slHeapRelease(linePixels);
 #endif
         return -1;
     }
     // The ninth raster row holds the shadow below this line.
     if (!gmFlagGetStub(FLAG_CREDITS_LINE_DRAWN))
     {
-        syWordsFill(linePixels, CREDITS_BUFFER_BYTES, 0);
+        slWordsFill(linePixels, CREDITS_BUFFER_BYTES, 0);
         gmFlagSetStub(FLAG_CREDITS_LINE_DRAWN);
     }
     else
     {
-        syWordsCopy(linePixels,
+        slWordsCopy(linePixels,
                     linePixels + 8 * CREDITS_RASTER_STRIDE,
                     CREDITS_RASTER_STRIDE);
-        syWordsFill(
+        slWordsFill(
             linePixels + CREDITS_RASTER_STRIDE, 8 * CREDITS_RASTER_STRIDE, 0);
     }
 
@@ -1262,6 +1262,6 @@ Sint32 mnCreditsDrawLine(const Uint8 *text, Sint32 firstTile, Sint32 alignment)
         OBJ_TILE_ROW(tileIndex, 6) = words[6 * (CREDITS_RASTER_STRIDE / 4)];
         OBJ_TILE_ROW(tileIndex, 7) = words[7 * (CREDITS_RASTER_STRIDE / 4)];
     }
-    syHeapRelease(linePixels);
+    slHeapRelease(linePixels);
     return 0;
 }

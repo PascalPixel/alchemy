@@ -40,5 +40,5 @@
 #include "field_engine_requests.c"
 #include "field_engine_actor_commands.c"
 
-#undef syGameFlagGetByte
+#undef slGameFlagGetByte
 #undef fdActorSetHorizontalPosWithTerrain

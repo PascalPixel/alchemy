@@ -28,7 +28,7 @@ void btEffectRunThrash(BATTLE_EFFECT_PARM *args)
 {
     btMotionApproachTargetStub(
         args->user, args->targets[0], 24, toFIXED(61) / 5);
-    sySynch(29);
+    slSynch(29);
     args->variant = SPARK_GROUPS_THRASH;
     btEffectRunSparkGroups(args, SPARK_GROUPS_RISING);
 }
@@ -40,7 +40,7 @@ void btEffectRunUnusedSevereBlowLeap(BATTLE_EFFECT_PARM *args)
 {
     btMotionApproachTargetStub(
         args->user, args->targets[0], 24, toFIXED(36) / 5);
-    sySynch(12);
+    slSynch(12);
     args->variant = SPARK_GROUPS_SEVERE_BLOW;
     btEffectRunSparkGroups(args, SPARK_GROUPS_RISING);
 }
@@ -108,7 +108,7 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             args->user, args->targets[0], 16, toFIXED(8));
     else
         btMotionApproachTargetStub(args->user, args->targets[0], 16, 0);
-    sySynch(16);
+    slSynch(16);
 
     if (state->args->side == EFFECT_SIDE_PARTY)
         EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE,
@@ -118,7 +118,7 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_LOAD_BLITTER(
             HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, COMPOSITE_COPY);
     draw[0] = EFFECT_BLITTER(HEAP_SLOT_RAM_CODE);
-    sySoundPlayStub(SE_POWER_UP);
+    slSoundPlayStub(SE_POWER_UP);
     for (frame = 0; frame != FLASHING_STRIKE_TICKS; frame++)
     {
         if (frame <= 3)
@@ -152,7 +152,7 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // The flood: four ticks of the canvas at its brightest.
         if (frame >= FLASHING_STRIKE_FLOOD_TICK
             && frame <= FLASHING_STRIKE_FLOOD_TICK + 3)
-            syWordsFill(
+            slWordsFill(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         if (frame == FLASHING_STRIKE_DAMAGE_TICK)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
@@ -164,8 +164,8 @@ void btEffectRunFlashingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         btCameraShake(16, 16);
         EFFECT_END_TICK(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

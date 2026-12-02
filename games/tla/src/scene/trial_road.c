@@ -462,12 +462,12 @@ void scTrialRoadTakeStairs(Sint32 direction)
             }
             // Out to the trial grounds: the stairs' exits to them are numbered
             // four on from the stairs' metatiles.
-            syImportScriptSetExitRequest(direction + 4);
+            slImportScriptSetExitRequest(direction + 4);
         }
         else
         {
             state->stage[0]--;
-            syImportScriptSetExitRequest(direction);
+            slImportScriptSetExitRequest(direction);
         }
         fdScriptPlaySound(SE_MAP_EXIT);
     }
@@ -483,11 +483,11 @@ void scTrialRoadTakeStairs(Sint32 direction)
             fdScriptPlaySound(SE_STAIRS_UP);
             fdExitStartStairsUp();
             // Up to the summit, by the exits numbered four on from the doors'.
-            syImportScriptSetExitRequest(direction + 4);
+            slImportScriptSetExitRequest(direction + 4);
         }
         else
         {
-            syImportScriptSetExitRequest(direction);
+            slImportScriptSetExitRequest(direction);
             fdScriptPlaySound(SE_MAP_EXIT);
         }
         if (state->stage[0] > state->leaderBest)
@@ -532,7 +532,7 @@ typedef struct TRIAL_ROAD_REPLAY
     Sint16 resource; // the recording's resource
 } TRIAL_ROAD_REPLAY;
 
-// One queued sprite: the three words syOAMAddSpriteAtDepth adds to OAM.
+// One queued sprite: the three words slOAMAddSpriteAtDepth adds to OAM.
 typedef struct TRIAL_ROAD_SPR
 {
     Uint32 words[3];
@@ -780,7 +780,7 @@ Bool scTrialRoadOfferToGiveUp(void)
                                   0);
             fdScriptWait(30);
             gmInventorySnapshotRestore();
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_C);
             return TRUE;
         }
@@ -793,7 +793,7 @@ Bool scTrialRoadOfferToGiveUp(void)
 // it.
 void scTrialRoadClearGiveUpAsked(void)
 {
-    syGameFlagClear(FLAG_GIVE_UP_ASKED);
+    slGameFlagClear(FLAG_GIVE_UP_ASKED);
 }
 
 // Standing on the switch in front of the door at the top of a stage (metatile
@@ -1321,7 +1321,7 @@ void scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     partner->scaleY = toFIXED(1) / 8;
-    sySynch(1);
+    slSynch(1);
     scTrialRoadRaiseStake(other);
     t = toFIXED(1) / 8;
     do
@@ -1330,7 +1330,7 @@ void scTrialRoadStepOntoStake(Sint32 id, Sint32 other, Sint32 flag, Sint32 side)
                                     (toFIXED(1) / 2 - t) / (toFIXED(1) / 32));
         actor->scaleY   = toFIXED(1) - t;
         partner->scaleY = t;
-        sySynch(1);
+        slSynch(1);
         t += toFIXED(1) / 8;
     } while (t <= toFIXED(1));
     actor->scaleY = toFIXED(1);
@@ -1552,7 +1552,7 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
     fdScriptWait(6);
     actor->speedLimit   = toFIXED(1) / 2;
     actor->acceleration = toFIXED(1) / 5;
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     if (dx < 0 || dz < 0)
         mode = 3;
     fdActorSelectAnimation(actor, mode);
@@ -1570,8 +1570,8 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
     if (toX <= 17)
     {
         fdActorSelectAnimation(actor, 1);
-        sySoundPlay(SE_STOP_EXIT_SE);
-        sySoundPlay(SE_HEAVY_STOP);
+        slSoundPlay(SE_STOP_EXIT_SE);
+        slSoundPlay(SE_HEAVY_STOP);
     }
     else
     {
@@ -1586,9 +1586,9 @@ void scTrialRoadPushLog(Sint32 id, Sint32 dx, Sint32 dz, Sint32 lies)
         // FAKEMATCH(temporary): mode reused to hold ACTOR_PRIORITY_UNDERFOOT
         // * for the store; as the constant stored.
         *&actor->priorityFlags = mode = ACTOR_PRIORITY_UNDERFOOT;
-        sySoundPlay(SE_STOP_EXIT_SE);
-        sySoundPlay(SE_LOG_FALL);
-        syGameFlagSet(id + FLAG_LOG_IN_WATER_BASE);
+        slSoundPlay(SE_STOP_EXIT_SE);
+        slSoundPlay(SE_LOG_FALL);
+        slGameFlagSet(id + FLAG_LOG_IN_WATER_BASE);
     }
     fdScriptWait(15);
     fdScriptEnd();
@@ -1761,8 +1761,8 @@ void scTrialRoadDriftWithStream(void)
     velocity[1]          = 0;
     velocity[2]          = toFIXED(1);
     velocity[0]          = 0;
-    velocity[0]         += (Uint16)(syRandom() * 2) - toFIXED(1);
-    velocity[2]         += (Uint16)syRandom() - toFIXED(0.5);
+    velocity[0]         += (Uint16)(slRandom() * 2) - toFIXED(1);
+    velocity[2]         += (Uint16)slRandom() - toFIXED(0.5);
     scFieldEffectSpawn(leader->x.fixed,
                        leader->y.fixed,
                        leader->z.fixed,
@@ -1777,7 +1777,7 @@ void scTrialRoadDriftWithStream(void)
 // Gasp's pool.
 void scTrialRoadLiftCaveRock(void)
 {
-    syGameFlagSet(FLAG_CAVE_ROCK_LIFTED);
+    slGameFlagSet(FLAG_CAVE_ROCK_LIFTED);
 }
 
 // Cyclone on the clumps of weeds around Gasp's pool scatters the ones it
@@ -1796,7 +1796,7 @@ void scTrialRoadScatterWeedsHidingMadPlant(void)
         68, 6, MAPGRID_LAYER_MIDDLE, 21, 13, 64, 64);
     if (!fdScriptGetFlag(FLAG_MAD_PLANT(MAD_PLANT_TRIAL_ROAD)))
     {
-        syImportMadPlantLeapAtLeader(SPRITE_MAD_PLANT, 72, 152);
+        slImportMadPlantLeapAtLeader(SPRITE_MAD_PLANT, 72, 152);
         MainRoutineStateWork.pendingDjinni =
             IF_FLAG_SET(FLAG_MAD_PLANT(MAD_PLANT_TRIAL_ROAD));
         SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
@@ -1937,7 +1937,7 @@ void scTrialRoadSetUpPillarStage(void)
     scTrialRoadSetJumpMetatileUnder(ACTOR_PILLAR_C);
     scTrialRoadSetJumpMetatileUnder(ACTOR_PILLAR_D);
     scTrialRoadSetJumpMetatileUnder(ACTOR_PILLAR_E);
-    sySetEvent(scTrialRoadCheckLeaderOnPillars, EVENT_PASS_TICK);
+    slSetEvent(scTrialRoadCheckLeaderOnPillars, EVENT_PASS_TICK);
 }
 
 // Readies the torch stage: its pillars of ice cannot be pushed, and those
@@ -2258,7 +2258,7 @@ void          scTrialRoadSetUpPoolRoom(void)
             *flags         = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
             actor->y.fixed = 0;
         }
-        sySetEvent(scTrialRoadGaspFlees, EVENT_PASS_TICK);
+        slSetEvent(scTrialRoadGaspFlees, EVENT_PASS_TICK);
     }
 }
 
@@ -2314,7 +2314,7 @@ void scTrialRoadStepPaletteCycle(void)
         i++;
         offset += 2;
     } while (i <= 4);
-    syDMAXCopy(p,
+    slDMAXCopy(p,
                (void *)&BG_PLTT_COLOR(SUMMIT_PURPLE_PALETTE, 2),
                DMA_COPY_WORDS(2),
                REG_DMA3);
@@ -2340,13 +2340,13 @@ void scTrialRoadStartPaletteCycle(Sint32 mode)
 {
     TrialRoadPaletteCycleRunning = 1;
     if (mode != PALETTE_CYCLE_KEEP_COLORS)
-        syWordsCopy(TrialRoadPaletteCycleColors,
+        slWordsCopy(TrialRoadPaletteCycleColors,
                     (void *)&BG_PLTT_COLOR(SUMMIT_PURPLE_PALETTE, 0),
                     32);
     if (mode == PALETTE_CYCLE_LOAD_AND_RUN)
     {
         scPaletteCycleSetTick(0);
-        sySetEvent(scTrialRoadStepPaletteCycle, EVENT_PASS_TICK);
+        slSetEvent(scTrialRoadStepPaletteCycle, EVENT_PASS_TICK);
     }
 }
 
@@ -2363,13 +2363,13 @@ void scTrialRoadSetUpPeak(void)
     {
         gmInventorySnapshotRestore();
         scTrialRoadBeatMoapa();
-        syImportScriptSetExitRequest(TRIAL_ROAD_SUMMIT_AFTER_WIN);
+        slImportScriptSetExitRequest(TRIAL_ROAD_SUMMIT_AFTER_WIN);
     }
     else if (entrance == TRIAL_ROAD_SUMMIT_AFTER_DEFEAT)
     {
         gmInventorySnapshotRestore();
         scTrialRoadLoseToMoapa();
-        syImportScriptSetExitRequest(TRIAL_ROAD_SUMMIT_AFTER_DEFEAT);
+        slImportScriptSetExitRequest(TRIAL_ROAD_SUMMIT_AFTER_DEFEAT);
     }
     else if (fdScriptGetFlag(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT))
     {
@@ -2542,7 +2542,7 @@ void scTrialRoadUpdateRival(void)
     }
     if (state->rivalTimer == 0)
         return;
-    if (syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
+    if (slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         return;
     if (state->stage[0] == state->stage[1])
     {
@@ -2550,7 +2550,7 @@ void scTrialRoadUpdateRival(void)
         {
             case RIVAL_ONE_CHEST_OPEN:
             case RIVAL_TWO_CHESTS_OPEN:
-                sySoundPlay(SE_CHEST_OPEN);
+                slSoundPlay(SE_CHEST_OPEN);
                 if (state->mirrored != 0)
                 {
                     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 6);
@@ -2565,7 +2565,7 @@ void scTrialRoadUpdateRival(void)
                 }
                 break;
             case RIVAL_TWO_CHESTS_OUTER_CLOSE:
-                sySoundPlay(SE_CHEST_CLOSE);
+                slSoundPlay(SE_CHEST_CLOSE);
                 if (state->mirrored != 0)
                     fdActorSetAnimationById(ACTOR_LEFT_OUTER_CHEST, 5);
                 else
@@ -2577,7 +2577,7 @@ void scTrialRoadUpdateRival(void)
                 break;
             case RIVAL_ONE_CHEST_CLOSE:
             case RIVAL_TWO_CHESTS_INNER_CLOSE:
-                sySoundPlay(SE_CHEST_CLOSE);
+                slSoundPlay(SE_CHEST_CLOSE);
                 if (state->mirrored != 0)
                     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 5);
                 else
@@ -2586,7 +2586,7 @@ void scTrialRoadUpdateRival(void)
             case RIVAL_ONE_CHEST_DOOR:
             case RIVAL_TWO_CHESTS_DOOR:
                 scTrialRoadOpenRivalDoor(state->mirrored, state->stage[1]);
-                sySoundPlay(SE_ITEM_BREAK);
+                slSoundPlay(SE_ITEM_BREAK);
                 break;
         }
     }
@@ -2608,14 +2608,14 @@ void          scTrialRoadStartRival(Sint32 mirrored);
     start             = (column);                                              \
     layer->metatiles  = (MAP_METATILE *)RamMapMetatileBuffer + start;          \
     layer->terrainIds = MapShapeGrid + start;                                  \
-    layer->x          = syMulFX(*viewX, layer->scaleX) + layer->offsetX;       \
-    layer->y          = syMulFX(*viewZ, layer->scaleY) + layer->offsetY
+    layer->x          = slMulFX(*viewX, layer->scaleX) + layer->offsetX;       \
+    layer->y          = slMulFX(*viewZ, layer->scaleY) + layer->offsetY
 
 // Clears the race's state and deals the stage order from the sum of the
 // leader's name's letters, with scPrepareMap's locals.
 #define DEAL_STAGE_ORDER()                                                     \
     unit = gmUnitGet(MainRoutineStateWork.leaderActorId);                      \
-    syWordsClearEntry(state, sizeof(*state));                                  \
+    slWordsClearEntry(state, sizeof(*state));                                  \
     value = 0;                                                                 \
     for (n = 0; n < UNIT_NAME_SIZE - 1; n++)                                   \
         value += unit[n];                                                      \
@@ -2647,10 +2647,10 @@ Sint32 scPrepareMap(void)
                      - TRIAL_ROAD_STAGES_FROM_SHAMAN_VILLAGE_TRIAL_GROUNDS_WEST)
             <= 1)
         {
-            if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
+            if (!slGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
                 DEAL_STAGE_ORDER();
-                syGameFlagSet(FLAG_STAGE_ORDER_DEALT);
+                slGameFlagSet(FLAG_STAGE_ORDER_DEALT);
             }
             state->mirrored   = (entrance - 1) & 1;
             state->stage[0]   = 0;
@@ -2670,10 +2670,10 @@ Sint32 scPrepareMap(void)
                           - TRIAL_ROAD_STAGES_FROM_TRIAL_ROAD_SUMMIT_WEST)
                  <= 1)
         {
-            if (!syGameFlagGet(FLAG_STAGE_ORDER_DEALT))
+            if (!slGameFlagGet(FLAG_STAGE_ORDER_DEALT))
             {
                 DEAL_STAGE_ORDER();
-                syGameFlagSet(FLAG_STAGE_ORDER_DEALT);
+                slGameFlagSet(FLAG_STAGE_ORDER_DEALT);
             }
             {
                 Sint16 side       = (entrance - 1) & 1;
@@ -2834,23 +2834,23 @@ Sint32 scPrepareMap(void)
                 }
                 fdMapGridCenterOnFollowedPoint();
                 leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-                if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+                if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
                     leader->y.fixed = leader->groundHeight =
                         fdMapGetTerrainHeight(
                             0, leader->x.fixed, leader->z.fixed);
-                if (syGameFlagGet(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT))
+                if (slGameFlagGet(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT))
                 {
                     TRIAL_ROAD_STATE *road;
 
-                    syGameFlagSet(FLAG_RETREAT_BLOCKED);
+                    slGameFlagSet(FLAG_RETREAT_BLOCKED);
                     road = TrialRoadStateWork;
                     if (road->stage[0] < road->leaderBest
-                        || syGameFlagGet(FLAG_STAGE_DOOR_OPEN))
+                        || slGameFlagGet(FLAG_STAGE_DOOR_OPEN))
                     {
                         scTrialRoadOpenLeaderDoor(road->mirrored,
                                                   road->stage[0]);
-                        syGameFlagSet(FLAG_STAGE_DOOR_OPEN);
-                        syGameFlagSet(FLAG_STAGE_CHESTS_OPENED);
+                        slGameFlagSet(FLAG_STAGE_DOOR_OPEN);
+                        slGameFlagSet(FLAG_STAGE_CHESTS_OPENED);
                     }
                     if (road->stage[0] < road->rivalBest)
                         scTrialRoadOpenRivalDoor(road->mirrored,
@@ -2858,13 +2858,13 @@ Sint32 scPrepareMap(void)
                     scTrialRoadShowRaceMap(MainRoutineStateWork.leaderActorId,
                                            ACTOR_MOAPA);
                     scTrialRoadStartRival((Sint16)(state->mirrored ^ 1));
-                    sySetEvent(scTrialRoadUpdateRival, EVENT_PASS_TICK);
+                    slSetEvent(scTrialRoadUpdateRival, EVENT_PASS_TICK);
                 }
                 else
                 {
                     scTrialRoadOpenLeaderDoor(state->mirrored, state->stage[0]);
-                    syGameFlagSet(FLAG_STAGE_DOOR_OPEN);
-                    syGameFlagSet(FLAG_STAGE_CHESTS_OPENED);
+                    slGameFlagSet(FLAG_STAGE_DOOR_OPEN);
+                    slGameFlagSet(FLAG_STAGE_CHESTS_OPENED);
                     scTrialRoadOpenRivalDoor(state->mirrored, state->stage[0]);
                 }
             }
@@ -2877,8 +2877,8 @@ Sint32 scPrepareMap(void)
     {
     }
     else if (scene == SCENE_TRIAL_ROAD_SUMMIT
-             && syGameFlagGet(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT)
-             && !syGameFlagGet(FLAG_PARTY_FIRST_AT_PEAK))
+             && slGameFlagGet(FLAG_TRIAL_ROAD_HOLDS_EQUIPMENT)
+             && !slGameFlagGet(FLAG_PARTY_FIRST_AT_PEAK))
     {
         // During the race, the doorway of the path the party did not take is
         // drawn shut, as scTrialRoadShutSummitDoorway shuts the party's own.
@@ -2918,7 +2918,7 @@ void         scTrialRoadDealStageOrder(Uint32 seed)
         {
             do
             {
-                offset = syRandomBelow(8) * 2;
+                offset = slRandomBelow(8) * 2;
             } while (*(Sint16 *)((Uint8 *)order + offset) != -1);
             *(Sint16 *)((Uint8 *)order + offset) = i;
         }
@@ -3056,15 +3056,15 @@ static inline void scTrialRoadGatherAtPeak(void)
     fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1.7);                                  \
     fdActorWalkBy(ACTOR_FELIX, scTrialRoadMirrorOffset(3), 0);                 \
     fdActorWalkBy(ACTOR_MOAPA, scTrialRoadMirrorOffset(-3), 0);                \
-    sySynch(1);                                                                \
+    slSynch(1);                                                                \
     fdActorWalkBy(ACTOR_JENNA, scTrialRoadMirrorOffset(3), 0);                 \
     fdActorWalkBy(ACTOR_LEFT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);          \
-    sySynch(1);                                                                \
+    slSynch(1);                                                                \
     fdActorWalkBy(ACTOR_PIERS, scTrialRoadMirrorOffset(3), 0);                 \
     fdActorWalkBy(ACTOR_RIGHT_KNIGHT, scTrialRoadMirrorOffset(-3), 0);         \
-    sySynch(1);                                                                \
+    slSynch(1);                                                                \
     fdActorWalkBy(ACTOR_SHEBA, scTrialRoadMirrorOffset(3), 0);                 \
-    sySynch(1);                                                                \
+    slSynch(1);                                                                \
     fdScriptWait(6)
 
 // The party gathers at the summit first, and Moapa and his knights arrive after
@@ -3074,9 +3074,9 @@ void scTrialRoadReachPeakFirst(void)
     ACTOR *actor;
 
     scTrialRoadGatherAtPeak();
-    sySynch(20);
+    slSynch(20);
     fdScriptPlaySound(SE_ITEM_BREAK);
-    sySynch(20);
+    slSynch(20);
     scTrialRoadPlaceActor(ACTOR_MOAPA, 344, 296, FACING_NORTH);
     actor               = fdActorGetById(ACTOR_MOAPA);
     actor->speedLimit   = toFIXED(1);
@@ -3095,7 +3095,7 @@ void scTrialRoadReachPeakFirst(void)
     fdActorSetMoveTarget(
         actor, actor->x.fixed, actor->y.fixed, actor->z.fixed - toFIXED(16));
     scFieldActorWaitForMove(actor);
-    sySynch(12);
+    slSynch(12);
     actor->speedLimit   = toFIXED(1);
     actor->acceleration = toFIXED(1) / 2;
     scFieldActorSetMoveTargetFX(actor,
@@ -3103,7 +3103,7 @@ void scTrialRoadReachPeakFirst(void)
                                 actor->y.fixed,
                                 toFIXED(264));
     scFieldActorWaitForMove(actor);
-    sySynch(6);
+    slSynch(6);
     fdScriptPlaySound(SE_JUMP);
     actor->velocityY    = toFIXED(6);
     actor->speedLimit   = toFIXED(3);
@@ -3113,7 +3113,7 @@ void scTrialRoadReachPeakFirst(void)
                          actor->y.fixed,
                          toFIXED(264));
     scFieldActorWaitForMove(actor);
-    sySynch(6);
+    slSynch(6);
     fdActorPlaceOnActor(ACTOR_LEFT_KNIGHT, ACTOR_MOAPA);
     fdActorPlaceOnActor(ACTOR_RIGHT_KNIGHT, ACTOR_MOAPA);
     fdActorSetSpeed(ACTOR_MOAPA, 1);
@@ -3187,9 +3187,9 @@ void scTrialRoadBeatMoapa(void)
     fdScriptWait(30);
     fdScriptSetMessageId((Sint32)MsgTrialRoadHeroesProven);
     fdActorStartRepeatedMotion(ACTOR_LEFT_KNIGHT, 2);
-    sySynch(4);
+    slSynch(4);
     fdActorStartRepeatedMotion(ACTOR_RIGHT_KNIGHT, 2);
-    sySynch(10);
+    slSynch(10);
     fdActorRunRepeatedMotion(ACTOR_MOAPA, 2);
     // "All right, all right. You've proven your strength, and you are..."
     fdScriptShowMessage(ACTOR_MOAPA, 0);
@@ -3243,7 +3243,7 @@ void scTrialRoadBeatMoapa(void)
     // "I'm tired now. I'll be back in the Shaman Village resting."
     fdScriptShowMessage(ACTOR_MOAPA, 0);
     fdActorSetAnimation(ACTOR_LEFT_KNIGHT, 3);
-    sySynch(3);
+    slSynch(3);
     fdActorSetAnimationAndWait(ACTOR_RIGHT_KNIGHT, 3);
     fdActorFaceActor(ACTOR_FELIX, ACTOR_KRADEN, 0);
     fdActorFaceActor(ACTOR_PIERS, ACTOR_KRADEN, 0);
@@ -3252,12 +3252,12 @@ void scTrialRoadBeatMoapa(void)
     // "I'm sure you must be exhausted as well. Let's go back to the village..."
     fdScriptShowMessage(ACTOR_KRADEN, 0);
     fdActorSetAnimation(ACTOR_FELIX, ANIM_NOD);
-    sySynch(2);
+    slSynch(2);
     fdActorSetAnimation(ACTOR_SHEBA, ANIM_NOD);
     fdActorSetAnimation(ACTOR_PIERS, ANIM_NOD);
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimation(ACTOR_JENNA, ANIM_NOD);
-    sySynch(30);
+    slSynch(30);
 }
 
 // After the party loses to Moapa at the summit: "You've lost. Now leave Shaman
@@ -3292,9 +3292,9 @@ void scTrialRoadLoseToMoapa(void)
     // "You've lost. Now leave Shaman village."
     fdScriptShowMessage(ACTOR_MOAPA, 0);
     fdActorStartRepeatedMotion(ACTOR_FELIX, 2);
-    sySynch(1);
+    slSynch(1);
     fdActorStartRepeatedMotion(ACTOR_SHEBA, 2);
-    sySynch(2);
+    slSynch(2);
     fdActorStartRepeatedMotion(ACTOR_JENNA, 2);
     fdActorStartRepeatedMotion(ACTOR_PIERS, 2);
     fdScriptWait(15);
@@ -3363,7 +3363,7 @@ void          scTrialRoadShowTraps(void)
     fdActorSetAnimationById(ACTOR_LEFT_KNIGHT, 5);
     fdActorSetDestinationOffset(ACTOR_LEFT_KNIGHT, 0, -40);
     fdActorWaitForMoveById(ACTOR_LEFT_KNIGHT);
-    sySoundPlay(SE_CURSE);
+    slSoundPlay(SE_CURSE);
     fdMapGridSetShake(2, 4, 1);
     fdActorGetById(ACTOR_LEFT_KNIGHT)->velocityY = toFIXED(4);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -3383,7 +3383,7 @@ void          scTrialRoadShowTraps(void)
     fdActorSetSpeed(ACTOR_LEFT_KNIGHT, 1);
     fdActorWalkByAndWait(ACTOR_LEFT_KNIGHT, -16, -16);
     fdActorFaceDirection(ACTOR_LEFT_KNIGHT, FACING_WEST, 0);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 6);
     fdScriptWait(30);
     // "Try putting heavier items, like weapons and tools, into the chests..."
@@ -3391,17 +3391,17 @@ void          scTrialRoadShowTraps(void)
     fdActorWalkToAndWaitById(ACTOR_LEFT_KNIGHT, 200, 168);
     fdActorFaceDirection(ACTOR_LEFT_KNIGHT, FACING_NORTH, 0);
     fdScriptWait(40);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetAnimationById(ACTOR_LEFT_INNER_CHEST, 5);
     fdScriptWait(20);
-    sySoundPlay(SE_ITEM_BREAK);
+    slSoundPlay(SE_ITEM_BREAK);
     fdMapGridCopyMetatilesLayered(127, 3, 1, 2, 48, 3);
     fdMapCopyMetatileAttributeRect(0, 127, 1, 1, 14, 8);
     fdScriptWait(20);
     fdActorSetMovementTypeById(ACTOR_LEFT_KNIGHT,
                                TrialRoadLeftKnightLeavesScript);
     fdActorWaitForScriptEndById(ACTOR_LEFT_KNIGHT);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     // "If you reach the door after your opponents do, you will be at a..."
     fdScriptShowMessageAndWait(ACTOR_MOAPA, 0);
     fdActorSetMovementTypeById(ACTOR_RIGHT_KNIGHT,
@@ -3418,23 +3418,23 @@ void          scTrialRoadShowTraps(void)
     fdActorSetSpeed(ACTOR_RIGHT_KNIGHT, 1);
     fdActorWalkByAndWait(ACTOR_RIGHT_KNIGHT, 16, -16);
     fdActorFaceDirectionById(ACTOR_RIGHT_KNIGHT, FACING_EAST, 0);
-    sySoundPlay(SE_CHEST_OPEN);
+    slSoundPlay(SE_CHEST_OPEN);
     fdActorSetAnimationById(ACTOR_RIGHT_INNER_CHEST, 6);
     fdActorSetAnimationById(ACTOR_RIGHT_OUTER_CHEST, 6);
     fdScriptWait(30);
     fdActorWalkToAndWait(ACTOR_RIGHT_KNIGHT, 350, 168);
     fdActorFaceDirection(ACTOR_RIGHT_KNIGHT, FACING_NORTH, 0);
     fdScriptWait(40);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetAnimationById(ACTOR_RIGHT_INNER_CHEST, 5);
     fdScriptWait(40);
     fdActorWalkToAndWait(ACTOR_RIGHT_KNIGHT, 364, 168);
     fdActorFaceDirectionById(ACTOR_RIGHT_KNIGHT, FACING_NORTH, 0);
     fdScriptWait(40);
-    sySoundPlay(SE_CHEST_CLOSE);
+    slSoundPlay(SE_CHEST_CLOSE);
     fdActorSetAnimationById(ACTOR_RIGHT_OUTER_CHEST, 5);
     fdScriptWait(20);
-    sySoundPlay(SE_ITEM_BREAK);
+    slSoundPlay(SE_ITEM_BREAK);
     fdMapGridCopyMetatilesLayered(127, 3, 1, 2, 53, 3);
     fdMapCopyMetatileAttributeRect(0, 127, 1, 1, 19, 8);
     fdScriptWait(30);
@@ -3453,7 +3453,7 @@ void          scTrialRoadShowTraps(void)
     // "This ends the battle, though. A true hero would not surrender so
     // easily."
     fdScriptShowMessageAndWait(ACTOR_MOAPA, 0);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         TRIAL_ROAD_STAGES_TO_SHAMAN_VILLAGE_TRIAL_GROUNDS_D);
 }
 
@@ -3489,12 +3489,12 @@ void scTrialRoadUpdateFountains(void)
             continue;
         if (fountain->phase == fountain->riseAt)
         {
-            sySoundPlay(SE_CURSE_FALL);
+            slSoundPlay(SE_CURSE_FALL);
             fountain->speed = 4;
         }
         if (fountain->phase == fountain->fallAt)
         {
-            sySoundPlay(SOUND_FADE_OUT_EXIT_SE);
+            slSoundPlay(SOUND_FADE_OUT_EXIT_SE);
             fountain->speed = -8;
         }
         if (fountain->speed != 0)
@@ -3513,7 +3513,7 @@ void scTrialRoadUpdateFountains(void)
                 fountain->bob    = 0;
             }
         }
-        if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
+        if (!slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         {
             if (++fountain->phase >= fountain->period)
                 fountain->phase = 0;
@@ -3550,7 +3550,7 @@ void scTrialRoadUpdateFountains(void)
             {
                 FIXED wave;
                 fountain->bob += TRIG_TURN / 16;
-                wave = syMulFX(toFIXED(2), sySin(fountain->bob)) - toFIXED(14);
+                wave = slMulFX(toFIXED(2), slSin(fountain->bob)) - toFIXED(14);
                 marker->y.fixed =
                     actor->y.fixed + toFIXED(fountain->height) + wave;
             }
@@ -3626,7 +3626,7 @@ void scTrialRoadDrawFountains(void)
                 *cursor++ =
                     screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
                 *cursor = (tile + waterTile) | OBJ_PRIORITY(2);
-                syOAMAddSpriteAtDepth(entry, depth);
+                slOAMAddSpriteAtDepth(entry, depth);
                 entry += 3;
                 count++;
             } while ((segmentHeight += 16) < fountain->height);
@@ -3638,7 +3638,7 @@ void scTrialRoadDrawFountains(void)
         z       = actor->z.fixed - viewZ - viewY;
         x       = FIXEDtoINT(x) - 8;
         screenY = z - height;
-        bob     = syMulFX(rise, sySin(fountain->bob));
+        bob     = slMulFX(rise, slSin(fountain->bob));
         screenY = FIXEDtoINT(screenY + bob + rise) - 4;
         depth   = FIXEDtoINT(height + z) + FOUNTAIN_DEPTH_OFFSET;
         if ((Uint32)(x + 15) > 334 || screenY <= -16 || screenY > 239)
@@ -3649,7 +3649,7 @@ void scTrialRoadDrawFountains(void)
         *cursor++  = 0;
         *cursor++  = screenY | OBJ_X(x) | OBJ_SIZE_16X16 | OBJ_256_COLORS;
         *cursor    = (tile + waterTile - 32) | OBJ_PRIORITY(2);
-        syOAMAddSpriteAtDepth(entry, depth);
+        slOAMAddSpriteAtDepth(entry, depth);
         entry += 3;
         count++;
     }
@@ -3661,7 +3661,7 @@ void scTrialRoadDrawFountains(void)
 // A buffer in EWRAM to decompress the fountains' tiles into.
 static __inline__ void *scTrialRoadAllocateTileBuffer(Sint32 size)
 {
-    return syHeapAllocateEWRAM(size);
+    return slHeapAllocateEWRAM(size);
 }
 
 // Starts the fountains' state and their event.
@@ -3671,17 +3671,17 @@ void scTrialRoadStartFountains(Sint32 unused, Sint32 shape)
     void                       *buf;
 
     if (!fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION))
-        syWordsClear(state, sizeof(*state));
+        slWordsClear(state, sizeof(*state));
     buf = scTrialRoadAllocateTileBuffer(FOUNTAIN_TILES_BYTES);
-    syDecompressTaggedLZ(FieldGeyserTiles, buf);
-    state->vramEntry = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(state->vramEntry, FOUNTAIN_TILES_BYTES, buf);
-    syHeapRelease(buf);
+    slDecompressTaggedLZ(FieldGeyserTiles, buf);
+    state->vramEntry = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(state->vramEntry, FOUNTAIN_TILES_BYTES, buf);
+    slHeapRelease(buf);
     state->sprites =
-        syHeapAllocateEWRAM(FOUNTAIN_SPRITE_COUNT * sizeof(TRIAL_ROAD_SPR));
+        slHeapAllocateEWRAM(FOUNTAIN_SPRITE_COUNT * sizeof(TRIAL_ROAD_SPR));
     state->shape = shape;
-    sySetEvent(scTrialRoadUpdateFountains, EVENT_PASS_TICK + 13);
-    sySetEvent(scTrialRoadDrawFountains, EVENT_PASS_TICK);
+    slSetEvent(scTrialRoadUpdateFountains, EVENT_PASS_TICK + 13);
+    slSetEvent(scTrialRoadDrawFountains, EVENT_PASS_TICK);
     fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |=
         ACTOR_PRIORITY_WALKS_ON_PLATFORMS;
 }
@@ -3724,7 +3724,7 @@ TRIAL_ROAD_FOUNTAIN *scTrialRoadAddFountain(
         actor->priorityFlags       |= ACTOR_PRIORITY_UNDERFOOT;
     }
     top =
-        ((ACTOR *)syImportActorCreate(ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE),
+        ((ACTOR *)slImportActorCreate(ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE),
                                       actor->x.fixed,
                                       actor->y.fixed,
                                       actor->z.fixed));
@@ -3761,18 +3761,18 @@ void scTrialRoadCrumblePillar(const void *data, Sint32 id)
                 fdScriptPlaySound(SE_PUSH);
                 fdMapGridSetShake(1, 4, 1);
                 scDustScatter(0);
-                sySynch(8);
+                slSynch(8);
                 fdActorSelectAnimation(actor, 2);
                 fdActorSetMetatileShape(-4, actor->layer, id);
                 scDustScatter(1);
-                sySynch(16);
+                slSynch(16);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
+                slSynch(8);
                 fdActorSetPosAndResetMotion(actor, 0, 0, 0);
-                sySynch(2);
+                slSynch(2);
                 fdScriptPlaySound(SE_THUMP);
                 scMagmaRockInsideSpawnDustRing();
-                sySynch(20);
+                slSynch(20);
                 fdScriptSetFlag(flag);
                 fdScriptSetFlag(flag + 1);
             }
@@ -3822,60 +3822,60 @@ UNUSED void scTrialRoadStepOnTrap(const Uint16 *table)
             }
             flag = table[1];
             fdScriptStart();
-            if (!syGameFlagGet(flag))
+            if (!slGameFlagGet(flag))
             {
                 fdActorSelectAnimation(partner, 1);
                 scActorTakePlaceOf(partner, trap);
-                sySynch(1);
-                sySoundPlay(SE_CHEST_CLOSE);
+                slSynch(1);
+                slSoundPlay(SE_CHEST_CLOSE);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA),
                                       SPRITE_COLOR_WHITE);
-                sySynch(2);
+                slSynch(2);
                 fdActorSelectAnimation(partner, 0);
                 fdActorCopyGraphics(id, 9);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA),
                                       SPRITE_COLOR_NORMAL);
-                sySynch(2);
+                slSynch(2);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA),
                                       SPRITE_COLOR_WHITE);
-                sySynch(4);
+                slSynch(4);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_MOAPA),
                                       SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
                 scActorTakePlaceOf(trap, partner);
-                sySynch(1);
-                syGameFlagSet(flag);
+                slSynch(1);
+                slGameFlagSet(flag);
             }
             else
             {
                 second = flag + 1;
-                if (!syGameFlagGet(second))
+                if (!slGameFlagGet(second))
                 {
                     fdActorSelectAnimation(partner, 0);
                     scActorTakePlaceOf(partner, trap);
                     motion = &leader->motionFlags;
-                    sySynch(1);
+                    slSynch(1);
                     *motion = 0;
-                    sySoundPlay(SE_PUSH);
+                    slSoundPlay(SE_PUSH);
                     fdMapGridSetShake(1, 4, 1);
                     scDustScatter(0);
-                    sySynch(8);
+                    slSynch(8);
                     fdActorSelectAnimation(partner, 2);
                     fdLeaderSetMetatileShapeAt(-2, trap->layer);
                     scDustScatter(1);
-                    sySynch(16);
+                    slSynch(16);
                     fdLeaderSetMetatileShapeAt(-2, trap->layer);
-                    sySynch(4);
+                    slSynch(4);
                     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                    sySynch(8);
+                    slSynch(8);
                     *motion = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                    sySynch(5);
+                    slSynch(5);
                     fdActorSetPosAndResetMotion(partner, 0, 0, 0);
-                    sySynch(2);
-                    sySoundPlay(SE_THUMP);
+                    slSynch(2);
+                    slSoundPlay(SE_THUMP);
                     scMagmaRockInsideSpawnDustRing();
-                    sySynch(20);
-                    syGameFlagSet(second);
+                    slSynch(20);
+                    slGameFlagSet(second);
                 }
             }
             fdScriptEnd();
@@ -3936,9 +3936,9 @@ void          scDustScatter(Sint32 spread)
     {
         {
             // Each piece starts 0 to 13 pixels lower than the leader.
-            FIXED y = leader->y.fixed - ((syRandomBelow(14)) << 16);
+            FIXED y = leader->y.fixed - ((slRandomBelow(14)) << 16);
 
-            effect  = (FIELD_EFFECT *)syImportActorCreate(
+            effect  = (FIELD_EFFECT *)slImportActorCreate(
                 SPRITE_DUST_CLOUD,
                 i * toFIXED(2) + leader->x.fixed - toFIXED(8),
                 y - toFIXED(2),
@@ -3958,16 +3958,16 @@ void          scDustScatter(Sint32 spread)
             if (spread != 0)
             {
                 effect->velocity.x =
-                    syMulFX(syCos(i * (TRIG_TURN / 8)), toFIXED(12) / 10);
-                effect->velocity.z = sySin(i * (TRIG_TURN / 8));
+                    slMulFX(slCos(i * (TRIG_TURN / 8)), toFIXED(12) / 10);
+                effect->velocity.z = slSin(i * (TRIG_TURN / 8));
             }
             else
             {
                 effect->velocity.x = spread;
                 effect->velocity.z = spread;
             }
-            effect->velocity.y = -(syRandomBelow(16384) + (toFIXED(3) / 8));
-            effect->spin       = syRandomBelow(512) - (TRIG_TURN / 256);
+            effect->velocity.y = -(slRandomBelow(16384) + (toFIXED(3) / 8));
+            effect->spin       = slRandomBelow(512) - (TRIG_TURN / 256);
             effect->scaleRateX = -(toFIXED(1) / 32);
             effect->scaleRateY = -(toFIXED(3) / 128);
             effect->update     = scTrialRoadDriftDust;
@@ -3994,7 +3994,7 @@ void scMagmaRockInsideSpawnDustRing(void)
     sharedSprite = 0;
     for (i = 0; i < DUST_RING_PIECES; i++)
     {
-        effect = (FIELD_EFFECT *)syImportActorCreate(SPRITE_DUST_CLOUD,
+        effect = (FIELD_EFFECT *)slImportActorCreate(SPRITE_DUST_CLOUD,
                                                      leader->x.fixed,
                                                      leader->y.fixed,
                                                      leader->z.fixed);
@@ -4007,15 +4007,15 @@ void scMagmaRockInsideSpawnDustRing(void)
             fdActorSetSpriteFlags(effect, 0);
             fdActorSelectAnimation(effect, 2);
             fdActorStartScript((ACTOR *)effect, DustBurstScript);
-            effect->velocity.x  = syCos(i * (TRIG_TURN / 16));
+            effect->velocity.x  = slCos(i * (TRIG_TURN / 16));
             effect->velocity.y  = 0;
-            effect->velocity.z  = sySin(i * (TRIG_TURN / 16));
+            effect->velocity.z  = slSin(i * (TRIG_TURN / 16));
             effect->velocity.x += effect->velocity.x >> 1;
             effect->velocity.x +=
-                syRandomBelow(toFIXED(3) / 4) - (toFIXED(3) / 8);
+                slRandomBelow(toFIXED(3) / 4) - (toFIXED(3) / 8);
             effect->velocity.z +=
-                syRandomBelow(toFIXED(3) / 8) - (toFIXED(3) / 16);
-            effect->spin             = syRandomBelow(4096) - (TRIG_TURN / 32);
+                slRandomBelow(toFIXED(3) / 8) - (toFIXED(3) / 16);
+            effect->spin             = slRandomBelow(4096) - (TRIG_TURN / 32);
             effect->scaleRateX       = 0;
             effect->scaleRateY       = 0;
             effect->update           = scTrialRoadDriftDust;
@@ -4065,7 +4065,7 @@ void scTrialRoadWaitForRival(void)
 
     while (state->activity != RIVAL_WAITING)
     {
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -4112,7 +4112,7 @@ void scTrialRoadMoveRival(void)
         {
             dx      = x - rival->x.fixed;
             dz      = z - rival->z.fixed;
-            heading = syAtan(dz, dx);
+            heading = slAtan(dz, dx);
             turn    = (Sint16)(heading - rival->facing);
             if (turn > RIVAL_MAX_TURN)
                 turn = RIVAL_MAX_TURN;
@@ -4134,7 +4134,7 @@ void scTrialRoadMoveRival(void)
         Sint32  angle, link, animation, partner;
         Sint16  packed;
 
-        player    = ((Sint32)syGameFlagGetByte(FLAG_LINK_PLAYER)) ^ 1;
+        player    = ((Sint32)slGameFlagGetByte(FLAG_LINK_PLAYER)) ^ 1;
         signature = (Sint16 *)LinkPeerSignatures[player];
         if (((LinkStatusWork >> player) & 1) == 0)
             return;
@@ -4144,7 +4144,7 @@ void scTrialRoadMoveRival(void)
         packed    = *signature++;
         link      = packed >> 8;
         animation = packed & 0xff;
-        if (syGameFlagGet(dz = FLAG_LINKED_RIVAL_HALTS) && link != 0)
+        if (slGameFlagGet(dz = FLAG_LINKED_RIVAL_HALTS) && link != 0)
         {
             state->activity = RIVAL_WAITING;
             fdActorSelectAnimation(rival, 1);
@@ -4152,7 +4152,7 @@ void scTrialRoadMoveRival(void)
                 x = trialRoadLinkState->originX + toFIXED(12);
             else
                 x = trialRoadLinkState->originX - toFIXED(12);
-            if (!syGameFlagGet(FLAG_LINKED_RIVAL_ON_FAR_SIDE))
+            if (!slGameFlagGet(FLAG_LINKED_RIVAL_ON_FAR_SIDE))
             {
                 z            = trialRoadLinkState->originZ + toFIXED(16);
                 rival->timer = trialRoadLinkState->rivalTimers[1];
@@ -4195,13 +4195,13 @@ void scTrialRoadMoveRival(void)
     {
         if (state->resource != trialRoadLinkState->resource)
         {
-            syDecompressTaggedLZ(syResourceGetTableEntry(state->resource),
+            slDecompressTaggedLZ(slResourceGetTableEntry(state->resource),
                                  trialRoadLinkState->path);
             trialRoadLinkState->resource = state->resource;
         }
         x = trialRoadLinkState->path[state->point];
         z = trialRoadLinkState->path[state->point + 1];
-        if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
+        if (!slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
             state->point += 2;
         if (x == 0 && z == 0)
         {
@@ -4220,7 +4220,7 @@ void scTrialRoadMoveRival(void)
         {
             dx      = x - rival->x.fixed;
             dz      = z - rival->z.fixed;
-            heading = syAtan(dz, dx);
+            heading = slAtan(dz, dx);
             turn    = (Sint16)(heading - rival->facing);
             if (turn > RIVAL_MAX_TURN)
                 turn = RIVAL_MAX_TURN;
@@ -4246,7 +4246,7 @@ void scTrialRoadMoveRival(void)
         z                                          = FIXEDtoINT(rival->z.fixed);
         trialRoadLinkState->path[state->point]     = x;
         trialRoadLinkState->path[state->point + 1] = z;
-        if (!syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
+        if (!slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
             state->point += 2;
         if (state->point == RIVAL_PATH_LENGTH - 2)
         {
@@ -4264,10 +4264,10 @@ void scTrialRoadMoveRival(void)
 // The race map's picture, tagged LZ.
 extern const Uint8  TrialRoadRaceMapPicture[];
 
-// The picture's buffer in EWRAM, the size syVRAMCacheLoad copies.
+// The picture's buffer in EWRAM, the size slVRAMCacheLoad copies.
 static inline void *scTrialRoadLinkAllocatePicture(void)
 {
-    return syHeapAllocateEWRAM(RACE_MAP_PICTURE_BYTES);
+    return slHeapAllocateEWRAM(RACE_MAP_PICTURE_BYTES);
 }
 
 // Where an actor's marker stands on the race map: its place in metatiles, moved
@@ -4300,7 +4300,7 @@ static inline void *scTrialRoadLinkAllocatePicture(void)
         *cursor++  = y;                                                        \
         *cursor++  = (tile + (tileAdd))                                        \
                   | (OBJ_PALETTE(RACE_MAP_PALETTE) | OBJ_PRIORITY(1));         \
-        syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);                       \
+        slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);                       \
     } while (0)
 
 // Draws the race map each tick, once scTrialRoadShowRaceMap starts it: the
@@ -4327,7 +4327,7 @@ void scTrialRoadDrawRaceMap(void)
     {
         state->fade = 2;
     }
-    else if (syGameFlagGet(FLAG_MENU_OPEN) || event->psynergy != 0)
+    else if (slGameFlagGet(FLAG_MENU_OPEN) || event->psynergy != 0)
     {
         if (state->fade > 0)
             state->fade--;
@@ -4337,19 +4337,19 @@ void scTrialRoadDrawRaceMap(void)
         if (++state->fade == 1)
         {
             void *buf;
-            syDMAXCopy(TrialRoadRaceMapPalette,
+            slDMAXCopy(TrialRoadRaceMapPalette,
                        (void *)&OBJ_PLTT_COLOR(RACE_MAP_PALETTE, 0),
                        DMA_COPY_HALFWORDS(16),
                        REG_DMA3);
             buf = scTrialRoadLinkAllocatePicture();
-            syDecompressTaggedLZ(TrialRoadRaceMapPicture, buf);
-            syVRAMCacheLoad(*vramEntry, RACE_MAP_PICTURE_BYTES, buf);
-            syHeapRelease(buf);
+            slDecompressTaggedLZ(TrialRoadRaceMapPicture, buf);
+            slVRAMCacheLoad(*vramEntry, RACE_MAP_PICTURE_BYTES, buf);
+            slHeapRelease(buf);
         }
     }
     if (state->fade == 0)
     {
-        syVRAMCacheReleaseVRAM(state->vramEntry);
+        slVRAMCacheReleaseVRAM(state->vramEntry);
         return;
     }
     for (row = 0; row < 2; row++)
@@ -4373,13 +4373,13 @@ void scTrialRoadDrawRaceMap(void)
             *cursor++ = y | OBJ_X(x) | flip | OBJ_SIZE_16X32;
             *cursor++ = (tile + RACE_MAP_TILE_STAGE)
                       | (OBJ_PALETTE(RACE_MAP_PALETTE) | OBJ_PRIORITY(1));
-            syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+            slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
             word      = y + 32;
             *cursor++ = 0;
             *cursor++ = word | OBJ_X(x) | flip | OBJ_SIZE_16X8;
             *cursor++ = (tile + RACE_MAP_TILE_STAGE_FOOT)
                       | (OBJ_PALETTE(RACE_MAP_PALETTE) | OBJ_PRIORITY(1));
-            syOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
+            slOAMAddSpriteAtDepth(entry++, OAM_DEPTH_FRONT);
             y += RACE_MAP_STAGE_SPACING;
         }
     }
@@ -4409,9 +4409,9 @@ void scTrialRoadDrawRaceMap(void)
 // Shows the race map for both sides.
 void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
 {
-    TRIAL_ROAD_LINK_STATE *state = syHeapSlotAllocateEWRAM(
+    TRIAL_ROAD_LINK_STATE *state = slHeapSlotAllocateEWRAM(
         HEAP_SLOT_TRIAL_ROAD_LINK, sizeof(TRIAL_ROAD_LINK_STATE));
-    void *buf       = syHeapAllocateEWRAM(RACE_MAP_PICTURE_BYTES);
+    void *buf       = slHeapAllocateEWRAM(RACE_MAP_PICTURE_BYTES);
 
     state->leaderId = leaderId;
     state->rivalId  = rivalId;
@@ -4430,11 +4430,11 @@ void scTrialRoadShowRaceMap(Sint32 leaderId, Sint32 rivalId)
     fdActorGetById(rivalId);
     state->fade     = 0;
     state->holdFade = 0;
-    syDecompressTaggedLZ(TrialRoadRaceMapPicture, buf);
-    state->vramEntry = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(state->vramEntry, RACE_MAP_PICTURE_BYTES, buf);
-    sySetEvent(scTrialRoadDrawRaceMap, EVENT_PASS_TICK - 10);
-    syHeapRelease(buf);
+    slDecompressTaggedLZ(TrialRoadRaceMapPicture, buf);
+    state->vramEntry = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(state->vramEntry, RACE_MAP_PICTURE_BYTES, buf);
+    slSetEvent(scTrialRoadDrawRaceMap, EVENT_PASS_TICK - 10);
+    slHeapRelease(buf);
 }
 
 // Starts Moapa's party on its recording, mirrored when the leader went right.
@@ -4449,7 +4449,7 @@ void scTrialRoadStartRival(Sint32 mirrored)
         state->id       = trialRoadLinkState->rivalId;
         state->still    = 0;
     }
-    sySetEvent(scTrialRoadMoveRival, EVENT_PASS_TICK + 5);
+    slSetEvent(scTrialRoadMoveRival, EVENT_PASS_TICK + 5);
 }
 
 // Plays Moapa's recording from the given resource.

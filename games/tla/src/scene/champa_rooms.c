@@ -106,7 +106,7 @@ const CUE *scGetCues(void)
 {
     if (IN_ISLET_ROOMS())
         return ChampaRoomsIsletCues;
-    if (syGameFlagGet(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
+    if (slGameFlagGet(FLAG_BRIGGS_SAILED_FROM_ALHAFRA))
         return ChampaRoomsCuesOnceBriggsSailed;
     return ChampaRoomsCues;
 }

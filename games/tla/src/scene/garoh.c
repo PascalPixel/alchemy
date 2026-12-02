@@ -278,9 +278,9 @@ void scGarohMatchSecondLayer(void)
 void scGarohWavePathLayer(void)
 {
     Sint32 x;
-    // sySin itself, its address read from the second word of its stub, so the
+    // slSin itself, its address read from the second word of its stub, so the
     // loop calls it without passing through the stub.
-    Sint32 (*sine)(Sint32) = *(Sint32 (**)(Sint32))(((Uint32)sySin & ~3) + 4);
+    Sint32 (*sine)(Sint32) = *(Sint32 (**)(Sint32))(((Uint32)slSin & ~3) + 4);
     MAP_LAYER *layer       = fdMapGridGetLayer(1);
     Uint16    *line        = GarohWaveLines;
 
@@ -329,7 +329,7 @@ void scGarohWavePathLayer(void)
         dma[5]      &= ~DMA_START_TIMING_DRQ_REPEAT;
         dma[5]      &= ~DMA_ENABLE;
         (void)dma[5];
-        syDMAXCopy(line + 1,
+        slDMAXCopy(line + 1,
                    (void *)&REG_BG2HOFS,
                    DMA_HBLANK_HALFWORD_PER_LINE,
                    (volatile Uint32 *)dma);
@@ -904,7 +904,7 @@ void scGarohInitVillage(void)
 // rippling; by day the pond's blue water and the falls drawn over the moon.
 void scGarohInitPath(void)
 {
-    sySetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
+    slSetTickEvent(scGarohHowlAtNight, EVENT_PASS_TICK);
     fdTightropeInit();
     fdTightropePlace(
         0, ACTOR_PATH_TIGHTROPE_POST_A, ACTOR_PATH_TIGHTROPE_POST_B);
@@ -924,7 +924,7 @@ void scGarohInitPath(void)
         fdPaletteFadePackTarget();
         scGarohLoadPathNightColors();
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_BG);
-        sySetTickEvent((Sint32)scGarohWavePathLayer, EVENT_PASS_VBLANK);
+        slSetTickEvent((Sint32)scGarohWavePathLayer, EVENT_PASS_VBLANK);
     }
     else
     {
@@ -1265,9 +1265,9 @@ void scGarohScatterDustRing(Sint32 id)
     do
     {
         angle     = angleStep * (TRIG_TURN / DUST_RING_PUFFS);
-        vector.x  = syCos(angle);
+        vector.x  = slCos(angle);
         vector.y  = 0;
-        z         = sySin(angle);
+        z         = slSin(angle);
         x         = vector.x;
         vector.z  = z;
         x        += x / 3;
@@ -1483,15 +1483,15 @@ void scGarohWerewolfRunsPast(void)
         Sint32 tenths;
         Sint32 wave;
 
-        wave   = sySin(i * (DEGtoANG(45)));
+        wave   = slSin(i * (DEGtoANG(45)));
         posPtr = pos;
         posPtr[0] =
             scGarohPathStep(toFIXED(104), toFIXED(88), i) - wave * WEAVE_ACROSS;
-        wave = sySin(i * (DEGtoANG(45)));
+        wave = slSin(i * (DEGtoANG(45)));
         pos[2] =
             scGarohPathStep(toFIXED(32), toFIXED(120), i) - wave * WEAVE_DOWN;
         pos[1] = 0;
-        tenths = syRandomBelow(10) + 4;
+        tenths = slRandomBelow(10) + 4;
         fdActorSetSpeedFX(ACTOR_WEREWOLF,
                           tenths * (toFIXED(1) / 10),
                           tenths * (toFIXED(1) / 20));
@@ -1520,11 +1520,11 @@ void scGarohWerewolfRunsPast(void)
         Sint32 tenths;
         FIXED  wave;
 
-        wave   = sySin(i * (DEGtoANG(45)));
+        wave   = slSin(i * (DEGtoANG(45)));
         pos[0] = scGarohPathStep(x, toX, i) - wave * 4;
         pos[2] = scGarohPathStep(z, toZ, i);
         pos[1] = 0;
-        tenths = syRandomBelow(10) + 4;
+        tenths = slRandomBelow(10) + 4;
         fdActorSetSpeedFX(ACTOR_WEREWOLF,
                           tenths * (toFIXED(1) / 10),
                           tenths * (toFIXED(1) / 20));
@@ -3177,9 +3177,9 @@ void scGarohMahaTellsTheLegend(void)
     growth = 0;
     for (step = 0; step <= ETHER_GROW_STEPS; step++)
     {
-        sprite->scale = syMathDivide(growth, ETHER_GROW_STEPS) + toFIXED(2) / 5;
+        sprite->scale = slMathDivide(growth, ETHER_GROW_STEPS) + toFIXED(2) / 5;
         ether->facing += FACING_STEP;
-        sySynch(1);
+        slSynch(1);
         growth += toFIXED(3) / 5;
     }
     ether->facing = FACING_SOUTH;

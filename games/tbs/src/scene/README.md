@@ -53,10 +53,10 @@ SCENE_EXIT(VALE_TO_COTTAGE_ROOMS_A_NORTH, CottageRoomsA, COTTAGE_ROOMS_A_VALE_NO
 
 static void scValeEnterJennasGrandparentsHouse(void)
 {
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridAnimateMetatiles(ValeGrandparentsDoorOpens, 49, 69);
     fdActorWalkTo(ACTOR_PARTY_LEADER, 326, 1126);
-    syImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_NORTH);
+    slImportScriptSetExitRequest(VALE_TO_COTTAGE_ROOMS_A_NORTH);
 }
 ```
 

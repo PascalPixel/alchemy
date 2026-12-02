@@ -38,7 +38,7 @@ top:
     startBehavior    = scFieldMapGridGetMetatileBehaviorAt(*layer, x, z);
     dz               = z - actor->z.fixed;
     dx               = x - actor->x.fixed;
-    distance         = syMulFX(dx, dx) + syMulFX(dz, dz);
+    distance         = slMulFX(dx, dx) + slMulFX(dz, dz);
     if (distance < toFIXED(4))
     {
         heading = SlideOnIceAnglesByKey[DPAD_INDEX(PerWork.data)];
@@ -50,7 +50,7 @@ top:
     }
     else
     {
-        heading = (Sint16)syAtan(z - actor->z.fixed, x - actor->x.fixed);
+        heading = (Sint16)slAtan(z - actor->z.fixed, x - actor->x.fixed);
         heading = (Sint16)FACING_NEAREST_CARDINAL(heading);
     }
     scFieldVectorAddPolarOffset(16, heading, &probe);
@@ -128,11 +128,11 @@ stop:
     actor->acceleration = toFIXED(1);
     scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
     scFieldActorWaitForMove(actor);
-    sySynch(2);
+    slSynch(2);
     goto top;
 
 blocked:
-    sySynch(10);
+    slSynch(10);
 done:
     actor->update         = NULL;
     actor->steeringFlags |= ACTOR_FACES_MOTION;

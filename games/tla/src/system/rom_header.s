@@ -1,5 +1,5 @@
 @ The cartridge header's 188 bytes after its first word, RomStart (rom_start.c), the branch to
-@ syEntry where the BIOS starts the game.
+@ slEntry where the BIOS starts the game.
 	.section .rodata
 	.space	156				@ The cartridge logo (written by gbafix).
 	.ifdef TLA_EDITION_JA

@@ -44,9 +44,9 @@ void fdEffectSpawnRadialParticleRing(ACTOR *origin)
     for (i = 0; i <= WHIRLWIND_RADIAL_DIRECTIONS; i++)
     {
         angle       = i * (TRIG_TURN / WHIRLWIND_RADIAL_DIRECTIONS);
-        velocity[0] = syCos(angle) * 3 / 2;
+        velocity[0] = slCos(angle) * 3 / 2;
         velocity[1] = 0;
-        vz          = sySin(angle);
+        vz          = slSin(angle);
         velocity[2] = vz;
         fdEffectSpawnResident(origin->x.fixed,
                               origin->y.fixed,
@@ -70,11 +70,11 @@ void fdEffectWanderAroundAnchor(ACTOR *effect)
     FIXED  dx;
     FIXED  dz;
 
-    // syRandom is 0 to 1 in 16.16, so 2 to 3 pixels.
-    len              = syRandom() + toFIXED(2);
+    // slRandom is 0 to 1 in 16.16, so 2 to 3 pixels.
+    len              = slRandom() + toFIXED(2);
     angle            = effect->facing;
-    dx               = syMulFX(len, syCos(angle));
-    dz               = syMulFX(len, sySin(angle));
+    dx               = slMulFX(len, slCos(angle));
+    dz               = slMulFX(len, slSin(angle));
     effect->x.fixed += dx;
     effect->z.fixed += dz;
     // A small backwards drift, a 4096th of a turn a tick.
@@ -84,9 +84,9 @@ void fdEffectWanderAroundAnchor(ACTOR *effect)
         effect->turnTicks--;
         effect->facing += TRIG_TURN / 32;
     }
-    else if (syRandom16Below(32) == 0)
+    else if (slRandom16Below(32) == 0)
     {
-        effect->turnTicks = syRandom16Below(16) + 8; // 8 to 23 ticks
+        effect->turnTicks = slRandom16Below(16) + 8; // 8 to 23 ticks
     }
     if (++effect->swirlTicks == WHIRLWIND_WANDER_TICKS)
         fdActorStartScriptStub(effect, FieldEffectSharedParticleScript);
@@ -106,8 +106,8 @@ void fdEffectCircleAnchor(ACTOR *effect)
         FIXED radius     = WHIRLWIND_ORBIT_RADIUS;
 
         angle            = effect->facing;
-        dx               = syMulFX(radius, syCos(angle));
-        dz               = syMulFX(radius, sySin(angle));
+        dx               = slMulFX(radius, slCos(angle));
+        dz               = slMulFX(radius, slSin(angle));
         effect->x.fixed  = anchor->x.fixed + dx;
         effect->z.fixed  = anchor->z.fixed + dz;
         effect->facing  += WHIRLWIND_ORBIT_ANGLE_STEP;
@@ -119,7 +119,7 @@ void fdEffectCircleAnchor(ACTOR *effect)
             effect->turnTicks  = 0;
             effect->gravity    = toFIXED(1) / 10;
             effect->velocityY  = toFIXED(3);
-            effect->facing     = syRandom();
+            effect->facing     = slRandom();
         }
     }
 }
@@ -190,12 +190,12 @@ void fdPsynergyWhirlwind(void)
             toFIXED(1) / 4 + step * (toFIXED(21) / 20) / WHIRLWIND_TRAVEL_TICKS;
         orb->scaleX = scale;
         orb->scaleY = scale;
-        sySynch(1);
+        slSynch(1);
     }
     orb->scaleX = toFIXED(17) / 10; // wide
     orb->scaleY = toFIXED(13) / 10; // high
-    sySoundPlayStub(SE_RUSH);
-    sySynch(20);
+    slSoundPlayStub(SE_RUSH);
+    slSynch(20);
     // Cleared by fdPsynergyDispatch: cast on a target a cue names, the target
     // is blown away.
     if (effectState->aimAhead == 0)
@@ -212,8 +212,8 @@ void fdPsynergyWhirlwind(void)
             pos.x    = orb->x.fixed;
             pos.y    = orb->y.fixed + step * (toFIXED(4) / 5) + toFIXED(4);
             pos.z    = orb->z.fixed;
-            distance = syRandom() * 5 + toFIXED(3);
-            syVectorAddPolarOffset(distance, syRandom(), (FIXED *)&pos);
+            distance = slRandom() * 5 + toFIXED(3);
+            slVectorAddPolarOffset(distance, slRandom(), (FIXED *)&pos);
             leaf = fdActorSpawn(SPRITE_LEAF, pos.x, pos.y, pos.z);
             if (leaf != 0)
             {
@@ -221,17 +221,17 @@ void fdPsynergyWhirlwind(void)
                 leaf->watchedActor = (ACTOR_OR_EFFECT *)orb;
                 leaf->timer        = 0;
                 leaf->userValue    = 0;
-                leaf->facing       = syRandom();
+                leaf->facing       = slRandom();
             }
-            sySynch(6);
+            slSynch(6);
         }
-        sySynch(20);
-        sySynch(120);
+        slSynch(20);
+        slSynch(120);
     }
     fdActorSelectAnimationStub(orb, 1);
-    sySynch(30);
-    sySoundPlayStub(SE_WHOOSH);
-    sySynch(20);
+    slSynch(30);
+    slSoundPlayStub(SE_WHOOSH);
+    slSynch(20);
     // Every leaf has left its orbit by now.
     fdActorReleaseStub(orb);
     fdPsynergyFadeFromCastColor();

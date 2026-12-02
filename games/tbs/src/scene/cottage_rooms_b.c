@@ -486,7 +486,7 @@ static void scCottageRoomsBCloseScreenAndExit(Sint32 exitNumber)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(exitNumber);
+    slImportScriptSetExitRequest(exitNumber);
 }
 
 // The exits in Vale: stepping on the metatile behavior of the same number in
@@ -498,7 +498,7 @@ static void scCottageRoomsBCloseScreenAndExit(Sint32 exitNumber)
 // (VALE_PLAZA_FROM_COTTAGE_ROOMS_B_WEST).
 static void scCottageRoomsBExitToValePlazaNorthwest(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHWEST);
 }
 
@@ -507,7 +507,7 @@ static void scCottageRoomsBExitToValePlazaNorthwest(void)
 // (VALE_KRADENS_COTTAGE_COTTAGE_ROOMS_B_NORTH).
 static void scCottageRoomsBExitToValeKradensCottageNorth(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(
         COTTAGE_ROOMS_B_VALE_KRADENS_COTTAGE_NORTH);
 }
@@ -517,7 +517,7 @@ static void scCottageRoomsBExitToValeKradensCottageNorth(void)
 // (VALE_PLAZA_COTTAGE_ROOMS_B_NORTH).
 static void scCottageRoomsBExitToValePlazaNortheast(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_PLAZA_NORTHEAST);
 }
 
@@ -526,7 +526,7 @@ static void scCottageRoomsBExitToValePlazaNortheast(void)
 // Vale's plaza (VALE_PLAZA_COTTAGE_ROOMS_B_SOUTH).
 static void scCottageRoomsBExitToValePlazaWest(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_PLAZA_WEST);
 }
 
@@ -534,7 +534,7 @@ static void scCottageRoomsBExitToValePlazaWest(void)
 // its guest room.
 static void scCottageRoomsBExitToInnUpstairs(void)
 {
-    sySoundPlay(SE_STAIRS_UP);
+    slSoundPlay(SE_STAIRS_UP);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_UPSTAIRS);
 }
 
@@ -544,14 +544,14 @@ static void scCottageRoomsBExitToInnUpstairs(void)
 // (VALE_PROLOGUE_FROM_COTTAGE_ROOMS_B_ISAACS_HOUSE).
 static void scCottageRoomsBExitToVale(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE);
 }
 
 // Climbing the stairs of Isaac's house takes the party up to his bedroom.
 static void scCottageRoomsBExitToIsaacsHouseUpstairs(void)
 {
-    sySoundPlay(SE_STAIRS_UP);
+    slSoundPlay(SE_STAIRS_UP);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_ISAACS_HOUSE_UPSTAIRS);
 }
 
@@ -559,7 +559,7 @@ static void scCottageRoomsBExitToIsaacsHouseUpstairs(void)
 // to the innkeeper's counter.
 static void scCottageRoomsBExitToInnDownstairs(void)
 {
-    sySoundPlay(SE_STAIRS_DOWN);
+    slSoundPlay(SE_STAIRS_DOWN);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_VALE_INN_GROUND_FLOOR);
 }
 
@@ -567,7 +567,7 @@ static void scCottageRoomsBExitToInnDownstairs(void)
 // floor of his house.
 static void scCottageRoomsBExitToIsaacsHouseDownstairs(void)
 {
-    sySoundPlay(SE_STAIRS_DOWN);
+    slSoundPlay(SE_STAIRS_DOWN);
     scCottageRoomsBCloseScreenAndExit(
         COTTAGE_ROOMS_B_ISAACS_HOUSE_GROUND_FLOOR);
 }
@@ -576,7 +576,7 @@ static void scCottageRoomsBExitToIsaacsHouseDownstairs(void)
 // comes back out into the storm (VALE_PROLOGUE_COTTAGE_ROOMS_B_WEST).
 static void scCottageRoomsBExitToValePrologueWest(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WEST);
 }
 
@@ -584,7 +584,7 @@ static void scCottageRoomsBExitToValePrologueWest(void)
 // comes back out into the storm (VALE_PROLOGUE_COTTAGE_ROOMS_B_EAST).
 static void scCottageRoomsBExitToValePrologueEast(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scCottageRoomsBCloseScreenAndExit(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_EAST);
 }
 
@@ -667,7 +667,7 @@ Sint32 scInit(void)
                             ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])
                                 ->loud = 1;
                             fdWeatherLastLightning();
-                            sySynch(30);
+                            slSynch(30);
                             fdScriptStartScreenTransition();
                             fdScriptWaitTransitionTicks();
                             fdWeatherResumeLightning();
@@ -675,7 +675,7 @@ Sint32 scInit(void)
                         else
                         {
                             fdMapGridCenterOnFollowedPoint();
-                            sySynch(1);
+                            slSynch(1);
                         }
                     }
                 }
@@ -737,14 +737,14 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     viewCenter->y.fixed = 0;
     viewCenter->z.fixed = toFIXED(691);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     FieldStateWork->transitionFrame = 64;
     fdWeatherStartLightning();
     ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])->loud = 1;
     fdWeatherLastLightning();
-    sySynch(30);
+    slSynch(30);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdWeatherResumeLightning();
@@ -797,7 +797,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdActorAddSpriteAnimation(fdActorGet(ACTOR_PARTY_LEADER), SPRITE_TUNIC);
     gmFlagSet(FLAG_ISAAC_WEARS_TUNIC);
-    sySoundPlay(SE_RECOVERY);
+    slSoundPlay(SE_RECOVERY);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_WHITE);
     fdScriptWait(10);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_NORMAL);
@@ -840,7 +840,7 @@ static void scCottageRoomsBDoraWakesIsaac(void)
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         COTTAGE_ROOMS_B_ISAACS_HOUSE_TO_GROUND_FLOOR_WITH_DORA);
 }
 
@@ -909,7 +909,7 @@ static void scCottageRoomsBHurryToThePlaza(void)
     fdWeatherStartLightning();
     ((FIELD_BLEND_STATE *)FieldBlendStateWork[0])->loud = 1;
     fdWeatherLastLightning();
-    sySynch(30);
+    slSynch(30);
     // Dora and Isaac run out of the house (SE_DOOR_OPEN).
     fdCameraFollowActor(ACTOR_DORA, 1);
     fdActorSetSpeed(ACTOR_DORA, 1.5);
@@ -919,7 +919,7 @@ static void scCottageRoomsBHurryToThePlaza(void)
     fdActorSetScript(ACTOR_DORA, CottageRoomsBDoraRunsAheadScript);
     fdScriptStartScreenTransition();
     fdActorWaitForScriptEndById(ACTOR_DORA);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdActorShowEmote(ACTOR_DORA, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdActorFaceDirection(ACTOR_DORA, FACING_SOUTH, 10);
@@ -946,7 +946,7 @@ static void scCottageRoomsBHurryToThePlaza(void)
     fdScriptWait(10);
     fdActorSetScript(ACTOR_DORA, CottageRoomsBDoraRunsBackScript);
     fdActorSetScript(ACTOR_PARTY_LEADER, CottageRoomsBIsaacRunsBackScript);
-    sySoundPlay(SE_RUN_BACK);
+    slSoundPlay(SE_RUN_BACK);
     fdScriptWait(20);
     // ACTOR_FLAME_AND_SMOKE flares up, turns to smoke and rises away
     // (CottageRoomsBFlameRisesScript) as SE_FLAME_FLARE plays.
@@ -957,16 +957,16 @@ static void scCottageRoomsBHurryToThePlaza(void)
     i     = 0;
 ramp:
     *alpha = BLEND_ALPHA(14, 16) + i;
-    sySynch(1);
+    slSynch(1);
     if (++i <= 3)
         goto ramp;
-    sySoundPlay(SE_FLAME_FLARE);
-    sySynch(10);
+    slSoundPlay(SE_FLAME_FLARE);
+    slSynch(10);
     for (i = 0; i < BLEND_WEIGHT_MAX; i++)
     {
         scCottageRoomsBSetBlendWeights(
             BLEND_ALPHA(BLEND_WEIGHT_MAX - 1, BLEND_WEIGHT_MAX) - i);
-        sySynch(1);
+        slSynch(1);
     }
     // Dora and Isaac look back, startled, then nod to each other.
     fdActorWaitForScriptEndById(ACTOR_PARTY_LEADER);
@@ -994,7 +994,7 @@ ramp:
     FieldStateWork->transitionFrame = 32;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WITH_DORA);
+    slImportScriptSetExitRequest(COTTAGE_ROOMS_B_TO_VALE_PROLOGUE_WITH_DORA);
 }
 
 // Talking to Vale's innkeeper offers a room when Isaac faces her eastwards or
@@ -1192,7 +1192,7 @@ static void scCottageRoomsBVisitSickDora(void)
     fdActorRunRepeatedMotion(ACTOR_DORA, 2);
     fdScriptWait(40);
     fdActorGet(ACTOR_PARTY_LEADER)->facing = FACING_EAST;
-    sySynch(1);
+    slSynch(1);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
     fdActorSetDestination(ACTOR_PARTY_LEADER, 558, 388);
     fdActorSetSpeed(ACTOR_DORA, 1.2);
@@ -1278,10 +1278,10 @@ static void scCottageRoomsBShowMythrilBag(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdActorSetPos(ACTOR_KRADEN, 480, 202);
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_KRADEN, 1);
     actor = scFieldActorCreate(
         SPRITE_BLANK, toFIXED(328), toFIXED(2), toFIXED(195));
@@ -1291,10 +1291,10 @@ static void scCottageRoomsBShowMythrilBag(void)
     sprite->count           = clear;
     sprite->image.fullColor = 0;
     sprite->image.palette   = 0;
-    glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
+    glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(*glyph));
     mnIconDrawItem(ITEM_MYTHRIL_BAG);
-    syVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    slVRAMCacheLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptStartScreenTransition();
@@ -1313,7 +1313,7 @@ static void scCottageRoomsBShowMythrilBag(void)
     fdActorFaceDirection(ACTOR_KRADEN, FACING_EAST, 40);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_SOUTH);
+    slImportScriptSetExitRequest(COTTAGE_ROOMS_B_TO_VALE_KRADENS_COTTAGE_SOUTH);
 }
 
 // An actor's update function that flashes it white every other two ticks and
@@ -1384,7 +1384,7 @@ static void scCottageRoomsBSpawnRingPair(ACTOR *parent)
                 sprite = part;
                 fdSpriteStartAnimation(part, 0);
                 sprite->flags = 0;
-                syVRAMCacheFreeEntry(sprite->slot);
+                slVRAMCacheFreeEntry(sprite->slot);
                 sprite->slot             = effectState->tileSlot;
                 sprite->retainCacheEntry = 1;
                 sprite->image.tile =

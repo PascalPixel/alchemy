@@ -40,17 +40,17 @@ void btCameraSetCommandView(Sint32 verticalOffset)
     camera->distance  = toFIXED(750);
     camera->followEye = 0;
 
-    syInitMatrix();
-    syMatrixTranslateVector(&camera->focus[0]);
-    syRotY(camera->yaw);
-    syRotX(camera->pitch);
+    slInitMatrix();
+    slMatrixTranslateVector(&camera->focus[0]);
+    slRotY(camera->yaw);
+    slRotX(camera->pitch);
 
     SET_VECTOR(eyeOffset, 0, 0, camera->distance);
-    syCalcPoint(eyeOffset, (Sint32 *)camera);
+    slCalcPoint(eyeOffset, (Sint32 *)camera);
 
     // The near plane at four thirds of 969 pixels, the far plane at twice that.
-    result = syDivFX(toFIXED(969), toFIXED(3) / 4);
-    sySetScreenDist(0, result, toFIXED(1938));
+    result = slDivFX(toFIXED(969), toFIXED(3) / 4);
+    slSetScreenDist(0, result, toFIXED(1938));
 
     // The background at twice its size about the screen's middle, 8 pixels
     // down. While the view is busy, btCameraSetRange leaves BG1's scroll alone.
@@ -119,7 +119,7 @@ Sint32 btFleeCheckSuccess(void)
         }
         chance -= levelTotal * FLEE_CHANCE_PER_LEVEL / livingCount;
         if ((chance > 0)
-            && ((Uint32)((Uint32)(FLEE_ROLL_RANGE * syRandom()) >> 16)
+            && ((Uint32)((Uint32)(FLEE_ROLL_RANGE * slRandom()) >> 16)
                 < (Uint32)chance))
         {
             escaped = TRUE;
@@ -142,13 +142,13 @@ Sint32 btFleeCheckSuccess(void)
 // there are, or -1 when none could be chosen.
 Sint32 btBuildUnitActions(BATTLE_ACTION_RECORD *entries)
 {
-    void  *buf    = syHeapAllocateEWRAM(CHOOSER_LIST_BYTES);
+    void  *buf    = slHeapAllocateEWRAM(CHOOSER_LIST_BYTES);
     Sint32 count  = mnBattleCollectPartyCommandsStub(entries, buf, 0);
     Sint32 result = -1;
 
     if (count >= 0)
         result = count;
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     return result;
 }
 
@@ -171,8 +171,8 @@ Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
 
     for (i = 0; i < TURN_ORDER_SWAPS; i++)
     {
-        Uint32 first    = (unitCount * syRandom()) >> 16;
-        Uint32 second   = (unitCount * syRandom()) >> 16;
+        Uint32 first    = (unitCount * slRandom()) >> 16;
+        Uint32 second   = (unitCount * slRandom()) >> 16;
         Sint32 swap     = unitIds[first];
         unitIds[first]  = unitIds[second];
         unitIds[second] = swap;
@@ -181,7 +181,7 @@ Sint32 btBuildEnemyActions(BATTLE_ACTION_RECORD *entries)
     // Striking first, only two to five of the enemies act, each once.
     if (battle->firstStrike == FIRST_STRIKE_ENEMIES)
     {
-        Sint32 limit = (syRandomBelow(5)) + 1;
+        Sint32 limit = (slRandomBelow(5)) + 1;
 
         if (limit <= 1)
             limit = 2;
@@ -258,9 +258,9 @@ static inline void btActionSwap(BATTLE_ACTION_RECORD *a,
 {
     BATTLE_ACTION_RECORD temporary;
 
-    syWordsCopyEntry(&temporary, a, sizeof(BATTLE_ACTION_RECORD));
-    syWordsCopyEntry(a, b, sizeof(BATTLE_ACTION_RECORD));
-    syWordsCopyEntry(b, &temporary, sizeof(BATTLE_ACTION_RECORD));
+    slWordsCopyEntry(&temporary, a, sizeof(BATTLE_ACTION_RECORD));
+    slWordsCopyEntry(a, b, sizeof(BATTLE_ACTION_RECORD));
+    slWordsCopyEntry(b, &temporary, sizeof(BATTLE_ACTION_RECORD));
 }
 
 // Sorts the actions by descending priority, after putting the Djinn that
@@ -333,22 +333,22 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
     BATTLE_STATE       *battle         = RamHeapSlots->battleState;
     Sint32              result         = 0;
     Sint32              allocationSize = LINK_ACTIONS_BYTES(count);
-    BATTLE_LINK_HEADER *state = syHeapAllocateEWRAM(sizeof(BATTLE_LINK_HEADER));
+    BATTLE_LINK_HEADER *state = slHeapAllocateEWRAM(sizeof(BATTLE_LINK_HEADER));
     Sint32              index;
 
     Sint32              btLinkBattleSendActions(void)
     {
         Sint32 timeout;
         Sint32 disconnected;
-        Sint32 status = sySerialStartSend(state, LINK_PACKET_BYTES);
+        Sint32 status = slSerialStartSend(state, LINK_PACKET_BYTES);
 
         disconnected  = 0;
         timeout       = LINK_TRANSFER_TIMEOUT;
         if (status == -1)
             return status;
-        while (sySerialGetActiveTransfers())
+        while (slSerialGetActiveTransfers())
         {
-            sySynch(1);
+            slSynch(1);
             if (--timeout < 0)
                 return -1;
             if ((LinkStatusWork & LINK_BOTH_CONNECTED) != LINK_BOTH_CONNECTED)
@@ -363,12 +363,12 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
         }
         if (allocationSize)
         {
-            status = sySerialStartSend(actions, allocationSize);
+            status = slSerialStartSend(actions, allocationSize);
             if (status == -1)
                 return status;
-            while (sySerialGetActiveTransfers())
+            while (slSerialGetActiveTransfers())
             {
-                sySynch(1);
+                slSynch(1);
                 if (--timeout < 0)
                     return -1;
                 if ((LinkStatusWork & LINK_BOTH_CONNECTED)
@@ -390,17 +390,17 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
     {
         Sint32 timeout;
         Sint32 disconnected;
-        Sint32 status = sySerialStartReceive(state);
+        Sint32 status = slSerialStartReceive(state);
 
         disconnected  = 0;
         timeout       = LINK_TRANSFER_TIMEOUT;
         if (status == -1)
             return status;
-        while (sySerialGetActiveTransfers())
+        while (slSerialGetActiveTransfers())
         {
             if (SerialReceivedSize > LINK_PACKET_BYTES)
                 return -1;
-            sySynch(1);
+            slSynch(1);
             if (--timeout < 0)
                 return -1;
             if ((LinkStatusWork & LINK_BOTH_CONNECTED) != LINK_BOTH_CONNECTED)
@@ -418,14 +418,14 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
         result = state->count;
         if (state->count)
         {
-            status = sySerialStartReceive(actions + count);
+            status = slSerialStartReceive(actions + count);
             if (status == -1)
                 return status;
-            while (sySerialGetActiveTransfers())
+            while (slSerialGetActiveTransfers())
             {
                 if (SerialReceivedSize > LINK_ACTIONS_BYTES(result))
                     return -1;
-                sySynch(1);
+                slSynch(1);
                 if (--timeout < 0)
                     return -1;
                 if ((LinkStatusWork & LINK_BOTH_CONNECTED)
@@ -502,14 +502,14 @@ Sint32 btAppendLinkedActions(BATTLE_ACTION_RECORD *actions, Sint32 count)
             action->target               = action->target ^ PLACE_ENEMY_SIDE;
         }
 
-        syHeapRelease(state);
+        slHeapRelease(state);
         return result;
     }
 
 fail:
-    syLinkBattleResetTransferState();
-    sySerialRemoveIRQHandlers();
-    syHeapRelease(state);
+    slLinkBattleResetTransferState();
+    slSerialRemoveIRQHandlers();
+    slHeapRelease(state);
     return -1;
 }
 
@@ -582,7 +582,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
 
     btUnitResetGuardLevels();
     btPaletteCopyWithBrightnessOffset(8);
-    syGameFlagSet(FLAG_CHOOSING_COMMANDS);
+    slGameFlagSet(FLAG_CHOOSING_COMMANDS);
     firstStrike = &battle->firstStrike;
     btCameraSetCommandView(0);
     mnBattleMessageCloseStub();
@@ -647,7 +647,7 @@ Sint32 btGatherActions(BATTLE_ACTION_RECORD *actions)
     }
 
 finish:
-    syGameFlagClear(FLAG_CHOOSING_COMMANDS);
+    slGameFlagClear(FLAG_CHOOSING_COMMANDS);
     btCameraSetDefaultView();
     RamHeapSlots->battleBg->targetYaw = YAW_PARTY_ACTION;
     return count;

@@ -7,7 +7,7 @@
 #include "types.h"
 
 // gmMainRoutineRun's mode: where the game starts. Only GAME_START_TITLE is
-// passed (syInit, gmRestartQuest); the others are its debug starts.
+// passed (slInit, gmRestartQuest); the others are its debug starts.
 typedef enum GAME_START
 {
     GAME_START_TITLE                  = 0, // the Title, with the state cleared

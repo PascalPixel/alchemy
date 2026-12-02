@@ -2,7 +2,7 @@
 
 // v % 3, through the multiply-high function and the reciprocal of 3, sparing a
 // division.
-#define MODULO_THREE(v)         syMathUnsignedMultiplyHighAdd((v), RECIPROCAL_OF(3), -3)
+#define MODULO_THREE(v)         slMathUnsignedMultiplyHighAdd((v), RECIPROCAL_OF(3), -3)
 
 // Ticks of Procne.
 #define PROCNE_TICKS            400
@@ -70,7 +70,7 @@
 // PROCNE_DEPTH_FAR.
 #define PROCNE_SPARK_SIZE(depth, largest)                                      \
     ((largest)                                                                 \
-     - syMathUnsignedMultiplyHigh(                                             \
+     - slMathUnsignedMultiplyHigh(                                             \
          (depth) - PROCNE_DEPTH_NEAR,                                          \
          RECIPROCAL_OF((PROCNE_DEPTH_FAR - PROCNE_DEPTH_NEAR)                  \
                        / ((largest) - 1))))
@@ -138,8 +138,8 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             home[index].x    = target->x;
             home[index].y    = target->z;
             baseAngle[index] = target->angle;
-            heading[index]   = (Uint16)syAtan(target->x, target->z);
-            radius[index]    = sySquartIWRAM((target->x >> 8) * (target->x >> 8)
+            heading[index]   = (Uint16)slAtan(target->x, target->z);
+            radius[index]    = slSquartIWRAM((target->x >> 8) * (target->x >> 8)
                                           + (target->z >> 8) * (target->z >> 8))
                          >> 7;
             spin[index]                    = 0;
@@ -153,10 +153,10 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             point    = &state->particles[index];
             point->z = 120;
             point->y = 0;
-            syRandom(); // a number drawn and not used
+            slRandom(); // a number drawn and not used
             point->velocityY = 0;
             point->velocityX = 0;
-            point->variant   = syRandom() & 63;
+            point->variant   = slRandom() & 63;
         }
 
         for (tick = 0; tick != PROCNE_TICKS; tick++)
@@ -172,17 +172,17 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
             EFFECT_VIEW_FROM_CAMERA(camera);
 
             if (tick == 16)
-                sySoundPlayStub(SE_RUMBLE);
+                slSoundPlayStub(SE_RUMBLE);
             if (tick == 256)
-                sySoundPlayStub(SE_SPIN);
+                slSoundPlayStub(SE_SPIN);
             if (tick == 334)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (tick == 347)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (tick == 359)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (tick == 372)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
 
             // The targets, one every 16 ticks, spiral in toward the centre and
             // rise, spinning faster; each strike flashes them.
@@ -192,8 +192,8 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                 {
                     battleObject = btObjectGetStub(args->targets[index]);
                     target       = battleObject->object;
-                    target->x    = (radius[index] * sySin(heading[index])) >> 1;
-                    target->z    = (radius[index] * syCos(heading[index])) >> 1;
+                    target->x    = (radius[index] * slSin(heading[index])) >> 1;
+                    target->z    = (radius[index] * slCos(heading[index])) >> 1;
 
                     if (tick < PROCNE_ARRIVAL_TICK)
                     {
@@ -297,10 +297,10 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     if (point[index].variant == 0)
                     {
                         world[0] =
-                            point[index].z * sySin(point[index].velocityY);
+                            point[index].z * slSin(point[index].velocityY);
                         world[1] = point[index].y;
                         world[2] =
-                            point[index].z * syCos(point[index].velocityY);
+                            point[index].z * slCos(point[index].velocityY);
                         btEffectPosProjectPoint(world, &screen);
                         screen.x >>= 1;
                         // DEAD: always true, as a mote restarts once past 48
@@ -366,18 +366,18 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                 {
                     battleObject = btObjectGetStub(args->targets[index]);
                     target       = battleObject->object;
-                    target->y    = INTtoFIXED((syRandom() & 15) + 8);
+                    target->y    = INTtoFIXED((slRandom() & 15) + 8);
                 }
 
                 ProjectionWork.centerX = 72;
 
                 for (index = 0; index != PROCNE_GATHERING_SPARKS; index++)
                 {
-                    speed = syRandom() & 127;
-                    angle = (syRandom() & 0x7fff) + DEGtoANG(225) - 1;
-                    state->particles[index].x = sySin(angle) * speed;
-                    state->particles[index].y = syCos(angle) * speed;
-                    state->particles[index].z = toFIXED(syRandom() % 200 - 100);
+                    speed = slRandom() & 127;
+                    angle = (slRandom() & 0x7fff) + DEGtoANG(225) - 1;
+                    state->particles[index].x = slSin(angle) * speed;
+                    state->particles[index].y = slCos(angle) * speed;
+                    state->particles[index].z = toFIXED(slRandom() % 200 - 100);
                     state->particles[index].variant = 0;
                 }
 
@@ -396,10 +396,10 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                 if (tick - PROCNE_ARRIVAL_TICK <= 64)
                     size = PROCNE_BOB * 2;
                 wave.x -=
-                    (sySin((tick - PROCNE_ARRIVAL_TICK) << 7) * PROCNE_SWAY)
+                    (slSin((tick - PROCNE_ARRIVAL_TICK) << 7) * PROCNE_SWAY)
                     >> 6;
                 wave.y +=
-                    (sySin((tick - PROCNE_ARRIVAL_TICK) << 9) * size) >> 6;
+                    (slSin((tick - PROCNE_ARRIVAL_TICK) << 9) * size) >> 6;
                 wave.x             += drift.x;
                 wave.y             += drift.y;
                 drift.x            /= 2;
@@ -428,8 +428,8 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                     arrived        = 0;
                     depthOffset[0] = 0;
                     depthOffset[1] = 0;
-                    syInitMatrix();
-                    syMatrixTranslateVector(depthOffset);
+                    slInitMatrix();
+                    slMatrixTranslateVector(depthOffset);
 
                     // Until the first comet, the sparks gather on Procne, each
                     // a part of its distance a tick; those that have arrived
@@ -447,7 +447,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             xx       = (point->x >> 8) * (point->x >> 8);
                             yy       = (point->y >> 8) * (point->y >> 8);
                             zz       = (point->z >> 8) * (point->z >> 8);
-                            distance = sySquartIWRAM(xx + yy + zz) >> 9;
+                            distance = slSquartIWRAM(xx + yy + zz) >> 9;
                             if (distance != 0)
                             {
                                 btEffectPosProjectPoint(&point->x, &screen);
@@ -502,27 +502,27 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             for (index = 0; index != PROCNE_STRIKE_SPARKS;
                                  index++)
                             {
-                                speed = (syRandom() & 127) + 16;
-                                angle = syRandom() & TRIG_ANGLE_MASK;
+                                speed = (slRandom() & 127) + 16;
+                                angle = slRandom() & TRIG_ANGLE_MASK;
                                 spark =
                                     &PARTICLES[slot * PROCNE_STRIKE_SPARK_ROWS
                                                + index];
-                                spark->velocityX = (sySin(angle) * speed) >> 6;
-                                spark->velocityY = -(syCos(angle) * speed) >> 6;
+                                spark->velocityX = (slSin(angle) * speed) >> 6;
+                                spark->velocityY = -(slCos(angle) * speed) >> 6;
                                 // BUG: the random depth speed is stored over
                                 // velocityY, not in velocityZ as the other
                                 // bursts store it, and z moves by velocityY:
                                 // the up-and-down speed just set is lost, and a
                                 // spark's depth moves with its height.
 #if FIX_PROCNE_SPARK_DEPTH
-                                spark->velocityZ = ((syRandom() & 255) - 128)
+                                spark->velocityZ = ((slRandom() & 255) - 128)
                                                 << 10;
 #else
-                                spark->velocityY = ((syRandom() & 255) - 128)
+                                spark->velocityY = ((slRandom() & 255) - 128)
                                                 << 10;
 #endif
                                 SET_POSITION(spark, 0, 0, 0);
-                                spark->variant = (syRandom() & 15) + 64;
+                                spark->variant = (slRandom() & 15) + 64;
                             }
                         }
 
@@ -538,7 +538,7 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             {
                                 if (spark[index].variant > 0)
                                 {
-                                    syCalcPoint(&spark[index].x, &screen.x);
+                                    slCalcPoint(&spark[index].x, &screen.x);
                                     screen.x = (FIXEDtoINT(screen.x) >> 1) + 32;
                                     screen.y = FIXEDtoINT(screen.y) + 56;
                                     screen.depth = FIXEDtoINT(screen.depth);
@@ -615,8 +615,8 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                             {
                                 // A ring of light grows where the comet left
                                 // Procne.
-                                syRotZ(-DEGtoANG(11.25));
-                                syRotY(-DEGtoANG(22.5));
+                                slRotZ(-DEGtoANG(11.25));
+                                slRotY(-DEGtoANG(22.5));
 
                                 spark = &state->particles[PROCNE_RING];
                                 for (slot = 0; slot != PROCNE_RING_MOTES;
@@ -627,11 +627,11 @@ void btEffectRunProcne(BATTLE_EFFECT_PARM *args)
                                     mote     = &spark[slot];
                                     world[0] = 0;
                                     world[1] = mote->variant
-                                             * syCos(slot
+                                             * slCos(slot
                                                      * (TRIG_TURN
                                                         / PROCNE_RING_MOTES));
                                     world[2] = mote->variant
-                                             * sySin(slot
+                                             * slSin(slot
                                                      * (TRIG_TURN
                                                         / PROCNE_RING_MOTES));
                                     mote->variant += 2;

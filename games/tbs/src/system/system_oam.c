@@ -9,21 +9,21 @@ enum
 
 // Starts a new tick of sprites: frees the affine matrices and empties the
 // RENDER_DEPTH_SLOT_COUNT depth slots sprites are linked into.
-void syOAMResetTick(void)
+void slOAMResetTick(void)
 {
     OamMatrixCount = 0;
-    // syIWRAMWordsClear(destination, bytes) clears the slot heads.
+    // slIWRAMWordsClear(destination, bytes) clears the slot heads.
     _call_via_r3(((Uint32)&OamDepthLists),
                  RENDER_DEPTH_SLOT_COUNT * sizeof(void *),
                  ((Uint32)&OamMatrixCount),
-                 (Uint32)syIWRAMWordsClear);
+                 (Uint32)slIWRAMWordsClear);
 }
 
 typedef void (*OAM_BUILD_ROUTINE)(void *work);
 
 // Hands out the next OAM affine matrix for a sprite drawn with `src`'s scale
 // and rotation and fills it in. Returns the matrix number, 0 to 31.
-Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
+Sint32       slOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
 {
     OAM_MATRIX *matrix;
     Sint16     *coefficient;
@@ -49,7 +49,7 @@ Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
         Sint32 reciprocal;
         Sint32 xReciprocal;
 
-        reciprocal  = syIntegerDivide(toFIXED(1), yScale);
+        reciprocal  = slIntegerDivide(toFIXED(1), yScale);
         xReciprocal = reciprocal;
         if (-xScale == yScale)
             xReciprocal = -reciprocal;
@@ -64,8 +64,8 @@ Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
         FIXED sine;
         FIXED cosine;
 
-        sine         = sySin(angle);
-        cosine       = syCos(angle);
+        sine         = slSin(angle);
+        cosine       = slCos(angle);
         *coefficient = cosine / xScale;
         coefficient++;
         *coefficient = sine / xScale;
@@ -81,7 +81,7 @@ Sint32       syOAMMatrixAllocateFromTransform(AFFINE_TRANSFORM *src)
 
 // Links a sprite entry into depth slot `slot` (clamped to the
 // RENDER_DEPTH_SLOT_COUNT slots) for this tick.
-void syOAMAddSpriteAtDepth(void *slotEntry, Sint32 slot)
+void slOAMAddSpriteAtDepth(void *slotEntry, Sint32 slot)
 {
     void **head;
     void  *prevHead;
@@ -98,12 +98,12 @@ void syOAMAddSpriteAtDepth(void *slotEntry, Sint32 slot)
 
 // Builds this tick's OAM list in `work` from the sprites linked into the depth
 // slots, with a RAM copy of the ARM builder.
-void syOAMBuildBuffer(void *work)
+void slOAMBuildBuffer(void *work)
 {
     OAM_BUILD_ROUTINE routine;
 
     RAM_CODE_LOAD(
-        routine, syOAMBuildBufferKernel, syOAMBuildBufferKernelCodeSize);
+        routine, slOAMBuildBufferKernel, slOAMBuildBufferKernelCodeSize);
     routine(work);
-    syHeapRelease((void *)routine);
+    slHeapRelease((void *)routine);
 }

@@ -35,7 +35,7 @@ void btEffectArmBg2AffineHBlankDMA(void)
     BATTLE_EFFECT_STATE *state   = HEAP_SLOT_BLOCK(HEAP_SLOT_BATTLE_EFFECT);
     volatile Uint16     *channel = REG_DMA0;
     btDMAStop(channel);
-    syDMAXCopy(state->bg2xLines,
+    slDMAXCopy(state->bg2xLines,
                &REG_BG2X,
                DMA_HBLANK_WORD_PER_LINE,
                (volatile Uint32 *)channel);
@@ -197,8 +197,8 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 case BURST_SHOWER_MODE_DJINNI:
                 default                      : paletteId = RESOURCE_MARS_DJINN_SHEET; break;
             }
-            syWordsCopy(BG_PLTT,
-                        syResourceGetTableEntry(paletteId),
+            slWordsCopy(BG_PLTT,
+                        slResourceGetTableEntry(paletteId),
                         SHEET_PALETTE_BYTES);
         }
     }
@@ -212,7 +212,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     for (i = 0; i != ARRAY_COUNT(state->particles); i++)
     {
@@ -262,7 +262,7 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Sint32 mode)
         target = frame % state->args->targetCount;
         if (frame == 4)
         {
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         }
         if (mode != BURST_SHOWER_MODE_GREY)
         {
@@ -306,8 +306,8 @@ void btEffectRunBurstShower(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         else
         {
-            aim[0] = (targetSpots[target].x + (syRandom() & 31)) - 16;
-            aim[1] = (targetSpots[target].y + (syRandom() & 63)) - 16;
+            aim[0] = (targetSpots[target].x + (slRandom() & 31)) - 16;
+            aim[1] = (targetSpots[target].y + (slRandom() & 63)) - 16;
             if (frame < BURST_SHOWER_BURSTS)
             {
                 // A burst moves a 32nd of the way to its aim a tick for

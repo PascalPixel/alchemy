@@ -11,7 +11,7 @@ Sint32 scActorIsFacingNear(ACTOR *self, ACTOR *other, Sint32 range)
     if (scPosDistance(to, from) < range)
     {
         Uint32 angle =
-            (Uint16)syAtan(other->z.fixed - self->z.fixed, *to - *from);
+            (Uint16)slAtan(other->z.fixed - self->z.fixed, *to - *from);
         Uint32 left   = FACING_SIXTEENTH(angle - FACING_STEP);
         Uint32 right  = FACING_SIXTEENTH(angle + FACING_STEP);
         Uint32 ahead  = FACING_SIXTEENTH(angle);

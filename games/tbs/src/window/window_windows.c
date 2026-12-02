@@ -81,33 +81,33 @@ void mnWindowSystemInitField(void)
 #endif
 
     // Clear the state block before linking any of its embedded lists.
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW, sizeof(WIN_STATE));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW, sizeof(WIN_STATE));
 #if WINDOW_STATE_DMA_FILL
     fill = 0;
-    syDMAXCopy((const void *)&fill,
+    slDMAXCopy((const void *)&fill,
                state,
                DMA_FILL_WORDS(sizeof(WIN_STATE) / 4),
                REG_DMA3);
 #else
-    syWordsClear(state, sizeof(WIN_STATE));
+    slWordsClear(state, sizeof(WIN_STATE));
 #endif
     state->dirty         = 1;
     state->glyphResource = NO_GLYPH_RESOURCE;
     state->textPalette   = WINDOW_PALETTE;
 #if WINDOW_STATE_DMA_FILL
     fill = WINDOW_TILE_PAIR(WINDOW_TILE_BLANK);
-    syDMAXCopy((const void *)&fill,
+    slDMAXCopy((const void *)&fill,
                state,
                DMA_FILL_WORDS(sizeof(state->tilemap) / 4),
                REG_DMA3);
 #else
-    syWordsFill(
+    slWordsFill(
         state, sizeof(state->tilemap), WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
 #endif
     // Make the sprite and palette pools available, then start the updates.
     mnWindowSpriteInitFreeList();
     mnPortraitClearSlots();
-    sySetEvent(mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
+    slSetEvent(mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
     mnWindowSystemStartFieldUpdate();
 }
 
@@ -129,26 +129,26 @@ void mnWindowSystemInitBattle(Sint32 loadGlyphTiles)
     {
         sourceTile      &= TILE_NUMBER_MASK;
         destinationTile &= TILE_NUMBER_MASK;
-        syDMAXCopy(BG_CHAR_BLOCK(0) + sourceTile * TILE_SIZE_4BPP
+        slDMAXCopy(BG_CHAR_BLOCK(0) + sourceTile * TILE_SIZE_4BPP
                        + 4 * TILE_ROW_SIZE_4BPP,
                    BG_CHAR_BLOCK(0) + destinationTile * TILE_SIZE_4BPP,
                    DMA_COPY_HALFWORDS(4 * TILE_ROW_SIZE_4BPP / 2),
                    REG_DMA3);
-        return syWordsClear(BG_CHAR_BLOCK(0) + destinationTile * TILE_SIZE_4BPP
+        return slWordsClear(BG_CHAR_BLOCK(0) + destinationTile * TILE_SIZE_4BPP
                                 + 3 * TILE_ROW_SIZE_4BPP,
                             5 * TILE_ROW_SIZE_4BPP);
     }
 
-    state = (WIN_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW,
+    state = (WIN_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_WINDOW,
                                                  sizeof(WIN_STATE));
 #if WINDOW_STATE_DMA_FILL
     fill = 0;
-    syDMAXCopy((const void *)&fill,
+    slDMAXCopy((const void *)&fill,
                state,
                DMA_FILL_WORDS(sizeof(WIN_STATE) / 4),
                REG_DMA3);
 #else
-    syWordsClear(state, sizeof(WIN_STATE));
+    slWordsClear(state, sizeof(WIN_STATE));
 #endif
     state->dirty         = 1;
     state->glyphResource = NO_GLYPH_RESOURCE;
@@ -156,16 +156,16 @@ void mnWindowSystemInitBattle(Sint32 loadGlyphTiles)
     state->textPalette   = WINDOW_PALETTE;
 #if WINDOW_STATE_DMA_FILL
     fill = WINDOW_TILE_PAIR(WINDOW_TILE_BLANK);
-    syDMAXCopy((const void *)&fill,
+    slDMAXCopy((const void *)&fill,
                state,
                DMA_FILL_WORDS(sizeof(state->tilemap) / 4),
                REG_DMA3);
 #else
-    syWordsFill(
+    slWordsFill(
         state, sizeof(state->tilemap), WINDOW_TILE_PAIR(WINDOW_TILE_BLANK));
 #endif
     mnWindowSpriteInitFreeList();
-    sySetEvent(mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
+    slSetEvent(mnWindowSystemUploadTilemap, EVENT_PASS_VBLANK);
     mnWindowSystemStartBattleUpdate(loadGlyphTiles);
     // The first three text tiles take the lower rows of the bottom border
     // tiles, and are kept from text.
@@ -206,7 +206,7 @@ void mnWindowSystemUploadTilemap(void)
             do
             {
                 if (bands & 1)
-                    syDMAXCopy(src,
+                    slDMAXCopy(src,
                                dest,
                                DMA_COPY_WORDS(TILEMAP_BAND_SIZE / 4),
                                REG_DMA3);
@@ -295,13 +295,13 @@ void mnWindowDrawOpened(WINDOW *window)
         if (WINDOW_FLAG_BORDERED_CANVAS & flags)
         {
             mnWindowDrawBorder(x, y, width, height);
-            syWordsFill(TEXT_CANVAS_VRAM,
+            slWordsFill(TEXT_CANVAS_VRAM,
                         TEXT_CANVAS_SIZE,
                         TEXT_CANVAS_BACKGROUND_WORD);
         }
         else
         {
-            syWordsFill(TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, 0);
+            slWordsFill(TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, 0);
         }
         mnWindowMapTextCanvasTiles(x, y, width, height, 0);
     }
@@ -378,7 +378,7 @@ WINDOW *mnWindowCreate(
             found->duration  = WINDOW_OPEN_TICKS;
             found->zoomStage = WINDOW_OPEN_TICKS - 1;
             mnWindowWaitZoom(found);
-            sySynch(1);
+            slSynch(1);
         }
     }
     return found;
@@ -390,7 +390,7 @@ void mnWindowWaitZoom(WINDOW *window)
     if (!(WINDOW_FLAG_INSTANT & window->flags))
     {
         while (window->duration != 0)
-            sySynch(1);
+            slSynch(1);
     }
 }
 
@@ -560,7 +560,7 @@ void mnWindowSpriteRelease(WINDOW_SPR *entry)
     mnWindowSpriteReleaseFree(entry);
     if (entry->kind != WINDOW_SPRITE_PLAIN)
     {
-        syVRAMCacheFreeEntry(entry->index);
+        slVRAMCacheFreeEntry(entry->index);
         if (entry->kind == WINDOW_SPRITE_PORTRAIT)
         {
             WINDOW_STATE->portraitPictures[entry->sprite.oam.palette
@@ -696,13 +696,13 @@ MESSAGE *mnBattleMessageContinue(WINDOW *window, Sint32 entry, Sint32 keepPos)
 // Clears the text canvas to transparent.
 Sint32 mnTextClearCanvas(void)
 {
-    return syWordsFill(TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, 0);
+    return slWordsFill(TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, 0);
 }
 
 // Fills the text canvas with the window background colour.
 Sint32 mnTextFillCanvasBackground(void)
 {
-    return syWordsFill(
+    return slWordsFill(
         TEXT_CANVAS_VRAM, TEXT_CANVAS_SIZE, TEXT_CANVAS_BACKGROUND_WORD);
 }
 

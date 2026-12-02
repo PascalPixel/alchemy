@@ -59,9 +59,9 @@ Sint32 fdEngineRun(void)
     Sint32              packed;
 
     // Set up the scene.
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
-    syWordsClearEntry(state, sizeof(FIELD_STATE));
-    syGameFlagClear(FLAG_IN_BATTLE);
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    slWordsClearEntry(state, sizeof(FIELD_STATE));
+    slGameFlagClear(FLAG_IN_BATTLE);
     MainRoutineStateWork.returnScene         = MainRoutineStateWork.next;
     MainRoutineStateWork.returnEntrance      = MainRoutineStateWork.entrance;
     MainRoutineStateWork.afterBattleScene    = -1;
@@ -69,7 +69,7 @@ Sint32 fdEngineRun(void)
     MainRoutineStateWork.defeatScene         = -1;
     MainRoutineStateWork.defeatEntrance      = -1;
     MainRoutineStateWork.onUpperLevel        = 0;
-    syInitEvent();
+    slInitEvent();
     fdDjinnResolvePending(0);
     if (MainRoutineStateWork.mapId == SCENE_CLEAR)
     {
@@ -85,7 +85,7 @@ Sint32 fdEngineRun(void)
         fdEncounterSelectMapZones(TRUE);
     }
     state->mode = mode;
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         TouchCopiesWork.count = 0;
     else
         fdTileCopiesRestore();
@@ -96,7 +96,7 @@ Sint32 fdEngineRun(void)
     fdApplyEntrance();
     fdActorResetForLeader((Sint32)SCENE_ENTRIES->placements());
     fdPlaceTreasureSpots();
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         fdActorRestore();
     if (MainRoutineStateWork.pendingDjinni != 0)
         fdDjinnRestoreActorAfterBattle();
@@ -116,7 +116,7 @@ Sint32 fdEngineRun(void)
     // XXX (no evidence): what flag 0x11f means; every scene start clears it,
     // The Broken Seal's does not, and nothing in either game's code, tables,
     // debug flag lists or cleared ranges of flags sets or reads it.
-    syGameFlagClear(0x11f);
+    slGameFlagClear(0x11f);
     fdPaletteFadeInit();
     fdPaletteFadeSetTarget(PALETTE_TINT_NONE, 0);
     // The default fade is from the backdrop colour over 16 ticks; the scene's
@@ -132,13 +132,13 @@ Sint32 fdEngineRun(void)
     if (MainRoutineStateWork.sceneType == SCENE_TYPE_TOWN)
     {
         state->walkingDistanceScale = 0;
-        syGameFlagSet(FLAG_RETREAT_BLOCKED);
+        slGameFlagSet(FLAG_RETREAT_BLOCKED);
     }
     state->prevMetatile = MapGridMetatileBuffer;
     // A fresh entry (not a return from battle) resets the hazard count to its
     // defaults (damage 1 every HAZARD_LIMIT_DEFAULT steps), the stopped actor
     // and Cloak.
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         fdSetRestartPoint();
         MainRoutineStateWork.hazardLimit  = HAZARD_LIMIT_DEFAULT;
@@ -158,7 +158,7 @@ Sint32 fdEngineRun(void)
         fdActorSetSpriteFlagsStub(fdActorGetById(fdPartyGetLeaderActor()), 0);
     }
     fdUpdateHoverReady();
-    sySynch(2);
+    slSynch(2);
     SCENE_ENTRIES->initialize();
     // The scene's initialization may already have taken an exit.
     code = state->exit;
@@ -168,7 +168,7 @@ Sint32 fdEngineRun(void)
         state->exit = 0;
         goto done;
     }
-    syGameFlagClear(FLAG_KEEP_PARTY_POSITION);
+    slGameFlagClear(FLAG_KEEP_PARTY_POSITION);
     // Fade in, show the area name and give what was left pending.
     if (fdCountRequests() == 0)
     {
@@ -179,28 +179,28 @@ Sint32 fdEngineRun(void)
             // effect's slot through its two 20-tick pauses. No state of that
             // size is known (Teleport's own take 7824), and what the scene's
             // events take from the heap in those ticks is freed with it
-            // (syHeapSlotRelease). A trace of HEAP_SLOTS.nextIwram through a
+            // (slHeapSlotRelease). A trace of HEAP_SLOTS.nextIwram through a
             // Teleport chosen on the map screen, which no render here stages,
             // would settle it.
             if (MainRoutineStateWork.teleportState == TELEPORT_CHOSEN)
             {
-                syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, 6584);
-                sySynch(20);
-                syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+                slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, 6584);
+                slSynch(20);
+                slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
             }
             fdScreenTransitionStart(state->transition, state->transitionFrame);
             state->transitionActive = 1;
             if (MainRoutineStateWork.teleportState == TELEPORT_CHOSEN)
             {
-                syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, 6584);
-                sySynch(20);
-                syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+                slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, 6584);
+                slSynch(20);
+                slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
             }
             PLTT_BACKDROP = 0;
             // An arrival the last scene asked for (fdEntrancePlayArrival) plays
             // through the fade; with none, wait out half of it.
             if (!fdEntrancePlayArrival())
-                sySynch((state->transitionFrame + 1) / 2);
+                slSynch((state->transitionFrame + 1) / 2);
         }
         arrivalState = MainRoutineStateWork.teleportState;
         if (arrivalState == TELEPORT_CHOSEN)
@@ -223,9 +223,9 @@ Sint32 fdEngineRun(void)
             MainRoutineStateWork.teleportState = TELEPORT_NONE;
             fdTeleportPlayWhirl();
         }
-        if (syGameFlagGet(FLAG_SHOW_AREA_NAME))
+        if (slGameFlagGet(FLAG_SHOW_AREA_NAME))
         {
-            syGameFlagClear(FLAG_SHOW_AREA_NAME);
+            slGameFlagClear(FLAG_SHOW_AREA_NAME);
             mnAreaNameWindowShowStub(MainRoutineStateWork.next);
         }
         if (MainRoutineStateWork.pendingDjinni != 0)
@@ -260,7 +260,7 @@ Sint32 fdEngineRun(void)
     for (;;)
     {
         // Note where the leader is, for the requests to use.
-        syGameFlagSet(FLAG_FIELD_HANDLING_REQUESTS);
+        slGameFlagSet(FLAG_FIELD_HANDLING_REQUESTS);
         leader = fdGetPartyActor();
         fdActorStartIdleStub(leader);
         SET_POSITION(party, leader->x.fixed, 0, leader->z.fixed);
@@ -302,7 +302,7 @@ Sint32 fdEngineRun(void)
                                 leader, ANIM_LEADER_FALL_ON_FACE);
                         else
                             fdActorSelectAnimationStub(leader, ANIM_COLLAPSE);
-                        sySoundPlayStub(MUS_DEFEATED);
+                        slSoundPlayStub(MUS_DEFEATED);
                         mnFieldMessageShowStub((Sint32)MsgFieldPartyAnnihilated,
                                                FIELD_MESSAGE_ZOOM);
                         unit     = gmUnitGet(*leaderId);
@@ -464,15 +464,15 @@ Sint32 fdEngineRun(void)
                 // editor).
                 mnAreaNameWindowHideStub();
                 fdLeaderStopMoving();
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 fdWorldMapFreeze();
-                syGameFlagSet(FLAG_MENU_OPEN);
+                slGameFlagSet(FLAG_MENU_OPEN);
                 if (DebugMode && (PerWork.data & KEY_B) != 0
                     && ((PerWork.data & KEY_SELECT) != 0))
                 {
                     mnDebugFlagEditorRunStub();
                 }
-                else if (syGameFlagGet(FLAG_MENUS_RAISE_CUE))
+                else if (slGameFlagGet(FLAG_MENUS_RAISE_CUE))
                 {
                     state->raisedCue = FIELD_RAISED_CUE_MENUS;
                 }
@@ -484,7 +484,7 @@ Sint32 fdEngineRun(void)
                     fdUpdateHoverReady();
                 }
                 fdWorldMapReloadPendingAreaGraphics();
-                syGameFlagClear(FLAG_MENU_OPEN);
+                slGameFlagClear(FLAG_MENU_OPEN);
                 gmFlagRefreshLureCapStub();
                 state->fieldMenu = 0;
             }
@@ -510,7 +510,7 @@ Sint32 fdEngineRun(void)
                 {
                     fdWorldMapFreeze();
                     if (TICK_WAIT_BEFORE_PSYNERGY)
-                        sySynch(1);
+                        slSynch(1);
                 }
                 fdUsePsynergy(state->psynergy);
                 if (packed == 0)
@@ -528,10 +528,10 @@ Sint32 fdEngineRun(void)
             {
                 // The Pause menu (in debug mode, B opens the scene select and L
                 // the palette editor).
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 fdLeaderStopMoving();
                 fdWorldMapFreeze();
-                syGameFlagSet(FLAG_MENU_OPEN);
+                slGameFlagSet(FLAG_MENU_OPEN);
                 if (*(volatile Uint8 *)&DebugMode && (PerWork.data & KEY_B))
                 {
                     mnDebugSceneSelectRunStub();
@@ -541,7 +541,7 @@ Sint32 fdEngineRun(void)
                 {
                     fdPaletteEditorRun();
                 }
-                else if (syGameFlagGet(FLAG_MENUS_RAISE_CUE))
+                else if (slGameFlagGet(FLAG_MENUS_RAISE_CUE))
                 {
                     state->raisedCue = FIELD_RAISED_CUE_MENUS;
                 }
@@ -549,8 +549,8 @@ Sint32 fdEngineRun(void)
                 {
                     fdScriptEndAllLastingPsynergy();
                     mnAreaNameWindowHideStub();
-                    party->returnMusic = sySoundGetCurrentBGMStub();
-                    if (!syGameFlagGet(FLAG_IN_BATTLE_ARENA))
+                    party->returnMusic = slSoundGetCurrentBGMStub();
+                    if (!slGameFlagGet(FLAG_IN_BATTLE_ARENA))
                     {
                         // With fewer than PAUSE_MENU_VRAM_BLOCKS of the sprite
                         // VRAM blocks free, sprite drawing stays suspended
@@ -569,7 +569,7 @@ Sint32 fdEngineRun(void)
                         if (freeBlocks - PAUSE_MENU_VRAM_BLOCKS < 0)
                         {
                             system->suspended = 1;
-                            sySynch(1);
+                            slSynch(1);
                         }
                         mnPauseMenuRunStub(0);
                         system->suspended = 0;
@@ -582,21 +582,21 @@ Sint32 fdEngineRun(void)
                     }
                 }
                 fdWorldMapReloadPendingAreaGraphics();
-                syGameFlagClear(FLAG_MENU_OPEN);
+                slGameFlagClear(FLAG_MENU_OPEN);
                 state->pauseMenu = 0;
             }
         }
         // Hand the leader back to the player, with the control order for how
         // the party moves, and run the walking update until the next request.
-        syGameFlagClear(FLAG_FIELD_HANDLING_REQUESTS);
+        slGameFlagClear(FLAG_FIELD_HANDLING_REQUESTS);
         if ((leader = fdGetPartyActor()) != NULL)
             fdActorStartMovementModeScriptStub(leader);
         pending = &MainRoutineStateWork.sandActive;
         do
         {
-            sySynch(1);
+            slSynch(1);
             leader = fdGetPartyActor();
-            if (DebugMode == 0 || !syGameFlagGet(FLAG_DEBUG_STEPS_OFF))
+            if (DebugMode == 0 || !slGameFlagGet(FLAG_DEBUG_STEPS_OFF))
             {
                 if (*pending == 0
                     || (leader->timer == 0
@@ -614,10 +614,10 @@ done:
     {
         fdScreenTransitionFinish(state->transition, state->transitionFrame);
         state->transitionActive = 0;
-        sySynch(state->transitionFrame);
+        slSynch(state->transitionFrame);
     }
-    sySynch(1);
-    syHeapSlotRelease(HEAP_SLOT_FIELD);
+    slSynch(1);
+    slHeapSlotRelease(HEAP_SLOT_FIELD);
     return result;
 }
 
@@ -650,7 +650,7 @@ Sint32 fdActorGetCueMetatileAheadOfCurrent(void)
         {
             Sint32 *position = probePosition.coordinates;
 
-            syVectorAddPolarOffset(toFIXED(16), leader->facing, position);
+            slVectorAddPolarOffset(toFIXED(16), leader->facing, position);
         }
         // World Map metatiles are 32 pixels square, 32 to a row; map metatiles
         // 16 pixels square, MAPGRID_SIZE to a row.
@@ -723,7 +723,7 @@ Bool fdPlaceAtEntranceRow(Sint32 findEntrance)
         {
             if (entranceEntry->entrance == entrance
                 && (entranceEntry->requiredFlag == -1
-                    || syGameFlagGet(entranceEntry->requiredFlag)))
+                    || slGameFlagGet(entranceEntry->requiredFlag)))
             {
                 foundEntrance = TRUE;
                 break;
@@ -734,7 +734,7 @@ Bool fdPlaceAtEntranceRow(Sint32 findEntrance)
     }
 
     // Camera bounds apply even when returning to a saved party position.
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         SET_POSITION(&MainRoutineStateWork,
                      toFIXED(entranceEntry->x),
@@ -817,7 +817,7 @@ Bool fdPlaceAtEntrance(void)
                 FIXEDtoINT(fdMapGridGetTerrainHeightStub(0, xFixed, zFixed));
             flags = *cursor;
             base  = (Sint32)MapScene;
-            if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+            if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
             {
                 MainRoutineStateWork.x = xFixed;
                 MainRoutineStateWork.z = zFixed;

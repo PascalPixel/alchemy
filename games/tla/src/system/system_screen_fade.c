@@ -14,8 +14,8 @@ enum
 // Steps the screen fade once a VBlank, called from the VBlank handler: sets
 // BLDCNT to brighten or darken the chosen layers, moves BLDY one step from the
 // start level to the target level and counts ScreenFadeFramesLeft down; at the
-// end it clears ScreenFadeFrames, which syScreenFadeWait waits on.
-void syScreenFadeUpdate(void)
+// end it clears ScreenFadeFrames, which slScreenFadeWait waits on.
+void slScreenFadeUpdate(void)
 {
     if (ScreenFadeFrames != 0)
     {
@@ -48,7 +48,7 @@ void syScreenFadeUpdate(void)
 }
 
 // Fades out to black over `frames` frames.
-void syScreenFadeToBlack(Sint32 frames)
+void slScreenFadeToBlack(Sint32 frames)
 {
     ScreenFadeToWhite     = 0;
     ScreenFadeLayers      = FADE_GAME_LAYERS;
@@ -59,7 +59,7 @@ void syScreenFadeToBlack(Sint32 frames)
 }
 
 // Fades in from black.
-void syScreenFadeFromBlack(Sint32 frames)
+void slScreenFadeFromBlack(Sint32 frames)
 {
     ScreenFadeToWhite     = 0;
     ScreenFadeLayers      = FADE_GAME_LAYERS;
@@ -70,7 +70,7 @@ void syScreenFadeFromBlack(Sint32 frames)
 }
 
 // Fades out to white.
-void syScreenFadeToWhite(Sint32 frames)
+void slScreenFadeToWhite(Sint32 frames)
 {
     ScreenFadeToWhite     = 1;
     ScreenFadeLayers      = FADE_GAME_LAYERS;
@@ -81,7 +81,7 @@ void syScreenFadeToWhite(Sint32 frames)
 }
 
 // Fades in from white.
-void syScreenFadeFromWhite(Sint32 frames)
+void slScreenFadeFromWhite(Sint32 frames)
 {
     ScreenFadeToWhite     = 1;
     ScreenFadeLayers      = FADE_GAME_LAYERS;
@@ -96,7 +96,7 @@ void syScreenFadeFromWhite(Sint32 frames)
 // ended at) to `target` over `frames` frames; `layer` holds the BLDCNT target
 // layers. With `frames` 0 nothing is written, but `target` still becomes the
 // level a later fade starts from. Reached through the stub call table.
-void syScreenFadeStart(
+void slScreenFadeStart(
     Sint8 bright, Sint32 layer, Uint32 start, Sint32 target, Sint32 frames)
 {
     ScreenFadeToWhite = bright;
@@ -114,10 +114,10 @@ void syScreenFadeStart(
 }
 
 // Waits a tick at a time until the running fade has finished.
-void syScreenFadeWait(void)
+void slScreenFadeWait(void)
 {
     while (ScreenFadeFrames != 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
 }

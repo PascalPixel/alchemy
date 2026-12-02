@@ -32,21 +32,21 @@ Sint32 btLinkBattleReceiveParty(void)
 
     // XXX (no evidence): what the block is for; each party member is received
     // straight into its enemy unit, and the block is only freed.
-    buf         = syHeapAllocateEWRAM(LINK_PARTY_UNIT_BYTES);
+    buf         = slHeapAllocateEWRAM(LINK_PARTY_UNIT_BYTES);
     memberCount = 0;
     for (partySlot = 0; partySlot < LINK_PARTY_SIZE; partySlot++)
     {
         opponent = gmUnitGetStub(partySlot + FIRST_ENEMY_UNIT);
-        if (sySerialStartReceive(opponent) == -1)
+        if (slSerialStartReceive(opponent) == -1)
         {
             break;
         }
-        sySerialWaitForReceive();
+        slSerialWaitForReceive();
         if (opponent->side != 0)
         {
             memberCount++;
         }
-        sySynch(2);
+        slSynch(2);
 
         // Measure the label (at most NAME_LIMIT + 1 characters), shift the name
         // right to make room for it, then write it in; the name's end is cut.
@@ -71,18 +71,18 @@ Sint32 btLinkBattleReceiveParty(void)
         }
         opponent->name[UNIT_NAME_LENGTH] = 0;
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 
     // The recovery packet follows all three party places.
-    buf = syHeapAllocateEWRAM(LINK_PARTY_OFFER_BYTES);
-    if (sySerialStartReceive(
+    buf = slHeapAllocateEWRAM(LINK_PARTY_OFFER_BYTES);
+    if (slSerialStartReceive(
             gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_OPPONENT))
         != -1)
     {
-        sySerialWaitForReceive();
-        sySynch(2);
+        slSerialWaitForReceive();
+        slSynch(2);
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     return memberCount;
 }
 
@@ -103,7 +103,7 @@ UNREAD_RESULT btLinkBattleSendParty(void)
     Uint16               unitIds[8];
 
     size = LINK_PARTY_UNIT_BYTES;
-    buf  = syHeapAllocateEWRAM(size);
+    buf  = slHeapAllocateEWRAM(size);
     {
         Sint32 noSlot = OPPONENT_SLOT_NONE;
 
@@ -115,42 +115,42 @@ UNREAD_RESULT btLinkBattleSendParty(void)
         count = btPartyPrepareMembers(unitIds);
         for (i = 0; i < count; i++)
         {
-            syWordsCopy(buf, gmUnitGetStub(unitIds[i]), size);
+            slWordsCopy(buf, gmUnitGetStub(unitIds[i]), size);
             ((UNIT *)buf)->side               = BATTLE_SIDE_PARTY;
             // FIRST_ENEMY_UNIT + i, in a byte.
             battle->opponentSlots[unitIds[i]] = i - FIRST_ENEMY_UNIT;
-            if (sySerialStartSend(buf, LINK_PARTY_UNIT_BYTES) == -1)
+            if (slSerialStartSend(buf, LINK_PARTY_UNIT_BYTES) == -1)
                 break;
-            sySerialWaitForSend();
-            sySynch(2);
+            slSerialWaitForSend();
+            slSynch(2);
         }
         // Empty places up to three.
         for (; i < LINK_PARTY_SIZE; i++)
         {
             ((UNIT *)buf)->side = BATTLE_SIDE_NONE;
-            if (sySerialStartSend(buf, LINK_PARTY_UNIT_BYTES) == -1)
+            if (slSerialStartSend(buf, LINK_PARTY_UNIT_BYTES) == -1)
                 break;
-            sySerialWaitForSend();
-            sySynch(2);
+            slSerialWaitForSend();
+            slSynch(2);
         }
 
         // The Djinn recovery list, its units renumbered for the opponent.
         size = LINK_PARTY_OFFER_BYTES;
-        syHeapRelease(buf);
-        buf = syHeapAllocateEWRAM(size);
+        slHeapRelease(buf);
+        buf = slHeapAllocateEWRAM(size);
         IWRAM_COPY_WORDS(
             buf, gmDjinnGetRecoveryTableStub(DJINN_RECOVERY_PARTY), size);
         list = &((DJINN_RECOVERY_TABLE *)buf)->list;
         for (j = 0; j < list->count; j++)
             list->entries[j].unitId =
                 battle->opponentSlots[list->entries[j].unitId];
-        if (sySerialStartSend(buf, LINK_PARTY_OFFER_BYTES) != -1)
+        if (slSerialStartSend(buf, LINK_PARTY_OFFER_BYTES) != -1)
         {
-            sySerialWaitForSend();
-            sySynch(1);
-            sySynch(2);
+            slSerialWaitForSend();
+            slSynch(1);
+            slSynch(2);
         }
-        syHeapRelease(buf);
+        slHeapRelease(buf);
     }
 }
 
@@ -229,7 +229,7 @@ Sint32 btLinkBattleWaitSync(void)
                     if (signature[2] == peer[2] && signature[3] == peer[3])
                         return 0;
                 }
-                sySynch(1);
+                slSynch(1);
             }
         }
         return -1;
@@ -262,7 +262,7 @@ Sint32 btLinkBattleSyncTurn(void)
         signature[1] = 'x';
         signature[4] = 'T';
         signature[5] = 'U';
-        sySynch(1);
+        slSynch(1);
         for (;;)
         {
             if ((LinkStatusWork & LINK_BOTH_CONNECTED) != LINK_BOTH_CONNECTED)
@@ -279,7 +279,7 @@ Sint32 btLinkBattleSyncTurn(void)
                     && signature[4] == peer[4] && signature[5] == peer[5])
                     break;
             }
-            sySynch(1);
+            slSynch(1);
         }
 
         // Advance to "rn" only after the peer has reached "TU".
@@ -300,7 +300,7 @@ Sint32 btLinkBattleSyncTurn(void)
                 if (signature[6] == peer[6] && signature[7] == peer[7])
                     break;
             }
-            sySynch(1);
+            slSynch(1);
         }
 
         // Confirm "rn" before publishing the execution signature.
@@ -324,7 +324,7 @@ Sint32 btLinkBattleSyncTurn(void)
                     && signature[2] == peer[2] && signature[3] == peer[3])
                     break;
             }
-            sySynch(1);
+            slSynch(1);
         }
 
         // Confirm the execution signature before acknowledging with "tu".
@@ -346,7 +346,7 @@ Sint32 btLinkBattleSyncTurn(void)
                 if (signature[4] == peer[4] && signature[5] == peer[5])
                     break;
             }
-            sySynch(1);
+            slSynch(1);
         }
 
         // "RN": wait for the other console to move on from "rn".
@@ -365,7 +365,7 @@ Sint32 btLinkBattleSyncTurn(void)
                 if (peer[6] != 'r' || peer[7] != 'n')
                     break;
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
     return 0;
@@ -391,7 +391,7 @@ UNREAD_RESULT btPartyAssignOpponentSlots(void)
 // halfwords btLinkBattleWaitSync and btLinkBattleSyncTurn write.
 Sint32 btClearSerialTransferPayload(void)
 {
-    return syWordsClear(SerialTransfer.payload, 16);
+    return slWordsClear(SerialTransfer.payload, 16);
 }
 
 #undef OPPONENT_SLOT_NONE

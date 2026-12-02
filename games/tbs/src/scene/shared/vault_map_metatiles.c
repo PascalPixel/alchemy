@@ -32,7 +32,7 @@ static void scVaultOpenDoorwayAndEnter(void)
     ACTOR *actor  = fdActorGetById(ACTOR_PARTY_LEADER);
     SPR   *sprite = actor->sprite;
 
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     scVaultDrawSanctumDoor(VAULT_DOOR_OPENING_COLUMN);
     fdScriptWait(4);
     scVaultDrawSanctumDoor(VAULT_DOOR_OPEN_COLUMN);

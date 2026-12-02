@@ -32,13 +32,13 @@ void fdPsynergyUpdateLash(void)
 
         particle = &state->particles[state->next];
         SET_POSITION(particle, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        distance = syRandom() * 12 + toFIXED(4);
-        syVectorAddPolarOffset(distance, syRandom(), particle);
+        distance = slRandom() * 12 + toFIXED(4);
+        slVectorAddPolarOffset(distance, slRandom(), particle);
         particle->velocityX = 0;
-        particle->velocityY = toFIXED(2) - syRandom() * 2;
+        particle->velocityY = toFIXED(2) - slRandom() * 2;
         particle->velocityZ = 0;
-        speed               = syRandom() + toFIXED(3) / 2;
-        syVectorAddPolarOffset(speed, syRandom(), &particle->velocityX);
+        speed               = slRandom() + toFIXED(3) / 2;
+        slVectorAddPolarOffset(speed, slRandom(), &particle->velocityX);
         particle->timer = 0;
         state->next++;
         state->next &= SCATTER_PARTICLE_COUNT - 1;
@@ -67,13 +67,13 @@ void fdPsynergyUpdateLash(void)
     {
         case LASH_HAND_SHAKES:
         {
-            Sint32 left  = syRandom();
-            Sint32 right = syRandom();
+            Sint32 left  = slRandom();
+            Sint32 right = slRandom();
             Sint32 up, down;
 
             pos.x = scene->x + left * 3 - right * 3;
-            up    = syRandom();
-            down  = syRandom();
+            up    = slRandom();
+            down  = slRandom();
             pos.y = scene->y + up * 3 - down * 3;
             pos.z = scene->z;
             fdActorSetPosAndResetMotionStub(actor, pos.x, pos.y, pos.z);
@@ -163,7 +163,7 @@ void fdPsynergyLashOnTarget(Sint32 rope)
 void fdPsynergyLash(void)
 {
     SCATTER_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SCATTER_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(SCATTER_STATE));
     FIELD_EFFECT_STATE      *scene  = RamHeapSlots->fieldEffectState;
     FIELD_STATE             *field  = RamHeapSlots->fieldState;
     ACTOR                   *caster = scene->caster;
@@ -189,16 +189,16 @@ void fdPsynergyLash(void)
         if (caster->priorityFlags & ACTOR_PRIORITY_IGNORES_RISES)
             actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
         fdActorSelectAnimationStub(actor, 0);
-        sySoundPlayStub(SE_ITEM_BREAK);
-        syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_SPARKLE_FADE),
+        slSoundPlayStub(SE_ITEM_BREAK);
+        slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_SPARKLE_FADE),
                              state);
-        slotA        = syVRAMCacheFindFreeEntry();
-        tileA        = syVRAMCacheLoad(slotA, 256, state);
+        slotA        = slVRAMCacheFindFreeEntry();
+        tileA        = slVRAMCacheLoad(slotA, 256, state);
         state->tileA = tileA;
-        syDecompressTaggedLZ(
-            syResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
-        slotB        = syVRAMCacheFindFreeEntry();
-        state->tileB = syVRAMCacheLoad(slotB, 256, state);
+        slDecompressTaggedLZ(
+            slResourceGetTableEntry(RESOURCE_STAR_SPARKLE_FADE), state);
+        slotB        = slVRAMCacheFindFreeEntry();
+        state->tileB = slVRAMCacheLoad(slotB, 256, state);
 
         particle     = state->particles;
         sprite       = state->sprites;
@@ -211,7 +211,7 @@ void fdPsynergyLash(void)
             sprite->oam.palette   = 0;
             SET_POSITION(
                 particle, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(toFIXED(12), syRandom(), particle);
+            slVectorAddPolarOffset(toFIXED(12), slRandom(), particle);
             particle->timer = -1;
             sprite++;
             particle++;
@@ -220,47 +220,47 @@ void fdPsynergyLash(void)
         fdPsynergyGrowFromCaster(
             actor, scene->x, scene->y + toFIXED(32), scene->z);
         fdActorSelectAnimationStub(actor, 1);
-        sySynch(10);
+        slSynch(10);
         for (i = 0; i < LASH_FALL_TICKS; i++)
         {
             actor->y.fixed += -toFIXED(2);
-            sySynch(1);
+            slSynch(1);
         }
-        sySoundPlayStub(SE_WATER);
+        slSoundPlayStub(SE_WATER);
         if (scene->aimAhead != 0)
         {
             for (i = 0; i < LASH_SPARKLES; i++)
                 fdBattleEffectSpawnScatterParticle(
                     actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            sySynch(1);
+            slSynch(1);
         }
         else
         {
-            sySynch(6);
+            slSynch(6);
             state->actor      = actor;
             state->phase      = LASH_HAND_SHAKES;
             state->timer      = 0;
             state->next       = 0;
             state->spawnCount = 1;
             state->hit        = 0;
-            sySetEvent(fdPsynergyUpdateLash, EVENT_PASS_TICK);
+            slSetEvent(fdPsynergyUpdateLash, EVENT_PASS_TICK);
             while (state->phase != FIELD_PSYNERGY_FINISHED)
             {
                 if (state->flash == 1)
                 {
-                    sySoundPlayStub(SE_LASH);
+                    slSoundPlayStub(SE_LASH);
                     fdRopeLash(field->targetX, field->targetY, field->targetZ);
                     state->hit = 1;
-                    sySoundPlayStub(SOUND_FADE_OUT_EXIT_SE);
+                    slSoundPlayStub(SOUND_FADE_OUT_EXIT_SE);
                 }
-                sySynch(1);
+                slSynch(1);
             }
-            syCloseEvent(fdPsynergyUpdateLash);
+            slCloseEvent(fdPsynergyUpdateLash);
         }
-        syVRAMCacheFreeEntry(slotA);
-        syVRAMCacheFreeEntry(slotB);
+        slVRAMCacheFreeEntry(slotA);
+        slVRAMCacheFreeEntry(slotB);
         fdActorReleaseStub(actor);
     }
     fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }

@@ -296,7 +296,7 @@ void fdActorSetTargetPosFromMagnitudeAngle(ACTOR *actor,
     if (actor != 0)
     {
         SET_VECTOR(values, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(magnitude, angle, values);
+        slVectorAddPolarOffset(magnitude, angle, values);
         fdActorSetMoveTargetStub(actor, values[0], values[1], values[2]);
     }
 }
@@ -337,7 +337,7 @@ Sint32 fdActorGetSpriteDepth(ACTOR *actor)
         point[0] = actor->x.fixed;
         point[1] = actor->y.fixed;
         point[2] = actor->z.fixed;
-        syConvert3Dto2D(point, screen);
+        slConvert3Dto2D(point, screen);
         depth =
             (WORLD_MAP_GROUND_DEPTH - screen[2]) / 2 + WORLD_MAP_GROUND_SLOT;
         if (depth <= 0)
@@ -381,12 +381,12 @@ void fdPsynergyStartSceneSprite(void)
     if (effectState->angle == FACING_NORTH)
     {
         effectState->spriteActive = 1;
-        buf                       = syHeapAllocate(512);
+        buf                       = slHeapAllocate(512);
         IWRAM_FILL_WORDS(buf, 512, 0);
-        slot                        = syVRAMCacheFindFreeEntry();
-        tiles                       = syVRAMCacheLoad(slot, 512, buf);
+        slot                        = slVRAMCacheFindFreeEntry();
+        tiles                       = slVRAMCacheLoad(slot, 512, buf);
         effectState->spriteVramSlot = slot;
-        syHeapRelease(buf);
+        slHeapRelease(buf);
         sprite = &effectState->sprite;
         fdEffectSpriteInit(sprite, 16, 31, OBJ_SIZE_32X32, tiles);
         sprite->depth         = 0;
@@ -400,7 +400,7 @@ void fdPsynergyStartSceneSprite(void)
         fdCameraWorldToScreen(pos);
         sprite->x = pos[0];
         sprite->y = pos[2];
-        sySetEvent(fdPsynergyDrawCanvasSprite, EVENT_PASS_TICK);
+        slSetEvent(fdPsynergyDrawCanvasSprite, EVENT_PASS_TICK);
     }
 }
 

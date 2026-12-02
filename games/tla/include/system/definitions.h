@@ -202,7 +202,7 @@ typedef enum DISPLAY_CONTROL
 // whole channel up.
 #define REG_DMA0                 ((volatile Uint16 *)0x040000b0)
 
-// DMA channel 3's registers as words: the channel syDMAXCopy copies with.
+// DMA channel 3's registers as words: the channel slDMAXCopy copies with.
 #define REG_DMA3                 ((volatile Uint32 *)0x040000d4)
 
 // Background colour 0, the backdrop shown where no layer draws.
@@ -670,7 +670,7 @@ STATIC_ASSERT(offsetof(EVENT, flags) == 6);
 // event is suspended, so no pass matches it.
 //
 // The two passes: the VBlank handler runs EVENT_PASS_VBLANK's events, and
-// sySynch() runs EVENT_PASS_TICK's once a tick. Each ranks 0x80, the middle of
+// slSynch() runs EVENT_PASS_TICK's once a tick. Each ranks 0x80, the middle of
 // the low byte, so an event added at EVENT_PASS_TICK + 10 runs before those
 // added at EVENT_PASS_TICK.
 #define EVENT_PASS_TICK         0x480
@@ -689,7 +689,7 @@ STATIC_ASSERT(offsetof(EVENT, flags) == 6);
 // The bit of an event's high priority byte (EVENT_STATE_HIGH) that suspends it.
 #define EVENT_SUSPENDED         1
 // The bit of an event's flags that keeps it running while
-// sySuspendOverlayEvents suspends the others.
+// slSuspendOverlayEvents suspends the others.
 #define EVENT_FLAG_KEEP_RUNNING 1
 // Whether the event's function is in EWRAM, where a scene's overlay runs.
 #define EVENT_IN_OVERLAY(task)  (((task)->callback >> 24) == EWRAM_START >> 24)
@@ -726,28 +726,28 @@ enum
 typedef void (*INTERRUPT_HANDLER)(void);
 
 #ifdef MODERN
-extern Uint8 syIWRAMIRQMain[];
+extern Uint8 slIWRAMIRQMain[];
 extern Uint8 HeapSlotsWork[];
-extern Uint8 syIWRAMWordsClear[];
-extern Uint8 syIWRAMWordsFill[];
+extern Uint8 slIWRAMWordsClear[];
+extern Uint8 slIWRAMWordsFill[];
 #    if defined(__arm__)
-FIXED syIWRAMMulFX(FIXED a, FIXED b);
+FIXED slIWRAMMulFX(FIXED a, FIXED b);
 #    else
-FIXED syIWRAMMulFX(FIXED a, FIXED b) __attribute__((long_call));
+FIXED slIWRAMMulFX(FIXED a, FIXED b) __attribute__((long_call));
 #    endif
-extern Uint8 syIWRAMDivFX[];
-extern Uint8 syIWRAMSquart[];
-extern Uint8 syIWRAMExpandBitRuns[];
-extern Uint8 syIWRAMMultiMatrix[];
-extern Uint8 syIWRAMTransformVector[];
-extern Uint8 syIWRAMSignedDivide[];
-extern Uint8 syIWRAMUnsignedDivide[];
-extern Uint8 syIWRAMDecompress[];
-extern Uint8 syIWRAMWordsCopy[];
+extern Uint8 slIWRAMDivFX[];
+extern Uint8 slIWRAMSquart[];
+extern Uint8 slIWRAMExpandBitRuns[];
+extern Uint8 slIWRAMMultiMatrix[];
+extern Uint8 slIWRAMTransformVector[];
+extern Uint8 slIWRAMSignedDivide[];
+extern Uint8 slIWRAMUnsignedDivide[];
+extern Uint8 slIWRAMDecompress[];
+extern Uint8 slIWRAMWordsCopy[];
 #endif
 
-// Where syInstallIWRAMAndIRQs copies the resident IWRAM code.
-#define RamIwramIrqMain FIXED_ADDRESS((Uint8 *), 0x03000100, syIWRAMIRQMain)
+// Where slInstallIWRAMAndIRQs copies the resident IWRAM code.
+#define RamIwramIrqMain FIXED_ADDRESS((Uint8 *), 0x03000100, slIWRAMIRQMain)
 // The BIOS's interrupt vector at the top of IWRAM.
 #define RamIrqVector    FIXED_ADDRESS((void **), 0x03007ffc, IrqVector)
 
@@ -756,9 +756,9 @@ extern Uint8 syIWRAMWordsCopy[];
 // The heap is two stacks of blocks, one in IWRAM and one in EWRAM, as in The
 // Broken Seal; the system library README's "The heap" gives the allocators and
 // the lifetime rule. Every scene change resets both pools and clears every slot
-// (syHeapInit), so no block outlives the scene, battle or minigame that took
-// it. The Lost Age's slot functions (syHeapSlotAllocate,
-// syHeapSlotAllocateEWRAM, syHeapSlotRelease) take a slot by its byte offset
+// (slHeapInit), so no block outlives the scene, battle or minigame that took
+// it. The Lost Age's slot functions (slHeapSlotAllocate,
+// slHeapSlotAllocateEWRAM, slHeapSlotRelease) take a slot by its byte offset
 // into HeapSlotsWork, so each HEAP_SLOT_ name below is that offset.
 struct BATTLE_BACKGROUND_STATE;
 struct BATTLE_STATE;
@@ -777,7 +777,7 @@ typedef struct HEAP_SLOTS
                                                          // next free byte.
     void                      *nextIwram;                // The IWRAM pool's
                                                          // next free byte.
-    Uint8                     *matrixStack;              // syPushMatrix's save
+    Uint8                     *matrixStack;              // slPushMatrix's save
                                                          // area, one matrix
                                                          // deep.
     void                      *spriteAnimations;         // The actor system's
@@ -831,7 +831,7 @@ typedef struct HEAP_SLOTS
     void                      *unusedAfterSelectionMenu; // No code allocates or
                                                          // reads this slot.
     void                      *frameScratch;             // Lives for one tick:
-                                                         // sySynch() builds the
+                                                         // slSynch() builds the
                                                          // OAM list in it, and
                                                          // the field sprite
                                                          // decoder keeps its
@@ -1091,7 +1091,7 @@ typedef struct TRIG_STUB
     Sint32 (*target)(Sint32 angle);
 } TRIG_STUB;
 
-// The start of the system module's stub table, as far as syCos.
+// The start of the system module's stub table, as far as slCos.
 typedef struct SYSTEM_STUB_TABLE
 {
     STUB         preceding[8];
@@ -1102,7 +1102,7 @@ typedef struct SYSTEM_STUB_TABLE
 } SYSTEM_STUB_TABLE;
 
 // The tick group. The tick loop's globals: the frames a tick takes, the CPU
-// load display and the VBlank flags, which sySynch() (system/system_frame.c)
+// load display and the VBlank flags, which slSynch() (system/system_frame.c)
 // and the VBlank handler share. Ticks in a second: the screen refreshes about
 // 60 times a second.
 #define TICKS_PER_SECOND 60
@@ -1137,7 +1137,7 @@ STATIC_ASSERT(offsetof(INPUT_STATE, repeatTimer) == 32);
 #define IO_WRITE_QUEUE_SIZE 32
 
 // The register writes VBlank carries out once the tick loop has finished a
-// tick, each its value, address and control word; syIOWriteQueueFlushPending
+// tick, each its value, address and control word; slIOWriteQueueFlushPending
 // empties it.
 typedef struct IO_WRITE_QUEUE
 {
@@ -1165,69 +1165,69 @@ typedef struct IO_WRITE_QUEUE
 // addresses: the fixed-point multiply and divides, the square root, word fills
 // and copies, the matrix multiply and the picture decoder. Fixed addresses of
 // the functions resident in IWRAM.
-#define syWordsClearEntry                                                      \
+#define slWordsClearEntry                                                      \
     FIXED_ADDRESS(                                                             \
-        (Sint32 (*)(void *dest, Sint32 size)), 0x03000258, syIWRAMWordsClear)
-#define syWordsFillEntry                                                       \
+        (Sint32 (*)(void *dest, Sint32 size)), 0x03000258, slIWRAMWordsClear)
+#define slWordsFillEntry                                                       \
     FIXED_ADDRESS((Sint32 (*)(void *dest, Sint32 size, Uint32 value)),         \
                   0x03000260,                                                  \
-                  syIWRAMWordsFill)
+                  slIWRAMWordsFill)
 // (left * right) >> 16 with a 64-bit product: the 16.16 product of two 16.16
 // numbers.
-#define syMulFX                                                                \
-    FIXED_ADDRESS((Sint32 (*)(Sint32 a, Sint32 b)), 0x0300021c, syIWRAMMulFX)
+#define slMulFX                                                                \
+    FIXED_ADDRESS((Sint32 (*)(Sint32 a, Sint32 b)), 0x0300021c, slIWRAMMulFX)
 // value / divisor as a 16.16 number: value times 2^30 / divisor, shifted down
 // 14.
-#define syFixedDivEntry                                                        \
+#define slFixedDivEntry                                                        \
     FIXED_ADDRESS(                                                             \
-        (Sint32 (*)(Sint32 divisor, Sint32 value)), 0x03000230, syIWRAMDivFX)
+        (Sint32 (*)(Sint32 divisor, Sint32 value)), 0x03000230, slIWRAMDivFX)
 // The square root of value, rounded down; 0 for a negative value.
-#define sySquartEntry                                                          \
-    FIXED_ADDRESS((Sint32 (*)(Sint32 value)), 0x030002d4, syIWRAMSquart)
+#define slSquartEntry                                                          \
+    FIXED_ADDRESS((Sint32 (*)(Sint32 value)), 0x030002d4, slIWRAMSquart)
 // Paints value into destination's 16-pixel rows of bytes wherever a glyph's
 // rows of bits, a halfword each, are set, as a glyph's shadow is drawn: twelve
 // rows, fourteen outside the Japanese edition.
-#define syDecompressBitRuns                                                    \
+#define slDecompressBitRuns                                                    \
     FIXED_ADDRESS(                                                             \
         (Sint32 (*)(const void *bits, void *destination, Sint32 value)),       \
         0x03000314,                                                            \
-        syIWRAMExpandBitRuns)
+        slIWRAMExpandBitRuns)
 // Multiplies the current matrix by matrix.
-#define syMultiMatrixEntry                                                     \
+#define slMultiMatrixEntry                                                     \
     FIXED_ADDRESS(                                                             \
-        (void (*)(const FIXED *matrix)), 0x030003c8, syIWRAMMultiMatrix)
+        (void (*)(const FIXED *matrix)), 0x030003c8, slIWRAMMultiMatrix)
 // Reads all three word-aligned coordinates before writing the result. Input may
 // be an array or a record's coordinate prefix; output may overlap it.
-#define syVectorTransformEntry                                                 \
+#define slVectorTransformEntry                                                 \
     FIXED_ADDRESS((Sint32 (*)(const void *vector, Sint32 *result)),            \
                   0x03000354,                                                  \
-                  syIWRAMTransformVector)
-#define syIntegerDivideEntry                                                   \
+                  slIWRAMTransformVector)
+#define slIntegerDivideEntry                                                   \
     FIXED_ADDRESS((Sint32 (*)(Sint32 dividend, Sint32 divisor)),               \
                   0x03000528,                                                  \
-                  syIWRAMSignedDivide)
-#define syIntegerDivideUnsignedEntry                                           \
+                  slIWRAMSignedDivide)
+#define slIntegerDivideUnsignedEntry                                           \
     FIXED_ADDRESS((Uint32 (*)(Uint32 dividend, Uint32 divisor)),               \
                   0x03000534,                                                  \
-                  syIWRAMUnsignedDivide)
-#define syDecompressSpritePictureEntry                                         \
+                  slIWRAMUnsignedDivide)
+#define slDecompressSpritePictureEntry                                         \
     FIXED_ADDRESS((void *(*)(const void *src, void *dest)),                    \
                   0x03000694,                                                  \
-                  syIWRAMDecompress)
-#define syWordsCopyEntry                                                       \
+                  slIWRAMDecompress)
+#define slWordsCopyEntry                                                       \
     FIXED_ADDRESS((Sint32 (*)(void *dest, const void *src, Sint32 size)),      \
                   0x03000730,                                                  \
-                  syIWRAMWordsCopy)
+                  slIWRAMWordsCopy)
 
-// syWordsCopy's offset from syIWRAMIRQMain, for the callers that reach it from
+// slWordsCopy's offset from slIWRAMIRQMain, for the callers that reach it from
 // the linked IWRAM code rather than at its fixed address.
-#define syWordsCopyOffset FIXED_OFFSET(1584, syIWRAMWordsCopy, syIWRAMIRQMain)
-// syWordsCopy reached through the linked IWRAM code's symbol, syIWRAMIRQMain,
-// at its offset rather than at its fixed address (syWordsCopyEntry): the same
+#define slWordsCopyOffset FIXED_OFFSET(1584, slIWRAMWordsCopy, slIWRAMIRQMain)
+// slWordsCopy reached through the linked IWRAM code's symbol, slIWRAMIRQMain,
+// at its offset rather than at its fixed address (slWordsCopyEntry): the same
 // function at the same address.
-#define syWordsCopyLinked                                                      \
+#define slWordsCopyLinked                                                      \
     ((Sint32 (*)(void *dest, const void *src, Sint32 size))(                   \
-        syIWRAMIRQMain + syWordsCopyOffset))
+        slIWRAMIRQMain + slWordsCopyOffset))
 
 // The matrix group. The current 3D matrix, its one-deep stack, and the unit
 // matrix. A transform's twelve 16.16 words: a 3x3 rotation, then the
@@ -1240,7 +1240,7 @@ enum
     MATRIX_WORDS         = 12
 };
 
-// The mul_fx group. syMulFXArm, the 16.16 fixed-point multiply. The reciprocal
+// The mul_fx group. slMulFXArm, the 16.16 fixed-point multiply. The reciprocal
 // of `d` as a 32-bit fraction, rounded up: the high word of v times it is v /
 // d, for the small v divided here.
 #define RECIPROCAL_OF(d) (0xffffffffU / (d) + 1)
@@ -1280,7 +1280,7 @@ STATIC_ASSERT(offsetof(POS, y) == 4);
 STATIC_ASSERT(offsetof(POS, z) == 8);
 
 // The projection group. The 3D projection the battle engine and the field
-// engine draw with (syPerspective, syConvert3Dto2D). The 3D projection onto the
+// engine draw with (slPerspective, slConvert3Dto2D). The 3D projection onto the
 // screen: its focal length, near and far depths, and the screen point the view
 // centres on.
 typedef struct PROJECTION
@@ -1807,7 +1807,7 @@ typedef enum SERIAL_MODE
     SERIAL_MODE_CLOCKING = SIO_MULTI_SD
 } SERIAL_MODE;
 
-// The link status bits sySerialExchangePayloads returns.
+// The link status bits slSerialExchangePayloads returns.
 typedef enum LINK_STAT
 {
     LINK_STATUS_HEARD_BOTH    = 3,      // both consoles heard from this tick
@@ -1911,11 +1911,11 @@ typedef enum SERIAL_SEND_STATE
 
 // SERIAL_TRANSFER_STATE.active and SerialBlockNumber hold a block number in
 // their low seven bits, counting up and wrapping; the receiver's, with bit 7
-// set, asks the sender to rewind to that block (sySerialStepBlockTransfer).
+// set, asks the sender to rewind to that block (slSerialStepBlockTransfer).
 #define SERIAL_BLOCK_NUMBER_MASK 0x7f
 #define SERIAL_BLOCK_REWIND      0x80 // bit 7: rewind to the block number
 // SERIAL_TRANSFER_STATE.status's bit 7, set when a send or receive starts; the
-// receiver counts its blocks in the low bits (sySerialStepBlockTransfer).
+// receiver counts its blocks in the low bits (slSerialStepBlockTransfer).
 #define SERIAL_STATUS_RUNNING    0x80
 
 // A console's block transfer state, exchanged with the partner each VBlank: its
@@ -1988,9 +1988,9 @@ typedef enum VRAM_BLOCK_LIMITS
     VRAM_BLOCK_OWNER_FREE     = 255,
     VRAM_CACHE_OFFSET_FREE    = 65535,
     VRAM_CACHE_SIZE_NO_BLOCKS = 16, // The largest size an entry has while it
-                                    // holds no blocks: syVRAMCacheReleaseVRAM
+                                    // holds no blocks: slVRAMCacheReleaseVRAM
                                     // leaves 1, which keeps the entry taken.
-    // the most bytes syVRAMCacheLoad takes at once
+    // the most bytes slVRAMCacheLoad takes at once
     VRAM_CACHE_LOAD_MAX       = 8192
 } VRAM_BLOCK_LIMITS;
 
@@ -2009,13 +2009,13 @@ typedef struct VRAM_CACHE_ENTRY
 STATIC_ASSERT(sizeof(VRAM_CACHE_ENTRY) == 4);
 STATIC_ASSERT(offsetof(VRAM_CACHE_ENTRY, offset) == 2);
 
-// syVRAMCacheLoad's source that clears the entry's VRAM instead of copying.
+// slVRAMCacheLoad's source that clears the entry's VRAM instead of copying.
 #define VRAM_CACHE_CLEAR ((const void *)-1)
 
 // The vector3 group. Three coordinates as one value, and their array view.
 // Three coordinates, x, y and z: a position, a velocity or a direction.
 
-// A point in view space, and where syConvert3Dto2D puts it on the screen.
+// A point in view space, and where slConvert3Dto2D puts it on the screen.
 typedef struct PROJECTED_POINT
 {
     Sint32 x;
@@ -2035,7 +2035,7 @@ typedef struct VECTOR3
             Sint32 z;
         };
 
-        Sint32 coordinates[3]; // x, y and z, as syVector3Coordinates returns
+        Sint32 coordinates[3]; // x, y and z, as slVector3Coordinates returns
                                // them
     };
 #else

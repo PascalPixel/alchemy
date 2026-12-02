@@ -11,7 +11,7 @@ static void scVaultEnterJail(void)
     ACTOR *actor  = fdActorGet(ACTOR_PARTY_LEADER);
     SPR   *sprite = actor->sprite;
 
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(VaultJailDoorMetatiles, 35, 9);
     fdMapGridCopyMetatileAttributes(33, 20, 1, 3, 4, 10);
     actor->priorityFlags   &= ~ACTOR_PRIORITY_AUTOMATIC;

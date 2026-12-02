@@ -200,7 +200,7 @@ extern CUE AquaRockSummitCues[];
 // drawn underfoot.
 UNUSED ACTOR *scAquaRockCreateActor(Sint32 x, Sint32 y, Sint32 z, Sint32 kind)
 {
-    ACTOR *actor = syImportActorCreate(kind, x, y, z);
+    ACTOR *actor = slImportActorCreate(kind, x, y, z);
 
     if (actor != 0)
     {
@@ -322,10 +322,10 @@ again:
         spot.x   = actor->x.fixed;
         spot.y   = actor->y.fixed;
         spot.z   = actor->z.fixed;
-        distance = syMulFX(syRandom(), toFIXED(8)) + toFIXED(4);
-        a        = syRandom();
-        b        = syRandom();
-        syVectorAddPolarOffset(
+        distance = slMulFX(slRandom(), toFIXED(8)) + toFIXED(4);
+        a        = slRandom();
+        b        = slRandom();
+        slVectorAddPolarOffset(
             distance, actor->facing + (a >> 2) - (b >> 2), &spot);
         // The spot's distance from home in whole pixels, rounded toward zero.
         // FAKEMATCH(temporary): x, a copy of spot.x on which the division by
@@ -411,14 +411,14 @@ void scAquaRockFlowSparkleUpStream(ACTOR *actor)
 // actor's 48-pixel width.
 UNUSED void scAquaRockSpawnSparkleAtRandom(ACTOR *actor)
 {
-    if ((Uint32)syRandom() < 4096)
+    if ((Uint32)slRandom() < 4096)
     {
         ACTOR *child;
-        Sint32 spread  = syRandom();
+        Sint32 spread  = slRandom();
         FIXED  x       = actor->x.fixed;
 
         x             += spread * 48;
-        child          = syImportActorCreate(
+        child          = slImportActorCreate(
             SPRITE_GLINT, x - toFIXED(24), actor->y.fixed, actor->z.fixed);
         if (child != 0)
         {
@@ -440,7 +440,7 @@ void scAquaRockUpdateStreams(void)
     entry = AquaRockStreams;
     for (n = 0; n <= 4; n++, entry++)
     {
-        flag = syGameFlagGet(entry->flags & (CONDITION_FLAG_SET - 1));
+        flag = slGameFlagGet(entry->flags & (CONDITION_FLAG_SET - 1));
         if (entry->flags & CONDITION_FLAG_SET)
             flag ^= 1;
         if (entry->shown != flag)
@@ -513,44 +513,44 @@ extern Sint32 AquaRockFourthStreamTimer;
 // the stream.
 void scAquaRockTimeStreams(void)
 {
-    if (syGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
+    if (slGameFlagGet(FLAG_FIELD_HANDLING_REQUESTS))
         return;
     if (AquaRockFirstStreamTimer < STREAM_CYCLE_TICKS - STREAM_STOP_TICKS)
     {
-        if (syGameFlagGet(FLAG_PILLAR_BEFORE_WEST_MOAI))
-            syGameFlagSet(FLAG_WEST_MOAI_STREAM_STOPPED);
+        if (slGameFlagGet(FLAG_PILLAR_BEFORE_WEST_MOAI))
+            slGameFlagSet(FLAG_WEST_MOAI_STREAM_STOPPED);
         else
-            syGameFlagClear(FLAG_WEST_MOAI_STREAM_STOPPED);
+            slGameFlagClear(FLAG_WEST_MOAI_STREAM_STOPPED);
     }
     else
     {
-        syGameFlagSet(FLAG_WEST_MOAI_STREAM_STOPPED);
+        slGameFlagSet(FLAG_WEST_MOAI_STREAM_STOPPED);
     }
     if (++AquaRockFirstStreamTimer >= STREAM_CYCLE_TICKS)
         AquaRockFirstStreamTimer = 0;
     if (AquaRockSecondStreamTimer < STREAM_CYCLE_TICKS - STREAM_STOP_TICKS)
     {
-        if (syGameFlagGet(FLAG_PILLAR_BEFORE_EAST_MOAI))
-            syGameFlagSet(FLAG_EAST_MOAI_STREAM_STOPPED);
+        if (slGameFlagGet(FLAG_PILLAR_BEFORE_EAST_MOAI))
+            slGameFlagSet(FLAG_EAST_MOAI_STREAM_STOPPED);
         else
-            syGameFlagClear(FLAG_EAST_MOAI_STREAM_STOPPED);
+            slGameFlagClear(FLAG_EAST_MOAI_STREAM_STOPPED);
     }
     else
     {
-        syGameFlagSet(FLAG_EAST_MOAI_STREAM_STOPPED);
+        slGameFlagSet(FLAG_EAST_MOAI_STREAM_STOPPED);
     }
     if (++AquaRockSecondStreamTimer >= STREAM_CYCLE_TICKS)
         AquaRockSecondStreamTimer = 0;
     if (AquaRockThirdStreamTimer < STREAM_CYCLE_TICKS - STREAM_STOP_TICKS)
-        syGameFlagClear(FLAG_LOWER_WEST_MOAI_STREAM_STOPPED);
+        slGameFlagClear(FLAG_LOWER_WEST_MOAI_STREAM_STOPPED);
     else
-        syGameFlagSet(FLAG_LOWER_WEST_MOAI_STREAM_STOPPED);
+        slGameFlagSet(FLAG_LOWER_WEST_MOAI_STREAM_STOPPED);
     if (++AquaRockThirdStreamTimer >= STREAM_CYCLE_TICKS)
         AquaRockThirdStreamTimer = 0;
     if (AquaRockFourthStreamTimer < STREAM_CYCLE_TICKS - STREAM_STOP_TICKS)
-        syGameFlagClear(FLAG_LOWER_EAST_MOAI_STREAM_STOPPED);
+        slGameFlagClear(FLAG_LOWER_EAST_MOAI_STREAM_STOPPED);
     else
-        syGameFlagSet(FLAG_LOWER_EAST_MOAI_STREAM_STOPPED);
+        slGameFlagSet(FLAG_LOWER_EAST_MOAI_STREAM_STOPPED);
     if (++AquaRockFourthStreamTimer >= STREAM_CYCLE_TICKS)
         AquaRockFourthStreamTimer = 0;
 }
@@ -578,7 +578,7 @@ void scAquaRockTimeStreams(void)
     (stream)->metatileY    = (metatileY_);                                     \
     (stream)->height       = (height_);                                        \
     (stream)->flags        = (flag_);                                          \
-    (stream)->shown        = syGameFlagGet(flag_) ^ 1;                         \
+    (stream)->shown        = slGameFlagGet(flag_) ^ 1;                         \
     (stream)->nextWave     = 0;                                                \
     (stream)->waveRow[1]   = STREAM_NO_WAVE;                                   \
     (stream)->waveRow[0]   = STREAM_NO_WAVE
@@ -648,15 +648,15 @@ void scAquaRockSetUpStreams(void)
                96,
                13,
                IF_FLAG_SET(FLAG_AQUA_ROCK_DRY_MOAI_FILLED));
-    if (syGameFlagGet(FLAG_PILLAR_BEFORE_WEST_MOAI))
-        syGameFlagSet(FLAG_WEST_MOAI_STREAM_STOPPED);
+    if (slGameFlagGet(FLAG_PILLAR_BEFORE_WEST_MOAI))
+        slGameFlagSet(FLAG_WEST_MOAI_STREAM_STOPPED);
     else
-        syGameFlagClear(FLAG_WEST_MOAI_STREAM_STOPPED);
-    if (syGameFlagGet(FLAG_PILLAR_BEFORE_EAST_MOAI))
-        syGameFlagSet(FLAG_EAST_MOAI_STREAM_STOPPED);
+        slGameFlagClear(FLAG_WEST_MOAI_STREAM_STOPPED);
+    if (slGameFlagGet(FLAG_PILLAR_BEFORE_EAST_MOAI))
+        slGameFlagSet(FLAG_EAST_MOAI_STREAM_STOPPED);
     else
-        syGameFlagClear(FLAG_EAST_MOAI_STREAM_STOPPED);
-    if (syGameFlagGet(FLAG_WEST_MOAI_STREAM_STOPPED))
+        slGameFlagClear(FLAG_EAST_MOAI_STREAM_STOPPED);
+    if (slGameFlagGet(FLAG_WEST_MOAI_STREAM_STOPPED))
     {
         AQUA_ROCK_STREAM *stream = &AquaRockStreams[0];
         fdMapGridCopyMetatilesLayered(stream->pictureSrcX + 3,
@@ -675,7 +675,7 @@ void scAquaRockSetUpStreams(void)
         stream->waveRow[0] = STREAM_NO_WAVE;
         stream->shown      = 1;
     }
-    if (syGameFlagGet(FLAG_EAST_MOAI_STREAM_STOPPED))
+    if (slGameFlagGet(FLAG_EAST_MOAI_STREAM_STOPPED))
     {
         AQUA_ROCK_STREAM *stream = &AquaRockStreams[1];
         fdMapGridCopyMetatilesLayered(stream->pictureSrcX + 3,
@@ -694,8 +694,8 @@ void scAquaRockSetUpStreams(void)
         stream->waveRow[0] = STREAM_NO_WAVE;
         stream->shown      = 1;
     }
-    sySetTickEvent(scAquaRockTimeStreams, EVENT_PASS_TICK);
-    sySetEvent(scAquaRockUpdateStreams, EVENT_PASS_TICK);
+    slSetTickEvent(scAquaRockTimeStreams, EVENT_PASS_TICK);
+    slSetEvent(scAquaRockUpdateStreams, EVENT_PASS_TICK);
 }
 
 #include "shared/actor_flash_white.c"
@@ -727,26 +727,26 @@ void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     actor->update = (OBJECT_UPDATE)scActorFlashWhite;
-    sySynch(30);
-    if (syGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK) == 0)
+    slSynch(30);
+    if (slGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK) == 0)
         scGroundParticlesSetAnchor(ACTOR_WATER_STONE);
     else
         scGroundParticlesSetAnchor(0);
     for (i = 0; i < 4; i++)
     {
-        fdPaletteFadeSetTarget(syRandom() & 0x7fff, 0);
+        fdPaletteFadeSetTarget(slRandom() & 0x7fff, 0);
         fdPaletteFadeStartInterpolation(15);
-        sySynch(10);
+        slSynch(10);
         fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeStartInterpolation(10);
-        sySynch(10);
+        slSynch(10);
     }
     fdPaletteFadeSetTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(20);
     fdScriptWait(20);
     if (fdScriptGetFlag(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK) == 0)
     {
-        syGameFlagSet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK);
+        slGameFlagSet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK);
         fdMapGridCopyMetatiles(64, 64, 1, 2, 51, 82);
         fdMapGridCopyMetatiles(66, 64, 1, 2, 115, 18);
         fdTilesetAnimationPause(STREAMS_DOWNHILL_ANIMATION);
@@ -758,7 +758,7 @@ void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
     }
     else
     {
-        syGameFlagClear(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK);
+        slGameFlagClear(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK);
         fdMapGridCopyMetatiles(65, 64, 1, 2, 51, 82);
         fdMapGridCopyMetatiles(67, 64, 1, 2, 115, 18);
         fdTilesetAnimationPause(STREAMS_UPHILL_ANIMATION);
@@ -775,7 +775,7 @@ void scAquaRockDouseWaterStone(Sint32 unused, Sint32 id)
     fdScriptEnd();
 }
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // Move on a pillar. The pillar by the top's red moai keeps its metatile in the
 // area's flags, and stopped before one of them stops that moai's stream; the
@@ -791,14 +791,14 @@ void scAquaRockMovePillar(Sint32 unused, Sint32 id)
 
         column        = FIELD_METATILE(pillar->x.fixed);
         row           = FIELD_METATILE(pillar->z.fixed);
-        syGameFlagSetByte(FLAG_PILLAR_COLUMN, column);
-        syGameFlagSetByte(FLAG_PILLAR_ROW, row);
+        slGameFlagSetByte(FLAG_PILLAR_COLUMN, column);
+        slGameFlagSetByte(FLAG_PILLAR_ROW, row);
         fdScriptClearFlag(FLAG_PILLAR_BEFORE_WEST_MOAI);
-        syGameFlagClear(FLAG_PILLAR_BEFORE_EAST_MOAI);
+        slGameFlagClear(FLAG_PILLAR_BEFORE_EAST_MOAI);
         if (column == WEST_MOAI_COLUMN && row == MOAI_FRONT_ROW)
-            syGameFlagSet(FLAG_PILLAR_BEFORE_WEST_MOAI);
+            slGameFlagSet(FLAG_PILLAR_BEFORE_WEST_MOAI);
         if (column == EAST_MOAI_COLUMN && row == MOAI_FRONT_ROW)
-            syGameFlagSet(FLAG_PILLAR_BEFORE_EAST_MOAI);
+            slGameFlagSet(FLAG_PILLAR_BEFORE_EAST_MOAI);
     }
     else if (id == ACTOR_LEDGE_PILLAR)
     {
@@ -806,9 +806,9 @@ void scAquaRockMovePillar(Sint32 unused, Sint32 id)
 
         if (FIELD_METATILE(actor->x.fixed) == PILLAR_HOLE_COLUMN)
         {
-            sySynch(30);
+            slSynch(30);
             actor->z.fixed += toFIXED(1);
-            syGameFlagSet(FLAG_AQUA_ROCK_PILLAR_IN_HOLE);
+            slGameFlagSet(FLAG_AQUA_ROCK_PILLAR_IN_HOLE);
         }
     }
 }
@@ -820,7 +820,7 @@ UNUSED void scActorWaitBelowHeight(ACTOR *actor, FIXED height)
 
     while (ticks != 0)
     {
-        sySynch(1);
+        slSynch(1);
         ticks--;
         if (actor->y.fixed <= height)
             break;
@@ -842,7 +842,7 @@ void scAquaRockRideStreamUp(void)
     FIELD_STATE *state;
     Sint32       result, i;
 
-    if (syGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK))
+    if (slGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK))
     {
         state   = RamHeapSlots->fieldState;
         owner   = MainRoutineStateWork.leaderActorId;
@@ -868,11 +868,11 @@ void scAquaRockRideStreamUp(void)
             fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
             fdActorWaitForMove(leader);
             do
-                sySynch(1);
+                slSynch(1);
             while (leader->y.fixed != leader->groundHeight);
             scActorSpawnWadingSplash(leader);
             fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-            sySynch(3);
+            slSynch(3);
             return;
         }
         ahead.x = leader->x.fixed;
@@ -894,13 +894,13 @@ void scAquaRockRideStreamUp(void)
             {
                 leader->y.fixed += toFIXED(2);
                 leader->facing  += TRIG_TURN / 16;
-                if (syRandom() <= 4095)
+                if (slRandom() <= 4095)
                     scActorSpawnWadingSplash(leader);
-                sySynch(1);
+                slSynch(1);
             }
             MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
             fdScriptEnd();
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 AQUA_ROCK_ENTRANCE_TO_AQUA_ROCK_SUMMIT_C);
             return;
         }
@@ -975,7 +975,7 @@ void scAquaRockDouseDryMoai(void)
     fdMapGridCopyDrawnPicturesRect(61, 96, 3, 13, 32, 96);
     fdActorSetSpriteColor(fdActorGetById(ACTOR_DRY_MOAI), SPRITE_COLOR_BRG);
     scAquaRockAddMoaiWater(ACTOR_DRY_MOAI);
-    syGameFlagSet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED);
+    slGameFlagSet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED);
 }
 
 // The leader drops down the falls, flailing, and lands, for at most three
@@ -995,7 +995,7 @@ void scAquaRockDropDownFalls(void)
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     for (i = 0; i < 180; i++)
     {
-        sySynch(1);
+        slSynch(1);
         if (actor->y.fixed <= actor->groundHeight)
             break;
     }
@@ -1017,7 +1017,7 @@ void scAquaRockDropDownFalls(void)
         actor->priorityFlags = 0;                                              \
         actor->motionFlags   = 0;                                              \
         fdMapGridCopyMetatileAttributes(sourceX, row, 1, 1, column, row);      \
-        syGameFlagSet(flag);                                                   \
+        slGameFlagSet(flag);                                                   \
     }
 
 // Frost on the summit's first puddle: it freezes into a step.
@@ -1042,9 +1042,9 @@ DEFINE_AQUA_ROCK_FREEZE_PUDDLE(
         Sint32 column = FIELD_METATILE(actor->x.fixed);                        \
         if (column == ROCK_STREAM_COLUMN)                                      \
         {                                                                      \
-            sySynch(30);                                                       \
+            slSynch(30);                                                       \
             actor->z.fixed += toFIXED(1);                                      \
-            syGameFlagSet(flag);                                               \
+            slGameFlagSet(flag);                                               \
             fdMapCopyMetatileAttributeRect(54, 58, 1, 1, column, row);         \
         }                                                                      \
     }
@@ -1071,22 +1071,22 @@ void scAquaRockDouseSummitWaterStone(Sint32 unused, Sint32 id)
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     actor->update = (OBJECT_UPDATE)scActorFlashWhite;
-    sySynch(30);
+    slSynch(30);
     scGroundParticlesSetAnchor(ACTOR_SUMMIT_WATER_STONE);
-    sySoundPlay(SE_SHIMMER);
+    slSoundPlay(SE_SHIMMER);
     for (i = 0; i < 4; i++)
     {
-        fdPaletteFadeSetTarget(syRandom() & 0x7fff, 0);
+        fdPaletteFadeSetTarget(slRandom() & 0x7fff, 0);
         fdPaletteFadeStartInterpolation(15);
-        sySynch(10);
+        slSynch(10);
         fdPaletteFadeSetTarget(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeStartInterpolation(10);
-        sySynch(10);
+        slSynch(10);
     }
     fdPaletteFadeSetTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(20);
     fdScriptWait(20);
-    syGameFlagSet(FLAG_AQUA_ROCK_SUMMIT_WATER_STONE_DOUSED);
+    slGameFlagSet(FLAG_AQUA_ROCK_SUMMIT_WATER_STONE_DOUSED);
     fdMapCopyMetatileAttributeRect(15, 48, 1, 1, 16, 48);
     fdMapCopyMetatileAttributeRect(17, 50, 1, 1, 16, 50);
     actor->update = (OBJECT_UPDATE)scAquaRockStopFlashing;
@@ -1109,8 +1109,8 @@ void scAquaRockDouseSummitWaterStone(Sint32 unused, Sint32 id)
     fdScriptWait(30);
     for (i = 0; i < 6; i++)
     {
-        sySoundPlay(SE_WADE);
-        sySynch(10);
+        slSoundPlay(SE_WADE);
+        slSynch(10);
     }
     fdScriptWait(30);
     fdScriptEnd();
@@ -1161,7 +1161,7 @@ void scAquaRockArriveFromInside(void)
     Sint32 up;
     MAIN_ROUTINE_STATE *state;
 
-    sySoundPlay(SE_SPIN_AWAY);
+    slSoundPlay(SE_SPIN_AWAY);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptStartScreenTransition();
@@ -1175,7 +1175,7 @@ void scAquaRockArriveFromInside(void)
         angle           = actor->facing;
         angle          += DEGtoANG(45);
         actor->facing   = angle;
-        sySynch(1);
+        slSynch(1);
     }
     scActorSpawnWadingSplash(actor);
     actor->motionFlags = saved;
@@ -1212,7 +1212,7 @@ void scAquaRockArriveUpStream(void)
         angle           = actor->facing;
         angle          += DEGtoANG(45);
         actor->facing   = angle;
-        sySynch(1);
+        slSynch(1);
     }
     scActorSpawnWadingSplash(actor);
     actor->motionFlags = saved;
@@ -1236,7 +1236,7 @@ void scAquaRockShakeMoai(ACTOR *actor)
     actor->shakeAmount += MOAI_SHAKE / 16;
     if (actor->shakeAmount > MOAI_SHAKE)
         actor->shakeAmount = MOAI_SHAKE;
-    sprite->rotation = syMulFX(sySin(actor->shakeAngle), actor->shakeAmount);
+    sprite->rotation = slMulFX(slSin(actor->shakeAngle), actor->shakeAmount);
 }
 
 // A guardian moai's update once it has moved: the swing dies away over 32
@@ -1252,7 +1252,7 @@ void scAquaRockStopShakingMoai(ACTOR *actor)
     {
         actor->shakeAmount = 0;
     }
-    sprite->rotation = syMulFX(sySin(actor->shakeAngle), actor->shakeAmount);
+    sprite->rotation = slMulFX(slSin(actor->shakeAngle), actor->shakeAmount);
 }
 
 // The last guardian moai rocks up to a sixty-fourth of a turn either way: the
@@ -1267,7 +1267,7 @@ void scAquaRockRockMoai(ACTOR *actor)
     FIELD_SPR *sprite  = actor->sprite;
 
     actor->shakeAngle += TRIG_TURN / 256;
-    sprite->rotation = sySin(actor->shakeAngle) / MOAI_ROCK_DIVISOR + MOAI_LEAN;
+    sprite->rotation = slSin(actor->shakeAngle) / MOAI_ROCK_DIVISOR + MOAI_LEAN;
 }
 
 // Arriving by the north way, as Douse wakes the Apojii Islands' Aqua Stone: the
@@ -1284,7 +1284,7 @@ void scAquaRockMoaiStepAside(void)
     fdActorSetPos(MainRoutineStateWork.leaderActorId, 0, 0);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_POP_UP);
+    slSoundPlay(SE_POP_UP);
     for (i = ACTOR_FIRST_GUARDIAN_MOAI; i <= ACTOR_FIRST_GUARDIAN_MOAI + 4; i++)
     {
         {
@@ -1293,7 +1293,7 @@ void scAquaRockMoaiStepAside(void)
             actor->speedLimit   = toFIXED(1) / 4;
             actor->acceleration = toFIXED(1) / 64;
             actor->update       = (OBJECT_UPDATE)scAquaRockShakeMoai;
-            actor->shakeAngle   = syRandom();
+            actor->shakeAngle   = slRandom();
             actor->shakeAmount  = 0;
         }
     }
@@ -1310,7 +1310,7 @@ void scAquaRockMoaiStepAside(void)
     {
         fdActorGetById(i)->update = (OBJECT_UPDATE)scAquaRockStopShakingMoai;
     }
-    sySoundPlay(SE_STOP_EXIT_SE);
+    slSoundPlay(SE_STOP_EXIT_SE);
     fdScriptWait(60);
     {
         ACTOR *actor      = fdActorGetById(ACTOR_FIRST_GUARDIAN_MOAI + 4);
@@ -1320,11 +1320,11 @@ void scAquaRockMoaiStepAside(void)
     }
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
-    syGameFlagClear(FLAG_SHOW_AREA_NAME);
-    syImportScriptSetExitRequest(AQUA_ROCK_ENTRANCE_TO_APOJII_ISLANDS);
+    slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+    slGameFlagClear(FLAG_SHOW_AREA_NAME);
+    slImportScriptSetExitRequest(AQUA_ROCK_ENTRANCE_TO_APOJII_ISLANDS);
     fdScriptEnd();
-    syGameFlagSet(FLAG_AQUA_ROCK_MOAI_STEPPED_ASIDE);
+    slGameFlagSet(FLAG_AQUA_ROCK_MOAI_STEPPED_ASIDE);
 }
 
 // Sets up the room the party comes into, Retreat leading back to the slopes'
@@ -1357,7 +1357,7 @@ Sint32 scInit(void)
                               SPRITE_COLOR_GBR);
         fdActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_MOAI + 3),
                               SPRITE_COLOR_GBR);
-        if (syGameFlagGet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED))
+        if (slGameFlagGet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED))
             fdActorSetSpriteColor(fdActorGetById(ACTOR_DRY_MOAI),
                                   SPRITE_COLOR_BRG);
         else
@@ -1383,22 +1383,22 @@ Sint32 scInit(void)
             fdActorSetAnimationById(id, 1);
             fdActorSetAnimationById(id, 0);
         }
-        if (syGameFlagGet(FLAG_AQUA_ROCK_PILLAR_IN_HOLE))
+        if (slGameFlagGet(FLAG_AQUA_ROCK_PILLAR_IN_HOLE))
             fdActorSetPos(ACTOR_LEDGE_PILLAR, 520, 584);
-        x = syGameFlagGetByte(FLAG_PILLAR_COLUMN);
-        z = syGameFlagGetByte(FLAG_PILLAR_ROW);
+        x = slGameFlagGetByte(FLAG_PILLAR_COLUMN);
+        z = slGameFlagGetByte(FLAG_PILLAR_ROW);
         if (z != 0)
             fdActorSetHorizontalPosWithTerrain(ACTOR_MOAI_PILLAR,
                                                FIELD_METATILE_CENTER(x),
                                                FIELD_METATILE_CENTER(z));
         fdActorGetById(fdPartyGetLeaderActor())->priorityFlags |=
             ACTOR_PRIORITY_IGNORES_RISES;
-        sySetEvent(scAquaRockKeepLeaderPriority, EVENT_PASS_TICK);
+        slSetEvent(scAquaRockKeepLeaderPriority, EVENT_PASS_TICK);
         fdActorSetSpritePriority(ACTOR_FIRST_FISH + 1, 1);
         fdActorSetSpritePriority(ACTOR_MOAI_PILLAR, 1);
         scAquaRockStartBubbles();
         fdGroundParticlesStart();
-        if (syGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK))
+        if (slGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK))
         {
             scAquaRockSetBubbleAnchor(ACTOR_WATER_STONE);
             scGroundParticlesSetAnchor(ACTOR_WATER_STONE);
@@ -1412,7 +1412,7 @@ Sint32 scInit(void)
         if (MainRoutineStateWork.entrance
             == AQUA_ROCK_ENTRANCE_FROM_WORLD_MAP_NORTH)
             scAquaRockMoaiStepAside();
-        if (syGameFlagGet(FLAG_AQUA_ROCK_MOAI_STEPPED_ASIDE))
+        if (slGameFlagGet(FLAG_AQUA_ROCK_MOAI_STEPPED_ASIDE))
         {
             fdActorSetPos(ACTOR_FIRST_GUARDIAN_MOAI, 392, 824);
             fdActorSetPos(ACTOR_FIRST_GUARDIAN_MOAI + 1, 424, 824);
@@ -1424,7 +1424,7 @@ Sint32 scInit(void)
             fdActorGetById(ACTOR_FIRST_GUARDIAN_MOAI + 4)->update =
                 scAquaRockRockMoai;
         }
-        if (syGameFlagGet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED))
+        if (slGameFlagGet(FLAG_AQUA_ROCK_DRY_MOAI_FILLED))
         {
             fdMapGridCopyMetatileAttributes(62, 41, 1, 2, 33, 41);
             fdMapGridCopyDrawnPicturesRect(116, 95, 3, 13, 96, 32);
@@ -1439,20 +1439,20 @@ Sint32 scInit(void)
     else if (scene == SCENE_AQUA_ROCK_SUMMIT)
     {
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_BUBBLE_MARKER), 0);
-        if (syGameFlagGet(FLAG_PUDDLE_A_FROZEN))
+        if (slGameFlagGet(FLAG_PUDDLE_A_FROZEN))
             fdMapGridCopyMetatileAttributes(42, 32, 1, 1, 44, 32);
-        if (syGameFlagGet(FLAG_PUDDLE_B_FROZEN))
+        if (slGameFlagGet(FLAG_PUDDLE_B_FROZEN))
             fdMapGridCopyMetatileAttributes(48, 32, 1, 1, 46, 32);
-        if (syGameFlagGet(FLAG_PUDDLE_C_FROZEN))
+        if (slGameFlagGet(FLAG_PUDDLE_C_FROZEN))
             fdMapGridCopyMetatileAttributes(44, 44, 1, 1, 46, 44);
         fdActorSetAnimationById(ACTOR_FIRST_ROCK, 2);
-        if (syGameFlagGet(FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED))
+        if (slGameFlagGet(FLAG_AQUA_ROCK_FIRST_ROCK_DROPPED))
         {
             fdActorSetPos(ACTOR_FIRST_ROCK, 856, 840);
             fdMapGridCopyMetatileAttributes(54, 58, 1, 1, 53, 52);
         }
         fdActorSetAnimationById(ACTOR_SECOND_ROCK, 2);
-        if (syGameFlagGet(FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED))
+        if (slGameFlagGet(FLAG_AQUA_ROCK_SECOND_ROCK_DROPPED))
         {
             fdActorSetPos(ACTOR_SECOND_ROCK, 856, 936);
             fdMapGridCopyMetatileAttributes(54, 58, 1, 1, 53, 58);
@@ -1466,7 +1466,7 @@ Sint32 scInit(void)
         {
             scAquaRockStartBubbles();
             fdGroundParticlesStart();
-            if (syGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK))
+            if (slGameFlagGet(FLAG_AQUA_ROCK_STREAMS_TURNED_BACK))
             {
                 scAquaRockSetBubbleAnchor(ACTOR_BUBBLE_MARKER);
                 scGroundParticlesSetAnchor(ACTOR_BUBBLE_MARKER);
@@ -1486,7 +1486,7 @@ Sint32 scInit(void)
             fdGroundParticlesStart();
             fdActorGetById(ACTOR_SUMMIT_WATER_STONE)->update =
                 scAquaRockStopFlashing;
-            if (syGameFlagGet(FLAG_AQUA_ROCK_SUMMIT_WATER_STONE_DOUSED))
+            if (slGameFlagGet(FLAG_AQUA_ROCK_SUMMIT_WATER_STONE_DOUSED))
             {
                 scAquaRockSetBubbleAnchor(ACTOR_SUMMIT_WATER_STONE);
                 scGroundParticlesSetAnchor(ACTOR_SUMMIT_WATER_STONE);
@@ -1502,7 +1502,7 @@ Sint32 scInit(void)
                 fdMapCopyMetatileAttributeRect(64, 68, 5, 8, 14, 34);
             }
         }
-        if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             if (MainRoutineStateWork.entrance
                 == AQUA_ROCK_SUMMIT_AQUA_ROCK_INSIDE_ENTRANCE)
@@ -1556,9 +1556,9 @@ void scAquaRockSinkInside(Sint32 exit)
     fdActorSetSpritePriority(MainRoutineStateWork.leaderActorId, 1);
     actor->motionFlags    = 0;
     actor->priorityFlags |= ACTOR_PRIORITY_IGNORES_RISES;
-    sySoundPlay(SE_SPLASH_SMALL);
+    slSoundPlay(SE_SPLASH_SMALL);
     fdActorSelectAnimation(actor, ANIM_LEADER_TUMBLE_IN_WATER);
-    sySoundPlay(SE_SPIN_AWAY);
+    slSoundPlay(SE_SPIN_AWAY);
     for (i = 0; i < 60; i++)
     {
         if (i == 30)
@@ -1569,10 +1569,10 @@ void scAquaRockSinkInside(Sint32 exit)
         actor->facing   = angle;
         if ((i & 7) == 0)
             scActorSpawnWadingSplash(fdActorGetById(ACTOR_WAY_INSIDE));
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptEnd();
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
 }
 
 #include "shared/actor_emit_mist.c"
@@ -1586,7 +1586,7 @@ void scAquaRockEnterSparklingPassage(Sint32 entrance)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_SPARKLING_PASSAGE);
+    slSoundPlay(SE_SPARKLING_PASSAGE);
     leader->update      = (OBJECT_UPDATE)scActorEmitMist;
     leader->motionFlags = 0;
     leader->speedLimit  = toFIXED(1) / 5;
@@ -1598,7 +1598,7 @@ void scAquaRockEnterSparklingPassage(Sint32 entrance)
     leader->update = 0;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(entrance);
+    slImportScriptSetExitRequest(entrance);
     fdScriptEnd();
 }
 
@@ -1607,7 +1607,7 @@ void scAquaRockEnterSparklingPassage(Sint32 entrance)
 void scAquaRockArriveFromPassage(void)
 {
     ACTOR  *leader = fdActorGetById(MainRoutineStateWork.leaderActorId);
-    Sint32  flag   = syGameFlagGet(FLAG_KEEP_PARTY_POSITION);
+    Sint32  flag   = slGameFlagGet(FLAG_KEEP_PARTY_POSITION);
     Sint32 *owner  = &MainRoutineStateWork.leaderActorId;
 
     if (flag == 0)
@@ -1623,7 +1623,7 @@ void scAquaRockArriveFromPassage(void)
         fdActorSetSpriteColor(fdActorGetById(*owner), SPRITE_COLOR_BLUE_TINT);
         fdActorSetSpriteFlags(fdActorGetById(*owner), 0);
         fdScriptStartScreenTransition();
-        sySoundPlay(SE_SPARKLING_PASSAGE);
+        slSoundPlay(SE_SPARKLING_PASSAGE);
         leader->update = (OBJECT_UPDATE)scActorEmitMist;
         fdActorSetSpeed(*owner, 0.4);
         fdActorWalkByAndWaitById(*owner, 0, 8);
@@ -1654,10 +1654,10 @@ void scAquaRockDrawRisingBubbles(void)
     BUBBLE            *entry;
     Sint32             i, x, y, z, screenX, screenY;
 
-    if (syRandom() < 4096 && (src = state->anchor) != 0)
+    if (slRandom() < 4096 && (src = state->anchor) != 0)
     {
         entry      = &state->bubbles[state->next];
-        entry->x   = src->x.fixed + syRandom() * 3 * 16 - toFIXED(24);
+        entry->x   = src->x.fixed + slRandom() * 3 * 16 - toFIXED(24);
         entry->y   = src->y.fixed;
         entry->z   = src->z.fixed;
         entry->age = 0;
@@ -1704,7 +1704,7 @@ void scAquaRockDrawRisingBubbles(void)
                 entry->oam[0]  = 0;
                 entry->oam[1]  = screenY | OBJ_X(x) | OBJ_256_COLORS;
                 entry->oam[2] = (tile + (entry->age & 3) * 2) | OBJ_PRIORITY(1);
-                syOAMAddSpriteAtDepth(entry->oam, z);
+                slOAMAddSpriteAtDepth(entry->oam, z);
             }
         }
     }
@@ -1725,10 +1725,10 @@ void scAquaRockDrawFallingBubbles(void)
     BUBBLE            *bubble;
     Sint32             i, x, y, depth, screenX, screenY, z, row;
 
-    if (syRandom() < 4096 && (src = state->anchor) != 0)
+    if (slRandom() < 4096 && (src = state->anchor) != 0)
     {
         bubble      = &state->bubbles[state->next];
-        bubble->x   = src->x.fixed + syRandom() * 3 * 8 - toFIXED(12);
+        bubble->x   = src->x.fixed + slRandom() * 3 * 8 - toFIXED(12);
         bubble->y   = src->y.fixed;
         bubble->z   = src->z.fixed;
         bubble->age = 0;
@@ -1770,7 +1770,7 @@ void scAquaRockDrawFallingBubbles(void)
                 bubble->oam[1]  = screenY | OBJ_X(x) | OBJ_256_COLORS;
                 bubble->oam[2] =
                     (tile + (bubble->age & 3) * 2) | OBJ_PRIORITY(1);
-                syOAMAddSpriteAtDepth(bubble->oam, depth);
+                slOAMAddSpriteAtDepth(bubble->oam, depth);
             }
         }
     }
@@ -1786,19 +1786,19 @@ void scAquaRockDrawBubbles(void)
 }
 
 // Clears the bubbles, loads their tiles into VRAM and starts their drawing;
-// returns the drawing event (sySetEvent).
+// returns the drawing event (slSetEvent).
 Sint32 scAquaRockStartBubbles(void)
 {
     AQUA_ROCK_BUBBLES *state = &AquaRockBubbles;
     void              *buf;
 
-    syWordsClearEntry(state, sizeof(AQUA_ROCK_BUBBLES));
-    buf = syHeapCallAlternatePool(syHeapAllocate, 256);
-    syDecompressTaggedLZ(AquaRockBubbleTiles, buf);
-    state->vramEntry = syVRAMCacheFindFreeEntry();
-    syVRAMCacheLoad(state->vramEntry, 256, buf);
-    syHeapRelease(buf);
-    return sySetEvent(scAquaRockDrawBubbles, EVENT_PASS_TICK);
+    slWordsClearEntry(state, sizeof(AQUA_ROCK_BUBBLES));
+    buf = slHeapCallAlternatePool(slHeapAllocate, 256);
+    slDecompressTaggedLZ(AquaRockBubbleTiles, buf);
+    state->vramEntry = slVRAMCacheFindFreeEntry();
+    slVRAMCacheLoad(state->vramEntry, 256, buf);
+    slHeapRelease(buf);
+    return slSetEvent(scAquaRockDrawBubbles, EVENT_PASS_TICK);
 }
 
 // Sets the actor the bubbles come from, or with 0 none: they fall from the

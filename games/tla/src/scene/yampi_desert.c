@@ -396,7 +396,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
         return YampiDesertEntranceActorPlacements;
     if (scene == SCENE_YAMPI_DESERT_SPRING)
     {
-        if (syGameFlagGet(FLAG_YAMPI_DESERT_TRAVELERS_MET))
+        if (slGameFlagGet(FLAG_YAMPI_DESERT_TRAVELERS_MET))
             return YampiDesertSpringActorPlacementsAfterMeeting;
         return YampiDesertSpringActorPlacements;
     }
@@ -519,7 +519,7 @@ void scYampiDesertTalkToElderAboutWay(void)
     fdScriptSetMessageId((Sint32)MsgAsYouCan);
     // "As you can see, the elder is quite insistent on finding a way..."
     fdScriptShowMessageAndWait(ACTOR_TRAVELER_WHO_WOULD_TURN_BACK, 0);
-    syGameFlagSet(FLAG_YAMPI_DESERT_ELDER_INSISTED);
+    slGameFlagSet(FLAG_YAMPI_DESERT_ELDER_INSISTED);
     fdScriptEnd();
 }
 
@@ -536,7 +536,7 @@ void scYampiDesertTalkToElder(void)
     fdScriptSetMessageId((Sint32)MsgThisIsWhere);
     // "This is where my son must prove himself as mayor... So, Son. How are..."
     fdScriptShowMessageAndWait(ACTOR_ELDER, 0);
-    syGameFlagSet(FLAG_YAMPI_DESERT_ELDER_INSISTED);
+    slGameFlagSet(FLAG_YAMPI_DESERT_ELDER_INSISTED);
     fdScriptEnd();
 }
 
@@ -626,7 +626,7 @@ void scYampiDesertStepOntoStakeTops(void)
         ACTOR *actor  = fdActorGetById(*list);
 
         list         += 2;
-        if (!syGameFlagGet(*list))
+        if (!slGameFlagGet(*list))
         {
             Sint32        layer     = actor->layer;
             MAP_METATILE *metatiles = map->layers[layer].metatiles;
@@ -649,7 +649,7 @@ void scYampiDesertStepOntoStakeTops(void)
         }
         list++;
     }
-    syGameFlagSet(FLAG_YAMPI_DESERT_ON_STAKE_TOPS);
+    slGameFlagSet(FLAG_YAMPI_DESERT_ON_STAKE_TOPS);
 }
 
 // Nothing visible happens when Felix steps back down off the stakes' tops; the
@@ -673,7 +673,7 @@ void scYampiDesertStepOffStakeTops(void)
         ACTOR *actor  = fdActorGetById(*list);
 
         list         += 2;
-        if (!syGameFlagGet(*list))
+        if (!slGameFlagGet(*list))
         {
             Sint32        layer     = actor->layer;
             MAP_METATILE *metatiles = map->layers[layer].metatiles;
@@ -695,7 +695,7 @@ void scYampiDesertStepOffStakeTops(void)
             *shapes = fdMapShapeFindOrAdd(layer, shape, height - 4);
         }
     }
-    syGameFlagClear(FLAG_YAMPI_DESERT_ON_STAKE_TOPS);
+    slGameFlagClear(FLAG_YAMPI_DESERT_ON_STAKE_TOPS);
 }
 
 // As Sand is cast, walls off the metatile of each stake Pound has sunk, in the
@@ -708,7 +708,7 @@ void scYampiDesertBlockPoundedStakes(Uint16 *list)
     {
         ACTOR *actor = fdActorGetById(list[0]);
 
-        if (syGameFlagGet(list[2]))
+        if (slGameFlagGet(list[2]))
         {
             MAP_METATILE *metatile =
                 &map->layers[MAPGRID_LAYER_OVERHEAD]
@@ -797,7 +797,7 @@ void scYampiDesertWatchScorpionStop(void)
                                  ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
     }
     while (YampiDesertRaisedCue == RAISED_WATCH_SCORPION_STOP)
-        sySynch(1);
+        slSynch(1);
     fdScriptEnd();
 }
 
@@ -833,12 +833,12 @@ void scYampiDesertBurstSand(Sint32 x, Sint32 y, Sint32 z)
     {
         Sint32 velocity[3];
 
-        velocity[0]  = syCos(i * DEGtoANG(90));
+        velocity[0]  = slCos(i * DEGtoANG(90));
         velocity[1]  = 0;
-        velocity[2]  = sySin(i * DEGtoANG(90));
+        velocity[2]  = slSin(i * DEGtoANG(90));
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += (Uint16)(syRandom() << 1) - toFIXED(1);
-        velocity[2] += (Uint16)syRandom() - toFIXED(1) / 2;
+        velocity[0] += (Uint16)(slRandom() << 1) - toFIXED(1);
+        velocity[2] += (Uint16)slRandom() - toFIXED(1) / 2;
         scFieldEffectSpawn(x,
                            y,
                            z,
@@ -864,16 +864,16 @@ void scYampiDesertStirScorpion(void)
     fdCameraMoveTo(300, CAMERA_KEEP, 248, 1);
     fdActorMoveToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 254, 248);
     fdActorMoveToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 352, 240);
-    syCloseEvent(scYampiDesertPlayScorpionRumble);
+    slCloseEvent(scYampiDesertPlayScorpionRumble);
     scFieldScriptWait(10);
-    syCloseEvent(scYampiDesertRippleFollowsScorpion);
-    sySynch(1);
+    slCloseEvent(scYampiDesertRippleFollowsScorpion);
+    slSynch(1);
     fdActorSetPos(ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE, 0, 0);
     scFieldScriptWait(40);
     scYampiDesertBurstSand(toFIXED(352), 0, toFIXED(248));
     // The short hop Kolima's bridge plays in The Broken Seal, as the scorpion
     // leaps out.
-    sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
+    slSoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdActorGetById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION)->velocityY =
         toFIXED(6);
     fdActorSetSpriteColor(
@@ -884,12 +884,12 @@ void scYampiDesertStirScorpion(void)
         SPRITE_FLAG_SHADOW);
     fdActorMoveToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 380, 248);
     fdActorStop(MainRoutineStateWork.leaderActorId);
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     fdActorSetSpeed(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 0.8);
     fdActorWalkToAndWaitById(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 428, 248);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorSetPos(ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION, 0, 0);
-    syGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_STIRRED);
+    slGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_STIRRED);
     fdScriptEnd();
 }
 
@@ -907,14 +907,14 @@ void scYampiDesertStirScorpionAgain(void)
     fdCameraMoveTo(246, CAMERA_KEEP, 616, 1);
     fdActorMoveToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 248, 648);
     fdActorMoveToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 248, 576);
-    syCloseEvent(scYampiDesertPlayScorpionRumble);
+    slCloseEvent(scYampiDesertPlayScorpionRumble);
     scFieldScriptWait(10);
-    syCloseEvent(scYampiDesertRippleFollowsScorpion);
-    sySynch(1);
+    slCloseEvent(scYampiDesertRippleFollowsScorpion);
+    slSynch(1);
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE, 0, 0);
     scFieldScriptWait(20);
     scYampiDesertBurstSand(toFIXED(248), 0, toFIXED(576));
-    sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
+    slSoundPlay(SE_KOLIMA_BRIDGE_HOP);
     fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION)->velocityY =
         toFIXED(6);
     fdActorSetSpriteColor(
@@ -926,12 +926,12 @@ void scYampiDesertStirScorpionAgain(void)
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 256, 560);
     scFieldScriptWait(20);
     fdActorStop(MainRoutineStateWork.leaderActorId);
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     fdActorSetSpeed(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 0.8);
     fdActorWalkToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 248, 496);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 0, 0);
-    syGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN);
+    slGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN);
     fdScriptEnd();
 }
 
@@ -951,12 +951,12 @@ void scYampiDesertCornerScorpion(void)
     fdCameraMoveTo(232, CAMERA_KEEP, 200, 1);
     fdActorMoveToAndWait(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 232, 280);
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 232, 168);
-    syCloseEvent(scYampiDesertPlayScorpionRumble);
+    slCloseEvent(scYampiDesertPlayScorpionRumble);
     fdActorFaceDirectionById(
         ACTOR_KING_SCORPION_ROOM_KING_SCORPION, FACING_SOUTH, 0);
     fdActorStop(MainRoutineStateWork.leaderActorId);
     scFieldScriptWait(20);
-    syGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_CORNERED);
+    slGameFlagSet(FLAG_YAMPI_DESERT_SCORPION_CORNERED);
     fdScriptEnd();
 }
 
@@ -976,9 +976,9 @@ void scYampiDesertRaiseSandCloud(void)
         point = YampiDesertSandCloudPoints;
         for (i = 0; i < SAND_CLOUD_POINTS; i++)
         {
-            Sint32 x     = *point++ + syRandomBelow(4);
-            Sint32 z     = *point++ + syRandomBelow(4);
-            ACTOR *actor = syImportActorCreate(
+            Sint32 x     = *point++ + slRandomBelow(4);
+            Sint32 z     = *point++ + slRandomBelow(4);
+            ACTOR *actor = slImportActorCreate(
                 SPRITE_DUST_CLOUD, INTtoFIXED(x - 2), 0, INTtoFIXED(z - 2));
 
             if (actor != NULL)
@@ -1005,7 +1005,7 @@ void scYampiDesertTrapKingScorpion(void)
     ACTOR *scorpion = fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
     Uint32 i;
 
-    if (!syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_CORNERED))
+    if (!slGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_CORNERED))
         return;
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -1013,19 +1013,19 @@ void scYampiDesertTrapKingScorpion(void)
     {
         YampiDesertSandRipple->scaleX -= toFIXED(8) / 100;
         YampiDesertSandRipple->scaleY -= toFIXED(8) / 100;
-        sySynch(1);
+        slSynch(1);
     } while (YampiDesertSandRipple->scaleX >= toFIXED(8) / 10);
     do
     {
         YampiDesertSandRipple->scaleX += toFIXED(1) / 10;
         YampiDesertSandRipple->scaleY += toFIXED(1) / 10;
-        sySynch(1);
+        slSynch(1);
     } while (YampiDesertSandRipple->scaleX <= toFIXED(18) / 10);
     do
     {
         YampiDesertSandRipple->scaleX -= toFIXED(4) / 100;
         YampiDesertSandRipple->scaleY -= toFIXED(4) / 100;
-        sySynch(1);
+        slSynch(1);
     } while (YampiDesertSandRipple->scaleX >= toFIXED(2) / 10);
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE, 0, 0);
     scFieldScriptWait(20);
@@ -1039,9 +1039,9 @@ void scYampiDesertTrapKingScorpion(void)
                                  toFIXED(232),
                                  toFIXED(184),
                                  FACING_SOUTH);
-    sySynch(1);
+    slSynch(1);
     scYampiDesertBurstSand(toFIXED(232), 0, toFIXED(184));
-    sySoundPlay(SE_KOLIMA_BRIDGE_HOP);
+    slSoundPlay(SE_KOLIMA_BRIDGE_HOP);
     scorpion->velocityY      = toFIXED(6);
     scorpion->priorityFlags &= ~ACTOR_PRIORITY_UNDERFOOT;
     fdActorSetSpritePriority(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 2);
@@ -1059,7 +1059,7 @@ void scYampiDesertTrapKingScorpion(void)
                                        FACING_EAST);
     scFieldScriptWait(20);
     scYampiDesertScorpionUsesScoop();
-    sySoundPlay(SE_WHOOSH);
+    slSoundPlay(SE_WHOOSH);
     scYampiDesertRaiseSandCloud();
     fdActorSetSpriteFlags(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           0);
@@ -1072,36 +1072,36 @@ void scYampiDesertTrapKingScorpion(void)
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId,
                             ANIM_LEADER_ARMS_RAISED);
     scFieldScriptWait(10);
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     for (i = 0; i < 14; i++)
     {
         leader->scaleX  -= toFIXED(1) / 64;
         leader->scaleY  -= toFIXED(1) / 64;
         leader->y.fixed += -toFIXED(2);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetSpriteColor(fdActorGetById(MainRoutineStateWork.leaderActorId),
                           SPRITE_COLOR_HIDDEN);
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     scorpion->velocityY = toFIXED(8);
     fdActorSetSpriteFlags(
         fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION), 0);
     fdActorMoveToAndWaitById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 232, 168);
     scFieldScriptWait(3);
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     for (i = 0; i < 6; i++)
     {
         scorpion->scaleX  -= toFIXED(1) / 32;
         scorpion->scaleY  -= toFIXED(1) / 32;
         scorpion->y.fixed += -toFIXED(7);
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetPos(ACTOR_KING_SCORPION_ROOM_KING_SCORPION, 0, 0);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         YAMPI_DESERT_KING_SCORPION_YAMPI_DESERT_SCORPION_PIT);
 }
 
@@ -1122,7 +1122,7 @@ void scYampiDesertOpenGeyser(Sint32 mode)
             MAPGRID_LAYER_GROUND, actor->x.fixed, actor->z.fixed);
         actor->y.fixed      = height;
         actor->groundHeight = height;
-        syGameFlagSet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP);
+        slGameFlagSet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP);
     }
 }
 
@@ -1289,7 +1289,7 @@ void scYampiDesertScoopLadderPit(Sint32 mode)
     if (mode == SCOOP_STAGE_DUG)
     {
         scYampiDesertOpenLadderPit();
-        syGameFlagSet(FLAG_YAMPI_DESERT_LADDER_DUG_UP);
+        slGameFlagSet(FLAG_YAMPI_DESERT_LADDER_DUG_UP);
     }
 }
 
@@ -1317,7 +1317,7 @@ void scYampiDesertSetBlocksShown(Sint32 show)
 void scYampiDesertShowBlocks(void)
 {
     scYampiDesertSetBlocksShown(1);
-    syGameFlagSet(FLAG_YAMPI_DESERT_BLOCKS_SHOWN);
+    slGameFlagSet(FLAG_YAMPI_DESERT_BLOCKS_SHOWN);
 }
 
 // Nothing visible happens when Felix steps onto the inner corner of the flowing
@@ -1326,7 +1326,7 @@ void scYampiDesertShowBlocks(void)
 void scYampiDesertHideBlocks(void)
 {
     scYampiDesertSetBlocksShown(0);
-    syGameFlagClear(FLAG_YAMPI_DESERT_BLOCKS_SHOWN);
+    slGameFlagClear(FLAG_YAMPI_DESERT_BLOCKS_SHOWN);
 }
 
 #include "shared/actors_set_hidden.c"
@@ -1349,14 +1349,14 @@ void          scYampiDesertTravelersLookUp(Sint32 metatile)
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)MsgHeyLookUp);
     fdActorStop(ACTOR_TRAVELER_SEEKING_EVIDENCE);
-    sySynch(1);
+    slSynch(1);
     fdActorShowEmote(
         ACTOR_TRAVELER_SEEKING_EVIDENCE, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_TRAVELER_SEEKING_EVIDENCE, FACING_EAST, 20);
     // "Hey! Look! Up there!"
     fdScriptShowMessageAndWait(ACTOR_TRAVELER_SEEKING_EVIDENCE, 0);
     fdActorStop(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_DIZZY_TRAVELER, FACING_EAST, 0);
     fdActorFaceDirection(ACTOR_PARCHED_TRAVELER, FACING_NORTH_NORTHEAST, 0);
@@ -1464,7 +1464,7 @@ void          scYampiDesertTravelersLookUp(Sint32 metatile)
         fdActorSetMovementTypeAndWaitById(ACTOR_PARCHED_TRAVELER, path);
     }
     fdActorStop(state->leaderActorId);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, 0, 0);
     fdActorSetPos(ACTOR_TRAVELER_SEEKING_EVIDENCE, 0, 0);
     fdActorSetPos(ACTOR_DIZZY_TRAVELER, 0, 0);
@@ -1503,15 +1503,15 @@ void          scYampiDesertTravelersLookUp(Sint32 metatile)
     fdActorSetAnimationById(ACTOR_TRAVELER_WHO_WOULD_TURN_BACK, ANIM_STAND);
     fdActorSetAnimationById(ACTOR_ELDER, ANIM_STAND);
     fdActorSetAnimationById(ACTOR_MAYOR, ANIM_STAND);
-    syGameFlagSet(FLAG_YAMPI_DESERT_TRAVELERS_MET);
-    syGameFlagSet(FLAG_YAMPI_DESERT_ELDER_INSISTED);
+    slGameFlagSet(FLAG_YAMPI_DESERT_TRAVELERS_MET);
+    slGameFlagSet(FLAG_YAMPI_DESERT_ELDER_INSISTED);
     fdScriptEnd();
 }
 
 // The Scoop Gem's icon as an actor, after the King Scorpion's battle.
 ACTOR *scYampiDesertCreateScoopGem(void)
 {
-    ACTOR *actor = syImportActorCreate(
+    ACTOR *actor = slImportActorCreate(
         SPRITE_UNSEEN_MARKER, toFIXED(232), toFIXED(32), toFIXED(200));
     ICON_TRANSFER       *icon = NULL;
     YAMPI_DESERT_VISUAL *visual;
@@ -1536,10 +1536,10 @@ ACTOR *scYampiDesertCreateScoopGem(void)
         visual->flags             = 0;
         visual->layerCount        = 0;
         icon =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItem(ITEM_SCOOP_GEM);
-        syVRAMCacheLoad(visual->vramBlock, ICON_TILE_BYTES, icon->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slVRAMCacheLoad(visual->vramBlock, ICON_TILE_BYTES, icon->tiles);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     }
     return actor;
 }
@@ -1562,11 +1562,11 @@ void scYampiDesertDropScoopGem(void)
     if (actor != 0)
     {
         fdActorSetPosAndResetMotion((ACTOR *)actor, 0, 0, 0);
-        sySynch(1);
+        slSynch(1);
         fdActorRelease(actor);
     }
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_STAND);
-    syGameFlagSet(FLAG_KING_SCORPION_BEATEN);
+    slGameFlagSet(FLAG_KING_SCORPION_BEATEN);
     fdScriptEnd();
 }
 
@@ -1611,7 +1611,7 @@ void scYampiDesertCarryLeader(ACTOR *actor, FIXED dx, FIXED dz)
 
         if (odd == 0)
         {
-            ACTOR *dust = (ACTOR *)Value4((Sint32 (*)())syImportActorCreate,
+            ACTOR *dust = (ACTOR *)Value4((Sint32 (*)())slImportActorCreate,
                                           SPRITE_DUST_CLOUD,
                                           actor->x.fixed,
                                           actor->y.fixed,
@@ -1630,8 +1630,8 @@ void scYampiDesertCarryLeader(ACTOR *actor, FIXED dx, FIXED dz)
                 sprite->image.priority = 1;
                 if (PerWork.data != 0)
                 {
-                    dust->bounce    = syCos(syRandomBelow(8) << 14) + dx;
-                    dust->sceneWord = sySin(syRandomBelow(8) << 14) + dz;
+                    dust->bounce    = slCos(slRandomBelow(8) << 14) + dx;
+                    dust->sceneWord = slSin(slRandomBelow(8) << 14) + dz;
                     if (PerWork.data & KEY_B)
                     {
                         dust->bounce    += dx;
@@ -1640,11 +1640,11 @@ void scYampiDesertCarryLeader(ACTOR *actor, FIXED dx, FIXED dz)
                 }
                 else
                 {
-                    dust->bounce    = (syCos(syRandomBelow(8) << 14) >> 1) + dx;
-                    dust->sceneWord = (sySin(syRandomBelow(8) << 14) >> 1) + dz;
+                    dust->bounce    = (slCos(slRandomBelow(8) << 14) >> 1) + dx;
+                    dust->sceneWord = (slSin(slRandomBelow(8) << 14) >> 1) + dz;
                 }
                 dust->gravity      = 0;
-                dust->timer        = syRandomBelow(512) - 256;
+                dust->timer        = slRandomBelow(512) - 256;
                 dust->speedLimit   = 0;
                 dust->acceleration = 0;
                 dust->update       = scEffectAdvanceMotionAtLeaderPriority;
@@ -1848,9 +1848,9 @@ UNUSED void scYampiDesertCheckLeaderNearPit(void)
     Uint32 z      = FIELD_METATILE(leader->z.fixed);
 
     if (x > 12 && z > 10 && x <= 15 && z <= 13)
-        syGameFlagSet(FLAG_MENUS_RAISE_CUE);
+        slGameFlagSet(FLAG_MENUS_RAISE_CUE);
     else
-        syGameFlagClear(FLAG_MENUS_RAISE_CUE);
+        slGameFlagClear(FLAG_MENUS_RAISE_CUE);
 }
 
 // While the King Scorpion roams buried, a rumble every five ticks, but not
@@ -1863,7 +1863,7 @@ void scYampiDesertPlayScorpionRumble(void)
         MAIN_ROUTINE_STATE *party = &MainRoutineStateWork;
 
         if (party->movementMode != LEADER_MOVEMENT_SAND || PerWork.data == 0)
-            sySoundPlay(SE_SAND_MOVE);
+            slSoundPlay(SE_SAND_MOVE);
     }
 }
 
@@ -1914,7 +1914,7 @@ Bool scYampiDesertHasArrived(ACTOR *actor)
     case state_:                                                               \
         if (scYampiDesertHasArrived(actor))                                    \
         {                                                                      \
-            if (syGameFlagGet(flag))                                           \
+            if (slGameFlagGet(flag))                                           \
                 *state = turn;                                                 \
             else                                                               \
                 *state = next;                                                 \
@@ -1941,7 +1941,7 @@ void scYampiDesertScorpionRoamsPsynergyStoneRoom(ACTOR *actor)
         case 7:
             if (scYampiDesertHasArrived(actor))
             {
-                if (syGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(3)))
+                if (slGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(3)))
                 {
                     actor->update        = NULL;
                     YampiDesertRaisedCue = RAISED_STIR_SCORPION;
@@ -1995,13 +1995,13 @@ void scYampiDesertSetUpPsynergyStoneScorpion(void)
     scYampiDesertBuryScorpion(scorpion,
                               ACTOR_PSYNERGY_STONE_ROOM_KING_SCORPION,
                               ACTOR_PSYNERGY_STONE_ROOM_SAND_RIPPLE);
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scorpion->sceneCount = 0;
         scorpion->update     = scYampiDesertScorpionRoamsPsynergyStoneRoom;
     }
     scYampiDesertClearRaisedCue();
-    sySetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
+    slSetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
 }
 
 // The buried King Scorpion's round in the King Scorpion's room, about stake 0:
@@ -2022,7 +2022,7 @@ void scYampiDesertScorpionRoamsKingScorpionRoom(ACTOR *actor)
         case 5:
             if (scYampiDesertHasArrived(actor))
             {
-                if (syGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(0)))
+                if (slGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(0)))
                 {
                     actor->update        = NULL;
                     YampiDesertRaisedCue = RAISED_STIR_SCORPION_AGAIN;
@@ -2047,7 +2047,7 @@ void scYampiDesertScorpionRoamsKingScorpionRoom(ACTOR *actor)
         case 17:
             if (scYampiDesertHasArrived(actor))
             {
-                if (!syGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(0)))
+                if (!slGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(0)))
                     *state = 18;
                 else
                     *state = 32;
@@ -2076,7 +2076,7 @@ void scYampiDesertSetUpKingScorpionRoomScorpion(void)
     scYampiDesertBuryScorpion(scorpion,
                               ACTOR_KING_SCORPION_ROOM_KING_SCORPION,
                               ACTOR_KING_SCORPION_ROOM_SAND_RIPPLE);
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         scYampiDesertSetPosAndFacing(ACTOR_KING_SCORPION_ROOM_KING_SCORPION,
                                      toFIXED(232),
@@ -2086,7 +2086,7 @@ void scYampiDesertSetUpKingScorpionRoomScorpion(void)
         scorpion->update     = scYampiDesertScorpionRoamsKingScorpionRoom;
     }
     scYampiDesertClearRaisedCue();
-    sySetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
+    slSetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
 }
 
 // The buried King Scorpion's round in the King Scorpion's room once stirred
@@ -2119,7 +2119,7 @@ void scYampiDesertScorpionRoamsToTrap(ACTOR *actor)
         case 15:
             if (scYampiDesertHasArrived(actor))
             {
-                if (syGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(2)))
+                if (slGameFlagGet(FLAG_YAMPI_DESERT_STAKE_POUNDED(2)))
                 {
                     actor->update        = NULL;
                     YampiDesertRaisedCue = RAISED_CORNER_SCORPION;
@@ -2185,7 +2185,7 @@ void scYampiDesertSetUpTrappedScorpion(void)
     fdActorDisableById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION);
     fdActorGetById(ACTOR_KING_SCORPION_ROOM_KING_SCORPION)->motionFlags =
         ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    if (syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_CORNERED))
+    if (slGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_CORNERED))
     {
         scYampiDesertSetPosAndFacing(ACTOR_KING_SCORPION_ROOM_KING_SCORPION,
                                      toFIXED(232),
@@ -2195,7 +2195,7 @@ void scYampiDesertSetUpTrappedScorpion(void)
     else
     {
         scFieldSetTickEvent(scYampiDesertPlayScorpionRumble, EVENT_PASS_TICK);
-        if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             scYampiDesertSetPosAndFacing(ACTOR_KING_SCORPION_ROOM_KING_SCORPION,
                                          toFIXED(200),
@@ -2206,7 +2206,7 @@ void scYampiDesertSetUpTrappedScorpion(void)
         }
     }
     scYampiDesertClearRaisedCue();
-    sySetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
+    slSetEvent(scYampiDesertRippleFollowsScorpion, EVENT_PASS_TICK);
 }
 
 // While the King Scorpion's Scoop runs, opens the hole it digs.
@@ -2225,7 +2225,7 @@ void scYampiDesertScorpionUsesScoop(void)
     fdPsynergyStartCast();
     fdPsynergyRunHandler(1);
     fdBattleEffectStopMainActor();
-    syCloseEvent(scYampiDesertOpenScoopHole);
+    slCloseEvent(scYampiDesertOpenScoopHole);
     fdPsynergyEnd();
 }
 
@@ -2235,14 +2235,14 @@ void scYampiDesertScorpionUsesScoop(void)
 // otherwise marks them shown.
 void scYampiDesertRestoreBlocks(void)
 {
-    if (syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
-        if (syGameFlagGet(FLAG_YAMPI_DESERT_BLOCKS_SHOWN) == 0)
+        if (slGameFlagGet(FLAG_YAMPI_DESERT_BLOCKS_SHOWN) == 0)
             scYampiDesertHideBlocks();
     }
     else
     {
-        syGameFlagSet(FLAG_YAMPI_DESERT_BLOCKS_SHOWN);
+        slGameFlagSet(FLAG_YAMPI_DESERT_BLOCKS_SHOWN);
     }
 }
 
@@ -2283,10 +2283,10 @@ void scYampiDesertClimbDownLadder(ACTOR *actor, Sint32 x, Sint32 z, Sint32 exit)
         actor, actor->x.fixed, actor->y.fixed - toFIXED(10), actor->z.fixed);
     fdActorWaitForMove(actor);
     fdActorSetAnimationById(party->leaderActorId, ANIM_LEADER_CLIMB);
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
 }
 
 // Walking into the hole Scoop has dug in the sand puddle at the south of the
@@ -2298,7 +2298,7 @@ void scYampiDesertClimbRevealedLadder(void)
     Sint32 x;
     Sint32 z;
 
-    if (syGameFlagGet(FLAG_YAMPI_DESERT_LADDER_DUG_UP))
+    if (slGameFlagGet(FLAG_YAMPI_DESERT_LADDER_DUG_UP))
     {
         actor = fdActorGetById(MainRoutineStateWork.leaderActorId);
         x     = FIELD_METATILE(actor->x.fixed);
@@ -2349,11 +2349,11 @@ void scYampiDesertLandAndFightKingScorpion(void)
 
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraMoveTo(232, CAMERA_KEEP, 184, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteFlags(fdActorGetById(party->leaderActorId), 0);
     leader->motionFlags = 0;
     leader->y.fixed     = toFIXED(130);
@@ -2366,32 +2366,32 @@ void scYampiDesertLandAndFightKingScorpion(void)
     scorpion->y.fixed     = toFIXED(130);
     scorpion->gravity     = toFIXED(1) / 2;
     scorpion->bounce      = 0;
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpriteFlags(fdActorGetById(party->leaderActorId),
                           SPRITE_FLAG_SHADOW);
     scFieldScriptWait(24);
     scYampiDesertBurstSand(leader->x.fixed, leader->y.fixed, leader->z.fixed);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdEffectSetAttached(party->leaderActorId,
                         ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimationAndWait(party->leaderActorId, ANIM_LEADER_SIT);
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     scorpion->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorSetSpriteFlags(fdActorGetById(ACTOR_KING_SCORPION),
                           SPRITE_FLAG_SHADOW);
     scFieldScriptWait(24);
     scYampiDesertBurstSand(
         scorpion->x.fixed, scorpion->y.fixed, scorpion->z.fixed);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdActorFaceDirectionById(party->leaderActorId, FACING_NORTH, 0);
     scFieldScriptWait(40);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdActorSetAnimationById(ACTOR_KING_SCORPION,
                             ANIM_KING_SCORPION_CLAWS_RAISED);
     scFieldScriptWait(20);
@@ -2453,9 +2453,9 @@ void scYampiDesertSetUpEntrance(void)
     fdEffectStartBlankOverlay(0);
     if (MainRoutineStateWork.entrance == YAMPI_DESERT_ENTRANCE_WORLD_MAP)
     {
-        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
+        slGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
+        slGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
+        slGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
     }
 }
 
@@ -2467,7 +2467,7 @@ void scYampiDesertSetUpSpring(void)
     Sint32 northNorthwest;
     Sint32 northNortheast;
 
-    if (syGameFlagGet(FLAG_ALHAFRA_MADRANS_ARRIVED))
+    if (slGameFlagGet(FLAG_ALHAFRA_MADRANS_ARRIVED))
     {
         fdActorSetPos(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES, 0, 0);
         fdActorSetPos(ACTOR_TRAVELER_SEEKING_EVIDENCE, 0, 0);
@@ -2477,7 +2477,7 @@ void scYampiDesertSetUpSpring(void)
         fdActorSetPos(ACTOR_ELDER, 0, 0);
         fdActorSetPos(ACTOR_MAYOR, 0, 0);
     }
-    else if (syGameFlagGet(FLAG_YAMPI_DESERT_TRAVELERS_MET))
+    else if (slGameFlagGet(FLAG_YAMPI_DESERT_TRAVELERS_MET))
     {
         northNorthwest = FACING_NORTH_NORTHWEST;
         scYampiDesertSetPosAndFacing(ACTOR_TRAVELER_FOLLOWING_THE_PIRATES,
@@ -2506,9 +2506,9 @@ void scYampiDesertSetUpSpring(void)
         scYampiDesertSetPosAndFacing(
             ACTOR_MAYOR, toFIXED(489), toFIXED(320), northNorthwest);
     }
-    if (syGameFlagGet(FLAG_YAMPI_DESERT_LADDER_DUG_UP))
+    if (slGameFlagGet(FLAG_YAMPI_DESERT_LADDER_DUG_UP))
         scYampiDesertOpenLadderPit();
-    sySetEvent(scYampiDesertCheckUpperLevel, EVENT_PASS_TICK);
+    slSetEvent(scYampiDesertCheckUpperLevel, EVENT_PASS_TICK);
 }
 
 // Keeps two of Blitz's room's stakes drawn as the leader is.
@@ -2527,10 +2527,10 @@ void scYampiDesertLayerStakesWithLeader(void)
 void scYampiDesertSetUpBlitz(void)
 {
     scYampiDesertPlaceStakes(YampiDesertBlitzStakes);
-    if (syGameFlagGet(FLAG_YAMPI_DESERT_ON_STAKE_TOPS))
+    if (slGameFlagGet(FLAG_YAMPI_DESERT_ON_STAKE_TOPS))
     {
         scYampiDesertStepOntoStakeTops();
-        sySynch(10);
+        slSynch(10);
     }
     scFieldSetTickEvent(scYampiDesertCheckUpperLevel, EVENT_PASS_TICK);
     scFieldSetTickEvent(scYampiDesertLayerStakesWithLeader, EVENT_PASS_TICK);
@@ -2566,7 +2566,7 @@ void scYampiDesertSetUpPsynergyStone(void)
     if (fdScriptGetFlag(FLAG_YAMPI_DESERT_ON_STAKE_TOPS))
     {
         scYampiDesertStepOntoStakeTops();
-        sySynch(10);
+        slSynch(10);
     }
     scYampiDesertSetStakeSunk(STAKE(4));
     scYampiDesertSetStakeSunk(STAKE(5));
@@ -2575,7 +2575,7 @@ void scYampiDesertSetUpPsynergyStone(void)
     if (MainRoutineStateWork.entrance
             == YAMPI_DESERT_PSYNERGY_STONE_YAMPI_DESERT_BLITZ
         || MainRoutineStateWork.entrance == ENTRANCE_FROM_NORTH_PART)
-        sySetEvent(scYampiDesertCheckUpperLevelFromLower, EVENT_PASS_TICK);
+        slSetEvent(scYampiDesertCheckUpperLevelFromLower, EVENT_PASS_TICK);
 }
 
 // Sets up the King Scorpion's room: its stakes; in the south part, the King
@@ -2600,8 +2600,8 @@ void scYampiDesertSetUpKingScorpion(void)
             == YAMPI_DESERT_KING_SCORPION_YAMPI_DESERT_PSYNERGY_STONE
         || MainRoutineStateWork.entrance == ENTRANCE_FROM_NORTH_PART)
     {
-        if (syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED)
-            && !syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN))
+        if (slGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED)
+            && !slGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN))
             scYampiDesertSetUpKingScorpionRoomScorpion();
     }
     else
@@ -2619,9 +2619,9 @@ void scYampiDesertSetUpKingScorpion(void)
         // The ring of rocks at metatile (13, 9) keeps the hole the King
         // Scorpion's Scoop left, on the middle layer, whose cells the room's
         // map keeps 64 columns east; once the geyser is dug, it shows sand.
-        if (syGameFlagGet(FLAG_KING_SCORPION_BEATEN))
+        if (slGameFlagGet(FLAG_KING_SCORPION_BEATEN))
         {
-            if (syGameFlagGet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP))
+            if (slGameFlagGet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP))
             {
                 fdMapGridCopyMetatileTilesIndicesRect(68, 77, 13, 9, 3, 3);
                 fdMapGridCopyMetatileAttributes(68, 77, 3, 3, 13, 9);
@@ -2633,7 +2633,7 @@ void scYampiDesertSetUpKingScorpion(void)
             }
             fdMapGridCopyMetatileAttributes(63, 77, 3, 3, 13, 73);
         }
-        else if (syGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN))
+        else if (slGameFlagGet(FLAG_YAMPI_DESERT_SCORPION_STIRRED_AGAIN))
         {
             scYampiDesertSetUpTrappedScorpion();
         }
@@ -2645,7 +2645,7 @@ void scYampiDesertSetUpKingScorpion(void)
 void scYampiDesertSetUpPuddles(void)
 {
     fdEffectStartBlankOverlay(0);
-    if (syGameFlagGet(FLAG_YAMPI_DESERT_COINS_PUDDLE_DUG_UP) == 0)
+    if (slGameFlagGet(FLAG_YAMPI_DESERT_COINS_PUDDLE_DUG_UP) == 0)
         fdActorSetWideSprite(ACTOR_HIDDEN_TREASURE, TREASURE_SPOT_PUT_AWAY);
 }
 
@@ -2669,30 +2669,30 @@ void scYampiDesertSetUpSandSlides(void)
     actor->scaleY = toFIXED(7) / 10;
     actor->radius = 8;
     scYampiDesertSetUpSandSlidesBlocks();
-    sySetEvent(scYampiDesertUpdateSandFlow, EVENT_PASS_TICK);
+    slSetEvent(scYampiDesertUpdateSandFlow, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance == YAMPI_DESERT_SAND_SLIDES_WORLD_MAP)
     {
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
-        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
+        slGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
+        slGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
+        slGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
     }
 #if YAMPI_SAND_SLIDES_RETREAT_TO_LAST_DOOR
     else if (MainRoutineStateWork.entrance
              == YAMPI_DESERT_SAND_SLIDES_YAMPI_DESERT_CAVE_ENTRANCE)
     {
-        if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE))
+        if (slGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE))
         {
             MainRoutineStateWork.retreatScene = SCENE_YAMPI_DESERT_ENTRANCE;
             MainRoutineStateWork.retreatEntrance =
                 YAMPI_DESERT_ENTRANCE_WORLD_MAP;
         }
-        else if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES))
+        else if (slGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES))
         {
             MainRoutineStateWork.retreatScene = SCENE_YAMPI_DESERT_SAND_SLIDES;
             MainRoutineStateWork.retreatEntrance =
                 YAMPI_DESERT_SAND_SLIDES_WORLD_MAP;
         }
-        else if (syGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT))
+        else if (slGameFlagGet(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT))
         {
             MainRoutineStateWork.retreatScene = SCENE_YAMPI_DESERT_SOUTH_EXIT;
             MainRoutineStateWork.retreatEntrance =
@@ -2710,9 +2710,9 @@ void scYampiDesertSetUpSouthExit(void)
         fdActorSetPos(ACTOR_HIDDEN_TREASURE, 0, 0);
     if (MainRoutineStateWork.entrance == YAMPI_DESERT_SOUTH_EXIT_WORLD_MAP)
     {
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
-        syGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
-        syGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
+        slGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_ENTRANCE);
+        slGameFlagClear(FLAG_YAMPI_DESERT_ENTERED_BY_SAND_SLIDES);
+        slGameFlagSet(FLAG_YAMPI_DESERT_ENTERED_BY_SOUTH_EXIT);
     }
 }
 
@@ -2756,10 +2756,10 @@ void scYampiDesertSetUpScorpionPit(void)
 {
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_LEADER);
-    syGameFlagSet(FLAG_RETREAT_BLOCKED);
+    slGameFlagSet(FLAG_RETREAT_BLOCKED);
     if (MainRoutineStateWork.entrance
             == YAMPI_DESERT_SCORPION_PIT_YAMPI_DESERT_KING_SCORPION
-        && !syGameFlagGet(FLAG_KING_SCORPION_BEATEN))
+        && !slGameFlagGet(FLAG_KING_SCORPION_BEATEN))
     {
         scYampiDesertLandAndFightKingScorpion();
     }
@@ -2767,17 +2767,17 @@ void scYampiDesertSetUpScorpionPit(void)
     {
         if (MainRoutineStateWork.entrance
                 == YAMPI_DESERT_SCORPION_PIT_AFTER_KING_SCORPION_BATTLE
-            && !syGameFlagGet(FLAG_KING_SCORPION_BEATEN))
+            && !slGameFlagGet(FLAG_KING_SCORPION_BEATEN))
             scYampiDesertDropScoopGem();
     }
-    if (syGameFlagGet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP))
+    if (slGameFlagGet(FLAG_YAMPI_DESERT_ROCK_PIT_DUG_UP))
     {
         fdMapGridCopyMetatileTilesIndicesRect(35, 39, 13, 11, 3, 3);
         fdActorSetPos(ACTOR_GEYSER, 232, 200);
     }
     scGeyserStart(0, GEYSER_FIRST_TERRAIN);
     scGeyserAdd(0, ACTOR_GEYSER, 0, 0, GEYSER_MAX_HEIGHT);
-    sySynch(10);
+    slSynch(10);
 }
 
 // Sets up the cave under the spring: it opens through a window transition.
@@ -2846,7 +2846,7 @@ GEYSER *scGeyserAdd(
     // DEAD: the actor looked up again and dropped; the ROM keeps the call.
     fdActorGetById(id);
     fdActorSetSpriteFlags(actor, 0);
-    if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+    if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
     {
         if (maxHeight < minHeight)
         {
@@ -2871,7 +2871,7 @@ GEYSER *scGeyserAdd(
         entry->unreadCleared   = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
     }
-    rider = syImportActorCreate(ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE),
+    rider = slImportActorCreate(ACTOR_CREATE_KIND(ACTOR_CREATE_NO_SPRITE),
                                 actor->x.fixed,
                                 actor->y.fixed,
                                 actor->z.fixed);

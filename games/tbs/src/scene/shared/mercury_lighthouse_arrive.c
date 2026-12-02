@@ -22,7 +22,7 @@ static void scMercuryLighthouseArriveWithSparks(void)
         fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
         fdScriptStartScreenTransition();
         fdScriptWaitTransitionTicks();
-        sySoundPlay(SE_SPARKLING_PASSAGE);
+        slSoundPlay(SE_SPARKLING_PASSAGE);
         actor->update = (void (*)(ACTOR *))scMercuryLighthouseTrailSparks;
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.4);
         fdActorWalkByAndWait(ACTOR_PARTY_LEADER, 0, 8);

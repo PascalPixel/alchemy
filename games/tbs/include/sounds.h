@@ -12,9 +12,9 @@
 // the place or moment the player knows it from (MUS_DUNGEON). A sound effect is
 // named for what it sounds like or the moment it marks. A sound that no code or
 // table in the game plays has UNUSED in its name: only the sound test
-// (sySoundTestRun), which nothing calls, can start it.
+// (slSoundTestRun), which nothing calls, can start it.
 //
-// Three rows are controls, not sounds. sySoundPlay tests SOUND_FADE_OUT_BGM and
+// Three rows are controls, not sounds. slSoundPlay tests SOUND_FADE_OUT_BGM and
 // SOUND_FADE_OUT_ACTION_SE first, then the ranges: from SOUND_SE_FIRST on the
 // player its SongTable row names, from SOUND_JINGLE_FIRST the jingles, and
 // below that the music, where SOUND_KEEP_BGM is the third control
@@ -42,7 +42,7 @@ typedef enum SND_ID
     MUS_PALACE_THEME,          // Field music of McCoy's Palace, Hammet Palace,
                                // the Colosseum's halls and Vale's inn from one
                                // entrance; the debug link test plays it too
-                               // (sySerialTestRun).
+                               // (slSerialTestRun).
     MUS_SINKING_INTO_SORROW,   // Field music of the Tret Tree and of Altin.
     MUS_TEMPLE_THEME,          // Field music of Fuchin Temple, Xian and Lama
                                // Temple.

@@ -11,7 +11,7 @@
 #define LINE_SCROLL_WAVE_UNITS   256
 // The wave's offset in pixels at phase, for a 16.16 amplitude.
 #define LINE_SCROLL_WAVE(phase, amplitude)                                     \
-    (syMulFX(LineScrollWaveSine[FIXEDtoINT(phase)                              \
+    (slMulFX(LineScrollWaveSine[FIXEDtoINT(phase)                              \
                                 & (LINE_SCROLL_WAVE_ENTRIES - 1)],             \
              (amplitude))                                                      \
      / LINE_SCROLL_WAVE_UNITS)
@@ -47,7 +47,7 @@ void fdLineScrollArmDMA(void)
     *dest = *line++;
     *dest = *line++;
     *dest = *line++;
-    syDMAXCopy(line,
+    slDMAXCopy(line,
                (void *)target,
                (DMA_ENABLE | DMA_START_HBLANK | DMA_REPEAT | DMA_DEST_RELOAD
                 | DMA_32BIT)
@@ -226,7 +226,7 @@ void fdLineScrollInitWave(Sint32 mode,
 {
     LINE_SCROLL_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_LINE_SCROLL,
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_LINE_SCROLL,
                                     sizeof(LINE_SCROLL_STATE));
     DMA_FILL32(0, state, sizeof(LINE_SCROLL_STATE));
     fdWaitDMA((volatile DMA_REGISTERS *)&REG_DMA3SAD);
@@ -237,15 +237,15 @@ void fdLineScrollInitWave(Sint32 mode,
     state->ampY       = ampY;
     state->stepX      = stepX;
     state->stepY      = stepY;
-    sySetEvent(fdLineScrollBuildPage, EVENT_PASS_TICK);
-    sySetEvent(fdLineScrollArmDMA, EVENT_PASS_VBLANK);
+    slSetEvent(fdLineScrollBuildPage, EVENT_PASS_TICK);
+    slSetEvent(fdLineScrollArmDMA, EVENT_PASS_VBLANK);
 }
 
 // Stops the line scroll: removes its two events and stops DMA 0.
 void fdLineScrollStop(void)
 {
-    syCloseEvent(fdLineScrollArmDMA);
-    syCloseEvent(fdLineScrollBuildPage);
+    slCloseEvent(fdLineScrollArmDMA);
+    slCloseEvent(fdLineScrollBuildPage);
     DMA0_STOP();
 }
 

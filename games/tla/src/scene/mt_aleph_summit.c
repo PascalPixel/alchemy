@@ -183,7 +183,7 @@ void scMtAlephSummitPulseColors(void)
     Uint16 *src   = (Uint16 *)&BG_PLTT_COLOR(6, 1);
     Uint16 *dest  = (Uint16 *)&BG_PLTT_COLOR(4, 1);
     // The pulse turns a 64th of a turn a tick.
-    Sint32  delta = FIXEDtoINT(sySin(TickCount * (TRIG_TURN / 32) / 2) * 2);
+    Sint32  delta = FIXEDtoINT(slSin(TickCount * (TRIG_TURN / 32) / 2) * 2);
     Sint32  i;
 
     for (i = 0; i != PALETTE_COLORS - 1; i++, src++, dest++)
@@ -283,12 +283,12 @@ void scMtAlephSummitScatterDustRing(Sint32 radius, Uint32 count)
     do
     {
         angle        = i * (TRIG_TURN / (Sint32)count);
-        direction.x  = syCos(angle) * radius / 256;
+        direction.x  = slCos(angle) * radius / 256;
         direction.y  = 0;
-        direction.z  = sySin(angle) * radius / 256;
+        direction.z  = slSin(angle) * radius / 256;
         direction.x += direction.x >> 1;
-        direction.x += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
-        direction.z += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+        direction.x += slRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
+        direction.z += slRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed,
                            actor->z.fixed,
@@ -362,8 +362,8 @@ Sint32 scInit(void)
     HEAP_SLOTS      *heap;
     MAP_STATE       *map;
 
-    buf = syHeapAllocateEWRAM(BG_PLTT_SIZE);
-    syWindowLoadGraphics();
+    buf = slHeapAllocateEWRAM(BG_PLTT_SIZE);
+    slWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue,
                        MainRoutineStateWork.windowBrightness);
     fdActorSetPos(ACTOR_FELIX, 0, 0);
@@ -400,12 +400,12 @@ Sint32 scInit(void)
                 fdCameraMoveTo(316, CAMERA_KEEP, 300, 1);
             }
             fdActorGet(ACTOR_ALEX)->z.fixed -= toFIXED(1);
-            sySynch(30);
+            slSynch(30);
         }
         fdActorSetAnimationSpeedById(ACTOR_ALEX, 0);
         // DEAD: nothing reads the buffer in this stretch; the ROM keeps the
         // copy.
-        syWordsCopy(buf, (void *)&BG_PLTT_COLOR(0, 4), 14);
+        slWordsCopy(buf, (void *)&BG_PLTT_COLOR(0, 4), 14);
         // The sky, background palette 0's colours 7 to 14, turns gold: red
         // rises and blue falls to no less than 8.
         for (j = 0; j != SKY_GOLD_STEPS; j++)
@@ -436,14 +436,14 @@ Sint32 scInit(void)
                 color++;
                 out++;
             }
-            sySynch(4);
+            slSynch(4);
         }
         fdActorShowEmote(ACTOR_ALEX, EMOTE_IN_FRONT | EMOTE_WINCE, 0);
-        sySynch(30);
+        slSynch(30);
         scFieldScriptSetMessageId((Sint32)MsgGoldenSunFormation);
         // "The Golden Sun... The very quintessence of Alchemy's power! It's..."
         fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_ALEX, 0);
-        sySynch(30);
+        slSynch(30);
         fdActorRunRepeatedMotion(ACTOR_ALEX, 2);
         // "Wait for me! Please, wait! Wait until I reach the summit of Mt.
         // Aleph!"
@@ -459,7 +459,7 @@ Sint32 scInit(void)
             if (i == CLIMB_FADE_STEP)
                 fdScriptFinishScreenTransition();
             fdActorGet(ACTOR_ALEX)->z.fixed -= toFIXED(2);
-            sySynch(8);
+            slSynch(8);
         }
         fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_TO_BEACONS);
     }
@@ -467,7 +467,7 @@ Sint32 scInit(void)
     {
         heap = RamHeapSlots;
         fade = heap->paletteFade;
-        syWordsCopy(buf,
+        slWordsCopy(buf,
                     (void *)&BG_PLTT_COLOR(0, 0),
                     PALETTE_FADE_BG_COLORS * sizeof(Uint16));
         fdCameraMoveTo(256, CAMERA_KEEP, 144, 0);
@@ -489,7 +489,7 @@ Sint32 scInit(void)
         REG_BG1CNT  |= BGCNT_PRIORITY(3);
         REG_BG3CNT  &= ~BGCNT_PRIORITY(3);
         REG_BG3CNT  |= BGCNT_PRIORITY(2);
-        sySynch(1);
+        slSynch(1);
         ((FIELD_STATE *)heap->fieldState)->transition  = 0;
         REG_DISPCNT                                   &= ~DISPCNT_BG1_ON;
         fdScriptStartScreenTransition();
@@ -501,7 +501,7 @@ Sint32 scInit(void)
             scFieldScriptWait(5);
         }
         fdActorSetAnimation(ACTOR_ALEX, 15);
-        sySynch(60);
+        slSynch(60);
         fdScriptPlaySound(SE_POWER_UP);
         REG_BG1CNT &= ~BGCNT_PRIORITY(3);
         REG_BG1CNT |= BGCNT_PRIORITY(1);
@@ -519,10 +519,10 @@ Sint32 scInit(void)
             if (j == POWER_TREMOR)
             {
                 fdScriptPlaySound(SE_TREMOR);
-                syWordsCopyEntry(buf,
+                slWordsCopyEntry(buf,
                                  (void *)&BG_PLTT_COLOR(0, 0),
                                  PALETTE_FADE_BG_COLORS * sizeof(Uint16));
-                syWordsCopyEntry(&fade->target[4 * PALETTE_CHANNELS],
+                slWordsCopyEntry(&fade->target[4 * PALETTE_CHANNELS],
                                  &fade->target[6 * PALETTE_CHANNELS],
                                  PALETTE_CHANNELS * sizeof(Uint16));
             }
@@ -547,7 +547,7 @@ Sint32 scInit(void)
             if (j >= POWER_WHITEN)
                 scMtAlephSummitShiftColors(
                     (Uint16 *)&BG_PLTT_COLOR(0, 0), PALETTE_FADE_BG_COLORS, 1);
-            sySynch(4);
+            slSynch(4);
         }
         scFieldActorSetSpritePriority(ACTOR_ALEX, 3);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
@@ -558,15 +558,15 @@ Sint32 scInit(void)
                                 | BGCNT_PRIORITY(3),
                             IO_WRITE_HALFWORD);
         fdScriptPlaySound(SE_POWER_UP);
-        sySynch(1);
-        sySetTickEvent(scMtAlephSummitPulseColors, EVENT_PASS_TICK);
+        slSynch(1);
+        slSetTickEvent(scMtAlephSummitPulseColors, EVENT_PASS_TICK);
         // The background walks back to the saved colours, a level a step, as
         // many steps as a channel has levels.
         for (j = 0; j != RGB_LEVEL_MAX + 1; j++)
         {
             scMtAlephSummitStepColorsToward(
                 (Uint16 *)&BG_PLTT_COLOR(0, 0), buf, PALETTE_FADE_BG_COLORS);
-            sySynch(4);
+            slSynch(4);
         }
         scFieldActorSetSpritePriority(ACTOR_ALEX, 1);
         fdActorSetAnimation(ACTOR_ALEX, 1);
@@ -706,7 +706,7 @@ Sint32 scInit(void)
         fdBattleEffectStartArcEffect();
         fdBattleEffectSetObjectUpdateMode(fdActorGet(ACTOR_WISE_ONE),
                                           CASTER_LOOK_CYCLING_COLORS);
-        sySynch(30);
+        slSynch(30);
         fdScriptPlaySound(SE_POWER_UP);
         fdMapGridSetShake(16, 16, 1);
         for (i = 0; i != 4; i++)
@@ -860,7 +860,7 @@ Sint32 scInit(void)
             }
             map->layers[1].offsetY          -= toFIXED(1);
             fdActorGet(ACTOR_ALEX)->z.fixed += toFIXED(1);
-            sySynch(1);
+            slSynch(1);
         }
         fdScriptPlaySound(SOUND_FADE_OUT_BGM);
         scFieldScriptWait(32);
@@ -869,11 +869,11 @@ Sint32 scInit(void)
         scFieldCloseEvent(scMtAlephSummitPulseColors);
         fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
         fdPaletteFadeInterpolate(1);
-        sySynch(1);
+        slSynch(1);
         fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
         fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
         fdPaletteFadeInterpolate(120);
-        sySynch(300);
+        slSynch(300);
         fdScriptSetDestination(SCENE_EPILOGUE, EPILOGUE_FROM_MT_ALEPH_SUMMIT);
     }
     else
@@ -896,7 +896,7 @@ Sint32 scInit(void)
         }
         fdScriptSetDestination(SCENE_STAFF_CREDIT, STAFF_CREDIT_OPENING);
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     return 0;
 }
 

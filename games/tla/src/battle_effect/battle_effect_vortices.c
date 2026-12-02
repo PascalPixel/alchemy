@@ -77,9 +77,9 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
         point = &state->particles[i];
         SET_POSITION(point, src->x, y, src->z);
         SET_VELOCITY(point,
-                     toFIXED((Sint32)((syRandom() & 255) - 127)) >> 5,
-                     toFIXED((Sint32)((syRandom() & 127) - 16)) >> 6,
-                     toFIXED((Sint32)((syRandom() & 255) - 127)) >> 5);
+                     toFIXED((Sint32)((slRandom() & 255) - 127)) >> 5,
+                     toFIXED((Sint32)((slRandom() & 127) - 16)) >> 6,
+                     toFIXED((Sint32)((slRandom() & 255) - 127)) >> 5);
         point->variant = -1;
         landed[i]      = 0;
     }
@@ -94,10 +94,10 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
 
     state->cameraDelta = 0;
     state->cameraPhase = CAMERA_PHASE_IDLE;
-    sySetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
+    slSetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySoundPlayStub(SE_SCATTER);
+    slSoundPlayStub(SE_SCATTER);
 
     for (frame = 0; frame != VorticesCounts[args->variant][FROTH_TICKS];
          frame++)
@@ -158,7 +158,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
                     landed[i]      = 1;
                     point->variant = 0;
                     point->x       = pos.x;
-                    point->y       = pos.y + (syRandom() & 31) - 16;
+                    point->y       = pos.y + (slRandom() & 31) - 16;
                     btEffectTintBattler(args->targets[i % args->targetCount],
                                         SPRITE_COLOR_WHITE,
                                         POSE_DAMAGE,
@@ -167,7 +167,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
                     btMotionApplyKnockbackStub(
                         args->targets[i % args->targetCount], KNOCKBACK_NUDGE);
                     state->shakeFrame = 4;
-                    sySoundPlayStub(SE_WATER);
+                    slSoundPlayStub(SE_WATER);
                 }
             }
 
@@ -202,7 +202,7 @@ void btEffectRunFroth(BATTLE_EFFECT_PARM *args)
     }
 
     // Tear down.
-    syCloseEvent(btCameraApplyPhasedDelta);
+    slCloseEvent(btCameraApplyPhasedDelta);
     EFFECT_FINISH_CANVAS();
 }
 
@@ -243,18 +243,18 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
     for (j = 0; j != WHIRLWIND_GLINTS; j++)
     {
         glint          = &state->particles[j];
-        glint->x       = syRandom() & 31;
-        glint->y       = (syRandom() & 63) + 16;
-        glint->variant = -(syRandom() & 15);
+        glint->x       = slRandom() & 31;
+        glint->y       = (slRandom() & 63) + 16;
+        glint->variant = -(slRandom() & 15);
     }
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     REG_BLDALPHA = EFFECT_BLEND_CANVAS(0); // invisible to start with
-    sySynch(1);
-    sySoundPlayStub(SE_RUMBLE);
+    slSynch(1);
+    slSoundPlayStub(SE_RUMBLE);
 
     for (frame = 0; frame != WHIRLWIND_TICKS; frame++)
     {
-        wave = sySin(frame * (TRIG_TURN / 64)) * WHIRLWIND_SWEEP_SWAY;
+        wave = slSin(frame * (TRIG_TURN / 64)) * WHIRLWIND_SWEEP_SWAY;
         if (frame == 32)
             EFFECT_SHOW_DAMAGE(SE_IMPACT);
 
@@ -262,7 +262,7 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
         for (i = 0; i != 7; i++)
         {
             if (frame == i * 8 + 16)
-                syWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(8));
+                slWordsFillEntry(canvas, CANVAS_BYTES, CANVAS_FILL_WORD(8));
         }
 
         // The sweep sways from side to side over the targets; it fades in over
@@ -282,10 +282,10 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
             // Each tornado circles its own phase, a quarter turn from the next.
             x = FIXEDtoINT(
                     VorticesShapes[args->variant][WHIRLWIND_SWAY]
-                        * sySin(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
+                        * slSin(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
                     + wave)
               + 40;
-            y = FIXEDtoINT(syCos(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
+            y = FIXEDtoINT(slCos(frame * (TRIG_TURN / 32) + i * DEGtoANG(90))
                            * 2);
             segment = (frame / 2) % 3;
             draw[0](canvas,
@@ -331,8 +331,8 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
                 glint->variant++;
                 if (glint->variant == WHIRLWIND_GLINT_LIFE)
                 {
-                    glint->x       = syRandom() & 31;
-                    glint->y       = (syRandom() & 63) + 16;
+                    glint->x       = slRandom() & 31;
+                    glint->y       = (slRandom() & 63) + 16;
                     glint->variant = 0;
                 }
             }
@@ -359,7 +359,7 @@ void btEffectRunWhirlwind(BATTLE_EFFECT_PARM *args)
 
     // Tear down.
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

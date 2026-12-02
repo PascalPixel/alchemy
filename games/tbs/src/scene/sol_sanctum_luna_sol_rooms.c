@@ -456,10 +456,10 @@ static void scSolSanctumLunaSolRoomsDarkenSavedStatueLights(void)
 static inline void
 scSolSanctumLunaSolRoomsFlashCurrentStatueLights(Sint32 ticks)
 {
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     scSolSanctumLunaSolRoomsDrawCurrentStatueLights();
     fdScriptWait(ticks);
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     scSolSanctumLunaSolRoomsDarkenCurrentStatueLights();
     fdScriptWait(ticks);
 }
@@ -467,10 +467,10 @@ scSolSanctumLunaSolRoomsFlashCurrentStatueLights(Sint32 ticks)
 // Flashes the lights last shown on and off at this pace.
 static inline void scSolSanctumLunaSolRoomsFlashSavedStatueLights(Sint32 ticks)
 {
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     scSolSanctumLunaSolRoomsDrawSavedStatueLights();
     fdScriptWait(ticks);
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     scSolSanctumLunaSolRoomsDarkenSavedStatueLights();
     fdScriptWait(ticks);
 }
@@ -497,12 +497,12 @@ static void scSolSanctumLunaSolRoomsKradenFindsHeartOfSanctum(void)
         fdScriptStart();
         // The leader walks in as the music changes.
         fdScriptSetMessageId(MsgSolSanctumFound);
-        sySoundPlay(SOUND_FADE_OUT_BGM);
+        slSoundPlay(SOUND_FADE_OUT_BGM);
         fdActorSetSpeed(ACTOR_PARTY_LEADER, 1);
         fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 288, 232);
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STILL);
         fdScriptWait(20);
-        sySoundPlay(MUS_FOREST_THEME);
+        slSoundPlay(MUS_FOREST_THEME);
         fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
         // Kraden steps out of the party and hurries to the symbol on the floor.
         leader = fdActorGet(ACTOR_PARTY_LEADER);
@@ -835,12 +835,12 @@ static void scSolSanctumLunaSolRoomsKradenStopsPartyLeaving(void)
 // its path is put back. It starts again after `restart` ticks and up to 40
 // more.
 #define STEP_FALLING_LIGHT(timer, staging, column, top, cleared, restart)      \
-    if ((syRandomNext() & 3) != 0)                                             \
+    if ((slRandomNext() & 3) != 0)                                             \
     {                                                                          \
         switch (timer)                                                         \
         {                                                                      \
             case 0:                                                            \
-                sySoundPlay(SE_FALLING_LIGHT);                                 \
+                slSoundPlay(SE_FALLING_LIGHT);                                 \
                 DRAW_LIGHT(staging, column, top);                              \
                 break;                                                         \
             case 1: MOVE_LIGHT_DOWN(staging, column, (top) + 1); break;        \
@@ -853,7 +853,7 @@ static void scSolSanctumLunaSolRoomsKradenStopsPartyLeaving(void)
             case cleared: CLEAR_LIGHT_PATH(staging, column, top); break;       \
         }                                                                      \
         timer++;                                                               \
-        if (timer > (syRandomBelow(40)) + (restart))                           \
+        if (timer > (slRandomBelow(40)) + (restart))                           \
         {                                                                      \
             timer = 0;                                                         \
         }                                                                      \
@@ -928,7 +928,7 @@ static void scSolSanctumLunaSolRoomsOpenOnKradenInLunaRoom(void)
     fdMapGridCenterOnFollowedPoint();
     fdActorSetPos(ACTOR_KRADEN, 574, 120);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplyTarget(SOL_SANCTUM_BLUE_TINT, PALETTES_BG);
     fdPaletteFadeStartInterpolation(20);
     gmFlagSet(FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_BLUE_TINTED);
@@ -939,7 +939,7 @@ static void scSolSanctumLunaSolRoomsOpenOnKradenInLunaRoom(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
-    sySoundPlay(SE_THUNDER);
+    slSoundPlay(SE_THUNDER);
     fdPaletteFadeApplyTarget(PALETTE_TINT_PALE, PALETTES_BG);
     fdPaletteFadeStartInterpolation(8);
     fdScriptWait(32);
@@ -1007,7 +1007,7 @@ static void scSolSanctumLunaSolRoomsFlashLightsWithTrapDisarmed(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_SOL_SANCTUM_KRADEN_SAID_FOUND_SOMETHING);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         SOL_SANCTUM_LUNA_SOL_ROOMS_TO_SOL_SANCTUM_STATUE_TRAP_DISARMED);
 }
 
@@ -1044,18 +1044,18 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     scSolSanctumLunaSolRoomsShowMessageAndWait(
         SPEAKER_WINDOW_BELOW | ACTOR_KRADEN, 6);
     // Each light starts falling after 20 to 79 ticks.
-    SolSanctumLunaSolRoomsFirstLightTimer  = (syRandomBelow(60)) + 20;
-    SolSanctumLunaSolRoomsSecondLightTimer = (syRandomBelow(60)) + 20;
-    SolSanctumLunaSolRoomsThirdLightTimer  = (syRandomBelow(60)) + 20;
-    SolSanctumLunaSolRoomsFourthLightTimer = (syRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsFirstLightTimer  = (slRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsSecondLightTimer = (slRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsThirdLightTimer  = (slRandomBelow(60)) + 20;
+    SolSanctumLunaSolRoomsFourthLightTimer = (slRandomBelow(60)) + 20;
     SolSanctumLunaSolRoomsLandingShake     = 0;
-    sySetTickEvent(scSolSanctumLunaSolRoomsUpdateFirstFallingLight,
+    slSetTickEvent(scSolSanctumLunaSolRoomsUpdateFirstFallingLight,
                    EVENT_PASS_TICK);
-    sySetTickEvent(SolSanctumLunaSolRoomsUpdateSecondFallingLight,
+    slSetTickEvent(SolSanctumLunaSolRoomsUpdateSecondFallingLight,
                    EVENT_PASS_TICK);
-    sySetTickEvent(SolSanctumLunaSolRoomsUpdateThirdFallingLight,
+    slSetTickEvent(SolSanctumLunaSolRoomsUpdateThirdFallingLight,
                    EVENT_PASS_TICK);
-    sySetTickEvent(SolSanctumLunaSolRoomsUpdateFourthFallingLight,
+    slSetTickEvent(SolSanctumLunaSolRoomsUpdateFourthFallingLight,
                    EVENT_PASS_TICK);
     for (flash = 0; flash != 6; flash++)
     {
@@ -1082,15 +1082,15 @@ static void scSolSanctumLunaSolRoomsSpringTrap(void)
     // He runs off south.
     fdActorSetSpeed(ACTOR_KRADEN, 2);
     fdActorWalkToAndWait(ACTOR_KRADEN, 576, 280);
-    syCloseEvent(scSolSanctumLunaSolRoomsUpdateFirstFallingLight);
-    syCloseEvent(SolSanctumLunaSolRoomsUpdateSecondFallingLight);
-    syCloseEvent(SolSanctumLunaSolRoomsUpdateThirdFallingLight);
-    syCloseEvent(SolSanctumLunaSolRoomsUpdateFourthFallingLight);
+    slCloseEvent(scSolSanctumLunaSolRoomsUpdateFirstFallingLight);
+    slCloseEvent(SolSanctumLunaSolRoomsUpdateSecondFallingLight);
+    slCloseEvent(SolSanctumLunaSolRoomsUpdateThirdFallingLight);
+    slCloseEvent(SolSanctumLunaSolRoomsUpdateFourthFallingLight);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 32;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         SOL_SANCTUM_LUNA_SOL_ROOMS_TO_SOL_SANCTUM_STATUE_TRAP_TRIGGERED);
 }
 
@@ -1177,7 +1177,7 @@ static void scSolSanctumLunaSolRoomsUnusedAnimateSavedStatueLights(void)
     {
         scSolSanctumLunaSolRoomsFlashSavedStatueLights(2);
     }
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     scSolSanctumLunaSolRoomsDrawSavedStatueLights();
     fdScriptWait(6);
     // Kraden speaks only the first time.
@@ -1195,7 +1195,7 @@ static void scSolSanctumLunaSolRoomsUnusedAnimateSavedStatueLights(void)
     FieldStateWork->transitionFrame = 32;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         SOL_SANCTUM_LUNA_SOL_ROOMS_TO_SOL_SANCTUM_STATUE_LIGHTS_SHOWN);
 }
 
@@ -1266,7 +1266,7 @@ static void scSolSanctumLunaSolRoomsKradenSeesLunaPictureChange(void)
 // there must be something in this room.
 static void scSolSanctumLunaSolRoomsDiscussFloorSymbolChangingToLuna(void)
 {
-    sySoundPlay(MUS_FOREST_THEME);
+    slSoundPlay(MUS_FOREST_THEME);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 376, 184);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STILL);
     fdActorSetPos(ACTOR_KRADEN, 376, 184);
@@ -1324,7 +1324,7 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         fdActorFaceDirection(ACTOR_KRADEN, FACING_NORTH_NORTHEAST, 20);
         if (fdScriptGetFlag(FLAG_SOL_SANCTUM_STAR_ROOM_PASSAGE_OPEN) == 0)
         {
-            sySoundPlay(SE_SHIMMER);
+            slSoundPlay(SE_SHIMMER);
         }
         fdScriptWait(40);
         // The first time, a portal opens on the north wall where the beam of
@@ -1388,7 +1388,7 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         // store.
         sprite                = NULL;
         actor->motionFlags    = 0;
-        sySoundPlay(SE_ASCEND);
+        slSoundPlay(SE_ASCEND);
         fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_BLINK);
         sprite        = actor->sprite;
         tick          = 0;
@@ -1396,15 +1396,15 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         do
         {
             actor->y.fixed += toFIXED(1) / 5;
-            sySynch(1);
+            slSynch(1);
             tick++;
         } while (tick != 120);
-        sySoundPlay(SE_WARP);
+        slSoundPlay(SE_WARP);
         for (tick = 0; tick != 60; tick++)
         {
             actor->y.fixed += toFIXED(1) / 10;
             sprite->scale  -= toFIXED(1) / 64;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
         fdActorJump(ACTOR_KRADEN, 4, 20);
@@ -1418,7 +1418,7 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         actor                 = fdActorGet(ACTOR_KRADEN);
         actor->steeringFlags &= ~ACTOR_FACES_MOTION;
         actor->motionFlags    = 0;
-        sySoundPlay(SE_ASCEND);
+        slSoundPlay(SE_ASCEND);
         fdActorSetSpriteColorById(ACTOR_KRADEN, SPRITE_COLOR_BLINK);
         sprite        = actor->sprite;
         sprite->flags = 0;
@@ -1426,15 +1426,15 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         do
         {
             actor->y.fixed += toFIXED(1) / 5;
-            sySynch(1);
+            slSynch(1);
             tick++;
         } while (tick != 120);
-        sySoundPlay(SE_WARP);
+        slSoundPlay(SE_WARP);
         for (tick = 0; tick != 60; tick++)
         {
             actor->y.fixed += toFIXED(1) / 10;
             sprite->scale  -= toFIXED(1) / 64;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorSetPos(ACTOR_KRADEN, 0, 0);
         fdScriptWait(80);
@@ -1445,8 +1445,8 @@ static void scSolSanctumLunaSolRoomsRiseToElementalStarRoom(void)
         fdScriptWaitTransitionTicks();
         fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
         fdPaletteFadeStartInterpolation(1);
-        sySynch(1);
-        syImportScriptSetExitRequest(
+        slSynch(1);
+        slImportScriptSetExitRequest(
             SOL_SANCTUM_LUNA_SOL_ROOMS_TO_SOL_SANCTUM_ELEMENTAL_STAR_ROOM);
         fdScriptEnd();
     }
@@ -1459,7 +1459,7 @@ Sint32 scInit(void)
     Bool playedEntranceEvent;
     Bool anyLightLit;
 
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     playedEntranceEvent = FALSE;
@@ -1476,13 +1476,13 @@ Sint32 scInit(void)
         {
             fdPaletteFadeApplyTarget(SOL_SANCTUM_BLUE_TINT, PALETTES_BG);
             fdPaletteFadeStartInterpolation(1);
-            sySynch(1);
+            slSynch(1);
         }
         else if (gmFlagGet(FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_WARM_TINTED) != 0)
         {
             fdPaletteFadeApplyTarget(SOL_SANCTUM_WARM_TINT, PALETTES_BG);
             fdPaletteFadeStartInterpolation(1);
-            sySynch(1);
+            slSynch(1);
         }
     }
     else
@@ -1544,7 +1544,7 @@ Sint32 scInit(void)
     {
         gmFlagSet(FLAG_SOL_SANCTUM_SOUTHEAST_LIGHT_SHOWN);
     }
-    sySynch(4);
+    slSynch(4);
     if (playedEntranceEvent == 0)
     {
         // With all four seals open the rooms swap: the room of Sol's floor
@@ -1694,11 +1694,11 @@ static void scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue(void)
     // The screen opens all white on Isaac and Garet, then fades to the tint.
     fdCameraMoveTo(286, CAMERA_KEEP, 134, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplySource(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_GARET, 280, 134);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHWEST, 0);
     FieldStateWork->transitionFrame = 1;
@@ -1706,13 +1706,13 @@ static void scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue(void)
     fdScriptWaitTransitionTicks();
     fdPaletteFadeApplyTarget(SOL_SANCTUM_BLUE_TINT, PALETTES_BG);
     fdPaletteFadeStartInterpolation(120);
-    sySynch(120);
+    slSynch(120);
     gmFlagSet(FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_BLUE_TINTED);
     gmFlagClear(FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_NO_TINT);
     gmFlagClear(FLAG_SOL_SANCTUM_LUNA_SOL_ROOMS_WARM_TINTED);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
     fdPaletteFadeStartInterpolation(60);
-    sySynch(100);
+    slSynch(100);
     // Both look around, bewildered, as the rooms give a jolt.
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
@@ -1739,7 +1739,7 @@ static void scSolSanctumLunaSolRoomsArriveAfterWiseOnesRescue(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdScriptWait(40);
     // A stronger tremor throws them both aside.
-    sySoundPlay(SE_TREMOR);
+    slSoundPlay(SE_TREMOR);
     fdMapGridSetShake(4, 4, 1);
     fdScriptWait(40);
     fdEffectInitSparkles();

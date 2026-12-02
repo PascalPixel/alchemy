@@ -772,7 +772,7 @@ static void scAltinEnterDoor(void)
     if (doorIndex == DOOR_SANCTUM)
     {
         // The Sanctum's door slides open with SE_THUMP, as Bilibin's does.
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
         fdMapGridCopyMetatilesTo(42, 33, column, row, 2, 2);
         rightColumn = column + 2;
         fdMapGridCopyMetatilesTo(42, 35, rightColumn, row, 2, 2);
@@ -783,7 +783,7 @@ static void scAltinEnterDoor(void)
     }
     else
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
         // The cliff house door's row in AltinDoors plays its opening at (39,
         // 17), outside the village's camera box; its house stands at (8, 17),
         // above where the party comes back out
@@ -819,7 +819,7 @@ static void scAltinEnterDoor(void)
         }
     }
     fdScriptWait(10);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -837,9 +837,9 @@ static void scAltinWalkIntoMine(void)
     state = FieldStateWork;
     fdScriptStart();
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags = 0;
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 2, -16);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -868,7 +868,7 @@ static void scAltinBeastHop(ACTOR *actor)
         {
             if (((FIELD_EFFECT *)actor)->countdown != 0)
             {
-                sySoundPlay(SE_SPLASH);
+                slSoundPlay(SE_SPLASH);
                 ((FIELD_EFFECT *)actor)->countdown = 0;
                 // Four ticks of shake.
                 beast->userValue                   = 4;
@@ -884,7 +884,7 @@ static void scAltinBeastHop(ACTOR *actor)
     }
     if (beast->timer == 0)
     {
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         ((FIELD_EFFECT *)actor)->countdown = 1;
         fdActorSelectAnimation(beast, WATER_BEAST_ANIMATION_LEAP);
         beast->velocityY = toFIXED(3);
@@ -907,7 +907,7 @@ static void scAltinBeastHopAway(void)
     fdActorSetSpeed(ACTOR_WATER_BEAST, 1.2);
     fdActorMoveToAndWait(ACTOR_WATER_BEAST, 28, 460);
     fdActorMoveToAndWait(ACTOR_WATER_BEAST, 24, 448);
-    sySoundPlay(SE_SPLASH);
+    slSoundPlay(SE_SPLASH);
     fdActorReleaseById(ACTOR_WATER_BEAST);
     fdMapGridSetShake(0, 1, 1);
     fdScriptWait(4);
@@ -1021,7 +1021,7 @@ static void scAltinApplyWaterLevel(void)
         fdQueueMusic(SE_AMBIENT_WATER);
         fdActorSetSpriteColorById(ACTOR_WATER_BEAST, SPRITE_COLOR_RBG);
         fdActorSetAnimation(ACTOR_WATER_BEAST, WATER_BEAST_ANIMATION_SPIT);
-        sySetTickEvent(scAltinBeastSpewWater, EVENT_PASS_TICK);
+        slSetTickEvent(scAltinBeastSpewWater, EVENT_PASS_TICK);
     }
     if (MainRoutineStateWork.entrance == ALTIN_SANCTUM)
     {
@@ -1053,12 +1053,12 @@ static void scAltinApplyWaterLevel(void)
     fdActorSetSpritePriority(ACTOR_FIRST_CRATE, 1);
     fdActorSetSpritePriority(ACTOR_SECOND_CRATE, 1);
     fdActorSetSpritePriority(ACTOR_THIRD_CRATE, 1);
-    sySynch(1);
+    slSynch(1);
     fdScriptStart();
     fdCameraMoveToFX(leader->x.fixed, leader->y.fixed, leader->z.fixed, 0);
     fdMapGridCenterOnFollowedPoint();
     fdScriptEnd();
-    sySynch(1);
+    slSynch(1);
 }
 
 // Sets up the rooms: until the first drop the Room One family shelter in the
@@ -1122,10 +1122,10 @@ static void scAltinInitSpew(ACTOR *drop)
 static void scAltinDriftSpew(ACTOR *drop)
 {
     drop->x.fixed += SPEW_LATERAL_STEP(
-        drop->timer, (Sint16)((Sint32)(syRandomBelow(2)) - 1));
+        drop->timer, (Sint16)((Sint32)(slRandomBelow(2)) - 1));
     if (drop->timer <= 3)
     {
-        drop->z.fixed -= syRandomBelow(toFIXED(1) / 2) + toFIXED(1);
+        drop->z.fixed -= slRandomBelow(toFIXED(1) / 2) + toFIXED(1);
         drop->scaleX  += toFIXED(3) / 20;
         drop->scaleY  -= toFIXED(1) / 25;
     }
@@ -1135,12 +1135,12 @@ static void scAltinDriftSpew(ACTOR *drop)
         drop->scaleX  += toFIXED(3) / 100;
         drop->scaleY  += toFIXED(3) / 100;
     }
-    if (syRandomBelow(drop->timer) == 0)
+    if (slRandomBelow(drop->timer) == 0)
         fdActorSetSpriteColor(drop, SPRITE_COLOR_WHITE);
     if (drop->timer != 0)
         drop->timer--;
     else
-        drop->timer = (syRandomBelow(5)) * 2 + 2;
+        drop->timer = (slRandomBelow(5)) * 2 + 2;
     if (--((FIELD_EFFECT *)drop)->countdown == 0)
     {
         drop->update = 0;
@@ -1184,13 +1184,13 @@ static void scAltinScareOffBeast(void)
     fdActorSetAnimation(ACTOR_WATER_BEAST, ANIM_STAND);
     // The spewing stops: its sound and its water end.
     fdQueueMusic(-1);
-    syCloseEvent(scAltinBeastSpewWater);
+    slCloseEvent(scAltinBeastSpewWater);
     fdScriptWait(20);
     fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_WATER_BEAST, 0);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 0);
     fdActorFaceDirection(ACTOR_WATER_BEAST, FACING_EAST, 20);
     fdActorFaceDirection(ACTOR_WATER_BEAST, FACING_NORTH_NORTHEAST, 40);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdActorRunRepeatedMotion(ACTOR_WATER_BEAST, 2);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_WATER_BEAST, FACING_NORTH_NORTHWEST, 40);

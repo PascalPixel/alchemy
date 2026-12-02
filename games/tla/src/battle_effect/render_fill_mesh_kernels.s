@@ -24,7 +24,7 @@
 .syntax unified
 	.include "games/tla/src/system/stub.inc"
 @ btRenderFillMeshKernel(vertexCount, faceCount): transforms the vertexCount points (three 16.16
-@ words each) in the battle sheet slot in place with syIWRAMTransformVector and moves them by
+@ words each) in the battle sheet slot in place with slIWRAMTransformVector and moves them by
 @ (64, 64), then fills every face of the list at byte 28800 of the battle effect state (28 bytes
 @ each, btRenderFillMesh's SOLID_FACE: three corners as word offsets into the points, the colour
 @ at byte 24) that faces the camera, keeping the brighter colour where faces overlap. It does not
@@ -275,9 +275,9 @@
 	str	r2, [sp, #FILL_LEFT_DX]
 	b	.Lfill_lower_row_check
 .Lfill_transform_vector:
-	.4byte	syIWRAMTransformVector
+	.4byte	slIWRAMTransformVector
 .Lfill_divide:
-	.4byte	syIWRAMSignedDivide
+	.4byte	slIWRAMSignedDivide
 @ One row, as .Lfill_upper_row.
 .Lfill_lower_row:
 	asr	r0, r5, #16
@@ -658,7 +658,7 @@
 	mov	r0, #0
 	b	.Ltex_skip_texels
 .Ltex_divide:
-	.4byte	syIWRAMSignedDivide
+	.4byte	slIWRAMSignedDivide
 @ A start right of the canvas moves to column 127.
 .Ltex_clip_right:
 	sub	r3, r0, #127
@@ -771,7 +771,7 @@
 	str	r0, [sp, #TEX_HALF_BOTTOM]
 	b	.Ltex_half
 .Ltex_divide_lower:
-	.4byte	syIWRAMSignedDivide
+	.4byte	slIWRAMSignedDivide
 @ Moves to the next face until the list ends.
 .Ltex_next_face:
 	ldr	r1, [sp, #TEX_NEXT_FACE]
@@ -1104,7 +1104,7 @@
 	mov	r0, #0
 	b	.Lshade_skip_texels
 .Lshade_divide:
-	.4byte	syIWRAMSignedDivide
+	.4byte	slIWRAMSignedDivide
 @ As .Ltex_clip_right.
 .Lshade_clip_right:
 	sub	r3, r0, #127
@@ -1215,7 +1215,7 @@
 	str	r0, [sp, #SHADE_HALF_BOTTOM]
 	b	.Lshade_half
 .Lshade_divide_lower:
-	.4byte	syIWRAMSignedDivide
+	.4byte	slIWRAMSignedDivide
 @ As .Ltex_next_face.
 .Lshade_next_face:
 	ldr	r1, [sp, #SHADE_NEXT_FACE]

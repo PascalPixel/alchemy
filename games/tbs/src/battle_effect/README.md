@@ -38,7 +38,7 @@ display 1× opaque so pillars hide sprites behind them.
 
 ![Garet casts Fire at Isaac, Mia, and Ivan: watch each fireball leave a fading tail without drawing any trail sprite](https://alchemy.pascalpixel.com/abilities/fire.gif)
 
-Handlers draw onto a RAM copy of the canvas and wait a tick via `sySynch(1)`. At
+Handlers draw onto a RAM copy of the canvas and wait a tick via `slSynch(1)`. At
 VBlank, a transfer event copies the canvas to VRAM and immediately applies one
 of four post-copy decay modes to RAM. This is how Fire's fireballs leave glowing
 tails that no code draws explicitly: **the tail is last tick's fireball, a

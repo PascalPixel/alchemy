@@ -12,7 +12,7 @@ everything from Garet's sister's dialogue box to Bilibin's item shop.
 The whole interface rests on two patterns from [The system library](engine.md).
 One per-tick event (`mnWindowSystemUpdate`) animates and types into every open
 window, and every menu or shop counter is a blocking C function that runs its
-own `sySynch(1)` input loop and returns directly to its caller.
+own `slSynch(1)` input loop and returns directly to its caller.
 
 ## Shared windows and text rendering
 
@@ -24,7 +24,7 @@ for its letters, portrait, and cursor hand. Capacity is **12** simultaneous
 windows in the Japanese edition (`tbs-ja`) and **8** in the five international
 editions.
 
-Callers create a window and wait inside `sySynch(1)`. Every tick,
+Callers create a window and wait inside `slSynch(1)`. Every tick,
 `mnWindowSystemUpdate` steps zoom animations, advances typing across up to 3
 active messages, and prepares the UI tilemap for VBlank upload.
 

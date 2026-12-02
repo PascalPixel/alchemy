@@ -39,9 +39,9 @@ enum
 
 struct EFFECT_OPTIONS;
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 // Hangs a vine from high above an actor down to its feet (fdHangingVinePlace,
 // through the overlay's own import row).
-void syImportHangingVinePlace(Sint32 id, Sint32 force);
+void slImportHangingVinePlace(Sint32 id, Sint32 force);
 
 #endif

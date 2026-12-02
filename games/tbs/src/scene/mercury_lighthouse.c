@@ -621,16 +621,16 @@ static void scMercuryLighthouseExitWhenChannelsOpen(void)
         gmFlagSet(FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN);
         fdScriptWait(30);
         fdMapGridSetShake(1, 1, 1);
-        sySoundPlay(SE_RUMBLE);
+        slSoundPlay(SE_RUMBLE);
         fdScriptWait(60);
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
         fdScriptFinishScreenTransition();
         fdScriptWaitTransitionTicks();
-        sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+        slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
         fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
         fdMapGridWaitForShakeToSettle();
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_PIPE);
     }
     else
@@ -743,11 +743,11 @@ static void scMercuryLighthousePushLeaderOutOfSpout(void)
 
     state = FieldStateWork;
     fdScriptStart();
-    sySetTickEvent(scMercuryLighthouseSparkleAroundLeader, EVENT_PASS_TICK);
+    slSetTickEvent(scMercuryLighthouseSparkleAroundLeader, EVENT_PASS_TICK);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2.5);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags &= ~ACTOR_FACES_MOTION;
-    sySoundPlay(SE_SPARKLING_PASSAGE);
+    slSoundPlay(SE_SPARKLING_PASSAGE);
     if (state->stepCue == METATILE_BEHAVIOR_EAST_SPOUT)
     {
         fdActorSetDestination(ACTOR_PARTY_LEADER, 232, 616);
@@ -770,7 +770,7 @@ static void scMercuryLighthousePushLeaderOutOfSpout(void)
     }
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdActorGet(ACTOR_PARTY_LEADER)->steeringFlags |= ACTOR_FACES_MOTION;
-    syCloseEvent(scMercuryLighthouseSparkleAroundLeader);
+    slCloseEvent(scMercuryLighthouseSparkleAroundLeader);
     fdScriptEnd();
 }
 
@@ -807,7 +807,7 @@ static void scMercuryLighthouseOpenGateWithMovedStatue(void)
         fdActorGet(ACTOR_GATE_STATUE)->targetY =
             fdActorGet(ACTOR_GATE_STATUE)->y.fixed;
         fdMapGridCopyMetatilesTo(5, 2, 5, 11, 1, 1);
-        sySoundPlay(SE_FLOOR_SWITCH);
+        slSoundPlay(SE_FLOOR_SWITCH);
         fdMapGridPlayMapEdit(MercuryLighthouseGateMetatiles, 9, 7);
         fdMapGridCopyMetatileAttributes(9, 5, 1, 1, 9, 10);
         gmFlagSet(FLAG_MERCURY_LIGHTHOUSE_GATE_HELD_OPEN);
@@ -839,7 +839,7 @@ static void scMercuryLighthousePressGateFloorSwitch(void)
             fdActorGet(ACTOR_PARTY_LEADER)->targetY =
                 fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
             fdMapGridCopyMetatilesTo(5, 2, 5, 11, 1, 1);
-            sySoundPlay(SE_FLOOR_SWITCH);
+            slSoundPlay(SE_FLOOR_SWITCH);
             fdMapGridPlayMapEdit(MercuryLighthouseGateMetatiles, 9, 7);
             fdScriptEnd();
         }
@@ -859,7 +859,7 @@ static void scMercuryLighthouseReleaseGateFloorSwitch(void)
             fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
         fdScriptWait(5);
         fdMapGridCopyMetatilesTo(7, 2, 5, 11, 1, 1);
-        sySoundPlay(SE_FLOOR_SWITCH);
+        slSoundPlay(SE_FLOOR_SWITCH);
         fdMapGridAnimateMetatiles(MercuryLighthouseGateCloseMetatiles, 9, 7);
         fdScriptEnd();
     }
@@ -879,7 +879,7 @@ static void scMercuryLighthouseDrawNorthJetTiles(Sint32 delayTicks,
 
     if (delayTicks != 0)
     {
-        sySoundPlay(SE_GUSH);
+        slSoundPlay(SE_GUSH);
     }
     for (step = firstStep; step < endStep; step++)
     {
@@ -908,7 +908,7 @@ static void scMercuryLighthouseRestoreNorthJetTiles(Sint32 delayTicks)
     Sint32 srcColumn;
     Sint32 column;
 
-    sySoundPlay(SE_GUSH);
+    slSoundPlay(SE_GUSH);
     {
         // The jet's strips are six metatiles tall.
         Sint32 height = 6;
@@ -943,7 +943,7 @@ static void scMercuryLighthouseRestoreNorthJetTiles(Sint32 delayTicks)
             }
         } while (step <= 2);
     }
-    sySoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_STOP_ACTION_SE);
     fdMapGridCopyMetatileAttributes(106, 33, 4, 5, 42, 33);
     fdMapGridWaitForShakeToSettle();
 }
@@ -987,10 +987,10 @@ static void scMercuryLighthouseStartNorthJet(Sint32 delayTicks)
             if ((particleIndex & 1) != 0)
             {
                 velocityX =
-                    syRandomBelow(8) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                    slRandomBelow(8) * (toFIXED(1) / 5) - toFIXED(4) / 5;
                 sparkleOffset = -particleIndex;
                 velocityZ =
-                    syRandomBelow(8) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                    slRandomBelow(8) * (toFIXED(1) / 5) - toFIXED(4) / 5;
                 fdEffectSpawn(particleX,
                               0,
                               toFIXED(584),
@@ -1020,8 +1020,8 @@ static void scMercuryLighthouseStartNorthJet(Sint32 delayTicks)
     } while (nextStep <= 1);
     fdScriptWait(delayTicks);
     scMercuryLighthouseDrawNorthJetTiles(0, nextStep, nextStep + 1);
-    sySoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
-    sySetTickEvent(scMercuryLighthouseSparkleOnNorthJet, EVENT_PASS_TICK);
+    slSoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
+    slSetTickEvent(scMercuryLighthouseSparkleOnNorthJet, EVENT_PASS_TICK);
     fdMapGridWaitForShakeToSettle();
 }
 
@@ -1047,7 +1047,7 @@ static void scMercuryLighthouseStopNorthJet(void)
         {
             if ((particleIndex & 1) != 0)
             {
-                particleZ = ((584 - syRandomBelow(5)) & 0xffff) << 16;
+                particleZ = ((584 - slRandomBelow(5)) & 0xffff) << 16;
                 particleX = (offsetX - step * toFIXED(8)) + toFIXED(728);
                 fdEffectSpawn(particleX,
                               0,
@@ -1063,7 +1063,7 @@ static void scMercuryLighthouseStopNorthJet(void)
         }
         fdMapGridCopyMetatilesTo(111, 35, (109 - step), 36, 1, 1);
     }
-    syCloseEvent(scMercuryLighthouseSparkleOnNorthJet);
+    slCloseEvent(scMercuryLighthouseSparkleOnNorthJet);
 }
 
 // The spout pipe joins the pipes above and below its pool at this column, and
@@ -1102,7 +1102,7 @@ static void scMercuryLighthousePushSpoutAndNorthJetPipes(void)
             {
                 scPushedActorRoll(probe);
                 fdScriptWait(30);
-                sySoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
+                slSoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
                 scMercuryLighthouseStartSpoutsWithSparkles();
                 fdMapGridCopyMetatilesTo(76, 60, 74, 38, 3, 1);
                 fdMapGridCopyMetatilesTo(77, 60, 76, 38, 2, 1);
@@ -1190,7 +1190,7 @@ static void scMercuryLighthouseOpenUpperGateWithMovedStatue(void)
         fdActorGet(ACTOR_FALLEN_STATUE)->targetY =
             fdActorGet(ACTOR_FALLEN_STATUE)->y.fixed;
         fdMapGridCopyMetatilesTo(6, 29, 10, 23, 1, 1);
-        sySoundPlay(SE_FLOOR_SWITCH);
+        slSoundPlay(SE_FLOOR_SWITCH);
         fdMapGridPlayMapEdit(MercuryLighthouseUpperGateMetatiles, 10, 18);
         fdMapGridCopyMetatileAttributes(10, 16, 1, 1, column, 19);
         gmFlagSet(FLAG_MERCURY_LIGHTHOUSE_UPPER_GATE_HELD_OPEN);
@@ -1223,7 +1223,7 @@ static void scMercuryLighthousePressUpperGateFloorSwitch(void)
     fdActorGet(ACTOR_PARTY_LEADER)->targetY =
         fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
     fdMapGridCopyMetatilesTo(6, 29, 10, 23, 1, 1);
-    sySoundPlay(SE_FLOOR_SWITCH);
+    slSoundPlay(SE_FLOOR_SWITCH);
     fdMapGridPlayMapEdit(MercuryLighthouseUpperGateMetatiles, 10, 18);
     fdScriptEnd();
 }
@@ -1241,7 +1241,7 @@ static void scMercuryLighthouseReleaseUpperGateFloorSwitch(void)
             fdActorGet(ACTOR_PARTY_LEADER)->y.fixed;
         fdScriptWait(5);
         fdMapGridCopyMetatilesTo(8, 29, 10, 23, 1, 1);
-        sySoundPlay(SE_FLOOR_SWITCH);
+        slSoundPlay(SE_FLOOR_SWITCH);
         fdMapGridAnimateMetatiles(
             MercuryLighthouseUpperGateCloseMetatiles, 10, 18);
         fdScriptEnd();
@@ -1275,7 +1275,7 @@ enum
 // A random speed for the spray a jet throws up.
 static inline Sint32 scMercuryLighthouseRandomSpraySpeed(void)
 {
-    return syRandomBelow(8) * (toFIXED(1) / 5);
+    return slRandomBelow(8) * (toFIXED(1) / 5);
 }
 
 // Starts one jet of the room of jets: the water reaches out from its pipe end a
@@ -1286,7 +1286,7 @@ static void scMercuryLighthouseStartJet(Sint32 jet)
     Uint32         particleIndex;
     Uint32         step;
 
-    sySoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
+    slSoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
     if (jet == JET_SOUTHWARD)
     {
         fdMapGridCopyMetatilesTo(111, 57, 113, 42, 1, 1);
@@ -1380,7 +1380,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
     fdMapGridCopyMetatilesTo(112, 57, 113, 42, 1, 1);
     fdMapGridCopyMetatilesTo(117, 58, 112, 46, 1, 1);
     fdMapGridCopyMetatilesTo(117, 57, 116, 44, 1, 1);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     options.palette     = SPRITE_COLOR_BRG;
     options.startScaleX = toFIXED(1) / 2;
     options.startScaleY = toFIXED(1) / 2;
@@ -1392,7 +1392,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
             {
                 if (jet == JET_SOUTHWARD)
                 {
-                    fdEffectSpawn(toFIXED(793 - syRandomBelow(5)),
+                    fdEffectSpawn(toFIXED(793 - slRandomBelow(5)),
                                   0,
                                   (step * 4 + particleIndex) * toFIXED(2)
                                       + toFIXED(695),
@@ -1407,7 +1407,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
                     fdEffectSpawn((step * 4 + particleIndex) * toFIXED(2)
                                       + toFIXED(786),
                                   0,
-                                  toFIXED(syRandomBelow(5)) + toFIXED(744),
+                                  toFIXED(slRandomBelow(5)) + toFIXED(744),
                                   toFIXED(1) / 4,
                                   0,
                                   0,
@@ -1419,7 +1419,7 @@ static void scMercuryLighthouseStopJet(Sint32 jet)
                     fdEffectSpawn(toFIXED(824) - particleIndex * toFIXED(2)
                                       - step * toFIXED(8),
                                   0,
-                                  toFIXED(syRandomBelow(5)) + toFIXED(712),
+                                  toFIXED(slRandomBelow(5)) + toFIXED(712),
                                   toFIXED(1) / 4,
                                   0,
                                   0,
@@ -1501,7 +1501,7 @@ static Bool scMercuryLighthouseStartStatueSlide(void)
 static void scMercuryLighthouseSparkleAboveStatue(void)
 {
     ACTOR *statue    = fdActorGet(ACTOR_SLIDING_STATUE);
-    FIXED  particleY = statue->y.fixed + toFIXED(syRandomBelow(4));
+    FIXED  particleY = statue->y.fixed + toFIXED(slRandomBelow(4));
     FIXED  particleZ = statue->z.fixed;
 
     scMercuryLighthouseSparkleAt(statue->x.fixed, particleY, particleZ);
@@ -1510,7 +1510,7 @@ static void scMercuryLighthouseSparkleAboveStatue(void)
 // The slide scripts start the sparkles as the statue sets off.
 static Sint32 scMercuryLighthouseStartStatueSparkles(ACTOR *actor)
 {
-    sySetTickEvent(scMercuryLighthouseSparkleAboveStatue, EVENT_PASS_TICK);
+    slSetTickEvent(scMercuryLighthouseSparkleAboveStatue, EVENT_PASS_TICK);
     return 0;
 }
 
@@ -1524,7 +1524,7 @@ static Sint32 scMercuryLighthouseStopStatueSparkles(ACTOR *actor)
 static Sint32 scMercuryLighthouseStopStatueSparkles(void)
 {
 #endif
-    syCloseEvent(scMercuryLighthouseSparkleAboveStatue);
+    slCloseEvent(scMercuryLighthouseSparkleAboveStatue);
     return 0;
 }
 
@@ -1601,7 +1601,7 @@ static void scMercuryLighthousePushJetRoomPipes(void)
                             x, 0, toFIXED(818), SPRITE_CRATE);
                         fdActorSetDestination(ACTOR_SLIDING_STATUE, 840, 744);
                         fdScriptWait(5);
-                        sySoundPlay(SE_STONE_GRIND);
+                        slSoundPlay(SE_STONE_GRIND);
                         fdActorWaitForMoveById(ACTOR_SLIDING_STATUE);
                         fdScriptWait(40);
                         gmFlagSet(FLAG_MERCURY_LIGHTHOUSE_STATUE_FELL);
@@ -1611,7 +1611,7 @@ static void scMercuryLighthousePushJetRoomPipes(void)
                             SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
                         fdScriptFinishScreenTransition();
                         fdScriptWaitTransitionTicks();
-                        syImportScriptSetExitRequest(
+                        slImportScriptSetExitRequest(
                             MERCURY_LIGHTHOUSE_UPPER_JETS_TO_GATE_STATUE_FALLS);
                     }
                     else
@@ -1891,7 +1891,7 @@ static void scMercuryLighthouseFadePaletteToWhite(void)
             }
             palette++;
         }
-        sySynch(2);
+        slSynch(2);
     } while (whiteColors <= 7);
 }
 
@@ -2024,22 +2024,22 @@ static void scMercuryLighthouseMiaOpensEntranceWithPly(void)
         // door opens.
         scMercuryLighthouseMiaCastsPlyOnEntrance();
         fdScriptWait(50);
-        sySoundPlay(SE_PSYNERGY_SPARKLE);
+        slSoundPlay(SE_PSYNERGY_SPARKLE);
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeApplyTarget(PALETTE_TINT_CUSTOM | RGB(31, 20, 31),
                                  PALETTES_ALL);
         fdPaletteFadeStartInterpolation(10);
-        sySynch(1);
-        sySoundPlay(SE_SHIMMER);
-        sySynch(40);
+        slSynch(1);
+        slSoundPlay(SE_SHIMMER);
+        slSynch(40);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeStartInterpolation(60);
-        sySynch(60);
-        sySoundPlay(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
+        slSynch(60);
+        slSoundPlay(SE_MERCURY_LIGHTHOUSE_DOOR_OPEN);
         scMercuryLighthouseFadePaletteToWhite();
         fdMapGridCopyMetatilesTo(126, 35, 116, 35, 1, 2);
         fdMapGridPlayMapEdit(MercuryLighthouseDoorOpenMetatiles, 116, 35);
-        syCloseEvent(scMercuryLighthouseCycleEntrancePalette);
+        slCloseEvent(scMercuryLighthouseCycleEntrancePalette);
         fdScriptWait(20);
         // She nods, jumps up and goes in.
         fdActorSetAnimationAndWait(ACTOR_MIA, ANIM_NOD);
@@ -2128,7 +2128,7 @@ static void scMercuryLighthouseFadePaletteToBlack(void)
                 blackColors++;
             palette++;
         }
-        sySynch(5);
+        slSynch(5);
     } while (blackColors != 7);
 }
 
@@ -2147,7 +2147,7 @@ static void scMercuryLighthouseRaiseActorWithSparks(Sint32 actorId)
     actor->motionFlags = 0;
     fdActorSetSpriteFlags(actor, 0);
     fdActorSetSpriteColorById(actorId, SPRITE_COLOR_BLINK);
-    sySoundPlay(SE_RISE_WITH_SPARKS);
+    slSoundPlay(SE_RISE_WITH_SPARKS);
     options.priority = 1;
     options.palette  = SPRITE_COLOR_BRG;
     options.type     = SPRITE_GLINT;
@@ -2159,12 +2159,12 @@ static void scMercuryLighthouseRaiseActorWithSparks(Sint32 actorId)
                 actor->x.fixed, actor->y.fixed, actor->z.fixed);
         if (frame & 1)
         {
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
             particleX =
-                actor->x.fixed + toFIXED(syRandomBelow(24)) - toFIXED(12);
+                actor->x.fixed + toFIXED(slRandomBelow(24)) - toFIXED(12);
             particleY =
-                actor->y.fixed + toFIXED(syRandomBelow(32)) - toFIXED(16);
-            riseSpeed = ((syRandomBelow(4)) << 15) + toFIXED(1) / 2;
+                actor->y.fixed + toFIXED(slRandomBelow(32)) - toFIXED(16);
+            riseSpeed = ((slRandomBelow(4)) << 15) + toFIXED(1) / 2;
             fdEffectSpawn(particleX,
                           particleY,
                           actor->z.fixed,
@@ -2177,7 +2177,7 @@ static void scMercuryLighthouseRaiseActorWithSparks(Sint32 actorId)
         }
         actor->y.fixed += frame * (toFIXED(1) / 10);
         actor->targetY  = actor->y.fixed;
-        sySynch(2);
+        slSynch(2);
     }
 }
 
@@ -2209,7 +2209,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
     fdScriptStart();
     fdScriptWait(20);
     scMercuryLighthouseFadePaletteToBlack();
-    syCloseEvent(scMercuryLighthouseCycleWaterfallPalette);
+    slCloseEvent(scMercuryLighthouseCycleWaterfallPalette);
     fdMapGridCopyMetatilesTo(45, 77, 45, 73, 9, 4);
     fdScriptWait(30);
     options.priority = 1;
@@ -2223,10 +2223,10 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
 
         if ((1 & i) != 0)
         {
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
         }
-        sparkX = toFIXED(syRandomBelow(48)) + toFIXED(768);
-        sparkZ = toFIXED(syRandomBelow(56)) + toFIXED(136);
+        sparkX = toFIXED(slRandomBelow(48)) + toFIXED(768);
+        sparkZ = toFIXED(slRandomBelow(56)) + toFIXED(136);
         fdEffectSpawn(sparkX,
                       0,
                       sparkZ,
@@ -2246,12 +2246,12 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
 
         if ((1 & i) != 0)
         {
-            sySoundPlay(SE_GLITTER);
+            slSoundPlay(SE_GLITTER);
         }
-        sparkX = toFIXED(syRandomBelow(48)) + toFIXED(768);
-        sparkZ = toFIXED(syRandomBelow(56)) + toFIXED(152);
+        sparkX = toFIXED(slRandomBelow(48)) + toFIXED(768);
+        sparkZ = toFIXED(slRandomBelow(56)) + toFIXED(152);
         particleSpeed =
-            -(syRandomBelow(10) * (toFIXED(1) / 5)) - toFIXED(1) / 5;
+            -(slRandomBelow(10) * (toFIXED(1) / 5)) - toFIXED(1) / 5;
         fdEffectSpawn(sparkX,
                       0,
                       sparkZ,
@@ -2264,7 +2264,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
         fdScriptWait(2);
     }
     fdScriptWait(60);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(5, 5, 1);
     fdScriptWait(60);
     options.palette      = SPRITE_COLOR_WHITE;
@@ -2281,10 +2281,10 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
         rowOffset     = (i << 4);
         do
         {
-            particleX         = toFIXED(syRandomBelow(48)) + toFIXED(768);
-            particleVelocityX = ((toFIXED(1) / 10) * (syRandomBelow(8)))
+            particleX         = toFIXED(slRandomBelow(48)) + toFIXED(768);
+            particleVelocityX = ((toFIXED(1) / 10) * (slRandomBelow(8)))
                               - 4 * (toFIXED(1) / 10);
-            particleSpeed = (toFIXED(1) / 10) * (syRandomBelow(8));
+            particleSpeed = (toFIXED(1) / 10) * (slRandomBelow(8));
             fdEffectSpawn(particleX,
                           0,
                           toFIXED(-(particleIndex >> 1) - rowOffset)
@@ -2299,7 +2299,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
             fdScriptWait(2);
         } while (particleIndex < WATERFALL_ROW_SPRAY);
     }
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdPlayQueuedMusic();
@@ -2318,7 +2318,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_BATHE);
         scMercuryLighthouseRaiseActorWithSparks(ACTOR_PARTY_LEADER);
         fdScriptWait(60);
-        syCloseEvent(scMercuryLighthouseCycleWaterfallPalette);
+        slCloseEvent(scMercuryLighthouseCycleWaterfallPalette);
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
         fdPaletteFadeApplyTarget(PALETTE_TINT_PALE, PALETTES_ALL);
         fdPaletteFadeStartInterpolation(120);
@@ -2326,7 +2326,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
         fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
         fdPaletteFadeStartInterpolation(60);
         fdScriptWait(60);
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             MERCURY_LIGHTHOUSE_EXTERIOR_TO_MERCURY_LIGHTHOUSE_AERIE);
         fdScriptEnd();
     }
@@ -2403,7 +2403,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
         fdScriptWait(30);
         scMercuryLighthouseRaiseActorWithSparks(ACTOR_IVAN);
         fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
-        syCloseEvent(scMercuryLighthouseCycleWaterfallPalette);
+        slCloseEvent(scMercuryLighthouseCycleWaterfallPalette);
         fdPaletteFadeApplyTarget(PALETTE_TINT_PALE, PALETTES_ALL);
         fdPaletteFadeStartInterpolation(120);
         fdScriptWait(120);
@@ -2411,7 +2411,7 @@ static void scMercuryLighthousePlyOpensWaterfallPassage(void)
         fdPaletteFadeStartInterpolation(60);
         fdScriptWait(60);
         fdScriptEnd();
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             MERCURY_LIGHTHOUSE_EXTERIOR_TO_WORLD_MAP_LIGHTHOUSE_LIT);
     }
 }
@@ -2468,7 +2468,7 @@ static void scMercuryLighthouseInspectHealingFountain(void)
 static void scMercuryLighthouseFillHermesWaterBottle(void)
 {
     fdScriptStart();
-    sySoundPlay(MUS_TREASURE_FOUND);
+    slSoundPlay(MUS_TREASURE_FOUND);
     fdItemDisplayShowItem(ITEM_HERMES_WATER,
                           ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
     scInventoryReplaceItem(ITEM_EMPTY_BOTTLE, ITEM_HERMES_WATER);
@@ -2510,7 +2510,7 @@ static void scMercuryLighthouseJumpDownPastCrystal(void)
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
         fdScriptWait(60);
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             MERCURY_LIGHTHOUSE_LOWER_TO_MERCURY_LIGHTHOUSE_ENTRANCE_HOLE);
     }
     else
@@ -2541,9 +2541,9 @@ static void scMercuryLighthouseStartSpoutsWithSparkles(void)
             if ((particleIndex & 1) != 0)
             {
                 FIXED velocityX =
-                    (syRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                    (slRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
                 FIXED velocityZ =
-                    (syRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                    (slRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
 
                 fdEffectSpawn(toFIXED(105),
                               0,
@@ -2585,7 +2585,7 @@ static void scMercuryLighthouseStopSpoutsWithSparkles(void)
             {
                 if (particleIndex & 2)
                 {
-                    fdEffectSpawn(toFIXED(105 - syRandomBelow(5)),
+                    fdEffectSpawn(toFIXED(105 - slRandomBelow(5)),
                                   0,
                                   offsetZ - row * toFIXED(8) + toFIXED(558),
                                   0,
@@ -2599,7 +2599,7 @@ static void scMercuryLighthouseStopSpoutsWithSparkles(void)
                     fdEffectSpawn((row * 4 + particleIndex) * toFIXED(2)
                                       + toFIXED(183),
                                   0,
-                                  toFIXED(620 - syRandomBelow(5)),
+                                  toFIXED(620 - slRandomBelow(5)),
                                   toFIXED(1) / 4,
                                   0,
                                   0,
@@ -2626,16 +2626,16 @@ static void scMercuryLighthouseSparkleAroundLeader(void)
     if (tickPhase == 0)
     {
         options.palette = SPRITE_COLOR_WHITE;
-        if (((syRandomBelow(2)) & 1) == 0)
+        if (((slRandomBelow(2)) & 1) == 0)
             options.palette = SPRITE_COLOR_BRG;
         options.startScaleX = toFIXED(7) / 10;
         options.startScaleY = toFIXED(7) / 10;
         {
-            FIXED y = leader->y.fixed + toFIXED(syRandomBelow(4));
+            FIXED y = leader->y.fixed + toFIXED(slRandomBelow(4));
             FIXED velocityX =
-                (syRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                (slRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
             FIXED velocityY =
-                (syRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                (slRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
 
             fdEffectSpawn(leader->x.fixed,
                           y,
@@ -2658,15 +2658,15 @@ static void scMercuryLighthouseSparkleAt(Sint32 x, Sint32 y, Sint32 z)
     if (tickPhase == 0)
     {
         options.palette = SPRITE_COLOR_WHITE;
-        if (((syRandomBelow(2)) & 1) == 0)
+        if (((slRandomBelow(2)) & 1) == 0)
             options.palette = SPRITE_COLOR_BRG;
         options.startScaleX = toFIXED(7) / 10;
         options.startScaleY = toFIXED(7) / 10;
         {
             FIXED velocityX =
-                (syRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                (slRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
             FIXED velocityY =
-                (syRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
+                (slRandomBelow(8)) * (toFIXED(1) / 5) - toFIXED(4) / 5;
 
             fdEffectSpawn(x,
                           y,
@@ -2692,8 +2692,8 @@ static void scMercuryLighthouseSparkleNear(Sint32 x, Sint32 y, Sint32 z)
     options.priority    = 1;
     options.startScaleX = toFIXED(7) / 10;
     options.startScaleY = toFIXED(7) / 10;
-    particleX           = x + toFIXED(syRandomBelow(16)) - toFIXED(8);
-    particleZ           = z + toFIXED(syRandomBelow(8)) - toFIXED(4);
+    particleX           = x + toFIXED(slRandomBelow(16)) - toFIXED(8);
+    particleZ           = z + toFIXED(slRandomBelow(8)) - toFIXED(4);
 
     fdEffectSpawn(particleX,
                   y,
@@ -2718,7 +2718,7 @@ scMercuryLighthouseSparkleBurst(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     Sint32         velocity[3];
     Uint32         particleIndex;
 
-    sySoundPlay(SE_BURST);
+    slSoundPlay(SE_BURST);
     for (particleIndex = 0; particleIndex < BURST_SPARKLES * 2; particleIndex++)
     {
         if ((particleIndex & 1) != 0)
@@ -2729,13 +2729,13 @@ scMercuryLighthouseSparkleBurst(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
             options.startScaleX = toFIXED(3) / 5;
             options.startScaleY = toFIXED(3) / 5;
             SET_VECTOR(velocity, 0, 0, 0);
-            syVectorAddPolarOffset((BURST_SPARKLES - (particleIndex >> 1))
+            slVectorAddPolarOffset((BURST_SPARKLES - (particleIndex >> 1))
                                        * (toFIXED(1) / 10),
                                    angle,
                                    velocity);
             {
-                FIXED particleX = x + toFIXED(6 - syRandomBelow(6));
-                FIXED particleZ = z + toFIXED(6 - syRandomBelow(6));
+                FIXED particleX = x + toFIXED(6 - slRandomBelow(6));
+                FIXED particleZ = z + toFIXED(6 - slRandomBelow(6));
 
                 fdEffectSpawn(particleX,
                               y,
@@ -2747,7 +2747,7 @@ scMercuryLighthouseSparkleBurst(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
                               &options);
             }
         }
-        sySynch(2);
+        slSynch(2);
     }
 }
 
@@ -2775,7 +2775,7 @@ Sint32 scInit(void)
         (MERCURY_LIGHTHOUSE_LIGHTS *)SceneLocalState);
     fdEffectStartGroundMask(0);
     if (gmFlagGet(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED))
-        sySetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
+        slSetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
     else
         scMercuryLighthouseClearPalette();
     if (MainRoutineStateWork.next == SCENE_MERCURY_LIGHTHOUSE_LOWER)
@@ -2799,7 +2799,7 @@ Sint32 scInit(void)
             case MERCURY_LIGHTHOUSE_LOWER_MERCURY_LIGHTHOUSE_ENTRANCE_EAST_NORTHEAST:
                 if (gmFlagGet(FLAG_MERCURY_LIGHTHOUSE_CHANNELS_OPEN))
                 {
-                    sySynch(1);
+                    slSynch(1);
                     fdActorSetPos(ACTOR_FIRST_PIPE, 672, 128);
                     fdActorSetPos(ACTOR_SECOND_PIPE, 704, 192);
                     fdActorSetPos(ACTOR_THIRD_PIPE, 648, 240);
@@ -2827,7 +2827,7 @@ Sint32 scInit(void)
                     if (gmFlagGet(FLAG_PIPE_2_JOINED))
                         fdMapGridCopyMetatilesTo(118, 9, 104, 13, 1, 1);
                     fdMapGridCenterOnFollowedPoint();
-                    sySynch(1);
+                    slSynch(1);
                 }
                 break;
             case MERCURY_LIGHTHOUSE_LOWER_STATUE_POOL:
@@ -2859,8 +2859,8 @@ Sint32 scInit(void)
                 // in the pool, and the metatiles copied here are that state's.
                 if (gmFlagGet(FLAG_SPOUTS_RUNNING))
                 {
-                    sySynch(1);
-                    sySoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
+                    slSynch(1);
+                    slSoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
                     fdActorSetPos(ACTOR_SPOUT_PIPE, 184, 528);
                     fdMapGridCopyMetatileAttributes(11, 31, 1, 4, 9, 31);
                     fdMapGridCopyMetatileAttributes(7, 30, 1, 4, 11, 31);
@@ -2877,7 +2877,7 @@ Sint32 scInit(void)
             case MERCURY_LIGHTHOUSE_MIDDLE_FROM_MERCURY_LIGHTHOUSE_LOWER_NORTH:
             case MERCURY_LIGHTHOUSE_MIDDLE_GATE_FROM_PIPES:
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION)
                     && gmFlagGet(FLAG_LEADER_ON_FLOOR_SWITCH))
                 {
@@ -2898,7 +2898,7 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatileAttributes(9, 5, 1, 1, 9, 10);
                 }
 #if MERCURY_LIGHTHOUSE_GATE_TERRACE_UNMASKED
-                sySetTickEvent(scMercuryLighthouseUnmaskLeaderOnTerrace,
+                slSetTickEvent(scMercuryLighthouseUnmaskLeaderOnTerrace,
                                EVENT_PASS_TICK);
 #endif
                 break;
@@ -3010,7 +3010,7 @@ Sint32 scInit(void)
                 }
                 break;
             case MERCURY_LIGHTHOUSE_UPPER_JETS_FROM_GATE_STATUE_FALLS:
-                sySynch(1);
+                slSynch(1);
 #if JET_ROOM_RESTORED_AFTER_STATUE_FALL
                 if (gmFlagGet(FLAG_WEST_EAST_PIPE_PUSHED))
                     fdActorSetPos(ACTOR_WEST_EAST_PIPE, 816, 608);
@@ -3033,7 +3033,7 @@ Sint32 scInit(void)
                     if (FIELD_METATILE(
                             fdActorGet(ACTOR_SLIDING_STATUE)->z.fixed)
                         == SLIDING_STATUE_UNDER_JET_ROW)
-                        sySetTickEvent(scMercuryLighthouseSparkleAboveStatue,
+                        slSetTickEvent(scMercuryLighthouseSparkleAboveStatue,
                                        EVENT_PASS_TICK);
                 }
                 else if (gmFlagGet(FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET))
@@ -3051,7 +3051,7 @@ Sint32 scInit(void)
             case MERCURY_LIGHTHOUSE_UPPER_JETS_GATE:
                 if (MainRoutineStateWork.entrance
                     == MERCURY_LIGHTHOUSE_UPPER_JETS_GATE)
-                    sySoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
+                    slSoundPlay(SE_MERCURY_LIGHTHOUSE_MECHANISM);
                 scSetActorSpritePriority(fdActorGet(ACTOR_SLIDING_STATUE), 1);
                 fdActorSetSpritePriority(ACTOR_WEST_EAST_PIPE, 2);
                 fdActorGet(ACTOR_WEST_EAST_PIPE)->layer = 2;
@@ -3082,7 +3082,7 @@ Sint32 scInit(void)
                     if (FIELD_METATILE(
                             fdActorGet(ACTOR_SLIDING_STATUE)->z.fixed)
                         == SLIDING_STATUE_UNDER_JET_ROW)
-                        sySetTickEvent(scMercuryLighthouseSparkleAboveStatue,
+                        slSetTickEvent(scMercuryLighthouseSparkleAboveStatue,
                                        EVENT_PASS_TICK);
                 }
                 else if (gmFlagGet(FLAG_SWITCH_PIPE_STARTS_EASTWARD_JET))
@@ -3110,15 +3110,15 @@ Sint32 scInit(void)
                 fdScriptWaitTransitionTicks();
                 fdActorGet(ACTOR_FALLEN_STATUE)->motionFlags =
                     ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySoundPlay(SE_STONE_GRIND);
+                slSoundPlay(SE_STONE_GRIND);
                 fdScriptWait(32);
-                sySoundPlay(SE_THUMP);
+                slSoundPlay(SE_THUMP);
                 scSetActorSpritePriority(fdActorGet(ACTOR_FALLEN_STATUE), 2);
                 fdMapGridSetShake(3, 3, 1);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
                 fdMapGridWaitForShakeToSettle();
                 fdScriptWait(60);
-                syImportScriptSetExitRequest(
+                slImportScriptSetExitRequest(
                     MERCURY_LIGHTHOUSE_UPPER_GATE_TO_JETS_STATUE_FALLS);
                 fdScriptEnd();
                 break;
@@ -3131,7 +3131,7 @@ Sint32 scInit(void)
         switch (MainRoutineStateWork.entrance)
         {
             case MERCURY_LIGHTHOUSE_EXTERIOR_WATERFALL_FROM_UPPER_PATH:
-                sySetTickEvent(scMercuryLighthouseCycleWaterfallPalette,
+                slSetTickEvent(scMercuryLighthouseCycleWaterfallPalette,
                                EVENT_PASS_TICK);
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION))
                     break;
@@ -3193,7 +3193,7 @@ Sint32 scInit(void)
                     fdMapGridCopyMetatilesTo(30, 45, 50, 45, 5, 6);
                     fdMapGridCopyMetatilesTo(50, 105, 50, 109, 5, 3);
                     fdMapGridCenterOnFollowedPoint();
-                    sySynch(1);
+                    slSynch(1);
                 }
                 else
                 {
@@ -3211,7 +3211,7 @@ Sint32 scInit(void)
                     fdActorSetSpritePriority(ACTOR_DOOR_STATUE, 1);
                     fdMapGridCopyMetatileAttributes(116, 37, 3, 3, 52, 37);
                     fdMapGridCopyMetatilesTo(126, 35, 116, 35, 1, 2);
-                    sySetTickEvent(scMercuryLighthouseCycleEntrancePalette,
+                    slSetTickEvent(scMercuryLighthouseCycleEntrancePalette,
                                    EVENT_PASS_TICK);
                     break;
                 }
@@ -3229,7 +3229,7 @@ Sint32 scInit(void)
                     }
                     scSetActorSpritePriority(fdActorGet(ACTOR_MIA), 1);
                     fdMapGridCopyMetatilesTo(126, 35, 116, 35, 1, 2);
-                    sySetTickEvent(scMercuryLighthouseCycleEntrancePalette,
+                    slSetTickEvent(scMercuryLighthouseCycleEntrancePalette,
                                    EVENT_PASS_TICK);
                 }
                 else
@@ -3386,12 +3386,12 @@ static void scMercuryLighthouseRideLift(void)
     fdActorGet(ACTOR_LIFT_STATUE)->targetZ =
         fdActorGet(ACTOR_LIFT_STATUE)->z.fixed;
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(60);
     fdBlendScriptSuspend();
-    sySoundPlay(SE_LIFT);
+    slSoundPlay(SE_LIFT);
     // The lift layer scrolls down with both riders, 137 pixels, slowing as it
     // nears the landing.
     for (;;)
@@ -3407,14 +3407,14 @@ static void scMercuryLighthouseRideLift(void)
         {
             if ((TickCount & 15) == 0 && liftSpeed >= toFIXED(0.05))
                 liftSpeed -= toFIXED(0.021);
-            sySynch(1);
+            slSynch(1);
             continue;
         }
         break;
     }
     liftLayer->offsetY = toFIXED(1024);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(2);
+    slSynch(2);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
         ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorGet(ACTOR_LIFT_STATUE)->z.fixed = toFIXED(440);
@@ -3428,7 +3428,7 @@ static void scMercuryLighthouseRideLift(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAP);
     fdActorGet(ACTOR_PARTY_LEADER)->speedLimit   = toFIXED(3);
     fdActorGet(ACTOR_PARTY_LEADER)->acceleration = toFIXED(2);
-    sySoundPlay(SE_JUMP);
+    slSoundPlay(SE_JUMP);
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY = toFIXED(4);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdActorSetDestination(ACTOR_PARTY_LEADER, 736, 584);
@@ -3438,7 +3438,7 @@ static void scMercuryLighthouseRideLift(void)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_SPRING);
     fdScriptWait(6);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_WEST, 30);
-    sySoundPlay(SE_LIFT);
+    slSoundPlay(SE_LIFT);
     // The lift and its statue go back up without the leader.
     for (;;)
     {
@@ -3450,13 +3450,13 @@ static void scMercuryLighthouseRideLift(void)
             break;
         if ((TickCount & 7) == 0 && liftSpeed <= toFIXED(4) / 5)
             liftSpeed += toFIXED(1) / 10;
-        sySynch(1);
+        slSynch(1);
     }
     liftLayer->offsetY = toFIXED(1024);
     fdMapGridCopyMetatilesTo(45, 91, 40, 91, 5, 4);
     fdMapGridCopyMetatileAttributes(104, 34, 5, 4, 40, 34);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(2);
+    slSynch(2);
     fdActorSetPos(ACTOR_LIFT_STATUE, 0, 0);
     fdScriptWait(30);
     fdActorGet(ACTOR_PARTY_LEADER)->priorityFlags |= ACTOR_PRIORITY_AUTOMATIC;

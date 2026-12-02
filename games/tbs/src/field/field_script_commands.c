@@ -271,7 +271,7 @@ Sint32 fdActorScriptNoOperation(ACTOR *actor)
 // SC_SE(n): sends sound command n.
 Sint32 fdActorScriptPlaySound(ACTOR *actor)
 {
-    sySoundPlayStub(actor->script[actor->scriptCursor + 1]);
+    slSoundPlayStub(actor->script[actor->scriptCursor + 1]);
     actor->scriptCursor += 2;
     return 1;
 }
@@ -379,7 +379,7 @@ Sint32 fdActorScriptFaceWatched(ACTOR *actor)
     ACTOR *target;
 
     target        = (ACTOR *)actor->watchedActor;
-    actor->facing = syAtan((target->z.fixed - actor->z.fixed),
+    actor->facing = slAtan((target->z.fixed - actor->z.fixed),
                            (target->x.fixed - actor->x.fixed));
     actor->scriptCursor++;
     return 1;
@@ -486,14 +486,14 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
             // and uses y's in its distance; as the line removed.
             dy       = (y - cameraActor->y.fixed) / toFIXED(1);
             dz       = (z - cameraActor->z.fixed) / toFIXED(1);
-            distance = toFIXED(sySquartIWRAM(dx * dx + dz * dz));
+            distance = toFIXED(slSquartIWRAM(dx * dx + dz * dz));
             dx       = x - cameraActor->x.fixed;
             dy       = y - cameraActor->y.fixed;
             dz       = z - cameraActor->z.fixed;
             // The whole-pixel root is coarse; under 64 pixels the distance is
             // measured again in 16.16 for a finer result.
             if (distance < CAMERA_FOLLOW_FINE_DISTANCE)
-                distance = sySquartFX(syMulFX(dx, dx) + syMulFX(dz, dz));
+                distance = slSquartFX(slMulFX(dx, dx) + slMulFX(dz, dz));
             if ((moveStep = distance / 8) > cameraActor->speedLimit)
                 moveStep = cameraActor->speedLimit;
             // Within a quarter pixel the camera snaps to the point.
@@ -508,8 +508,8 @@ Sint32 fdCameraFollowLeaderInBounds(ACTOR *cameraActor)
                 // over the distance is a 16.16 fraction, times the step.
                 if (distance > moveStep)
                 {
-                    dx = syMulFX(syDivFX(distance, dx), moveStep);
-                    dz = syMulFX(syDivFX(distance, dz), moveStep);
+                    dx = slMulFX(slDivFX(distance, dx), moveStep);
+                    dz = slMulFX(slDivFX(distance, dz), moveStep);
                 }
                 cameraActor->x.fixed += dx;
                 cameraActor->z.fixed += dz;
@@ -545,7 +545,7 @@ Bool fdActorApproachWatchedActor(ACTOR *actor)
     dz                  = watchedActor->z.fixed - actor->z.fixed;
     deltaXPixels        = FIXEDtoINT(dx);
     deltaZPixels        = FIXEDtoINT(dz);
-    distancePixels      = sySquartIWRAM((deltaXPixels * deltaXPixels)
+    distancePixels      = slSquartIWRAM((deltaXPixels * deltaXPixels)
                                    + (deltaZPixels * deltaZPixels));
     // Further than 16 pixels: aim at the point 16 pixels short of the watched
     // actor along the line to it (the 16.16 offset scaled by the whole-pixel
@@ -603,11 +603,11 @@ retry:
     {
         SET_POSITION(
             &candidatePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        // syRandom is a 16.16 fraction below 1, so the distance is base plus up
+        // slRandom is a 16.16 fraction below 1, so the distance is base plus up
         // to range.
-        travelDistance = minimumDistance + syMulFX(syRandom(), distanceRange);
-        heading        = actor->facing + (syRandom() >> 2) - (syRandom() >> 2);
-        syVectorAddPolarOffset(travelDistance, heading, (FIXED *)&candidatePos);
+        travelDistance = minimumDistance + slMulFX(slRandom(), distanceRange);
+        heading        = actor->facing + (slRandom() >> 2) - (slRandom() >> 2);
+        slVectorAddPolarOffset(travelDistance, heading, (FIXED *)&candidatePos);
         if (fdActorScriptCheckOverlap(actor, (Sint32 *)&candidatePos) != 0
             || fdMapGridCheckCollision(actor, &candidatePos) != COLLISION_NONE)
             goto retry;
@@ -615,14 +615,14 @@ retry:
         // (DEGtoANG(45)) either side.
         travelDistance += SCRIPT_WANDER_PROBE_DISTANCE;
         SET_POSITION(&probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(travelDistance, heading, (FIXED *)&probePos);
+        slVectorAddPolarOffset(travelDistance, heading, (FIXED *)&probePos);
         // BUG: the probe straight ahead is placed but never tested, so only the
         // two at 45 degrees need clear ground; SC_WANDER_HOME tests all three.
 #if FIX_WANDER_AHEAD_PROBE
         aheadBlocked = fdMapGridCheckCollision(actor, &probePos);
 #endif
         SET_POSITION(&probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(travelDistance,
+        slVectorAddPolarOffset(travelDistance,
                                heading + SCRIPT_WANDER_DIAGONAL_ANGLE,
                                (FIXED *)&probePos);
 #if FIX_WANDER_AHEAD_PROBE
@@ -633,7 +633,7 @@ retry:
 #endif
             goto retry;
         SET_POSITION(&probePos, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(travelDistance,
+        slVectorAddPolarOffset(travelDistance,
                                heading - SCRIPT_WANDER_DIAGONAL_ANGLE,
                                (FIXED *)&probePos);
         if (fdMapGridCheckCollision(actor, &probePos) != COLLISION_NONE)
@@ -699,8 +699,8 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
         if (attempts <= SCRIPT_WANDER_TRIES)
         {
             travelDistance =
-                minimumDistance + syMulFX(syRandom(), distanceRange);
-            heading = angle + (syRandom() >> 2) - (syRandom() >> 2);
+                minimumDistance + slMulFX(slRandom(), distanceRange);
+            heading = angle + (slRandom() >> 2) - (slRandom() >> 2);
             SET_POSITION(&candidatePosition,
                          actor->x.fixed,
                          actor->y.fixed,
@@ -708,7 +708,7 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
             // First no solid actor 8 pixels along the heading, then the point
             // itself, then clear ground 8 pixels past it ahead, at 45 degrees
             // and at 90 degrees either side.
-            syVectorAddPolarOffset(SCRIPT_WANDER_PROBE_DISTANCE,
+            slVectorAddPolarOffset(SCRIPT_WANDER_PROBE_DISTANCE,
                                    heading,
                                    (FIXED *)&candidatePosition);
             if (fdActorScriptCheckOverlap(actor, (Sint32 *)&candidatePosition)
@@ -718,7 +718,7 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
                          actor->x.fixed,
                          actor->y.fixed,
                          actor->z.fixed);
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 travelDistance, heading, (FIXED *)&candidatePosition);
             if (fdMapGridCheckCollision(actor, &candidatePosition)
                 != COLLISION_NONE)
@@ -727,14 +727,14 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
             probePosition.y  = actor->y.fixed;
             travelDistance  += SCRIPT_WANDER_PROBE_DISTANCE;
             probePosition.z  = actor->z.fixed;
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 travelDistance, heading, (FIXED *)&probePosition);
             if (fdMapGridCheckCollision(actor, &probePosition)
                 != COLLISION_NONE)
                 goto roam;
             SET_POSITION(
                 &probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(travelDistance,
+            slVectorAddPolarOffset(travelDistance,
                                    heading + SCRIPT_WANDER_DIAGONAL_ANGLE,
                                    (FIXED *)&probePosition);
             if (fdMapGridCheckCollision(actor, &probePosition)
@@ -742,7 +742,7 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
                 goto roam;
             SET_POSITION(
                 &probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(travelDistance,
+            slVectorAddPolarOffset(travelDistance,
                                    heading - SCRIPT_WANDER_DIAGONAL_ANGLE,
                                    (FIXED *)&probePosition);
             if (fdMapGridCheckCollision(actor, &probePosition)
@@ -750,7 +750,7 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
                 goto roam;
             SET_POSITION(
                 &probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(travelDistance,
+            slVectorAddPolarOffset(travelDistance,
                                    heading + SCRIPT_WANDER_SIDE_ANGLE,
                                    (FIXED *)&probePosition);
             if (fdMapGridCheckCollision(actor, &probePosition)
@@ -758,7 +758,7 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
                 goto roam;
             SET_POSITION(
                 &probePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            syVectorAddPolarOffset(travelDistance,
+            slVectorAddPolarOffset(travelDistance,
                                    heading - SCRIPT_WANDER_SIDE_ANGLE,
                                    (FIXED *)&probePosition);
             if (fdMapGridCheckCollision(actor, &probePosition)
@@ -780,22 +780,22 @@ Sint32 fdActorScriptWanderNearHome(ACTOR *actor)
     // measured at the start, or at the last point found too far from home),
     // with the same spread, testing only the near and far points.
     attempts = 0;
-    angle    = (Uint16)syAtan(dz, dx) + SCRIPT_HALF_TURN;
+    angle    = (Uint16)slAtan(dz, dx) + SCRIPT_HALF_TURN;
 back:
     attempts++;
     if (attempts <= SCRIPT_WANDER_TRIES)
     {
-        travelDistance = minimumDistance + syMulFX(syRandom(), distanceRange);
-        heading        = angle + (syRandom() >> 2) - (syRandom() >> 2);
+        travelDistance = minimumDistance + slMulFX(slRandom(), distanceRange);
+        heading        = angle + (slRandom() >> 2) - (slRandom() >> 2);
         SET_POSITION(
             &candidatePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             SCRIPT_WANDER_PROBE_DISTANCE, heading, (FIXED *)&candidatePosition);
         if (fdActorScriptCheckOverlap(actor, (Sint32 *)&candidatePosition) != 0)
             goto back;
         SET_POSITION(
             &candidatePosition, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             travelDistance, heading, (FIXED *)&candidatePosition);
         if (fdMapGridCheckCollision(actor, &candidatePosition)
             != COLLISION_NONE)

@@ -326,8 +326,8 @@ extern Uint8                    fdRenderCopyStridedCodeSize[];
 #define RENDER_LOAD_DECODER()                                                  \
     do                                                                         \
     {                                                                          \
-        syDMAXCopy(fdRenderDecodePictureCode,                                  \
-                   syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,                  \
+        slDMAXCopy(fdRenderDecodePictureCode,                                  \
+                   slHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH,                  \
                                       (Sint32)RenderDecodePictureBlockSize),   \
                    DMA_COPY_WORDS((Uint32)(fdRenderDecodePictureCopyEnd        \
                                            - fdRenderDecodePictureCode)        \

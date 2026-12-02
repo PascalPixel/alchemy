@@ -251,11 +251,11 @@ static void scHammetPalaceLeaveThroughDoor(void)
     fdScriptWait(10);
     if (state->stepCue == HAMMET_PALACE_ENTRANCE_ROOM_LAYANAS_ROOM)
     {
-        sySoundPlay(SE_THUMP);
+        slSoundPlay(SE_THUMP);
     }
     else
     {
-        sySoundPlay(SE_DOOR_OPEN);
+        slSoundPlay(SE_DOOR_OPEN);
     }
     fdTilesetAnimationResume(HAMMET_PALACE_WIDE_DOORS_ANIMATION);
     fdTilesetAnimationResume(HAMMET_PALACE_NARROW_DOORS_ANIMATION);
@@ -271,7 +271,7 @@ static void scHammetPalaceLeaveThroughDoor(void)
         fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -16);
     }
     fdScriptWait(16);
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdTilesetAnimationPause(HAMMET_PALACE_WIDE_DOORS_ANIMATION);
     fdTilesetAnimationPause(HAMMET_PALACE_NARROW_DOORS_ANIMATION);
     fdScriptEnd();
@@ -336,7 +336,7 @@ static void scHammetPalaceSetUpEntrance(void)
                 fdMapGridCopyMetatilesTo(58, 70, 54, 70, 4, 3);
                 fdMapGridCopyMetatileAttributes(55, 9, 2, 1, 55, 8);
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
             }
             break;
 
@@ -362,13 +362,13 @@ static void scHammetPalaceIvanReportsToLayana(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdPaletteFadeApplySource(PALETTE_TINT_SEPIA, PALETTES_ALL);
     // The report opens in sepia, with the party placed under the closed screen;
     // the colours come back after the silent exchange of nods that opens it.
     fdPaletteFadeApplyTarget(PALETTE_TINT_SEPIA, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     state                  = FieldStateWork;
     state->transitionFrame = 24;
     state->transition =
@@ -382,7 +382,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorSetPos(ACTOR_SECOND_SOLDIER, 888, 518);
     fdCameraMoveTo(864, CAMERA_KEEP, 472, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(40);
@@ -429,7 +429,7 @@ static void scHammetPalaceIvanReportsToLayana(void)
     fdActorSetAnimationAndWait(ACTOR_SECOND_SOLDIER, ANIM_SHAKE_HEAD);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
     fdPaletteFadeStartInterpolation(40);
-    sySynch(60);
+    slSynch(60);
     fdActorShowEmote(ACTOR_LAYANA, EMOTE_IN_FRONT | EMOTE_ELLIPSIS, 60);
     fdScriptSetMessageId(MsgKalayWhenHeardWereBackIvan);
     // "When I heard that you were back, Ivan, I had dared to..."
@@ -1004,10 +1004,10 @@ static void scHammetPalaceHammetsHomecoming(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(864, CAMERA_KEEP, 536, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 864, 630);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     FieldStateWork->transitionFrame = 40;

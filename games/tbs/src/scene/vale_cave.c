@@ -251,7 +251,7 @@ static void scValeCaveWaitForActorLanding(ACTOR *actor)
 
     while (ticksRemaining != 0)
     {
-        sySynch(1);
+        slSynch(1);
         ticksRemaining--;
         if (actor->y.fixed <= actor->groundHeight)
             break;
@@ -267,7 +267,7 @@ static UNREAD_RESULT scValeCaveFaceActorTowardLeader(ACTOR *actor)
     FIXED  distanceZ = leader->z.fixed - actor->z.fixed;
     FIXED  distanceX = leader->x.fixed - actor->x.fixed;
 
-    actor->facing    = syAtan(distanceZ, distanceX);
+    actor->facing    = slAtan(distanceZ, distanceX);
     RETURN_UNREAD(0);
 }
 
@@ -358,8 +358,8 @@ static inline void scValeCaveSinkActorWithParticles(
 
     for (frame = 0; frame < 68; frame++)
     {
-        FIXED particleX = toFIXED(syRandomBelow(17)) + baseX;
-        FIXED particleZ = toFIXED(syRandomBelow(14)) + baseZ;
+        FIXED particleX = toFIXED(slRandomBelow(17)) + baseX;
+        FIXED particleZ = toFIXED(slRandomBelow(14)) + baseZ;
 
         fdEffectSpawn(particleX,
                       0,
@@ -409,7 +409,7 @@ static void scValeCaveMoveWestCratesIntoWater(void)
         options.startScaleX                        = toFIXED(3) / 5;
         options.startScaleY                        = toFIXED(3) / 5;
         options.palette                            = SPRITE_COLOR_WHITE;
-        sySoundPlay(SE_BURST);
+        slSoundPlay(SE_BURST);
         scValeCaveSinkActorWithParticles(
             ACTOR_WEST_CRATES, toFIXED(368), toFIXED(624), &options);
         fdMapGridCopyMetatileAttributes(23, 41, 1, 1, 23, 39);
@@ -458,7 +458,7 @@ static void scValeCaveMoveEastCratesIntoWater(void)
         options.startScaleX                        = toFIXED(3) / 5;
         options.startScaleY                        = toFIXED(3) / 5;
         options.palette                            = SPRITE_COLOR_WHITE;
-        sySoundPlay(SE_BURST);
+        slSoundPlay(SE_BURST);
         scValeCaveSinkActorWithParticles(
             ACTOR_EAST_CRATES, toFIXED(432), toFIXED(656), &options);
         fdMapGridCopyMetatileAttributes(31, 39, 2, 1, 27, 41);
@@ -512,8 +512,8 @@ static Bool scValeCaveLeapOffRidingLog(Sint32 unusedArgument)
     {
         fdScriptStart();
         fdActorSelectAnimation(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlay(SE_JUMP);
+        slSynch(6);
+        slSoundPlay(SE_JUMP);
         fdActorSelectAnimation(leader, ANIM_LEADER_LEAP);
         leader->speedLimit    = toFIXED(3);
         leader->acceleration  = toFIXED(2);
@@ -553,7 +553,7 @@ static void scValeCaveKiteRunsOff(void)
         fdScriptWait(20);
         fdActorSetSpeed(ACTOR_KITE, 1);
         fdActorWalkToAndWait(ACTOR_KITE, 792, 248);
-        sySoundPlay(SE_JUMP);
+        slSoundPlay(SE_JUMP);
         fdActorGet(ACTOR_KITE)->velocityY = toFIXED(8);
         fdActorWalkToAndWait(ACTOR_KITE, 792, 280);
         fdScriptWait(20);
@@ -672,7 +672,7 @@ static void scValeCavePushLogOverEdge(void)
             scMapGridFillCollisionRectangle(
                 0, 16, 16, 1, 4, METATILE_BEHAVIOR_NORMAL);
             gmFlagSet(FLAG_VALE_CAVE_EAST_LOG_PUSHED_OVER_EDGE);
-            sySoundPlay(SE_LOG_FALL);
+            slSoundPlay(SE_LOG_FALL);
         }
     }
     fdScriptEnd();
@@ -690,7 +690,7 @@ static void scValeCavePushLogOffLedge(void)
     fdActorSetDestinationOffset(ACTOR_PARTY_LEADER, 8, 0);
     fdScriptWait(4);
     fdScriptPlaySound(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     fdActorSetSpeedAndAcceleration(ACTOR_WEST_LOG, 0.5, 0.1);
     fdActorSetAnimation(ACTOR_WEST_LOG, LOG_ANIMATION_ROLL_EAST);
     fdActorGet(ACTOR_WEST_LOG)->motionFlags = 0;
@@ -699,8 +699,8 @@ static void scValeCavePushLogOffLedge(void)
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorWaitForMoveById(ACTOR_WEST_LOG);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
     fdActorSetAnimation(ACTOR_WEST_LOG, LOG_ANIMATION_ROLL_WEST);
     fdActorGet(ACTOR_WEST_LOG)->motionFlags =
         ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
@@ -712,7 +712,7 @@ static void scValeCavePushLogOffLedge(void)
     scMapGridFillCollisionRectangle(0, 12, 16, 1, 4, METATILE_BEHAVIOR_NORMAL);
     scMapGridFillCollisionRectangle(0, 13, 16, 1, 4, METATILE_BEHAVIOR_NORMAL);
     gmFlagSet(FLAG_VALE_CAVE_WEST_LOG_PUSHED_OFF_LEDGE);
-    sySoundPlay(SE_LOG_FALL);
+    slSoundPlay(SE_LOG_FALL);
     fdScriptEnd();
 }
 
@@ -731,7 +731,7 @@ static void scValeCavePushLogNorth(void)
         fdActorSetSpeedAndAcceleration(ACTOR_SOUTH_LOG, 0.25, 0.5);
         fdActorSetDestinationOffset(ACTOR_SOUTH_LOG, 0, -16);
         fdScriptWait(45);
-        sySoundPlay(SE_LOG_FALL);
+        slSoundPlay(SE_LOG_FALL);
         fdActorSetAnimation(ACTOR_SOUTH_LOG, LOG_ANIMATION_DROP_IN);
 
         fdActorGet(ACTOR_SOUTH_LOG)->priorityFlags = ACTOR_PRIORITY_UNDERFOOT;
@@ -785,7 +785,7 @@ Sint32 scInit(void)
     {
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-        sySynch(1);
+        slSynch(1);
         fdActorSetSpritePriority(ACTOR_VALE_CAVE_MOUTH_FIRST_LOG, 3);
         fdActorSetSpritePriority(ACTOR_VALE_CAVE_MOUTH_SECOND_LOG, 3);
         gmFlagClear(FLAG_SHOW_AREA_NAME);
@@ -804,8 +804,8 @@ static void scValeCaveLeaveRoom(void)
 {
     Sint32 exitNumber = FieldStateWork->stepCue;
 
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(exitNumber);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(exitNumber);
 }
 
 // Puts the riding log at the end of its pool where it was left, and makes that
@@ -836,26 +836,26 @@ static void scValeCaveUpdateRidingLogPassage(void)
 // east side, where a post leads to the passage into the room of logs.
 static void scValeCaveRideLogEast(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_RIDING_LOG, 112, 0);
     scActorFloatLogWithLeader(ACTOR_RIDING_LOG, 80, 0);
     gmFlagSet(FLAG_VALE_CAVE_RIDING_LOG_EAST);
-    sySynch(2);
+    slSynch(2);
     scValeCaveUpdateRidingLogPassage();
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
 }
 
 // Walking west onto the riding log at the east end of its pool (metatile (35,
 // 35)) has it float back west along the north wall with Isaac on it.
 static void scValeCaveRideLogWest(void)
 {
-    sySoundPlay(SE_WATER_MOVE);
+    slSoundPlay(SE_WATER_MOVE);
     scActorFloatLogWithLeader(ACTOR_RIDING_LOG, -112, 0);
     scActorFloatLogWithLeader(ACTOR_RIDING_LOG, -80, 0);
     gmFlagClear(FLAG_VALE_CAVE_RIDING_LOG_EAST);
-    sySynch(2);
+    slSynch(2);
     scValeCaveUpdateRidingLogPassage();
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
 }
 
 // Centers an actor on a map metatile and gives it underfoot priority.
@@ -913,7 +913,7 @@ static void scValeCaveApplyEntryState(void)
                 {
                     gmFlagSet(FLAG_VALE_CAVE_KITE_RAN_BEHIND_ROCKS);
                 }
-                sySynch(1);
+                slSynch(1);
                 if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) != 0)
                 {
                     break;

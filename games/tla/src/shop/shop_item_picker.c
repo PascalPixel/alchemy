@@ -166,22 +166,22 @@ mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot, Sint32 itemMode)
             {
                 mnCreatePartyFiguresStub(memberIndex / SHOP_PARTY_PAGE_MEMBERS
                                          * SHOP_PARTY_PAGE_MEMBERS);
-                sySynch(1);
+                slSynch(1);
             }
             mnShopDrawParty(partyWindow, memberIndex, 0);
             mnShopDrawMemberItems(shop->itemWindow, unitId);
             redraw = 0;
         }
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_A)
         {
             if (gmInventoryCountStub(unitId) == 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 continue;
             }
             mnWindowSpritePrepareForRedrawStub(partyWindow);
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             itemSlot = mnItemPickerSelectItem(unitId);
             if (itemSlot == -1)
             {
@@ -197,7 +197,7 @@ mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot, Sint32 itemMode)
         }
         else if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             *selectedUnit = -1;
             *selectedSlot = -1;
             result        = -1;
@@ -213,7 +213,7 @@ mnItemPickerRun(Sint32 *selectedUnit, Sint32 *selectedSlot, Sint32 itemMode)
     mnWindowCloseStub(cursorWindow, 2);
     mnWindowCloseStub(partyWindow, 2);
     mnWindowCloseStub(shop->itemWindow, 2);
-    sySynch(1);
+    slSynch(1);
     mnShopReleaseState();
     return result;
 }
@@ -277,17 +277,17 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
             mnShopDrawMessage(descriptionWindow,
                               itemId + (Sint32)MsgItemDescription);
         }
-        sySynch(1);
+        slSynch(1);
         if (PerWork.push & KEY_A)
         {
-            sySynch(1);
+            slSynch(1);
             if (shop->itemMode == ITEM_PICKER_DROP)
                 refusal = gmInventoryCheckDiscardStub(unitId, slot);
             else
                 refusal = gmInventoryCheckUnequipStub(unitId, slot);
             if (refusal == 0)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = slot;
                 break;
             }
@@ -295,15 +295,15 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
                 mnMessageOpenWindowStub((Sint32)MsgCannotRemoveIt, 8, 1, 0);
             else if (refusal & INVENTORY_REFUSE_INDISPENSABLE)
                 mnMessageOpenWindowStub((Sint32)MsgCannotDropIt, 8, 1, 0);
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             while (mnMessageAllTypedStub() == 0)
-                sySynch(1);
+                slSynch(1);
             mnMessageCloseFinishedWindowsStub();
             continue;
         }
         if (PerWork.push & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -312,7 +312,7 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
             Uint32  inventoryEntry = unit->inventory[slot];
             WINDOW *detailsWindow;
 
-            sySoundPlayStub(SE_RECOVERY);
+            slSoundPlayStub(SE_RECOVERY);
             detailsWindow = mnWindowCreateStub(0,
                                                9,
                                                ITEM_PICKER_DETAILS_WINDOW_WIDTH,
@@ -321,16 +321,16 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
             mnItemMenuDrawItemDetailsStub(detailsWindow, inventoryEntry);
             shop->memberSpritesShown = 0;
             while (PerWork.data & KEY_SELECT)
-                sySynch(1);
+                slSynch(1);
             shop->memberSpritesShown = 1;
             mnWindowCloseStub(detailsWindow, 2);
             mnWindowSpritePrepareForRedrawStub(shop->listWindow);
-            sySynch(1);
+            slSynch(1);
             // German, Spanish and Italian also redraw the item window here.
 #if LANGUAGE == LANGUAGE_GERMAN || LANGUAGE == LANGUAGE_SPANISH                \
     || LANGUAGE == LANGUAGE_ITALIAN
             mnShopDrawMemberItems(shop->itemWindow, unitId);
-            sySynch(1);
+            slSynch(1);
 #endif
             // Japanese does not redraw the cursor or the two windows here.
 #if LANGUAGE != LANGUAGE_JAPANESE
@@ -340,14 +340,14 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
         }
         if (PerWork.repeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             slot--;
             slot   = (slot + inventoryCount) % inventoryCount;
             redraw = TRUE;
         }
         if (PerWork.repeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             slot++;
             slot   = (slot + inventoryCount) % inventoryCount;
             redraw = TRUE;
@@ -359,7 +359,7 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
                 slot += INVENTORY_SLOTS;
             while (slot >= inventoryCount)
                 slot -= SHOP_INVENTORY_COLUMNS;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             redraw = TRUE;
         }
         if (PerWork.repeat & KEY_DOWN)
@@ -369,13 +369,13 @@ Sint32 mnItemPickerSelectItem(Sint32 unitId)
                 slot -= INVENTORY_SLOTS;
             while (slot < 0)
                 slot += SHOP_INVENTORY_COLUMNS;
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             redraw = TRUE;
         }
     }
     mnWindowCloseStub(descriptionWindow, 2);
     mnWindowCloseStub(priceWindow, 2);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -455,7 +455,7 @@ void mnItemIconGridDraw(void)
         for (i = 0; i < INVENTORY_SLOTS; i++)
         {
             if (*iconSlot++ != ICON_NONE)
-                syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW);
             sprite++;
         }
     }
@@ -473,7 +473,7 @@ void mnItemIconGridInit(void)
         Sint32 hidden      = 0;
         shop->iconsVisible = hidden;
     }
-    sySetEvent(mnItemIconGridDraw, EVENT_PASS_TICK + 10);
+    slSetEvent(mnItemIconGridDraw, EVENT_PASS_TICK + 10);
 }
 
 // Stops the drawing event and frees the icons' VRAM cache entries.
@@ -482,11 +482,11 @@ void mnItemIconGridRelease(void)
     SHOP_STATE *shop = RamHeapSlots->menuState;
     Sint32      i;
 
-    syCloseEvent(mnItemIconGridDraw);
+    slCloseEvent(mnItemIconGridDraw);
     for (i = 0; i < INVENTORY_SLOTS; i++)
     {
         if (shop->iconSlots[i] != ICON_NONE)
-            syVRAMCacheFreeEntry(shop->iconSlots[i]);
+            slVRAMCacheFreeEntry(shop->iconSlots[i]);
     }
 }
 
@@ -521,7 +521,7 @@ void mnItemIconGridLoadItems(Uint16 *items, Sint32 count, Sint32 mode)
     {
         if (shop->iconSlots[i] != ICON_NONE)
         {
-            syVRAMCacheFreeEntry(shop->iconSlots[i]);
+            slVRAMCacheFreeEntry(shop->iconSlots[i]);
             shop->iconSlots[i] = ICON_NONE;
         }
     }
@@ -530,7 +530,7 @@ void mnItemIconGridLoadItems(Uint16 *items, Sint32 count, Sint32 mode)
     {
         if (items[i] != 0)
         {
-            entry = syVRAMCacheFindFreeEntry();
+            entry = slVRAMCacheFindFreeEntry();
             if (entry < VRAM_CACHE_ENTRY_COUNT)
             {
                 Uint32 *attribute;

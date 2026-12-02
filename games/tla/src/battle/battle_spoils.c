@@ -88,7 +88,7 @@ static __inline__ Sint32 btEnemyCalculateCoinReward(UNIT *unit, Uint16 *reward)
     Sint32 minimumBonus;
 
     for (rollIndex = 0; rollIndex < (Uint8)(unit->level / 10U) + 1; rollIndex++)
-        bonus += (syRandomBelow(6)) + 1;
+        bonus += (slRandomBelow(6)) + 1;
     base         = *reward;
     minimumBonus = base * 3 / 10;
     if (bonus < minimumBonus)
@@ -107,7 +107,7 @@ static __inline__ Sint32 btEnemyCalculateExperienceReward(UNIT   *unit,
     Sint32 minimumBonus;
 
     for (rollIndex = 0; rollIndex < (Uint8)(unit->level / 10U) + 1; rollIndex++)
-        bonus += (syRandomBelow(4)) + 1;
+        bonus += (slRandomBelow(4)) + 1;
     base         = *reward;
     minimumBonus = base * 3 / 10;
     if (bonus < minimumBonus)
@@ -174,10 +174,10 @@ Sint32 btEnemyRecordDefeat(Sint32 unitId, Sint32 djinnBonus)
             battle->defeatState = DEFEAT_SEVERAL;
     }
     spoils->defeated++;
-    if (syGameFlagGet(FLAG_MONSTER_BATTLE))
+    if (slGameFlagGet(FLAG_MONSTER_BATTLE))
         return 0;
     if (unit->enemyId < ENEMY_DEFEATED_FLAG_COUNT)
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(unit->enemyId));
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(unit->enemyId));
     enemy = gmEnemyGetDefinitionStub(unit->enemyId);
     if (djinnBonus != 0)
     {
@@ -266,7 +266,7 @@ void btAwardSpoils(void)
     list   = units;
     living = btUnitListLiving(BATTLE_SIDE_MASK_PARTY, list);
     count  = btUnitListLivingWithReserve(BATTLE_SIDE_MASK_PARTY, list);
-    backup = syHeapAllocateEWRAM(sizeof(UNIT));
+    backup = slHeapAllocateEWRAM(sizeof(UNIT));
     for (i = 0; i < count; i++)
     {
         unitId = list[i];
@@ -275,10 +275,10 @@ void btAwardSpoils(void)
             unit->experience += (Uint32)spoils->experience >> 1;
         else
             unit->experience += spoils->experience;
-        while (syWordsCopyEntry(backup, unit, sizeof(UNIT)),
+        while (slWordsCopyEntry(backup, unit, sizeof(UNIT)),
                gmUnitTryLevelUpStub(unitId, gains) != 0)
         {
-            sySoundPlayStub(MUS_LEVEL_UP);
+            slSoundPlayStub(MUS_LEVEL_UP);
             mnMessageArgumentClearAllStub();
             mnMessageArgumentPushStub(unit->classId, MESSAGE_ARGUMENT_CLASS);
             mnMessageArgumentPushStub(list[i], MESSAGE_ARGUMENT_ACTOR);
@@ -307,7 +307,7 @@ void btAwardSpoils(void)
                                                   MESSAGE_ARGUMENT_ACTOR);
                         mnMessageArgumentPushStub(learned & ACTION_ID_MASK,
                                                   MESSAGE_ARGUMENT_ABILITY);
-                        sySoundPlayStub(SE_CAST);
+                        slSoundPlayStub(SE_CAST);
                         // "Mastered the <class>'s <ability>"
                         mnBattleMessageShowAndWaitStub(
                             (Sint32)MsgMasteredAbility);
@@ -361,7 +361,7 @@ void btAwardSpoils(void)
             }
         }
     }
-    syHeapRelease(backup);
+    slHeapRelease(backup);
     if (spoils->coins != 0)
     {
         mnMessageArgumentPushStub(spoils->coins, MESSAGE_ARGUMENT_NUMBER);

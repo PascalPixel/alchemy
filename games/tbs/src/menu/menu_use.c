@@ -167,7 +167,7 @@ Sint32 mnAbilityApplyToTargets(Sint32 abilityId,
             // The stat items.
             case ABILITY_FORMULA_NO_POWER:
                 // The rise varies by -1, 0 (half the time) or 1.
-                randomAdjust = syRandom16Below(4);
+                randomAdjust = slRandom16Below(4);
                 if (randomAdjust == 0)
                     randomAdjust = -1;
                 else if (randomAdjust == 1)
@@ -405,7 +405,7 @@ void mnAbilityPlayUseSound(Sint32 abilityId)
     {
         case ABILITY_FORMULA_HEAL_HP:
             // With no break the recovery sound is started twice, both times on
-            // music player 2 (SongTable's row for it), which sySoundPlay never
+            // music player 2 (SongTable's row for it), which slSoundPlay never
             // swaps for another: the second start restarts the first before the
             // sound driver mixes a tick, so it is heard once.
             mnUseSoundPlay(SE_RECOVERY);

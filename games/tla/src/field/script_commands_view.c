@@ -32,7 +32,7 @@ void fdWorldMapStepZoom(void)
     Sint32     offset;
     Sint32     delta;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    if (((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                 sizeof(FIELD_STATE)))
             ->camera->paused
         != 0)
@@ -44,12 +44,12 @@ void fdWorldMapStepZoom(void)
     delta = map->zoomTo - *from;
     map->zoomStep++;
     offset        = *from + delta * map->zoomStep / *duration;
-    map->zoom     = syMulFX(map->farPlane, offset);
+    map->zoom     = slMulFX(map->farPlane, offset);
     ScanlinePitch = ((WORLD_MAP_VIEW *)map)->pitch + 1;
     if (map->zoomStep == *duration)
     {
         *duration = 0;
-        syCloseEvent((EVENT_FUNC)fdWorldMapStepZoom);
+        slCloseEvent((EVENT_FUNC)fdWorldMapStepZoom);
     }
 }
 
@@ -60,17 +60,17 @@ void fdWorldMapStartZoom(FIXED zoom, Sint32 ticks)
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Sint32     result;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    if (((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                 sizeof(FIELD_STATE)))
             ->mode
         != ACTOR_SYSTEM_WORLD_MAP)
         return;
-    result         = syDivFX(zoom, toFIXED(1));
+    result         = slDivFX(zoom, toFIXED(1));
     map->zoomFrom  = map->zoomTo;
     map->zoomTo    = result;
     map->zoomFrame = ticks;
     map->zoomStep  = 0;
-    sySetEvent(fdWorldMapStepZoom, EVENT_PASS_TICK + 20);
+    slSetEvent(fdWorldMapStepZoom, EVENT_PASS_TICK + 20);
 }
 
 // Waits for a zoom transition to end (on the World Map only, at most 300
@@ -80,7 +80,7 @@ void fdScriptWaitForZoomTransition(void)
     MAP_STATE *map = RamHeapSlots->mapGrid;
     Sint32     ticks;
 
-    if (((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    if (((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                 sizeof(FIELD_STATE)))
             ->mode
         == ACTOR_SYSTEM_WORLD_MAP)
@@ -90,7 +90,7 @@ void fdScriptWaitForZoomTransition(void)
         {
             for (; ticks < 300 && map->zoomFrame != 0; ticks++)
             {
-                sySynch(1);
+                slSynch(1);
             }
         }
     }
@@ -132,7 +132,7 @@ ACTOR *fdActorShowEmoteById(Sint32 actorId, Sint32 emote, Sint32 ticks)
 
     if ((emote & EMOTE_BUBBLE_MASK) == EMOTE_LIGHT_BULB)
     {
-        sySoundPlayStub(SE_CHIME);
+        slSoundPlayStub(SE_CHIME);
     }
 
     target = fdActorLookup(actorId);

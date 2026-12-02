@@ -78,7 +78,7 @@ void fdBattleEffectFadeToSavedPalettes(Sint32 ticks);
 void fdPsynergyParch(void)
 {
     PARCH_STATE *state =
-        syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(PARCH_STATE));
+        slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(PARCH_STATE));
     HEAP_SLOTS         *heap;
     FIELD_EFFECT_STATE *scene       = RamHeapSlots->fieldEffectState;
     WIN_STATE          *windowState = (WIN_STATE *)RamHeapSlots->windowState;
@@ -124,7 +124,7 @@ void fdPsynergyParch(void)
     pos[0] = caster->x.fixed;
     pos[1] = caster->y.fixed;
     pos[2] = caster->z.fixed;
-    syVectorAddPolarOffset(toFIXED(32), scene->angle, pos);
+    slVectorAddPolarOffset(toFIXED(32), scene->angle, pos);
 
     i    = 0;
     kind = SPRITE_PUDDLE;
@@ -169,12 +169,12 @@ void fdPsynergyParch(void)
     }
 loaded:
 {
-    void *src = syResourceGetTableEntry(RESOURCE_GLOW_DISC);
+    void *src = slResourceGetTableEntry(RESOURCE_GLOW_DISC);
     dest      = (Uint8 *)OBJ_VRAM0 + PARCH_DISC_TILE_OFFSET * TILE_SIZE_4BPP
          + windowState->glyphTiles * TILE_SIZE_4BPP;
-    syDecompressTaggedLZ(src, state);
+    slDecompressTaggedLZ(src, state);
 }
-    syDMAXCopy(state, dest, DMA_COPY_WORDS(sizeof(state->tiles) / 4), REG_DMA3);
+    slDMAXCopy(state, dest, DMA_COPY_WORDS(sizeof(state->tiles) / 4), REG_DMA3);
     screen[0] = pos[0];
     screen[1] = pos[1];
     screen[2] = pos[2];
@@ -183,9 +183,9 @@ loaded:
     state->discY      = screen[2];
     state->discScaleX = 0;
     state->discScaleY = 0;
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_WHITE_PUFF), state);
-    entry    = syVRAMCacheFindFreeEntry();
-    tile     = syVRAMCacheLoad(entry, 2048, state);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_WHITE_PUFF), state);
+    entry    = slVRAMCacheFindFreeEntry();
+    tile     = slVRAMCacheLoad(entry, 2048, state);
     particle = state->particles;
     for (i = 0; i < PARCH_PUFF_COUNT; i++)
     {
@@ -198,8 +198,8 @@ loaded:
         particle->timer      = -1;
         particle++;
     }
-    sySoundPlayStub(SE_PSYNERGY_START);
-    sySynch(1);
+    slSoundPlayStub(SE_PSYNERGY_START);
+    slSynch(1);
     next    = 0;
     spawn   = 0;
     phase   = PARCH_SWELLS;
@@ -215,11 +215,11 @@ loaded:
             sprite->scaleY = toFIXED(1) / 5;
             particle       = &state->particles[slot];
             SET_POSITION(particle, pos[0], pos[1], pos[2]);
-            syVectorAddPolarOffset(
-                syRandom() * 12 + toFIXED(9), syRandom(), &particle->x);
-            particle->sway     = syRandomBelow(32);
-            particle->swayRate = syRandomBelow(512) + 256;
-            particle->rise     = syRandom() + toFIXED(1) / 5;
+            slVectorAddPolarOffset(
+                slRandom() * 12 + toFIXED(9), slRandom(), &particle->x);
+            particle->sway     = slRandomBelow(32);
+            particle->swayRate = slRandomBelow(512) + 256;
+            particle->rise     = slRandom() + toFIXED(1) / 5;
             particle->timer    = 0;
             next               = (next + 1) & (PARCH_PUFF_COUNT - 1);
         }
@@ -245,7 +245,7 @@ loaded:
                 screen[2]      = particle->z;
                 fdCameraWorldToScreen(screen);
                 sprite->x = screen[0]
-                          + (sySin(particle->sway * particle->swayRate) << 3);
+                          + (slSin(particle->sway * particle->swayRate) << 3);
                 sprite->y = screen[2];
                 fdEffectSpriteDraw(sprite);
                 particle->sway++;
@@ -261,9 +261,9 @@ loaded:
                 brighten = 0;
             else
                 brighten = flashTicks / 4;
-            blue  = sySin((elapsed / 2 + i) * (TRIG_TURN / 32)); // green's sine
+            blue  = slSin((elapsed / 2 + i) * (TRIG_TURN / 32)); // green's sine
             green = FIXEDtoINT(blue * GLOW_GREEN_SWING) + GLOW_GREEN;
-            blue  = sySin((elapsed / 4 + i) * (TRIG_TURN / 32)
+            blue  = slSin((elapsed / 4 + i) * (TRIG_TURN / 32)
                          + TRIG_TURN * 9 / 32);
             blue  = FIXEDtoINT(blue * GLOW_BLUE_SWING) + GLOW_BLUE;
             red   = brighten + GLOW_RED;
@@ -305,7 +305,7 @@ loaded:
             {
                 case PARCH_SWELLS:
                     if (timer == 10)
-                        sySoundPlayStub(SE_PARCH);
+                        slSoundPlayStub(SE_PARCH);
                     state->discScaleX += toFIXED(3) / 256;
                     state->discScaleY  = state->discScaleX;
                     if (state->discScaleX > toFIXED(0.25) - 1)
@@ -336,7 +336,7 @@ loaded:
             {
                 case PARCH_SWELLS:
                     if (timer == 30)
-                        sySoundPlayStub(SE_SPIN);
+                        slSoundPlayStub(SE_SPIN);
                     state->discScaleX += toFIXED(3) / 256;
                     state->discScaleY  = state->discScaleX;
                     if (state->discScaleX > toFIXED(0.75) - 1)
@@ -376,7 +376,7 @@ loaded:
             {
                 case PARCH_SWELLS:
                     if (timer == 40)
-                        sySoundPlayStub(SE_SPIN);
+                        slSoundPlayStub(SE_SPIN);
                     state->discScaleX += toFIXED(3) / 256;
                     state->discScaleY  = state->discScaleX;
                     if (state->discScaleX > toFIXED(0.75) - 1)
@@ -406,7 +406,7 @@ loaded:
                     break;
             }
         }
-        sySynch(1);
+        slSynch(1);
         timer++;
         elapsed++;
     } while (phase != FIELD_PSYNERGY_FINISHED);
@@ -422,12 +422,12 @@ loaded:
     }
     if (script != NULL)
         fdRunPsynergyScript(script, scene->casterId, scene->targetId);
-    syVRAMCacheFreeEntry(entry);
+    slVRAMCacheFreeEntry(entry);
     if (result == PARCH_DRIES)
         fdBattleEffectFadeToSavedPalettes(100);
     else
         fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
 }
 
 void fdBattleEffectPlotCanvasPixel(Sint32 x, Sint32 y, Sint32 color);
@@ -441,8 +441,8 @@ void fdCanvasPlotPolarPixel(Sint32 unused,
                             Sint32 color)
 {
     fdBattleEffectPlotCanvasPixel(
-        63 - FIXEDtoINT(syMulFX(syCos(angle), radius)),
-        63 - FIXEDtoINT(syMulFX(sySin(angle), radius)),
+        63 - FIXEDtoINT(slMulFX(slCos(angle), radius)),
+        63 - FIXEDtoINT(slMulFX(slSin(angle), radius)),
         color);
 }
 

@@ -1,9 +1,9 @@
-@ Power-on entry point (`syEntry`) and ROM reverb code templates copied into
+@ Power-on entry point (`slEntry`) and ROM reverb code templates copied into
 @ IWRAM (`IwramSoundReverbCodes`).
 @
 @ The final 152-byte reverb code begins with four zeroing moves and a branch over a 132-byte
 @ unused suffix; the DMA loader copies all 152 bytes into IwramSoundReverbCode.
-@ Why syEntry is assembly:
+@ Why slEntry is assembly:
 @ Line 64, msr CPSR_fc, r0: GCC 2.95.2 has no msr or mrs pattern.
 @ Why IwramSoundReverbCodes is assembly:
 @ Line 89's reverb_mono_lane runs asrs r1, fp, #20 (line 17): GCC 2.95.2 never allocates fp, a
@@ -58,8 +58,8 @@
 .endif
 .endm
 
-	.global syEntry
-syEntry:
+	.global slEntry
+slEntry:
 	mov	r0, #18
 	msr	CPSR_fc, r0
 	ldr	sp, .Lirq_stack
@@ -67,12 +67,12 @@ syEntry:
 	msr	CPSR_fc, r0
 	ldr	sp, .Luser_stack
 	ldr	r1, .Lirq_vector
-	add	r0, pc, #908		@ IwramResidentRom (syIWRAMIRQMain in ROM)
+	add	r0, pc, #908		@ IwramResidentRom (slIWRAMIRQMain in ROM)
 	str	r0, [r1]
 	ldr	r1, .Lsy_init
 	mov	lr, pc
 	bx	r1
-	b	syEntry
+	b	slEntry
 .Luser_stack:
 	.4byte	0x03007f00
 .Lirq_stack:
@@ -80,10 +80,10 @@ syEntry:
 .Lirq_vector:
 	.4byte	0x03007ffc
 .Lsy_init:
-	.4byte	syInit
+	.4byte	slInit
 
 @ Five 152-byte reverb templates copied to `IwramSoundReverbCode` by
-@ `sySoundLoadReverbCode`: mono, crossed, normal, long, and none.
+@ `slSoundLoadReverbCode`: mono, crossed, normal, long, and none.
 	.global IwramSoundReverbCodes
 IwramSoundReverbCodes:
 	reverb_mono_lane r4, 16

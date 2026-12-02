@@ -83,21 +83,21 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     btEffectStartCanvasLayer(0);
     btResourceLoadAndDecompress(
         RESOURCE_EARTH_WALL_SHEET, state->sheet + PICTURE_OFFSET, 1, 1);
-    syWordsClear(state->sheet, PICTURE_OFFSET);
+    slWordsClear(state->sheet, PICTURE_OFFSET);
     MIRROR_HALF(0, EARTH_WALL_LOW);
     MIRROR_HALF(1, EARTH_WALL_MIDDLE);
     MIRROR_HALF(2, EARTH_WALL_HIGH);
     if (mode == MIRRORED_WALL_SACK)
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_ORANGE_PALETTE_B),
                     SHEET_PALETTE_BYTES);
     else if (mode == MIRRORED_WALL_RECOVERY)
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_FIREBALL_SHEET),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_FIREBALL_SHEET),
                     SHEET_PALETTE_BYTES);
     else
-        syWordsCopy((void *)BG_PLTT,
-                    syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
+        slWordsCopy((void *)BG_PLTT,
+                    slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
                     SHEET_PALETTE_BYTES);
 
     // Centre the canvas on the target.
@@ -106,16 +106,16 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BG2X  = (CANVAS_SIZE / 2 - target.x) << 8;
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
     if (mode == MIRRORED_WALL_RECOVERY)
     {
         state->shakeFrame = 0;
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
     }
     else if (mode == MIRRORED_WALL_BERSERK || mode == MIRRORED_WALL_SACK)
     {
         state->shakeFrame = 8;
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
     }
     else
     {
@@ -136,7 +136,7 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (tick == 24)
             EFFECT_SHOW_DAMAGE(0);
         if (tick == 8 && mode == MIRRORED_WALL_SPASM)
-            sySoundPlayStub(SE_RECOVERY);
+            slSoundPlayStub(SE_RECOVERY);
 
         // Pictures 0, 1 and 2 four ticks each, then 1 and 2 by turns.
         if (tick < 32)
@@ -146,7 +146,7 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 picture = (picture & 1) + 1;
             if (tick < MIRRORED_WALL_DRAW_TICKS)
             {
-                vertices          = syHeapAllocateEWRAM(32);
+                vertices          = slHeapAllocateEWRAM(32);
                 quad              = btRenderAllocateModelList(1);
                 texture.logWidth  = 6;
                 texture.logHeight = 6;
@@ -156,14 +156,14 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 quad->texture     = &texture;
                 quad->shade       = MirroredWallShades[mode];
                 quad->vertices    = vertices;
-                syInitMatrix();
-                syTranslate(0, INTtoFIXED(target.y - 58), 0);
-                syMatrixScaleUniform(MirroredWallScales[mode] << 1);
+                slInitMatrix();
+                slTranslate(0, INTtoFIXED(target.y - 58), 0);
+                slMatrixScaleUniform(MirroredWallScales[mode] << 1);
                 btRenderTransformVertices(
                     BattleEffectStandingSquareCorners, vertices, 4);
                 btRenderDrawModelList(quad);
-                syHeapRelease(quad);
-                syHeapRelease(vertices);
+                slHeapRelease(quad);
+                slHeapRelease(vertices);
             }
         }
 
@@ -174,8 +174,8 @@ void btEffectRunMirroredWall(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent((Sint32)btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent((Sint32)btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectEndCanvasLayer();
 }
 

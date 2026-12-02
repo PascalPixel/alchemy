@@ -100,10 +100,10 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
     for (i = 0; i != GROWING_COLUMNS; i++)
     {
         setup         = &((DUAL_COLUMN *)state->particles)[i];
-        x             = (GrowthColumnX[i] + (7 & syRandom())) - 4;
+        x             = (GrowthColumnX[i] + (7 & slRandom())) - 4;
         setup->y      = i / 2 + 108;
         setup->x      = x;
-        height        = (63 & syRandom()) + 55;
+        height        = (63 & slRandom()) + 55;
         setup->height = height;
         limit         = GrowthHeightLimits[i % 3];
         if (limit < height)
@@ -210,7 +210,7 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         {
                             if (!(i & 1))
                             {
-                                sySoundPlayStub(SE_IMPACT);
+                                slSoundPlayStub(SE_IMPACT);
                             }
                             btEffectTintBattler(args->targets[n],
                                                 SPRITE_COLOR_WHITE,
@@ -234,8 +234,8 @@ void btEffectRunGrowingColumns(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         if (flare->variant == -1)
                         {
-                            flare->x = ((syRandom() & 15) + column->x) - 8;
-                            flare->y = (syRandom() & 15) + 80;
+                            flare->x = ((slRandom() & 15) + column->x) - 8;
+                            flare->y = (slRandom() & 15) + 80;
                             flare->variant = 0;
                             break;
                         }
@@ -360,7 +360,7 @@ void btEffectRunVine(BATTLE_EFFECT_PARM *args)
     {
         if (frame == VINE_REACH_TICK)
         {
-            sySoundPlayStub(SE_CRACK);
+            slSoundPlayStub(SE_CRACK);
             for (i = 0; i != args->targetCount; i++)
                 btEffectTintBattler(
                     args->targets[i], SPRITE_COLOR_WHITE, POSE_DAMAGE, i, 16);
@@ -549,7 +549,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
                 // Impact flares beside the thorn.
                 if (frame < start + 3)
                 {
-                    Sint32    y = (syRandom() & 31) + 72;
+                    Sint32    y = (slRandom() & 31) + 72;
                     PARTICLE *flare;
 
                     for (j = 0; j != THORN_FLARES; j++)
@@ -557,7 +557,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
                         flare = &PARTICLES[j];
                         if (flare->variant == -1)
                         {
-                            flare->x = ThornX[i] + (syRandom() & 31) + 32;
+                            flare->x = ThornX[i] + (slRandom() & 31) + 32;
                             if (flare->x > 96)
                             {
                                 flare->x = 96;
@@ -575,7 +575,7 @@ void btEffectRunThorn(BATTLE_EFFECT_PARM *args)
             {
                 if (frame == start + 4)
                 {
-                    sySoundPlayStub(SE_IMPACT);
+                    slSoundPlayStub(SE_IMPACT);
                     btEffectTintBattler(args->targets[j],
                                         SPRITE_COLOR_WHITE,
                                         POSE_DAMAGE,

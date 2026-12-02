@@ -3,11 +3,11 @@
 // Starts a DMA 3 transfer; control_ is the unit count with the DMA_ flags <<
 // 16.
 #define START_DMA(source_, destination_, control_)                             \
-    syDMAXCopy(                                                                \
+    slDMAXCopy(                                                                \
         (const void *)(source_), (void *)(destination_), (control_), REG_DMA3)
 
 // Waits until a START_DMA transfer is done.
-#define WAIT_DMA() syDMAWait(DMA3)
+#define WAIT_DMA() slDMAWait(DMA3)
 
 // The save code's timer, retries, sectors and checksum.
 enum
@@ -37,14 +37,14 @@ enum
 // tries, a tick apart) and scans all 16 sectors into the save state's occupied,
 // partId and counter tables: a sector counts as taken when its signature and
 // checksum are good, and of two copies of a part only the newer stays taken.
-Bool syBupInitState(void)
+Bool slBupInitState(void)
 {
     BUP_STATE         *state;
     BUP_SECTOR_HEADER  header;
     BUP_SECTOR_HEADER *slot;
     Uint32             index;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_BUP, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_BUP, sizeof(*state));
     DMA_FILL32(0, state, sizeof(*state));
     SetFlashTimerIntr(BUP_FLASH_TIMER, &IrqHandlers[IRQ_TIMER2]);
 
@@ -54,7 +54,7 @@ Bool syBupInitState(void)
     {
         if ((Uint16)IdentifyFlash() == 0)
             break;
-        sySynch(1);
+        slSynch(1);
     }
     if (index >= BUP_FLASH_IDENTIFY_ATTEMPTS)
         return TRUE;
@@ -67,7 +67,7 @@ Bool syBupInitState(void)
         state->occupied[index] = 0;
         state->partId[index]   = BUP_PART_NONE;
         state->count[index]    = 0;
-        status                 = syBupReadSector(index);
+        status                 = slBupReadSector(index);
         START_DMA(&state->slot, &header, DMA_COPY_WORDS(4));
         WAIT_DMA();
         // FAKEMATCH(temporary): slot holds &header; as header. at its uses.
@@ -75,7 +75,7 @@ Bool syBupInitState(void)
 
         // Not a save sector, or one for no part, or a damaged one: it stays
         // free.
-        if (syBupCompareBytes(slot->signature, (Uint8 *)BupSignature, 7) != 0)
+        if (slBupCompareBytes(slot->signature, (Uint8 *)BupSignature, 7) != 0)
             continue;
         state->count[index] = slot->count;
         part                = slot->partId;
@@ -104,7 +104,7 @@ Bool syBupInitState(void)
 // Picks the free sector to write part `partId` to, at random, or returns
 // BUP_SECTOR_COUNT for none. The last free sector is kept for replacing a part
 // that already has a copy.
-Uint32 syBupSelectWriteSector(Sint32 partId)
+Uint32 slBupSelectWriteSector(Sint32 partId)
 {
     Uint32 empty[BUP_SECTOR_COUNT];
     Sint32 count;
@@ -128,7 +128,7 @@ Uint32 syBupSelectWriteSector(Sint32 partId)
         if (count == 1)
         {
             index = empty[0];
-            if (syBupFindLatestSector(partId) == BUP_SECTOR_COUNT)
+            if (slBupFindLatestSector(partId) == BUP_SECTOR_COUNT)
             {
                 index = BUP_SECTOR_COUNT;
             }
@@ -138,7 +138,7 @@ Uint32 syBupSelectWriteSector(Sint32 partId)
             // A free sector at random, so the writes spread over the free
             // sectors and no sector of the flash chip wears out first; nothing
             // else depends on which free sector a part takes.
-            index = syRandom() % count;
+            index = slRandom() % count;
             index = empty[index];
         }
     }
@@ -147,7 +147,7 @@ Uint32 syBupSelectWriteSector(Sint32 partId)
 
 // Programs the save state's sector buffer into flash sector `sector` and
 // verifies it, through the SDK's flash library's function for this chip.
-Uint32 syBupWriteSector(Sint32 sector)
+Uint32 slBupWriteSector(Sint32 sector)
 {
     BUP_STATE *state = BupStateWork;
     Uint16     index = sector;
@@ -161,7 +161,7 @@ Uint32 syBupWriteSector(Sint32 sector)
 
 // Reads flash sector `index` into the save state's sector buffer. Returns 0
 // when its checksum is good.
-Sint32 syBupReadSector(Sint32 index)
+Sint32 slBupReadSector(Sint32 index)
 {
     BUP_STATE        *state;
     BUP_SECTOR_HEADER header;
@@ -169,15 +169,15 @@ Sint32 syBupReadSector(Sint32 index)
 
     state = BupStateWork;
     ReadFlash(index, 0, state->slot.bytes, sizeof(state->slot));
-    syDMAXCopy(&state->slot, &header, DMA_COPY_WORDS(4), REG_DMA3);
+    slDMAXCopy(&state->slot, &header, DMA_COPY_WORDS(4), REG_DMA3);
     WAIT_DMA();
-    checksum = syBupChecksumSector();
+    checksum = slBupChecksumSector();
     return (Uint16)checksum - header.checksum;
 }
 
 // Unused: erases flash sector `sector` with the SDK's flash library's function
 // for this chip.
-UNUSED Uint16 syBupEraseSector(Uint16 sector)
+UNUSED Uint16 slBupEraseSector(Uint16 sector)
 {
     return EraseFlashSectorWork(sector);
 }
@@ -185,7 +185,7 @@ UNUSED Uint16 syBupEraseSector(Uint16 sector)
 // Saves 4080 bytes from `src` as part `partId`: writes the new copy with the
 // next counter, then invalidates the old one, updating the save state's sector
 // tables.
-Bool syBupWritePart(Sint32 partId, void *src)
+Bool slBupWritePart(Sint32 partId, void *src)
 {
     BUP_STATE        *state;
     BUP_SECTOR_HEADER header;
@@ -195,8 +195,8 @@ Bool syBupWritePart(Sint32 partId, void *src)
     state = BupStateWork;
     DMA_FILL32(0, &state->slot, sizeof(state->slot));
     WAIT_DMA();
-    current = syBupFindLatestSector(partId);
-    slot    = syBupSelectWriteSector(partId);
+    current = slBupFindLatestSector(partId);
+    slot    = slBupSelectWriteSector(partId);
     if (slot >= BUP_SECTOR_COUNT)
         return TRUE;
 
@@ -208,16 +208,16 @@ Bool syBupWritePart(Sint32 partId, void *src)
     START_DMA(BupHeaderTemplate, &header, DMA_COPY_WORDS(2));
     WAIT_DMA();
     header.partId   = partId;
-    header.checksum = syBupChecksumSector();
-    header.count    = syBupGetLatestCounter(partId) + 1;
+    header.checksum = slBupChecksumSector();
+    header.count    = slBupGetLatestCounter(partId) + 1;
     START_DMA(&header, &state->slot.part.header, DMA_COPY_WORDS(4));
     WAIT_DMA();
 
-    if (syBupWriteSector(slot) != 0)
+    if (slBupWriteSector(slot) != 0)
         return TRUE;
     // A power loss before invalidation leaves two valid copies; the next scan
     // chooses the new one by its higher counter.
-    if (current < BUP_SECTOR_COUNT && syBupInvalidateSector(current) != 0)
+    if (current < BUP_SECTOR_COUNT && slBupInvalidateSector(current) != 0)
         return TRUE;
 
     if (header.count > BUP_COUNTER_LIMIT)
@@ -228,9 +228,9 @@ Bool syBupWritePart(Sint32 partId, void *src)
         header.count = 1;
         START_DMA(&header, &state->slot.part.header, DMA_COPY_WORDS(4));
         WAIT_DMA();
-        if (syBupWriteSector(current) != 0)
+        if (slBupWriteSector(current) != 0)
             return TRUE;
-        if (syBupInvalidateSector(slot) != 0)
+        if (slBupInvalidateSector(slot) != 0)
             return TRUE;
         slot = current;
     }
@@ -243,16 +243,16 @@ Bool syBupWritePart(Sint32 partId, void *src)
 
 // Loads the current copy of part `partId` (4080 bytes) into `dest`. Returns 1
 // when there is none and 0 otherwise.
-Uint32 syBupReadPart(Sint32 partId, void *dest)
+Uint32 slBupReadPart(Sint32 partId, void *dest)
 {
     BUP_STATE *state;
     Uint32     index;
 
     state = BupStateWork;
-    index = syBupFindLatestSector(partId);
+    index = slBupFindLatestSector(partId);
     if (index >= BUP_SECTOR_COUNT)
         return 1;
-    syBupReadSector(index);
+    slBupReadSector(index);
     START_DMA(state->slot.part.payload,
               dest,
               DMA_COPY_WORDS(sizeof(state->slot.part.payload) / 4));
@@ -262,16 +262,16 @@ Uint32 syBupReadPart(Sint32 partId, void *dest)
 
 // Invalidates the current copy of part `partId`. Called when the file list
 // erases a file.
-Uint32 syBupDeletePart(Sint32 partId)
+Uint32 slBupDeletePart(Sint32 partId)
 {
     Sint32 index;
 
-    index = syBupFindLatestSector(partId);
+    index = slBupFindLatestSector(partId);
     if ((Uint32)index >= BUP_SECTOR_COUNT)
     {
         return 1U;
     }
-    if (syBupInvalidateSector(index) != 0)
+    if (slBupInvalidateSector(index) != 0)
     {
         return 1;
     }
@@ -280,7 +280,7 @@ Uint32 syBupDeletePart(Sint32 partId)
 
 // Sums the first BUP_CHECKSUM_BYTES payload bytes of the save state's sector
 // buffer; the final eight payload bytes are excluded.
-Sint32 syBupChecksumSector(void)
+Sint32 slBupChecksumSector(void)
 {
     BUP_STATE *state;
     Uint32     limit;
@@ -306,7 +306,7 @@ Sint32 syBupChecksumSector(void)
 
 // Returns the occupied sector holding the newest copy of part `partId`, or
 // BUP_SECTOR_COUNT.
-Uint32 syBupFindLatestSector(Sint32 partId)
+Uint32 slBupFindLatestSector(Sint32 partId)
 {
     BUP_STATE *state;
     Uint32     latestCounter;
@@ -332,7 +332,7 @@ Uint32 syBupFindLatestSector(Sint32 partId)
 
 // Overwrites sector `index` with a header for no part (BUP_PART_NONE) and
 // clears its occupied entry. Returns 0 on success and 1 on failure.
-Bool syBupInvalidateSector(Sint32 index)
+Bool slBupInvalidateSector(Sint32 index)
 {
     BUP_STATE        *state;
     BUP_SECTOR_HEADER header;
@@ -346,7 +346,7 @@ Bool syBupInvalidateSector(Sint32 index)
     header.count  = 0;
     START_DMA(&header, &state->slot.part.header, DMA_COPY_WORDS(4));
     WAIT_DMA();
-    if (syBupWriteSector(index) != 0)
+    if (slBupWriteSector(index) != 0)
         return TRUE;
     state->occupied[index] = 0;
     state->partId[index]   = BUP_PART_NONE;
@@ -355,7 +355,7 @@ Bool syBupInvalidateSector(Sint32 index)
 }
 
 // Compares `count` bytes, as memcmp does.
-Sint32 syBupCompareBytes(Uint8 *left, Uint8 *right, Sint32 count)
+Sint32 slBupCompareBytes(Uint8 *left, Uint8 *right, Sint32 count)
 {
     Sint32 difference = 0;
 
@@ -372,7 +372,7 @@ Sint32 syBupCompareBytes(Uint8 *left, Uint8 *right, Sint32 count)
 }
 
 // Returns the highest counter among the copies of part `partId`.
-Uint32 syBupGetLatestCounter(Sint32 partId)
+Uint32 slBupGetLatestCounter(Sint32 partId)
 {
     BUP_STATE *state;
     Uint32     latestCounter;
@@ -395,7 +395,7 @@ Uint32 syBupGetLatestCounter(Sint32 partId)
 // state's summary table for the file list, and each file's second copy of the
 // play time, from BUP_SECOND_PLAY_TIME_OFFSET in its second part, into its
 // secondPartPlayTime (zero when it has none).
-Sint32 syBupLoadFileSummaries(void)
+Sint32 slBupLoadFileSummaries(void)
 {
     BUP_STATE        *state;
     BUP_FILE_SUMMARY *summary;
@@ -411,13 +411,13 @@ Sint32 syBupLoadFileSummaries(void)
         Uint32 index;
 
         DMA_FILL32(0, summary, sizeof(*summary));
-        index = syBupFindLatestSector(group);
+        index = slBupFindLatestSector(group);
         if (index < BUP_SECTOR_COUNT)
         {
             ReadFlash(index, 0, (Uint8 *)summary, sizeof(*summary));
             count++;
         }
-        index = syBupFindLatestSector(group + BUP_FILE_COUNT);
+        index = slBupFindLatestSector(group + BUP_FILE_COUNT);
         if (index < BUP_SECTOR_COUNT)
             ReadFlash(index,
                       BUP_SECOND_PLAY_TIME_OFFSET,
@@ -433,10 +433,10 @@ Sint32 syBupLoadFileSummaries(void)
 
 // Removes the flash timer handler and frees the save state's heap slot, with
 // every block allocated after it in the same pool.
-Uint32 syBupReleaseState(void)
+Uint32 slBupReleaseState(void)
 {
-    syIntFunction(IRQ_TIMER2, 0, NULL);
-    syHeapSlotRelease(HEAP_SLOT_BUP);
+    slIntFunction(IRQ_TIMER2, 0, NULL);
+    slHeapSlotRelease(HEAP_SLOT_BUP);
     // UB: nothing is returned, and no caller reads the result
 #if FIX_FUNCTION_SIGNATURES
     return 0;

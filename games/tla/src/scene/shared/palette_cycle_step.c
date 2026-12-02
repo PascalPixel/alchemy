@@ -23,7 +23,7 @@ void fdPaletteCycleStep(void)
     for (i = 0; i <= CYCLE_PLACES - 1; i++)
         colors[(phase + i) % CYCLE_PLACES] =
             PaletteCycleColors[i + CYCLE_FIRST_COLOR];
-    syDMAXCopy(colors,
+    slDMAXCopy(colors,
                (void *)&BG_PLTT_COLOR(CYCLE_PALETTE, CYCLE_FIRST_COLOR),
                DMA_COPY_WORDS((CYCLE_PLACES - 1) / 2),
                REG_DMA3);

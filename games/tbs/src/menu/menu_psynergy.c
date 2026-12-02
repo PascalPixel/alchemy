@@ -40,10 +40,10 @@
 Sint32 mnPsynergyMenuRun(void)
 {
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
-    void *saved = syHeapAllocateEWRAM(PSYNERGY_PROMPT_TILES_SIZE);
+    void *saved = slHeapAllocateEWRAM(PSYNERGY_PROMPT_TILES_SIZE);
 #endif
     PSYNERGY_MENU_STATE *menu =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+        slHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     Sint32 member;
     Sint32 unused;
     Sint32 psynergy;
@@ -51,7 +51,7 @@ Sint32 mnPsynergyMenuRun(void)
 
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, 30, 20);
-    sySynch(1);
+    slSynch(1);
     mnInitState(0);
     menu->memberCount = gmPartyListMembersStub(menu->memberTable);
     mnItemMenuInit(0, 3, 0, 7);
@@ -60,8 +60,8 @@ Sint32 mnPsynergyMenuRun(void)
     mnPageArrowsDrawStub(PAGE_ARROW_VRAM);
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
     mnSuspendFieldEvents();
-    syWordsCopy(saved, PSYNERGY_PROMPT_TILES, PSYNERGY_PROMPT_TILES_SIZE);
-    syWordsFill(
+    slWordsCopy(saved, PSYNERGY_PROMPT_TILES, PSYNERGY_PROMPT_TILES_SIZE);
+    slWordsFill(
         PSYNERGY_PROMPT_TILES, PSYNERGY_PROMPT_TILES_SIZE, PIXELS_4BPP(3));
     mnTextUseExtraTilesStub(1);
 #endif
@@ -83,18 +83,18 @@ Sint32 mnPsynergyMenuRun(void)
     WINDOW_STATE->holdTilemapUpload = 1;
     mnItemMenuClose();
     mnWindowDrawBorderStub(0, 0, 30, 20);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
     ActorSystemStateWork->suspended = 0;
 #if PSYNERGY_MENU_EXTRA_TEXT_TILES
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    syWordsCopy(PSYNERGY_PROMPT_TILES, saved, PSYNERGY_PROMPT_TILES_SIZE);
+    slWordsCopy(PSYNERGY_PROMPT_TILES, saved, PSYNERGY_PROMPT_TILES_SIZE);
     WINDOW_STATE->holdTilemapUpload = 0;
-    syHeapRelease(saved);
-    sySynch(1);
+    slHeapRelease(saved);
+    slSynch(1);
     mnResumeFieldEvents();
 #endif
-    sySynch(1);
+    slSynch(1);
     mnWindowEraseBorderRectStub(0, 0, 30, 20);
     WINDOW_STATE->holdTilemapUpload = 0;
     fdPartyClearUnusableShortcutsStub();
@@ -166,7 +166,7 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
             // Choose one of their Psynergy; in the shortcut modes, set it as
             // the L or R shortcut and start again.
             case PSYNERGY_STEP_LIST:
-                sySynch(1);
+                slSynch(1);
                 gmUnitGetStub(menu->memberIds[0]);
                 if (menu->psynergyCount == 0)
                 {
@@ -296,7 +296,7 @@ mnPsynergyMenuRunSteps(Sint32 *outMember, Sint32 *unused, Sint32 *outAction)
                 }
                 else
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                     mnWindowSpriteClearListStub((void *)menu->infoWindow);
                     mnItemMenuShowMessage(menu->useResult + MsgItemUseResult,
                                           useResult,
@@ -403,7 +403,7 @@ Sint32 mnPsynergyMenuSelectPartySlot(Sint32 partySlot)
     result = mnPsynergyMenuSelectMember(menu->memberTable, actions);
     icon   = menu->sideIcon[partySlot];
     mnIconShow(icon);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -474,16 +474,16 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *memberIds, Uint16 *unused)
             }
         }
         mnCursorPos(MENU_MEMBER_CURSOR_X(selection), 16);
-        sySynch(1);
+        slSynch(1);
         if (PerPush & KEY_A)
         {
             if (menu->psynergyCount)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = memberIds[selection];
                 break;
             }
-            sySoundPlayStub(SE_MENU_ERROR);
+            slSoundPlayStub(SE_MENU_ERROR);
         }
         // L or R: set that shortcut, if the party member has field Psynergy for
         // it.
@@ -494,37 +494,37 @@ Sint32 mnPsynergyMenuSelectMember(Uint16 *memberIds, Uint16 *unused)
                 menu->mode = PSYNERGY_MODE_SET_L;
             else
                 menu->mode = PSYNERGY_MODE_SET_R;
-            actions    = syHeapAllocate(32 * sizeof(Uint16));
+            actions    = slHeapAllocate(32 * sizeof(Uint16));
             fieldCount = mnPsynergyMenuCollectActions(
                 (UNIT *)unit, actions, PSYNERGY_LIST_SHORTCUTS);
-            syHeapRelease(actions);
+            slHeapRelease(actions);
             shortcutCount = fieldCount;
             if (shortcutCount == 0)
             {
                 menu->mode = shortcutCount;
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             }
             else
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 break;
             }
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         if (PerRepeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selection--;
             redraw = TRUE;
         }
         if (PerRepeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selection++;
             redraw = TRUE;
         }
@@ -624,28 +624,28 @@ Sint32 mnPsynergyMenuSelectTarget(Sint32 targetMode)
             }
         }
         mnCursorPos(MENU_MEMBER_CURSOR_X(selection), 16);
-        sySynch(1);
+        slSynch(1);
         if (PerPush & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = menu->memberTable[selection];
             break;
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         if (PerRepeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selection--;
             redraw = TRUE;
         }
         if (PerRepeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selection++;
             redraw = TRUE;
         }
@@ -655,7 +655,7 @@ Sint32 mnPsynergyMenuSelectTarget(Sint32 targetMode)
     menu->tabIndex[1] = selection;
     mnIconShow(marker);
     marker->motion = ICON_HIDDEN;
-    sySynch(1);
+    slSynch(1);
     menu->tabIndex[1]    = selection;
     menu->selectedMember = menu->memberTable[selection];
     menu->memberIds[1]   = menu->memberTable[selection];
@@ -1106,7 +1106,7 @@ Sint32 mnPsynergyMenuShowSelectedRow(WINDOW     *window,
     if (gmFlagGetStub(FLAG_MENU_INFO_KEPT) == 0)
     {
         MENU_RESET_DESCRIPTION_WINDOW(menu->infoWindow);
-        sySynch(1);
+        slSynch(1);
 
         actionIndex = state->selectedIndex;
         if (menu->psynergies[actionIndex] != 0)
@@ -1151,7 +1151,7 @@ Sint32 mnPsynergyMenuShowSelectedRow(WINDOW     *window,
         }
     }
 
-    sySynch(1);
+    slSynch(1);
     return 1;
 }
 
@@ -1311,7 +1311,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                 if (redraw != 0)
                 {
                     redraw = FALSE;
-                    sySynch(1);
+                    slSynch(1);
                     mnPsynergyMenuDrawPage(window, 0, &state);
                 }
                 mnPsynergyMenuShowSelectedRow(window, memberState, &state);
@@ -1334,7 +1334,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                 }
             }
 
-            sySynch(1);
+            slSynch(1);
             prev = state.selectedIndex;
 
             if ((PerData & KEY_SELECT) == 0)
@@ -1373,11 +1373,11 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                         & PSYNERGY_ABILITY_MASK);
                     if (ability->fieldPsynergy == 0)
                     {
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                     }
                     else
                     {
-                        sySoundPlayStub(SE_NOTE_MID); // the Use sound
+                        slSoundPlayStub(SE_NOTE_MID); // the Use sound
                         shortcutHelp  = 1;
                         menu->flags  |= PSYNERGY_MENU_SHORTCUT_HELP;
                         mnWindowClearInteriorTilesStub(
@@ -1405,7 +1405,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
             {
                 if (menu->mode != PSYNERGY_MODE_USE)
                 {
-                    sySoundPlayStub(SE_PSYNERGY_START); // the shortcut sound
+                    slSoundPlayStub(SE_PSYNERGY_START); // the shortcut sound
                     result = menu->psynergies[state.selectedIndex];
                     done   = TRUE;
                     break;
@@ -1416,7 +1416,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                             menu->psynergies[state.selectedIndex])
                         != 0)
                     {
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                         continue;
                     }
                     ability = gmAbilityGetDefinitionStub(
@@ -1424,11 +1424,11 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                         & PSYNERGY_ABILITY_MASK);
                     if (ability->ppCost > memberUnit->pp)
                     {
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                     }
                     else
                     {
-                        sySoundPlayStub(SE_NOTE_LOW); // the choice sound
+                        slSoundPlayStub(SE_NOTE_LOW); // the choice sound
                         result = menu->psynergies[state.selectedIndex];
                         done   = TRUE;
                         break;
@@ -1438,7 +1438,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
 
             if ((PerPush & KEY_B) != 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = -1;
                 done   = TRUE;
                 break;
@@ -1451,7 +1451,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                 listMode = menu->mode != PSYNERGY_MODE_USE
                              ? PSYNERGY_LIST_SHORTCUTS
                              : PSYNERGY_LIST_FIELD;
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 menu->selectedIndexByMember[menu->memberIds[sideIndex]] =
                     state.selectedIndex;
                 member = menu->tabIndex[sideIndex];
@@ -1495,11 +1495,11 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                 }
                 else
                 {
-                    sySoundPlayStub(SE_PSYNERGY_START); // the shortcut sound
+                    slSoundPlayStub(SE_PSYNERGY_START); // the shortcut sound
                     if (mnPsynergyMenuSetShortcut(
                             menu->memberIds[sideIndex],
                             menu->psynergies[state.selectedIndex],
@@ -1521,7 +1521,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                     & PSYNERGY_ABILITY_MASK);
                 if (ability->fieldPsynergy == 0)
                 {
-                    sySoundPlayStub(SE_MENU_ERROR);
+                    slSoundPlayStub(SE_MENU_ERROR);
                 }
                 else
                 {
@@ -1532,7 +1532,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
                         != 0)
                     {
                         // the shortcut sound
-                        sySoundPlayStub(SE_PSYNERGY_START);
+                        slSoundPlayStub(SE_PSYNERGY_START);
                         result     = menu->psynergies[state.selectedIndex];
                         menu->mode = PSYNERGY_MODE_SET_R;
                         done       = TRUE;
@@ -1553,7 +1553,7 @@ Sint32 mnPsynergyMenuRunList(Sint32 sideIndex)
     {
         result = -1;
     }
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 

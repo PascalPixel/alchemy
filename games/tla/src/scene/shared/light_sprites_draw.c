@@ -56,7 +56,7 @@ void scLightSpritesDraw(void)
                     oam->priority = fdActorGetSpritePriority(actor);
                 else
                     oam->priority = LightSpritePriority;
-                syOAMAddSpriteAtDepthClamped(oam, depth);
+                slOAMAddSpriteAtDepthClamped(oam, depth);
                 oam++;
             }
             else
@@ -81,7 +81,7 @@ void scLightSpritesDraw(void)
                     oam->priority = fdActorGetSpritePriority(actor);
                 else
                     oam->priority = LightSpritePriority;
-                syOAMAddSpriteAtDepthClamped(oam, depth);
+                slOAMAddSpriteAtDepthClamped(oam, depth);
                 oam++;
             }
         }

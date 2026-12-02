@@ -39,7 +39,7 @@ typedef enum ICON_BROWSER_MODE
 // Unused: runs the debug scene and entrance selector as an event.
 UNUSED void mnDebugSceneSelectSchedule(void)
 {
-    sySetEvent((EVENT_FUNC)mnDebugSceneSelectRun, EVENT_PASS_TICK);
+    slSetEvent((EVENT_FUNC)mnDebugSceneSelectRun, EVENT_PASS_TICK);
 }
 
 // Draws the debug scene and entrance numbers with their scene code and area
@@ -87,7 +87,7 @@ Sint16 mnDebugSceneSelectRun(void)
 
     // Wait for the keys that opened it to be let go.
     while (PerData != 0)
-        sySynch(1);
+        slSynch(1);
 
     for (;;)
     {
@@ -111,7 +111,7 @@ Sint16 mnDebugSceneSelectRun(void)
                       DEBUG_SCENE_SELECTOR_COLON_X,
                       selectedField * 14 + DEBUG_SCENE_SELECTOR_FIRST_ROW_Y);
         sceneId = result;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -225,7 +225,7 @@ Sint32 mnDebugFlagEditorRun(void)
     mnArrowCreate(&cursorSprite, &cursorSlot);
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         change = mnDebugFlagEditorHandleInput(window, &page, cursor);
         // B closes the table; a change of flag or page redraws it.
         if (change == -1)
@@ -438,7 +438,7 @@ Sint32 mnDebugBrowserIcons(void)
     mode                            = 0;
     redraw                          = TRUE;
     ActorSystemStateWork->suspended = redraw;
-    sySynch(1);
+    slSynch(1);
 
     while (1)
     {
@@ -506,14 +506,14 @@ Sint32 mnDebugBrowserIcons(void)
                 }
                 else
                 {
-                    slot = syVRAMCacheFindFreeEntry();
+                    slot = slVRAMCacheFindFreeEntry();
                     mnIconBuildMiscellaneousIconTiles(i, 0, slot);
                     mnWindowSpriteCreate(
                         slot, WINDOW_SPRITE_SIZE_16X16, window, x, y);
                 }
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowClose(window, 2);
     ActorSystemStateWork->suspended = 0;
@@ -603,10 +603,10 @@ Sint32 mnDebugBrowserPortraits(void)
             mnTextDrawNumberInWindow(index, 2, window, 0, 0);
             mnTextDrawMessageAsTiles(index + DEBUG_GLYPH_NAME, window, 24, 0);
         }
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowClose(window, 2);
     mnWindowClose(portrait, 2);
-    sySynch(1);
+    slSynch(1);
     return 0;
 }

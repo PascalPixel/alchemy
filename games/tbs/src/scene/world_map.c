@@ -439,7 +439,7 @@ static void scWorldMapMeetVine(void)
     if (MainRoutineStateWork.encounterSteps
         >= state->encounterThreshold * 9 / 10)
     {
-        if ((Uint32)syRandomNext() < 32768)
+        if ((Uint32)slRandomNext() < 32768)
         {
             fdRequestDjinnBattle(DJINN_NO_HOP | ACTOR_VENUS_DJINNI,
                                  DJINNI_VINE);
@@ -529,7 +529,7 @@ static void scWorldMapPulseOrbAndSpawnSparks(ACTOR *actor)
     y     = actor->y.fixed;
     z     = actor->z.fixed;
     spark = scFieldActorCreate(SPRITE_SPARKLE, x, y, z);
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
     if (spark == NULL)
         return;
     spark->motionFlags            = 0;
@@ -551,9 +551,9 @@ static void scWorldMapCircleFlint(ACTOR *actor)
     {
         actor->x.fixed = toFIXED(FLINT_SPOT_X);
         actor->y.fixed =
-            syMulFX(sySin(actor->timer << 3), toFIXED(4)) + toFIXED(16);
+            slMulFX(slSin(actor->timer << 3), toFIXED(4)) + toFIXED(16);
         actor->z.fixed = toFIXED(FLINT_SPOT_Z);
-        syVectorAddPolarOffset(toFIXED(16), actor->timer, (FIXED *)&actor->x);
+        slVectorAddPolarOffset(toFIXED(16), actor->timer, (FIXED *)&actor->x);
         actor->facing  = actor->timer + FACING_SOUTH;
         actor->timer  += TRIG_TURN / 64;
     }
@@ -717,7 +717,7 @@ scWorldMapSelectExitByX(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
     {
         state->exit = exitAfter;
     }
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
 }
 
 // Takes the party into an area with two ways in by the side it walks up from:
@@ -741,7 +741,7 @@ scWorldMapSelectExitByZ(Sint32 cue, Sint32 exitBefore, Sint32 exitAfter)
     {
         state->exit = exitAfter;
     }
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
 }
 
 // Walking onto the Bilibin Barricade on the World Map enters it by the side the
@@ -868,12 +868,12 @@ static void scWorldMapEnterVault(void)
 {
     if (gmFlagGet(FLAG_LUNPA_GUARDS_SUSPECT_KALAY) == 0)
     {
-        syImportScriptSetExitRequest(WORLD_MAP_TO_HAMMETS_CARAVAN_LEAVES);
+        slImportScriptSetExitRequest(WORLD_MAP_TO_HAMMETS_CARAVAN_LEAVES);
     }
     else
     {
-        sySoundPlay(SE_MAP_EXIT);
-        syImportScriptSetExitRequest(WORLD_MAP_VAULT_SOUTH);
+        slSoundPlay(SE_MAP_EXIT);
+        slImportScriptSetExitRequest(WORLD_MAP_VAULT_SOUTH);
     }
 }
 
@@ -882,7 +882,7 @@ static void scWorldMapEnterVault(void)
 static void scWorldMapReturnToTolbiShip(void)
 {
     fdScriptStart();
-    syImportScriptSetExitRequest(WORLD_MAP_TOLBI_SHIP_DECK_CROSSBONE_ISLE);
+    slImportScriptSetExitRequest(WORLD_MAP_TOLBI_SHIP_DECK_CROSSBONE_ISLE);
 }
 
 // Sets the map up for the entrance the party arrives by: the lighthouse
@@ -915,7 +915,7 @@ Sint32 scInit(void)
     {
         fdScriptStart();
         gmPartyInventoryDiscard(ITEM_BLACK_ORB);
-        syImportScriptSetExitRequest(WORLD_MAP_TO_ROCK_ROOMS);
+        slImportScriptSetExitRequest(WORLD_MAP_TO_ROCK_ROOMS);
     }
     else
     {
@@ -923,10 +923,10 @@ Sint32 scInit(void)
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_CENTER_LINE, CENTER_LINE_STEADY);
         FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
-        sySynch(1);
+        slSynch(1);
         fdCameraSetSpeed(8);
         gmFlagClear(FLAG_SHOW_AREA_NAME);
-        sySetTickEvent(scWorldMapUpdateAreaContacts, EVENT_PASS_TICK);
+        slSetTickEvent(scWorldMapUpdateAreaContacts, EVENT_PASS_TICK);
         // The bridge south of Vault, which the quake broke as Hammet's caravan
         // left, lies broken until the Manticore of the Lamakan Desert is
         // beaten.
@@ -1014,7 +1014,7 @@ Sint32 scInit(void)
                 {
                     MainRoutineStateWork.movementMode =
                         LEADER_MOVEMENT_AIRBORNE;
-                    sySetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
+                    slSetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
                 }
                 break;
             case WORLD_MAP_FROM_SHIP_ROOMS:
@@ -1113,7 +1113,7 @@ static void scWorldMapBoardBunzasWagon(void)
     fdActorSetDestinationOffset(ACTOR_WAGON, 8, 88);
     fdActorWaitForMoveById(ACTOR_WAGON);
     fdScriptFinishScreenTransition();
-    syImportScriptSetExitRequest(WORLD_MAP_TO_KALAY_TUNNEL_ENTRANCE_SOUTH);
+    slImportScriptSetExitRequest(WORLD_MAP_TO_KALAY_TUNNEL_ENTRANCE_SOUTH);
     fdScriptEnd();
 }
 
@@ -1134,25 +1134,25 @@ static void scWorldMapShowHammetsCaravan(void)
     actor = fdActorGet(ACTOR_FALLING_ROCK);
     fdScriptStart();
     fdWorldMapStartZoom(toFIXED(5) / 4, 1);
-    sySynch(4);
+    slSynch(4);
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdWorldMapFreeze();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.6);
     fdActorSetSpeed(ACTOR_GARET, 1.6);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 5884, 1576);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 0);
     fdActorSetPos(ACTOR_CARAVAN_HAMMET, 5848, 1576);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_CARAVAN_HAMMET, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_CARAVAN_HAMMET), 0);
     fdActorSetSpeedAndAcceleration(ACTOR_CARAVAN_FIRST_WAGON, 1.6, 0.4);
     fdActorSetSpeedAndAcceleration(ACTOR_CARAVAN_FIRST_WAGON + 1, 1.6, 0.4);
     fdActorSetSpeedAndAcceleration(ACTOR_CARAVAN_FIRST_WAGON + 2, 1.6, 0.4);
     fdActorSetSpeedAndAcceleration(ACTOR_CARAVAN_FIRST_WAGON + 3, 1.6, 0.4);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON, CaravanFirstWagonArrives);
     fdScriptWait(20);
     fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 1, CaravanSecondWagonArrives);
@@ -1173,7 +1173,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdActorShowEmote(ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 0);
     fdActorShowEmote(ACTOR_GARET, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorSetPos(ACTOR_CARAVAN_HAMMET, 5848, 1592);
-    sySynch(1);
+    slSynch(1);
     // Hammet will not stay, and the wagons head south for the bridge.
     fdScriptSetMessageId(MsgWorldMapWeCantStayAnotherMinute);
     // "We can't stay another minute in a dangerous place like this...."
@@ -1184,7 +1184,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTHWEST, 60);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_SOUTHWEST, 10);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON, CaravanFirstWagonDeparts);
     fdScriptWait(20);
     fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 1, CaravanSecondWagonDeparts);
@@ -1207,7 +1207,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdScriptWait(20);
     fdWorldMapFreeze();
     fdActorSetPos(ACTOR_CARAVAN_MAN, 5640, 1752);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_CARAVAN_MAN, 1.2);
     fdActorWalkToAndWait(ACTOR_CARAVAN_MAN, 5640, 1736);
     fdActorWalkToAndWait(ACTOR_CARAVAN_MAN, 5624, 1736);
@@ -1223,7 +1223,7 @@ static void scWorldMapShowHammetsCaravan(void)
     // "Master Hammet! This is terrible! The bridge has been..."
     fdScriptShowMessageThenWait(ACTOR_CARAVAN_MAN, 0, 20);
     fdActorSetPos(ACTOR_CARAVAN_HAMMET, 5656, 1784);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_CARAVAN_HAMMET, SPRITE_COLOR_NORMAL);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_CARAVAN_HAMMET), SPRITE_FLAG_SHADOW);
     fdActorSetSpeed(ACTOR_CARAVAN_HAMMET, 0.8);
@@ -1265,11 +1265,11 @@ static void scWorldMapShowHammetsCaravan(void)
     fdScriptShowMessageThenWait(ACTOR_CARAVAN_MAN, 0, 20);
     fdActorSetAnimationAndWait(ACTOR_CARAVAN_HAMMET, ANIM_NOD);
     fdWorldMapUnfreeze();
-    sySoundPlay(SE_TREMOR);
+    slSoundPlay(SE_TREMOR);
     fdCameraSetSpeedAndAcceleration(4, 4);
     // The ground shakes, and a rock falls beside Hammet and his man.
     scWorldMapShakeCameraOverCaravan();
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdActorShowEmote(
         ACTOR_CARAVAN_HAMMET, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorShowEmote(ACTOR_CARAVAN_MAN, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
@@ -1281,7 +1281,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdCameraMoveTo(5608, CAMERA_KEEP, 1736, 1);
     fdCameraWaitForMove();
     fdActorSetPos(ACTOR_INVISIBLE_ROCK_GUIDE, 5544, 1704);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_INVISIBLE_ROCK_GUIDE, 0.3);
     fdActorSetScript(ACTOR_INVISIBLE_ROCK_GUIDE, CaravanRockGuideScript);
     fdScriptWait(160);
@@ -1295,19 +1295,19 @@ static void scWorldMapShowHammetsCaravan(void)
     actor->sprite->rotation = TRIG_TURN * 15 / 16;
     fdActorSetSpriteFlags(actor, 0);
     fdActorSelectAnimation(actor, FALLING_ROCK_ANIMATION_TUMBLE);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FALLING_ROCK), 0);
-    sySetTickEvent(scWorldMapUpdateFallingRock, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapUpdateFallingRock, EVENT_PASS_TICK);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (actor->timer == 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_FALLING_ROCK), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_INVISIBLE_ROCK_GUIDE), 0);
     fdScriptWait(10);
     fdActorGet(ACTOR_CARAVAN_MAN)->velocityY    = toFIXED(6);
     fdActorGet(ACTOR_CARAVAN_HAMMET)->velocityY = toFIXED(6);
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdCameraSetSpeedAndAcceleration(4, 4);
     scWorldMapShakeCameraWhereRockFalls();
     scWorldMapShakeCameraWhereRockFalls();
@@ -1321,8 +1321,8 @@ static void scWorldMapShowHammetsCaravan(void)
     fdActorSetAttachedEffect(ACTOR_CARAVAN_HAMMET,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ONCE);
     fdScriptWait(60);
-    syCloseEvent(scWorldMapUpdateFallingRock);
-    sySynch(1);
+    slCloseEvent(scWorldMapUpdateFallingRock);
+    slSynch(1);
     fdActorSetPos(ACTOR_INVISIBLE_ROCK_GUIDE, 0, 0);
     fdActorSetPos(ACTOR_FALLING_ROCK, 0, 0);
     fdActorFaceDirection(ACTOR_CARAVAN_HAMMET, FACING_WEST, 10);
@@ -1358,7 +1358,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdActorWalkToAndWait(ACTOR_CARAVAN_MAN, 5640, 1736);
     fdActorWalkToAndWait(ACTOR_CARAVAN_MAN, 5640, 1752);
     fdActorSetPos(ACTOR_CARAVAN_MAN, 0, 0);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON, CaravanFirstWagonReturns);
     fdActorSetScript(ACTOR_CARAVAN_FIRST_WAGON + 1, CaravanSecondWagonReturns);
     fdScriptWait(40);
@@ -1388,7 +1388,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdActorFaceDirection(ACTOR_GARET, FACING_NORTH, 0);
     fdActorWaitForScriptEndById(ACTOR_CARAVAN_FIRST_WAGON + 3);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdCameraSetSpeed(4);
     fdCameraMoveTo(5880, CAMERA_KEEP, 1608, 1);
     fdCameraWaitForMove();
@@ -1405,7 +1405,7 @@ static void scWorldMapShowHammetsCaravan(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_LUNPA_GUARDS_SUSPECT_KALAY);
-    syImportScriptSetExitRequest(WORLD_MAP_VAULT_SOUTH);
+    slImportScriptSetExitRequest(WORLD_MAP_VAULT_SOUTH);
     fdScriptEnd();
 }
 
@@ -1414,7 +1414,7 @@ static void scWorldMapShowHammetsCaravan(void)
 static inline void scWorldMapMoveShakeCamera(Sint32 x, Sint32 z)
 {
     fdCameraMoveToFX(toFIXED(x), CAMERA_KEEP, toFIXED(z), 1);
-    sySynch(4);
+    slSynch(4);
 }
 
 // Shakes the camera around Hammet and his man as the ground trembles.
@@ -1466,7 +1466,7 @@ static void scWorldMapUpdateFallingRock(void)
         actor->y.fixed = toFIXED(10);
         if (fdScriptGetFlag(FLAG_WORLD_MAP_FALLING_ROCK_LANDED) == 0)
         {
-            sySoundPlay(SE_CRASH);
+            slSoundPlay(SE_CRASH);
             fdActorSelectAnimation(actor, FALLING_ROCK_ANIMATION_SHATTER);
             gmFlagSet(FLAG_WORLD_MAP_FALLING_ROCK_LANDED);
             actor->timer = 1;
@@ -1483,7 +1483,7 @@ static void scWorldMapSailToFirstMonsterAttack(void)
     actor = fdActorGet(ACTOR_CROSSING_SHIP);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     actor->scaleY = toFIXED(5) / 4;
     actor->scaleX = toFIXED(5) / 4;
@@ -1494,7 +1494,7 @@ static void scWorldMapSailToFirstMonsterAttack(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_TOLBI_SHIP_ROWING);
-    syImportScriptSetExitRequest(WORLD_MAP_TO_TOLBI_SHIP_MAST_FIRST_ATTACK);
+    slImportScriptSetExitRequest(WORLD_MAP_TO_TOLBI_SHIP_MAST_FIRST_ATTACK);
     fdScriptEnd();
 }
 
@@ -1508,12 +1508,12 @@ static inline void scWorldMapSailCrossingLeg(Sint32 exit)
     actor = fdActorGet(ACTOR_CROSSING_SHIP);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, 200);
     actor->scaleX = toFIXED(5) / 4;
     actor->scaleY = toFIXED(5) / 4;
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.6);
@@ -1521,12 +1521,12 @@ static inline void scWorldMapSailCrossingLeg(Sint32 exit)
     fdActorSetScript(ACTOR_CROSSING_SHIP, CrossingShipSailsWest);
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (actor->timer == 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_TOLBI_SHIP_ROWING);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
     fdScriptEnd();
 }
 
@@ -1560,12 +1560,12 @@ static void scWorldMapSailUntilLandSighted(void)
     actor = fdActorGet(ACTOR_CROSSING_SHIP);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdActorSetPos(ACTOR_CROSSING_SHIP, 7944, 200);
     actor->scaleX = toFIXED(5) / 4;
     actor->scaleY = toFIXED(5) / 4;
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.6);
@@ -1580,12 +1580,12 @@ static void scWorldMapSailUntilLandSighted(void)
     }
     do
     {
-        sySynch(1);
+        slSynch(1);
     } while (actor->timer == 0);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_TOLBI_SHIP_ROWING);
-    syImportScriptSetExitRequest(WORLD_MAP_TO_TOLBI_SHIP_MAST_LAND_HO);
+    slImportScriptSetExitRequest(WORLD_MAP_TO_TOLBI_SHIP_MAST_LAND_HO);
     fdScriptEnd();
 }
 
@@ -1598,12 +1598,12 @@ static void scWorldMapSailIntoTolbi(void)
     actor = fdActorGet(ACTOR_CROSSING_SHIP);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdActorSetPos(ACTOR_CROSSING_SHIP, 5096, 2328);
     actor->scaleY = toFIXED(5) / 4;
     actor->scaleX = toFIXED(5) / 4;
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.4);
@@ -1612,7 +1612,7 @@ static void scWorldMapSailIntoTolbi(void)
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_TOLBI_SHIP_REACHED_TOLBI);
     gmFlagClear(FLAG_TOLBI_SHIP_ROWING);
-    syImportScriptSetExitRequest(WORLD_MAP_TO_TOLBI_SHIP_DECK);
+    slImportScriptSetExitRequest(WORLD_MAP_TO_TOLBI_SHIP_DECK);
     fdScriptEnd();
 }
 
@@ -1630,7 +1630,7 @@ static void scWorldMapExplainSettingDjinn(void)
     // "After bringing a Djinni into your party, you must set it to..."
     fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
     fdScriptWait(30);
-    sySoundPlay(SE_MENU_CURSOR_MOVE);
+    slSoundPlay(SE_MENU_CURSOR_MOVE);
     mnAnimateSelectionToEntry(0, 2);
     fdScriptClearFlag(FLAG_DJINN_LESSON_PART_A);
     fdScriptClearFlag(FLAG_DJINN_LESSON_PART_B);
@@ -1696,7 +1696,7 @@ static void scWorldMapMeetFlint(void)
             ACTOR_PARTY_LEADER, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
         djinni->userValue = 1;
         fdActorFaceActor(ACTOR_VENUS_DJINNI, ACTOR_PARTY_LEADER, 0);
-        sySynch(16);
+        slSynch(16);
         fdScriptSetMessageId(MsgWorldMapOh);
         // "Oh!"
         fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
@@ -1716,17 +1716,17 @@ static void scWorldMapMeetFlint(void)
         {
             djinni->scaleX += toFIXED(1) / 2 / FLINT_GROW_TICKS;
             djinni->scaleY += toFIXED(1) / 2 / FLINT_GROW_TICKS;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorFaceActor(ACTOR_VENUS_DJINNI, ACTOR_PARTY_LEADER, 0);
         fdActorFaceActor(ACTOR_PARTY_LEADER, ACTOR_VENUS_DJINNI, 0);
-        sySynch(16);
+        slSynch(16);
         djinni->update = 0;
         fdActorSetColorMode(djinni, SPRITE_COLOR_NORMAL);
         djinni->gravity = toFIXED(1);
         // "A traveling warrior!"
         fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
-        sySoundPlay(SE_PSYNERGY_SPARKLE);
+        slSoundPlay(SE_PSYNERGY_SPARKLE);
         fdPsynergyLoadResources(ABILITY_MOVE, 0);
         for (i = 0; i < 60; i++)
         {
@@ -1736,7 +1736,7 @@ static void scWorldMapMeetFlint(void)
                 fdActorSetColorMode(djinni, SPRITE_COLOR_NORMAL);
             if ((TickCount & 15) == 0)
                 scSpawnGoldenRing(djinni);
-            sySynch(1);
+            slSynch(1);
         }
         fdPsynergyEnd();
         fdActorSetColorMode(djinni, SPRITE_COLOR_NORMAL);
@@ -1776,7 +1776,7 @@ static void scWorldMapMeetFlint(void)
         for (; i < TRIG_TURN / FACING_STEP; i++)
         {
             djinni->facing += FACING_STEP;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
         // "Your Psynergy will grow stronger, and your Adept skills will
@@ -1788,7 +1788,7 @@ static void scWorldMapMeetFlint(void)
         for (i = 0; i < TRIG_TURN / 2 / FACING_STEP; i++)
         {
             djinni->facing += FACING_STEP;
-            sySynch(1);
+            slSynch(1);
         }
         fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAN_BACK);
         // "You can call on us in battle or just use our power to boost your
@@ -1833,7 +1833,7 @@ static void scWorldMapMeetFlint(void)
         fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
     listened:
         mnMessageArgumentPush(ABILITY_DJINNI_FIRST, MESSAGE_ARGUMENT_ABILITY);
-        sySoundPlay(MUS_A_NEW_ALLY);
+        slSoundPlay(MUS_A_NEW_ALLY);
         count = MsgWorldMapAbilityVenusDjinni;
         // "Flint, the Venus Djinni, is now Isaac's ally!"
         mnMessageShowCentered(count++, 3);
@@ -1841,7 +1841,7 @@ static void scWorldMapMeetFlint(void)
         fdActorJump(ACTOR_VENUS_DJINNI, 2, 20);
         // "Now, I'll briefly teach you how to use Djinn."
         fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
-        sySoundPlay(MUS_TRY_YOUR_LUCK);
+        slSoundPlay(MUS_TRY_YOUR_LUCK);
         scWorldMapExplainSettingDjinn();
         fdWorldMapUnfreeze();
         return;
@@ -1866,7 +1866,7 @@ static void scWorldMapMeetFlint(void)
     fdActorRunRepeatedMotion(ACTOR_VENUS_DJINNI, 2);
     // "And one more thing..."
     fdScriptShowMessage(ACTOR_VENUS_DJINNI, 0);
-    sySoundPlay(SE_MENU_CURSOR_MOVE);
+    slSoundPlay(SE_MENU_CURSOR_MOVE);
     mnAnimateSelectionToEntry(0, 2);
     gmFlagSet(FLAG_DJINN_LESSON_PART_A);
     gmFlagClear(FLAG_DJINN_LESSON_PART_B);
@@ -1917,7 +1917,7 @@ static void scWorldMapMeetFlint(void)
     fdWorldMapUnfreeze();
     fdDjinnJoinParty(
         ACTOR_VENUS_DJINNI, ELEMENT_VENUS, DJINNI_INDEX(DJINNI_FLINT));
-    sySoundPlay(MUS_A_LONG_JOURNEY);
+    slSoundPlay(MUS_A_LONG_JOURNEY);
     fdScriptEnd();
     gmFlagClear(FLAG_DJINN_LESSON);
     gmFlagClear(FLAG_DJINN_LESSON_PART_A);
@@ -1939,9 +1939,9 @@ static void scWorldMapStepDownFromBunzasWagon(void)
     actor = fdActorGet(ACTOR_KALAY_WAGON);
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    sySynch(1);
+    slSynch(1);
     actor->scaleX = toFIXED(3) / 2;
     actor->scaleY = toFIXED(3) / 2;
     actor->facing = FACING_SOUTH;
@@ -1949,8 +1949,8 @@ static void scWorldMapStepDownFromBunzasWagon(void)
     fdScriptWaitTransitionTicks();
     fdScriptWait(20);
     fdActorSetPos(ACTOR_KALAY_WAGON, 5480, 2104);
-    sySynch(1);
-    sySoundPlay(SE_RUMBLE);
+    slSynch(1);
+    slSoundPlay(SE_RUMBLE);
     fdActorSetSpeedAndAcceleration(ACTOR_KALAY_WAGON, 1.6, 0.4);
     fdActorSetAnimation(ACTOR_KALAY_WAGON, ANIM_WALK);
     fdActorMoveToAndWait(ACTOR_KALAY_WAGON, 5485, 2136);
@@ -1963,12 +1963,12 @@ static void scWorldMapStepDownFromBunzasWagon(void)
     fdScriptPlaySound(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(20);
     fdActorSetPos(ACTOR_PARTY_LEADER, 5592, 2168);
-    sySynch(1);
+    slSynch(1);
     fdActorJump(ACTOR_PARTY_LEADER, 6, 0);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 2);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 5576, 2168);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_EAST, 40);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdActorSetAnimation(ACTOR_KALAY_WAGON, ANIM_WALK);
     fdActorMoveToAndWait(ACTOR_KALAY_WAGON, 5624, 2168);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 0);
@@ -1980,14 +1980,14 @@ static void scWorldMapStepDownFromBunzasWagon(void)
     fdActorMoveToAndWait(ACTOR_KALAY_WAGON, 5490, 2136);
     fdActorMoveToAndWait(ACTOR_KALAY_WAGON, 5480, 2104);
     fdActorSetPos(ACTOR_KALAY_WAGON, 0, 0);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdScriptWait(40);
     fdCameraMoveTo(5592, CAMERA_KEEP, 2136, 1);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 0.8);
     fdActorWalkToAndWait(ACTOR_PARTY_LEADER, 5592, 2136);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(WORLD_MAP_KALAY_EAST);
+    slImportScriptSetExitRequest(WORLD_MAP_KALAY_EAST);
     fdScriptEnd();
 }
 
@@ -2042,7 +2042,7 @@ static void scWorldMapRunBlackOrbScript(void)
     fdScriptShowMessageThenWait(IodemActor, 0, 10);
     while (fdActorGet(ACTOR_PARTY_LEADER)->timer == 0)
     {
-        sySynch(1);
+        slSynch(1);
     }
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_SOUTH, 20);
     fdActorShowEmote(IodemActor, EMOTE_IN_FRONT | EMOTE_LIGHT_BULB, 0);
@@ -2245,10 +2245,10 @@ static void scWorldMapUseBlackOrb(void)
         // * resets, as scImilFuchinFallsPlaceDragonsEye clears them.
         orb->motionFlags        = 0;
         icon =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         gmItemLoadIcon(ITEM_BLACK_ORB);
         mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, icon->tiles);
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         fdScriptWait(20);
         orb->update = scWorldMapPulseOrbAndSpawnSparks;
         fdScriptWait(80);
@@ -2383,7 +2383,7 @@ static void scWorldMapShowEndingScript(void)
     fdActorSetAnimation(ACTOR_JENNA, ANIM_JENNA_LIE);
     fdActorSetAnimation(ACTOR_KRADEN, ANIM_KRADEN_LIE);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    sySynch(1);
+    slSynch(1);
     fdWorldMapStartZoom(toFIXED(3) / 2, 16);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_DIM, PALETTES_BG);
@@ -2472,7 +2472,7 @@ static void scWorldMapShowEndingScript(void)
     {
         fdActorSetAnimation(ACTOR_FELIX, FELIX_ANIMATION_LIE);
         fdActorSetAnimation(ACTOR_SHEBA, SHEBA_ANIMATION_LIE);
-        sySynch(1);
+        slSynch(1);
     } while (fdActorGet(ACTOR_JENNA)->timer == 0);
     fdScriptWait(20);
     fdActorFaceDirection(ACTOR_ALEX, FACING_WEST, 20);
@@ -2508,10 +2508,10 @@ static void scWorldMapShowEndingScript(void)
     // "What is this? Alex, what happened?"
     fdScriptShowMessageThenWait(ACTOR_KRADEN, 0, 60);
     fdWorldMapLoadDefaultMetatilesAndUpdateBlock();
-    sySoundPlay(SOUND_FADE_OUT_BGM);
+    slSoundPlay(SOUND_FADE_OUT_BGM);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(120);
-    sySynch(120);
+    slSynch(120);
     fdScriptSetDestination(SCENE_TITLE, TITLE_FROM_WORLD_MAP);
 }
 
@@ -2521,19 +2521,19 @@ static void scWorldMapShowEndingScript(void)
 static void scWorldMapShakeVenusLighthouse(void)
 {
     fdScriptStart();
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdPaletteFadeApplySource(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(2);
+    slSynch(2);
     FieldStateWork->transitionFrame = 1;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraSetSpeed(4);
-    sySetTickEvent(scWorldMapUpdateLighthouseQuake, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapUpdateLighthouseQuake, EVENT_PASS_TICK);
     fdPaletteFadeApplySource(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeApplyTarget(PALETTE_TINT_MUTED, PALETTES_BG);
     fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_SPRITES);
@@ -2541,8 +2541,8 @@ static void scWorldMapShakeVenusLighthouse(void)
     fdScriptWait(240);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(80);
-    sySynch(90);
-    syImportScriptSetExitRequest(WORLD_MAP_TO_VENUS_LIGHTHOUSE_AERIE);
+    slSynch(90);
+    slImportScriptSetExitRequest(WORLD_MAP_TO_VENUS_LIGHTHOUSE_AERIE);
     gmFlagSet(FLAG_KEEP_MUSIC_ONCE);
     fdScriptEnd();
 }
@@ -2550,8 +2550,8 @@ static void scWorldMapShakeVenusLighthouse(void)
 // Run each tick while Venus Lighthouse shakes.
 static void scWorldMapUpdateLighthouseQuake(void)
 {
-    Uint32 x = syRandomBelow(QUAKE_DUST_WIDTH);
-    Uint32 z = syRandomBelow(QUAKE_DUST_DEPTH);
+    Uint32 x = slRandomBelow(QUAKE_DUST_WIDTH);
+    Uint32 z = slRandomBelow(QUAKE_DUST_DEPTH);
     ACTOR *actor;
 
     actor = scFieldActorCreate(SPRITE_DUST_PUFF,
@@ -2561,7 +2561,7 @@ static void scWorldMapUpdateLighthouseQuake(void)
     if (actor != NULL)
     {
         SPR  *sprite           = actor->sprite;
-        FIXED scale            = syRandomBelow(toFIXED(1) / 2) + toFIXED(6) / 5;
+        FIXED scale            = slRandomBelow(toFIXED(1) / 2) + toFIXED(6) / 5;
 
         sprite->flags          = 0;
         sprite->image.priority = 2;
@@ -2573,7 +2573,7 @@ static void scWorldMapUpdateLighthouseQuake(void)
     }
     if (TickCount % 3 == 0)
     {
-        switch (syRandomBelow(4))
+        switch (slRandomBelow(4))
         {
             case 0: fdCameraMoveTo(6087, CAMERA_KEEP, 3177, 1); break;
             case 1: fdCameraMoveTo(6089, CAMERA_KEEP, 3175, 1); break;
@@ -2592,15 +2592,15 @@ static void scWorldMapSailTolbiShipToIsland(void)
 {
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetAnimation(ACTOR_CROSSING_SHIP, ANIM_WALK);
     fdActorSetPos(ACTOR_CROSSING_SHIP, 4872, 808);
     fdActorGet(ACTOR_CROSSING_SHIP)->facing = FACING_NORTHWEST;
-    sySynch(1);
+    slSynch(1);
     fdWorldMapStartZoom(toFIXED(6) / 5, 1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     fdCameraFollowActor(ACTOR_CROSSING_SHIP, 1);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdScriptStartScreenTransition();
     fdActorSetSpeed(ACTOR_CROSSING_SHIP, 0.4);
@@ -2616,7 +2616,7 @@ static void scWorldMapSailTolbiShipToIsland(void)
     fdScriptWait(40);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(WORLD_MAP_TO_SHIP_ROOMS_ROWING_DECK_ISLAND);
+    slImportScriptSetExitRequest(WORLD_MAP_TO_SHIP_ROOMS_ROWING_DECK_ISLAND);
 }
 
 // The rowing balance of the chosen passengers, as
@@ -2675,16 +2675,16 @@ static void scWorldMapSpawnIslandWake(void)
     puff->scaleY = toFIXED(1) / 2;
     sprite       = puff->sprite;
     // Up to 48 pixels behind the island, or up to 32 to the side.
-    if ((syRandomBelow(2)) != 0)
+    if ((slRandomBelow(2)) != 0)
     {
-        FIXED behind   = toFIXED(syRandomBelow(48));
+        FIXED behind   = toFIXED(slRandomBelow(48));
 
         puff->x.fixed -= behind / 2;
         puff->z.fixed -= behind;
     }
     else
     {
-        distance       = toFIXED(syRandomBelow(32));
+        distance       = toFIXED(slRandomBelow(32));
         puff->x.fixed += distance;
         distance      /= 2;
         puff->z.fixed += distance;
@@ -2714,14 +2714,14 @@ static void scWorldMapShowIslandDrifting(void)
     actor->scaleX = toFIXED(6) / 5;
     actor->scaleY = toFIXED(6) / 5;
     fdCameraFollowActor(ACTOR_DRIFTING_ISLAND, 1);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_DRIFTING_ISLAND), 0);
     fdActorSetSpeed(ACTOR_DRIFTING_ISLAND, 0.4);
     actor->timer = 0;
     fdActorSetScript(ACTOR_DRIFTING_ISLAND, IslandDriftsEast);
-    sySetTickEvent(scWorldMapSpawnIslandWake, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapSpawnIslandWake, EVENT_PASS_TICK);
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
     fdPaletteFadeApplyTarget(PALETTE_TINT_DIM, PALETTES_BG);
     FieldStateWork->transitionFrame = 32;
@@ -2733,7 +2733,7 @@ static void scWorldMapShowIslandDrifting(void)
     PLTT_BACKDROP                   = RGB_WHITE;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(WORLD_MAP_TO_JENNA_AND_KRADEN_ADRIFT);
+    slImportScriptSetExitRequest(WORLD_MAP_TO_JENNA_AND_KRADEN_ADRIFT);
 }
 
 // Run each tick while a storm holds the party in the air: it spins the leader
@@ -2786,8 +2786,8 @@ static void scWorldMapCatchInStorm(Sint32 targetActorId)
                 id, storm->x.part[0].integer, storm->z.part[0].integer);
         }
         fdActorWaitForMoveById(id);
-        sySoundPlay(SE_SANDSTORM);
-        sySetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
+        slSoundPlay(SE_SANDSTORM);
+        slSetTickEvent(scWorldMapUpdateStormTimer, EVENT_PASS_TICK);
         actor->motionFlags = 0;
         scFieldActorSetMoveTargetFX(actor,
                                     actor->x.fixed,
@@ -2853,7 +2853,7 @@ static void scWorldMapStormDropsParty(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySoundPlay(SE_GUSH);
+    slSoundPlay(SE_GUSH);
     fdActorSetSpriteFlags(leader, 0);
     storm->motionFlags  = 0;
     leader->motionFlags = 0;
@@ -2864,7 +2864,7 @@ static void scWorldMapStormDropsParty(void)
     {
         leader->velocityY += toFIXED(1) / 5;
         storm->velocityY  += toFIXED(1) / 5;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
@@ -2878,17 +2878,17 @@ static void scWorldMapStormDropsParty(void)
 // over WorldMapBlendWork.
 static void scWorldMapUpdateTransitionBlend(void)
 {
-    syIOWriteQueueStore16((Uint32)&REG_BLDCNT,
+    slIOWriteQueueStore16((Uint32)&REG_BLDCNT,
                           BLDCNT_TGT1_BG0 | BLDCNT_EFFECT_BLEND
                               | BLDCNT_TGT2_ALL);
     if ((TickCount & 2) != 0)
     {
-        syIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
+        slIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
                               WorldMapBlendWork | BLEND_ALPHA(12, 0));
     }
     else
     {
-        syIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
+        slIOWriteQueueStore16((Uint32)&REG_BLDALPHA,
                               WorldMapBlendWork | BLEND_ALPHA(16, 0));
     }
 }
@@ -2907,7 +2907,7 @@ static void scWorldMapJitterTransitionCamera(void)
     z     = actor->z.part[0].integer;
     if (TickCount % 3 == 0)
     {
-        mode = syRandomBelow(4);
+        mode = slRandomBelow(4);
         switch (mode)
         {
             case 0:
@@ -2960,9 +2960,9 @@ scWorldMapShowTransitionPicture(Uint8 *buf, Sint32 offset, Sint32 ticks)
 // It clears FLAG_KEEP_PARTY_POSITION and sets FLAG_SKIP_SCENE_CHANGE_SOUND.
 static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
 {
-    Uint8 *buf = syHeapAllocateEWRAM(16384);
+    Uint8 *buf = slHeapAllocateEWRAM(16384);
 
-    sySynch(1);
+    slSynch(1);
     gmFlagClear(FLAG_KEEP_PARTY_POSITION);
     fdWorldMapStartStillImage();
     scFieldDecompressTaggedLZ(WorldMapPackedTiles, buf);
@@ -2977,7 +2977,7 @@ static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
                             + LIGHT_BALL_FIRST_TILE * TILE_SIZE_4BPP,
                         (Uint32)buf,
                         DMA_COPY_WORDS(LIGHT_BALL_TILES_SIZE / 4));
-    sySetTickEvent(scWorldMapUpdateTransitionBlend, EVENT_PASS_TICK);
+    slSetTickEvent(scWorldMapUpdateTransitionBlend, EVENT_PASS_TICK);
     fdScriptStart();
     WORLD_MAP_QUEUE_TRANSITION_PICTURE(buf, WORLD_MAP_LIGHT_BALL(7));
     fdActorGet(MainRoutineStateWork.leaderActorId)->spriteStorageKind =
@@ -2985,7 +2985,7 @@ static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
     FieldStateWork->transitionFrame = MAP_TRANSITION_TICKS;
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
-    sySoundPlay(SE_GLITTER);
+    slSoundPlay(SE_GLITTER);
 
     WorldMapBlendWork = BLEND_ALPHA(0, 14);
     scWorldMapShowTransitionPicture(buf, WORLD_MAP_LIGHT_BALL(6), 2);
@@ -3014,8 +3014,8 @@ static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
     WorldMapBlendWork = BLEND_ALPHA(0, 12);
     WORLD_MAP_QUEUE_TRANSITION_PICTURE(buf, WORLD_MAP_LIGHT_BALL(7));
     fdWorldMapLoadAreaGraphics();
-    sySetTickEvent(scWorldMapJitterTransitionCamera, EVENT_PASS_TICK);
-    sySoundPlay(SE_RUMBLE);
+    slSetTickEvent(scWorldMapJitterTransitionCamera, EVENT_PASS_TICK);
+    slSoundPlay(SE_RUMBLE);
     WorldMapBlendWork = BLEND_ALPHA(0, 13);
     fdScriptWait(4);
     WorldMapBlendWork = BLEND_ALPHA(0, 14);
@@ -3026,7 +3026,7 @@ static void scWorldMapPlayLighthouseTransition(WORLD_MAP_LIGHTHOUSE lighthouse)
     fdScriptWait(45);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syHeapRelease(buf);
+    slHeapRelease(buf);
     gmFlagSet(FLAG_SKIP_SCENE_CHANGE_SOUND);
 }
 

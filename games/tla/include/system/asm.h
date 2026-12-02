@@ -13,10 +13,10 @@
 // src/system/README.md says what that rests on. That asm is tagged a fake match
 // too, as every asm in the game's C is.
 //
-// - system.h: BiosStop, syDMAXCopy, syCopyWords and syUnitMatrix
-// - system/mul_fx.h: syMulFXArm
-// - src/system/system_internal.h: syMatrixStoreUnit (the system library's own
-//   unit matrix), syUnitMatrixCurrentInline and syCartJump
+// - system.h: BiosStop, slDMAXCopy, slCopyWords and slUnitMatrix
+// - system/mul_fx.h: slMulFXArm
+// - src/system/system_internal.h: slMatrixStoreUnit (the system library's own
+//   unit matrix), slUnitMatrixCurrentInline and slCartJump
 
 // Registers and calls C cannot name
 

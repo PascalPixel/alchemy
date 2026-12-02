@@ -351,7 +351,7 @@ void scEasternAlhafraPoundStake(Sint32 mode, Sint32 frame)
                 1, ACTOR_FIRST_STAKE_ROPE_START, ACTOR_FIRST_STAKE_ROPE_END);
             fdTightropePlace(
                 2, ACTOR_SECOND_STAKE_ROPE_START, ACTOR_SECOND_STAKE_ROPE_END);
-            sySynch(1);
+            slSynch(1);
             fdTightropeRelease(1);
             fdTightropeRelease(2);
             if (fdActorHasArrived(firstEnd) != 0
@@ -449,11 +449,11 @@ void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
         actor->gravity     = toFIXED(9) / 100;
         actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
         fdActorSetSpriteFlags(fdActorGet(id), SPRITE_FLAG_SHADOW);
-        sySynch(5);
+        slSynch(5);
         for (i = 0; i < 60 && actor->y.fixed > 0; i++)
-            sySynch(1);
+            slSynch(1);
         fdScriptPlaySound(SE_STOP_EXIT_SE);
-        sySynch(1);
+        slSynch(1);
         fdScriptPlaySound(SE_LOG_FALL);
         actor->collisionFlags  = 0;
         actor->priorityFlags  |= ACTOR_PRIORITY_UNDERFOOT;
@@ -467,11 +467,11 @@ void            scEasternAlhafraFinishPushing(Sint32 mode, Sint32 id)
             fdActorSelectAnimation(splash, 1);
             fdActorSetSpriteFlags(splash, 0);
             fdScriptPlaySound(SE_CAST);
-            sySynch(5);
+            slSynch(5);
         }
         scEasternAlhafraPlaceClearedDebris();
         scFieldActorStop(MainRoutineStateWork.leaderActorId);
-        sySynch(30);
+        slSynch(30);
         for (i = 0; i <= 2; i++)
             fdActorRelease(splashes[i]);
     }
@@ -601,7 +601,7 @@ void scEasternAlhafraRollLog(void)
             {
                 for (; ticks < 60 && log->y.fixed > 0; ticks++)
                 {
-                    sySynch(1);
+                    slSynch(1);
                 }
             }
             scEasternAlhafraPlaceClearedDebris();
@@ -766,7 +766,7 @@ void scEasternAlhafraIgnoreDiagonalStep(void)
 // again without Burst has Jenna speak (scEasternAlhafraGiveUpOnMastBlock).
 void scEasternAlhafraReachMastBlock(void)
 {
-    syGameFlagSet(FLAG_REACHED_MAST_BLOCK);
+    slGameFlagSet(FLAG_REACHED_MAST_BLOCK);
 }
 
 // Walking south away from the huge block on the mast (metatile (30, 27)) after
@@ -828,7 +828,7 @@ void         scEasternAlhafraStartWaveDMA(void)
     channel[5]  &= ~DMA_ENABLE;
     line++;
     (void)channel[5];
-    syDMAXCopy(line,
+    slDMAXCopy(line,
                (void *)&REG_BG1VOFS,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)channel);
@@ -848,7 +848,7 @@ void scEasternAlhafraFillWaveLines(void)
     {
         *line++ =
             FIXEDtoINT(layer->y)
-            + FIXEDtoINT_TWICE(sySin(
+            + FIXEDtoINT_TWICE(slSin(
                 ((Uint8)TickCount - i - FIXEDtoINT(layer->y) + DISPLAY_HEIGHT)
                 << 9));
     }
@@ -861,8 +861,8 @@ void scEasternAlhafraFillWaveLines(void)
 // to an HBlank DMA in the VBlank pass.
 void scEasternAlhafraStartWave(void)
 {
-    sySetTickEvent(scEasternAlhafraFillWaveLines, EVENT_PASS_TICK);
-    sySetTickEvent(scEasternAlhafraStartWaveDMA, EVENT_PASS_VBLANK);
+    slSetTickEvent(scEasternAlhafraFillWaveLines, EVENT_PASS_TICK);
+    slSetTickEvent(scEasternAlhafraStartWaveDMA, EVENT_PASS_VBLANK);
 }
 
 void   scPillarPlace(const Uint16 *list);
@@ -2096,7 +2096,7 @@ void scEasternAlhafraBriggsStealsShip(void)
     for (ticks = 0; ticks < 16; ticks++)
     {
         *(Sint16 *)&fdActorGetById(ACTOR_BRIGGS)->facing -= TRIG_TURN / 16;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorSetAnimation(ACTOR_BRIGGS, ANIM_BRIGGS_PULL_FACE);
     scFieldScriptWait(7);
@@ -2136,7 +2136,7 @@ void scEasternAlhafraBriggsStealsShip(void)
         map->layers[1].offsetY                 += toFIXED(1);
         fdActorGetById(ACTOR_BRIGGS)->z.fixed  -= step;
         fdActorGetById(ACTOR_CHAUCHA)->z.fixed -= step;
-        sySynch(1);
+        slSynch(1);
     }
     fdScriptPlaySound(SOUND_FADE_OUT_BGM);
     scFieldScriptWait(30);
@@ -2510,15 +2510,15 @@ void scEasternAlhafraMayorFindsShipGone(void)
 // their update.
 void scEasternAlhafraStartFallingRocks(void)
 {
-    ROCK_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
+    ROCK_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
     Sint32      entry;
     Sint32      tile;
     Sint32      i;
     ROCK       *rock;
     EFFECT_SPR *sprite;
 
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
-    entry           = syVRAMCacheFindFreeEntry();
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_FALLING_ROCK), state);
+    entry           = slVRAMCacheFindFreeEntry();
     tile            = mnVRAMLoad(entry, sizeof(state->tiles), state);
     state->tileBase = tile;
     state->resource = entry;

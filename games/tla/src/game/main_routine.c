@@ -87,7 +87,7 @@ void gmTakeExit(Sint32 exitId)
                 {
                     if (flag != -1)
                     {
-                        if (syGameFlagGet(flag))
+                        if (slGameFlagGet(flag))
                             continue;
                     }
                 }
@@ -175,7 +175,7 @@ void gmReturnFromEngine(Sint32 result)
         {
             MainRoutineStateWork.next     = MainRoutineStateWork.returnScene;
             MainRoutineStateWork.entrance = MainRoutineStateWork.returnEntrance;
-            syGameFlagSet(FLAG_KEEP_PARTY_POSITION);
+            slGameFlagSet(FLAG_KEEP_PARTY_POSITION);
         }
     }
 }
@@ -204,23 +204,23 @@ enum
 };
 
 // Runs a minigame's engine, preserving BG palettes 14 and 15 in a 64-byte
-// syHeapAllocate copy freed afterwards, and stores its start function's result
+// slHeapAllocate copy freed afterwards, and stores its start function's result
 // for gmReturnFromEngine. The Broken Seal writes the same as an inline function
 // for each minigame.
 #define MAIN_ROUTINE_RUN_MINIGAME(start)                                       \
     {                                                                          \
         void *palette = (void *)&BG_PLTT_COLOR(MINIGAME_PALETTE_FIRST, 0);     \
-        void *saved   = syHeapAllocate(MINIGAME_PALETTE_BYTES);                \
-        syDMAXCopy(palette,                                                    \
+        void *saved   = slHeapAllocate(MINIGAME_PALETTE_BYTES);                \
+        slDMAXCopy(palette,                                                    \
                    saved,                                                      \
                    DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4),                 \
                    REG_DMA3);                                                  \
         entrance = start(entrance);                                            \
-        syDMAXCopy(saved,                                                      \
+        slDMAXCopy(saved,                                                      \
                    palette,                                                    \
                    DMA_COPY_WORDS(MINIGAME_PALETTE_BYTES / 4),                 \
                    REG_DMA3);                                                  \
-        syHeapRelease(saved);                                                  \
+        slHeapRelease(saved);                                                  \
     }
 
 // The debug start's entrance into Venus Lighthouse's grounds: the path south of
@@ -272,17 +272,17 @@ void gmMainRoutineRun(Sint32 start)
     // The window colours from the options: hue, then brightness.
     mnWindowColorApplyStub(MainRoutineStateWork.windowHue,
                            MainRoutineStateWork.windowBrightness);
-    syVRAMCacheReset();
-    syInitEvent();
-    syInitEvent();
+    slVRAMCacheReset();
+    slInitEvent();
+    slInitEvent();
     for (;;)
     {
         // FLAG_SKIP_SCENE_CHANGE_SOUND skips SE_STOP_ACTION_SE (The Broken
         // Seal's SE_STOP_ACTION_SE) for one scene change, then clears itself.
-        if (syGameFlagGet(FLAG_SKIP_SCENE_CHANGE_SOUND))
-            syGameFlagClear(FLAG_SKIP_SCENE_CHANGE_SOUND);
+        if (slGameFlagGet(FLAG_SKIP_SCENE_CHANGE_SOUND))
+            slGameFlagClear(FLAG_SKIP_SCENE_CHANGE_SOUND);
         else
-            sySoundPlayStub(SE_STOP_ACTION_SE);
+            slSoundPlayStub(SE_STOP_ACTION_SE);
         record   = &table[MainRoutineStateWork.next];
         entrance = MainRoutineStateWork.entrance;
 
@@ -290,12 +290,12 @@ void gmMainRoutineRun(Sint32 start)
         OamCopyEnabled = 1;
         // Drop the events, the HBlank and VCount handlers and every heap block
         // the last scene, battle or minigame left.
-        syInitEvent();
-        syIntFunction(IRQ_HBLANK, 0, 0);
-        syIntFunction(IRQ_VCOUNT, 0, 0);
-        syHeapInit();
-        syPrintClear();
-        syVRAMCacheReset();
+        slInitEvent();
+        slIntFunction(IRQ_HBLANK, 0, 0);
+        slIntFunction(IRQ_VCOUNT, 0, 0);
+        slHeapInit();
+        slPrintClear();
+        slVRAMCacheReset();
         // The battle and the three minigames return a result, not an exit: the
         // return scene is chosen from the main routine's state, and no overlay
         // is loaded.
@@ -320,16 +320,16 @@ void gmMainRoutineRun(Sint32 start)
 
         // A scene: set its flags and music, load its code and run it.
         gmArrive(MainRoutineStateWork.next,
-                 syGameFlagGet(FLAG_KEEP_PARTY_POSITION));
+                 slGameFlagGet(FLAG_KEEP_PARTY_POSITION));
         fdChooseMusic();
-        if (!syGameFlagGet(FLAG_KEEP_PARTY_POSITION))
+        if (!slGameFlagGet(FLAG_KEEP_PARTY_POSITION))
         {
             // Either flag keeps the music that is playing: FLAG_KEEP_MUSIC_ONCE
             // for this one change, FLAG_KEEP_MUSIC_HELD for as long as it stays
             // set.
-            if (syGameFlagGet(FLAG_KEEP_MUSIC_ONCE)
-                || syGameFlagGet(FLAG_KEEP_MUSIC_HELD))
-                syGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
+            if (slGameFlagGet(FLAG_KEEP_MUSIC_ONCE)
+                || slGameFlagGet(FLAG_KEEP_MUSIC_HELD))
+                slGameFlagClear(FLAG_KEEP_MUSIC_ONCE);
             else
                 gmPlayMusic();
         }
@@ -337,7 +337,7 @@ void gmMainRoutineRun(Sint32 start)
         {
             // Back where the party was: resume the music saved when the Pause
             // menu last opened (field/field_engine_run.c).
-            sySoundPlayStub(MainRoutineStateWork.returnMusic);
+            slSoundPlayStub(MainRoutineStateWork.returnMusic);
         }
         else
         {
@@ -356,7 +356,7 @@ void gmLoadOverlay(Sint32 unused)
     const SCENE *table;
 
     table = ScenesWork;
-    syOverlayLoad(table[MainRoutineStateWork.next].resourceId, OverlayArea);
+    slOverlayLoad(table[MainRoutineStateWork.next].resourceId, OverlayArea);
 }
 
 // The scene's row of ScenesWork.
@@ -374,20 +374,20 @@ void gmArrive(Sint32 unused, Sint32 keep)
     {
         // Local puzzle flags expire on every normal entry to a scene.
         for (flag = FLAG_SCENE_TEMP_FIRST; flag <= FLAG_SCENE_TEMP_LAST; flag++)
-            syGameFlagClear(flag);
+            slGameFlagClear(flag);
         if (area != MainRoutineStateWork.area)
         {
             // Area state and Retreat's destination survive moves within it.
             for (flag = FLAG_AREA_TEMP_FIRST; flag <= FLAG_AREA_TEMP_LAST;
                  flag++)
-                syGameFlagClear(flag);
-            syGameFlagSet(FLAG_SHOW_AREA_NAME);
+                slGameFlagClear(flag);
+            slGameFlagSet(FLAG_SHOW_AREA_NAME);
             MainRoutineStateWork.encounterSteps = 0;
             MainRoutineStateWork.hazardSteps    = 0;
-            syGameFlagClear(FLAG_IN_VENUS_LIGHTHOUSE);
-            syGameFlagClear(FLAG_IN_MERCURY_LIGHTHOUSE);
-            syGameFlagClear(FLAG_IN_MARS_LIGHTHOUSE);
-            syGameFlagClear(FLAG_IN_JUPITER_LIGHTHOUSE);
+            slGameFlagClear(FLAG_IN_VENUS_LIGHTHOUSE);
+            slGameFlagClear(FLAG_IN_MERCURY_LIGHTHOUSE);
+            slGameFlagClear(FLAG_IN_MARS_LIGHTHOUSE);
+            slGameFlagClear(FLAG_IN_JUPITER_LIGHTHOUSE);
             MainRoutineStateWork.retreatScene = MainRoutineStateWork.next;
             MainRoutineStateWork.retreatEntrance =
                 MainRoutineStateWork.entrance;
@@ -396,21 +396,21 @@ void gmArrive(Sint32 unused, Sint32 keep)
         // so do the flags after them to FLAG_ARRIVAL_CLEARED_LAST.
         for (flag = FLAG_DJINN_HIDING_FIRST; flag <= FLAG_ARRIVAL_CLEARED_LAST;
              flag++)
-            syGameFlagClear(flag);
-        syGameFlagClear(FLAG_LINK_BATTLE);
-        syGameFlagClear(FLAG_RETREAT_BLOCKED);
+            slGameFlagClear(flag);
+        slGameFlagClear(FLAG_LINK_BATTLE);
+        slGameFlagClear(FLAG_RETREAT_BLOCKED);
         // FLAG_NO_ENCOUNTERS_IN_AREA stops random battles.
-        syGameFlagClear(FLAG_NO_ENCOUNTERS_IN_AREA);
-        syGameFlagClear(FLAG_IN_TOWN);
-        syGameFlagClear(FLAG_WORLD_MAP_LEFT);
-        syGameFlagClear(FLAG_SAND_CANNOT_END);
-        syGameFlagClear(FLAG_CANNOT_SAVE_HERE);
-        syGameFlagClear(FLAG_NO_PLACE_TO_SAVE);
-        syGameFlagClear(FLAG_IN_BATTLE_ARENA);
+        slGameFlagClear(FLAG_NO_ENCOUNTERS_IN_AREA);
+        slGameFlagClear(FLAG_IN_TOWN);
+        slGameFlagClear(FLAG_WORLD_MAP_LEFT);
+        slGameFlagClear(FLAG_SAND_CANNOT_END);
+        slGameFlagClear(FLAG_CANNOT_SAVE_HERE);
+        slGameFlagClear(FLAG_NO_PLACE_TO_SAVE);
+        slGameFlagClear(FLAG_IN_BATTLE_ARENA);
         if (MainRoutineStateWork.ownerOverride != 0)
-            syGameFlagSet(FLAG_SAILING);
+            slGameFlagSet(FLAG_SAILING);
         else
-            syGameFlagClear(FLAG_SAILING);
+            slGameFlagClear(FLAG_SAILING);
         MainRoutineStateWork.returnMusic = -1;
     }
     MainRoutineStateWork.area = area;
@@ -419,14 +419,14 @@ void gmArrive(Sint32 unused, Sint32 keep)
     MainRoutineStateWork.sceneType =
         MAP_HEADER_AT(MainRoutineStateWork.next)->sceneType;
     if (MainRoutineStateWork.sceneType == SCENE_TYPE_TOWN)
-        syGameFlagSet(FLAG_IN_TOWN);
+        slGameFlagSet(FLAG_IN_TOWN);
     gmFlagRefreshLureCapStub();
 }
 
 // Starts the current scene's field music, chosen by fdChooseMusic.
 void gmPlayMusic(void)
 {
-    sySoundPlayStub(MainRoutineStateWork.sceneMusic);
+    slSoundPlayStub(MainRoutineStateWork.sceneMusic);
 }
 
 #undef MAIN_ROUTINE_RUN_MINIGAME

@@ -22,7 +22,7 @@ enum
                                                   // searched, at most.
     PICTURE_CACHE_PICTURES_MAX = 256,             // Picture offsets at the head
                                                   // of a decoded set, at most.
-    // The colours of palettes 0 to 13, which syPaletteLoadBasicSpriteColors
+    // The colours of palettes 0 to 13, which slPaletteLoadBasicSpriteColors
     // loads; a variant remaps only these.
     BASIC_SPRITE_COLORS        = 14 * PALETTE_COLORS
 };
@@ -56,7 +56,7 @@ Sint32 fdSpritePictureCacheLoad(Uint32  slot,
         return 0;
     system           = ActorSystemStateWork;
     record           = &system->pictureCaches[slot];
-    metadata         = syResourceGetMetadataRecordStub(number);
+    metadata         = slResourceGetMetadataRecordStub(number);
     record->tag      = (slot << PICTURE_CACHE_TAG_SLOT_SHIFT) | number;
     record->pictures = buf;
 
@@ -74,7 +74,7 @@ Sint32 fdSpritePictureCacheLoad(Uint32  slot,
         if (entryNumber == number)
             break;
     }
-    size   = syDecompressTaggedLZ(syResourceGetTableEntry(resource), buf);
+    size   = slDecompressTaggedLZ(slResourceGetTableEntry(resource), buf);
 
     // Turn the picture-offset directory into pointers before the pixel payload.
     offset = buf;
@@ -134,7 +134,7 @@ Sint32 fdSpriteResetAnimations(SPR *sprite)
     {
         SPR_ANIMATION      *layer = sprite->entries[i];
         ANIMATION_METADATA *metadata =
-            syResourceGetMetadataRecordStub(layer->animationId);
+            slResourceGetMetadataRecordStub(layer->animationId);
         void **pictures;
 
         if (metadata->width == 0)
@@ -181,7 +181,7 @@ void fdSpriteAnimationReset(SPR_ANIMATION *layer)
 
     if (layer != NULL)
     {
-        metadata = syResourceGetMetadataRecordStub(layer->animationId);
+        metadata = slResourceGetMetadataRecordStub(layer->animationId);
         if (metadata->width != 0)
         {
             // Keep the sprite animation inactive until an animation script is
@@ -230,7 +230,7 @@ Sint32 fdSpriteAddAnimation(SPR *sprite, Sint32 id)
     if (layerHandle == 0)
         return 0;
     sprite->entries[freeIndex] = (SPR_ANIMATION *)layerHandle;
-    metadata                   = syResourceGetMetadataRecordStub(id);
+    metadata                   = slResourceGetMetadataRecordStub(id);
     // Only the first registered sprite animation establishes the sprite's
     // geometry.
     if (sprite->count == 0)
@@ -321,7 +321,7 @@ void fdSpriteAnimationStart(SPR_ANIMATION *layer, Sint32 animation)
     keepPlace = SPRITE_ANIMATION_KEEP_PLACE & animation;
     if (layer->scripts != 0)
     {
-        metadata = syResourceGetMetadataRecordStub(layer->animationId);
+        metadata = slResourceGetMetadataRecordStub(layer->animationId);
         if (animation < metadata->animationCount)
         {
             scriptAddr    = (Sint32)layer->scripts[animation];
@@ -361,7 +361,7 @@ Sint32 fdSpriteStartAnimation(SPR *sprite, Sint32 animation)
 
             if (layer != 0 && layer->scripts != 0)
             {
-                metadata = syResourceGetMetadataRecordStub(layer->animationId);
+                metadata = slResourceGetMetadataRecordStub(layer->animationId);
                 if (animation < metadata->animationCount)
                 {
                     selectedAnimation = (Sint32)layer->scripts[animation];
@@ -450,26 +450,26 @@ void fdActorSystemConfigure(Sint32 mode)
     // taken both from EWRAM.
     if (mode == ACTOR_SYSTEM_WORLD_MAP)
     {
-        sprites = syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES,
+        sprites = slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITES,
                                           ANIM_OBJECT_COUNT * sizeof(SPR));
         layers =
-            syHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS,
+            slHeapSlotAllocateEWRAM(HEAP_SLOT_SPRITE_ANIMATIONS,
                                     ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
     }
     else
     {
-        sprites = syHeapSlotAllocate(HEAP_SLOT_SPRITES,
+        sprites = slHeapSlotAllocate(HEAP_SLOT_SPRITES,
                                      ANIM_OBJECT_COUNT * sizeof(SPR));
-        layers  = syHeapSlotAllocate(HEAP_SLOT_SPRITE_ANIMATIONS,
+        layers  = slHeapSlotAllocate(HEAP_SLOT_SPRITE_ANIMATIONS,
                                     ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
     }
     // Load the sprites' basic colours, clear both pools, then load the shared
     // shadow (128 bytes: the two 8x8 tiles of a 16x8, 256-colour sprite) and
     // the tile uploader.
-    syPaletteLoadBasicSpriteColors();
+    slPaletteLoadBasicSpriteColors();
     DMA_FILL32_CELL(zero, 0, sprites, ANIM_OBJECT_COUNT * sizeof(SPR));
     DMA_FILL32_CELL(zero, 0, layers, ANIM_OBJECT_COUNT * sizeof(SPR_ANIMATION));
-    syVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW,
+    slVRAMCacheLoad(VRAM_CACHE_ENTRY_ACTOR_SHADOW,
                     ANIM_SHADOW_TILE_BYTES,
                     ActorShadowTiles);
     RAM_CODE_LOAD_SLOT(HEAP_SLOT_PICTURE_UPLOADER,
@@ -490,7 +490,7 @@ SPR_ANIMATION *fdSpriteAnimationAllocate(Sint32 id)
     Uint8             **scripts;
 
     found     = NULL;
-    metadata  = syResourceGetMetadataRecordStub(id);
+    metadata  = slResourceGetMetadataRecordStub(id);
     candidate = SpriteAnimations[0];
     layer     = NULL;
 
@@ -563,8 +563,8 @@ SPR *fdSpriteCreate(Sint32 id)
     Uint32 shape;
 
     freeSprite = NULL;
-    metadata   = syResourceGetMetadataRecordStub(id);
-    slot       = syVRAMCacheFindFreeEntry();
+    metadata   = slResourceGetMetadataRecordStub(id);
+    slot       = slVRAMCacheFindFreeEntry();
     sprite     = SpritesWork;
     if (metadata->width == 0)
         return NULL;
@@ -584,7 +584,7 @@ SPR *fdSpriteCreate(Sint32 id)
     // Claim the cache entry with no VRAM yet (size 0): the first
     // fdSpriteComposePicture that draws the sprite gives it width * height
     // bytes.
-    tile = syVRAMCacheLoad(slot, 0, 0);
+    tile = slVRAMCacheLoad(slot, 0, 0);
     if (tile == 0)
         return NULL;
     freeSprite->slot     = slot;
@@ -653,7 +653,7 @@ void fdSpriteDestroy(SPR *sprite)
         // Release its VRAM cache entry and sprite animations before clearing
         // the sprite itself.
         if (!sprite->retainCacheEntry)
-            syVRAMCacheFreeEntry(sprite->slot);
+            slVRAMCacheFreeEntry(sprite->slot);
         for (i = 0; i < ANIM_LAYER_COUNT; i++)
             fdSpriteAnimationClear(sprite->entries[i]);
         DMA_FILL32(0, sprite, sizeof(*sprite));
@@ -674,7 +674,7 @@ Sint32 fdSpriteAnimationSumCommandLengths(Sint32 id,
     Uint8               duration;
     Sint32              durationSum = 0;
 
-    metadata                        = syResourceGetMetadataRecordStub(id);
+    metadata                        = slResourceGetMetadataRecordStub(id);
     if (animation >= metadata->animationCount)
     {
         return 0;

@@ -17,8 +17,8 @@
 #define KEY_WORD_BITS        0xffff
 
 // Restarts the game from the cartridge entry point. The marker word it leaves
-// in IWRAM is cleared again by syInit; nothing else reads it.
-static __inline__ void sySoftReset(void)
+// in IWRAM is cleared again by slInit; nothing else reads it.
+static __inline__ void slSoftReset(void)
 {
     Sint32 (*reset)(void) = (Sint32 (*)(void))CartStart;
 
@@ -39,7 +39,7 @@ static __inline__ void sySoftReset(void)
 
 // Installs `handler` for interrupt `irq` and enables that interrupt, or with a
 // null handler disables it and installs the do-nothing handler.
-void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
+void slIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
 {
     if (irq <= IRQ_GAMEPAK)
     {
@@ -74,7 +74,7 @@ void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
         if (handler != 0)
             IrqHandlers[irq] = handler;
         else
-            IrqHandlers[irq] = syIRQIgnore;
+            IrqHandlers[irq] = slIRQIgnore;
         IRQ_UNLOCK(ime);
     }
 }
@@ -96,7 +96,7 @@ enum
 };
 
 // The game's tick loop: runs `ticks` ticks and returns.
-void sySynch(Sint32 ticks)
+void slSynch(Sint32 ticks)
 {
     Uint8 *sp;
     Uint32 frameIndex;
@@ -106,7 +106,7 @@ void sySynch(Sint32 ticks)
     Sint16 savedDisplayControl;
     Sint16 savedBackdropColor;
 
-    syStackPointerGet(sp);
+    slStackPointerGet(sp);
 
     // Save the caller's stack and continue at the tick-wait stack top
     base = sp;
@@ -115,17 +115,17 @@ void sySynch(Sint32 ticks)
         Uint8 *top     = RamTickWaitStackTop;
 
         SavedStackSize = top - base;
-        syDMAXCopy(
+        slDMAXCopy(
             base, SavedStack, DMA_COPY_WORDS(SavedStackSize >> 2), REG_DMA3);
-        syStackPointerSet(top);
+        slStackPointerSet(top);
     }
     for (frameIndex = 0; frameIndex < ticks; frameIndex++)
     {
         // Run the tick pass's events and build this tick's sprites
         EventsRunning = 1;
-        syExecuteEvent(EVENT_PASS_TICK);
+        slExecuteEvent(EVENT_PASS_TICK);
         EventsRunning = 0;
-        syOAMBuildBuffer(syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, 1024));
+        slOAMBuildBuffer(slHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, 1024));
         TickRenderPending = 1;
         if (CpuLoadDisplayEnabled)
         {
@@ -203,11 +203,11 @@ void sySynch(Sint32 ticks)
                     DebugPaused = 1;
                 }
                 SYNCH_WAIT_VBLANK();
-                syInputUpdateKeyRepeatAndDirection();
+                slInputUpdateKeyRepeatAndDirection();
                 if (ResetRequested)
                 {
                     ResetRequested = 0;
-                    sySoftReset();
+                    slSoftReset();
                 }
             }
         }
@@ -215,14 +215,14 @@ void sySynch(Sint32 ticks)
         LastTickFrames = TickFrames;
         TickFrames     = 0;
         SYNCH_WAIT_VBLANK();
-        syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
-        syOAMResetTick();
+        slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+        slOAMResetTick();
         TickCount++;
         PlayTimeTicks++;
-        syInputUpdateKeyRepeatAndDirection();
+        slInputUpdateKeyRepeatAndDirection();
         if (SerialExchangeActive)
         {
-            sySerialPollStatus();
+            slSerialPollStatus();
             if (SerialStateWork.mode)
                 SerialStateWork.transferEnabled = 1;
         }
@@ -267,7 +267,7 @@ void sySynch(Sint32 ticks)
         if (ResetRequested)
         {
             ResetRequested = 0;
-            sySoftReset();
+            slSoftReset();
         }
     }
     // Put the caller's stack back
@@ -283,15 +283,15 @@ void sySynch(Sint32 ticks)
                 base++;
                 base--;
             }
-            syStackPointerGet(base);
+            slStackPointerGet(base);
             // FAKEMATCH(dead): updates of size by the new base that cancel out,
             // * before the size is read again and the copy's size by name.
             size += (Uint32)base;
             size -= (Uint32)base;
             base -= *size;
             sp    = base;
-            syStackPointerSet(sp);
-            syDMAXCopy(SavedStack,
+            slStackPointerSet(sp);
+            slDMAXCopy(SavedStack,
                        base,
                        DMA_COPY_WORDS(SavedStackSize >> 2),
                        REG_DMA3);
@@ -307,16 +307,16 @@ void sySynch(Sint32 ticks)
 #define INPUT_KEY_REPEAT_NEXT  6
 
 // Restarts the key repeat delay, so held keys wait the full delay again.
-void syInputResetKeyRepeat(void)
+void slInputResetKeyRepeat(void)
 {
     PerRepeatTimer = INPUT_KEY_REPEAT_FIRST;
 }
 
 // Works out this tick's repeating and newly pressed keys, once a tick after
-// VBlank (sySynch()). Held keys repeat after INPUT_KEY_REPEAT_FIRST ticks, then
+// VBlank (slSynch()). Held keys repeat after INPUT_KEY_REPEAT_FIRST ticks, then
 // every INPUT_KEY_REPEAT_NEXT; PerRepeatDirected is that repeat with at most
 // one D-pad direction, the newer of two held and none of four.
-void syInputUpdateKeyRepeatAndDirection(void)
+void slInputUpdateKeyRepeatAndDirection(void)
 {
     Sint32 delay = PerRepeatTimer;
     Uint32 keys;
@@ -390,8 +390,8 @@ void syInputUpdateKeyRepeatAndDirection(void)
 #define SOUND_REVERB_CODE_COUNT 5   // reverb codes in IwramSoundReverbCodes
 #define SOUND_REVERB_CODE_SIZE  152 // bytes in each reverb code
 
-// The VBlank interrupt handler, installed by syInit.
-void syVBlankHandler(void)
+// The VBlank interrupt handler, installed by slInit.
+void slVBlankHandler(void)
 {
     Uint32 keys;
     void   (*hook)(void);
@@ -402,21 +402,21 @@ void syVBlankHandler(void)
     DMA0_STOP();
     if (SerialExchangeActive != 0)
     {
-        LinkStatusWork = sySerialExchangePayloads((void *)&SerialTransfer,
+        LinkStatusWork = slSerialExchangePayloads((void *)&SerialTransfer,
                                                   SerialPeerPayloads);
-        sySerialStepBlockTransfer();
+        slSerialStepBlockTransfer();
     }
-    sySoundUpdateBGMRampsStub();
-    syScreenFadeUpdate();
+    slSoundUpdateBGMRampsStub();
+    slScreenFadeUpdate();
     if (TickRenderPending != 0)
     {
         if (OamCopyEnabled != 0)
-            syDMAXCopy(((HEAP_STATE *)HeapSlots)->slots[HEAP_SLOT_TICK_SCRATCH],
+            slDMAXCopy(((HEAP_STATE *)HeapSlots)->slots[HEAP_SLOT_TICK_SCRATCH],
                        OAM,
                        DMA_COPY_WORDS(OAM_SIZE / 4),
                        REG_DMA3);
-        syDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
-        syIOWriteQueueFlushPending();
+        slDMAXCopy(BgScrollWork, REG_BG0HOFS, DMA_COPY_WORDS(4), REG_DMA3);
+        slIOWriteQueueFlushPending();
         TickRenderPending = 0;
     }
     // The hook runs once: it is cleared before it is called
@@ -426,7 +426,7 @@ void syVBlankHandler(void)
         UserFunction = 0;
         hook();
     }
-    syExecuteEvent(EVENT_PASS_VBLANK);
+    slExecuteEvent(EVENT_PASS_VBLANK);
 
     // Read the keypad (its bits are 0 while pressed).
     keys = REG_KEYINPUT ^ KEYS_MASK;
@@ -460,7 +460,7 @@ void syVBlankHandler(void)
 
 // Copies the mixer code for reverb code `code` (enum SoundReverbCode; anything
 // else loads SOUND_REVERB_MONO) from ROM into IwramSoundReverbCode.
-Sint32 sySoundLoadReverbCode(Sint32 code)
+Sint32 slSoundLoadReverbCode(Sint32 code)
 {
     Sint32 index;
 
@@ -469,7 +469,7 @@ Sint32 sySoundLoadReverbCode(Sint32 code)
     {
         index = 0;
     }
-    syDMAXCopy(IwramSoundReverbCodes + index * SOUND_REVERB_CODE_SIZE,
+    slDMAXCopy(IwramSoundReverbCodes + index * SOUND_REVERB_CODE_SIZE,
                IwramSoundReverbCode,
                DMA_COPY_WORDS(SOUND_REVERB_CODE_SIZE / 4),
                REG_DMA3);
@@ -477,17 +477,17 @@ Sint32 sySoundLoadReverbCode(Sint32 code)
 }
 
 // Unused: two empty functions after the reverb loader, which nothing calls.
-UNUSED void sySoundReservedNoOperationA(void)
+UNUSED void slSoundReservedNoOperationA(void)
 {
 }
 
-UNUSED void sySoundReservedNoOperationB(void)
+UNUSED void slSoundReservedNoOperationB(void)
 {
 }
 
 // The keypad interrupt, from the handler table: A+B+Select+Start was pressed,
 // so it sets ResetRequested for the tick loop and disarms the interrupt.
-void syInputHandleKeyInterrupt(void)
+void slInputHandleKeyInterrupt(void)
 {
     if (SleepActive == 0)
     {

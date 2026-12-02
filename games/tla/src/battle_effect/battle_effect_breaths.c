@@ -103,10 +103,10 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 // The basic Beam's are twice as bright across, less a whole
                 // ramp, so that only their middle shows.
                 if (args->variant == EFFECT_VARIANT_BASIC)
-                    shade = (FIXEDtoINT(sySin(j * (TRIG_TURN / 64)) << 7))
+                    shade = (FIXEDtoINT(slSin(j * (TRIG_TURN / 64)) << 7))
                           - i * 4 - (CANVAS_LEVEL_BRIGHTEST + 1);
                 else
-                    shade = (FIXEDtoINT(sySin(j * (TRIG_TURN / 64))
+                    shade = (FIXEDtoINT(slSin(j * (TRIG_TURN / 64))
                                         * CANVAS_LEVEL_BRIGHTEST))
                           - i * 4;
                 if (shade > CANVAS_LEVEL_BRIGHTEST)
@@ -169,8 +169,8 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 particle          = &BREATH_MOTES[i];
                 particle->variant = -i;
-                particle->x       = syRandom();
-                particle->y       = (syRandom() & 31) + 32;
+                particle->x       = slRandom();
+                particle->y       = (slRandom() & 31) + 32;
             }
             particle            = &state->particles[0];
             particle->x         = toFIXED(user.x / 2);
@@ -245,12 +245,12 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         particle            = &BREATH_MOTES[i];
                         particle->x         = toFIXED(mouthX);
                         particle->y         = toFIXED(mouthY);
-                        particle->velocityY = ((syRandom() & 63) - 32) << 14;
+                        particle->velocityY = ((slRandom() & 63) - 32) << 14;
                         if (args->side == EFFECT_SIDE_ENEMIES)
-                            particle->velocityX = -(syRandom() & 63) << 13;
+                            particle->velocityX = -(slRandom() & 63) << 13;
                         else
-                            particle->velocityX = (syRandom() & 63) << 13;
-                        particle->variant = (syRandom() & 15) + 16;
+                            particle->velocityX = (slRandom() & 63) << 13;
+                        particle->variant = (slRandom() & 15) + 16;
                     }
                 }
                 for (i = 0; i != BREATH_MOTE_COUNT; i++)
@@ -286,10 +286,10 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         Sint32 x =
                             mouthX
-                            + (FIXEDtoINT(sySin(particle->x) * particle->y));
+                            + (FIXEDtoINT(slSin(particle->x) * particle->y));
                         Sint32 y =
                             mouthY
-                            + (FIXEDtoINT(syCos(particle->x) * particle->y));
+                            + (FIXEDtoINT(slCos(particle->x) * particle->y));
                         Sint32 size = (i & 3) + 3;
 
                         if (particle->y > 1)
@@ -368,7 +368,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 void         *vertices;
                 RENDER_MODEL *model;
 
-                vertices          = syHeapAllocateEWRAM(1024);
+                vertices          = slHeapAllocateEWRAM(1024);
                 model             = btRenderAllocateModelList(1);
                 texture.logWidth  = 7;
                 texture.logHeight = 7;
@@ -400,32 +400,32 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         model->shade = shade;
                         for (i = 0; i != count; i++)
                         {
-                            syInitMatrix();
+                            slInitMatrix();
                             if (mode == BREATH_BLAST)
                             {
-                                syTranslate(INTtoFIXED(mouthX - 64),
+                                slTranslate(INTtoFIXED(mouthX - 64),
                                             INTtoFIXED(mouthY - 64),
                                             0);
-                                syScale(toFIXED(1), toFIXED(2), toFIXED(1));
-                                syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
-                                syRotX(-TRIG_TURN / 16);
+                                slScale(toFIXED(1), toFIXED(2), toFIXED(1));
+                                slRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
+                                slRotX(-TRIG_TURN / 16);
                             }
                             else
                             {
                                 if (args->side == EFFECT_SIDE_ENEMIES)
-                                    syTranslate(INTtoFIXED(mouthX - 72),
+                                    slTranslate(INTtoFIXED(mouthX - 72),
                                                 INTtoFIXED(mouthY - 64),
                                                 0);
                                 else
-                                    syTranslate(INTtoFIXED(mouthX - 56),
+                                    slTranslate(INTtoFIXED(mouthX - 56),
                                                 INTtoFIXED(mouthY - 64),
                                                 0);
-                                syRotY(BREATH_FLASH_SLANT);
-                                syRotX(DEGtoANG(90));
+                                slRotY(BREATH_FLASH_SLANT);
+                                slRotX(DEGtoANG(90));
                             }
                             if (mode == BREATH_PIKE)
                                 scale /= 2;
-                            syScale(scale / 2, scale, scale / 2);
+                            slScale(scale / 2, scale, scale / 2);
                             btRenderTransformVertices(
                                 BattleEffectGroundSquareCorners, vertices, 4);
                             btRenderDrawModelList(model);
@@ -457,12 +457,12 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                             if (shade > MODEL_SHADE_INVISIBLE)
                             {
                                 model->shade = shade;
-                                syInitMatrix();
+                                slInitMatrix();
                                 if (mode == BREATH_PIKE)
                                 {
                                     scale /= 2;
                                     if (args->side == EFFECT_SIDE_ENEMIES)
-                                        syTranslate(
+                                        slTranslate(
                                             INTtoFIXED(
                                                 mouthX
                                                 + BreathRingX[mode * 4 + i]
@@ -470,7 +470,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                             INTtoFIXED(mouthY - 64),
                                             0);
                                     else
-                                        syTranslate(
+                                        slTranslate(
                                             INTtoFIXED(
                                                 mouthX
                                                 - BreathRingX[mode * 4 + i]
@@ -481,7 +481,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 else
                                 {
                                     if (args->side == EFFECT_SIDE_ENEMIES)
-                                        syTranslate(
+                                        slTranslate(
                                             INTtoFIXED(
                                                 mouthX
                                                 + BreathRingX[mode * 4 + i]
@@ -489,7 +489,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                             INTtoFIXED(mouthY - 64),
                                             0);
                                     else
-                                        syTranslate(
+                                        slTranslate(
                                             INTtoFIXED(
                                                 mouthX
                                                 - BreathRingX[mode * 4 + i]
@@ -497,10 +497,10 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                             INTtoFIXED(mouthY - 64),
                                             0);
                                 }
-                                syScale(scale, scale, scale);
-                                syRotY(BREATH_RING_SLANT);
-                                syRotX(DEGtoANG(90));
-                                syRotY(frame * (TRIG_TURN / 64));
+                                slScale(scale, scale, scale);
+                                slRotY(BREATH_RING_SLANT);
+                                slRotX(DEGtoANG(90));
+                                slRotY(frame * (TRIG_TURN / 64));
                                 btRenderTransformVertices(
                                     BattleEffectCylinderCorners, vertices, 32);
                                 btRenderDrawModelList(model);
@@ -524,34 +524,34 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     model->kind       = MODEL_SHADED_ADDITIVE;
                     model->mesh       = BattleEffectSmallSquareMesh;
                     texture.pixels    = state->sheet;
-                    syInitMatrix();
-                    syTranslate(
+                    slInitMatrix();
+                    slTranslate(
                         INTtoFIXED(mouthX - 64), INTtoFIXED(mouthY - 64), 0);
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1));
                     if (frame > 7)
                         angle = BLAST_BREATH_JET_ANGLE
                               + (frame - 8) * (TRIG_TURN / 512);
                     if (args->side == EFFECT_SIDE_PARTY)
                         angle = -angle;
-                    syRotZ(angle);
-                    syScale(toFIXED(4), toFIXED(2), toFIXED(1));
+                    slRotZ(angle);
+                    slScale(toFIXED(4), toFIXED(2), toFIXED(1));
                     btRenderTransformVertices(
                         BattleEffectBeamCorners, vertices, 4);
                     btRenderDrawModelList(model);
                 }
-                syHeapRelease(model);
-                syHeapRelease(vertices);
+                slHeapRelease(model);
+                slHeapRelease(vertices);
             }
 
             if (mode == BREATH_BEAM)
             {
                 if (frame == 0)
-                    sySoundPlayStub(SE_SPIN);
+                    slSoundPlayStub(SE_SPIN);
             }
             else if (mode == BREATH_PIKE)
             {
                 if (frame == 2)
-                    sySoundPlayStub(SE_POWER_UP);
+                    slSoundPlayStub(SE_POWER_UP);
             }
 
             if (mode == BREATH_BLAST)
@@ -560,11 +560,11 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (frame == 0)
                 {
                     state->shakeFrame = 8;
-                    sySoundPlayStub(SE_RISE_WITH_SPARKS);
+                    slSoundPlayStub(SE_RISE_WITH_SPARKS);
                 }
                 if (frame == 16)
                 {
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
                 }
                 for (i = 0; i != args->targetCount; i++)
@@ -613,7 +613,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 }
                 state->shakeFrame = 8;
                 EFFECT_SHOW_DAMAGE(SE_CLATTER);
-                syWordsFillEntry(canvas,
+                slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
             }
@@ -623,7 +623,7 @@ void btEffectRunBreaths(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
 
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -698,8 +698,8 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
         RESOURCE_STAR_CRESCENT_SHEET, state->sheet, 1, 0);
     if (mode == CRESCENT_SLASH_HUMAN_HUNT)
     {
-        syWordsCopyEntry((void *)BG_PLTT,
-                         syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
+        slWordsCopyEntry((void *)BG_PLTT,
+                         slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET),
                          SHEET_PALETTE_BYTES);
         REG_BLDALPHA = BLEND_ALPHA(16, 8);
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
@@ -710,7 +710,7 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     // The caster closes in on the target.
     btMotionApproachTargetStub(args->user, args->targets[0], 8, toFIXED(4));
@@ -720,7 +720,7 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
         if (frame == 0)
             btEffectPosProjectBattler(args->targets[0], &pos);
         if (frame == 8)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
 
         // Tick 12: the hit throws the target up.
         if (frame == 12)
@@ -758,7 +758,7 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 SLASH_PICTURE_SIZE);
                         break;
                     case CRESCENT_SLASH_FLASH:
-                        syWordsFill(canvas,
+                        slWordsFill(canvas,
                                     CANVAS_BYTES,
                                     CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                         break;
@@ -794,7 +794,7 @@ void btEffectRunCrescentSlash(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 switch (step)
                 {
                     case CRESCENT_SLASH_FLASH:
-                        syWordsFill(canvas,
+                        slWordsFill(canvas,
                                     CANVAS_BYTES,
                                     CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                         break;
@@ -854,22 +854,22 @@ void btCanvasBlitMirroredQuarters(void *src, Sint32 x, Sint32 y, Sint32 size)
         HEAP_SLOT_RAM_CODE_PAIRED, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
     half = size / 2;
     (RamHeapSlots->ramCodePaired)(canvas, src, x - half, y - size, half, size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_X,
                         BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(canvas, src, x, y - size, half, size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP_Y,
                         BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(canvas, src, x - half, y, half, size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE_PAIRED,
                         EFFECT_CLIP_BOUNDS | COMPOSITE_FLIP,
                         BLITTER_MAX);
     (RamHeapSlots->ramCodePaired)(canvas, src, x, y, half, size);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
 }
 
 #undef FLAME_RING_TEXTURE

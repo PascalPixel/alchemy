@@ -16,7 +16,7 @@ void fdActorSetMetatileOpen(Sint32 id, Uint32 kind, Sint32 flag, Sint32 layer)
         ((MAP_STATE *)RamHeapSlots->mapGrid)->layers[layer].metatiles;
 
     metatile += fdActorGetMetatileIndex(actor);
-    if (syGameFlagGet(flag))
+    if (slGameFlagGet(flag))
     {
         metatile->collisionCode  = METATILE_BEHAVIOR_NORMAL;
         actor->priorityFlags    |= ACTOR_PRIORITY_UNDERFOOT;

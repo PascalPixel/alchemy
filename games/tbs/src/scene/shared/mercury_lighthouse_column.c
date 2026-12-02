@@ -28,7 +28,7 @@ static Bool scMercuryLighthouseRiseSpark(ACTOR *effect)
         return FALSE;
     }
 
-    scale            = sySin(step * (TRIG_TURN / 2 / SPARK_RISE_TICKS));
+    scale            = slSin(step * (TRIG_TURN / 2 / SPARK_RISE_TICKS));
     effect->scaleX   = scale;
     effect->scaleY   = scale;
     effect->x.fixed  = anchor->x.fixed;
@@ -94,13 +94,13 @@ static Sint32 scMercuryLighthouseFollowLeader(ACTOR *actor)
     // Measure in whole pixels first; use fixed-point precision near the leader.
     deltaX              = (targetX - actor->x.fixed) / toFIXED(1);
     deltaZ              = (targetZ - actor->z.fixed) / toFIXED(1);
-    distance   = (Uint16)sySquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
+    distance   = (Uint16)slSquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
     deltaX     = targetX - actor->x.fixed;
     deltaZ     = targetZ - actor->z.fixed;
     distance <<= 16;
     if (distance < toFIXED(64))
         distance =
-            sySquartFX(syMulFX(deltaX, deltaX) + syMulFX(deltaZ, deltaZ));
+            slSquartFX(slMulFX(deltaX, deltaX) + slMulFX(deltaZ, deltaZ));
     moveDistance = distance / 8;
     if (moveDistance > actor->speedLimit)
         moveDistance = actor->speedLimit;
@@ -114,8 +114,8 @@ static Sint32 scMercuryLighthouseFollowLeader(ACTOR *actor)
     {
         if (distance > moveDistance)
         {
-            deltaX = syMulFX(syDivFX(distance, deltaX), moveDistance);
-            deltaZ = syMulFX(syDivFX(distance, deltaZ), moveDistance);
+            deltaX = slMulFX(slDivFX(distance, deltaX), moveDistance);
+            deltaZ = slMulFX(slDivFX(distance, deltaZ), moveDistance);
         }
         actor->x.fixed += deltaX;
         actor->z.fixed += deltaZ;
@@ -174,7 +174,7 @@ static void scMercuryLighthouseSpawnSparkPair(void)
             sprite->flags = 0;
         }
     }
-    sySoundPlay(SE_PSYNERGY_START);
+    slSoundPlay(SE_PSYNERGY_START);
 }
 
 // METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_HEART, the pool's heart: the column
@@ -232,7 +232,7 @@ void scMercuryLighthouseChargeLights(void)
          step++)
     {
         scMercuryLighthouseSpawnSparkPair();
-        sySynch(30);
+        slSynch(30);
         column->spriteStorageKind = ACTOR_SPRITE_ONE;
         fdActorSelectAnimation(column, GOLDEN_RINGS_ANIMATION_COLUMN(step + 1));
     }
@@ -312,7 +312,7 @@ void scMercuryLighthouseHopAcrossPool(void)
     pos[2].fixed = (actor->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     from = &MAPGRID_METATILES[(pos[2].fixed / toFIXED(16) * MAPGRID_SIZE)
                               + pos[0].fixed / toFIXED(16)];
-    syVectorAddPolarOffset(toFIXED(32), angle, &pos[0].fixed);
+    slVectorAddPolarOffset(toFIXED(32), angle, &pos[0].fixed);
     to = &MAPGRID_METATILES[(pos[2].fixed / toFIXED(16) * MAPGRID_SIZE)
                             + pos[0].fixed / toFIXED(16)];
     if (from->behavior != state->poolBehavior
@@ -372,8 +372,8 @@ void scMercuryLighthouseHopAcrossPool(void)
         }
     }
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-    sySynch(3);
-    sySoundPlay(SE_JUMP);
+    slSynch(3);
+    slSoundPlay(SE_JUMP);
     fdActorSelectAnimation(actor, ANIM_LEADER_LEAP);
     actor->speedLimit    = toFIXED(3);
     actor->acceleration  = toFIXED(2);
@@ -383,27 +383,27 @@ void scMercuryLighthouseHopAcrossPool(void)
     fdActorMoveToAndWaitById(
         ACTOR_PARTY_LEADER, pos[0].part[0].integer, pos[2].part[0].integer);
     fdActorSelectAnimation(actor, ANIM_LEADER_SPRING);
-    sySynch(2);
+    slSynch(2);
     if (to->behavior != state->poolBehavior)
         fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
     else
-        sySoundPlay(SE_SPLASH_SMALL);
-    sySynch(1);
+        slSoundPlay(SE_SPLASH_SMALL);
+    slSynch(1);
     *motionFlags = savedMotionFlags;
     if (to->behavior == state->poolBehavior && state->poolLight == NULL)
     {
         fdActorSelectAnimation(actor, ANIM_LEADER_BATHE);
-        sySoundPlay(SE_WATER_MOVE);
+        slSoundPlay(SE_WATER_MOVE);
         for (tick = 0;; tick++)
         {
             if ((tick & 15) == 0)
                 scMercuryLighthouseSpawnRipple(actor);
             if (tick > 31 && PerPush != 0)
                 break;
-            sySynch(1);
+            slSynch(1);
         }
-        sySoundPlay(SE_STOP_ACTION_SE);
-        sySynch(1);
+        slSoundPlay(SE_STOP_ACTION_SE);
+        slSynch(1);
         actor->x.fixed = state->targetX;
         actor->z.fixed = state->targetZ;
         fdActorSetSpriteFlags(actor, SPRITE_FLAG_SHADOW);
@@ -411,7 +411,7 @@ void scMercuryLighthouseHopAcrossPool(void)
     state->rippleTimer = 0;
     fdScriptEnd();
     fieldState->walkingDistance +=
-        syMulFX(fieldState->walkingDistanceScale, toFIXED(32));
+        slMulFX(fieldState->walkingDistanceScale, toFIXED(32));
 }
 
 // METATILE_BEHAVIOR_MERCURY_LIGHTHOUSE_POOL_WATER: while the leader stands
@@ -431,7 +431,7 @@ void scMercuryLighthouseRippleAroundLeader(void)
     else
     {
         scMercuryLighthouseSpawnRipple(leader);
-        state->rippleTimer = (syRandomBelow(30)) + 10;
+        state->rippleTimer = (slRandomBelow(30)) + 10;
     }
 }
 
@@ -440,7 +440,7 @@ void scMercuryLighthouseRippleAroundLeader(void)
 static void scMercuryLighthouseRemoveColumnOnRetreat(void)
 {
     MERCURY_LIGHTHOUSE_LIGHTS **slot =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS,
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS,
                                 sizeof(MERCURY_LIGHTHOUSE_LIGHTS *));
     MERCURY_LIGHTHOUSE_LIGHTS *state;
     ACTOR                     *column;

@@ -80,13 +80,13 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
     // faster than sideways.
     for (i = 0, spark = state->particles; i != UNDEAD_SWORD_SPARK_COUNT; i++)
     {
-        speed            = (syRandom() & 0x1ff) + 128;
-        angle            = syRandom() & TRIG_ANGLE_MASK;
+        speed            = (slRandom() & 0x1ff) + 128;
+        angle            = slRandom() & TRIG_ANGLE_MASK;
         spark->x         = toFIXED(CANVAS_SIZE / 2);
         spark->y         = toFIXED(UNDEAD_SWORD_GROUND);
-        spark->velocityX = (sySin(angle) * speed) >> 8;
-        spark->velocityY = (syCos(angle) * speed) >> 9;
-        spark->variant   = syRandom() & 7;
+        spark->velocityX = (slSin(angle) * speed) >> 8;
+        spark->velocityY = (slCos(angle) * speed) >> 9;
+        spark->variant   = slRandom() & 7;
         spark++;
     }
     state->shakeFrame = 8;
@@ -140,7 +140,7 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
                                                 UNDEAD_SWORD_GROUND - height,
                                                 LIME_COLUMN_WIDTH,
                                                 height);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                 }
             }
         }
@@ -185,7 +185,7 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -243,9 +243,9 @@ void btEffectRunPlumeEdge(BATTLE_EFFECT_PARM *args)
     // DEAD: nothing here draws BillowTexture; the ROM keeps the call.
     btResourceLoadAndDecompress(
         RESOURCE_BILLOW_TEXTURE, state->sheet + PLUME_EDGE_BILLOW, 0, 0);
-    syWordsCopyEntry(
+    slWordsCopyEntry(
         (void *)BG_PLTT,
-        syResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SMALL_SHEET),
+        slResourceGetTableEntry(RESOURCE_MERCURY_DJINN_SMALL_SHEET),
         SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, sheet, 0, 0);
     btResourceLoadAndDecompress(
@@ -267,14 +267,14 @@ void btEffectRunPlumeEdge(BATTLE_EFFECT_PARM *args)
         {
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
             {
-                Sint32 speed        = (syRandom() & 0x3ff) + 32;
-                Sint32 angle        = (syRandom() & 0x7fff) - DEGtoANG(90);
+                Sint32 speed        = (slRandom() & 0x3ff) + 32;
+                Sint32 angle        = (slRandom() & 0x7fff) - DEGtoANG(90);
 
                 particle            = &state->particles[i];
                 particle->x         = toFIXED(pos.x / 2);
                 particle->y         = toFIXED(pos.y);
-                particle->velocityX = (sySin(angle) * speed) >> 8;
-                particle->velocityY = -(syCos(angle) * speed * 2) >> 8;
+                particle->velocityX = (slSin(angle) * speed) >> 8;
+                particle->velocityY = -(slCos(angle) * speed * 2) >> 8;
                 particle->variant   = -i;
             }
             target->verticalMotionStrength = 0;
@@ -283,7 +283,7 @@ void btEffectRunPlumeEdge(BATTLE_EFFECT_PARM *args)
             btEffectTintBattler(
                 args->targets[0], TINT_KEEP, POSE_DAMAGE, 0, -1);
             state->shakeFrame = 4;
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
         }
 
         // The burst: the geyser bursts into its drops, the target is knocked
@@ -292,22 +292,22 @@ void btEffectRunPlumeEdge(BATTLE_EFFECT_PARM *args)
         {
             for (i = 0; i != PLUME_EDGE_DROPS; i++)
             {
-                Sint32 speed        = (syRandom() & 0x3ff) + 32;
-                Sint32 angle        = syRandom();
+                Sint32 speed        = (slRandom() & 0x3ff) + 32;
+                Sint32 angle        = slRandom();
 
                 particle            = &PARTICLES[PLUME_EDGE_FIRST_DROP + i];
                 particle->x         = toFIXED(pos.x / 2);
                 particle->y         = INTtoFIXED(pos.y - 16);
-                particle->velocityX = (sySin(angle) * speed) >> 7;
-                particle->velocityY = -(syCos(angle) * speed * 2) >> 7;
-                particle->variant   = (syRandom() & 7) + 48;
+                particle->velocityX = (slSin(angle) * speed) >> 7;
+                particle->velocityY = -(slCos(angle) * speed * 2) >> 7;
+                particle->variant   = (slRandom() & 7) + 48;
             }
             btMotionApplyKnockbackStub(args->targets[0], KNOCKBACK_HURL);
             btEffectTintBattler(
                 args->targets[0], SPRITE_COLOR_WHITE, POSE_DAMAGE, 0, 16);
             state->shakeFrame = 8;
             EFFECT_SHOW_DAMAGE(SE_CRASH);
-            syWordsFillEntry(
+            slWordsFillEntry(
                 canvas, CANVAS_BYTES, CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
         }
 
@@ -390,9 +390,9 @@ void btEffectRunPlumeEdge(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -685,7 +685,7 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             if (frame == 17)
             {
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
                 for (i = 0; i != args->targetCount; i++)
                 {
                     btMotionApplyKnockbackStub(args->targets[i],
@@ -726,7 +726,7 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
             REG_BLDALPHA = BLEND_ALPHA(80 - frame, BLEND_WEIGHT_MAX);
         }
 
-        vertices = syHeapAllocateEWRAM(1024);
+        vertices = slHeapAllocateEWRAM(1024);
         model    = btRenderAllocateModelList(1);
         shade    = 0;
 
@@ -775,8 +775,8 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 Sint32 amplitude = (16 - column) * height / 32;
                 Sint32 y =
-                    (FIXEDtoINT(sySin(angle + column * WATER_WAVE_COLUMN_PHASE
-                                      + sySin(row * WATER_WAVE_ROW_PHASE))
+                    (FIXEDtoINT(slSin(angle + column * WATER_WAVE_COLUMN_PHASE
+                                      + slSin(row * WATER_WAVE_ROW_PHASE))
                                 * amplitude))
                     - amplitude;
 
@@ -793,8 +793,8 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 puff->y = INTtoFIXED(
                     (FIXEDtoINT(
-                        sySin(angle
-                              + sySin((i + 4) * (WATER_WAVE_ROW_PHASE / 4)))
+                        slSin(angle
+                              + slSin((i + 4) * (WATER_WAVE_ROW_PHASE / 4)))
                         * height))
                     - height + 64);
             }
@@ -803,18 +803,18 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
         texture.logWidth  = 6;
         texture.logHeight = 6;
         texture.pixels    = state->sheet + WATER_SHEET_MIRRORED;
-        syInitMatrix();
+        slInitMatrix();
         if (mode != WATER_SHEET_DREAMTIDE)
         {
-            syRotX(WATERY_GRAVE_TILT);
+            slRotX(WATERY_GRAVE_TILT);
         }
         if (args->side == EFFECT_SIDE_ENEMIES)
         {
-            syRotY(camera->yaw);
+            slRotY(camera->yaw);
         }
         else
         {
-            syRotY(camera->yaw + DEGtoANG(180));
+            slRotY(camera->yaw + DEGtoANG(180));
         }
         {
             Sint32 shift = WATER_SHEET_START_X - frame * 8;
@@ -823,7 +823,7 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 shift = WATER_SHEET_END_X;
             }
-            syTranslate(toFIXED(shift), 0, 0);
+            slTranslate(toFIXED(shift), 0, 0);
         }
         model->kind     = MODEL_SHADED_ADDITIVE;
         model->texture  = &texture;
@@ -843,7 +843,7 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
             for (i = 0, puff = state->particles; i != WATERY_GRAVE_PUFFS;
                  i++, puff++)
             {
-                puff->variant    = syRandom() % WATER_SHEET_SMOKE_PICTURE_COUNT;
+                puff->variant    = slRandom() % WATER_SHEET_SMOKE_PICTURE_COUNT;
                 puff->z          = puffZ;
                 puff->x          = -toFIXED(60);
                 puff->velocityX  = 0;
@@ -918,27 +918,27 @@ void btEffectRunWaterSheet(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 {
                     continue;
                 }
-                syInitMatrix();
-                syTranslate(INTtoFIXED(target.x / 2 - 64),
+                slInitMatrix();
+                slTranslate(INTtoFIXED(target.x / 2 - 64),
                             INTtoFIXED(target.y - 64),
                             0);
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
-                syRotX(TRIG_TURN / 16);
-                syRotY(angle);
-                syMatrixScaleUniform(t * (toFIXED(3) / 16));
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
+                slRotX(TRIG_TURN / 16);
+                slRotY(angle);
+                slMatrixScaleUniform(t * (toFIXED(3) / 16));
                 btRenderTransformVertices(
                     BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
         }
-        syHeapRelease(model);
-        syHeapRelease(vertices);
+        slHeapRelease(model);
+        slHeapRelease(vertices);
         btCameraShake(8, 8);
         EFFECT_END_TICK(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 
@@ -1057,7 +1057,7 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     transfer = btEffectTransferCanvas;
-    sySetEvent(transfer, EVENT_PASS_VBLANK);
+    slSetEvent(transfer, EVENT_PASS_VBLANK);
     yaw   = 0; // Default: set again at tick 0 before it is read.
     ticks = 36;
     if (mode == WIND_FUNNEL_AROMA && args->targetCount > 4)
@@ -1112,7 +1112,7 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     head->z = radius;
                 }
             }
-            sySoundPlayStub(SE_WIND_FUNNEL);
+            slSoundPlayStub(SE_WIND_FUNNEL);
         }
         if (frame > 19)
         {
@@ -1131,9 +1131,9 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             Sint32 y;
 
-            x = (FIXEDtoINT(sySin(frame * (TRIG_TURN / 32)) * 8)) + screen.x / 2
+            x = (FIXEDtoINT(slSin(frame * (TRIG_TURN / 32)) * 8)) + screen.x / 2
               - SMALL_DJINNI_WIDTH / 2;
-            y = (FIXEDtoINT(syCos(frame * (TRIG_TURN / 32)) * 4)) + screen.y
+            y = (FIXEDtoINT(slCos(frame * (TRIG_TURN / 32)) * 4)) + screen.y
               - 24;
 
             if (frame > 7)
@@ -1180,14 +1180,14 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             angle  = frame * (TRIG_TURN / 16);
             height = WAFT_FUNNEL_HEIGHT
-                   - (FIXEDtoINT(sySin(frame * WIND_FUNNEL_DIP_SPEED)
+                   - (FIXEDtoINT(slSin(frame * WIND_FUNNEL_DIP_SPEED)
                                  * WAFT_FUNNEL_HEIGHT));
         }
         else
         {
             angle  = yaw;
             height = AROMA_FUNNEL_HEIGHT
-                   - (FIXEDtoINT(sySin(frame * WIND_FUNNEL_DIP_SPEED)
+                   - (FIXEDtoINT(slSin(frame * WIND_FUNNEL_DIP_SPEED)
                                  * AROMA_FUNNEL_DIP));
         }
         k      = 0;
@@ -1197,10 +1197,10 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             // The (Uint32) casts make each division round down, as a shift.
             corner->x =
-                (Uint32)sySin(angle) / (toFIXED(1) / WIND_FUNNEL_RADIUS);
+                (Uint32)slSin(angle) / (toFIXED(1) / WIND_FUNNEL_RADIUS);
             corner->y = y;
             corner->z =
-                (Uint32)syCos(angle) / (toFIXED(1) / WIND_FUNNEL_RADIUS);
+                (Uint32)slCos(angle) / (toFIXED(1) / WIND_FUNNEL_RADIUS);
             y -= WIND_FUNNEL_BAND;
             corner++;
         }
@@ -1225,15 +1225,15 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 if (frame == k * 4 + 12)
                 {
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                     btEffectTintBattler(
                         args->targets[k], SPRITE_COLOR_WHITE, TINT_KEEP, k, 8);
                 }
             }
         }
 
-        syInitMatrix();
-        syLookAtLoad(camera->eye, camera->focus);
+        slInitMatrix();
+        slLookAtLoad(camera->eye, camera->focus);
         vertices = WIND_FUNNEL_VERTICES;
         model    = btRenderAllocateModelList(1);
         shade    = 0;
@@ -1266,39 +1266,39 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
         model->shade           = shade;
         for (k = 0; k != WindFunnelCounts[mode]; k++)
         {
-            syInitMatrix();
+            slInitMatrix();
             if (mode == WIND_FUNNEL_WAFT)
             {
                 Sint32 scale;
 
-                syTranslate(INTtoFIXED(screen.x / 2 - 64), toFIXED(40), 0);
-                syRotX(k * (TRIG_TURN / 32));
-                syRotY(k * WIND_FUNNEL_SPREAD + yaw);
+                slTranslate(INTtoFIXED(screen.x / 2 - 64), toFIXED(40), 0);
+                slRotX(k * (TRIG_TURN / 32));
+                slRotY(k * WIND_FUNNEL_SPREAD + yaw);
                 scale =
-                    WAFT_FUNNEL_SCALE - sySin(frame * WAFT_FUNNEL_PULSE_SPEED);
+                    WAFT_FUNNEL_SCALE - slSin(frame * WAFT_FUNNEL_PULSE_SPEED);
                 // From tick 28 the funnels widen as they fade.
                 if (frame > 27)
                 {
                     scale += (frame - 28) * (toFIXED(1) / 32);
                 }
-                syScale(scale * 3 / 2, toFIXED(1), scale * 3 / 2);
+                slScale(scale * 3 / 2, toFIXED(1), scale * 3 / 2);
             }
             else
             {
                 Sint32 scale;
 
-                syTranslate(INTtoFIXED(screen.x / 2 - 64),
+                slTranslate(INTtoFIXED(screen.x / 2 - 64),
                             toFIXED(k * AROMA_FUNNEL_SPACING) + toFIXED(16),
                             0);
-                syRotX(k * (TRIG_TURN / 16) - TRIG_TURN / 32);
-                syRotY(k * WIND_FUNNEL_SPREAD + yaw);
+                slRotX(k * (TRIG_TURN / 16) - TRIG_TURN / 32);
+                slRotY(k * WIND_FUNNEL_SPREAD + yaw);
                 scale =
-                    toFIXED(1) - sySin(frame * AROMA_FUNNEL_PULSE_SPEED) / 4;
+                    toFIXED(1) - slSin(frame * AROMA_FUNNEL_PULSE_SPEED) / 4;
                 if (frame > 27)
                 {
                     scale += (frame - 28) * (toFIXED(1) / 32);
                 }
-                syScale(scale * 2, toFIXED(1), scale * 2);
+                slScale(scale * 2, toFIXED(1), scale * 2);
             }
             btRenderTransformVertices(
                 funnel, WIND_FUNNEL_VERTICES, WIND_FUNNEL_CORNERS);
@@ -1306,12 +1306,12 @@ void btEffectRunWindFunnel(BATTLE_EFFECT_PARM *args, Sint32 mode)
         }
         ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
         ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-        syHeapRelease(model);
+        slHeapRelease(model);
         btCameraShake(4, 4);
         EFFECT_END_TICK(state);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(transfer);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(transfer);
     btEffectEndCanvasLayer();
 }
 
@@ -1426,7 +1426,7 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
         }
         if (frame == 2)
         {
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         }
 
         // The berg: it drops, then each blow drives it further down.
@@ -1444,14 +1444,14 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
 
                 if (t % 8 == 4)
                 {
-                    sySoundPlayStub(SE_POWER_UP);
+                    slSoundPlayStub(SE_POWER_UP);
                 }
                 if (t % 8 == 7)
                 {
                     state->shakeFrame = 4;
                     if (frame <= 79)
                     {
-                        sySoundPlayStub(SE_CLATTER);
+                        slSoundPlayStub(SE_CLATTER);
                         btEffectSetApproachMotion(
                             args->user, args->targets[0], 16, 70);
                     }
@@ -1460,7 +1460,7 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
                         btMotionApplyKnockbackStub(args->targets[0],
                                                    KNOCKBACK_HURL);
                         EFFECT_SHOW_DAMAGE(SE_CLATTER);
-                        syWordsFillEntry(
+                        slWordsFillEntry(
                             canvas,
                             CANVAS_BYTES,
                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -1481,8 +1481,8 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
                                       & (ARRAY_COUNT(state->particles) - 1)];
                         shard->y         = toFIXED(96);
                         shard->x         = toFIXED(centerX);
-                        shard->velocityX = ((syRandom() & 127) - 64) << 11;
-                        shard->velocityY = -((syRandom() & 127) + 64) << 11;
+                        shard->velocityX = ((slRandom() & 127) - 64) << 11;
+                        shard->velocityY = -((slRandom() & 127) + 64) << 11;
                         shard->z         = 32;
                         shard->variant   = 0;
                     }
@@ -1510,15 +1510,15 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
             PARTICLE *shard;
 
             state->shakeFrame = 8;
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
             for (k = 0, shard = state->particles;
                  k != DIAMOND_BERG_CRASH_SHARDS;
                  k++, shard++)
             {
                 shard->y         = toFIXED(96);
                 shard->x         = toFIXED(centerX);
-                shard->velocityX = ((syRandom() & 127) - 64) << 12;
-                shard->velocityY = -((syRandom() & 127) + 64) << 12;
+                shard->velocityX = ((slRandom() & 127) - 64) << 12;
+                shard->velocityY = -((slRandom() & 127) + 64) << 12;
                 shard->z         = 32;
                 shard->variant   = 0;
             }
@@ -1571,7 +1571,7 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
         {
             void *vertices;
 
-            vertices          = syHeapAllocateEWRAM(1024);
+            vertices          = slHeapAllocateEWRAM(1024);
             model             = btRenderAllocateModelList(1);
             texture.logWidth  = 7;
             texture.logHeight = 7;
@@ -1608,13 +1608,13 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
                     continue;
                 }
                 model->shade = shade;
-                syInitMatrix();
-                syTranslate(INTtoFIXED(centerX - 64),
+                slInitMatrix();
+                slTranslate(INTtoFIXED(centerX - 64),
                             toFIXED(DiamondBergRingHeights[k]),
                             0);
-                syScale(scale, scale, scale);
+                slScale(scale, scale, scale);
                 model->scrollU = ((frame + k * 5) & 7) << 4;
-                syRotX(DIAMOND_BERG_RIPPLE_TILT);
+                slRotX(DIAMOND_BERG_RIPPLE_TILT);
                 btRenderTransformVertices(
                     BattleEffectCylinderCorners, vertices, 32);
                 btRenderDrawModelList(model);
@@ -1650,21 +1650,21 @@ void btEffectRunDiamondBerg(BATTLE_EFFECT_PARM *args)
                 {
                     continue;
                 }
-                syInitMatrix();
-                syTranslate(INTtoFIXED(target.x / 2 - 64),
+                slInitMatrix();
+                slTranslate(INTtoFIXED(target.x / 2 - 64),
                             INTtoFIXED(target.y - 80),
                             0);
-                syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                syRotY(args->side * DEGtoANG(180) + DEGtoANG(180));
-                syRotZ(DiamondBergShardRolls[k]);
-                syRotX(DiamondBergShardPitches[k]);
-                syMatrixScaleUniform(scale);
+                slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                slRotY(args->side * DEGtoANG(180) + DEGtoANG(180));
+                slRotZ(DiamondBergShardRolls[k]);
+                slRotX(DiamondBergShardPitches[k]);
+                slMatrixScaleUniform(scale);
                 btRenderTransformVertices(
                     BattleEffectGroundSquareCorners, vertices, 4);
                 btRenderDrawModelList(model);
             }
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
         btCameraShake(4, 4);
         EFFECT_END_TICK(state);

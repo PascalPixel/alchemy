@@ -61,7 +61,7 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
         Sint32 shortZ      = deltaZ >> 8;
         Sint32 distance;
 
-        distance             = sySquartIWRAM(shortX * shortX + shortZ * shortZ);
+        distance             = slSquartIWRAM(shortX * shortX + shortZ * shortZ);
         distance             = (distance << 8) / 20;
         actor->acceleration  = distance;
         actor->speedLimit    = distance;
@@ -117,15 +117,15 @@ void btEffectRunHelmSplitter(BATTLE_EFFECT_PARM *args)
             state->shakeFrame = 4;
             for (i = 0; i != HELM_SPLITTER_SPARKS; i++)
             {
-                Sint32 force     = (syRandom() & 63) + 256;
-                Sint32 angle     = syRandom() & TRIG_ANGLE_MASK;
+                Sint32 force     = (slRandom() & 63) + 256;
+                Sint32 angle     = slRandom() & TRIG_ANGLE_MASK;
 
                 spark            = &sparks[i];
                 spark->x         = toFIXED(64);
                 spark->y         = toFIXED(80);
-                spark->velocityX = (sySin(angle) * force) >> 7;
-                spark->velocityY = -(syCos(angle) * force) >> 6;
-                spark->variant   = (syRandom() & 15) + 16;
+                spark->velocityX = (slSin(angle) * force) >> 7;
+                spark->velocityY = -(slCos(angle) * force) >> 6;
+                spark->variant   = (slRandom() & 15) + 16;
             }
         }
         for (i = 0; i != HELM_SPLITTER_SPARK_SLOTS; i++)

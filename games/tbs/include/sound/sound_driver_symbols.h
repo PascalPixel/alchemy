@@ -7,7 +7,7 @@
 #include "sounds.h"
 #include "types.h"
 
-// sySoundUpdateCommandMask's command: the new SoundCommandMaskWork, or with
+// slSoundUpdateCommandMask's command: the new SoundCommandMaskWork, or with
 // SOUND_COMMAND_MASK_TOGGLE the bits to flip in it.
 enum SoundCommandMask
 {
@@ -15,7 +15,7 @@ enum SoundCommandMask
     SOUND_COMMAND_MASK_BITS   = 0x7f
 };
 
-// A sound for sySoundPlay: bits 11..0 the sound number, 15..12 flags.
+// A sound for slSoundPlay: bits 11..0 the sound number, 15..12 flags.
 enum SoundControl
 {
     SOUND_NUM_MASK     = 0xfff,
@@ -32,7 +32,7 @@ enum SoundControl
 };
 
 // The music players by their row in MPlayTable (sound/music_player_table.c), as
-// a song table row names them (Song.ms). sySoundPlay maps a sound on
+// a song table row names them (Song.ms). slSoundPlay maps a sound on
 // MUSIC_PLAYER_SE_LAST to the first idle player from MUSIC_PLAYER_SE_LAST down
 // to MUSIC_PLAYER_SE_FIRST, or to MUSIC_PLAYER_SE_LAST itself.
 enum MusicPlayerId
@@ -46,7 +46,7 @@ enum MusicPlayerId
                                 // MUSIC_PLAYER_SE_FIRST
 };
 
-// The five versions of the IWRAM mixer's last step sySoundLoadReverbCode copies
+// The five versions of the IWRAM mixer's last step slSoundLoadReverbCode copies
 // into place, each carrying a different share of a frame's sound into the next:
 // the song's reverb, as MusicPlayer2000 calls it.
 enum SoundReverbCode
@@ -89,10 +89,10 @@ extern Uint16                 BgmVolumeStep;
 extern Uint16                 BgmTempoPitch;
 extern Uint16                 BgmTempoPitchTarget;
 extern Uint16                 BgmTempoPitchStep;
-// The music sySoundPlay last chose: 0xff before any, MUS_SILENCE after a fade;
+// The music slSoundPlay last chose: 0xff before any, MUS_SILENCE after a fade;
 // asking for it again changes nothing.
 extern Uint8                  CurrentBgm;
-// Set by sySoundUpdateCommandMask; nothing reads it.
+// Set by slSoundUpdateCommandMask; nothing reads it.
 extern Uint8                  SoundCommandMaskWork;
 
 #endif

@@ -150,11 +150,11 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
         bias  = state->encounterBias;
         if (bias == 0)
         {
-            Sint32 a             = syRandom();
-            Sint32 b             = syRandom();
-            Sint32 c             = syRandom();
+            Sint32 a             = slRandom();
+            Sint32 b             = slRandom();
+            Sint32 c             = slRandom();
 
-            bias                 = (a - b + c - (Sint32)syRandom()) / 2;
+            bias                 = (a - b + c - (Sint32)slRandom()) / 2;
             state->encounterBias = bias;
         }
         // The rate and the bias divide the step, so a higher rate (a party
@@ -162,8 +162,8 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
         // is 16 / (16 * rate + 16 * (rate - 1) * bias), that is 1 / (rate +
         // (rate - 1) * bias) with bias a 16.16 fraction from -1 to 1.
         step =
-            syDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
-        total = MainRoutineStateWork.encounterSteps += syMulFX(step, steps);
+            slDivFX(rate * toFIXED(16) + (rate - 1) * 16 * bias, toFIXED(16));
+        total = MainRoutineStateWork.encounterSteps += slMulFX(step, steps);
         if (total < state->encounterThreshold)
             return 0;
     }
@@ -177,9 +177,9 @@ Sint32 fdEncounterCountStepsAndSelectFormation(Sint32 zone, FIXED steps)
     // bypasses the rate checks.
     if (sum == 0)
         return 0;
-    // syRandom is below 65536, so this draw is below sum and must stop at one
+    // slRandom is below 65536, so this draw is below sum and must stop at one
     // of the ENCOUNTER_GROUP_COUNT formations.
-    pick  = (syRandom() * sum) >> 16;
+    pick  = (slRandom() * sum) >> 16;
     pick -= entry->weights[0];
     i     = 0;
     if (pick >= 0)

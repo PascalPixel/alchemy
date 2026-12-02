@@ -196,24 +196,24 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 1,
                                 1);
     if (mode == LOBBED_SHELLS_BONE_CHILLER)
-        palette = syResourceGetTableEntry(RESOURCE_BLUE_PALETTE);
+        palette = slResourceGetTableEntry(RESOURCE_BLUE_PALETTE);
     else if (mode == LOBBED_SHELLS_STICKY_GOO)
-        palette = syResourceGetTableEntry(RESOURCE_SPIDER_WEB_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_SPIDER_WEB_SHEET);
     else if (mode == LOBBED_SHELLS_STICKY_POISON)
-        palette = syResourceGetTableEntry(RESOURCE_LIME_PALETTE);
+        palette = slResourceGetTableEntry(RESOURCE_LIME_PALETTE);
     else if (mode == LOBBED_SHELLS_RISING_VENOM)
-        palette = syResourceGetTableEntry(RESOURCE_LIME_PALETTE);
+        palette = slResourceGetTableEntry(RESOURCE_LIME_PALETTE);
     else if (mode == LOBBED_SHELLS_ROTTEN_BLOOD)
-        palette = syResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
+        palette = slResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
     else if (mode == LOBBED_SHELLS_MAD_SPATTER || mode == LOBBED_SHELLS_MUD)
-        palette = syResourceGetTableEntry(RESOURCE_GOLD_SHELL_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_GOLD_SHELL_SHEET);
     else if (mode == LOBBED_SHELLS_POISON_INK)
-        palette = syResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_MARS_DJINN_SHEET);
     else if (mode == LOBBED_SHELLS_FORMIC_ACID)
-        palette = syResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
+        palette = slResourceGetTableEntry(RESOURCE_PINK_BURST_SHEET);
     else
-        palette = syResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
-    syWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
+        palette = slResourceGetTableEntry(RESOURCE_GREEN_PALETTE);
+    slWordsCopyEntry((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);
 
     // The shells leave the user at the style's height, each aimed at its target
     // with a little spread in depth.
@@ -236,7 +236,7 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
             FIXED     aimZ;
 
             SET_POSITION(shot, src->x, height, src->z);
-            aimZ = target->z + toFIXED(((syRandom() & 31) - 16) * 2);
+            aimZ = target->z + toFIXED(((slRandom() & 31) - 16) * 2);
             SET_VELOCITY(shot,
                          (target->x - src->x) >> 4,
                          toFIXED(4),
@@ -257,9 +257,9 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_SET_TRANSFER(
             state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     }
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     total = LOBBED_SHELLS_TICKS(mode) + args->targetCount * 8;
-    sySoundPlayStub(SE_CURSE);
+    slSoundPlayStub(SE_CURSE);
 
     for (frame = 0; frame != total; frame++)
     {
@@ -341,17 +341,17 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                 if (LOBBED_SHELLS_SHATTER(mode) == 0)
                                 {
                                     SET_VELOCITY(piece,
-                                                 ((syRandom() & 63) - 32) << 11,
+                                                 ((slRandom() & 63) - 32) << 11,
                                                  0,
-                                                 ((syRandom() & 63) - 32)
+                                                 ((slRandom() & 63) - 32)
                                                      << 11);
                                 }
                                 else
                                 {
                                     SET_VELOCITY(piece,
-                                                 ((syRandom() & 63) - 32) << 13,
-                                                 ((syRandom() & 31) + 32) << 12,
-                                                 ((syRandom() & 63) - 32)
+                                                 ((slRandom() & 63) - 32) << 13,
+                                                 ((slRandom() & 31) + 32) << 12,
+                                                 ((slRandom() & 63) - 32)
                                                      << 13);
                                 }
                                 piece->variant = 0;
@@ -412,14 +412,14 @@ void btEffectRunLobbedShells(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
 
     if (mode == LOBBED_SHELLS_ROTTEN_BLOOD || mode == LOBBED_SHELLS_DECOMPOSE)
     {
-        syWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
-        syWordsClear(canvas, CANVAS_VIEW_BYTES);
-        syCloseEvent(btEffectDarkenBackgroundStep);
+        slWordsClear((void *)BG_CHAR_BLOCK(1), CANVAS_VIEW_BYTES);
+        slWordsClear(canvas, CANVAS_VIEW_BYTES);
+        slCloseEvent(btEffectDarkenBackgroundStep);
         if (mode == LOBBED_SHELLS_ROTTEN_BLOOD)
             btEffectRunImpair(args);
         else

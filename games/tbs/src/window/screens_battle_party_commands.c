@@ -82,9 +82,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
     target        = PLACE_PARTY;
     commandKind   = 0;
     parameter     = 0;
-    largeIconSlot = syVRAMCacheAllocateEntry(COMMAND_ICON_BYTES);
-    smallIconSlot = syVRAMCacheAllocateEntry(512);
-    state         = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MENU,
+    largeIconSlot = slVRAMCacheAllocateEntry(COMMAND_ICON_BYTES);
+    smallIconSlot = slVRAMCacheAllocateEntry(512);
+    state         = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_MENU,
                                     sizeof(BATTLE_MENU_STATE));
     mnCommandIconReloadSlot(largeIconSlot, 0);
     mnGraphicsExpandVRAMTilesByColorTable(
@@ -162,10 +162,10 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     break;
                 }
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
-    sySetEvent(mnBattleMenuUpdate, EVENT_PASS_TICK);
+    slSetEvent(mnBattleMenuUpdate, EVENT_PASS_TICK);
 
     while (1)
     {
@@ -196,7 +196,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
             Sint32  selection;
             Sint32  handle;
 
-            block = syHeapAllocate(12);
+            block = slHeapAllocate(12);
             if (DebugMode != 0 && (PerData & KEY_START) != 0)
             {
                 selection = BATTLE_SIDE_MASK_ENEMIES;
@@ -206,9 +206,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                 selection = BATTLE_SIDE_MASK_PARTY;
             }
             handle = btUnitListIdsStub(selection, block);
-            sySynch(1);
+            slSynch(1);
             mnBattleStatusScreenRun(block, handle, block[0]);
-            syHeapRelease(block);
+            slHeapRelease(block);
             continue;
         }
         // Flee, unless the battle forbids it: one COMMAND_FLEE for the party,
@@ -232,7 +232,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
         {
             break;
         }
-        sySoundPlayStub(SE_CAST);
+        slSoundPlayStub(SE_CAST);
         commandIndex = 0;
         if (commandIndex >= commandCount)
         {
@@ -292,21 +292,21 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
             memberList[1] = BATTLE_UNIT_LIST_END;
             btHighlightSetModesStub(memberList, HIGHLIGHT_SELECTED);
             mnPartyStatusHighlightMembers(memberList);
-            sySynch(1);
+            slSynch(1);
             mode = mnBattleCommandRowRun(COMMAND_ROW_MEMBER);
-            sySynch(1);
+            slSynch(1);
             if (mode == COMMAND_ROW_STATUS)
             {
                 void  *block;
                 Sint32 handle;
 
-                block  = syHeapAllocate(12);
+                block  = slHeapAllocate(12);
                 handle = btUnitListIdsStub(BATTLE_SIDE_MASK_PARTY, block);
                 state->iconShown[BATTLE_MENU_ICON_PORTRAIT] = 0;
-                sySynch(1);
+                slSynch(1);
                 mnBattleStatusScreenRun(block, handle, unitId);
                 state->iconShown[BATTLE_MENU_ICON_PORTRAIT] = 1;
-                syHeapRelease(block);
+                slHeapRelease(block);
                 continue;
             }
             btHighlightSetModesStub(memberList, HIGHLIGHT_OFF);
@@ -355,7 +355,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                                              BATTLE_COMMAND_NAME_X,
                                              0);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 64;
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     mode = mnBattleTargetRunSelection(
                         unitId, ABILITY_TARGET_FOES, 1, TARGET_HINT_NONE);
                     mnWindowClose(commandWindow, 1);
@@ -386,7 +386,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     // then the ability's window, TEXT_COLOR_RED when the PP
                     // fall short and TEXT_COLOR_PINK while sealed, and its
                     // target; COMMAND_PSYNERGY with the ability as parameter.
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     // DEAD: mode cleared before the list sets it; the ROM keeps
                     // its mov.
                     mode = 0;
@@ -423,7 +423,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     ability     = gmAbilityGetDefinitionStub(parameter);
                     range       = ability->range;
                     iconSprite  = &state->icons[BATTLE_MENU_ICON_ABILITY];
-                    handle      = syVRAMCacheAllocateEntry(128);
+                    handle      = slVRAMCacheAllocateEntry(128);
                     windowState = WINDOW_STATE;
                     commandWindow =
                         mnWindowCreate(8, 17, 18, 3, MENU_WINDOW_FLAGS);
@@ -466,14 +466,14 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                                                 0);
                     }
                     command->range = range;
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     mode = mnBattleTargetRunSelection(
                         unitId,
                         ability->targetMode,
                         range,
                         mnBattleClassifyEntryKind(ability));
                     state->iconShown[BATTLE_MENU_ICON_ABILITY] = 0;
-                    syVRAMCacheFreeEntry(handle);
+                    slVRAMCacheFreeEntry(handle);
                     mnWindowClose(commandWindow, 1);
                     if (mode == -1)
                     {
@@ -499,7 +499,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     // TEXT_COLOR_RED and the error sound when it cannot be paid
                     // for), and its target; COMMAND_SUMMON with the summon as
                     // parameter.
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     BATTLE_MENU_SET_CURSOR(0, 0, 0);
                 summon_list:
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x =
@@ -514,11 +514,11 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     }
                     commandKind = COMMAND_SUMMON;
                     parameter   = mode;
-                    sySynch(1);
+                    slSynch(1);
                     iconSprite = &state->icons[BATTLE_MENU_ICON_ABILITY];
                     summon     = gmSummonDefinitionGetNearStub(mode);
                     ability    = gmAbilityGetDefinitionStub(summon->abilityId);
-                    handle     = syVRAMCacheAllocateEntry(128);
+                    handle     = slVRAMCacheAllocateEntry(128);
                     commandWindow = mnWindowCreate(10,
                                                    17,
                                                    BATTLE_SUMMON_WINDOW_WIDTH,
@@ -574,11 +574,11 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     }
                     if (ok != 0)
                     {
-                        sySoundPlayStub(SE_MENU_CONFIRM);
+                        slSoundPlayStub(SE_MENU_CONFIRM);
                     }
                     else
                     {
-                        sySoundPlayStub(SE_MENU_ERROR);
+                        slSoundPlayStub(SE_MENU_ERROR);
                     }
                     mode = mnBattleTargetRunSelection(
                         unitId,
@@ -587,7 +587,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                         mnBattleClassifyEntryKind(ability));
                     command->range                             = ability->range;
                     state->iconShown[BATTLE_MENU_ICON_ABILITY] = 0;
-                    syVRAMCacheFreeEntry(handle);
+                    slVRAMCacheFreeEntry(handle);
                     mnWindowClose(commandWindow, 1);
                     if (mode == -1)
                     {
@@ -622,7 +622,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     // Djinn: the party member's Djinn list; COMMAND_DJINN with
                     // the Djinni's entry as parameter, kept in chosenDjinn so
                     // no later command takes it.
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     BATTLE_MENU_SET_CURSOR(0, 0, 0);
                 djinn_list:
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 144;
@@ -659,8 +659,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                                                  16,
                                                  0);
                         command->range = range;
-                        sySynch(1);
-                        sySoundPlayStub(SE_MENU_CONFIRM);
+                        slSynch(1);
+                        slSoundPlayStub(SE_MENU_CONFIRM);
                         mode = mnBattleTargetRunSelection(
                             unitId,
                             ability->targetMode,
@@ -672,7 +672,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                                 MsgDjinnUnleashHint, 15, 8);
                             while (mnMessageAllTyped() == 0)
                             {
-                                sySynch(1);
+                                slSynch(1);
                             }
                             mnWindowClose(hint, 1);
                             state->tutorialStep++;
@@ -702,8 +702,8 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                                              0);
                     mnTextSetColor(TEXT_COLOR_WHITE);
                     command->range = 1;
-                    sySynch(1);
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSynch(1);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     mode = mnBattleTargetRunSelection(
                         unitId, ABILITY_TARGET_SELF, 0, TARGET_HINT_SET_DJINNI);
                     mnWindowClose(commandWindow, 1);
@@ -732,7 +732,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     // items first and the rest after (pick keeps each one's
                     // place); then the item's window and its action's target;
                     // COMMAND_ITEM with the place as parameter.
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     // DEAD: mode cleared before the list sets it; the ROM keeps
                     // its mov.
                     mode = 0;
@@ -779,7 +779,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                             ->abilityId);
                     range         = ability->range;
                     iconSprite    = &state->icons[BATTLE_MENU_ICON_ABILITY];
-                    handle        = syVRAMCacheAllocateEntry(128);
+                    handle        = slVRAMCacheAllocateEntry(128);
                     commandWindow = mnWindowCreate(
                         9, 17, BATTLE_ITEM_WINDOW_WIDTH, 3, MENU_WINDOW_FLAGS);
                     state->icons[BATTLE_MENU_ICON_COMMAND].oam.f.x = 48;
@@ -799,14 +799,14 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                         24,
                         0);
                     command->range = range;
-                    sySoundPlayStub(SE_MENU_CONFIRM);
+                    slSoundPlayStub(SE_MENU_CONFIRM);
                     mode = mnBattleTargetRunSelection(
                         unitId,
                         ability->targetMode,
                         range,
                         mnBattleClassifyEntryKind(ability));
                     state->iconShown[BATTLE_MENU_ICON_ABILITY] = 0;
-                    syVRAMCacheFreeEntry(handle);
+                    slVRAMCacheFreeEntry(handle);
                     mnWindowClose(commandWindow, 1);
                     if (mode == -1)
                     {
@@ -823,13 +823,13 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     break;
             }
 
-            sySoundPlayStub(SE_CHIME);
+            slSoundPlayStub(SE_CHIME);
             command->unitId = unitId;
             // Draw the priority random value once, only for a nonzero agility.
             priority        = unit->agility;
             if (priority != 0)
             {
-                priority += (Uint32)(unit->agility * syRandom()) >> 20;
+                priority += (Uint32)(unit->agility * slRandom()) >> 20;
             }
             command->priority = priority;
             if (commandIndex != 0
@@ -873,9 +873,9 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
     {
         mnWindowClose(state->timerWindow, 1);
     }
-    syVRAMCacheFreeEntry(smallIconSlot);
-    syVRAMCacheFreeEntry(largeIconSlot);
-    syCloseEvent(mnBattleMenuUpdate);
+    slVRAMCacheFreeEntry(smallIconSlot);
+    slVRAMCacheFreeEntry(largeIconSlot);
+    slCloseEvent(mnBattleMenuUpdate);
     if (state->linkTimer != 0)
     {
         // Keep the completion wait visible while the peer finishes its
@@ -946,7 +946,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
                     mode = 1;
                 }
             }
-            sySynch(1);
+            slSynch(1);
         }
         if (state->timerWindow != 0)
         {
@@ -954,7 +954,7 @@ Sint32 mnBattleCollectPartyCommands(BATTLE_ACTION *commands,
         }
     }
     btCameraSetCommandViewStub(0);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_MENU);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_MENU);
     return commandCount;
 }
 

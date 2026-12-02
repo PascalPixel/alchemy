@@ -97,7 +97,7 @@ void fdAvoidDropRing(ACTOR *src)
             continue;
         fdSpriteStartAnimationStub((SPR *)sprite, 0);
         sprite->flags = 0;
-        syVRAMCacheFreeEntry(sprite->slot);
+        slVRAMCacheFreeEntry(sprite->slot);
         sprite->slot             = effectState->arcTileSlot;
         sprite->retainCacheEntry = 1;
         sprite->attribute.half.tile =
@@ -189,32 +189,32 @@ void fdPsynergyAvoid(void)
     entry                    = group->entries[0];
     angle                    = actor->facing;
     flags                    = group->flags;
-    slot                     = syVRAMCacheFindFreeEntry();
+    slot                     = slVRAMCacheFindFreeEntry();
     // The arcs' tiles (256 bytes) stay loaded until the Psynergy's end, and
     // monsters stay away for the next 2,400 pixels the leader walks.
     effectState->arcTileSlot = slot;
     tiles                    = FieldEffectArcSparkTiles;
-    syVRAMCacheLoad((Sint16)slot, 256, tiles);
+    slVRAMCacheLoad((Sint16)slot, 256, tiles);
     MainRoutineStateWork.avoidDistance = toFIXED(2400);
-    MainRoutineStateWork.avoidByItem   = syGameFlagGet(FLAG_PSYNERGY_FROM_ITEM);
+    MainRoutineStateWork.avoidByItem   = slGameFlagGet(FLAG_PSYNERGY_FROM_ITEM);
     fdActorSetSpriteColorModeStub(actor, SPRITE_COLOR_NORMAL);
     actor->update   = (OBJECT_UPDATE)fdEffectUpdateAvoidCaster;
     actor->arcPhase = 0;
     actor->arcTicks = 0;
-    sySoundPlayStub(SE_SPIN);
-    sySynch(15);
+    slSoundPlayStub(SE_SPIN);
+    slSynch(15);
     actor->arcPhase = 1;
-    sySynch(10);
+    slSynch(10);
     // Flash white for 2 ticks in every 5.
     for (count = 0; count < AVOID_FLASHES; count++)
     {
         entry->colorMode = SPRITE_COLOR_WHITE;
         group->dirty     = 1;
-        sySynch(2);
+        slSynch(2);
         entry->colorMode = SPRITE_COLOR_NORMAL;
         group->dirty     = 1;
         group->flags     = SPRITE_FLAG_SHADOW;
-        sySynch(3);
+        slSynch(3);
     }
     actor->update = NULL;
     actor->facing = angle;
@@ -235,8 +235,8 @@ void fdPsynergyAvoid(void)
             entry->colorMode = SPRITE_COLOR_NORMAL;
         }
         if (count == AVOID_CHIME_TICK)
-            sySoundPlayStub(SE_NOTE_MID);
-        sySynch(1);
+            slSoundPlayStub(SE_NOTE_MID);
+        slSynch(1);
     }
     group->flags = flags;
     group->dirty = 1;
@@ -245,8 +245,8 @@ void fdPsynergyAvoid(void)
 
         entry->colorMode = cleared;
     }
-    sySynch(1);
+    slSynch(1);
 
-    syVRAMCacheFreeEntry(effectState->arcTileSlot);
+    slVRAMCacheFreeEntry(effectState->arcTileSlot);
     mnFieldMessageShowStub((Sint32)&MsgMonstersAttackLess, FIELD_MESSAGE_ZOOM);
 }

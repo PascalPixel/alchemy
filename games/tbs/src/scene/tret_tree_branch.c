@@ -241,8 +241,8 @@ static void scTretTreeBranchEnterTretTreeRooms(void)
 {
     FIELD_STATE *state = FieldStateWork;
 
-    sySoundPlay(SE_MAP_EXIT);
-    syImportScriptSetExitRequest(state->stepCue);
+    slSoundPlay(SE_MAP_EXIT);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // The oval round Isaac (WINDOW_TRANSITION_LEADER) in which the leaves in front
@@ -307,7 +307,7 @@ static void UNUSED scTretTreeBranchExchangeInputPacket(void)
 
     header[0]      = PerData;
     header[1]      = PerRepeat;
-    sySerialPollAndTransfer(header, TransferData);
+    slSerialPollAndTransfer(header, TransferData);
 }
 
 // Opens Tret's branches with a backdrop fade, opens the see-through oval in the
@@ -367,8 +367,8 @@ static void scTretTreeBranchUpdateBg3ScrollSplit(void)
 // every tick.
 static void scTretTreeBranchStartBg3Split(void)
 {
-    syIntFunction(IRQ_HBLANK, 0, scTretTreeBranchApplyBg3ScrollAtScanline);
-    sySetTickEvent(scTretTreeBranchUpdateBg3ScrollSplit, EVENT_PASS_TICK);
+    slIntFunction(IRQ_HBLANK, 0, scTretTreeBranchApplyBg3ScrollAtScanline);
+    slSetTickEvent(scTretTreeBranchUpdateBg3ScrollSplit, EVENT_PASS_TICK);
 }
 
 SCENE_ENTRANCE TretTreeBranchEntrances[] = {

@@ -18,13 +18,13 @@ Sint16 rotation;
     ACTOR     *object;
     FIELD_SPR *sprite;
 
-    object = syImportActorCreate(SPRITE_EMOTE, x, y, z);
+    object = slImportActorCreate(SPRITE_EMOTE, x, y, z);
     if (object != 0)
     {
         sprite = object->sprite;
-        sySoundPlay(SE_LIGHT_APPEAR);
-        syImportActorSelectAnimation(object, 1);
-        syImportActorStartScript(object, EmotePopTiltedScript);
+        slSoundPlay(SE_LIGHT_APPEAR);
+        slImportActorSelectAnimation(object, 1);
+        slImportActorStartScript(object, EmotePopTiltedScript);
         object->motionFlags = 0;
         sprite->flags       = 0;
         sprite->rotation    = rotation;

@@ -38,11 +38,11 @@ void scLeaderFlowWithStream(void)
         scFieldActorWaitForMove(leader);
         do
         {
-            sySynch(1);
+            slSynch(1);
         } while (leader->y.fixed != leader->groundHeight);
         scActorSpawnWadingSplash(leader);
         fdActorSelectAnimation(leader, ANIM_LEADER_SIT);
-        sySynch(3);
+        slSynch(3);
         return;
     }
     pos[0] = leader->x.fixed;

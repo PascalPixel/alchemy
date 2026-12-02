@@ -36,7 +36,7 @@ void fdActorWaitForMove(void *actor)
     for (waitedTicks = 0; waitedTicks < 600 && fdActorIsTargetUnset(actor) == 0;
          waitedTicks++)
     {
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -172,7 +172,7 @@ void fdActorUpdateAllOnField(void)
                     dy = (actor->targetY - y) / toFIXED(1);
                     dz = (actor->targetZ - z) / toFIXED(1);
                     distance =
-                        sySquartIWRAM(fdActorSquare(dx) + fdActorSquare(dy)
+                        slSquartIWRAM(fdActorSquare(dx) + fdActorSquare(dy)
                                       + fdActorSquare(dz));
                     if (distance == 0)
                     {
@@ -185,24 +185,24 @@ void fdActorUpdateAllOnField(void)
                         // ratio is acceleration / distance in 16.16, and dx, dy
                         // and dz are whole pixels, so each axis gains its share
                         // of the acceleration toward the target.
-                        ratio = syDivFX(toFIXED(distance), actor->acceleration);
+                        ratio = slDivFX(toFIXED(distance), actor->acceleration);
                         actor->velocityX += dx * ratio;
                         actor->velocityY += dy * ratio;
                         actor->velocityZ += dz * ratio;
                         velocityX         = actor->velocityX;
                         velocityY         = actor->velocityY;
                         velocityZ         = actor->velocityZ;
-                        speed = sySquartFX(syMulFX(velocityX, velocityX)
-                                           + syMulFX(velocityY, velocityY)
-                                           + syMulFX(velocityZ, velocityZ));
+                        speed = slSquartFX(slMulFX(velocityX, velocityX)
+                                           + slMulFX(velocityY, velocityY)
+                                           + slMulFX(velocityZ, velocityZ));
                         // Too fast: scale the velocity by speedLimit / speed.
                         if (speed > actor->speedLimit)
                         {
-                            ratio = syDivFX(speed, actor->speedLimit);
+                            ratio = slDivFX(speed, actor->speedLimit);
                             SET_VELOCITY(actor,
-                                         syMulFX(velocityX, ratio),
-                                         syMulFX(velocityY, ratio),
-                                         syMulFX(velocityZ, ratio));
+                                         slMulFX(velocityX, ratio),
+                                         slMulFX(velocityY, ratio),
+                                         slMulFX(velocityZ, ratio));
                         }
                     }
                 }
@@ -213,18 +213,18 @@ void fdActorUpdateAllOnField(void)
                     dx    = actor->velocityX;
                     dy    = actor->velocityY;
                     dz    = actor->velocityZ;
-                    speed = sySquartFX(syMulFX(dx, dx) + syMulFX(dy, dy)
-                                       + syMulFX(dz, dz));
+                    speed = slSquartFX(slMulFX(dx, dx) + slMulFX(dy, dy)
+                                       + slMulFX(dz, dz));
                     if (speed != 0)
                     {
                         reducedSpeed = speed - actor->acceleration;
                         if (reducedSpeed < 0)
                             reducedSpeed = 0;
-                        ratio = syDivFX(speed, reducedSpeed);
+                        ratio = slDivFX(speed, reducedSpeed);
                         SET_VELOCITY(actor,
-                                     syMulFX(dx, ratio),
-                                     syMulFX(dy, ratio),
-                                     syMulFX(dz, ratio));
+                                     slMulFX(dx, ratio),
+                                     slMulFX(dy, ratio),
+                                     slMulFX(dz, ratio));
                     }
                     else
                     {
@@ -240,7 +240,7 @@ void fdActorUpdateAllOnField(void)
                     dx       = (actor->targetX - x) / toFIXED(1);
                     dz       = (actor->targetZ - z) / toFIXED(1);
                     distance = toFIXED(
-                        sySquartIWRAM(fdActorSquare(dx) + fdActorSquare(dz)));
+                        slSquartIWRAM(fdActorSquare(dx) + fdActorSquare(dz)));
                     // Under 256 pixels, measure again in 16.16 for sub-pixel
                     // accuracy; further away the squares would overflow.
                     if (distance <= toFIXED(256) - 1)
@@ -248,7 +248,7 @@ void fdActorUpdateAllOnField(void)
                         dx = actor->targetX - x;
                         dz = actor->targetZ - z;
                         distance =
-                            sySquartFX(syMulFX(dx, dx) + syMulFX(dz, dz));
+                            slSquartFX(slMulFX(dx, dx) + slMulFX(dz, dz));
                     }
                     if (distance == 0)
                     {
@@ -257,18 +257,18 @@ void fdActorUpdateAllOnField(void)
                     }
                     else
                     {
-                        ratio = syDivFX(distance, actor->acceleration);
-                        actor->velocityX += syMulFX(dx, ratio);
-                        actor->velocityZ += syMulFX(dz, ratio);
+                        ratio = slDivFX(distance, actor->acceleration);
+                        actor->velocityX += slMulFX(dx, ratio);
+                        actor->velocityZ += slMulFX(dz, ratio);
                         velocityX         = actor->velocityX;
                         velocityZ         = actor->velocityZ;
-                        speed = sySquartFX(syMulFX(velocityX, velocityX)
-                                           + syMulFX(velocityZ, velocityZ));
+                        speed = slSquartFX(slMulFX(velocityX, velocityX)
+                                           + slMulFX(velocityZ, velocityZ));
                         if (speed > actor->speedLimit)
                         {
-                            ratio = syDivFX(speed, actor->speedLimit);
-                            actor->velocityX = syMulFX(velocityX, ratio);
-                            actor->velocityZ = syMulFX(velocityZ, ratio);
+                            ratio = slDivFX(speed, actor->speedLimit);
+                            actor->velocityX = slMulFX(velocityX, ratio);
+                            actor->velocityZ = slMulFX(velocityZ, ratio);
                         }
                     }
                 }
@@ -276,15 +276,15 @@ void fdActorUpdateAllOnField(void)
                 {
                     dx    = actor->velocityX;
                     dz    = actor->velocityZ;
-                    speed = sySquartFX(syMulFX(dx, dx) + syMulFX(dz, dz));
+                    speed = slSquartFX(slMulFX(dx, dx) + slMulFX(dz, dz));
                     if (speed != 0)
                     {
                         reducedSpeed = speed - actor->acceleration;
                         if (reducedSpeed < 0)
                             reducedSpeed = 0;
-                        ratio            = syDivFX(speed, reducedSpeed);
-                        actor->velocityX = syMulFX(dx, ratio);
-                        actor->velocityZ = syMulFX(dz, ratio);
+                        ratio            = slDivFX(speed, reducedSpeed);
+                        actor->velocityX = slMulFX(dx, ratio);
+                        actor->velocityZ = slMulFX(dz, ratio);
                     }
                     else
                     {
@@ -322,18 +322,18 @@ void fdActorUpdateAllOnField(void)
                         dx    = actor->velocityX;
                         dy    = actor->velocityY;
                         dz    = actor->velocityZ;
-                        speed = sySquartFX(syMulFX(dx, dx) + syMulFX(dy, dy)
-                                           + syMulFX(dz, dz));
+                        speed = slSquartFX(slMulFX(dx, dx) + slMulFX(dy, dy)
+                                           + slMulFX(dz, dz));
                         if (speed != 0)
                         {
                             reducedSpeed = speed - velocityY;
                             if (reducedSpeed < 0)
                                 reducedSpeed = 0;
-                            ratio = syDivFX(speed, reducedSpeed);
+                            ratio = slDivFX(speed, reducedSpeed);
                             SET_VELOCITY(actor,
-                                         syMulFX(dx, ratio),
-                                         syMulFX(dy, ratio),
-                                         syMulFX(dz, ratio));
+                                         slMulFX(dx, ratio),
+                                         slMulFX(dy, ratio),
+                                         slMulFX(dz, ratio));
                         }
                     }
                     actor->groundHeight = ground;
@@ -351,7 +351,7 @@ void fdActorUpdateAllOnField(void)
                     {
                         y = ground;
                         actor->velocityY =
-                            -syMulFX(actor->velocityY, actor->bounce);
+                            -slMulFX(actor->velocityY, actor->bounce);
                         // A rebound no faster than one tick of gravity ends the
                         // bouncing.
                         if ((actor->velocityY < 0 ? -actor->velocityY
@@ -453,7 +453,7 @@ void fdActorUpdateAllOnField(void)
                 Sint32 maximumFacingStep;
 
                 // As a signed halfword the difference is the shorter way round.
-                facingStep        = (Sint16)(syAtan(z, x) - actor->facing);
+                facingStep        = (Sint16)(slAtan(z, x) - actor->facing);
                 maximumFacingStep = FACING_STEP;
                 if (facingStep > maximumFacingStep)
                     facingStep = maximumFacingStep;
@@ -492,15 +492,15 @@ void fdActorSetMoveTarget(ACTOR *actor, FIXED x, FIXED y, FIXED z)
     distance = (y - actor->y.fixed) / toFIXED(1);
     dz       = (z - actor->z.fixed) / toFIXED(1);
     squaredZ = dz * dz;
-    distance = toFIXED(sySquartIWRAM(dx * dx + distance * distance + squaredZ));
+    distance = toFIXED(slSquartIWRAM(dx * dx + distance * distance + squaredZ));
     // Under 16 whole pixels, measure again in 16.16 for sub-pixel accuracy.
     if (distance < toFIXED(16))
     {
         dx       = x - actor->x.fixed;
         distance = y - actor->y.fixed;
         dz       = z - actor->z.fixed;
-        distance = sySquartFX(syMulFX(dx, dx) + syMulFX(distance, distance)
-                              + syMulFX(dz, dz));
+        distance = slSquartFX(slMulFX(dx, dx) + slMulFX(distance, distance)
+                              + slMulFX(dz, dz));
     }
     if (distance < toFIXED(1))
     {
@@ -518,18 +518,18 @@ void fdActorSetMoveTarget(ACTOR *actor, FIXED x, FIXED y, FIXED z)
         // distance an actor at its limit coasts while it brakes to a stop, so
         // the shortened target leaves it room to coast onto the point asked
         // for.
-        brakingDistance = syDivFX(
-            actor->acceleration, syMulFX(actor->speedLimit, actor->speedLimit));
+        brakingDistance = slDivFX(
+            actor->acceleration, slMulFX(actor->speedLimit, actor->speedLimit));
         if (distance > brakingDistance)
             brakingDistance = distance - brakingDistance / 2;
         else
             brakingDistance = distance / 2;
         // Scale the offset to the target by the shortened distance's share of
         // the whole.
-        distance = syDivFX(distance, brakingDistance);
-        x        = actor->x.fixed + syMulFX(x - actor->x.fixed, distance);
-        y        = actor->y.fixed + syMulFX(y - actor->y.fixed, distance);
-        z        = actor->z.fixed + syMulFX(z - actor->z.fixed, distance);
+        distance = slDivFX(distance, brakingDistance);
+        x        = actor->x.fixed + slMulFX(x - actor->x.fixed, distance);
+        y        = actor->y.fixed + slMulFX(y - actor->y.fixed, distance);
+        z        = actor->z.fixed + slMulFX(z - actor->z.fixed, distance);
     }
     actor->targetX     = x;
     actor->targetY     = y;
@@ -563,7 +563,7 @@ UNUSED void fdActorRunUpdateAllFromHeap(void)
 
     RAM_CODE_LOAD(updateActors, fdActorUpdateAll, fdActorUpdateAllCodeSize);
     updateActors();
-    syHeapRelease(updateActors);
+    slHeapRelease(updateActors);
 }
 
 // Advances the battle's actors by one tick, without running their scripts:
@@ -611,14 +611,14 @@ void fdActorUpdateAllMotion(void)
             {
                 dx       = (actor->targetX - x) / toFIXED(1);
                 dz       = (actor->targetZ - z) / toFIXED(1);
-                distance = toFIXED(sySquartIWRAM(dx * dx + dz * dz));
+                distance = toFIXED(slSquartIWRAM(dx * dx + dz * dz));
                 // Under 256 pixels, measure again in 16.16: the root of a 16.16
                 // square is 8.8, and << 8 makes it 16.16 again.
                 if (distance <= toFIXED(256) - 1)
                 {
                     dx       = actor->targetX - x;
                     dz       = actor->targetZ - z;
-                    distance = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz))
+                    distance = slSquartIWRAM(slMulFX(dx, dx) + slMulFX(dz, dz))
                             << 8;
                 }
                 if (distance == 0)
@@ -629,19 +629,19 @@ void fdActorUpdateAllMotion(void)
                 else
                 {
                     // dx is taken over for the new z velocity.
-                    ratio            = syDivFX(distance, actor->acceleration);
-                    velocityX        = actor->velocityX + syMulFX(dx, ratio);
+                    ratio            = slDivFX(distance, actor->acceleration);
+                    velocityX        = actor->velocityX + slMulFX(dx, ratio);
                     actor->velocityX = velocityX;
-                    dx               = actor->velocityZ + syMulFX(dz, ratio);
+                    dx               = actor->velocityZ + slMulFX(dz, ratio);
                     actor->velocityZ = dx;
-                    distance = sySquartIWRAM(syMulFX(velocityX, velocityX)
-                                             + syMulFX(dx, dx))
+                    distance = slSquartIWRAM(slMulFX(velocityX, velocityX)
+                                             + slMulFX(dx, dx))
                             << 8;
                     if (distance > actor->speedLimit)
                     {
-                        ratio            = syDivFX(distance, actor->speedLimit);
-                        actor->velocityX = syMulFX(velocityX, ratio);
-                        actor->velocityZ = syMulFX(dx, ratio);
+                        ratio            = slDivFX(distance, actor->speedLimit);
+                        actor->velocityX = slMulFX(velocityX, ratio);
+                        actor->velocityZ = slMulFX(dx, ratio);
                     }
                 }
             }
@@ -651,7 +651,7 @@ void fdActorUpdateAllMotion(void)
                 dz = actor->velocityZ;
                 if ((dx | dz) != 0)
                 {
-                    distance = sySquartIWRAM(syMulFX(dx, dx) + syMulFX(dz, dz))
+                    distance = slSquartIWRAM(slMulFX(dx, dx) + slMulFX(dz, dz))
                             << 8;
                     if (distance != 0)
                     {
@@ -662,10 +662,10 @@ void fdActorUpdateAllMotion(void)
                         }
                         else
                         {
-                            ratio            = syDivFX(distance,
+                            ratio            = slDivFX(distance,
                                             distance - actor->acceleration);
-                            actor->velocityX = syMulFX(dx, ratio);
-                            actor->velocityZ = syMulFX(dz, ratio);
+                            actor->velocityX = slMulFX(dx, ratio);
+                            actor->velocityZ = slMulFX(dz, ratio);
                         }
                     }
                     else
@@ -686,7 +686,7 @@ void fdActorUpdateAllMotion(void)
                 {
                     y = actor->groundHeight;
                     actor->velocityY =
-                        -syMulFX(actor->velocityY, actor->bounce);
+                        -slMulFX(actor->velocityY, actor->bounce);
                     if ((actor->velocityY < 0 ? -actor->velocityY
                                               : actor->velocityY)
                         <= actor->gravity)
@@ -751,7 +751,7 @@ void fdActorUpdateAllMotion(void)
             z = actor->velocityZ;
             if (x != 0 || z != 0)
             {
-                facingStep = (Sint16)(syAtan(z, x) - actor->facing);
+                facingStep = (Sint16)(slAtan(z, x) - actor->facing);
                 if (facingStep > FACING_STEP)
                     facingStep = FACING_STEP;
                 if (facingStep < -FACING_STEP)

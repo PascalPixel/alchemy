@@ -1066,7 +1066,7 @@ extern char ResourceIdTitleScreenPicture;
 
 // Windows, menus and icons.
 
-// The window font and border tiles. syWindowLoadGraphics copies them into BG
+// The window font and border tiles. slWindowLoadGraphics copies them into BG
 // character block 0, and mnGlyphDraw draws its glyphs from here.
 extern char ResourceIdWindowTiles;
 #define RESOURCE_WINDOW_TILES ((Sint32)&ResourceIdWindowTiles)
@@ -1459,11 +1459,11 @@ extern char ResourceIdEndingTheEndPicture;
 // Data other than pictures.
 
 // The build's date and time as text, different in each edition;
-// syCopyBuildStamp copies it into BuildStampWork.
+// slCopyBuildStamp copies it into BuildStampWork.
 extern char ResourceIdBuildStamp;
 #define RESOURCE_BUILD_STAMP ((Sint32)&ResourceIdBuildStamp)
 // Stub tables, which the title, the credits and the dice and wheel games hand
-// to syResourceReservedNoOperation, which ignores them.
+// to slResourceReservedNoOperation, which ignores them.
 extern char ResourceIdTitleStubs;
 #define RESOURCE_TITLE_STUBS ((Sint32)&ResourceIdTitleStubs)
 extern char ResourceIdCreditsStubs;

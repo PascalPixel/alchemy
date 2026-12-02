@@ -176,7 +176,7 @@ static void scValeEruptionReturnFromMtAleph(void)
     // A lightning flash, then the screen opens on the villagers below.
     fdWeatherStartLightningFlash(PALETTE_TINT_DIM, PALETTE_TINT_RED);
     fdWeatherLastLightning();
-    sySynch(60);
+    slSynch(60);
     fdCameraMoveTo(256, CAMERA_KEEP, 612, 0);
     fdCameraWaitForArrival();
     fdMapGridCenterOnFollowedPoint();
@@ -191,14 +191,14 @@ static void scValeEruptionReturnFromMtAleph(void)
     fdScriptWait(20);
     fdMapGridSetShake(1, 2, 1);
     fdWeatherLastLightning();
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdScriptWait(30);
     fdWeatherLastLightning();
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdCameraWaitForArrival();
     fdMapGridSetShake(2, 3, 1);
     fdWeatherLastLightning();
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdScriptWait(60);
@@ -249,7 +249,7 @@ static void scValeEruptionReturnFromMtAleph(void)
     fdScriptWait(60);
     fdMapGridSetShake(2, 3, 1);
     fdWeatherLastLightning();
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdScriptWait(60);
     fdActorTurnToFaceEachOther(ACTOR_GREAT_HEALER, ACTOR_GARETS_GRANDFATHER, 0);
     fdActorTurnToFaceEachOther(ACTOR_DORA, ACTOR_GARETS_SISTER, 0);
@@ -487,7 +487,7 @@ static void scValeEruptionReturnFromMtAleph(void)
     fdActorWalkToAndWait(ACTOR_GREAT_HEALER, 255, 445);
     fdScriptWait(40);
     fdMapGridAnimateMetatiles(ValeEruptionSanctumDoorOpens, 45, 11);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdScriptWait(30);
     fdActorWalkTo(ACTOR_GREAT_HEALER, 255, 390);
     fdScriptWait(20);
@@ -513,7 +513,7 @@ static void scValeEruptionReturnFromMtAleph(void)
     fdScriptWait(40);
     fdMapGridSetShake(2, 3, 1);
     fdWeatherLastLightning();
-    sySoundPlay(SE_CRASH);
+    slSoundPlay(SE_CRASH);
     fdScriptWait(30);
     state                  = FieldStateWork;
     state->transition      = 0;
@@ -523,7 +523,7 @@ static void scValeEruptionReturnFromMtAleph(void)
     fdMapGridWaitForShakeToSettle();
     gmFlagClear(FLAG_SHOW_AREA_NAME);
     gmFlagSet(FLAG_VALE_RETURNED_FROM_MT_ALEPH);
-    syImportScriptSetExitRequest(VALE_ERUPTION_TO_SANCTUM);
+    slImportScriptSetExitRequest(VALE_ERUPTION_TO_SANCTUM);
     fdScriptEnd();
 }
 

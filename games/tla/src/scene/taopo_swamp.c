@@ -325,7 +325,7 @@ enum
 };
 
 Sint32 fdMapGetTerrainHeight(Sint32 terrain, Sint32 x, Sint32 z);
-void   syGameFlagSetByte(Sint32 flag, Sint32 value);
+void   slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // The vents' routines, from the shared vent files included below.
 void   scVentBounce(ACTOR *actor);
@@ -414,7 +414,7 @@ static __inline__ void scTaopoSwampCopyTouchedMetatiles(Sint32 srcX,
 static __inline__ ACTOR *
 scTaopoSwampCreateActor(Sint32 type, Sint32 x, Sint32 y, Sint32 z)
 {
-    return syImportActorCreate(type, x, y, z);
+    return slImportActorCreate(type, x, y, z);
 }
 
 // The Mad Plant leaps out of the weeds at the leader (fdMadPlantLeapAtLeader).
@@ -487,7 +487,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 // keeps it gone and opens the exit behind it.
 void scTaopoSwampBlowAwayBush(Sint32 unused, Sint32 id)
 {
-    syGameFlagSet(FLAG_TAOPO_SWAMP_BUSH_BLOWN + id);
+    slGameFlagSet(FLAG_TAOPO_SWAMP_BUSH_BLOWN + id);
 }
 
 // Growth on the sprout beside the eastern cave, metatile (47, 17), grows it
@@ -520,7 +520,7 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
     fdScriptStart();
     scFieldScriptEndLastingPsynergy(0);
     actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-    sySynch(5);
+    slSynch(5);
     actor->motionFlags = 0;
     actor->velocityY   = 0;
     actor->y.fixed     = toFIXED(4);
@@ -535,8 +535,8 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
         k                         &= 3;
         if (k == 0)
         {
-            x      = actor->x.fixed + syRandom() * 2 - syRandom() * 2;
-            z      = actor->z.fixed + syRandom() * 2 - syRandom() * 2;
+            x      = actor->x.fixed + slRandom() * 2 - slRandom() * 2;
+            z      = actor->z.fixed + slRandom() * 2 - slRandom() * 2;
             splash = (scFieldActorCreate(
                 SPRITE_WADING_SPLASH, x, actor->y.fixed, z));
             if (splash != 0)
@@ -557,7 +557,7 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
                 }
             }
         }
-        sySynch(3);
+        slSynch(3);
     }
 
     actor->spriteStorageKind = ACTOR_SPRITE_NONE;
@@ -581,7 +581,7 @@ void          scTaopoSwampSinkStump(Sint32 unused, Sint32 id)
                 ringSprite->priority = 2;
             }
         }
-        sySynch(15);
+        slSynch(15);
     }
     scFieldScriptWait(30);
     actor->spriteStorageKind = ACTOR_SPRITE_ONE;
@@ -779,7 +779,7 @@ void         scTaopoSwampStepIntoGust(Sint32 gust)
             slip = -toFIXED(1);
         leader->x.fixed -= slip;
         leader->facing  += TRIG_TURN / 16;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -891,7 +891,7 @@ DEFINE_TAOPO_SWAMP_FREEZE_SPOT(scTaopoSwampFreezeVentSpot, 28, 8, 26)
         fdScriptClearFlag(FLAG_TAOPO_SWAMP_SPOT_FROZEN);                       \
         fdScriptClearFlag(FLAG_TAOPO_SWAMP_SPOT_PUDDLE);                       \
         if (catchesDrops)                                                      \
-            syGameFlagSetByte(FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT, 0);          \
+            slGameFlagSetByte(FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT, 0);          \
         leader = fdActorGet(MainRoutineStateWork.leaderActorId);               \
         actor  = fdActorGet(id);                                               \
         if (FIELD_METATILE(actor->x.fixed) == FIELD_METATILE(leader->x.fixed)  \
@@ -965,7 +965,7 @@ void scTaopoSwampBlowAwayDripPuddle(Sint32 id)
     fdActorGet(id)->update         = 0;
     scVentSetId(0, 0);
     fdScriptClearFlag(FLAG_TAOPO_SWAMP_SPOT_WET);
-    syGameFlagSetByte(FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT, 0);
+    slGameFlagSetByte(FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT, 0);
 }
 
 // Douse on the glowing red rock at the edge of the lava in the lava stream
@@ -1044,9 +1044,9 @@ void scTaopoSwampPuffSteam(void)
     ACTOR *actor;
 
     TaopoSwampSteamPuffs--;
-    drift = syRandom() * 32;
-    x     = syRandom() * 16 + drift + toFIXED(300);
-    z     = syRandom() * 16 + drift + toFIXED(260);
+    drift = slRandom() * 32;
+    x     = slRandom() * 16 + drift + toFIXED(300);
+    z     = slRandom() * 16 + drift + toFIXED(260);
     actor = scFieldActorCreate(SPRITE_DUST_CLOUD, x, 0, z);
     fdActorStartScript(actor, TaopoSwampPuffSteamScript);
     fdActorSetSpriteFlags(actor, 0);
@@ -1098,9 +1098,9 @@ void          scTaopoSwampTremorPillar(void)
     scFieldScriptEndLastingPsynergy(0);
     for (i = 0; i < 10; i++)
     {
-        sySynch(1);
+        slSynch(1);
         ((FIELD_SPR *)rock->sprite)->rotation -= TRIG_TURN / 256;
-        rock->x.fixed -= syCos(((FIELD_SPR *)rock->sprite)->rotation) / 2;
+        rock->x.fixed -= slCos(((FIELD_SPR *)rock->sprite)->rotation) / 2;
         rock->targetX  = ACTOR_NO_TARGET;
     }
     rock->update = scTaopoSwampSpinRockPile;
@@ -1131,16 +1131,16 @@ void          scTaopoSwampTremorPillar(void)
         if (clod != 0)
         {
 
-            angle = syRandom();
-            speed = syRandom();
-            scale = (syRandom() >> 2) + toFIXED(1) / 16;
+            angle = slRandom();
+            speed = slRandom();
+            scale = (slRandom() >> 2) + toFIXED(1) / 16;
             fdActorStartScript(clod, DebrisScript);
             fdActorSetSpriteFlags(clod, 0);
             clod->velocityY      = (angle << 2) + toFIXED(2);
-            cosine               = syCos(angle);
+            cosine               = slCos(angle);
             speed              <<= 3;
-            clod->velocityZ      = syMulFX(speed, cosine);
-            clod->velocityX      = syMulFX(speed, sySin(angle));
+            clod->velocityZ      = slMulFX(speed, cosine);
+            clod->velocityX      = slMulFX(speed, slSin(angle));
             clod->acceleration   = 0;
             clod->gravity        = toFIXED(0.33);
             clod->scaleX         = scale;
@@ -1149,8 +1149,8 @@ void          scTaopoSwampTremorPillar(void)
         }
     }
     scFieldMapGridWaitForShakeToSettle();
-    sySetTickEvent(scTaopoSwampOpenPassage, EVENT_PASS_TICK);
-    sySynch(40);
+    slSetTickEvent(scTaopoSwampOpenPassage, EVENT_PASS_TICK);
+    slSynch(40);
     fdCameraSetSpeed(0.9);
     fdCameraMoveTo(336, CAMERA_KEEP, 280, 1);
     i   = POOL_COOLING_PICTURES;
@@ -1158,13 +1158,13 @@ void          scTaopoSwampTremorPillar(void)
     do
     {
         fdMapGridCopyMetatiles(50, row, 13, 5, 18, 15);
-        sySynch(8);
+        slSynch(8);
         row -= 5;
     } while (--i > 0);
-    sySetTickEvent(scTaopoSwampPuffSteam, EVENT_PASS_TICK);
-    sySynch(60);
-    sySetTickEvent(scTaopoSwampFlickerPool, EVENT_PASS_TICK);
-    sySynch(24);
+    slSetTickEvent(scTaopoSwampPuffSteam, EVENT_PASS_TICK);
+    slSynch(60);
+    slSetTickEvent(scTaopoSwampFlickerPool, EVENT_PASS_TICK);
+    slSynch(24);
     scFieldScriptWait(120);
     fdScriptEnd();
     fdScriptSetFlag(FLAG_TAOPO_SWAMP_PASSAGE_OPEN);
@@ -1354,10 +1354,10 @@ Bool scTaopoSwampLandDrop(ACTOR *actor)
 // water at a random place near its east end.
 void scTaopoSwampDripAtRandom(void)
 {
-    if ((TickCount & 7) == 0 && (Uint32)syRandom() < 16384)
+    if ((TickCount & 7) == 0 && (Uint32)slRandom() < 16384)
     {
-        Sint32 x     = (syRandom() << 5) + toFIXED(520);
-        Sint32 z     = toFIXED(176) - (syRandom() << 3);
+        Sint32 x     = (slRandom() << 5) + toFIXED(520);
+        Sint32 z     = toFIXED(176) - (slRandom() << 3);
         FIXED  y     = toFIXED(160);
         ACTOR *actor = scFieldActorCreate(SPRITE_DROPLET, x, y, z);
         FIXED  scale = toFIXED(33) / 100;
@@ -1536,7 +1536,7 @@ Bool scTaopoSwampLandDrip(ACTOR *actor)
             if (count <= 3)
             {
                 count++;
-                syGameFlagSetByte(FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT, count);
+                slGameFlagSetByte(FLAG_BYTE_TAOPO_SWAMP_DROPS_CAUGHT, count);
             }
             if (count != 0)
                 scTaopoSwampFillDripSpot(0, ACTOR_DRIP_PUDDLE);
@@ -1585,9 +1585,9 @@ Bool scTaopoSwampIsDropFalling(ACTOR *actor)
 #define DEFINE_DRIP_AT_RANDOM(name, x0, z0)                                    \
     void name(void)                                                            \
     {                                                                          \
-        if ((TickCount & 7) == 0 && (Uint32)syRandom() < 16384)                \
+        if ((TickCount & 7) == 0 && (Uint32)slRandom() < 16384)                \
         {                                                                      \
-            Sint32 offset = syRandom() << 5;                                   \
+            Sint32 offset = slRandom() << 5;                                   \
             Sint32 x      = offset + x0;                                       \
             Sint32 z      = z0 - offset;                                       \
             Sint32 y      = toFIXED(160);                                      \
@@ -1675,7 +1675,7 @@ Sint32 scInit(void)
             stump->scaleY      = toFIXED(3) / 4;
             stump->motionFlags = 0;
         }
-        sySetEvent(scTaopoSwampDripAtRandom, EVENT_PASS_TICK);
+        slSetEvent(scTaopoSwampDripAtRandom, EVENT_PASS_TICK);
         ((MAP_STATE_GROUND_EFFECTS *)map)->wading = MAP_WADING_MUD;
         DecodeFillByte                            = MUD_COLOR;
     }
@@ -1718,7 +1718,7 @@ Sint32 scInit(void)
     {
         SET_ROOM_TRANSITION();
         fdEffectStartBlankOverlay(0);
-        sySetEvent(scTaopoSwampDripInIcePillarRoom, EVENT_PASS_TICK);
+        slSetEvent(scTaopoSwampDripInIcePillarRoom, EVENT_PASS_TICK);
         // Only the north room has the round spot and its vents.
         if (MainRoutineStateWork.entrance
                 == TAOPO_SWAMP_ICE_PILLAR_TAOPO_SWAMP_ROPE_NORTHWEST
@@ -1989,10 +1989,10 @@ void         scTaopoSwampFocusMapOn(Sint32 x, Sint32 z)
     layer->scaleY = layer->scaleX = toFIXED(1);
     layer->metatiles  = (MAP_METATILE *)(MapGridMetatileBuffer + index * 4);
     layer->terrainIds = MapShapeGrid + index;
-    layer->x          = syMulFX(map->view[0], toFIXED(1)) + layer->offsetX;
-    layer->y          = syMulFX(map->view[1], layer->scaleY) + layer->offsetY;
+    layer->x          = slMulFX(map->view[0], toFIXED(1)) + layer->offsetX;
+    layer->y          = slMulFX(map->view[1], layer->scaleY) + layer->offsetY;
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
 }
 
 // The light goes out, over 50 ticks when fade is set, from tile (100, 50) on,
@@ -2003,15 +2003,15 @@ void scTaopoSwampDarkenRoom(Sint32 fade)
     if (fade)
     {
         IO_WRITE16(BLEND_ALPHA(6, 14), (Uint16 *)&REG_BLDALPHA);
-        sySynch(10);
+        slSynch(10);
         IO_WRITE16(BLEND_ALPHA(4, 13), (Uint16 *)&REG_BLDALPHA);
-        sySynch(10);
+        slSynch(10);
         IO_WRITE16(BLEND_ALPHA(2, 13), (Uint16 *)&REG_BLDALPHA);
-        sySynch(10);
+        slSynch(10);
         IO_WRITE16(BLEND_ALPHA(1, 12), (Uint16 *)&REG_BLDALPHA);
-        sySynch(10);
+        slSynch(10);
         IO_WRITE16(BLEND_ALPHA(0, 12), (Uint16 *)&REG_BLDALPHA);
-        sySynch(10);
+        slSynch(10);
     }
     scTaopoSwampFocusMapOn(100, 50);
     IO_WRITE16(BLEND_ALPHA(7, 12), (Uint16 *)&REG_BLDALPHA);
@@ -2032,7 +2032,7 @@ void scTaopoSwampResetMud(void)
     SCENE_STATE *state = &SceneStateWork;
 
     if (fdScriptGetFlag(FLAG_KEEP_PARTY_POSITION) == 0)
-        syWordsClearEntry(state, sizeof(SCENE_STATE));
+        slWordsClearEntry(state, sizeof(SCENE_STATE));
 }
 
 // Each step Felix takes through the swamp's mud sinks him a little deeper. Sunk
@@ -2086,7 +2086,7 @@ void scTaopoSwampSinkInMud(void)
                 ringSprite->priority = 2;
             }
         }
-        sySynch(15);
+        slSynch(15);
     }
     scFieldScriptWait(30);
     actor->spriteStorageKind = ACTOR_SPRITE_ONE;
@@ -2123,7 +2123,7 @@ void scTaopoSwampRiseOnBubble(void)
         {
             sprite->sunkRows--;
             sprite->dirty = 1;
-            sySynch(1);
+            slSynch(1);
         }
         fdScriptEnd();
         sprite->flags  |= SPRITE_FLAG_SUNK;
@@ -2178,11 +2178,11 @@ void scVentPuff(Sint32 *pos, Sint32 base)
     if (actor != 0)
     {
         actor->bounce =
-            syCos((syRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
-        actor->gravity   = (Uint16)syRandom();
-        actor->sceneWord = (Uint16)(syRandom() << 1) + base;
+            slCos((slRandomBelow(TRIG_TURN * 3 / 16)) + TRIG_TURN * 3 / 16);
+        actor->gravity   = (Uint16)slRandom();
+        actor->sceneWord = (Uint16)(slRandom() << 1) + base;
         // A spin of up to half a turn a tick, either way.
-        actor->timer     = syRandomBelow(TRIG_TURN) - DEGtoANG(180);
+        actor->timer     = slRandomBelow(TRIG_TURN) - DEGtoANG(180);
         scActorStartScripted(actor, 3);
         actor->update = (OBJECT_UPDATE)scVentBounce;
         fdActorSetBlendMode(actor, OBJ_MODE_SEMI_TRANSPARENT);

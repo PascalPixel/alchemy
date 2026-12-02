@@ -44,7 +44,7 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     drawnRow        = -1;
     drawnFirstEntry = -1;
     // One 16x16 sprite.
-    cursorHandle    = (Sint16)syVRAMCacheAllocateEntry(128);
+    cursorHandle    = (Sint16)slVRAMCacheAllocateEntry(128);
     description     = mnWindowCreate(0,
                                  4,
                                  30,
@@ -72,9 +72,9 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
     }
     for (index = 0; index < SUMMON_LIST_ROWS; index++)
     {
-        Sint32 slot               = syVRAMCacheAllocateEntry(128);
+        Sint32 slot               = slVRAMCacheAllocateEntry(128);
         iconSlots[index]          = slot;
-        sprites[index].oam.f.tile = syVRAMCacheReload(slot, -1);
+        sprites[index].oam.f.tile = slVRAMCacheReload(slot, -1);
     }
 
     // Move usable summons to the front in reverse traversal; keep others in
@@ -277,18 +277,18 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         for (index = 0; index < SUMMON_LIST_ROWS; index++)
         {
             if (visibleSummons[index] != 0)
-                syOAMAddSpriteAtDepth(&sprites[index], OAM_DEPTH_WINDOW);
+                slOAMAddSpriteAtDepth(&sprites[index], OAM_DEPTH_WINDOW);
         }
 
         // The cursor wobbles every four ticks.
         MENU_PLACE_CURSOR(cursorPos, window, selectedRow, 2, current);
         current->oam.f.tile =
-            syVRAMCacheReload((Uint16)cursorHandle, (Sint32)PointingHandTiles);
+            slVRAMCacheReload((Uint16)cursorHandle, (Sint32)PointingHandTiles);
         current->oam.f.x = cursorPos.x + ((TickCount & 4) >> 1) - 4;
         current->oam.f.y = cursorPos.y - ((TickCount & 4) >> 2) - 8;
         // sprite, done with the row icons, now names the cursor.
         sprite           = &cursorStorage;
-        syOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
+        slOAMAddSpriteAtDepth(sprite, OAM_DEPTH_WINDOW + 2);
 
         // The standby counts of the elements the summon under the cursor needs
         // blink every eight ticks.
@@ -369,13 +369,13 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         }
         if (BattleMenuStateWork->timer == 0 || (pressed & KEY_B))
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         if (repeated & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectedRow++;
             if (selectedRow == SUMMON_LIST_ROWS
                 || firstEntry + selectedRow == count)
@@ -384,7 +384,7 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         }
         else if (repeated & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             selectedRow--;
             if (selectedRow < 0)
             {
@@ -400,8 +400,8 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         else if (repeated & KEY_RIGHT)
         {
             // Next page, wrapping from last to first.
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            syInputResetKeyRepeat();
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slInputResetKeyRepeat();
             if (firstEntry + SUMMON_LIST_ROWS >= count)
             {
                 if (firstEntry != 0)
@@ -426,8 +426,8 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
         else if (repeated & KEY_LEFT)
         {
             // Previous page, wrapping from first to last.
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
-            syInputResetKeyRepeat();
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slInputResetKeyRepeat();
             if (firstEntry != 0)
             {
                 firstEntry  -= SUMMON_LIST_ROWS;
@@ -446,16 +446,16 @@ mnBattleSummonMenuRun(Sint32 unusedA, Sint32 unusedB, const Uint8 *standby)
                 }
             }
         }
-        sySynch(1);
+        slSynch(1);
     }
 
-    sySynch(1);
+    slSynch(1);
     for (index = 0; index < SUMMON_LIST_ROWS; index++)
-        syVRAMCacheFreeEntry(iconSlots[index]);
-    syVRAMCacheFreeEntry((Uint16)cursorHandle);
+        slVRAMCacheFreeEntry(iconSlots[index]);
+    slVRAMCacheFreeEntry((Uint16)cursorHandle);
     mnWindowClose(counts, 1);
     mnWindowClose(description, 1);
     mnWindowClose(window, 1);
-    sySynch(1);
+    slSynch(1);
     return result;
 }

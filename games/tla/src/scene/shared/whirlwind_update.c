@@ -58,9 +58,9 @@ void scWhirlwindUpdate(ACTOR *self)
                     }
                 }
                 self->x.fixed +=
-                    syIWRAMMulFX(syCos(self->facing), self->speedLimit);
+                    slIWRAMMulFX(slCos(self->facing), self->speedLimit);
                 self->z.fixed +=
-                    syIWRAMMulFX(sySin(self->facing), self->speedLimit);
+                    slIWRAMMulFX(slSin(self->facing), self->speedLimit);
                 return;
             }
         }

@@ -8,15 +8,15 @@
 // to a part. README.md in this folder gives the words and prefixes the parts
 // use. Where to start:
 //
-// - power-up: syInit (system_start_up.c);
-// - ticks: sySynch(), syVBlankHandler and syIntFunction (system_frame.c),
-//   sySetEvent (system_event.c);
-// - the screen: syScreenFadeStart (system_screen_fade.c), syOAMBuildBuffer
-//   (system_oam.c), syVRAMCacheLoad (system_vram_cache.c);
-// - memory: syHeapSlotAllocate and syHeapAllocate (system_heap.c);
-// - 3D: syMatrixRotateTranslate and syConvert3Dto2D (system_matrix.c);
-// - saving: syBupWritePart and syBupReadPart (system_bup.c);
-// - the link cable: sySerialInit and sySerialExchangePayloads
+// - power-up: slInit (system_start_up.c);
+// - ticks: slSynch(), slVBlankHandler and slIntFunction (system_frame.c),
+//   slSetEvent (system_event.c);
+// - the screen: slScreenFadeStart (system_screen_fade.c), slOAMBuildBuffer
+//   (system_oam.c), slVRAMCacheLoad (system_vram_cache.c);
+// - memory: slHeapSlotAllocate and slHeapAllocate (system_heap.c);
+// - 3D: slMatrixRotateTranslate and slConvert3Dto2D (system_matrix.c);
+// - saving: slBupWritePart and slBupReadPart (system_bup.c);
+// - the link cable: slSerialInit and slSerialExchangePayloads
 //   (system_serial.c).
 
 #include "system_internal.h"

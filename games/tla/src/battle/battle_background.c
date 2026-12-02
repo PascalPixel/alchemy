@@ -46,7 +46,7 @@ void btBackgroundSetPaletteLevel(Sint32 unused, Sint32 level)
 
     if (level == 0)
     {
-        syDMAXCopy(palette,
+        slDMAXCopy(palette,
                    (void *)BATTLE_BG_PALETTE,
                    DMA_COPY_HALFWORDS(BATTLE_BACKGROUND_COLORS),
                    REG_DMA3);
@@ -59,7 +59,7 @@ void btBackgroundSetPaletteLevel(Sint32 unused, Sint32 level)
                                toFIXED(1) - level * BACKGROUND_LEVEL_STEP,
                            BATTLE_BACKGROUND_COLORS);
     }
-    syIRQUnlock(&ime);
+    slIRQUnlock(&ime);
 }
 
 // Switches the battle background's display mode and rebuilds both its maps. A
@@ -71,7 +71,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 backgroundId, Sint32 fade)
     BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
 
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
+        slSetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
 
     if (mode == BATTLE_BACKGROUND_FIXED)
@@ -80,7 +80,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 backgroundId, Sint32 fade)
 
     // The battle windows' second text palette takes the first sprite palette's
     // colours, over the window's background colour.
-    syDMAXCopy((void *)OBJ_PLTT,
+    slDMAXCopy((void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
@@ -94,7 +94,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 backgroundId, Sint32 fade)
 
         battle  = RamHeapSlots->battleState;
         palette = battle->palette;
-        syDMAXCopy(palette,
+        slDMAXCopy(palette,
                    (void *)BATTLE_BG_PALETTE,
                    DMA_COPY_HALFWORDS(BATTLE_BACKGROUND_COLORS),
                    REG_DMA3);
@@ -139,7 +139,7 @@ void btBackgroundSetMode(Sint32 mode, Sint32 backgroundId, Sint32 fade)
 // Allocates the zoomed background's scanline state.
 void btBackgroundInit(void)
 {
-    void *block = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SCANLINES,
+    void *block = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SCANLINES,
                                           sizeof(BATTLE_AFFINE_HDMA));
     BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
 
@@ -150,7 +150,7 @@ void btBackgroundInit(void)
 // Frees the zoomed background's scanline state.
 void btBackgroundFree(void)
 {
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SCANLINES);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SCANLINES);
 }
 
 // Loads a battle background: its picture decoded into BG VRAM, its palette
@@ -159,16 +159,16 @@ void btBackgroundFree(void)
 void btBackgroundLoad(Sint32 mode, Sint32 resource, Sint32 level)
 {
     BATTLE_BACKGROUND_STATE *background = RamHeapSlots->battleBg;
-    Uint8                   *data       = syResourceGetTableEntry(resource);
+    Uint8                   *data       = slResourceGetTableEntry(resource);
     BATTLE_STATE            *battle = (BATTLE_STATE *)RamHeapSlots->battleState;
     MODEL_DECODER            decode;
     Uint16                  *palette;
 
     RAM_CODE_LOAD(decode, btModelDecodeCode, ModelDecodeCodeSize);
     decode(data + BACKGROUND_PALETTE_BYTES, (void *)BG_CHAR_BLOCK(2));
-    syHeapRelease(decode);
+    slHeapRelease(decode);
     palette = battle->palette;
-    syDMAXCopy(
+    slDMAXCopy(
         data, palette, DMA_COPY_WORDS(BACKGROUND_PALETTE_BYTES / 4), REG_DMA3);
     if (level >= 0)
         btColorBufferScale(palette,
@@ -178,7 +178,7 @@ void btBackgroundLoad(Sint32 mode, Sint32 resource, Sint32 level)
                            BATTLE_BACKGROUND_COLORS);
     if (battle->keepBackdropPalette == 0)
     {
-        syDMAXCopy((void *)OBJ_PLTT,
+        slDMAXCopy((void *)OBJ_PLTT,
                    (void *)&BG_PLTT_COLOR(BASIC_COLORS_PALETTE, 0),
                    DMA_COPY_HALFWORDS(16),
                    REG_DMA3);
@@ -189,11 +189,11 @@ void btBackgroundLoad(Sint32 mode, Sint32 resource, Sint32 level)
     btTransitionBuildFlatTilemap(
         (void *)BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK));
     // BG1's last row is left clear.
-    syWordsClearEntry((void *)(BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK)
+    slWordsClearEntry((void *)(BG_SCREEN_BLOCK(BATTLE_BG1_SCREEN_BLOCK)
                                + BG_SCREEN_SIZE - BG_SCREEN_WIDTH * 2),
                       BG_SCREEN_WIDTH * 2);
     if (background->mode == BATTLE_BACKGROUND_NONE)
-        sySetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
+        slSetEvent(btBackgroundShowZoomedPage, EVENT_PASS_VBLANK_FIRST);
     background->mode = mode;
     if (mode == BATTLE_BACKGROUND_FIXED)
         REG_BG1CNT = BATTLE_BG1CNT;
@@ -240,25 +240,25 @@ void btCameraSetRange(
     // centre stays put and the picture's top row is the first line below the
     // plane's hidden lines.
     line       = scanlines->lines[scanlines->page ^ 1];
-    ratio      = syDivFX(scale, ratio);
+    ratio      = slDivFX(scale, ratio);
     step       = ratio >> 8;
     affine     = &scanlines->affine;
     affine->pa = step;
     affine->pb = 0;
     affine->pc = 0;
     affine->pd = step;
-    x          = syMulFX(ratio, syMulFX(centerX, scale - toFIXED(1)));
-    y          = syMulFX(ratio, syMulFX(centerY, scale - toFIXED(1)));
+    x          = slMulFX(ratio, slMulFX(centerX, scale - toFIXED(1)));
+    y          = slMulFX(ratio, slMulFX(centerY, scale - toFIXED(1)));
     affine->x  = ((x + toFIXED(0.5) - 1) >> 8) + offsetX + panX;
     affine->y  = ((y + toFIXED(0.5) - 1) >> 8) + offsetY
               - Q_8_8(BACKGROUND_PLANE_HIDDEN_LINES);
     // The first line that reaches the picture's lower half at this zoom.
     lowerHalfLine =
-        FIXEDtoINT(syDivFX((Sint16)affine->pd,
+        FIXEDtoINT(slDivFX((Sint16)affine->pd,
                            (BACKGROUND_UPPER_HALF_LINES << 8) - affine->y))
         + 1;
     scanline = 0;
-    if (!syGameFlagGet(FLAG_CHOOSING_COMMANDS))
+    if (!slGameFlagGet(FLAG_CHOOSING_COMMANDS))
     {
         for (; scanline < BACKGROUND_PLANE_HIDDEN_LINES; scanline++)
             *line++ = BACKGROUND_PLANE_OFF;
@@ -308,21 +308,21 @@ UNUSED void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y)
     origin[1] = 0;
     origin[2] = 0;
 
-    nearDepth = syDivFX(focal, nearShare);
-    sySetScreenDist(focal, nearDepth, focal * 2);
-    syInitMatrix();
-    syMatrixTranslateVector(focus);
-    syRotY(camera->yaw);
-    syRotX(camera->pitch);
+    nearDepth = slDivFX(focal, nearShare);
+    slSetScreenDist(focal, nearDepth, focal * 2);
+    slInitMatrix();
+    slMatrixTranslateVector(focus);
+    slRotY(camera->yaw);
+    slRotX(camera->pitch);
     eyeOffset[0] = 0;
     eyeOffset[1] = 0;
     eyeOffset[2] = camera->distance;
-    syCalcPoint(eyeOffset, camera->eye);
+    slCalcPoint(eyeOffset, camera->eye);
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-    syInitMatrix();
-    syLookAtLoad(camera->eye, focus);
-    syConvert3Dto2D(origin, originOnScreen);
+    slInitMatrix();
+    slLookAtLoad(camera->eye, focus);
+    slConvert3Dto2D(origin, originOnScreen);
 
     btCameraSetRange(toFIXED(BATTLE_PROJECTION_CENTER_X),
                      toFIXED(BATTLE_PROJECTION_CENTER_Y),
@@ -331,8 +331,8 @@ UNUSED void btCameraSetViewAtDepth(Sint32 x, Sint32 depth, Sint32 y)
                      scale);
     halfFocal   = scale * (FIXEDtoINT(BATTLE_CAMERA_DISTANCE) / 2);
     zoomedFocal = halfFocal * 2;
-    nearDepth   = syDivFX(zoomedFocal, nearShare);
-    sySetScreenDist(zoomedFocal, nearDepth, halfFocal * 4);
+    nearDepth   = slDivFX(zoomedFocal, nearShare);
+    slSetScreenDist(zoomedFocal, nearDepth, halfFocal * 4);
 }
 
 // Points the battle camera at (x, depth, y) with a zoom in percent, and lines
@@ -361,21 +361,21 @@ void btCameraSetView(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
     origin[1] = 0;
     origin[2] = 0;
 
-    nearDepth = syDivFX(focal, nearShare);
-    sySetScreenDist(focal, nearDepth, focal * 2);
-    syInitMatrix();
-    syMatrixTranslateVector(focus);
-    syRotY(camera->yaw);
-    syRotX(camera->pitch);
+    nearDepth = slDivFX(focal, nearShare);
+    slSetScreenDist(focal, nearDepth, focal * 2);
+    slInitMatrix();
+    slMatrixTranslateVector(focus);
+    slRotY(camera->yaw);
+    slRotX(camera->pitch);
     eyeOffset[0] = 0;
     eyeOffset[1] = 0;
     eyeOffset[2] = focal;
-    syCalcPoint(eyeOffset, (Sint32 *)camera);
+    slCalcPoint(eyeOffset, (Sint32 *)camera);
     ProjectionWork.centerX = BATTLE_PROJECTION_CENTER_X;
     ProjectionWork.centerY = BATTLE_PROJECTION_CENTER_Y;
-    syInitMatrix();
-    syLookAtLoad(camera->eye, focus);
-    syConvert3Dto2D(origin, originOnScreen);
+    slInitMatrix();
+    slLookAtLoad(camera->eye, focus);
+    slConvert3Dto2D(origin, originOnScreen);
 
     btCameraSetRange(toFIXED(BATTLE_PROJECTION_CENTER_X),
                      toFIXED(BATTLE_PROJECTION_CENTER_Y),
@@ -384,8 +384,8 @@ void btCameraSetView(Sint32 x, Sint32 depth, Sint32 y, Sint32 zoom)
                      scale);
     halfFocal   = scale * (FIXEDtoINT(BATTLE_CAMERA_DISTANCE) / 2);
     zoomedFocal = halfFocal * 2;
-    nearDepth   = syDivFX(zoomedFocal, nearShare);
-    sySetScreenDist(zoomedFocal, nearDepth, halfFocal * 4);
+    nearDepth   = slDivFX(zoomedFocal, nearShare);
+    slSetScreenDist(zoomedFocal, nearDepth, halfFocal * 4);
 }
 
 // Points the battle camera at the ground between two units, with a zoom in
@@ -417,7 +417,7 @@ void btBackgroundFadeAlphaOut(void)
     for (step = 1; step <= BLEND_WEIGHT_MAX; step += 2)
     {
         REG_BLDALPHA = BLEND_ALPHA(BLEND_WEIGHT_MAX, BLEND_WEIGHT_MAX) - step;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -432,7 +432,7 @@ void btBackgroundFadeAlphaIn(void)
     for (step = 1; step <= BLEND_WEIGHT_MAX; step += 2)
     {
         REG_BLDALPHA = step + BLEND_ALPHA(0, BLEND_WEIGHT_MAX);
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -445,7 +445,7 @@ UNUSED void btBrightenAllLayers(void)
 // Unused: returns the 16.16 product of a and b.
 UNUSED FIXED btMulFX(FIXED a, FIXED b)
 {
-    return syMulFX(a, b);
+    return slMulFX(a, b);
 }
 
 // Unused: sets matrix to the unit matrix, then puts its old first element plus
@@ -454,7 +454,7 @@ UNUSED void btMatrixSetUnit(MATRIX matrix)
 {
     FIXED first = matrix[0];
 
-    syUnitMatrix(matrix);
+    slUnitMatrix(matrix);
     matrix[1] = first + matrix[0];
 }
 
@@ -502,7 +502,7 @@ UNUSED Sint32 btAdjustDebugValue(Sint32 value)
                 value = battle->debugValue;
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
     }
     if (PerWork.data & KEY_SELECT)
@@ -657,11 +657,11 @@ void btHighlightSetModes(Uint16 *unitIds, Sint32 mode)
 
     if (mode == HIGHLIGHT_OFF)
     {
-        syCloseEvent(btBackgroundStepHighlightBlend);
+        slCloseEvent(btBackgroundStepHighlightBlend);
         IO_WRITE16(mode, &REG_BLDY);
         btHighlightClearAllSpriteModes();
-        sySynch(1);
-        syIOWriteQueueStore16((Uint32)&REG_BLDCNT, 0);
+        slSynch(1);
+        slIOWriteQueueStore16((Uint32)&REG_BLDCNT, 0);
     }
     if (battle != NULL && mode != HIGHLIGHT_OFF)
     {
@@ -692,8 +692,8 @@ void btHighlightSetModes(Uint16 *unitIds, Sint32 mode)
                 } while (unitId != BATTLE_UNIT_LIST_END);
             }
         }
-        sySynch(1);
-        syIOWriteQueueStore16((Uint32)&REG_BLDCNT, 0);
-        sySetEvent(btBackgroundStepHighlightBlend, EVENT_PASS_VBLANK);
+        slSynch(1);
+        slIOWriteQueueStore16((Uint32)&REG_BLDCNT, 0);
+        slSetEvent(btBackgroundStepHighlightBlend, EVENT_PASS_VBLANK);
     }
 }

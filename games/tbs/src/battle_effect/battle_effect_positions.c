@@ -37,7 +37,7 @@ void btParticleAdvanceWithGravity2D(PARTICLE *particle,
 // and returns the projection's scale.
 Sint32 btProjectionPoint(const void *point, SCREEN_POINT *pos)
 {
-    Sint32 result  = syConvert3Dto2D(point, fdScreenPointCoordinates(pos));
+    Sint32 result  = slConvert3Dto2D(point, fdScreenPointCoordinates(pos));
     pos->y        -= 16;
     return result;
 }
@@ -79,9 +79,9 @@ Sint32 btUnitProjectToScreen(Sint32 unit, Sint32 *screen)
     actor  = btObjectGetStub(unit)->actor;
     sprite = btActorGetSpriteStub(actor, 0);
     EFFECT_VIEW_FROM_CAMERA(camera);
-    scale = syMulFX(syConvert3Dto2D(&actor->x.fixed, screen), sprite->scale);
+    scale = slMulFX(slConvert3Dto2D(&actor->x.fixed, screen), sprite->scale);
     screen[1] -=
-        syMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
+        slMulFX(scale, FIXEDtoINT(btUnitGetEffectHeightStub(unit)) >> 1);
     return 0;
 }
 
@@ -105,9 +105,9 @@ void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
 {
     Sint32 kind;
 
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SHEET, GLOW_SHEET_ROOM);
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
-    syHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE_SHEET, GLOW_SHEET_ROOM);
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_EFFECT, sizeof(BATTLE_EFFECT_STATE));
+    slHeapSlotAllocate(HEAP_SLOT_BATTLE_CANVAS, CANVAS_BYTES);
     kind = args->kind;
     if (kind >= EFFECT_RANGE_CASTING_IMPACT && kind < EFFECT_RANGE_BEAM)
     {
@@ -121,7 +121,7 @@ void btEffectRunByIdRange(BATTLE_EFFECT_PARM *args)
     {
         btEffectRunAttackSlash(args);
     }
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
-    syHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_CANVAS);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_BATTLE_SHEET);
 }

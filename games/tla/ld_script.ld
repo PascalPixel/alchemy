@@ -68,12 +68,12 @@
 #include "src/system/overlay/overlay.ld"
 #else
 OUTPUT_ARCH(arm)
-ENTRY(syEntry)
-/* The ropes call syAtan as returning a halfword, under this name. */
-syTrigAtanHalfword = syAtan;
+ENTRY(slEntry)
+/* The ropes call slAtan as returning a halfword, under this name. */
+slTrigAtanHalfword = slAtan;
 /* The mixer's line limit, 0 for none. */
 MaxLines = 0;
-DecompressMoveToFrontLzCommandsCodeSize = syDecompressMoveToFrontLZCommandsEnd - syDecompressMoveToFrontLZCommandsCode;
+DecompressMoveToFrontLzCommandsCodeSize = slDecompressMoveToFrontLZCommandsEnd - slDecompressMoveToFrontLZCommandsCode;
 mnScanlineWindowBuildSpansCodeSize = mnTileDecompress4bppCode - mnScanlineWindowBuildSpansCode;
 mnGlyphDrawCodeSize = mnScanlineWindowBuildSpansCode - mnGlyphDrawCode;
 BattleEffectDecodePictureBlockSize = BattleEffectDecodePictureEnd - BattleEffectDecodePictureCode;
@@ -855,7 +855,7 @@ SECTIONS
         "*/games/tla/src/system/overlay/overlays.list.o"(.rodata)
     } > ROM
     IwramResidentRom = LOADADDR(.iwram_resident);
-    sySoundMainRAMRom = LOADADDR(.iwram_mixer) + 1;
+    slSoundMainRAMRom = LOADADDR(.iwram_mixer) + 1;
     MixerCallViaR3Rom = LOADADDR(.iwram_mixer) + (MixerCallViaR3 - ADDR(.iwram_mixer));
     /DISCARD/ : { *(.ARM.attributes) *(.comment) *(.note*) }
 }

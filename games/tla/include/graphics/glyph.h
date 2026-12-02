@@ -52,7 +52,7 @@ extern const GLYPH FontGlyphs[];
 // The buffers an icon or a portrait is decoded through, in
 // HEAP_SLOT_ICON_TRANSFER for one build: mnIconDecode unpacks encoded into
 // input, then expands input into tiles. A 256-colour command icon
-// (ResourceIdCommandIcons) is unpacked into input by syDecompressByteLZ and
+// (ResourceIdCommandIcons) is unpacked into input by slDecompressByteLZ and
 // used as it is.
 typedef struct
 {

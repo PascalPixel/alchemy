@@ -371,7 +371,7 @@ static void scStuccoRoomsAOpenDoorAndExit(void)
         default: return;
     }
 
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
 
     {
         Uint32 x = StuccoRoomsADoorMetatiles[doorIndex].x;
@@ -389,7 +389,7 @@ static void scStuccoRoomsAOpenDoorAndExit(void)
     fdActorCenterAndWalk(ACTOR_PARTY_LEADER, 3, -8);
     fdScriptWait(10);
 
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();

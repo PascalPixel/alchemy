@@ -87,15 +87,15 @@ void mnShopRepairItem(Sint32 unitId, Sint32 slot)
     mnShopShowKeeperMessageHidingCursor(msgBase + 2);
     mnMessageCloseFinishedWindowsStub();
     // The hammer blows are 110 ticks apart; the item stays hidden throughout.
-    sySynch(10);
-    sySoundPlayStub(SE_BELL);
-    sySynch(110);
-    sySoundPlayStub(SE_BELL);
-    sySynch(110);
-    sySoundPlayStub(SE_BELL);
-    sySynch(110);
-    sySoundPlayStub(SE_MENU_CONFIRM);
-    sySynch(20);
+    slSynch(10);
+    slSoundPlayStub(SE_BELL);
+    slSynch(110);
+    slSoundPlayStub(SE_BELL);
+    slSynch(110);
+    slSoundPlayStub(SE_BELL);
+    slSynch(110);
+    slSoundPlayStub(SE_MENU_CONFIRM);
+    slSynch(20);
     unit->inventory[slot] = savedEntry;
     gmInventoryRepairStub(unitId, slot);
     gmPartyAdjustCoinsStub(-repairCost);

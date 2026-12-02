@@ -632,7 +632,7 @@ Sint32 scMagmaRockFinishPushingPillar(void)
 }
 
 // The overlay's import stub that sets up a field Psynergy's caster and target.
-void syImportFieldPsynergySetupActorPair(Sint32 owner, Uint16 value);
+void slImportFieldPsynergySetupActorPair(Sint32 owner, Uint16 value);
 
 // Plays Burst from the leader at an actor, outside the cue table: the explosion
 // a statue's fireball makes where it lands.
@@ -642,7 +642,7 @@ void scMagmaRockPlayBurst(Uint16 value)
 
     fdPsynergyLoadResources(ABILITY_BURST, 1);
     party = &MainRoutineStateWork;
-    syImportFieldPsynergySetupActorPair(party->leaderActorId, value);
+    slImportFieldPsynergySetupActorPair(party->leaderActorId, value);
     fdPsynergyRunHandler(1);
     fdBattleEffectStopMainActor();
     fdPsynergyEnd();
@@ -671,8 +671,8 @@ void          scMagmaRockThrowEmbers(ACTOR *actor)
             options.type     = SPRITE_FLAME_PUFF;
             options.priority = 1;
             options.script   = MagmaRockFlameEmberScript;
-            dx               = (syRandom() & 15) - 8;
-            dy               = syRandom() & 31;
+            dx               = (slRandom() & 15) - 8;
+            dy               = slRandom() & 31;
             scFieldEffectSpawn(actor->x.fixed + toFIXED(dx),
                                actor->y.fixed + toFIXED(dy) - toFIXED(8),
                                actor->z.fixed,
@@ -739,8 +739,8 @@ void scMagmaRockLeaveEmbers(ACTOR *actor)
         options.script   = MagmaRockEmberScript;
         if ((tick & 15) == 0 && !fdScriptGetFlag(FLAG_LEADER_KNOCKED_DOWN))
             fdActorPlaySoundInView(actor, SE_WHOOSH);
-        dz        = ((syRandom() & 15) - 8) * (toFIXED(1) / 2);
-        velocityZ = ((syRandom() & 31) - 16) * (toFIXED(1) / 16);
+        dz        = ((slRandom() & 15) - 8) * (toFIXED(1) / 2);
+        velocityZ = ((slRandom() & 31) - 16) * (toFIXED(1) / 16);
         z         = actor->z.fixed;
         scFieldEffectSpawn(actor->x.fixed,
                            actor->y.fixed,
@@ -763,7 +763,7 @@ void scMagmaRockMoveFireball(ACTOR *actor)
     ACTOR *partner;
     ACTOR *leader;
 
-    step            = syCos(actor->facing);
+    step            = slCos(actor->facing);
     partner         = fdActorGet(actor->fireballPairFirst + actor->rollSide);
     leader          = fdActorGet(MainRoutineStateWork.leaderActorId);
     actor->x.fixed += step * 2;
@@ -996,7 +996,7 @@ Sint32 scMagmaRockFireFromStatue(ACTOR *source)
 
         actor   = scFieldActorCreate(SPRITE_FLAME_PUFF, x, y, z);
     }
-    step               = syCos(source->facing) << 1;
+    step               = slCos(source->facing) << 1;
     actor->motionFlags = 0;
     fdActorSelectAnimation(actor, 1);
     fdActorSetSpriteFlags(actor, 0);
@@ -1064,8 +1064,8 @@ stop:
             options.priority = 1;
             options.update = (void (*)(FIELD_OBJECT *))scMagmaRockDriftAndSlow;
             options.script = MagmaRockEmberScript;
-            randomX        = syRandom() & 31;
-            randomY        = syRandom() & 31;
+            randomX        = slRandom() & 31;
+            randomY        = slRandom() & 31;
             scFieldEffectSpawn(position[0],
                                position[1],
                                position[2],
@@ -1076,12 +1076,12 @@ stop:
                                    | EFFECT_USE_TYPE | EFFECT_USE_PRIORITY,
                                &options);
         }
-        sySynch(1);
+        slSynch(1);
     }
-    sySynch(24);
+    slSynch(24);
     scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
-    sySynch(10);
+    slSynch(10);
     return scMagmaRockEndScript();
 
 hit:
@@ -1099,7 +1099,7 @@ hit:
     fdScriptClearFlag(FLAG_FIRE_BURST_PLAYING);
     scScriptCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     fdCameraWaitForArrival();
-    sySynch(10);
+    slSynch(10);
     return scMagmaRockEndScript();
 }
 
@@ -1273,7 +1273,7 @@ void scMagmaRockRaiseFlameTop(FIELD_OBJECT *object)
         scFieldEffectSpawn(object->effect.x + toFIXED(1),
                            object->effect.y - toFIXED(4),
                            object->effect.z,
-                           ((syRandom() & mask) - 3) << 14,
+                           ((slRandom() & mask) - 3) << 14,
                            -toFIXED(2),
                            step,
                            EFFECT_USE_UPDATE | EFFECT_USE_SCRIPT
@@ -1317,8 +1317,8 @@ void scMagmaRockBurnStatue(ACTOR *actor)
             options.update = (void (*)(FIELD_OBJECT *))scMagmaRockDriftAndSlow;
             options.script = MagmaRockEmberScript;
             // Each ember flies off at up to 2 pixels a tick across the ground.
-            randomX        = syRandom() & 15;
-            randomZ        = syRandom() & 15;
+            randomX        = slRandom() & 15;
+            randomZ        = slRandom() & 15;
             scFieldEffectSpawn(actor->x.fixed + toFIXED(1),
                                actor->y.fixed + toFIXED(24),
                                actor->z.fixed,
@@ -1609,8 +1609,8 @@ void scMagmaRockKnockLeaderOffWall(void)
     options.startScaleY = toFIXED(4) / 5;
     for (i = 0; i != 8; i++)
     {
-        pos[0] = toFIXED(syRandom() & 15) - toFIXED(8);
-        pos[1] = (syRandom() & 15) << 16;
+        pos[0] = toFIXED(slRandom() & 15) - toFIXED(8);
+        pos[1] = (slRandom() & 15) << 16;
         scFieldEffectSpawn(leader->x.fixed + pos[0],
                            leader->y.fixed + pos[1],
                            leader->z.fixed,
@@ -1620,7 +1620,7 @@ void scMagmaRockKnockLeaderOffWall(void)
                            EFFECT_USE_START_SCALE | EFFECT_USE_PRIORITY
                                | EFFECT_USE_PALETTE,
                            &options);
-        sySynch(5);
+        slSynch(5);
     }
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     MainRoutineStateWork.movementMode = LEADER_MOVEMENT_WALK;
@@ -1637,8 +1637,8 @@ void scMagmaRockKnockLeaderOffWall(void)
         phase = TickCount & 1;
         if (phase == 0)
         {
-            pos[0] = toFIXED(syRandom() & 15) - toFIXED(8);
-            pos[1] = (syRandom() & 15) << 16;
+            pos[0] = toFIXED(slRandom() & 15) - toFIXED(8);
+            pos[1] = (slRandom() & 15) << 16;
             scFieldEffectSpawn(leader->x.fixed + pos[0],
                                leader->y.fixed + pos[1],
                                leader->z.fixed,
@@ -1649,7 +1649,7 @@ void scMagmaRockKnockLeaderOffWall(void)
                                    | EFFECT_USE_PALETTE,
                                &options);
         }
-        sySynch(1);
+        slSynch(1);
         if (leader->velocityY == 0)
             break;
         i--;
@@ -1809,9 +1809,9 @@ void scMagmaRockScatterEmbers(Sint32 x, Sint32 z)
     options.priority    = priority;
     for (i = 0; i != 4; i++)
     {
-        pos[0] = x + toFIXED(syRandom() & 63) - toFIXED(32);
-        pos[1] = (syRandom() & 15) << 12;
-        pos[2] = z + toFIXED(syRandom() & 63) - toFIXED(32);
+        pos[0] = x + toFIXED(slRandom() & 63) - toFIXED(32);
+        pos[1] = (slRandom() & 15) << 12;
+        pos[2] = z + toFIXED(slRandom() & 63) - toFIXED(32);
         scFieldEffectSpawn(pos[0],
                            0,
                            pos[2],
@@ -1939,7 +1939,7 @@ void scMagmaRockDropLeaderFromSummit(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            += toFIXED(130);
     leader->gravity             = toFIXED(1) / 2;
     leader->bounce              = 0;
@@ -1957,12 +1957,12 @@ void scMagmaRockDropLeaderFromSummit(void)
     for (i = 0; i <= DUST_RING_PUFFS; i++)
     {
         angle        = i * (TRIG_TURN / DUST_RING_PUFFS);
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += syRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
-        velocity[2] += syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+        velocity[0] += slRandomBelow(toFIXED(3) / 4) - toFIXED(3) / 8;
+        velocity[2] += slRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,
@@ -2003,7 +2003,7 @@ void   scMagmaRockLandLeader(void)
     {
         Sint32 height;
 
-        sySynch(1);
+        slSynch(1);
         height =
             fdMapGetTerrainHeight(actor->layer, actor->x.fixed, actor->z.fixed);
         actor->velocityY    = 0;
@@ -2035,14 +2035,14 @@ static inline void scMagmaRockBuildFlameColumn(ACTOR *anchor)
     SPR   *sprite;
     Uint32 i;
 
-    parts[0] = ((ACTOR *)syImportActorCreate(SPRITE_STEAM_VENT,
+    parts[0] = ((ACTOR *)slImportActorCreate(SPRITE_STEAM_VENT,
                                              anchor->x.fixed + toFIXED(1),
                                              anchor->y.fixed + toFIXED(32),
                                              anchor->z.fixed));
     for (i = 1; i != 4; i++)
     {
         first    = parts[0]->sprite;
-        part     = ((ACTOR *)syImportActorCreate(SPRITE_STEAM_VENT, 0, 0, 0));
+        part     = ((ACTOR *)slImportActorCreate(SPRITE_STEAM_VENT, 0, 0, 0));
         parts[i] = part;
         sprite   = part->sprite;
         sprite->slot             = first->slot;
@@ -2469,14 +2469,14 @@ void scMagmaRockStepOnCrumblingPillar(Uint16 *list)
                 fdScriptPlaySound(SE_CHEST_CLOSE);
                 scFieldActorSetSpriteColor(fdActorGetById(id),
                                            SPRITE_COLOR_WHITE);
-                sySynch(2);
+                slSynch(2);
                 fdActorSelectAnimation(target, 0);
                 scFieldActorSetSpriteColor(fdActorGetById(id),
                                            SPRITE_COLOR_NORMAL);
-                sySynch(2);
+                slSynch(2);
                 scFieldActorSetSpriteColor(fdActorGetById(id),
                                            SPRITE_COLOR_WHITE);
-                sySynch(4);
+                slSynch(4);
                 scFieldActorSetSpriteColor(fdActorGetById(id),
                                            SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
@@ -2488,22 +2488,22 @@ void scMagmaRockStepOnCrumblingPillar(Uint16 *list)
                 fdScriptPlaySound(SE_PUSH);
                 fdMapGridSetShake(1, 4, 1);
                 scDustScatter(0);
-                sySynch(8);
+                slSynch(8);
                 fdActorSelectAnimation(target, 2);
                 fdLeaderSetMetatileShapeAt(-2, target->layer);
                 scDustScatter(1);
-                sySynch(16);
+                slSynch(16);
                 fdLeaderSetMetatileShapeAt(-2, target->layer);
-                sySynch(4);
+                slSynch(4);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
+                slSynch(8);
                 leader->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySynch(5);
+                slSynch(5);
                 fdActorSetPosAndResetMotion(target, 0, 0, 0);
-                sySynch(2);
+                slSynch(2);
                 fdScriptPlaySound(SE_THUMP);
                 scMagmaRockSpawnDustRing();
-                sySynch(20);
+                slSynch(20);
                 fdScriptSetFlag(flag + 1);
             }
         }
@@ -2537,18 +2537,18 @@ UNUSED void scMagmaRockCrumblePillar(MAGMA_ROCK_CRUMBLING_PILLAR *entry,
             fdScriptPlaySound(SE_PUSH);
             fdMapGridSetShake(1, 4, 1);
             scDustScatter(0);
-            sySynch(8);
+            slSynch(8);
             fdActorSelectAnimation(target, 2);
             fdActorSetMetatileShape(-4, target->layer, id);
             scDustScatter(1);
-            sySynch(16);
+            slSynch(16);
             fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-            sySynch(8);
+            slSynch(8);
             scFieldActorSetPosAndResetMotion(target, 0, 0, 0);
-            sySynch(2);
+            slSynch(2);
             fdScriptPlaySound(SE_THUMP);
             scMagmaRockSpawnDustRing();
-            sySynch(20);
+            slSynch(20);
             fdScriptSetFlag(flag);
             fdScriptSetFlag(nextFlag);
         }
@@ -2598,24 +2598,24 @@ UNUSED void scMagmaRockStepOnTrap(Uint16 *list)
             {
                 fdActorSelectAnimation(firstPlaced, 1);
                 scActorTakePlaceOf(firstPlaced, target);
-                sySynch(1);
+                slSynch(1);
                 fdScriptPlaySound(SE_CHEST_CLOSE);
                 scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
                                            SPRITE_COLOR_WHITE);
-                sySynch(2);
+                slSynch(2);
                 fdActorSelectAnimation(firstPlaced, 0);
                 fdActorCopyGraphics(id, ACTOR_FIRST_PLACED + 1);
                 scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
                                            SPRITE_COLOR_NORMAL);
-                sySynch(2);
+                slSynch(2);
                 scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
                                            SPRITE_COLOR_WHITE);
-                sySynch(4);
+                slSynch(4);
                 scFieldActorSetSpriteColor(fdActorGetById(ACTOR_FIRST_PLACED),
                                            SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
                 scActorTakePlaceOf(target, firstPlaced);
-                sySynch(1);
+                slSynch(1);
                 fdScriptSetFlag(flag);
             }
             else if (!fdScriptGetFlag(flag + 1))
@@ -2624,28 +2624,28 @@ UNUSED void scMagmaRockStepOnTrap(Uint16 *list)
 
                 fdActorSelectAnimation(firstPlaced, 0);
                 scActorTakePlaceOf(firstPlaced, target);
-                sySynch(1);
+                slSynch(1);
                 motionFlags  = &leader->motionFlags;
                 *motionFlags = 0;
                 fdScriptPlaySound(SE_PUSH);
                 fdMapGridSetShake(1, 4, 1);
                 scDustScatter(0);
-                sySynch(8);
+                slSynch(8);
                 fdActorSelectAnimation(firstPlaced, 2);
                 fdLeaderSetMetatileShapeAt(-2, target->layer);
                 scDustScatter(1);
-                sySynch(16);
+                slSynch(16);
                 fdLeaderSetMetatileShapeAt(-2, target->layer);
-                sySynch(4);
+                slSynch(4);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
+                slSynch(8);
                 *motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySynch(5);
+                slSynch(5);
                 fdActorSetPosAndResetMotion(firstPlaced, 0, 0, 0);
-                sySynch(2);
+                slSynch(2);
                 fdScriptPlaySound(SE_THUMP);
                 scMagmaRockSpawnDustRing();
-                sySynch(20);
+                slSynch(20);
                 fdScriptSetFlag(flag + 1);
             }
             scMagmaRockEndScript();
@@ -2686,15 +2686,15 @@ void scMagmaRockSpawnDustRing(void)
             fdActorSelectAnimation(effect, 2);
             fdActorStartScript(effect, DustBurstScript);
             angle               = i * (TRIG_TURN / DUST_RING_PUFFS);
-            effect->velocity.x  = syCos(angle);
+            effect->velocity.x  = slCos(angle);
             effect->velocity.y  = 0;
-            effect->velocity.z  = sySin(angle);
+            effect->velocity.z  = slSin(angle);
             effect->velocity.x += effect->velocity.x >> 1;
             effect->velocity.x +=
-                (syRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
+                (slRandomBelow(toFIXED(3) / 4)) - toFIXED(3) / 8;
             effect->velocity.z +=
-                (syRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
-            effect->spin = (syRandomBelow(TRIG_TURN / 16)) - TRIG_TURN / 32;
+                (slRandomBelow(toFIXED(3) / 8)) - toFIXED(3) / 16;
+            effect->spin = (slRandomBelow(TRIG_TURN / 16)) - TRIG_TURN / 32;
             effect->scaleRateX       = 0;
             effect->scaleRateY       = 0;
             effect->update           = scEffectAdvanceMotionAtLeaderPriority;
@@ -2722,7 +2722,7 @@ void scMagmaRockDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
         do
         {
             ROCK  *rock;
-            Sint32 angle = syRandom();
+            Sint32 angle = slRandom();
 
             rock         = &state->rocks[state->next];
             rock->timer  = 0;
@@ -2730,12 +2730,12 @@ void scMagmaRockDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
             rock->pos[1] = y;
             rock->pos[2] = z;
             scFieldVectorAddPolarOffsetFX(
-                syRandom() * 8 + toFIXED(8), angle, rock->pos);
+                slRandom() * 8 + toFIXED(8), angle, rock->pos);
             rock->velocity[0] = 0;
             rock->velocity[1] = toFIXED(5);
             rock->velocity[2] = 0;
             scFieldVectorAddPolarOffsetFX(
-                syRandom() * 2 + toFIXED(2), angle, rock->velocity);
+                slRandom() * 2 + toFIXED(2), angle, rock->velocity);
             {
                 Sint32 mask = ROCK_COUNT - 1;
 
@@ -2747,22 +2747,22 @@ void scMagmaRockDropRocks(Sint32 x, Sint32 y, Sint32 z, Sint32 count)
 }
 
 // The overlay's import stub to the tagged LZ decompressor.
-void syImportDecompressTaggedLZ(void *entry, void *dest);
+void slImportDecompressTaggedLZ(void *entry, void *dest);
 
 // Starts the falling rocks: loads their picture, prepares a small sprite for
 // each rock and adds the event that draws them.
 void scMagmaRockStartFallingRocks(void)
 {
-    ROCK_STATE *state = syHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
+    ROCK_STATE *state = slHeapSlotAllocate(HEAP_SLOT_MENU, sizeof(ROCK_STATE));
     Sint32      entry;
     Sint32      tile;
     Sint32      i;
     ROCK       *rock;
     EFFECT_SPR *sprite;
 
-    syImportDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_FALLING_ROCK),
+    slImportDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_FALLING_ROCK),
                                state);
-    entry           = syVRAMCacheFindFreeEntry();
+    entry           = slVRAMCacheFindFreeEntry();
     tile            = mnVRAMLoad(entry, sizeof(state->tiles), state);
     state->tileBase = tile;
     state->resource = entry;
@@ -2779,7 +2779,7 @@ void scMagmaRockStartFallingRocks(void)
         rock++;
     }
     state->next = 0;
-    sySetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
+    slSetTickEvent(scParticleUpdateFalling, EVENT_PASS_TICK);
 }
 
 #include "shared/rock_end_falling.c"

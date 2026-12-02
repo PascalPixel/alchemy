@@ -598,15 +598,15 @@ Sint32 scInit(void)
             {
                 if (coinChange >= LUCKY_DICE_LARGE_WIN)
                 {
-                    sySoundPlay(MUS_SUPER_LUCKY);
+                    slSoundPlay(MUS_SUPER_LUCKY);
                 }
                 else if (coinChange >= LUCKY_DICE_MEDIUM_WIN)
                 {
-                    sySoundPlay(MUS_VERY_LUCKY);
+                    slSoundPlay(MUS_VERY_LUCKY);
                 }
                 else
                 {
-                    sySoundPlay(MUS_LUCKY);
+                    slSoundPlay(MUS_LUCKY);
                 }
                 fdScriptWait(20);
                 fdScriptSetMessageId(MsgTolbiYaWonNumber);
@@ -689,7 +689,7 @@ static inline void scTolbiSpringShowPrizePicture(Sint32 srcColumn,
                                                  Sint32 srcRow)
 {
     fdMapGridCopyMetatilesTo(srcColumn, srcRow, 70, 0, 3, 8);
-    sySoundPlay(SE_CAST);
+    slSoundPlay(SE_CAST);
     fdScriptWait(8);
 }
 
@@ -707,7 +707,7 @@ static void scTolbiSpringRevealPrize(Sint32 item)
 {
     fdScriptStart();
     fdScriptWait(30);
-    sySoundPlay(SE_BOSS_ROAR);
+    slSoundPlay(SE_BOSS_ROAR);
     fdScriptWait(100);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTH, 0);
     fdScriptWait(40);
@@ -729,10 +729,10 @@ static void scTolbiSpringRevealPrize(Sint32 item)
     scTolbiSpringShowPrizePicture(94, 29);
     scTolbiSpringShowPrizePicture(97, 29);
     fdMapGridCopyMetatilesTo(100, 29, 70, 0, 3, 8);
-    sySoundPlay(SE_CAST);
+    slSoundPlay(SE_CAST);
 
     fdScriptWait(70);
-    sySoundPlay(SE_RECOVERY);
+    slSoundPlay(SE_RECOVERY);
     gmItemShowFound(item, 3);
     gmPartyGiveItem(item, 0);
     fdScriptWait(20);
@@ -766,12 +766,12 @@ static void scTolbiSpringDrainSpring(void)
     const Uint16          *alphaSteps;
     Sint32                 stepIndex;
 
-    sySoundPlay(SE_BURST);
+    slSoundPlay(SE_BURST);
     spring = &grid->layers[MAPGRID_LAYER_OVERHEAD];
     for (stepIndex = 0; stepIndex < SPRING_WATER_SINK_PIXELS; stepIndex++)
     {
         spring->offsetY -= toFIXED(1);
-        sySynch(4);
+        slSynch(4);
     }
     alphaSteps = TolbiSpringAlphaSteps;
     for (stepIndex = 0; stepIndex < 8; stepIndex++)
@@ -779,7 +779,7 @@ static void scTolbiSpringDrainSpring(void)
         IO_WRITE16(BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL,
                    &REG_BLDCNT);
         IO_WRITE16(*alphaSteps++, &REG_BLDALPHA);
-        sySynch(8);
+        slSynch(8);
     }
 }
 
@@ -968,7 +968,7 @@ prompt:
             fdScriptSetMessageId(msg + 1);
             // "You don't have any coins!"
             fdScriptShowMessage(-1, 0);
-            sySynch(1);
+            slSynch(1);
             goto prompt;
         }
     }
@@ -979,7 +979,7 @@ prompt:
             fdScriptSetMessageId(msg + 2);
             // "You have no Lucky Medals!"
             fdScriptShowMessage(-1, 0);
-            sySynch(1);
+            slSynch(1);
             goto prompt;
         }
         if (gmPartyInventoryCountFreeSlots() == 0)
@@ -998,23 +998,23 @@ prompt:
     text = MsgTolbiToss;
     mnTextDrawMessageAsTiles(text, window, 0, 0);
     mnTextDrawMessageAsTiles(text + 1, window, 0, 8);
-    sySynch(5);
-    sySoundPlay(SE_TOLBI_SPRING_TOSS_PROMPT);
+    slSynch(5);
+    slSoundPlay(SE_TOLBI_SPRING_TOSS_PROMPT);
     for (;;)
     {
         if (PerPush & KEY_A)
         {
-            sySoundPlay(SE_MENU_CONFIRM);
+            slSoundPlay(SE_MENU_CONFIRM);
             result = 0;
             break;
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlay(SE_MENU_CANCEL);
+            slSoundPlay(SE_MENU_CANCEL);
             result = -1;
             break;
         }
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowClose(window, 2);
 #else
@@ -1053,7 +1053,7 @@ prompt:
                 fdScriptSetMessageId(msg + 1);
                 // "You don't have any coins!"
                 fdScriptShowMessage(-1, 0);
-                sySynch(1);
+                slSynch(1);
                 continue;
             }
         }
@@ -1064,7 +1064,7 @@ prompt:
                 fdScriptSetMessageId(msg + 2);
                 // "You have no Lucky Medals!"
                 fdScriptShowMessage(-1, 0);
-                sySynch(1);
+                slSynch(1);
                 continue;
             }
             if (gmPartyInventoryCountFreeSlots() == 0)
@@ -1085,23 +1085,23 @@ prompt:
         result = MsgTolbiToss;
         mnTextDrawMessageAsTiles(result, window, 0, 0);
         mnTextDrawMessageAsTiles(result + 1, window, 0, 8);
-        sySynch(5);
-        sySoundPlay(SE_TOLBI_SPRING_TOSS_PROMPT);
+        slSynch(5);
+        slSoundPlay(SE_TOLBI_SPRING_TOSS_PROMPT);
         for (;;)
         {
             if (PerPush & KEY_A)
             {
-                sySoundPlay(SE_MENU_CONFIRM);
+                slSoundPlay(SE_MENU_CONFIRM);
                 result = 0;
                 break;
             }
             if (PerPush & KEY_B)
             {
-                sySoundPlay(SE_MENU_CANCEL);
+                slSoundPlay(SE_MENU_CANCEL);
                 result = -1;
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
         mnWindowClose(window, 2);
         break;
@@ -1124,7 +1124,7 @@ prompt:
             if (result != SPRING_RING_OUTSIDE)
             {
                 gmPartyAdjustCoins(TOLBI_SPRING_COIN_PRIZE(result));
-                sySoundPlay(MUS_LUCKY);
+                slSoundPlay(MUS_LUCKY);
                 mnMessageArgumentPush(TOLBI_SPRING_COIN_PRIZE(result),
                                       MESSAGE_ARGUMENT_NUMBER);
                 fdScriptSetMessageId(MsgTolbiWonNumberCoin);
@@ -1133,7 +1133,7 @@ prompt:
             }
             else
             {
-                sySoundPlay(SE_MENU_CANCEL);
+                slSoundPlay(SE_MENU_CANCEL);
                 fdScriptWait(10);
             }
         }
@@ -1157,7 +1157,7 @@ prompt:
                 } while (prizeIndex < result * SPRING_MEDAL_PRIZES_PER_RING
                                           + SPRING_MEDAL_PRIZES_PER_RING);
             }
-            prizeRoll = syRandomBelow(totalWeight);
+            prizeRoll = slRandomBelow(totalWeight);
             for (prizeIndex = 0; prizeIndex < SPRING_MEDAL_PRIZES; prizeIndex++)
             {
                 prizeRoll -= routine->holdings.prizeWeights[prizeIndex];
@@ -1212,14 +1212,14 @@ static Sint32 scStuccoRoomsCSelectLuckyWheelsPrize(Sint32 category)
 
     if (category == LUCKY_WHEELS_PRIZE_ANYTHING)
     {
-        category = syRandomBelow(LUCKY_WHEELS_KINDS);
+        category = slRandomBelow(LUCKY_WHEELS_KINDS);
     }
 
     prevVariant = MainRoutineStateWork.holdings
                       .wonPrizes[LUCKY_WHEELS_LAST_GIVEN + category];
 
     // One or two items on from the last, round the three of the kind.
-    variant = (prevVariant + (Sint32)syRandomBelow(2) + 4)
+    variant = (prevVariant + (Sint32)slRandomBelow(2) + 4)
             % LUCKY_WHEELS_ITEMS_PER_KIND;
 
     MainRoutineStateWork.holdings
@@ -1376,7 +1376,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 deltaX   = (TOLBI_SPRING_CENTER_X - toss->trail[0].x) >> 8;
                 deltaZ   = (TOLBI_SPRING_CENTER_Z - toss->trail[0].z) >> 8;
                 // BUG: an exact center position leaves a zero divisor below.
-                distance = sySquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
+                distance = slSquartIWRAM(deltaX * deltaX + deltaZ * deltaZ);
                 toss->velocity.x += ((toFIXED(1) / 10) * deltaX) / distance;
                 toss->velocity.z += ((toFIXED(1) / 10) * deltaZ) / distance;
                 toss->velocity.x  = toss->velocity.x
@@ -1722,8 +1722,8 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                 fdActorSelectAnimation(
                     fdActorGet(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 2),
                     ANIM_TURTLE_SWIM);
-                obstacle->pos.x = sySin(obstacle->heading) * 48 + toFIXED(112);
-                obstacle->pos.z = syCos(obstacle->heading) * 40 + toFIXED(72);
+                obstacle->pos.x = slSin(obstacle->heading) * 48 + toFIXED(112);
+                obstacle->pos.z = slCos(obstacle->heading) * 40 + toFIXED(72);
                 phase           = (Uint16)obstacle->heading + motionStep;
                 obstacle->heading      = phase;
                 obstacle->pauseOrPhase = obstacle->pauseOrPhase + 1;
@@ -1750,8 +1750,8 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             }
             else if (phase <= 383)
             {
-                obstacle->pos.x = sySin(obstacle->heading) * 52 + toFIXED(112);
-                obstacle->pos.z = syCos(obstacle->heading) * 24 + toFIXED(72);
+                obstacle->pos.x = slSin(obstacle->heading) * 52 + toFIXED(112);
+                obstacle->pos.z = slCos(obstacle->heading) * 24 + toFIXED(72);
                 obstacle->heading = obstacle->heading + motionStep;
                 fdActorSelectAnimation(
                     fdActorGet(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 3),
@@ -1810,12 +1810,12 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
                     Sint32 distance;
 
                     // BUG: coincident positions leave a zero divisor below.
-                    distance         = sySquartIWRAM(distanceSquared);
+                    distance         = slSquartIWRAM(distanceSquared);
                     toss->velocity.x = -deltaX * speed / distance;
                     toss->velocity.z = -deltaZ * speed / distance;
                     toss->pullTicks  = toss->pullTicks - 100;
                 }
-                sySoundPlay(SE_TOLBI_SPRING_OBSTACLE_HIT);
+                slSoundPlay(SE_TOLBI_SPRING_OBSTACLE_HIT);
                 nextMode                   = (obstacle->speedMode + 1) % 3;
                 obstacle->reactionTicks    = 36;
                 obstacle->speedMode        = nextMode;
@@ -1828,7 +1828,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             case 0:
                 scTolbiSpringSetActorAppearance(
                     ACTOR_TOLBI_SPRING_FIRST_OBSTACLE,
-                    syVector3Coordinates(&obstacle->pos),
+                    slVector3Coordinates(&obstacle->pos),
                     0,
                     TolbiSpringCrabColors[obstacle->speedMode],
                     obstacle->speedMode * ANIM_STEP_NORMAL + ANIM_STEP_NORMAL);
@@ -1836,7 +1836,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             case 1:
                 scTolbiSpringSetActorAppearance(
                     ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 1,
-                    syVector3Coordinates(&obstacle->pos),
+                    slVector3Coordinates(&obstacle->pos),
                     0,
                     TolbiSpringCrabColors[obstacle->speedMode],
                     obstacle->speedMode * ANIM_STEP_NORMAL + ANIM_STEP_NORMAL);
@@ -1844,7 +1844,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             case 2:
                 scTolbiSpringSetActorAppearance(
                     ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 2,
-                    syVector3Coordinates(&obstacle->pos),
+                    slVector3Coordinates(&obstacle->pos),
                     DEGtoANG(180) - obstacle->heading,
                     TolbiSpringTurtleColors[obstacle->speedMode],
                     obstacle->speedMode * ANIM_STEP_NORMAL + ANIM_STEP_NORMAL);
@@ -1852,7 +1852,7 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
             case 3:
                 scTolbiSpringSetActorAppearance(
                     ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 3,
-                    syVector3Coordinates(&obstacle->pos),
+                    slVector3Coordinates(&obstacle->pos),
                     TRIG_TURN - 1 - obstacle->heading,
                     TolbiSpringTurtleColors[obstacle->speedMode],
                     obstacle->speedMode * ANIM_STEP_NORMAL + ANIM_STEP_NORMAL);
@@ -1867,27 +1867,27 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
     if (TossKind == SPRING_TOSS_MEDAL)
     {
         scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_MEDAL,
-                                        syVector3Coordinates(&toss->trail[0]),
+                                        slVector3Coordinates(&toss->trail[0]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_MEDAL_SHADOW,
-                                        syVector3Coordinates(&toss->shadow),
+                                        slVector3Coordinates(&toss->shadow),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(TOLBI_SPRING_MEDAL_TRAIL(1),
-                                        syVector3Coordinates(&toss->trail[1]),
+                                        slVector3Coordinates(&toss->trail[1]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(TOLBI_SPRING_MEDAL_TRAIL(2),
-                                        syVector3Coordinates(&toss->trail[2]),
+                                        slVector3Coordinates(&toss->trail[2]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(TOLBI_SPRING_MEDAL_TRAIL(3),
-                                        syVector3Coordinates(&toss->trail[3]),
+                                        slVector3Coordinates(&toss->trail[3]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
@@ -1901,27 +1901,27 @@ static void                    scTolbiSpringUpdateTossSimulation(void)
     else
     {
         scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_COIN,
-                                        syVector3Coordinates(&toss->trail[0]),
+                                        slVector3Coordinates(&toss->trail[0]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(ACTOR_TOLBI_SPRING_COIN_SHADOW,
-                                        syVector3Coordinates(&toss->shadow),
+                                        slVector3Coordinates(&toss->shadow),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(TOLBI_SPRING_COIN_TRAIL(1),
-                                        syVector3Coordinates(&toss->trail[1]),
+                                        slVector3Coordinates(&toss->trail[1]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(TOLBI_SPRING_COIN_TRAIL(2),
-                                        syVector3Coordinates(&toss->trail[2]),
+                                        slVector3Coordinates(&toss->trail[2]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
         scTolbiSpringSetActorAppearance(TOLBI_SPRING_COIN_TRAIL(3),
-                                        syVector3Coordinates(&toss->trail[3]),
+                                        slVector3Coordinates(&toss->trail[3]),
                                         0,
                                         0,
                                         ANIM_STEP_NORMAL);
@@ -1985,7 +1985,7 @@ static void scTolbiSpringInitTossSimulation(void)
                            ANIM_TURTLE_SWIM);
     fdActorSelectAnimation(fdActorGet(ACTOR_TOLBI_SPRING_FIRST_OBSTACLE + 3),
                            ANIM_TURTLE_SWIM);
-    sySetTickEvent(scTolbiSpringUpdateTossSimulation, EVENT_PASS_TICK + 3);
+    slSetTickEvent(scTolbiSpringUpdateTossSimulation, EVENT_PASS_TICK + 3);
 }
 
 // Isaac tosses the chosen coin or medal over his shoulder; returns the ring it
@@ -2006,7 +2006,7 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
     {
         if (TossTick == 50)
         {
-            sySoundPlay(SE_TOLBI_SPRING_TOSS);
+            slSoundPlay(SE_TOLBI_SPRING_TOSS);
         }
         if (TossTick == 16)
         {
@@ -2049,7 +2049,7 @@ static Sint32 scTolbiSpringRunToss(Sint32 tossKind)
                                                   ACTOR_SPRITE_ONE);
             }
         }
-        sySynch(1);
+        slSynch(1);
         if (TossEnded == 1)
         {
             break;

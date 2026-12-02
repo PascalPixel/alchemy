@@ -364,7 +364,7 @@ void scMadraCatacombsUnlockWithRuinKey(void)
     {
         left->x.fixed  += -(toFIXED(1) / 10);
         right->x.fixed += toFIXED(1) / 10;
-        sySynch(1);
+        slSynch(1);
     }
     fdCameraSetSpeed(3.2);
     fdCameraMoveTo(160, CAMERA_KEEP, 240, 1);
@@ -455,12 +455,12 @@ void scMadraCatacombsHearEyesOfTruth(void)
         // take those of (33, 37), two rows north, so the party can walk
         // through.
         fdMapGridCopyMetatilesTo(71, 66, 97, 39, 2, 2);
-        sySynch(2);
+        slSynch(2);
         fdMapGridCopyMetatilesTo(73, 66, 97, 39, 2, 2);
-        sySynch(2);
+        slSynch(2);
         fdMapGridCopyMetatilesTo(75, 66, 97, 39, 2, 2);
         fdMapGridCopyMetatileAttributes(33, 37, 2, 2, 33, 39);
-        sySynch(1);
+        slSynch(1);
         fdScriptSetFlag(FLAG_MADRA_CATACOMBS_VILLAGE_DOOR_OPEN);
         fdScriptEnd();
     }
@@ -494,7 +494,7 @@ void scMadraCatacombsShakeBookshelf(void)
             fdScriptEndLastingPsynergy(0);
             fdScriptPlaySound(SE_DUST_PUFF);
             actor->motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            sySynch(10);
+            slSynch(10);
             fdActorSetPos(ACTOR_SHELF_CHEST, 0, 0);
             fdScriptSetFlag(FLAG_MADRA_CATACOMBS_CHEST_FELL);
             fdScriptEnd();
@@ -575,7 +575,7 @@ void scMadraCatacombsLightFlames(void)
         actor++;
     }
     fdMapGridCopyMetatileAttributes(0, 0, 2, 2, 9, 22);
-    sySynch(1);
+    slSynch(1);
 }
 
 // The red chest on the bookshelf tilts as the bookshelf rocks, and each time
@@ -628,11 +628,11 @@ void scMadraCatacombsEnterDoor(void)
     scFieldActorWaitForMove(actor);
     actor->facing = FACING_NORTH;
     fdActorSetScript(party->leaderActorId, LeaderWalkThroughDoorScript);
-    sySynch(12);
+    slSynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // A door opens, its open picture copied over it from (srcX, srcZ), and Felix
@@ -668,11 +668,11 @@ void scMadraCatacombsOpenDoorAndEnter(
     }
     fdActorSetScript(MainRoutineStateWork.leaderActorId,
                      LeaderWalkThroughDoorScript);
-    sySynch(12);
+    slSynch(12);
     fdScriptPlaySound(SE_MAP_EXIT);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(state->stepCue);
+    slImportScriptSetExitRequest(state->stepCue);
 }
 
 // Felix walks north up the purple carpet of the broken building's main hall
@@ -721,11 +721,11 @@ void scMadraCatacombsOpenTabletRoomDoor(void)
         fdActorSetSpriteColor(                                                 \
             fdActorGetById(MainRoutineStateWork.leaderActorId),                \
             SPRITE_COLOR_HIDDEN);                                              \
-        sySynch(1);                                                            \
+        slSynch(1);                                                            \
         fdScriptStartScreenTransition();                                       \
         fdScriptWaitTransitionTicks();                                         \
         fdScriptWait(40);                                                      \
-        syImportScriptSetExitRequest(exit);                                    \
+        slImportScriptSetExitRequest(exit);                                    \
     }
 
 DEFINE_LEAVE_BLOCKED_WAY(
@@ -789,7 +789,7 @@ void scMadraCatacombsSetUpVillage(void)
     {
         fdMapGridCopyMetatilesTo(75, 66, 97, 39, 2, 2);
         fdMapGridCopyMetatileAttributes(33, 37, 2, 2, 33, 39);
-        sySynch(1);
+        slSynch(1);
     }
     if (fdScriptGetFlag(FLAG_BRIGGS_CAUGHT) != 0)
     {
@@ -799,7 +799,7 @@ void scMadraCatacombsSetUpVillage(void)
             == MADRA_CATACOMBS_VILLAGE_MADRA_CATACOMBS_CHAMPA_TUNNEL_WEST)
             scMadraCatacombsLeaveBlockedVillage();
         else
-            sySynch(10);
+            slSynch(10);
     }
 }
 
@@ -821,7 +821,7 @@ void scMadraCatacombsSetUpChampaTunnel(void)
         if (MainRoutineStateWork.entrance == CHAMPA_TUNNEL_UPPER_PATH_END)
             scMadraCatacombsLeaveBlockedTunnel();
         else
-            sySynch(1);
+            slSynch(1);
     }
 }
 

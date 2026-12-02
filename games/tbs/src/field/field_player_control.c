@@ -41,7 +41,7 @@
     ((position).x = (actor)->x.fixed,                                          \
      (position).y = (actor)->y.fixed,                                          \
      (position).z = (actor)->z.fixed,                                          \
-     syVectorAddPolarOffset(distance, heading, (FIXED *)&(position)))
+     slVectorAddPolarOffset(distance, heading, (FIXED *)&(position)))
 
 // What a shortcut key's assignment requests: its top two bits.
 typedef enum FIELD_SHORTCUT_KIND
@@ -223,7 +223,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                 freeBlocks++;
         }
         if (freeBlocks - DEBUG_RESOURCE_BEEP_FREE_BLOCKS < 0)
-            sySoundPlayStub(SE_CLICK);
+            slSoundPlayStub(SE_CLICK);
     }
     // Debug: holding L stalls each tick in four empty loops, the last three
     // counting in a halfword.
@@ -397,13 +397,13 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                 if ((pushedActor->collisionFlags & ACTOR_PUSHABLE) != 0
                     && pushedActor->paused == 0)
                 {
-                    direction = syAtan(pushedActor->z.fixed - actor->z.fixed,
+                    direction = slAtan(pushedActor->z.fixed - actor->z.fixed,
                                        pushedActor->x.fixed - actor->x.fixed);
                     testPos.x = pushedActor->x.fixed;
                     testPos.y = pushedActor->y.fixed;
                     testPos.z = pushedActor->z.fixed;
                     heading   = direction;
-                    syVectorAddPolarOffset(
+                    slVectorAddPolarOffset(
                         toFIXED(1) / 4, direction, (FIXED *)&testPos);
                     if (!fdActorScriptCheckOverlap(pushedActor,
                                                    (Sint32 *)&testPos))
@@ -432,7 +432,7 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
                                                             &testPos)
                                     == COLLISION_NONE)
                                 {
-                                    syVectorAddPolarOffset(
+                                    slVectorAddPolarOffset(
                                         toFIXED(1) / 4,
                                         direction,
                                         (FIXED *)&pushedActor->x.fixed);
@@ -513,11 +513,11 @@ Sint32 fdActorUpdatePlayerControl(ACTOR *actor)
         FIXED speed;
 
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         actor->velocityX = 0;
         actor->velocityZ = 0;
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             speed, (Uint16)heading, (FIXED *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
@@ -814,12 +814,12 @@ update_actor:
     else
     {
         fdActorSetMoveTarget(actor, pos.x, pos.y, pos.z);
-        speed = sySquartFX(syMulFX(actor->velocityX, actor->velocityX)
-                           + syMulFX(actor->velocityZ, actor->velocityZ));
+        speed = slSquartFX(slMulFX(actor->velocityX, actor->velocityX)
+                           + slMulFX(actor->velocityZ, actor->velocityZ));
         // collision is 0 here: keep the speed, along the chosen heading.
         actor->velocityX = collision;
         actor->velocityZ = collision;
-        syVectorAddPolarOffset(
+        slVectorAddPolarOffset(
             speed, (Uint16)angle, (FIXED *)&actor->velocityX);
         if (actor->footprintTicks != 0)
             actor->footprintTicks--;
@@ -936,7 +936,7 @@ Sint32 fdActorMoveByKeys(ACTOR *actor)
         pos.x          = 0;
         pos.y          = 0;
         pos.z          = 0;
-        syVectorAddPolarOffset(toFIXED(8), angle, (FIXED *)&pos);
+        slVectorAddPolarOffset(toFIXED(8), angle, (FIXED *)&pos);
         // The step's depth becomes height: pad up climbs, pad down descends,
         // and the actor's angle becomes FACING_NORTH going up the map and
         // FACING_SOUTH going down.

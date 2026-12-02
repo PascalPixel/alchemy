@@ -16,10 +16,10 @@ void scJupiterLighthouseLoadPalettes(Sint32 mode)
     PaletteCyclePausesInScripts = 1;
     if (mode != LIGHTHOUSE_PALETTES_KEEP_COPIES)
     {
-        syWordsCopyEntry(PaletteCycleColors,
+        slWordsCopyEntry(PaletteCycleColors,
                          (void *)&BG_PLTT_COLOR(CYCLE_PALETTE, 0),
                          PALETTE_BYTES);
-        syWordsCopyEntry(PaletteCycleUnlitPalette,
+        slWordsCopyEntry(PaletteCycleUnlitPalette,
                          (void *)&BG_PLTT_COLOR(UNLIT_PALETTE, 0),
                          PALETTE_BYTES);
     }
@@ -27,11 +27,11 @@ void scJupiterLighthouseLoadPalettes(Sint32 mode)
         || mode == LIGHTHOUSE_PALETTES_LIT)
     {
         scPaletteCycleSetTick(0);
-        sySetEvent(fdPaletteCycleStep, EVENT_PASS_TICK);
+        slSetEvent(fdPaletteCycleStep, EVENT_PASS_TICK);
     }
     else
     {
-        syDMAXCopy(PaletteCycleUnlitColors,
+        slDMAXCopy(PaletteCycleUnlitColors,
                    (void *)&BG_PLTT_COLOR(CYCLE_PALETTE, CYCLE_FIRST_COLOR),
                    DMA_COPY_WORDS((CYCLE_PLACES - 1) / 2),
                    REG_DMA3);

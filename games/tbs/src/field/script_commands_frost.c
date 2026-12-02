@@ -46,7 +46,7 @@ static inline void fdEffectUpdateSpiralParticle(ACTOR *actor, Sint32 clockwise)
             pos.x = particle->targetX;
             pos.y = particle->targetY;
             pos.z = particle->targetZ;
-            syVectorAddPolarOffset(
+            slVectorAddPolarOffset(
                 remainingTicks * toFIXED(2),
                 clockwise
                     ? particle->orbitAngle - remainingTicks * (TRIG_TURN / 32)
@@ -110,7 +110,7 @@ void fdPsynergyFrost(void)
     effectState = FieldEffectStateWork;
     target      = effectState->target;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_ICE);
+    slSoundPlayStub(SE_ICE);
 
     // A particle every 3 ticks, 0.5 to 1 size, turning either way at random,
     // centred 2 to 6 pixels from the Psynergy's position.
@@ -122,50 +122,50 @@ void fdPsynergyFrost(void)
             Uint32 scale;
             FIXED  radius;
 
-            scale            = (syRandom() >> 1) + toFIXED(1) / 2;
+            scale            = (slRandom() >> 1) + toFIXED(1) / 2;
             particle->scaleY = scale;
             particle->scaleX = scale;
-            if ((syRandom() & 1) != 0)
+            if ((slRandom() & 1) != 0)
                 particle->update = fdEffectUpdateOrbitingParticleLeft;
             else
                 particle->update = fdEffectUpdateOrbitingParticleRight;
 
-            particle->facing     = syRandom();
+            particle->facing     = slRandom();
             particle->orbitTicks = FROST_SPIRAL_TICKS;
-            particle->orbitAngle = syRandom();
+            particle->orbitAngle = slRandom();
             fdActorSetSpriteColorModeStub(particle, SPRITE_COLOR_BLUE_TINT);
 
             SET_POSITION(&pos, effectState->x, effectState->y, effectState->z);
-            radius = (syRandom() << 2) + toFIXED(2);
-            syVectorAddPolarOffset(radius, syRandom(), (FIXED *)&pos);
+            radius = (slRandom() << 2) + toFIXED(2);
+            slVectorAddPolarOffset(radius, slRandom(), (FIXED *)&pos);
             particle->targetX = pos.x;
             particle->targetY = pos.y;
             particle->targetZ = pos.z;
         }
 
-        sySynch(3);
+        slSynch(3);
     }
 
-    sySynch(10);
-    sySoundPlayStub(SE_ICE);
-    sySynch(50);
+    slSynch(10);
+    slSoundPlayStub(SE_ICE);
+    slSynch(50);
 
     if (target != NULL && effectState->aimAhead == 0)
     {
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
 
         // Flash for 1 tick in every 5.
         for (i = 0; i < FROST_FLASHES; i++)
         {
             fdActorSetSpriteColorModeStub(target, SPRITE_COLOR_WHITE);
-            sySynch(1);
+            slSynch(1);
             fdActorSetSpriteColorModeStub(target, SPRITE_COLOR_NORMAL);
-            sySynch(4);
+            slSynch(4);
         }
 
         if (effectState->sceneVariant == 0)
         {
-            sySoundPlayStub(SE_SHIMMER);
+            slSoundPlayStub(SE_SHIMMER);
             fdActorSelectAnimationStub(target, PUDDLE_ANIMATION_FREEZE);
         }
 
@@ -178,7 +178,7 @@ void fdPsynergyFrost(void)
             fdRunPsynergyScript(
                 event, MainRoutineStateWork.leaderActorId, eventTarget);
         }
-        sySynch(20);
+        slSynch(20);
     }
 
     fdPsynergyFadeFromCastColor();

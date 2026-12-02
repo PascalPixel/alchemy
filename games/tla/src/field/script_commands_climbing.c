@@ -55,13 +55,13 @@ again:
     pos[0].fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1].fixed = leader->y.fixed;
     pos[2].fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syVectorAddPolarOffset(toFIXED(16), angle, &pos[0].fixed);
+    slVectorAddPolarOffset(toFIXED(16), angle, &pos[0].fixed);
     if (fdMapGridCheckCollisionStub(leader, &pos[0].fixed) == 1)
         return -1;
     pos[0].fixed = (leader->x.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     pos[1].fixed = leader->y.fixed;
     pos[2].fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
-    syVectorAddPolarOffset(toFIXED(32), angle, &pos[0].fixed);
+    slVectorAddPolarOffset(toFIXED(32), angle, &pos[0].fixed);
     canJump = FALSE;
     if (fdMapGridBlocksJump(leader, &pos[0].fixed) == 0
         && fdMapGridCheckCollisionStub(leader, &pos[0].fixed) == 0)
@@ -144,8 +144,8 @@ again:
             spriteFlags = ((SPR *)leader->sprite)->flags;
         fdScriptStart();
         fdActorSelectAnimationStub(leader, ANIM_LEADER_SPRING);
-        sySynch(6);
-        sySoundPlayStub(SE_JUMP);
+        slSynch(6);
+        slSoundPlayStub(SE_JUMP);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_LEAP);
         leader->speedLimit    = toFIXED(3);
         leader->acceleration  = toFIXED(2);
@@ -189,31 +189,31 @@ again:
             fdActorSelectAnimationStub(platform, 7);
             leader->y.fixed      -= toFIXED(1);
             leader->groundHeight -= toFIXED(1);
-            sySynch(2);
+            slSynch(2);
             leader->y.fixed      -= toFIXED(1);
             leader->groundHeight -= toFIXED(1);
-            sySynch(10);
+            slSynch(10);
             leader->y.fixed      += toFIXED(1);
             leader->groundHeight += toFIXED(1);
-            sySynch(4);
+            slSynch(4);
             leader->y.fixed      += toFIXED(1);
             leader->groundHeight += toFIXED(1);
         }
         else
         {
-            sySynch(6);
+            slSynch(6);
         }
         *flags = saved;
         fdScriptEnd();
         if (state != NULL)
             state->walkingDistance +=
-                syMulFX(state->walkingDistanceScale, toFIXED(32));
+                slMulFX(state->walkingDistanceScale, toFIXED(32));
         if (fdMapGridGetMetatileBehaviorAtStub(
                 leader->layer, pos[0].fixed, pos[2].fixed)
             == METATILE_BEHAVIOR_JUMP_FORWARD)
         {
             fdActorSelectAnimationStub(leader, ANIM_STAND);
-            sySynch(6);
+            slSynch(6);
             goto again;
         }
         result = 0;
@@ -393,20 +393,20 @@ Sint32 fdClimbUp(void)
         fdActorMoveToAndWaitById(
             MainRoutineStateWork.leaderActorId, gridX, gridZ);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_SPRING);
-        sySynch(4);
+        slSynch(4);
         fdActorSelectAnimationStub(leader, ANIM_LEADER_LEAP);
         leader->velocityY = toFIXED(4);
-        sySynch(4);
+        slSynch(4);
         leader->motionFlags  = result;
         spriteFlags         &= (Uint8)~SPRITE_FLAG_SHADOW;
         fdActorSetSpriteFlagsStub(leader, spriteFlags);
         leader->speedLimit = toFIXED(1);
         leader->velocityY  = result;
         fdActorSelectAnimationStub(leader, ANIM_LEADER_CLING);
-        sySynch(4);
+        slSynch(4);
         MainRoutineStateWork.movementMode = LEADER_MOVEMENT_KEYS;
         leader->steeringFlags             = ACTOR_FACES_MOTION;
-        sySynch(8);
+        slSynch(8);
         leader->z.fixed = (leader->z.fixed & FIELD_METATILE_MASK) + toFIXED(8);
     }
     else
@@ -489,7 +489,7 @@ ROPE_NODE *fdRopeFindNodeNear(Sint32 *position)
                 Sint32 dy = (position[1] - node->y) >> 8;
                 Sint32 dz = (position[2] - node->z) >> 8;
                 Sint32 distance =
-                    syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
+                    slMulFX(dx, dx) + slMulFX(dy, dy) + slMulFX(dz, dz);
 
                 if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH
                     && best > distance)
@@ -516,7 +516,7 @@ Bool fdLeaderStepOntoRope(void)
     FieldStateWork->blockedSteps = 0;
     if (node == NULL)
         return FALSE;
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     leader->acceleration = toFIXED(1);
     leader->speedLimit   = toFIXED(2);
     leader->velocityY    = toFIXED(4);
@@ -553,7 +553,7 @@ Bool fdLeaderStepOffRope(void)
     position[0]     = leader->x.fixed;
     position[1]     = leader->y.fixed;
     position[2]     = leader->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), angle, position);
+    slVectorAddPolarOffset(toFIXED(16), angle, position);
     leader->groundHeight = leader->y.fixed - toFIXED(8);
     if (fdMapGridGetTerrainKindAtStub(leader->layer, position[0], position[2])
         || fdMapGridCheckCollisionStub(leader, position))
@@ -564,7 +564,7 @@ Bool fdLeaderStepOffRope(void)
     leader->scaleX         = toFIXED(1);
     sprite->flags          = leader->ropeSavedSpriteFlags;
     sprite->rotation       = 0;
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     leader->speedLimit   = toFIXED(2);
     leader->velocityY    = toFIXED(4);
     leader->acceleration = toFIXED(1);
@@ -606,7 +606,7 @@ TIGHTROPE_NODE *fdTightropeFindNodeNear(Sint32 *position)
                 Sint32 dy = (position[1] - node->y) >> 8;
                 Sint32 dz = (position[2] - node->z) >> 8;
                 Sint32 distance =
-                    syMulFX(dx, dx) + syMulFX(dy, dy) + syMulFX(dz, dz);
+                    slMulFX(dx, dx) + slMulFX(dy, dy) + slMulFX(dz, dz);
 
                 if (distance <= ROPE_NODE_REACH * ROPE_NODE_REACH
                     && best > distance)
@@ -634,7 +634,7 @@ Bool fdLeaderStepOntoTightrope(void)
     FieldStateWork->blockedSteps = 0;
     if (node == NULL)
         return FALSE;
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     leader->acceleration = toFIXED(1);
     leader->speedLimit   = toFIXED(2);
     leader->velocityY    = toFIXED(4);
@@ -671,7 +671,7 @@ Bool fdLeaderStepOffTightrope(void)
     position[0]     = leader->x.fixed;
     position[1]     = leader->y.fixed;
     position[2]     = leader->z.fixed;
-    syVectorAddPolarOffset(toFIXED(16), angle, position);
+    slVectorAddPolarOffset(toFIXED(16), angle, position);
     leader->groundHeight = leader->y.fixed - toFIXED(8);
     if (fdMapGridGetTerrainKindAtStub(leader->layer, position[0], position[2])
         || fdMapGridCheckCollisionStub(leader, position))
@@ -681,7 +681,7 @@ Bool fdLeaderStepOffTightrope(void)
     leader->motionFlags    = leader->ropeSavedMotionFlags;
     sprite->flags          = leader->ropeSavedSpriteFlags;
     sprite->rotation       = 0;
-    sySoundPlayStub(SE_JUMP);
+    slSoundPlayStub(SE_JUMP);
     leader->acceleration = toFIXED(1);
     leader->speedLimit   = toFIXED(2);
     leader->velocityY    = toFIXED(4);

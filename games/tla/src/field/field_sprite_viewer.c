@@ -92,7 +92,7 @@ void fdSpriteViewerRun(void)
     selectedLayer  = 0;
     shadowsEnabled = 1;
     backdrop       = 0;
-    ring           = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, 160);
+    ring           = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, 160);
     DecodeFillByte = SPRITE_VIEWER_FILL_COLOR;
     DMA_FILL32_CELL(zero, 0, ring, 4);
     DMA_FILL32_CELL(zero, 0, layers, sizeof(layers));
@@ -108,13 +108,13 @@ void fdSpriteViewerRun(void)
     REG_BLDCNT        = BLDCNT_TGT1_BG1 | BLDCNT_EFFECT_BLEND | BLDCNT_TGT2_ALL;
     *(volatile Uint16 *)BG_PLTT = RGB(0, 0, 31);
     REG_DISPCNT = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_OBJ_ON;
-    syScreenFadeFromBlack(1);
+    slScreenFadeFromBlack(1);
 
 restart:
-    syHeapInit();
-    syInitEvent();
-    ring = syHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, 160);
-    syVRAMCacheReset();
+    slHeapInit();
+    slInitEvent();
+    ring = slHeapSlotAllocateEWRAM(HEAP_SLOT_BATTLE, 160);
+    slVRAMCacheReset();
     fdActorSystemInit(ACTOR_SYSTEM_MAP);
     fdSpritePictureCacheLoad(0, MapGridMetatileBuffer, layers[0].spriteId, 0);
     if (fdResourceGetMetadataRecordStub(layers[0].spriteId)->drawKind
@@ -147,10 +147,10 @@ restart:
         fdSpriteViewerStartStaggeredAnimations(i, layers[i].animationIndex);
     }
     fdSpriteViewerLayOutRing(x, y, ring);
-    sySetEvent(fdSpriteViewerPlaceRing, EVENT_PASS_TICK);
+    slSetEvent(fdSpriteViewerPlaceRing, EVENT_PASS_TICK);
 
 next:
-    sySynch(1);
+    slSynch(1);
     for (;;)
     {
         if (PerWork.data & KEY_START)
@@ -338,8 +338,8 @@ next:
         // retail game) and starts again.
         if (PerWork.repeat & KEY_SELECT)
         {
-            syInitEvent();
-            syDummyReturnZero(RESOURCE_SPRITE_METADATA,
+            slInitEvent();
+            slDummyReturnZero(RESOURCE_SPRITE_METADATA,
                               SpriteAnimationMetadata);
             goto restart;
         }
@@ -353,7 +353,7 @@ next:
             backdrop &= 7;
             *palette  = *(const Uint16 *)((Uint32)colors + (backdrop << 1));
         }
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -449,7 +449,7 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 angle               = (Uint32)angle >> ANGLE_BITS;
                 positions->height   = 0;
                 positions->y        = toFIXED(centerY);
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(56), (Uint16)angle, &positions->x);
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(60));
@@ -468,7 +468,7 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 angle             = (Uint32)angle >> ANGLE_BITS;
                 positions->height = 0;
                 positions->y      = toFIXED(centerY);
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(56), (Uint16)angle, &positions->x);
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(45));
@@ -485,7 +485,7 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 angle               = (Uint32)angle >> ANGLE_BITS;
                 positions->height   = 0;
                 positions->y        = toFIXED(centerY);
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(56), (Uint16)angle, &positions->x);
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(36));
@@ -503,13 +503,13 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 pair[i * 2].y        = toFIXED(centerY);
                 angle              <<= ANGLE_BITS;
                 angle                = (Uint32)angle >> ANGLE_BITS;
-                syVectorAddPolarOffset(toFIXED(40), angle, &positions[0].x);
+                slVectorAddPolarOffset(toFIXED(40), angle, &positions[0].x);
                 pair[i * 2 + 1].x = toFIXED(centerX);
                 {
-                    Sint32 *point = sySpritePlacementValues(&positions[1]);
+                    Sint32 *point = slSpritePlacementValues(&positions[1]);
                     pair[i * 2 + 1].height = 0;
                     pair[i * 2 + 1].y      = toFIXED(centerY);
-                    syVectorAddPolarOffset(toFIXED(40), (Uint16)angle, point);
+                    slVectorAddPolarOffset(toFIXED(40), (Uint16)angle, point);
                 }
                 angle = ((Uint32)angle + DEGtoANG(180)) << ANGLE_BITS;
                 i++;
@@ -528,7 +528,7 @@ void fdSpriteViewerLayOutRing(Sint32         centerX,
                 positions->x      = toFIXED(centerX);
                 positions->height = 0;
                 positions->y      = toFIXED(centerY);
-                syVectorAddPolarOffset(
+                slVectorAddPolarOffset(
                     toFIXED(56), (Uint16)angle, &positions->x);
                 positions++;
                 angle = (Sint16)(angle + DEGtoANG(90));

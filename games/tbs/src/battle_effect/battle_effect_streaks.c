@@ -143,8 +143,8 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
         case STREAK_STYLE_CYAN:
         default               : resource = RESOURCE_CYAN_PALETTE; break;
     }
-    syWordsCopy(
-        BG_PLTT, syResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
+    slWordsCopy(
+        BG_PLTT, slResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
 
     src = btObjectGetStub(state->args->user)->actor;
@@ -181,7 +181,7 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // nothing arms here, so the canvas does not ripple.
             for (k = 0; k != DISPLAY_HEIGHT; k++)
                 *row++ = CANVAS_WAVE_BG2X(
-                    toFIXED(8) - sySin((frame + k) * (TRIG_TURN / 16)) * 2);
+                    toFIXED(8) - slSin((frame + k) * (TRIG_TURN / 16)) * 2);
             if (frame > totalTicks - 16)
                 REG_BLDALPHA = EFFECT_BLEND_CANVAS(totalTicks - frame);
             EFFECT_VIEW_FROM_CAMERA(camera);
@@ -275,7 +275,7 @@ void btEffectRunStreakVolley(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     {
                         if (frame == k * STREAK_TARGET_DELAY + 24)
                         {
-                            sySoundPlayStub(SE_IMPACT);
+                            slSoundPlayStub(SE_IMPACT);
                             // the first hit lets the battle show the damage
                             if (k == 0)
                                 EFFECT_SHOW_DAMAGE(-1);
@@ -391,8 +391,8 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
         resource = RESOURCE_GAIA_ORANGE_PALETTE;
     else
         resource = RESOURCE_EARTH_WALL_SHEET;
-    syWordsCopy(
-        BG_PLTT, syResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
+    slWordsCopy(
+        BG_PLTT, slResourceGetTableEntry(resource), SHEET_PALETTE_BYTES);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
@@ -404,15 +404,15 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         mote  = &PARTICLES[i];
 
-        speed = (syRandom() & 0x3ff) + 32;
-        angle = syRandom() & TRIG_ANGLE_MASK;
+        speed = (slRandom() & 0x3ff) + 32;
+        angle = slRandom() & TRIG_ANGLE_MASK;
         SET_POSITION(
             mote, src->x.fixed, src->y.fixed + toFIXED(5), src->z.fixed);
         SET_VELOCITY(mote,
-                     sySin(angle) * speed >> 8,
-                     ((syRandom() & 255) - 32) << 9,
-                     -(syCos(angle) * speed << 1) >> 8);
-        mote->variant = (syRandom() & 31) + 48;
+                     slSin(angle) * speed >> 8,
+                     ((slRandom() & 255) - 32) << 9,
+                     -(slCos(angle) * speed << 1) >> 8);
+        mote->variant = (slRandom() & 31) + 48;
         if (mode == MOTE_FOUNTAIN_HEALING)
         {
             mote->velocityX /= 2;
@@ -434,7 +434,7 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 SET_VECTOR(
                     worldPoint,
                     mote->x
-                        + sySin((i * 4 + mote->variant) * (TRIG_TURN / 64))
+                        + slSin((i * 4 + mote->variant) * (TRIG_TURN / 64))
                               * 16,
                     mote->y,
                     mote->z);
@@ -481,7 +481,7 @@ void btEffectRunMoteFountain(BATTLE_EFFECT_PARM *args, Sint32 mode)
             {
                 if (frame == i * 8 + 48)
                 {
-                    sySoundPlayStub(SE_RECOVERY);
+                    slSoundPlayStub(SE_RECOVERY);
                     EFFECT_SHOW_DAMAGE(-1);
                     btEffectTintBattler(state->args->targets[i],
                                         SPRITE_COLOR_WHITE,

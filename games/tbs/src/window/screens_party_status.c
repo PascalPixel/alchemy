@@ -70,7 +70,7 @@ void mnPartyStatusCreateWindow(Sint32 flags)
     Uint8             *hold;
     Sint32             released;
 
-    layout   = syHeapSlotAllocateEWRAM(HEAP_SLOT_PARTY_STATUS, sizeof(*layout));
+    layout   = slHeapSlotAllocateEWRAM(HEAP_SLOT_PARTY_STATUS, sizeof(*layout));
     hold     = &WINDOW_STATE->holdTilemapUpload;
     released = 0;
     *hold    = 1;
@@ -170,7 +170,7 @@ mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 length)
 
     if (state->battleMode == WINDOW_FIELD)
     {
-        syDMAXCopy(syPaletteGetBasicSpriteColors(),
+        slDMAXCopy(slPaletteGetBasicSpriteColors(),
                    (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                    DMA_COPY_HALFWORDS(16),
                    REG_DMA3);
@@ -392,7 +392,7 @@ void mnPartyStatusDraw(Sint32 flags)
 void mnPartyStatusClose(void)
 {
     mnWindowClose(((PARTY_STAT_WINDOW *)WindowStateWork[1])->window, 1);
-    syHeapSlotRelease(HEAP_SLOT_PARTY_STATUS);
+    slHeapSlotRelease(HEAP_SLOT_PARTY_STATUS);
 }
 
 // Unused: sets (`set` 1) or clears (0) the lowest bit of the palette number of

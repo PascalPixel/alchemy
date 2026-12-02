@@ -134,8 +134,8 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
     // The motes start 80 pixels up, each at its own phase of the sway.
     for (i = 0; i != DJINN_BEAMS_MOTES; i++)
     {
-        SET_POSITION(&PARTICLES[i], 0, toFIXED(80), (syRandom() | -32) << 14);
-        PARTICLES[i].variant = syRandom() & 255;
+        SET_POSITION(&PARTICLES[i], 0, toFIXED(80), (slRandom() | -32) << 14);
+        PARTICLES[i].variant = slRandom() & 255;
     }
 
     // With one target, BG2 is shifted so that it stands in the canvas's middle.
@@ -161,7 +161,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         BATTLE_CAMERA *camera = RamHeapSlots->cameraState;
 
         if (frame == 64)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         if (frame == 80)
             EFFECT_SHOW_DAMAGE(0);
 
@@ -169,9 +169,9 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         if (args->prelude == 1)
         {
             Sint32 angle = frame * (TRIG_TURN / 32);
-            Sint32 x     = FIXEDtoINT(-sySin(angle) * DJINN_BEAMS_DJINNI_SWAY_X)
+            Sint32 x     = FIXEDtoINT(-slSin(angle) * DJINN_BEAMS_DJINNI_SWAY_X)
                      + djinn[0] + offsetX - DJINNI_WIDTH / 2;
-            Sint32 y = FIXEDtoINT(syCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y)
+            Sint32 y = FIXEDtoINT(slCos(angle) * DJINN_BEAMS_DJINNI_SWAY_Y)
                      + djinn[1] - 24;
 
             btEffectBuildCanvasBlitters(args->side ^ 1, draw);
@@ -210,7 +210,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
 
             EFFECT_VIEW_FROM_CAMERA(camera);
             SET_VECTOR(point, target->x, 0, target->z);
-            syMatrixTranslateVector(point);
+            slMatrixTranslateVector(point);
             if (frame > start)
             {
                 for (i = 0; i != DJINN_BEAMS_MOTES_DRAWN; i++)
@@ -225,7 +225,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
                         btEffectPosProjectPoint(mote, &screenPos);
                         screenPos.x += offsetX;
                         sway =
-                            FIXEDtoINT(sySin(mote->variant * (TRIG_TURN / 64))
+                            FIXEDtoINT(slSin(mote->variant * (TRIG_TURN / 64))
                                        * DJINN_BEAMS_MOTE_SWAY);
                         if (i & 1)
                             screenPos.x -= sway;
@@ -327,7 +327,7 @@ void btEffectRunDjinnBeams(BATTLE_EFFECT_PARM *args, Sint32 element)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

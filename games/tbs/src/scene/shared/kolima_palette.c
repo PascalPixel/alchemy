@@ -60,9 +60,9 @@ static Uint16 scKolimaPaletteCurseColor(Uint16 color, Sint32 divisor)
     Sint16 blue  = RGB_BLUE(color);
     Uint32 packed;
 
-    red   = (red + syMathDivide(red, (divisor << 2)));
-    green = (green - syMathDivide(green, divisor));
-    blue  = (blue - syMathDivide(blue, divisor));
+    red   = (red + slMathDivide(red, (divisor << 2)));
+    green = (green - slMathDivide(green, divisor));
+    blue  = (blue - slMathDivide(blue, divisor));
 
     if (red > RGB_LEVEL_MAX)
         red = RGB_LEVEL_MAX;
@@ -75,7 +75,7 @@ static Uint16 scKolimaPaletteCurseColor(Uint16 color, Sint32 divisor)
 // KolimaPaletteHealthy.
 static void scKolimaPaletteSaveHealthy(void)
 {
-    syDMAXCopy(PaletteFadeState->palette,
+    slDMAXCopy(PaletteFadeState->palette,
                KolimaPaletteHealthy,
                DMA_COPY_WORDS(KOLIMA_PALETTE_WORDS),
                REG_DMA3);
@@ -85,7 +85,7 @@ static void scKolimaPaletteSaveHealthy(void)
 // KolimaPaletteCursed.
 static void scKolimaPaletteSaveCursed(void)
 {
-    syDMAXCopy(PaletteFadeState->palette,
+    slDMAXCopy(PaletteFadeState->palette,
                KolimaPaletteCursed,
                DMA_COPY_WORDS(KOLIMA_PALETTE_WORDS),
                REG_DMA3);
@@ -97,11 +97,11 @@ static void scKolimaPaletteCapture(void)
 {
     Uint16 *buf = PaletteFadeState->palette;
 
-    syDMAXCopy((const void *)BG_PLTT,
+    slDMAXCopy((const void *)BG_PLTT,
                buf,
                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS * sizeof(Uint16) / 4),
                REG_DMA3);
-    syDMAXCopy((const void *)OBJ_PLTT,
+    slDMAXCopy((const void *)OBJ_PLTT,
                buf + PALETTE_FADE_BG_COLORS,
                DMA_COPY_WORDS(PALETTE_FADE_BG_COLORS * sizeof(Uint16) / 4),
                REG_DMA3);
@@ -116,12 +116,12 @@ void scKolimaPaletteRestore(Sint32 second)
     Uint16 *buf = PaletteFadeState->palette;
 
     if (second)
-        syDMAXCopy(KolimaPaletteCursed,
+        slDMAXCopy(KolimaPaletteCursed,
                    buf,
                    DMA_COPY_WORDS(KOLIMA_PALETTE_WORDS),
                    REG_DMA3);
     else
-        syDMAXCopy(KolimaPaletteHealthy,
+        slDMAXCopy(KolimaPaletteHealthy,
                    buf,
                    DMA_COPY_WORDS(KOLIMA_PALETTE_WORDS),
                    REG_DMA3);

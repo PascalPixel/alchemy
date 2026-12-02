@@ -32,7 +32,7 @@ void fdCameraWorldToScreen(VECTOR3 *pos)
     {
         Sint32 result[3];
 
-        syConvert3Dto2D((const FIXED *)pos, result);
+        slConvert3Dto2D((const FIXED *)pos, result);
         pos->x = toFIXED(result[0]);
         pos->z = toFIXED(result[1]);
         pos->y = 0;
@@ -77,7 +77,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
 
     if (event->psynergyActing == 0)
     {
-        state = syHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(*state));
+        state = slHeapSlotAllocate(HEAP_SLOT_FIELD_EFFECT, sizeof(*state));
         IWRAM_FILL_WORDS(state, sizeof(*state), 0);
     }
     else
@@ -128,7 +128,7 @@ void fdPsynergyLoadResources(Sint32 abilityId, Sint32 mode)
     event->blazeLongSpray    = 0;
     event->psynergyHitObject = -1;
     fdBattleEffectStartArcEffect();
-    sySetEvent(fdBattleEffectUpdateAllEffectSlots, EVENT_PASS_TICK);
+    slSetEvent(fdBattleEffectUpdateAllEffectSlots, EVENT_PASS_TICK);
 }
 
 // Records the caster and the target of a field Psynergy.
@@ -172,7 +172,7 @@ void fdPsynergySetupActorPair(Sint32 userId, Sint32 targetId)
         scene->x = user->x.fixed;
         scene->z = user->z.fixed;
         scene->y = user->y.fixed;
-        syVectorAddPolarOffset(toFIXED(16), scene->angle, &scene->x);
+        slVectorAddPolarOffset(toFIXED(16), scene->angle, &scene->x);
     }
 }
 
@@ -196,7 +196,7 @@ void fdPsynergyStartCast(void)
     actor->velocityZ = 0;
     if (state->flashCaster != 0)
     {
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
         fdBattleEffectSetObjectUpdateMode(actor, CASTER_LOOK_FLASHING_WHITE);
     }
     if (state->announceName != 0)
@@ -208,7 +208,7 @@ void fdPsynergyStartCast(void)
         fdActorSetOthersPaused(actor, 0, ANIM_STEP_NORMAL);
         state->msgShown = 0;
     }
-    if (syGameFlagGet(FLAG_PLAY_PSYNERGY_CAST))
+    if (slGameFlagGet(FLAG_PLAY_PSYNERGY_CAST))
     {
         if (state->flashCaster != 0)
             fdBattleEffectSetObjectUpdateMode(actor,
@@ -228,7 +228,7 @@ void fdBattleEffectStopMainActor(void)
     FIELD_EFFECT_STATE *state = RamHeapSlots->fieldEffectState;
 
     fdBattleEffectSetObjectUpdateMode(state->caster, CASTER_LOOK_NORMAL);
-    sySynch(1);
+    slSynch(1);
 }
 
 // Ends a field Psynergy: frees the field effect sprites still in use and,
@@ -266,7 +266,7 @@ void fdPsynergyEnd(void)
         {
             do
             {
-                sySynch(1);
+                slSynch(1);
                 if (++i >= END_FADE_WAIT_TICKS)
                     break;
             } while (fade->duration != 0);
@@ -274,7 +274,7 @@ void fdPsynergyEnd(void)
     }
     event->castStarted = 0;
     fdPsynergyReleaseSceneSprite();
-    syCloseEvent(fdBattleEffectUpdateAllEffectSlots);
+    slCloseEvent(fdBattleEffectUpdateAllEffectSlots);
     map->shakeX     = state->savedShakeX;
     map->shakeY     = state->savedShakeY;
     map->shakeDecay = state->savedShakeDecay;
@@ -288,7 +288,7 @@ void fdPsynergyEnd(void)
     if (state->fieldPsynergy != FIELD_PSYNERGY_RING)
         event->ringTimerRunning = 1;
     fdScriptNoOperation();
-    syHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
+    slHeapSlotRelease(HEAP_SLOT_FIELD_EFFECT);
 }
 
 // On the World Map, notes that the field Psynergy has used the second half of
@@ -310,7 +310,7 @@ void fdPsynergyStartMindReadWave(Sint32 casterId, Sint32 targetId)
 {
     MIND_READ_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ, sizeof(*state));
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ, sizeof(*state));
     DMA_FILL32(0, state, sizeof(*state));
     state->hue      = (TickCount * 2) % HUE_DEGREES;
     state->srcId    = casterId;
@@ -324,7 +324,7 @@ void fdPsynergyStartMindReadWave(Sint32 casterId, Sint32 targetId)
                            PALETTES_BG);
     fdPaletteFadeStartInterpolation(8);
     fdPsynergyGreyMindReadPalette();
-    sySetEvent((EVENT_FUNC)fdPsynergyUpdateMindReadWave, EVENT_PASS_TICK);
+    slSetEvent((EVENT_FUNC)fdPsynergyUpdateMindReadWave, EVENT_PASS_TICK);
 }
 
 // Stops the wave effect: restores the caster's colours and the palettes and
@@ -334,11 +334,11 @@ void fdPsynergyStopMindReadWave(void)
     MIND_READ_STATE *state = RamHeapSlots->mindRead;
 
     fdPsynergyRestoreMindReadPalette();
-    syCloseEvent(fdPsynergyUpdateMindReadWave);
+    slCloseEvent(fdPsynergyUpdateMindReadWave);
     fdActorSetLayersColorMode(fdActorGetById(state->srcId),
                               SPRITE_COLOR_NORMAL + 1);
     fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_MIND_READ);
+    slHeapSlotRelease(HEAP_SLOT_MIND_READ);
 }
 
 #define MIND_READ_GREY RGB(28, 28, 28) // a thought window's light grey
@@ -373,7 +373,7 @@ void fdPsynergyGreyMindReadPalette(void)
     *p  = MIND_READ_GREY;
     p  += 1;
     *p  = MIND_READ_GREY;
-    sySetEvent((EVENT_FUNC)fdMindReadStartRipple, EVENT_PASS_VBLANK - 20);
+    slSetEvent((EVENT_FUNC)fdMindReadStartRipple, EVENT_PASS_VBLANK - 20);
 }
 
 // Stops the BG0 line scroll and restores WINDOW_PALETTE.
@@ -381,7 +381,7 @@ void fdPsynergyRestoreMindReadPalette(void)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
 
-    syCloseEvent((EVENT_FUNC)fdMindReadStartRipple);
+    slCloseEvent((EVENT_FUNC)fdMindReadStartRipple);
     BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_WHITE)      = RGB_WHITE;
     BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_BLACK)      = RGB(0, 0, 0);
     BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_COLOR_DARK_GREY)  = RGB(10, 10, 10);

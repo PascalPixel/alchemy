@@ -122,7 +122,7 @@ static void scLeaderSlideOnIce(void)
         actor->acceleration = toFIXED(1);
         scFieldActorSetMoveTargetFX(actor, x, actor->y.fixed, z);
         fdActorWaitForMove(actor);
-        sySynch(2);
+        slSynch(2);
     }
 
 blocked:
@@ -133,6 +133,6 @@ blocked:
     actor->acceleration   = toFIXED(1) / 4;
 
 tail:
-    sySynch(10);
+    slSynch(10);
     fdScriptEnd();
 }

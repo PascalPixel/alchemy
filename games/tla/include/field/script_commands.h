@@ -243,7 +243,7 @@ extern const Uint8  MindReadCasterColorCycle[];
 extern const Uint8  MoveHandPushPoses[];
 
 // Three coordinates of a burst piece's place, x, y and z, filled in turn as
-// syVectorAddPolarOffset reads them.
+// slVectorAddPolarOffset reads them.
 typedef struct BURST_PARTICLE_VECTOR
 {
     Sint32 values[3];

@@ -13,7 +13,7 @@ void btEffectArmMeteorBlowPaletteDMA(void)
     channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_START_TIMING_DRQ_REPEAT;
     channel[DMA_CONTROL_HALF]    &= (Uint16)~DMA_ENABLE;
     (void)channel[DMA_CONTROL_HALF];
-    syDMAXCopy(state->backdropLines,
+    slDMAXCopy(state->backdropLines,
                (void *)BG_PLTT,
                DMA_HBLANK_HALFWORD_PER_LINE,
                (volatile Uint32 *)channel);
@@ -238,25 +238,25 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     btEffectWipeCanvas(CANVAS_WIPE_DOWN, CANVAS_WIPE_FILL);
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btResourceLoadAndDecompress(
         RESOURCE_GLOW_ORB_SET_SHEET, state->sheet, 1, 1);
     btResourceLoadAndDecompress(RESOURCE_DUST_BLOB_SHEET,
                                 state->sheet + METEOR_BLOW_DUST_BLOB_PICTURES,
                                 1,
                                 1);
-    syWordsCopyEntry(
+    slWordsCopyEntry(
         sprites,
         state->sheet + METEOR_BLOW_BIG_ORB_SIZE / 2 * METEOR_BLOW_BIG_ORB_SIZE,
         METEOR_BLOW_BIG_ORB_SIZE);
     LOAD_BG_PALETTE(RESOURCE_ORANGE_PALETTE_B);
     btGraphicsLoadGreyRamp();
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
-    sySynch(1);
+    slSynch(1);
     IWRAM_FILL_WORDS(map, 256 * 128, CANVAS_FILL_WORD(1));
-    syWordsCopyEntry((void *)BG_CHAR_BLOCK(2), map, BATTLE_BACKGROUND_BYTES);
+    slWordsCopyEntry((void *)BG_CHAR_BLOCK(2), map, BATTLE_BACKGROUND_BYTES);
     btEffectShowLivingTargets(state->args);
     btEffectCreateSprites(1, SPRITE_METEOR, 1);
     REG_BLDCNT = 0;
@@ -265,8 +265,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     REG_BG2CNT = BGCNT_PRIORITY(3) | BGCNT_CHAR_BASE(1) | BGCNT_256_COLORS
                | BGCNT_SCREEN_BASE(7) | BGCNT_WRAP;
     IWRAM_FILL_WORDS(canvas, CANVAS_BYTES, 0);
-    syWordsCopyEntry((void *)BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
-    sySetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
+    slWordsCopyEntry((void *)BG_CHAR_BLOCK(1), canvas, CANVAS_BYTES);
+    slSetEvent(btEffectTransferFullScreenImage, EVENT_PASS_VBLANK);
     REG_BLDCNT = BLDCNT_TGT1_BG1 | BLDCNT_TGT1_BG2 | BLDCNT_EFFECT_BLEND
                | BLDCNT_TGT2_ALL;
     REG_BLDALPHA  = EFFECT_BLEND_ADD;
@@ -288,17 +288,17 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
     for (offset = 0, tick = 0, arcAngle = 0; tick != METEOR_BLOW_CONE_ROWS;
          arcAngle += DEGtoANG(6), offset += 2 * sizeof(MODEL_VERTEX), tick++)
     {
-        Sint32 y = FIXEDtoINT(-syCos(arcAngle) * METEOR_BLOW_CONE_RADIUS);
-        Sint32 r = FIXEDtoINT(sySin(arcAngle) * METEOR_BLOW_CONE_RADIUS);
+        Sint32 y = FIXEDtoINT(-slCos(arcAngle) * METEOR_BLOW_CONE_RADIUS);
+        Sint32 r = FIXEDtoINT(slSin(arcAngle) * METEOR_BLOW_CONE_RADIUS);
         MODEL_VERTEX *v;
 
         j = 0;
         v = (MODEL_VERTEX *)(coneCorners + offset);
         for (; j != 2; j++, v++)
         {
-            v->x = FIXEDtoINT(sySin(j * DEGtoANG(45)) * r);
+            v->x = FIXEDtoINT(slSin(j * DEGtoANG(45)) * r);
             v->y = y;
-            v->z = FIXEDtoINT(syCos(j * DEGtoANG(45)) * r);
+            v->z = FIXEDtoINT(slCos(j * DEGtoANG(45)) * r);
         }
     }
     // The sky: the blitter and the transfer, then the stars on their sphere.
@@ -315,7 +315,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         // keeps the two stores.
         EFFECT_SET_TRANSFER(state, transferMode, CANVAS_FILL_WORD(4));
         EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-        sySetEvent(btEffectArmMeteorBlowPaletteDMA, EVENT_PASS_VBLANK + 126);
+        slSetEvent(btEffectArmMeteorBlowPaletteDMA, EVENT_PASS_VBLANK + 126);
         BgScrollWork[1].x = 0;
         background->busy  = 1;
         starKind          = &stars->kind;
@@ -329,11 +329,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             Sint32 radius = METEOR_BLOW_SKY_RADIUS;
             Sint32 longitude;
 
-            current->y = sySin(latitude) * radius;
-            radius     = FIXEDtoINT(syCos(latitude) * radius);
-            longitude  = syRandom() & (DEGtoANG(180) - 1);
-            current->x = sySin(longitude) * radius;
-            current->z = syCos(longitude) * radius;
+            current->y = slSin(latitude) * radius;
+            radius     = FIXEDtoINT(slCos(latitude) * radius);
+            longitude  = slRandom() & (DEGtoANG(180) - 1);
+            current->x = slSin(longitude) * radius;
+            current->z = slCos(longitude) * radius;
             if ((star & (METEOR_BLOW_STARS_PER_ORB - 1)) == 0)
             {
                 *starKind = (star / METEOR_BLOW_STARS_PER_ORB)
@@ -362,11 +362,11 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             pitch        = METEOR_BLOW_START_PITCH;
             yaw          = METEOR_BLOW_START_YAW;
             state->frame = 8;
-            sySoundPlayStub(SE_WAVE);
+            slSoundPlayStub(SE_WAVE);
         }
         if (tick == 120)
         {
-            sySoundPlayStub(SE_WAVE_HIGH);
+            slSoundPlayStub(SE_WAVE_HIGH);
         }
         // The stars fade: the sky's blend weight steps down to none; then full
         // again for the cone.
@@ -382,8 +382,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         }
         if (tick == METEOR_BLOW_CONE_TICK)
         {
-            syCloseEvent(btEffectTransferFullScreenImage);
-            sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+            slCloseEvent(btEffectTransferFullScreenImage);
+            slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
             IO_WRITE_QUEUE_PUSH(
                 (Uint32)&REG_BG2PA, Q_8_8(0.5), IO_WRITE_HALFWORD);
             IO_WRITE_QUEUE_PUSH((Uint32)&REG_BG2CNT,
@@ -482,7 +482,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                     growth = toFIXED(1) / 64;
                 }
                 scale += growth;
-                syScale(scale, scale, scale);
+                slScale(scale, scale, scale);
             }
             i      = 0;
             angle  = -DEGtoANG(90);
@@ -490,19 +490,19 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             for (; i != METEOR_BLOW_CONE_STRIPS; i++)
             {
                 model->scrollV = ~scroll & TEXTURE_SCROLL_MASK;
-                syInitMatrix();
-                syTranslate(-toFIXED(2), -toFIXED(64), 0);
-                syScale(toFIXED(2625) / 4096, toFIXED(9317) / 4096, toFIXED(1));
-                syScale(scale, scale, scale);
-                syRotZ(DEGtoANG(180));
-                syRotY(angle);
+                slInitMatrix();
+                slTranslate(-toFIXED(2), -toFIXED(64), 0);
+                slScale(toFIXED(2625) / 4096, toFIXED(9317) / 4096, toFIXED(1));
+                slScale(scale, scale, scale);
+                slRotZ(DEGtoANG(180));
+                slRotY(angle);
                 btRenderTransformVertices(
                     coneCorners, coneProjected, 2 * METEOR_BLOW_CONE_ROWS);
                 btRenderDrawModelList(model);
                 angle  += TRIG_TURN * 3 / 32;
                 scroll += METEOR_BLOW_CONE_STRIP_SCROLL;
             }
-            syHeapRelease(model);
+            slHeapRelease(model);
         }
         else
         {
@@ -527,10 +527,10 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             pos[0] = METEOR_BLOW_SKY_CENTER_X;
             pos[1] = METEOR_BLOW_SKY_CENTER_Y;
             pos[2] = 0;
-            syInitMatrix();
-            syMatrixTranslateVector(pos);
-            syRotX(pitch);
-            syRotY(yaw);
+            slInitMatrix();
+            slMatrixTranslateVector(pos);
+            slRotX(pitch);
+            slRotY(yaw);
             if (tick <= METEOR_BLOW_SKY_FADE_TICK + METEOR_BLOW_SKY_FADE_TICKS)
             {
                 METEOR_STAR *s = stars;
@@ -542,7 +542,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                     point[0]    = FIXED_INTEGER_PART(s->x);
                     point[1]    = FIXED_INTEGER_PART(s->y);
                     point[2]    = FIXED_INTEGER_PART(s->z);
-                    syConvert3Dto2D(point, screen);
+                    slConvert3Dto2D(point, screen);
                     if (screen[2] > 0)
                     {
                         if (kind == METEOR_BLOW_PIXEL_STAR)
@@ -568,7 +568,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             }
             else
             {
-                syWordsClearEntry(MapGridMetatileBuffer,
+                slWordsClearEntry(MapGridMetatileBuffer,
                                   BATTLE_BACKGROUND_BYTES);
             }
         }
@@ -602,8 +602,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                     speed = 0;
                 }
             }
-            x    -= METEOR_BLOW_FLIGHT_STEP(sySin(a), speed);
-            z    += METEOR_BLOW_FLIGHT_STEP(syCos(a), speed);
+            x    -= METEOR_BLOW_FLIGHT_STEP(slSin(a), speed);
+            z    += METEOR_BLOW_FLIGHT_STEP(slCos(a), speed);
             size += toFIXED(1) / 128;
         }
         if (tick >= METEOR_BLOW_PLUNGE_TICK)
@@ -623,18 +623,18 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         EFFECT_PRESENT_CANVAS(state);
     }
 
-    sySynch(1);
+    slSynch(1);
     background->busy = 0;
-    syCloseEvent(btEffectArmMeteorBlowPaletteDMA);
+    slCloseEvent(btEffectArmMeteorBlowPaletteDMA);
     if (tick < METEOR_BLOW_CONE_TICK)
     {
-        syCloseEvent(btEffectTransferFullScreenImage);
+        slCloseEvent(btEffectTransferFullScreenImage);
     }
     else
     {
-        syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectTransferCanvas);
     }
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     btEffectSetupBlendedDisplay();
     // DEAD: tick 0 sets meteorX and meteorZ again before any read; the ROM
     // keeps both moves.
@@ -728,17 +728,17 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                 // FAKEMATCH(dead): updates of count.
                 count++;
                 count--;
-                r    = (syRandom() & 511) + count;
-                a    = (syRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
+                r    = (slRandom() & 511) + count;
+                a    = (slRandom() & (DEGtoANG(180) - 1)) + DEGtoANG(90);
 
                 p->x = canvasX;
                 p->y = toFIXED(114);
-                p->velocityX = (sySin(a) * r) >> 6;
-                p->velocityY = (syCos(a) * r * 2) >> 6;
-                p->variant   = (syRandom() & 7) + 24;
+                p->velocityX = (slSin(a) * r) >> 6;
+                p->velocityY = (slCos(a) * r * 2) >> 6;
+                p->variant   = (slRandom() & 7) + 24;
             }
             state->shakeFrame = 4;
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
             for (i = 0; i != args->targetCount; i++)
             {
                 btMotionApplyKnockbackStub(args->targets[i], KNOCKBACK_HURL);
@@ -747,7 +747,7 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
             }
         }
 
-        vertices                 = syHeapAllocateEWRAM(1024);
+        vertices                 = slHeapAllocateEWRAM(1024);
         model                    = btRenderAllocateModelList(1);
         shade                    = 0;
         model->texture           = &landingTexture;
@@ -782,19 +782,19 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
                         + toFIXED(2673) / 4096;
 
                     model->shade = shade;
-                    syInitMatrix();
-                    syTranslate(toFIXED(billowX), toFIXED(40), 0);
-                    syScale(billowScale,
+                    slInitMatrix();
+                    slTranslate(toFIXED(billowX), toFIXED(40), 0);
+                    slScale(billowScale,
                             billowScale * MeteorBlowWaveStretch[i],
                             billowScale / 4);
-                    syRotX(METEOR_BLOW_BILLOW_TILT);
+                    slRotX(METEOR_BLOW_BILLOW_TILT);
                     if (i & 1)
                     {
-                        syRotY(angle);
+                        slRotY(angle);
                     }
                     else
                     {
-                        syRotY(back);
+                        slRotY(back);
                     }
                     btRenderTransformVertices(
                         BattleEffectRingCorners, vertices, 32);
@@ -832,19 +832,19 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
 
                     model->shade   = shade;
                     model->scrollU = ((tick + i * 5) & 7) << 4;
-                    syInitMatrix();
-                    syTranslate(
+                    slInitMatrix();
+                    slTranslate(
                         toFIXED(canvasX), toFIXED(MeteorBlowRingHeights[i]), 0);
-                    syScale(ringScale, ringScale * 2, ringScale);
-                    syRotX(METEOR_BLOW_RING_TILT);
+                    slScale(ringScale, ringScale * 2, ringScale);
+                    slRotX(METEOR_BLOW_RING_TILT);
                     btRenderTransformVertices(
                         BattleEffectCylinderCorners, vertices, 32);
                     btRenderDrawModelList(model);
                 }
             }
         }
-        syHeapRelease(model);
-        syHeapRelease(vertices);
+        slHeapRelease(model);
+        slHeapRelease(vertices);
 
         {
             PARTICLE *p;
@@ -871,8 +871,8 @@ void btEffectRunMeteorBlow(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
     fdSpriteDestroyStub(state->sprites[0]);
     btEffectEndCanvasLayer();
 }

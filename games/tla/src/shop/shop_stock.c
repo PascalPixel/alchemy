@@ -43,7 +43,7 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
             {
                 mnCreatePartyFiguresStub(memberIndex / SHOP_PARTY_PAGE_MEMBERS
                                          * SHOP_PARTY_PAGE_MEMBERS);
-                sySynch(1);
+                slSynch(1);
             }
             mnShopDrawParty(window, memberIndex, shop->selectedItem);
             mnShopDrawCarriedItem(itemWindow, unitId, shop->selectedItem);
@@ -56,7 +56,7 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
             slot = gmInventoryAddItemStub(unitId, shop->selectedItem);
             if (slot < 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(shop->selectedItem,
                                           MESSAGE_ARGUMENT_ITEM);
@@ -67,7 +67,7 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
                 continue;
             }
             gmInventoryRemoveStub(unitId, slot);
-            sySoundPlayStub(SE_SHOP_PURCHASE);
+            slSoundPlayStub(SE_SHOP_PURCHASE);
             mnShopShowKeeperMessageHidingCursor((Sint32)MsgHereYouGo);
             gmInventoryAddItemStub(unitId, shop->selectedItem);
             gmPartyAdjustShopCreditStub(-creditCost);
@@ -77,14 +77,14 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
         else if (PerWork.push & KEY_B)
         {
             mnShopShowKeeperMessageHidingCursor((Sint32)MsgDontWantIt);
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             break;
         }
         else
         {
             redraw = mnGridMoveCursor(
                 &memberIndex, shop->partyMemberCount, SHOP_PARTY_PAGE_MEMBERS);
-            sySynch(1);
+            slSynch(1);
         }
     }
     shop->selectedItem = savedSelectedItem;
@@ -103,9 +103,9 @@ void mnShopStockAddArtifacts(Sint32 stockRow)
     Sint32 stockedFlag = stockRow + FLAG_SHOP_ARTIFACTS_STOCKED;
     Sint32 artifactIndex;
 
-    if (syGameFlagGet(stockedFlag) == 0)
+    if (slGameFlagGet(stockedFlag) == 0)
     {
-        syGameFlagSet(stockedFlag);
+        slGameFlagSet(stockedFlag);
 #if ARTIFACT_STOCK_SKIPS_EMPTY
         // In every edition but the Japanese an empty entry is skipped; the
         // Japanese release stops at the row's first one.

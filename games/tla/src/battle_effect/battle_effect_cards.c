@@ -183,7 +183,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_CLEAR, 0);
     if (mode == CARD_BAFFLE)
-        sySetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
+        slSetEvent(btEffectArmBg2AffineHBlankDMA, EVENT_PASS_VBLANK);
     REG_BG2PA = Q_8_8(1);
 
     for (frame = 0; frame != totalTicks; frame++)
@@ -192,7 +192,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // pixels toward the user), and scroll the background to the user.
         if (frame == 0)
         {
-            sySoundPlayStub(SE_WARP);
+            slSoundPlayStub(SE_WARP);
             btEffectPosProjectSprite(args->user, &card);
             btEffectGetTargetsMidpoint(&middle);
             if (mode == CARD_DEATH)
@@ -216,7 +216,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
             REG_BLDALPHA = ((fade + 8) << 8) | (16 - fade * 2);
         }
         if (frame == CARD_FLIGHT_TICKS && mode == CARD_BAFFLE)
-            sySoundPlayStub(SE_ITEM_BREAK);
+            slSoundPlayStub(SE_ITEM_BREAK);
 
         // The card flies to the middle, rising and growing; the background
         // follows it as far as it can scroll.
@@ -259,7 +259,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
                 for (i = 0; i != DISPLAY_HEIGHT; i++)
                     *line++ = scroll
-                            - CANVAS_WAVE_BG2X(sySin(frame * (TRIG_TURN / 16)
+                            - CANVAS_WAVE_BG2X(slSin(frame * (TRIG_TURN / 16)
                                                      + i * (TRIG_TURN / 16))
                                                * 4);
             }
@@ -285,7 +285,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 if (frame == CARD_FLIGHT_TICKS)
                 {
                     for (i = 0; i != 8 * CARD_WIDTH; i++)
-                        steps[i] = syRandom() & (CARD_DISSOLVE_TICKS - 1);
+                        steps[i] = slRandom() & (CARD_DISSOLVE_TICKS - 1);
                 }
                 if (frame >= CARD_FLIGHT_TICKS
                     && frame < CARD_FLIGHT_TICKS + CARD_DISSOLVE_TICKS)
@@ -320,7 +320,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                           : CARD_SHOWN_TICKS;
         if (frame < cardTicks)
         {
-            vertices          = syHeapAllocateEWRAM(32);
+            vertices          = slHeapAllocateEWRAM(32);
             model             = btRenderAllocateModelList(1);
             texture.logWidth  = 5;
             texture.logHeight = 6;
@@ -329,32 +329,32 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
             model->kind       = MODEL_TEXTURED;
             model->texture    = &texture;
             model->mesh       = BattleEffectTallMesh;
-            syInitMatrix();
-            syScale(toFIXED(1), toFIXED(1), toFIXED(1));
-            syTranslate(toFIXED(overflow), toFIXED(card.y) - toFIXED(64), 0);
+            slInitMatrix();
+            slScale(toFIXED(1), toFIXED(1), toFIXED(1));
+            slTranslate(toFIXED(overflow), toFIXED(card.y) - toFIXED(64), 0);
             if (frame < CARD_FLIGHT_TICKS)
             {
                 if (args->side == EFFECT_SIDE_ENEMIES)
-                    syRotZ((frame - CARD_SQUARE_TICK) * CARD_SPIN);
+                    slRotZ((frame - CARD_SQUARE_TICK) * CARD_SPIN);
                 else
-                    syRotZ((CARD_SQUARE_TICK - frame) * CARD_SPIN);
-                syRotX((CARD_SQUARE_TICK - frame) * CARD_SPIN);
+                    slRotZ((CARD_SQUARE_TICK - frame) * CARD_SPIN);
+                slRotX((CARD_SQUARE_TICK - frame) * CARD_SPIN);
             }
             else
             {
                 if (args->side == EFFECT_SIDE_ENEMIES)
-                    syRotZ(-TRIG_TURN / 16);
+                    slRotZ(-TRIG_TURN / 16);
                 else
-                    syRotZ(TRIG_TURN / 16);
-                syRotX(TRIG_TURN / 16);
+                    slRotZ(TRIG_TURN / 16);
+                slRotX(TRIG_TURN / 16);
             }
-            syRotY(CARD_SLANT);
-            syMatrixScaleUniform(scale);
-            syScale(toFIXED(1), toFIXED(2), toFIXED(1));
+            slRotY(CARD_SLANT);
+            slMatrixScaleUniform(scale);
+            slScale(toFIXED(1), toFIXED(2), toFIXED(1));
             btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
             btRenderDrawModelList(model);
-            syHeapRelease(model);
-            syHeapRelease(vertices);
+            slHeapRelease(model);
+            slHeapRelease(vertices);
         }
 
         if (mode == CARD_BAFFLE)
@@ -378,8 +378,8 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     particle            = &state->particles[slot + i];
                     particle->x         = toFIXED(64);
                     particle->y         = toFIXED(48);
-                    particle->velocityX = ((syRandom() & 127) - 64) << 11;
-                    particle->velocityY = ((syRandom() & 127) + 64) << 11;
+                    particle->velocityX = ((slRandom() & 127) - 64) << 11;
+                    particle->velocityY = ((slRandom() & 127) + 64) << 11;
                     particle->variant   = 0;
                 }
             }
@@ -415,7 +415,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             // A sheep a tick for 32 ticks tumbles out of the card.
             if (frame == CARD_FLIGHT_TICKS)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (frame == 64)
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
             if (frame >= CARD_FLIGHT_TICKS && frame < CARD_FLIGHT_TICKS + 32)
@@ -427,8 +427,8 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                 sheep            = &state->particles[slot];
                 sheep->x         = toFIXED(64);
                 sheep->y         = toFIXED(48);
-                sheep->velocityX = ((syRandom() & mask) - 64) << 11;
-                sheep->velocityY = ((syRandom() & mask) - 64) << 11;
+                sheep->velocityX = ((slRandom() & mask) - 64) << 11;
+                sheep->velocityY = ((slRandom() & mask) - 64) << 11;
                 sheep->variant   = 0;
             }
             for (i = 0; i != ARRAY_COUNT(state->particles); i++)
@@ -468,30 +468,30 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // It strikes: the screen flashes and the shards burst.
             if (time == SWORD_CARD_DAGGER_TICKS)
             {
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
                 state->shakeFrame = 4;
-                syWordsFillEntry(canvas,
+                slWordsFillEntry(canvas,
                                  CANVAS_BYTES,
                                  CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
                 btEffectTintBattler(
                     args->targets[0], SPRITE_COLOR_WHITE, TINT_KEEP, 0, 16);
                 for (i = 0; i != SWORD_CARD_PARTICLES; i++)
                 {
-                    Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+                    Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
                     Sint32 force  = 127;
 
                     // A random force below 128.
-                    force        &= syRandom();
+                    force        &= slRandom();
 
                     particle      = &state->particles[i];
                     particle->x   = toFIXED(64);
                     particle->y   = INTtoFIXED(i + SWORD_CARD_SHARD_TOP);
                     particle->velocityX =
-                        (syCos(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
+                        (slCos(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
                     particle->velocityY =
-                        (sySin(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
-                    particle->variant = syRandom() & 255;
+                        (slSin(angle) * (force + SWORD_CARD_SHARD_SPEED)) >> 6;
+                    particle->variant = slRandom() & 255;
                 }
                 EFFECT_SET_TRANSFER(
                     state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
@@ -536,10 +536,10 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
             // The Reaper rises and swings: his scythe cuts a red crescent that
             // fades in four pictures.
             if (frame == REAPER_SWING_TICK - 4)
-                sySoundPlayStub(SE_POWER_UP);
+                slSoundPlayStub(SE_POWER_UP);
             if (frame == REAPER_SWING_TICK)
             {
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
                 EFFECT_SHOW_DAMAGE(HIT_SOUND_NONE);
                 btEffectStartActorMotion(args->targets[0],
                                          1,
@@ -580,7 +580,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
                         ReaperPictureY[1]);
                     if (frame >= REAPER_SWING_TICK
                         && frame <= REAPER_SWING_TICK + 1)
-                        syWordsFillEntry(
+                        slWordsFillEntry(
                             canvas,
                             CANVAS_BYTES,
                             CANVAS_FILL_WORD(CANVAS_LEVEL_BRIGHTEST));
@@ -637,7 +637,7 @@ void btEffectRunCards(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
 
     if (mode == CARD_BAFFLE)
-        syCloseEvent(btEffectArmBg2AffineHBlankDMA);
+        slCloseEvent(btEffectArmBg2AffineHBlankDMA);
     EFFECT_FINISH_CANVAS_ONE_BLITTER();
 }
 

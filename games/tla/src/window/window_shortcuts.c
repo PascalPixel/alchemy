@@ -30,7 +30,7 @@ void mnAreaNameWindowShow(void)
     fieldState->noticeWindow = nameWindow;
     mnTextDrawMessage(areaMsg, (Sint32)nameWindow, 0, 0);
     fieldState->noticeFrame = AREA_NAME_WINDOW_TICKS;
-    sySetEvent(mnAreaNameWindowUpdate, EVENT_PASS_TICK);
+    slSetEvent(mnAreaNameWindowUpdate, EVENT_PASS_TICK);
 }
 
 // Counts the area name down, and closes it at 0.
@@ -44,7 +44,7 @@ void mnAreaNameWindowUpdate(void)
     if (ticksLeft == 0)
     {
         mnWindowClose(state->noticeWindow, WINDOW_FLAG_INSTANT);
-        syCloseEvent(mnAreaNameWindowUpdate);
+        slCloseEvent(mnAreaNameWindowUpdate);
     }
 }
 
@@ -57,7 +57,7 @@ void mnAreaNameWindowHide(void)
     if (window != NULL && window->flags != 0)
     {
         mnWindowClose(window, WINDOW_FLAG_INSTANT);
-        syCloseEvent(mnAreaNameWindowUpdate);
+        slCloseEvent(mnAreaNameWindowUpdate);
     }
 }
 

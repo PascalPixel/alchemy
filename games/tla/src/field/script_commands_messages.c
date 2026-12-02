@@ -56,7 +56,7 @@ Sint32 fdMessageShowAtActor(Sint32 speaker, Sint32 unused)
         {
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
             {
-                syConvert3Dto2D(&actor->x.fixed, pos);
+                slConvert3Dto2D(&actor->x.fixed, pos);
                 x      = pos[0] >> 3;
                 y      = pos[1] >> 3;
                 found  = 1;
@@ -78,7 +78,7 @@ Sint32 fdMessageShowAtActor(Sint32 speaker, Sint32 unused)
             actor  = fdActorLookup(fdPartyGetLeaderActor());
             if (state->mode == ACTOR_SYSTEM_WORLD_MAP)
             {
-                syConvert3Dto2D(&actor->x.fixed, pos);
+                slConvert3Dto2D(&actor->x.fixed, pos);
                 x     = pos[0] >> 3;
                 y     = pos[1] >> 3;
                 found = 1;
@@ -185,7 +185,7 @@ Sint32 fdMessageShowAtActor(Sint32 speaker, Sint32 unused)
         // out.
         if (window->mindRead != 0)
         {
-            sySynch(8);
+            slSynch(8);
             if (extra != 0)
                 handle = mnMessageOpenWindowStub(msg,
                                                  left,
@@ -221,7 +221,7 @@ Sint32 fdMessageShowAtActor(Sint32 speaker, Sint32 unused)
             portrait = (Sint32)mnPortraitOpenWindowStub(
                 sprite, 0, column, portraitTop);
         while (!mnMessageAllTypedStub())
-            sySynch(1);
+            slSynch(1);
     }
     state->msgWindow  = (Sint32)handle;
     state->sideWindow = (WINDOW *)portrait;
@@ -241,7 +241,7 @@ void fdMessageShowAtActorAndWait(Sint32 speaker, Sint32 flags)
     Uint32       ticks;
 
     ticks = 0;
-    sySynch(1);
+    slSynch(1);
     id = fdActorGetSpriteById(speaker);
     if (speaker <= ACTOR_PIERS)
     {
@@ -255,7 +255,7 @@ void fdMessageShowAtActorAndWait(Sint32 speaker, Sint32 flags)
     {
         while (mnWindowIsClosedStub((Sint32)window) == 0)
         {
-            sySynch(1);
+            slSynch(1);
             ticks++;
             if (ticks > 600
                 || ((PerWork.data & KEY_SELECT) && (PerWork.data & KEY_R)
@@ -265,7 +265,7 @@ void fdMessageShowAtActorAndWait(Sint32 speaker, Sint32 flags)
     }
 
     fdMessageSetVoiceFromActor(MESSAGE_VOICE_NONE);
-    sySynch(1);
+    slSynch(1);
 }
 
 // The script command "show message and wait": shows the message, then waits the
@@ -363,7 +363,7 @@ void fdScriptShowSpeakerMessage(Sint32 speaker)
             (Sint16)state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
         state->msgWindow = window;
         while (mnWindowIsClosedStub(window) == 0)
-            sySynch(1);
+            slSynch(1);
     }
     state->msg++;
 }
@@ -406,7 +406,7 @@ void fdScriptShowMessageAtPos(Sint32 unusedA,
     window = (Sint32)mnMessageOpenWindowStub(
         state->msg, windowX, windowY, MESSAGE_WINDOW_ZOOM);
     while (mnWindowIsClosedStub((WINDOW *)window) == 0)
-        sySynch(1);
+        slSynch(1);
     state->msg++;
 }
 
@@ -452,7 +452,7 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     if (delay != 0)
     {
         while (!mnMessageAllTypedStub())
-            sySynch(delay);
+            slSynch(delay);
     }
 
     secondWindow = mnMessageOpenWindowStub(
@@ -463,24 +463,24 @@ void fdScriptShowTwoMessagesAndWait(Sint32 first,
     mnPortraitOpenWindowStub(secondSprite, 0, secondPortraitX, secondPortraitY);
 
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch(1);
+    slSynch(1);
     while ((PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch(1);
+    slSynch(1);
     mnPortraitCloseWindowStub(firstSprite);
     mnPortraitCloseWindowStub(secondSprite);
     mnMessageCloseFinishedWindowsStub();
-    sySynch(1);
+    slSynch(1);
 
     while (mnWindowIsClosedStub((WINDOW *)firstWindow) == 0)
-        sySynch(1);
+        slSynch(1);
     while (mnWindowIsClosedStub((WINDOW *)secondWindow) == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch(1);
+    slSynch(1);
 }
 
 extern const Uint8 MessageSpeedVoiceRates[];
@@ -529,7 +529,7 @@ void fdCameraFollowActor(Sint32 actorId, Sint32 keepPos)
         {
             SET_ACTOR_POSITION(
                 target, actor->x.fixed, actor->y.fixed, actor->z.fixed);
-            sySynch(1);
+            slSynch(1);
             if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
                 fdMapGridCenterOnFollowedPointStub();
         }
@@ -541,7 +541,7 @@ void fdCameraFollowActor(Sint32 actorId, Sint32 keepPos)
 void fdCameraSetSpeedParams(FIXED speed, FIXED acceleration)
 {
     FIELD_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
 
     state->camera->speedLimit   = speed;
     state->camera->acceleration = acceleration;

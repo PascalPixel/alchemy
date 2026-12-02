@@ -10,7 +10,7 @@ void scCrackedTileDropIn(void)
     scFieldScriptEndLastingPsynergy(0);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     leader->y.fixed            = toFIXED(130);
     leader->gravity            = toFIXED(1) / 2;
     leader->bounce             = 0;
@@ -32,13 +32,13 @@ void scCrackedTileDropIn(void)
         Sint32 velocity[3];
 
         angle        = i * FACING_STEP;
-        velocity[0]  = syCos(angle);
+        velocity[0]  = slCos(angle);
         velocity[1]  = 0;
-        velocity[2]  = sySin(angle);
+        velocity[2]  = slSin(angle);
         velocity[0] += velocity[0] >> 1;
-        velocity[0] += (syRandom() * (toFIXED(3) / 4) >> 16) - (toFIXED(3) / 8);
+        velocity[0] += (slRandom() * (toFIXED(3) / 4) >> 16) - (toFIXED(3) / 8);
         velocity[2] +=
-            (syRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
+            (slRandom() * (toFIXED(3) / 8) >> 16) - (toFIXED(3) / 16);
         scFieldEffectSpawn(leader->x.fixed,
                            leader->y.fixed,
                            leader->z.fixed,

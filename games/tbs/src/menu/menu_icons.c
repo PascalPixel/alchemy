@@ -13,20 +13,20 @@ void mnLoadDjinnArrows(void)
     ITEM_MENU_STATE *activeState;
 
     activeState                   = MenuState;
-    // syVRAMCacheFindFreeEntry returns VRAM_CACHE_ENTRY_COUNT (96), never -1,
-    // when no slot is free, so these tests always pass; syVRAMCacheLoad refuses
+    // slVRAMCacheFindFreeEntry returns VRAM_CACHE_ENTRY_COUNT (96), never -1,
+    // when no slot is free, so these tests always pass; slVRAMCacheLoad refuses
     // slot 96 itself.
-    firstSlot                     = syVRAMCacheFindFreeEntry();
+    firstSlot                     = slVRAMCacheFindFreeEntry();
     activeState->resourceSlots[0] = firstSlot;
     if (firstSlot != -1)
     {
-        syVRAMCacheLoad(firstSlot, ICON_TILE_BYTES, MenuDjinnArrowUpTiles);
+        slVRAMCacheLoad(firstSlot, ICON_TILE_BYTES, MenuDjinnArrowUpTiles);
     }
-    secondSlot                    = syVRAMCacheFindFreeEntry();
+    secondSlot                    = slVRAMCacheFindFreeEntry();
     activeState->resourceSlots[1] = secondSlot;
     if (secondSlot != -1)
     {
-        syVRAMCacheLoad(secondSlot, ICON_TILE_BYTES, MenuDjinnArrowDownTiles);
+        slVRAMCacheLoad(secondSlot, ICON_TILE_BYTES, MenuDjinnArrowDownTiles);
     }
 }
 
@@ -38,8 +38,8 @@ void mnIconMenuReleaseArrows(void)
     ITEM_MENU_STATE *menu;
 
     menu = MenuState;
-    syVRAMCacheFreeEntry(menu->resourceSlots[0]);
-    syVRAMCacheFreeEntry(menu->resourceSlots[1]);
+    slVRAMCacheFreeEntry(menu->resourceSlots[0]);
+    slVRAMCacheFreeEntry(menu->resourceSlots[1]);
 }
 
 // Loads ability abilityId's Psynergy icon into VRAM block slot: its tiles are
@@ -54,12 +54,12 @@ Sint32 mnIconLoadResourceIntoSlot(Sint32 abilityId, Sint32 slot)
     ICON_TRANSFER *allocation;
 
     allocation =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     selectedSlot = slot;
     mnAbilityBuildIconTilesStub(
         abilityId, 0, &selectedSlot, &decodedResource, 1);
-    firstTile = syVRAMCacheReload(slot, (Sint32)allocation->tiles);
-    syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+    firstTile = slVRAMCacheReload(slot, (Sint32)allocation->tiles);
+    slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
     return firstTile;
 }
 
@@ -71,7 +71,7 @@ mnIconCreatePsynergyIcon(WINDOW *window, Sint32 x, Sint32 y, Sint32 abilityId)
 {
     Sint32 slot;
 
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     // VRAM_CACHE_ENTRY_COUNT means no slot was free.
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {

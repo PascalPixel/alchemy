@@ -35,7 +35,7 @@ typedef struct SPR_PLACEMENT
 // the legacy renderer walks across the scalar members as an array. UBFIX
 // supplies a real array; an always-on union changes producer scheduling.
 static inline const Sint32 *
-sySpritePlacementReadValues(const SPR_PLACEMENT *placement)
+slSpritePlacementReadValues(const SPR_PLACEMENT *placement)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
     return placement->values;
@@ -45,7 +45,7 @@ sySpritePlacementReadValues(const SPR_PLACEMENT *placement)
 }
 
 // Returns the placement's values as a writable array.
-static inline Sint32 *sySpritePlacementValues(SPR_PLACEMENT *placement)
+static inline Sint32 *slSpritePlacementValues(SPR_PLACEMENT *placement)
 {
 #if FIX_POINTER_OUTSIDE_OBJECT
     return placement->values;

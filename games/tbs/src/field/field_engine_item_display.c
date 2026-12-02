@@ -36,8 +36,8 @@ void fdTreasureSpotMoveLeaderAway(void)
             {
                 leader->x.fixed = metatileX + toFIXED(8);
                 leader->z.fixed = metatileZ + toFIXED(8);
-                syVectorAddPolarOffset(toFIXED(20),
-                                       (Uint16)syAtan(dz, dx),
+                slVectorAddPolarOffset(toFIXED(20),
+                                       (Uint16)slAtan(dz, dx),
                                        (FIXED *)&leader->x.fixed);
                 leader->targetX = ACTOR_NO_TARGET;
                 leader->targetY = ACTOR_NO_TARGET;
@@ -80,14 +80,14 @@ void fdItemDisplayEmitSparkles(ACTOR *emitter)
         emitter->motionFlags = 0;
 
     // Test the chance before drawing the radius and angle from the RNG.
-    if ((100 * syRandom() >> 16) > 9)
+    if ((100 * slRandom() >> 16) > 9)
         return;
 
     pos.vector.x = emitter->x.fixed;
     pos.vector.y = emitter->y.fixed;
     pos.vector.z = emitter->z.fixed;
-    randomRadius = syRandom();
-    syVectorAddPolarOffset(randomRadius << 4, syRandom(), pos.coordinates);
+    randomRadius = slRandom();
+    slVectorAddPolarOffset(randomRadius << 4, slRandom(), pos.coordinates);
     object =
         fdActorSpawn(SPRITE_SPARKLE, pos.vector.x, pos.vector.y, pos.vector.z);
     fdActorInitSparkle(object);
@@ -113,7 +113,7 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
     picturePos.vector.x = ((ACTOR *)src)->x.fixed;
     picturePos.vector.y = ((ACTOR *)src)->y.fixed;
     picturePos.vector.z = ((ACTOR *)src)->z.fixed;
-    syVectorAddPolarOffset(
+    slVectorAddPolarOffset(
         toFIXED(16), ((ACTOR *)src)->facing, picturePos.coordinates);
     pictureX = (picturePos.vector.x & FIELD_METATILE_MASK) + toFIXED(8);
     // source now holds the metatile's z, no longer the actor.
@@ -143,7 +143,7 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
         }
     }
 
-    sySynch(3);
+    slSynch(3);
     picture = fdActorCreateStub(SPRITE_BLANK, pictureX, toFIXED(16), src);
     if (picture == 0)
         return 0;
@@ -167,15 +167,15 @@ ACTOR *fdItemDisplayShowItemInFront(Sint32 actorId, Sint32 item)
         // Draw the item's icon into HEAP_SLOT_ICON_TRANSFER, then send its
         // tiles to the sprite's.
         iconBuf =
-            syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+            slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
         mnIconDrawItemStub(item);
 
         sprite->image.tile =
-            syVRAMCacheLoad(sprite->slot,
+            slVRAMCacheLoad(sprite->slot,
                             ICON_TILE_BYTES,
                             (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
 
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
         picture->update = fdItemDisplayEmitSparkles;
     }
 
@@ -206,7 +206,7 @@ void fdItemDisplayRaiseAboveLeader(ACTOR *actor)
     actor->motionFlags  = 0;
     fdActorSetMoveTargetStub(
         actor, leader->x.fixed, leader->y.fixed + toFIXED(36), leader->z.fixed);
-    sySynch(3);
+    slSynch(3);
     fdActorSelectAnimationStub(leader, ANIM_LEADER_ARMS_RAISED);
     fdActorStartScriptStub(actor, ItemDisplayPulseScript);
     // FACING_SOUTH, a quarter turn, faces the screen.
@@ -233,7 +233,7 @@ void fdItemDisplayShowPicture(void *object, Sint32 flags)
         }
         if (flags == (ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED))
         {
-            sySynch(60);
+            slSynch(60);
         }
         if (flags & ITEM_DISPLAY_RAISED)
         {
@@ -241,7 +241,7 @@ void fdItemDisplayShowPicture(void *object, Sint32 flags)
         }
         if (flags == (ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED))
         {
-            sySynch(80);
+            slSynch(80);
         }
         fdActorSelectAnimationStub(leader, ANIM_STAND);
     }
@@ -254,7 +254,7 @@ void fdItemDisplayShowItem(Sint32 item, Sint32 flags)
 {
     ACTOR *leader = fdActorLookup(MainRoutineStateWork.leaderActorId);
     void  *iconBuf =
-        syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
+        slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER, sizeof(ICON_TRANSFER));
     ACTOR *actor = fdActorCreateStub(SPRITE_BLANK,
                                      leader->x.fixed,
                                      leader->y.fixed + toFIXED(36),
@@ -271,17 +271,17 @@ void fdItemDisplayShowItem(Sint32 item, Sint32 flags)
         sprite->image.priority  = 1;
 
         mnIconDrawItemStub(item);
-        syVRAMCacheLoad(sprite->slot,
+        slVRAMCacheLoad(sprite->slot,
                         ICON_TILE_BYTES,
                         (Uint8 *)iconBuf + offsetof(ICON_TRANSFER, tiles));
-        syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+        slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
 
         if (flags & ITEM_DISPLAY_SPARKLES)
             actor->update = fdItemDisplayEmitSparkles;
         if (flags & ITEM_DISPLAY_RAISED)
             fdItemDisplayRaiseAboveLeader(actor);
 
-        sySynch(80);
+        slSynch(80);
         fdActorSelectAnimationStub(leader, ANIM_STAND);
         fdActorReleaseStub(actor);
     }
@@ -326,14 +326,14 @@ void fdRevealEmitSparkles(ACTOR *actor)
     if (FieldStateWork->menuOpen != 0)
         return;
 #endif
-    if ((100 * syRandom() >> 16) > 9)
+    if ((100 * slRandom() >> 16) > 9)
         return;
 
     pos.vector.x = src->x.fixed;
     pos.vector.y = src->y.fixed;
     pos.vector.z = src->z.fixed;
-    randomRadius = syRandom();
-    syVectorAddPolarOffset(randomRadius << 4, syRandom(), pos.coordinates);
+    randomRadius = slRandom();
+    slVectorAddPolarOffset(randomRadius << 4, slRandom(), pos.coordinates);
     object =
         fdActorSpawn(SPRITE_SPARKLE, pos.vector.x, pos.vector.y, pos.vector.z);
     fdActorInitSparkle(object);

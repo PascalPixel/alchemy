@@ -75,8 +75,8 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
     }
     else
     {
-        syWordsCopyEntry((void *)BG_PLTT,
-                         syResourceGetTableEntry(RESOURCE_FIRE_STREAK_SHEET),
+        slWordsCopyEntry((void *)BG_PLTT,
+                         slResourceGetTableEntry(RESOURCE_FIRE_STREAK_SHEET),
                          SHEET_PALETTE_BYTES);
         variant = args->variant;
     }
@@ -93,9 +93,9 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
         puff->y = 0;
         puff->z = 0;
         SET_VELOCITY(puff,
-                     ((syRandom() & 63) - 32) << 13,
-                     ((syRandom() & 63) + 16) << 12,
-                     ((syRandom() & 63) - 32) << 13);
+                     ((slRandom() & 63) - 32) << 13,
+                     ((slRandom() & 63) + 16) << 12,
+                     ((slRandom() & 63) - 32) << 13);
         puff->variant = 0;
     }
     for (i = 0; i != PARTICLE_POOL_COUNT; i++)
@@ -109,9 +109,9 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
         mote->y = 0;
         mote->z = 0;
         SET_VELOCITY(mote,
-                     ((syRandom() & 63) - 32) << 13,
-                     ((syRandom() & 31) + 8) << 13,
-                     ((syRandom() & 63) - 32) << 13);
+                     ((slRandom() & 63) - 32) << 13,
+                     ((slRandom() & 31) + 8) << 13,
+                     ((slRandom() & 63) - 32) << 13);
         mote->variant = 0;
     }
 
@@ -128,7 +128,7 @@ void btEffectRunEruption(BATTLE_EFFECT_PARM *args, Sint32 mode)
         camera = RamHeapSlots->cameraState;
         EFFECT_VIEW_FROM_CAMERA(camera);
         if (frame == 2)
-            sySoundPlayStub(SE_CLATTER);
+            slSoundPlayStub(SE_CLATTER);
         if (frame == EruptionCounts[variant][ERUPTION_COUNT_TICKS] - 48)
             EFFECT_SHOW_DAMAGE(SE_IMPACT);
 

@@ -123,9 +123,9 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         ember->y = 0;
         ember->z = 0;
         SET_VELOCITY(ember,
-                     ((syRandom() & 63) - 32) << 14,
-                     (syRandom() & 63) << 13,
-                     ((syRandom() & 63) - 32) << 14);
+                     ((slRandom() & 63) - 32) << 14,
+                     (slRandom() & 63) << 13,
+                     ((slRandom() & 63) - 32) << 14);
         ember->variant = 1;
     }
     for (j = 0; j != DRAGON_CLOUD_FLASHES; j++)
@@ -139,9 +139,9 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         flash->y = toFIXED(20);
         flash->z = 0;
         SET_VELOCITY(flash,
-                     ((syRandom() & 63) - 32) << 14,
-                     (syRandom() & 63) << 12,
-                     ((syRandom() & 63) - 32) << 14);
+                     ((slRandom() & 63) - 32) << 14,
+                     (slRandom() & 63) << 12,
+                     ((slRandom() & 63) - 32) << 14);
         flash->variant = 0;
     }
     for (i = 0, j  = -DEGtoANG(90); i != DRAGON_CLOUD_PUFFS;
@@ -150,13 +150,13 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         PARTICLE *puff = &state->particles[i];
 
         if (state->args->side == EFFECT_SIDE_PARTY)
-            puff->x = FIXEDtoINT(sySin(j) * DRAGON_CLOUD_PUFF_RADIUS_X) + 88;
+            puff->x = FIXEDtoINT(slSin(j) * DRAGON_CLOUD_PUFF_RADIUS_X) + 88;
         else
-            puff->x = FIXEDtoINT(-(sySin(j) * DRAGON_CLOUD_PUFF_RADIUS_X)) + 16;
-        puff->y       = FIXEDtoINT(syCos(j) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
+            puff->x = FIXEDtoINT(-(slSin(j) * DRAGON_CLOUD_PUFF_RADIUS_X)) + 16;
+        puff->y       = FIXEDtoINT(slCos(j) * DRAGON_CLOUD_PUFF_RADIUS_Y) + 40;
         puff->variant = -(i * 2);
     }
-    path = syResourceGetTableEntry(RESOURCE_DRAGON_CLOUD_FLAME_PATH);
+    path = slResourceGetTableEntry(RESOURCE_DRAGON_CLOUD_FLAME_PATH);
 
     for (frame = 0; frame != DRAGON_CLOUD_TICKS; frame++)
     {
@@ -165,9 +165,9 @@ void btEffectRunDragonCloud(BATTLE_EFFECT_PARM *args)
         if (frame == DRAGON_CLOUD_STRIKE_TICK)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         if (frame == 0)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         if (frame == 50)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         if (state->args->side == EFFECT_SIDE_ENEMIES)
         {
             if (frame <= 63)

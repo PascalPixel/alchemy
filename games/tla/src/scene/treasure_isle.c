@@ -648,16 +648,16 @@ void          scTreasureIsleCycleWaterColors(void)
         return;
     if (TreasureIsleColorCycleTick == -1)
     {
-        syWordsCopy(TreasureIsleSavedWaterColorsA.colors,
+        slWordsCopy(TreasureIsleSavedWaterColorsA.colors,
                     (void *)&BG_PLTT_COLOR(WATER_PALETTE_A, 0),
                     sizeof(PALETTE));
-        syWordsCopyEntry(TreasureIsleWaterColorsA.colors,
+        slWordsCopyEntry(TreasureIsleWaterColorsA.colors,
                          TreasureIsleSavedWaterColorsA.colors,
                          sizeof(PALETTE));
-        syWordsCopyEntry(TreasureIsleSavedWaterColorsB.colors,
+        slWordsCopyEntry(TreasureIsleSavedWaterColorsB.colors,
                          (void *)&BG_PLTT_COLOR(WATER_PALETTE_B, 0),
                          sizeof(PALETTE));
-        syWordsCopyEntry(TreasureIsleWaterColorsB.colors,
+        slWordsCopyEntry(TreasureIsleWaterColorsB.colors,
                          TreasureIsleSavedWaterColorsB.colors,
                          sizeof(PALETTE));
         TreasureIsleColorCycleTick = 0;
@@ -715,7 +715,7 @@ Sint32 scInit(void)
     }
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_CHESTS)
     {
-        sySetTickEvent(scTreasureIsleCycleWaterColors, EVENT_PASS_TICK);
+        slSetTickEvent(scTreasureIsleCycleWaterColors, EVENT_PASS_TICK);
         fdTightropePlace(0, ACTOR_TIGHTROPE_POST_A, ACTOR_TIGHTROPE_POST_B);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_CHESTS_PILLAR_MOVED))
             fdActorSetPos(ACTOR_STONE_PILLAR,
@@ -734,7 +734,7 @@ Sint32 scInit(void)
     }
     if (MainRoutineStateWork.next == SCENE_TREASURE_ISLE_SPIKY_ROCKS)
     {
-        sySetTickEvent(scTreasureIsleCycleWaterColors, EVENT_PASS_TICK);
+        slSetTickEvent(scTreasureIsleCycleWaterColors, EVENT_PASS_TICK);
         fdTightropePlace(0, ACTOR_TIGHTROPE_POST_A, ACTOR_TIGHTROPE_POST_B);
         if (fdScriptGetFlag(FLAG_TREASURE_ISLE_SPIKY_ROCKS_PILLAR_MOVED))
             fdActorSetPos(ACTOR_STONE_PILLAR,

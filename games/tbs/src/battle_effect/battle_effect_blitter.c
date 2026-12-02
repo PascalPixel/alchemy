@@ -341,19 +341,19 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
 #define COPY(n)                                                                \
     do                                                                         \
     {                                                                          \
-        syDMAXCopy(templateWords, codeWords, DMA_COPY_WORDS(n), REG_DMA3);     \
+        slDMAXCopy(templateWords, codeWords, DMA_COPY_WORDS(n), REG_DMA3);     \
         codeWords     += (n);                                                  \
         templateWords += (n);                                                  \
     } while (0)
 #define COPY_FROM(from, n)                                                     \
-    syDMAXCopy(from, codeWords, DMA_COPY_WORDS(n), REG_DMA3);                  \
+    slDMAXCopy(from, codeWords, DMA_COPY_WORDS(n), REG_DMA3);                  \
     codeWords += (n)
 #define COPY_TWICE(from, n)                                                    \
     {                                                                          \
         const Uint32 *part = (from);                                           \
-        syDMAXCopy(part, codeWords, DMA_COPY_WORDS(n), REG_DMA3);              \
+        slDMAXCopy(part, codeWords, DMA_COPY_WORDS(n), REG_DMA3);              \
         codeWords += (n);                                                      \
-        syDMAXCopy(part, codeWords, DMA_COPY_WORDS(n), REG_DMA3);              \
+        slDMAXCopy(part, codeWords, DMA_COPY_WORDS(n), REG_DMA3);              \
         codeWords += (n);                                                      \
     }
 #define PUT_BRANCH(target)                                                     \
@@ -366,7 +366,7 @@ Sint32 btEffectBuildBlitter(Sint32 slot,
         *(site) |= BRANCH_FIELD(site, codeWords);                              \
     } while (0)
 
-    codeWords     = syHeapSlotAllocate(slot, wordCount << 2);
+    codeWords     = slHeapSlotAllocate(slot, wordCount << 2);
     templateWords = BlitterTemplate;
 
     BLITTER_WALK();

@@ -11,7 +11,7 @@
 
 // Installs `handler` for interrupt `irq` and enables that interrupt, or with a
 // null handler disables it and installs the do-nothing handler.
-void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
+void slIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
 {
     if (irq <= IRQ_GAMEPAK)
     {
@@ -46,7 +46,7 @@ void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
         if (handler != 0)
             IrqHandlers[irq] = handler;
         else
-            IrqHandlers[irq] = syIRQIgnore;
+            IrqHandlers[irq] = slIRQIgnore;
         IRQ_UNLOCK(ime);
     }
 }
@@ -54,7 +54,7 @@ void syIntFunction(Uint32 irq, Sint32 vcount, INTERRUPT_HANDLER handler)
 // Waits for the next VBlank; outside the sound test it first runs the music
 // ramps and the sound driver's VBlank update, and mixes this VBlank's sound
 // when the driver is free.
-void syWaitForVBlankInterrupt(void)
+void slWaitForVBlankInterrupt(void)
 {
     Uint32 saved;
     Uint8 *sound;
@@ -80,7 +80,7 @@ void syWaitForVBlankInterrupt(void)
             SoundVBlankStateWork.transferCountdown =
                 SOUND_INFO_BYTE(sound, transferCountdown) - 1;
         REG_IME = saved;
-        sySoundUpdateBGMRampsStub();
+        slSoundUpdateBGMRampsStub();
         if (SoundDriverEnterVBlankUpdate() == 0)
         {
             void (*render)(Sint32) = IwramSoundRenderVBlank;
@@ -94,7 +94,7 @@ void syWaitForVBlankInterrupt(void)
 }
 
 // Durations of the sleep: the first in ticks, the others in frames, since the
-// sleep waits on syWaitForVBlankInterrupt alone.
+// sleep waits on slWaitForVBlankInterrupt alone.
 enum
 {
     SLEEP_IDLE_TICKS   = 3 * 60 * 60, // three minutes with no key held
@@ -109,13 +109,13 @@ enum
 // Restarts the cartridge: marks CartridgeResetMarker, stops direct sound and
 // jumps to the cartridge's start with interrupts off. `entry` is the caller's
 // local for the start address.
-#define syReset(entry)                                                         \
+#define slReset(entry)                                                         \
     {                                                                          \
         CartridgeResetMarker = CARTRIDGE_RESET_MARK;                           \
-        sySoundSuspendDirectSoundStub();                                       \
+        slSoundSuspendDirectSoundStub();                                       \
         (entry) = CartStart;                                                   \
         IO_WRITE16(0, &REG_IME);                                               \
-        syCartJump(entry);                                                     \
+        slCartJump(entry);                                                     \
     }
 
 // Ticks the debug CPU-load display holds a peak.
@@ -125,7 +125,7 @@ enum
 };
 
 // The game's tick loop: runs `ticks` ticks and returns.
-void sySynch(Sint32 ticks)
+void slSynch(Sint32 ticks)
 {
     Uint32 i;
     Uint32 line;
@@ -138,12 +138,12 @@ void sySynch(Sint32 ticks)
     for (i = 0; i < (Uint32)ticks; i++)
     {
         EventsRunning = 1;
-        syExecuteEvent(EVENT_PASS_TICK);
+        slExecuteEvent(EVENT_PASS_TICK);
         EventsRunning = 0;
         if (OamCopyEnabled)
         {
-            syOAMBuildBuffer(
-                syHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, OAM_SIZE));
+            slOAMBuildBuffer(
+                slHeapSlotAllocate(HEAP_SLOT_TICK_SCRATCH, OAM_SIZE));
         }
         else
         {
@@ -213,26 +213,26 @@ void sySynch(Sint32 ticks)
                         break;
                     DebugPaused = 1;
                 }
-                syWaitForVBlankInterrupt();
-                syInputUpdateKeyRepeatAndDirection();
+                slWaitForVBlankInterrupt();
+                slInputUpdateKeyRepeatAndDirection();
                 if (ResetRequested)
                 {
                     ResetRequested = 0;
-                    syReset(entry);
+                    slReset(entry);
                 }
             }
         }
         LastTickFrames = TickFrames;
         TickFrames     = 0;
-        syWaitForVBlankInterrupt();
-        syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
-        syOAMResetTick();
+        slWaitForVBlankInterrupt();
+        slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+        slOAMResetTick();
         TickCount++;
         PlayTimeTicks++;
-        syInputUpdateKeyRepeatAndDirection();
+        slInputUpdateKeyRepeatAndDirection();
         if (SerialExchangeActive)
         {
-            sySerialPollStatus();
+            slSerialPollStatus();
             if (SerialStateWork.mode)
                 SerialStateWork.transferEnabled = 1;
         }
@@ -248,9 +248,9 @@ void sySynch(Sint32 ticks)
                 IO_WRITE16(0, &REG_DISPCNT);
                 IO_WRITE16(RGB_WHITE, &PLTT_BACKDROP);
                 for (j = 0; j < SLEEP_WHITE_FRAMES; j++)
-                    syWaitForVBlankInterrupt();
+                    slWaitForVBlankInterrupt();
                 while (PerWork.data)
-                    syWaitForVBlankInterrupt();
+                    slWaitForVBlankInterrupt();
                 SleepActive = 1;
                 IO_WRITE16(KEYCNT_SLEEP_WAKE, &REG_KEYCNT);
                 BiosSoundBiasOff();
@@ -259,9 +259,9 @@ void sySynch(Sint32 ticks)
                 IO_WRITE16(KEYCNT_SOFT_RESET, &REG_KEYCNT);
                 IO_WRITE16(0, &SleepActive);
                 for (j = 0; j < SLEEP_WAKE_FRAMES; j++)
-                    syWaitForVBlankInterrupt();
+                    slWaitForVBlankInterrupt();
                 while (PerWork.data)
-                    syWaitForVBlankInterrupt();
+                    slWaitForVBlankInterrupt();
                 IO_WRITE16((Uint16)display, &REG_DISPCNT);
                 IO_WRITE16((Uint16)backdrop, &PLTT_BACKDROP);
                 SleepRequested = 0;
@@ -273,7 +273,7 @@ void sySynch(Sint32 ticks)
         if (ResetRequested)
         {
             ResetRequested = 0;
-            syReset(entry);
+            slReset(entry);
         }
     }
 }
@@ -286,7 +286,7 @@ void sySynch(Sint32 ticks)
 #define KEY_WORD_BITS          0xffff
 
 // Restarts the key repeat delay, so held keys wait the full delay again.
-void syInputResetKeyRepeat(void)
+void slInputResetKeyRepeat(void)
 {
     PerWork.repeatTimer = INPUT_KEY_REPEAT_FIRST;
 }
@@ -297,7 +297,7 @@ void syInputResetKeyRepeat(void)
 // direction: of several held directions it keeps the one added last
 // (prevDirection remembers it), and with all four it keeps none. Last, the keys
 // newly held since the previous tick go to pressed, and prevData takes held.
-void syInputUpdateKeyRepeatAndDirection(void)
+void slInputUpdateKeyRepeatAndDirection(void)
 {
     Uint32 held;
     Uint32 keys;
@@ -371,8 +371,8 @@ void syInputUpdateKeyRepeatAndDirection(void)
     IO_WRITE16(held, &PerWork.prevData);
 }
 
-// The VBlank interrupt handler, installed by syInit.
-void syVBlankHandler(void)
+// The VBlank interrupt handler, installed by slInit.
+void slVBlankHandler(void)
 {
     Uint32 keys;
     Uint32 frameCount;
@@ -384,23 +384,23 @@ void syVBlankHandler(void)
     DMA0_STOP();
     if (SerialExchangeActive != 0)
     {
-        LinkStatusWork = sySerialExchangePayloads((void *)&SerialTransfer,
+        LinkStatusWork = slSerialExchangePayloads((void *)&SerialTransfer,
                                                   SerialPeerPayloads);
-        sySerialStepBlockTransfer();
+        slSerialStepBlockTransfer();
     }
     SoundDriverVSyncRefresh();
     if (ScreenFadeFrames != 0)
-        syScreenFadeUpdate();
+        slScreenFadeUpdate();
     if (TickRenderPending != 0)
     {
         TickRenderPending = 0;
         if (OamUsageWork.used != 0)
-            syDMAXCopy(RamHeapSlots->frameScratch,
+            slDMAXCopy(RamHeapSlots->frameScratch,
                        OAM,
                        DMA_COPY_WORDS(0) + OamUsageWork.used,
                        REG_DMA3);
-        syCopyWords(REG_BG0HOFS, BgScrollWork, 4);
-        syIOWriteQueueFlushPending();
+        slCopyWords(REG_BG0HOFS, BgScrollWork, 4);
+        slIOWriteQueueFlushPending();
     }
     // The hook runs once: it is cleared before it is called.
     hook = UserFunction;
@@ -409,7 +409,7 @@ void syVBlankHandler(void)
         UserFunction = 0;
         hook();
     }
-    syRunPassBeforeTickEvents(EVENT_PASS_VBLANK);
+    slRunPassBeforeTickEvents(EVENT_PASS_VBLANK);
 
     // Read the keypad (its bits are 0 while pressed).
     keys = REG_KEYINPUT ^ KEYS_MASK;
@@ -449,7 +449,7 @@ void syVBlankHandler(void)
         {
             sound->transferCountdown =
                 SOUND_INFO_BYTE(SoundInfoPointer, transferCountdown);
-            sySoundUpdateBGMRampsStub();
+            slSoundUpdateBGMRampsStub();
             if (SoundDriverEnterVBlankUpdate() == 0)
             {
                 void (*render)(Sint32) = IwramSoundRenderVBlank;
@@ -470,7 +470,7 @@ void syVBlankHandler(void)
 // SoundReverbCode) into IWRAM, The Lost Age keeps only the range check and
 // returns 0, so its callers (the battle engine, the lobby, the sound test and
 // the debug menu) change nothing.
-Sint32 sySoundLoadReverbCode(Sint32 code)
+Sint32 slSoundLoadReverbCode(Sint32 code)
 {
     if ((Uint32)code > SOUND_REVERB_CODE_COUNT - 1)
         code = 0;
@@ -478,18 +478,18 @@ Sint32 sySoundLoadReverbCode(Sint32 code)
 }
 
 // Empty: nothing calls it or its neighbour.
-UNUSED void sySoundReservedNoOperationA(void)
+UNUSED void slSoundReservedNoOperationA(void)
 {
 }
 
-// Empty, as sySoundReservedNoOperationA.
-UNUSED void sySoundReservedNoOperationB(void)
+// Empty, as slSoundReservedNoOperationA.
+UNUSED void slSoundReservedNoOperationB(void)
 {
 }
 
 // The keypad interrupt, from the handler table: A+B+Select+Start was pressed,
 // so it sets ResetRequested for the tick loop and disarms the interrupt.
-void syInputHandleKeyInterrupt(void)
+void slInputHandleKeyInterrupt(void)
 {
     if (SleepActive == 0)
     {
@@ -505,4 +505,4 @@ void syInputHandleKeyInterrupt(void)
 #undef INPUT_KEY_REPEAT_FIRST
 #undef INPUT_KEY_REPEAT_NEXT
 #undef SOUND_REVERB_CODE_COUNT
-#undef syReset
+#undef slReset

@@ -102,13 +102,13 @@ void fdTilesetAnimationUpdate(void)
             if (gridState->wideTiles == 0)
             {
                 if (srcTileOrOpcode >= TILESET_ANIM_RAM_TILE)
-                    syDMAXCopy(RamDecodeBuffer
+                    slDMAXCopy(RamDecodeBuffer
                                    + srcTileOrOpcode * TILE_SIZE_4BPP,
                                BG_CHAR_BLOCK(1) + destTile * TILE_SIZE_4BPP,
                                DMA_COPY_WORDS(tileCount * (TILE_SIZE_4BPP / 4)),
                                REG_DMA3);
                 else
-                    syDMAXCopy(BG_CHAR_BLOCK(1)
+                    slDMAXCopy(BG_CHAR_BLOCK(1)
                                    + srcTileOrOpcode * TILE_SIZE_4BPP,
                                BG_CHAR_BLOCK(1) + destTile * TILE_SIZE_4BPP,
                                DMA_COPY_WORDS(tileCount * (TILE_SIZE_4BPP / 4)),
@@ -117,7 +117,7 @@ void fdTilesetAnimationUpdate(void)
             else
             {
                 if (srcTileOrOpcode >= TILESET_ANIM_RAM_WIDE_TILE)
-                    syDMAXCopy(
+                    slDMAXCopy(
                         RamMetatileTiles
                             + srcTileOrOpcode * TILESET_ANIM_WIDE_TILE_BYTES,
                         BG_CHAR_BLOCK(2)
@@ -126,7 +126,7 @@ void fdTilesetAnimationUpdate(void)
                                        * (TILESET_ANIM_WIDE_TILE_BYTES / 4)),
                         REG_DMA3);
                 else
-                    syDMAXCopy(
+                    slDMAXCopy(
                         BG_CHAR_BLOCK(2)
                             + srcTileOrOpcode * TILESET_ANIM_WIDE_TILE_BYTES,
                         BG_CHAR_BLOCK(2)
@@ -202,21 +202,21 @@ void fdTilesetAnimationStartAll(const Uint16 *script)
     }
     // A map with no tileset animations never adds the update.
     if (channelsStarted != 0)
-        sySetEvent(fdTilesetAnimationUpdate, EVENT_PASS_TICK);
+        slSetEvent(fdTilesetAnimationUpdate, EVENT_PASS_TICK);
 }
 
 // Suspends the tileset animations, unless the world map's still image is shown.
 void fdTilesetAnimationSuspendAll(void)
 {
     if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->animationActive == 0)
-        sySuspendEvent(fdTilesetAnimationUpdate);
+        slSuspendEvent(fdTilesetAnimationUpdate);
 }
 
 // Resumes the tileset animations, unless the world map's still image is shown.
 void fdTilesetAnimationResumeAll(void)
 {
     if (((MAP_GRID_SCROLL_STATE *)MapGridState[0])->animationActive == 0)
-        syResumeEvent(fdTilesetAnimationUpdate);
+        slResumeEvent(fdTilesetAnimationUpdate);
 }
 
 // Each tick: runs the map's blend script.
@@ -295,7 +295,7 @@ void fdBlendScriptStart(Uint16 *script)
     hasScript = 0;
     zero      = 0;
     blend     = &((MAP_GRID_SCROLL_STATE *)MapGridState[0])->blend;
-    syDMAXCopy((const void *)&zero, blend, DMA_FILL_WORDS(3), REG_DMA3);
+    slDMAXCopy((const void *)&zero, blend, DMA_FILL_WORDS(3), REG_DMA3);
     if (*script != BLEND_SCRIPT_LOOP)
     {
         blend->script = script;
@@ -305,20 +305,20 @@ void fdBlendScriptStart(Uint16 *script)
         hasScript     = 1;
     }
     if (hasScript)
-        sySetEvent(fdBlendScriptRun, EVENT_PASS_TICK);
+        slSetEvent(fdBlendScriptRun, EVENT_PASS_TICK);
 }
 
 // Suspends the blend script. The lighthouse scenes and Vale's Babi script reach
 // it through fdBlendScriptSuspendStub.
 void fdBlendScriptSuspend(void)
 {
-    sySuspendEvent(fdBlendScriptRun);
+    slSuspendEvent(fdBlendScriptRun);
 }
 
 // Resumes the blend script, through fdBlendScriptResumeStub.
 void fdBlendScriptResume(void)
 {
-    syResumeEvent(fdBlendScriptRun);
+    slResumeEvent(fdBlendScriptRun);
 }
 
 // Unused: allocates the palette cycling queue (HEAP_SLOT_PALETTE_CYCLES) with
@@ -330,7 +330,7 @@ UNUSED void fdPaletteCycleInit(void)
     Uint16               cycleIndex;
     Uint16               colorIndex;
 
-    paletteCycles = syHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_CYCLES,
+    paletteCycles = slHeapSlotAllocateEWRAM(HEAP_SLOT_PALETTE_CYCLES,
                                             sizeof(PALETTE_CYCLE_STATE));
     cycle         = paletteCycles->entries;
     for (cycleIndex = 0; cycleIndex != ARRAY_COUNT(paletteCycles->entries);
@@ -381,7 +381,7 @@ UNUSED Sint32 fdPaletteCycleAdd(Sint16 paletteNumber,
     cycle->count = colorCount16;
     cycle->src   = paletteColors;
     cycle->delay = delay;
-    syDMAXCopy(paletteColors,
+    slDMAXCopy(paletteColors,
                cycle->colors,
                DMA_COPY_HALFWORDS(colorCount16),
                REG_DMA3);
@@ -393,14 +393,14 @@ UNUSED Sint32 fdPaletteCycleAdd(Sint16 paletteNumber,
 // (HEAP_SLOT_PALETTE_CYCLES).
 UNUSED void fdPaletteCycleStop(void)
 {
-    syCloseEvent(fdPaletteCycleStep);
-    syHeapSlotRelease(HEAP_SLOT_PALETTE_CYCLES);
+    slCloseEvent(fdPaletteCycleStep);
+    slHeapSlotRelease(HEAP_SLOT_PALETTE_CYCLES);
 }
 
 // Unused: starts running the palette cycles each tick.
 UNUSED void fdPaletteCycleStart(void)
 {
-    sySetEvent(fdPaletteCycleStep, EVENT_PASS_TICK);
+    slSetEvent(fdPaletteCycleStep, EVENT_PASS_TICK);
 }
 
 // Each tick: advances each palette cycle whose timer has run out by one colour,
@@ -433,7 +433,7 @@ void fdPaletteCycleStep(void)
             for (colorIndex = 0; colorIndex < colorCount - rotationOffset;
                  colorIndex++)
                 rotatedColors[colorIndex] = *savedColors++;
-            syDMAXCopy(rotatedColors,
+            slDMAXCopy(rotatedColors,
                        paletteColors,
                        DMA_COPY_HALFWORDS(colorCount),
                        REG_DMA3);

@@ -26,7 +26,7 @@ void btMotionReturnToSpot(Sint32 unitId)
     fdActorSetMoveTargetStub(
         actor, battleObject->anchorX, 0, battleObject->anchorZ);
     // As btObjectMake turns a new actor.
-    actor->facing = syAtan(battleObject->anchorZ / 8, battleObject->anchorX)
+    actor->facing = slAtan(battleObject->anchorZ / 8, battleObject->anchorX)
                   - DEGtoANG(180);
 }
 
@@ -130,7 +130,7 @@ void btMotionLeapBack(Sint32 unitId)
     actor->steeringFlags        = 0;
     fdActorStartIdleStub(actor);
     fdActorSetMoveTargetStub(actor,
-                             syMulFX(battleObject->anchorX, toFIXED(13) / 10),
+                             slMulFX(battleObject->anchorX, toFIXED(13) / 10),
                              0,
                              battleObject->anchorZ);
     fdActorSelectAnimationStub(actor, POSE_DAMAGE);
@@ -191,7 +191,7 @@ void btMotionApproachTarget(Sint32 unitId,
     Sint32         coarseZ    = stepZ >> 8;
     Sint32         speed;
 
-    speed               = sySquartIWRAM(coarseX * coarseX + coarseZ * coarseZ);
+    speed               = slSquartIWRAM(coarseX * coarseX + coarseZ * coarseZ);
     speed               = (speed << 8) / ticks;
     actor->acceleration = speed;
     actor->speedLimit   = speed;
@@ -291,7 +291,7 @@ void btMotionPlayHitFlash(Sint32 unitId)
             fdSpriteAnimationStartStub(effect, 1);
             effect->priority = 3;
         }
-        sySynch(10);
+        slSynch(10);
     }
 }
 
@@ -308,10 +308,10 @@ Sint32 btMotionProjectScaledPos(Sint32 unitId, Sint32 *projected)
     UNUSED SCREEN_POINT input;
 
     btCameraApplyTransform();
-    projectionScale = syConvert3Dto2D(&actor->x.fixed, projected);
-    spriteScale     = syMulFX(projectionScale, sprite->scale);
+    projectionScale = slConvert3Dto2D(&actor->x.fixed, projected);
+    spriteScale     = slMulFX(projectionScale, sprite->scale);
     projectionScale =
-        syMulFX(spriteScale, FIXEDtoINT((Sint32)btUnitGetEffectHeight(unitId)));
+        slMulFX(spriteScale, FIXEDtoINT((Sint32)btUnitGetEffectHeight(unitId)));
     projected[1] -= projectionScale;
     return 0;
 }
@@ -332,12 +332,12 @@ Sint32 btMotionProjectCursorPoint(Sint32 unitId, Sint32 *projected)
     FIXED  spriteScale;
 
     btCameraApplyTransform();
-    projectedHeight = syConvert3Dto2D(&actor->x.fixed, projected);
-    spriteScale     = syMulFX(projectedHeight, sprite->scale);
+    projectedHeight = slConvert3Dto2D(&actor->x.fixed, projected);
+    spriteScale     = slMulFX(projectedHeight, sprite->scale);
     if (btSpriteIsSmall(gmUnitGetStub(unitId)->id) != 0)
-        projectedHeight = syMulFX(spriteScale, EFFECT_HEIGHT_SMALL);
+        projectedHeight = slMulFX(spriteScale, EFFECT_HEIGHT_SMALL);
     else
-        projectedHeight = syMulFX(spriteScale, EFFECT_HEIGHT_LARGE);
+        projectedHeight = slMulFX(spriteScale, EFFECT_HEIGHT_LARGE);
     projected[1] -= projectedHeight;
     return 0;
 }

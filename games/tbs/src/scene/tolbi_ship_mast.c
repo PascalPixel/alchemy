@@ -214,7 +214,7 @@ static Sint32 scTolbiShipMastTurnSparkle(ACTOR *actor)
 // a little east or a little west of north.
 static Sint32 scTolbiShipMastTurnLookoutAtRandom(ACTOR *actor)
 {
-    Uint32 sample = syRandomBelow(64);
+    Uint32 sample = slRandomBelow(64);
 
     if (sample == 6)
     {
@@ -258,7 +258,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
     }
     else if (actor->timer != DRIFT_INCREASING)
     {
-        actor->sceneWord -= syRandomBelow(2048);
+        actor->sceneWord -= slRandomBelow(2048);
         if (actor->sceneWord < -toFIXED(3) / 4)
         {
             actor->timer = DRIFT_INCREASING;
@@ -266,7 +266,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
     }
     else
     {
-        actor->sceneWord += syRandomBelow(2048);
+        actor->sceneWord += slRandomBelow(2048);
         if (actor->sceneWord > toFIXED(3) / 4)
         {
             actor->timer = DRIFT_DECREASING;
@@ -284,7 +284,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
     }
     else if (actor->userValue != DRIFT_INCREASING)
     {
-        actor->y.fixed -= syRandomBelow(toFIXED(3) / 4);
+        actor->y.fixed -= slRandomBelow(toFIXED(3) / 4);
         if (actor->y.fixed < 0)
         {
             actor->userValue = DRIFT_INCREASING;
@@ -292,7 +292,7 @@ static Sint32 scTolbiShipMastDriftBird(ACTOR *actor)
     }
     else
     {
-        actor->y.fixed += syRandomBelow(toFIXED(3) / 4);
+        actor->y.fixed += slRandomBelow(toFIXED(3) / 4);
         if (actor->y.fixed > toFIXED(16))
         {
             actor->userValue = DRIFT_DECREASING;
@@ -394,9 +394,9 @@ Sint32 scInit(void)
         && gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0
         && gmFlagGet(FLAG_TOLBI_SHIP_AT_ISLAND) == 0)
     {
-        TolbiShipMastRockAngleX = (Uint16)syRandomNext();
-        TolbiShipMastRockAngleY = (Uint16)syRandomNext();
-        sySetTickEvent(scTolbiShipMastRockView, EVENT_PASS_TICK);
+        TolbiShipMastRockAngleX = (Uint16)slRandomNext();
+        TolbiShipMastRockAngleY = (Uint16)slRandomNext();
+        slSetTickEvent(scTolbiShipMastRockView, EVENT_PASS_TICK);
     }
     if (gmFlagGet(FLAG_TOLBI_SHIP_ANCHOR_CHARM_RETURNED) != 0
         && gmFlagGet(FLAG_TOLBI_SHIP_REACHED_TOLBI) == 0)
@@ -414,10 +414,10 @@ Sint32 scInit(void)
                 fdClimbUp();
                 leader->y.fixed = toFIXED(56);
                 fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-                sySynch(1);
+                slSynch(1);
                 fdCameraFollowActor(ACTOR_PARTY_LEADER, 0);
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
                 fdScriptEnd();
             }
             break;
@@ -462,11 +462,11 @@ static void scTolbiShipMastWatchCourseFirstTime(void)
 {
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySynch(1);
+    slSynch(1);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(164, 64, 321, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
     scTolbiShipMastAnnounceClearCourse();
     fdScriptEnd();
@@ -480,9 +480,9 @@ static void scTolbiShipMastWatchCourseAgain(void)
     fdActorSetPos(ACTOR_PARTY_LEADER, 164, 321);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     scTolbiShipMastAnnounceClearCourse();
     fdScriptEnd();
 }
@@ -510,7 +510,7 @@ static void scTolbiShipMastAnnounceClearCourse(void)
     fdScriptShowMessageThenWait(ACTOR_LOOKOUT, 0, 20);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_CAST_OFF);
+    slImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_CAST_OFF);
 }
 
 // On the mast at TOLBI_SHIP_MAST_FROM_WORLD_MAP_FIRST_ATTACK, the first attack,
@@ -524,7 +524,7 @@ static void scTolbiShipMastPlayFirstAttack(void)
 
     fdScriptStart();
     fdScriptAppendActorPlacements(TolbiShipMastFirstAttackActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
@@ -542,10 +542,10 @@ static void scTolbiShipMastPlayFirstAttack(void)
     TolbiShipMastCameraCenter[1]           = sparkleY;
     fdActorSetScript(ACTOR_SPARKLE, TolbiShipMastSparkleActions);
     fdScriptWait(20);
-    sySoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
+    slSoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
     gmFlagSet(FLAG_TOLBI_SHIP_MONSTERS_SIGHTED);
     fdActorStop(ACTOR_LOOKOUT);
-    sySynch(1);
+    slSynch(1);
     fdActorShowEmote(ACTOR_LOOKOUT, EMOTE_IN_FRONT | EMOTE_EXCLAMATION, 0);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_NORTH_NORTHWEST, 0);
     fdScriptSetMessageId(MsgTolbiShipAvast);
@@ -575,7 +575,7 @@ static void scTolbiShipMastPlayFirstAttack(void)
     actor->scaleY = toFIXED(1) / 2;
     actor->scaleX = toFIXED(1) / 2;
     actor->update = scTolbiShipMastGrowActorScale;
-    sySynch(1);
+    slSynch(1);
     fdActorSetSpeed(ACTOR_FIRST_SIGHTED_MONSTER, 0.52);
     fdActorSetSpeed(ACTOR_FIRST_SIGHTED_MONSTER + 1, 0.45);
     fdActorSetSpeed(ACTOR_FIRST_SIGHTED_MONSTER + 2, 0.6);
@@ -594,7 +594,7 @@ static void scTolbiShipMastPlayFirstAttack(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_MONSTERS);
+    slImportScriptSetExitRequest(TOLBI_SHIP_MAST_TO_SHIP_ROOMS_MONSTERS);
     fdScriptEnd();
 }
 
@@ -648,9 +648,9 @@ static void scTolbiShipMastPlaySecondAttack(void)
     fdScriptStart();
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-    sySynch(1);
+    slSynch(1);
     fdScriptAppendActorPlacements(TolbiShipMastBirdActorPlacements);
-    sySynch(1);
+    slSynch(1);
     scTolbiShipMastStartBirdsDrifting();
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
     FieldStateWork->transition =
@@ -672,7 +672,7 @@ static void scTolbiShipMastPlaySecondAttack(void)
     fdActorWaitForMove(approachingActor);
     scFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
     fdActorStop(ACTOR_LOOKOUT);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_WEST, 0);
     fdActorShowEmote(ACTOR_LOOKOUT, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 2);
@@ -697,7 +697,7 @@ static void scTolbiShipMastPlaySecondAttack(void)
     fdActorWaitForMove(approachingActor);
     scFieldActorSetMoveTarget(approachingActor, 144, 0, 169);
     fdActorStop(ACTOR_LOOKOUT);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_WEST, 0);
     fdActorShowEmote(ACTOR_LOOKOUT, EMOTE_IN_FRONT | EMOTE_ANGER_VEIN, 60);
     fdActorSetSpeed(ACTOR_FIRST_BIRD, 2);
@@ -705,7 +705,7 @@ static void scTolbiShipMastPlaySecondAttack(void)
     // The lookout jumps, the monsters' theme plays, and Sean cries out.
     fdActorJump(ACTOR_LOOKOUT, 4, 20);
     fdActorJump(ACTOR_LOOKOUT, 6, 40);
-    sySoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
+    slSoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
     gmFlagSet(FLAG_TOLBI_SHIP_MONSTERS_SIGHTED);
     fdScriptSetMessageId(MsgTolbiShipMonstersExclaimed);
     // "Monsters!"
@@ -716,7 +716,7 @@ static void scTolbiShipMastPlaySecondAttack(void)
     fdActorRunRepeatedMotion(ACTOR_LOOKOUT, 2);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_SECOND_ATTACK);
     fdScriptEnd();
 }
@@ -730,10 +730,10 @@ static void scTolbiShipMastStartBirdDrifting(Sint32 actorId)
     actor = fdActorGet(actorId);
     fdActorSetSpritePriority(actorId, 1);
     actor->motionFlags = 0;
-    actor->timer       = syRandomBelow(2);
-    actor->userValue   = syRandomBelow(2);
-    actor->y.fixed     = toFIXED(syRandomBelow(4)) + toFIXED(6);
-    actor->sceneWord   = syRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
+    actor->timer       = slRandomBelow(2);
+    actor->userValue   = slRandomBelow(2);
+    actor->y.fixed     = toFIXED(slRandomBelow(4)) + toFIXED(6);
+    actor->sceneWord   = slRandomBelow(toFIXED(3) / 8) - toFIXED(3) / 16;
     actor->scaleX      = toFIXED(5) / 4;
     actor->scaleY      = toFIXED(5) / 4;
     fdActorSetScript(actorId, TolbiShipMastDriftActions);
@@ -749,11 +749,11 @@ static void scTolbiShipMastPlayThirdAttack(void)
     fdScriptStart();
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
-    sySynch(1);
+    slSynch(1);
     fdScriptAppendActorPlacements(TolbiShipMastBirdActorPlacements);
-    sySynch(1);
+    slSynch(1);
     fdScriptAppendActorPlacements(TolbiShipMastLandingActorPlacements);
-    sySynch(1);
+    slSynch(1);
     scTolbiShipMastStartBirdsDrifting();
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
     FieldStateWork->transition =
@@ -761,7 +761,7 @@ static void scTolbiShipMastPlayThirdAttack(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(300);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdScriptWait(100);
     // The birds fly off before the monster lands.
     scTolbiShipMastStartBirdsFlyingOff();
@@ -790,10 +790,10 @@ static void scTolbiShipMastPlayThirdAttack(void)
     actor->scaleY = toFIXED(1) / 10;
     fdActorSetPos(ACTOR_LANDING_MONSTER_SHADOW, 172, 340);
     fdActorStop(ACTOR_LOOKOUT);
-    sySynch(1);
+    slSynch(1);
     fdActorRunRepeatedMotion(ACTOR_LOOKOUT, 1);
     fdActorFaceDirection(ACTOR_LOOKOUT, FACING_SOUTH_SOUTHEAST, 0);
-    sySoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
+    slSoundPlay(MUS_THE_SLEEPING_TREASURE_OF_ALTMILLER_CAVE);
     gmFlagSet(FLAG_TOLBI_SHIP_MONSTERS_SIGHTED);
     // ACTOR_LANDING_MONSTER_SHADOW grows for 32 ticks before
     // ACTOR_LANDING_MONSTER is placed above it.
@@ -801,7 +801,7 @@ static void scTolbiShipMastPlayThirdAttack(void)
     {
         actor->scaleX += toFIXED(1) / 20;
         actor->scaleY += toFIXED(1) / 20;
-        sySynch(1);
+        slSynch(1);
     }
     fdActorShowEmote(ACTOR_LOOKOUT, EMOTE_IN_FRONT | EMOTE_QUESTION, 60);
     fdActorRunRepeatedMotion(ACTOR_LOOKOUT, 2);
@@ -819,7 +819,7 @@ static void scTolbiShipMastPlayThirdAttack(void)
     actor->gravity = toFIXED(3);
     fdScriptWait(20);
     fdActorJump(ACTOR_LOOKOUT, 6, 20);
-    sySoundPlay(SE_BEAST_CRY);
+    slSoundPlay(SE_BEAST_CRY);
     fdScriptWait(20);
     fdActorSetScript(ACTOR_LOOKOUT, ActorTrembleScript);
     fdScriptWait(80);
@@ -827,7 +827,7 @@ static void scTolbiShipMastPlayThirdAttack(void)
     fdActorSetSpeed(ACTOR_LANDING_MONSTER, 1);
     actor->bounce  = toFIXED(1) / 10;
     actor->gravity = toFIXED(7) / 10;
-    sySoundPlay(SE_HIGH_JUMP);
+    slSoundPlay(SE_HIGH_JUMP);
     actor->velocityY = toFIXED(8);
     fdActorSetDestination(ACTOR_LANDING_MONSTER, 132, 360);
     fdActorSetDestination(ACTOR_LANDING_MONSTER_SHADOW, 132, 360);
@@ -842,7 +842,7 @@ static void scTolbiShipMastPlayThirdAttack(void)
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_NOISE);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_THIRD_ATTACK);
     fdScriptEnd();
 }
@@ -856,7 +856,7 @@ static void scTolbiShipMastAnnounceLand(void)
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
     fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
     fdScriptAppendActorPlacements(TolbiShipMastBirdActorPlacements);
-    sySynch(1);
+    slSynch(1);
     scTolbiShipMastStartBirdsDrifting();
     fdActorSetScript(ACTOR_LOOKOUT, TolbiShipMastLookoutActions);
     FieldStateWork->transition =
@@ -899,12 +899,12 @@ static void scTolbiShipMastAnnounceLand(void)
         SHIP_ROOMS_PASSENGER_HOLD_ROWING_DECK;
     if (scTolbiShipMastGetRowingBalance() == ROWING_BALANCE_OFF_COURSE)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_OFF_COURSE);
     }
     else
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             TOLBI_SHIP_MAST_TO_TOLBI_SHIP_DECK_LAND_SIGHTED);
     }
     fdScriptEnd();
@@ -915,16 +915,16 @@ static void scTolbiShipMastAnnounceLand(void)
 static void scTolbiShipMastRockView(void)
 {
     Sint32 *camera  = ((MAP_GRID_SCROLL_STATE *)MapGridState[0])->origin;
-    FIXED   rockX   = syCos(TolbiShipMastRockAngleX);
-    Sint32  rockY   = sySin(TolbiShipMastRockAngleY);
+    FIXED   rockX   = slCos(TolbiShipMastRockAngleX);
+    Sint32  rockY   = slSin(TolbiShipMastRockAngleY);
 
     *camera++      += rockX;
     rockY          *= 4;
     *camera        += rockY;
     TolbiShipMastRockOffsetX += rockX;
     TolbiShipMastRockOffsetY += rockY;
-    TolbiShipMastRockAngleX  += syRandomBelow(384);
-    TolbiShipMastRockAngleY  += syRandomBelow(512);
+    TolbiShipMastRockAngleX  += slRandomBelow(384);
+    TolbiShipMastRockAngleY  += slRandomBelow(512);
     TolbiShipMastRockAngleX  &= TRIG_ANGLE_MASK;
     TolbiShipMastRockAngleY  &= TRIG_ANGLE_MASK;
 }

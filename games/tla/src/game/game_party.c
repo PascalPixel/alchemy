@@ -30,7 +30,7 @@ Bool gmBattleUnitSet(Sint32 unitId, Sint32 enemyId, Sint32 suffix)
     if (index > ENEMY_ID_MAX - ENEMY_ID_FIRST)
         return FALSE;
     unit = gmUnitGet(unitId);
-    syWordsClear(unit, BATTLE_UNIT_SIZE);
+    slWordsClear(unit, BATTLE_UNIT_SIZE);
     if (index >= ENEMY_COUNT)
         index = 0;
     enemy                 = &EnemyDefinitions[index];
@@ -98,7 +98,7 @@ Sint32 gmPartyCountMembers(void)
     count = 0;
     for (unitId = 0; unitId <= PIERS; unitId++)
     {
-        if (syGameFlagGet(FLAG_IN_PARTY(unitId)) != 0)
+        if (slGameFlagGet(FLAG_IN_PARTY(unitId)) != 0)
             count++;
     }
     return count;
@@ -111,7 +111,7 @@ Sint32 gmPartyAddMember(Sint32 unitId)
     Sint32 partySize = gmPartyCountMembers();
     Sint32 partyIndex;
 
-    syGameFlagSet(FLAG_IN_PARTY(unitId));
+    slGameFlagSet(FLAG_IN_PARTY(unitId));
     for (partyIndex = 0; partyIndex < partySize; partyIndex++)
     {
         if (MainRoutineStateWork.party[partyIndex] == unitId)
@@ -129,7 +129,7 @@ Sint32 gmPartyRemoveMember(Sint32 unitId)
     Sint32 removedIndex;
     Sint32 partyIndex;
 
-    syGameFlagClear(FLAG_IN_PARTY(unitId));
+    slGameFlagClear(FLAG_IN_PARTY(unitId));
     for (removedIndex = 0; removedIndex < partySize; removedIndex++)
     {
         if (MainRoutineStateWork.party[removedIndex] == unitId)

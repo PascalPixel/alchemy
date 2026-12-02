@@ -27,7 +27,7 @@ WINDOW_SPR *mnWindowSpriteCreate(Sint32  slot,
     sprite = mnWindowSpriteAcquireFree();
     if (sprite == NULL)
     {
-        syVRAMCacheFreeEntry(slot);
+        slVRAMCacheFreeEntry(slot);
         return NULL;
     }
 
@@ -91,7 +91,7 @@ WINDOW_SPR *mnWindowSpriteCreateLoaded(
     Sint32      slot;
     WINDOW_SPR *sprite;
 
-    slot   = syVRAMCacheFindFreeEntry();
+    slot   = slVRAMCacheFindFreeEntry();
     sprite = NULL;
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
@@ -113,7 +113,7 @@ WINDOW_SPR *mnWindowSpriteCreateOverlaidIcon(Sint32  icon,
     Sint32      unusedTile;
     WINDOW_SPR *sprite;
 
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     if (slot == VRAM_CACHE_ENTRY_COUNT)
     {
         return NULL;
@@ -136,7 +136,7 @@ WINDOW_SPR *mnWindowSpriteCreateFromTable(Sint32  tableEntry,
     Sint32      slot;
     WINDOW_SPR *sprite;
 
-    slot   = syVRAMCacheFindFreeEntry();
+    slot   = slVRAMCacheFindFreeEntry();
     sprite = NULL;
     if (slot != VRAM_CACHE_ENTRY_COUNT)
     {
@@ -299,7 +299,7 @@ void         mnScanlineWindowFillSpans(void *spans)
                       mnScanlineWindowBuildEdges,
                       mnScanlineWindowBuildEdgesCodeSize);
         routine(spans, tilemap);
-        syHeapRelease(routine);
+        slHeapRelease(routine);
     }
 }
 

@@ -50,7 +50,7 @@ void fdEffectUpdateOrbitingParticleLeft(ACTOR *particle)
         {
             SET_POSITION(
                 &pos, particle->targetX, particle->targetY, particle->targetZ);
-            syVectorAddPolarOffset(life * toFIXED(2),
+            slVectorAddPolarOffset(life * toFIXED(2),
                                    particle->orbitAngle
                                        + life * (TRIG_TURN / 32),
                                    &pos);
@@ -80,7 +80,7 @@ void fdEffectUpdateOrbitingParticleRight(ACTOR *particle)
         {
             SET_POSITION(
                 &pos, particle->targetX, particle->targetY, particle->targetZ);
-            syVectorAddPolarOffset(life * toFIXED(2),
+            slVectorAddPolarOffset(life * toFIXED(2),
                                    particle->orbitAngle
                                        - life * (TRIG_TURN / 32),
                                    &pos);
@@ -130,7 +130,7 @@ void fdPsynergyFrost(void)
     scene  = RamHeapSlots->fieldEffectState;
     target = scene->target;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_ICE);
+    slSoundPlayStub(SE_ICE);
     for (i = 0; i < FROST_SNOWFLAKES; i++)
     {
         particle = fdActorSpawn(SPRITE_SNOWFLAKE, 0, 0, 0);
@@ -139,52 +139,52 @@ void fdPsynergyFrost(void)
             Uint32 scale;
             FIXED  distance;
 
-            scale            = (syRandom() >> 1) + toFIXED(1) / 2;
+            scale            = (slRandom() >> 1) + toFIXED(1) / 2;
             particle->scaleY = scale;
             particle->scaleX = scale;
-            if ((syRandom() & 1) != 0)
+            if ((slRandom() & 1) != 0)
                 particle->update =
                     (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleLeft;
             else
                 particle->update =
                     (OBJECT_UPDATE)fdEffectUpdateOrbitingParticleRight;
 
-            particle->facing     = syRandom();
+            particle->facing     = slRandom();
             particle->orbitTicks = 60;
-            particle->orbitAngle = syRandom();
+            particle->orbitAngle = slRandom();
             fdActorSetSpriteColorModeStub((ACTOR *)particle,
                                           SPRITE_COLOR_BLUE_TINT);
 
             SET_POSITION(&pos, scene->x, scene->y, scene->z);
-            distance = (syRandom() << 2) + toFIXED(2);
-            syVectorAddPolarOffset(distance, syRandom(), &pos);
+            distance = (slRandom() << 2) + toFIXED(2);
+            slVectorAddPolarOffset(distance, slRandom(), &pos);
             particle->targetX = pos.x;
             particle->targetY = pos.y;
             particle->targetZ = pos.z;
         }
 
-        sySynch(3);
+        slSynch(3);
     }
 
-    sySynch(10);
-    sySoundPlayStub(SE_ICE);
-    sySynch(50);
+    slSynch(10);
+    slSoundPlayStub(SE_ICE);
+    slSynch(50);
 
     if (target != NULL && scene->aimAhead == 0)
     {
-        sySoundPlayStub(SE_POWER_UP);
+        slSoundPlayStub(SE_POWER_UP);
 
         for (i = 0; i < 8; i++)
         {
             fdActorSetSpriteColorModeStub((ACTOR *)target, SPRITE_COLOR_WHITE);
-            sySynch(1);
+            slSynch(1);
             fdActorSetSpriteColorModeStub((ACTOR *)target, SPRITE_COLOR_NORMAL);
-            sySynch(4);
+            slSynch(4);
         }
 
         if (scene->sceneVariant == 0)
         {
-            sySoundPlayStub(SE_SHIMMER);
+            slSoundPlayStub(SE_SHIMMER);
             fdActorSelectAnimationStub(target, 2);
         }
 
@@ -194,7 +194,7 @@ void fdPsynergyFrost(void)
                                   fdSelectPsynergyTarget(FIELD_PSYNERGY_FROST));
         if (event != NULL)
             fdRunPsynergyScript(event, scene->casterId, scene->targetId);
-        sySynch(20);
+        slSynch(20);
     }
 
     fdPsynergyFadeFromCastColor();

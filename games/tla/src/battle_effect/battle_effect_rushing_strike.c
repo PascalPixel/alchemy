@@ -129,11 +129,11 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             break;
         default: resource = RESOURCE_ORANGE_PALETTE_B; break;
     }
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(resource),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(resource),
                      SHEET_PALETTE_BYTES);
     EFFECT_SET_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
-    sySetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent((Sint32)btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     // The user rushes at the target.
     btEffectSetApproachMotion(args->user, args->targets[0], 10, 80);
@@ -159,9 +159,9 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     spark->x += toFIXED(8);
                 spark->y         = targetObject->y + toFIXED(14);
                 spark->z         = targetObject->z;
-                spark->velocityX = (syRandom() & 511) << 11;
-                spark->velocityY = ((syRandom() & 255) - 64) << 11;
-                spark->velocityZ = ((syRandom() & 255) - 128) << 11;
+                spark->velocityX = (slRandom() & 511) << 11;
+                spark->velocityY = ((slRandom() & 255) - 64) << 11;
+                spark->velocityZ = ((slRandom() & 255) - 128) << 11;
                 if (spark->x > 0)
                     spark->velocityX = -spark->velocityX;
                 spark->variant = i / 2 + RUSHING_STRIKE_SPARK_LIFE;
@@ -176,9 +176,9 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
                     explosion->x += toFIXED(8);
                 explosion->y         = targetObject->y + toFIXED(14);
                 explosion->z         = targetObject->z;
-                explosion->velocityX = ((syRandom() & 511) - 256) << 10;
-                explosion->velocityY = ((syRandom() & 255) - 64) << 10;
-                explosion->velocityZ = ((syRandom() & 255) - 128) << 10;
+                explosion->velocityX = ((slRandom() & 511) - 256) << 10;
+                explosion->velocityY = ((slRandom() & 255) - 64) << 10;
+                explosion->velocityZ = ((slRandom() & 255) - 128) << 10;
                 if (explosion->x > 0)
                     explosion->velocityX = -explosion->velocityX;
                 explosion->variant = 0;
@@ -187,7 +187,7 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
         // The burst at the user as it rushes in.
         btEffectPosProjectBattler(args->user, &caster);
-        vertices          = syHeapAllocateEWRAM(32);
+        vertices          = slHeapAllocateEWRAM(32);
         quad              = btRenderAllocateModelList(1);
         texture.logWidth  = 5;
         brightness        = 0;
@@ -200,15 +200,15 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         quad->shade       = brightness;
         if (frame < RUSHING_STRIKE_BURST_TICKS)
         {
-            syInitMatrix();
-            syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-            syTranslate(
+            slInitMatrix();
+            slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+            slTranslate(
                 INTtoFIXED(caster.x - 128), INTtoFIXED(caster.y - 88), 0);
-            syScale(RushingStrikeScales[mode] << 1,
+            slScale(RushingStrikeScales[mode] << 1,
                     RushingStrikeScales[mode] << 1,
                     RushingStrikeScales[mode]);
             if (args->side == EFFECT_SIDE_PARTY)
-                syRotY(DEGtoANG(180));
+                slRotY(DEGtoANG(180));
             btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
             btRenderDrawModelList(quad);
         }
@@ -232,20 +232,20 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
             texture.pixels    = ringPixels;
             quad->kind        = MODEL_SHADED_ADDITIVE;
             quad->mesh        = BattleEffectLargeSquareMesh;
-            syInitMatrix();
-            syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+            slInitMatrix();
+            slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
             if (args->side == EFFECT_SIDE_ENEMIES)
-                syTranslate(
+                slTranslate(
                     INTtoFIXED(target.x - 144), INTtoFIXED(target.y - 84), 0);
             else
-                syTranslate(
+                slTranslate(
                     INTtoFIXED(target.x - 112), INTtoFIXED(target.y - 84), 0);
-            syScale(scale, scale << 2, scale);
+            slScale(scale, scale << 2, scale);
             btRenderTransformVertices(BattleEffectSquareCorners, vertices, 4);
             btRenderDrawModelList(quad);
         }
-        syHeapRelease(quad);
-        syHeapRelease(vertices);
+        slHeapRelease(quad);
+        slHeapRelease(vertices);
 
         if (frame == RUSHING_STRIKE_TICK)
         {
@@ -265,8 +265,8 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         {
             PARTICLE *spark;
 
-            syInitMatrix();
-            syLookAtLoad(camera->eye, camera->focus);
+            slInitMatrix();
+            slLookAtLoad(camera->eye, camera->focus);
             spark = EXTRA_PARTICLES;
             for (i = 0; i != RUSHING_STRIKE_SPARK_COUNT; i++, spark++)
             {
@@ -326,7 +326,7 @@ void btEffectRunRushingStrike(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent((Sint32)btEffectTransferCanvas);
+    slCloseEvent((Sint32)btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }

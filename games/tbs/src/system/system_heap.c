@@ -7,7 +7,7 @@
 // Empties the heap: clears the 64 words of HeapSlots (both pool pointers and
 // every heap slot) and sets the pools' next addresses to IwramHeap and
 // EwramHeap.
-void syHeapInit(void)
+void slHeapInit(void)
 {
     HEAP_STATE *state = (HEAP_STATE *)HeapSlots;
 
@@ -18,7 +18,7 @@ void syHeapInit(void)
 
 // Returns the IWRAM bytes left to allocate, up to RamIWRAMHeapEnd (the address
 // of CartridgeResetMarker), the end the allocators test.
-Sint32 syHeapGetRemainingIWRAM(void)
+Sint32 slHeapGetRemainingIWRAM(void)
 {
     HEAP_STATE *state = (HEAP_STATE *)HeapSlots;
 
@@ -28,7 +28,7 @@ Sint32 syHeapGetRemainingIWRAM(void)
 
 // Returns the EWRAM bytes left to allocate, up to the end of EWRAM. btRun calls
 // it around each action and ignores the result.
-Sint32 syHeapGetRemainingEWRAM(void)
+Sint32 slHeapGetRemainingEWRAM(void)
 {
     HEAP_STATE *state = (HEAP_STATE *)HeapSlots;
 
@@ -37,7 +37,7 @@ Sint32 syHeapGetRemainingEWRAM(void)
 
 // Returns heap slot `slot`'s block, first allocating `size` bytes for it
 // (rounded up to words), from IWRAM when they fit and EWRAM otherwise.
-void *syHeapSlotAllocate(Sint32 slot, Sint32 size)
+void *slHeapSlotAllocate(Sint32 slot, Sint32 size)
 {
     HEAP_STATE *state;
     Sint32      alignedSize;
@@ -73,9 +73,9 @@ void *syHeapSlotAllocate(Sint32 slot, Sint32 size)
     return (void *)cachedAddress;
 }
 
-// As syHeapSlotAllocate, but tries EWRAM first, for blocks that need room more
+// As slHeapSlotAllocate, but tries EWRAM first, for blocks that need room more
 // than speed: the battle, shop and save state, among others.
-void *syHeapSlotAllocateEWRAM(Sint32 slot, Sint32 size)
+void *slHeapSlotAllocateEWRAM(Sint32 slot, Sint32 size)
 {
     HEAP_STATE *state;
     Uint32      alignedSize;
@@ -112,7 +112,7 @@ void *syHeapSlotAllocateEWRAM(Sint32 slot, Sint32 size)
 
 // Allocates `size` bytes (rounded up to words) with no heap slot, from IWRAM
 // when they fit and EWRAM otherwise, and advances that pool's next address.
-void *syHeapAllocate(Sint32 size)
+void *slHeapAllocate(Sint32 size)
 {
     HEAP_STATE *state = (HEAP_STATE *)HeapSlots;
     Uint32      nextAddress;
@@ -140,9 +140,9 @@ void *syHeapAllocate(Sint32 size)
     return (void *)allocationAddress;
 }
 
-// As syHeapAllocate, but tries EWRAM first. Called mostly by the battle code
+// As slHeapAllocate, but tries EWRAM first. Called mostly by the battle code
 // and the credits for buffers too large to want IWRAM.
-void *syHeapAllocateEWRAM(Sint32 size)
+void *slHeapAllocateEWRAM(Sint32 size)
 {
     HEAP_STATE *state = (HEAP_STATE *)HeapSlots;
     Uint32      alternateNextAddress;
@@ -171,6 +171,6 @@ void *syHeapAllocateEWRAM(Sint32 size)
 }
 
 // Unused: reserved empty memory export.
-UNUSED void syHeapReservedNoOperation(void)
+UNUSED void slHeapReservedNoOperation(void)
 {
 }

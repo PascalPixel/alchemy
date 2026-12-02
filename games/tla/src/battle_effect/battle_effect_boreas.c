@@ -114,7 +114,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
     PLTT_BACKDROP       = 0;
     BG_PLTT_COLOR(0, 1) = 0;
     state->transferMode = CANVAS_COPY;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     REG_WININ = EFFECT_WIN0_LAYERS | WININ_WIN1_BG0 | WININ_WIN1_CLR;
     btEffectWipeCanvas(CANVAS_WIPE_ACROSS, CANVAS_WIPE_FILL);
     REG_WIN0H = WIN_RANGE(240, 240); // an empty window
@@ -127,7 +127,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
     drawAlternate          = RamHeapSlots->ramCodePaired;
     ProjectionWork.centerY = SUMMON_PROJECTION_CENTER_Y;
     btEffectShowLivingTargets(state->args);
-    sySynch(1);
+    slSynch(1);
     btBackgroundLoadStub(
         BATTLE_BACKGROUND_FIXED, RESOURCE_VIOLET_SKY_BACKDROP, 0);
     btEffectCreateSprites(BOREAS_SPRITES, SPRITE_BOREAS, 1);
@@ -136,8 +136,8 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
 
     for (i = 0; i != BOREAS_MASS_CRYSTALS; i++)
     {
-        PARTICLES[i].x       = (syRandom() & 63) + 32;
-        PARTICLES[i].y       = (syRandom() & 31) + 120;
+        PARTICLES[i].x       = (slRandom() & 63) + 32;
+        PARTICLES[i].y       = (slRandom() & 31) + 120;
         PARTICLES[i].variant = -1;
     }
 
@@ -155,7 +155,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
         crystalPoints[i][1] = BOREAS_POINT_Y(i);
     }
 
-    sySoundPlayStub(SE_RUMBLE);
+    slSoundPlayStub(SE_RUMBLE);
 
     // First half: the crystals, the big ice block and the spray.
     for (tick = 0; tick != BOREAS_OPENING_TICKS; tick++)
@@ -176,14 +176,14 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                 Sint32 line;
 
                 for (line = 0; line != WINDOW_EDGE_INSET_LINES; line++)
-                    inset[line] = syRandom() & 63;
+                    inset[line] = slRandom() & 63;
                 *edge = 0;
-                sySetEvent(btEffectBuildWindowEdgeTable, EVENT_PASS_VBLANK);
+                slSetEvent(btEffectBuildWindowEdgeTable, EVENT_PASS_VBLANK);
             }
             *edge     += edgeSpeed;
             edgeSpeed += 3;
             if (tick == 15)
-                syCloseEvent(btEffectBuildWindowEdgeTable);
+                slCloseEvent(btEffectBuildWindowEdgeTable);
         }
 
         if (tick >= BOREAS_CRUMBLE_C_TICK)
@@ -196,8 +196,8 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
         // The ground trembles until just before the block lands, then jolts.
         if (tick <= 167)
         {
-            shakeX            = (syRandom() & 3) - 1;
-            shakeY            = (syRandom() & 3) - 1;
+            shakeX            = (slRandom() & 3) - 1;
+            shakeY            = (slRandom() & 3) - 1;
             BgScrollWork[1].x = shakeX;
             BgScrollWork[1].y = shakeY + BATTLE_BACKGROUND_SCROLL_Y;
         }
@@ -285,27 +285,27 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
         }
 
         if (tick == BOREAS_CRUMBLE_A_TICK)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
         if (tick == BOREAS_CRUMBLE_B_TICK)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
         if (tick == BOREAS_CRUMBLE_C_TICK)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
         if (tick == BOREAS_BLOCK_LAND_TICK)
-            sySoundPlayStub(SE_HEAVY_IMPACT);
+            slSoundPlayStub(SE_HEAVY_IMPACT);
         if (tick == BOREAS_SPRAY_TICK + 2)
-            sySoundPlayStub(SE_CRASH);
-        syInitMatrix();
+            slSoundPlayStub(SE_CRASH);
+        slInitMatrix();
 
         // Each time crystals crumble, shards fly up.
         if (tick == BOREAS_CRUMBLE_A_TICK)
         {
             for (i = 0; i != BOREAS_SHARDS / 2; i++)
             {
-                PARTICLES[i].x         = INTtoFIXED((syRandom() & 31) + 68);
-                PARTICLES[i].y         = INTtoFIXED((syRandom() & 31) + 8);
-                PARTICLES[i].velocityX = ((syRandom() & 127) - 63) << 11;
-                PARTICLES[i].velocityY = ((-syRandom() & 127) - 64) << 11;
-                PARTICLES[i].variant   = (syRandom() & 15) + 32;
+                PARTICLES[i].x         = INTtoFIXED((slRandom() & 31) + 68);
+                PARTICLES[i].y         = INTtoFIXED((slRandom() & 31) + 8);
+                PARTICLES[i].velocityX = ((slRandom() & 127) - 63) << 11;
+                PARTICLES[i].velocityY = ((-slRandom() & 127) - 64) << 11;
+                PARTICLES[i].variant   = (slRandom() & 15) + 32;
             }
         }
         if (tick == BOREAS_CRUMBLE_B_TICK)
@@ -313,26 +313,26 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
             for (i = 0; i != BOREAS_SHARDS / 2; i++)
             {
                 PARTICLES[i + BOREAS_SHARDS / 2].x =
-                    INTtoFIXED(syRandom() % 48 + 60);
+                    INTtoFIXED(slRandom() % 48 + 60);
                 PARTICLES[i + BOREAS_SHARDS / 2].y =
-                    INTtoFIXED((syRandom() & 31) + 52);
+                    INTtoFIXED((slRandom() & 31) + 52);
                 PARTICLES[i + BOREAS_SHARDS / 2].velocityX =
-                    ((syRandom() & 127) - 63) << 12;
+                    ((slRandom() & 127) - 63) << 12;
                 PARTICLES[i + BOREAS_SHARDS / 2].velocityY =
-                    ((-syRandom() & 31) - 32) << 13;
+                    ((-slRandom() & 31) - 32) << 13;
                 PARTICLES[i + BOREAS_SHARDS / 2].variant =
-                    (syRandom() & 15) + 32;
+                    (slRandom() & 15) + 32;
             }
         }
         if (tick == BOREAS_CRUMBLE_C_TICK)
         {
             for (i = 0; i != BOREAS_SHARDS / 2; i++)
             {
-                PARTICLES[i].x         = INTtoFIXED((syRandom() & 63) + 52);
-                PARTICLES[i].y         = INTtoFIXED((syRandom() & 31) + 72);
-                PARTICLES[i].velocityX = ((syRandom() & 127) - 63) << 11;
-                PARTICLES[i].velocityY = ((-syRandom() & 31) - 32) << 13;
-                PARTICLES[i].variant   = (syRandom() & 15) + 32;
+                PARTICLES[i].x         = INTtoFIXED((slRandom() & 63) + 52);
+                PARTICLES[i].y         = INTtoFIXED((slRandom() & 31) + 72);
+                PARTICLES[i].velocityX = ((slRandom() & 127) - 63) << 11;
+                PARTICLES[i].velocityY = ((-slRandom() & 31) - 32) << 13;
+                PARTICLES[i].variant   = (slRandom() & 15) + 32;
             }
         }
 
@@ -372,9 +372,9 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                 {
                     PARTICLES[i].x         = toFIXED(72);
                     PARTICLES[i].y         = toFIXED(56);
-                    PARTICLES[i].velocityX = (-(syRandom() & 127) - 64) << 11;
-                    PARTICLES[i].velocityY = ((syRandom() & 127) + 16) << 11;
-                    PARTICLES[i].variant   = syRandom();
+                    PARTICLES[i].velocityX = (-(slRandom() & 127) - 64) << 11;
+                    PARTICLES[i].velocityY = ((slRandom() & 127) + 16) << 11;
+                    PARTICLES[i].variant   = slRandom();
                 }
             }
             for (i = 0; i != BOREAS_SPRAY; i++)
@@ -451,21 +451,21 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
         fdSpriteDestroyStub(state->sprites[i]);
     btEffectSetupBlendedDisplay();
     REG_BLDALPHA = EFFECT_BLEND_ADD;
-    sySoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlayStub(SOUND_FADE_OUT_ACTION_SE);
 
     for (i = 0; i != BOREAS_TORRENT_CRYSTALS; i++)
     {
-        state->particles[i].x         = INTtoFIXED((syRandom() & 127) + 64);
+        state->particles[i].x         = INTtoFIXED((slRandom() & 127) + 64);
         state->particles[i].z         = -toFIXED(16);
-        state->particles[i].y         = toFIXED(-(syRandom() & 127) - 64);
-        state->particles[i].velocityX = (-(syRandom() & 63) - 127) << 12;
-        state->particles[i].velocityY = ((syRandom() & 63) + 127) << 12;
+        state->particles[i].y         = toFIXED(-(slRandom() & 127) - 64);
+        state->particles[i].velocityX = (-(slRandom() & 63) - 127) << 12;
+        state->particles[i].velocityY = ((slRandom() & 63) + 127) << 12;
         state->particles[i].variant   = 0;
     }
     for (i = 0; i != BOREAS_TORRENT_SPARKLES; i++)
     {
-        PARTICLES[i].x       = syRandom() & 127;
-        PARTICLES[i].y       = (syRandom() & 63) + i / 2;
+        PARTICLES[i].x       = slRandom() & 127;
+        PARTICLES[i].y       = (slRandom() & 63) + i / 2;
         PARTICLES[i].variant = -i / 2;
     }
 
@@ -484,9 +484,9 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                 count = BOREAS_POINTS;
         }
         if (tick >= 9 && tick < BOREAS_TORRENT_CRASH_TICK && (tick & 3) == 0)
-            sySoundPlayStub(SE_WATER);
+            slSoundPlayStub(SE_WATER);
         if (tick == BOREAS_TORRENT_CRASH_TICK)
-            sySoundPlayStub(SE_CRASH);
+            slSoundPlayStub(SE_CRASH);
         // A streak of ice falls from the top right.
         if (tick > BOREAS_TORRENT_STREAK_TICK)
             draw(canvas,
@@ -518,8 +518,8 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                                - BOREAS_TARGETS_X_SHIFT);
                 state->particles[i].y =
                     toFIXED(BOREAS_POINT_Y(i & (BOREAS_POINTS - 1)));
-                state->particles[i].velocityX = ((syRandom() & 127) - 63) << 13;
-                state->particles[i].velocityY = (-(syRandom() & 31) - 16) << 14;
+                state->particles[i].velocityX = ((slRandom() & 127) - 63) << 13;
+                state->particles[i].velocityY = (-(slRandom() & 31) - 16) << 14;
             }
             // DEAD: always true inside the crash's test; the ROM keeps the
             // second compare.
@@ -577,7 +577,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                 if ((FIXEDtoINT(state->particles[i].y)) > BATTLE_VIEW_HEIGHT
                     && tick <= 47)
                 {
-                    state->particles[i].x = INTtoFIXED((syRandom() & 127) + 64);
+                    state->particles[i].x = INTtoFIXED((slRandom() & 127) + 64);
                     state->particles[i].y = -toFIXED(16);
                 }
             }
@@ -614,8 +614,8 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
                 if (++PARTICLES[i].variant == BOREAS_SPARKLE_LIFE
                     && tick <= 127)
                 {
-                    PARTICLES[i].x       = syRandom() & 127;
-                    PARTICLES[i].y       = (syRandom() & 63) + (tick - 54) / 2;
+                    PARTICLES[i].x       = slRandom() & 127;
+                    PARTICLES[i].y       = (slRandom() & 63) + (tick - 54) / 2;
                     PARTICLES[i].variant = 0;
                 }
             }
@@ -630,7 +630,7 @@ void btEffectRunBoreas(BATTLE_EFFECT_PARM *args)
     }
 
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

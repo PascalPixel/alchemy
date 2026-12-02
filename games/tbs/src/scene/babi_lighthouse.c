@@ -248,7 +248,7 @@ static void scBabiLighthouseLandWithParticles(void)
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorGet(ACTOR_PARTY_LEADER)->y.fixed     = toFIXED(130);
     fdActorGet(ACTOR_PARTY_LEADER)->gravity     = toFIXED(1) / 2;
     fdActorGet(ACTOR_PARTY_LEADER)->bounce      = 0;
@@ -256,7 +256,7 @@ static void scBabiLighthouseLandWithParticles(void)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(30);
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
         ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdScriptWait(24);
@@ -268,9 +268,9 @@ static void scBabiLighthouseLandWithParticles(void)
     for (particle = 0; particle <= TRIG_TURN / FACING_STEP; particle++)
     {
         SET_VECTOR(velocity,
-                   syCos(particle * FACING_STEP),
+                   slCos(particle * FACING_STEP),
                    0,
-                   sySin(particle * FACING_STEP));
+                   slSin(particle * FACING_STEP));
         velocity[0] += velocity[0] / 2;
         fdEffectSpawn(leader->x.fixed,
                       leader->y.fixed,
@@ -282,7 +282,7 @@ static void scBabiLighthouseLandWithParticles(void)
                           | EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                       &options);
     }
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                              ATTACHED_EFFECT_IN_FRONT | ATTACHED_EFFECT_ATTACH);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_LEADER_LEAN_BACK);
@@ -304,7 +304,7 @@ static void scBabiLighthouseFallToExit(Sint32 exit)
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     fdActorGet(ACTOR_PARTY_LEADER)->y.fixed     = toFIXED(130);
     fdActorGet(ACTOR_PARTY_LEADER)->gravity     = toFIXED(1) / 4;
     fdActorGet(ACTOR_PARTY_LEADER)->bounce      = 0;
@@ -313,13 +313,13 @@ static void scBabiLighthouseFallToExit(Sint32 exit)
     fdScriptStartScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptWait(10);
-    sySoundPlay(SE_DUST_PUFF);
+    slSoundPlay(SE_DUST_PUFF);
     fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
         ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
     fdActorGet(ACTOR_PARTY_LEADER)->velocityY = -toFIXED(5);
     scActorWaitUntilLanded(fdActorGet(ACTOR_PARTY_LEADER));
     fdActorSetSpriteColorById(ACTOR_PARTY_LEADER, SPRITE_COLOR_HIDDEN);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
     fdScriptEnd();
 }
 
@@ -497,7 +497,7 @@ static void scBabiLighthouseDropFromWestRoomEastPit(void)
 {
     fdScriptStart();
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_EAST);
     fdScriptEnd();
 }
@@ -509,7 +509,7 @@ static void scBabiLighthouseDropFromEastRoomPit(void)
     fdScriptStart();
     scPlaceTranslucentBlackActor(464, 0, 290, PIT_MASK);
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         BABI_LIGHTHOUSE_LUFF_EAST_ROOM_TO_SOUTH_ROOM_PIT);
     fdScriptEnd();
 }
@@ -526,7 +526,7 @@ static void scBabiLighthouseDropFromWestRoomSouthwestPit(void)
     scPlaceTranslucentBlackActor(143, 0, 290, PIT_MASK);
     scPlaceTranslucentBlackActor(121, 0, 286, SPRITE_CAPPED_PILLAR);
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_SOUTHWEST);
     fdScriptEnd();
 }
@@ -538,7 +538,7 @@ static void scBabiLighthouseDropFromWestRoomNorthwestPit(void)
 {
     fdScriptStart();
     scBabiLighthouseJumpIntoPit();
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         BABI_LIGHTHOUSE_LUFF_WEST_ROOM_TO_EAST_ROOM_PIT_NORTHWEST);
     fdScriptEnd();
 }
@@ -1208,7 +1208,7 @@ static void scBabiLighthouseOpenTruthDoor(void)
     if (fdScriptGetFlag(FLAG_BABI_LIGHTHOUSE_DOOR_OPEN) == 0)
     {
         gmFlagSet(FLAG_BABI_LIGHTHOUSE_DOOR_OPEN);
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         fdScriptStart();
         fdActorSetDestination(ACTOR_LEFT_DOOR, 280, 240);
         fdActorSetDestination(ACTOR_RIGHT_DOOR, 328, 240);
@@ -1228,7 +1228,7 @@ static void scBabiLighthouseCloseTruthDoor(void)
     if (fdScriptGetFlag(FLAG_BABI_LIGHTHOUSE_DOOR_OPEN) != 0)
     {
         gmFlagClear(FLAG_BABI_LIGHTHOUSE_DOOR_OPEN);
-        sySoundPlay(SE_GATE_MOVE);
+        slSoundPlay(SE_GATE_MOVE);
         fdScriptStart();
         fdActorSetDestination(ACTOR_LEFT_DOOR, 296, 240);
         fdActorSetDestination(ACTOR_RIGHT_DOOR, 312, 240);
@@ -1261,7 +1261,7 @@ static void scBabiLighthouseInspectTruthDoorSwitch(void)
         if (gmFlagGet(FLAG_BABI_LIGHTHOUSE_DOOR_OPEN) == 0)
         {
             mnFieldMessageShow(MsgFieldFlippedSwitch, 1);
-            sySoundPlay(SE_SWITCH);
+            slSoundPlay(SE_SWITCH);
             fdMapGridCopyMetatilesLayered(35, 78, 1, 2, 17, 78);
             fdScriptWait(10);
             fdMapGridCopyMetatilesLayered(34, 78, 1, 2, 17, 78);
@@ -1417,7 +1417,7 @@ const CUE *scGetCues(void)
 static void scBabiLighthouseOpenGrowthPassage(void)
 {
     fdMapGridCopyMetatileAttributes(82, 7, 1, 2, 18, 7);
-    sySynch(1);
+    slSynch(1);
     gmFlagSet(FLAG_GROWTH_PASSAGE_OPEN);
 }
 
@@ -1501,7 +1501,7 @@ Sint32 scInit(void)
     Sint32 x;
     Sint32 z;
 
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_INTERLACED_WIPE);
     sceneId = MainRoutineStateWork.next;

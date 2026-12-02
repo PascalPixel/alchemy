@@ -34,7 +34,7 @@ void fdPsynergyForce(void)
     scene  = RamHeapSlots->fieldEffectState;
     target = scene->target;
     fdPsynergyFadeToCastColor();
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSoundPlayStub(SE_PSYNERGY_START);
     slot = scene->particles;
 
     for (i = 0; i < FORCE_RING_PARTICLES; i++)
@@ -50,13 +50,13 @@ void fdPsynergyForce(void)
                                            SPRITE_COLOR_BLUE_TINT);
         slot->scaleY = toFIXED(7) / 10;
         slot->scaleX = toFIXED(7) / 10;
-        sySynch(2);
+        slSynch(2);
         slot++;
     }
 
     src = scene->caster;
     SET_POSITION(&pos, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
-    syVectorAddPolarOffset(toFIXED(8), scene->angle, &pos);
+    slVectorAddPolarOffset(toFIXED(8), scene->angle, &pos);
     actor = fdActorSpawn(SPRITE_MOVE_HAND, pos.x, pos.y, pos.z);
     if (actor == NULL)
     {
@@ -79,11 +79,11 @@ void fdPsynergyForce(void)
             scale         += toFIXED(5) / 256;
             actor->scaleY  = scale;
             actor->scaleX  = scale;
-            sySynch(1);
+            slSynch(1);
             scale = actor->scaleX;
         } while (scale < toFIXED(1));
     }
-    sySynch(3);
+    slSynch(3);
 
     resource = NULL;
     for (i = 2; i >= 0; i--)
@@ -110,7 +110,7 @@ void fdPsynergyForce(void)
         src = scene->caster;
         SET_POSITION(
             &pos, src->x.fixed, src->y.fixed + toFIXED(16), src->z.fixed);
-        syVectorAddPolarOffset(toFIXED(56), scene->angle, &pos);
+        slVectorAddPolarOffset(toFIXED(56), scene->angle, &pos);
     }
     else
     {
@@ -123,21 +123,21 @@ void fdPsynergyForce(void)
         copy = copies[i];
         if (copy != NULL)
         {
-            sySynch(3);
+            slSynch(3);
             fdActorSetMoveTargetStub(copy, pos.x, pos.y, pos.z);
             fdActorStartScriptStub(copy, FieldEffectReleaseScript + 1);
         }
     }
 
     for (i = 0; i < FORCE_STRIKE_TICKS && actor->script != NULL; i++)
-        sySynch(1);
+        slSynch(1);
 
     if (target != NULL && scene->childMode == 0)
     {
         if (scene->sceneVariant != 0)
             target->velocityY = toFIXED(8);
         SET_POSITION(&pos, target->x.fixed, target->y.fixed, target->z.fixed);
-        syVectorAddPolarOffset(toFIXED(16), scene->angle, &pos);
+        slVectorAddPolarOffset(toFIXED(16), scene->angle, &pos);
         if (fdMapGridCheckCollisionStub(target, &pos) == 0
             && fdActorScriptCheckOverlapStub(target, &pos) == 0)
         {
@@ -152,10 +152,10 @@ void fdPsynergyForce(void)
                               fdSelectPsynergyTarget(FIELD_PSYNERGY_FORCE));
     if (event != NULL)
         fdRunPsynergyScript(event, scene->casterId, scene->targetId);
-    sySynch(10);
+    slSynch(10);
     fdPsynergyFadeFromCastColor();
-    sySynch(20);
+    slSynch(20);
     // VRAM_CACHE_ENTRY_COUNT: no afterimage took a cache entry.
     if (marker != VRAM_CACHE_ENTRY_COUNT)
-        syVRAMCacheFreeEntry(marker);
+        slVRAMCacheFreeEntry(marker);
 }

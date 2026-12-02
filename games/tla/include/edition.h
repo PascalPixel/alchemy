@@ -759,7 +759,7 @@
 #    define BATTLE_DJINN_LIST_REDRAW_ON_UNAVAILABLE_DJINNI 0
 #endif
 
-// syGetLanguage reads the language from the last letter of the cartridge
+// slGetLanguage reads the language from the last letter of the cartridge
 // header's game code (D, F, S, I, or English for anything else). The battle
 // status and target screens choose by it at run time: the level label (Niv, Nv.
 // or Lv), the HP label (KP for German, PV for French and Spanish, the edition's

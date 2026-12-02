@@ -68,15 +68,15 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
         for (k = 0; k != NEREID_UNREAD_COUNT; k++)
         {
             point          = &state->particles[NEREID_UNREAD_FIRST + k];
-            point->x       = syRandom() & 127;
-            point->y       = (syRandom() & 7) + 56;
-            point->variant = -(syRandom() & 15);
+            point->x       = slRandom() & 127;
+            point->y       = (slRandom() & 7) + 56;
+            point->variant = -(slRandom() & 15);
         }
 
         EFFECT_FREE_PARTICLES(k, PARTICLES, NEREID_DROPS);
         drops = PARTICLES;
         btEffectShowLivingTargets(state->args);
-        sySynch(1);
+        slSynch(1);
         btEffectCreateSprites(NEREID_OBJECTS, SPRITE_NEREID, 2);
 
         for (frame = 0; frame != NEREID_TICKS; frame++)
@@ -111,13 +111,13 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius = syRandom() & 63;
-                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = slRandom() & 63;
+                        Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
-                        drop->velocityX = ((syRandom() & 63) - 32) << 14;
-                        drop->velocityY = (-(syRandom() & 63) - 8) << 13;
+                        drop->x = ((slSin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((slCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->velocityX = ((slRandom() & 63) - 32) << 14;
+                        drop->velocityY = (-(slRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
                     }
                 }
@@ -131,13 +131,13 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                     drop = &drops[k];
                     if (drop->variant == -1)
                     {
-                        Sint32 radius = syRandom() & 63;
-                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = slRandom() & 63;
+                        Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
 
-                        drop->x = ((sySin(angle) * radius) >> 3) + toFIXED(32);
-                        drop->y = ((syCos(angle) * radius) >> 2) + toFIXED(96);
-                        drop->velocityX = ((syRandom() & 63) - 32) << 14;
-                        drop->velocityY = (-(syRandom() & 63) - 8) << 13;
+                        drop->x = ((slSin(angle) * radius) >> 3) + toFIXED(32);
+                        drop->y = ((slCos(angle) * radius) >> 2) + toFIXED(96);
+                        drop->velocityX = ((slRandom() & 63) - 32) << 14;
+                        drop->velocityY = (-(slRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
                         spawned++;
                         if (spawned == NEREID_DROPS_A_TICK)
@@ -146,11 +146,11 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                 }
             }
             if (frame == 0)
-                sySoundPlayStub(SE_SCATTER);
+                slSoundPlayStub(SE_SCATTER);
             if (frame == NEREID_COLUMNS_TICK)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             if (frame == NEREID_COLUMNS_END_TICK)
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
 
             // The columns of water scroll up.
             if (frame >= NEREID_COLUMNS_TICK && frame < NEREID_COLUMNS_END_TICK)
@@ -268,7 +268,7 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
         }
 
         // She bursts away.
-        syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectTransferCanvas);
         EFFECT_RELEASE_BLITTERS();
         btEffectRunImpactBurst(SUMMON_FORMATION_NEREID, focus.x, focus.y);
         for (k = 0; k != NEREID_OBJECTS; k++)

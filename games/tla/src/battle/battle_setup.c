@@ -56,14 +56,14 @@ void btCameraUpdate(void)
         focus = camera->followPos;
     }
 
-    syMatrixRewindStack();
-    syMatrixSetRotateY(camera->yaw);
-    syRotX(camera->pitch);
-    syMatrixSetTranslation(focus);
+    slMatrixRewindStack();
+    slMatrixSetRotateY(camera->yaw);
+    slRotX(camera->pitch);
+    slMatrixSetTranslation(focus);
 
     // The eye sits distance behind the focus, along the turned view.
     SET_POSITION(&eyeOffset, 0, 0, camera->distance);
-    syCalcPoint(&eyeOffset.x, (Sint32 *)camera);
+    slCalcPoint(&eyeOffset.x, (Sint32 *)camera);
 
     if (background->keepRange == 0)
     {
@@ -160,11 +160,11 @@ UNUSED Sint32 btShiftVRAMTiles(void)
 {
     // XXX (no evidence): what the bytes moved are, tiles of character block 0
     // or entries of screen block 0; nothing calls this in either game.
-    syDMAXCopy((const void *)0x06000290,
+    slDMAXCopy((const void *)0x06000290,
                (void *)0x06000280,
                DMA_COPY_HALFWORDS(8),
                REG_DMA3);
-    return syWordsClear((void *)0x0600028c, 20);
+    return slWordsClear((void *)0x0600028c, 20);
 }
 
 // Unused: clears BG0's vertical scroll.

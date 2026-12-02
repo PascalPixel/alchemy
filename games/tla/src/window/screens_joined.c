@@ -78,18 +78,18 @@ void mnDjinnShowJoinedMessage(Sint32 member, Sint32 element, Sint32 djinn)
         mnMessageStart(window, text, 36, 2, spacing);
 #endif
 
-        sySoundPlayStub(MUS_A_NEW_ALLY);
+        slSoundPlayStub(MUS_A_NEW_ALLY);
 
         do
         {
-            syOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
-            sySynch(1);
-        } while (sySoundGetBGMRestoreDelayStub() != 0
+            slOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
+            slSynch(1);
+        } while (slSoundGetBGMRestoreDelayStub() != 0
                  && (PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
 
         mnWindowClose(window, 2);
-        sySynch(1);
-        syVRAMCacheFreeEntry(slot);
+        slSynch(1);
+        slVRAMCacheFreeEntry(slot);
     }
 }
 
@@ -150,16 +150,16 @@ void mnPartyShowJoinedMessage(Sint32 member)
                        2,
                        0);
 #endif
-        sySoundPlayStub(MUS_A_NEW_ALLY);
+        slSoundPlayStub(MUS_A_NEW_ALLY);
         do
         {
-            syOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
-            sySynch(1);
-        } while (sySoundGetBGMRestoreDelayStub() != 0
+            slOAMAddSpriteAtDepth(entry, OAM_DEPTH_FRONT - 5);
+            slSynch(1);
+        } while (slSoundGetBGMRestoreDelayStub() != 0
                  && (PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
         mnWindowClose(window, 2);
-        sySynch(1);
-        syVRAMCacheFreeEntry(slot);
+        slSynch(1);
+        slVRAMCacheFreeEntry(slot);
     }
 }
 
@@ -239,20 +239,20 @@ void mnPartyShowPairJoinedMessage(Sint32 first, Sint32 second)
             0);
 #endif
 
-        sySoundPlayStub(MUS_A_NEW_ALLY);
+        slSoundPlayStub(MUS_A_NEW_ALLY);
 
         do
         {
-            syOAMAddSpriteAtDepth(firstEntry, OAM_DEPTH_FRONT - 5);
-            syOAMAddSpriteAtDepth(secondEntry, OAM_DEPTH_FRONT - 5);
-            sySynch(1);
-        } while (sySoundGetBGMRestoreDelayStub() != 0
+            slOAMAddSpriteAtDepth(firstEntry, OAM_DEPTH_FRONT - 5);
+            slOAMAddSpriteAtDepth(secondEntry, OAM_DEPTH_FRONT - 5);
+            slSynch(1);
+        } while (slSoundGetBGMRestoreDelayStub() != 0
                  && (PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
 
         mnWindowClose(window, 2);
-        sySynch(1);
-        syVRAMCacheFreeEntry(firstSlot);
-        syVRAMCacheFreeEntry(secondSlot);
+        slSynch(1);
+        slVRAMCacheFreeEntry(firstSlot);
+        slVRAMCacheFreeEntry(secondSlot);
     }
 }
 
@@ -297,13 +297,13 @@ void mnSummonShowLearnedMessage(Sint32 summon)
 #else
     mnMessageStart(window, entries, 0, 2, 0);
 #endif
-    sySoundPlayStub(MUS_A_NEW_ALLY);
+    slSoundPlayStub(MUS_A_NEW_ALLY);
     do
-        sySynch(1);
-    while (sySoundGetBGMRestoreDelayStub() != 0
+        slSynch(1);
+    while (slSoundGetBGMRestoreDelayStub() != 0
            && (PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
     mnWindowClose(window, 2);
-    sySynch(1);
+    slSynch(1);
 
     window = mnWindowCreate(TO_SUMMON_WINDOW_X,
                             1,
@@ -344,14 +344,14 @@ void mnSummonShowLearnedMessage(Sint32 summon)
     mnMessageStart(window, entries, 4, 2, 0);
 #endif
     do
-        sySynch(1);
+        slSynch(1);
     while ((PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) == 0);
     mnWindowClose(window, 2);
-    sySynch(1);
+    slSynch(1);
     // UB: resource is never set, so this frees whichever VRAM cache entry its
     // stack word names; UBFIX frees nothing, as nothing was loaded.
 #if !FIX_UNINITIALIZED_READ
-    syVRAMCacheFreeEntry(resource);
+    slVRAMCacheFreeEntry(resource);
 #endif
 }
 

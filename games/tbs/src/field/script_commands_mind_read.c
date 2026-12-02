@@ -10,7 +10,7 @@
 // A line's offset in Mind Read's wave at a phase: a sine 4 pixels either way, a
 // turn every 160 phase steps.
 #define MIND_READ_WAVE_OFFSET(phase)                                           \
-    (sySin((Uint32)((phase) << 16) / (Uint32)160) >> 14)
+    (slSin((Uint32)((phase) << 16) / (Uint32)160) >> 14)
 // The wave's cycle runs to this count and starts again, 61 ticks; at counts 0,
 // 8 and 16 a particle flies from the target to the caster.
 #define MIND_READ_CYCLE_LAST     60
@@ -45,7 +45,7 @@ void fdPsynergyStartMindReadWave(Sint32 casterId, Sint32 targetId)
     MIND_READ_STATE *state;
 
     state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ, sizeof(MIND_READ_STATE));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_MIND_READ, sizeof(MIND_READ_STATE));
     fdPsynergyFadeToCastColor();
     DMA_FILL32(0, state, sizeof(MIND_READ_STATE));
     state->hue = ((Uint32)(TickCount << 1) % (Uint32)HUE_DEGREES);
@@ -59,7 +59,7 @@ void fdPsynergyStartMindReadWave(Sint32 casterId, Sint32 targetId)
     state->targetId = targetId;
     state->delay    = 8;
     fdPsynergyGreyMindReadPalette();
-    sySetEvent(fdPsynergyUpdateMindReadWave, EVENT_PASS_TICK);
+    slSetEvent(fdPsynergyUpdateMindReadWave, EVENT_PASS_TICK);
 }
 
 // Stops the wave effect: restores the caster's colours and the palettes and
@@ -69,11 +69,11 @@ void fdPsynergyStopMindReadWave(void)
     MIND_READ_STATE *state = MindReadStateWork;
 
     fdPsynergyRestoreMindReadPalette();
-    syCloseEvent(fdPsynergyUpdateMindReadWave);
+    slCloseEvent(fdPsynergyUpdateMindReadWave);
     // Back to SPRITE_COLOR_NORMAL.
     fdActorSetLayersColorMode(fdActorGetById(state->srcId), 1);
     fdPsynergyFadeFromCastColor();
-    syHeapSlotRelease(HEAP_SLOT_MIND_READ);
+    slHeapSlotRelease(HEAP_SLOT_MIND_READ);
 }
 
 // Event of the wave effect: once its delay has run out, writes the next page of
@@ -128,12 +128,12 @@ void fdPsynergyUpdateMindReadWave(void)
             // From 2 pixels below each one's sprite height (its metadata's
             // spriteTop).
             from.x = caster->x.fixed;
-            meta   = syResourceGetMetadataRecordStub(
+            meta   = slResourceGetMetadataRecordStub(
                 (Sint16)fdFindActorPlacement(state->srcId)->sprite);
             from.y = caster->y.fixed + toFIXED(meta->spriteTop) - toFIXED(2);
             from.z = caster->z.fixed;
             to.x   = target->x.fixed;
-            meta   = syResourceGetMetadataRecordStub(
+            meta   = slResourceGetMetadataRecordStub(
                 (Sint16)fdFindActorPlacement(state->targetId)->sprite);
             to.y     = target->y.fixed + toFIXED(meta->spriteTop) - toFIXED(2);
             to.z     = target->z.fixed;
@@ -145,7 +145,7 @@ void fdPsynergyUpdateMindReadWave(void)
                 // 0.64 pixels a tick
                 particle->speedLimit   = toFIXED(16) / 25;
                 particle->acceleration = toFIXED(16) / 25;
-                particle->facing       = syAtan(from.z - to.z, from.x - to.x);
+                particle->facing       = slAtan(from.z - to.z, from.x - to.x);
                 particle->update       = fdMindReadUpdateCrescent;
                 // No shadow or outline, sprite priority 1.
                 sprite->flags          = 0;
@@ -156,7 +156,7 @@ void fdPsynergyUpdateMindReadWave(void)
     }
 
     if (state->count == 0)
-        sySoundPlayStub(SE_PSYNERGY_START);
+        slSoundPlayStub(SE_PSYNERGY_START);
     if (++state->count > MIND_READ_CYCLE_LAST)
         state->count = 0;
 }
@@ -181,7 +181,7 @@ void fdMindReadStartRipple(void)
         dma[DMA_CNT_H_INDEX]  &= ~DMA_ENABLE;
         (void)dma[DMA_CNT_H_INDEX];
         // One halfword at each HBlank (repeating, destination reloaded).
-        syDMAXCopy(line,
+        slDMAXCopy(line,
                    REG_BG0HOFS,
                    DMA_HBLANK_HALFWORD_PER_LINE,
                    (volatile Uint32 *)dma);
@@ -243,12 +243,12 @@ Sint32 fdEffectHueChannelRamp(Sint32 angle, Sint32 low, FIXED high)
 {
     angle = fdFixedPointRemainder(angle, HUE_CIRCLE);
     if (angle < HUE_CIRCLE / 6)
-        return syDivFX(HUE_CIRCLE / 6, syMulFX(high, angle));
+        return slDivFX(HUE_CIRCLE / 6, slMulFX(high, angle));
     if (angle >= HUE_CIRCLE / 6 && angle < HUE_CIRCLE / 2)
         return high;
     if (angle >= HUE_CIRCLE / 2 && angle < HUE_CIRCLE * 2 / 3)
-        return syDivFX(HUE_CIRCLE / 6,
-                       syMulFX(high, HUE_CIRCLE * 2 / 3 - angle));
+        return slDivFX(HUE_CIRCLE / 6,
+                       slMulFX(high, HUE_CIRCLE * 2 / 3 - angle));
     return low;
 }
 
@@ -261,9 +261,9 @@ FIXED fdFixedPointRemainder(FIXED value, FIXED divisor)
         return 0;
     if (divisor & 0xf0000000)
         divisor = -divisor;
-    quot = syDivFX(divisor, value);
+    quot = slDivFX(divisor, value);
     // Less the quotient's whole part times divisor.
-    return value - syMulFX(quot & 0xffff0000, divisor);
+    return value - slMulFX(quot & 0xffff0000, divisor);
 }
 
 // Per-tick update: once the actor has arrived (no destination left on any
@@ -315,7 +315,7 @@ void fdPsynergyGreyMindReadPalette(void)
     *p  = MIND_READ_GREY;
     p  += 1;
     *p  = MIND_READ_GREY;
-    sySetEvent(fdMindReadStartRipple, EVENT_PASS_VBLANK);
+    slSetEvent(fdMindReadStartRipple, EVENT_PASS_VBLANK);
 }
 
 // Stops the BG0 line scroll and restores WINDOW_PALETTE.
@@ -324,7 +324,7 @@ void fdPsynergyRestoreMindReadPalette(void)
     void *state;
 
     state = WindowStateWork[0];
-    syCloseEvent(fdMindReadStartRipple);
+    slCloseEvent(fdMindReadStartRipple);
     BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_WHITE_COLOR)        = RGB_WHITE;
     BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BLACK_COLOR)        = RGB(0, 0, 0);
     BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BORDER_DARK_COLOR)  = RGB(10, 10, 10);

@@ -90,7 +90,7 @@ void fdActorSystemPlaceSprites(void)
             {
                 SPR *frozen = actor->sprite;
 
-                syVRAMCacheReleaseVRAM(frozen->slot);
+                slVRAMCacheReleaseVRAM(frozen->slot);
                 frozen->dirty = kind;
                 continue;
             }
@@ -121,8 +121,8 @@ void fdActorSystemPlaceSprites(void)
                 layerPlusOne = tile->layer;
                 if (layerPlusOne != 0)
                     actor->layer = layerPlusOne - 1;
-                scale.x              = syMulFX(actor->scaleX, sprite->scale);
-                scale.y              = syMulFX(actor->scaleY, sprite->scale);
+                scale.x              = slMulFX(actor->scaleX, sprite->scale);
+                scale.y              = slMulFX(actor->scaleY, sprite->scale);
                 drawPos.x            = dx;
                 drawPos.height       = actor->y.fixed;
                 drawPos.y            = dz;
@@ -154,7 +154,7 @@ void fdActorSystemPlaceSprites(void)
             {
                 if (!sprite->retainCacheEntry)
                 {
-                    syVRAMCacheReleaseVRAM(sprite->slot);
+                    slVRAMCacheReleaseVRAM(sprite->slot);
                     sprite->dirty = 1;
                 }
             }
@@ -167,13 +167,13 @@ void fdActorSystemPlaceSprites(void)
                 sprite = actor->sprite;
                 if (actor->retainSpriteCache == 0 && !sprite->retainCacheEntry)
                 {
-                    syVRAMCacheReleaseVRAM(sprite->slot);
+                    slVRAMCacheReleaseVRAM(sprite->slot);
                     sprite->dirty = kind;
                 }
             }
         }
     }
-    syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+    slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
 }
 
 // Unused: returns 1.
@@ -218,21 +218,21 @@ void fdActorSystemProjectSprites(void)
     // The camera's heading over the ground, from the eye's offset from the
     // target in whole pixels; each sprite's facing is drawn relative to it, so
     // a sprite keeps its world heading as the camera turns.
-    angle        = (Sint16)syAtan(FIXEDtoINT(eye->x - target->x),
+    angle        = (Sint16)slAtan(FIXEDtoINT(eye->x - target->x),
                            FIXEDtoINT(eye->z - target->z));
     system->used = 0;
-    syInitMatrix();
+    slInitMatrix();
     // Under the fixed view matrix every sprite also faces an eighth of a turn
     // further back.
     if (gmFlagGetStub(FLAG_CHOOSING_COMMANDS))
     {
         angle += -(DEGtoANG(45));
-        syMultiMatrix(CameraFixedViewMatrix);
-        syLookAt((Sint32 *)eye, (Sint32 *)target);
+        slMultiMatrix(CameraFixedViewMatrix);
+        slLookAt((Sint32 *)eye, (Sint32 *)target);
     }
     else
     {
-        syLookAtLoad((Sint32 *)eye, (Sint32 *)target);
+        slLookAtLoad((Sint32 *)eye, (Sint32 *)target);
     }
     // The actors are placed from the last down.
     actor  = ActorsWork;
@@ -288,6 +288,6 @@ void fdActorSystemProjectSprites(void)
                 case ACTOR_SPRITE_NONE: break;
             }
         }
-        syHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
+        slHeapSlotRelease(HEAP_SLOT_TICK_SCRATCH);
     }
 }

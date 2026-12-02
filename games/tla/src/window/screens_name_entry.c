@@ -69,7 +69,7 @@ UNUSED Sint32 mnNameEntryAcceptsAnyLetter(void)
 void mnWindowCopyTilemapRegion(WINDOW *window, const void *resource)
 {
     WIN_STATE *state = (WIN_STATE *)RamHeapSlots->windowState;
-    Uint16    *buf   = syHeapAllocateEWRAM(768);
+    Uint16    *buf   = slHeapAllocateEWRAM(768);
     Sint32     offset;
     Uint16    *map;
     Uint16    *vram;
@@ -78,7 +78,7 @@ void mnWindowCopyTilemapRegion(WINDOW *window, const void *resource)
     Sint32     column;
 
     src = buf;
-    syDecompressTaggedLZ(resource, buf);
+    slDecompressTaggedLZ(resource, buf);
     offset = ((window->y << 5) + window->x) * 2;
     map    = (Uint16 *)((Uint8 *)state->tilemap + offset);
     vram   = (Uint16 *)(offset + WINDOW_TILEMAP_VRAM);
@@ -98,18 +98,18 @@ void mnWindowCopyTilemapRegion(WINDOW *window, const void *resource)
         vram += BG_SCREEN_WIDTH - window->width;
         map  += BG_SCREEN_WIDTH - window->width;
     }
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 #include "screens_set_text_tile_rect.c"
 
 // Loads the pointing hand cursor's tiles into a free VRAM slot and returns the
-// slot, which the caller frees with syVRAMCacheFreeEntry.
+// slot, which the caller frees with slVRAMCacheFreeEntry.
 Sint32 mnPointingHandLoadIntoFreeSlot(void)
 {
     Sint32 slot;
 
-    slot = syVRAMCacheFindFreeEntry();
+    slot = slVRAMCacheFindFreeEntry();
     mnVRAMBlockLoadResourceStub(slot, ICON_TILE_BYTES, RESOURCE_UI_ICON_TILES);
     return slot;
 }
@@ -299,7 +299,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     Uint8          *end;
     Uint16         *palette;
 
-    syWindowLoadGraphics();
+    slWindowLoadGraphics();
     mnWindowColorApply(MainRoutineStateWork.windowHue,
                        MainRoutineStateWork.windowBrightness);
     keyboardWindow =
@@ -343,11 +343,11 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     // the bytes keep).
 #if LANGUAGE == LANGUAGE_JAPANESE
     keyColumn = NAME_COMMAND_COLUMN;
-    vramSlot  = syVRAMCacheFindFreeEntry();
+    vramSlot  = slVRAMCacheFindFreeEntry();
     keyRow    = NAME_END_ROW;
 #else
     keyRow    = NAME_END_ROW;
-    vramSlot  = syVRAMCacheFindFreeEntry();
+    vramSlot  = slVRAMCacheFindFreeEntry();
     keyColumn = NAME_COMMAND_COLUMN;
 #endif
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
@@ -366,7 +366,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     {
         keyMotion = &keyCursor.cursor;
     }
-    vramSlot = syVRAMCacheFindFreeEntry();
+    vramSlot = slVRAMCacheFindFreeEntry();
     if (vramSlot < VRAM_CACHE_ENTRY_COUNT)
     {
         mnVRAMBlockLoadResourceStub(
@@ -381,7 +381,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     }
     // The key under the cursor is lit in the window's colours on light grey.
     palette = (Uint16 *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
+    slDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, 0),
                palette,
                DMA_COPY_WORDS(8),
                REG_DMA3);
@@ -404,7 +404,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         mnWindowSetTextTileRect(
             keyboardWindow, keyColumn, keyRow, width, 1, HIGHLIGHT_PALETTE);
-        sySynch(1);
+        slSynch(1);
         mnWindowSetTextTileRect(
             keyboardWindow, keyColumn, keyRow, width, 1, WINDOW_PALETTE);
         if (cursorDirty)
@@ -433,7 +433,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerWork.repeat & KEY_UP)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyRow--;
             if (keyColumn != NAME_COMMAND_COLUMN)
@@ -467,7 +467,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerWork.repeat & KEY_DOWN)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyRow++;
             if (keyColumn != NAME_COMMAND_COLUMN)
@@ -502,7 +502,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerWork.repeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn--;
             if (keyColumn == -1)
@@ -519,7 +519,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerWork.repeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn++;
             if (keyColumn == NAME_COMMAND_COLUMN + 1)
@@ -542,7 +542,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (PerWork.push & KEY_START)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             cursorDirty = TRUE;
             keyColumn   = NAME_COMMAND_COLUMN;
             keyRow      = NAME_END_ROW;
@@ -550,7 +550,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #if LANGUAGE == LANGUAGE_JAPANESE
         if (PerWork.push & KEY_SELECT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
         turn_page:
             page ^= 1;
             if (page)
@@ -570,7 +570,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
 #endif
         if (PerWork.repeat & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
         remove_character:
             if (letterCount != 0)
             {
@@ -602,7 +602,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
         }
         if (!(PerWork.repeat & KEY_A))
             continue;
-        sySoundPlayStub(SE_MENU_CONFIRM);
+        slSoundPlayStub(SE_MENU_CONFIRM);
         if (keyColumn == NAME_COMMAND_COLUMN)
         {
             if (keyRow == NAME_END_ROW)
@@ -612,7 +612,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
                     nameCaret.sprite->motion = WINDOW_SPRITE_MOTION_HIDDEN;
                     mnWindowSpritePrepareForRedraw(nameWindow);
                     NAME_ENTRY_DRAW(nameWindow, originalName);
-                    sySynch(10);
+                    slSynch(10);
                 }
                 else
                 {
@@ -652,7 +652,7 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
             slot = editedName + byteCount;
             if (!mnNameEntryAcceptsMark(letter, *end))
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 continue;
             }
             *slot = letter;
@@ -683,10 +683,10 @@ Sint32 mnNameEntryEditMemberName(Sint32 member)
     mnWindowClose(keyboardWindow, 2);
     mnWindowClose(nameWindow, 2);
     mnPortraitCloseWindow(member);
-    sySynch(1);
+    slSynch(1);
 #if LANGUAGE != LANGUAGE_JAPANESE
     while (PerWork.data != 0)
-        sySynch(1);
+        slSynch(1);
 #endif
     return result;
 }

@@ -4,7 +4,7 @@ This page is a guide to the `games/tbs/src/sound/` folder of the Alchemy
 project. It provides the high-level audio controls for Golden Sun: The Broken
 Seal and ties together the music rules, custom mixer, and sound assets.
 
-Inside [`sound.c`](sound.c), `sySoundPlay` drives every song, jingle, and sound
+Inside [`sound.c`](sound.c), `slSoundPlay` drives every song, jingle, and sound
 effect in the game, along with BGM volume ramps and post-jingle fade-backs. From
 here, audio work connects to the shared `m4a` sound driver, Camelot's custom
 IWRAM mixer, and the MIDI and WAV sources.
@@ -36,7 +36,7 @@ ranges, player slots, and VBlank ducking concepts are explained in
 
 | Path                                                                                                                                           | Role                                                                                                                    |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| [`sound.c`](sound.c), [`stubs.s`](stubs.s)                                                                                                     | `sySoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs                                                       |
+| [`sound.c`](sound.c), [`stubs.s`](stubs.s)                                                                                                     | `slSoundPlay`, BGM volume ramps, post-jingle fade-back, and stubs                                                       |
 | [`../../include/sounds.h`](../../include/sounds.h), [`../../include/sound/sound_driver_symbols.h`](../../include/sound/sound_driver_symbols.h) | `MUS_*` and `SE_*` enums, 8-player assignments (`SongTable`), and reverb definitions                                    |
 | [`../field/music_rules.s`](../field/music_rules.s), [`../field/battle_music.c`](../field/battle_music.c)                                       | Priority-ordered area and flag music rules and special boss battle themes                                               |
 | [`../system/resident_mixer.s`](../system/resident_mixer.s), `../system/channel_update_entry.s`                                                 | Camelot's custom 352-samples-per-frame IWRAM mixer (`-fcall-used-r4`)                                                   |

@@ -89,7 +89,7 @@ typedef struct SCENE_ENCOUNTER_RULE
     Uint8  secondZone; // MAP_METATILE_SECOND_ZONE metatiles
 } SCENE_ENCOUNTER_RULE;
 
-// A point that syVectorAddPolarOffset moves as three coordinates and the item
+// A point that slVectorAddPolarOffset moves as three coordinates and the item
 // display reads as a Vector3.
 typedef union POLAR_OFFSET_POS
 {

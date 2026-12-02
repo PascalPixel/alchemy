@@ -107,17 +107,17 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
 
             SET_POSITION(spirit, src->x, height, src->z);
             SET_VELOCITY(spirit,
-                         ((syRandom() & 255) - 128) << 10,
-                         ((syRandom() & 255) - 128) << 10,
-                         ((syRandom() & 255) - 128) << 10);
+                         ((slRandom() & 255) - 128) << 10,
+                         ((slRandom() & 255) - 128) << 10,
+                         ((slRandom() & 255) - 128) << 10);
             spirit->variant = 0;
         }
     }
 
-    sySetEvent(btEffectArmBg1HBlankDMA, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectArmBg1HBlankDMA, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
-    sySoundPlayStub(SE_ENEMY_CRY);
+    slSoundPlayStub(SE_ENEMY_CRY);
 
     for (frame = 0; frame
                     != GatheringLightsCounts[mode * 2 + 1]
@@ -144,7 +144,7 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         // scroll wraps into the halfword one short of 65536.
         row  = state->bg2xLines;
         sway = FIXEDtoINT(
-            sySin(frame * (TRIG_TURN / 2)
+            slSin(frame * (TRIG_TURN / 2)
                   / (GatheringLightsCounts[mode * 2 + 1]
                      + args->targetCount * GATHERING_SPIRITS_TARGET_TICKS))
             * GATHERING_SPIRITS_SWAY);
@@ -152,7 +152,7 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         for (i = 0; i != DISPLAY_HEIGHT; i++)
         {
             Sint32 x =
-                (FIXEDtoINT(sySin((frame + i) * (TRIG_TURN / 64)) * sway))
+                (FIXEDtoINT(slSin((frame + i) * (TRIG_TURN / 64)) * sway))
                 + scrollX;
 
             if (x < 0)
@@ -170,9 +170,9 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
                        + GATHERING_SPIRITS_HIT_TICK + 1)
             {
                 if (mode == GATHERING_SPIRITS_DEMON_NIGHT)
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                 else if (mode != GATHERING_SPIRITS_THORNY_GRAVE)
-                    sySoundPlayStub(SE_IMPACT);
+                    slSoundPlayStub(SE_IMPACT);
             }
             if (frame
                 == k * GATHERING_SPIRITS_TARGET_TICKS
@@ -240,7 +240,7 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
                                     // * never read again.
                                     spiritDistance = 0;
                                     if ((i & 1) && frame != 80)
-                                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                                        slSoundPlayStub(SE_HEAVY_IMPACT);
                                 }
                             }
                         }
@@ -251,9 +251,9 @@ void btEffectRunGatheringLights(BATTLE_EFFECT_PARM *args, Sint32 mode)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectArmBg1HBlankDMA);
+    slCloseEvent(btEffectArmBg1HBlankDMA);
     btEffectEndCanvasLayer();
 }
 

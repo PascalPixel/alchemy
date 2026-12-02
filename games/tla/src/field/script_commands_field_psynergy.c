@@ -12,8 +12,8 @@ void fdPsynergyReleaseSceneSprite(void)
     if (effectState->spriteActive != 0)
     {
         effectState->spriteActive = 0;
-        syCloseEvent(fdPsynergyDrawCanvasSprite);
-        syVRAMCacheFreeEntry(effectState->spriteVramSlot);
+        slCloseEvent(fdPsynergyDrawCanvasSprite);
+        slVRAMCacheFreeEntry(effectState->spriteVramSlot);
     }
 }
 
@@ -270,7 +270,7 @@ void fdPsynergyGrowFromCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
                            start[2] + (z - start[2]) * i / GROW_STEPS);
         actor->scaleY = actor->scaleX =
             i * (toFIXED(3) / 4) / GROW_STEPS + toFIXED(1) / 4;
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -295,7 +295,7 @@ void fdPsynergyShrinkToCaster(ACTOR *actor, Sint32 x, Sint32 y, Sint32 z)
                            z + (start[2] - z) * i / GROW_STEPS);
         actor->scaleY = actor->scaleX =
             i * -(toFIXED(3) / 4) / GROW_STEPS + toFIXED(1);
-        sySynch(1);
+        slSynch(1);
     }
 }
 
@@ -309,15 +309,15 @@ ACTOR *fdBattleEffectSpawnScatterParticle(Sint32 x, Sint32 y, Sint32 z)
     if (actor != NULL)
     {
         fdActorStartScriptStub(actor, FieldEffectFragmentScript);
-        actor->speedLimit    = syRandom() + toFIXED(1);
+        actor->speedLimit    = slRandom() + toFIXED(1);
         actor->acceleration  = toFIXED(1);
         actor->motionFlags   = ACTOR_FALLS;
         actor->gravity       = toFIXED(1) / 25;
-        magnitude            = syRandom();
-        magnitude           -= syRandom();
+        magnitude            = slRandom();
+        magnitude           -= slRandom();
         actor->velocityY     = magnitude;
         fdActorSetTargetPosFromMagnitudeAngle(
-            actor, syRandom() * 24 + toFIXED(8), syRandom());
+            actor, slRandom() * 24 + toFIXED(8), slRandom());
     }
     return actor;
 }
@@ -359,7 +359,7 @@ void *fdSpriteShareVRAMCacheEntry(void *srcSprite, void *sharedSprite)
         }
         else
         {
-            syVRAMCacheFreeEntry(sprite->slot);
+            slVRAMCacheFreeEntry(sprite->slot);
             sprite->slot             = ((SPR *)sharedSprite)->slot;
             sprite->retainCacheEntry = 1;
             sprite                   = sharedSprite;
@@ -439,21 +439,21 @@ void fdStartColorTransition(Sint32 ticks, Sint32 color)
 
     // The OBJ colours are kept always, the BG colours only while Reveal has not
     // greyed them.
-    syDMAXCopy(&state->target[BG_CHANNELS],
+    slDMAXCopy(&state->target[BG_CHANNELS],
                &field->savedFadeTarget[BG_CHANNELS],
                DMA_COPY_WORDS((PALETTE_FADE_CHANNELS - BG_CHANNELS) / 2),
                REG_DMA3);
     if (field->revealActive == 0)
-        syDMAXCopy(state->target,
+        slDMAXCopy(state->target,
                    field->savedFadeTarget,
                    DMA_COPY_WORDS(BG_CHANNELS / 2),
                    REG_DMA3);
-    syDMAXCopy(state->target,
+    slDMAXCopy(state->target,
                state->current,
                DMA_COPY_WORDS(sizeof state->current / 4),
                REG_DMA3);
     fdPaletteFadeSetTarget(PALETTE_TINT_CUSTOM | color, PALETTES_BG);
-    syGameFlagSet(FLAG_PSYNERGY_TINTED);
+    slGameFlagSet(FLAG_PSYNERGY_TINTED);
     fdPaletteFadeStartInterpolation(ticks);
 }
 
@@ -470,7 +470,7 @@ void fdStartPaletteTransition(Sint32 ticks)
         fdPaletteFadeSetTarget(PALETTE_TINT_GRAYSCALE, PALETTES_BG);
     else
         fdPaletteFadeSetTarget(savedPalettes, PALETTES_BG);
-    syGameFlagClear(FLAG_PSYNERGY_TINTED);
+    slGameFlagClear(FLAG_PSYNERGY_TINTED);
     fdPaletteFadeStartInterpolation(ticks);
 }
 
@@ -509,21 +509,21 @@ void fdPsynergyFadeToCastColor(void)
     if (scene->fieldPsynergy == FIELD_PSYNERGY_TELEPORT)
         tint = PSYNERGY_TINT_DARK_GREY;
 
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_BLUE)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_BLUE)))
         tint = PSYNERGY_TINT_BLUE;
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_GREEN)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_GREEN)))
         tint = PSYNERGY_TINT_GREEN;
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_RED)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_RED)))
         tint = PSYNERGY_TINT_RED;
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_CYAN)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_CYAN)))
         tint = PSYNERGY_TINT_CYAN;
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_MAGENTA)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_MAGENTA)))
         tint = PSYNERGY_TINT_MAGENTA;
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_YELLOW)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_YELLOW)))
         tint = PSYNERGY_TINT_YELLOW;
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_DARK_GREY)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_DARK_GREY)))
         tint = PSYNERGY_TINT_DARK_GREY;
-    if (syGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_GREY)))
+    if (slGameFlagGet(FLAG_PSYNERGY_TINT(PSYNERGY_TINT_GREY)))
         tint = PSYNERGY_TINT_GREY;
     fdStartColorTransition(8, FieldPsynergyCastColors[tint]);
 }

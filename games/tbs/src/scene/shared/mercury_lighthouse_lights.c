@@ -18,7 +18,7 @@ void scMercuryLighthouseRestoreLights(Sint32                     poolBehavior,
     MAP_GRID_METATILE *metatile;
     FIXED              z;
 
-    *(MERCURY_LIGHTHOUSE_LIGHTS **)syHeapSlotAllocateEWRAM(
+    *(MERCURY_LIGHTHOUSE_LIGHTS **)slHeapSlotAllocateEWRAM(
         HEAP_SLOT_MERCURY_LIGHTHOUSE_LIGHTS, sizeof(lights)) = lights;
     if (gmFlagGet(FLAG_KEEP_PARTY_POSITION) == 0)
     {

@@ -92,8 +92,8 @@ UNUSED static void scPushedActorAdvancePair(void)
 
     fdActorSelectAnimation(lead, ANIM_PUSH);
     rate = toFIXED(1) / 5;
-    sySynch(15);
-    sySoundPlay(SE_PUSH);
+    slSynch(15);
+    slSoundPlay(SE_PUSH);
     next->speedLimit   = rate;
     next->acceleration = rate;
     scFieldActorSetMoveTargetFX(next, dest.x, dest.y, dest.z);
@@ -415,7 +415,7 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
     else
         fdActorSelectAnimation(actor, 2);
 
-    sySoundPlay(SE_HEAVY_MOVE);
+    slSoundPlay(SE_HEAVY_MOVE);
     scFieldActorSetMoveTargetFX(actor, probe.pos.x, probe.pos.y, probe.pos.z);
     fdActorWaitForMoveById(ACTOR_PARTY_LEADER);
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_WALK);
@@ -435,8 +435,8 @@ UNUSED static void scPushedActorRoll(PUSHED_ACTOR_PROBE probe)
     fdActorSetAnimation(ACTOR_PARTY_LEADER, ANIM_STAND);
     fdActorGetById(ACTOR_PARTY_LEADER)->update = NULL;
     fdActorWaitForMove(actor);
-    sySoundPlay(SE_STOP_ACTION_SE);
-    sySoundPlay(SE_HEAVY_STOP);
+    slSoundPlay(SE_STOP_ACTION_SE);
+    slSoundPlay(SE_HEAVY_STOP);
 
     actor->x.fixed   = probe.pos.x;
     actor->z.fixed   = probe.pos.z;

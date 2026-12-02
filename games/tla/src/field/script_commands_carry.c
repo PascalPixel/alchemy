@@ -17,11 +17,11 @@ void fdEffectSpawnFallingParticles(void)
     liftedActor =
         ((FIELD_EFFECT_STATE *)RamHeapSlots->fieldEffectState)->target;
     pos.x  = liftedActor->x.fixed;
-    pos.y  = liftedActor->y.fixed - syRandom() * 16 + toFIXED(24);
+    pos.y  = liftedActor->y.fixed - slRandom() * 16 + toFIXED(24);
     pos.z  = liftedActor->z.fixed;
 
-    radius = syRandom() * 3;
-    syVectorAddPolarOffset(radius * 16, syRandom(), &pos);
+    radius = slRandom() * 3;
+    slVectorAddPolarOffset(radius * 16, slRandom(), &pos);
 
     fragment = fdActorSpawn(SPRITE_SPARKLE, pos.x, pos.y, pos.z);
     fdEffectInitFallingFragment(fragment);
@@ -76,7 +76,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         fdPsynergyFadeFromCastColor();
         return;
     }
-    sySynch(15);
+    slSynch(15);
     SET_POSITION(
         &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
     fdActorSetMoveTargetStub(actor, pos.x + toFIXED(16), pos.y, pos.z);
@@ -88,8 +88,8 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     right->x.fixed   = pos.x - toFIXED(16);
     right->velocityX = 0;
     target->update   = fdActorCycleSpriteColors;
-    sySetEvent((Sint32)fdEffectSpawnFallingParticles, EVENT_PASS_TICK);
-    sySoundPlayStub(SE_PSYNERGY_START);
+    slSetEvent((Sint32)fdEffectSpawnFallingParticles, EVENT_PASS_TICK);
+    slSoundPlayStub(SE_PSYNERGY_START);
     target->motionFlags = ACTOR_FLOATS;
     fdActorSetSpriteFlagsStub(target, 0);
     if (anchors[0] != NULL && anchors[1] != NULL)
@@ -99,7 +99,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             actor->y.fixed  += toFIXED(3) / 8;
             right->y.fixed  += toFIXED(3) / 8;
             target->y.fixed += toFIXED(3) / 8;
-            sySynch(1);
+            slSynch(1);
         }
     }
     anchors[0]->speedLimit   = toFIXED(4);
@@ -112,7 +112,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     target->layer            = MAPGRID_LAYER_OVERHEAD;
     for (;;)
     {
-        sySynch(1);
+        slSynch(1);
         if ((PerWork.push & (KEY_A | KEY_B | KEYS_SHOULDERS)) != 0)
             break;
         angle = (Uint16)fdInputGetDpadAngle(PerWork.data);
@@ -134,14 +134,14 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
                      target->x.fixed,
                      target->y.fixed + toFIXED(16),
                      target->z.fixed);
-        syVectorAddPolarOffset(toFIXED(2), angle, &pos);
+        slVectorAddPolarOffset(toFIXED(2), angle, &pos);
         fdActorSetMoveTargetStub(anchors[0], pos.x + toFIXED(16), pos.y, pos.z);
         fdActorSetMoveTargetStub(anchors[1], pos.x - toFIXED(16), pos.y, pos.z);
         fdActorWaitForMoveStub(anchors[0]);
         fdActorWaitForMoveStub(anchors[1]);
         SET_POSITION(
             &pos, target->x.fixed, target->groundHeight, target->z.fixed);
-        syVectorAddPolarOffset(toFIXED(16), angle, &pos);
+        slVectorAddPolarOffset(toFIXED(16), angle, &pos);
         i = fdActorScriptCheckOverlapStub(target, &pos);
         // Blocked by an actor or by the ground: the hands strain and a buzz
         // sounds.
@@ -153,7 +153,7 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             fdActorSelectAnimationStub(anchors[0], 4);
             fdActorSelectAnimationStub(anchors[1], 4);
             if ((TickCount & 15) == 0)
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             continue;
         }
         {
@@ -161,12 +161,12 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             FIXED  x;
             FIXED  z;
 
-            sySoundPlayStub(SE_NOTE_HIGH);
+            slSoundPlayStub(SE_NOTE_HIGH);
             x = pos.x;
             z = pos.z;
             fdActorSelectAnimationStub(anchors[0], 4);
             fdActorSelectAnimationStub(anchors[1], 4);
-            sySynch(15);
+            slSynch(15);
             target->paused       = 0;
             target->speedLimit   = toFIXED(1) / 5;
             target->acceleration = toFIXED(1) / 5;
@@ -184,17 +184,17 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
             target->z.fixed   = z;
             target->velocityX = 0;
             target->velocityZ = 0;
-            sySynch(10);
+            slSynch(10);
             break;
         }
     }
     fdActorSelectAnimationStub(anchors[0], 4);
     fdActorSelectAnimationStub(anchors[1], 4);
-    syCloseEvent((Uint32)fdEffectSpawnFallingParticles);
-    sySoundPlayStub(SE_CLICK);
-    sySynch(15);
-    sySoundPlayStub(SE_CLICK);
-    sySynch(15);
+    slCloseEvent((Uint32)fdEffectSpawnFallingParticles);
+    slSoundPlayStub(SE_CLICK);
+    slSynch(15);
+    slSoundPlayStub(SE_CLICK);
+    slSynch(15);
     SET_POSITION(
         &pos, target->x.fixed, target->y.fixed + toFIXED(16), target->z.fixed);
     for (i = 0; i < CARRY_SHARDS; i++)
@@ -205,14 +205,14 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
         if (actor != NULL)
         {
             fdActorStartScriptStub(actor, (Uint32)FieldEffectFragmentScript);
-            actor->speedLimit   = syRandom() + toFIXED(2);
+            actor->speedLimit   = slRandom() + toFIXED(2);
             actor->acceleration = toFIXED(2);
             actor->motionFlags  = 0;
-            magnitude           = syRandom() * 24 + toFIXED(8);
-            fdActorSetTargetPosFromMagnitudeAngle(actor, magnitude, syRandom());
+            magnitude           = slRandom() * 24 + toFIXED(8);
+            fdActorSetTargetPosFromMagnitudeAngle(actor, magnitude, slRandom());
         }
     }
-    sySoundPlayStub(SE_PSYNERGY_SPARKLE);
+    slSoundPlayStub(SE_PSYNERGY_SPARKLE);
     fdActorReleaseStub(anchors[0]);
     fdActorReleaseStub(anchors[1]);
     fdActorSetSpriteColorModeStub(target, state->savedPalette);
@@ -227,13 +227,13 @@ void fdPsynergySteerLiftedTarget(Sint32 targetId)
     if ((Sint8)state->sceneVariant != 0)
     {
         for (i = 0; i < 90 && target->velocityY >= 0; i++)
-            sySynch(1);
-        sySynch(1);
+            slSynch(1);
+        slSynch(1);
         for (i = 0; i < 90 && target->velocityY < 0; i++)
-            sySynch(1);
+            slSynch(1);
         fdEffectSpawnRadialParticleRing(target);
         fdPsynergyFadeFromCastColor();
-        sySynch(30);
+        slSynch(30);
     }
     else
     {
@@ -264,7 +264,7 @@ void fdPsynergyCarry(void)
     pair[1] =
         fdEffectSpawnCarryHand(pos.x - toFIXED(32), pos.y, pos.z, FACING_EAST);
 
-    sySynch(15);
+    slSynch(15);
     hand = pair;
     for (n = 0; n < 2; n++)
     {
@@ -275,7 +275,7 @@ void fdPsynergyCarry(void)
     }
 
     fdActorWaitForMoveStub(pair[0]);
-    sySoundPlayStub(SE_HEAVY_IMPACT);
+    slSoundPlayStub(SE_HEAVY_IMPACT);
     for (n = 0; n < ITEM_BREAK_SHARD_MAX; n++)
     {
         SET_POSITION(&pos, state->x, state->y + toFIXED(16), state->z);
@@ -283,11 +283,11 @@ void fdPsynergyCarry(void)
         if (actor != 0)
         {
             fdActorStartScriptStub(actor, FieldEffectFragmentScript);
-            actor->speedLimit   = syRandom() + toFIXED(2);
+            actor->speedLimit   = slRandom() + toFIXED(2);
             actor->acceleration = toFIXED(2);
             actor->motionFlags  = 0;
-            distance            = syRandom() * 24 + toFIXED(8);
-            fdActorSetTargetPosFromMagnitudeAngle(actor, distance, syRandom());
+            distance            = slRandom() * 24 + toFIXED(8);
+            fdActorSetTargetPosFromMagnitudeAngle(actor, distance, slRandom());
         }
     }
 
@@ -304,7 +304,7 @@ ACTOR *fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
     ACTOR *actor;
     FIXED  scale;
 
-    sySoundPlayStub(SE_ITEM_BREAK);
+    slSoundPlayStub(SE_ITEM_BREAK);
     actor = fdActorSpawn(SPRITE_MOVE_HAND, x, y, z);
     if (actor != NULL)
     {
@@ -323,7 +323,7 @@ ACTOR *fdEffectSpawnCarryHand(Sint32 x, Sint32 y, Sint32 z, Sint32 angle)
                 actor->scaleY  = scale;
                 actor->scaleX  = scale;
                 actor->facing += DEGtoANG(45);
-                sySynch(1);
+                slSynch(1);
                 scale = actor->scaleX;
             } while (scale < toFIXED(1));
         }

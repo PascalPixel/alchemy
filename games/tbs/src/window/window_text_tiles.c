@@ -41,7 +41,7 @@ UNUSED void mnWindowOverlayTilePattern(Uint16 *entry,
 {
     WIN_STATE *state = WINDOW_STATE;
     Uint8      pixels[128];
-    Uint8     *sheet = syResourceGetTableEntry(RESOURCE_WINDOW_TILES);
+    Uint8     *sheet = slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
     Uint32     tile  = *(Uint8 *)entry;
     Uint8     *src;
     Uint8     *dest;
@@ -103,7 +103,7 @@ UNUSED void mnWindowOverlayTilePattern(Uint16 *entry,
         *entry                      = WINDOW_TILE(tile);
         *mirror                     = WINDOW_TILE(tile);
     }
-    syDMAXCopy(pixels,
+    slDMAXCopy(pixels,
                BG_CHAR_BLOCK(0) + tile * TILE_SIZE_4BPP,
                DMA_COPY_WORDS(TILE_SIZE_4BPP / 4),
                REG_DMA3);
@@ -134,17 +134,17 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
     Uint32        bits;
 
     state       = WINDOW_STATE;
-    canvas      = syHeapAllocate(TILE_TEXT_CANVAS_SIZE);
-    glyphs      = syResourceGetTableEntry(RESOURCE_WINDOW_TILES);
+    canvas      = slHeapAllocate(TILE_TEXT_CANVAS_SIZE);
+    glyphs      = slResourceGetTableEntry(RESOURCE_WINDOW_TILES);
     paletteBits = BG_TILE_PALETTE(state->textPalette);
-    syWordsClear(pens, 16);
+    slWordsClear(pens, 16);
     // pens maps a font pixel, 1 or 3 (the font's two shades), to a colour; 0
     // leaves the background.
     if (paletteBits == BG_TILE_PALETTE(WINDOW_PALETTE))
     {
         pens[1] = FontColorPens[state->colour & (PALETTE_COLORS - 1)];
         pens[3] = WINDOW_BLACK_COLOR;
-        syWordsFill(canvas,
+        slWordsFill(canvas,
                     TILE_TEXT_CANVAS_SIZE,
                     PIXELS_8BPP(WINDOW_BACKGROUND_COLOR));
     }
@@ -152,7 +152,7 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
     {
         pens[1] = (Uint8)state->colour & (PALETTE_COLORS - 1);
         pens[3] = 1;
-        syWordsFill(
+        slWordsFill(
             canvas, TILE_TEXT_CANVAS_SIZE, PIXELS_8BPP(TEXT_BACKGROUND_COLOR));
     }
     // Expand glyph pixels and control-code colour changes into a byte canvas.
@@ -337,7 +337,7 @@ mnTextDrawStringAsTiles(Uint16 *text, Uint16 *tiles, Uint16 *mirror, Sint32 x)
         tiles++;
         mirror++;
     }
-    syHeapRelease(canvas);
+    slHeapRelease(canvas);
     return tileCount;
 }
 
@@ -697,10 +697,10 @@ void mnTextDrawString(const Uint8 *text, WINDOW *window, Sint32 x, Sint32 y)
 {
     Sint16 *buf;
 
-    buf = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
+    buf = slHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
     mnTextWidenByteString(text, (Uint16 *)buf);
     mnTextDrawWideStringAtOffset((Uint16 *)buf, window, x, y);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // Draws a byte string as tiles in a window at pixel (offsetX, offsetY) of its
@@ -718,7 +718,7 @@ void mnTextDrawStringAtOffset(const Uint8  *text,
     Sint32     dest;
     Sint32     phase;
 
-    buf   = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
+    buf   = slHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
     state = WINDOW_STATE;
     mnTextWidenByteString(text, (Uint16 *)buf);
 
@@ -736,7 +736,7 @@ void mnTextDrawStringAtOffset(const Uint8  *text,
             (Uint16 *)buf, (Uint16 *)src, (Uint16 *)dest, phase);
         // The scratch is freed only here: a place outside the tilemap leaves it
         // allocated.
-        syHeapRelease(buf);
+        slHeapRelease(buf);
     }
 }
 
@@ -747,12 +747,12 @@ void mnTextDrawStringInWindow(const Uint8 *text,
                               Uint32       x,
                               Uint32       y)
 {
-    Uint16 *buf = syHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
+    Uint16 *buf = slHeapAllocateEWRAM(TEXT_WIDE_STRING_BUFFER_SIZE);
     mnTextWidenByteString(text, buf);
     x >>= 3;
     y >>= 3;
     mnTextDrawWideStringInWindow((Sint16 *)buf, window, x, y);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // Draws a number (width as mnStringFormatNumber) into a text canvas window at

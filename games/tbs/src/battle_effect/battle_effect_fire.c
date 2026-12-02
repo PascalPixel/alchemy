@@ -51,19 +51,19 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
         Sint32    angle;
         Sint32    speed;
 
-        angle = syRandom();
-        speed = (syRandom() & 127) + 127;
+        angle = slRandom();
+        speed = (slRandom() & 127) + 127;
         SET_VELOCITY(ember,
-                     (sySin(angle) * speed) >> 6,
-                     (Sint32)toFIXED((syRandom() & 127) - 16) >> 6,
-                     (syCos(angle) * speed) >> 6);
+                     (slSin(angle) * speed) >> 6,
+                     (Sint32)toFIXED((slRandom() & 127) - 16) >> 6,
+                     (slCos(angle) * speed) >> 6);
         SET_POSITION(ember, user->x.fixed, bodyTop, user->z.fixed);
         ember->variant = -1;
     }
 
     state->cameraDelta = 0;
     state->cameraPhase = CAMERA_PHASE_IDLE;
-    sySetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
+    slSetEvent(btCameraApplyPhasedDelta, EVENT_PASS_VBLANK);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
@@ -135,7 +135,7 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
                     ember->variant = 0;
                     ember->x       = screen.x;
                     ember->y       = screen.y;
-                    sySoundPlayStub(SE_WHOOSH);
+                    slSoundPlayStub(SE_WHOOSH);
                     btEffectTintBattler(
                         state->args->targets[i % state->args->targetCount],
                         SPRITE_COLOR_RED_TINT,
@@ -185,8 +185,8 @@ void btEffectRunFire(BATTLE_EFFECT_PARM *args)
         EFFECT_END_TICK(state);
     }
 
-    syCloseEvent(btEffectTransferCanvas);
-    syCloseEvent(btCameraApplyPhasedDelta);
+    slCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btCameraApplyPhasedDelta);
     EFFECT_RELEASE_BLITTERS();
     btEffectEndCanvasLayer();
 }

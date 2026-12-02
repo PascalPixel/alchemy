@@ -170,7 +170,7 @@ extern Sint32 DailaRoomsExits[];
 
 const void   *scGetExits(void)
 {
-    if (syGameFlagGet(FLAG_TAVI_RESCUED))
+    if (slGameFlagGet(FLAG_TAVI_RESCUED))
         return DailaRoomsExitsOnceTaviIsRescued;
     return DailaRoomsExits;
 }
@@ -179,7 +179,7 @@ const ACTOR_PLACE *scGetActorPlacements(void)
 {
     if (MainRoutineStateWork.next == SCENE_DAILA_ROOMS_SANCTUM)
         return DailaRoomsSanctumPlacements;
-    if (syGameFlagGet(FLAG_TAVI_RESCUED))
+    if (slGameFlagGet(FLAG_TAVI_RESCUED))
         return DailaRoomsHousesPlacementsOnceTaviIsRescued;
     return DailaRoomsHousesPlacements;
 }
@@ -203,7 +203,7 @@ UNUSED void scDailaRoomsPracticeShout(Sint32 unused, Sint32 actor)
         fdScriptShowMessageAndWait(actor, 0);
         fdActorWalkToAndWait(actor, 360, 72);
         fdActorFaceDirectionById(actor, FACING_SOUTH, 0);
-        syGameFlagSet(FLAG_DAILA_PRACTICE_AT_DOOR);
+        slGameFlagSet(FLAG_DAILA_PRACTICE_AT_DOOR);
     }
     else
     {
@@ -212,7 +212,7 @@ UNUSED void scDailaRoomsPracticeShout(Sint32 unused, Sint32 actor)
         fdScriptShowMessageAndWait(actor, 0);
         fdActorWalkToAndWait(actor, 392, 104);
         fdActorFaceDirectionById(actor, FACING_WEST, 0);
-        syGameFlagClear(FLAG_DAILA_PRACTICE_AT_DOOR);
+        slGameFlagClear(FLAG_DAILA_PRACTICE_AT_DOOR);
     }
     scFieldScriptWait(20);
 }
@@ -270,7 +270,7 @@ extern CUE DailaRoomsHousesCues[];
 
 const CUE *scGetCues(void)
 {
-    Sint32              taviRescued = syGameFlagGet(FLAG_TAVI_RESCUED);
+    Sint32              taviRescued = slGameFlagGet(FLAG_TAVI_RESCUED);
     MAIN_ROUTINE_STATE *state       = &MainRoutineStateWork;
     Sint32              sanctum     = SCENE_DAILA_ROOMS_SANCTUM;
 
@@ -362,7 +362,7 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
 
     if (FACING_NEAREST_CARDINAL(facing) == FACING_NORTH)
     {
-        if (syGameFlagGet(FLAG_DAILA_HEALER_SENT_TO_POI) == 0)
+        if (slGameFlagGet(FLAG_DAILA_HEALER_SENT_TO_POI) == 0)
         {
             fdScriptStart();
             fdScriptEndLastingPsynergy(0);
@@ -384,7 +384,7 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
             }
             fdScriptShowMessageAndWait(actor, 0);
             fdScriptEnd();
-            syGameFlagSet(FLAG_DAILA_HEALER_SENT_TO_POI);
+            slGameFlagSet(FLAG_DAILA_HEALER_SENT_TO_POI);
         }
         else
         {
@@ -412,7 +412,7 @@ void scDailaRoomsTalkToHealer(Sint32 actor)
         }
         fdScriptShowMessageAndWait(actor, 0);
         fdScriptEnd();
-        syGameFlagSet(FLAG_DAILA_HEALER_SENT_TO_POI);
+        slGameFlagSet(FLAG_DAILA_HEALER_SENT_TO_POI);
     }
 }
 
@@ -597,25 +597,25 @@ void scDailaRoomsTakeSeaGodsTear(void)
     {
         fdItemDisplayShowPicture(fdActorGetById(ACTOR_SEA_GODS_TEAR),
                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
-        sySoundPlay(MUS_TREASURE_FOUND);
+        slSoundPlay(MUS_TREASURE_FOUND);
         mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
         // "Felix got ...."
         mnFieldMessageShow((Sint32)MsgItemReceived, FIELD_MESSAGE_ZOOM);
         gmPartyInventoryAdd(item);
         fdActorSetPos(ACTOR_SEA_GODS_TEAR, 0, 0);
         fdActorSetPos(ACTOR_TEAR_SPOT, 232, 194);
-        syGameFlagSet(FLAG_SEA_GODS_TEAR_TAKEN);
+        slGameFlagSet(FLAG_SEA_GODS_TEAR_TAKEN);
     }
     else
     {
         fdItemDisplayShowPicture(fdActorGetById(ACTOR_SEA_GODS_TEAR),
                                  ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
-        sySoundPlay(MUS_TREASURE_FOUND);
+        slSoundPlay(MUS_TREASURE_FOUND);
         if (scDailaRoomsGiveItem(item, 0) != -1)
         {
             fdActorSetPos(ACTOR_SEA_GODS_TEAR, 0, 0);
             fdActorSetPos(ACTOR_TEAR_SPOT, 232, 196);
-            syGameFlagSet(FLAG_SEA_GODS_TEAR_TAKEN);
+            slGameFlagSet(FLAG_SEA_GODS_TEAR_TAKEN);
         }
         else
         {
@@ -712,7 +712,7 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
         gmUnitRefreshPsynergy(member);
         gmUnitCalculate(member);
         owner = gmPartyInventoryAdd(item);
-        sySoundPlay(MUS_TREASURE_FOUND);
+        slSoundPlay(MUS_TREASURE_FOUND);
         if (owner == MainRoutineStateWork.leaderActorId)
         {
             mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
@@ -735,7 +735,7 @@ Sint32 scDailaRoomsGiveItem(Sint32 item, Sint32 unused)
     }
     else
     {
-        sySoundPlay(MUS_TREASURE_FOUND);
+        slSoundPlay(MUS_TREASURE_FOUND);
         mnMessageArgumentPush(item, MESSAGE_ARGUMENT_ITEM);
         // "Felix got ...."
         mnFieldMessageShow((Sint32)MsgItemReceived,
@@ -772,7 +772,7 @@ Sint32 scInit(void)
         }
         else
         {
-            if (syGameFlagGet(FLAG_TAVI_RESCUED))
+            if (slGameFlagGet(FLAG_TAVI_RESCUED))
             {
                 fdActorSetAnimationById(ACTOR_RIKI, ANIM_EATING);
                 fdActorSetSpriteFlags(fdActorGetById(ACTOR_RIKI), 0);
@@ -797,7 +797,7 @@ Sint32 scInit(void)
         fdScriptEndLastingPsynergy(0);
         fdActorSetSpriteFlags(fdActorGetById(ACTOR_TEAR_SPOT), 0);
         fdEffectStartBlankOverlay(0);
-        if (!syGameFlagGet(FLAG_SEA_GODS_TEAR_TAKEN))
+        if (!slGameFlagGet(FLAG_SEA_GODS_TEAR_TAKEN))
         {
             fdActorSetItemIcon(fdActorGetById(ACTOR_SEA_GODS_TEAR),
                                ITEM_SEA_GODS_TEAR);
@@ -815,7 +815,7 @@ Sint32 scInit(void)
                 ACTOR_NEAR_TALK;
             fdActorSetSpriteFlags(fdActorGetById(ACTOR_SEA_GODS_TEAR), 0);
         }
-        if (!syGameFlagGet(FLAG_TAVI_RESCUED))
+        if (!slGameFlagGet(FLAG_TAVI_RESCUED))
         {
             fdActorSetPos(ACTOR_FIRST_PUDDLE, 0, 0);
             fdActorSetPos(ACTOR_SECOND_PUDDLE, 0, 0);
@@ -836,7 +836,7 @@ Sint32 scInit(void)
 Sint32 scPrepareMap(void)
 {
     if (MainRoutineStateWork.next == SCENE_DAILA_ROOMS_SANCTUM
-        && syGameFlagGet(FLAG_TAVI_RESCUED))
+        && slGameFlagGet(FLAG_TAVI_RESCUED))
     {
         fdTilesetAnimationPause(0);
         fdMapGridCopyMetatiles(29, 33, 10, 6, 10, 12);

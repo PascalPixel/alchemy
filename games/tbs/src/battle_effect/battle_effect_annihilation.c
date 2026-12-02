@@ -52,7 +52,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
         RESOURCE_YELLOW_GLOW_SHEET, particleSheet, 0, 0);
     btMotionApproachTargetStub(
         state->args->user, state->args->targets[0], 4, 0);
-    sySynch(1);
+    slSynch(1);
     targetActor = btObjectGetStub(state->args->targets[0])->actor;
 
     for (i = 0; i != ANNIHILATION_SHARDS; i++)
@@ -65,16 +65,16 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
                      targetActor->y.fixed,
                      targetActor->z.fixed);
         SET_VELOCITY(seed,
-                     (syRandom() & 255) << 11,
-                     ((syRandom() & 255) - 127) << 12,
-                     ((syRandom() & 255) - 127) << 12);
+                     (slRandom() & 255) << 11,
+                     ((slRandom() & 255) - 127) << 12,
+                     ((slRandom() & 255) - 127) << 12);
         if (seed->x > 0)
             seed->velocityX = -seed->velocityX;
         seed->variant = i / 4 * 2 + ANNIHILATION_SHARD_LIFE;
     }
 
     btProjectionScaledUnit(state->args->targets[0], &origin);
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
 
@@ -84,7 +84,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
             EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
         if (state->args->variant != EFFECT_VARIANT_BASIC
             && frame == ANNIHILATION_HIT_TICK)
-            sySoundPlayStub(SE_POWER_UP);
+            slSoundPlayStub(SE_POWER_UP);
         btProjectionScaledUnit(state->args->user, &pos);
         // The fire streak in front of the user.
         if (frame >= ANNIHILATION_STREAK_TICK
@@ -116,7 +116,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
                             pos.y - 24,
                             FIRE_STREAK_WIDTH,
                             FIRE_STREAK_HEIGHT);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         }
         // The fire burst over the target grows.
         if (frame >= ANNIHILATION_BURST_TICK
@@ -145,7 +145,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
             // it waits; the delay changes nothing the game draws or computes,
             // so only the author's intent would say.
             btEffectCallNoOperation(10000);
-            syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+            slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
         }
         // The strike flashes the canvas.
         if (frame == ANNIHILATION_HIT_TICK)
@@ -203,7 +203,7 @@ void btEffectRunAnnihilation(BATTLE_EFFECT_PARM *args)
         btCameraShake(16, 16);
         EFFECT_END_TICK(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

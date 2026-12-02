@@ -237,13 +237,13 @@ extern MAP_EDIT    AlhafraDoors[];
 
 const ACTOR_PLACE *scGetActorPlacements(void)
 {
-    if (syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
+    if (slGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
     {
-        if (syGameFlagGet(FLAG_ALHAFRA_SHIP_GONE) == 0)
+        if (slGameFlagGet(FLAG_ALHAFRA_SHIP_GONE) == 0)
             return AlhafraActorPlacementsOnceTheMastIsCleared;
         return AlhafraActorPlacementsOnceTheShipIsStolen;
     }
-    if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+    if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
         return AlhafraActorPlacementsOnceBriggsIsCaught;
     return AlhafraActorPlacements;
 }
@@ -255,7 +255,7 @@ void scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
 {
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
-    sySoundPlay(SE_DOOR_OPEN);
+    slSoundPlay(SE_DOOR_OPEN);
     fdMapGridPlayMapEdit(step->steps, step->x, step->y);
     fdActorGetById(MainRoutineStateWork.leaderActorId)->motionFlags =
         ACTOR_FALLS;
@@ -263,7 +263,7 @@ void scAlhafraOpenDoorAndEnter(MAP_EDIT *step, Sint32 exit, Sint32 unused)
     fdActorSetAnimationById(MainRoutineStateWork.leaderActorId, ANIM_WALK);
     fdActorCenterAndWalk(MainRoutineStateWork.leaderActorId, 2, -8);
     fdScriptWait(10);
-    syImportScriptSetExitRequest(exit);
+    slImportScriptSetExitRequest(exit);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     fdScriptEnd();
@@ -330,7 +330,7 @@ void scAlhafraAskWhetherIndraMoved(Sint32 actor)
         if (fdScriptAskYesNoWithActorAnimation(fdPartyGetLeaderActor(), 0) == 0)
         {
             fdScriptSetMessageId(msg + 1);
-            syGameFlagSet(FLAG_TOLD_INDRA_MOVED);
+            slGameFlagSet(FLAG_TOLD_INDRA_MOVED);
         }
         else
         {
@@ -468,7 +468,7 @@ void scAlhafraSailorToldToWork(void)
 // talks to the party.
 void scAlhafraGiveBreadToHungryBoy(void)
 {
-    syGameFlagSet(FLAG_HUNGRY_BOY_FED);
+    slGameFlagSet(FLAG_HUNGRY_BOY_FED);
     gmPartyInventoryRemove(ITEM_LARGE_BREAD);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
@@ -495,7 +495,7 @@ void scAlhafraGiveBreadToHungryBoy(void)
 // caves under the mayor's manor if they like adventures.
 void scAlhafraTalkToHungryBoy(Sint32 id)
 {
-    if (!syGameFlagGet(FLAG_HUNGRY_BOY_FED))
+    if (!slGameFlagGet(FLAG_HUNGRY_BOY_FED))
     {
         FieldStateWork->fieldMenu = 1;
         fdScriptSetMessageId(MsgAlhafraImSoHungryICant);
@@ -522,7 +522,7 @@ void scAlhafraTalkToHungryBoy(Sint32 id)
         fdScriptWait(10);
         if (fdScriptAskYesNoWithActorAnimation(ACTOR_FELIX, 0) == 0)
         {
-            syGameFlagSet(FLAG_BOY_TOLD_OF_CAVE);
+            slGameFlagSet(FLAG_BOY_TOLD_OF_CAVE);
             fdScriptWait(20);
             // "Then you totally have to go check out the caves under the
             // mayor's..."
@@ -544,7 +544,7 @@ void scAlhafraTalkToHungryBoy(Sint32 id)
 // husband and child cheer.
 void scAlhafraFindGoldCoins(void)
 {
-    syGameFlagSet(FLAG_GOLD_COINS_FOUND);
+    slGameFlagSet(FLAG_GOLD_COINS_FOUND);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)MsgAlhafraWhyLookAtThis);
@@ -559,7 +559,7 @@ void scAlhafraFindGoldCoins(void)
     fdActorFaceDirection(ACTOR_BOY_HUNTING_FOR_COINS, FACING_SOUTHWEST, 0);
     fdActorFaceDirection(ACTOR_LUCKY_MOTHERS_CHILD, FACING_SOUTHWEST, 0);
     fdActorSetAnimationById(ACTOR_LUCKY_MOTHER, 5);
-    sySoundPlay(MUS_LEVEL_UP);
+    slSoundPlay(MUS_LEVEL_UP);
     MainRoutineStateWork.leaderActorId = ACTOR_LUCKY_MOTHER;
     fdItemDisplayShowItem(0, ITEM_DISPLAY_SPARKLES | ITEM_DISPLAY_RAISED);
     MainRoutineStateWork.leaderActorId = ACTOR_FELIX;
@@ -639,7 +639,7 @@ void scAlhafraFatherLetsPartyToCave(Sint32 actor)
         }
         else
         {
-            syGameFlagSet(FLAG_LET_INTO_CAVE);
+            slGameFlagSet(FLAG_LET_INTO_CAVE);
             fdScriptWait(20);
             fdScriptSetMessageId(msg + 2);
             // Yes: "I'm only letting you pass because you did good by my
@@ -686,13 +686,13 @@ extern CUE AlhafraCuesOnceTheMastIsCleared[];
 
 const CUE *scGetCues(void)
 {
-    if (syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
+    if (slGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
     {
-        if (syGameFlagGet(FLAG_ALHAFRA_SHIP_GONE) == 0)
+        if (slGameFlagGet(FLAG_ALHAFRA_SHIP_GONE) == 0)
             return AlhafraCuesOnceTheMastIsCleared;
         return AlhafraCuesOnceTheShipIsStolen;
     }
-    if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+    if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
         return AlhafraCuesOnceBriggsIsCaught;
     return AlhafraCues;
 }
@@ -700,9 +700,9 @@ const CUE *scGetCues(void)
 Sint32 scInit(void)
 {
     FieldStateWork->transition = SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-    if (syGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
+    if (slGameFlagGet(FLAG_ALHAFRA_MAST_CLEARED))
     {
-        if (!syGameFlagGet(FLAG_ALHAFRA_SHIP_GONE))
+        if (!slGameFlagGet(FLAG_ALHAFRA_SHIP_GONE))
         {
             fdActorGetById(ACTOR_OLD_WOMAN_ON_FISHING_BOATS)->update =
                 (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
@@ -734,7 +734,7 @@ Sint32 scInit(void)
             fdActorSetSpritePriority(ACTOR_MANOR_GUARD, 3);
         }
     }
-    else if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+    else if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
     {
         fdActorGetById(ACTOR_WOMAN_ON_THE_LOST_SHIPS)->update =
             (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
@@ -753,14 +753,14 @@ Sint32 scInit(void)
         fdActorSetSpritePriority(ACTOR_HUNGRY_BOYS_FATHER, 3);
         fdActorSetMovementType(fdActorGetById(ACTOR_WOMAN_WAITING_AT_THE_INN),
                                MOVEMENT_TYPE_TAKE_LEADER_LAYER);
-        if (!syGameFlagGet(FLAG_HUNGRY_BOY_FED))
+        if (!slGameFlagGet(FLAG_HUNGRY_BOY_FED))
             fdActorSetAnimationById(ACTOR_HUNGRY_BOY, 5);
-        if (syGameFlagGet(FLAG_GOLD_COINS_FOUND))
+        if (slGameFlagGet(FLAG_GOLD_COINS_FOUND))
         {
             fdActorSetAnimationById(ACTOR_LUCKY_MOTHERS_CHILD, 6);
             fdActorSetAnimationById(ACTOR_BOY_HUNTING_FOR_COINS, 6);
         }
-        if (syGameFlagGet(FLAG_LET_INTO_CAVE))
+        if (slGameFlagGet(FLAG_LET_INTO_CAVE))
         {
             fdActorSetPos(ACTOR_HUNGRY_BOYS_FATHER, 56, 328);
             fdActorFaceDirectionById(ACTOR_HUNGRY_BOYS_FATHER, FACING_EAST, 0);
@@ -773,9 +773,9 @@ Sint32 scInit(void)
         fdActorSetSpritePriority(ACTOR_MANOR_GUARD, 3);
         fdActorGetById(ACTOR_SAILOR_BUILDING_HOUSES)->update =
             (OBJECT_UPDATE)scAlhafraTakeLeadersLayer;
-        if (syGameFlagGet(FLAG_ALHAFRA_MADRANS_ARRIVED))
+        if (slGameFlagGet(FLAG_ALHAFRA_MADRANS_ARRIVED))
             fdActorSetPos(ACTOR_WOMAN_ON_THE_LOST_SHIPS, 536, 760);
-        if (syGameFlagGet(FLAG_PIRATE_LEFT))
+        if (slGameFlagGet(FLAG_PIRATE_LEFT))
             fdActorSetPos(ACTOR_PIRATE, 0, 0);
         fdFlagBlockPlaceAllMarkingEdges((Sint32)&AlhafraPuddles);
         fdActorSetMovementType(fdActorGetById(ACTOR_PUDDLE_A),
@@ -801,7 +801,7 @@ enum
 // ground's.
 Sint32 scPrepareMap(void)
 {
-    if (syGameFlagGet(FLAG_BRIGGS_CAUGHT))
+    if (slGameFlagGet(FLAG_BRIGGS_CAUGHT))
     {
         Uint16 *src =
             (Uint16 *)&BG_PLTT_COLOR(DRY_GROUND_PALETTE, SEAWATER_POOL_COLOR);
@@ -856,7 +856,7 @@ extern Uint32 AlhafraSecondSoldierFollowsBehindFelixScript[];
 // the way to Alhafra's mayor and follow an Alhafran to the manor.
 void          scAlhafraMadransArrive(Sint32 metatileBehavior)
 {
-    syGameFlagSet(FLAG_ALHAFRA_MADRANS_ARRIVED);
+    slGameFlagSet(FLAG_ALHAFRA_MADRANS_ARRIVED);
     fdScriptStart();
     fdScriptEndLastingPsynergy(0);
     fdScriptSetMessageId((Sint32)MsgAlhafraFinallyWeMadeIt);

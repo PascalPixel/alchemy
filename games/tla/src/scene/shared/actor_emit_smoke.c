@@ -16,9 +16,9 @@ Sint32 scActorEmitSmoke(ACTOR *actor)
         puff.startScaleX = toFIXED(7) / 10;
         puff.startScaleY = toFIXED(7) / 10;
         puff.palette     = SPRITE_COLOR_BLACK;
-        x                = actor->x.fixed + toFIXED(syRandomBelow(9) - 4);
-        y                = actor->y.fixed + toFIXED(32 - syRandomBelow(20));
-        speed            = toFIXED(syRandomBelow(5) + 5) / 10;
+        x                = actor->x.fixed + toFIXED(slRandomBelow(9) - 4);
+        y                = actor->y.fixed + toFIXED(32 - slRandomBelow(20));
+        speed            = toFIXED(slRandomBelow(5) + 5) / 10;
         scFieldEffectSpawn(x,
                            y,
                            actor->z.fixed,

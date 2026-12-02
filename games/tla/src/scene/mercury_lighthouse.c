@@ -53,7 +53,7 @@ void scMercuryLighthouseLookAround(ACTOR *actor)
         (*timer)--;
         return;
     }
-    *timer = (syRandomBelow(80)) + 40;
+    *timer = (slRandomBelow(80)) + 40;
     state  = &actor->sceneByte;
     switch (*state)
     {
@@ -133,11 +133,11 @@ void scMercuryLighthouseSpawnGlints(void)
                           0);
     if ((TickCount & 15) == 0)
     {
-        actor = syImportActorCreate(SPRITE_GLINT, 0, 0, 0);
+        actor = slImportActorCreate(SPRITE_GLINT, 0, 0, 0);
         if (actor != NULL)
         {
             FIELD_SPR *sprite  = actor->sprite;
-            FIXED      x       = syRandom() * 40 + toFIXED(812);
+            FIXED      x       = slRandom() * 40 + toFIXED(812);
             FIXED      z       = toFIXED(696);
 
             actor->motionFlags = 0;
@@ -168,9 +168,9 @@ void scMercuryLighthouseHearVoices(void)
     scFieldActorSetSpriteColor(
         fdActorGetById(MainRoutineStateWork.leaderActorId),
         SPRITE_COLOR_HIDDEN);
-    sySynch(1);
+    slSynch(1);
     MercuryLighthouseGlintTicks = 0;
-    sySetEvent(scMercuryLighthouseSpawnGlints, EVENT_PASS_TICK);
+    slSetEvent(scMercuryLighthouseSpawnGlints, EVENT_PASS_TICK);
     fdActorSetSpritePriority(ACTOR_BOY, 2);
     fdActorSetSpritePriority(ACTOR_GIRL, 2);
     FieldStateWork->transitionFrame = 40;
@@ -208,12 +208,12 @@ void scMercuryLighthouseHearVoices(void)
     // "I don't know. They've been standing here telling everyone to leave..."
     fdScriptShowMessage(SPEAKER_WINDOW_ABOVE | ACTOR_OLD_MAN, 0);
     actor             = fdActorGetById(ACTOR_OLD_MAN);
-    delay             = (syRandomBelow(80)) + 40;
+    delay             = (slRandomBelow(80)) + 40;
     actor->sceneCount = delay;
     actor->sceneByte  = 0;
     actor->update     = (OBJECT_UPDATE)scMercuryLighthouseLookAround;
     actor             = fdActorGetById(ACTOR_OLD_WOMAN);
-    delay             = (syRandomBelow(80)) + 40;
+    delay             = (slRandomBelow(80)) + 40;
     actor->sceneCount = delay;
     actor->sceneByte  = 2;
     actor->update     = (OBJECT_UPDATE)scMercuryLighthouseLookAround;
@@ -272,7 +272,7 @@ void scMercuryLighthouseHearVoices(void)
     fdScriptWait(20);
     // The backdrop, black.
     BG_PLTT_COLOR(0, 0) = RGB(0, 0, 0);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transitionFrame = 16;
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
@@ -294,7 +294,7 @@ Sint32 scInit(void)
         fdScriptPlaySound(SE_ASCEND);
         fdPaletteFadeSetTarget(RGB_WHITE, 0);
         fdPaletteFadeStartInterpolation(20);
-        sySynch(20);
+        slSynch(20);
         scFieldScriptSetExitRequest(EXIT_BACK_TO_THE_VOICES);
     }
     else

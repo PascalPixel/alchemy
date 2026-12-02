@@ -22,7 +22,7 @@
 // build numbered them (see system.h).
 
 // status, with LINK_STATUS_ERROR set when the link's last transfer failed.
-static inline Sint32 sySerialAddErrorFlag(Sint32 status)
+static inline Sint32 slSerialAddErrorFlag(Sint32 status)
 {
     if (SerialStateWork.transferError != 0)
         status |= LINK_STATUS_ERROR;
@@ -31,8 +31,8 @@ static inline Sint32 sySerialAddErrorFlag(Sint32 status)
 
 // Stores the unit matrix at `matrix`: three runs of 1.0 and three zeros, the
 // rotation's diagonal and a translation of 0. The system library's own copy of
-// syUnitMatrix, which builds 1.0 before the zeros.
-static __inline__ void syMatrixStoreUnit(MATRIX matrix)
+// slUnitMatrix, which builds 1.0 before the zeros.
+static __inline__ void slMatrixStoreUnit(MATRIX matrix)
 {
     // FAKEMATCH(asm): the unit matrix in three stmia.
     __asm__ volatile(
@@ -46,11 +46,11 @@ static __inline__ void syMatrixStoreUnit(MATRIX matrix)
         : "r0", "r1", "r2", "r3", "r4", "memory");
 }
 
-// Resets the current matrix to the unit matrix: syMatrixStoreUnit's stores,
+// Resets the current matrix to the unit matrix: slMatrixStoreUnit's stores,
 // with CurrentMatrix's address in r3, which the stores then set to 0.
-// syMatrixStoreUnit itself cannot be used here: with r3 on its list of what it
+// slMatrixStoreUnit itself cannot be used here: with r3 on its list of what it
 // destroys the address goes to r5, which then needs saving.
-static __inline__ void syUnitMatrixCurrentInline(void)
+static __inline__ void slUnitMatrixCurrentInline(void)
 {
     ASM_REGISTER(FIXED *current, "r3") = CurrentMatrix;
 
@@ -69,7 +69,7 @@ static __inline__ void syUnitMatrixCurrentInline(void)
 // Jumps to `entry` and does not return: the cartridge restart, a bx with no
 // return, which no C call compiles to. It lists what a call changes, r0 to r3,
 // ip and lr, which leaves `entry` in r4.
-static __inline__ void syCartJump(Uint32 entry)
+static __inline__ void slCartJump(Uint32 entry)
 {
     // FAKEMATCH(asm): a bx with no return.
     __asm__ volatile("bx %0"

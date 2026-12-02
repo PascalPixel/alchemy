@@ -47,8 +47,8 @@ Sint32 btFormationAverageLevel(Sint32 formationId)
         enemy   = gmEnemyGetDefinitionStub(enemyId + ENEMY_ID_FIRST);
         if (enemy == NULL)
             continue;
-        if (!syGameFlagGet(FLAG_MONSTER_BATTLE_ANY_ENEMY)
-            && !syGameFlagGet(ENEMY_DEFEATED_FLAG(enemyId + ENEMY_ID_FIRST)))
+        if (!slGameFlagGet(FLAG_MONSTER_BATTLE_ANY_ENEMY)
+            && !slGameFlagGet(ENEMY_DEFEATED_FLAG(enemyId + ENEMY_ID_FIRST)))
             return FORMATION_UNMET_ENEMY;
         levelTotal += enemy->level;
         enemyCount++;
@@ -81,7 +81,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 {
     Sint32               matchCount = 0;
     FORMATION_CANDIDATE *pool =
-        syHeapAllocateEWRAM(FORMATION_POOL_SIZE * sizeof *pool);
+        slHeapAllocateEWRAM(FORMATION_POOL_SIZE * sizeof *pool);
     Uint16 party[8];
     Sint32 targetLevel = 0;
     Sint32 unitCount   = btPartyPrepareMembers(party);
@@ -106,7 +106,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 
     // The flag byte is -1 once a series has ended, which takes a level off.
     targetLevel  = targetLevel / unitCount;
-    targetLevel += (Sint8)syGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
+    targetLevel += (Sint8)slGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
     if (targetLevel <= 0)
         targetLevel = 1;
     if (targetLevel > UNIT_LEVEL_MAX)
@@ -118,39 +118,39 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
     // A boss beaten in another of its forms marks one form beaten: the
     // Serpent's four-beam one, the Knight's second, Moapa's third, and the Doom
     // Dragon's first only once its last has fallen.
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_ONE_BEAM)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_TWO_BEAMS)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_THREE_BEAMS)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_KNIGHT)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_KNIGHT_B));
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA_C));
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA_B)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA_C));
-    syGameFlagClear(ENEMY_DEFEATED_FLAG(ENEMY_DOOM_DRAGON_A));
-    if (syGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_DOOM_DRAGON_H)))
-        syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_DOOM_DRAGON_A));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_ONE_BEAM)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_TWO_BEAMS)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_THREE_BEAMS)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_SERPENT_FOUR_BEAMS));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_KNIGHT)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_KNIGHT_B));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA_C));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA_B)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_MOAPA_C));
+    slGameFlagClear(ENEMY_DEFEATED_FLAG(ENEMY_DOOM_DRAGON_A));
+    if (slGameFlagGet(ENEMY_DEFEATED_FLAG(ENEMY_DOOM_DRAGON_H)))
+        slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_DOOM_DRAGON_A));
 
     // Forget the defeated enemies the monster battles exclude.
     for (i = 0; i < ARRAY_COUNT(BattleFormationExcludedEnemies); i++)
-        syGameFlagClear(ENEMY_DEFEATED_FLAG(BattleFormationExcludedEnemies[i]));
+        slGameFlagClear(ENEMY_DEFEATED_FLAG(BattleFormationExcludedEnemies[i]));
     // BUG: the three enemies formations 241 to 248 are made of are set by their
     // enemy ids, not their defeated flags, so they stay unavailable unless
     // beaten, and FLAG_DJINNI(DJINNI_SPRITZ), FLAG_DJINNI(DJINNI_ETHER) and
     // flag 0xe6 are set instead.
 #if FIX_MONSTER_BATTLE_DEFEATED_FLAGS
-    syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_PUNCH_ANT));
-    syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_GIANT_BAT));
-    syGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_WILD_WOLF));
+    slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_PUNCH_ANT));
+    slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_GIANT_BAT));
+    slGameFlagSet(ENEMY_DEFEATED_FLAG(ENEMY_WILD_WOLF));
 #else
-    syGameFlagSet(ENEMY_PUNCH_ANT);
-    syGameFlagSet(ENEMY_GIANT_BAT);
-    syGameFlagSet(ENEMY_WILD_WOLF);
+    slGameFlagSet(ENEMY_PUNCH_ANT);
+    slGameFlagSet(ENEMY_GIANT_BAT);
+    slGameFlagSet(ENEMY_WILD_WOLF);
 #endif
 
     // Each qualifying formation replaces the pool's lowest entry; empty entries
@@ -190,7 +190,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 
     if (matchCount != 0)
     {
-        FORMATION_CANDIDATE *chosen = &pool[(matchCount * syRandom()) >> 16];
+        FORMATION_CANDIDATE *chosen = &pool[(matchCount * slRandom()) >> 16];
 
         result                      = chosen->formationId;
         *outMargin                  = targetLevel - chosen->score;
@@ -201,7 +201,7 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
         result     = FORMATION_FALLBACK;
     }
 
-    syHeapRelease(pool);
+    slHeapRelease(pool);
     return result;
 }
 
@@ -219,12 +219,12 @@ Sint32 btFormationSelectLevelMatchedCandidate(Sint32 *outMargin)
 // fixed amount a level and no lower than 70 percent of what it was.
 UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 {
-    BATTLE_BASE_STATS *base = syHeapAllocateEWRAM(sizeof *base);
+    BATTLE_BASE_STATS *base = slHeapAllocateEWRAM(sizeof *base);
     UNIT              *unit = gmUnitGet(unitId);
     Sint32             value;
     Sint32             element;
 
-    syWordsCopyEntry(base, &unit->baseHp, sizeof *base);
+    slWordsCopyEntry(base, &unit->baseHp, sizeof *base);
 
     value = unit->baseHp + levels * HP_GAIN_TENTHS / 10;
     CLAMP(value, base->baseHp * 7 / 10, UNIT_ENEMY_HP_MAX);
@@ -255,7 +255,7 @@ UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 
     unit->level += levels;
     gmUnitCalculateStub(unitId);
-    syHeapRelease(base);
+    slHeapRelease(base);
 }
 
 // Raises a unit's base HP by half and base Attack and Defense by a quarter, at
@@ -263,11 +263,11 @@ UNREAD_RESULT btEnemyAdjustLevel(Sint32 unitId, Sint32 levels)
 // UNIT_STAT_MAX: an enemy on the HARD level (FLAG_HARD_LEVEL).
 void btUnitStrengthen(Sint32 unitId)
 {
-    BATTLE_BASE_STATS *saved = syHeapAllocateEWRAM(sizeof *saved);
+    BATTLE_BASE_STATS *saved = slHeapAllocateEWRAM(sizeof *saved);
     UNIT              *unit  = gmUnitGet(unitId);
     Sint32             value;
 
-    syWordsCopyEntry(saved, &unit->baseHp, sizeof *saved);
+    slWordsCopyEntry(saved, &unit->baseHp, sizeof *saved);
     value = unit->baseHp * 3 / 2;
     CLAMP(value, saved->baseHp * 7 / 10, UNIT_ENEMY_HP_MAX);
     unit->baseHp = value;
@@ -278,7 +278,7 @@ void btUnitStrengthen(Sint32 unitId)
     CLAMP(value, saved->baseDefense * 7 / 10, UNIT_STAT_MAX);
     unit->baseDefense = value;
     gmUnitCalculateStub(unitId);
-    syHeapRelease(saved);
+    slHeapRelease(saved);
 }
 
 // The suffixes a kind's mask holds, one bit each.
@@ -456,7 +456,7 @@ Sint32 btFormationGetRandomMember(Sint32 formationId)
         memberId++;
     }
 
-    return choices[(syRandom() * count) >> 16];
+    return choices[(slRandom() * count) >> 16];
 }
 
 // The enemy sprite slots an enemy takes: one for a small enemy, two for any
@@ -493,7 +493,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
     levelAdjustment        = 0;
     battle->enemyKindCount = 0;
     enemyIds               = listBuf;
-    if (syGameFlagGet(FLAG_MONSTER_BATTLE))
+    if (slGameFlagGet(FLAG_MONSTER_BATTLE))
         formationId = btFormationSelectLevelMatchedCandidate(&levelAdjustment);
     if ((Uint32)formationId >= FORMATION_COUNT)
         formationId = FORMATION_FALLBACK;
@@ -534,7 +534,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
             fittingCount = freeSpriteSlots / memberSlots;
             if (fittingCount < additionalRoom)
                 additionalRoom = fittingCount;
-            extraCounts[i] = ((additionalRoom + 1) * syRandom()) >> 16;
+            extraCounts[i] = ((additionalRoom + 1) * slRandom()) >> 16;
         }
         else
         {
@@ -574,8 +574,8 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 memberOrder[i] = i;
             for (i = 0; i < FORMATION_SHUFFLE_SWAPS; i++)
             {
-                Sint32 first        = syRandomBelow(FORMATION_MEMBERS);
-                Sint32 second       = syRandomBelow(FORMATION_MEMBERS);
+                Sint32 first        = slRandomBelow(FORMATION_MEMBERS);
+                Sint32 second       = slRandomBelow(FORMATION_MEMBERS);
                 Sint32 swap         = memberOrder[first];
 
                 memberOrder[first]  = memberOrder[second];
@@ -605,7 +605,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 if (remainingKinds == 0)
                     break;
                 // One of the members still owed a copy, at random.
-                member = memberOrder[(syRandom() * remainingKinds) >> 16];
+                member = memberOrder[(slRandom() * remainingKinds) >> 16];
                 enemyIds[enemyCount++] =
                     formation->memberIds[member] + ENEMY_ID_FIRST;
                 memberCounts[member]--;
@@ -624,7 +624,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
     battle->firstDefeated = ENEMY_BATTLE_SIZE;
     battle->defeatState   = DEFEAT_ONE;
     for (i = FIRST_ENEMY_UNIT; i < (FIRST_ENEMY_UNIT + ENEMY_BATTLE_SIZE); i++)
-        syWordsClearEntry(gmUnitGet(i), BATTLE_UNIT_SIZE);
+        slWordsClearEntry(gmUnitGet(i), BATTLE_UNIT_SIZE);
 
     i = 0;
     if (enemyIds[0] != 0)
@@ -643,8 +643,8 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
             unit = gmUnitGet(i + FIRST_ENEMY_UNIT);
             if (levelAdjustment != 0)
                 btEnemyAdjustLevel(i + FIRST_ENEMY_UNIT, levelAdjustment);
-            else if (!syGameFlagGet(FLAG_MONSTER_BATTLE)
-                     && syGameFlagGet(FLAG_HARD_LEVEL))
+            else if (!slGameFlagGet(FLAG_MONSTER_BATTLE)
+                     && slGameFlagGet(FLAG_HARD_LEVEL))
                 btUnitStrengthen(i + FIRST_ENEMY_UNIT);
             // Poseidon fights behind his force field, but not in the monster
             // battles.
@@ -655,7 +655,7 @@ Sint32 btFormationBuildEnemyList(Sint32 formationId)
                 case ENEMY_POSEIDON:
                 case ENEMY_POSEIDON_SECOND_ACTION:
                 case ENEMY_POSEIDON_3:
-                    if (!syGameFlagGet(FLAG_MONSTER_BATTLE))
+                    if (!slGameFlagGet(FLAG_MONSTER_BATTLE))
                         battle->forceField = 1;
                     break;
             }

@@ -64,8 +64,8 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
     camera   = RamHeapSlots->cameraState;
     caster   = (ACTOR *)btObjectGetStub(args->user)->object;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_RUNE_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_RUNE_SHEET),
                      SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
     fdActorSelectAnimationStub(caster, POSE_LEAP);
@@ -74,7 +74,7 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
     EFFECT_SET_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
     draw[0] = RamHeapSlots->ramCode;
-    sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
+    slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK);
 
     // The stars leave from above the caster and reach the target in twelve
     // ticks; the second and third aim past it.
@@ -121,23 +121,23 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
                 if (size > MOTE_SIZE_MAX)
                     size = MOTE_SIZE_MAX;
                 EFFECT_VIEW_FROM_CAMERA(camera);
-                syMatrixTranslateVector(btParticleCoordinates(star));
+                slMatrixTranslateVector(btParticleCoordinates(star));
                 peak = 0;
                 for (j = 0; j != STAR_CORNERS; j++)
                 {
                     Sint32 depth;
 
-                    syPushMatrix();
-                    syRotZ((frame - start) * ASTRAL_BLAST_SPIN);
-                    syRotY(DEGtoANG(90));
+                    slPushMatrix();
+                    slRotZ((frame - start) * ASTRAL_BLAST_SPIN);
+                    slRotY(DEGtoANG(90));
                     scale[0] =
                         (frame - start) * (toFIXED(1) / 16) + toFIXED(1) / 16;
                     if (scale[0] > toFIXED(1))
                         scale[0] = toFIXED(1);
                     scale[1] = scale[0];
                     scale[2] = scale[0];
-                    syMatrixScaleVector(scale);
-                    syRotZ(j * STAR_CORNER_ANGLE);
+                    slMatrixScaleVector(scale);
+                    slRotZ(j * STAR_CORNER_ANGLE);
                     depth = btEffectPosProjectPoint(&StarPoints[(j & 1) * 3],
                                                     &screenPos);
                     if (peak < depth)
@@ -153,7 +153,7 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
 #endif
                     corners[i * STAR_CORNERS + j].velocityX = screenPos.x;
                     corners[i * STAR_CORNERS + j].velocityY = screenPos.y;
-                    syPopMatrix();
+                    slPopMatrix();
                 }
                 if (peak <= ASTRAL_BLAST_DEPTH_MAX)
                 {
@@ -211,7 +211,7 @@ void btEffectRunAstralBlast(BATTLE_EFFECT_PARM *args)
                     }
                     else
                     {
-                        sySoundPlayStub(SE_HEAVY_IMPACT);
+                        slSoundPlayStub(SE_HEAVY_IMPACT);
                         btEffectTintBattler(args->targets[0],
                                             SPRITE_COLOR_WHITE,
                                             POSE_DAMAGE,
@@ -258,8 +258,8 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
     graphics = RamHeapSlots->battleSheet;
     camera   = RamHeapSlots->cameraState;
     btEffectStartCanvasLayer(BGCNT_PRIORITY(1));
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_RUNE_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_RUNE_SHEET),
                      SHEET_PALETTE_BYTES);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
     EFFECT_LOAD_BLITTER(HEAP_SLOT_RAM_CODE, EFFECT_CLIP_BOUNDS, BLITTER_MAX);
@@ -276,11 +276,11 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
 
         SET_POSITION(point, src->x / 2, src->y + toFIXED(120), src->z);
         point->velocityX =
-            (target->x + toFIXED((Sint32)((syRandom() & 0x7f) - 64)) - point->x)
+            (target->x + toFIXED((Sint32)((slRandom() & 0x7f) - 64)) - point->x)
             / 12;
         point->velocityY = (target->y - point->y + toFIXED(20)) / 12;
         point->velocityZ = (target->z - point->z) / 12;
-        point->variant   = (syRandom() & 15) + delay;
+        point->variant   = (slRandom() & 15) + delay;
         point++;
     }
 
@@ -311,14 +311,14 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
                     {
                         corners[i * STAR_CORNERS + j].velocityX =
                             screenPos.x
-                            + FIXEDtoINT((sySin(j * STAR_CORNER_ANGLE
+                            + FIXEDtoINT((slSin(j * STAR_CORNER_ANGLE
                                                 - (frame - star->variant)
                                                       * SHINING_STAR_SPIN)
                                           * StarRadii[j & 1])
                                          / 2);
                         corners[i * STAR_CORNERS + j].velocityY =
                             screenPos.y
-                            - FIXEDtoINT(syCos(j * STAR_CORNER_ANGLE
+                            - FIXEDtoINT(slCos(j * STAR_CORNER_ANGLE
                                                - (frame - star->variant)
                                                      * SHINING_STAR_SPIN)
                                          * StarRadii[j & 1]);
@@ -350,7 +350,7 @@ void btEffectRunShiningStar(BATTLE_EFFECT_PARM *args)
                     star->velocityX   /= 2;
                     star->velocityZ   /= 2;
                     state->shakeFrame  = 4;
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                     for (j = 0; j != args->targetCount; j++)
                         btEffectTintBattler(args->targets[j],
                                             SPRITE_COLOR_WHITE,

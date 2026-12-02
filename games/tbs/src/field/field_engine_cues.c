@@ -235,7 +235,7 @@ Sint32 fdTalkToActor(Sint32 id)
             if (cue->value >= CUE_RESULT_MESSAGE_END)
             {
                 Sint32 haltedLines = fdSpeakerGetHaltedLines(id);
-                Uint32 random      = syRandom();
+                Uint32 random      = slRandom();
                 Sint32 msg =
                     MsgPonderEllipsis + haltedLines * 2 + (random * 2 >> 16);
                 fdScriptStart();
@@ -404,13 +404,13 @@ Sint32 fdRunStepCueOrExit(Sint32 value)
             exitId = exit->kind & EXIT_STYLE_MASK;
             switch (exitId)
             {
-                case EXIT_STYLE_NORMAL: sySoundPlayStub(SE_MAP_EXIT); break;
+                case EXIT_STYLE_NORMAL: slSoundPlayStub(SE_MAP_EXIT); break;
                 case EXIT_STYLE_STAIRS_UP:
-                    sySoundPlayStub(SE_STAIRS_UP);
+                    slSoundPlayStub(SE_STAIRS_UP);
                     fdExitStartStairsUp();
                     break;
                 case EXIT_STYLE_STAIRS_DOWN:
-                    sySoundPlayStub(SE_STAIRS_DOWN);
+                    slSoundPlayStub(SE_STAIRS_DOWN);
                     fdExitStartStairsDown();
                     break;
             }
@@ -575,7 +575,7 @@ Sint32 fdExamineMetatile(Sint32 tile)
                                 fdTreasureSpotShowOpened(tile);
                             object = fdTreasureSpotGetActor(tile);
                             fdItemDisplayRaiseAboveLeader(object);
-                            sySoundPlayStub(MUS_TREASURE_FOUND);
+                            slSoundPlayStub(MUS_TREASURE_FOUND);
                             mnMessageArgumentPushStub((Uint16)cue->value,
                                                       MESSAGE_ARGUMENT_NUMBER);
                             // "Isaac got a Psynergy Stone."
@@ -585,13 +585,13 @@ Sint32 fdExamineMetatile(Sint32 tile)
                                     | FIELD_MESSAGE_WAITING_FOR_SOUND);
                             fdPartyAddPp(PSYNERGY_STONE_PP, 0);
                             mnPartyStatusCreateWindowStub(PARTY_STATUS_SHOW_PP);
-                            sySoundPlayStub(SE_RECOVERY);
+                            slSoundPlayStub(SE_RECOVERY);
                             // "The party's PP is fully restored!"
                             mnFieldMessageShowStub(MsgGotPsynergyStone + 1,
                                                    FIELD_MESSAGE_ZOOM);
                             mnPartyStatusCloseStub();
                             fdActorSelectAnimationStub(object, 2);
-                            sySoundPlayStub(SE_GLITTER);
+                            slSoundPlayStub(SE_GLITTER);
                             fdScriptWait(30);
                             // "The Psynergy Stone disappeared..."
                             mnFieldMessageShowStub(MsgGotPsynergyStone + 2,
@@ -627,7 +627,7 @@ Sint32 fdExamineMetatile(Sint32 tile)
                             SET_BATTLE_TYPE(BATTLE_TYPE_NO_ESCAPE);
                             fdEncounterSelectBattleMusic(ENCOUNTER_ZONE_MIMIC,
                                                          (Uint16)cue->value);
-                            sySoundPlayStub(MainRoutineStateWork.battleMusic);
+                            slSoundPlayStub(MainRoutineStateWork.battleMusic);
                             // "The treasure chest was really a Mimic!"
                             mnFieldMessageShowStub(MsgChestWasMimic,
                                                    FIELD_MESSAGE_ZOOM);
@@ -639,12 +639,12 @@ Sint32 fdExamineMetatile(Sint32 tile)
 
                             object = fdItemDisplayShowItemInFront(
                                 MainRoutineStateWork.leaderActorId, 0);
-                            sySynch(30);
+                            slSynch(30);
                             if ((cue->kind & EXAMINE_CUE_MASK)
                                 == EXAMINE_CUE(EXAMINE_CHEST))
                                 fdTreasureSpotShowOpened(tile);
                             fdItemDisplayRaiseAboveLeader(object);
-                            sySoundPlayStub(MUS_TREASURE_FOUND);
+                            slSoundPlayStub(MUS_TREASURE_FOUND);
                             mnMessageArgumentPushStub((Uint16)cue->value,
                                                       MESSAGE_ARGUMENT_NUMBER);
                             // "Isaac got [number] coins."
@@ -667,7 +667,7 @@ Sint32 fdExamineMetatile(Sint32 tile)
                             object = fdItemDisplayShowItemInFront(
                                 MainRoutineStateWork.leaderActorId,
                                 cue->value & FIND_ITEM_MASK);
-                            sySynch(30);
+                            slSynch(30);
                             recipient =
                                 gmPartyInventoryAddStub((Uint16)cue->value);
                             // msgOffset now masks the inventory entry the chest
@@ -697,7 +697,7 @@ Sint32 fdExamineMetatile(Sint32 tile)
                                     == EXAMINE_CUE(EXAMINE_CHEST))
                                     fdTreasureSpotShowOpened(tile);
                                 fdItemDisplayRaiseAboveLeader(object);
-                                sySoundPlayStub(MUS_TREASURE_FOUND);
+                                slSoundPlayStub(MUS_TREASURE_FOUND);
                                 mnMessageArgumentPushStub(
                                     cue->value & msgOffset,
                                     MESSAGE_ARGUMENT_ITEM);

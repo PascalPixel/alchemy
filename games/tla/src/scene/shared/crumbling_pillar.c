@@ -95,45 +95,45 @@ void scCrumblingPillarStep(Uint16 *list)
             Sint32 flag = list[1];
 
             fdScriptStart();
-            if (!syGameFlagGet(flag))
+            if (!slGameFlagGet(flag))
             {
-                sySoundPlay(SE_CHEST_CLOSE);
+                slSoundPlay(SE_CHEST_CLOSE);
                 fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-                sySynch(2);
+                slSynch(2);
                 fdActorSelectAnimation(pillar, 0);
                 fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
-                sySynch(2);
+                slSynch(2);
                 fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_WHITE);
-                sySynch(4);
+                slSynch(4);
                 fdActorSetSpriteColor(fdActorGetById(id), SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
-                syGameFlagSet(flag);
+                slGameFlagSet(flag);
             }
-            else if (!syGameFlagGet(flag + 1))
+            else if (!slGameFlagGet(flag + 1))
             {
                 Uint8 *motionFlags = &leader->motionFlags;
 
                 *motionFlags       = 0;
-                sySoundPlay(SE_PUSH);
+                slSoundPlay(SE_PUSH);
                 fdMapGridSetShake(1, 4, 1);
                 scDustScatter(0);
-                sySynch(8);
+                slSynch(8);
                 fdActorSelectAnimation(pillar, 2);
                 fdLeaderSetMetatileShapeAt(-2, pillar->layer);
                 scDustScatter(1);
-                sySynch(16);
+                slSynch(16);
                 fdLeaderSetMetatileShapeAt(-2, pillar->layer);
-                sySynch(4);
+                slSynch(4);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
+                slSynch(8);
                 *motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySynch(5);
+                slSynch(5);
                 fdActorSetPosAndResetMotion(pillar, 0, 0, 0);
-                sySynch(2);
-                sySoundPlay(SE_THUMP);
+                slSynch(2);
+                slSoundPlay(SE_THUMP);
                 scDustBurst();
-                sySynch(20);
-                syGameFlagSet(flag + 1);
+                slSynch(20);
+                slGameFlagSet(flag + 1);
             }
             fdScriptEnd();
             return;
@@ -164,18 +164,18 @@ void scCrumblingPillarCollapse(const void *data, Sint32 id)
                 fdScriptPlaySound(SE_PUSH);
                 fdMapGridSetShake(1, 4, 1);
                 scDustScatter(0);
-                sySynch(8);
+                slSynch(8);
                 fdActorSelectAnimation(actor, 2);
                 fdActorSetMetatileShape(-4, actor->layer, id);
                 scDustScatter(1);
-                sySynch(16);
+                slSynch(16);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
+                slSynch(8);
                 scFieldActorSetPosAndResetMotion(actor, 0, 0, 0);
-                sySynch(2);
+                slSynch(2);
                 fdScriptPlaySound(SE_THUMP);
                 scDustBurst();
-                sySynch(20);
+                slSynch(20);
                 fdScriptSetFlag(flag);
                 fdScriptSetFlag(flag + 1);
             }
@@ -209,16 +209,16 @@ void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
                         MainRoutineStateWork.leaderActorId);
     fdActorPlaceOnActor(ACTOR_WHOLE_PILLAR_SPRITE,
                         MainRoutineStateWork.leaderActorId);
-    sySynch(1);
+    slSynch(1);
     scCrumblingPillarPrepare(ACTOR_PILLAR_STAND_IN);
     scCrumblingPillarPrepare(ACTOR_CRACKED_PILLAR_SPRITE);
     scCrumblingPillarPrepare(ACTOR_WHOLE_PILLAR_SPRITE);
     fdActorSetAnimation(ACTOR_CRACKED_PILLAR_SPRITE, 0);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PILLAR_STAND_IN, 0, 0);
     fdActorSetPos(ACTOR_CRACKED_PILLAR_SPRITE, 0, 0);
     fdActorSetPos(ACTOR_WHOLE_PILLAR_SPRITE, 0, 0);
-    sySynch(1);
+    slSynch(1);
     grid = MapShapeGrid;
     while (list[0] != ACTOR_LIST_END)
     {
@@ -257,7 +257,7 @@ void scCrumblingPillarPlaceWithStandIn(Uint16 *list)
         }
         list += 2;
     }
-    sySynch(10);
+    slSynch(10);
 }
 
 #include "actor_take_place_of.c"
@@ -295,59 +295,59 @@ void scCrumblingPillarStepWithStandIn(Uint16 *list)
             Sint32 flag = list[1];
 
             fdScriptStart();
-            if (!syGameFlagGet(flag))
+            if (!slGameFlagGet(flag))
             {
                 fdActorSelectAnimation(standIn, 1);
                 scActorTakePlaceOf(standIn, pillar);
-                sySynch(1);
-                sySoundPlay(SE_CHEST_CLOSE);
+                slSynch(1);
+                slSoundPlay(SE_CHEST_CLOSE);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
                                       SPRITE_COLOR_WHITE);
-                sySynch(2);
+                slSynch(2);
                 fdActorSelectAnimation(standIn, 0);
                 fdActorCopyGraphics(id, ACTOR_CRACKED_PILLAR_SPRITE);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
                                       SPRITE_COLOR_NORMAL);
-                sySynch(2);
+                slSynch(2);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
                                       SPRITE_COLOR_WHITE);
-                sySynch(4);
+                slSynch(4);
                 fdActorSetSpriteColor(fdActorGetById(ACTOR_PILLAR_STAND_IN),
                                       SPRITE_COLOR_NORMAL);
                 scDustScatter(0);
                 scActorTakePlaceOf(pillar, standIn);
-                sySynch(1);
-                syGameFlagSet(flag);
+                slSynch(1);
+                slGameFlagSet(flag);
             }
-            else if (!syGameFlagGet(flag + 1))
+            else if (!slGameFlagGet(flag + 1))
             {
                 Uint8 *motionFlags;
 
                 fdActorSelectAnimation(standIn, 0);
                 scActorTakePlaceOf(standIn, pillar);
-                sySynch(1);
+                slSynch(1);
                 motionFlags  = &leader->motionFlags;
                 *motionFlags = 0;
-                sySoundPlay(SE_PUSH);
+                slSoundPlay(SE_PUSH);
                 fdMapGridSetShake(1, 4, 1);
                 scDustScatter(0);
-                sySynch(8);
+                slSynch(8);
                 fdActorSelectAnimation(standIn, 2);
                 fdLeaderSetMetatileShapeAt(-2, pillar->layer);
                 scDustScatter(1);
-                sySynch(16);
+                slSynch(16);
                 fdLeaderSetMetatileShapeAt(-2, pillar->layer);
-                sySynch(4);
+                slSynch(4);
                 fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
-                sySynch(8);
+                slSynch(8);
                 *motionFlags = ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-                sySynch(5);
+                slSynch(5);
                 fdActorSetPosAndResetMotion(standIn, 0, 0, 0);
-                sySynch(2);
-                sySoundPlay(SE_THUMP);
+                slSynch(2);
+                slSoundPlay(SE_THUMP);
                 scDustBurst();
-                sySynch(20);
-                syGameFlagSet(flag + 1);
+                slSynch(20);
+                slGameFlagSet(flag + 1);
             }
             fdScriptEnd();
             return;

@@ -67,37 +67,37 @@ typedef struct MAP_EDIT
     Uint16        y;     // destination metatile row
 } MAP_EDIT;
 
-// syImportScriptSetExitRequest, syImportActorSetPos, syImportActorSetAnimation
-// and syImportRandomNext are called with differing argument counts, so they
+// slImportScriptSetExitRequest, slImportActorSetPos, slImportActorSetAnimation
+// and slImportRandomNext are called with differing argument counts, so they
 // keep old-style declarations; fdScriptSetExitRequest also takes a Uint16 and
-// syRandom returns a Uint32, where the scenes pass and read an int. Sets the
+// slRandom returns a Uint32, where the scenes pass and read an int. Sets the
 // field's exit request (fdScriptSetExitRequest); 999 leaves for
 // MainRoutineStateWork's scene and entrance.
-void               syImportScriptSetExitRequest();
+void               slImportScriptSetExitRequest();
 // Puts an actor at rest at (x, z), in 16.16 pixels; one that follows the ground
 // keeps its height above the terrain (fdActorSetHorizontalPosWithTerrain).
-void               syImportActorSetPos();
+void               slImportActorSetPos();
 // Switches an actor's sprite to an ACTOR_ANIMATION (fdActorSetAnimationById).
-void               syImportActorSetAnimation();
+void               slImportActorSetAnimation();
 
 // Switches an actor to an ACTOR_ANIMATION, such as ANIM_NOD.
 static inline void fdActorSetAnimation(Sint32 actorId, Sint32 animation)
 {
-    syImportActorSetAnimation(actorId, animation);
+    slImportActorSetAnimation(actorId, animation);
 }
 
 // Sets a game flag (gmFlagSet), for the two scenes whose calls compile only as
 // calls of a void function.
-void               syImportGameFlagSet(Sint32 flag);
+void               slImportGameFlagSet(Sint32 flag);
 // Advances the game's random number generator and returns 0 to 65535
-// (syRandom).
-Sint32             syImportRandomNext();
+// (slRandom).
+Sint32             slImportRandomNext();
 // An unsigned division, from the ARM function in IWRAM that also serves as
-// __udivsi3 (syIWRAMUnsignedDivide).
-Sint32             syMathDivideUnsigned(Sint32 value, Sint32 divisor);
+// __udivsi3 (slIWRAMUnsignedDivide).
+Sint32             slMathDivideUnsigned(Sint32 value, Sint32 divisor);
 // The remainder of an unsigned division, from the ARM function in IWRAM that
-// also serves as __umodsi3 (syIWRAMUnsignedRemainder).
-Uint32             syMathRemainderUnsigned(Uint32 dividend, Uint32 divisor);
+// also serves as __umodsi3 (slIWRAMUnsignedRemainder).
+Uint32             slMathRemainderUnsigned(Uint32 dividend, Uint32 divisor);
 
 // The field encodes either a movement type or an actor-script address.
 static inline void fdActorSetScript(Sint32 actorId, const Sint32 *script)
@@ -114,7 +114,7 @@ static inline void fdActorRunScriptAndWait(Sint32 actorId, const Sint32 *script)
 // Two actors speak at once, each message and portrait at its own tile position,
 // until A, B, L or R closes both (fdScriptShowTwoMessagesAndWait, which takes
 // no `unused`).
-void syImportScriptShowTwoMessagesAndWait(Sint32 speaker,
+void slImportScriptShowTwoMessagesAndWait(Sint32 speaker,
                                           Sint32 x,
                                           Sint32 y,
                                           Sint32 portraitX,
@@ -127,7 +127,7 @@ void syImportScriptShowTwoMessagesAndWait(Sint32 speaker,
                                           Sint32 unused);
 
 #ifdef FIELD_STAGED_ACTOR_IMPORTS
-void sySoundPlayStub(Sint32 id);
+void slSoundPlayStub(Sint32 id);
 #endif
 
 // Moves the script's message number count messages on, past lines the script
@@ -169,7 +169,7 @@ static inline ACTOR *fdActorGet(Sint32 actorId)
 // 16.16 fixed-point pixels, as a stored position holds them.
 static inline void fdActorSetPosFX(Sint32 actorId, FIXED x, FIXED z)
 {
-    syImportActorSetPos(actorId, x, z);
+    slImportActorSetPos(actorId, x, z);
 }
 
 // Places an actor at a point in whole pixels at once, without walking it there:
@@ -362,21 +362,21 @@ static inline void fdScriptClearFlag(Sint32 flag)
 // Plays a sound effect or music from a script, as an actor script's SC_SE does.
 static inline void fdScriptPlaySound(Sint32 sound)
 {
-    sySoundPlay(sound);
+    slSoundPlay(sound);
 }
 #endif
 
 // A random number from 0 to 65535 for a script.
-static inline Sint32 syRandomNext(void)
+static inline Sint32 slRandomNext(void)
 {
-    return syImportRandomNext();
+    return slImportRandomNext();
 }
 
 // A random whole number from 0 to n - 1, as a script rolls one.
-#define syRandomBelow(n) ((Uint32)syRandomNext() * (n) >> 16)
+#define slRandomBelow(n) ((Uint32)slRandomNext() * (n) >> 16)
 
 // A signed division, as a script writes it.
-static inline Sint32 syMathDivide(Sint32 dividend, Sint32 divisor)
+static inline Sint32 slMathDivide(Sint32 dividend, Sint32 divisor)
 {
     return dividend / divisor;
 }
@@ -520,7 +520,7 @@ static inline void scFieldScriptShowTwoMessagesAndWait(Sint32 speaker,
                                                        Sint32 otherPortraitY,
                                                        Sint32 unused)
 {
-    syImportScriptShowTwoMessagesAndWait(speaker,
+    slImportScriptShowTwoMessagesAndWait(speaker,
                                          x,
                                          y,
                                          portraitX,

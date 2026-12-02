@@ -12,26 +12,26 @@
 // Whether a game flag is clear or set, and setting or clearing it.
 static inline Sint32 fdFlagIsClear(Sint32 flag)
 {
-    return !syGameFlagGet(flag);
+    return !slGameFlagGet(flag);
 }
 
 static inline Sint32 fdFlagIsSet(Sint32 flag)
 {
-    return syGameFlagGet(flag);
+    return slGameFlagGet(flag);
 }
 
 // Sets a game flag. Its callers here take no result, though it returns the
 // flag's old state.
-void               syGameFlagSet(Sint32 flag);
+void               slGameFlagSet(Sint32 flag);
 
 static inline void fdFlagSet(Sint32 flag)
 {
-    syGameFlagSet(flag);
+    slGameFlagSet(flag);
 }
 
 static inline void fdFlagClear(Sint32 flag)
 {
-    syGameFlagClear(flag);
+    slGameFlagClear(flag);
 }
 
 #endif

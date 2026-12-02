@@ -184,7 +184,7 @@ static void scMercuryLighthouseEntranceMiaEntersLighthouse(void);
 // he lands.
 static Sint32 scMercuryLighthouseEntrancePlayStepSound(ACTOR *actor)
 {
-    sySoundPlay(SE_FOOTSTEP);
+    slSoundPlay(SE_FOOTSTEP);
     return 0;
 }
 
@@ -201,7 +201,7 @@ static UNREAD_RESULT scMercuryLighthouseEntranceMiaWatchesLeader(ACTOR *actor)
 
     if (FIELD_HALF_METATILE(leader->z.fixed) <= MIA_WATCH_LAST_HALF_METATILE)
     {
-        actor->facing = syAtan(leader->z.fixed - actor->z.fixed,
+        actor->facing = slAtan(leader->z.fixed - actor->z.fixed,
                                leader->x.fixed - actor->x.fixed);
     }
     else if (actor->facing != FACING_NORTH)
@@ -380,13 +380,13 @@ static void scMercuryLighthouseEntranceActivateWithPly(void)
             options.priority = 1;
             options.type     = SPRITE_GLINT;
             options.script   = GlintTwinkleScript;
-            sySoundPlay(SE_GLITTER);
-            sparkX    = 208 - (syRandomBelow(16));
-            sparkZ    = 560 - (syRandomBelow(16));
+            slSoundPlay(SE_GLITTER);
+            sparkX    = 208 - (slRandomBelow(16));
+            sparkZ    = 560 - (slRandomBelow(16));
             // Rising at 0.6 to 1.05 pixels a tick.
-            speedRoll = (syRandomBelow(4));
+            speedRoll = (slRandomBelow(4));
             velocityY =
-                syMathDivide(toFIXED(speedRoll * 15) + toFIXED(60), 100);
+                slMathDivide(toFIXED(speedRoll * 15) + toFIXED(60), 100);
             fdEffectSpawn(toFIXED(sparkX),
                           0,
                           toFIXED(sparkZ),
@@ -398,11 +398,11 @@ static void scMercuryLighthouseEntranceActivateWithPly(void)
                           &options);
             fdScriptWait(4);
         }
-        sySoundPlay(SE_SHIMMER);
+        slSoundPlay(SE_SHIMMER);
         fdScriptWait(60);
         // The goddess's pool takes its awakened tiles.
         gmFlagSet(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED);
-        sySetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
+        slSetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
         fdMapGridCopyMetatilesTo(37, 98, 10, 97, 5, 3);
         fdMapGridCopyMetatileAttributes(70, 32, 13, 7, 6, 32);
         fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
@@ -420,7 +420,7 @@ static void scMercuryLighthouseEntranceActivateWithPly(void)
 // if she has not yet.
 static void scMercuryLighthouseEntranceUnusedReturnToSixStatues(void)
 {
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         MERCURY_LIGHTHOUSE_ENTRANCE_TO_SIX_STATUES_AFTER_LIZARD_MAN);
 }
 
@@ -509,7 +509,7 @@ Sint32 scInit(void)
     MainRoutineStateWork.retreatScene = SCENE_MERCURY_LIGHTHOUSE_EXTERIOR;
     fdEffectStartGroundMask(0);
     if (gmFlagGet(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED))
-        sySetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
+        slSetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
     else
         scMercuryLighthouseClearPalette();
     FieldStateWork->transition =
@@ -520,7 +520,7 @@ Sint32 scInit(void)
         case MERCURY_LIGHTHOUSE_ENTRANCE_MERCURY_LIGHTHOUSE_EXTERIOR:
             // Until Mia has gone in, arriving here plays the Lizard Man script.
             if (!gmFlagGet(FLAG_MERCURY_LIGHTHOUSE_ENTERED_BY_MIA))
-                syImportScriptSetExitRequest(
+                slImportScriptSetExitRequest(
                     MERCURY_LIGHTHOUSE_ENTRANCE_TO_SIX_STATUES_BEFORE_LIZARD_MAN);
             // Both doorway entrances mirror the east side's statues. Fall
             // through.
@@ -528,7 +528,7 @@ Sint32 scInit(void)
             fdActorGet(ACTOR_FIRST_EAST_STATUE)->scaleX     = -toFIXED(1);
             fdActorGet(ACTOR_FIRST_EAST_STATUE + 1)->scaleX = -toFIXED(1);
             fdActorGet(ACTOR_FIRST_EAST_STATUE + 2)->scaleX = -toFIXED(1);
-            sySynch(1);
+            slSynch(1);
             break;
         case MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_FROM_WEST_WATERFALLS:
         case MERCURY_LIGHTHOUSE_ENTRANCE_TWIN_FOUNTAINS_GODDESS_EAST:
@@ -550,14 +550,14 @@ Sint32 scInit(void)
         case MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_TWIN_FOUNTAINS_WEST:
         case MERCURY_LIGHTHOUSE_ENTRANCE_GODDESS_TWIN_FOUNTAINS_EAST:
         case MERCURY_LIGHTHOUSE_ENTRANCE_FROM_MERCURY_LIGHTHOUSE_LOWER_HOLE:
-            sySetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
+            slSetTickEvent(scMercuryLighthouseCyclePalette, EVENT_PASS_TICK);
             // The metatiles scMercuryLighthouseEntranceActivateWithPly copies
             // as it sets the flag, redrawn on arrival.
             if (gmFlagGet(FLAG_MERCURY_LIGHTHOUSE_HEART_HONORED))
             {
                 fdMapGridCopyMetatilesTo(37, 98, 10, 97, 5, 3);
                 fdMapGridCenterOnFollowedPoint();
-                sySynch(1);
+                slSynch(1);
                 fdMapGridCopyMetatileAttributes(70, 32, 13, 7, 6, 32);
             }
             if (MainRoutineStateWork.entrance
@@ -572,7 +572,7 @@ Sint32 scInit(void)
             fdScriptStart();
             fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
             fdActorGet(ACTOR_PARTY_LEADER)->y.fixed     = toFIXED(130);
             fdActorGet(ACTOR_PARTY_LEADER)->gravity     = toFIXED(1) / 2;
             fdActorGet(ACTOR_PARTY_LEADER)->bounce      = arrivalSeen;
@@ -582,7 +582,7 @@ Sint32 scInit(void)
             fdScriptWait(30);
             fdActorGet(ACTOR_PARTY_LEADER)->motionFlags =
                 ACTOR_FOLLOWS_TERRAIN | ACTOR_FALLS;
-            sySoundPlay(SE_DUST_PUFF);
+            slSoundPlay(SE_DUST_PUFF);
             fdScriptWait(24);
             // A ring of white puffs bursts out round him.
             actor           = fdActorGet(ACTOR_PARTY_LEADER);
@@ -590,7 +590,7 @@ Sint32 scInit(void)
             for (sparkIndex = 0; sparkIndex < LANDING_PUFFS; sparkIndex++)
             {
                 angle = sparkIndex * FACING_STEP;
-                SET_VECTOR(velocity, syCos(angle), 0, sySin(angle));
+                SET_VECTOR(velocity, slCos(angle), 0, slSin(angle));
                 velocity[0] -= velocity[0] / 4;
                 velocity[2] -= velocity[2] / 2;
                 fdEffectSpawn(actor->x.fixed,
@@ -602,7 +602,7 @@ Sint32 scInit(void)
                               EFFECT_USE_PALETTE | EFFECT_SCRIPT_MEDIUM,
                               &options);
             }
-            sySoundPlay(SE_THUMP);
+            slSoundPlay(SE_THUMP);
             fdActorSetAttachedEffect(ACTOR_PARTY_LEADER,
                                      ATTACHED_EFFECT_IN_FRONT
                                          | ATTACHED_EFFECT_ATTACH);
@@ -642,13 +642,13 @@ Sint32 scInit(void)
             fdActorSetSpriteFlags(fdActorGet(ACTOR_PARTY_LEADER), 0);
             fdScriptStart();
             fdMapGridCenterOnFollowedPoint();
-            sySynch(1);
+            slSynch(1);
             FieldStateWork->transition =
                 SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
             fdScriptStartScreenTransition();
             fdScriptWaitTransitionTicks();
             fdScriptWait(120);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 MERCURY_LIGHTHOUSE_ENTRANCE_TO_MERCURY_LIGHTHOUSE_LOWER_PIPE);
             fdScriptEnd();
             break;

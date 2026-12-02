@@ -65,7 +65,7 @@ constants supplied by each game's `include/sdk_config.h`:
 > games. `RamSoundMixer` must match `.iwram_mixer` in the game's `ld_script.ld`.
 
 Everything else (`types.h`, hardware register definitions, `BiosCpuSet`,
-`SongTable`, and linker symbols `sySoundMainRAMRom` and `MixerCallViaR3Rom`)
+`SongTable`, and linker symbols `slSoundMainRAMRom` and `MixerCallViaR3Rom`)
 comes from the active game's headers and linker script.
 
 ## What stays inside each game

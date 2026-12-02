@@ -155,18 +155,18 @@ enum
 static __inline__ void mnStatusScreenLoadIconPalettes(void)
 {
     mnPaletteLightenHighlight(HIGHLIGHT_PALETTE);
-    syDMAXCopy(
+    slDMAXCopy(
         (void *)OBJ_PLTT, (void *)BG_PLTT, DMA_COPY_HALFWORDS(16), REG_DMA3);
-    syDMAXCopy(
+    slDMAXCopy(
         (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, WINDOW_BACKGROUND_COLOR),
         (void *)&BG_PLTT_COLOR(0, TEXT_BACKGROUND_COLOR),
         DMA_COPY_HALFWORDS(1),
         REG_DMA3);
-    syDMAXCopy((void *)OBJ_PLTT,
+    slDMAXCopy((void *)OBJ_PLTT,
                (void *)&BG_PLTT_COLOR(1, 0),
                DMA_COPY_HALFWORDS(16),
                REG_DMA3);
-    syDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
+    slDMAXCopy((void *)&BG_PLTT_COLOR(WINDOW_PALETTE, WINDOW_BACKGROUND_COLOR),
                (void *)&BG_PLTT_COLOR(1, TEXT_BACKGROUND_COLOR),
                DMA_COPY_HALFWORDS(1),
                REG_DMA3);
@@ -177,13 +177,13 @@ static __inline__ void mnStatusScreenLoadIconPalettes(void)
 Sint32 mnPartyMemberChooserOpen(void)
 {
     STATUS_SCREEN_STATE *menu =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+        slHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
     Sint32 result;
     Sint32 index;
 
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
-    sySynch(1);
+    slSynch(1);
     mnInitState(0);
 
     menu->partyCount = gmPartyListMembersStub(menu->memberIds);
@@ -199,8 +199,8 @@ Sint32 mnPartyMemberChooserOpen(void)
     mnWindowSpriteClearListStub(menu->statusWindow);
     mnItemMenuClose();
     ActorSystemStateWork->suspended = 0;
-    sySynch(1);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slSynch(1);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
     return result;
 }
 
@@ -231,28 +231,28 @@ Sint32 mnPartyMemberChooserRun(void)
 Sint32 mnStatusScreenRun(void)
 {
     STATUS_SCREEN_STATE *menu =
-        syHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
-    void  *palette = syHeapAllocateEWRAM(STATUS_SAVED_PALETTE_BYTES);
-    void  *tiles   = syHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
+        slHeapSlotAllocate(HEAP_SLOT_MENU, MENU_STATE_SIZE);
+    void  *palette = slHeapAllocateEWRAM(STATUS_SAVED_PALETTE_BYTES);
+    void  *tiles   = slHeapAllocateEWRAM(STATUS_SAVED_TILE_BYTES);
     Sint32 result;
     Sint32 index;
 
     ActorSystemStateWork->suspended = 1;
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
-    sySynch(1);
+    slSynch(1);
     mnSuspendFieldEvents();
     mnInitState(0);
     menu->page       = STATUS_SCREEN_PAGE_STATUS;
     menu->partyCount = gmPartyListMembersStub(menu->memberIds);
     mnStatusScreenInit(0, 3, 0, 7);
-    syWordsCopy(palette, (void *)BG_PLTT, STATUS_SAVED_PALETTE_BYTES);
+    slWordsCopy(palette, (void *)BG_PLTT, STATUS_SAVED_PALETTE_BYTES);
 #if !STATUS_MENU_EXTRA_TEXT_TILES
-    syWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
+    slWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
 #endif
     mnStatusScreenLoadIconPalettes();
 #if STATUS_MENU_EXTRA_TEXT_TILES
-    syWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
-    syWordsFill(BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES, PIXELS_4BPP(3));
+    slWordsCopy(tiles, BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES);
+    slWordsFill(BG_CHAR_BLOCK(1), STATUS_SAVED_TILE_BYTES, PIXELS_4BPP(3));
     mnTextUseExtraTilesStub(1);
 #endif
     menu->selectorWindow =
@@ -279,22 +279,22 @@ Sint32 mnStatusScreenRun(void)
     mnDjinnFiguresReleaseTopRow();
     mnResumeFieldEvents();
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
-    sySynch(1);
+    slSynch(1);
 #if STATUS_MENU_EXTRA_TEXT_TILES
     mnWindowMarkVisibleTextTilesStub();
     mnTextUseExtraTilesStub(0);
-    sySynch(1);
+    slSynch(1);
 #endif
-    syWordsCopy((void *)BG_PLTT, palette, STATUS_SAVED_PALETTE_BYTES);
-    syWordsCopy(BG_CHAR_BLOCK(1), tiles, STATUS_SAVED_TILE_BYTES);
-    syHeapRelease(tiles);
-    syHeapRelease(palette);
+    slWordsCopy((void *)BG_PLTT, palette, STATUS_SAVED_PALETTE_BYTES);
+    slWordsCopy(BG_CHAR_BLOCK(1), tiles, STATUS_SAVED_TILE_BYTES);
+    slHeapRelease(tiles);
+    slHeapRelease(palette);
     WINDOW_STATE->holdTilemapUpload = 1;
     mnItemMenuClose();
     mnWindowDrawBorderStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
-    syHeapSlotRelease(HEAP_SLOT_MENU);
+    slHeapSlotRelease(HEAP_SLOT_MENU);
     ActorSystemStateWork->suspended = 0;
-    sySynch(1);
+    slSynch(1);
     mnWindowEraseBorderRectStub(0, 0, DISPLAY_TILE_WIDTH, DISPLAY_TILE_HEIGHT);
     WINDOW_STATE->holdTilemapUpload = 0;
     return result;
@@ -395,7 +395,7 @@ Sint32 mnStatusScreenSelectMember(Sint32 slot)
         result = mnStatusScreenRunPartyRow();
     cursor = menu->memberCursors[slot];
     mnIconShow(cursor);
-    sySynch(1);
+    slSynch(1);
     return result;
 }
 
@@ -410,12 +410,12 @@ Sint32 mnStatusScreenShowDjinnList(void)
 
     menu = MenuState;
     mnStatusScreenHideStatusIcons();
-    sySoundPlayStub(SE_MENU_CONFIRM);
+    slSoundPlayStub(SE_MENU_CONFIRM);
     mnWindowSpriteRedrawSavedRectStub(menu->helpWindow);
     mnTextDrawMessageAsTilesStub(MsgReturnHelp, menu->helpWindow, 0, 16);
     menu->cursor->motion       = ICON_HIDDEN;
     menu->secondCursor->motion = ICON_HIDDEN;
-    sySynch(1);
+    slSynch(1);
     window = menu->window;
     {
         Sint32 i;
@@ -459,7 +459,7 @@ Sint32 mnStatusScreenShowDjinnList(void)
     {
         if (gmFlagGetStub(FLAG_MENU_START_PRESSED))
             break;
-        sySynch(1);
+        slSynch(1);
         if (PerPush & (KEY_A | KEY_B | KEY_SELECT))
             break;
     }
@@ -476,7 +476,7 @@ Sint32 mnStatusScreenShowDjinnList(void)
     }
     menu->cursor->motion       = ICON_SHOWN;
     menu->secondCursor->motion = ICON_SHOWN;
-    sySoundPlayStub(SE_MENU_CANCEL);
+    slSoundPlayStub(SE_MENU_CANCEL);
     // UB: returns no value.
 #if FIX_FUNCTION_SIGNATURES
     return 0;
@@ -547,16 +547,16 @@ Sint32 mnStatusScreenRunPartyRow(void)
             mnStatusScreenSetSelectedMemberRow(menu, memberIndex);
         }
         mnCursorPos(MENU_MEMBER_CURSOR_X(memberIndex), 16);
-        sySynch(1);
+        slSynch(1);
         if (PerPush & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = 1;
             break;
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
@@ -565,7 +565,7 @@ Sint32 mnStatusScreenRunPartyRow(void)
         {
             if (mnStatusScreenMovePartyMember(memberIndex, 1))
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 memberIndex++;
                 mnReleasePartyFigures();
                 mnCreatePartyFigures(menu->memberWindow, 2, 2, 8, 0);
@@ -573,15 +573,15 @@ Sint32 mnStatusScreenRunPartyRow(void)
             }
             else
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             }
-            sySynch(1);
+            slSynch(1);
         }
         else if (PerRepeat & KEY_L)
         {
             if (mnStatusScreenMovePartyMember(memberIndex, 0))
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 memberIndex--;
                 mnReleasePartyFigures();
                 mnCreatePartyFigures(menu->memberWindow, 2, 2, 8, 0);
@@ -589,9 +589,9 @@ Sint32 mnStatusScreenRunPartyRow(void)
             }
             else
             {
-                sySoundPlayStub(SE_MENU_ERROR);
+                slSoundPlayStub(SE_MENU_ERROR);
             }
-            sySynch(1);
+            slSynch(1);
         }
         else if ((PerPush & KEY_SELECT) && gmFlagGetStub(FLAG_DJINN_FIRST))
         {
@@ -602,7 +602,7 @@ Sint32 mnStatusScreenRunPartyRow(void)
         {
             if (PerRepeat & KEY_LEFT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 if (memberCount > 1)
                 {
                     memberIndex--;
@@ -611,7 +611,7 @@ Sint32 mnStatusScreenRunPartyRow(void)
             }
             if (PerRepeat & KEY_RIGHT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 if (memberCount > 1)
                 {
                     redraw = TRUE;
@@ -671,22 +671,22 @@ Sint32 mnPartyMemberChooserChooseMember(void)
             mnHideEmptyEntryIcons(menu->entries);
         }
         mnCursorPos(MENU_MEMBER_CURSOR_X(memberIndex), 16);
-        sySynch(1);
+        slSynch(1);
         if (PerPush & KEY_A)
         {
-            sySoundPlayStub(SE_MENU_CONFIRM);
+            slSoundPlayStub(SE_MENU_CONFIRM);
             result = 1;
             break;
         }
         if (PerPush & KEY_B)
         {
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             result = -1;
             break;
         }
         if (PerRepeat & KEY_LEFT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             if (memberCount > 1)
             {
                 memberIndex--;
@@ -695,7 +695,7 @@ Sint32 mnPartyMemberChooserChooseMember(void)
         }
         if (PerRepeat & KEY_RIGHT)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             if (memberCount > 1)
             {
                 memberIndex++;
@@ -858,7 +858,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
         hasDjinn = TRUE;
     // The help window covers the top of the screen.
     mnWindowUpdateOrCreate(&menu->helpWindow, 0, 0, 30, 5, WINDOW_FLAG_INSTANT);
-    syCloseEvent(mnPlacePartyFigures);
+    slCloseEvent(mnPlacePartyFigures);
     for (i = 0; i < ELEMENT_COUNT; i++)
         menu->rowY[i] = STATUS_FIGURE_FULL_PAGE_ROW_Y;
     done = FALSE;
@@ -918,7 +918,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
                 }
                 mnStatusScreenDrawSelectionCursor(side, selected, entries, 0);
                 mnWindowSpriteClearListStub(menu->helpWindow);
-                sySynch(1);
+                slSynch(1);
                 if (side == STATUS_SIDE_STATUSES)
                     mnStatusScreenDrawSelectionLabels(
                         menu->helpWindow, selected, entries);
@@ -936,52 +936,52 @@ Sint32 mnStatusScreenRunStatusPage(void)
                 mnCursorPos(24, selected * 8 + 48);
             else
                 mnCursorPos(48, selected * 8 + 80);
-            sySynch(1);
+            slSynch(1);
             // Take the highlight off before the cursor moves.
             if (PerRepeat & KEYS_DPAD)
                 mnStatusScreenDrawSelectionCursor(side, selected, entries, 1);
             if (PerPush & KEY_A)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 done   = TRUE;
                 result = 1;
                 break;
             }
             if (PerPush & KEY_B)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 done   = TRUE;
                 result = -1;
                 break;
             }
             if (PerRepeat & KEY_UP)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
                 selected--;
             }
             if (PerRepeat & KEY_DOWN)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
                 selected++;
             }
             if (PerRepeat & KEY_RIGHT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
                 side++;
             }
             if (PerRepeat & KEY_LEFT)
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 redraw = TRUE;
                 side--;
             }
             // L and R: the previous or next party member.
             if ((PerRepeat & KEY_R) || (PerRepeat & KEY_L))
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 member = menu->memberIndex[0];
                 if (PerRepeat & KEY_R)
                     member++;
@@ -999,7 +999,7 @@ Sint32 mnStatusScreenRunStatusPage(void)
     mnWindowSpriteClearListStub(menu->helpWindow);
     mnWindowSpriteRedrawSavedRectStub(menu->helpWindow);
     mnWindowClearInteriorTilesStub(menu->statusWindow, 64, 56, 224, 96);
-    sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
+    slSetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
     for (i = 0; i < ELEMENT_COUNT; i++)
         menu->rowY[i] = STATUS_FIGURE_ROW_Y;
     mnStatusScreenHideStatusIcons();
@@ -1132,10 +1132,10 @@ void mnStatusScreenShowMemberProgressMessage(WINDOW *dest,
         }
     }
 
-    buf = syHeapAllocate(STATUS_HELP_TEXT_MAX * 2);
+    buf = slHeapAllocate(STATUS_HELP_TEXT_MAX * 2);
     mnMessageCopyExpandedStub(row + MsgProgressHelp, buf, STATUS_HELP_TEXT_MAX);
     mnTextDrawWideStringAtOffsetStub(buf, dest, 0, -1);
-    syHeapRelease(buf);
+    slHeapRelease(buf);
 }
 
 // Draws party member memberId's status page into window: the top rows
@@ -1211,7 +1211,7 @@ void mnStatusScreenDrawStatusPage(WINDOW *window, Sint32 memberId, Sint32 mode)
         return;
     if (keepDrawn == 0)
     {
-        sySynch(1);
+        slSynch(1);
         mnWindowClearInteriorTilesStub(window, 64, 56, 224, 96);
     }
     // The four element icons, then the Djinn counts and, on STATUS_PAGE_FULL,
@@ -1346,7 +1346,7 @@ void mnStatusScreenDrawTopRows(WINDOW *window, Sint32 memberId, Sint32 flags)
     mnTextDrawNumberInWindowStub(unit->experience, 7, window, 88, 8);
     if (flags == 0)
     {
-        sySynch(1);
+        slSynch(1);
         mnWindowClearInteriorTilesStub(window, 144, 0, 224, 40);
     }
     // "Attack", "Defense", "Agility" and "Luck".
@@ -1477,7 +1477,7 @@ void mnBuildPatternTiles(void)
                          + tileIndex * RANGE_ICON_PAIR_WORDS;
             Sint32 rowIndex;
 
-            syWordsFill(tile, 2 * TILE_SIZE_4BPP, TEXT_CANVAS_BACKGROUND_WORD);
+            slWordsFill(tile, 2 * TILE_SIZE_4BPP, TEXT_CANVAS_BACKGROUND_WORD);
             for (rowIndex = 1; rowIndex <= 7; rowIndex++)
             {
                 Sint32 mask = tileIndex;
@@ -1545,7 +1545,7 @@ mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
 #else
     mnWindowSpriteClearListStub(menu->infoWindow);
 #endif
-    sySynch(1);
+    slSynch(1);
     if (menu->psynergies[state->selectedIndex] != 0)
     {
         MENU_DRAW_DESCRIPTION(
@@ -1681,7 +1681,7 @@ mnStatusScreenShowPsynergyRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
             }
         }
     }
-    sySynch(1);
+    slSynch(1);
     return 1;
 }
 
@@ -1826,7 +1826,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
                 icon->depth = depth;
         }
     }
-    syCloseEvent(mnPlacePartyFigures);
+    slCloseEvent(mnPlacePartyFigures);
     mnSpawnIconEntries((ITEM_MENU_STATE *)menu, menu->msgWindow);
     mnTextDrawMessageAsTilesStub(MsgSwitchCharacterHelp,
                                  menu->statusWindow,
@@ -1844,7 +1844,7 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
             mnPsynergyMenuCollectActions(gmUnitGetStub(menu->memberIds[0]),
                                          menu->psynergies,
                                          PSYNERGY_LIST_ALL);
-        sySynch(1);
+        slSynch(1);
         mnPagedListBuild(&state, 0);
         mnPsynergyMenuDrawPreparedPsynergyIcons(menu->statusWindow,
                                                 menu->memberIds[0]);
@@ -1863,9 +1863,9 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
                         menu->statusWindow, 0, &state);
                 }
                 mnStatusScreenShowPsynergyRow(menu->statusWindow, 0, &state);
-                sySynch(1);
+                slSynch(1);
             }
-            sySynch(1);
+            slSynch(1);
             navigationResult          = mnPagedListHandleInput(0,
                                                       state.entryCount,
                                                       STATUS_LIST_PAGE_ROWS,
@@ -1885,22 +1885,22 @@ Sint32 mnStatusScreenRunPsynergyPage(void)
                 redraw = FALSE;
             if (PerPush & KEY_A)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = 1;
                 done   = TRUE;
                 break;
             }
             if (PerPush & KEY_B)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = -1;
                 done   = TRUE;
-                sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
+                slSetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
                 break;
             }
             if ((PerRepeat & KEY_R) || (PerRepeat & KEY_L))
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 memberIndex = menu->tabIndex[0];
                 menu->selectedIndexByMember[menu->memberTable[memberIndex]] =
                     state.selectedIndex;
@@ -1974,7 +1974,7 @@ mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
 #else
     mnWindowSpriteClearListStub(menu->descriptionWindow);
 #endif
-    sySynch(1);
+    slSynch(1);
     if (menu->items[state->selectedIndex] != 0)
     {
         MENU_DRAW_DESCRIPTION(
@@ -2089,7 +2089,7 @@ mnStatusScreenShowEquipmentRow(WINDOW *window, Sint32 unused, PAGED_LIST *state)
                 break;
         }
     }
-    sySynch(1);
+    slSynch(1);
     return 1;
 }
 
@@ -2198,14 +2198,14 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
             icon->depth = OAM_DEPTH_WINDOW;
     }
 
-    syCloseEvent(mnPlacePartyFigures);
+    slCloseEvent(mnPlacePartyFigures);
     mnTextDrawMessageAsTilesStub(
         MsgSwitchCharacterHelp, menu->statusWindow, 64, SWITCH_HELP_Y);
     // "A: Status"
     mnTextDrawMessageAsTilesStub(
         MsgSwitchCharacterHelp + 3, menu->statusWindow, 0, SWITCH_HELP_Y);
     mnHideEntryIcons();
-    sySynch(1);
+    slSynch(1);
     mnSpawnIconEntries((ITEM_MENU_STATE *)menu, menu->questionWindow);
 
     done = FALSE;
@@ -2221,7 +2221,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
         mnPagedListBuild(&state, 0);
         mnWindowSpriteRedrawSavedRectStub(menu->equipWindow);
         mnItemMenuDrawEquipment(menu->equipWindow, menu->sideMember[0], 1);
-        sySynch(1);
+        slSynch(1);
         mnItemMenuDrawIcons(menu->items, 0);
         redraw          = TRUE;
         listNeedsRedraw = TRUE;
@@ -2242,7 +2242,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
             }
             menu->sideIcons[0]->motion = ICON_SHOWN;
             mnCursorPos(96, state.row * 16 + 52);
-            sySynch(1);
+            slSynch(1);
 
             navigationResult = mnPagedListHandleInput(0,
                                                       state.entryCount,
@@ -2261,21 +2261,21 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
 
             if (PerPush & KEY_A)
             {
-                sySoundPlayStub(SE_MENU_CONFIRM);
+                slSoundPlayStub(SE_MENU_CONFIRM);
                 result = 1;
                 done   = TRUE;
                 break;
             }
             if (PerPush & KEY_B)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 result = -1;
                 done   = TRUE;
                 break;
             }
             if ((PerRepeat & KEY_R) || (PerRepeat & KEY_L))
             {
-                sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+                slSoundPlayStub(SE_MENU_CURSOR_MOVE);
                 memberIndex = menu->sideIndex[0];
                 menu->selectedIndexByMember[menu->memberIds[memberIndex]] =
                     state.selectedIndex;
@@ -2303,7 +2303,7 @@ Sint32 mnStatusScreenRunEquipmentPage(void)
     mnWindowSpriteClearListStub(menu->questionWindow);
     mnItemMenuHideAllIcons();
     mnWindowSpriteRedrawSavedRectStub(menu->statusWindow);
-    sySetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
+    slSetEvent(mnPlacePartyFigures, EVENT_PASS_TICK);
     return result;
 }
 
@@ -2442,7 +2442,7 @@ void mnItemMenuDrawEquipment(WINDOW *window, Sint32 memberId, Sint32 mode)
     mnItemMenuDrawEquippedItemNames(window, items);
     if (mode == 0)
     {
-        sySynch(1);
+        slSynch(1);
         mnItemMenuDrawIcons(items, 1);
         mnItemMenuPlaceEquippedIcons(items);
     }

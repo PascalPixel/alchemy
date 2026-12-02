@@ -28,9 +28,9 @@ static void scLeapStump(Sint32 stumpId)
     stump->motionFlags = 0;
     for (i = 0; i < STUMP_TIP_TICKS; i++)
     {
-        sySynch(1);
+        slSynch(1);
         stump->sprite->rotation -= TRIG_TURN / 256;
-        stump->x.fixed          -= syCos(stump->sprite->rotation) / 2;
+        stump->x.fixed          -= slCos(stump->sprite->rotation) / 2;
         stump->targetX           = ACTOR_NO_TARGET;
     }
     stump->update = scSpinStump;
@@ -41,16 +41,16 @@ static void scLeapStump(Sint32 stumpId)
     stump->layer       = 0;
     fdActorWaitForMoveById(stumpId);
     scActorWaitBelowHeight(stump, STUMP_FLOOR_HEIGHT);
-    sySoundPlay(SE_THUMP);
+    slSoundPlay(SE_THUMP);
     fdMapGridSetShake(5, 5, 1);
-    sySoundPlay(SE_RUMBLE);
+    slSoundPlay(SE_RUMBLE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     // The puffs of dust, one in each of the sixteen facings.
     for (i = 0; i < STUMP_LANDING_PUFFS; i++)
     {
-        direction.x  = syCos(i * FACING_STEP);
+        direction.x  = slCos(i * FACING_STEP);
         direction.y  = 0;
-        direction.z  = sySin(i * FACING_STEP);
+        direction.z  = slSin(i * FACING_STEP);
         direction.x -= direction.x / 4;
         direction.z -= direction.z / 2;
         fdEffectSpawn(stump->x.fixed,
@@ -82,7 +82,7 @@ static void scLeapStump(Sint32 stumpId)
                   EFFECT_USE_TYPE | EFFECT_USE_START_SCALE
                       | EFFECT_SCALE_TO_TARGET,
                   &options);
-    sySoundPlay(SE_CAST);
+    slSoundPlay(SE_CAST);
     fdActorSetAnimation(stumpId, STUMP_ANIMATION_SPLASH);
     fdMapGridWaitForShakeToSettle();
 }

@@ -24,7 +24,7 @@ void scLineScrollInitWave(Sint32 mode,
 {
     LINE_SCROLL_STATE *state;
 
-    state = syHeapSlotAllocateEWRAM(HEAP_SLOT_LINE_SCROLL,
+    state = slHeapSlotAllocateEWRAM(HEAP_SLOT_LINE_SCROLL,
                                     sizeof(LINE_SCROLL_STATE));
     DMA_FILL32(0, state, sizeof(LINE_SCROLL_STATE));
     scWaitDMA(REG_DMA3);
@@ -35,6 +35,6 @@ void scLineScrollInitWave(Sint32 mode,
     state->ampY       = ampY;
     state->stepX      = stepX;
     state->stepY      = stepY;
-    sySetTickEvent(fdLineScrollBuildPage, EVENT_PASS_TICK);
-    sySetTickEvent(fdLineScrollArmDMA, EVENT_PASS_VBLANK);
+    slSetTickEvent(fdLineScrollBuildPage, EVENT_PASS_TICK);
+    slSetTickEvent(fdLineScrollArmDMA, EVENT_PASS_VBLANK);
 }

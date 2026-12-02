@@ -65,13 +65,13 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
     // The puffs burst out from the blade's foot and drift upward.
     for (i = 0, newPuff = state->particles; i != UNDEAD_SWORD_PUFFS; i++)
     {
-        speed              = (syRandom() & 0x1ff) + 128;
-        angle              = syRandom() & TRIG_ANGLE_MASK;
+        speed              = (slRandom() & 0x1ff) + 128;
+        angle              = slRandom() & TRIG_ANGLE_MASK;
         newPuff->x         = toFIXED(CANVAS_SIZE / 2);
         newPuff->y         = toFIXED(UNDEAD_SWORD_FOOT_Y);
-        newPuff->velocityX = (sySin(angle) * speed) >> 8;
-        newPuff->velocityY = (syCos(angle) * speed) >> 9;
-        newPuff->variant   = syRandom() & 7;
+        newPuff->velocityX = (slSin(angle) * speed) >> 8;
+        newPuff->velocityY = (slCos(angle) * speed) >> 9;
+        newPuff->variant   = slRandom() & 7;
         newPuff++;
     }
     state->shakeFrame = 8;
@@ -128,7 +128,7 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
                                                            - height,
                                                        LIME_COLUMN_WIDTH,
                                                        height);
-                    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+                    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
                 }
             }
         }
@@ -168,7 +168,7 @@ void btEffectRunUndeadSword(BATTLE_EFFECT_PARM *args)
             btCameraShake(16, 16);
         EFFECT_END_TICK(state);
     }
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

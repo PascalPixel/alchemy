@@ -50,13 +50,13 @@ void fdScriptUpdateDebugSkip(void)
     }
 }
 
-// Waits the requested ticks through sySynch(), unless debug fast-forward
+// Waits the requested ticks through slSynch(), unless debug fast-forward
 // (fdScriptUpdateDebugSkip) is on: the wait scripts use.
 void fdScriptWait(Sint32 ticks)
 {
     if (FieldStateWork->fastForward == 0 && ticks != 0)
     {
-        sySynch(ticks);
+        slSynch(ticks);
     }
 }
 
@@ -104,7 +104,7 @@ void fdScriptStart(void)
     state->unusedAfterMsg        = -1;
     state->unusedBeforeCamera[0] = -1;
     state->unusedBeforeCamera[1] = -1;
-    sySetEvent(fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
+    slSetEvent(fdScriptUpdateDebugSkip, EVENT_PASS_TICK);
     // XXX (no evidence): what flag 0x132 means; every script start in both
     // games clears it, nothing in either game's source names it or reads it by
     // its number, and no other code of tbs-en's build loads that number for a
@@ -118,7 +118,7 @@ void fdScriptStart(void)
 // the leader and refreshes FLAG_LURE_CAP (gmFlagRefreshLureCap).
 void fdScriptEnd(void)
 {
-    syCloseEvent(fdScriptUpdateDebugSkip);
+    slCloseEvent(fdScriptUpdateDebugSkip);
     fdCameraFollowActor(MainRoutineStateWork.leaderActorId, 1);
     gmFlagRefreshLureCapStub();
 }
@@ -139,7 +139,7 @@ void fdScriptRunActorUpdateAndWait(ACTOR_PLACE *table)
 {
     fdScriptNoOperationUpdate();
     fdActorResetForLeader(table);
-    sySynch(1);
+    slSynch(1);
     fdActorLookup(MainRoutineStateWork.leaderActorId);
 }
 
@@ -346,7 +346,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
                  discardIndex++)
                 gmInventoryDiscardStub(member, slot);
             owner = gmPartyInventoryAddStub(item);
-            sySoundPlayStub(MUS_TREASURE_FOUND);
+            slSoundPlayStub(MUS_TREASURE_FOUND);
             if (owner == MainRoutineStateWork.leaderActorId)
             {
                 fdItemGiftShowGotItem(
@@ -368,7 +368,7 @@ Sint32 fdPartyInventoryGiveItem(Sint32 item, Sint32 unused)
     {
         // There was room: "Isaac got <item>.", and "Isaac gave <item> to
         // <member>." when someone other than the leader carries it.
-        sySoundPlayStub(MUS_TREASURE_FOUND);
+        slSoundPlayStub(MUS_TREASURE_FOUND);
         fdItemGiftShowGotItem(
             item, FIELD_MESSAGE_ZOOM | FIELD_MESSAGE_WAITING_FOR_SOUND);
         if (owner != MainRoutineStateWork.leaderActorId)
@@ -414,7 +414,7 @@ void fdActorWaitForAnimationEnd(Sint32 actorId, Sint32 animation)
 
         for (; ticks < 90; ticks++)
         {
-            sySynch(1);
+            slSynch(1);
             if (animation != *animationNumber)
             {
                 break;
@@ -442,12 +442,12 @@ Sint32 fdScriptAskYesNoWithActorAnimation(Sint32 actorId, Sint32 forceBottom)
 
     // Wait for every button to be released and the message to finish.
     while (PerPush != 0)
-        sySynch(1);
+        slSynch(1);
 
     while (mnMessageAllTypedStub() == 0)
-        sySynch(1);
+        slSynch(1);
 
-    sySynch(3);
+    slSynch(3);
 
     // The question goes above the message windows when they reach too low, so
     // it does not cover them.
@@ -500,7 +500,7 @@ void fdPartyLearnAbility(Sint32 unit, Sint32 ability)
     // gmUnitLearnPsynergyStub is declared without parameters: it learns this
     // function's own unit and ability, passed on unchanged.
     gmUnitLearnPsynergyStub();
-    sySoundPlayStub(MUS_TREASURE_FOUND);
+    slSoundPlayStub(MUS_TREASURE_FOUND);
     mnMessageArgumentPushStub(unit, MESSAGE_ARGUMENT_ACTOR);
     mnMessageArgumentPushStub(ability, MESSAGE_ARGUMENT_ABILITY);
     mnFieldMessageShowStub(MsgAbilityLearned,
@@ -530,7 +530,7 @@ void fdScriptFinishScreenTransition(void)
 // Waits as long as the script's screen transition runs.
 void fdScriptWaitTransitionTicks(void)
 {
-    sySynch(FieldStateWork->transitionFrame);
+    slSynch(FieldStateWork->transitionFrame);
 }
 
 // Makes the script leave for the given entrance of the given scene: raises the

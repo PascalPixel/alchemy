@@ -26,12 +26,12 @@
 // Throws a drop up from a random point among the targets.
 #define NEREID_THROW_DROP(drop)                                                \
     {                                                                          \
-        Sint32 radius     = syRandom() & 63;                                   \
-        Sint32 angle      = syRandom() & TRIG_ANGLE_MASK;                      \
-        (drop)->x         = ((sySin(angle) * radius) >> 3) + toFIXED(32);      \
-        (drop)->y         = ((syCos(angle) * radius) >> 2) + toFIXED(96);      \
-        (drop)->velocityX = ((syRandom() & 63) - 32) << 14;                    \
-        (drop)->velocityY = (-(syRandom() & 63) - 8) << 13;                    \
+        Sint32 radius     = slRandom() & 63;                                   \
+        Sint32 angle      = slRandom() & TRIG_ANGLE_MASK;                      \
+        (drop)->x         = ((slSin(angle) * radius) >> 3) + toFIXED(32);      \
+        (drop)->y         = ((slCos(angle) * radius) >> 2) + toFIXED(96);      \
+        (drop)->velocityX = ((slRandom() & 63) - 32) << 14;                    \
+        (drop)->velocityY = (-(slRandom() & 63) - 8) << 13;                    \
         (drop)->variant   = 0;                                                 \
     }
 // Particles given a place and a delay that nothing reads.
@@ -58,14 +58,14 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     btEffectBuildCanvasBlitters(0, draw);
 
-    resource = syResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
-    syWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
+    resource = slResourceGetTableEntry(RESOURCE_WATER_SPRAY_SHEET);
+    slWordsCopy(BG_PLTT, resource, SHEET_PALETTE_BYTES);
     resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, state->sheet);
-    resource  = syResourceGetTableEntry(RESOURCE_FIRE_PILLAR_SHEET_A);
+    slDecompressTaggedLZ(resource, state->sheet);
+    resource  = slResourceGetTableEntry(RESOURCE_FIRE_PILLAR_SHEET_A);
     resource += SHEET_PALETTE_BYTES;
-    syDecompressTaggedLZ(resource, state->sheet + NEREID_COLUMN_PICTURE);
-    syDecompressTaggedLZ(syResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
+    slDecompressTaggedLZ(resource, state->sheet + NEREID_COLUMN_PICTURE);
+    slDecompressTaggedLZ(slResourceGetTableEntry(RESOURCE_YELLOW_GLOW_SHEET),
                          motes);
     EFFECT_START_TRANSFER(
         state, CANVAS_COPY_AND_FADE, CANVAS_FADE_THREE_QUARTERS);
@@ -91,13 +91,13 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
         for (k = 0; k != NEREID_UNREAD_COUNT; k++)
         {
             point          = &state->particles[NEREID_UNREAD_FIRST + k];
-            point->x       = syRandom() & 127;
-            point->y       = (syRandom() & 7) + 56;
-            point->variant = -(syRandom() & 15);
+            point->x       = slRandom() & 127;
+            point->y       = (slRandom() & 7) + 56;
+            point->variant = -(slRandom() & 15);
         }
         EFFECT_FREE_PARTICLES(k, PARTICLES, NEREID_DROPS);
         btEffectShowLivingTargets(state->args);
-        sySynch(1);
+        slSynch(1);
         btEffectCreateSprites(NEREID_OBJECTS, SPRITE_NEREID, 2);
 
         for (frame = 0; frame != NEREID_TICKS; frame++)
@@ -153,11 +153,11 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
                 }
             }
             if (frame == 0)
-                sySoundPlayStub(SE_SCATTER);
+                slSoundPlayStub(SE_SCATTER);
             if (frame == NEREID_COLUMNS_TICK)
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
             if (frame == NEREID_COLUMNS_END_TICK)
-                sySoundPlayStub(SE_CLATTER);
+                slSoundPlayStub(SE_CLATTER);
 
             // The columns of water scroll up.
             if (frame >= NEREID_COLUMNS_TICK && frame < NEREID_COLUMNS_END_TICK)
@@ -261,7 +261,7 @@ void btEffectRunNereid(BATTLE_EFFECT_PARM *args)
             EFFECT_PRESENT_CANVAS(state);
         }
 
-        syCloseEvent(btEffectTransferCanvas);
+        slCloseEvent(btEffectTransferCanvas);
         EFFECT_RELEASE_BLITTERS();
         btEffectRunImpactBurst(SUMMON_FORMATION_NEREID, focus.x, focus.y);
         for (k = 0; k != NEREID_OBJECTS; k++)

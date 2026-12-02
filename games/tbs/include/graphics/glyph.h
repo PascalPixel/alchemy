@@ -56,7 +56,7 @@ extern const GLYPH FontGlyphs[];
 // The buffers an icon (command, item, Psynergy or status) or a portrait is
 // decoded through, held in HEAP_SLOT_ICON_TRANSFER while one icon is drawn:
 // mnIconDecode unpacks encoded into input (via mnTileDecompress4bpp, or
-// syDecompressByteLZ for 256-colour ResourceIdCommandIcons used as is), then
+// slDecompressByteLZ for 256-colour ResourceIdCommandIcons used as is), then
 // expands input into tiles.
 typedef struct
 {

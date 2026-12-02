@@ -56,7 +56,7 @@ void btEffectRunTripleChomp(BATTLE_EFFECT_PARM *args)
     REG_BLDALPHA = EFFECT_BLEND_ADD;
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
     btEffectSetApproachMotion(args->user, args->targets[0], 8, 80);
-    sySynch(8);
+    slSynch(8);
 
     // A clipped, mirrored blitter keeping the brighter for the sparks; the
     // ring's texture, the spark sprite sheet and the blue flame's colours.
@@ -65,8 +65,8 @@ void btEffectRunTripleChomp(BATTLE_EFFECT_PARM *args)
     draw[0] = RamHeapSlots->ramCode;
     btResourceLoadAndDecompress(RESOURCE_FIRE_RING_TEXTURE, pixels, 0, 0);
     btResourceLoadAndDecompress(RESOURCE_YELLOW_GLOW_SHEET, graphics, 0, 0);
-    syWordsCopyEntry((void *)BG_PLTT,
-                     syResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
+    slWordsCopyEntry((void *)BG_PLTT,
+                     slResourceGetTableEntry(RESOURCE_BLUE_FLAME_SHEET),
                      SHEET_PALETTE_BYTES);
 
     for (frame = 0; frame != TRIPLE_CHOMP_TICKS; frame++)
@@ -79,7 +79,7 @@ void btEffectRunTripleChomp(BATTLE_EFFECT_PARM *args)
 
         // This tick's ring: one model drawing the square with the 128x128
         // texture.
-        vertices = syHeapAllocateEWRAM(32);
+        vertices = slHeapAllocateEWRAM(32);
         model    = btRenderAllocateModelList(1);
         btEffectPosProjectBattler(args->targets[0], &pos);
         texture.logWidth  = 7;
@@ -105,22 +105,22 @@ void btEffectRunTripleChomp(BATTLE_EFFECT_PARM *args)
 
                     spark->x = toFIXED(pos.x / 2);
                     spark->y = INTtoFIXED(pos.y - TRIPLE_CHOMP_BITE_HEIGHT);
-                    angle    = syRandom();
-                    force    = (syRandom() & 255) + 32;
-                    spark->velocityX = (sySin(angle) * force) >> 8;
-                    spark->velocityY = (syCos(angle) * force) >> 6;
+                    angle    = slRandom();
+                    force    = (slRandom() & 255) + 32;
+                    spark->velocityX = (slSin(angle) * force) >> 8;
+                    spark->velocityY = (slCos(angle) * force) >> 6;
                     if (args->side == EFFECT_SIDE_ENEMIES)
                         spark->velocityX += -toFIXED(1) / 2;
                     else
                         spark->velocityX += toFIXED(1) / 2;
                     BITE_RING(i)->x = pos.x;
                     BITE_RING(i)->y = pos.y - TRIPLE_CHOMP_BITE_HEIGHT;
-                    spark->variant  = (syRandom() & 7) + 16;
+                    spark->variant  = (slRandom() & 7) + 16;
                 }
                 if (i == TRIPLE_CHOMP_BITES - 1)
                     EFFECT_SHOW_DAMAGE(SE_HEAVY_IMPACT);
                 else
-                    sySoundPlayStub(SE_HEAVY_IMPACT);
+                    slSoundPlayStub(SE_HEAVY_IMPACT);
                 btEffectStartActorMotion(args->targets[0],
                                          1,
                                          toFIXED(2),
@@ -147,14 +147,14 @@ void btEffectRunTripleChomp(BATTLE_EFFECT_PARM *args)
                 if (shade > MODEL_SHADE_INVISIBLE)
                 {
                     model->shade = shade;
-                    syInitMatrix();
-                    syScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
-                    syTranslate(INTtoFIXED(BITE_RING(i)->x - 128),
+                    slInitMatrix();
+                    slScale(toFIXED(1) / 2, toFIXED(1), toFIXED(1) / 2);
+                    slTranslate(INTtoFIXED(BITE_RING(i)->x - 128),
                                 INTtoFIXED(BITE_RING(i)->y - 64),
                                 0);
-                    syRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
-                    syRotX(-TRIG_TURN / 16);
-                    syMatrixScaleUniform(scale);
+                    slRotZ(i * (DEGtoANG(90)) + DEGtoANG(45));
+                    slRotX(-TRIG_TURN / 16);
+                    slMatrixScaleUniform(scale);
                     btRenderTransformVertices(
                         BattleEffectGroundSquareCorners, vertices, 4);
                     btRenderDrawModelList(model);
@@ -191,14 +191,14 @@ void btEffectRunTripleChomp(BATTLE_EFFECT_PARM *args)
             spark++;
         }
 
-        syHeapRelease(model);
-        syHeapRelease(vertices);
+        slHeapRelease(model);
+        slHeapRelease(vertices);
         btCameraShake(8, 8);
         EFFECT_END_TICK(state);
     }
 
-    syHeapSlotRelease(HEAP_SLOT_RAM_CODE);
-    syCloseEvent(btEffectTransferCanvas);
+    slHeapSlotRelease(HEAP_SLOT_RAM_CODE);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

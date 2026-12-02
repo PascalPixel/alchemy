@@ -56,7 +56,7 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
             slot = gmInventoryAddItemStub(unitId, shop->selectedItem);
             if (slot < 0)
             {
-                sySoundPlayStub(SE_MENU_CANCEL);
+                slSoundPlayStub(SE_MENU_CANCEL);
                 mnMessageArgumentPushStub(unitId, MESSAGE_ARGUMENT_ACTOR);
                 mnMessageArgumentPushStub(shop->selectedItem,
                                           MESSAGE_ARGUMENT_ITEM);
@@ -71,7 +71,7 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
                 continue;
             }
             gmInventoryRemoveStub(unitId, slot);
-            sySoundPlayStub(SE_SHOP_PURCHASE);
+            slSoundPlayStub(SE_SHOP_PURCHASE);
             // "Then here you go!"
             mnShopShowKeeperMessageHidingCursor(MsgHereYouGo);
             gmInventoryAddItemStub(unitId, shop->selectedItem);
@@ -83,22 +83,22 @@ void mnShopGiveGameTicket(WINDOW *window, WINDOW *itemWindow)
         {
             // "What! You don't want it?"
             mnShopShowKeeperMessageHidingCursor(MsgDontWantIt);
-            sySoundPlayStub(SE_MENU_CANCEL);
+            slSoundPlayStub(SE_MENU_CANCEL);
             break;
         }
         if ((PerRepeat & KEY_LEFT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             memberIndex--;
             redraw = 1;
         }
         if ((PerRepeat & KEY_RIGHT) != 0)
         {
-            sySoundPlayStub(SE_MENU_CURSOR_MOVE);
+            slSoundPlayStub(SE_MENU_CURSOR_MOVE);
             memberIndex++;
             redraw = 1;
         }
-        sySynch(1);
+        slSynch(1);
     }
     shop->selectedItem = savedSelectedItem;
 }

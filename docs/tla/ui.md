@@ -12,7 +12,7 @@ Settings recolours the entire interface at once.
 The whole UI rests on two patterns from [The system library](engine.md). One
 per-tick event (`mnWindowSystemUpdate`, or `mnWindowSystemUpdateBattle` in
 combat) animates and types into every open window, and every menu or shop
-counter is a blocking C function running its own `sySynch(1)` input loop and
+counter is a blocking C function running its own `slSynch(1)` input loop and
 returning directly to its caller.
 
 ## Shared 12-window system and context-Huffman text

@@ -214,7 +214,7 @@ static void scVaultIvanStaysBehind(void)
         || gmFlagGet(FLAG_VAULT_IVAN_JOINED_ROD_SEARCH) == 0)
     {
         // The two paths' behaviors are numbered as their World Map exits are.
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             state->stepCue
             - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_WORLD_MAP_SOUTH));
         return;
@@ -250,10 +250,10 @@ static void scVaultIvanStaysBehind(void)
         // "Oh, wait, I don't want to take your Djinni. I'll just leave..."
         fdScriptShowMessage(ACTOR_IVAN, 0);
         scVaultReturnIsaacsDjinni();
-        sySynch(20);
+        slSynch(20);
     }
     fdPartyRemoveMemberRestored(IVAN);
-    syImportScriptSetExitRequest(
+    slImportScriptSetExitRequest(
         state->stepCue
         - (METATILE_BEHAVIOR_VAULT_SOUTH_GATE - VAULT_WORLD_MAP_SOUTH));
     fdScriptFinishScreenTransition();
@@ -384,7 +384,7 @@ static void scVaultPityIvan(void)
         ACTOR_BOY_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_BOY_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
@@ -404,7 +404,7 @@ static void scVaultTalkOfHammetsCaravan(void)
         ACTOR_GIRL_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_GIRL_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
@@ -504,7 +504,7 @@ static void scVaultAskWhetherIvanWentToLunpa(void)
         ACTOR_BOY_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_BOY_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
@@ -524,7 +524,7 @@ static void scVaultThankForCapturingThieves(void)
         ACTOR_GIRL_ROUND_THE_WELL, ACTOR_PARTY_LEADER, 2);
     scVaultShowMessageAndWait(ACTOR_GIRL_ROUND_THE_WELL, 10);
     actor->facing = savedFacing;
-    sySynch(1);
+    slSynch(1);
     fdScriptEnd();
     actor->villagerFlags &= VILLAGER_IS_BOY;
 }
@@ -737,7 +737,7 @@ static void scVaultReadWomanWantingTheRoofFixedMind(void)
 // the suspects' minds have been read.
 static void scVaultClimbIntoInnLoft(void)
 {
-    sySoundPlay(SE_MAP_EXIT);
+    slSoundPlay(SE_MAP_EXIT);
     scVaultWalkThroughExit(152, 264, VAULT_LOG_ROOMS_A_WEST);
 }
 
@@ -758,7 +758,7 @@ static void scVaultJumpActorToAndWait(Sint32 actorId,
     fdActorSetPos(actorId, x, z);
     for (ticks = 60; ticks != 0; --ticks)
     {
-        sySynch(1);
+        slSynch(1);
         if ((FIXEDtoINT(actor->velocityY)) == 0)
             break;
     }
@@ -773,7 +773,7 @@ static void scVaultJumpActorToAndWait(Sint32 actorId,
 static void scVaultRingBell(void)
 {
     fdScriptStart();
-    sySoundPlay(SE_BELL);
+    slSoundPlay(SE_BELL);
     fdScriptWait(40);
     if (fdScriptGetFlag(FLAG_VAULT_SAP_CALLED_BY_BELL) == 0)
     {
@@ -829,7 +829,7 @@ Sint32 scInit(void)
     // later scene, SceneIdVaultRevisit (vault_revisit.c).
     if (gmFlagGet(FLAG_KALAY_REACHED) != 0)
     {
-        syImportScriptSetExitRequest(VAULT_TO_VAULT_REVISIT);
+        slImportScriptSetExitRequest(VAULT_TO_VAULT_REVISIT);
     }
     // Back from a battle on the rope bridge, the metatiles under it keep the
     // deck's ground (shared/vault_toggle.c).
@@ -1001,10 +1001,10 @@ static void scVaultUpdateDriftingEffect(ACTOR *effect)
 
     horizontalRate = effect->speedLimit;
     effect->speedLimit =
-        horizontalRate - syMathDivide(horizontalRate, DRIFT_DAMPING);
+        horizontalRate - slMathDivide(horizontalRate, DRIFT_DAMPING);
     verticalRate = effect->acceleration;
     effect->acceleration =
-        verticalRate - syMathDivide(verticalRate, DRIFT_DAMPING);
+        verticalRate - slMathDivide(verticalRate, DRIFT_DAMPING);
 }
 
 // Spawns a drifting sprite near the dog, sharing its drawing priority.
@@ -1020,10 +1020,10 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
     anchor = fdActorGet(ACTOR_VAULT_DOG);
     if (anchor == NULL)
         return;
-    // Up to four pixels either way of the dog, syRandomBelow(8) - 4 on each
+    // Up to four pixels either way of the dog, slRandomBelow(8) - 4 on each
     // roll.
-    x        = syRandomNext();
-    z        = syRandomNext();
+    x        = slRandomNext();
+    z        = slRandomNext();
     x      <<= 3;
     x        = (Uint32)x >> 16;
     z      <<= 3;
@@ -1047,7 +1047,7 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
     if (sprite == NULL)
         return;
 #endif
-    switch (syRandomNext() & 1)
+    switch (slRandomNext() & 1)
     {
         case 1:
             fdActorSelectAnimation(effect, 3);
@@ -1064,7 +1064,7 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
         Sint32 driftMultiplier;
         Sint32 directionBias;
 
-        driftMultiplier   = (Uint32)syRandomNext() % 10 + 5;
+        driftMultiplier   = (Uint32)slRandomNext() % 10 + 5;
         // x, done with once the effect is placed, carries the 1.
         x                 = 1;
         flags            &= x;
@@ -1073,7 +1073,7 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
         driftMultiplier  += directionBias;
         effect->acceleration =
             (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
-        driftMultiplier    = (Uint32)syRandomNext() % 15 - 7;
+        driftMultiplier    = (Uint32)slRandomNext() % 15 - 7;
         effect->speedLimit = VAULT_DRIFT_RATE * driftMultiplier;
         effect->timer      = 0;
     }
@@ -1081,10 +1081,10 @@ UNUSED static void scVaultSpawnDriftingEffect(Sint32 flags)
     {
         Sint32 driftMultiplier;
 
-        driftMultiplier = (Uint32)syRandomNext() % 10 + 8;
+        driftMultiplier = (Uint32)slRandomNext() % 10 + 8;
         effect->speedLimit =
             (2 * VAULT_DRIFT_RATE * flags - VAULT_DRIFT_RATE) * driftMultiplier;
-        driftMultiplier      = (Uint32)syRandomNext() % 14 + 1;
+        driftMultiplier      = (Uint32)slRandomNext() % 14 + 1;
         effect->acceleration = VAULT_DRIFT_RATE * driftMultiplier;
         effect->timer        = 1;
     }

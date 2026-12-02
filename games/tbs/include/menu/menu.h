@@ -150,8 +150,8 @@ extern const Uint16 SettingsMenuSliderPalette[];
 extern const Uint8  SettingsMenuSliderTiles[];
 // The title's imports of mnTitleShowCamelotLogoStub and mnCreditsRunStub,
 // called with an argument the functions do not take.
-void                syImportTitleShowCamelotLogo(Sint32 mode);
-void                syImportCreditsRun(Sint32 mode);
+void                slImportTitleShowCamelotLogo(Sint32 mode);
+void                slImportCreditsRun(Sint32 mode);
 
 struct UNIT;
 struct DJINN_LIST_TABLE;

@@ -1004,7 +1004,7 @@ static void scColosseumEntranceCrowdRecognizesIsaac(void)
         }
     }
 
-    syImportScriptSetExitRequest(COLOSSEUM_ENTRANCE_TO_COLOSSEUM);
+    slImportScriptSetExitRequest(COLOSSEUM_ENTRANCE_TO_COLOSSEUM);
     gmFlagSet(FLAG_COLOSSEUM_FINALS_ENTERED);
     fdScriptEnd();
 }
@@ -1076,7 +1076,7 @@ static void scColosseumEntranceFinalsStart(void)
             scColosseumEntranceShowMessageAndPause(SPEAKER_WINDOW_BELOW
                                                    | ACTOR_GONG_SOLDIER);
             fdActorStop(ACTOR_AZART);
-            sySynch(1);
+            slSynch(1);
             fdActorStartRepeatedMotion(ACTOR_AZART, 2);
             fdActorStartRepeatedMotion(ACTOR_GALAHAD, 2);
             fdActorRunRepeatedMotion(ACTOR_DEKKA, 2);
@@ -1130,7 +1130,7 @@ static void scColosseumEntranceFinalsStart(void)
             actor->targetX = ACTOR_NO_TARGET;
             actor->targetY = ACTOR_NO_TARGET;
             actor->targetZ = ACTOR_NO_TARGET;
-            sySynch(1);
+            slSynch(1);
             script = ColosseumEntranceEnterFinalsScript;
             fdActorSetScript(ACTOR_SATRAGE, script);
             fdScriptWait(20);
@@ -1148,7 +1148,7 @@ static void scColosseumEntranceFinalsStart(void)
             fdScriptWait(60);
             fdActorSetScript(ACTOR_PARTY_LEADER, script);
             fdScriptWait(80);
-            syImportScriptSetExitRequest(
+            slImportScriptSetExitRequest(
                 COLOSSEUM_WAITING_ROOM_TO_PILLARED_PASSAGE_EAST);
         }
         else
@@ -1192,7 +1192,7 @@ static void scColosseumEntranceTalkToTrialAttendant(void)
         // "!!!"
         fdScriptShowMessage(ACTOR_TRIAL_ATTENDANT, 0);
         fdCameraGetActor()->motionFlags = 0;
-        sySynch(1);
+        slSynch(1);
         fdCameraSetSpeed(6.4);
         fdCameraMoveTo(540, CAMERA_KEEP, 208, 1);
         fdCameraWaitForArrival();
@@ -1202,11 +1202,11 @@ static void scColosseumEntranceTalkToTrialAttendant(void)
         fdScriptWaitTransitionTicks();
         if (gmFlagGet(FLAG_COLOSSO_FAILED_TRIAL_SEEN) != 0)
         {
-            syImportScriptSetExitRequest(COLOSSEUM_STANDS_TO_CLEARED_TRIAL);
+            slImportScriptSetExitRequest(COLOSSEUM_STANDS_TO_CLEARED_TRIAL);
         }
         else
         {
-            syImportScriptSetExitRequest(COLOSSEUM_STANDS_TO_FAILED_TRIAL);
+            slImportScriptSetExitRequest(COLOSSEUM_STANDS_TO_FAILED_TRIAL);
         }
     }
     fdScriptEnd();
@@ -1219,7 +1219,7 @@ static void scColosseumEntranceShowFailedTrial(void)
 
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySoundPlay(SE_COLOSSO_LETTERING);
+    slSoundPlay(SE_COLOSSO_LETTERING);
     fdActorSetAnimation(ACTOR_GROUNDS_FIRST_TORCH, TORCH_ANIMATION_LIT);
     fdActorSetAnimation(ACTOR_GROUNDS_FIRST_TORCH + 1, TORCH_ANIMATION_LIT);
     fdActorSetAnimation(ACTOR_GROUNDS_FIRST_TORCH + 2, TORCH_ANIMATION_LIT);
@@ -1234,9 +1234,9 @@ static void scColosseumEntranceShowFailedTrial(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_TRIAL_PILLAR), 0);
     fdActorGet(ACTOR_FIRST_FLAG_BEARER)->scaleX     = -toFIXED(1);
     fdActorGet(ACTOR_FIRST_FLAG_BEARER + 1)->scaleX = -toFIXED(1);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 0);
     FieldStateWork->transitionFrame = 32;
     fdScriptStartScreenTransition();
@@ -1330,7 +1330,7 @@ static void scColosseumEntranceShowFailedTrial(void)
         fdScriptWaitTransitionTicks();
         FieldStateWork->transition =
             SCENE_TRANSITION(TRANSITION_BACKDROP_FADE, 0);
-        syImportScriptSetExitRequest(COLOSSEUM_TRIAL_GROUNDS_TO_STANDS);
+        slImportScriptSetExitRequest(COLOSSEUM_TRIAL_GROUNDS_TO_STANDS);
         fdScriptEnd();
     }
 }
@@ -1380,7 +1380,7 @@ static void scColosseumEntranceShowClearedTrial(void)
     // gone and the clearing warrior stepping up to the pillar instead.
     fdScriptStart();
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
-    sySoundPlay(SE_COLOSSO_LETTERING);
+    slSoundPlay(SE_COLOSSO_LETTERING);
     fdActorSetAnimation(ACTOR_GROUNDS_FIRST_TORCH, TORCH_ANIMATION_LIT);
     fdActorSetAnimation(ACTOR_GROUNDS_FIRST_TORCH + 1, TORCH_ANIMATION_LIT);
     fdActorSetAnimation(ACTOR_GROUNDS_FIRST_TORCH + 2, TORCH_ANIMATION_LIT);
@@ -1395,9 +1395,9 @@ static void scColosseumEntranceShowClearedTrial(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_TRIAL_PILLAR), 0);
     fdActorGet(ACTOR_FIRST_FLAG_BEARER)->scaleX     = -toFIXED(1);
     fdActorGet(ACTOR_FIRST_FLAG_BEARER + 1)->scaleX = -toFIXED(1);
-    sySynch(1);
+    slSynch(1);
     fdActorSetPos(ACTOR_PARTY_LEADER, 0, 0);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition      = SCENE_TRANSITION(TRANSITION_WINDOW, 0);
     FieldStateWork->transitionFrame = 32;
     fdScriptStartScreenTransition();
@@ -1456,9 +1456,9 @@ static void scColosseumEntranceShowClearedTrial(void)
     for (i = 0; i < TRIAL_PILLAR_HEAVES; i++)
     {
         pillar->y.fixed += toFIXED(3) / 5;
-        sySynch(4);
+        slSynch(4);
         pillar->y.fixed -= toFIXED(3) / 10;
-        sySynch(4);
+        slSynch(4);
     }
     fdActorSetAnimation(ACTOR_FIRST_FLAG_BEARER,
                         FLAG_BEARER_ANIMATION_WHITE_FLAG);
@@ -1474,15 +1474,15 @@ static void scColosseumEntranceShowClearedTrial(void)
     pillar->scaleX      = toFIXED(1);
     pillar->scaleY      = toFIXED(1);
     fdScriptWait(10);
-    sySoundPlay(SE_TREMOR);
+    slSoundPlay(SE_TREMOR);
     fdMapGridSetShake(1, 1, 1);
     fdScriptWait(10);
-    sySoundPlay(SOUND_FADE_OUT_ACTION_SE);
+    slSoundPlay(SOUND_FADE_OUT_ACTION_SE);
     fdMapGridSetShake(SHAKE_KEEP, SHAKE_KEEP, 0.9);
     fdMapGridWaitForShakeToSettle();
     fdActorSetSpeed(ACTOR_CLEARING_WARRIOR, 1.6);
     fdActorWalkToAndWait(ACTOR_CLEARING_WARRIOR, 208, 928);
-    sySoundPlay(MUS_VERY_LUCKY);
+    slSoundPlay(MUS_VERY_LUCKY);
     fdActorFaceDirection(ACTOR_CLEARING_WARRIOR, FACING_SOUTH_SOUTHEAST, 20);
     fdActorSetAnimation(ACTOR_CLEARING_WARRIOR,
                         WARRIOR_ANIMATION_FIGHTING_STANCE);
@@ -1500,7 +1500,7 @@ static void scColosseumEntranceShowClearedTrial(void)
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
     gmFlagSet(FLAG_COLOSSO_CLEARED_TRIAL_SEEN);
-    syImportScriptSetExitRequest(COLOSSEUM_TRIAL_GROUNDS_TO_STANDS);
+    slImportScriptSetExitRequest(COLOSSEUM_TRIAL_GROUNDS_TO_STANDS);
     fdScriptEnd();
 }
 
@@ -1525,7 +1525,7 @@ static void scColosseumEntranceApplyArrivalState(void)
 {
     Sint32 entrance;
 
-    sySynch(1);
+    slSynch(1);
     entrance = MainRoutineStateWork.entrance;
     switch (entrance)
     {
@@ -1667,12 +1667,12 @@ static void scColosseumEntranceExplainPartySupport(void)
 
     fdScriptStart();
     scColosseumEntrancePlaceCompanionsBehindIsaac();
-    sySynch(1);
+    slSynch(1);
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdPaletteFadeApplySource(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeApplyTarget(RGB(0, 0, 0), PALETTES_ALL);
     fdPaletteFadeStartInterpolation(1);
-    sySynch(1);
+    slSynch(1);
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_CIRCLE);
     FieldStateWork->transitionFrame = 1;
@@ -1883,7 +1883,7 @@ static void scColosseumEntranceExplainPartySupport(void)
     FieldStateWork->transitionFrame = 40;
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_EAST);
+    slImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_EAST);
 }
 
 // In the Colosseum's east passage, a soldier leads Isaac to the next finals
@@ -1901,7 +1901,7 @@ static void scColosseumEntranceEscortToEastExit(void)
     }
     fdScriptStart();
     fdActorSetPos(ACTOR_ESCORTING_SOLDIER, 712, 588);
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_ESCORTING_SOLDIER, 1);
     fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1.6);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.6);
@@ -1919,12 +1919,12 @@ static void scColosseumEntranceEscortToEastExit(void)
     fdScriptWaitTransitionTicks();
     if (gmFlagGet(FLAG_COLOSSO_SECOND_MATCH_WON) != 0)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             COLOSSEUM_TO_COLOSSEUM_NAVAMPA_MATCH_NORTH);
     }
     else
     {
-        syImportScriptSetExitRequest(COLOSSEUM_TO_COLOSSEUM_AZART_MATCH);
+        slImportScriptSetExitRequest(COLOSSEUM_TO_COLOSSEUM_AZART_MATCH);
     }
 }
 
@@ -1941,7 +1941,7 @@ static void scColosseumEntranceAnnounceFinals(void)
     fdScriptWait(40);
     fdActorRunRepeatedMotion(ACTOR_FINALS_SOLDIER, 2);
     fdActorStop(ACTOR_AZART);
-    sySynch(1);
+    slSynch(1);
     fdActorFaceDirection(ACTOR_PARTY_LEADER, FACING_NORTHEAST, 0);
     fdActorSetAnimation(ACTOR_AZART, ANIM_STAND);
     fdActorFaceDirection(ACTOR_MORGAN, FACING_NORTH_NORTHEAST, 0);
@@ -1983,12 +1983,12 @@ static void scColosseumEntranceWalkToEastExit(void)
     fdScriptWaitTransitionTicks();
     if (gmFlagGet(FLAG_COLOSSO_SECOND_MATCH_WON) != 0)
     {
-        syImportScriptSetExitRequest(
+        slImportScriptSetExitRequest(
             COLOSSEUM_TO_COLOSSEUM_NAVAMPA_MATCH_SOUTH);
     }
     else
     {
-        syImportScriptSetExitRequest(COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST);
+        slImportScriptSetExitRequest(COLOSSEUM_COLOSSEUM_AZART_MATCH_WEST);
     }
 }
 
@@ -2032,7 +2032,7 @@ static void scColosseumEntrancePraiseFirstMatchWon(void)
     fdScriptWait(60);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_WEST);
+    slImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_WEST);
 }
 
 // In the Colosseum's west passage, a soldier leads Isaac to Colosseum Final 2's
@@ -2047,7 +2047,7 @@ static void scColosseumEntranceEscortToWestExit(void)
     }
     fdScriptStart();
     fdActorSetPos(ACTOR_ESCORTING_SOLDIER, 868, 588);
-    sySynch(1);
+    slSynch(1);
     fdCameraFollowActor(ACTOR_ESCORTING_SOLDIER, 1);
     fdActorSetSpeed(ACTOR_ESCORTING_SOLDIER, 1.6);
     fdActorSetSpeed(ACTOR_PARTY_LEADER, 1.6);
@@ -2063,7 +2063,7 @@ static void scColosseumEntranceEscortToWestExit(void)
     fdActorSetDestination(ACTOR_ESCORTING_SOLDIER, 568, 588);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COLOSSEUM_TO_COLOSSEUM_SATRAGE_MATCH_WEST);
+    slImportScriptSetExitRequest(COLOSSEUM_TO_COLOSSEUM_SATRAGE_MATCH_WEST);
 }
 
 // In the Colosseum's west passage, Isaac walks alone into Colosseum Final 2.
@@ -2078,7 +2078,7 @@ static void scColosseumEntranceWalkToWestExit(void)
     fdActorSetDestination(ACTOR_PARTY_LEADER, 600, 428);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COLOSSEUM_TO_COLOSSEUM_SATRAGE_MATCH_EAST);
+    slImportScriptSetExitRequest(COLOSSEUM_TO_COLOSSEUM_SATRAGE_MATCH_EAST);
 }
 
 // Back in the Colosseum after the second win, one more win and Isaac is the
@@ -2120,7 +2120,7 @@ static void scColosseumEntrancePraiseBothMatchesWon(void)
     fdScriptWait(60);
     fdScriptFinishScreenTransition();
     fdScriptWaitTransitionTicks();
-    syImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_EAST);
+    slImportScriptSetExitRequest(COLOSSEUM_WAITING_ROOM_TO_LONG_PASSAGE_EAST);
 }
 
 // Tints each warrior in the Colosseum's waiting room his own colours and sets

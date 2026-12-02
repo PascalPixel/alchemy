@@ -89,7 +89,7 @@ void btEffectRunOceanFist(BATTLE_EFFECT_PARM *args)
                 // keeps the second load.
                 btResourceLoadAndDecompress(
                     RESOURCE_WHIRL_BEAM_SHEET, state->sheet, 1, 0);
-                sySoundPlayStub(SE_CRASH);
+                slSoundPlayStub(SE_CRASH);
                 state->shakeFrame = 4;
                 halfWidth         = OCEAN_FIST_COLUMN_WIDTH / 2;
                 width             = OCEAN_FIST_COLUMN_WIDTH;
@@ -193,9 +193,9 @@ void btEffectRunOceanFist(BATTLE_EFFECT_PARM *args)
                 }
                 if (++spray->variant == 0)
                 {
-                    spray->x = toFIXED((syRandom() & 31) + target.x / 2 - 16);
-                    spray->y = INTtoFIXED((syRandom() & 7) + 88);
-                    spray->velocityX = ((syRandom() & 255) - 128) << 11;
+                    spray->x = toFIXED((slRandom() & 31) + target.x / 2 - 16);
+                    spray->y = INTtoFIXED((slRandom() & 7) + 88);
+                    spray->velocityX = ((slRandom() & 255) - 128) << 11;
                     spray->velocityY = 0;
                 }
             }
@@ -211,15 +211,15 @@ void btEffectRunOceanFist(BATTLE_EFFECT_PARM *args)
                 {
                     if (fountain->variant == -1)
                     {
-                        Sint32 radius = syRandom() & 63;
-                        Sint32 angle  = syRandom() & TRIG_ANGLE_MASK;
+                        Sint32 radius = slRandom() & 63;
+                        Sint32 angle  = slRandom() & TRIG_ANGLE_MASK;
 
                         fountain->x =
-                            ((sySin(angle) * radius) >> 3) + toFIXED(32);
+                            ((slSin(angle) * radius) >> 3) + toFIXED(32);
                         fountain->y =
-                            ((syCos(angle) * radius) >> 2) + toFIXED(96);
-                        fountain->velocityX = ((syRandom() & 63) - 32) << 14;
-                        fountain->velocityY = (-(syRandom() & 63) - 8) << 13;
+                            ((slCos(angle) * radius) >> 2) + toFIXED(96);
+                        fountain->velocityX = ((slRandom() & 63) - 32) << 14;
+                        fountain->velocityY = (-(slRandom() & 63) - 8) << 13;
                         fountain->variant   = 0;
                     }
                 }
@@ -236,10 +236,10 @@ void btEffectRunOceanFist(BATTLE_EFFECT_PARM *args)
                     if (drop->variant == -1)
                     {
                         drop->x =
-                            toFIXED((syRandom() & 31) + target.x / 2 - 16);
+                            toFIXED((slRandom() & 31) + target.x / 2 - 16);
                         drop->y         = toFIXED(OCEAN_FIST_COLUMN_FOOT_Y);
-                        drop->velocityX = ((syRandom() & 63) - 32) << 14;
-                        drop->velocityY = (-(syRandom() & 63) - 8) << 13;
+                        drop->velocityX = ((slRandom() & 63) - 32) << 14;
+                        drop->velocityY = (-(slRandom() & 63) - 8) << 13;
                         drop->variant   = 0;
                         if (++spawned == OCEAN_FIST_DROPS_A_TICK)
                         {

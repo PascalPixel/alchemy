@@ -55,13 +55,13 @@ const SCENE_REGION *scGetExitRegions(void)
     return 0;
 }
 
-void               syGameFlagSetByte(Sint32 flag, Sint32 value);
+void               slGameFlagSetByte(Sint32 flag, Sint32 value);
 
 // Stores value in the eight game flags from flag, the lowest bit in flag
 // itself.
 static inline void scFieldGameFlagSetByte(Sint32 flag, Sint32 value)
 {
-    syGameFlagSetByte(flag, value);
+    slGameFlagSetByte(flag, value);
 }
 
 // Restarts the link with interrupts locked.
@@ -70,8 +70,8 @@ void scLinkLobbyInitSerial(void)
     Uint32 saved;
 
     IRQ_LOCK(saved);
-    sySerialRemoveIRQHandlers();
-    sySerialInit();
+    slSerialRemoveIRQHandlers();
+    slSerialInit();
     IRQ_UNLOCK(saved);
 }
 
@@ -324,7 +324,7 @@ Sint32                      scLinkLobbyPollPeerReady(void)
             {
                 // Forget the rows of all four consoles a link can join.
                 for (i = 0; i < 4; i++)
-                    syWordsClearEntry(LinkPeerSignatures[i],
+                    slWordsClearEntry(LinkPeerSignatures[i],
                                       sizeof(SerialTransfer.payload));
                 LinkLobbyWaitTicks = 0;
                 scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
@@ -400,7 +400,7 @@ Sint32 scLinkLobbyPromptToParticipate(void)
     fdScriptSetMessageId((Sint32)MsgLobbyIfYouWantToParticipate);
     // "If you want to participate, please step into the circle!"
     fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
-    sySynch(5);
+    slSynch(5);
     fdScriptSetFlag(FLAG_LINK_LOBBY_ATTENDANT_ASKED);
     fdScriptEnd();
 }
@@ -462,7 +462,7 @@ Sint32 scLinkLobbyReceivePartyRecords(void)
     UNIT  *unit;
 
     size    = LOBBY_UNIT_RECORD_BYTES;
-    heap    = syHeapAllocateEWRAM(size);
+    heap    = slHeapAllocateEWRAM(size);
     result  = 0;
     timeout = LOBBY_RECEIVE_TIMEOUT_TICKS;
     slot    = 0;
@@ -478,7 +478,7 @@ recordWait:
         result = -1;
         goto done;
     }
-    sySynch(1);
+    slSynch(1);
     if (--timeout < 0
         || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
     {
@@ -489,7 +489,7 @@ recordWait:
         }
     }
 recordTest:
-    if (sySerialGetActiveTransfers() != 0)
+    if (slSerialGetActiveTransfers() != 0)
         goto recordWait;
     if (SerialReceivedSize != size)
     {
@@ -498,7 +498,7 @@ recordTest:
     }
     if (unit->side != BATTLE_SIDE_NONE)
         result++;
-    sySynch(2);
+    slSynch(2);
     fdMessageDecodeRawUnbounded((Sint32)MsgEnemyLabel, namePrefix);
     for (i = 0; i <= BATTLE_ARENA_PREFIX_LAST && namePrefix[i] != 0; i++)
         ;
@@ -518,7 +518,7 @@ recordNext:
     if (slot >= LOBBY_UNIT_RECORD_COUNT)
         goto table;
     unit     = gmUnitGet(slot + FIRST_ENEMY_UNIT);
-    transfer = sySerialStartReceive(unit);
+    transfer = slSerialStartReceive(unit);
     tries    = 0;
     if (transfer == -1)
         goto failed;
@@ -533,7 +533,7 @@ tableWait:
         goto done;
     }
 }
-    sySynch(1);
+    slSynch(1);
     if (--timeout < 0
         || (LinkStatusWork & LINK_STATUS_HEARD_BOTH) != LINK_STATUS_HEARD_BOTH)
     {
@@ -544,25 +544,25 @@ tableWait:
         }
     }
 tableTest:
-    if (sySerialGetActiveTransfers() != 0)
+    if (slSerialGetActiveTransfers() != 0)
         goto tableWait;
     if (SerialReceivedSize != LOBBY_RECOVERY_RECORD_BYTES)
         result = -1;
     else
-        sySynch(2);
+        slSynch(2);
     goto done;
 table:
-    syHeapRelease(heap);
+    slHeapRelease(heap);
     size     = LOBBY_RECOVERY_RECORD_BYTES;
-    heap     = syHeapAllocateEWRAM(size);
-    transfer = sySerialStartReceive(gmDjinnGetRecoveryTable(1));
+    heap     = slHeapAllocateEWRAM(size);
+    transfer = slSerialStartReceive(gmDjinnGetRecoveryTable(1));
     tries    = 0;
     if (transfer != -1)
         goto tableTest;
 failed:
     result = transfer;
 done:
-    syHeapRelease(heap);
+    slHeapRelease(heap);
     return result;
 }
 
@@ -609,7 +609,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
     DJINN_RECOVERY_LIST *list;
 
     size        = LOBBY_UNIT_RECORD_BYTES;
-    heap        = syHeapAllocateEWRAM(size);
+    heap        = slHeapAllocateEWRAM(size);
     result      = 0;
     timeout     = LOBBY_SEND_TIMEOUT_TICKS;
     memberCount = scLinkLobbyCopyPartyOwnerIds(memberIds);
@@ -625,17 +625,17 @@ Sint32 scLinkLobbySendPartyRecords(void)
         {
             Sint32 tries = 0;
 
-            syWordsCopyEntry(heap, gmUnitGet(memberIds[i]), size);
+            slWordsCopyEntry(heap, gmUnitGet(memberIds[i]), size);
             ((UNIT *)heap)->side    = BATTLE_SIDE_PARTY;
             peerSlots[memberIds[i]] = FIRST_ENEMY_UNIT + i;
-            if ((transferResult = sySerialStartSend(heap, size)) == -1)
+            if ((transferResult = slSerialStartSend(heap, size)) == -1)
             {
                 result = transferResult;
                 goto done;
             }
-            while (sySerialGetActiveTransfers() != 0)
+            while (slSerialGetActiveTransfers() != 0)
             {
-                sySynch(1);
+                slSynch(1);
                 if (--timeout < 0
                     || (LinkStatusWork & LINK_STATUS_HEARD_BOTH)
                            != LINK_STATUS_HEARD_BOTH)
@@ -647,17 +647,17 @@ Sint32 scLinkLobbySendPartyRecords(void)
                     }
                 }
             }
-            sySynch(2);
+            slSynch(2);
         }
         // Pad to three records with the last copy marked absent.
         for (; i < LOBBY_UNIT_RECORD_COUNT; i++)
         {
             ((UNIT *)heap)->side = tries = 0;
-            if ((transferResult = sySerialStartSend(heap, size)) == -1)
+            if ((transferResult = slSerialStartSend(heap, size)) == -1)
                 break;
-            while (sySerialGetActiveTransfers() != 0)
+            while (slSerialGetActiveTransfers() != 0)
             {
-                sySynch(1);
+                slSynch(1);
                 if (--timeout < 0
                     || (LinkStatusWork & LINK_STATUS_HEARD_BOTH)
                            != LINK_STATUS_HEARD_BOTH)
@@ -669,7 +669,7 @@ Sint32 scLinkLobbySendPartyRecords(void)
                     }
                 }
             }
-            sySynch(2);
+            slSynch(2);
         }
         if (i < LOBBY_UNIT_RECORD_COUNT)
         {
@@ -677,9 +677,9 @@ Sint32 scLinkLobbySendPartyRecords(void)
             break;
         }
         // Then the recovery table.
-        syHeapRelease(heap);
+        slHeapRelease(heap);
         size = LOBBY_RECOVERY_RECORD_BYTES;
-        heap = syHeapAllocateEWRAM(size);
+        heap = slHeapAllocateEWRAM(size);
         IWRAM_COPY_WORDS(heap, gmDjinnGetRecoveryTable(0), size);
         {
             Sint32 timeout;
@@ -701,14 +701,14 @@ Sint32 scLinkLobbySendPartyRecords(void)
                     j--;
                 }
             }
-            if ((transferResult = sySerialStartSend(heap, size)) == -1)
+            if ((transferResult = slSerialStartSend(heap, size)) == -1)
             {
                 result = transferResult;
                 break;
             }
-            while (sySerialGetActiveTransfers() != 0)
+            while (slSerialGetActiveTransfers() != 0)
             {
-                sySynch(1);
+                slSynch(1);
                 if (--timeout < 0
                     || (LinkStatusWork & LINK_STATUS_HEARD_BOTH)
                            != LINK_STATUS_HEARD_BOTH)
@@ -720,16 +720,16 @@ Sint32 scLinkLobbySendPartyRecords(void)
                     }
                 }
             }
-            sySynch(1);
-            sySynch(2);
+            slSynch(1);
+            slSynch(2);
         }
     } while (0);
 done:
-    syHeapRelease(heap);
+    slHeapRelease(heap);
     return result;
 }
 
-// Resets the transfer state, as syLinkBattleResetTransferState does.
+// Resets the transfer state, as slLinkBattleResetTransferState does.
 static __inline__ void scLobbyResetTransferState(void)
 {
     SERIAL_TRANSFER_STATE *state;
@@ -768,11 +768,11 @@ Sint32 scLinkLobbyExchangePartyRecords(void)
     LinkExchangeState = result;
     if (!flag)
     {
-        sySynch(5);
+        slSynch(5);
         result = scLinkLobbySendPartyRecords();
         if (result < 0)
             goto fail;
-        sySynch(5);
+        slSynch(5);
         first = result = scLinkLobbyReceivePartyRecords();
         if (result < 0)
             goto check;
@@ -782,7 +782,7 @@ Sint32 scLinkLobbyExchangePartyRecords(void)
         first = result = scLinkLobbyReceivePartyRecords();
         if (result < 0)
             goto fail;
-        sySynch(10);
+        slSynch(10);
         result = scLinkLobbySendPartyRecords();
         if (result < 0)
             goto fail;
@@ -841,7 +841,7 @@ Sint32 scLinkLobbyEnterBattle(void)
                                          MESSAGE_WINDOW_ZOOM);
         while (!scLinkLobbyPeerSlotMatches(LOBBY_SLOT_IN_CIRCLE))
         {
-            sySynch(1);
+            slSynch(1);
             stop = FALSE;
             if (!fdScriptGetFlag(FLAG_LINK_LOBBY_PARTNER_ASKED))
                 stop = TRUE;
@@ -871,18 +871,18 @@ Sint32 scLinkLobbyEnterBattle(void)
         }
         if (window)
             mnWindowClose(window, 1);
-        sySynch(5);
+        slSynch(5);
     }
     if (!failed)
     {
         // The exchange below receives the opponent's party members and Djinn
         // into units FIRST_ENEMY_UNIT on; what those units held is kept here
         // meanwhile.
-        savedUnits = syHeapSlotAllocateEWRAM(
+        savedUnits = slHeapSlotAllocateEWRAM(
             HEAP_SLOT_ENEMY_UNITS, ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE);
-        syCloseEvent(scLinkLobbyPollPeerReady);
+        slCloseEvent(scLinkLobbyPollPeerReady);
         fdTilesetAnimationResume(BATTLE_ARENA_GATE_ANIMATION);
-        sySynch(8);
+        slSynch(8);
         fdTilesetAnimationPause(BATTLE_ARENA_GATE_ANIMATION);
         if (fdScriptGetFlag(FLAG_MONSTER_BATTLE))
         {
@@ -891,7 +891,7 @@ Sint32 scLinkLobbyEnterBattle(void)
             fdScriptSetMessageId((Sint32)MsgLobbyGoodLuck);
             // "Good luck!"
             fdScriptOpenMessage(ACTOR_ATTENDANT, 0);
-            sySynch(45);
+            slSynch(45);
             fdActorSetSpeed(ACTOR_FELIX, 1);
             fdActorWalkTo(ACTOR_FELIX, 216, 184);
             fdActorWaitForMoveById(ACTOR_FELIX);
@@ -910,15 +910,15 @@ Sint32 scLinkLobbyEnterBattle(void)
                 fdActorSetSpeed(ACTOR_FELIX, 1);
                 fdActorWalkTo(ACTOR_FELIX, 216, 200);
                 fdTilesetAnimationResume(BATTLE_ARENA_GATE_ANIMATION);
-                sySynch(8);
+                slSynch(8);
                 fdTilesetAnimationPause(BATTLE_ARENA_GATE_ANIMATION);
                 fdActorWaitForMoveById(ACTOR_FELIX);
-                syHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
+                slHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
                 scLinkLobbyWriteSlotValue(LOBBY_SLOT_SIGNATURE);
                 scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
-                sySetEvent((EVENT_FUNC)scLinkLobbyPollPeerReady,
+                slSetEvent((EVENT_FUNC)scLinkLobbyPollPeerReady,
                            EVENT_PASS_TICK);
-                sySetEventFlags(scLinkLobbyPollPeerReady, 1);
+                slSetEventFlags(scLinkLobbyPollPeerReady, 1);
                 fdScriptClearFlag(FLAG_LINK_LOBBY_PARTNER_ASKED);
                 fdScriptClearFlag(FLAG_LINK_LOBBY_PLAYER_APPLIED);
                 fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_UP);
@@ -958,7 +958,7 @@ Sint32 scLinkLobbyEnterBattle(void)
         // copies into the enemy units when a link battle starts.
         for (i = 0; i < ENEMY_BATTLE_SIZE * BATTLE_UNIT_SIZE; i++)
             (RamMapMetatileBuffer + 32 * 1024)[i] = savedUnits[i];
-        syHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
+        slHeapSlotRelease(HEAP_SLOT_ENEMY_UNITS);
     }
     fdScriptEnd();
 }
@@ -978,7 +978,7 @@ Sint32 scLinkLobbyChooseBattleMode(void)
     fdScriptEndLastingPsynergy(0);
     fdActorFaceActor(ACTOR_ATTENDANT, MainRoutineStateWork.leaderActorId, 0);
     if (scLinkLobbyPeerSlotMatches(LOBBY_SLOT_SIGNATURE) == 0)
-        sySynch(1);
+        slSynch(1);
     if (scLinkLobbyPeerSlotMatches(LOBBY_SLOT_SIGNATURE) == 0)
     {
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_ALONE);
@@ -1199,7 +1199,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
             choice = -1;
             break;
         }
-        sySynch(1);
+        slSynch(1);
     }
     mnWindowClose(window, 1);
     if (choice >= 0)
@@ -1211,7 +1211,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
         fdScriptSetMessageId((Sint32)MsgLobbyWhatIsThisJustTease);
         // "What is this, just a tease?"
         fdScriptShowMessage(ACTOR_LINKED_WINS_TELLER, 0);
-        sySynch(10);
+        slSynch(10);
         fdScriptEnd();
         return;
     }
@@ -1227,7 +1227,7 @@ Sint32 scLinkLobbyChooseDebugParamSet(Sint32 actor)
         // "The settings are made. The rest is up to you."
         fdScriptShowMessage(ACTOR_LINKED_WINS_TELLER, 0);
     }
-    sySynch(10);
+    slSynch(10);
     fdScriptEnd();
 }
 
@@ -1325,7 +1325,7 @@ void scLinkLobbyTakeSongRequest(Sint32 actor)
                 if (all != 0 || MainRoutineStateWork.sendFlag != 0
                     || AnyFileCleared != 0)
                     break;
-                if (sySoundFlagTest(LinkLobbySongRequestSounds[song]) != 0)
+                if (slSoundFlagTest(LinkLobbySongRequestSounds[song]) != 0)
                     break;
             }
             if (PerWork.push & KEY_A)
@@ -1335,7 +1335,7 @@ void scLinkLobbyTakeSongRequest(Sint32 actor)
                 song = -1;
                 break;
             }
-            sySynch(1);
+            slSynch(1);
         }
         mnWindowClose(window, 1);
         if (song >= 0)
@@ -1345,7 +1345,7 @@ void scLinkLobbyTakeSongRequest(Sint32 actor)
         else
         {
             fdScriptPlaySound(SOUND_FADE_OUT_BGM);
-            sySynch(120);
+            slSynch(120);
             fdScriptPlaySound(MUS_TRY_YOUR_LUCK);
             fdScriptSetMessageId((Sint32)MsgLobbyComeBackWhenYoureReady);
             // "Come back when you're ready to rock!"
@@ -1353,13 +1353,13 @@ void scLinkLobbyTakeSongRequest(Sint32 actor)
             break;
         }
     }
-    sySynch(10);
+    slSynch(10);
     fdScriptEnd();
 }
 
 // Leaves for an entrance of a scene (fdScriptSetDestination, through the
 // overlay's own import row).
-void   syImportScriptSetDestination(Sint32 scene, Sint32 entrance);
+void   slImportScriptSetDestination(Sint32 scene, Sint32 entrance);
 
 // Felix talks to a member of his party waiting in the hall: what they say
 // follows whether they will fight, and how the last linked battle went.
@@ -1418,9 +1418,9 @@ Sint32 scLinkLobbyTalkByProgress(Sint32 actor)
 // before the scene leaves for SCENE_CLEAR's entrance 1.
 Sint32 scLinkLobbyLeaveArena(void)
 {
-    sySerialRemoveIRQHandlers();
-    sySoundLoadReverbCode(SOUND_REVERB_NORMAL);
-    syImportScriptSetDestination(SCENE_CLEAR, 1);
+    slSerialRemoveIRQHandlers();
+    slSoundLoadReverbCode(SOUND_REVERB_NORMAL);
+    slImportScriptSetDestination(SCENE_CLEAR, 1);
 #if FIX_FUNCTION_SIGNATURES
     return 0;
 #endif
@@ -1609,7 +1609,7 @@ Sint32 scInit(void)
     LinkLobbyWaitTicks                  = 0;
     FieldStateWork->transition =
         SCENE_TRANSITION(TRANSITION_WINDOW, WINDOW_TRANSITION_SHAPE);
-    sySoundLoadReverbCode(SOUND_REVERB_NORMAL);
+    slSoundLoadReverbCode(SOUND_REVERB_NORMAL);
     scLinkLobbyDrawThreeDigitValue(
         MainRoutineStateWork.linkTallies[LINK_TALLY_LINKED_BEST_STREAK]);
     // The arched door's cell, (13, 10), takes the attributes of (11, 11), which
@@ -1617,7 +1617,7 @@ Sint32 scInit(void)
     // (scLinkLobbyEnterBattle) passes the door.
     fdMapGridCopyMetatileAttributes(11, 11, 1, 1, 13, 10);
     scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
-    sySynch(1);
+    slSynch(1);
     fdTilesetAnimationPause(BATTLE_ARENA_GATE_ANIMATION);
     {
         // Halfwords 4 to 7 of the payload tell the partner which stage of a
@@ -1653,7 +1653,7 @@ Sint32 scInit(void)
         // FLAG_LINK_LOBBY_MONSTER_VICTORIES counts the victories 0 to 2; the
         // third raises the level and takes the next, odd line, which promises a
         // stronger monster.
-        levelBonus = (Sint8)syGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
+        levelBonus = (Sint8)slGameFlagGetByte(FLAG_MONSTER_BATTLE_WINS);
         offer      = levelBonus * 2 + 2;
         if (offer > MONSTER_OFFER_UNBELIEVABLE)
             offer = MONSTER_OFFER_UNBELIEVABLE;
@@ -1763,7 +1763,7 @@ Sint32 scInit(void)
             fdScriptClearFlag(FLAG_LINK_BATTLE_BROKE);
             state->raisedCue = LOBBY_CUE_DISCONNECTED;
             fdScriptClearFlag(FLAG_LINK_LOBBY_LINK_BATTLE_ENDED);
-            sySynch(20);
+            slSynch(20);
             scLinkLobbyInitSerial();
             scLinkLobbyWriteSlotValue(LOBBY_SLOT_SIGNATURE);
             scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
@@ -1807,7 +1807,7 @@ Sint32 scInit(void)
     }
     else
     {
-        sySerialInit();
+        slSerialInit();
         fdScriptClearFlag(FLAG_LINK_BATTLE_ARRANGED);
         scFieldGameFlagSetByte(FLAG_MONSTER_BATTLE_WINS, -1);
         if (MainRoutineStateWork.idleSleepEnabled != 0)
@@ -1828,8 +1828,8 @@ Sint32 scInit(void)
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_SIGNATURE);
         scLinkLobbyWriteSlotValue(LOBBY_SLOT_IDLE);
     }
-    sySetEvent((EVENT_FUNC)scLinkLobbyPollPeerReady, EVENT_PASS_TICK);
-    sySetEventFlags((EVENT_FUNC)scLinkLobbyPollPeerReady, 1);
+    slSetEvent((EVENT_FUNC)scLinkLobbyPollPeerReady, EVENT_PASS_TICK);
+    slSetEventFlags((EVENT_FUNC)scLinkLobbyPollPeerReady, 1);
     if (MainRoutineStateWork.entrance != LOBBY_AFTER_MONSTER_WIN
         || !fdScriptGetFlag(FLAG_MONSTER_BATTLE))
     {

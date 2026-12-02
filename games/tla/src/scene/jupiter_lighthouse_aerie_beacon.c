@@ -153,8 +153,8 @@ void scJupiterLighthouseCircleBeacon(ACTOR *self)
     FIXED  x;
     FIXED  z;
 
-    self->x.fixed  = center->x.fixed + syCos(angle) * (self->speedLimit + 3);
-    sine           = sySin(angle);
+    self->x.fixed  = center->x.fixed + slCos(angle) * (self->speedLimit + 3);
+    sine           = slSin(angle);
     z              = center->z.fixed;
     x              = self->x.fixed;
     z             += sine * 2;
@@ -170,10 +170,10 @@ void scJupiterLighthouseCircleBeaconWide(ACTOR *self)
 {
     ACTOR *center  = fdActorGet(ACTOR_BEACON_ORB);
     Uint16 angle   = self->circleAngle;
-    FIXED  cosine  = syCos(angle);
+    FIXED  cosine  = slCos(angle);
     Sint32 radius  = self->speedLimit + self->sceneCount;
     self->x.fixed  = center->x.fixed + cosine * (radius + 6);
-    self->z.fixed  = center->z.fixed + sySin(angle) * (self->sceneCount + 4);
+    self->z.fixed  = center->z.fixed + slSin(angle) * (self->sceneCount + 4);
     self->targetX  = self->x.fixed;
     self->targetZ  = self->z.fixed;
     self->timer   -= DEGtoANG(45) / 4;
@@ -337,7 +337,7 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
     }
     if (spawnParticles)
     {
-        randomHeight = toFIXED(syRandomBelow(80));
+        randomHeight = toFIXED(slRandomBelow(80));
         effect =
             scFieldActorCreate(SPRITE_PARTICLE,
                                center->x.fixed,
@@ -349,18 +349,18 @@ UNUSED void scJupiterLighthouseRaiseBeaconLight(void)
             fdActorStartScript(effect, JupiterLighthouseBeaconSparkScript);
             scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
             effect->motionFlags = 0;
-            angle               = syRandom() & 0xffff000;
+            angle               = slRandom() & 0xffff000;
             effect->circleAngle = angle;
             effect->userValue   = 0;
             {
-                Uint32 depth       = syRandom() >> 13;
+                Uint32 depth       = slRandom() >> 13;
 
                 effect->sceneCount = depth;
             }
             effect->update     = scJupiterLighthouseCircleBeaconWide;
             // The random speed is thrown away at once: every spark's radius
             // takes the orb's speed instead.
-            effect->speedLimit = sySin((Uint32)(syRandom() * 65535) >> 20) * 24;
+            effect->speedLimit = slSin((Uint32)(slRandom() * 65535) >> 20) * 24;
             effect->speedLimit = FIXEDtoINT(center->speedLimit);
             sprite->flags      = 0;
             sprite->priority   = 1;
@@ -414,7 +414,7 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
     {
         Uint32 random;
 
-        random = syRandom();
+        random = slRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
                                     (Sint32)((Uint32)(random << 8) >> 16 << 16)
@@ -425,7 +425,7 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
     {
         Uint32 random;
 
-        random = syRandom();
+        random = slRandom();
         effect = scFieldActorCreate(SPRITE_PARTICLE,
                                     center->x.fixed,
                                     (Sint32)((Uint32)(random << 6) >> 16 << 16)
@@ -438,12 +438,12 @@ void          scJupiterLighthouseSpawnBeaconParticle(void)
         fdActorStartScript(effect, JupiterLighthouseBeaconParticleScript);
         scFieldActorSetSpriteColor(effect, SPRITE_COLOR_GRB);
         effect->motionFlags = 0;
-        angle               = syRandom() & 0xffff000;
+        angle               = slRandom() & 0xffff000;
         effect->circleAngle = angle;
         effect->userValue   = 0;
         effect->update      = scJupiterLighthouseCircleBeacon;
         effect->speedLimit =
-            sySin((Uint32)(syRandom() * 65535) >> 20) * 24 >> 16;
+            slSin((Uint32)(slRandom() * 65535) >> 20) * 24 >> 16;
         sprite->flags    = 0;
         sprite->priority = 1;
     }
@@ -462,7 +462,7 @@ void scJupiterLighthousePulseBeacon(void)
     ACTOR     *actor = fdActorGet(ACTOR_BEACON_ORB);
     MAP_STATE *map   = RamHeapSlots->mapGrid;
 
-    syRandom();
+    slRandom();
 #if BEACON_ORB_NULL_CHECK
     // In every edition but the Japanese; the Japanese release goes on when the
     // light is missing.
@@ -514,7 +514,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
     ICON_TRANSFER *glyph;
     Uint8         *flags;
 
-    if (syGameFlagGet(FLAG_ISAAC_AND_IVAN_FELL) != 0)
+    if (slGameFlagGet(FLAG_ISAAC_AND_IVAN_FELL) != 0)
     {
         fdScriptStart();
         scFieldScriptEndLastingPsynergy(0);
@@ -543,7 +543,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             fdPaletteFadeApplySource(PALETTE_TINT_NONE, PALETTES_ALL);
             fdPaletteFadeApplyTarget(PALETTE_TINT_WARM, PALETTES_BG);
             fdPaletteFadeInterpolate(20);
-            sySynch(20);
+            slSynch(20);
             gmPartyInventoryRemove(ITEM_MYTHRIL_BAG_B);
             felix = fdActorGetById(ACTOR_FELIX);
             star  = scFieldActorCreate(SPRITE_UNSEEN_MARKER,
@@ -562,11 +562,11 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                 star->retainSpriteCache  = ACTOR_KEEP_SPRITE_VRAM;
                 star->speedLimit         = toFIXED(2) / 5;
                 star->acceleration       = toFIXED(1) / 20;
-                glyph = syHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
+                glyph = slHeapSlotAllocate(HEAP_SLOT_ICON_TRANSFER,
                                            sizeof(ICON_TRANSFER));
                 gmItemLoadIcon(ITEM_JUPITER_STAR);
                 mnVRAMLoad(sprite->slot, ICON_TILE_BYTES, glyph->tiles);
-                syHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
+                slHeapSlotRelease(HEAP_SLOT_ICON_TRANSFER);
             }
             scFieldActorSetSpritePriority(ACTOR_STAR_SHADOW, 1);
             shadow               = fdActorGetById(ACTOR_STAR_SHADOW);
@@ -595,15 +595,15 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
                     shadow, toFIXED(512), -1, toFIXED(294));
                 fdActorPlaceOnActor(ACTOR_PIERS,
                                     MainRoutineStateWork.leaderActorId);
-                sySynch(1);
+                slSynch(1);
                 fdActorSetSpeed(ACTOR_PIERS, 0.8);
                 fdActorWalkBy(ACTOR_PIERS, 12, 0);
                 fdActorWalkByAndWait(ACTOR_FELIX, -12, 0);
                 scFieldActorWaitForMoveById(ACTOR_PIERS);
                 scFieldActorStop(ACTOR_PIERS);
-                sySynch(1);
+                slSynch(1);
                 fdActorSetAnimation(ACTOR_PIERS, ANIM_STAND);
-                sySynch(1);
+                slSynch(1);
                 fdActorFaceDirection(ACTOR_FELIX, FACING_NORTH, 0);
                 fdActorFaceDirection(ACTOR_PIERS, FACING_NORTH, 0);
                 scFieldActorWaitForMove(star);
@@ -647,7 +647,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             scFieldScriptWait(40);
             fdPaletteFadeApplyTarget(PALETTE_TINT_NONE, PALETTES_ALL);
             fdPaletteFadeInterpolate(20);
-            sySynch(20);
+            slSynch(20);
             fdActorWalkBy(ACTOR_FELIX, 0, -16);
             fdActorWalkBy(ACTOR_PIERS, 0, -16);
             scFieldActorWaitForMoveById(MainRoutineStateWork.leaderActorId);
@@ -719,7 +719,7 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             fdActorSetScript(ACTOR_BEAM_BOTTOM,
                              JupiterLighthouseBeamOpenScript);
             fdActorSetScript(ACTOR_BEAM_TOP, JupiterLighthouseBeamOpenScript);
-            sySetTickEvent(scJupiterLighthouseSpawnBeaconParticle,
+            slSetTickEvent(scJupiterLighthouseSpawnBeaconParticle,
                            EVENT_PASS_TICK);
             fdActorSetPos(ACTOR_LEFT_ANGEL, 0, 0);
             fdActorSetPos(ACTOR_RIGHT_ANGEL, 0, 0);
@@ -730,13 +730,13 @@ void          scJupiterLighthouseCastTheJupiterStar(void)
             fdPaletteFadeApplyTarget(PALETTE_TINT_BLEND | RGB(31, 31, 24),
                                      PALETTES_ALL);
             fdPaletteFadeInterpolate(16);
-            sySynch(16);
+            slSynch(16);
             fdScriptPlaySound(MUS_ALCHEMY_UNLEASHED);
-            sySynch(180);
+            slSynch(180);
             fdPaletteFadeApplyTarget(RGB_WHITE, PALETTES_ALL);
             fdPaletteFadeInterpolate(60);
             fdScriptPlaySound(SE_RUMBLE);
-            sySynch(60);
+            slSynch(60);
             scFieldCloseEvent(scJupiterLighthouseSpawnBeaconParticle);
             fdScriptSetFlag(FLAG_KEEP_MUSIC_ONCE);
             scFieldScriptSetExitRequest(
@@ -763,9 +763,9 @@ void scJupiterLighthouseBeaconIsLit(void)
     fdCameraMoveTo(CAMERA_KEEP, CAMERA_KEEP, CAMERA_KEEP, 0);
     fdCameraGetActor()->motionFlags = 0;
     fdCameraMoveTo(512, 96, 240, 0);
-    sySynch(1);
+    slSynch(1);
     fdMapGridCenterOnFollowedPoint();
-    sySynch(1);
+    slSynch(1);
     scFieldScriptSetMessageId((Sint32)MsgWeHaveIgnited);
     fdActorSetPosAndFacing(
         ACTOR_FELIX, toFIXED(508), toFIXED(278), facing = FACING_NORTH);
@@ -2322,7 +2322,7 @@ void scJupiterLighthouseLowerElevator(Sint32 descent)
             speed += toFIXED(1) / 10;
         if (speed > toFIXED(3) / 2 - 1)
             speed = toFIXED(3) / 2;
-        sySynch(1);
+        slSynch(1);
         if (descent == DESCENT_ALEX_AGATIO_KARST)
         {
             if (i == ELEVATOR_CAMERA_TICK)
@@ -2409,7 +2409,7 @@ void scJupiterLighthouseRaiseElevator(Sint32 ascent)
                 speed = toFIXED(1) / 20;
             if (ascent == ASCENT_RISING && i == ELEVATOR_CAMERA_TICK)
                 fdCameraMoveTo(288, 104, 368, 1);
-            sySynch(1);
+            slSynch(1);
             i++;
             if (i >= ELEVATOR_RIDE_TICKS)
                 break;
@@ -2418,7 +2418,7 @@ void scJupiterLighthouseRaiseElevator(Sint32 ascent)
     }
     elevator->offsetY = JupiterLighthouseElevatorLevel;
     fdMapGridCenterOnFollowedPoint();
-    sySynch(2);
+    slSynch(2);
 }
 
 // Sets up the scene as the party enters: the floating platforms and the lid,
@@ -2463,7 +2463,7 @@ Sint32 scInit(void)
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_ORB), 0);
     // DEAD: the same flags cleared a second time; the ROM keeps both calls.
     fdActorSetSpriteFlags(fdActorGet(ACTOR_BEACON_ORB), 0);
-    sySetTickEvent(scJupiterLighthousePulseBeacon, EVENT_PASS_TICK);
+    slSetTickEvent(scJupiterLighthousePulseBeacon, EVENT_PASS_TICK);
     if (MainRoutineStateWork.entrance
         == JUPITER_LIGHTHOUSE_AERIE_BEACON_BEACON_LIT)
     {
@@ -2565,7 +2565,7 @@ extern const Sint32 *FieldEffectDurationScripts[];
 #undef EFFECT_SET_MODE
 #undef EFFECT_SET_SCRIPT
 
-#define METATILE_PUSH_SLOT_ENTRY syOAMAddSpriteAtDepthClamped
+#define METATILE_PUSH_SLOT_ENTRY slOAMAddSpriteAtDepthClamped
 #include "shared/cracked_tile_mask.c"
 
 void scCrackedTileUpdate(void);
@@ -2588,7 +2588,7 @@ void scFieldEffectSpawn(Sint32                x,
 
 #include "shared/cracked_tile_drop_in.c"
 
-void syGameFlagSetByte(Sint32 flag, Sint32 value);
+void slGameFlagSetByte(Sint32 flag, Sint32 value);
 #include "shared/cracked_tile_step.c"
 #include "shared/cracked_tile_place_landing.c"
 

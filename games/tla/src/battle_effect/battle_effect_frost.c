@@ -63,9 +63,9 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
     {
         PARTICLE *seed = &state->particles[i];
 
-        seed->x        = syRandom() & TRIG_ANGLE_MASK;
-        seed->z        = (syRandom() & 63) + 56;
-        seed->y        = toFIXED((syRandom() & 31) - 64);
+        seed->x        = slRandom() & TRIG_ANGLE_MASK;
+        seed->z        = (slRandom() & 63) + 56;
+        seed->y        = toFIXED((slRandom() & 31) - 64);
     }
 
     EFFECT_START_TRANSFER(state, CANVAS_COPY_AND_FADE, CANVAS_FADE_HALF);
@@ -85,12 +85,12 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
         if (frame == FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK) + 11)
             EFFECT_SHOW_DAMAGE(SE_IMPACT);
         SET_VECTOR(point, 0, 0, toFIXED(512));
-        syInitMatrix();
-        syMatrixTranslateVector(point);
+        slInitMatrix();
+        slMatrixTranslateVector(point);
         if (frame >= 36 && frame < 64 && (frame & 3) == 0)
-            sySoundPlayStub(SE_ICE);
+            slSoundPlayStub(SE_ICE);
         if (frame == 85)
-            sySoundPlayStub(SE_WHOOSH);
+            slSoundPlayStub(SE_WHOOSH);
         EFFECT_FOR_EACH_TARGET(i, args)
         {
             if (frame == i * 4 + 40)
@@ -122,9 +122,9 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
                         Uint32 height;
 
                         SET_VECTOR(xyz,
-                                   mote->z * sySin(mote->x),
+                                   mote->z * slSin(mote->x),
                                    mote->y,
-                                   mote->z * syCos(mote->x));
+                                   mote->z * slCos(mote->x));
                         btEffectPosProjectPoint(xyz, &screen);
                         screen.x = (FIXEDtoINT(screen.x) >> 1) + 64;
                         screen.y = FIXEDtoINT(screen.y) + 60;
@@ -246,14 +246,14 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
                 PARTICLE *chip = &PARTICLES[i];
 
                 SET_POSITION(chip,
-                             toFIXED(syRandom() & 127),
-                             INTtoFIXED((syRandom() & 15) + 80),
-                             ((syRandom() & 63) - 32) << 12);
+                             toFIXED(slRandom() & 127),
+                             INTtoFIXED((slRandom() & 15) + 80),
+                             ((slRandom() & 63) - 32) << 12);
 #if FIX_FROST_CHIP_DRIFT
                 chip->velocityX = 0;
 #endif
-                chip->velocityY = ((-syRandom() & 15) - 16) << 13;
-                chip->variant   = (syRandom() & 15) + 16;
+                chip->velocityY = ((-slRandom() & 15) - 16) << 13;
+                chip->variant   = (slRandom() & 15) + 16;
             }
         }
         if (frame >= FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
@@ -294,15 +294,15 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
             {
                 PARTICLE *sparkle  = &state->particles[i];
 
-                sparkle->velocityX = toFIXED(syRandom() & 127);
+                sparkle->velocityX = toFIXED(slRandom() & 127);
                 // DEAD: never true, as highest was just kept above lowest; the
                 // ROM keeps the compare and its arm.
                 if (highest == lowest)
                     sparkle->velocityY = toFIXED(lowest);
                 else
                     sparkle->velocityY =
-                        toFIXED(syRandom() % (highest - lowest) + lowest);
-                sparkle->variant = (syRandom() & 15) + 20;
+                        toFIXED(slRandom() % (highest - lowest) + lowest);
+                sparkle->variant = (slRandom() & 15) + 20;
             }
         }
         if (frame >= FROST_TIMING(args->variant, FROST_TIMING_BURST_TICK))
@@ -349,9 +349,9 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
                                    + 35)
                 {
                     sparkle->variant   = FROST_SPARKLE_LIFE - 1;
-                    sparkle->velocityX = toFIXED(syRandom() & 127);
+                    sparkle->velocityX = toFIXED(slRandom() & 127);
                     sparkle->velocityY =
-                        toFIXED(syRandom() % (highest - lowest) + lowest);
+                        toFIXED(slRandom() % (highest - lowest) + lowest);
                 }
             }
         }
@@ -359,7 +359,7 @@ void btEffectRunFrost(BATTLE_EFFECT_PARM *args)
     }
 
     EFFECT_RELEASE_BLITTERS();
-    syCloseEvent(btEffectTransferCanvas);
+    slCloseEvent(btEffectTransferCanvas);
     btEffectEndCanvasLayer();
 }
 

@@ -278,8 +278,8 @@ extern const SCALE ProcneUnitScale; // the comets' unit scale
 // Loads a sprite sheet's colours into the background palette.
 #define LOAD_BG_PALETTE(resource)                                              \
     {                                                                          \
-        void *palette = syResourceGetTableEntry(resource);                     \
-        syWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);            \
+        void *palette = slResourceGetTableEntry(resource);                     \
+        slWordsCopy((void *)BG_PLTT, palette, SHEET_PALETTE_BYTES);            \
     }
 
 // The damping that keeps a particle's whole speed.
@@ -411,7 +411,7 @@ typedef enum MODEL_KIND
 
 // Starts a tick's 3D projection from the battle camera.
 #define EFFECT_VIEW_FROM_CAMERA(camera)                                        \
-    (syInitMatrix(), syLookAtLoad((camera)->eye, (camera)->focus))
+    (slInitMatrix(), slLookAtLoad((camera)->eye, (camera)->focus))
 
 // The sprite sheets' pictures, as The Broken Seal names them: this game draws
 // the same sprite sheets at the same sizes.
@@ -751,10 +751,10 @@ typedef enum TARGET_STRIKE_STYLE
 // Sets the transfer, then starts copying the canvas to VRAM once a tick.
 #define EFFECT_START_TRANSFER(state, mode, value)                              \
     (EFFECT_SET_TRANSFER(state, mode, value),                                  \
-     sySetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK))
+     slSetEvent(btEffectTransferCanvas, EVENT_PASS_VBLANK))
 
 // Presents the canvas and waits for the next tick.
-#define EFFECT_PRESENT_CANVAS(state) ((state)->transferPending = 1, sySynch(1))
+#define EFFECT_PRESENT_CANVAS(state) ((state)->transferPending = 1, slSynch(1))
 
 // Waits until a VBlank has passed since the one that last copied the canvas.
 // DEAD: each test reads the count twice and drops the first read; the ROM keeps
@@ -769,20 +769,20 @@ typedef enum TARGET_STRIKE_STYLE
 
 // Frees the two blitters, the second first.
 #define EFFECT_RELEASE_BLITTERS()                                              \
-    (syHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED),                             \
-     syHeapSlotRelease(HEAP_SLOT_RAM_CODE))
+    (slHeapSlotRelease(HEAP_SLOT_RAM_CODE_PAIRED),                             \
+     slHeapSlotRelease(HEAP_SLOT_RAM_CODE))
 
 // The usual end of a canvas effect: the transfer, the blitters, then the canvas
 // layer.
 #define EFFECT_FINISH_CANVAS()                                                 \
-    (syCloseEvent(btEffectTransferCanvas),                                     \
+    (slCloseEvent(btEffectTransferCanvas),                                     \
      EFFECT_RELEASE_BLITTERS(),                                                \
      btEffectEndCanvasLayer())
 
 // The same for an effect that drew through one blitter.
 #define EFFECT_FINISH_CANVAS_ONE_BLITTER()                                     \
-    (syCloseEvent(btEffectTransferCanvas),                                     \
-     syHeapSlotRelease(HEAP_SLOT_RAM_CODE),                                    \
+    (slCloseEvent(btEffectTransferCanvas),                                     \
+     slHeapSlotRelease(HEAP_SLOT_RAM_CODE),                                    \
      btEffectEndCanvasLayer())
 
 // The largest of the ten mote pictures.
@@ -2220,6 +2220,6 @@ extern Uint8           btRenderTexturedNarrowKernelCodeWords[];
 // The IWRAM bytes left to allocate, declared unsigned here because
 // btRenderCopyTextureToIWRAM compares it as unsigned, though the function
 // returns a signed number.
-Uint32                 syHeapGetRemainingIWRAM(void);
+Uint32                 slHeapGetRemainingIWRAM(void);
 
 #endif

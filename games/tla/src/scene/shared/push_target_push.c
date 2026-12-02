@@ -50,7 +50,7 @@ void scPushTargetPush(PUSH_TARGET target)
     fdActorSetSpeedAndAcceleration(
         MainRoutineStateWork.leaderActorId, 0.5, 0.1);
     fdActorSetAnimation(MainRoutineStateWork.leaderActorId, ANIM_PUSH);
-    sySynch(15);
+    slSynch(15);
     // The leader follows the object half its way.
     {
         Sint32 deltaX = FIXEDtoINT(target.x - from[0]) >> 1;
@@ -61,7 +61,7 @@ void scPushTargetPush(PUSH_TARGET target)
     }
     fdActorGet(MainRoutineStateWork.leaderActorId)->update =
         scActorStopAtPushTarget;
-    sySynch(4);
+    slSynch(4);
     if (direction >= FACING_INDEX(FACING_SOUTHWEST)
         && direction <= FACING_INDEX(FACING_NORTH_NORTHEAST))
         fdActorSelectAnimation(actor, 3);

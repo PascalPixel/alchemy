@@ -54,7 +54,7 @@ void mnPartyStatusCreateWindow(Sint32 flags)
     PARTY_STAT_WINDOW *window;
     WIN_STATE         *state;
 
-    window                   = syHeapSlotAllocateEWRAM(HEAP_SLOT_PARTY_STATUS,
+    window                   = slHeapSlotAllocateEWRAM(HEAP_SLOT_PARTY_STATUS,
                                      sizeof(PARTY_STAT_WINDOW));
     state                    = (WIN_STATE *)RamHeapSlots->windowState;
     state->holdTilemapUpload = 1;
@@ -180,7 +180,7 @@ mnPartyStatusDrawBars(WINDOW *window, Sint32 x, Sint32 y, Sint32 length)
 
     if (state->battleMode == WINDOW_FIELD)
     {
-        syDMAXCopy((const void *)syPaletteGetBasicSpriteColors(),
+        slDMAXCopy((const void *)slPaletteGetBasicSpriteColors(),
                    (void *)&BG_PLTT_COLOR(HIGHLIGHT_PALETTE, 0),
                    DMA_COPY_HALFWORDS(16),
                    REG_DMA3);
@@ -396,7 +396,7 @@ void mnPartyStatusDraw(Sint32 flags)
             window, ELEMENT_ICON_TILE + ELEMENT_JUPITER, 2, row + 1, 0);
         if (standbyDjinn[0] > 9 || standbyDjinn[1] > 9 || standbyDjinn[2] > 9
             || standbyDjinn[3] > 9)
-            syDMAXCopy(PartyStatusDigitTiles,
+            slDMAXCopy(PartyStatusDigitTiles,
                        DJINN_COUNT_TENS_VRAM,
                        DMA_COPY_WORDS(9 * TILE_SIZE_4BPP / 4),
                        REG_DMA3);
@@ -416,7 +416,7 @@ void mnPartyStatusDraw(Sint32 flags)
 void mnPartyStatusClose(void)
 {
     mnWindowClose(*(void **)RamHeapSlots->partyStatus, 1);
-    syHeapSlotRelease(HEAP_SLOT_PARTY_STATUS);
+    slHeapSlotRelease(HEAP_SLOT_PARTY_STATUS);
 }
 
 #undef TILE_ROW_FROM_BOTTOM

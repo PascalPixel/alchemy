@@ -14,7 +14,7 @@ void fdCameraFollowActor(Sint32 actorId, Sint32 keepPos)
     subject = fdActorLookup(actorId);
     // The slot already holds the field state, which this returns; the camera
     // commands here all find it this way.
-    state   = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    state   = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     camera  = state->camera;
     grid    = MapGridState[0];
     if (subject != 0)
@@ -25,7 +25,7 @@ void fdCameraFollowActor(Sint32 actorId, Sint32 keepPos)
         {
             SET_ACTOR_POSITION(
                 camera, subject->x.fixed, subject->y.fixed, subject->z.fixed);
-            sySynch(1);
+            slSynch(1);
             if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
             {
                 fdMapGridCenterOnFollowedPointStub();
@@ -38,7 +38,7 @@ void fdCameraFollowActor(Sint32 actorId, Sint32 keepPos)
 void fdCameraSetSpeedParams(FIXED speedLimit, FIXED acceleration)
 {
     FIELD_STATE *state =
-        syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+        slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     state->camera->speedLimit   = speedLimit;
     state->camera->acceleration = acceleration;
 }
@@ -68,7 +68,7 @@ void fdCameraMoveWithinMapBounds(FIXED  requestedX,
     posY        = requestedY;
     shouldGlide = glide;
     posZ        = requestedZ;
-    state       = syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    state       = slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     camera      = state->camera;
     grid        = MapGridState[0];
 
@@ -114,7 +114,7 @@ void fdCameraMoveWithinMapBounds(FIXED  requestedX,
     if (shouldGlide == 0)
     {
         SET_ACTOR_POSITION(camera, posX, posY, posZ);
-        sySynch(1);
+        slSynch(1);
         if (state->mode != ACTOR_SYSTEM_WORLD_MAP)
         {
             fdMapGridCenterOnFollowedPointStub();
@@ -134,7 +134,7 @@ void fdCameraMoveToActorById(Sint32 actorId, Sint32 glide)
 
     subject = fdActorLookup(actorId);
     // The field state, looked up and not used.
-    syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
+    slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD, sizeof(FIELD_STATE));
     if (subject != NULL)
     {
         fdCameraMoveWithinMapBounds(
@@ -145,7 +145,7 @@ void fdCameraMoveToActorById(Sint32 actorId, Sint32 glide)
 // Waits (at most 600 ticks) for the camera to arrive, then 2 ticks more.
 void fdCameraWaitForArrival(void)
 {
-    fdActorWaitForMoveStub(((FIELD_STATE *)syHeapSlotAllocateEWRAM(
+    fdActorWaitForMoveStub(((FIELD_STATE *)slHeapSlotAllocateEWRAM(
                                 HEAP_SLOT_FIELD, sizeof(FIELD_STATE)))
                                ->camera);
     fdScriptWait(2);
@@ -154,7 +154,7 @@ void fdCameraWaitForArrival(void)
 // Returns the camera actor.
 ACTOR *fdCameraGetActor(void)
 {
-    return ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    return ((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                    sizeof(FIELD_STATE)))
         ->camera;
 }
@@ -165,7 +165,7 @@ UNUSED void fdCameraFollow(ACTOR *target, Sint32 keepCurrentPos)
 {
     ACTOR *camera;
 
-    camera = ((FIELD_STATE *)syHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
+    camera = ((FIELD_STATE *)slHeapSlotAllocateEWRAM(HEAP_SLOT_FIELD,
                                                      sizeof(FIELD_STATE)))
                  ->camera;
     if (target != NULL)
